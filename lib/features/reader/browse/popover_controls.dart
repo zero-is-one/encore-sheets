@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/widgets/score_tile_parts.dart';
+import '../../../core/widgets/open_pill.dart';
 
 /// Full-width search field under the heading of the reader's Scores and
 /// Setlists popovers.

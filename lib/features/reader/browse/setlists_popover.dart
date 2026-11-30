@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
-import '../../library/library_view.dart';
-import '../../library/widgets/scores_header.dart';
-import '../../library/widgets/setlist_list_row.dart';
 import '../open_reader.dart';
+import 'browse_header.dart';
+import 'browse_models.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
+import 'setlist_list_row.dart';
 
 /// All setlists, laid out like the Scores popover (list or compact), under
 /// the toolbar's setlists button. Opening a setlist reads from it, starting
@@ -32,7 +32,7 @@ class SetlistsPopover extends StatefulWidget {
 }
 
 class _SetlistsPopoverState extends State<SetlistsPopover> {
-  ScoreLayout _layout = ScoreLayout.list;
+  ListLayout _layout = ListLayout.list;
   String _query = '';
 
   /// Setlists whose name or description contains the search text.
@@ -57,21 +57,18 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
 
   @override
   Widget build(BuildContext context) {
-    final compact = _layout == ScoreLayout.compact;
+    final compact = _layout == ListLayout.compact;
     final setlists = _visible;
     return ListPopoverPanel(
       top: widget.top,
-      header: ScoresHeader(
+      header: BrowseHeader(
         title: 'Setlists',
         count: setlists.length,
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
-        layouts: const [ScoreLayout.list, ScoreLayout.compact],
-        layoutBesideTitle: true,
-        // Creating setlists isn't built yet (the library's "New setlist"
-        // card is a placeholder too).
+        // Creating setlists isn't built yet, so the button does nothing.
         action: PopoverCreateButton(label: 'New setlist', onTap: (_) {}),
-        toolbar: PopoverSearchField(
+        search: PopoverSearchField(
           hint: 'Search setlists…',
           onSearch: (q) => setState(() => _query = q),
         ),

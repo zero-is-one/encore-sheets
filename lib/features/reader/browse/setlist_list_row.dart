@@ -5,8 +5,8 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/open_pill.dart';
 import '../../../core/widgets/score_cover.dart';
-import 'score_tile_parts.dart';
 
 /// Setlist row in the style of [ScoreListRow]: the first score's cover, name
 /// (+ LIVE pill) over its summary. [compact] drops the cover and puts name

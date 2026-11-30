@@ -3,19 +3,18 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
-import '../../library/library_filter.dart';
-import '../../library/library_view.dart';
-import '../../library/widgets/library_menus.dart';
-import '../../library/widgets/score_collection.dart';
-import '../../library/widgets/scores_header.dart';
 import '../open_reader.dart';
+import '../widgets/score_menus.dart';
+import 'browse_header.dart';
+import 'browse_models.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
+import 'score_filter.dart';
+import 'score_list.dart';
 
-/// The library's "Scores" section (search, import, sort, filter chips and
-/// the score list, full or compact) in a popover under the toolbar's
-/// scores button.
-/// Opening a score replaces the reader with that score.
+/// All scores (search, import, sort, filter chips and the score list, full
+/// or compact) in a popover under the toolbar's Scores button. Opening a
+/// score replaces the reader with that score.
 class ScoresPopover extends StatefulWidget {
   const ScoresPopover({
     required this.current,
@@ -39,7 +38,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   String _query = '';
   String _chip = 'All';
   ScoreSort _sort = ScoreSort.recent;
-  ScoreLayout _layout = ScoreLayout.list;
+  ListLayout _layout = ListLayout.list;
   final Set<int> _favorites = {
     for (final s in sampleScores)
       if (s.favorite) s.id,
@@ -61,46 +60,32 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   @override
   Widget build(BuildContext context) {
     final size = ListPopoverPanel.sizeOf(context, widget.top);
-    final scores = filterScores(
-      setlist: null,
-      kind: LibraryViewKind.all,
-      favorites: _favorites,
-      chip: _chip,
-      query: _query,
-      sort: _sort,
-    );
+    final scores = filterScores(chip: _chip, query: _query, sort: _sort);
     return ListPopoverPanel(
       top: widget.top,
-      header: ScoresHeader(
-        title: libraryViewTitles[LibraryViewKind.all]!,
+      header: BrowseHeader(
+        title: 'Scores',
         count: scores.length,
         sort: _sort,
         layout: _layout,
         chip: _chip,
         onSort: (s) => setState(() => _sort = s),
-        sortInChips: true,
         onLayout: (l) => setState(() => _layout = l),
         onChip: (c) => setState(() => _chip = c),
-        layouts: const [ScoreLayout.list, ScoreLayout.compact],
-        layoutBesideTitle: true,
         action: PopoverCreateButton(
           label: 'Import',
           onTap: (r) => setState(() => _menu = (anchor: r, scoreId: null)),
         ),
-        toolbar: PopoverSearchField(
+        search: PopoverSearchField(
           hint: 'Search title, composer, tag…',
           onSearch: (q) => setState(() => _query = q),
         ),
       ),
-      list: ScoreCollection(
+      list: ScoreList(
         scores: scores,
         layout: _layout,
-        width: size.width,
         padding: ListPopoverPanel.pad,
         favorites: _favorites,
-        selecting: false,
-        selected: const {},
-        bottomPadding: 20,
         onOpen: _open,
         onFavorite: (s) => setState(
           () => _favorites.contains(s.id)

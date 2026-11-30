@@ -7,7 +7,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/widgets/sidebar_parts.dart';
+import '../../../core/widgets/sidebar_parts.dart';
 import 'details_properties.dart';
 import 'details_sections.dart';
 

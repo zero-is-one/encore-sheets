@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../browse/scores_popover.dart';
+import '../browse/setlists_popover.dart';
 import '../reader_models.dart';
 import 'audio_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
 import 'score_dropdown.dart';
-import 'scores_popover.dart';
-import 'setlists_popover.dart';
 
 /// Stack children for the open toolbar [pop]: a tap-to-dismiss scrim below
 /// the top bar, then the popover itself, anchored under its button.

@@ -5,8 +5,8 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/widgets/library_menus.dart';
 import '../open_reader.dart';
+import 'score_menus.dart';
 import 'score_summary.dart';
 import 'setlist_running_order.dart';
 

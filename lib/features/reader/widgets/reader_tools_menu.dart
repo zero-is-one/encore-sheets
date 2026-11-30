@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/widgets/sidebar_parts.dart';
+import '../../../core/widgets/sidebar_parts.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style: tools for
 /// this score, ways to add scores and app-wide items, with the sync status

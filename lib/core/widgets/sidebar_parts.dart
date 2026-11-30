@@ -1,9 +1,9 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
+import '../theme/encore_colors.dart';
+import '../theme/encore_theme.dart';
+import 'encore_widgets.dart';
 
 /// Small caps section heading, with an optional add button.
 class SidebarSectionLabel extends StatelessWidget {
