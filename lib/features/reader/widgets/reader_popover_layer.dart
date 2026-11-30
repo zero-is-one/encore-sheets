@@ -33,9 +33,10 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: ScoresPopover(current: score, top: top, onDismiss: onDismiss),
     ),
-    // Under the Setlists button (12 + 40 + 4).
+    // Both list popovers open from the bar's left edge, under the
+    // Scores and Setlists buttons (whose width depends on their labels).
     ReaderPop.setlists => Positioned(
-      left: 56,
+      left: 12,
       right: 0,
       top: top,
       child: SetlistsPopover(setlist: setlist, top: top, onDismiss: onDismiss),

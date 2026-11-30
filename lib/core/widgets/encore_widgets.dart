@@ -31,6 +31,7 @@ class FrostedPanel extends StatelessWidget {
     this.padding = const EdgeInsets.all(8),
     this.width,
     this.opacity = 0.95,
+    this.borderColor,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class FrostedPanel extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double? width;
   final double opacity;
+
+  /// Edge color (default: a faint white hairline).
+  final Color? borderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +68,9 @@ class FrostedPanel extends StatelessWidget {
             decoration: BoxDecoration(
               color: EncoreColors.ink.withValues(alpha: opacity),
               borderRadius: shape,
-              border: Border.all(color: EncoreColors.white(0.1)),
+              border: Border.all(
+                color: borderColor ?? EncoreColors.white(0.1),
+              ),
             ),
             child: child,
           ),

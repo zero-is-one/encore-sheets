@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Frosted, scrolling panel used by the reader's Scores and Setlists
@@ -89,6 +90,8 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
               width: size.width,
               child: FrostedPanel(
                 padding: EdgeInsets.zero,
+                // Amber edge ties it to the amber button that opened it.
+                borderColor: EncoreColors.amber.withValues(alpha: 0.45),
                 child: CustomScrollView(
                   controller: widget.controller,
                   slivers: [
