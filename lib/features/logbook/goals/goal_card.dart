@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_math.dart';
-import '../insights_models.dart';
+import '../logbook_math.dart';
+import '../logbook_models.dart';
 import 'goal_ring.dart';
 
 /// A goal in the Goals list: the current term's progress as a large ring
@@ -45,7 +45,7 @@ class GoalCard extends StatelessWidget {
                 AppIcon(
                   goal.targetId == null
                       ? TablerIcons.target_arrow
-                      : goal.subject == InsightsSubject.items
+                      : goal.subject == LogbookSubject.items
                       ? TablerIcons.music
                       : TablerIcons.playlist,
                   size: 13,

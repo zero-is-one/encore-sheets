@@ -1,4 +1,4 @@
-import 'insights_models.dart';
+import 'logbook_models.dart';
 
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //

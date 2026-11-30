@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_math.dart';
-import '../insights_models.dart';
-import '../widgets/insights_parts.dart';
+import '../logbook_math.dart';
+import '../logbook_models.dart';
+import '../widgets/logbook_parts.dart';
 import 'analytics_stats.dart';
 import 'day_bars.dart';
 
@@ -23,8 +23,8 @@ class AnalyticsTab extends StatefulWidget {
 }
 
 class _AnalyticsTabState extends State<AnalyticsTab> {
-  var _subject = InsightsSubject.items;
-  var _measure = InsightsMeasure.time;
+  var _subject = LogbookSubject.items;
+  var _measure = LogbookMeasure.time;
   late int _day = widget.logs.length - 1;
 
   /// The item or setlist being charted on its own, if any.
@@ -46,26 +46,26 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
           runSpacing: 10,
           alignment: WrapAlignment.spaceBetween,
           children: [
-            InsightsChoice(
+            LogbookChoice(
               options: const ['Items', 'Setlists'],
               selected: _subject.index,
               onSelect: (i) => setState(() {
-                _subject = InsightsSubject.values[i];
+                _subject = LogbookSubject.values[i];
                 _focus = null;
               }),
             ),
-            InsightsChoice(
+            LogbookChoice(
               options: const ['Time', 'Views'],
               selected: _measure.index,
               onSelect: (i) =>
-                  setState(() => _measure = InsightsMeasure.values[i]),
+                  setState(() => _measure = LogbookMeasure.values[i]),
             ),
           ],
         ),
         const SizedBox(height: 16),
         AnalyticsStats(values: values, measure: _measure),
         const SizedBox(height: 16),
-        InsightsPanel(
+        LogbookPanel(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -78,18 +78,18 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                 onSelect: (i) => setState(() => _day = i),
                 maxLabel: (m) =>
                     formatAmount(m, _measure) +
-                    (_measure == InsightsMeasure.views ? ' views' : ''),
+                    (_measure == LogbookMeasure.views ? ' views' : ''),
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        InsightsPanel(
+        LogbookPanel(
           padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              InsightsCaption(
+              LogbookCaption(
                 '${formatDay(day.date)} · '
                 '${_amountLabel(day.total(_subject, _measure))}',
               ),
@@ -97,7 +97,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
                   child: Text(
-                    _subject == InsightsSubject.items
+                    _subject == LogbookSubject.items
                         ? 'No scores played on this day.'
                         : 'No setlists played on this day.',
                     style: EncoreText.sans(
@@ -107,7 +107,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                   ),
                 ),
               for (final e in ranked)
-                InsightsRow(
+                LogbookRow(
                   title: e.title,
                   value: _amountLabel(e.amount(_measure)),
                   selected: e.id == _focus?.id,
@@ -121,14 +121,14 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
     );
   }
 
-  String _amountLabel(int v) => _measure == InsightsMeasure.time
+  String _amountLabel(int v) => _measure == LogbookMeasure.time
       ? formatMinutes(v)
       : '$v view${v == 1 ? '' : 's'}';
 
   /// "Last 90 days", or the charted item with a button to go back to all.
   Widget _chartTitle() {
     final focus = _focus;
-    final all = _subject == InsightsSubject.items
+    final all = _subject == LogbookSubject.items
         ? 'All scores and bookmarks'
         : 'All setlists';
     return Row(

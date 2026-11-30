@@ -25,7 +25,7 @@ List<Widget> readerPopoverLayer({
   required VoidCallback onDisplay,
   required VoidCallback onSettings,
   required VoidCallback onSupport,
-  required VoidCallback onInsights,
+  required VoidCallback onLogbook,
 }) {
   final panel = switch (pop) {
     ReaderPop.scores => Positioned(
@@ -77,7 +77,7 @@ List<Widget> readerPopoverLayer({
         onDisplay: onDisplay,
         onSettings: onSettings,
         onSupport: onSupport,
-        onInsights: onInsights,
+        onLogbook: onLogbook,
       ),
     ),
   };

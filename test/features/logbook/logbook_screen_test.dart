@@ -1,4 +1,4 @@
-import 'package:encore_sheets/features/insights/insights_screen.dart';
+import 'package:encore_sheets/features/logbook/logbook_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +7,7 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(home: InsightsScreen()));
+  await tester.pumpWidget(const MaterialApp(home: LogbookScreen()));
   await tester.pumpAndSettle();
 }
 

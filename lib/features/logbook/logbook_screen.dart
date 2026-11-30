@@ -7,26 +7,27 @@ import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/settings_split_view.dart';
 import 'analytics/analytics_tab.dart';
 import 'goals/goals_tab.dart';
-import 'insights_models.dart';
-import 'insights_sample_data.dart';
+import 'logbook_models.dart';
+import 'logbook_sample_data.dart';
 import 'reports/reports_tab.dart';
-import 'widgets/insights_parts.dart';
+import 'widgets/logbook_parts.dart';
 
-/// Insights (Tools menu): what you've played and for how long. Analytics,
+/// Logbook (Tools menu): what you've played and for how long. Analytics,
 /// Goals and Reports sit in a sidebar when the window is wide enough, and
 /// as tabs along the top otherwise. Prototype on sample data: nothing is
 /// tracked or saved yet.
-class InsightsScreen extends StatefulWidget {
-  const InsightsScreen({this.logs, super.key});
+class LogbookScreen extends StatefulWidget {
+  const LogbookScreen({this.logs, super.key});
 
   /// Days to show; the sample logs when null.
   final List<DayLog>? logs;
 
-  static Future<void> open(BuildContext context) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => const InsightsScreen()));
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => const LogbookScreen()));
 
   @override
-  State<InsightsScreen> createState() => _InsightsScreenState();
+  State<LogbookScreen> createState() => _LogbookScreenState();
 }
 
 /// Window width from which the tabs move into a sidebar.
@@ -38,7 +39,7 @@ const _tabs = [
   (TablerIcons.file_analytics, 'Reports'),
 ];
 
-class _InsightsScreenState extends State<InsightsScreen> {
+class _LogbookScreenState extends State<LogbookScreen> {
   var _tab = 0;
   late final _logs = widget.logs ?? sampleDayLogs;
 
@@ -79,7 +80,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 width: double.infinity,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
-                                  child: InsightsChoice(
+                                  child: LogbookChoice(
                                     options: [for (final t in _tabs) t.$2],
                                     selected: _tab,
                                     onSelect: (i) => setState(() => _tab = i),
@@ -99,7 +100,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
     );
   }
 
-  /// "Insights" title and close button, 72 high like the Tools menu's.
+  /// "Logbook" title and close button, 72 high like the Tools menu's.
   Widget _header() => Container(
     height: 72,
     padding: const EdgeInsets.only(left: 24, right: 12),
@@ -110,12 +111,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
     child: Row(
       children: [
         const AppIcon(
-          TablerIcons.chart_dots,
+          TablerIcons.notebook,
           size: 18,
           color: EncoreColors.amber,
         ),
         const SizedBox(width: 12),
-        Expanded(child: Text('Insights', style: EncoreText.serif(size: 22))),
+        Expanded(child: Text('Logbook', style: EncoreText.serif(size: 22))),
         Text(
           'Last ${_logs.length} days',
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),

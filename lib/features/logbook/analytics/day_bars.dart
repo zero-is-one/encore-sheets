@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../insights_math.dart';
+import '../logbook_math.dart';
 
 /// Bar per day for the analytics period. Tap or drag across it to pick a
 /// day; the [selected] bar is solid amber, the others lighter. Month names

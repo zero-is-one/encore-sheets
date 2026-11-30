@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_models.dart';
-import '../insights_sample_data.dart';
-import '../widgets/insights_parts.dart';
+import '../logbook_models.dart';
+import '../logbook_sample_data.dart';
+import '../widgets/logbook_parts.dart';
 import '../widgets/target_picker.dart';
 
 /// Edits a report template: its name, what it covers, how its rows are
@@ -45,7 +45,7 @@ class _ReportEditorState extends State<ReportEditor> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
       children: [
-        InsightsSubHeader(
+        LogbookSubHeader(
           back: 'Reports',
           title: 'Edit report',
           onBack: widget.onBack,
@@ -60,7 +60,7 @@ class _ReportEditorState extends State<ReportEditor> {
           ],
         ),
         const SizedBox(height: 16),
-        InsightsPanel(
+        LogbookPanel(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Column(
             children: [
@@ -79,7 +79,7 @@ class _ReportEditorState extends State<ReportEditor> {
               ),
               _field(
                 'Include',
-                InsightsChoice(
+                LogbookChoice(
                   options: const ['Items', 'Setlists', 'Both'],
                   selected: include,
                   onSelect: (i) => widget.onChanged(
@@ -97,8 +97,8 @@ class _ReportEditorState extends State<ReportEditor> {
                   label: r.targetTitle ?? 'Everything included',
                   allLabel: 'Everything included',
                   targets: [
-                    for (final t in insightsTargets())
-                      if (t.subject == InsightsSubject.items
+                    for (final t in logbookTargets())
+                      if (t.subject == LogbookSubject.items
                           ? r.items
                           : r.setlists)
                         t,
@@ -110,7 +110,7 @@ class _ReportEditorState extends State<ReportEditor> {
               ),
               _field(
                 'Group by',
-                InsightsChoice(
+                LogbookChoice(
                   options: const ['Day', 'Week', 'Month'],
                   selected: r.period.index,
                   onSelect: (i) => widget.onChanged(

@@ -6,9 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_math.dart';
-import '../insights_models.dart';
-import '../widgets/insights_parts.dart';
+import '../logbook_math.dart';
+import '../logbook_models.dart';
+import '../widgets/logbook_parts.dart';
 
 /// A report's results: totals, then a row per period with its time and
 /// views. Share (top right) would export it as a PDF; in the prototype it
@@ -36,7 +36,7 @@ class ReportView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
       children: [
-        InsightsSubHeader(
+        LogbookSubHeader(
           back: 'Reports',
           title: report.name,
           onBack: onBack,
@@ -78,7 +78,7 @@ class ReportView extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        InsightsPanel(
+        LogbookPanel(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(
             children: [

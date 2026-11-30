@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> _pump(
   WidgetTester tester, {
   VoidCallback? onAnnotate,
-  VoidCallback? onInsights,
+  VoidCallback? onLogbook,
 }) async {
   tester.view.physicalSize = const Size(1200, 1600);
   tester.view.devicePixelRatio = 1;
@@ -22,7 +22,7 @@ Future<void> _pump(
             onDisplay: () {},
             onSettings: () {},
             onSupport: () {},
-            onInsights: onInsights ?? () {},
+            onLogbook: onLogbook ?? () {},
           ),
         ),
       ),
@@ -68,13 +68,13 @@ void main() {
     expect(find.text('No tools match "zzz"'), findsOneWidget);
   });
 
-  testWidgets('Insights opens from More tools', (tester) async {
+  testWidgets('Logbook opens from More tools', (tester) async {
     var opened = false;
-    await _pump(tester, onInsights: () => opened = true);
+    await _pump(tester, onLogbook: () => opened = true);
     await tester.tap(find.text('More tools'));
     await tester.pump();
     expect(find.text('Dashboard'), findsNothing);
-    await tester.tap(find.text('Insights'));
+    await tester.tap(find.text('Logbook'));
     expect(opened, isTrue);
   });
 }

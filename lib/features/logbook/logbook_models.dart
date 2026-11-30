@@ -1,14 +1,14 @@
-/// Data behind Insights: what was played each day, practice goals and
+/// Data behind Logbook: what was played each day, practice goals and
 /// report templates. Prototype only: the logs are sample data (see
-/// `insights_sample_data.dart`), nothing is tracked or saved yet.
+/// `logbook_sample_data.dart`), nothing is tracked or saved yet.
 library;
 
 /// What the analytics and goals count: items (scores and bookmarks) or
 /// setlists.
-enum InsightsSubject { items, setlists }
+enum LogbookSubject { items, setlists }
 
 /// How playing is measured: minutes spent, or the number of views.
-enum InsightsMeasure { time, views }
+enum LogbookMeasure { time, views }
 
 /// One item or setlist played on a day.
 class PlayEntry {
@@ -25,7 +25,7 @@ class PlayEntry {
   final int minutes;
   final int views;
 
-  int amount(InsightsMeasure m) => m == InsightsMeasure.time ? minutes : views;
+  int amount(LogbookMeasure m) => m == LogbookMeasure.time ? minutes : views;
 }
 
 /// Everything played on one [date].
@@ -40,17 +40,17 @@ class DayLog {
   final List<PlayEntry> items;
   final List<PlayEntry> setlists;
 
-  List<PlayEntry> entries(InsightsSubject s) =>
-      s == InsightsSubject.items ? items : setlists;
+  List<PlayEntry> entries(LogbookSubject s) =>
+      s == LogbookSubject.items ? items : setlists;
 
   /// Total for the day, or for the one entry [id] if given.
-  int total(InsightsSubject s, InsightsMeasure m, {String? id}) =>
+  int total(LogbookSubject s, LogbookMeasure m, {String? id}) =>
       entries(s)
           .where((e) => id == null || e.id == id)
           .fold(0, (sum, e) => sum + e.amount(m));
 
   /// The day's entries, most played or viewed first.
-  List<PlayEntry> ranked(InsightsSubject s, InsightsMeasure m) =>
+  List<PlayEntry> ranked(LogbookSubject s, LogbookMeasure m) =>
       [...entries(s)]..sort((a, b) => b.amount(m).compareTo(a.amount(m)));
 }
 
@@ -75,22 +75,22 @@ class Goal {
     required this.target,
     required this.measure,
     required this.term,
-    this.subject = InsightsSubject.items,
+    this.subject = LogbookSubject.items,
     this.targetId,
     this.targetTitle,
   });
 
   final int target;
-  final InsightsMeasure measure;
+  final LogbookMeasure measure;
   final GoalTerm term;
-  final InsightsSubject subject;
+  final LogbookSubject subject;
   final String? targetId;
   final String? targetTitle;
 
   String get title => targetTitle ?? 'All practice';
 
   String get summary {
-    final amount = measure == InsightsMeasure.time
+    final amount = measure == LogbookMeasure.time
         ? formatMinutes(target)
         : '$target views';
     return '${term.label} · $amount';
@@ -98,9 +98,9 @@ class Goal {
 
   Goal copyWith({
     int? target,
-    InsightsMeasure? measure,
+    LogbookMeasure? measure,
     GoalTerm? term,
-    ({InsightsSubject subject, String? id, String? title})? about,
+    ({LogbookSubject subject, String? id, String? title})? about,
   }) => Goal(
     target: target ?? this.target,
     measure: measure ?? this.measure,
@@ -182,5 +182,5 @@ String formatMinutes(int minutes) {
 }
 
 /// [value] as time or as a view count.
-String formatAmount(int value, InsightsMeasure m) =>
-    m == InsightsMeasure.time ? formatMinutes(value) : '$value';
+String formatAmount(int value, LogbookMeasure m) =>
+    m == LogbookMeasure.time ? formatMinutes(value) : '$value';

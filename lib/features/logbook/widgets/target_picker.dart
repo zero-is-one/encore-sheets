@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_models.dart';
+import '../logbook_models.dart';
 
 /// An item or setlist a goal or report can be about.
-typedef InsightsTarget = ({InsightsSubject subject, String id, String title});
+typedef LogbookTarget = ({LogbookSubject subject, String id, String title});
 
 /// Button showing [label] that opens a menu: [allLabel] (picks null), then
 /// every score and setlist in [targets].
@@ -22,8 +22,8 @@ class TargetPicker extends StatelessWidget {
 
   final String label;
   final String allLabel;
-  final List<InsightsTarget> targets;
-  final ValueChanged<InsightsTarget?> onPicked;
+  final List<LogbookTarget> targets;
+  final ValueChanged<LogbookTarget?> onPicked;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class TargetPicker extends StatelessWidget {
         for (final (i, t) in targets.indexed)
           _item(
             i,
-            t.subject == InsightsSubject.items
+            t.subject == LogbookSubject.items
                 ? TablerIcons.music
                 : TablerIcons.playlist,
             t.title,

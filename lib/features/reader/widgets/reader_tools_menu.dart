@@ -24,7 +24,7 @@ class ReaderToolsMenu extends StatefulWidget {
     required this.onDisplay,
     required this.onSettings,
     required this.onSupport,
-    required this.onInsights,
+    required this.onLogbook,
     super.key,
   });
 
@@ -35,7 +35,7 @@ class ReaderToolsMenu extends StatefulWidget {
   final VoidCallback onDisplay;
   final VoidCallback onSettings;
   final VoidCallback onSupport;
-  final VoidCallback onInsights;
+  final VoidCallback onLogbook;
 
   @override
   State<ReaderToolsMenu> createState() => _ReaderToolsMenuState();
@@ -57,7 +57,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     (TablerIcons.piano, 'Piano', null),
     (TablerIcons.microphone, 'Record', null),
     (TablerIcons.player_play, 'Cue', null),
-    (TablerIcons.chart_dots, 'Insights', widget.onInsights),
+    (TablerIcons.notebook, 'Logbook', widget.onLogbook),
     (TablerIcons.history, 'Backup', null),
   ];
 

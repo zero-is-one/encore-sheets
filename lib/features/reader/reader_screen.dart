@@ -6,7 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
-import '../insights/insights_screen.dart';
+import '../logbook/logbook_screen.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'open_reader.dart';
 import 'practice/practice_tools.dart';
@@ -245,9 +245,9 @@ class _ReaderScreenState extends State<ReaderScreen>
                   _pop = null;
                   _support = true;
                 }),
-                onInsights: () {
+                onLogbook: () {
                   setState(() => _pop = null);
-                  InsightsScreen.open(context);
+                  LogbookScreen.open(context);
                 },
               ),
             SlideInControls(

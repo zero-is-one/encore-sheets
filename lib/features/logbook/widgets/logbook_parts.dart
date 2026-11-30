@@ -6,8 +6,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Small pill segments with one selected in amber ("Items | Setlists").
-class InsightsChoice extends StatelessWidget {
-  const InsightsChoice({
+class LogbookChoice extends StatelessWidget {
+  const LogbookChoice({
     required this.options,
     required this.selected,
     required this.onSelect,
@@ -61,8 +61,8 @@ class InsightsChoice extends StatelessWidget {
 }
 
 /// Rounded panel that groups a chart, a list or a form.
-class InsightsPanel extends StatelessWidget {
-  const InsightsPanel({
+class LogbookPanel extends StatelessWidget {
+  const LogbookPanel({
     required this.child,
     this.padding = const EdgeInsets.all(16),
     super.key,
@@ -85,8 +85,8 @@ class InsightsPanel extends StatelessWidget {
 
 /// Back row for a page inside a tab (a goal, a report): a chevron and
 /// [back] label, the page [title], and optional [trailing] actions.
-class InsightsSubHeader extends StatelessWidget {
-  const InsightsSubHeader({
+class LogbookSubHeader extends StatelessWidget {
+  const LogbookSubHeader({
     required this.back,
     required this.title,
     required this.onBack,
@@ -154,8 +154,8 @@ class InsightsSubHeader extends StatelessWidget {
 
 /// A list row: [title] with an optional [subtitle], and a [value] on the
 /// right. Tappable when [onTap] is given.
-class InsightsRow extends StatelessWidget {
-  const InsightsRow({
+class LogbookRow extends StatelessWidget {
+  const LogbookRow({
     required this.title,
     required this.value,
     this.subtitle,
@@ -237,8 +237,8 @@ class InsightsRow extends StatelessWidget {
 }
 
 /// Muted caption above a group ("THU 27 NOV · 1H 12M").
-class InsightsCaption extends StatelessWidget {
-  const InsightsCaption(this.text, {super.key});
+class LogbookCaption extends StatelessWidget {
+  const LogbookCaption(this.text, {super.key});
 
   final String text;
 

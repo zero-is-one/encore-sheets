@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_models.dart';
-import '../insights_sample_data.dart';
-import '../widgets/insights_parts.dart';
+import '../logbook_models.dart';
+import '../logbook_sample_data.dart';
+import '../widgets/logbook_parts.dart';
 import '../widgets/target_picker.dart';
 
 /// The form under a goal's timeline: what it's about, how it's measured,
@@ -18,7 +18,7 @@ class GoalEditor extends StatelessWidget {
   final ValueChanged<Goal> onChanged;
 
   /// How far the − and + buttons move the target.
-  int get _step => goal.measure == InsightsMeasure.views
+  int get _step => goal.measure == LogbookMeasure.views
       ? 1
       : switch (goal.term) {
           GoalTerm.day => 5,
@@ -29,7 +29,7 @@ class GoalEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InsightsPanel(
+    return LogbookPanel(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Column(
         children: [
@@ -38,11 +38,11 @@ class GoalEditor extends StatelessWidget {
             TargetPicker(
               label: goal.title,
               allLabel: 'All practice',
-              targets: insightsTargets(),
+              targets: logbookTargets(),
               onPicked: (t) => onChanged(
                 goal.copyWith(
                   about: t == null
-                      ? (subject: InsightsSubject.items, id: null, title: null)
+                      ? (subject: LogbookSubject.items, id: null, title: null)
                       : (subject: t.subject, id: t.id, title: t.title),
                 ),
               ),
@@ -50,16 +50,16 @@ class GoalEditor extends StatelessWidget {
           ),
           _field(
             'Measure',
-            InsightsChoice(
+            LogbookChoice(
               options: const ['Time', 'Views'],
               selected: goal.measure.index,
               onSelect: (i) {
-                final m = InsightsMeasure.values[i];
+                final m = LogbookMeasure.values[i];
                 if (m == goal.measure) return;
                 onChanged(
                   goal.copyWith(
                     measure: m,
-                    target: m == InsightsMeasure.views ? 5 : 30,
+                    target: m == LogbookMeasure.views ? 5 : 30,
                   ),
                 );
               },
@@ -67,7 +67,7 @@ class GoalEditor extends StatelessWidget {
           ),
           _field(
             'Every',
-            InsightsChoice(
+            LogbookChoice(
               options: const ['Day', 'Week', 'Month', 'All time'],
               selected: goal.term.index,
               onSelect: (i) =>
@@ -129,7 +129,7 @@ class GoalEditor extends StatelessWidget {
         SizedBox(
           width: 96,
           child: Text(
-            goal.measure == InsightsMeasure.time
+            goal.measure == LogbookMeasure.time
                 ? formatMinutes(goal.target)
                 : '${goal.target} views',
             textAlign: TextAlign.center,

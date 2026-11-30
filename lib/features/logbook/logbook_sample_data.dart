@@ -1,10 +1,10 @@
 import 'dart:math';
 
 import '../../core/sample_data/sample_library.dart';
-import 'insights_models.dart';
+import 'logbook_models.dart';
 
 /// How many days the analytics keep.
-const insightsDays = 90;
+const logbookDays = 90;
 
 /// Ninety days of made-up playing, oldest first, ending today. Seeded, so
 /// it's the same on every open.
@@ -17,7 +17,7 @@ List<DayLog> _buildLogs() {
   // A handful of pieces in rotation, the first ones played most.
   final rotation = sampleScores.take(8).toList();
   return [
-    for (var i = insightsDays - 1; i >= 0; i--)
+    for (var i = logbookDays - 1; i >= 0; i--)
       _day(today.subtract(Duration(days: i)), rotation, rnd),
   ];
 }
@@ -62,38 +62,37 @@ DayLog _day(DateTime date, List<Score> rotation, Random rnd) {
 }
 
 /// Every item and setlist a goal or report can be about, by subject.
-List<({InsightsSubject subject, String id, String title})> insightsTargets() =>
-    [
-      for (final s in sampleScores.take(8))
-        (subject: InsightsSubject.items, id: 's${s.id}', title: s.title),
-      for (final l in sampleSetlists)
-        (subject: InsightsSubject.setlists, id: 'l${l.id}', title: l.name),
-    ];
+List<({LogbookSubject subject, String id, String title})> logbookTargets() => [
+  for (final s in sampleScores.take(8))
+    (subject: LogbookSubject.items, id: 's${s.id}', title: s.title),
+  for (final l in sampleSetlists)
+    (subject: LogbookSubject.setlists, id: 'l${l.id}', title: l.name),
+];
 
 List<Goal> sampleGoals() {
   final first = sampleScores.first;
   final setlist = sampleSetlists.first;
   return [
-    const Goal(target: 30, measure: InsightsMeasure.time, term: GoalTerm.day),
-    const Goal(target: 300, measure: InsightsMeasure.time, term: GoalTerm.week),
+    const Goal(target: 30, measure: LogbookMeasure.time, term: GoalTerm.day),
+    const Goal(target: 300, measure: LogbookMeasure.time, term: GoalTerm.week),
     Goal(
       target: 10,
-      measure: InsightsMeasure.views,
+      measure: LogbookMeasure.views,
       term: GoalTerm.week,
       targetId: 's${first.id}',
       targetTitle: first.title,
     ),
     Goal(
       target: 4,
-      measure: InsightsMeasure.views,
+      measure: LogbookMeasure.views,
       term: GoalTerm.month,
-      subject: InsightsSubject.setlists,
+      subject: LogbookSubject.setlists,
       targetId: 'l${setlist.id}',
       targetTitle: setlist.name,
     ),
     const Goal(
       target: 3000,
-      measure: InsightsMeasure.time,
+      measure: LogbookMeasure.time,
       term: GoalTerm.allTime,
     ),
   ];

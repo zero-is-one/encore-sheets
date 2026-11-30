@@ -4,15 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_math.dart';
-import '../insights_models.dart';
-import '../insights_sample_data.dart';
+import '../logbook_math.dart';
+import '../logbook_models.dart';
+import '../logbook_sample_data.dart';
 import 'goal_card.dart';
 import 'goal_detail.dart';
 
 /// Practice goals as a grid of progress rings. Tapping one opens it to edit
 /// it and see its results over the past ninety days; the last tile adds a
-/// goal. Changes last until Insights is closed.
+/// goal. Changes last until Logbook is closed.
 class GoalsTab extends StatefulWidget {
   const GoalsTab({required this.logs, super.key});
 
@@ -63,7 +63,7 @@ class _GoalsTabState extends State<GoalsTab> {
             _goals.add(
               const Goal(
                 target: 20,
-                measure: InsightsMeasure.time,
+                measure: LogbookMeasure.time,
                 term: GoalTerm.day,
               ),
             );

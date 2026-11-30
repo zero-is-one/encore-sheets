@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_math.dart';
-import '../insights_models.dart';
-import '../widgets/insights_parts.dart';
+import '../logbook_math.dart';
+import '../logbook_models.dart';
+import '../widgets/logbook_parts.dart';
 import 'goal_editor.dart';
 import 'goal_ring.dart';
 import 'share_progress_card.dart';
@@ -47,7 +47,7 @@ class _GoalDetailState extends State<GoalDetail> {
         ListView(
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
           children: [
-            InsightsSubHeader(
+            LogbookSubHeader(
               back: 'Goals',
               title: goal.title,
               onBack: widget.onBack,
@@ -62,7 +62,7 @@ class _GoalDetailState extends State<GoalDetail> {
               ],
             ),
             const SizedBox(height: 16),
-            InsightsPanel(
+            LogbookPanel(
               padding: const EdgeInsets.symmetric(vertical: 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

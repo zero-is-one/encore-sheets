@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../insights_models.dart';
-import '../insights_sample_data.dart';
+import '../logbook_models.dart';
+import '../logbook_sample_data.dart';
 import 'report_editor.dart';
 import 'report_view.dart';
 

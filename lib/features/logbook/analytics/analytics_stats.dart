@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../insights_models.dart';
+import '../logbook_models.dart';
 
 /// Three figures over the charted days: the total, how many days had any
 /// playing, and the average on those days.
@@ -14,14 +14,14 @@ class AnalyticsStats extends StatelessWidget {
   });
 
   final List<int> values;
-  final InsightsMeasure measure;
+  final LogbookMeasure measure;
 
   @override
   Widget build(BuildContext context) {
     final total = values.fold(0, (a, b) => a + b);
     final active = values.where((v) => v > 0).length;
     final average = active == 0 ? 0 : (total / active).round();
-    final time = measure == InsightsMeasure.time;
+    final time = measure == LogbookMeasure.time;
     return Row(
       spacing: 12,
       children: [

@@ -1,5 +1,5 @@
-import 'package:encore_sheets/features/insights/insights_math.dart';
-import 'package:encore_sheets/features/insights/insights_models.dart';
+import 'package:encore_sheets/features/logbook/logbook_math.dart';
+import 'package:encore_sheets/features/logbook/logbook_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PlayEntry _e(String id, int minutes, [int views = 1]) =>
@@ -33,7 +33,7 @@ void main() {
   test('a weekly goal has one result per week, newest last', () {
     const goal = Goal(
       target: 60,
-      measure: InsightsMeasure.time,
+      measure: LogbookMeasure.time,
       term: GoalTerm.week,
     );
     final h = goalHistory(goal, _logs);
@@ -44,7 +44,7 @@ void main() {
   test('a goal for one item counts only that item', () {
     const goal = Goal(
       target: 6,
-      measure: InsightsMeasure.views,
+      measure: LogbookMeasure.views,
       term: GoalTerm.day,
       targetId: 's2',
       targetTitle: 's2',
@@ -58,10 +58,10 @@ void main() {
   test('day entries rank most played first', () {
     final day = _logs[7];
     expect(
-      day.ranked(InsightsSubject.items, InsightsMeasure.time).first.id,
+      day.ranked(LogbookSubject.items, LogbookMeasure.time).first.id,
       's2',
     );
-    expect(day.total(InsightsSubject.items, InsightsMeasure.time), 30);
+    expect(day.total(LogbookSubject.items, LogbookMeasure.time), 30);
   });
 
   test('report rows go back from the newest period', () {
