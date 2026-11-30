@@ -1,10 +1,10 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/midi/midi_message.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import 'midi_message.dart';
 
 /// Small caps heading over a group in the MIDI pane.
 class MidiHeading extends StatelessWidget {

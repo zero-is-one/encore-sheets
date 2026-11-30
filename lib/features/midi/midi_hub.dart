@@ -1,0 +1,258 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../../core/midi/midi_backend.dart';
+import '../../core/midi/midi_message.dart';
+import '../../core/storage/app_storage.dart';
+import '../reader/settings/app_prefs.dart';
+
+part 'midi_hub_json.dart';
+
+/// A score's MIDI: [messages] sent when it opens (to the device named
+/// [output], or every connected device when null), and the [trigger] that
+/// opens it when received.
+class ScoreMidi {
+  ScoreMidi({this.output, List<MidiMessage>? messages, this.trigger})
+    : messages = messages ?? [];
+
+  String? output;
+  final List<MidiMessage> messages;
+  MidiMessage? trigger;
+
+  bool get isEmpty => messages.isEmpty && trigger == null && output == null;
+}
+
+/// MIDI for the whole app: the devices (connect, disconnect, Bluetooth
+/// scan, reconnecting remembered ones at start), messages bound to reader
+/// actions, each score's [ScoreMidi], and Learn. Incoming presses go, in
+/// order, to Learn, to a score's open trigger ([scoreRequests]), then to
+/// a bound action ([actions]). Saved in `midi.json`.
+class MidiHub extends ChangeNotifier {
+  MidiHub([MidiBackend Function()? backend])
+    : _makeBackend = backend ?? PluginMidiBackend.new;
+
+  static MidiHub shared = MidiHub();
+
+  final MidiBackend Function() _makeBackend;
+  MidiBackend? _backend;
+  final List<StreamSubscription<Object?>> _subs = [];
+
+  List<MidiDeviceInfo> devices = [];
+  bool scanning = false;
+  bool started = false;
+
+  /// Why MIDI or the last device action didn't work.
+  String? error;
+
+  final Map<ReaderAction, List<MidiMessage>> bindings = {
+    for (final a in ReaderAction.values) a: [],
+  };
+
+  /// Names of devices to reconnect when the app starts.
+  final Set<String> remembered = {};
+  final Map<int, ScoreMidi> scores = {};
+
+  Completer<MidiMessage?>? _learning;
+  Timer? _scanTimer;
+  final _actions = StreamController<ReaderAction>.broadcast();
+  final _scoreRequests = StreamController<int>.broadcast();
+
+  Stream<ReaderAction> get actions => _actions.stream;
+
+  /// Ids of scores whose open trigger was received.
+  Stream<int> get scoreRequests => _scoreRequests.stream;
+
+  bool get learning => _learning != null;
+  Iterable<MidiDeviceInfo> get connected => devices.where((d) => d.connected);
+
+  ScoreMidi of(int scoreId) => scores.putIfAbsent(scoreId, ScoreMidi.new);
+
+  /// Connects to the platform's MIDI and reconnects remembered devices.
+  Future<void> start() async {
+    if (started) return;
+    started = true;
+    try {
+      final b = _backend = _makeBackend();
+      _subs
+        ..add(b.input.listen(receive, onError: (Object _) {}))
+        ..add(b.changes.listen((_) => unawaited(refresh())));
+      await refresh();
+      for (final d in [...devices]) {
+        if (!d.connected && remembered.contains(d.name)) await connect(d);
+      }
+    } on Object {
+      _backend = null;
+      error = "MIDI isn't available on this device.";
+      notifyListeners();
+    }
+  }
+
+  Future<void> refresh() async {
+    final b = _backend;
+    if (b == null) return;
+    try {
+      devices = await b.devices();
+    } on Object {
+      devices = [];
+    }
+    notifyListeners();
+  }
+
+  Future<void> connect(MidiDeviceInfo d) async {
+    error = null;
+    try {
+      await _backend?.connect(d.id);
+      remembered.add(d.name);
+      changed();
+    } on Object {
+      error =
+          "Couldn't connect to ${d.name}. For Bluetooth, check it's in "
+          'pairing mode and Nearby devices is allowed.';
+    }
+    await refresh();
+  }
+
+  Future<void> disconnect(MidiDeviceInfo d) async {
+    _backend?.disconnect(d.id);
+    remembered.remove(d.name);
+    changed();
+    await refresh();
+  }
+
+  /// Starts (or stops) a 12-second Bluetooth MIDI scan.
+  Future<void> scan() async {
+    final b = _backend;
+    if (b == null) return;
+    if (scanning) return _stopScan();
+    error = null;
+    bool ok;
+    try {
+      ok = await b.startBluetoothScan();
+    } on Object {
+      ok = false;
+    }
+    if (!ok) {
+      error = 'Turn on Bluetooth and allow Encore Sheets to find nearby '
+          'devices.';
+      return notifyListeners();
+    }
+    scanning = true;
+    _scanTimer = Timer(const Duration(seconds: 12), _stopScan);
+    await refresh();
+  }
+
+  void _stopScan() {
+    _scanTimer?.cancel();
+    if (scanning) _backend?.stopBluetoothScan();
+    scanning = false;
+    notifyListeners();
+  }
+
+  /// Waits for the next press from any device (null if cancelled).
+  Future<MidiMessage?> learn() {
+    cancelLearn();
+    final c = _learning = Completer<MidiMessage?>();
+    notifyListeners();
+    return c.future;
+  }
+
+  void cancelLearn() {
+    final c = _learning;
+    _learning = null;
+    if (c != null && !c.isCompleted) c.complete(null);
+    notifyListeners();
+  }
+
+  /// Handles one incoming message (public for tests).
+  void receive(MidiInput input) {
+    if (!countsAsPress(input.bytes)) return;
+    final m = MidiMessage.fromBytes(input.bytes);
+    if (_learning case final c?) {
+      _learning = null;
+      c.complete(m);
+      return notifyListeners();
+    }
+    if (Restrictions.shared.locks(Restriction.connections)) return;
+    final key = triggerKey(m);
+    for (final MapEntry(key: id, value: s) in scores.entries) {
+      if (s.trigger case final t? when triggerKey(t) == key) {
+        return _scoreRequests.add(id);
+      }
+    }
+    for (final MapEntry(key: a, value: list) in bindings.entries) {
+      if (list.any((b) => triggerKey(b) == key)) return _actions.add(a);
+    }
+  }
+
+  /// Binds [m] to [action], taking it from any other action.
+  void bind(ReaderAction action, MidiMessage m) {
+    for (final list in bindings.values) {
+      list.removeWhere((b) => triggerKey(b) == triggerKey(m));
+    }
+    bindings[action]!.add(m);
+    changed();
+  }
+
+  void unbind(ReaderAction action, MidiMessage m) {
+    bindings[action]!.remove(m);
+    changed();
+  }
+
+  /// Sends score [scoreId]'s open messages. Returns how many devices got
+  /// them.
+  int scoreOpened(int scoreId) {
+    final s = scores[scoreId];
+    final b = _backend;
+    if (s == null || s.messages.isEmpty || b == null) return 0;
+    if (Restrictions.shared.locks(Restriction.connections)) return 0;
+    final targets = [
+      for (final d in connected)
+        if (s.output == null || s.output == d.name) d,
+    ];
+    for (final d in targets) {
+      for (final m in s.messages) {
+        try {
+          b.send(m.data, d.id);
+        } on Object {
+          // A device that dropped: the rest still get theirs.
+        }
+      }
+    }
+    return targets.length;
+  }
+
+  /// Saves and repaints after a change.
+  void changed() {
+    save();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _scanTimer?.cancel();
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+    unawaited(_actions.close());
+    unawaited(_scoreRequests.close());
+    super.dispose();
+  }
+}
+
+/// A press, not a release or a stream: no clock or sensing bytes, note
+/// offs, zero-value notes and controllers, aftertouch or pitch bend.
+bool countsAsPress(List<int> b) {
+  if (b.isEmpty || b[0] >= 0xF8 || b[0] < 0x80) return false;
+  final s = b[0] & 0xF0;
+  if (s == 0x80 || s == 0xA0 || s == 0xD0 || s == 0xE0) return false;
+  return !((s == 0x90 || s == 0xB0) && b.length >= 3 && b[2] == 0);
+}
+
+/// What a trigger matches on: the note or controller and channel (any
+/// velocity or non-zero value), or the exact bytes otherwise.
+String triggerKey(MidiMessage m) => switch (m.kind) {
+  MidiKind.noteOn => 'note ${m.channel} ${m.value}',
+  MidiKind.controlChange => 'cc ${m.channel} ${m.value}',
+  _ => m.hex,
+};

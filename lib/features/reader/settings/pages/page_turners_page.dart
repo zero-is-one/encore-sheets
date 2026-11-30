@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
 
@@ -13,7 +14,10 @@ import '../settings_rows.dart';
 /// pedal press (pedals send keys) and binds it; Escape cancels. Tapping a
 /// key chip removes it.
 class PageTurnersPage extends StatefulWidget {
-  const PageTurnersPage({super.key});
+  const PageTurnersPage({this.onMidi, super.key});
+
+  /// Opens Settings › MIDI.
+  final VoidCallback? onMidi;
 
   @override
   State<PageTurnersPage> createState() => _PageTurnersPageState();
@@ -53,27 +57,28 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
       focusNode: _focus,
       onKeyEvent: _onKey,
       child: ListenableBuilder(
-        listenable: _bindings,
+        listenable: Listenable.merge([_bindings, MidiHub.shared]),
         builder: (context, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SettingsGroup(
+            SettingsGroup(
               title: 'DEVICES',
               rows: [
-                SettingsRow(
+                const SettingsRow(
                   icon: TablerIcons.bluetooth,
-                  label: 'AirTurn Duo · Bluetooth',
-                  value: 'Connected',
-                ),
-                SettingsRow(
-                  icon: TablerIcons.hand_click,
-                  label: 'Turn Touch',
-                  value: 'Not found',
+                  label: 'Keyboard pedals (AirTurn, PageFlip…)',
+                  value: 'Pair in system Bluetooth',
                 ),
                 SettingsRow(
                   icon: TablerIcons.plug_connected,
                   label: 'MIDI devices',
-                  value: 'None connected',
+                  value: switch (MidiHub.shared.connected.length) {
+                    0 => 'None connected',
+                    1 => MidiHub.shared.connected.first.name,
+                    final n => '$n connected',
+                  },
+                  opens: widget.onMidi != null,
+                  onTap: widget.onMidi,
                 ),
               ],
             ),

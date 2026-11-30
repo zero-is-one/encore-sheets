@@ -11,9 +11,9 @@ enum MidiKind {
   final String label;
 }
 
-/// One MIDI message (sample data: nothing is sent yet). [value] is the
-/// program, controller or note; [extra] the controller value, bank or
-/// velocity. A custom message is just its [bytes].
+/// One MIDI message. [value] is the program, controller or note; [extra]
+/// the controller value, bank or velocity. A custom message is just its
+/// [bytes].
 class MidiMessage {
   const MidiMessage(
     this.kind, {
@@ -46,6 +46,46 @@ class MidiMessage {
     ),
   };
 
+  /// The message [data] spells, as the kind it reads as (anything else is
+  /// custom).
+  factory MidiMessage.fromBytes(List<int> data) {
+    if (data.isEmpty) return const MidiMessage(MidiKind.customHex);
+    final channel = (data[0] & 0x0F) + 1;
+    int at(int i) => i < data.length ? data[i] & 0x7F : 0;
+    return switch ((data[0] & 0xF0, data.length)) {
+      (0xC0, 2) => MidiMessage(
+        MidiKind.programChange,
+        channel: channel,
+        value: at(1),
+      ),
+      (0xB0, 3) => MidiMessage(
+        MidiKind.controlChange,
+        channel: channel,
+        value: at(1),
+        extra: at(2),
+      ),
+      (0xB0, 5) when at(1) == 0 && data[3] & 0xF0 == 0xC0 => MidiMessage(
+        MidiKind.bankProgram,
+        channel: channel,
+        value: at(4),
+        extra: at(2),
+      ),
+      (0x90, 3) => MidiMessage(
+        MidiKind.noteOn,
+        channel: channel,
+        value: at(1),
+        extra: at(2),
+      ),
+      _ => MidiMessage(MidiKind.customHex, bytes: List.unmodifiable(data)),
+    };
+  }
+
+  factory MidiMessage.fromJson(Map<String, Object?> j) => MidiMessage.fromBytes([
+    for (final b in (j['bytes'] as List?) ?? const []) (b as num).toInt(),
+  ]);
+
+  Map<String, Object?> toJson() => {'bytes': data};
+
   final MidiKind kind;
 
   /// 1-based channel.
@@ -71,6 +111,18 @@ class MidiMessage {
     };
   }
 
+  /// Short name for an incoming trigger: "Note C4 · ch 1", "CC 64 · ch 1",
+  /// "Program 5 · ch 1", or the hex.
+  String get triggerLabel {
+    final ch = 'ch $channel';
+    return switch (kind) {
+      MidiKind.programChange => 'Program $value · $ch',
+      MidiKind.controlChange => 'CC $value · $ch',
+      MidiKind.noteOn => 'Note ${_notes[value % 12]}${value ~/ 12 - 1} · $ch',
+      _ => hex,
+    };
+  }
+
   /// The raw bytes.
   List<int> get data {
     final c = (channel - 1) & 0x0F;
@@ -82,6 +134,12 @@ class MidiMessage {
       MidiKind.customHex => bytes,
     };
   }
+
+  @override
+  bool operator ==(Object other) => other is MidiMessage && other.hex == hex;
+
+  @override
+  int get hashCode => hex.hashCode;
 
   /// "C0 05".
   String get hex => data

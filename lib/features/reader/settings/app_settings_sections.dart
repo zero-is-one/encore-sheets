@@ -3,7 +3,9 @@ part of 'app_settings_card.dart';
 /// The Settings card's sections and their rows.
 extension _Sections on _AppSettingsCardState {
   List<SettingsSection> _sections() {
-    const turners = PageTurnersPage();
+    final turners = PageTurnersPage(
+      onMidi: () => _push('MIDI', const MidiPage()),
+    );
     final g = _g;
     return [
       SettingsSection(

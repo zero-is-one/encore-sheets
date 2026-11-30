@@ -80,6 +80,22 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.autoscroll => _toggleScroll(),
   };
 
+  /// A MIDI message set to open score [id] arrived (Score details › MIDI).
+  void _openFromMidi(int id) {
+    if (id == widget.score.id || !mounted) return;
+    final score = Library.shared.tryById(id);
+    if (score == null) return;
+    final l = widget.setlist;
+    final inSetlist = l != null && l.scoreIds.contains(id);
+    replaceReader(
+      context,
+      score,
+      setlist: inSetlist ? l : null,
+      continuing: inSetlist,
+      perform: _opts.performing,
+    );
+  }
+
   void _onCorner(CornerAction a) => switch (a) {
     CornerAction.scores => _update(() {
       _controls = true;

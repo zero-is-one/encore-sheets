@@ -3,30 +3,22 @@ import 'dart:async';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/midi/midi_message.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../midi/midi_hub.dart';
 import 'details_midi_parts.dart';
-import 'midi_message.dart';
+import 'details_midi_trigger.dart';
 
-/// MIDI pane of the score details: the output device, the messages sent
-/// when the score opens (added from presets or saved presets), and the
-/// message that opens this score when received (learned from the device).
-/// Kept in memory only; learning is simulated and nothing is sent.
+/// MIDI pane of the score details: where the messages go (every connected
+/// device, or one), the messages sent each time the score opens (added
+/// from presets or saved presets), and the message that opens this score
+/// when received (learned from a device). Saved in [MidiHub].
 class DetailsMidi extends StatefulWidget {
-  const DetailsMidi({
-    this.learnDelay = const Duration(milliseconds: 1500),
-    super.key,
-  });
+  const DetailsMidi({required this.scoreId, super.key});
 
-  /// How long "Learn" waits before the simulated message arrives.
-  final Duration learnDelay;
-
-  static const devices = [
-    'Roland FP-30X (Bluetooth)',
-    'Network session',
-    'None',
-  ];
+  final int scoreId;
 
   /// Saved presets: name and the message each applies.
   static const savedPresets = [
@@ -35,52 +27,50 @@ class DetailsMidi extends StatefulWidget {
     ('Organ', MidiMessage(MidiKind.programChange, value: 19)),
   ];
 
-  /// The simulated message "Learn" hears.
-  static const learnedSample = MidiMessage(MidiKind.programChange, value: 12);
-
   @override
   State<DetailsMidi> createState() => _DetailsMidiState();
 }
 
 class _DetailsMidiState extends State<DetailsMidi> {
-  String _device = DetailsMidi.devices.first;
-  final List<MidiMessage> _messages = [
-    MidiMessage.preset(MidiKind.programChange),
-  ];
+  final _hub = MidiHub.shared;
+  late final _midi = _hub.of(widget.scoreId);
   bool _adding = false;
-  MidiMessage? _trigger;
-  Timer? _learning;
 
-  void _add(MidiMessage m) => setState(() {
-    _messages.add(m);
-    _adding = false;
-  });
+  /// This pane started the hub's Learn.
+  bool _learning = false;
 
-  void _learn() {
-    if (_learning != null) {
-      _learning!.cancel();
-      setState(() => _learning = null);
-      return;
-    }
-    setState(() {
-      _learning = Timer(widget.learnDelay, () {
-        setState(() {
-          _learning = null;
-          _trigger = DetailsMidi.learnedSample;
-        });
-      });
-    });
+  void _edit(VoidCallback change) {
+    change();
+    _hub.changed();
+  }
+
+  Future<void> _learn() async {
+    if (_learning) return _hub.cancelLearn();
+    setState(() => _learning = true);
+    final m = await _hub.learn();
+    if (!mounted) return;
+    setState(() => _learning = false);
+    if (m != null) _edit(() => _midi.trigger = m);
   }
 
   @override
   void dispose() {
-    _learning?.cancel();
+    if (_learning) _hub.cancelLearn();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final learning = _learning != null;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _hub,
+    builder: (context, _) => _content(),
+  );
+
+  Widget _content() {
+    final names = {
+      for (final d in _hub.connected) d.name,
+      ?_midi.output,
+    };
+    final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.4));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -89,32 +79,39 @@ class _DetailsMidiState extends State<DetailsMidi> {
           spacing: 6,
           runSpacing: 6,
           children: [
-            for (final d in DetailsMidi.devices)
+            MidiChip(
+              icon: TablerIcons.plug_connected,
+              label: 'All connected',
+              on: _midi.output == null,
+              onTap: () => _edit(() => _midi.output = null),
+            ),
+            for (final n in names)
               MidiChip(
-                icon: switch (d) {
-                  'None' => TablerIcons.plug_x,
-                  'Network session' => TablerIcons.wifi,
-                  _ => TablerIcons.bluetooth,
-                },
-                label: d,
-                on: d == _device,
-                onTap: () => setState(() => _device = d),
+                icon: TablerIcons.piano,
+                label: n,
+                on: _midi.output == n,
+                onTap: () => _edit(() => _midi.output = n),
               ),
           ],
         ),
-        const MidiHeading('When this score opens, send'),
-        if (_messages.isEmpty)
+        if (_hub.connected.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(
-              'Nothing yet',
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.4)),
+              'No MIDI device connected. Connect one in Settings › MIDI.',
+              style: muted,
             ),
           ),
-        for (final (i, m) in _messages.indexed)
+        const MidiHeading('Each time this score opens, send'),
+        if (_midi.messages.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Text('Nothing yet', style: muted),
+          ),
+        for (final (i, m) in _midi.messages.indexed)
           MidiMessageRow(
             message: m,
-            onRemove: () => setState(() => _messages.removeAt(i)),
+            onRemove: () => _edit(() => _midi.messages.removeAt(i)),
           ),
         const SizedBox(height: 10),
         Row(
@@ -142,7 +139,10 @@ class _DetailsMidiState extends State<DetailsMidi> {
                   MidiChip(
                     label: k.label,
                     detail: MidiMessage.preset(k).hex,
-                    onTap: () => _add(MidiMessage.preset(k)),
+                    onTap: () {
+                      setState(() => _adding = false);
+                      _edit(() => _midi.messages.add(MidiMessage.preset(k)));
+                    },
                   ),
               ],
             ),
@@ -156,9 +156,9 @@ class _DetailsMidiState extends State<DetailsMidi> {
               MidiChip(
                 icon: TablerIcons.bookmark,
                 label: name,
-                on: _messages.length == 1 && _messages.first.hex == m.hex,
-                onTap: () => setState(
-                  () => _messages
+                on: _midi.messages.length == 1 && _midi.messages.first == m,
+                onTap: () => _edit(
+                  () => _midi.messages
                     ..clear()
                     ..add(m),
                 ),
@@ -166,67 +166,11 @@ class _DetailsMidiState extends State<DetailsMidi> {
           ],
         ),
         const MidiHeading('Open this score when received'),
-        Row(
-          children: [
-            SizedBox(
-              width: 22,
-              child: AppIcon(
-                TablerIcons.antenna,
-                size: 13,
-                color: learning ? EncoreColors.amber : EncoreColors.white(0.55),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    learning
-                        ? 'Waiting for a MIDI message…'
-                        : _trigger?.label ?? 'Not set',
-                    style: EncoreText.sans(
-                      size: 13.5,
-                      color: learning
-                          ? EncoreColors.amber
-                          : _trigger == null
-                          ? EncoreColors.white(0.4)
-                          : Colors.white,
-                    ),
-                  ),
-                  if (!learning && _trigger != null)
-                    Text(
-                      _trigger!.hex,
-                      style: EncoreText.sans(
-                        size: 11.5,
-                        color: EncoreColors.white(0.45),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (_trigger != null && !learning)
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: RoundIconButton(
-                  icon: TablerIcons.x,
-                  size: 30,
-                  iconSize: 11,
-                  background: EncoreColors.white(0.07),
-                  onTap: () => setState(() => _trigger = null),
-                ),
-              ),
-            SoftButton(
-              icon: learning ? TablerIcons.x : TablerIcons.ear,
-              label: learning ? 'Cancel' : 'Learn',
-              height: 34,
-              radius: 17,
-              fontSize: 12.5,
-              horizontal: 14,
-              active: learning,
-              onTap: _learn,
-            ),
-          ],
+        MidiTriggerRow(
+          trigger: _midi.trigger,
+          learning: _learning,
+          onLearn: () => unawaited(_learn()),
+          onClear: () => _edit(() => _midi.trigger = null),
         ),
       ],
     );

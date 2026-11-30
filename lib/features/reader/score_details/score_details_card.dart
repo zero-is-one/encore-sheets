@@ -161,7 +161,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                   'Link a recording or backing track to play along with '
                   'this score.',
             ),
-            DetailsSection.midi => const DetailsMidi(),
+            DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
           },
         ),
       ),

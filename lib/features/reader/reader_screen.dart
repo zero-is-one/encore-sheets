@@ -16,6 +16,7 @@ import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_session.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/practice_log.dart';
+import '../midi/midi_hub.dart';
 import '../pages/page_editor_screen.dart';
 import '../present/present_card.dart';
 import '../present/presenter.dart';
@@ -113,6 +114,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   late final _practice = PracticeTools(scoreId: widget.score.id);
   ReaderPop? _pop;
   Timer? _autoHide;
+  List<StreamSubscription<Object?>> _midiSubs = const [];
 
   /// Markup started by the stylus touching the page; it ends a moment
   /// after the stylus lifts (Settings › Stylus).
@@ -159,8 +161,15 @@ class _ReaderScreenState extends State<ReaderScreen>
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     // A linked track with page cues turns the pages as it plays.
     _practice.track.onCue = (page) => _goTo(page - 1);
+    // MIDI: bound messages run reader actions; a score's trigger opens it.
+    _midiSubs = [
+      MidiHub.shared.actions.listen(_onAction),
+      MidiHub.shared.scoreRequests.listen(_openFromMidi),
+    ];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // Patch changes and the like, on every open (setlist moves too).
+      MidiHub.shared.scoreOpened(widget.score.id);
       final library = Library.shared..opened(widget.score.id);
       if (widget.setlist case final l?) {
         library.play(l.id, setlistIndex(l, widget.score) + 1);
@@ -197,6 +206,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     Presenter.shared.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    for (final s in _midiSubs) {
+      unawaited(s.cancel());
+    }
     _autoHide?.cancel();
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();
