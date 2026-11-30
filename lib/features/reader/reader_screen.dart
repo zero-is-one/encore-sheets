@@ -62,6 +62,7 @@ import 'widgets/support_card.dart';
 
 part 'reader_actions.dart';
 part 'reader_autoscroll.dart';
+part 'reader_body.dart';
 part 'reader_cards.dart';
 part 'reader_chrome.dart';
 part 'reader_display.dart';
@@ -260,119 +261,6 @@ class _ReaderScreenState extends State<ReaderScreen>
                 child: CircularProgressIndicator(color: EncoreColors.amber),
               )
             : _body(document),
-      ),
-    );
-  }
-
-  Widget _body(PdfDocument document) {
-    final count = document.pages.length;
-    _publishPage();
-    // After a page edit the score may be shorter.
-    if (_page >= count) _page = (count - 1).clamp(0, count);
-    if (_finding && !_textRead) {
-      _textRead = true;
-      unawaited(
-        ScoreTextIndex.read(document).then((t) {
-          if (mounted) setState(() => _text = t);
-        }),
-      );
-    }
-    // Reflow: find the systems on pages that have none yet.
-    if (_opts.reflow && !identical(_zonesFor, document)) {
-      _zonesFor = document;
-      unawaited(_marks.detectZones(document));
-    }
-    final safe = MediaQuery.paddingOf(context);
-    final listOpen = switch (_pop) {
-      ReaderPop.scores || ReaderPop.setlists || ReaderPop.tools => true,
-      _ => false,
-    };
-    final editing = _editButtons || _crop != null;
-    return CallbackShortcuts(
-      bindings: readerShortcuts(
-        onAction: _onAction,
-        pageTurns: !listOpen && !_cardOpen && !_finding,
-        onFind: () => setState(() => _finding = true),
-        onEscape: _escape,
-      ),
-      child: Focus(
-        autofocus: true,
-        child: Stack(
-          // Fill the body whatever the children are: the Scaffold gives
-          // loose constraints, so one zero-size non-positioned child
-          // would otherwise collapse the whole reader.
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              child: ScoreView(
-                key: _view,
-                document: document,
-                page: _page,
-                direction: _direction,
-                twoUp: _twoUp,
-                scrollMode: _scrollMode,
-                paper: _opts.paper,
-                prefs: _prefs,
-                enabled: !_annotating && !_display && !_cardOpen && !editing,
-                performing: _opts.performing,
-                controlsHidden: !_controls,
-                pageOverlay: (i) => _pageOverlay(i, document),
-                onTurn: (dir) => _turn(dir, count),
-                onPastEnd: _turnPastEnd,
-                onPageChanged: (p) => setState(() => _page = p),
-                onToggleControls: () => setState(() {
-                  if (_pop != null) {
-                    _pop = null;
-                  } else if (_transport) {
-                    _transport = false;
-                  } else {
-                    _controls = !_controls;
-                  }
-                }),
-                onDisplayOptions: () => setState(() => _display = true),
-                onAnnotate: _startAnnotating,
-                onStylusMarkup: () => _byStylus = true,
-                // The page being cropped shows whole, under the handles.
-                pageCrop: (i) => _crop != null && i == _page
-                    ? (rect: null, angle: _crop!.angle)
-                    : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
-                onCorner: _onCorner,
-                reflow: _opts.reflow
-                    ? [
-                        for (var p = 0; p < count; p++)
-                          for (final r in _marks.zonesOf(p)) (page: p, rect: r),
-                      ]
-                    : null,
-                onLockedTaps: () =>
-                    _showToast('Hold two fingers on the page to unlock'),
-                onUnlock: () {
-                  setState(() {
-                    _opts.performing = false;
-                    _controls = true;
-                  });
-                  _showToast('Performance mode off');
-                },
-              ),
-            ),
-            Positioned.fill(
-              child: VisiblePulse(metronome: _practice.metronome),
-            ),
-            if (_annotating) ...[
-              const Positioned.fill(child: AnnotationFrame()),
-              Positioned.fill(
-                child: AnnotationToolbarLayer(
-                  page: _page + 1,
-                  session: _annotation,
-                  topInset: 8 + safe.top,
-                  onDone: () => setState(() => _annotating = false),
-                ),
-              ),
-            ],
-            ..._chrome(document, count),
-            if (_display) _displayCard(),
-            ..._cards(count),
-          ],
-        ),
       ),
     );
   }

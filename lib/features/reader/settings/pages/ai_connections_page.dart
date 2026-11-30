@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
@@ -13,7 +14,8 @@ import 'settings_controls.dart';
 /// Settings › More › Advanced options › AI connections: connect a
 /// self-hosted MCP server so an assistant can propose setlists. Server
 /// address, a one-time connection code, connected assistants with
-/// Revoke, and Sync now. UI only: nothing connects.
+/// Revoke, and Sync now (which checks the server answers; the assistant
+/// protocol isn't built yet).
 class AiConnectionsPage extends StatefulWidget {
   const AiConnectionsPage({super.key});
 
@@ -24,22 +26,31 @@ class AiConnectionsPage extends StatefulWidget {
 class _AiConnectionsPageState extends State<AiConnectionsPage> {
   final _ai = AiConnections.shared;
   late final _server = TextEditingController(text: _ai.server);
-  Timer? _sync;
 
   @override
   void dispose() {
     _server.dispose();
-    _sync?.cancel();
     super.dispose();
   }
 
-  void _syncNow() {
+  /// Checks the server answers. What an assistant then reads and proposes
+  /// isn't defined yet (see reference/functional-notes.md).
+  Future<void> _syncNow() async {
     _ai.update(() => _ai.syncing = true);
-    _sync = Timer(const Duration(milliseconds: 1500), () {
-      _ai.update(() {
-        _ai.syncing = false;
-        _ai.lastSync = 'Just now';
-      });
+    String result;
+    try {
+      final uri = Uri.parse(_server.text.trim());
+      final r = await http.get(uri).timeout(const Duration(seconds: 8));
+      result = r.statusCode < 500
+          ? 'Reached the server just now'
+          : 'Server error ${r.statusCode}';
+    } on Object {
+      result = "Couldn't reach the server";
+    }
+    if (!mounted) return;
+    _ai.update(() {
+      _ai.syncing = false;
+      _ai.lastSync = result;
     });
   }
 
