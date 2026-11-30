@@ -220,6 +220,10 @@ class _ReaderScreenState extends State<ReaderScreen>
       child: Focus(
         autofocus: true,
         child: Stack(
+          // Fill the body whatever the children are: the Scaffold gives
+          // loose constraints, so one zero-size non-positioned child
+          // would otherwise collapse the whole reader.
+          fit: StackFit.expand,
           children: [
             Positioned.fill(
               child: ColorFiltered(

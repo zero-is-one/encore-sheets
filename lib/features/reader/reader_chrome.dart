@@ -63,8 +63,7 @@ extension _Chrome on _ReaderScreenState {
           ),
         ),
       ),
-      // Built only while open, sized to itself: a hidden full-height layer
-      // under the frosted panels can blank the frame on Impeller.
+      // Built only while open, sized to itself in the corner.
       if (showSeek && _transport && !_opts.performing)
         Positioned(
           right: 12,
@@ -140,21 +139,23 @@ extension _Chrome on _ReaderScreenState {
           ),
         ),
       if (_annotating)
-        ListenableBuilder(
-          listenable: _annotation,
-          builder: (context, _) => _annotation.linkStart == null
-              ? const SizedBox.shrink()
-              : Positioned(
-                  bottom: 16 + safe.bottom,
-                  left: 0,
-                  right: 0,
-                  child: Center(
+        // Always Positioned: a bare zero-size child would shrink the
+        // reader's Stack to nothing and blank the screen.
+        Positioned(
+          bottom: 16 + safe.bottom,
+          left: 0,
+          right: 0,
+          child: ListenableBuilder(
+            listenable: _annotation,
+            builder: (context, _) => _annotation.linkStart == null
+                ? const SizedBox.shrink()
+                : Center(
                     child: PagerPill(
                       label: 'p. ${_page + 1} / $count',
                       onStep: (d) => _view.currentState?.step(d),
                     ),
                   ),
-                ),
+          ),
         ),
       if (_editButtons)
         Positioned(
