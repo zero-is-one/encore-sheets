@@ -5,6 +5,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/net/lan_beacon.dart';
+
 /// What the leader shares: the score it's on (title and id) and the
 /// 0-based page.
 typedef EnsembleState = ({String title, int scoreId, int page});
@@ -44,7 +46,7 @@ class Ensemble extends ChangeNotifier {
   ValueChanged<EnsembleState>? onLeaderMoved;
 
   ServerSocket? _server;
-  RawDatagramSocket? _udp;
+  LanBeacon? _beacon;
   final List<Socket> _followers = [];
   Socket? _leader;
 
@@ -77,23 +79,12 @@ class Ensemble extends ChangeNotifier {
     final c = _newCode();
     _server = await ServerSocket.bind(InternetAddress.anyIPv4, 0);
     _server!.listen(_accept);
-    _udp = await RawDatagramSocket.bind(
-      InternetAddress.anyIPv4,
-      discoveryPort,
-      reuseAddress: true,
+    _beacon = await LanBeacon.answer(
+      port: discoveryPort,
+      prefix: 'ENCORE',
+      code: c,
+      payload: '${_server!.port}',
     );
-    _udp!.listen((e) {
-      if (e != RawSocketEvent.read) return;
-      final d = _udp?.receive();
-      if (d == null) return;
-      if (utf8.decode(d.data, allowMalformed: true) == 'ENCORE?$c') {
-        _udp?.send(
-          utf8.encode('ENCORE!$c:${_server!.port}'),
-          d.address,
-          d.port,
-        );
-      }
-    });
     code = c;
     role = EnsembleRole.lead;
     notifyListeners();
@@ -132,32 +123,14 @@ class Ensemble extends ChangeNotifier {
   Future<bool> join(String joinCode) async {
     await leave();
     final c = joinCode.toUpperCase();
-    final udp = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0)
-      ..broadcastEnabled = true;
-    final found = Completer<(InternetAddress, int)?>();
-    udp.listen((e) {
-      if (e != RawSocketEvent.read) return;
-      final d = udp.receive();
-      if (d == null) return;
-      final msg = utf8.decode(d.data, allowMalformed: true);
-      if (msg.startsWith('ENCORE!$c:') && !found.isCompleted) {
-        found.complete((d.address, int.parse(msg.split(':').last)));
-      }
-    });
-    for (var i = 0; i < 10 && !found.isCompleted; i++) {
-      udp.send(
-        utf8.encode('ENCORE?$c'),
-        InternetAddress('255.255.255.255'),
-        discoveryPort,
-      );
-      await Future.any([
-        found.future,
-        Future<void>.delayed(const Duration(milliseconds: 500)),
-      ]);
-    }
-    udp.close();
-    if (!found.isCompleted) return false;
-    final (address, port) = (await found.future)!;
+    final found = await LanBeacon.find(
+      port: discoveryPort,
+      prefix: 'ENCORE',
+      code: c,
+    );
+    final port = int.tryParse(found?.$2 ?? '');
+    if (found == null || port == null) return false;
+    final address = found.$1;
     // Kept as _leader, and destroyed by leave().
     // ignore: close_sinks
     final s = await Socket.connect(
@@ -236,8 +209,8 @@ class Ensemble extends ChangeNotifier {
     _followers.clear();
     await _server?.close();
     _server = null;
-    _udp?.close();
-    _udp = null;
+    _beacon?.close();
+    _beacon = null;
     _leader?.destroy();
     _leader = null;
     role = EnsembleRole.none;

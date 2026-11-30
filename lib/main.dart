@@ -9,6 +9,7 @@ import 'core/storage/app_storage.dart';
 import 'core/storage/backup.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/reader/settings/prefs_store.dart';
+import 'features/sync/sync_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +17,8 @@ Future<void> main() async {
   await AppStorage.init();
   await Library.load();
   PrefsStore.load();
+  // Moves a WebDAV password left in sync.json into secure storage.
+  unawaited(SyncSettings.shared.ready);
   // MIDI devices: reconnects the ones used last time.
   MidiHub.shared.load();
   unawaited(MidiHub.shared.start());
