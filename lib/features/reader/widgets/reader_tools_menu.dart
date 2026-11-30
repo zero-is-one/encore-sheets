@@ -29,40 +29,47 @@ class ReaderToolsMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     // Items without an action aren't built yet.
     final sections = <(String, List<(FaIconData, String, VoidCallback?)>)>[
-      ('EDIT THIS SCORE', [
-        (FontAwesomeIcons.penNib, 'Annotate', onAnnotate),
-        (FontAwesomeIcons.sliders, 'Display', onDisplay),
-        (FontAwesomeIcons.link, 'Links', null),
-        (FontAwesomeIcons.handPointer, 'Buttons', null),
-        (FontAwesomeIcons.layerGroup, 'Rearrange', null),
-        (FontAwesomeIcons.cropSimple, 'Crop', null),
-        (FontAwesomeIcons.arrowUpFromBracket, 'Share', null),
-      ]),
-      ('ADD SCORES', [
-        (FontAwesomeIcons.store, 'Store', null),
-        (FontAwesomeIcons.cloud, 'Services', null),
-        (FontAwesomeIcons.camera, 'Scan', null),
-        (FontAwesomeIcons.fileLines, 'Templates', null),
-      ]),
-      ('MORE', [
-        (FontAwesomeIcons.keyboard, 'Piano', null),
-        (FontAwesomeIcons.microphone, 'Record', null),
-        (FontAwesomeIcons.circlePlay, 'Cue', null),
-        (FontAwesomeIcons.gaugeHigh, 'Dashboard', null),
-        (FontAwesomeIcons.arrowsRotate, 'Sync', null),
-        (FontAwesomeIcons.clockRotateLeft, 'Backup', null),
-        (FontAwesomeIcons.circleQuestion, 'Support', null),
-        (FontAwesomeIcons.gear, 'Settings', onSettings),
-      ]),
+      (
+        'EDIT THIS SCORE',
+        [
+          (FontAwesomeIcons.penNib, 'Annotate', onAnnotate),
+          (FontAwesomeIcons.sliders, 'Display', onDisplay),
+          (FontAwesomeIcons.link, 'Links', null),
+          (FontAwesomeIcons.handPointer, 'Buttons', null),
+          (FontAwesomeIcons.layerGroup, 'Rearrange', null),
+          (FontAwesomeIcons.cropSimple, 'Crop', null),
+          (FontAwesomeIcons.arrowUpFromBracket, 'Share', null),
+        ],
+      ),
+      (
+        'ADD SCORES',
+        [
+          (FontAwesomeIcons.store, 'Store', null),
+          (FontAwesomeIcons.cloud, 'Services', null),
+          (FontAwesomeIcons.camera, 'Scan', null),
+          (FontAwesomeIcons.fileLines, 'Templates', null),
+        ],
+      ),
+      (
+        'MORE',
+        [
+          (FontAwesomeIcons.keyboard, 'Piano', null),
+          (FontAwesomeIcons.microphone, 'Record', null),
+          (FontAwesomeIcons.circlePlay, 'Cue', null),
+          (FontAwesomeIcons.gaugeHigh, 'Dashboard', null),
+          (FontAwesomeIcons.arrowsRotate, 'Sync', null),
+          (FontAwesomeIcons.clockRotateLeft, 'Backup', null),
+          (FontAwesomeIcons.circleQuestion, 'Support', null),
+          (FontAwesomeIcons.gear, 'Settings', onSettings),
+        ],
+      ),
     ];
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 1, end: 0),
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      builder: (_, t, child) => FractionalTranslation(
-        translation: Offset(t, 0),
-        child: child,
-      ),
+      builder: (_, t, child) =>
+          FractionalTranslation(translation: Offset(t, 0), child: child),
       child: Container(
         width: width,
         decoration: BoxDecoration(

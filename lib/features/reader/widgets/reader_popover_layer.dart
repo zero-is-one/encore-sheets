@@ -5,6 +5,7 @@ import '../reader_models.dart';
 import 'audio_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
+import 'score_info_popover.dart';
 import 'scores_popover.dart';
 import 'setlist_popover.dart';
 import 'setlists_popover.dart';
@@ -34,20 +35,21 @@ List<Widget> readerPopoverLayer({
       left: 56,
       right: 0,
       top: top,
-      child: SetlistsPopover(
-        setlist: setlist,
-        top: top,
-        onDismiss: onDismiss,
-      ),
+      child: SetlistsPopover(setlist: setlist, top: top, onDismiss: onDismiss),
     ),
-    // Under the left-aligned title: two 40px buttons (4px gap) from 12,
-    // then the 17px divider.
+    // Setlist and info open under the left-aligned title: two 40px buttons
+    // (4px gap) from 12, then the 17px divider.
     ReaderPop.setlist => Positioned(
       left: 113,
       top: top,
       child: setlist == null
           ? const SizedBox.shrink()
           : SetlistPopover(setlist: setlist, current: score),
+    ),
+    ReaderPop.info => Positioned(
+      left: 113,
+      top: top,
+      child: ScoreInfoPopover(score: score, onDismiss: onDismiss),
     ),
     ReaderPop.bookmarks => Positioned(
       right: 96,

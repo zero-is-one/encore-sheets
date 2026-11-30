@@ -134,15 +134,15 @@ class ReaderTopBar extends StatelessWidget {
   }
 
   /// Title over "composer · setlist" (or "composer · N pages"). In a
-  /// setlist it opens the setlist popover, like the stepper's middle.
+  /// setlist it opens the setlist popover, like the stepper's middle;
+  /// otherwise the score info popover.
   Widget _title() {
     final l = setlist;
+    final pop = l == null ? ReaderPop.info : ReaderPop.setlist;
     return Tap(
-      onTap: l == null ? null : () => onPop(ReaderPop.setlist),
+      onTap: () => onPop(pop),
       radius: 8,
-      color: openPop == ReaderPop.setlist
-          ? EncoreColors.white(0.06)
-          : Colors.transparent,
+      color: openPop == pop ? EncoreColors.white(0.06) : Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Column(

@@ -151,10 +151,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     }
     return [
       Positioned.fill(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: close,
-        ),
+        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: close),
       ),
       placed,
     ];
