@@ -4,23 +4,24 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../library/library_view.dart';
 import '../../library/widgets/scores_header.dart';
 import '../../library/widgets/setlist_list_row.dart';
-import '../reader_screen.dart';
+import '../open_reader.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 
 /// All setlists, laid out like the Scores popover (list or compact), under
-/// the toolbar's setlists button. Opening a setlist opens its current score
-/// (the first one, unless it is the setlist being played).
+/// the toolbar's setlists button. Opening a setlist reads from it, starting
+/// at its current score (the first one, unless it is the setlist being
+/// played).
 class SetlistsPopover extends StatefulWidget {
   const SetlistsPopover({
-    required this.current,
+    required this.setlist,
     required this.top,
     required this.onDismiss,
     super.key,
   });
 
-  /// The score open in the reader.
-  final Score current;
+  /// The setlist the reader is reading from, if any.
+  final Setlist? setlist;
 
   /// Distance from the top of the screen to the popover.
   final double top;
@@ -46,14 +47,12 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
   void _open(Setlist l) {
     final scores = l.scores;
     if (scores.isEmpty) return;
-    final s = scores[l.active ? l.position - 1 : 0];
-    if (s.id == widget.current.id) {
+    // Already reading this setlist: stay on the current score.
+    if (widget.setlist?.id == l.id) {
       widget.onDismiss();
       return;
     }
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => ReaderScreen(score: s)),
-    );
+    replaceReader(context, scores[l.active ? l.position - 1 : 0], setlist: l);
   }
 
   @override

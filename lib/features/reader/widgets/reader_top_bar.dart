@@ -7,6 +7,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../open_reader.dart';
 import '../reader_models.dart';
 
 /// Reader toolbar: scores and setlists (each with search and create), then
@@ -15,6 +16,7 @@ import '../reader_models.dart';
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
+    required this.setlist,
     required this.openPop,
     required this.onPop,
     required this.onAnnotate,
@@ -22,13 +24,16 @@ class ReaderTopBar extends StatelessWidget {
   });
 
   final Score score;
+
+  /// The setlist the score was opened from; without one the subtitle shows
+  /// the page count instead of the setlist position.
+  final Setlist? setlist;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
   final VoidCallback onAnnotate;
 
   @override
   Widget build(BuildContext context) {
-    final setlist = sampleSetlists.first;
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -74,7 +79,10 @@ class ReaderTopBar extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Tap(
-                          onTap: () => onPop(ReaderPop.setlist),
+                          // The title opens the setlist, when there is one.
+                          onTap: setlist == null
+                              ? null
+                              : () => onPop(ReaderPop.setlist),
                           radius: 8,
                           color: openPop == ReaderPop.setlist
                               ? EncoreColors.white(0.06)
@@ -102,16 +110,19 @@ class ReaderTopBar extends StatelessWidget {
                                   TextSpan(
                                     children: [
                                       TextSpan(text: '${score.composer} · '),
-                                      const TextSpan(
-                                        text: 'Spring Recital',
-                                        style: TextStyle(
-                                          color: EncoreColors.amber,
+                                      if (setlist case final l?) ...[
+                                        TextSpan(
+                                          text: l.name,
+                                          style: const TextStyle(
+                                            color: EncoreColors.amber,
+                                          ),
                                         ),
-                                      ),
-                                      TextSpan(
-                                        text:
-                                            ' · ${setlist.position} of ${setlist.scoreIds.length}',
-                                      ),
+                                        TextSpan(
+                                          text:
+                                              ' · ${setlistIndex(l, score) + 1} of ${l.scoreIds.length}',
+                                        ),
+                                      ] else
+                                        TextSpan(text: '${score.pages} pages'),
                                     ],
                                   ),
                                   maxLines: 1,

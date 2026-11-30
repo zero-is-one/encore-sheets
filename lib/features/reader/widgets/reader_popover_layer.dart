@@ -14,6 +14,7 @@ import 'setlists_popover.dart';
 List<Widget> readerPopoverLayer({
   required ReaderPop pop,
   required Score score,
+  required Setlist? setlist,
   required double top,
   required VoidCallback onDismiss,
   required ValueChanged<int> onGoTo,
@@ -33,14 +34,20 @@ List<Widget> readerPopoverLayer({
       left: 56,
       right: 0,
       top: top,
-      child: SetlistsPopover(current: score, top: top, onDismiss: onDismiss),
+      child: SetlistsPopover(
+        setlist: setlist,
+        top: top,
+        onDismiss: onDismiss,
+      ),
     ),
     // Under the left-aligned title: two 40px buttons (4px gap) from 12,
     // then the 17px divider.
     ReaderPop.setlist => Positioned(
       left: 113,
       top: top,
-      child: const SetlistPopover(),
+      child: setlist == null
+          ? const SizedBox.shrink()
+          : SetlistPopover(setlist: setlist, current: score),
     ),
     ReaderPop.bookmarks => Positioned(
       right: 96,

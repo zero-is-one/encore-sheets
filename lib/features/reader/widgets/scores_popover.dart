@@ -8,7 +8,7 @@ import '../../library/library_view.dart';
 import '../../library/widgets/library_menus.dart';
 import '../../library/widgets/score_collection.dart';
 import '../../library/widgets/scores_header.dart';
-import '../reader_screen.dart';
+import '../open_reader.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 
@@ -54,9 +54,8 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       widget.onDismiss();
       return;
     }
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => ReaderScreen(score: s)),
-    );
+    // Picked from the whole library, so it's read outside any setlist.
+    replaceReader(context, s);
   }
 
   @override

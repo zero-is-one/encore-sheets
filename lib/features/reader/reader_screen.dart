@@ -20,9 +20,12 @@ import 'widgets/slide_in_controls.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({required this.score, super.key});
+  const ReaderScreen({required this.score, this.setlist, super.key});
 
   final Score score;
+
+  /// The setlist the score was opened from, if any (it contains [score]).
+  final Setlist? setlist;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -220,6 +223,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               top: 0,
               child: ReaderTopBar(
                 score: widget.score,
+                setlist: widget.setlist,
                 openPop: _pop,
                 onPop: _togglePop,
                 onAnnotate: _startAnnotating,
@@ -229,6 +233,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ...readerPopoverLayer(
                 pop: _pop!,
                 score: widget.score,
+                setlist: widget.setlist,
                 top: 62 + safe.top,
                 onDismiss: () => setState(() => _pop = null),
                 onGoTo: _goTo,

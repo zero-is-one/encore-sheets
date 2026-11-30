@@ -5,14 +5,32 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../open_reader.dart';
 
-/// Current setlist with previous/next score controls.
+/// The setlist the reader was opened from, with the open score highlighted
+/// and previous/next score controls. Tapping a row opens that score.
 class SetlistPopover extends StatelessWidget {
-  const SetlistPopover({super.key});
+  const SetlistPopover({
+    required this.setlist,
+    required this.current,
+    super.key,
+  });
+
+  final Setlist setlist;
+
+  /// The score open in the reader.
+  final Score current;
 
   @override
   Widget build(BuildContext context) {
-    final l = sampleSetlists.first;
+    final l = setlist;
+    final index = setlistIndex(l, current);
+    void go(int i) {
+      if (i >= 0 && i < l.scoreIds.length && i != index) {
+        replaceReader(context, l.scores[i], setlist: l);
+      }
+    }
+
     return FrostedPanel(
       width: 320,
       child: Column(
@@ -44,7 +62,7 @@ class SetlistPopover extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${l.position} of ${l.scoreIds.length}',
+                  '${index + 1} of ${l.scoreIds.length}',
                   style: EncoreText.sans(
                     size: 11,
                     color: EncoreColors.white(0.45),
@@ -53,7 +71,8 @@ class SetlistPopover extends StatelessWidget {
               ],
             ),
           ),
-          for (var i = 0; i < l.scores.length; i++) _row(l, i),
+          for (var i = 0; i < l.scores.length; i++)
+            Tap(onTap: () => go(i), radius: 12, child: _row(l, i, index)),
           const SizedBox(height: 8),
           Row(
             spacing: 8,
@@ -66,7 +85,7 @@ class SetlistPopover extends StatelessWidget {
                   radius: 12,
                   fontSize: 13,
                   bordered: false,
-                  onTap: () {},
+                  onTap: () => go(index - 1),
                 ),
               ),
               Expanded(
@@ -76,7 +95,7 @@ class SetlistPopover extends StatelessWidget {
                   radius: 12,
                   fontSize: 13,
                   expand: true,
-                  onTap: () {},
+                  onTap: () => go(index + 1),
                 ),
               ),
             ],
@@ -102,9 +121,9 @@ class SetlistPopover extends StatelessWidget {
     );
   }
 
-  Widget _row(Setlist l, int i) {
-    final done = i < l.position - 1;
-    final now = i == l.position - 1;
+  Widget _row(Setlist l, int i, int index) {
+    final done = i < index;
+    final now = i == index;
     final color = now
         ? EncoreColors.amber
         : done

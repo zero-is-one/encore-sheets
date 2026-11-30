@@ -68,7 +68,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _addTo = null;
   });
 
-  void _openScore(Score s) {
+  /// Opens [s] in the reader, read from [setlist] (default: the setlist
+  /// being viewed, if any).
+  void _openScore(Score s, {Setlist? setlist}) {
     if (_selecting) {
       setState(
         () => _selected.contains(s.id)
@@ -77,8 +79,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
       );
       return;
     }
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => ReaderScreen(score: s)));
+    final from = setlist ?? _setlist;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ReaderScreen(score: s, setlist: from),
+      ),
+    );
+  }
+
+  /// "Continue setlist": the active setlist at its current score.
+  void _resume() {
+    final l = sampleSetlists.firstWhere((l) => l.active);
+    _openScore(l.scores[l.position - 1], setlist: l);
   }
 
   @override
@@ -153,7 +165,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 showBack: _view != LibraryView.all || _query.isNotEmpty,
                 showSetlistActions: setlist != null && _query.isEmpty,
                 onBack: () => _setView(LibraryView.all),
-                onResume: () => _openScore(scoreById(1)),
+                onResume: _resume,
                 onAddScores: () => setState(() => _sheet = setlist),
               ),
               if (_view == LibraryView.all && _query.isEmpty) ...[
