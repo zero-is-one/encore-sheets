@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../reader_models.dart';
 import '../widgets/reader_dialogs.dart';
 import 'app_prefs.dart';
 import 'pages/advanced_page.dart';
@@ -20,18 +21,16 @@ import 'settings_split_view.dart';
 /// chosen one's rows. Some rows open a page in place of the rows (Gestures,
 /// Page turners and shortcuts, Face gestures, Language, Stylus, a profile,
 /// Restrictions). Mostly UI only: switches and pickers change on screen,
-/// but nothing is saved. Gestures and key bindings apply to the reader;
-/// Controls opens the reader settings ([onReaderSettings]).
+/// but nothing is saved. Gestures, key bindings and the Display section's
+/// control switches apply to the reader ([ReaderPrefs.shared]).
 class AppSettingsCard extends StatefulWidget {
   const AppSettingsCard({
     required this.onClose,
-    required this.onReaderSettings,
     required this.onShowGuide,
     super.key,
   });
 
   final VoidCallback onClose;
-  final VoidCallback onReaderSettings;
   final VoidCallback onShowGuide;
 
   @override
@@ -61,6 +60,22 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
       () => _on.contains(label) ? _on.remove(label) : _on.add(label),
     ),
   );
+
+  /// A switch for one of the reader's own preferences.
+  Widget _pref(
+    IconData icon,
+    String label,
+    bool Function(ReaderPrefs p) get,
+    void Function(ReaderPrefs p, bool on) set,
+  ) {
+    final p = ReaderPrefs.shared;
+    return SettingsRow(
+      icon: icon,
+      label: label,
+      toggle: get(p),
+      onToggle: () => setState(() => set(p, !get(p))),
+    );
+  }
 
   Widget _choice(IconData icon, String label) {
     final options = _choices[label]!;
@@ -126,7 +141,6 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
   }
 
   List<SettingsSection> _sections() {
-    final reader = widget.onReaderSettings;
     const turners = PageTurnersPage();
     return [
       (
@@ -176,7 +190,24 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         title: 'Display',
         rows: [
           _toggle(TablerIcons.app_window, 'Show status bar'),
-          _row(TablerIcons.device_desktop, 'Controls', onTap: reader),
+          _pref(
+            TablerIcons.dots,
+            'Always show seek bar',
+            (p) => p.alwaysShowSeek,
+            (p, on) => p.alwaysShowSeek = on,
+          ),
+          _pref(
+            TablerIcons.eye_off,
+            'Auto-hide controls on open',
+            (p) => p.autoHide,
+            (p, on) => p.autoHide = on,
+          ),
+          _pref(
+            TablerIcons.hash,
+            'Show page number on turn',
+            (p) => p.pagePill,
+            (p, on) => p.pagePill = on,
+          ),
           _row(TablerIcons.palette, 'Theme'),
         ],
       ),

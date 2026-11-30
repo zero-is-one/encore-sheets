@@ -10,7 +10,7 @@ import 'reader_dialogs.dart';
 /// Display options for one score: the view (Pages, Two pages, Scroll, Half
 /// page, Reflow; only one at a time), fit for the Pages view, and paper,
 /// with "Remember for this score" at the foot. Preferences shared by every
-/// score live in Reader settings. Changes [options] in place and calls
+/// score live in Settings (Tools › Settings). Changes [options] in place and calls
 /// [onChanged].
 class DisplayOptionsCard extends StatelessWidget {
   const DisplayOptionsCard({

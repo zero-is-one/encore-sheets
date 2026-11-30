@@ -21,7 +21,6 @@ void main() {
               Positioned.fill(
                 child: AppSettingsCard(
                   onClose: () {},
-                  onReaderSettings: () {},
                   onShowGuide: () {},
                 ),
               ),

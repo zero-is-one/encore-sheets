@@ -43,7 +43,6 @@ import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
 import 'widgets/reader_overlays.dart';
 import 'widgets/reader_popover_layer.dart';
-import 'widgets/reader_settings_card.dart';
 import 'widgets/reader_toast.dart';
 import 'widgets/reader_tools_menu.dart';
 import 'widgets/reader_top_bar.dart';
