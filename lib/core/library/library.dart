@@ -1,12 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/item_uid.dart';
 import '../models/score.dart';
 import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 
 part 'library_setlists.dart';
+part 'library_sync.dart';
+part 'library_trash.dart';
 
 /// A score in the Trash and when it was deleted.
 typedef TrashedScore = ({Score score, DateTime deletedAt});
@@ -15,36 +18,63 @@ typedef TrashedScore = ({Score score, DateTime deletedAt});
 /// being played and which score is open. Saved to `library.json` whenever
 /// it changes (in memory only when storage isn't initialised, as in tests,
 /// where it starts with the sample library).
+///
+/// Every score and setlist has a permanent `uid` shared across synced
+/// devices, and an `updatedAt` the library bumps on each edit. Erased
+/// scores and deleted setlists leave a tombstone (uid → when), so sync
+/// can tell a deletion from an item the other device never had.
 class Library extends ChangeNotifier {
-  factory Library.fromJson(Map<String, Object?> j) => Library._(
-    scores: [
-      for (final s in (j['scores'] as List?) ?? const [])
-        Score.fromJson((s as Map).cast()),
-    ],
-    setlists: [
-      for (final l in (j['setlists'] as List?) ?? const [])
-        Setlist.fromJson((l as Map).cast()),
-    ],
-    trash: [
-      for (final t in (j['trash'] as List?) ?? const [])
-        (
-          score: Score.fromJson(((t as Map)['score'] as Map).cast()),
-          deletedAt:
-              DateTime.tryParse(t['deletedAt'] as String? ?? '') ??
-              DateTime.now(),
-        ),
-    ],
-    activeSetlistId: j['active'] as String?,
-    activePosition: j['position'] as int? ?? 1,
-  );
+  factory Library.fromJson(Map<String, Object?> j) {
+    Map<String, DateTime> stones(Object? m) => {
+      for (final e in ((m as Map?) ?? const {}).entries)
+        e.key as String: ?DateTime.tryParse(e.value as String? ?? ''),
+    };
+    final tomb = (j['tombstones'] as Map?) ?? const {};
+    return Library._(
+      scores: [
+        for (final s in (j['scores'] as List?) ?? const [])
+          Score.fromJson((s as Map).cast()),
+      ],
+      setlists: [
+        for (final l in (j['setlists'] as List?) ?? const [])
+          Setlist.fromJson((l as Map).cast()),
+      ],
+      trash: [
+        for (final t in (j['trash'] as List?) ?? const [])
+          (
+            score: Score.fromJson(((t as Map)['score'] as Map).cast()),
+            deletedAt:
+                DateTime.tryParse(t['deletedAt'] as String? ?? '') ??
+                DateTime.now(),
+          ),
+      ],
+      goneScores: stones(tomb['scores']),
+      goneSetlists: stones(tomb['setlists']),
+      activeSetlistId: j['active'] as String?,
+      activePosition: j['position'] as int? ?? 1,
+    );
+  }
 
+  /// Items saved before uids existed get one here (see [legacyScoreUid]).
   Library._({
-    required this._scores,
-    required this._setlists,
+    required List<Score> scores,
+    required List<Setlist> setlists,
     List<TrashedScore> trash = const [],
+    Map<String, DateTime> goneScores = const {},
+    Map<String, DateTime> goneSetlists = const {},
     this.activeSetlistId,
     this.activePosition = 1,
-  }) : _trash = [...trash];
+  }) : _scores = [for (final s in scores) _withUid(s)],
+       _setlists = [
+         for (final l in setlists)
+           l.uid.isEmpty ? l.copyWith(uid: legacySetlistUid(l)) : l,
+       ],
+       _trash = [
+         for (final t in trash)
+           (score: _withUid(t.score), deletedAt: t.deletedAt),
+       ],
+       _goneScores = {...goneScores},
+       _goneSetlists = {...goneSetlists};
 
   /// The sample library (16 scores, 4 setlists), all reading the bundled
   /// test score.
@@ -67,9 +97,17 @@ class Library extends ChangeNotifier {
   /// Days a trashed score is kept before it's erased.
   static const keepDays = 30;
 
+  /// Days a tombstone is kept: long enough for every device to sync.
+  static const keepTombstoneDays = 365;
+
+  static Score _withUid(Score s) =>
+      s.uid.isEmpty ? s.copyWith(uid: legacyScoreUid(s)) : s;
+
   List<Score> _scores;
   List<Setlist> _setlists;
   final List<TrashedScore> _trash;
+  final Map<String, DateTime> _goneScores;
+  final Map<String, DateTime> _goneSetlists;
   String? activeSetlistId;
   int activePosition;
 
@@ -115,21 +153,35 @@ class Library extends ChangeNotifier {
 
   // ── Scores ────────────────────────────────────────────────────────────
 
+  /// [s] as just edited: a uid if it has none, and updatedAt now.
+  static Score _edited(Score s) => s.copyWith(
+    uid: s.uid.isEmpty ? newUid() : null,
+    updatedAt: DateTime.now(),
+  );
+
   /// Replaces the score with [score]'s id.
   void update(Score score) => updateAll([score]);
 
   void updateAll(Iterable<Score> changed) {
     final byId = {for (final s in changed) s.id: s};
-    _scores = [for (final s in _scores) byId[s.id] ?? s];
+    _scores = [
+      for (final s in _scores)
+        if (byId[s.id] case final c?)
+          _edited(c.uid.isEmpty ? c.copyWith(uid: s.uid) : c)
+        else
+          s,
+    ];
     _changed();
   }
 
   void add(Score score) {
-    _scores = [score, ..._scores];
+    _scores = [_edited(score), ..._scores];
+    _goneScores.remove(_scores.first.uid);
     _changed();
   }
 
-  /// Marks [id] open and most recently opened.
+  /// Marks [id] open and most recently opened. (Not an edit: opening
+  /// doesn't change what syncs.)
   void opened(int id) {
     final s = tryById(id);
     openId = id;
@@ -146,76 +198,6 @@ class Library extends ChangeNotifier {
     update(s.copyWith(favorite: !s.favorite));
   }
 
-  // ── Trash ─────────────────────────────────────────────────────────────
-
-  bool isTrashed(int id) => _trash.any((t) => t.score.id == id);
-
-  /// Moves [ids] to the Trash.
-  void trashScores(Iterable<int> ids) {
-    final set = ids.toSet();
-    final now = DateTime.now();
-    _trash.insertAll(0, [
-      for (final s in _scores)
-        if (set.contains(s.id)) (score: s, deletedAt: now),
-    ]);
-    _scores = [
-      for (final s in _scores)
-        if (!set.contains(s.id)) s,
-    ];
-    _changed();
-  }
-
-  void recover(int id) {
-    final t = _trash.where((t) => t.score.id == id).firstOrNull;
-    if (t == null) return;
-    _trash.remove(t);
-    _scores = [..._scores, t.score];
-    _changed();
-  }
-
-  /// Erases the trashed scores and their files for good.
-  void emptyTrash() {
-    final gone = [..._trash];
-    _trash.clear();
-    _setlists = [
-      for (final l in _setlists)
-        l.copyWith(
-          scoreIds: [
-            for (final id in l.scoreIds)
-              if (!gone.any((t) => t.score.id == id)) id,
-          ],
-        ),
-    ];
-    for (final t in gone) {
-      _deleteFiles(t.score);
-    }
-    _changed();
-  }
-
-  /// Erases scores trashed more than [keepDays] ago.
-  void purgeExpired() {
-    final cutoff = DateTime.now().subtract(const Duration(days: keepDays));
-    final old = _trash.where((t) => t.deletedAt.isBefore(cutoff)).toList();
-    if (old.isEmpty) return;
-    _trash.removeWhere(old.contains);
-    for (final t in old) {
-      _deleteFiles(t.score);
-    }
-    _changed();
-  }
-
-  void _deleteFiles(Score s) {
-    if (!AppStorage.persistent) return;
-    final f = s.file;
-    if (f != null && !f.startsWith('asset:')) {
-      final file = AppStorage.file(f);
-      if (file.existsSync()) file.deleteSync();
-    }
-    for (final doc in ['marks/${s.id}', 'ink/${s.id}', 'score/${s.id}']) {
-      AppStorage.remove(doc);
-    }
-  }
-
   // ── Saving ────────────────────────────────────────────────────────────
 
   void _changed() {
@@ -227,13 +209,21 @@ class Library extends ChangeNotifier {
   void touch() => _changed();
 
   Map<String, Object?> toJson() => {
-    'version': 1,
+    'version': 2,
     'scores': [for (final s in _scores) s.toJson()],
     'setlists': [for (final l in _setlists) l.toJson()],
     'trash': [
       for (final t in _trash)
         {'score': t.score.toJson(), 'deletedAt': t.deletedAt.toIso8601String()},
     ],
+    'tombstones': {
+      'scores': {
+        for (final e in _goneScores.entries) e.key: e.value.toIso8601String(),
+      },
+      'setlists': {
+        for (final e in _goneSetlists.entries) e.key: e.value.toIso8601String(),
+      },
+    },
     'active': activeSetlistId,
     'position': activePosition,
   };
@@ -244,6 +234,8 @@ class Library extends ChangeNotifier {
     final json = AppStorage.read('library');
     if (json != null) {
       shared = Library.fromJson(json)..purgeExpired();
+      // Saves any uids just given to items saved before uids existed.
+      if (json['version'] != 2) shared._changed();
       return;
     }
     shared = Library._(scores: [await _bundledScore()], setlists: const []);
@@ -262,6 +254,7 @@ class Library extends ChangeNotifier {
       favorite: false,
       annotated: false,
       openedAt: DateTime.now(),
+      uid: bundledScoreUid,
     );
   }
 

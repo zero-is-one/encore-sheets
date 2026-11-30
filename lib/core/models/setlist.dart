@@ -19,6 +19,8 @@ class Setlist {
         (index: (p as Map)['index'] as int, note: p['note'] as String? ?? ''),
     ],
     playedAt: DateTime.tryParse(j['playedAt'] as String? ?? ''),
+    uid: j['uid'] as String? ?? '',
+    updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
   );
 
   const Setlist({
@@ -32,6 +34,8 @@ class Setlist {
     this.playOrder = 'manual',
     this.placeholders = const [],
     this.playedAt,
+    this.uid = '',
+    this.updatedAt,
   });
 
   final String id;
@@ -52,6 +56,13 @@ class Setlist {
   /// Empty slots, by their index in the running order.
   final List<SetlistPlaceholder> placeholders;
   final DateTime? playedAt;
+
+  /// Permanent id shared by every device the library syncs to. Empty
+  /// until the library assigns one.
+  final String uid;
+
+  /// When the library last changed it (null: not since sync began).
+  final DateTime? updatedAt;
 
   /// The setlist currently being played (shown as LIVE / "Continue setlist").
   bool get active => Library.shared.activeSetlistId == id;
@@ -77,6 +88,8 @@ class Setlist {
     String? playOrder,
     List<SetlistPlaceholder>? placeholders,
     DateTime? playedAt,
+    String? uid,
+    DateTime? updatedAt,
   }) => Setlist(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -88,6 +101,8 @@ class Setlist {
     playOrder: playOrder ?? this.playOrder,
     placeholders: placeholders ?? this.placeholders,
     playedAt: playedAt ?? this.playedAt,
+    uid: uid ?? this.uid,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 
   Map<String, Object?> toJson() => {
@@ -103,5 +118,7 @@ class Setlist {
       for (final p in placeholders) {'index': p.index, 'note': p.note},
     ],
     'playedAt': playedAt?.toIso8601String(),
+    'uid': uid,
+    'updatedAt': updatedAt?.toIso8601String(),
   };
 }

@@ -25,6 +25,8 @@ class Score {
     keySignature: j['key'] as String? ?? '',
     seconds: j['seconds'] as int?,
     file: j['file'] as String?,
+    uid: j['uid'] as String? ?? '',
+    updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
   );
 
   const Score({
@@ -46,6 +48,8 @@ class Score {
     this.keySignature = '',
     this.seconds,
     this.file,
+    this.uid = '',
+    this.updatedAt,
   });
 
   final int id;
@@ -82,6 +86,14 @@ class Score {
   /// asset ("asset:assets/…"). Null for the bundled test score.
   final String? file;
 
+  /// Permanent id shared by every device the library syncs to (the int
+  /// [id] is this device's own). Empty until the library assigns one.
+  final String uid;
+
+  /// When the library last changed this score's details (null: never
+  /// since sync began tracking it).
+  final DateTime? updatedAt;
+
   /// Currently open in the reader.
   bool get open => Library.shared.openId == id;
 
@@ -115,6 +127,9 @@ class Score {
     int? seconds,
     bool clearSeconds = false,
     String? file,
+    String? uid,
+    DateTime? updatedAt,
+    DateTime? addedAt,
   }) => Score(
     id: id,
     title: title ?? this.title,
@@ -126,7 +141,7 @@ class Score {
     labels: labels ?? this.labels,
     cover: cover ?? this.cover,
     openedAt: openedAt ?? this.openedAt,
-    addedAt: addedAt,
+    addedAt: addedAt ?? this.addedAt,
     favorite: favorite ?? this.favorite,
     annotated: annotated ?? this.annotated,
     rating: rating ?? this.rating,
@@ -134,6 +149,8 @@ class Score {
     keySignature: keySignature ?? this.keySignature,
     seconds: clearSeconds ? null : seconds ?? this.seconds,
     file: file ?? this.file,
+    uid: uid ?? this.uid,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 
   Map<String, Object?> toJson() => {
@@ -155,5 +172,7 @@ class Score {
     'key': keySignature,
     'seconds': seconds,
     'file': file,
+    'uid': uid,
+    'updatedAt': updatedAt?.toIso8601String(),
   };
 }

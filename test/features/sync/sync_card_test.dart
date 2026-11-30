@@ -27,8 +27,13 @@ void main() {
     await tester.tap(find.text('Nearby device'));
     await tester.pump();
     expect(find.text('Server'), findsNothing);
-    expect(find.textContaining("isn't available yet"), findsOneWidget);
+    expect(find.text('Show a code instead'), findsOneWidget);
+    expect(find.text('Code'), findsOneWidget);
     expect(find.text('Using Nearby device'), findsOneWidget);
+
+    await tester.tap(find.text('iCloud Drive'));
+    await tester.pump();
+    expect(find.textContaining("isn't available yet"), findsOneWidget);
 
     await tester.tap(find.text('WebDAV folder'));
     await tester.pump();
@@ -41,5 +46,19 @@ void main() {
     await tester.tap(find.text('Test connection'));
     await tester.pump();
     expect(toasts.single, contains('Enter the server address'));
+  });
+
+  testWidgets('Nearby Sync now asks for the other device\'s code', (
+    tester,
+  ) async {
+    final toasts = <String>[];
+    await pump(tester, SyncCard(onClose: () {}, onToast: toasts.add));
+    await tester.tap(find.text('Nearby device'));
+    await tester.pump();
+    await tester.tap(find.text('Sync now'));
+    await tester.pump();
+    expect(toasts.single, contains('Type the code'));
+    await tester.tap(find.text('WebDAV folder'));
+    await tester.pump();
   });
 }
