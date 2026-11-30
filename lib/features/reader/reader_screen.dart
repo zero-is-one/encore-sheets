@@ -187,12 +187,10 @@ class _ReaderScreenState extends State<ReaderScreen>
             ),
             if (_annotating) ...[
               const Positioned.fill(child: AnnotationFrame()),
-              Positioned(
-                top: 8 + safe.top,
-                left: 8,
-                right: 8,
-                child: AnnotationToolbar(
+              Positioned.fill(
+                child: AnnotationToolbarLayer(
                   page: _page + 1,
+                  topInset: 8 + safe.top,
                   onDone: () => setState(() => _annotating = false),
                 ),
               ),
