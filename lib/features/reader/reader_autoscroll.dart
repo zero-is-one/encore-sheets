@@ -1,18 +1,38 @@
 part of 'reader_screen.dart';
 
-/// Automatic scrolling for [ReaderScreen]: started from the transport the
-/// button beside the seek bar opens (or a bound key), it switches to
-/// continuous scrolling and moves a screen every
-/// [DisplayOptions.scrollSeconds]. At the end of the score it stops, or in
-/// a setlist (with "Continue to next setlist piece") turns into the next
-/// piece after 4 seconds. The transport shows with the seek bar; nothing
-/// shows over the music when the controls are hidden.
+/// Automatic page turns and scrolling for [ReaderScreen], started from the
+/// transport the button beside the seek bar opens (or a bound key). It
+/// follows the view and never changes it:
+///
+/// - Paged: turns a page every [DisplayOptions.pageSeconds]. A countdown
+///   ([_turnCountdown]) fills toward the next turn; "+5 s" buys time for
+///   this page only; turning by hand (touch, pedal, key) restarts the
+///   timer.
+/// - Scrolling views (Continuous, Width, Reflow): moves a screen every
+///   [DisplayOptions.scrollSeconds].
+///
+/// At the end of the score it stops, or in a setlist (with "Continue to
+/// next setlist piece") turns into the next piece. Nothing shows over the
+/// music when the controls are hidden.
 mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   Timer? _scrollTick;
   Timer? _nextPiece;
 
   /// The transport (by the seek bar) is open.
   bool _transport = false;
+
+  /// Paged: how far through this page's time it is (0–1), and whole
+  /// seconds left before the turn.
+  final _turnCountdown = ValueNotifier<({double progress, int left})>((
+    progress: 0,
+    left: 0,
+  ));
+
+  /// Paged timing: the page being timed, seconds spent on it, and seconds
+  /// added with "+5 s".
+  int _timedPage = 0;
+  double _pageElapsed = 0;
+  double _pageExtra = 0;
 
   GlobalKey<ScoreViewState> get _view;
 
@@ -21,30 +41,69 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   void _disposeAutoscroll() {
     _scrollTick?.cancel();
     _nextPiece?.cancel();
+    _turnCountdown.dispose();
   }
+
+  /// Auto-advance turns pages (the view isn't a scrolling one).
+  bool get _autoTurns => !_scrollMode;
+
+  double get _pageBudget => _opts.pageSeconds + _pageExtra;
 
   void _toggleScroll() => _opts.scrolling ? _stopScroll() : _startScroll();
 
   void _startScroll() {
     setState(() {
-      _opts
-        ..continuous = true
-        ..scrolling = true;
+      _opts.scrolling = true;
       _display = false;
       _transport = true;
     });
+    _restartPageTimer();
     _scrollTick?.cancel();
-    _scrollTick = Timer.periodic(_tick, (_) {
-      final step = _tick.inMilliseconds / 1000 / _opts.scrollSeconds;
-      if (_view.currentState?.scrollBy(step) ?? true) return;
-      _reachedEnd();
-    });
+    _scrollTick = Timer.periodic(_tick, (_) => _advance());
   }
 
   void _stopScroll() {
     _scrollTick?.cancel();
     _nextPiece?.cancel();
+    _restartPageTimer();
     setState(() => _opts.scrolling = false);
+  }
+
+  void _advance() {
+    final dt = _tick.inMilliseconds / 1000;
+    if (!_autoTurns) {
+      if (_view.currentState?.scrollBy(dt / _opts.scrollSeconds) ?? true) {
+        return;
+      }
+      return _reachedEnd();
+    }
+    // Turned by hand: this page gets its full time.
+    if (_page != _timedPage) _restartPageTimer();
+    _pageElapsed += dt;
+    _showCountdown();
+    if (_pageElapsed < _pageBudget) return;
+    final count = _view.currentState?.pageCount ?? 0;
+    if (_page + (_twoUp ? 2 : 1) >= count) return _reachedEnd();
+    _view.currentState?.step(1);
+    _restartPageTimer();
+  }
+
+  void _restartPageTimer() {
+    _timedPage = _page;
+    _pageElapsed = 0;
+    _pageExtra = 0;
+    _showCountdown();
+  }
+
+  void _showCountdown() => _turnCountdown.value = (
+    progress: (_pageElapsed / _pageBudget).clamp(0.0, 1.0),
+    left: (_pageBudget - _pageElapsed).ceil().clamp(0, 999),
+  );
+
+  /// "+5 s": more time on this page only.
+  void _addTime() {
+    _pageExtra += 5;
+    _showCountdown();
   }
 
   void _reachedEnd() {
@@ -54,14 +113,25 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
         l != null && setlistIndex(l, widget.score) < l.scoreIds.length - 1;
     if (!_opts.scrollNext || !hasNext) {
       _stopScroll();
-      return _showToast('End of score · scrolling stopped');
+      return _showToast(
+        _autoTurns
+            ? 'End of score · auto-turn stopped'
+            : 'End of score · scrolling stopped',
+      );
     }
+    // A timed turn has already given the last page its time.
+    if (_autoTurns) return _turnPastEnd(1);
     _showToast('Next piece in 4 s');
     _nextPiece = Timer(const Duration(seconds: 4), () => _turnPastEnd(1));
   }
 
-  /// Slower (+1 s a screen) or faster (-1 s), from the pill.
-  void _scrollSpeed(int delta) => setState(
-    () => _opts.scrollSeconds = (_opts.scrollSeconds + delta).clamp(5, 60),
-  );
+  /// Slower (+1 s) or faster (-1 s) a page or a screen, from the transport.
+  void _scrollSpeed(int delta) => setState(() {
+    if (_autoTurns) {
+      _opts.pageSeconds = (_opts.pageSeconds + delta).clamp(2, 120);
+      _showCountdown();
+    } else {
+      _opts.scrollSeconds = (_opts.scrollSeconds + delta).clamp(5, 60);
+    }
+  });
 }

@@ -55,7 +55,8 @@ extension _Chrome on _ReaderScreenState {
               ),
               const SizedBox(width: 8),
               AutoscrollButton(
-                scrolling: _opts.scrolling,
+                paged: _autoTurns,
+                running: _opts.scrolling,
                 open: _transport,
                 onTap: () => _update(() => _transport = !_transport),
               ),
@@ -69,12 +70,15 @@ extension _Chrome on _ReaderScreenState {
           right: 12,
           bottom: 16 + safe.bottom + 56,
           child: AutoscrollTransport(
-            scrolling: _opts.scrolling,
-            seconds: _opts.scrollSeconds,
+            paged: _autoTurns,
+            running: _opts.scrolling,
+            seconds: _autoTurns ? _opts.pageSeconds : _opts.scrollSeconds,
+            countdown: _turnCountdown,
             next: _opts.scrollNext,
             onPlay: _toggleScroll,
             onSlower: () => _scrollSpeed(1),
             onFaster: () => _scrollSpeed(-1),
+            onAddTime: _addTime,
             onNext: widget.setlist == null
                 ? null
                 : () {

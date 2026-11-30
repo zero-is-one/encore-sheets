@@ -104,6 +104,9 @@ class ScoreViewState extends State<ScoreView> {
   int _scrollPage = 0;
 
   int get _pageCount => widget.document.pages.length;
+
+  /// Pages in the score (for timed page turns).
+  int get pageCount => _pageCount;
   bool get _zoomed => _zoom.value.getMaxScaleOnAxis() > 1.01;
   bool get _canHold =>
       widget.enabled && widget.prefs.holdToAnnotate && !widget.performing;

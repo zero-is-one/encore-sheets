@@ -141,8 +141,10 @@ class DisplayOptions {
   /// Reflow systems: each system on its own, enlarged, in one strip.
   bool reflow = false;
 
-  /// Automatic scrolling: seconds per screen (5–60), carrying on into the
-  /// next setlist piece, and whether it's running now.
+  /// Auto-advance: seconds per page when it turns pages (2–120), seconds
+  /// per screen when it scrolls (5–60), carrying on into the next setlist
+  /// piece, and whether it's running now.
+  int pageSeconds = 12;
   int scrollSeconds = 18;
   bool scrollNext = true;
   bool scrolling = false;
@@ -156,6 +158,7 @@ class DisplayOptions {
     ..continuous = continuous
     ..remember = remember
     ..reflow = reflow
+    ..pageSeconds = pageSeconds
     ..scrollSeconds = scrollSeconds
     ..scrollNext = scrollNext;
 

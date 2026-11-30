@@ -8,20 +8,27 @@ void main() {
 
   Future<List<String>> pump(
     WidgetTester tester, {
-    required bool setlist,
+    bool setlist = false,
+    bool paged = false,
+    bool running = false,
   }) async {
     final calls = <String>[];
+    final countdown = ValueNotifier<TurnCountdown>((progress: 0.5, left: 6));
+    addTearDown(countdown.dispose);
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: Center(
             child: AutoscrollTransport(
-              scrolling: false,
-              seconds: 18,
+              paged: paged,
+              running: running,
+              seconds: paged ? 12 : 18,
+              countdown: countdown,
               next: true,
               onPlay: () => calls.add('play'),
               onSlower: () => calls.add('slower'),
               onFaster: () => calls.add('faster'),
+              onAddTime: () => calls.add('add'),
               onClose: () => calls.add('close'),
               onNext: setlist ? () => calls.add('next') : null,
             ),
@@ -32,7 +39,9 @@ void main() {
     return calls;
   }
 
-  testWidgets('transport plays, changes speed, and closes', (tester) async {
+  testWidgets('scrolling transport plays, changes speed, and closes', (
+    tester,
+  ) async {
     final calls = await pump(tester, setlist: true);
     expect(find.text('18 s / screen'), findsOneWidget);
     await tester.tap(find.byTooltip('Start scrolling'));
@@ -44,7 +53,23 @@ void main() {
   });
 
   testWidgets('next-piece button only shows in a setlist', (tester) async {
-    await pump(tester, setlist: false);
+    await pump(tester);
     expect(find.byTooltip('Continues to the next setlist piece'), findsNothing);
+  });
+
+  testWidgets('paged transport times pages and adds time while running', (
+    tester,
+  ) async {
+    final calls = await pump(tester, paged: true, running: true);
+    expect(find.text('12 s / page'), findsOneWidget);
+    expect(find.bySemanticsLabel('6 seconds to the next page'), findsOneWidget);
+    await tester.tap(find.byTooltip('+5 s this page'));
+    expect(calls, ['add']);
+  });
+
+  testWidgets('paged transport hides +5 s until it runs', (tester) async {
+    await pump(tester, paged: true);
+    expect(find.byTooltip('Start turning pages'), findsOneWidget);
+    expect(find.byTooltip('+5 s this page'), findsNothing);
   });
 }
