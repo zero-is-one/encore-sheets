@@ -12,11 +12,11 @@ import '../seek/seek_scrub.dart';
 import '../seek/seek_track.dart';
 import 'seek_preview.dart';
 
-/// Bottom seek bar: the page count, then the track.
+/// Bottom seek bar: the page count (long scores only), then the track.
 ///
-/// Short scores show a numbered segment per page. Long scores show a plain
-/// line, and holding the finger still while scrubbing opens a magnifier of
-/// the nearby pages for exact landing. [SeekScrub] describes the behavior
+/// Short scores show a numbered pill per page and no count. Long scores
+/// show "47 / 212" and a plain line, and holding the finger still while
+/// scrubbing opens a magnifier of numbered pills for the nearby pages. [SeekScrub] describes the behavior
 /// in full. While scrubbing, a page preview with its bookmark name floats
 /// above the target. Releasing jumps there.
 class SeekBar extends StatefulWidget {
@@ -175,25 +175,30 @@ class _SeekBarState extends State<SeekBar> {
           ),
           child: Row(
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 52),
-                child: Text.rich(
-                  TextSpan(
-                    text: label,
-                    style: EncoreText.sans(size: 12, weight: FontWeight.w600),
-                    children: [
-                      TextSpan(
-                        text: ' / $_count',
-                        style: EncoreText.sans(
-                          size: 12,
-                          color: EncoreColors.white(0.45),
+              // Short scores number every page in the pills, so the count
+              // would say it twice. Long scores need it: neither the line
+              // nor the magnifier shows where you are in the whole book.
+              if (!_scrub.short) ...[
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 52),
+                  child: Text.rich(
+                    TextSpan(
+                      text: label,
+                      style: EncoreText.sans(size: 12, weight: FontWeight.w600),
+                      children: [
+                        TextSpan(
+                          text: ' / $_count',
+                          style: EncoreText.sans(
+                            size: 12,
+                            color: EncoreColors.white(0.45),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
+                const SizedBox(width: 16),
+              ],
               Expanded(
                 // Raw pointer events: the hold-to-magnify timer needs the
                 // finger's position from the first touch, before any drag

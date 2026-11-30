@@ -7,15 +7,15 @@ import 'dart:math' as math;
 /// How the seek bar behaves:
 ///
 /// * **Short scores** ([count] up to [window] pages) always show one
-///   numbered segment per page. A touch lands on the segment under the
-///   finger.
-/// * **Long scores** show a plain line filled up to the current page, with
-///   a knob. Touching or dragging maps the finger across the whole score
-///   (coarse), so one swipe can reach any page.
+///   numbered pill (segment) per page, and no "1 / 4" count, which the
+///   pills already say. A touch lands on the pill under the finger.
+/// * **Long scores** show a "47 / 212" count and a plain line filled up to
+///   the current page, with a knob. Touching or dragging maps the finger
+///   across the whole score (coarse), so one swipe can reach any page.
 /// * **Magnifier:** while scrubbing a long score, holding the finger still
 ///   for [holdDelay] zooms the bar to the [window] pages around the
-///   target, drawn as numbered segments. From then until release the drag
-///   is relative: moving one segment's width moves one page, so an exact
+///   target, drawn as the same numbered pills. From then until release the
+///   drag is relative: moving one pill's width moves one page, so an exact
 ///   page is easy to land on. The window follows the target and stops at
 ///   the start and end of the score.
 /// * Releasing jumps to the target. In two-up layouts, targets snap to the

@@ -99,9 +99,9 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// [count] numbered segments from page [start]. Pages before [page] are
-/// lit, [page] (and its partner in two-up) is white at rest and amber while
-/// scrubbing.
+/// [count] numbered page pills from page [start]. [page] (and its partner
+/// in two-up) is filled, white at rest and amber while scrubbing. Pages
+/// before it are a shade brighter than the pages after it.
 class _Segments extends StatelessWidget {
   const _Segments({
     required this.start,
@@ -122,42 +122,36 @@ class _Segments extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = scrubbing ? EncoreColors.amber : Colors.white;
     return Row(
-      spacing: 5,
+      spacing: 6,
       children: [
         for (var i = start; i < start + count; i++)
-          Expanded(child: _segment(i, on)),
+          Expanded(child: _pill(i, on)),
       ],
     );
   }
 
-  Widget _segment(int i, Color on) {
+  Widget _pill(int i, Color on) {
     final current = i == page || (twoUp && i == page + 1);
-    final color = current
-        ? on
-        : i < page
-        ? EncoreColors.white(0.7)
-        : EncoreColors.white(0.18);
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 120),
-          height: current ? 8 : 5,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-          ),
+    final past = i < page;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: current ? on : EncoreColors.white(past ? 0.16 : 0.08),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        '${i + 1}',
+        maxLines: 1,
+        style: EncoreText.sans(
+          size: 11,
+          weight: current ? FontWeight.w600 : FontWeight.w400,
+          color: current
+              ? EncoreColors.ink
+              : EncoreColors.white(past ? 0.75 : 0.5),
         ),
-        const SizedBox(height: 4),
-        Text(
-          '${i + 1}',
-          style: EncoreText.sans(
-            size: 10.5,
-            weight: current ? FontWeight.w600 : FontWeight.w400,
-            color: current ? on : EncoreColors.white(0.45),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
