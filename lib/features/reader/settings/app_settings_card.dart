@@ -30,9 +30,8 @@ part 'app_settings_sections.dart';
 /// beside the chosen one's rows. Some rows open a page in place of the rows
 /// (Gestures, Page turners and shortcuts, Face gestures, Language, Stylus, a
 /// preset,
-/// Restrictions). Mostly UI only: switches and pickers change on screen,
-/// but nothing is saved. Gestures, key bindings and the Display section's
-/// control switches apply to the reader ([ReaderPrefs.shared]).
+/// Restrictions). Every setting is saved ([PrefsStore]) and applies at
+/// once; the general ones live in [GeneralSettings].
 class AppSettingsCard extends StatefulWidget {
   const AppSettingsCard({
     required this.onClose,

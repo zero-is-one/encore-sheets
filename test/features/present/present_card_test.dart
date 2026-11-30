@@ -26,16 +26,16 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Projector'));
+    await tester.tap(find.text('Mirrored screen'));
     await tester.pump();
     await tester.tap(find.text('Mirror'));
     await tester.pump();
     expect(Presenter.shared.clean, isFalse);
 
-    await tester.tap(find.text('Present on Projector'));
+    await tester.tap(find.text('Present on Mirrored screen'));
     await tester.pump();
-    expect(Presenter.shared.display?.name, 'Projector');
-    expect(toasts, ['Presenting on Projector']);
+    expect(Presenter.shared.display?.name, 'Mirrored screen');
+    expect(toasts, ['Presenting on Mirrored screen']);
 
     await tester.tap(find.text('Stop presenting'));
     await tester.pump();

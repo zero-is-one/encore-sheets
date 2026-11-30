@@ -7,14 +7,20 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../marks/score_marks.dart';
 import 'reader_dialogs.dart';
+import 'support_pages.dart';
 
 /// Support popup (Support at the bottom of the Tools menu): the app and
 /// version, a summary of your library, then Support, About and Links
-/// sections. None of the links lead anywhere yet.
+/// sections: the gesture guide, help, device information, feedback (sent
+/// through the share sheet with the device details), privacy and release
+/// notes.
 class SupportCard extends StatelessWidget {
-  const SupportCard({required this.onClose, super.key});
+  const SupportCard({required this.onClose, this.onShowGuide, super.key});
 
   final VoidCallback onClose;
+
+  /// Shows the gesture guide (Quick start guide).
+  final VoidCallback? onShowGuide;
 
   /// Keep in step with `version` in pubspec.yaml.
   static const version = '1.0.0';
@@ -31,8 +37,9 @@ class SupportCard extends StatelessWidget {
         _header(),
         const SizedBox(height: 22),
         _label('SUPPORT'),
-        const _Group(
-          rows: [
+        _Group(
+          onTap: (label) => _open(context, label),
+          rows: const [
             (TablerIcons.circle_number_1, 'Quick start guide', false),
             (TablerIcons.book, 'User guide', false),
             (TablerIcons.bulb, 'Knowledge base', false),
@@ -42,8 +49,9 @@ class SupportCard extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _label('ABOUT'),
-        const _Group(
-          rows: [
+        _Group(
+          onTap: (label) => _open(context, label),
+          rows: const [
             (TablerIcons.compass, 'Website', false),
             (TablerIcons.shield_lock, 'Privacy policy', false),
             (TablerIcons.news, 'Latest news', true),
@@ -51,10 +59,20 @@ class SupportCard extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         _label('LINKS'),
-        const _Group(rows: [(TablerIcons.list_details, 'Release notes', true)]),
+        _Group(
+          onTap: (label) => _open(context, label),
+          rows: const [(TablerIcons.list_details, 'Release notes', true)],
+        ),
       ],
     );
   }
+
+  Future<void> _open(BuildContext context, String label) => openSupportRow(
+    context,
+    label,
+    version: version,
+    onShowGuide: onShowGuide,
+  );
 
   /// App mark, name and version, then the library summary.
   Widget _header() {
@@ -121,9 +139,10 @@ class SupportCard extends StatelessWidget {
 /// Rows in a rounded group, with dividers; a chevron on rows that open
 /// another page.
 class _Group extends StatelessWidget {
-  const _Group({required this.rows});
+  const _Group({required this.rows, required this.onTap});
 
   final List<(IconData, String, bool)> rows;
+  final ValueChanged<String> onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +158,7 @@ class _Group extends StatelessWidget {
             SizedBox(
               height: 46,
               child: Tap(
-                onTap: () {},
+                onTap: () => onTap(label),
                 radius: 14,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),

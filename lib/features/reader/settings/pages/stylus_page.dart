@@ -7,7 +7,7 @@ import 'settings_controls.dart';
 
 /// Settings › Annotation › Stylus: pressure and tilt, starting markup when
 /// the stylus touches the page and returning to reading when it lifts,
-/// the side button, and whether a finger draws. UI only for now.
+/// the side button, and whether a finger draws (tilt isn't used yet).
 class StylusPage extends StatelessWidget {
   const StylusPage({super.key});
 

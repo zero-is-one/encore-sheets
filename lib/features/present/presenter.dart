@@ -4,16 +4,22 @@ import 'package:material_ui/material_ui.dart';
 /// An external display the score can be shown on.
 typedef PresentDisplay = ({String name, String via, IconData icon});
 
-/// Sample displays (none are really found yet).
+/// Where the score can be presented. A TV, projector or cast receiver
+/// shows this screen through the system's own mirroring (AirPlay, Cast,
+/// Smart View, or a cable); a second screen of its own needs native
+/// support (see reference/functional-notes.md).
 const presentDisplays = <PresentDisplay>[
-  (name: 'Living room TV', via: 'AirPlay', icon: TablerIcons.device_tv),
-  (name: 'Projector', via: 'HDMI', icon: TablerIcons.presentation),
-  (name: 'Studio', via: 'Chromecast', icon: TablerIcons.cast),
+  (
+    name: 'Mirrored screen',
+    via: 'AirPlay, Cast or a cable',
+    icon: TablerIcons.cast,
+  ),
 ];
 
 /// Presenting the score on an external display: where, and whether it
 /// shows a clean page (no markings or controls) or mirrors the screen.
-/// App-wide, for this run of the app. UI only: nothing is sent.
+/// With Clean page the reader hides its markings and controls while
+/// presenting, so the mirrored picture is just the music.
 class Presenter extends ChangeNotifier {
   static final shared = Presenter();
 

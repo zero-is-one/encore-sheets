@@ -153,6 +153,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     GeneralSettings.shared.addListener(_settingsChanged);
     Library.shared.addListener(_libraryChanged);
     _marks.addListener(_libraryChanged);
+    Presenter.shared.addListener(_libraryChanged);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     // A linked track with page cues turns the pages as it plays.
@@ -192,6 +193,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     }
     Library.shared.removeListener(_libraryChanged);
     _marks.removeListener(_libraryChanged);
+    Presenter.shared.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();

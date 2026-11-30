@@ -107,7 +107,13 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
           page: i,
           paper: _opts.paper.color,
         ),
-        InkLayer(ink: _ink, page: i, session: _annotating ? _annotation : null),
+        // Presenting a clean page: the music only.
+        if (!(Presenter.shared.on && Presenter.shared.clean))
+          InkLayer(
+            ink: _ink,
+            page: i,
+            session: _annotating ? _annotation : null,
+          ),
         if (_editButtons)
           IgnorePointer(
             child: ColoredBox(color: Colors.black.withValues(alpha: 0.25)),

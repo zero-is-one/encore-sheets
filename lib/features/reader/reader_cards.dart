@@ -63,7 +63,13 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ),
     if (_support)
       Positioned.fill(
-        child: SupportCard(onClose: () => setState(() => _support = false)),
+        child: SupportCard(
+          onClose: () => setState(() => _support = false),
+          onShowGuide: () => setState(() {
+            _support = false;
+            _guide = true;
+          }),
+        ),
       ),
     if (_toolCard case final card?) Positioned.fill(child: _toolCardFor(card)),
     if (_guide)

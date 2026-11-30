@@ -9,8 +9,7 @@ import '../reader/widgets/reader_dialogs.dart';
 import 'trash.dart';
 
 /// Tools › Trash: what the Trash is, then the deleted scores with
-/// Recover, and Empty Trash (which asks first). UI only: nothing is
-/// erased from disk.
+/// Recover, and Empty Trash (which asks first and erases their files).
 class TrashCard extends StatefulWidget {
   const TrashCard({required this.onClose, this.onToast, super.key});
 

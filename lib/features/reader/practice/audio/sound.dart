@@ -67,3 +67,6 @@ Future<String> _cached(
   await f.writeAsBytes(bytes, flush: true);
   return f.path;
 });
+
+/// Forgets the generated sound files (after the cache folder is cleared).
+void clearSoundCache() => _files.clear();

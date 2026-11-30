@@ -39,7 +39,8 @@ class _PresentCardState extends State<PresentCard> {
           const SizedBox(height: 10),
           Text(
             'Show the score on a TV or projector, for a lesson or a '
-            'rehearsal.',
+            "rehearsal: start your device's screen mirroring (AirPlay, Cast, "
+            'Smart View or a cable), then present here.',
             style: muted,
           ),
           const SizedBox(height: 16),

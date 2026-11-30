@@ -127,7 +127,7 @@ class Restrictions extends ChangeNotifier {
   }
 }
 
-/// Stylus and finger behaviour while marking up (UI only).
+/// Stylus and finger behaviour while marking up (tilt isn't used yet).
 class StylusPrefs extends ChangeNotifier {
   static final shared = StylusPrefs();
 

@@ -1,6 +1,6 @@
 /// Data behind Logbook: what was played each day, practice goals and
-/// report templates. Prototype only: the logs are sample data (see
-/// `logbook_sample_data.dart`), nothing is tracked or saved yet.
+/// report templates, recorded and saved by `PracticeLog` (the sample data
+/// in `logbook_sample_data.dart` is for tests).
 library;
 
 /// What the analytics and goals count: items (scores and bookmarks) or

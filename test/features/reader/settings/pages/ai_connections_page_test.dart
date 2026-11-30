@@ -43,6 +43,6 @@ void main() {
     // Back goes to Advanced options, not the category.
     await tester.tap(find.text('Advanced options'));
     await tester.pump();
-    expect(find.text('Page image cache'), findsOneWidget);
+    expect(find.text('Cache'), findsOneWidget);
   });
 }
