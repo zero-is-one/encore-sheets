@@ -1,0 +1,149 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+
+/// Setlists pane: every setlist, checked when it contains the score.
+class DetailsSetlists extends StatelessWidget {
+  const DetailsSetlists({required this.score, super.key});
+
+  final Score score;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final l in sampleSetlists)
+          _CheckRow(
+            icon: FontAwesomeIcons.listOl,
+            title: l.name,
+            subtitle: l.scoreIds.contains(score.id)
+                ? '${l.scoreIds.indexOf(score.id) + 1} of '
+                      '${l.scoreIds.length} · ${l.meta}'
+                : '${l.scoreIds.length} scores · ${l.meta}',
+            checked: l.scoreIds.contains(score.id),
+          ),
+      ],
+    );
+  }
+}
+
+/// Libraries pane: the libraries the score belongs to.
+class DetailsLibraries extends StatelessWidget {
+  const DetailsLibraries({required this.score, super.key});
+
+  final Score score;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _CheckRow(
+          icon: FontAwesomeIcons.layerGroup,
+          title: 'My library',
+          subtitle: '${sampleScores.length} scores',
+          checked: true,
+        ),
+      ],
+    );
+  }
+}
+
+/// Placeholder pane for sections that aren't built yet.
+class DetailsEmpty extends StatelessWidget {
+  const DetailsEmpty({
+    required this.icon,
+    required this.title,
+    required this.body,
+    super.key,
+  });
+
+  final FaIconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 48),
+      child: Column(
+        children: [
+          Fa(icon, size: 28, color: EncoreColors.white(0.25)),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            width: 300,
+            child: Text(
+              body,
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.5)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CheckRow extends StatelessWidget {
+  const _CheckRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.checked,
+  });
+
+  final FaIconData icon;
+  final String title;
+  final String subtitle;
+  final bool checked;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: EncoreColors.white(0.07))),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 22,
+            child: Fa(icon, size: 13, color: EncoreColors.white(0.55)),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: EncoreText.sans(size: 13.5)),
+                Text(
+                  subtitle,
+                  style: EncoreText.sans(
+                    size: 11.5,
+                    color: EncoreColors.white(0.45),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Fa(
+            checked
+                ? FontAwesomeIcons.solidCircleCheck
+                : FontAwesomeIcons.circle,
+            size: 16,
+            color: checked ? EncoreColors.amber : EncoreColors.white(0.25),
+          ),
+        ],
+      ),
+    );
+  }
+}

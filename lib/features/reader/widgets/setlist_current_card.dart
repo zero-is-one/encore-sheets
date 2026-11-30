@@ -5,15 +5,15 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
 
 /// The open piece's row in the setlist dropdown, expanded into an amber
-/// card: its number, cover, title, details and tags, and "Add to setlist…".
+/// card: its number, title, details and tags, with an info button at the
+/// right that opens the score details ([onInfo]).
 class SetlistCurrentCard extends StatelessWidget {
   const SetlistCurrentCard({
     required this.score,
     required this.number,
-    required this.onAddToSetlist,
+    required this.onInfo,
     super.key,
   });
 
@@ -21,14 +21,14 @@ class SetlistCurrentCard extends StatelessWidget {
 
   /// 1-based position in the setlist.
   final int number;
-  final VoidCallback onAddToSetlist;
+  final VoidCallback onInfo;
 
   @override
   Widget build(BuildContext context) {
     final s = score;
     const amber = EncoreColors.amber;
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 10, 10, 10),
+      padding: const EdgeInsets.fromLTRB(8, 10, 6, 10),
       decoration: BoxDecoration(
         color: amber.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
@@ -39,39 +39,29 @@ class SetlistCurrentCard extends StatelessWidget {
         children: [
           SizedBox(
             width: 20,
-            child: Text(
-              '$number',
-              textAlign: TextAlign.center,
-              style: EncoreText.sans(
-                size: 11,
-                weight: FontWeight.w600,
-                color: amber,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                '$number',
+                textAlign: TextAlign.center,
+                style: EncoreText.sans(
+                  size: 11,
+                  weight: FontWeight.w600,
+                  color: amber,
+                ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          SizedBox(width: 40, child: ScoreCover(score: s)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        s.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: EncoreText.serif(size: 16, height: 1.15),
-                      ),
-                    ),
-                    const Fa(
-                      FontAwesomeIcons.volumeHigh,
-                      size: 11,
-                      color: amber,
-                    ),
-                  ],
+                Text(
+                  s.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.serif(size: 16, height: 1.15),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -110,29 +100,37 @@ class SetlistCurrentCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Tap(
-                  onTap: onAddToSetlist,
-                  radius: 8,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Fa(FontAwesomeIcons.plus, size: 10, color: amber),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Add to another setlist…',
-                          style: EncoreText.sans(size: 12, color: amber),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
+          const SizedBox(width: 4),
+          InfoButton(onTap: onInfo),
         ],
+      ),
+    );
+  }
+}
+
+/// Round "i" button that opens the score details.
+class InfoButton extends StatelessWidget {
+  const InfoButton({required this.onTap, super.key});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 32,
+      child: Tap(
+        onTap: onTap,
+        radius: 16,
+        child: const Center(
+          child: Fa(
+            FontAwesomeIcons.circleInfo,
+            size: 15,
+            color: EncoreColors.amber,
+          ),
+        ),
       ),
     );
   }

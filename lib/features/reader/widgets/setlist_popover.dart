@@ -5,19 +5,18 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/widgets/library_menus.dart';
 import '../open_reader.dart';
 import 'setlist_current_card.dart';
 
 /// The reader's one dropdown while reading a setlist (from its title or
 /// the amber setlist label): the running order, with the open piece
-/// expanded into a card with its details, plus previous/next controls.
-/// Tapping another row opens that piece.
-class SetlistPopover extends StatefulWidget {
+/// expanded into a card with its details and an info button ([onInfo]),
+/// plus previous/next controls. Tapping another row opens that piece.
+class SetlistPopover extends StatelessWidget {
   const SetlistPopover({
     required this.setlist,
     required this.current,
-    required this.onDismiss,
+    required this.onInfo,
     super.key,
   });
 
@@ -25,23 +24,13 @@ class SetlistPopover extends StatefulWidget {
 
   /// The score open in the reader.
   final Score current;
-  final VoidCallback onDismiss;
 
-  @override
-  State<SetlistPopover> createState() => _SetlistPopoverState();
-}
-
-class _SetlistPopoverState extends State<SetlistPopover> {
-  /// Showing the "add to setlist" checklist instead of the running order.
-  bool _adding = false;
+  /// Opens the score details.
+  final VoidCallback onInfo;
 
   @override
   Widget build(BuildContext context) {
-    final l = widget.setlist;
-    final current = widget.current;
-    if (_adding) {
-      return AddToSetlistMenu(scoreIds: [current.id], onDone: widget.onDismiss);
-    }
+    final l = setlist;
     final index = setlistIndex(l, current);
     void go(int i) {
       if (i >= 0 && i < l.scoreIds.length && i != index) {
@@ -89,7 +78,7 @@ class _SetlistPopoverState extends State<SetlistPopover> {
                 child: SetlistCurrentCard(
                   score: current,
                   number: i + 1,
-                  onAddToSetlist: () => setState(() => _adding = true),
+                  onInfo: onInfo,
                 ),
               )
             else

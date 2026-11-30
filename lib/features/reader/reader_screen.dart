@@ -9,6 +9,7 @@ import '../../core/theme/encore_colors.dart';
 import 'open_reader.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
+import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
 import 'widgets/reader_dialogs.dart';
 import 'widgets/reader_overlays.dart';
@@ -48,6 +49,9 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
   bool _annotating = false;
   bool _display = false;
   bool _settings = false;
+
+  /// Score details popup (from the info button in the title dropdowns).
+  bool _details = false;
   ReaderPop? _pop;
   Timer? _autoHide;
 
@@ -128,10 +132,11 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
     return CallbackShortcuts(
       bindings: readerShortcuts(
         onStep: (dir) => _view.currentState?.step(dir),
-        pageTurns: !listOpen,
+        pageTurns: !listOpen && !_details,
         onEscape: () => setState(() {
           _annotating = false;
           _display = false;
+          _details = false;
           _pop = null;
         }),
       ),
@@ -151,7 +156,7 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                   scrollMode: _scrollMode,
                   paper: _paper,
                   prefs: _prefs,
-                  enabled: !_annotating && !_display && !_settings,
+                  enabled: !_annotating && !_display && !_settings && !_details,
                   onTurn: (dir) => _turn(dir, count),
                   onPastEnd: _turnPastEnd,
                   onPageChanged: (p) => setState(() {
@@ -207,6 +212,10 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                 setlist: widget.setlist,
                 top: 62 + safe.top,
                 onDismiss: () => setState(() => _pop = null),
+                onInfo: () => setState(() {
+                  _pop = null;
+                  _details = true;
+                }),
                 onGoTo: _goTo,
                 onAnnotate: _startAnnotating,
                 onDisplay: () => setState(() {
@@ -284,6 +293,15 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                   prefs: _prefs,
                   onChanged: () => setState(() {}),
                   onClose: () => setState(() => _settings = false),
+                ),
+              ),
+            if (_details)
+              Positioned.fill(
+                child: ScoreDetailsCard(
+                  score: widget.score,
+                  page: _page,
+                  pageCount: count,
+                  onClose: () => setState(() => _details = false),
                 ),
               ),
           ],

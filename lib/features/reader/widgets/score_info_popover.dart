@@ -5,9 +5,9 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
 import '../../library/widgets/library_menus.dart';
 import '../open_reader.dart';
+import 'setlist_current_card.dart';
 
 /// Opened from the reader's title when the score isn't read from a setlist:
 /// the score's details, "Add to setlist…", and the setlists it's already in
@@ -16,11 +16,15 @@ class ScoreInfoPopover extends StatefulWidget {
   const ScoreInfoPopover({
     required this.score,
     required this.onDismiss,
+    required this.onInfo,
     super.key,
   });
 
   final Score score;
   final VoidCallback onDismiss;
+
+  /// Opens the score details.
+  final VoidCallback onInfo;
 
   @override
   State<ScoreInfoPopover> createState() => _ScoreInfoPopoverState();
@@ -51,8 +55,6 @@ class _ScoreInfoPopoverState extends State<ScoreInfoPopover> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(width: 44, child: ScoreCover(score: s)),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,6 +70,7 @@ class _ScoreInfoPopoverState extends State<ScoreInfoPopover> {
                   ],
                 ),
               ),
+              InfoButton(onTap: widget.onInfo),
             ],
           ),
           const SizedBox(height: 12),

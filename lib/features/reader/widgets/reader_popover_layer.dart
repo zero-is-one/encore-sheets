@@ -18,6 +18,7 @@ List<Widget> readerPopoverLayer({
   required Setlist? setlist,
   required double top,
   required VoidCallback onDismiss,
+  required VoidCallback onInfo,
   required ValueChanged<int> onGoTo,
   required VoidCallback onAnnotate,
   required VoidCallback onDisplay,
@@ -45,11 +46,7 @@ List<Widget> readerPopoverLayer({
       child: Center(
         child: setlist == null
             ? const SizedBox.shrink()
-            : SetlistPopover(
-                setlist: setlist,
-                current: score,
-                onDismiss: onDismiss,
-              ),
+            : SetlistPopover(setlist: setlist, current: score, onInfo: onInfo),
       ),
     ),
     ReaderPop.info => Positioned(
@@ -57,7 +54,11 @@ List<Widget> readerPopoverLayer({
       right: 0,
       top: top,
       child: Center(
-        child: ScoreInfoPopover(score: score, onDismiss: onDismiss),
+        child: ScoreInfoPopover(
+          score: score,
+          onDismiss: onDismiss,
+          onInfo: onInfo,
+        ),
       ),
     ),
     ReaderPop.bookmarks => Positioned(
