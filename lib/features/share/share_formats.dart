@@ -9,7 +9,7 @@ enum ShareFormat {
   markedPdf(
     TablerIcons.file_type_pdf,
     'PDF with markings',
-    'Pages as you see them, ink and page notes included',
+    'Pages as you see them, with your markings',
   ),
   cleanPdf(
     TablerIcons.file,

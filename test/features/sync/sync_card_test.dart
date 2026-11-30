@@ -47,7 +47,7 @@ void main() {
     expect(find.text('Server'), findsOneWidget);
     expect(find.text('Using WebDAV folder'), findsOneWidget);
     expect(
-      find.text('Ink, page notes and reader settings stay on this device.'),
+      find.text('Ink and reader settings stay on this device.'),
       findsOneWidget,
     );
   });

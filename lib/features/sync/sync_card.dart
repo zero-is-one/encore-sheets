@@ -127,7 +127,7 @@ class _SyncCardState extends State<SyncCard> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            'Ink, page notes and reader settings stay on this device.',
+            'Ink and reader settings stay on this device.',
             style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
           ),
         ),
