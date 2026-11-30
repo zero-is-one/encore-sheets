@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -30,8 +30,8 @@ class PopoverSearchField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Fa(
-            FontAwesomeIcons.magnifyingGlass,
+          AppIcon(
+            TablerIcons.search,
             size: 13,
             color: EncoreColors.white(0.45),
           ),
@@ -71,7 +71,7 @@ class PopoverCreateButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AmberButton(
-      icon: FontAwesomeIcons.plus,
+      icon: TablerIcons.plus,
       label: label,
       height: 40,
       radius: 12,

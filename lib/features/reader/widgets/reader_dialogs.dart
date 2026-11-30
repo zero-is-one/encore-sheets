@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -65,7 +65,7 @@ class ReaderDialog extends StatelessWidget {
                           ),
                         ),
                         RoundIconButton(
-                          icon: FontAwesomeIcons.xmark,
+                          icon: TablerIcons.x,
                           size: 36,
                           iconSize: 14,
                           background: EncoreColors.white(0.08),
@@ -128,8 +128,8 @@ class DisplayOptionsCard extends StatelessWidget {
         const SizedBox(height: 8),
         ReaderSegmented(
           options: const [
-            (FontAwesomeIcons.file, 'Full page'),
-            (FontAwesomeIcons.gripLines, 'Half page'),
+            (TablerIcons.file, 'Full page'),
+            (TablerIcons.grip_horizontal, 'Half page'),
           ],
           selected: halfPage ? 1 : 0,
           onSelect: (i) => onHalfPage(i == 1),
@@ -139,8 +139,8 @@ class DisplayOptionsCard extends StatelessWidget {
         const SizedBox(height: 8),
         ReaderSegmented(
           options: const [
-            (FontAwesomeIcons.square, 'Single'),
-            (FontAwesomeIcons.bookOpen, 'Two-up'),
+            (TablerIcons.square, 'Single'),
+            (TablerIcons.book, 'Two-up'),
           ],
           selected: twoUp ? 1 : 0,
           onSelect: (i) => onTwoUp(i == 1),
@@ -202,7 +202,7 @@ class DisplayOptionsCard extends StatelessWidget {
         ),
         Row(
           children: [
-            Fa(FontAwesomeIcons.sun, size: 12, color: EncoreColors.white(0.4)),
+            AppIcon(TablerIcons.sun, size: 12, color: EncoreColors.white(0.4)),
             Expanded(
               child: SliderTheme(
                 data: SliderThemeData(
@@ -219,8 +219,8 @@ class DisplayOptionsCard extends StatelessWidget {
                 ),
               ),
             ),
-            Fa(
-              FontAwesomeIcons.solidSun,
+            AppIcon(
+              TablerIcons.sun_filled,
               size: 15,
               color: EncoreColors.white(0.7),
             ),
@@ -244,8 +244,8 @@ class DisplayOptionsCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Fa(
-                    FontAwesomeIcons.gear,
+                  AppIcon(
+                    TablerIcons.settings,
                     size: 11,
                     color: EncoreColors.white(0.6),
                   ),

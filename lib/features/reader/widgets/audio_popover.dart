@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -11,7 +11,7 @@ class AudioPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tool(FaIconData icon, String label, {Color? color}) => Expanded(
+    Widget tool(IconData icon, String label, {Color? color}) => Expanded(
       child: SizedBox(
         height: 64,
         child: Tap(
@@ -20,7 +20,7 @@ class AudioPopover extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Fa(icon, size: 15, color: color ?? EncoreColors.white(0.75)),
+              AppIcon(icon, size: 15, color: color ?? EncoreColors.white(0.75)),
               const SizedBox(height: 6),
               Text(
                 label,
@@ -34,7 +34,7 @@ class AudioPopover extends StatelessWidget {
         ),
       ),
     );
-    Widget step(FaIconData icon) => RoundIconButton(
+    Widget step(IconData icon) => RoundIconButton(
       icon: icon,
       size: 36,
       background: EncoreColors.white(0.08),
@@ -57,8 +57,8 @@ class AudioPopover extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Fa(
-                      FontAwesomeIcons.stopwatch,
+                    AppIcon(
+                      TablerIcons.stopwatch,
                       size: 11,
                       color: EncoreColors.white(0.6),
                     ),
@@ -85,7 +85,7 @@ class AudioPopover extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    step(FontAwesomeIcons.minus),
+                    step(TablerIcons.minus),
                     Column(
                       children: [
                         Text(
@@ -106,7 +106,7 @@ class AudioPopover extends StatelessWidget {
                         ),
                       ],
                     ),
-                    step(FontAwesomeIcons.plus),
+                    step(TablerIcons.plus),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -127,7 +127,7 @@ class AudioPopover extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 AmberButton(
-                  icon: FontAwesomeIcons.play,
+                  icon: TablerIcons.player_play,
                   label: 'Start',
                   height: 40,
                   radius: 12,
@@ -142,13 +142,13 @@ class AudioPopover extends StatelessWidget {
           Row(
             spacing: 8,
             children: [
-              tool(FontAwesomeIcons.towerBroadcast, 'Tuner'),
+              tool(TablerIcons.broadcast, 'Tuner'),
               tool(
-                FontAwesomeIcons.solidCircle,
+                TablerIcons.circle_filled,
                 'Record',
                 color: EncoreColors.rose,
               ),
-              tool(FontAwesomeIcons.solidHeadphones, 'Track'),
+              tool(TablerIcons.headphones_filled, 'Track'),
             ],
           ),
         ],

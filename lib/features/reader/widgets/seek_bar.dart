@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -118,7 +118,7 @@ class _SeekBarState extends State<SeekBar> {
               Expanded(child: _track()),
               const SizedBox(width: 16),
               const RoundIconButton(
-                icon: FontAwesomeIcons.solidBookmark,
+                icon: TablerIcons.bookmark_filled,
                 size: 36,
                 iconSize: 14,
                 background: Colors.transparent,

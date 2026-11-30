@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -60,8 +60,8 @@ class SetlistListRow extends StatelessWidget {
               ),
             ],
             const SizedBox(width: 12),
-            Fa(
-              FontAwesomeIcons.chevronRight,
+            AppIcon(
+              TablerIcons.chevron_right,
               size: 11,
               color: EncoreColors.white(0.3),
             ),

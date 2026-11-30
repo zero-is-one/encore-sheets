@@ -33,7 +33,7 @@ dependencies:
   material_ui: ^1.1.0
   pdfrx: ^3.2.0
   google_fonts: ^9.0.0
-  font_awesome_flutter: ^11.0.0
+  flutter_tabler_icons: ^1.43.0
 
 dev_dependencies:
   flutter_test:
@@ -47,8 +47,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 flutter:
 
-  # App code uses Font Awesome icons only. The Material Icons font stays
-  # because Flutter's own widgets (popup menus, drawers, …) draw with it.
+  # App code uses Tabler icons only (flutter_tabler_icons). The Material
+  # Icons font stays because Flutter's own widgets (popup menus, drawers, …)
+  # draw with it.
   uses-material-design: true
 
   assets:

@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -39,8 +39,8 @@ class SetlistRunningOrder extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
           child: Row(
             children: [
-              const Fa(
-                FontAwesomeIcons.listOl,
+              const AppIcon(
+                TablerIcons.playlist,
                 size: 11,
                 color: EncoreColors.amber,
               ),
@@ -71,7 +71,7 @@ class SetlistRunningOrder extends StatelessWidget {
           children: [
             Expanded(
               child: SoftButton(
-                icon: FontAwesomeIcons.backwardStep,
+                icon: TablerIcons.player_track_prev,
                 label: 'Previous',
                 height: 40,
                 radius: 12,
@@ -138,8 +138,8 @@ class SetlistRunningOrder extends StatelessWidget {
               ),
             ),
           ),
-          if (done) Fa(FontAwesomeIcons.check, size: 11, color: color),
-          if (now) Fa(FontAwesomeIcons.volumeHigh, size: 11, color: color),
+          if (done) AppIcon(TablerIcons.check, size: 11, color: color),
+          if (now) AppIcon(TablerIcons.volume, size: 11, color: color),
         ],
       ),
     );

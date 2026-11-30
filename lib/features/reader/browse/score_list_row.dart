@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -102,8 +102,8 @@ class ScoreListRow extends StatelessWidget {
               width: 24,
               child: score.annotated
                   ? const Center(
-                      child: Fa(
-                        FontAwesomeIcons.penNib,
+                      child: AppIcon(
+                        TablerIcons.pencil,
                         size: 11,
                         color: EncoreColors.amber,
                       ),
@@ -113,9 +113,7 @@ class ScoreListRow extends StatelessWidget {
             RoundIconButton(
               size: 32,
               iconSize: 13,
-              icon: favorite
-                  ? FontAwesomeIcons.solidHeart
-                  : FontAwesomeIcons.heart,
+              icon: favorite ? TablerIcons.heart_filled : TablerIcons.heart,
               background: Colors.transparent,
               foreground: favorite
                   ? EncoreColors.rose
@@ -125,7 +123,7 @@ class ScoreListRow extends StatelessWidget {
             Builder(
               builder: (context) => RoundIconButton(
                 size: 32,
-                icon: FontAwesomeIcons.plus,
+                icon: TablerIcons.plus,
                 background: EncoreColors.white(0.07),
                 foreground: EncoreColors.white(0.7),
                 onTap: () => onAddTo(rectOf(context)),

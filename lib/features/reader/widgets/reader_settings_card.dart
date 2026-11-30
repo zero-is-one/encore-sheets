@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -38,7 +38,7 @@ class ReaderSettingsCard extends StatelessWidget {
         _Group(
           children: [
             _SwitchRow(
-              icon: FontAwesomeIcons.ellipsis,
+              icon: TablerIcons.dots,
               highlight: true,
               title: 'Always show seek bar',
               subtitle: 'Keep the page seek bar on screen while the other controls are hidden.',
@@ -47,7 +47,7 @@ class ReaderSettingsCard extends StatelessWidget {
                   flip(() => prefs.alwaysShowSeek = !prefs.alwaysShowSeek),
             ),
             _SwitchRow(
-              icon: FontAwesomeIcons.eyeSlash,
+              icon: TablerIcons.eye_off,
               title: 'Auto-hide controls on open',
               subtitle:
                   'Tuck the toolbars away a few seconds after a score opens.',
@@ -55,7 +55,7 @@ class ReaderSettingsCard extends StatelessWidget {
               onChanged: () => flip(() => prefs.autoHide = !prefs.autoHide),
             ),
             _SwitchRow(
-              icon: FontAwesomeIcons.hashtag,
+              icon: TablerIcons.hash,
               title: 'Show page number on turn',
               subtitle:
                   'Briefly show the page number when controls are hidden.',
@@ -69,7 +69,7 @@ class ReaderSettingsCard extends StatelessWidget {
         _Group(
           children: [
             _SwitchRow(
-              icon: FontAwesomeIcons.handPointer,
+              icon: TablerIcons.hand_finger,
               title: 'Tap edges to turn',
               subtitle:
                   'Left and right quarters of the page turn back and forward.',
@@ -77,14 +77,14 @@ class ReaderSettingsCard extends StatelessWidget {
               onChanged: () => flip(() => prefs.tapZones = !prefs.tapZones),
             ),
             _SwitchRow(
-              icon: FontAwesomeIcons.arrowsLeftRight,
+              icon: TablerIcons.arrows_horizontal,
               title: 'Swipe to turn',
               subtitle: 'Swipe left or right anywhere on the page.',
               value: prefs.swipe,
               onChanged: () => flip(() => prefs.swipe = !prefs.swipe),
             ),
             _SwitchRow(
-              icon: FontAwesomeIcons.penNib,
+              icon: TablerIcons.pencil,
               title: 'Hold to annotate',
               subtitle: 'Tap and hold the page to enter annotation mode.',
               value: prefs.holdToAnnotate,
@@ -146,7 +146,7 @@ class _SwitchRow extends StatelessWidget {
     this.highlight = false,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool value;
@@ -169,7 +169,7 @@ class _SwitchRow extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Center(
-              child: Fa(
+              child: AppIcon(
                 icon,
                 size: 14,
                 color: highlight ? EncoreColors.amber : Colors.white,

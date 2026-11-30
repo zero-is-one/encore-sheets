@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -64,13 +64,13 @@ class ReaderTopBar extends StatelessWidget {
                         spacing: 4,
                         children: [
                           _ToolButton(
-                            icon: FontAwesomeIcons.music,
+                            icon: TablerIcons.music,
                             size: 15,
                             active: openPop == ReaderPop.scores,
                             onTap: () => onPop(ReaderPop.scores),
                           ),
                           _ToolButton(
-                            icon: FontAwesomeIcons.listOl,
+                            icon: TablerIcons.playlist,
                             active: openPop == ReaderPop.setlists,
                             onTap: () => onPop(ReaderPop.setlists),
                           ),
@@ -100,21 +100,21 @@ class ReaderTopBar extends StatelessWidget {
                         spacing: 4,
                         children: [
                           _ToolButton(
-                            icon: FontAwesomeIcons.penNib,
+                            icon: TablerIcons.pencil,
                             onTap: onAnnotate,
                           ),
                           _ToolButton(
-                            icon: FontAwesomeIcons.solidBookmark,
+                            icon: TablerIcons.bookmark,
                             active: openPop == ReaderPop.bookmarks,
                             onTap: () => onPop(ReaderPop.bookmarks),
                           ),
                           _ToolButton(
-                            icon: FontAwesomeIcons.waveSquare,
+                            icon: TablerIcons.wave_square,
                             active: openPop == ReaderPop.audio,
                             onTap: () => onPop(ReaderPop.audio),
                           ),
                           _ToolButton(
-                            icon: FontAwesomeIcons.ellipsis,
+                            icon: TablerIcons.dots,
                             size: 17,
                             active: openPop == ReaderPop.tools,
                             onTap: () => onPop(ReaderPop.tools),
@@ -141,7 +141,7 @@ class _ToolButton extends StatelessWidget {
     this.size = 16,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final VoidCallback onTap;
   final bool active;
   final double size;
@@ -155,7 +155,7 @@ class _ToolButton extends StatelessWidget {
         radius: 8,
         color: active ? EncoreColors.white(0.1) : Colors.transparent,
         child: Center(
-          child: Fa(icon, size: size, color: EncoreColors.white(0.85)),
+          child: AppIcon(icon, size: size, color: EncoreColors.white(0.85)),
         ),
       ),
     );

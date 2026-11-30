@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -28,38 +28,38 @@ class ReaderToolsMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Items without an action aren't built yet.
-    final sections = <(String, List<(FaIconData, String, VoidCallback?)>)>[
+    final sections = <(String, List<(IconData, String, VoidCallback?)>)>[
       (
         'EDIT THIS SCORE',
         [
-          (FontAwesomeIcons.penNib, 'Annotate', onAnnotate),
-          (FontAwesomeIcons.sliders, 'Display', onDisplay),
-          (FontAwesomeIcons.link, 'Links', null),
-          (FontAwesomeIcons.handPointer, 'Buttons', null),
-          (FontAwesomeIcons.layerGroup, 'Rearrange', null),
-          (FontAwesomeIcons.cropSimple, 'Crop', null),
-          (FontAwesomeIcons.arrowUpFromBracket, 'Share', null),
+          (TablerIcons.pencil, 'Annotate', onAnnotate),
+          (TablerIcons.adjustments_horizontal, 'Display', onDisplay),
+          (TablerIcons.link, 'Links', null),
+          (TablerIcons.hand_finger, 'Buttons', null),
+          (TablerIcons.stack_2, 'Rearrange', null),
+          (TablerIcons.crop, 'Crop', null),
+          (TablerIcons.share, 'Share', null),
         ],
       ),
       (
         'ADD SCORES',
         [
-          (FontAwesomeIcons.store, 'Store', null),
-          (FontAwesomeIcons.cloud, 'Services', null),
-          (FontAwesomeIcons.camera, 'Scan', null),
-          (FontAwesomeIcons.fileLines, 'Templates', null),
+          (TablerIcons.building_store, 'Store', null),
+          (TablerIcons.cloud, 'Services', null),
+          (TablerIcons.camera, 'Scan', null),
+          (TablerIcons.file_text, 'Templates', null),
         ],
       ),
       (
         'MORE',
         [
-          (FontAwesomeIcons.keyboard, 'Piano', null),
-          (FontAwesomeIcons.microphone, 'Record', null),
-          (FontAwesomeIcons.circlePlay, 'Cue', null),
-          (FontAwesomeIcons.gaugeHigh, 'Dashboard', null),
-          (FontAwesomeIcons.arrowsRotate, 'Sync', null),
-          (FontAwesomeIcons.clockRotateLeft, 'Backup', null),
-          (FontAwesomeIcons.circleQuestion, 'Support', null),
+          (TablerIcons.piano, 'Piano', null),
+          (TablerIcons.microphone, 'Record', null),
+          (TablerIcons.player_play, 'Cue', null),
+          (TablerIcons.gauge, 'Dashboard', null),
+          (TablerIcons.refresh, 'Sync', null),
+          (TablerIcons.history, 'Backup', null),
+          (TablerIcons.help_circle, 'Support', null),
         ],
       ),
     ];
@@ -126,8 +126,8 @@ class ReaderToolsMenu extends StatelessWidget {
             onTap: onClose,
             radius: 8,
             child: Center(
-              child: Fa(
-                FontAwesomeIcons.xmark,
+              child: AppIcon(
+                TablerIcons.x,
                 size: 16,
                 color: EncoreColors.white(0.7),
               ),

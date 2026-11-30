@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -43,8 +43,8 @@ class SortMenu extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Fa(
-              FontAwesomeIcons.arrowDownWideShort,
+            AppIcon(
+              TablerIcons.sort_descending,
               size: 11,
               color: EncoreColors.white(0.6),
             ),
@@ -58,8 +58,8 @@ class SortMenu extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Fa(
-              FontAwesomeIcons.chevronDown,
+            AppIcon(
+              TablerIcons.chevron_down,
               size: 9,
               color: EncoreColors.white(0.45),
             ),
@@ -79,7 +79,7 @@ class LayoutToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button(ListLayout value, FaIconData icon) {
+    Widget button(ListLayout value, IconData icon) {
       final on = layout == value;
       return SizedBox(
         width: 36,
@@ -89,7 +89,7 @@ class LayoutToggle extends StatelessWidget {
           radius: 8,
           color: on ? Colors.white : Colors.transparent,
           child: Center(
-            child: Fa(
+            child: AppIcon(
               icon,
               size: 13,
               color: on ? EncoreColors.ink : EncoreColors.white(0.6),
@@ -109,8 +109,8 @@ class LayoutToggle extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(ListLayout.list, FontAwesomeIcons.list),
-          button(ListLayout.compact, FontAwesomeIcons.bars),
+          button(ListLayout.list, TablerIcons.list),
+          button(ListLayout.compact, TablerIcons.menu_2),
         ],
       ),
     );

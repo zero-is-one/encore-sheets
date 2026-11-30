@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -13,15 +13,15 @@ import 'details_sections.dart';
 
 /// Sections in the score details sidebar.
 enum DetailsSection {
-  properties('Properties', FontAwesomeIcons.circleInfo),
-  setlists('Setlists', FontAwesomeIcons.listOl),
-  audio('Audio', FontAwesomeIcons.volumeHigh),
-  midi('MIDI', FontAwesomeIcons.sliders),
-  libraries('Libraries', FontAwesomeIcons.bookBookmark);
+  properties('Properties', TablerIcons.info_circle),
+  setlists('Setlists', TablerIcons.playlist),
+  audio('Audio', TablerIcons.volume),
+  midi('MIDI', TablerIcons.adjustments_horizontal),
+  libraries('Libraries', TablerIcons.books);
 
   const DetailsSection(this.label, this.icon);
   final String label;
-  final FaIconData icon;
+  final IconData icon;
 }
 
 /// Score details popup (from the info button in the title dropdowns): a
@@ -134,7 +134,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
               ),
             ),
             RoundIconButton(
-              icon: FontAwesomeIcons.xmark,
+              icon: TablerIcons.x,
               size: 36,
               iconSize: 14,
               background: EncoreColors.white(0.08),
@@ -154,14 +154,14 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
             ),
             DetailsSection.setlists => DetailsSetlists(score: widget.score),
             DetailsSection.audio => const DetailsEmpty(
-              icon: FontAwesomeIcons.volumeHigh,
+              icon: TablerIcons.volume,
               title: 'No recordings linked',
               body:
                   'Link a recording or backing track to play along with '
                   'this score.',
             ),
             DetailsSection.midi => const DetailsEmpty(
-              icon: FontAwesomeIcons.sliders,
+              icon: TablerIcons.adjustments_horizontal,
               title: 'No MIDI commands',
               body:
                   'Send program changes or other MIDI messages when this '

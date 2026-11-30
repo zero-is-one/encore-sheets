@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -13,22 +13,14 @@ class ImportMenu extends StatelessWidget {
   final VoidCallback onPick;
 
   static const _items = [
-    (FontAwesomeIcons.filePdf, 'From Files', 'PDF, MusicXML, images'),
+    (TablerIcons.file_type_pdf, 'From Files', 'PDF, MusicXML, images'),
+    (TablerIcons.camera_filled, 'Scan with camera', 'Auto-crop & straighten'),
     (
-      FontAwesomeIcons.solidCamera,
-      'Scan with camera',
-      'Auto-crop & straighten',
-    ),
-    (
-      FontAwesomeIcons.landmark,
+      TablerIcons.building_bank,
       'Public-domain catalog',
       'Browse classical editions',
     ),
-    (
-      FontAwesomeIcons.cloudArrowDown,
-      'Cloud storage',
-      'Drive, Dropbox, iCloud',
-    ),
+    (TablerIcons.cloud_download, 'Cloud storage', 'Drive, Dropbox, iCloud'),
   ];
 
   @override
@@ -130,8 +122,8 @@ class AddToSetlistMenu extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Fa(
-                        FontAwesomeIcons.plus,
+                      AppIcon(
+                        TablerIcons.plus,
                         size: 12,
                         color: EncoreColors.white(0.75),
                       ),
@@ -181,8 +173,8 @@ class _SetlistOption extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
-                child: Fa(
-                  FontAwesomeIcons.listOl,
+                child: AppIcon(
+                  TablerIcons.playlist,
                   size: 11,
                   color: setlist.active
                       ? EncoreColors.ink
@@ -227,8 +219,8 @@ class _SetlistOption extends StatelessWidget {
               ),
               child: all || some
                   ? Center(
-                      child: Fa(
-                        all ? FontAwesomeIcons.check : FontAwesomeIcons.minus,
+                      child: AppIcon(
+                        all ? TablerIcons.check : TablerIcons.minus,
                         size: 10,
                         color: all ? EncoreColors.ink : EncoreColors.amber,
                       ),
@@ -245,7 +237,7 @@ class _SetlistOption extends StatelessWidget {
 class _IconTile extends StatelessWidget {
   const _IconTile({required this.icon});
 
-  final FaIconData icon;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -255,6 +247,6 @@ class _IconTile extends StatelessWidget {
       color: EncoreColors.white(0.08),
       borderRadius: BorderRadius.circular(8),
     ),
-    child: Center(child: Fa(icon, size: 14, color: Colors.white)),
+    child: Center(child: AppIcon(icon, size: 14, color: Colors.white)),
   );
 }

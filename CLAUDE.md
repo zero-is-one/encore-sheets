@@ -75,8 +75,9 @@ Rules:
   trailing commas, `final` locals.
 - Every layout must work on tablet portrait, tablet landscape, and resizable
   desktop windows. Page turns must work by touch, pedal, and keyboard.
-- Icons: Font Awesome only (`FontAwesomeIcons` via the `Fa` widget). Don't
-  use Material `Icons` or `CupertinoIcons` in app code.
+- Icons: Tabler only (`TablerIcons` from `flutter_tabler_icons`, drawn with
+  the `AppIcon` widget). Don't use Material `Icons`, `CupertinoIcons` or Font
+  Awesome in app code.
 - Tests mirror `lib/` under `test/`.
 - Keep files under ~300 lines. When a file would grow past that, split it
   first: move widgets into their own files, and logic into `lib/core/` or

@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -15,14 +15,16 @@ class ZoneHints extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 640;
-    Widget chevron(FaIconData icon) => Container(
+    Widget chevron(IconData icon) => Container(
       width: 40,
       height: 40,
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.7),
         shape: BoxShape.circle,
       ),
-      child: Center(child: Fa(icon, size: 13, color: EncoreColors.white(0.9))),
+      child: Center(
+        child: AppIcon(icon, size: 13, color: EncoreColors.white(0.9)),
+      ),
     );
     final dot = Container(
       width: 4,
@@ -43,13 +45,13 @@ class ZoneHints extends StatelessWidget {
               left: 12,
               top: 0,
               bottom: 0,
-              child: Center(child: chevron(FontAwesomeIcons.chevronLeft)),
+              child: Center(child: chevron(TablerIcons.chevron_left)),
             ),
             Positioned(
               right: 12,
               top: 0,
               bottom: 0,
-              child: Center(child: chevron(FontAwesomeIcons.chevronRight)),
+              child: Center(child: chevron(TablerIcons.chevron_right)),
             ),
             Positioned(
               left: 0,
@@ -75,8 +77,8 @@ class ZoneHints extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Fa(
-                            FontAwesomeIcons.handPointer,
+                          const AppIcon(
+                            TablerIcons.hand_finger,
                             size: 11,
                             color: EncoreColors.amber,
                           ),
@@ -146,10 +148,10 @@ class _AnnotationBarState extends State<AnnotationBar> {
   int _color = 1;
 
   static const _tools = [
-    FontAwesomeIcons.pen,
-    FontAwesomeIcons.highlighter,
-    FontAwesomeIcons.font,
-    FontAwesomeIcons.eraser,
+    TablerIcons.ballpen,
+    TablerIcons.highlight,
+    TablerIcons.typography,
+    TablerIcons.eraser,
   ];
   static const _colors = [
     Color(0xFF1F2937),
@@ -199,7 +201,7 @@ class _AnnotationBarState extends State<AnnotationBar> {
                 onTap: () => setState(() => _tool = i),
                 color: _tool == i ? EncoreColors.amber : Colors.transparent,
                 child: Center(
-                  child: Fa(
+                  child: AppIcon(
                     _tools[i],
                     size: 15,
                     color: _tool == i ? EncoreColors.ink : Colors.white,
@@ -234,13 +236,13 @@ class _AnnotationBarState extends State<AnnotationBar> {
             ),
           divider,
           const RoundIconButton(
-            icon: FontAwesomeIcons.rotateLeft,
+            icon: TablerIcons.rotate,
             size: 40,
             iconSize: 15,
             background: Colors.transparent,
           ),
           const RoundIconButton(
-            icon: FontAwesomeIcons.trashCan,
+            icon: TablerIcons.trash,
             size: 40,
             iconSize: 15,
             background: Colors.transparent,

@@ -1,4 +1,3 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -14,7 +13,7 @@ class ReaderSegmented extends StatelessWidget {
     super.key,
   });
 
-  final List<(FaIconData, String)> options;
+  final List<(IconData, String)> options;
   final int selected;
   final ValueChanged<int> onSelect;
 
@@ -40,7 +39,7 @@ class ReaderSegmented extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Fa(
+                      AppIcon(
                         options[i].$1,
                         size: 13,
                         color: i == selected

@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -69,8 +69,8 @@ class ReaderTitleBlock extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 5),
-              const Fa(
-                FontAwesomeIcons.chevronDown,
+              const AppIcon(
+                TablerIcons.chevron_down,
                 size: 8,
                 color: EncoreColors.amber,
               ),

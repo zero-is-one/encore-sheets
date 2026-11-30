@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/encore_colors.dart';
@@ -8,16 +8,19 @@ import '../theme/encore_theme.dart';
 
 export 'dashed_box.dart';
 
-/// Font Awesome icon with the design's sizing defaults.
-class Fa extends StatelessWidget {
-  const Fa(this.icon, {this.size = 14, this.color, super.key});
+/// Tabler icon ([TablerIcons]) with the design's sizing defaults. [size] is
+/// the visual size: Tabler glyphs sit inside padding on a 24-unit grid, so
+/// they're drawn 20% larger to fill it.
+class AppIcon extends StatelessWidget {
+  const AppIcon(this.icon, {this.size = 14, this.color, super.key});
 
-  final FaIconData icon;
+  final IconData icon;
   final double size;
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => FaIcon(icon, size: size, color: color);
+  Widget build(BuildContext context) =>
+      Icon(icon, size: size * 1.2, color: color);
 }
 
 /// Dark frosted panel used for popovers, menus, sheets and floating bars.
@@ -125,7 +128,7 @@ class AmberButton extends StatelessWidget {
   });
 
   final String label;
-  final FaIconData? icon;
+  final IconData? icon;
   final VoidCallback? onTap;
   final double height;
   final double radius;
@@ -162,7 +165,7 @@ class AmberButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Fa(icon!, size: fontSize - 1, color: EncoreColors.ink),
+                AppIcon(icon!, size: fontSize - 1, color: EncoreColors.ink),
                 if (label.isNotEmpty) const SizedBox(width: 8),
               ],
               Text(
@@ -197,7 +200,7 @@ class SoftButton extends StatelessWidget {
   });
 
   final String? label;
-  final FaIconData? icon;
+  final IconData? icon;
   final VoidCallback? onTap;
   final double height;
   final double radius;
@@ -221,7 +224,7 @@ class SoftButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) Fa(icon!, size: fontSize - 0.5, color: fg),
+              if (icon != null) AppIcon(icon!, size: fontSize - 0.5, color: fg),
               if (icon != null && label != null) const SizedBox(width: 8),
               if (label != null)
                 Text(
@@ -252,7 +255,7 @@ class RoundIconButton extends StatelessWidget {
     super.key,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final VoidCallback? onTap;
   final double size;
   final double iconSize;
@@ -268,7 +271,7 @@ class RoundIconButton extends StatelessWidget {
         radius: size / 2,
         color: background,
         child: Center(
-          child: Fa(icon, size: iconSize, color: foreground),
+          child: AppIcon(icon, size: iconSize, color: foreground),
         ),
       ),
     );

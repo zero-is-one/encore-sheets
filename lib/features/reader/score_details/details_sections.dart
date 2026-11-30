@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -18,7 +18,7 @@ class DetailsSetlists extends StatelessWidget {
       children: [
         for (final l in sampleSetlists)
           _CheckRow(
-            icon: FontAwesomeIcons.listOl,
+            icon: TablerIcons.playlist,
             title: l.name,
             subtitle: l.scoreIds.contains(score.id)
                 ? '${l.scoreIds.indexOf(score.id) + 1} of '
@@ -42,7 +42,7 @@ class DetailsLibraries extends StatelessWidget {
     return Column(
       children: [
         _CheckRow(
-          icon: FontAwesomeIcons.layerGroup,
+          icon: TablerIcons.stack_2,
           title: 'My library',
           subtitle: '${sampleScores.length} scores',
           checked: true,
@@ -61,7 +61,7 @@ class DetailsEmpty extends StatelessWidget {
     super.key,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final String title;
   final String body;
 
@@ -71,7 +71,7 @@ class DetailsEmpty extends StatelessWidget {
       padding: const EdgeInsets.only(top: 48),
       child: Column(
         children: [
-          Fa(icon, size: 28, color: EncoreColors.white(0.25)),
+          AppIcon(icon, size: 28, color: EncoreColors.white(0.25)),
           const SizedBox(height: 14),
           Text(
             title,
@@ -100,7 +100,7 @@ class _CheckRow extends StatelessWidget {
     required this.checked,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool checked;
@@ -116,7 +116,7 @@ class _CheckRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 22,
-            child: Fa(icon, size: 13, color: EncoreColors.white(0.55)),
+            child: AppIcon(icon, size: 13, color: EncoreColors.white(0.55)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -135,10 +135,8 @@ class _CheckRow extends StatelessWidget {
               ],
             ),
           ),
-          Fa(
-            checked
-                ? FontAwesomeIcons.solidCircleCheck
-                : FontAwesomeIcons.circle,
+          AppIcon(
+            checked ? TablerIcons.circle_check_filled : TablerIcons.circle,
             size: 16,
             color: checked ? EncoreColors.amber : EncoreColors.white(0.25),
           ),

@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -62,10 +62,10 @@ class UpNextCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Fa(
+                      AppIcon(
                         forward
-                            ? FontAwesomeIcons.arrowRight
-                            : FontAwesomeIcons.arrowLeft,
+                            ? TablerIcons.arrow_right
+                            : TablerIcons.arrow_left,
                         size: 10,
                         color: EncoreColors.white(0.6),
                       ),

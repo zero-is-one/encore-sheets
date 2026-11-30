@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/encore_colors.dart';
@@ -26,8 +26,8 @@ class SidebarSectionLabel extends StatelessWidget {
                 onTap: onAdd,
                 radius: 6,
                 child: Center(
-                  child: Fa(
-                    FontAwesomeIcons.plus,
+                  child: AppIcon(
+                    TablerIcons.plus,
                     size: 11,
                     color: EncoreColors.white(0.5),
                   ),
@@ -53,7 +53,7 @@ class SidebarNavItem extends StatelessWidget {
     super.key,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final String label;
   final String count;
   final VoidCallback onTap;
@@ -78,7 +78,7 @@ class SidebarNavItem extends StatelessWidget {
                 child: Center(
                   child:
                       leading ??
-                      Fa(
+                      AppIcon(
                         icon,
                         size: 13,
                         color: active ? EncoreColors.amber : fg,
@@ -143,8 +143,8 @@ class SidebarFooter extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const Fa(
-                      FontAwesomeIcons.solidCloud,
+                    const AppIcon(
+                      TablerIcons.cloud_filled,
                       size: 12,
                       color: EncoreColors.emerald,
                     ),
@@ -181,7 +181,7 @@ class SidebarFooter extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           SidebarNavItem(
-            icon: FontAwesomeIcons.gear,
+            icon: TablerIcons.settings,
             label: 'Settings',
             count: '',
             onTap: onSettings,

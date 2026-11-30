@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/encore_colors.dart';
@@ -35,11 +35,7 @@ class OpenPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!compact) ...[
-            const Fa(
-              FontAwesomeIcons.bookOpen,
-              size: 9,
-              color: EncoreColors.ink,
-            ),
+            const AppIcon(TablerIcons.book, size: 9, color: EncoreColors.ink),
             const SizedBox(width: 4),
           ],
           Text(

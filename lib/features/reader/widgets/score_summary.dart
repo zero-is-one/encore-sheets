@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -90,8 +90,8 @@ class InfoButton extends StatelessWidget {
         onTap: onTap,
         radius: 16,
         child: const Center(
-          child: Fa(
-            FontAwesomeIcons.circleInfo,
+          child: AppIcon(
+            TablerIcons.info_circle,
             size: 15,
             color: EncoreColors.amber,
           ),

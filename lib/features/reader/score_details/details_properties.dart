@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -64,28 +64,28 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
           ],
         ),
         const SizedBox(height: 20),
-        _field(FontAwesomeIcons.font, 'Title', _text(s.title)),
-        _field(FontAwesomeIcons.feather, 'Composers', _text(s.composer)),
-        _field(FontAwesomeIcons.masksTheater, 'Genres', _text(s.era)),
-        _field(FontAwesomeIcons.tags, 'Tags', _text(s.tags.join(', '))),
-        _field(FontAwesomeIcons.tag, 'Labels', _text('')),
-        _field(FontAwesomeIcons.idCard, 'Reference', _text(s.subtitle)),
+        _field(TablerIcons.typography, 'Title', _text(s.title)),
+        _field(TablerIcons.feather, 'Composers', _text(s.composer)),
+        _field(TablerIcons.masks_theater, 'Genres', _text(s.era)),
+        _field(TablerIcons.tags, 'Tags', _text(s.tags.join(', '))),
+        _field(TablerIcons.tag, 'Labels', _text('')),
+        _field(TablerIcons.id, 'Reference', _text(s.subtitle)),
         _field(
-          FontAwesomeIcons.star,
+          TablerIcons.star,
           'Rating',
           _scale(
             _rating,
             5,
             (v) => setState(() => _rating = v),
-            (on) => Fa(
-              on ? FontAwesomeIcons.solidStar : FontAwesomeIcons.star,
+            (on) => AppIcon(
+              on ? TablerIcons.star_filled : TablerIcons.star,
               size: 14,
               color: on ? EncoreColors.amber : EncoreColors.white(0.25),
             ),
           ),
         ),
         _field(
-          FontAwesomeIcons.circleHalfStroke,
+          TablerIcons.circle_half,
           'Difficulty',
           _scale(
             _difficulty,
@@ -101,14 +101,14 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
             ),
           ),
         ),
-        _field(FontAwesomeIcons.stopwatch, 'Time', _text('${s.minutes}:00')),
-        _field(FontAwesomeIcons.music, 'Key', _text('')),
+        _field(TablerIcons.stopwatch, 'Time', _text('${s.minutes}:00')),
+        _field(TablerIcons.music, 'Key', _text('')),
       ],
     );
   }
 
   /// One property row: icon, label, then the editor.
-  Widget _field(FaIconData icon, String label, Widget value) => Container(
+  Widget _field(IconData icon, String label, Widget value) => Container(
     height: 48,
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: EncoreColors.white(0.07))),
@@ -117,7 +117,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
       children: [
         SizedBox(
           width: 22,
-          child: Fa(icon, size: 13, color: EncoreColors.white(0.55)),
+          child: AppIcon(icon, size: 13, color: EncoreColors.white(0.55)),
         ),
         const SizedBox(width: 10),
         SizedBox(

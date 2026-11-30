@@ -1,4 +1,4 @@
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -71,7 +71,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
     ];
     return [
       _row(
-        FontAwesomeIcons.plus,
+        TablerIcons.plus,
         'Add to setlist…',
         null,
         () => setState(() => _adding = true),
@@ -86,7 +86,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
         ),
         for (final l in setlists)
           _row(
-            FontAwesomeIcons.listOl,
+            TablerIcons.playlist,
             l.name,
             '${setlistIndex(l, s) + 1} of ${l.scoreIds.length}',
             () => replaceReader(context, s, setlist: l),
@@ -96,7 +96,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
   }
 
   Widget _row(
-    FaIconData icon,
+    IconData icon,
     String label,
     String? trailing,
     VoidCallback onTap,
@@ -111,7 +111,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
           children: [
             SizedBox(
               width: 16,
-              child: Fa(icon, size: 12, color: EncoreColors.white(0.7)),
+              child: AppIcon(icon, size: 12, color: EncoreColors.white(0.7)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -131,8 +131,8 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
                 ),
               ),
             const SizedBox(width: 8),
-            Fa(
-              FontAwesomeIcons.chevronRight,
+            AppIcon(
+              TablerIcons.chevron_right,
               size: 10,
               color: EncoreColors.white(0.3),
             ),
