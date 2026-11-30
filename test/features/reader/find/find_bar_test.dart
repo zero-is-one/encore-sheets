@@ -5,12 +5,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+final _text = ScoreTextIndex([
+  (page: 0, text: 'Minuet I', at: const Rect.fromLTWH(0.36, 0.06, 0.28, 0.04)),
+  (page: 1, text: 'Fine', at: const Rect.fromLTWH(0.82, 0.88, 0.1, 0.035)),
+  (
+    page: 3,
+    text: 'Da capo al Fine',
+    at: const Rect.fromLTWH(0.66, 0.9, 0.26, 0.035),
+  ),
+]);
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   test('finds text, annotations and bookmarks, in page order', () {
     final marks = ScoreMarks.of(1);
-    final hits = findInScore('minuet', marks);
+    final hits = findInScore('minuet', marks, text: _text);
     expect(
       hits.map((h) => h.page),
       orderedEquals([...hits.map((h) => h.page)]..sort()),
@@ -27,7 +37,7 @@ void main() {
         home: Scaffold(
           body: Center(
             child: FindBar(
-              search: (q) => findInScore(q, ScoreMarks.of(1)),
+              search: (q) => findInScore(q, ScoreMarks.of(1), text: _text),
               onHit: (h) => hit = h,
               onClose: () {},
             ),

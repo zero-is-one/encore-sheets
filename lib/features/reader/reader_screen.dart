@@ -238,6 +238,14 @@ class _ReaderScreenState extends State<ReaderScreen>
     final count = document.pages.length;
     // After a page edit the score may be shorter.
     if (_page >= count) _page = (count - 1).clamp(0, count);
+    if (_finding && !_textRead) {
+      _textRead = true;
+      unawaited(
+        ScoreTextIndex.read(document).then((t) {
+          if (mounted) setState(() => _text = t);
+        }),
+      );
+    }
     // Reflow: find the systems on pages that have none yet.
     if (_opts.reflow && !identical(_zonesFor, document)) {
       _zonesFor = document;

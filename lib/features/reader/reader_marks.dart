@@ -21,6 +21,10 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
   bool _finding = false;
   FindHit? _hit;
 
+  /// The PDF's printed text, read the first time Find opens.
+  ScoreTextIndex? _text;
+  bool _textRead = false;
+
   /// After a jump: the page to go back to, while the Back pill shows.
   int? _backTo;
   Timer? _backTimer;

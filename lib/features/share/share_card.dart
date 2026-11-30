@@ -6,15 +6,17 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
+import '../reader/settings/app_prefs.dart';
 import '../reader/settings/settings_rows.dart';
 import '../reader/widgets/reader_dialogs.dart';
+import 'share_export.dart';
 import 'share_formats.dart';
 import 'widgets/share_option_row.dart';
 import 'widgets/text_segmented.dart';
 
 /// Share card for a score (PDF with markings, Clean PDF, Editable score)
 /// or a setlist (Text list, Combined PDF, Package), with Copy link and
-/// Print below. Look and feel only: nothing is sent.
+/// Print below. Share builds the file and opens the system share sheet.
 class ShareCard extends StatefulWidget {
   const ShareCard.score({
     required Score this.score,
@@ -57,9 +59,34 @@ class _ShareCardState extends State<ShareCard> {
     widget.onToast?.call('Link copied');
   }
 
-  void _share() {
-    widget.onToast?.call("Sharing isn't connected yet");
-    widget.onClose();
+  bool _busy = false;
+
+  Future<void> _share() async {
+    if (Restrictions.shared.locks(Restriction.importShare)) {
+      return widget.onToast?.call('Sharing is locked by Restrictions');
+    }
+    setState(() => _busy = true);
+    try {
+      await shareFormat(
+        _format,
+        score: widget.score,
+        setlist: widget.setlist,
+        expiry: _expiry,
+      );
+      widget.onClose();
+    } on Object {
+      widget.onToast?.call('Could not share: ');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _print() async {
+    try {
+      await printShared(score: widget.score, setlist: widget.setlist);
+    } on Object {
+      widget.onToast?.call('Could not print: ');
+    }
   }
 
   @override
@@ -91,13 +118,13 @@ class _ShareCardState extends State<ShareCard> {
         ],
         const SizedBox(height: 8),
         AmberButton(
-          label: 'Share…',
+          label: _busy ? 'Preparing…' : 'Share…',
           icon: TablerIcons.share,
           height: 46,
           radius: 12,
           fontSize: 14,
           expand: true,
-          onTap: _share,
+          onTap: _busy ? null : _share,
         ),
         SettingsGroup(
           title: 'MORE',
@@ -112,7 +139,7 @@ class _ShareCardState extends State<ShareCard> {
               icon: TablerIcons.printer,
               label: 'Print',
               opens: true,
-              onTap: () => widget.onToast?.call("Printing isn't connected yet"),
+              onTap: _print,
             ),
           ],
         ),

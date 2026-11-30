@@ -1,11 +1,13 @@
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../import/import_actions.dart';
 import '../../import/scan/scan_screen.dart';
 import '../../import/widgets/import_menu.dart';
+import '../../share/score_package.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
 import 'batch_edit_panel.dart';
@@ -21,6 +23,8 @@ import 'score_selection.dart';
 import 'scores_menu_layer.dart';
 import 'select_bar.dart';
 import 'select_header_actions.dart';
+
+part 'scores_popover_actions.dart';
 
 /// All scores (search, import, sort, filter chips and the score list, full
 /// or compact) in a popover under the toolbar's Scores button. Opening a
@@ -129,35 +133,6 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     _editing = false;
   });
 
-  Future<void> _import(ImportSource source) async {
-    if (Restrictions.shared.locks(Restriction.importShare)) {
-      return showAppToast(context, 'Imports are locked by Restrictions');
-    }
-    switch (source) {
-      case ImportSource.scan:
-        await ScanScreen.open(context);
-      case ImportSource.catalog:
-        await openCatalog();
-      case ImportSource.files || ImportSource.cloud:
-        await _imported(importFromFiles());
-    }
-  }
-
-  /// Waits for [scores] to import, then opens the only one, or names how
-  /// many were added.
-  Future<void> _imported(Future<List<Score>> scores) async {
-    final List<Score> added;
-    try {
-      added = await scores;
-    } on Object catch (e) {
-      if (mounted) showAppToast(context, 'Import failed: $e');
-      return;
-    }
-    if (!mounted || added.isEmpty) return;
-    if (added.length == 1) return replaceReader(context, added.first);
-    showAppToast(context, 'Added ${added.length} scores');
-  }
-
   @override
   Widget build(BuildContext context) {
     final size = ListPopoverPanel.sizeOf(context, widget.top);
@@ -239,6 +214,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
                 _edits.delete(selected);
                 _selected = null;
               }),
+              onShare: () => _shareSelected(selected),
             ),
       overlays: [
         ..._openMenu(size.width, size.height),

@@ -1,0 +1,144 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/library/library.dart';
+import '../../core/library/library_import.dart';
+import '../../core/models/score.dart';
+import '../../core/models/setlist.dart';
+import '../../core/storage/app_storage.dart';
+import '../reader/annotation/ink/ink_json.dart';
+import '../reader/annotation/ink/ink_model.dart';
+import '../reader/marks/score_marks.dart';
+import '../reader/marks/score_marks_json.dart';
+
+/// The PDF bytes of [s] as stored (no markings).
+Future<Uint8List> scorePdfBytes(Score s) async {
+  final path = Library.pathOf(s);
+  if (path != null) return File(path).readAsBytes();
+  final data = await rootBundle.load(Library.assetOf(s));
+  return data.buffer.asUint8List();
+}
+
+/// Files for one score inside a package, under [prefix].
+Future<void> _addScore(Archive a, Score s, String prefix) async {
+  final pdf = await scorePdfBytes(s);
+  final meta = utf8.encode(jsonEncode(s.toJson()));
+  final ink = utf8.encode(jsonEncode(inkToJson(ScoreInk.of(s.id).pages)));
+  final marks = utf8.encode(jsonEncode(marksToJson(ScoreMarks.of(s.id))));
+  a
+    ..addFile(ArchiveFile('${prefix}score.json', meta.length, meta))
+    ..addFile(ArchiveFile('${prefix}score.pdf', pdf.length, pdf))
+    ..addFile(ArchiveFile('${prefix}ink.json', ink.length, ink))
+    ..addFile(ArchiveFile('${prefix}marks.json', marks.length, marks));
+}
+
+/// An editable score: its PDF, details, ink and marks in one zip
+/// (`.encorescore`). After [expires] it can no longer be opened.
+Future<Uint8List> scorePackage(Score s, {DateTime? expires}) async {
+  final a = Archive();
+  await _addScore(a, s, '');
+  final info = utf8.encode(
+    jsonEncode({
+      'format': 'encorescore',
+      'version': 1,
+      'expires': expires?.toIso8601String(),
+    }),
+  );
+  a.addFile(ArchiveFile('package.json', info.length, info));
+  return Uint8List.fromList(ZipEncoder().encode(a));
+}
+
+/// A setlist with every score in it (`.encoresetlist`).
+Future<Uint8List> setlistPackage(Setlist l) async {
+  final a = Archive();
+  for (final (i, s) in l.scores.indexed) {
+    await _addScore(a, s, 'scores/$i/');
+  }
+  final info = utf8.encode(
+    jsonEncode({
+      'format': 'encoresetlist',
+      'version': 1,
+      'setlist': l.toJson(),
+    }),
+  );
+  a.addFile(ArchiveFile('package.json', info.length, info));
+  return Uint8List.fromList(ZipEncoder().encode(a));
+}
+
+/// Opens a `.encorescore` or `.encoresetlist` file: its scores join the
+/// library with their ink and marks (and the setlist, if any). Returns
+/// the new scores.
+Future<List<Score>> importPackage(Uint8List bytes) async {
+  final a = ZipDecoder().decodeBytes(bytes);
+  Map<String, Object?> json(String name) {
+    final f = a.findFile(name);
+    if (f == null) return const {};
+    return (jsonDecode(utf8.decode(f.content as List<int>)) as Map).cast();
+  }
+
+  final info = json('package.json');
+  if (info['expires'] case final String e) {
+    final at = DateTime.tryParse(e);
+    if (at != null && DateTime.now().isAfter(at)) {
+      throw const FormatException('This shared score has expired');
+    }
+  }
+  final prefixes = info['format'] == 'encoresetlist'
+      ? {
+          for (final f in a.files)
+            if (RegExp(r'^scores/\d+/').firstMatch(f.name) case final m?) m[0]!,
+        }.toList()
+      : [''];
+  prefixes.sort((x, y) => _index(x).compareTo(_index(y)));
+  final added = <Score>[];
+  final idMap = <int, int>{};
+  for (final p in prefixes) {
+    final pdf = a.findFile('${p}score.pdf');
+    if (pdf == null) continue;
+    final meta = Score.fromJson({'id': 0, ...json('${p}score.json')});
+    final made = await Library.shared.importPdf(
+      Uint8List.fromList(pdf.content as List<int>),
+      fileName: '${meta.title}.pdf',
+      title: meta.title,
+    );
+    final full = made.copyWith(
+      subtitle: meta.subtitle,
+      composer: meta.composer,
+      era: meta.era,
+      tags: meta.tags,
+      labels: meta.labels,
+      cover: meta.cover,
+      rating: meta.rating,
+      difficulty: meta.difficulty,
+      keySignature: meta.keySignature,
+      seconds: meta.seconds,
+    );
+    Library.shared.update(full);
+    idMap[meta.id] = full.id;
+    final ink = ScoreInk.of(full.id);
+    inkFromJson(ink.pages, json('${p}ink.json'));
+    ink.setPage(0, ink.on(0)); // saves, and marks the score annotated
+    final marks = json('${p}marks.json');
+    if (marks.isNotEmpty) {
+      AppStorage.write('marks/${full.id}', marks);
+    }
+    added.add(full);
+  }
+  if (info['setlist'] case final Map<Object?, Object?> l) {
+    final s = Setlist.fromJson(l.cast());
+    Library.shared.saveSetlist(
+      s.copyWith(
+        id: 'new',
+        scoreIds: [for (final id in s.scoreIds) ?idMap[id]],
+        placeholders: const [],
+      ),
+    );
+  }
+  return added;
+}
+
+int _index(String prefix) =>
+    int.tryParse(RegExp(r'\d+').firstMatch(prefix)?[0] ?? '') ?? 0;

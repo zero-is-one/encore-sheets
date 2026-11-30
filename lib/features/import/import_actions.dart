@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/library/library_import.dart';
 import '../../core/sample_data/sample_library.dart';
+import '../share/score_package.dart';
 import 'templates.dart';
 
 const _pdf = XTypeGroup(
@@ -12,6 +13,13 @@ const _pdf = XTypeGroup(
   extensions: ['pdf'],
   mimeTypes: ['application/pdf'],
   uniformTypeIdentifiers: ['com.adobe.pdf'],
+);
+
+const _packages = XTypeGroup(
+  label: 'Encore score or setlist',
+  extensions: ['encorescore', 'encoresetlist'],
+  mimeTypes: ['application/zip', 'application/octet-stream'],
+  uniformTypeIdentifiers: ['public.zip-archive', 'public.data'],
 );
 
 const _images = XTypeGroup(
@@ -25,7 +33,9 @@ const _images = XTypeGroup(
 /// the images picked together become one score, a page each. Returns the
 /// new scores (empty when cancelled).
 Future<List<Score>> importFromFiles() async {
-  final files = await openFiles(acceptedTypeGroups: const [_pdf, _images]);
+  final files = await openFiles(
+    acceptedTypeGroups: const [_pdf, _images, _packages],
+  );
   return importPicked(files);
 }
 
@@ -38,7 +48,9 @@ Future<List<Score>> importPicked(List<XFile> files) async {
   for (final f in files) {
     final name = f.name;
     final lower = name.toLowerCase();
-    if (lower.endsWith('.pdf')) {
+    if (lower.endsWith('.encorescore') || lower.endsWith('.encoresetlist')) {
+      added.addAll(await importPackage(await f.readAsBytes()));
+    } else if (lower.endsWith('.pdf')) {
       added.add(await library.importPdf(await f.readAsBytes(), fileName: name));
     } else if (RegExp(r'\.(jpe?g|png)$').hasMatch(lower)) {
       images.add(await f.readAsBytes());

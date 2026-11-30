@@ -10,16 +10,19 @@ import '../../../core/widgets/open_pill.dart';
 
 /// Action bar pinned to the bottom of the Scores popover while scores are
 /// selected: Edit details, Add to setlist, Share and Delete. Delete asks
-/// first, in the bar itself; Share isn't connected yet and says so in a
-/// toast above the bar.
+/// first, in the bar itself; Share sends the scores' PDFs.
 class SelectBar extends StatefulWidget {
   const SelectBar({
     required this.count,
     required this.onEdit,
     required this.onAddTo,
     required this.onDelete,
+    this.onShare,
     super.key,
   });
+
+  /// Shares the selected scores' PDFs.
+  final VoidCallback? onShare;
 
   /// How many scores are selected.
   final int count;
@@ -106,7 +109,9 @@ class _SelectBarState extends State<SelectBar> {
         child: _Action(
           icon: TablerIcons.share,
           label: 'Share',
-          onTap: () => _showToast("Sharing isn't connected yet"),
+          onTap: () => widget.onShare == null
+              ? _showToast("Sharing isn't available here")
+              : widget.onShare!(),
         ),
       ),
       Expanded(

@@ -51,7 +51,9 @@ void main() {
     expect(toasts, ['Link copied']);
   });
 
-  testWidgets('Editable score shows expiry; Share closes', (tester) async {
+  testWidgets('Editable score shows expiry; Share prepares the file', (
+    tester,
+  ) async {
     var closed = false;
     final toasts = <String>[];
     await pump(
@@ -68,8 +70,11 @@ void main() {
     expect(find.text('30 days'), findsOneWidget);
 
     await tester.tap(find.text('Share…'));
-    expect(closed, isTrue);
-    expect(toasts, ["Sharing isn't connected yet"]);
+    await tester.pump();
+    // Builds the file before the share sheet opens.
+    expect(find.text('Preparing…'), findsOneWidget);
+    expect(closed, isFalse);
+    expect(toasts, isEmpty);
   });
 
   testWidgets('setlist offers a text list with a preview', (tester) async {

@@ -15,8 +15,12 @@ class CreateBackupPanel extends StatelessWidget {
     required this.onKind,
     required this.progress,
     required this.onCreate,
+    this.sizes = ('', ''),
     super.key,
   });
+
+  /// About how big a Full and a Metadata only backup would be.
+  final (String, String) sizes;
 
   final String lastBackup;
   final int kind;
@@ -71,8 +75,9 @@ class CreateBackupPanel extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             kind == 0
-                ? 'Scores, markings, setlists and settings (about 1.1 GB)'
-                : 'Titles, tags, setlists and markings, no PDFs (about 4 MB)',
+                ? 'Scores, markings, setlists and settings (about ${sizes.$1})'
+                : 'Titles, tags, setlists and markings, no PDFs '
+                      '(about ${sizes.$2})',
             style: muted,
           ),
           const SizedBox(height: 14),

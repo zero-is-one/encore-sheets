@@ -102,6 +102,15 @@ abstract final class AppStorage {
     await tmp.rename(f.path);
   }
 
+  /// Drops unsaved writes (after the files were replaced by a restore).
+  static void discardPending() {
+    for (final t in _pending.values) {
+      t.cancel();
+    }
+    _pending.clear();
+    _latest.clear();
+  }
+
   /// Deletes document [name].
   static void remove(String name) {
     _pending.remove(name)?.cancel();

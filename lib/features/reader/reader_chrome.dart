@@ -211,7 +211,7 @@ extension _Chrome on _ReaderScreenState {
           right: 12,
           child: Center(
             child: FindBar(
-              search: (q) => findInScore(q, _marks),
+              search: (q) => findInScore(q, _marks, text: _text, ink: _ink),
               onHit: (h) {
                 _goTo(h.page);
                 _update(() => _hit = h);

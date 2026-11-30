@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
 
+import '../annotation/ink/ink_model.dart';
 import '../marks/score_marks.dart';
 
 /// Where a match was found.
@@ -16,80 +18,99 @@ enum FindSource {
 /// roughly where it sits on the page (fractions), for the outline.
 typedef FindHit = ({int page, FindSource source, String snippet, Rect at});
 
-/// Sample words on the test score's pages, with where each sits. Stands
-/// in for the PDF's text until the PDF package is chosen.
-const _sampleWords = <({int page, FindSource source, String text, Rect at})>[
-  (
-    page: 0,
-    source: FindSource.text,
-    text: 'Minuet I',
-    at: Rect.fromLTWH(0.36, 0.06, 0.28, 0.04),
-  ),
-  (
-    page: 0,
-    source: FindSource.text,
-    text: 'Allegretto',
-    at: Rect.fromLTWH(0.08, 0.12, 0.2, 0.03),
-  ),
-  (
-    page: 0,
-    source: FindSource.annotation,
-    text: 'Lesson 3 — memorize A section',
-    at: Rect.fromLTWH(0.07, 0.02, 0.45, 0.035),
-  ),
-  (
-    page: 0,
-    source: FindSource.annotation,
-    text: 'lighter LH',
-    at: Rect.fromLTWH(0.585, 0.265, 0.2, 0.035),
-  ),
-  (
-    page: 0,
-    source: FindSource.annotation,
-    text: 'rit.',
-    at: Rect.fromLTWH(0.8, 0.572, 0.07, 0.04),
-  ),
-  (
-    page: 1,
-    source: FindSource.text,
-    text: 'Fine',
-    at: Rect.fromLTWH(0.82, 0.88, 0.1, 0.035),
-  ),
-  (
-    page: 2,
-    source: FindSource.text,
-    text: 'Minuet II · Trio',
-    at: Rect.fromLTWH(0.33, 0.06, 0.34, 0.04),
-  ),
-  (
-    page: 2,
-    source: FindSource.text,
-    text: 'B',
-    at: Rect.fromLTWH(0.06, 0.48, 0.05, 0.04),
-  ),
-  (
-    page: 3,
-    source: FindSource.text,
-    text: 'Da capo al Fine',
-    at: Rect.fromLTWH(0.66, 0.9, 0.26, 0.035),
-  ),
-  (
-    page: 3,
-    source: FindSource.text,
-    text: 'Coda',
-    at: Rect.fromLTWH(0.08, 0.55, 0.12, 0.04),
-  ),
-];
+/// A run of words printed on a page, and where it sits (page fractions).
+typedef PageWords = ({int page, String text, Rect at});
 
-/// Matches for [query] in the score's text, its annotations and its
-/// bookmarks ([marks]), in page order. Case doesn't matter.
-List<FindHit> findInScore(String query, ScoreMarks marks) {
+/// The printed text of a score, line by line, read from its PDF once.
+/// Scanned scores have none (only their annotations and bookmarks are
+/// searched then).
+class ScoreTextIndex {
+  ScoreTextIndex([List<PageWords>? lines]) : lines = lines ?? [];
+
+  final List<PageWords> lines;
+
+  /// Reads every page's text from [doc].
+  static Future<ScoreTextIndex> read(PdfDocument doc) async {
+    final lines = <PageWords>[];
+    for (final (p, page) in doc.pages.indexed) {
+      final PdfPageRawText? raw;
+      try {
+        raw = await page.loadText();
+      } on Object {
+        continue;
+      }
+      if (raw == null) continue;
+      _splitLines(p, page, raw, lines);
+    }
+    return ScoreTextIndex(lines);
+  }
+
+  /// Breaks [raw] into lines (at line breaks), each with the box around
+  /// its characters.
+  static void _splitLines(
+    int p,
+    PdfPage page,
+    PdfPageRawText raw,
+    List<PageWords> out,
+  ) {
+    final text = raw.fullText;
+    var start = 0;
+    void flush(int end) {
+      final t = text.substring(start, end).trim();
+      if (t.isNotEmpty) {
+        Rect? box;
+        for (var i = start; i < end && i < raw.charRects.length; i++) {
+          final r = raw.charRects[i];
+          final f = Rect.fromLTRB(
+            r.left / page.width,
+            1 - r.top / page.height,
+            r.right / page.width,
+            1 - r.bottom / page.height,
+          );
+          if (f.width <= 0 && f.height <= 0) continue;
+          box = box == null ? f : box.expandToInclude(f);
+        }
+        out.add((
+          page: p,
+          text: t,
+          at: box ?? const Rect.fromLTWH(0, 0, 1, 0.05),
+        ));
+      }
+      start = end + 1;
+    }
+
+    for (var i = 0; i < text.length; i++) {
+      if (text[i] == '\n' || text[i] == '\r') flush(i);
+    }
+    if (start < text.length) flush(text.length);
+  }
+}
+
+/// Matches for [query] in the score's printed text ([text]), its typed
+/// annotations ([ink]) and its bookmarks ([marks]), in page order. Case
+/// doesn't matter.
+List<FindHit> findInScore(
+  String query,
+  ScoreMarks marks, {
+  ScoreTextIndex? text,
+  ScoreInk? ink,
+}) {
   final q = query.trim().toLowerCase();
   if (q.isEmpty) return const [];
   final hits = <FindHit>[
-    for (final w in _sampleWords)
+    for (final w in text?.lines ?? const <PageWords>[])
       if (w.text.toLowerCase().contains(q))
-        (page: w.page, source: w.source, snippet: w.text, at: w.at),
+        (page: w.page, source: FindSource.text, snippet: w.text, at: w.at),
+    if (ink != null)
+      for (final e in ink.pages.entries)
+        for (final i in e.value)
+          if (!i.isStroke && i.text.toLowerCase().contains(q))
+            (
+              page: e.key,
+              source: FindSource.annotation,
+              snippet: i.text,
+              at: i.bounds,
+            ),
     for (final b in marks.bookmarks)
       if (b.title.toLowerCase().contains(q))
         (

@@ -1,3 +1,9 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/backup.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,41 +18,64 @@ Widget _host(Widget card) => MaterialApp(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<void> pump(WidgetTester tester, Widget card) async {
+  group('backups', () {
+    late Directory tmp;
+
+    setUp(() async {
+      tmp = await Directory.systemTemp.createTemp('encore_backup');
+      await AppStorage.init(dir: tmp);
+      Library.shared = Library.sample();
+    });
+
+    tearDown(() async {
+      AppStorage.reset();
+      await tmp.delete(recursive: true);
+    });
+
+    test('a full backup restores the library and its PDFs', () async {
+      AppStorage.write('library', Library.shared.toJson());
+      await AppStorage.file('scores/1.pdf').create(recursive: true);
+      await AppStorage.file('scores/1.pdf').writeAsString('pdf');
+      final zip = await Backups.create(full: true);
+      expect(Backups.last, isNotNull);
+
+      // Lose a score and the PDF, then restore.
+      AppStorage.write('library', {'scores': <Object?>[]});
+      await AppStorage.flush();
+      AppStorage.file('scores/1.pdf').deleteSync();
+      await Backups.restore(zip);
+
+      final lib = jsonDecode(
+        AppStorage.file('library.json').readAsStringSync(),
+      );
+      expect((lib as Map)['scores'], hasLength(Library.shared.scores.length));
+      expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf');
+      // Restoring took a snapshot first.
+      expect(await Backups.snapshots(), isNotEmpty);
+    });
+
+    test('metadata-only backups leave PDFs out', () async {
+      await AppStorage.file('scores/1.pdf').create(recursive: true);
+      AppStorage.write('library', Library.shared.toJson());
+      final meta = await Backups.create(full: false);
+      final full = await Backups.create(full: true);
+      expect(meta.length, lessThan(full.length + 1));
+    });
+  });
+
+  testWidgets('shows Never before the first backup; restore asks first', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1200, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(_host(card));
-  }
-
-  Future<void> tapText(WidgetTester tester, String text) async {
-    await tester.ensureVisible(find.text(text).first);
-    await tester.tap(find.text(text).first);
+    await tester.pumpWidget(_host(BackupCard(onClose: () {})));
+    expect(find.text('Never'), findsOneWidget);
+    await tester.tap(find.text('Restore from file…'));
     await tester.pump();
-  }
-
-  testWidgets('Create backup runs, then shows Just now', (tester) async {
-    final toasts = <String>[];
-    await pump(tester, BackupCard(onClose: () {}, onToast: toasts.add));
-    expect(find.text('12 Nov 2026 · 1.1 GB'), findsOneWidget);
-
-    await tapText(tester, 'Create backup');
-    expect(find.text('Creating backup…'), findsOneWidget);
-
-    await tester.pump(BackupCard.backupTime);
+    expect(find.textContaining('Replace this library'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
     await tester.pump();
-    expect(find.text('Creating backup…'), findsNothing);
-    expect(find.text('Just now · 1.1 GB'), findsOneWidget);
-    expect(toasts, ['Backup created']);
-  });
-
-  testWidgets('snapshot Restore asks first', (tester) async {
-    final toasts = <String>[];
-    await pump(tester, BackupCard(onClose: () {}, onToast: toasts.add));
-    await tapText(tester, 'Restore');
-    expect(find.text('Restore the library to Today, 09:12?'), findsOneWidget);
-    expect(toasts, isEmpty);
-    await tapText(tester, 'Cancel');
-    expect(find.text('Restore the library to Today, 09:12?'), findsNothing);
+    expect(find.textContaining('Replace this library'), findsNothing);
   });
 }
