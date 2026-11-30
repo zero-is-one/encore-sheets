@@ -17,21 +17,38 @@ global `flutter`:
 
 ## Seeing changes on the test tablet
 
-One Android tablet is attached over USB and shared by every session.
+One Android tablet is attached over USB and shared by every session. **After
+any UI change, show it on the tablet and read the screenshot to check it.**
 
-- `.\tool\tablet.ps1` builds this checkout's debug app, installs it, launches it,
-  and saves a screenshot to `build\tablet\<slot>.png`. **Read that screenshot
-  to check UI work yourself.** Rebuilds take about 30 seconds.
+1. **Once per session**, start the watcher as a background command (it runs
+   until stopped):
+   `.\tool\tablet.ps1 -Watch`
+   It keeps `flutter run` alive for this checkout. Every save under `lib/` or
+   `assets/` hot-reloads on the tablet in about 1 second. If a reload is
+   rejected, it falls back to a hot restart. Changes to `pubspec.yaml` or
+   `android/app` trigger a rebuild automatically. The first start takes 15s to
+   3min, depending on whether this checkout has built before.
+2. **After each change**, run `.\tool\tablet.ps1`. It asks the watcher to reload,
+   brings this checkout's app to the front, and saves a screenshot to
+   `build\tablet\<slot>.png` in about 3 seconds. Read the screenshot.
+   - `-Full`: hot restart (about 4s), which resets app state. Use it when
+     `initState`, `main()` or global state changed.
+   - `-Screenshot`: screenshot only.
+   - With no watcher running, it does a full build and install instead (about
+     30s).
+3. The watcher's output, including `print` and errors, is in
+   `build\tablet\<slot>.log`. Its state is in `build\tablet\<slot>.status.json`.
+
+Rules:
 - Each checkout installs its own copy, keyed by a *slot* (default: the git
   branch). The tablet shows it as "Encore (<slot>)", with package
-  `com.encoresheets.encore_sheets.dev.<slot>`, so sessions never overwrite each
-  other. Pass `-Slot name` to override it.
-- `.\tool\tablet.ps1 -Screenshot` takes a screenshot only (for example, after the
-  user has navigated somewhere).
-- `.\tool\tablet.ps1 -Run` is the user's interactive hot-reload loop
-  (`r` reload, `R` restart). Agents shouldn't use it: it needs a live terminal.
-- Don't uninstall other slots' apps, and don't touch packages that aren't
-  `com.encoresheets.encore_sheets.dev.*`.
+  `com.encoresheets.encore_sheets.dev.<slot>`. Pass `-Slot name` to override it.
+- These scripts need the network, adb and files outside the repo (Gradle, FVM
+  and Android SDK caches). Run them outside the command sandbox.
+- Stop your watcher with `.\tool\tablet.ps1 -Stop` when your session's work is
+  done.
+- Don't uninstall other slots' apps, don't stop other slots' watchers, and don't
+  touch packages that aren't `com.encoresheets.encore_sheets.dev.*`.
 - Release builds keep the real app ID `com.encoresheets.encore_sheets`.
 
 ## Machine setup (once per machine)

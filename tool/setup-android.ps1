@@ -24,7 +24,7 @@ $packages = @(
   'ndk/28.2.13676358'
 )
 Write-Host "Installing: $($packages -join ', ')" -ForegroundColor Cyan
-& $android sdk "--sdk=$sdk" install @packages
+& $android --no-metrics sdk "--sdk=$sdk" install @packages
 if ($LASTEXITCODE -ne 0) { throw 'Android SDK install failed.' }
 
 Write-Host 'Android SDK setup done.' -ForegroundColor Green

@@ -1,98 +1,68 @@
 <#
 .SYNOPSIS
-  Build, install, launch and screenshot this checkout's app on the USB test tablet.
+  Show this checkout's app on the USB test tablet, as fast as possible.
 
 .DESCRIPTION
   Each checkout/worktree installs its own copy of the debug app, keyed by a
   "slot" (default: the current git branch), so several sessions can share one
   tablet without overwriting each other. The tablet shows it as "Encore (<slot>)".
 
+  Fast path: start `-Watch` once (it keeps `flutter run` alive). From then on
+  every save under lib/ hot-reloads in ~1-2s, and a plain `tablet.ps1` asks the
+  watcher to reload, brings the app to the front, and takes a screenshot.
+  Without a watcher, `tablet.ps1` does a full build + install (~30s).
+
 .EXAMPLE
-  .\tool\tablet.ps1                  # build + install + launch + screenshot
-  .\tool\tablet.ps1 -Screenshot      # screenshot only (app already running)
-  .\tool\tablet.ps1 -Run             # interactive `flutter run` with hot reload (for humans)
+  .\tool\tablet.ps1 -Watch           # long-running: hot reload on every save
+  .\tool\tablet.ps1                  # reload (or full install) + screenshot
+  .\tool\tablet.ps1 -Full            # hot restart instead of hot reload (resets app state)
+  .\tool\tablet.ps1 -Screenshot      # screenshot only
+  .\tool\tablet.ps1 -Stop            # stop this slot's watcher
   .\tool\tablet.ps1 -Slot reader-ui  # override the slot name
 #>
 [CmdletBinding()]
 param(
   [string]$Slot,
   [string]$Device = $env:ENCORE_TABLET,
+  [switch]$Watch,
+  [switch]$Full,
   [switch]$Screenshot,
-  [switch]$Run,
+  [switch]$Stop,
   [int]$SettleSeconds = 4
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
+. (Join-Path $PSScriptRoot 'tablet\common.ps1')
+. (Join-Path $PSScriptRoot 'tablet\watch.ps1')
 
-# --- Tooling: make machine-level installs visible even in shells started before they existed.
-$sdk = $env:ANDROID_HOME
-if (-not $sdk) { $sdk = [Environment]::GetEnvironmentVariable('ANDROID_HOME', 'User') }
-if (-not $sdk) { throw 'ANDROID_HOME is not set. See CLAUDE.md > Machine setup.' }
-$env:ANDROID_HOME = $sdk
-$jdk = $env:JAVA_HOME
-if (-not $jdk) { $jdk = [Environment]::GetEnvironmentVariable('JAVA_HOME', 'User') }
-if ($jdk) { $env:JAVA_HOME = $jdk; $env:Path = "$jdk\bin;$env:Path" }
-$env:Path = "$sdk\platform-tools;$env:LOCALAPPDATA\Programs\fvm;$env:Path"
-foreach ($cmd in 'adb', 'fvm') {
-  if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "$cmd not found. See CLAUDE.md > Machine setup." }
+$ctx = New-TabletContext $root $Slot $Device
+Write-Host "Device $($ctx.Device) | slot '$($ctx.SlotId)' | package $($ctx.Package)" -ForegroundColor Cyan
+
+if ($Stop) {
+  $s = Read-WatchStatus $ctx
+  if (Test-WatcherAlive $ctx) {
+    cmd /c "taskkill /PID $($s.pid) /T /F >nul 2>&1"
+    Write-Host "Stopped watcher for slot '$($ctx.SlotId)'." -ForegroundColor Green
+  } else { Write-Host "No watcher running for slot '$($ctx.SlotId)'." }
+  if ($s) { $s.state = 'stopped'; $s | ConvertTo-Json | Set-Content $ctx.Status -Encoding UTF8 }
+  return
 }
+if ($Watch) { Start-Watch $ctx; return }
+if ($Screenshot) { Save-Screenshot $ctx; return }
 
-# --- Slot: one installed app per checkout.
-if (-not $Slot) {
-  try { $Slot = (git branch --show-current 2>$null) } catch { $Slot = $null }
-  if (-not $Slot) { $Slot = Split-Path -Leaf $root }  # detached HEAD or no git
-}
-$slotId = ($Slot.ToLower() -replace '[^a-z0-9]', '_').Trim('_')
-if (-not $slotId) { $slotId = 'dev' }
-$env:ENCORE_DEV_SLOT = $slotId
-$package = "com.encoresheets.encore_sheets.dev.$slotId"
-
-# --- Device: ENCORE_TABLET serial, else the only attached device.
-if (-not $Device) {
-  $devices = @(adb devices | Select-String '^(\S+)\s+device$' | ForEach-Object { $_.Matches[0].Groups[1].Value })
-  if ($devices.Count -eq 0) { throw 'No authorized Android device. Plug in the tablet and accept the USB debugging prompt.' }
-  if ($devices.Count -gt 1) { throw "Several devices attached ($($devices -join ', ')). Pass -Device or set ENCORE_TABLET." }
-  $Device = $devices[0]
-}
-Write-Host "Device $Device | slot '$slotId' | package $package" -ForegroundColor Cyan
-
-$shotDir = Join-Path $root 'build\tablet'
-New-Item -ItemType Directory -Force $shotDir | Out-Null
-$shotPath = Join-Path $shotDir "$slotId.png"
-
-function Save-Screenshot {
-  # exec-out keeps the PNG bytes binary-safe; cmd handles the raw redirect.
-  cmd /c "adb -s $Device exec-out screencap -p > `"$shotPath`""
-  if ((Get-Item $shotPath).Length -lt 1000) { throw 'Screenshot failed (is the tablet unlocked?).' }
-  Write-Host "Screenshot: $shotPath" -ForegroundColor Green
-}
-
-if ($Screenshot) { Save-Screenshot; return }
-
-if ($Run) {
-  # Interactive: press r for hot reload, R for hot restart, q to quit.
-  fvm flutter run -d $Device --debug
+if (Test-WatcherAlive $ctx) {
+  $s = Request-Reload $ctx ([bool]$Full)
+  Show-App $ctx
+  Start-Sleep -Milliseconds 800  # let the reloaded frame render
+  Save-Screenshot $ctx
+  if ($s.state -eq 'error') { throw "$($s.message) See $($ctx.Log)." }
+  Write-Host $s.message -ForegroundColor Green
   return
 }
 
-$abi = (adb -s $Device shell getprop ro.product.cpu.abi).Trim()
-$platform = switch -Wildcard ($abi) {
-  'arm64*' { 'android-arm64' }
-  'armeabi*' { 'android-arm' }
-  'x86_64' { 'android-x64' }
-  default { throw "Unsupported device ABI '$abi'." }
-}
-
-fvm flutter build apk --debug --target-platform $platform
-if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
-$apk = Join-Path $root 'build\app\outputs\flutter-apk\app-debug.apk'
-
-adb -s $Device install -r -t $apk
-if ($LASTEXITCODE -ne 0) { throw 'Install failed.' }
-adb -s $Device shell am start -S -W -n "$package/com.encoresheets.encore_sheets.MainActivity" | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'Launch failed.' }
-
-Start-Sleep -Seconds $SettleSeconds
-Save-Screenshot
+Write-Host 'No watcher running for this slot; doing a full build + install.' -ForegroundColor Yellow
+Write-Host "Tip: start '.\tool\tablet.ps1 -Watch' once for ~1-2s updates." -ForegroundColor Yellow
+Invoke-FullInstall $ctx $SettleSeconds
+Save-Screenshot $ctx

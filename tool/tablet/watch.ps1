@@ -1,0 +1,183 @@
+# Watch mode for tool/tablet.ps1. Dot-sourced; not meant to be run directly.
+#
+# Runs `flutter run --machine` for this slot and drives it over the Flutter
+# daemon JSON protocol:
+#   - any save under lib/ or assets/ -> hot reload (~1-2s), falling back to a
+#     hot restart if the reload is rejected
+#   - a request written by `tablet.ps1` (trigger file) -> reload or restart
+#   - pubspec.yaml or android/app/src changes -> rebuild and relaunch
+# State is published to build/tablet/<slot>.status.json; output goes to
+# build/tablet/<slot>.log.
+
+function Get-FilesStamp([string[]]$Paths) {
+  $files = @(Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue)
+  if ($files.Count -eq 0) { return '0' }
+  $max = ($files | ForEach-Object { $_.LastWriteTimeUtc.Ticks } | Measure-Object -Maximum).Maximum
+  return "$($files.Count)|$max"
+}
+
+function Write-WatchLog($Ctx, [string]$Text, [string]$Color = 'Gray', [switch]$Quiet) {
+  $line = "$(Get-Date -Format 'HH:mm:ss') $Text"
+  # Android system logcat is noisy: keep it in the log file, show only app (flutter) output.
+  $logcat = $Text -match '^[VDIWEF]/' -and $Text -notmatch '^./flutter\s*\('
+  if (-not $Quiet -and -not $logcat) { Write-Host $line -ForegroundColor $Color }
+  Add-Content -Path $Ctx.Log -Value $line -Encoding UTF8
+}
+
+function Set-WatchStatus($Ctx, $State, [string]$Message, [string]$Request) {
+  if (-not $script:tabletWatch) { $script:tabletWatch = @{ reloads = 0 } }
+  $script:tabletWatch.state = $State
+  [pscustomobject]@{
+    slot    = $Ctx.SlotId
+    package = $Ctx.Package
+    pid     = $PID
+    state   = $State          # starting | ready | reloading | error | stopped
+    message = $Message
+    request = $Request        # id of the trigger request this state answers
+    reloads = $script:tabletWatch.reloads
+    at      = (Get-Date).ToString('o')
+  } | ConvertTo-Json | Set-Content $Ctx.Status -Encoding UTF8
+}
+
+function Send-Restart($Ctx, [bool]$Full, [string]$Request) {
+  $w = $script:tabletWatch
+  $w.nextId++
+  $w.pending[$w.nextId] = @{ full = $Full; request = $Request; started = Get-Date }
+  $msg = @(@{
+      id     = $w.nextId
+      method = 'app.restart'
+      params = @{ appId = $w.appId; fullRestart = $Full; pause = $false; reason = 'tablet.ps1' }
+    })
+  $w.proc.StandardInput.WriteLine((ConvertTo-Json -InputObject $msg -Depth 5 -Compress))
+  $w.proc.StandardInput.Flush()
+  $kind = if ($Full) { 'Hot restart' } else { 'Hot reload' }
+  Set-WatchStatus $Ctx 'reloading' "$kind requested" $Request
+}
+
+function Receive-DaemonLine($Ctx, [string]$Line) {
+  $w = $script:tabletWatch
+  if (-not $Line.StartsWith('[{')) { if ($Line.Trim()) { Write-WatchLog $Ctx $Line }; return }
+  try { $msgs = $Line | ConvertFrom-Json } catch { Write-WatchLog $Ctx $Line; return }
+  foreach ($m in $msgs) {
+    if ($m.event) {
+      switch ($m.event) {
+        'app.started' {
+          # Only accept reload requests once the app is fully up.
+          $w.appId = $m.params.appId
+          Write-WatchLog $Ctx 'App running. Watching lib/ and assets/ for changes.' 'Green'
+          Set-WatchStatus $Ctx 'ready' 'App started' $null
+        }
+        'app.log' { Write-WatchLog $Ctx "$($m.params.log)" }
+        'daemon.logMessage' { Write-WatchLog $Ctx "[$($m.params.level)] $($m.params.message)" }
+        'app.progress' { if ($m.params.message) { Write-WatchLog $Ctx $m.params.message } }
+        'app.stop' { Write-WatchLog $Ctx 'App stopped.' 'Yellow'; $w.stopped = $true }
+      }
+      continue
+    }
+    if ($null -eq $m.id -or -not $w.pending.ContainsKey([int]$m.id)) { continue }
+    $p = $w.pending[[int]$m.id]
+    $w.pending.Remove([int]$m.id)
+    $ms = [int]((Get-Date) - $p.started).TotalMilliseconds
+    $failed = $m.error -or ($m.result -and $m.result.code -ne 0)
+    $detail = if ($m.error) { "$($m.error)" } elseif ($m.result) { "$($m.result.message)" } else { '' }
+    if (-not $failed) {
+      $w.reloads++
+      $kind = if ($p.full) { 'Hot restart' } else { 'Hot reload' }
+      Write-WatchLog $Ctx "$kind OK in ${ms}ms $detail" 'Green'
+      Set-WatchStatus $Ctx 'ready' "$kind OK in ${ms}ms" $p.request
+    } elseif (-not $p.full) {
+      Write-WatchLog $Ctx "Hot reload rejected ($detail). Trying hot restart." 'Yellow'
+      Send-Restart $Ctx $true $p.request
+    } else {
+      Write-WatchLog $Ctx "Hot restart failed: $detail" 'Red'
+      Set-WatchStatus $Ctx 'error' "Hot restart failed: $detail" $p.request
+    }
+  }
+}
+
+function Invoke-WatchSession($Ctx) {
+  # Returns 'relaunch' when native/dependency files change, otherwise 'exit'.
+  $root = $Ctx.Root
+  $srcPaths = @('lib', 'assets') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
+  $depPaths = @('pubspec.yaml', 'android\app\src', 'android\app\build.gradle.kts') |
+    ForEach-Object { Join-Path $root $_ }
+
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = (Get-Command fvm).Source
+  $psi.Arguments = "flutter run --machine --debug -d $($Ctx.Device)"
+  $psi.WorkingDirectory = $root
+  $psi.UseShellExecute = $false
+  $psi.RedirectStandardInput = $true
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $true
+  $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+  $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
+
+  $script:tabletWatch = @{
+    proc = $null; appId = $null; nextId = 0; pending = @{}; reloads = 0
+    state = 'starting'; stopped = $false; lastRequest = $null; dirty = $false
+  }
+  $w = $script:tabletWatch
+  Set-WatchStatus $Ctx 'starting' 'Building and launching (first build can take minutes)' $null
+  Write-WatchLog $Ctx "Starting flutter run for slot '$($Ctx.SlotId)' on $($Ctx.Device)..." 'Cyan'
+  $w.proc = [System.Diagnostics.Process]::Start($psi)
+  $out = $w.proc.StandardOutput.ReadLineAsync()
+  $err = $w.proc.StandardError.ReadLineAsync()
+  $srcStamp = Get-FilesStamp $srcPaths
+  $depStamp = Get-FilesStamp $depPaths
+  $nextPoll = Get-Date
+  $result = 'exit'
+
+  try {
+    while (-not $w.proc.HasExited -and -not $w.stopped) {
+      $busy = $false
+      if ($out.IsCompleted) {
+        if ($null -eq $out.Result) { break }
+        Receive-DaemonLine $Ctx $out.Result
+        $out = $w.proc.StandardOutput.ReadLineAsync(); $busy = $true
+      }
+      if ($err.IsCompleted -and $null -ne $err.Result) {
+        Write-WatchLog $Ctx $err.Result 'DarkYellow'
+        $err = $w.proc.StandardError.ReadLineAsync(); $busy = $true
+      }
+      if ($busy) { continue }
+      Start-Sleep -Milliseconds 100
+      if ((Get-Date) -lt $nextPoll) { continue }
+      $nextPoll = (Get-Date).AddMilliseconds(400)
+
+      $newDep = Get-FilesStamp $depPaths
+      if ($newDep -ne $depStamp) {
+        Write-WatchLog $Ctx 'pubspec/native files changed. Rebuilding...' 'Yellow'
+        $result = 'relaunch'; break
+      }
+      $newSrc = Get-FilesStamp $srcPaths
+      if ($newSrc -ne $srcStamp) { $srcStamp = $newSrc; $w.dirty = $true }
+
+      $ready = $w.appId -and $w.pending.Count -eq 0
+      if (-not $ready) { continue }
+      if (Test-Path $Ctx.Trigger) {
+        $t = Get-Content $Ctx.Trigger -Raw | ConvertFrom-Json
+        Remove-Item $Ctx.Trigger -ErrorAction SilentlyContinue
+        $w.lastRequest = $t.req; $w.dirty = $false
+        Send-Restart $Ctx ([bool]$t.full) $t.req
+      } elseif ($w.dirty) {
+        $w.dirty = $false
+        Send-Restart $Ctx $false 'save'
+      }
+    }
+  } finally {
+    if (-not $w.proc.HasExited) { taskkill /PID $w.proc.Id /T /F 2>&1 | Out-Null }
+  }
+  if ($result -eq 'exit') { Write-WatchLog $Ctx "flutter run exited (code $($w.proc.ExitCode))." 'Yellow' }
+  return $result
+}
+
+function Start-Watch($Ctx) {
+  if (Test-WatcherAlive $Ctx) { throw "A watcher for slot '$($Ctx.SlotId)' is already running." }
+  Remove-Item $Ctx.Trigger, $Ctx.Log -ErrorAction SilentlyContinue
+  try {
+    while ((Invoke-WatchSession $Ctx) -eq 'relaunch') { }
+  } finally {
+    Set-WatchStatus $Ctx 'stopped' 'Watcher stopped' $null
+  }
+}
