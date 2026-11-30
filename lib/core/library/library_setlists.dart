@@ -3,11 +3,24 @@ part of 'library.dart';
 /// Adding, changing and playing setlists.
 extension LibrarySetlists on Library {
   /// Adds [l], or replaces the setlist with its id. A setlist without an
-  /// id ('new') gets one.
+  /// id ('new') gets one, and a new uid. Saving is an edit (updatedAt).
   Setlist saveSetlist(Setlist l) {
-    final saved = l.id == 'new' || l.id.isEmpty
-        ? l.copyWith(id: 'set${DateTime.now().microsecondsSinceEpoch}')
-        : l;
+    final fresh = l.id == 'new' || l.id.isEmpty;
+    // Editors may rebuild a setlist without its uid: keep the saved one.
+    final uid = fresh
+        ? newUid()
+        : l.uid.isNotEmpty
+        ? l.uid
+        : setlistById(l.id)?.uid ?? newUid();
+    var id = l.id;
+    if (fresh) {
+      // Unique even when the clock hasn't moved on (quick duplicates).
+      id = 'set${DateTime.now().microsecondsSinceEpoch}';
+      while (setlistById(id) != null) {
+        id = '${id}x';
+      }
+    }
+    final saved = l.copyWith(id: id, uid: uid, updatedAt: DateTime.now());
     final i = _setlists.indexWhere((x) => x.id == saved.id);
     _setlists = [..._setlists];
     if (i < 0) {
@@ -20,6 +33,7 @@ extension LibrarySetlists on Library {
   }
 
   void deleteSetlist(String id) {
+    if (setlistById(id) case final l?) _goneSetlists[l.uid] = DateTime.now();
     _setlists = [
       for (final l in _setlists)
         if (l.id != id) l,

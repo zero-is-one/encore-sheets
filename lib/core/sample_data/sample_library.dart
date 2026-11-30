@@ -5,7 +5,8 @@ import '../library/library.dart';
 import '../models/score.dart';
 import '../models/setlist.dart';
 
-export '../library/library.dart' show Library, LibrarySetlists, TrashedScore;
+export '../library/library.dart'
+    show Library, LibrarySetlists, LibraryTrash, TrashedScore;
 export '../models/score.dart';
 export '../models/setlist.dart';
 
