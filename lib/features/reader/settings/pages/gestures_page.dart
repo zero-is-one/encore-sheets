@@ -62,9 +62,8 @@ class _GesturesPageState extends State<GesturesPage> {
             options: ZoneAction.values,
             selected: _zone == PageZone.left ? p.left : p.right,
             label: (a) => a.label,
-            onSelect: (a) => _set(
-              () => _zone == PageZone.left ? p.left = a : p.right = a,
-            ),
+            onSelect: (a) =>
+                _set(() => _zone == PageZone.left ? p.left = a : p.right = a),
           ),
         const SettingsNote(
           'Tap an edge to choose what it does. Drag the amber lines to '
