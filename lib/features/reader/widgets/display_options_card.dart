@@ -6,12 +6,12 @@ import 'display_choices.dart';
 import 'display_parts.dart';
 import 'display_tiles.dart';
 import 'reader_dialogs.dart';
-import 'reader_segmented.dart';
 
-/// Display options for one score: page turns (Half page, Reflow), layout,
-/// fit, scroll and paper, each as a labelled group, with "Remember for
-/// this score" at the foot. Preferences shared by every score live in
-/// Reader settings. Changes [options] in place and calls [onChanged].
+/// Display options for one score: the view (Pages, Two pages, Scroll, Half
+/// page, Reflow; only one at a time), fit for the Pages view, and paper,
+/// with "Remember for this score" at the foot. Preferences shared by every
+/// score live in Reader settings. Changes [options] in place and calls
+/// [onChanged].
 class DisplayOptionsCard extends StatelessWidget {
   const DisplayOptionsCard({
     required this.title,
@@ -42,64 +42,37 @@ class DisplayOptionsCard extends StatelessWidget {
     return ReaderDialog(
       eyebrow: 'DISPLAY OPTIONS',
       title: title,
-      width: 400,
+      width: 460,
       onClose: onClose,
       children: [
         const SizedBox(height: 20),
-        DisplayQuickTiles(
+        DisplayViewTiles(
           options: o,
           onChanged: onChanged,
           onEditZones: onEditZones,
         ),
-        gap,
-        DisplayGroup(
-          label: 'LAYOUT',
-          child: DisplayChoices(
-            children: [
-              DisplayChoice(
-                diagram: PageShape.single,
-                label: 'Single',
-                on: !o.twoUp,
-                onTap: () => _set(() => o.twoUp = false),
-              ),
-              DisplayChoice(
-                diagram: PageShape.twoUp,
-                label: 'Two-up',
-                on: o.twoUp,
-                onTap: () => _set(() => o.twoUp = true),
-              ),
-            ],
+        // Fit only changes anything for single pages turned one at a time.
+        if (o.view == ViewMode.pages) ...[
+          gap,
+          DisplayGroup(
+            label: 'FIT',
+            child: DisplayChoices(
+              children: [
+                for (final (fit, shape) in const [
+                  (FitMode.page, PageShape.fitPage),
+                  (FitMode.width, PageShape.fitWidth),
+                  (FitMode.best, PageShape.fitBest),
+                ])
+                  DisplayChoice(
+                    diagram: shape,
+                    label: fit.label,
+                    on: o.fit == fit,
+                    onTap: () => _set(() => o.fit = fit),
+                  ),
+              ],
+            ),
           ),
-        ),
-        gap,
-        DisplayGroup(
-          label: 'FIT',
-          child: DisplayChoices(
-            children: [
-              for (final (fit, shape) in const [
-                (FitMode.page, PageShape.fitPage),
-                (FitMode.width, PageShape.fitWidth),
-                (FitMode.best, PageShape.fitBest),
-              ])
-                DisplayChoice(
-                  diagram: shape,
-                  label: fit.label,
-                  on: o.fit == fit,
-                  onTap: () => _set(() => o.fit = fit),
-                ),
-            ],
-          ),
-        ),
-        gap,
-        DisplayGroup(
-          label: 'SCROLL',
-          child: ReaderSegmented(
-            height: 34,
-            options: const [(null, 'Paged'), (null, 'Continuous')],
-            selected: o.continuous ? 1 : 0,
-            onSelect: (i) => _set(() => o.continuous = i == 1),
-          ),
-        ),
+        ],
         gap,
         DisplayGroup(
           label: 'PAPER',

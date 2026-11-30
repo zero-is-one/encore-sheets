@@ -119,6 +119,15 @@ enum PageShape {
 
   /// A page a little larger than [fitPage].
   fitBest,
+
+  /// Pages stacked in a strip, running off the bottom.
+  scroll,
+
+  /// A page with the half-page split across it.
+  halfPage,
+
+  /// Single systems, wide and short, one under another.
+  reflow,
 }
 
 /// A small picture of how pages sit on the screen, for layout and fit
@@ -157,6 +166,29 @@ class PageDiagram extends StatelessWidget {
         ),
       ),
       PageShape.fitBest => page(28, 36),
+      // The second page runs past the bottom edge (clipped by the Stack).
+      PageShape.scroll => SizedBox(
+        width: 22,
+        height: 40,
+        child: Stack(
+          children: [
+            Positioned(top: 4, child: page(22, 20)),
+            Positioned(top: 27, child: page(22, 20)),
+          ],
+        ),
+      ),
+      PageShape.halfPage => Stack(
+        alignment: Alignment.center,
+        children: [
+          page(22, 32),
+          Container(width: 32, height: 2, color: _splitColor(on)),
+        ],
+      ),
+      PageShape.reflow => Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [page(44, 8), page(44, 8), page(44, 8)],
+      ),
     };
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
@@ -172,3 +204,7 @@ class PageDiagram extends StatelessWidget {
     );
   }
 }
+
+/// The split line on the half-page diagram: amber on a muted page, dark on
+/// a lit one.
+Color _splitColor(bool on) => on ? EncoreColors.ink : EncoreColors.amber;

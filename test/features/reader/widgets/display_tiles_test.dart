@@ -7,13 +7,13 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('tiles toggle Half page; Perform has moved out', (tester) async {
+  testWidgets('one view at a time: Reflow clears Half page', (tester) async {
     final o = DisplayOptions();
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => DisplayQuickTiles(
+            builder: (context, setState) => DisplayViewTiles(
               options: o,
               onChanged: () => setState(() {}),
               onEditZones: () {},
@@ -22,10 +22,15 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Perform'), findsNothing);
     await tester.tap(find.text('Half page'));
     await tester.pump();
     expect(o.halfPage, isTrue);
     expect(find.textContaining('amber tab'), findsOneWidget);
+    await tester.tap(find.text('Reflow'));
+    await tester.pump();
+    expect(o.reflow, isTrue);
+    expect(o.halfPage, isFalse);
+    expect(find.textContaining('amber tab'), findsNothing);
+    expect(find.text('Edit zones…'), findsOneWidget);
   });
 }

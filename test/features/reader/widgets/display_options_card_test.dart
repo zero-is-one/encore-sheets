@@ -59,16 +59,24 @@ void main() {
     expect(o.remember, isTrue);
   });
 
-  testWidgets('layout and fit tiles set the options', (tester) async {
+  testWidgets('fit and paper set the options', (tester) async {
     final o = DisplayOptions();
     await pumpCard(tester, o);
-    await tester.tap(find.text('Two-up'));
     await tester.tap(find.text('Width'));
     await tester.tap(find.text('Sepia'));
     await tester.pump();
-    expect(o.twoUp, isTrue);
     expect(o.fit, FitMode.width);
     expect(o.paper, Paper.sepia);
+  });
+
+  testWidgets('Fit shows only for the Pages view', (tester) async {
+    final o = DisplayOptions();
+    await pumpCard(tester, o);
+    expect(find.text('FIT'), findsOneWidget);
+    await tester.tap(find.text('Two pages'));
+    await tester.pump();
+    expect(o.twoUp, isTrue);
+    expect(find.text('FIT'), findsNothing);
   });
 
   testWidgets('shared reader preferences are not on the card', (tester) async {

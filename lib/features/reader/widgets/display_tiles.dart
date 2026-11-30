@@ -1,4 +1,3 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -6,11 +5,11 @@ import '../../../core/theme/encore_theme.dart';
 import '../reader_models.dart';
 import 'display_choices.dart';
 
-/// The Display card's page-turn toggles: Half page and Reflow, as tiles
-/// that light up amber when on. Below them, a hint or link for whichever
-/// needs one.
-class DisplayQuickTiles extends StatelessWidget {
-  const DisplayQuickTiles({
+/// The Display card's View choice: Pages, Two pages, Scroll, Half page or
+/// Reflow, one at a time, as picture tiles. Below them, a hint or link for
+/// the view that needs one.
+class DisplayViewTiles extends StatelessWidget {
+  const DisplayViewTiles({
     required this.options,
     required this.onChanged,
     required this.onEditZones,
@@ -23,47 +22,55 @@ class DisplayQuickTiles extends StatelessWidget {
   /// Opens the reflow zone editor.
   final VoidCallback onEditZones;
 
-  void _set(VoidCallback change) {
-    change();
-    onChanged();
-  }
+  static const _shapes = {
+    ViewMode.pages: PageShape.single,
+    ViewMode.twoUp: PageShape.twoUp,
+    ViewMode.scroll: PageShape.scroll,
+    ViewMode.halfPage: PageShape.halfPage,
+    ViewMode.reflow: PageShape.reflow,
+  };
+
+  static const _hints = {
+    ViewMode.twoUp: 'Two pages side by side in landscape.',
+    ViewMode.halfPage:
+        'Drag the amber tab on the page to set where it splits.',
+  };
 
   @override
   Widget build(BuildContext context) {
-    final o = options;
+    final view = options.view;
+    final hint = _hints[view];
     return DisplayGroup(
-      label: 'PAGE TURNS',
+      label: 'VIEW',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DisplayChoices(
             children: [
-              DisplayChoice(
-                icon: TablerIcons.separator_horizontal,
-                label: 'Half page',
-                on: o.halfPage,
-                onTap: () => _set(() => o.halfPage = !o.halfPage),
-              ),
-              DisplayChoice(
-                icon: TablerIcons.align_justified,
-                label: 'Reflow',
-                on: o.reflow,
-                onTap: () => _set(() => o.reflow = !o.reflow),
-              ),
+              for (final m in ViewMode.values)
+                DisplayChoice(
+                  diagram: _shapes[m],
+                  label: m.label,
+                  on: view == m,
+                  onTap: () {
+                    options.view = m;
+                    onChanged();
+                  },
+                ),
             ],
           ),
-          if (o.halfPage)
+          if (hint != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text(
-                'Drag the amber tab on the page to set where it splits.',
+                hint,
                 style: EncoreText.sans(
                   size: 11.5,
                   color: EncoreColors.white(0.45),
                 ),
               ),
             ),
-          if (o.reflow)
+          if (view == ViewMode.reflow)
             Align(
               alignment: Alignment.centerLeft,
               child: TextButton(

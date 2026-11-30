@@ -115,6 +115,19 @@ enum FitMode {
   final String label;
 }
 
+/// How a score is read: one view choice on the Display card standing for
+/// the [DisplayOptions] flags that only make sense on their own.
+enum ViewMode {
+  pages('Pages'),
+  twoUp('Two pages'),
+  scroll('Scroll'),
+  halfPage('Half page'),
+  reflow('Reflow');
+
+  const ViewMode(this.label);
+  final String label;
+}
+
 /// The reader's display options (the Display card), per reader. With
 /// [remember] they're kept for the score ([remembered]) and come back the
 /// next time it opens.
@@ -139,6 +152,28 @@ class DisplayOptions {
   int scrollSeconds = 18;
   bool scrollNext = true;
   bool scrolling = false;
+
+  /// The view these flags add up to. Reflow wins over everything, then
+  /// half-page turns, scrolling and two-up.
+  ViewMode get view => reflow
+      ? ViewMode.reflow
+      : halfPage
+      ? ViewMode.halfPage
+      : continuous
+      ? ViewMode.scroll
+      : twoUp
+      ? ViewMode.twoUp
+      : ViewMode.pages;
+
+  /// Sets the flags for [mode], clearing the others. Half-page turns need
+  /// a whole page on screen, so they also fit the page.
+  set view(ViewMode mode) {
+    twoUp = mode == ViewMode.twoUp;
+    continuous = mode == ViewMode.scroll;
+    halfPage = mode == ViewMode.halfPage;
+    reflow = mode == ViewMode.reflow;
+    if (halfPage) fit = FitMode.page;
+  }
 
   DisplayOptions copy() => DisplayOptions()
     ..twoUp = twoUp
