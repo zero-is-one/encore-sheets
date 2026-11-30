@@ -14,12 +14,16 @@ class ReaderSettingsCard extends StatelessWidget {
     required this.prefs,
     required this.onChanged,
     required this.onClose,
+    required this.onShowGuide,
     super.key,
   });
 
   final ReaderPrefs prefs;
   final VoidCallback onChanged;
   final VoidCallback onClose;
+
+  /// Opens the gesture guide (in place of this card).
+  final VoidCallback onShowGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +98,26 @@ class ReaderSettingsCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 8),
+        Center(
+          child: TextButton.icon(
+            onPressed: onShowGuide,
+            icon: const AppIcon(
+              TablerIcons.hand_finger,
+              size: 14,
+              color: EncoreColors.amber,
+            ),
+            label: Text(
+              'Show gesture guide',
+              style: EncoreText.sans(
+                size: 13,
+                weight: FontWeight.w500,
+                color: EncoreColors.amber,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
         AmberButton(
           label: 'Done',
           height: 44,

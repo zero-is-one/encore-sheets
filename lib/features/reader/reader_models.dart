@@ -53,6 +53,12 @@ class ReaderPrefs {
   bool holdToAnnotate = true;
 }
 
+/// First-run hints shared by every reader, for this run of the app.
+abstract final class ReaderOnboarding {
+  /// The gesture guide has been shown and closed.
+  static bool gestureGuideSeen = false;
+}
+
 /// Asset used while the reader is being built.
 const testScoreAsset = 'assets/test_scores/minuet_in_g.pdf';
 

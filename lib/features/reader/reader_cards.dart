@@ -15,14 +15,24 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// Support (Support in the Tools menu).
   bool _support = false;
 
+  /// Gesture guide: shown on the first open, and from Reader settings.
+  bool _guide = !ReaderOnboarding.gestureGuideSeen;
+
   /// A card is open (page taps and page-turn keys are off).
-  bool get _cardOpen => _settings || _appSettings || _details || _support;
+  bool get _cardOpen =>
+      _settings || _appSettings || _details || _support || _guide;
 
   void _closeCards() {
     _settings = false;
     _appSettings = false;
     _details = false;
     _support = false;
+    _closeGuide();
+  }
+
+  void _closeGuide() {
+    _guide = false;
+    ReaderOnboarding.gestureGuideSeen = true;
   }
 
   /// Stack children for the open card, if any.
@@ -33,6 +43,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
           prefs: _prefs,
           onChanged: () => setState(() {}),
           onClose: () => setState(() => _settings = false),
+          onShowGuide: () => setState(() {
+            _settings = false;
+            _guide = true;
+          }),
         ),
       ),
     if (_appSettings)
@@ -57,6 +71,13 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     if (_support)
       Positioned.fill(
         child: SupportCard(onClose: () => setState(() => _support = false)),
+      ),
+    if (_guide)
+      Positioned.fill(
+        child: GestureGuide(
+          prefs: _prefs,
+          onClose: () => setState(_closeGuide),
+        ),
       ),
   ];
 }

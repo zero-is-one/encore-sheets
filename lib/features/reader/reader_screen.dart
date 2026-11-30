@@ -15,6 +15,7 @@ import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
 import 'settings/app_settings_card.dart';
+import 'widgets/gesture_guide.dart';
 import 'widgets/reader_dialogs.dart';
 import 'widgets/reader_overlays.dart';
 import 'widgets/reader_popover_layer.dart';
@@ -182,7 +183,8 @@ class _ReaderScreenState extends State<ReaderScreen>
             ),
             Positioned.fill(
               child: ZoneHints(
-                visible: _controls && !_annotating && _pop == null,
+                visible:
+                    _controls && !_annotating && _pop == null && !_cardOpen,
               ),
             ),
             if (_annotating) ...[
