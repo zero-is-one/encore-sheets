@@ -111,6 +111,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   void initState() {
     super.initState();
     if (widget.perform) _opts.performing = true;
+    // Back where you left it, unless turning into it from a setlist.
+    if (!widget.continuing) _page = ReaderMemory.lastPage[widget.score.id] ?? 0;
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
@@ -133,6 +135,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void dispose() {
+    ReaderMemory.lastPage[widget.score.id] = _page;
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
     _practice.dispose();

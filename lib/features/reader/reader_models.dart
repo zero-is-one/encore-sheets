@@ -158,3 +158,9 @@ class DisplayOptions {
   /// Options remembered per score id, for this run of the app.
   static final remembered = <int, DisplayOptions>{};
 }
+
+/// Where each score was left, for this run of the app.
+abstract final class ReaderMemory {
+  /// 0-based page each score (by id) was on when it was last closed.
+  static final lastPage = <int, int>{};
+}

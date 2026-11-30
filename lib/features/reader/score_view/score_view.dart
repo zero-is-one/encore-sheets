@@ -102,6 +102,22 @@ class ScoreViewState extends State<ScoreView> {
       widget.enabled && widget.prefs.holdToAnnotate && !widget.performing;
 
   @override
+  void initState() {
+    super.initState();
+    // Opened on a remembered page: start the scroll view there.
+    _scrollPage = widget.page;
+    if (widget.page > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && widget.scrollMode && _scroll.hasClients) {
+          _scroll.jumpTo(
+            _pageTop(widget.page).clamp(0, _scroll.position.maxScrollExtent),
+          );
+        }
+      });
+    }
+  }
+
+  @override
   void didUpdateWidget(ScoreView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.page != widget.page ||
@@ -215,19 +231,6 @@ class ScoreViewState extends State<ScoreView> {
       const Duration(milliseconds: 300),
       widget.onToggleControls,
     );
-  }
-
-  void _onSwipe(Offset delta) {
-    if (!widget.enabled || !widget.prefs.swipe) return;
-    if (delta.dx.abs() > 50 && delta.dx.abs() > delta.dy.abs()) {
-      final dir = delta.dx < 0 ? 1 : -1;
-      if (widget.scrollMode) {
-        final target = (_scrollPage + dir).clamp(0, _pageCount - 1);
-        widget.onPageChanged(target);
-      } else {
-        widget.onTurn(dir);
-      }
-    }
   }
 
   @override

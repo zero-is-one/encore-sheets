@@ -1,8 +1,22 @@
 part of 'score_view.dart';
 
-/// The two layouts of [ScoreView]: pages scrolling vertically (landscape
-/// single page, or Continuous), and one page or a two-page spread.
+/// The two layouts of [ScoreView] (pages scrolling vertically, for
+/// landscape single page or Continuous; one page or a two-page spread),
+/// and swipes between pages.
 extension _Layouts on ScoreViewState {
+  void _onSwipe(Offset delta) {
+    if (!widget.enabled || !widget.prefs.swipe) return;
+    if (delta.dx.abs() > 50 && delta.dx.abs() > delta.dy.abs()) {
+      final dir = delta.dx < 0 ? 1 : -1;
+      if (widget.scrollMode) {
+        final target = (_scrollPage + dir).clamp(0, _pageCount - 1);
+        widget.onPageChanged(target);
+      } else {
+        widget.onTurn(dir);
+      }
+    }
+  }
+
   Widget _scrollView() {
     return NotificationListener<ScrollUpdateNotification>(
       onNotification: (n) {
