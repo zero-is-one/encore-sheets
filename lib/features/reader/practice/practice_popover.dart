@@ -10,7 +10,7 @@ import 'practice_tools.dart';
 import 'recorder_panel.dart';
 import 'tuner_panel.dart';
 
-/// The practice tools, as tiles in the popover.
+/// The practice tools, in rail order.
 enum PracticeTool {
   metronome('Metronome', TablerIcons.metronome),
   tuner('Tuner', TablerIcons.wave_sine),
@@ -22,9 +22,9 @@ enum PracticeTool {
   final IconData icon;
 }
 
-/// Popover from the toolbar's practice button: a 2×2 grid of live tiles
-/// (each showing its tool's state, amber while it's running); tapping one
-/// fills the popover with that tool, with a back arrow to the grid.
+/// Popover from the toolbar's metronome button. It opens on the metronome;
+/// an icon rail on the left switches tools, with an amber dot on any other
+/// tool that's running (the metronome, a recording, or a tuner tone).
 class PracticePopover extends StatefulWidget {
   const PracticePopover({required this.tools, super.key});
 
@@ -35,191 +35,137 @@ class PracticePopover extends StatefulWidget {
 }
 
 class _PracticePopoverState extends State<PracticePopover> {
-  PracticeTool? _open;
+  PracticeTool _tool = PracticeTool.metronome;
+
+  bool _running(PracticeTool tool) {
+    final t = widget.tools;
+    return switch (tool) {
+      PracticeTool.metronome => t.metronome.running,
+      PracticeTool.tuner => t.tonePlaying,
+      PracticeTool.record => t.recording != null,
+      PracticeTool.piano => false,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     return FrostedPanel(
-      width: 320,
+      width: 384,
       padding: const EdgeInsets.all(12),
       child: ListenableBuilder(
         listenable: widget.tools,
-        builder: (context, _) => _open == null ? _grid() : _tool(_open!),
+        // No IntrinsicHeight: the tuner and piano size themselves with
+        // LayoutBuilder, which can't report intrinsic sizes.
+        builder: (context, _) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.only(right: 10),
+              margin: const EdgeInsets.only(right: 10),
+              decoration: BoxDecoration(
+                border: Border(
+                  right: BorderSide(color: EncoreColors.white(0.08)),
+                ),
+              ),
+              child: _rail(),
+            ),
+            Expanded(child: _panel()),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _grid() {
-    final t = widget.tools;
-    final recording = t.recording;
-    Widget tile(PracticeTool tool, String value, String status, bool live) =>
-        _Tile(
+  Widget _rail() => Column(
+    spacing: 6,
+    children: [
+      for (final tool in PracticeTool.values)
+        _RailButton(
           tool: tool,
-          value: value,
-          status: status,
-          live: live,
-          onTap: () => setState(() => _open = tool),
-        );
+          selected: tool == _tool,
+          running: _running(tool),
+          onTap: () => setState(() => _tool = tool),
+        ),
+    ],
+  );
+
+  Widget _panel() {
+    final t = widget.tools;
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+          padding: const EdgeInsets.only(bottom: 10),
           child: Text(
-            'PRACTICE',
+            _tool.label.toUpperCase(),
             style: EncoreText.label(color: EncoreColors.white(0.45)),
           ),
         ),
-        Row(
-          spacing: 8,
-          children: [
-            tile(
-              PracticeTool.metronome,
-              '${t.metronome.bpm} BPM',
-              '${t.metronome.running ? t.metronome.mode.label : 'Off'} · '
-                  '${t.metronome.beatsPerBar} beats',
-              t.metronome.running,
-            ),
-            tile(
-              PracticeTool.tuner,
-              t.tonePlaying
-                  ? 'Tone ${t.toneName}'
-                  : '${t.heardNote} ${t.referencePitch}',
-              t.tonePlaying
-                  ? 'Playing · ${t.toneHz.toStringAsFixed(0)} Hz'
-                  : t.toneMode
-                  ? 'Tone ready'
-                  : 'Tap to listen',
-              t.tonePlaying,
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          spacing: 8,
-          children: [
-            tile(
-              PracticeTool.record,
-              recording == null ? 'Record' : formatDuration(recording),
-              recording == null ? '${t.takes.length} takes' : 'Recording',
-              recording != null,
-            ),
-            tile(
-              PracticeTool.piano,
-              'Piano',
-              t.lastNote == null ? 'Tap to play a note' : 'Last: ${t.lastNote}',
-              false,
-            ),
-          ],
-        ),
+        switch (_tool) {
+          PracticeTool.metronome => MetronomePanel(metronome: t.metronome),
+          PracticeTool.tuner => TunerPanel(tools: t),
+          PracticeTool.record => RecorderPanel(tools: t),
+          PracticeTool.piano => PianoPanel(tools: t),
+        },
       ],
     );
   }
-
-  Widget _tool(PracticeTool tool) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        children: [
-          SizedBox.square(
-            dimension: 32,
-            child: Tap(
-              onTap: () => setState(() => _open = null),
-              radius: 16,
-              child: Center(
-                child: AppIcon(
-                  TablerIcons.arrow_left,
-                  size: 14,
-                  color: EncoreColors.white(0.8),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          AppIcon(tool.icon, size: 13, color: EncoreColors.white(0.6)),
-          const SizedBox(width: 6),
-          Text(
-            tool.label,
-            style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
-          ),
-        ],
-      ),
-      const SizedBox(height: 10),
-      switch (tool) {
-        PracticeTool.metronome => MetronomePanel(
-          metronome: widget.tools.metronome,
-        ),
-        PracticeTool.tuner => TunerPanel(tools: widget.tools),
-        PracticeTool.record => RecorderPanel(tools: widget.tools),
-        PracticeTool.piano => PianoPanel(tools: widget.tools),
-      },
-    ],
-  );
 }
 
-/// One tool's tile: icon, current value and status; amber while running.
-class _Tile extends StatelessWidget {
-  const _Tile({
+/// One tool in the rail: amber when selected, with an amber dot while it
+/// runs in the background.
+class _RailButton extends StatelessWidget {
+  const _RailButton({
     required this.tool,
-    required this.value,
-    required this.status,
-    required this.live,
+    required this.selected,
+    required this.running,
     required this.onTap,
   });
 
   final PracticeTool tool;
-  final String value;
-  final String status;
-  final bool live;
+  final bool selected;
+  final bool running;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     const amber = EncoreColors.amber;
-    return Expanded(
-      child: Tap(
-        onTap: onTap,
-        radius: 12,
-        color: live ? amber.withValues(alpha: 0.14) : EncoreColors.white(0.05),
-        border: Border.all(
-          color: live ? amber.withValues(alpha: 0.6) : EncoreColors.white(0.08),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AppIcon(
-                tool.icon,
-                size: 15,
-                color: live ? amber : EncoreColors.white(0.7),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
+    return SizedBox.square(
+      dimension: 40,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Tap(
+              onTap: onTap,
+              radius: 10,
+              color: selected
+                  ? amber.withValues(alpha: 0.16)
+                  : Colors.transparent,
+              child: Center(
+                child: AppIcon(
+                  tool.icon,
                   size: 16,
-                  weight: FontWeight.w600,
-                  color: live ? amber : Colors.white,
+                  color: selected ? amber : EncoreColors.white(0.7),
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                status,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: 11,
-                  color: EncoreColors.white(0.5),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+          if (running && !selected)
+            const Positioned(
+              top: 5,
+              right: 5,
+              child: SizedBox.square(
+                dimension: 7,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: amber,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
