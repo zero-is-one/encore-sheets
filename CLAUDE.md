@@ -1,9 +1,7 @@
 # Encore Sheets
 
 Flutter app: digital sheet music reader and library manager. Tablet-first
-(Android, iPad), plus macOS and Windows desktop. Product scope and open
-decisions live in `docs/SPEC.md` — check it before building a feature, and
-don't settle a `DECIDE` item without asking.
+(Android, iPad), plus macOS and Windows desktop.
 
 ## Commands
 
