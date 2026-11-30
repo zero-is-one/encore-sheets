@@ -13,6 +13,7 @@ import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
+import 'settings/app_settings_card.dart';
 import 'widgets/reader_dialogs.dart';
 import 'widgets/reader_overlays.dart';
 import 'widgets/reader_popover_layer.dart';
@@ -23,6 +24,7 @@ import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
 import 'widgets/support_card.dart';
 
+part 'reader_cards.dart';
 part 'reader_display.dart';
 part 'reader_page_turns.dart';
 
@@ -40,21 +42,13 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen>
-    with _PageTurns, _DisplayOptions {
+    with _PageTurns, _ReaderCards, _DisplayOptions {
   final _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs();
   @override
   bool _controls = true;
   bool _annotating = false;
-  @override
-  bool _settings = false;
-
-  /// Score details popup (from the info button in the title dropdowns).
-  bool _details = false;
-
-  /// Support popup (from Support in the Tools menu).
-  bool _support = false;
 
   /// Metronome, tuner, recorder and piano: kept here so they run on while
   /// the practice popover is closed.
@@ -74,7 +68,7 @@ class _ReaderScreenState extends State<ReaderScreen>
           _pop == null &&
           !_annotating &&
           !_display &&
-          !_settings) {
+          !_cardOpen) {
         setState(() => _controls = false);
       }
     });
@@ -142,12 +136,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     return CallbackShortcuts(
       bindings: readerShortcuts(
         onStep: (dir) => _view.currentState?.step(dir),
-        pageTurns: !listOpen && !_details,
+        pageTurns: !listOpen && !_cardOpen,
         onEscape: () => setState(() {
           _annotating = false;
           _display = false;
-          _details = false;
-          _support = false;
+          _closeCards();
           _pop = null;
         }),
       ),
@@ -167,12 +160,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                   scrollMode: _scrollMode,
                   paper: _paper,
                   prefs: _prefs,
-                  enabled:
-                      !_annotating &&
-                      !_display &&
-                      !_settings &&
-                      !_details &&
-                      !_support,
+                  enabled: !_annotating && !_display && !_cardOpen,
                   onTurn: (dir) => _turn(dir, count),
                   onPastEnd: _turnPastEnd,
                   onPageChanged: (p) => setState(() => _page = p),
@@ -241,7 +229,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                 }),
                 onSettings: () => setState(() {
                   _pop = null;
-                  _settings = true;
+                  _appSettings = true;
                 }),
                 onSupport: () => setState(() {
                   _pop = null;
@@ -276,29 +264,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                 child: ReaderToast(message: _toast!),
               ),
             if (_display) _displayCard(),
-            if (_settings)
-              Positioned.fill(
-                child: ReaderSettingsCard(
-                  prefs: _prefs,
-                  onChanged: () => setState(() {}),
-                  onClose: () => setState(() => _settings = false),
-                ),
-              ),
-            if (_details)
-              Positioned.fill(
-                child: ScoreDetailsCard(
-                  score: widget.score,
-                  page: _page,
-                  pageCount: count,
-                  onClose: () => setState(() => _details = false),
-                ),
-              ),
-            if (_support)
-              Positioned.fill(
-                child: SupportCard(
-                  onClose: () => setState(() => _support = false),
-                ),
-              ),
+            ..._cards(count),
           ],
         ),
       ),
