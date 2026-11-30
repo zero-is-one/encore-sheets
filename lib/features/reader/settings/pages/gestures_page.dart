@@ -52,28 +52,22 @@ class _GesturesPageState extends State<GesturesPage> {
               () => _zone == PageZone.topLeft ? p.topLeft = a : p.topRight = a,
             ),
           )
+        else if (_zone == PageZone.centre)
+          const SettingsNote(
+            'The centre always shows and hides the controls, so you can '
+            'always get back to the toolbar and Settings.',
+          )
         else
           ChoiceChips<ZoneAction>(
             options: ZoneAction.values,
-            selected: switch (_zone) {
-              PageZone.left => p.left,
-              PageZone.right => p.right,
-              _ => p.centre,
-            },
+            selected: _zone == PageZone.left ? p.left : p.right,
             label: (a) => a.label,
-            onSelect: (a) => _set(() {
-              switch (_zone) {
-                case PageZone.left:
-                  p.left = a;
-                case PageZone.right:
-                  p.right = a;
-                default:
-                  p.centre = a;
-              }
-            }),
+            onSelect: (a) => _set(
+              () => _zone == PageZone.left ? p.left = a : p.right = a,
+            ),
           ),
         const SettingsNote(
-          'Tap a zone to choose what it does. Drag the amber lines to '
+          'Tap an edge to choose what it does. Drag the amber lines to '
           'make a zone wider.',
         ),
         SettingsGroup(

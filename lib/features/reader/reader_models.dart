@@ -52,10 +52,13 @@ class ReaderPrefs {
   bool swipe = true;
   bool holdToAnnotate = true;
 
-  /// What tapping the left edge, centre and right edge does.
+  /// What tapping the left and right edges does.
   ZoneAction left = ZoneAction.previous;
-  ZoneAction centre = ZoneAction.controls;
   ZoneAction right = ZoneAction.next;
+
+  /// The centre always shows and hides the controls, so whatever the edges
+  /// are set to, there's a tap that brings the toolbar (and Settings) back.
+  ZoneAction get centre => ZoneAction.controls;
 
   /// Where the centre zone starts and ends, as fractions of the width.
   double leftEdge = 0.25;

@@ -12,6 +12,13 @@ void main() {
     expect(hitZone(p, const Offset(0.9, 0.5)).action, ZoneAction.markup);
   });
 
+  test('the centre always toggles the controls', () {
+    final p = ReaderPrefs()
+      ..left = ZoneAction.nothing
+      ..right = ZoneAction.nothing;
+    expect(hitZone(p, const Offset(0.5, 0.5)).action, ZoneAction.controls);
+  });
+
   test('with tap zones off the edges act like the centre', () {
     final p = ReaderPrefs()..tapZones = false;
     final hit = hitZone(p, const Offset(0.05, 0.5));
