@@ -28,6 +28,7 @@ import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/buttons_editor_panel.dart';
 import 'marks/crop_overlay.dart';
+import 'marks/page_analysis.dart';
 import 'marks/page_marks_layer.dart';
 import 'marks/pasted_music_layer.dart';
 import 'marks/reflow_zones_card.dart';
@@ -117,6 +118,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// The last tool opened from the Tools menu (a corner shortcut repeats it).
   ReaderTool? _lastTool;
 
+  /// The document whose reflow systems have been looked for.
+  PdfDocument? _zonesFor;
+
   /// setState for the reader's part-file extensions.
   void _update(VoidCallback change) => setState(change);
 
@@ -135,6 +139,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     Library.shared.addListener(_libraryChanged);
+    _marks.addListener(_libraryChanged);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -163,6 +168,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     Library.shared.removeListener(_libraryChanged);
+    _marks.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
@@ -230,6 +236,13 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
+    // After a page edit the score may be shorter.
+    if (_page >= count) _page = (count - 1).clamp(0, count);
+    // Reflow: find the systems on pages that have none yet.
+    if (_opts.reflow && !identical(_zonesFor, document)) {
+      _zonesFor = document;
+      unawaited(_marks.detectZones(document));
+    }
     final safe = MediaQuery.paddingOf(context);
     final listOpen = switch (_pop) {
       ReaderPop.scores || ReaderPop.setlists || ReaderPop.tools => true,
@@ -280,6 +293,10 @@ class _ReaderScreenState extends State<ReaderScreen>
                 onDisplayOptions: () => setState(() => _display = true),
                 onAnnotate: _startAnnotating,
                 onStylusMarkup: () => _byStylus = true,
+                // The page being cropped shows whole, under the handles.
+                pageCrop: (i) => _crop != null && i == _page
+                    ? (rect: null, angle: _crop!.angle)
+                    : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
                 onCorner: _onCorner,
                 reflow: _opts.reflow
                     ? [

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
+import 'page_analysis.dart';
 import 'score_marks_json.dart';
 
 /// A bookmark: a page, or a range of pages ([end]) that can play as its
@@ -166,8 +168,10 @@ class ScoreMarks extends ChangeNotifier {
   /// set by hand. [zonesOf] falls back to an even guess.
   final Map<int, List<Rect>> zones = {};
 
-  /// Per-page crop (page fractions), applied when the page is drawn.
+  /// Per-page crop (page fractions) and straightening (degrees), applied
+  /// when the page is drawn.
   final Map<int, Rect> crops = {};
+  final Map<int, double> angles = {};
 
   List<Rect> zonesOf(int page) => zones.putIfAbsent(
     page,
@@ -176,6 +180,21 @@ class ScoreMarks extends ChangeNotifier {
         Rect.fromLTWH(0.05, 0.13 + i * 0.165, 0.9, 0.15),
     ],
   );
+
+  /// Finds the systems on every page of [doc] that has no zones yet
+  /// (Reflow), or on all pages with [redo].
+  Future<void> detectZones(PdfDocument doc, {bool redo = false}) async {
+    var found = false;
+    for (final (p, page) in doc.pages.indexed) {
+      if (!redo && zones.containsKey(p)) continue;
+      final systems = await detectSystems(page);
+      if (systems.isNotEmpty) {
+        zones[p] = systems;
+        found = true;
+      }
+    }
+    if (found) changed();
+  }
 
   /// Half-page split of each page, as a fraction of its height.
   final Map<int, double> splits = {};
@@ -193,6 +212,60 @@ class ScoreMarks extends ChangeNotifier {
       if (b.start <= page && (best == null || b.start > best.start)) best = b;
     }
     return best?.title;
+  }
+
+  /// Moves every mark to follow its page after a page edit: [order] lists,
+  /// for each new page, the old page it shows (null for inserted pages).
+  /// Marks on deleted pages go; a page shown twice keeps its marks on the
+  /// first copy.
+  void remapPages(List<int?> order) {
+    final to = <int, int>{};
+    for (final (i, from) in order.indexed) {
+      if (from != null) to.putIfAbsent(from, () => i);
+    }
+    bookmarks.removeWhere((b) => to[b.start] == null);
+    for (final b in bookmarks) {
+      b.start = to[b.start]!;
+      if (b.end case final e?) b.end = to[e] ?? b.start;
+    }
+    links.removeWhere((l) => to[l.from] == null || to[l.to] == null);
+    for (final l in links) {
+      l
+        ..from = to[l.from]!
+        ..to = to[l.to]!;
+    }
+    buttons.removeWhere((b) => to[b.page] == null);
+    for (final b in buttons) {
+      b.page = to[b.page]!;
+    }
+    pastes.clear();
+    final keptCuts = [
+      for (final c in cuts)
+        if (to[c.page] case final p?) (page: p, rect: c.rect),
+    ];
+    cuts
+      ..clear()
+      ..addAll(keptCuts);
+    Map<int, T> move<T>(Map<int, T> m) => {
+      for (final e in m.entries) ?to[e.key]: e.value,
+    };
+    final z = move(zones);
+    final c = move(crops);
+    final a = move(angles);
+    angles
+      ..clear()
+      ..addAll(a);
+    final s = move(splits);
+    zones
+      ..clear()
+      ..addAll(z);
+    crops
+      ..clear()
+      ..addAll(c);
+    splits
+      ..clear()
+      ..addAll(s);
+    changed();
   }
 
   /// Call after changing any mark: saves and notifies.

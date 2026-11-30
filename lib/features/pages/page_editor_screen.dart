@@ -4,6 +4,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/models/score.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/score_document.dart';
+import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
 import 'widgets/floating_toast.dart';
 import 'widgets/insert_pages_menu.dart';
@@ -13,8 +14,8 @@ import 'widgets/page_grid.dart';
 
 /// Full-screen grid of a score's pages: drag to reorder; select to rotate,
 /// duplicate, delete or extract; insert pages from another score or a
-/// file. Prototype: the test PDF stands in for every score and nothing is
-/// saved.
+/// file. Done writes the pages back to the score's PDF, and its ink and
+/// marks follow their pages.
 class PageEditorScreen extends StatelessWidget {
   const PageEditorScreen({
     required this.score,
@@ -47,6 +48,7 @@ class PageEditorScreen extends StatelessWidget {
               score: score,
               pageCount: pageCount ?? score.pages,
               thumb: thumb,
+              writes: false,
             )
           : ScoreDocumentBuilder(
               score: score,
@@ -77,12 +79,17 @@ class PageEditorBody extends StatefulWidget {
     required this.score,
     required this.pageCount,
     required this.thumb,
+    this.writes = true,
     super.key,
   });
 
   final Score score;
   final int pageCount;
   final PageThumbBuilder thumb;
+
+  /// Done and Extract write PDFs (off with a test [thumb], which has no
+  /// PDF behind it).
+  final bool writes;
 
   @override
   State<PageEditorBody> createState() => _PageEditorBodyState();
@@ -101,13 +108,55 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     super.dispose();
   }
 
-  void _insert(String source, int pages) {
-    _model.insertFrom(source, pages);
+  /// PDFs picked to insert pages from.
+  final PickedPdfs _files = {};
+
+  /// Writing the PDF (Done or Extract).
+  bool _busy = false;
+
+  void _insert(String label, int pages, String source) {
+    _model.insertFrom(label, pages, source: source);
     setState(() => _insertOpen = false);
     showFloatingToast(
       context,
-      'Inserted $pages ${pages == 1 ? 'page' : 'pages'} from $source',
+      'Inserted $pages ${pages == 1 ? 'page' : 'pages'} from $label',
     );
+  }
+
+  Future<void> _insertFile() async {
+    setState(() => _insertOpen = false);
+    final f = await pickPdfToInsert();
+    if (f == null || !mounted) return;
+    _files[f.key] = f.bytes;
+    _insert(f.name, f.pages, f.key);
+  }
+
+  Future<void> _run(Future<void> Function() work) async {
+    setState(() => _busy = true);
+    try {
+      await work();
+    } on Object catch (e) {
+      if (mounted) showFloatingToast(context, 'Could not save the pages: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _extract() => _run(() async {
+    if (widget.writes) await extractPages(widget.score, _model, _files);
+    if (mounted) showFloatingToast(context, _model.extractSelected());
+  });
+
+  /// Done: writes the pages back to the score (if anything changed).
+  Future<void> _done() async {
+    if (!_model.changed) {
+      await Navigator.of(context).maybePop();
+      return;
+    }
+    await _run(() async {
+      if (widget.writes) await savePageEdits(widget.score, _model, _files);
+      if (mounted) await Navigator.of(context).maybePop();
+    });
   }
 
   @override
@@ -127,7 +176,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     insertOpen: _insertOpen,
                     onBack: () => Navigator.of(context).maybePop(),
                     onInsert: () => setState(() => _insertOpen = !_insertOpen),
-                    onDone: () => Navigator.of(context).maybePop(),
+                    onDone: _busy ? () {} : _done,
                   ),
                   Expanded(
                     child: PageGrid(
@@ -151,8 +200,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                       onRotateRight: () => _model.rotateSelected(1),
                       onDuplicate: _model.duplicateSelected,
                       onDelete: _model.deleteSelected,
-                      onExtract: () =>
-                          showFloatingToast(context, _model.extractSelected()),
+                      onExtract: _busy ? () {} : _extract,
                       onClear: _model.clearSelection,
                     ),
                   ),
@@ -170,10 +218,22 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                   right: 12,
                   child: InsertPagesMenu(
                     currentScoreId: widget.score.id,
-                    onInsert: _insert,
+                    onScore: (s) => _insert(s.title, s.pages, 'score:${s.id}'),
+                    onFile: _insertFile,
                   ),
                 ),
               ],
+              if (_busy)
+                const Positioned.fill(
+                  child: ColoredBox(
+                    color: Color(0x88000000),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: EncoreColors.amber,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           );
         },

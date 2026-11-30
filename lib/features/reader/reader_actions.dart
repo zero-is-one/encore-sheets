@@ -23,7 +23,9 @@ extension _Actions on _ReaderScreenState {
         });
       case ReaderTool.crop:
         _update(() {
-          _crop = CropDraft();
+          _crop = CropDraft()
+            ..rect = _marks.crops[_page] ?? CropDraft.initial
+            ..angle = _marks.angles[_page] ?? 0;
           _controls = false;
         });
       case ReaderTool.rearrange:
@@ -98,4 +100,32 @@ extension _Actions on _ReaderScreenState {
     _closeCards();
     _pop = null;
   });
+
+  /// Crop Done: saves the box and angle for this page or all pages, or
+  /// (Auto all) fits each page to its printed area.
+  Future<void> _applyCrop(CropDraft c, PdfDocument document) async {
+    final m = _marks;
+    final full = c.rect == const Rect.fromLTRB(0, 0, 1, 1);
+    switch (c.scope) {
+      case 0:
+        full ? m.crops.remove(_page) : m.crops[_page] = c.rect;
+        c.angle == 0 ? m.angles.remove(_page) : m.angles[_page] = c.angle;
+        _showToast('Crop saved for page ${_page + 1}');
+      case 1:
+        for (var p = 0; p < document.pages.length; p++) {
+          full ? m.crops.remove(p) : m.crops[p] = c.rect;
+          c.angle == 0 ? m.angles.remove(p) : m.angles[p] = c.angle;
+        }
+        _showToast('Crop saved for all pages');
+      default:
+        _showToast('Finding the music on each page…');
+        for (final (p, page) in document.pages.indexed) {
+          m.crops[p] = await contentBounds(page);
+        }
+        if (mounted) _showToast('Auto-fitted every page');
+    }
+    m.changed();
+    if (mounted) _update(() => _crop = null);
+    c.dispose();
+  }
 }

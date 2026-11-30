@@ -54,12 +54,16 @@ class ScoreView extends StatefulWidget {
     this.onUnlock,
     this.onLockedTaps,
     this.reflow,
+    this.pageCrop,
     this.onStylusMarkup,
     super.key,
   });
 
   /// Markup was started by the stylus touching the page.
   final VoidCallback? onStylusMarkup;
+
+  /// Each page's crop and straightening (0-based page), if any.
+  final ({Rect? rect, double angle}) Function(int page)? pageCrop;
 
   final PdfDocument document;
 
@@ -320,11 +324,16 @@ class ScoreViewState extends State<ScoreView> {
 
   void _refresh() => setState(() {});
 
-  ScorePage _scorePage(int index, {bool shadow = false}) => ScorePage(
-    document: widget.document,
-    pageNumber: index + 1,
-    paper: widget.paper,
-    shadow: shadow,
-    overlay: widget.pageOverlay?.call(index),
-  );
+  ScorePage _scorePage(int index, {bool shadow = false}) {
+    final crop = widget.pageCrop?.call(index);
+    return ScorePage(
+      document: widget.document,
+      pageNumber: index + 1,
+      paper: widget.paper,
+      shadow: shadow,
+      overlay: widget.pageOverlay?.call(index),
+      crop: crop?.rect,
+      angle: crop?.angle ?? 0,
+    );
+  }
 }

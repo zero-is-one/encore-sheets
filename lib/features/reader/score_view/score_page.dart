@@ -12,8 +12,15 @@ class ScorePage extends StatelessWidget {
     required this.paper,
     this.shadow = false,
     this.overlay,
+    this.crop,
+    this.angle = 0,
     super.key,
   });
+
+  /// The part of the page to show (page fractions), enlarged to fill it,
+  /// and a straightening turn in degrees. Ink and marks turn with it.
+  final Rect? crop;
+  final double angle;
 
   final PdfDocument document;
 
@@ -53,8 +60,40 @@ class ScorePage extends StatelessWidget {
                 ]
               : null,
         ),
-        child: Stack(fit: StackFit.expand, children: [page, ?overlay]),
+        child: ClipRect(
+          child: _cropped(
+            Stack(fit: StackFit.expand, children: [page, ?overlay]),
+          ),
+        ),
       ),
+    );
+  }
+}
+
+extension on ScorePage {
+  Widget _cropped(Widget child) {
+    final c = crop;
+    if ((c == null || c == const Rect.fromLTRB(0, 0, 1, 1)) && angle == 0) {
+      return child;
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        final r = c ?? const Rect.fromLTRB(0, 0, 1, 1);
+        // Enlarge the crop box evenly until it meets the page's edges.
+        final scale =
+            1 / (r.width > r.height ? r.width : r.height).clamp(0.05, 1.0);
+        final centre = Offset(
+          r.center.dx * size.width,
+          r.center.dy * size.height,
+        );
+        final m = Matrix4.identity()
+          ..translateByDouble(size.width / 2, size.height / 2, 0, 1)
+          ..scaleByDouble(scale, scale, 1, 1)
+          ..rotateZ(angle * 3.1415926535 / 180)
+          ..translateByDouble(-centre.dx, -centre.dy, 0, 1);
+        return Transform(transform: m, child: child);
+      },
     );
   }
 }

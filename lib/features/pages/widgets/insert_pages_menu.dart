@@ -6,21 +6,19 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Pages a picked file adds (no file picker in the prototype).
-const _filePages = 2;
-const _fileLabel = 'Scan.pdf';
-
 /// "Insert pages" popover: from another score in the library, or from a
-/// file. [onInsert] gets the source name and how many pages it adds.
+/// file ([onFile] picks one).
 class InsertPagesMenu extends StatefulWidget {
   const InsertPagesMenu({
     required this.currentScoreId,
-    required this.onInsert,
+    required this.onScore,
+    required this.onFile,
     super.key,
   });
 
   final int currentScoreId;
-  final void Function(String source, int pages) onInsert;
+  final ValueChanged<Score> onScore;
+  final VoidCallback onFile;
 
   @override
   State<InsertPagesMenu> createState() => _InsertPagesMenuState();
@@ -34,7 +32,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
     final others = [
       for (final s in Library.shared.scores)
         if (s.id != widget.currentScoreId) s,
-    ].take(5);
+    ];
     return FrostedPanel(
       width: 280,
       child: Column(
@@ -48,13 +46,22 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                   () => setState(() => _scores = false),
                   bold: true,
                 ),
-                for (final s in others)
-                  _row(
-                    TablerIcons.music,
-                    s.title,
-                    () => widget.onInsert(s.title, s.pages),
-                    trailing: '${s.pages} pp',
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 360),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (final s in others)
+                        _row(
+                          TablerIcons.music,
+                          s.title,
+                          () => widget.onScore(s),
+                          trailing: '${s.pages} pp',
+                        ),
+                    ],
                   ),
+                ),
               ]
             : [
                 _row(
@@ -63,11 +70,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                   () => setState(() => _scores = true),
                   chevron: true,
                 ),
-                _row(
-                  TablerIcons.file_import,
-                  'From a file…',
-                  () => widget.onInsert(_fileLabel, _filePages),
-                ),
+                _row(TablerIcons.file_import, 'From a file…', widget.onFile),
               ],
       ),
     );

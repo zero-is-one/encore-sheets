@@ -68,6 +68,7 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
       '${e.key}': [for (final r in e.value) _rect(r)],
   },
   'crops': {for (final e in m.crops.entries) '${e.key}': _rect(e.value)},
+  'angles': {for (final e in m.angles.entries) '${e.key}': e.value},
   'splits': {for (final e in m.splits.entries) '${e.key}': e.value},
 };
 
@@ -127,6 +128,9 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
   }
   for (final e in map('crops').entries) {
     m.crops[int.parse(e.key)] = _toRect(e.value);
+  }
+  for (final e in map('angles').entries) {
+    m.angles[int.parse(e.key)] = (e.value! as num).toDouble();
   }
   for (final e in map('splits').entries) {
     m.splits[int.parse(e.key)] = (e.value! as num).toDouble();

@@ -8,7 +8,8 @@ import '../widgets/reader_segmented.dart';
 
 /// The crop box being edited (page fractions) and its straightening angle.
 class CropDraft extends ChangeNotifier {
-  Rect rect = const Rect.fromLTRB(0.06, 0.04, 0.94, 0.96);
+  static const initial = Rect.fromLTRB(0.06, 0.04, 0.94, 0.96);
+  Rect rect = initial;
   double angle = 0;
 
   /// 0 This page, 1 All pages, 2 Auto-fit every page.
@@ -21,7 +22,7 @@ class CropDraft extends ChangeNotifier {
 }
 
 /// Crop handles over the page: the area outside the box is dimmed, and
-/// each corner handle drags its corner. UI only: the page isn't cropped.
+/// each corner handle drags its corner.
 class CropHandles extends StatelessWidget {
   const CropHandles({required this.draft, super.key});
 

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/library/pdf_pages.dart';
+
 /// Draws page [pageNumber] (1-based) of the score's PDF. Injected by tests
 /// so they can skip PDF rendering.
 typedef PageThumbBuilder = Widget Function(
@@ -16,7 +18,14 @@ class PageEntry {
     required this.sourcePage,
     this.quarterTurns = 0,
     this.sourceLabel,
+    this.source = 'self',
   });
+
+  /// Where the page comes from: 'self' (this score), `'score:<id>'` or a
+  /// picked file's key.
+  final String source;
+
+  bool get isOwn => source == 'self';
 
   /// Stable identity while pages move around.
   final int id;
@@ -40,19 +49,22 @@ class PageEntry {
     sourcePage: sourcePage,
     quarterTurns: quarterTurns ?? this.quarterTurns,
     sourceLabel: sourceLabel,
+    source: source,
   );
 }
 
-/// The page list being rearranged, plus the selection. Prototype only:
-/// nothing is written back to the score.
+/// The page list being rearranged, plus the selection. The screen writes
+/// it back to the score's PDF when done ([picks], [order]).
 class PageEditorModel extends ChangeNotifier {
   PageEditorModel({required int pageCount, required this.scoreTitle})
     : _pages = [
         for (var i = 1; i <= pageCount; i++) PageEntry(id: i, sourcePage: i),
       ],
-      _nextId = pageCount + 1;
+      _nextId = pageCount + 1,
+      _original = pageCount;
 
   final String scoreTitle;
+  final int _original;
   final List<PageEntry> _pages;
   final Set<int> _selected = {};
   int _nextId;
@@ -116,7 +128,34 @@ class PageEditorModel extends ChangeNotifier {
     return '$scoreTitle (pages $range)';
   }
 
-  /// Toast text for "Extract to new score" (UI only: no score is created).
+  /// The selected pages, as picks for a new PDF.
+  List<PagePick> get selectedPicks => [
+    for (final p in _pages)
+      if (_selected.contains(p.id)) p.pick,
+  ];
+
+  /// Every page in order, as picks for the rewritten PDF.
+  List<PagePick> get picks => [for (final p in _pages) p.pick];
+
+  /// For each page now, the 0-based page of this score it shows (null for
+  /// inserted pages): ink and marks follow their pages.
+  List<int?> get order => [
+    for (final p in _pages) p.isOwn ? p.sourcePage - 1 : null,
+  ];
+
+  /// Anything moved, turned, added or removed.
+  bool get changed {
+    if (_pages.length != _original) return true;
+    for (final (i, p) in _pages.indexed) {
+      if (!p.isOwn || p.sourcePage != i + 1 || p.quarterTurns != 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Toast text after extracting the selection to a new score; clears the
+  /// selection.
   String extractSelected() {
     final n = selectedCount;
     final message =
@@ -139,16 +178,26 @@ class PageEditorModel extends ChangeNotifier {
 
   /// Inserts [count] placeholder pages from [sourceLabel], after the last
   /// selected page or at the end. Returns how many were added.
-  int insertFrom(String sourceLabel, int count) {
+  int insertFrom(String sourceLabel, int count, {String source = 'other'}) {
     final positions = selectedPositions;
     var at = positions.isEmpty ? _pages.length : positions.last;
     for (var p = 1; p <= count; p++) {
       _pages.insert(
         at++,
-        PageEntry(id: _nextId++, sourcePage: p, sourceLabel: sourceLabel),
+        PageEntry(
+          id: _nextId++,
+          sourcePage: p,
+          sourceLabel: sourceLabel,
+          source: source,
+        ),
       );
     }
     notifyListeners();
     return count;
   }
+}
+
+extension on PageEntry {
+  PagePick get pick =>
+      (source: source, page: sourcePage, quarterTurns: quarterTurns);
 }

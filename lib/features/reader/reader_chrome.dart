@@ -201,18 +201,7 @@ extension _Chrome on _ReaderScreenState {
           right: 12,
           bottom: 16 + safe.bottom,
           child: Center(
-            child: CropBar(
-              draft: c,
-              onDone: () {
-                _showToast(switch (c.scope) {
-                  0 => 'Crop saved for page ${_page + 1}',
-                  1 => 'Crop saved for all pages',
-                  _ => 'Auto-fitted every page',
-                });
-                _update(() => _crop = null);
-                c.dispose();
-              },
-            ),
+            child: CropBar(draft: c, onDone: () => _applyCrop(c, document)),
           ),
         ),
       if (_finding)
