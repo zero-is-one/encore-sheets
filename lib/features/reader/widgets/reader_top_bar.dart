@@ -105,7 +105,6 @@ class ReaderTopBar extends StatelessWidget {
                           ),
                           _ToolButton(
                             icon: FontAwesomeIcons.solidBookmark,
-                            color: EncoreColors.amber,
                             active: openPop == ReaderPop.bookmarks,
                             onTap: () => onPop(ReaderPop.bookmarks),
                           ),
@@ -139,14 +138,12 @@ class _ToolButton extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.active = false,
-    this.color,
     this.size = 16,
   });
 
   final FaIconData icon;
   final VoidCallback onTap;
   final bool active;
-  final Color? color;
   final double size;
 
   @override
@@ -158,7 +155,7 @@ class _ToolButton extends StatelessWidget {
         radius: 8,
         color: active ? EncoreColors.white(0.1) : Colors.transparent,
         child: Center(
-          child: Fa(icon, size: size, color: color ?? EncoreColors.white(0.85)),
+          child: Fa(icon, size: size, color: EncoreColors.white(0.85)),
         ),
       ),
     );
