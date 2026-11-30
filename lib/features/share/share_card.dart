@@ -1,0 +1,177 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/sample_data/sample_library.dart';
+import '../../core/theme/encore_colors.dart';
+import '../../core/theme/encore_theme.dart';
+import '../../core/widgets/encore_widgets.dart';
+import '../reader/settings/settings_rows.dart';
+import '../reader/widgets/reader_dialogs.dart';
+import 'share_formats.dart';
+import 'widgets/share_option_row.dart';
+import 'widgets/text_segmented.dart';
+
+/// Share card for a score (PDF with markings, Clean PDF, Editable score)
+/// or a setlist (Text list, Combined PDF, Package), with Copy link and
+/// Print below. Look and feel only: nothing is sent.
+class ShareCard extends StatefulWidget {
+  const ShareCard.score({
+    required Score this.score,
+    required this.onClose,
+    this.onToast,
+    super.key,
+  }) : setlist = null;
+
+  const ShareCard.setlist({
+    required Setlist this.setlist,
+    required this.onClose,
+    this.onToast,
+    super.key,
+  }) : score = null;
+
+  final Score? score;
+  final Setlist? setlist;
+  final VoidCallback onClose;
+  final ValueChanged<String>? onToast;
+
+  @override
+  State<ShareCard> createState() => _ShareCardState();
+}
+
+class _ShareCardState extends State<ShareCard> {
+  late ShareFormat _format = _formats.first;
+  int _expiry = 2;
+
+  List<ShareFormat> get _formats =>
+      widget.setlist == null ? ShareFormat.forScore : ShareFormat.forSetlist;
+
+  String get _title => widget.score?.title ?? widget.setlist!.name;
+
+  String get _link => widget.score != null
+      ? scoreLink(widget.score!)
+      : setlistLink(widget.setlist!);
+
+  Future<void> _copyLink() async {
+    await Clipboard.setData(ClipboardData(text: _link));
+    widget.onToast?.call('Link copied');
+  }
+
+  void _share() {
+    widget.onToast?.call("Sharing isn't connected yet");
+    widget.onClose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ReaderDialog(
+      eyebrow: widget.setlist == null ? 'SHARE SCORE' : 'SHARE SETLIST',
+      title: _title,
+      width: 480,
+      onClose: widget.onClose,
+      children: [
+        const SizedBox(height: 18),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          child: Text(
+            'FORMAT',
+            style: EncoreText.label(color: EncoreColors.white(0.45)),
+          ),
+        ),
+        for (final f in _formats) ...[
+          ShareOptionRow(
+            icon: f.icon,
+            title: f.title,
+            description: f.description,
+            selected: f == _format,
+            onTap: () => setState(() => _format = f),
+          ),
+          if (f == _format) ..._details(f),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 8),
+        AmberButton(
+          label: 'Share…',
+          icon: TablerIcons.share,
+          height: 46,
+          radius: 12,
+          fontSize: 14,
+          expand: true,
+          onTap: _share,
+        ),
+        SettingsGroup(
+          title: 'MORE',
+          rows: [
+            SettingsRow(
+              icon: TablerIcons.link,
+              label: 'Copy link',
+              action: 'Copy',
+              onTap: _copyLink,
+            ),
+            SettingsRow(
+              icon: TablerIcons.printer,
+              label: 'Print',
+              opens: true,
+              onTap: () => widget.onToast?.call("Printing isn't connected yet"),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Extra settings shown under the selected format.
+  List<Widget> _details(ShareFormat f) => switch (f) {
+    ShareFormat.editable => [
+      const SizedBox(height: 10),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          'Link expires',
+          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+        ),
+      ),
+      const SizedBox(height: 6),
+      TextSegmented(
+        options: shareExpiries,
+        selected: _expiry,
+        onSelect: (i) => setState(() => _expiry = i),
+      ),
+      const SizedBox(height: 4),
+    ],
+    ShareFormat.textList => [
+      const SizedBox(height: 8),
+      _TextPreview(text: setlistAsText(widget.setlist!)),
+    ],
+    _ => const [],
+  };
+}
+
+/// A few lines of the setlist as text, in a quiet box.
+class _TextPreview extends StatelessWidget {
+  const _TextPreview({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: EncoreColors.night,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: EncoreColors.white(0.06)),
+      ),
+      child: Text(
+        text,
+        maxLines: 6,
+        overflow: TextOverflow.ellipsis,
+        style: EncoreText.sans(
+          size: 12,
+          height: 1.6,
+          color: EncoreColors.white(0.7),
+        ),
+      ),
+    );
+  }
+}
