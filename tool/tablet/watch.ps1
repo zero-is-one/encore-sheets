@@ -216,7 +216,10 @@ function Invoke-WatchSession($Ctx) {
       }
     }
   } finally {
-    if (-not $w.proc.HasExited) { taskkill /PID $w.proc.Id /T /F 2>&1 | Out-Null }
+    # Through cmd: with $ErrorActionPreference = 'Stop', PowerShell 5.1 turns
+    # taskkill's stderr (e.g. a child that is already exiting) into a
+    # terminating error that would stop the watcher mid-rebuild.
+    if (-not $w.proc.HasExited) { cmd /c "taskkill /PID $($w.proc.Id) /T /F >nul 2>&1" }
   }
   if ($result -eq 'exit') { Write-WatchLog $Ctx "flutter run exited (code $($w.proc.ExitCode))." 'Yellow' }
   return $result
