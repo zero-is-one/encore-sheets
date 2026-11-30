@@ -3,15 +3,15 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../../library/library_filter.dart';
 import '../../library/library_view.dart';
 import '../../library/widgets/library_menus.dart';
 import '../../library/widgets/score_collection.dart';
 import '../../library/widgets/scores_header.dart';
 import '../reader_screen.dart';
+import 'list_popover_panel.dart';
 
-/// The library's "All scores" section (sort, filter chips and the score
+/// The library's "Scores" section (sort, filter chips and the score
 /// list, full or compact) in a popover under the toolbar's scores button.
 /// Opening a score replaces the reader with that score.
 class ScoresPopover extends StatefulWidget {
@@ -34,7 +34,6 @@ class ScoresPopover extends StatefulWidget {
 }
 
 class _ScoresPopoverState extends State<ScoresPopover> {
-  static const _pad = 16.0;
   static const _menuWidth = 280.0;
   static const _menuHeight = 330.0;
 
@@ -59,13 +58,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    // About half the screen, but never narrower than the header needs.
-    final width = math.min(
-      media.size.width - 24,
-      math.max(media.size.width * 0.55, 420.0),
-    );
-    final height = media.size.height - widget.top - media.padding.bottom - 16;
+    final size = ListPopoverPanel.sizeOf(context, widget.top);
     final scores = filterScores(
       setlist: null,
       kind: LibraryViewKind.all,
@@ -74,67 +67,37 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       query: '',
       sort: _sort,
     );
-    // Score rows and grid pick their layout from the screen width; inside
-    // the popover that is the popover's width.
-    return MediaQuery(
-      data: media.copyWith(size: Size(width, height)),
-      child: SizedBox(
-        width: width,
-        height: height,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: FrostedPanel(
-                padding: EdgeInsets.zero,
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(_pad, 20, _pad, 0),
-                      sliver: SliverToBoxAdapter(
-                        child: ScoresHeader(
-                          title: libraryViewTitles[LibraryViewKind.all]!,
-                          count: scores.length,
-                          editing: false,
-                          sort: _sort,
-                          layout: _layout,
-                          chip: _chip,
-                          onSort: (s) => setState(() => _sort = s),
-                          onLayout: (l) => setState(() => _layout = l),
-                          onChip: (c) => setState(() => _chip = c),
-                          layouts: const [
-                            ScoreLayout.list,
-                            ScoreLayout.compact,
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SliverToBoxAdapter(child: SizedBox(height: 16)),
-                    ScoreCollection(
-                      scores: scores,
-                      layout: _layout,
-                      width: width,
-                      padding: _pad,
-                      favorites: _favorites,
-                      selecting: false,
-                      selected: const {},
-                      bottomPadding: 20,
-                      onOpen: _open,
-                      onFavorite: (s) => setState(
-                        () => _favorites.contains(s.id)
-                            ? _favorites.remove(s.id)
-                            : _favorites.add(s.id),
-                      ),
-                      onAddTo: (s, r) =>
-                          setState(() => _addTo = (id: s.id, anchor: r)),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            ..._addToMenu(width, height),
-          ],
-        ),
+    return ListPopoverPanel(
+      top: widget.top,
+      header: ScoresHeader(
+        title: libraryViewTitles[LibraryViewKind.all]!,
+        count: scores.length,
+        sort: _sort,
+        layout: _layout,
+        chip: _chip,
+        onSort: (s) => setState(() => _sort = s),
+        onLayout: (l) => setState(() => _layout = l),
+        onChip: (c) => setState(() => _chip = c),
+        layouts: const [ScoreLayout.list, ScoreLayout.compact],
       ),
+      list: ScoreCollection(
+        scores: scores,
+        layout: _layout,
+        width: size.width,
+        padding: ListPopoverPanel.pad,
+        favorites: _favorites,
+        selecting: false,
+        selected: const {},
+        bottomPadding: 20,
+        onOpen: _open,
+        onFavorite: (s) => setState(
+          () => _favorites.contains(s.id)
+              ? _favorites.remove(s.id)
+              : _favorites.add(s.id),
+        ),
+        onAddTo: (s, r) => setState(() => _addTo = (id: s.id, anchor: r)),
+      ),
+      overlays: _addToMenu(size.width, size.height),
     );
   }
 

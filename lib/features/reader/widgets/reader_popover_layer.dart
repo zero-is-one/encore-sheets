@@ -8,6 +8,7 @@ import 'library_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'scores_popover.dart';
 import 'setlist_popover.dart';
+import 'setlists_popover.dart';
 
 /// Stack children for the open toolbar [pop]: a tap-to-dismiss scrim below
 /// the top bar, then the popover itself, anchored under its button.
@@ -32,9 +33,14 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: const LibraryPopover(),
     ),
-    // Under the import button: 12 + two 40px buttons + two 4px gaps.
+    // Left-side buttons are 40px wide with 4px gaps, starting at 12.
+    ReaderPop.setlists => Positioned(
+      left: 56,
+      top: top,
+      child: SetlistsPopover(current: score, top: top, onDismiss: onDismiss),
+    ),
     ReaderPop.import => Positioned(
-      left: 100,
+      left: 144,
       top: top,
       child: ImportMenu(onPick: onDismiss),
     ),

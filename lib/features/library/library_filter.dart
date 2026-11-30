@@ -56,7 +56,7 @@ List<Score> filterScores({
 
 /// Section titles for the library views that are not a setlist.
 const libraryViewTitles = {
-  LibraryViewKind.all: 'All scores',
+  LibraryViewKind.all: 'Scores',
   LibraryViewKind.recent: 'Recently opened',
   LibraryViewKind.favorites: 'Favorites',
   LibraryViewKind.annotated: 'Annotated',

@@ -11,11 +11,13 @@ Rect rectOf(BuildContext context) {
   return box.localToGlobal(Offset.zero) & box.size;
 }
 
-/// Amber "OPEN" pill for the score currently open in the reader.
+/// Amber "OPEN" pill for the score currently open in the reader ([label]
+/// "LIVE" marks the setlist being played).
 class OpenPill extends StatelessWidget {
-  const OpenPill({this.compact = false, super.key});
+  const OpenPill({this.compact = false, this.label = 'OPEN', super.key});
 
   final bool compact;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +43,7 @@ class OpenPill extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(
-            'OPEN',
+            label,
             style: EncoreText.sans(
               size: compact ? 9.5 : 10,
               weight: FontWeight.w700,

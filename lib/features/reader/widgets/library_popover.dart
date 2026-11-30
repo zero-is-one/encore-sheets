@@ -22,7 +22,7 @@ class _LibraryPopoverState extends State<LibraryPopover> {
   Widget build(BuildContext context) {
     final rows = switch (_tab) {
       'Scores' => [
-        _group('ALL SCORES', '${sampleScores.length}'),
+        _group('SCORES', '${sampleScores.length}'),
         for (final s in sampleScores.take(10)) LibraryScoreRow(score: s),
       ],
       'Setlists' => [

@@ -61,7 +61,7 @@ class LibraryTitleRow extends StatelessWidget {
         if (showBack)
           SoftButton(
             icon: FontAwesomeIcons.arrowLeft,
-            label: 'All scores',
+            label: 'Scores',
             height: 36,
             radius: 18,
             fontSize: 12.5,

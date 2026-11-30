@@ -43,7 +43,7 @@ class LibrarySidebar extends StatelessWidget {
                   _item(
                     LibraryView.all,
                     FontAwesomeIcons.layerGroup,
-                    'All scores',
+                    'Scores',
                     '${sampleScores.length}',
                   ),
                   _item(

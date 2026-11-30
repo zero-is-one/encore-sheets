@@ -7,19 +7,20 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../library_view.dart';
 
-/// "All scores 16" heading with sort + layout controls (or the drag hint when
-/// editing a setlist), followed by the filter chips.
+/// "Scores 16" heading with sort + layout controls (or the drag hint when
+/// editing a setlist), followed by the filter chips. Without [onSort] or
+/// [onChip] (e.g. the setlists list) the sort menu or chips are left out.
 class ScoresHeader extends StatelessWidget {
   const ScoresHeader({
     required this.title,
     required this.count,
-    required this.editing,
-    required this.sort,
     required this.layout,
-    required this.chip,
-    required this.onSort,
     required this.onLayout,
-    required this.onChip,
+    this.editing = false,
+    this.sort = ScoreSort.recent,
+    this.onSort,
+    this.chip = 'All',
+    this.onChip,
     this.layouts = const [ScoreLayout.grid, ScoreLayout.list],
     super.key,
   });
@@ -30,9 +31,9 @@ class ScoresHeader extends StatelessWidget {
   final ScoreSort sort;
   final ScoreLayout layout;
   final String chip;
-  final ValueChanged<ScoreSort> onSort;
+  final ValueChanged<ScoreSort>? onSort;
   final ValueChanged<ScoreLayout> onLayout;
-  final ValueChanged<String> onChip;
+  final ValueChanged<String>? onChip;
 
   /// Layouts offered by the toggle, in order.
   final List<ScoreLayout> layouts;
@@ -88,8 +89,10 @@ class ScoresHeader extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _SortMenu(sort: sort, onSort: onSort),
-                    const SizedBox(width: 8),
+                    if (onSort case final onSort?) ...[
+                      _SortMenu(sort: sort, onSort: onSort),
+                      const SizedBox(width: 8),
+                    ],
                     _LayoutToggle(
                       layout: layout,
                       layouts: layouts,
@@ -100,7 +103,7 @@ class ScoresHeader extends StatelessWidget {
             ],
           ),
         ),
-        if (!editing) ...[
+        if (onChip case final onChip? when !editing) ...[
           const SizedBox(height: 16),
           SizedBox(
             height: 36,

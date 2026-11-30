@@ -147,6 +147,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final showSeek =
         !_annotating &&
         _pop != ReaderPop.scores &&
+        _pop != ReaderPop.setlists &&
         (_controls || _prefs.alwaysShowSeek);
     final label = _twoUp
         ? '${_page + 1}–${(_page + 2).clamp(1, count)}'
