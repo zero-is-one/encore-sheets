@@ -7,7 +7,8 @@ enum ReaderAction {
   previous('Previous page'),
   controls('Show / hide controls'),
   markup('Start / stop markup'),
-  audio('Play / pause audio');
+  audio('Play / pause audio'),
+  autoscroll('Start / stop autoscroll');
 
   const ReaderAction(this.label);
   final String label;
@@ -33,6 +34,7 @@ class InputBindings extends ChangeNotifier {
     ReaderAction.controls: [],
     ReaderAction.markup: [],
     ReaderAction.audio: [],
+    ReaderAction.autoscroll: [],
   };
 
   /// Binds [key] to [action], taking it away from any other action.

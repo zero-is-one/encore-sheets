@@ -69,6 +69,7 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.markup =>
       _annotating ? _update(() => _annotating = false) : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
+    ReaderAction.autoscroll => _toggleScroll(),
   };
 
   void _onCorner(CornerAction a) => switch (a) {

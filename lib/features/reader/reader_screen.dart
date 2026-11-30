@@ -44,6 +44,7 @@ import 'widgets/slide_in_controls.dart';
 import 'widgets/support_card.dart';
 
 part 'reader_actions.dart';
+part 'reader_autoscroll.dart';
 part 'reader_cards.dart';
 part 'reader_chrome.dart';
 part 'reader_display.dart';
@@ -77,7 +78,8 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen>
-    with _PageTurns, _ReaderCards, _DisplayOptions, _PageMarks {
+    with _PageTurns, _ReaderCards, _DisplayOptions, _Autoscroll, _PageMarks {
+  @override
   final _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs.shared;
@@ -133,6 +135,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _practice.dispose();
     _disposeTurns();
     _disposeMarks();
+    _disposeAutoscroll();
     super.dispose();
   }
 

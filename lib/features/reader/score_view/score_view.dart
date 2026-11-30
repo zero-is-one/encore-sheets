@@ -149,6 +149,18 @@ class ScoreViewState extends State<ScoreView> {
     );
   }
 
+  /// Automatic scrolling: moves the pages up by [fraction] of the screen.
+  /// False once the end is reached (or when not in scroll mode).
+  bool scrollBy(double fraction) {
+    if (!widget.scrollMode || !_scroll.hasClients) return false;
+    final p = _scroll.position;
+    if (p.pixels >= p.maxScrollExtent - 1) return false;
+    _scroll.jumpTo(
+      (p.pixels + p.viewportDimension * fraction).clamp(0.0, p.maxScrollExtent),
+    );
+    return true;
+  }
+
   double _pageHeight() =>
       MediaQuery.sizeOf(context).width / ScorePage.aspectRatio + 12;
   double _pageTop(int page) => page * _pageHeight();

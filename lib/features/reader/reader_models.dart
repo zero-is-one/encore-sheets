@@ -135,6 +135,12 @@ class DisplayOptions {
   /// Performance mode: only edge taps, swipes and pedals do anything.
   bool performing = false;
 
+  /// Automatic scrolling: seconds per screen (5–60), carrying on into the
+  /// next setlist piece, and whether it's running now.
+  int scrollSeconds = 18;
+  bool scrollNext = true;
+  bool scrolling = false;
+
   DisplayOptions copy() => DisplayOptions()
     ..twoUp = twoUp
     ..halfPage = halfPage
@@ -142,7 +148,9 @@ class DisplayOptions {
     ..brightness = brightness
     ..fit = fit
     ..continuous = continuous
-    ..remember = remember;
+    ..remember = remember
+    ..scrollSeconds = scrollSeconds
+    ..scrollNext = scrollNext;
 
   /// Options remembered per score id, for this run of the app.
   static final remembered = <int, DisplayOptions>{};

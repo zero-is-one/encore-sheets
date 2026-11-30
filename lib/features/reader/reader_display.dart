@@ -14,6 +14,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   set _settings(bool open);
 
   bool get _landscape;
+  void _toggleScroll();
 
   /// Pages scroll vertically: Continuous, or a single page fitted to the
   /// width (Width, or Best in landscape).
@@ -37,6 +38,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       title: widget.score.title,
       options: _opts,
       onChanged: _changedDisplay,
+      onAutoscroll: _toggleScroll,
       onClose: () => setState(() => _display = false),
       onSettings: () => setState(() {
         _display = false;

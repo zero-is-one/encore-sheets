@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
+import 'display_parts.dart';
 import 'reader_dialogs.dart';
 import 'reader_segmented.dart';
 
 /// Display options: page turns, layout, fit, scrolling, paper, brightness,
+/// automatic scrolling,
 /// "Remember for this score" and Perform. Changes [options] in place and
 /// calls [onChanged].
 class DisplayOptionsCard extends StatelessWidget {
@@ -19,6 +20,7 @@ class DisplayOptionsCard extends StatelessWidget {
     required this.onChanged,
     required this.onClose,
     required this.onSettings,
+    required this.onAutoscroll,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class DisplayOptionsCard extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onClose;
   final VoidCallback onSettings;
+
+  /// Starts or stops automatic scrolling.
+  final VoidCallback onAutoscroll;
 
   void _set(VoidCallback change) {
     change();
@@ -97,7 +102,7 @@ class DisplayOptionsCard extends StatelessWidget {
           onSelect: (i) => _set(() => o.continuous = i == 1),
         ),
         heading('Paper'),
-        _PaperPicker(paper: o.paper, onPaper: (p) => _set(() => o.paper = p)),
+        PaperPicker(paper: o.paper, onPaper: (p) => _set(() => o.paper = p)),
         const SizedBox(height: 16),
         Row(
           children: [
@@ -131,13 +136,18 @@ class DisplayOptionsCard extends StatelessWidget {
             ),
           ],
         ),
+        AutoscrollSection(
+          options: o,
+          onChanged: onChanged,
+          onToggle: onAutoscroll,
+        ),
         const SizedBox(height: 12),
-        _SwitchRow(
+        DisplaySwitchRow(
           title: 'Remember for this score',
           value: o.remember,
           onTap: () => _set(() => o.remember = !o.remember),
         ),
-        _SwitchRow(
+        DisplaySwitchRow(
           title: 'Perform',
           subtitle:
               'Only the edges, swipes and pedals turn pages. Hold two '
@@ -181,109 +191,6 @@ class DisplayOptionsCard extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
-  }
-}
-
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({
-    required this.title,
-    required this.value,
-    required this.onTap,
-    this.subtitle,
-  });
-
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tap(
-      onTap: onTap,
-      radius: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: EncoreText.sans(size: 14)),
-                  if (subtitle case final s?)
-                    Text(
-                      s,
-                      style: EncoreText.sans(
-                        size: 11.5,
-                        color: EncoreColors.white(0.45),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            EncoreSwitch(value: value, onTap: onTap),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PaperPicker extends StatelessWidget {
-  const _PaperPicker({required this.paper, required this.onPaper});
-
-  final Paper paper;
-  final ValueChanged<Paper> onPaper;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      spacing: 8,
-      children: [
-        for (final p in Paper.values)
-          Expanded(
-            child: Tap(
-              onTap: () => onPaper(p),
-              color: EncoreColors.white(0.06),
-              border: p == paper
-                  ? Border.all(color: EncoreColors.amber, width: 2)
-                  : null,
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    Container(
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: p.color,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '♩',
-                          style: EncoreText.serif(
-                            size: 18,
-                            color: p == Paper.night
-                                ? const Color(0xFFE5E5E5)
-                                : const Color(0xFF262626),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '${p.name[0].toUpperCase()}${p.name.substring(1)}',
-                      style: EncoreText.sans(size: 12),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }

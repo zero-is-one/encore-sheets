@@ -57,6 +57,13 @@ extension _Chrome on _ReaderScreenState {
         child: Row(
           spacing: 8,
           children: [
+            if (_opts.scrolling && _controls)
+              ScrollPill(
+                seconds: _opts.scrollSeconds,
+                onSlower: () => _scrollSpeed(1),
+                onStop: _stopScroll,
+                onFaster: () => _scrollSpeed(-1),
+              ),
             ListenableBuilder(
               listenable: FaceTurns.shared,
               builder: (context, _) => FaceTurns.shared.on
