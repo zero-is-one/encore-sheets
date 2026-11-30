@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/reader_dialogs.dart';
 import 'app_prefs.dart';
+import 'pages/advanced_page.dart';
+import 'pages/ai_connections_page.dart';
 import 'pages/face_gestures_page.dart';
 import 'pages/gestures_page.dart';
 import 'pages/language_page.dart';
@@ -38,7 +40,9 @@ class AppSettingsCard extends StatefulWidget {
 
 class _AppSettingsCardState extends State<AppSettingsCard> {
   final _on = <String>{'Up next', 'Show status bar'};
-  SettingsPage? _page;
+
+  /// Open pages, deepest last (Advanced options › AI connections).
+  final _pages = <SettingsPage>[];
 
   /// Picker rows: their options, and the chosen one's index.
   static const _choices = {
@@ -82,10 +86,14 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     opens: true,
     onTap: page == null
         ? onTap
-        : () => setState(() => _page = (title: label, body: page)),
+        : () => setState(() => _pages.add((title: label, body: page))),
   );
 
-  void _closePage() => setState(() => _page = null);
+  void _closePage() => setState(() => _pages.removeLast());
+
+  /// Opens [page] on top of the open one (a page's own rows).
+  void _push(String title, Widget page) =>
+      setState(() => _pages.add((title: title, body: page)));
 
   @override
   Widget build(BuildContext context) {
@@ -104,8 +112,12 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         children: [
           SettingsSplitView(
             sections: _sections(),
-            page: _page,
-            onClosePage: () => setState(() => _page = null),
+            page: _pages.lastOrNull,
+            backLabel: _pages.length > 1
+                ? _pages[_pages.length - 2].title
+                : null,
+            onClosePage: _closePage,
+            onSection: () => setState(_pages.clear),
           ),
           const SizedBox(height: 4),
         ],
@@ -204,7 +216,14 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         rows: [
           _row(TablerIcons.accessible, 'Accessibility'),
           _row(TablerIcons.square, 'App icon'),
-          _row(TablerIcons.adjustments_cog, 'Advanced options'),
+          _row(
+            TablerIcons.adjustments_cog,
+            'Advanced options',
+            page: AdvancedPage(
+              onAiConnections: () =>
+                  _push('AI connections', const AiConnectionsPage()),
+            ),
+          ),
           _row(
             TablerIcons.shield_lock,
             'Restrictions',

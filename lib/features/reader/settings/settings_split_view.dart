@@ -21,12 +21,21 @@ class SettingsSplitView extends StatefulWidget {
     required this.sections,
     this.page,
     this.onClosePage,
+    this.onSection,
+    this.backLabel,
     super.key,
   });
 
   final List<SettingsSection> sections;
   final SettingsPage? page;
   final VoidCallback? onClosePage;
+
+  /// A category was picked in the sidebar (closes every open page).
+  final VoidCallback? onSection;
+
+  /// The back row's label when the page opened from another page; the
+  /// category's name otherwise.
+  final String? backLabel;
 
   @override
   State<SettingsSplitView> createState() => _SettingsSplitViewState();
@@ -41,7 +50,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
   var _open = false;
 
   void _select(int i) {
-    widget.onClosePage?.call();
+    (widget.onSection ?? widget.onClosePage)?.call();
     setState(() {
       _selected = i;
       _open = true;
@@ -61,7 +70,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
               const SizedBox(height: 12),
               SettingsNavItem(
                 icon: TablerIcons.chevron_left,
-                label: section.title,
+                label: widget.backLabel ?? section.title,
                 onTap: widget.onClosePage ?? () {},
               ),
               Padding(
