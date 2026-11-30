@@ -10,8 +10,8 @@ import '../reader_models.dart';
 
 /// Centered title of the reader's top bar. Tapping the title always opens
 /// score info. In a setlist an amber eyebrow above it ("SPRING RECITAL ·
-/// 2 OF 5") opens the setlist, and ‹ › either side open the previous / next
-/// piece; otherwise the composer and page count sit under the title.
+/// 2 OF 5") opens the setlist; otherwise the composer and page count sit
+/// under the title.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -52,52 +52,33 @@ class ReaderTitleBlock extends StatelessWidget {
     }
     final index = setlistIndex(l, score);
     final count = l.scoreIds.length;
-    void go(int i) => replaceReader(context, l.scores[i], setlist: l);
-    return Row(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _arrow(
-          FontAwesomeIcons.chevronLeft,
-          index > 0 ? () => go(index - 1) : null,
-        ),
-        Flexible(
-          child: Column(
+        _tap(
+          ReaderPop.setlist,
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _tap(
-                ReaderPop.setlist,
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '${l.name} · ${index + 1} of $count'.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: EncoreText.label(
-                          size: 10,
-                          color: EncoreColors.amber,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    const Fa(
-                      FontAwesomeIcons.chevronDown,
-                      size: 8,
-                      color: EncoreColors.amber,
-                    ),
-                  ],
+              Flexible(
+                child: Text(
+                  '${l.name} · ${index + 1} of $count'.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.label(size: 10, color: EncoreColors.amber),
                 ),
-                vertical: 1,
               ),
-              _tap(ReaderPop.info, _title(), vertical: 1),
+              const SizedBox(width: 5),
+              const Fa(
+                FontAwesomeIcons.chevronDown,
+                size: 8,
+                color: EncoreColors.amber,
+              ),
             ],
           ),
+          vertical: 1,
         ),
-        _arrow(
-          FontAwesomeIcons.chevronRight,
-          index < count - 1 ? () => go(index + 1) : null,
-        ),
+        _tap(ReaderPop.info, _title(), vertical: 1),
       ],
     );
   }
@@ -118,22 +99,6 @@ class ReaderTitleBlock extends StatelessWidget {
     child: Padding(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: vertical),
       child: child,
-    ),
-  );
-
-  /// Previous / next piece; dimmed and inert at the setlist's ends.
-  Widget _arrow(FaIconData icon, VoidCallback? onTap) => SizedBox.square(
-    dimension: 36,
-    child: Tap(
-      onTap: onTap,
-      radius: 18,
-      child: Center(
-        child: Fa(
-          icon,
-          size: 13,
-          color: onTap == null ? EncoreColors.white(0.2) : EncoreColors.amber,
-        ),
-      ),
     ),
   );
 }
