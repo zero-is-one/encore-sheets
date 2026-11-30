@@ -63,13 +63,12 @@ extension _Chrome on _ReaderScreenState {
           ),
         ),
       ),
-      SlideInControls(
-        visible: showSeek && _transport && !_opts.performing,
-        from: const Offset(0, 0.5),
-        bottom: 16 + safe.bottom + 56,
-        horizontal: 12,
-        child: Align(
-          alignment: Alignment.centerRight,
+      // Built only while open, sized to itself: a hidden full-height layer
+      // under the frosted panels can blank the frame on Impeller.
+      if (showSeek && _transport && !_opts.performing)
+        Positioned(
+          right: 12,
+          bottom: 16 + safe.bottom + 56,
           child: AutoscrollTransport(
             scrolling: _opts.scrolling,
             seconds: _opts.scrollSeconds,
@@ -86,7 +85,6 @@ extension _Chrome on _ReaderScreenState {
             onClose: () => _update(() => _transport = false),
           ),
         ),
-      ),
       Positioned(
         right: 16,
         // Above the seek bar when it stays on screen.
