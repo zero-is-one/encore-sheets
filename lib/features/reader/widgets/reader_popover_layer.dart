@@ -35,11 +35,12 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: SetlistsPopover(current: score, top: top, onDismiss: onDismiss),
     ),
+    // Under the left-aligned title: two 40px buttons (4px gap) from 12,
+    // then the 17px divider.
     ReaderPop.setlist => Positioned(
-      left: 0,
-      right: 0,
+      left: 113,
       top: top,
-      child: const Center(child: SetlistPopover()),
+      child: const SetlistPopover(),
     ),
     ReaderPop.bookmarks => Positioned(
       right: 96,

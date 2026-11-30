@@ -9,8 +9,9 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
-/// Reader toolbar: scores and setlists (each with search and create);
-/// title/setlist; annotate, bookmarks, audio and tools.
+/// Reader toolbar: scores and setlists (each with search and create), then
+/// the title/setlist left-aligned; annotate, bookmarks, audio and tools at
+/// the right.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -51,107 +52,108 @@ class ReaderTopBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Row(
-                        spacing: 4,
-                        children: [
-                          _ToolButton(
-                            icon: FontAwesomeIcons.music,
-                            size: 15,
-                            active: openPop == ReaderPop.scores,
-                            onTap: () => onPop(ReaderPop.scores),
-                          ),
-                          _ToolButton(
-                            icon: FontAwesomeIcons.listOl,
-                            active: openPop == ReaderPop.setlists,
-                            onTap: () => onPop(ReaderPop.setlists),
-                          ),
-                        ],
-                      ),
+                    _ToolButton(
+                      icon: FontAwesomeIcons.music,
+                      size: 15,
+                      active: openPop == ReaderPop.scores,
+                      onTap: () => onPop(ReaderPop.scores),
                     ),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 340),
-                      child: Tap(
-                        onTap: () => onPop(ReaderPop.setlist),
-                        radius: 8,
-                        color: openPop == ReaderPop.setlist
-                            ? EncoreColors.white(0.06)
-                            : Colors.transparent,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 4,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                score.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: EncoreText.serif(
-                                  size: 18,
-                                  weight: FontWeight.w500,
-                                  height: 22 / 18,
+                    const SizedBox(width: 4),
+                    _ToolButton(
+                      icon: FontAwesomeIcons.listOl,
+                      active: openPop == ReaderPop.setlists,
+                      onTap: () => onPop(ReaderPop.setlists),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 24,
+                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                      color: EncoreColors.white(0.12),
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Tap(
+                          onTap: () => onPop(ReaderPop.setlist),
+                          radius: 8,
+                          color: openPop == ReaderPop.setlist
+                              ? EncoreColors.white(0.06)
+                              : Colors.transparent,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 4,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  score.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: EncoreText.serif(
+                                    size: 18,
+                                    weight: FontWeight.w500,
+                                    height: 22 / 18,
+                                  ),
                                 ),
-                              ),
-                              Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(text: '${score.composer} · '),
-                                    const TextSpan(
-                                      text: 'Spring Recital',
-                                      style: TextStyle(
-                                        color: EncoreColors.amber,
+                                Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(text: '${score.composer} · '),
+                                      const TextSpan(
+                                        text: 'Spring Recital',
+                                        style: TextStyle(
+                                          color: EncoreColors.amber,
+                                        ),
                                       ),
-                                    ),
-                                    TextSpan(
-                                      text:
-                                          ' · ${setlist.position} of ${setlist.scoreIds.length}',
-                                    ),
-                                  ],
+                                      TextSpan(
+                                        text:
+                                            ' · ${setlist.position} of ${setlist.scoreIds.length}',
+                                      ),
+                                    ],
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: EncoreText.sans(
+                                    size: 11.5,
+                                    height: 16 / 11.5,
+                                    color: EncoreColors.white(0.5),
+                                  ),
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: EncoreText.sans(
-                                  size: 11.5,
-                                  height: 16 / 11.5,
-                                  color: EncoreColors.white(0.5),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        spacing: 4,
-                        children: [
-                          _ToolButton(
-                            icon: FontAwesomeIcons.penNib,
-                            onTap: onAnnotate,
-                          ),
-                          _ToolButton(
-                            icon: FontAwesomeIcons.solidBookmark,
-                            color: EncoreColors.amber,
-                            active: openPop == ReaderPop.bookmarks,
-                            onTap: () => onPop(ReaderPop.bookmarks),
-                          ),
-                          _ToolButton(
-                            icon: FontAwesomeIcons.waveSquare,
-                            active: openPop == ReaderPop.audio,
-                            onTap: () => onPop(ReaderPop.audio),
-                          ),
-                          _ToolButton(
-                            icon: FontAwesomeIcons.ellipsis,
-                            size: 17,
-                            active: openPop == ReaderPop.tools,
-                            onTap: () => onPop(ReaderPop.tools),
-                          ),
-                        ],
-                      ),
+                    const SizedBox(width: 12),
+                    Row(
+                      spacing: 4,
+                      children: [
+                        _ToolButton(
+                          icon: FontAwesomeIcons.penNib,
+                          onTap: onAnnotate,
+                        ),
+                        _ToolButton(
+                          icon: FontAwesomeIcons.solidBookmark,
+                          color: EncoreColors.amber,
+                          active: openPop == ReaderPop.bookmarks,
+                          onTap: () => onPop(ReaderPop.bookmarks),
+                        ),
+                        _ToolButton(
+                          icon: FontAwesomeIcons.waveSquare,
+                          active: openPop == ReaderPop.audio,
+                          onTap: () => onPop(ReaderPop.audio),
+                        ),
+                        _ToolButton(
+                          icon: FontAwesomeIcons.ellipsis,
+                          size: 17,
+                          active: openPop == ReaderPop.tools,
+                          onTap: () => onPop(ReaderPop.tools),
+                        ),
+                      ],
                     ),
                   ],
                 ),
