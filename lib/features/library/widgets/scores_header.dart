@@ -20,6 +20,7 @@ class ScoresHeader extends StatelessWidget {
     required this.onSort,
     required this.onLayout,
     required this.onChip,
+    this.layouts = const [ScoreLayout.grid, ScoreLayout.list],
     super.key,
   });
 
@@ -32,6 +33,9 @@ class ScoresHeader extends StatelessWidget {
   final ValueChanged<ScoreSort> onSort;
   final ValueChanged<ScoreLayout> onLayout;
   final ValueChanged<String> onChip;
+
+  /// Layouts offered by the toggle, in order.
+  final List<ScoreLayout> layouts;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +90,11 @@ class ScoresHeader extends StatelessWidget {
                   children: [
                     _SortMenu(sort: sort, onSort: onSort),
                     const SizedBox(width: 8),
-                    _LayoutToggle(layout: layout, onLayout: onLayout),
+                    _LayoutToggle(
+                      layout: layout,
+                      layouts: layouts,
+                      onLayout: onLayout,
+                    ),
                   ],
                 ),
             ],
@@ -188,9 +196,14 @@ class _SortMenu extends StatelessWidget {
 }
 
 class _LayoutToggle extends StatelessWidget {
-  const _LayoutToggle({required this.layout, required this.onLayout});
+  const _LayoutToggle({
+    required this.layout,
+    required this.layouts,
+    required this.onLayout,
+  });
 
   final ScoreLayout layout;
+  final List<ScoreLayout> layouts;
   final ValueChanged<ScoreLayout> onLayout;
 
   @override
@@ -225,8 +238,12 @@ class _LayoutToggle extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(ScoreLayout.grid, FontAwesomeIcons.grip),
-          button(ScoreLayout.list, FontAwesomeIcons.list),
+          for (final l in layouts)
+            button(l, switch (l) {
+              ScoreLayout.grid => FontAwesomeIcons.grip,
+              ScoreLayout.list => FontAwesomeIcons.list,
+              ScoreLayout.compact => FontAwesomeIcons.bars,
+            }),
         ],
       ),
     );

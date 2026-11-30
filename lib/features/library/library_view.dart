@@ -34,4 +34,6 @@ enum ScoreSort {
   final String label;
 }
 
-enum ScoreLayout { grid, list }
+/// How scores are laid out: cover cards, rows with a cover thumbnail, or
+/// single-line rows without one.
+enum ScoreLayout { grid, list, compact }

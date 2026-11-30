@@ -9,20 +9,18 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
-/// Reader toolbar: back to Library + search, title/setlist, bookmarks,
-/// audio and tools.
+/// Reader toolbar: all scores + search, title/setlist, bookmarks, audio
+/// and tools.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
     required this.openPop,
-    required this.onBack,
     required this.onPop,
     super.key,
   });
 
   final Score score;
   final ReaderPop? openPop;
-  final VoidCallback onBack;
   final ValueChanged<ReaderPop> onPop;
 
   @override
@@ -53,38 +51,13 @@ class ReaderTopBar extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Row(
+                        spacing: 4,
                         children: [
-                          SizedBox(
-                            height: 40,
-                            child: Tap(
-                              onTap: onBack,
-                              radius: 8,
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8,
-                                  right: 12,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Fa(
-                                      FontAwesomeIcons.chevronLeft,
-                                      size: 13,
-                                      color: EncoreColors.white(0.9),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'Library',
-                                      style: EncoreText.sans(
-                                        size: 15,
-                                        weight: FontWeight.w500,
-                                        color: EncoreColors.white(0.9),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                          _ToolButton(
+                            icon: FontAwesomeIcons.music,
+                            size: 15,
+                            active: openPop == ReaderPop.scores,
+                            onTap: () => onPop(ReaderPop.scores),
                           ),
                           _ToolButton(
                             icon: FontAwesomeIcons.magnifyingGlass,

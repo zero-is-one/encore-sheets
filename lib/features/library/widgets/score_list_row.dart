@@ -8,7 +8,8 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/score_cover.dart';
 import 'score_tile_parts.dart';
 
-/// Compact list row with more metadata.
+/// List row with more metadata. [compact] drops the cover thumbnail and puts
+/// title and composer on one line, keeping the same buttons.
 class ScoreListRow extends StatelessWidget {
   const ScoreListRow({
     required this.score,
@@ -18,10 +19,12 @@ class ScoreListRow extends StatelessWidget {
     required this.onTap,
     required this.onFavorite,
     required this.onAddTo,
+    this.compact = false,
     super.key,
   });
 
   final Score score;
+  final bool compact;
   final bool favorite;
   final bool selecting;
   final bool selected;
@@ -34,55 +37,25 @@ class ScoreListRow extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     return Tap(
       onTap: onTap,
-      radius: 16,
+      radius: compact ? 10 : 16,
       color: selected
           ? EncoreColors.amber.withValues(alpha: 0.1)
           : Colors.transparent,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
+        padding: compact
+            ? const EdgeInsets.fromLTRB(12, 4, 16, 4)
+            : const EdgeInsets.fromLTRB(10, 10, 16, 10),
         child: Row(
           children: [
             if (selecting) ...[
               SelectCircle(on: selected, size: 24, light: false),
               const SizedBox(width: 16),
             ],
-            SizedBox(width: 48, child: ScoreCover(score: score)),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          score.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: EncoreText.sans(
-                            size: 14,
-                            weight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      if (score.open) ...[
-                        const SizedBox(width: 8),
-                        const OpenPill(compact: true),
-                      ],
-                    ],
-                  ),
-                  Text(
-                    '${score.composer} · ${score.subtitle}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(
-                      size: 12,
-                      color: EncoreColors.white(0.5),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            if (!compact) ...[
+              SizedBox(width: 48, child: ScoreCover(score: score)),
+              const SizedBox(width: 16),
+            ],
+            Expanded(child: compact ? _compactText() : _text()),
             if (width >= 768)
               SizedBox(
                 width: 220,
@@ -173,4 +146,53 @@ class ScoreListRow extends StatelessWidget {
       ),
     );
   }
+
+  Widget _title() => Text(
+    score.title,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+  );
+
+  Widget _openPill() => const Padding(
+    padding: EdgeInsets.only(left: 8),
+    child: OpenPill(compact: true),
+  );
+
+  /// Title (+ open pill) over composer and subtitle.
+  Widget _text() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Flexible(child: _title()),
+          if (score.open) _openPill(),
+        ],
+      ),
+      Text(
+        '${score.composer} · ${score.subtitle}',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+      ),
+    ],
+  );
+
+  /// Title, then composer, on one line.
+  Widget _compactText() => Row(
+    children: [
+      Flexible(flex: 3, child: _title()),
+      if (score.open) _openPill(),
+      const SizedBox(width: 10),
+      Flexible(
+        flex: 2,
+        child: Text(
+          score.composer,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+        ),
+      ),
+    ],
+  );
 }

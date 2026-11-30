@@ -144,7 +144,10 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
     final safe = MediaQuery.paddingOf(context);
-    final showSeek = !_annotating && (_controls || _prefs.alwaysShowSeek);
+    final showSeek =
+        !_annotating &&
+        _pop != ReaderPop.scores &&
+        (_controls || _prefs.alwaysShowSeek);
     final label = _twoUp
         ? '${_page + 1}–${(_page + 2).clamp(1, count)}'
         : '${_page + 1}';
@@ -213,13 +216,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
               child: ReaderTopBar(
                 score: widget.score,
                 openPop: _pop,
-                onBack: () => Navigator.of(context).maybePop(),
                 onPop: _togglePop,
               ),
             ),
             if (_pop != null)
               ...readerPopoverLayer(
                 pop: _pop!,
+                score: widget.score,
                 top: 62 + safe.top,
                 onDismiss: () => setState(() => _pop = null),
                 onGoTo: _goTo,

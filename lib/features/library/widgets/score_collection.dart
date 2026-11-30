@@ -19,6 +19,7 @@ class ScoreCollection extends StatelessWidget {
     required this.onOpen,
     required this.onFavorite,
     required this.onAddTo,
+    this.bottomPadding = 128,
     super.key,
   });
 
@@ -37,6 +38,9 @@ class ScoreCollection extends StatelessWidget {
   final ValueChanged<Score> onFavorite;
   final void Function(Score score, Rect anchor) onAddTo;
 
+  /// Space below the last score (room for the floating selection bar).
+  final double bottomPadding;
+
   @override
   Widget build(BuildContext context) {
     final pad = padding;
@@ -48,7 +52,7 @@ class ScoreCollection extends StatelessWidget {
         ? 3
         : 2;
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(pad, 0, pad, 128),
+      padding: EdgeInsets.fromLTRB(pad, 0, pad, bottomPadding),
       sliver: layout == ScoreLayout.grid
           ? SliverGrid.builder(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -62,7 +66,8 @@ class ScoreCollection extends StatelessWidget {
             )
           : SliverList.separated(
               itemCount: scores.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 4),
+              separatorBuilder: (_, _) =>
+                  SizedBox(height: layout == ScoreLayout.compact ? 2 : 4),
               itemBuilder: (_, i) => _listRow(scores[i]),
             ),
     );
@@ -87,6 +92,7 @@ class ScoreCollection extends StatelessWidget {
 
   Widget _listRow(Score s) => ScoreListRow(
     score: s,
+    compact: layout == ScoreLayout.compact,
     favorite: favorites.contains(s.id),
     selecting: selecting,
     selected: selected.contains(s.id),
