@@ -31,27 +31,6 @@ class DetailsSetlists extends StatelessWidget {
   }
 }
 
-/// Libraries pane: the libraries the score belongs to.
-class DetailsLibraries extends StatelessWidget {
-  const DetailsLibraries({required this.score, super.key});
-
-  final Score score;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        _CheckRow(
-          icon: TablerIcons.stack_2,
-          title: 'My library',
-          subtitle: '${sampleScores.length} scores',
-          checked: true,
-        ),
-      ],
-    );
-  }
-}
-
 /// Placeholder pane for sections that aren't built yet.
 class DetailsEmpty extends StatelessWidget {
   const DetailsEmpty({

@@ -17,8 +17,7 @@ enum DetailsSection {
   properties('Properties', TablerIcons.info_circle),
   setlists('Setlists', TablerIcons.playlist),
   audio('Audio', TablerIcons.volume),
-  midi('MIDI', TablerIcons.adjustments_horizontal),
-  libraries('Libraries', TablerIcons.books);
+  midi('MIDI', TablerIcons.adjustments_horizontal);
 
   const DetailsSection(this.label, this.icon);
   final String label;
@@ -162,7 +161,6 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                   'this score.',
             ),
             DetailsSection.midi => const DetailsMidi(),
-            DetailsSection.libraries => DetailsLibraries(score: widget.score),
           },
         ),
       ),
