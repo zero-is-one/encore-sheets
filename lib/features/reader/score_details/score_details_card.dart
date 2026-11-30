@@ -8,6 +8,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
+import 'details_midi.dart';
 import 'details_properties.dart';
 import 'details_sections.dart';
 
@@ -160,13 +161,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                   'Link a recording or backing track to play along with '
                   'this score.',
             ),
-            DetailsSection.midi => const DetailsEmpty(
-              icon: TablerIcons.adjustments_horizontal,
-              title: 'No MIDI commands',
-              body:
-                  'Send program changes or other MIDI messages when this '
-                  'score opens.',
-            ),
+            DetailsSection.midi => const DetailsMidi(),
             DetailsSection.libraries => DetailsLibraries(score: widget.score),
           },
         ),

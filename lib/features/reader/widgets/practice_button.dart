@@ -6,22 +6,29 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../practice/metronome.dart';
+import '../practice/practice_tools.dart';
 
 /// The top bar's Practice button. It shows a piano while the metronome is
 /// off. While the metronome runs it turns into an amber tempo chip ("108",
 /// with a dot that blinks on each beat), so you can see it's still going
-/// after the popover is closed. The chip keeps the same 40×40 footprint as
-/// the other toolbar buttons, so nothing beside it moves.
+/// after the popover is closed. While the linked track plays (and the
+/// metronome doesn't) it shows an amber play glyph instead. Both keep the
+/// same 40×40 footprint as the other toolbar buttons, so nothing beside it
+/// moves.
 class PracticeButton extends StatelessWidget {
   const PracticeButton({
     required this.metronome,
     required this.active,
     required this.onTap,
+    this.tools,
     super.key,
   });
 
   final Metronome metronome;
+
+  /// The reader's practice tools, for the track's play state. Optional:
+  /// without it the button only follows the metronome.
+  final PracticeTools? tools;
 
   /// The practice popover is open.
   final bool active;
@@ -32,19 +39,23 @@ class PracticeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: metronome,
+      listenable: Listenable.merge([metronome, tools?.track]),
       builder: (context, _) {
         final running = metronome.running;
+        final track = tools?.track;
+        final playing = !running && (track?.playing ?? false);
         return Tooltip(
           message: running
               ? 'Practice tools · ${metronome.bpm} BPM'
+              : playing
+              ? 'Practice tools · Playing ${track!.name}'
               : 'Practice tools',
           child: SizedBox.square(
             dimension: size,
             child: Tap(
               onTap: onTap,
               radius: 8,
-              color: running
+              color: running || playing
                   ? EncoreColors.amber.withValues(alpha: active ? 0.26 : 0.15)
                   : active
                   ? EncoreColors.white(0.1)
@@ -53,9 +64,13 @@ class PracticeButton extends StatelessWidget {
                   ? _tempo()
                   : Center(
                       child: AppIcon(
-                        TablerIcons.piano,
+                        playing
+                            ? TablerIcons.player_play_filled
+                            : TablerIcons.piano,
                         size: 16,
-                        color: EncoreColors.white(0.85),
+                        color: playing
+                            ? EncoreColors.amber
+                            : EncoreColors.white(0.85),
                       ),
                     ),
             ),

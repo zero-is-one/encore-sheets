@@ -3,24 +3,41 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'audio_track.dart';
 import 'metronome.dart';
 
+export 'audio_track.dart';
 export 'metronome.dart';
 
 /// A finished recording.
 typedef Take = ({String name, Duration length});
 
 /// State of the reader's practice tools ([metronome], tuner, recorder,
-/// piano), passing on the metronome's changes. Owned by the reader, so a
-/// running metronome or recording keeps going while the popover is closed.
-/// No sound or microphone yet: the recorder only times takes, the tuner
-/// shows a fixed reading and its reference tone is silent.
+/// piano, linked [track]), passing on the metronome's and track's changes.
+/// Owned by the reader, so a running metronome, recording or track keeps
+/// going while the popover is closed. No sound or microphone yet: the
+/// recorder only times takes, the tuner shows a fixed reading, its
+/// reference tone is silent and the track only moves its play head.
 class PracticeTools extends ChangeNotifier {
   PracticeTools() {
     metronome.addListener(notifyListeners);
+    track.addListener(notifyListeners);
   }
 
   final metronome = Metronome();
+
+  /// The score's linked recording.
+  final track = AudioTrack();
+
+  bool get trackPlaying => track.playing;
+
+  /// Plays or pauses the track (Space in its panel, the "Play/pause audio"
+  /// pedal binding).
+  void toggleTrack() => track.toggle();
+
+  /// Records a page turn as a cue while recording cues (see
+  /// [AudioTrack.addCue]); [page] is 1-based.
+  void addCue(int page) => track.addCue(page);
 
   // Tuner.
   int referencePitch = 440;
@@ -109,6 +126,7 @@ class PracticeTools extends ChangeNotifier {
   @override
   void dispose() {
     metronome.dispose();
+    track.dispose();
     _clock?.cancel();
     super.dispose();
   }

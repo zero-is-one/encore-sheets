@@ -35,4 +35,21 @@ void main() {
   test('durations read as m:ss', () {
     expect(formatDuration(const Duration(minutes: 1, seconds: 5)), '1:05');
   });
+
+  test('toggleTrack plays and pauses; addCue passes page turns on', () {
+    final t = PracticeTools();
+    addTearDown(t.dispose);
+    var notified = 0;
+    t
+      ..addListener(() => notified++)
+      ..toggleTrack();
+    expect(t.trackPlaying, isTrue);
+    t.toggleTrack();
+    expect(t.trackPlaying, isFalse);
+    expect(notified, greaterThan(0));
+    t
+      ..track.toggleRecordingCues()
+      ..addCue(7);
+    expect(t.track.cues.single.page, 7);
+  });
 }

@@ -8,6 +8,7 @@ import 'metronome_panel.dart';
 import 'piano_panel.dart';
 import 'practice_tools.dart';
 import 'recorder_panel.dart';
+import 'track_panel.dart';
 import 'tuner_panel.dart';
 
 /// The practice tools, in rail order.
@@ -15,7 +16,8 @@ enum PracticeTool {
   metronome('Metronome', TablerIcons.metronome),
   tuner('Tuner', TablerIcons.wave_sine),
   record('Record', TablerIcons.microphone),
-  piano('Piano', TablerIcons.piano);
+  piano('Piano', TablerIcons.piano),
+  track('Track', TablerIcons.headphones);
 
   const PracticeTool(this.label, this.icon);
   final String label;
@@ -24,7 +26,8 @@ enum PracticeTool {
 
 /// Popover from the toolbar's metronome button. It opens on the metronome;
 /// an icon rail on the left switches tools, with an amber dot on any other
-/// tool that's running (the metronome, a recording, or a tuner tone).
+/// tool that's running (the metronome, a recording, a tuner tone, or the
+/// linked track).
 class PracticePopover extends StatefulWidget {
   const PracticePopover({required this.tools, super.key});
 
@@ -44,6 +47,7 @@ class _PracticePopoverState extends State<PracticePopover> {
       PracticeTool.tuner => t.tonePlaying,
       PracticeTool.record => t.recording != null,
       PracticeTool.piano => false,
+      PracticeTool.track => t.track.playing,
     };
   }
 
@@ -107,6 +111,7 @@ class _PracticePopoverState extends State<PracticePopover> {
           PracticeTool.tuner => TunerPanel(tools: t),
           PracticeTool.record => RecorderPanel(tools: t),
           PracticeTool.piano => PianoPanel(tools: t),
+          PracticeTool.track => TrackPanel(tools: t),
         },
       ],
     );
