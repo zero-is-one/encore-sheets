@@ -7,7 +7,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../practice/metronome.dart';
+import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import 'practice_button.dart';
 import 'reader_title_block.dart';
@@ -24,6 +24,7 @@ class ReaderTopBar extends StatelessWidget {
     required this.onPop,
     required this.onAnnotate,
     required this.metronome,
+    this.tools,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class ReaderTopBar extends StatelessWidget {
 
   /// Drives the Practice button's tempo chip while it runs.
   final Metronome metronome;
+
+  /// All practice tools, so the Practice button can show a playing track.
+  final PracticeTools? tools;
 
   /// The setlist the score was opened from, if any (see [ReaderTitleBlock]).
   final Setlist? setlist;
@@ -131,6 +135,7 @@ class ReaderTopBar extends StatelessWidget {
                           ),
                           PracticeButton(
                             metronome: metronome,
+                            tools: tools,
                             active: openPop == ReaderPop.practice,
                             onTap: () => onPop(ReaderPop.practice),
                           ),

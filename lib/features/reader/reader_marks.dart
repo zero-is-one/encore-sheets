@@ -1,0 +1,132 @@
+part of 'reader_screen.dart';
+
+/// What's drawn on the pages of [ReaderScreen] and the on-page editors:
+/// jump links (tap to jump, then a "Back" pill for a few seconds), on-page
+/// buttons and their editor, half-page split lines, pasted music, the
+/// crop handles, and the annotation canvas while marking up.
+mixin _PageMarks on State<ReaderScreen>, _PageTurns {
+  late final ScoreMarks _marks = ScoreMarks.of(widget.score.id);
+  final _annotation = AnnotationSession();
+
+  /// The on-page buttons editor is open; [_placing] waits for a tap.
+  bool _editButtons = false;
+  bool _placing = false;
+  PageButton? _selectedButton;
+
+  /// Crop mode: handles over the current page.
+  CropDraft? _crop;
+
+  /// After a jump: the page to go back to, while the Back pill shows.
+  int? _backTo;
+  Timer? _backTimer;
+
+  bool get _annotating;
+  DisplayOptions get _opts;
+  PracticeTools get _practice;
+  void _goTo(int page);
+
+  void _disposeMarks() {
+    _backTimer?.cancel();
+    _annotation.dispose();
+    _crop?.dispose();
+  }
+
+  void _jump(JumpLink l) {
+    final from = _page;
+    _goTo(l.to);
+    _backTimer?.cancel();
+    setState(() => _backTo = from);
+    _backTimer = Timer(
+      const Duration(seconds: 5),
+      () => setState(() => _backTo = null),
+    );
+  }
+
+  void _runButton(PageButton b) {
+    final m = _practice.metronome;
+    switch (b.action) {
+      case ButtonAction.tempo:
+        m.setBpm(int.tryParse(b.value) ?? m.bpm);
+        if (!m.running) m.toggle();
+        _showToast('Metronome · ${m.bpm} BPM');
+      case ButtonAction.metronome:
+        m.toggle();
+      case ButtonAction.audio:
+        _practice.toggleTrack();
+      case ButtonAction.nextPiece:
+        _turnPastEnd(1);
+      case ButtonAction.previousPiece:
+        _turnPastEnd(-1);
+      case ButtonAction.page:
+        _goTo(((int.tryParse(b.value) ?? 1) - 1).clamp(0, 999));
+      case ButtonAction.pitch || ButtonAction.website:
+        _showToast('${b.label}: not connected yet');
+    }
+  }
+
+  void _placeButton(int page, Offset at) {
+    final b = PageButton(
+      page: page,
+      at: at,
+      label: 'Button',
+      action: ButtonAction.metronome,
+    );
+    _marks.buttons.add(b);
+    _marks.changed();
+    setState(() {
+      _placing = false;
+      _selectedButton = b;
+    });
+  }
+
+  /// Everything drawn over page [i] (0-based).
+  Widget _pageOverlay(int i, PdfDocument document) {
+    final current = i == _page || (_twoUp && i == _page + 1);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PastedMusicLayer(
+          marks: _marks,
+          document: document,
+          page: i,
+          paper: _opts.paper.color,
+        ),
+        if (_editButtons)
+          IgnorePointer(
+            child: ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
+          ),
+        PageMarksLayer(
+          marks: _marks,
+          page: i,
+          halfPage: _opts.halfPage && !_annotating,
+          onJump: _jump,
+          onButton: _runButton,
+          editButtons: _editButtons,
+          selectedButton: _selectedButton,
+          onEditButton: (b) => setState(() => _selectedButton = b),
+        ),
+        if (_editButtons && _placing)
+          LayoutBuilder(
+            builder: (context, box) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapUp: (d) => _placeButton(
+                i,
+                Offset(
+                  d.localPosition.dx / box.maxWidth,
+                  d.localPosition.dy / box.maxHeight,
+                ),
+              ),
+            ),
+          ),
+        if (_crop case final c? when current) CropHandles(draft: c),
+        if (_annotating)
+          AnnotationCanvas(
+            session: _annotation,
+            marks: _marks,
+            page: i,
+            onMessage: _showToast,
+          ),
+      ],
+    );
+  }
+}

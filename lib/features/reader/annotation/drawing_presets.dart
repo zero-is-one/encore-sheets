@@ -2,20 +2,27 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 
-/// A saved pen style in the annotation toolbar.
-typedef DrawingPreset = ({Color color, double width, double opacity});
+/// A saved pen in the annotation toolbar: name, colour, width and opacity.
+class NamedPreset {
+  NamedPreset(this.name, this.color, this.width, this.opacity);
+
+  String name;
+  Color color;
+  double width;
+  double opacity;
+}
 
 /// The starting presets: pencil-like greys, red and blue pens, thick black,
 /// and yellow and green highlighters.
-const samplePresets = <DrawingPreset>[
-  (color: Color(0xFF9CA3AF), width: 1.5, opacity: 1),
-  (color: Color(0xFFDC2626), width: 2, opacity: 1),
-  (color: Color(0xFF6D5BD0), width: 1.5, opacity: 1),
-  (color: Color(0xFFE5E7EB), width: 1.5, opacity: 1),
-  (color: Color(0xFFA855F7), width: 2, opacity: 0.8),
-  (color: Color(0xFF14B8A6), width: 2, opacity: 0.8),
-  (color: Color(0xFF111111), width: 4, opacity: 1),
-  (color: Color(0xFFFACC15), width: 6, opacity: 0.45),
+final samplePresets = <NamedPreset>[
+  NamedPreset('Pencil', const Color(0xFF9CA3AF), 1.5, 1),
+  NamedPreset('Red pen', const Color(0xFFDC2626), 2, 1),
+  NamedPreset('Violet', const Color(0xFF6D5BD0), 1.5, 1),
+  NamedPreset('Light grey', const Color(0xFFE5E7EB), 1.5, 1),
+  NamedPreset('Purple', const Color(0xFFA855F7), 2, 0.8),
+  NamedPreset('Teal', const Color(0xFF14B8A6), 2, 0.8),
+  NamedPreset('Marker', const Color(0xFF111111), 4, 1),
+  NamedPreset('Highlighter', const Color(0xFFFACC15), 6, 0.45),
 ];
 
 /// A preset as a swatch: a diagonal stroke in its color, width and
@@ -25,17 +32,22 @@ class PresetSwatch extends StatelessWidget {
     required this.preset,
     required this.selected,
     required this.onTap,
+    this.onLongPress,
     super.key,
   });
 
-  final DrawingPreset preset;
+  final NamedPreset preset;
   final bool selected;
   final VoidCallback onTap;
+
+  /// Opens the pen editor.
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Container(
         width: 36,
         height: 36,
@@ -56,7 +68,7 @@ class PresetSwatch extends StatelessWidget {
 class _StrokePainter extends CustomPainter {
   const _StrokePainter(this.preset);
 
-  final DrawingPreset preset;
+  final NamedPreset preset;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -72,5 +84,5 @@ class _StrokePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StrokePainter old) => old.preset != preset;
+  bool shouldRepaint(_StrokePainter old) => true;
 }

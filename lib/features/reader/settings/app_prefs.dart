@@ -1,0 +1,143 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Reader actions a key, pedal or MIDI message can be bound to.
+enum ReaderAction {
+  next('Next page'),
+  previous('Previous page'),
+  controls('Show / hide controls'),
+  markup('Start / stop markup'),
+  audio('Play / pause audio');
+
+  const ReaderAction(this.label);
+  final String label;
+}
+
+/// Keys (pedals send keys too) bound to each [ReaderAction]. App-wide, for
+/// this run of the app (nothing is saved yet).
+class InputBindings extends ChangeNotifier {
+  static final shared = InputBindings();
+
+  final Map<ReaderAction, List<LogicalKeyboardKey>> keys = {
+    ReaderAction.next: [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.pageDown,
+      LogicalKeyboardKey.space,
+    ],
+    ReaderAction.previous: [
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.pageUp,
+    ],
+    ReaderAction.controls: [],
+    ReaderAction.markup: [],
+    ReaderAction.audio: [],
+  };
+
+  /// Binds [key] to [action], taking it away from any other action.
+  void bind(ReaderAction action, LogicalKeyboardKey key) {
+    for (final list in keys.values) {
+      list.remove(key);
+    }
+    keys[action]!.add(key);
+    notifyListeners();
+  }
+
+  void unbind(ReaderAction action, LogicalKeyboardKey key) {
+    keys[action]!.remove(key);
+    notifyListeners();
+  }
+}
+
+/// Short name for a bound key: arrows as ←→↑↓, "PgDn", "Space", "F13".
+String keyName(LogicalKeyboardKey key) => switch (key) {
+  LogicalKeyboardKey.arrowRight => '→',
+  LogicalKeyboardKey.arrowLeft => '←',
+  LogicalKeyboardKey.arrowUp => '↑',
+  LogicalKeyboardKey.arrowDown => '↓',
+  LogicalKeyboardKey.pageDown => 'PgDn',
+  LogicalKeyboardKey.pageUp => 'PgUp',
+  LogicalKeyboardKey.space => 'Space',
+  _ => key.keyLabel.isEmpty ? (key.debugName ?? '?') : key.keyLabel,
+};
+
+/// How face gestures turn pages.
+enum FaceMode {
+  head('Head turn'),
+  wink('Wink'),
+  mouth('Open mouth');
+
+  const FaceMode(this.label);
+  final String label;
+}
+
+/// Hands-free page turns with the front camera (UI only: no camera yet).
+class FaceTurns extends ChangeNotifier {
+  static final shared = FaceTurns();
+
+  bool on = false;
+  FaceMode mode = FaceMode.head;
+
+  /// How strong a gesture must be, 0–1.
+  double threshold = 0.5;
+
+  /// Swap which side turns forward.
+  bool reverse = false;
+
+  void update(VoidCallback change) {
+    change();
+    notifyListeners();
+  }
+}
+
+/// What a shared-device passcode locks.
+enum Restriction {
+  annotations('Annotations and on-page edits'),
+  importShare('PDF imports and sharing'),
+  connections('External connections and automation');
+
+  const Restriction(this.label);
+  final String label;
+}
+
+/// Passcode locks for a shared school or orchestra tablet.
+class Restrictions extends ChangeNotifier {
+  static final shared = Restrictions();
+
+  String? passcode;
+  final Set<Restriction> locked = {};
+
+  bool get any => passcode != null && locked.isNotEmpty;
+  bool locks(Restriction r) => passcode != null && locked.contains(r);
+
+  void update(VoidCallback change) {
+    change();
+    notifyListeners();
+  }
+}
+
+/// Stylus and finger behaviour while marking up (UI only).
+class StylusPrefs extends ChangeNotifier {
+  static final shared = StylusPrefs();
+
+  bool pressure = true;
+  bool tilt = false;
+  bool startOnTouch = true;
+  bool returnOnLift = true;
+
+  /// Seconds after lifting the stylus before reading resumes.
+  int returnDelay = 3;
+
+  /// What the stylus's side button does.
+  String button = 'Eraser';
+  bool fingerDraws = false;
+
+  void update(VoidCallback change) {
+    change();
+    notifyListeners();
+  }
+}
+
+/// App language: 'Device' follows the system.
+final appLanguage = ValueNotifier<String>('Device');

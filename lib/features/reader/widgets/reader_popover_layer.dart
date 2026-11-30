@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
+import '../marks/score_marks.dart';
 import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
@@ -10,29 +12,48 @@ import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
 import 'score_dropdown.dart';
 
+/// What the toolbar popovers need from the reader.
+typedef ReaderPopoverContext = ({
+  Score score,
+  Setlist? setlist,
+  PdfDocument document,
+  int page,
+  ScoreMarks marks,
+  PracticeTools practice,
+});
+
+/// What the toolbar popovers can ask the reader to do.
+typedef ReaderPopoverActions = ({
+  VoidCallback onDismiss,
+  VoidCallback onInfo,
+  ValueChanged<int> onGoTo,
+  ValueChanged<ReaderTool> onTool,
+  ValueChanged<ReaderTool> onLocked,
+  VoidCallback onSettings,
+  VoidCallback onSupport,
+  ValueChanged<Setlist?> onEditSetlist,
+  ValueChanged<Setlist> onShareSetlist,
+  ValueChanged<String> onToast,
+});
+
 /// Stack children for the open toolbar [pop]: a tap-to-dismiss scrim below
 /// the top bar, then the popover itself, anchored under its button.
 List<Widget> readerPopoverLayer({
   required ReaderPop pop,
-  required Score score,
-  required Setlist? setlist,
-  required PracticeTools practice,
+  required ReaderPopoverContext at,
+  required ReaderPopoverActions does,
   required double top,
-  required VoidCallback onDismiss,
-  required VoidCallback onInfo,
-  required ValueChanged<int> onGoTo,
-  required VoidCallback onAnnotate,
-  required VoidCallback onDisplay,
-  required VoidCallback onSettings,
-  required VoidCallback onSupport,
-  required VoidCallback onLogbook,
 }) {
   final panel = switch (pop) {
     ReaderPop.scores => Positioned(
       left: 12,
       right: 0,
       top: top,
-      child: ScoresPopover(current: score, top: top, onDismiss: onDismiss),
+      child: ScoresPopover(
+        current: at.score,
+        top: top,
+        onDismiss: does.onDismiss,
+      ),
     ),
     // Both list popovers open from the bar's left edge, under the
     // Scores and Setlists buttons (whose width depends on their labels).
@@ -40,7 +61,13 @@ List<Widget> readerPopoverLayer({
       left: 12,
       right: 0,
       top: top,
-      child: SetlistsPopover(setlist: setlist, top: top, onDismiss: onDismiss),
+      child: SetlistsPopover(
+        setlist: at.setlist,
+        top: top,
+        onDismiss: does.onDismiss,
+        onEdit: does.onEditSetlist,
+        onShare: does.onShareSetlist,
+      ),
     ),
     // The title dropdown opens under the centered title.
     ReaderPop.info => Positioned(
@@ -49,22 +76,28 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: Center(
         child: ScoreDropdown(
-          score: score,
-          setlist: setlist,
-          onInfo: onInfo,
-          onDismiss: onDismiss,
+          score: at.score,
+          setlist: at.setlist,
+          onInfo: does.onInfo,
+          onDismiss: does.onDismiss,
         ),
       ),
     ),
     ReaderPop.bookmarks => Positioned(
       right: 96,
       top: top,
-      child: BookmarksPopover(onGoTo: onGoTo),
+      child: BookmarksPopover(
+        marks: at.marks,
+        document: at.document,
+        page: at.page,
+        onGoTo: does.onGoTo,
+        onToast: does.onToast,
+      ),
     ),
     ReaderPop.practice => Positioned(
       right: 54,
       top: top,
-      child: PracticePopover(tools: practice),
+      child: PracticePopover(tools: at.practice),
     ),
     // Full-height side menu over the top bar.
     ReaderPop.tools => Positioned(
@@ -72,12 +105,11 @@ List<Widget> readerPopoverLayer({
       top: 0,
       bottom: 0,
       child: ReaderToolsMenu(
-        onClose: onDismiss,
-        onAnnotate: onAnnotate,
-        onDisplay: onDisplay,
-        onSettings: onSettings,
-        onSupport: onSupport,
-        onLogbook: onLogbook,
+        onClose: does.onDismiss,
+        onTool: does.onTool,
+        onLocked: does.onLocked,
+        onSettings: does.onSettings,
+        onSupport: does.onSupport,
       ),
     ),
   };
@@ -87,7 +119,7 @@ List<Widget> readerPopoverLayer({
       top: sideMenu ? 0 : top,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onDismiss,
+        onTap: does.onDismiss,
         child: sideMenu ? const ColoredBox(color: Color(0x59000000)) : null,
       ),
     ),

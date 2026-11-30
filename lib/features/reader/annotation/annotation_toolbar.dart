@@ -3,20 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import 'drawing_presets.dart';
+import 'annotation_more_row.dart';
+import 'annotation_session.dart';
+import 'toolbar_panels.dart';
 import 'toolbar_parts.dart';
 
-/// Drawing tools. The first three are always on the bar; the rest live in
-/// the More row.
-enum AnnotationTool {
-  pencil,
-  highlighter,
-  eraser,
-  stamps,
-  shapes,
-  text,
-  select,
-}
+export 'annotation_session.dart';
 
 /// The bar's three quick colours.
 const quickColors = <Color>[
@@ -27,16 +19,17 @@ const quickColors = <Color>[
 
 /// Annotation toolbar. Easy by default: one row with pencil, highlighter
 /// and eraser, three colours, undo and redo, More and Done, with drag
-/// handles at both ends. More adds a second row: stamps, shapes, text,
-/// selection, ruler, saved pens with +, clear page, layers and discard.
+/// handles at both ends. More adds a second row ([AnnotationMoreRow]).
 /// Whether More was left open is remembered for the next annotation
 /// session (in memory for now).
 ///
-/// UI only: tools highlight when chosen but nothing is drawn; Done and
-/// discard both leave annotation mode ([onDone]).
+/// Mostly UI only: tools highlight when chosen but nothing is drawn; Done
+/// and discard both leave annotation mode ([onDone]). The tool lives in
+/// [session], so the page can act on it (links, copying printed music).
 class AnnotationToolbar extends StatefulWidget {
   const AnnotationToolbar({
     required this.page,
+    required this.session,
     required this.onDone,
     this.onDragStart,
     this.onDragUpdate,
@@ -45,6 +38,7 @@ class AnnotationToolbar extends StatefulWidget {
 
   /// 1-based page being annotated.
   final int page;
+  final AnnotationSession session;
   final VoidCallback onDone;
 
   /// Forwarded from the drag handles, so a parent can move the bar.
@@ -59,7 +53,6 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
   /// Kept across annotation sessions, so power users open More once.
   static bool _expanded = false;
 
-  AnnotationTool _tool = AnnotationTool.pencil;
   int _color = 0;
 
   /// Saved pen chosen in the More row, or null for a quick colour.
@@ -68,23 +61,41 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
   /// The ruler is shown or hidden, independent of the drawing tool.
   bool _ruler = false;
 
+  AnnotationSession get _s => widget.session;
+
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: FrostedPanel(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        child: IntrinsicWidth(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _mainRow(),
-              if (_expanded) ...[
-                Divider(height: 1, color: EncoreColors.white(0.08)),
-                _moreRow(),
+    return ListenableBuilder(
+      listenable: _s,
+      builder: (context, _) => FittedBox(
+        fit: BoxFit.scaleDown,
+        child: FrostedPanel(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _mainRow(),
+                if (_expanded) ...[
+                  Divider(height: 1, color: EncoreColors.white(0.08)),
+                  AnnotationMoreRow(
+                    session: _s,
+                    page: widget.page,
+                    preset: _preset,
+                    ruler: _ruler,
+                    onPreset: (i) => setState(() {
+                      _preset = i;
+                      if (_s.tool == AnnotationTool.eraser) {
+                        _s.choose(AnnotationTool.pencil);
+                      }
+                    }),
+                    onRuler: () => setState(() => _ruler = !_ruler),
+                    onDiscard: widget.onDone,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -95,8 +106,8 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
       ToolbarButton(
         icon: icon,
         tooltip: tooltip,
-        selected: _tool == t,
-        onTap: () => setState(() => _tool = t),
+        selected: _s.tool == t,
+        onTap: () => _s.choose(t),
       );
 
   Widget _grip() => ToolbarGrip(
@@ -150,86 +161,27 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
       ],
     ),
   );
-
-  Widget _moreRow() => SizedBox(
-    height: 48,
-    child: Row(
-      children: [
-        const SizedBox(width: 32),
-        // Stamps: a flat sign, as on the stamps panel.
-        ToolbarButton(
-          label: '♭',
-          tooltip: 'Stamps',
-          selected: _tool == AnnotationTool.stamps,
-          onTap: () => setState(() => _tool = AnnotationTool.stamps),
-        ),
-        _toolButton(AnnotationTool.shapes, TablerIcons.vector_spline, 'Shapes'),
-        _toolButton(AnnotationTool.text, TablerIcons.cursor_text, 'Text'),
-        _toolButton(AnnotationTool.select, TablerIcons.marquee_2, 'Select'),
-        ToolbarButton(
-          icon: TablerIcons.ruler_2,
-          tooltip: 'Ruler',
-          selected: _ruler,
-          onTap: () => setState(() => _ruler = !_ruler),
-        ),
-        const ToolbarDivider(),
-        for (final (i, p) in samplePresets.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: PresetSwatch(
-              preset: p,
-              selected: _preset == i,
-              onTap: () => setState(() {
-                _preset = i;
-                if (_tool == AnnotationTool.eraser) {
-                  _tool = AnnotationTool.pencil;
-                }
-              }),
-            ),
-          ),
-        ToolbarButton(
-          icon: TablerIcons.plus,
-          tooltip: 'Save pen',
-          color: EncoreColors.amber,
-          onTap: () {},
-        ),
-        const ToolbarDivider(),
-        const Spacer(),
-        ToolbarButton(
-          icon: TablerIcons.trash,
-          tooltip: 'Clear page',
-          onTap: () {},
-        ),
-        ToolbarButton(
-          icon: TablerIcons.stack_2,
-          tooltip: 'Layers (page ${widget.page}, layer 1)',
-          onTap: () {},
-        ),
-        ToolbarButton(
-          icon: TablerIcons.x,
-          tooltip: 'Discard changes',
-          onTap: widget.onDone,
-        ),
-        const SizedBox(width: 32),
-      ],
-    ),
-  );
 }
 
 /// Places the [AnnotationToolbar] over the page, top centre at first, and
-/// lets the user drag it anywhere by its handles. It stays fully on
-/// screen, below [topInset]; when the available area changes size
-/// (rotation, window resize) it returns to the top centre.
+/// lets the user drag it anywhere by its handles; its panels (layers, pen
+/// editor, tool hints) open under it. It stays fully on screen, below
+/// [topInset]; when the available area changes size (rotation, window
+/// resize) it returns to the top centre.
 class AnnotationToolbarLayer extends StatefulWidget {
   const AnnotationToolbarLayer({
     required this.page,
     required this.onDone,
+    this.session,
     this.topInset = 8,
     super.key,
   });
 
   final int page;
   final VoidCallback onDone;
+
+  /// The reader's session; the layer makes its own when null.
+  final AnnotationSession? session;
   final double topInset;
 
   @override
@@ -238,6 +190,7 @@ class AnnotationToolbarLayer extends StatefulWidget {
 
 class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer> {
   final _bar = GlobalKey();
+  late final _session = widget.session ?? AnnotationSession();
   Offset _offset = Offset.zero;
   Offset _last = Offset.zero;
   Size? _area;
@@ -282,12 +235,19 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer> {
             alignment: Alignment.topCenter,
             child: Padding(
               padding: EdgeInsets.fromLTRB(8, widget.topInset, 8, 8),
-              child: AnnotationToolbar(
-                key: _bar,
-                page: widget.page,
-                onDone: widget.onDone,
-                onDragStart: (d) => _last = d.globalPosition,
-                onDragUpdate: _move,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnnotationToolbar(
+                    key: _bar,
+                    page: widget.page,
+                    session: _session,
+                    onDone: widget.onDone,
+                    onDragStart: (d) => _last = d.globalPosition,
+                    onDragUpdate: _move,
+                  ),
+                  ToolbarPanels(session: _session),
+                ],
               ),
             ),
           ),

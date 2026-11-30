@@ -1,0 +1,212 @@
+part of 'reader_screen.dart';
+
+/// The controls over the score in [ReaderScreen]: top bar, popovers, seek
+/// bar, corner pills, toast, the Back pill after a jump, the face-gesture
+/// dot, and the bars of the on-page editors (buttons, crop, link pager).
+extension _Chrome on _ReaderScreenState {
+  List<Widget> _chrome(PdfDocument document, int count) {
+    final safe = MediaQuery.paddingOf(context);
+    final listOpen = switch (_pop) {
+      ReaderPop.scores || ReaderPop.setlists || ReaderPop.tools => true,
+      _ => false,
+    };
+    final editing = _editButtons || _crop != null;
+    final showSeek =
+        !_annotating &&
+        !editing &&
+        !listOpen &&
+        (_controls || _prefs.alwaysShowSeek);
+    final label = _twoUp
+        ? '${_page + 1}–${(_page + 2).clamp(1, count)}'
+        : '${_page + 1}';
+    return [
+      SlideInControls(
+        visible: _controls && !_annotating && !editing && !_opts.performing,
+        from: const Offset(0, -1),
+        top: 0,
+        child: ReaderTopBar(
+          score: widget.score,
+          setlist: widget.setlist,
+          openPop: _pop,
+          onPop: _togglePop,
+          onAnnotate: () => _onTool(ReaderTool.annotate),
+          metronome: _practice.metronome,
+          tools: _practice,
+        ),
+      ),
+      if (_pop != null) ..._popovers(document, safe.top),
+      SlideInControls(
+        visible: showSeek && !_opts.performing,
+        from: const Offset(0, 1),
+        bottom: 16 + safe.bottom,
+        horizontal: 12,
+        child: Center(
+          child: SeekBar(
+            document: document,
+            page: _page,
+            twoUp: _twoUp,
+            paper: _opts.paper,
+            onSeek: _goTo,
+          ),
+        ),
+      ),
+      Positioned(
+        right: 16,
+        // Above the seek bar when it stays on screen.
+        bottom: 16 + safe.bottom + (_prefs.alwaysShowSeek ? 60 : 0),
+        child: Row(
+          spacing: 8,
+          children: [
+            ListenableBuilder(
+              listenable: FaceTurns.shared,
+              builder: (context, _) => FaceTurns.shared.on
+                  ? const FaceDot()
+                  : const SizedBox.shrink(),
+            ),
+            TurnPills(
+              piece: widget.setlist == null
+                  ? null
+                  : (
+                      lead:
+                          '${setlistIndex(widget.setlist!, widget.score) + 1}'
+                          ' of ${widget.setlist!.scoreIds.length}',
+                      title: widget.score.title,
+                    ),
+              page: _prefs.pagePill ? '$label / $count' : null,
+              showPiece: _piecePill,
+              showPage: _pill,
+            ),
+          ],
+        ),
+      ),
+      if (_backTo case final back?)
+        Positioned(
+          left: 16,
+          bottom: 16 + safe.bottom,
+          child: AmberButton(
+            icon: TablerIcons.arrow_back_up,
+            label: 'Back to p. ${back + 1}',
+            height: 40,
+            radius: 20,
+            onTap: () {
+              _goTo(back);
+              _update(() => _backTo = null);
+            },
+          ),
+        ),
+      if (_annotating)
+        ListenableBuilder(
+          listenable: _annotation,
+          builder: (context, _) => _annotation.linkStart == null
+              ? const SizedBox.shrink()
+              : Positioned(
+                  bottom: 16 + safe.bottom,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: PagerPill(
+                      label: 'p. ${_page + 1} / $count',
+                      onStep: (d) => _view.currentState?.step(d),
+                    ),
+                  ),
+                ),
+        ),
+      if (_editButtons)
+        Positioned(
+          right: 16,
+          top: 16 + safe.top,
+          bottom: 16 + safe.bottom,
+          child: Align(
+            alignment: Alignment.topRight,
+            child: ListenableBuilder(
+              listenable: _marks,
+              builder: (context, _) => ButtonsEditorPanel(
+                marks: _marks,
+                page: _page,
+                placing: _placing,
+                selected: _selectedButton,
+                onPlacing: (v) => _update(() => _placing = v),
+                onSelect: (b) => _update(() => _selectedButton = b),
+                onDone: () => _update(() {
+                  _editButtons = false;
+                  _placing = false;
+                  _selectedButton = null;
+                }),
+              ),
+            ),
+          ),
+        ),
+      if (_crop case final c?)
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: 16 + safe.bottom,
+          child: Center(
+            child: CropBar(
+              draft: c,
+              onDone: () {
+                _showToast(switch (c.scope) {
+                  0 => 'Crop saved for page ${_page + 1}',
+                  1 => 'Crop saved for all pages',
+                  _ => 'Auto-fitted every page',
+                });
+                _update(() => _crop = null);
+                c.dispose();
+              },
+            ),
+          ),
+        ),
+      if (_toast != null)
+        Positioned(
+          top: 70 + safe.top,
+          left: 0,
+          right: 0,
+          child: ReaderToast(message: _toast!),
+        ),
+    ];
+  }
+
+  List<Widget> _popovers(PdfDocument document, double safeTop) {
+    void close() => _update(() => _pop = null);
+    return readerPopoverLayer(
+      pop: _pop!,
+      top: 62 + safeTop,
+      at: (
+        score: widget.score,
+        setlist: widget.setlist,
+        document: document,
+        page: _page,
+        marks: _marks,
+        practice: _practice,
+      ),
+      does: (
+        onDismiss: close,
+        onInfo: () => _update(() {
+          _pop = null;
+          _details = true;
+        }),
+        onGoTo: _goTo,
+        onTool: _onTool,
+        onLocked: (t) => _showToast('${t.label} is locked by Restrictions'),
+        onSettings: () => _update(() {
+          _pop = null;
+          _appSettings = true;
+        }),
+        onSupport: () => _update(() {
+          _pop = null;
+          _support = true;
+        }),
+        onEditSetlist: (l) {
+          close();
+          _editSetlist(l);
+        },
+        onShareSetlist: (l) => _update(() {
+          _pop = null;
+          _sharing = l;
+          _toolCard = ToolCard.shareSetlist;
+        }),
+        onToast: _showToast,
+      ),
+    );
+  }
+}

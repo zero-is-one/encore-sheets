@@ -7,17 +7,23 @@ import 'reader_screen.dart';
 /// [continuing] marks a move to another piece of the same setlist (a page
 /// turn past the end, or picking it from the setlist's running order): the
 /// new reader keeps the controls hidden and briefly names the piece, so
-/// nothing pops up over the music mid-performance.
+/// nothing pops up over the music mid-performance. [perform] opens it in
+/// performance mode.
 void replaceReader(
   BuildContext context,
   Score score, {
   Setlist? setlist,
   bool continuing = false,
+  bool perform = false,
 }) {
   Navigator.of(context).pushReplacement(
     MaterialPageRoute<void>(
-      builder: (_) =>
-          ReaderScreen(score: score, setlist: setlist, continuing: continuing),
+      builder: (_) => ReaderScreen(
+        score: score,
+        setlist: setlist,
+        continuing: continuing,
+        perform: perform,
+      ),
     ),
   );
 }

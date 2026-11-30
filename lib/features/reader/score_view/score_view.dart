@@ -7,12 +7,22 @@ import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
 import 'hold_ring.dart';
 import 'score_page.dart';
+import 'tap_zones.dart';
+import 'unlock_ring.dart';
+
+part 'score_view_layouts.dart';
 
 /// Shows the score and turns gestures into reader actions:
-/// - tap the left/right quarter (or swipe) to turn the page
-/// - tap the center to show/hide controls, double-tap it for display options
+/// - tap a zone of the page (left edge, centre, right edge: see
+///   [ReaderPrefs]) for its action, by default previous / show or hide
+///   controls / next; with corner shortcuts on and the controls hidden,
+///   the top corners run their shortcut ([onCorner])
+/// - swipe to turn the page; double-tap the centre for display options
 /// - pinch to zoom; double-tap while zoomed to reset
 /// - tap and hold anywhere to annotate
+/// In [performing] mode only edge taps, swipes and keys turn pages: no
+/// zoom, no controls, no annotating. Holding two fingers still fills a
+/// ring and unlocks ([onUnlock]).
 /// In landscape (single page) the page fills the width and scrolls vertically;
 /// taps and swipes scroll top-to-bottom and between pages.
 class ScoreView extends StatefulWidget {
@@ -31,6 +41,11 @@ class ScoreView extends StatefulWidget {
     required this.onToggleControls,
     required this.onDisplayOptions,
     required this.onAnnotate,
+    this.performing = false,
+    this.controlsHidden = false,
+    this.pageOverlay,
+    this.onCorner,
+    this.onUnlock,
     super.key,
   });
 
@@ -57,6 +72,15 @@ class ScoreView extends StatefulWidget {
   final VoidCallback onToggleControls;
   final VoidCallback onDisplayOptions;
   final VoidCallback onAnnotate;
+  final bool performing;
+
+  /// The reader's controls are hidden (corner shortcuts only act then).
+  final bool controlsHidden;
+
+  /// Drawn over each page (0-based index), inside its bounds.
+  final Widget Function(int page)? pageOverlay;
+  final ValueChanged<CornerAction>? onCorner;
+  final VoidCallback? onUnlock;
 
   @override
   State<ScoreView> createState() => ScoreViewState();
@@ -66,6 +90,7 @@ class ScoreViewState extends State<ScoreView> {
   final _zoom = TransformationController();
   final _scroll = ScrollController();
   final _ring = HoldRingController();
+  final _unlock = UnlockRingController();
   Timer? _singleTap;
   DateTime? _lastTap;
   Offset _drag = Offset.zero;
@@ -73,11 +98,15 @@ class ScoreViewState extends State<ScoreView> {
 
   int get _pageCount => widget.document.pages.length;
   bool get _zoomed => _zoom.value.getMaxScaleOnAxis() > 1.01;
+  bool get _canHold =>
+      widget.enabled && widget.prefs.holdToAnnotate && !widget.performing;
 
   @override
   void didUpdateWidget(ScoreView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.page != widget.page || oldWidget.twoUp != widget.twoUp) {
+    if (oldWidget.page != widget.page ||
+        oldWidget.twoUp != widget.twoUp ||
+        widget.performing) {
       _zoom.value = Matrix4.identity();
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
@@ -96,6 +125,7 @@ class ScoreViewState extends State<ScoreView> {
     _zoom.dispose();
     _scroll.dispose();
     _ring.dispose();
+    _unlock.dispose();
     super.dispose();
   }
 
@@ -123,9 +153,8 @@ class ScoreViewState extends State<ScoreView> {
       MediaQuery.sizeOf(context).width / ScorePage.aspectRatio + 12;
   double _pageTop(int page) => page * _pageHeight();
 
-  void _onTapUp(TapUpDetails d, double width) {
+  void _onTapUp(TapUpDetails d, Size size) {
     if (!widget.enabled) return;
-    final x = d.localPosition.dx / width;
     final now = DateTime.now();
     final isDouble =
         _lastTap != null &&
@@ -136,8 +165,33 @@ class ScoreViewState extends State<ScoreView> {
       if (isDouble) setState(() => _zoom.value = Matrix4.identity());
       return;
     }
-    if (widget.prefs.tapZones && x < 0.25) return step(-1);
-    if (widget.prefs.tapZones && x > 0.75) return step(1);
+    final hit = hitZone(
+      widget.prefs,
+      Offset(d.localPosition.dx / size.width, d.localPosition.dy / size.height),
+      cornersActive: widget.controlsHidden && !widget.performing,
+    );
+    if (hit.corner case final c?) return widget.onCorner?.call(c);
+    // Performing: the edges always turn, the centre does nothing.
+    final action = !widget.performing
+        ? hit.action
+        : switch (hit.edge) {
+            < 0 => ZoneAction.previous,
+            > 0 => ZoneAction.next,
+            _ => ZoneAction.nothing,
+          };
+    switch (action) {
+      case ZoneAction.previous:
+        return step(-1);
+      case ZoneAction.next:
+        return step(1);
+      case ZoneAction.markup:
+        return widget.performing ? null : widget.onAnnotate();
+      case ZoneAction.nothing:
+        return;
+      case ZoneAction.controls:
+        break;
+    }
+    if (widget.performing) return;
     if (isDouble) {
       _singleTap?.cancel();
       _lastTap = null;
@@ -169,17 +223,22 @@ class ScoreViewState extends State<ScoreView> {
     return LayoutBuilder(
       builder: (context, box) => Listener(
         onPointerDown: (e) {
-          if (widget.enabled && widget.prefs.holdToAnnotate) {
-            _ring.show(e.localPosition);
-          }
+          if (_canHold) _ring.show(e.localPosition);
+          if (widget.performing) _unlock.down(e.pointer, e.localPosition);
         },
         onPointerMove: (e) => _ring.moved(e.localPosition),
-        onPointerUp: (_) => _ring.hide(),
-        onPointerCancel: (_) => _ring.hide(),
+        onPointerUp: (e) {
+          _ring.hide();
+          _unlock.up(e.pointer);
+        },
+        onPointerCancel: (e) {
+          _ring.hide();
+          _unlock.up(e.pointer);
+        },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapUp: (d) => _onTapUp(d, box.maxWidth),
-          onLongPress: widget.enabled && widget.prefs.holdToAnnotate
+          onTapUp: (d) => _onTapUp(d, box.biggest),
+          onLongPress: _canHold
               ? () {
                   _ring.hide();
                   widget.onAnnotate();
@@ -191,6 +250,12 @@ class ScoreViewState extends State<ScoreView> {
                 child: widget.scrollMode ? _scrollView() : _pagedView(),
               ),
               Positioned.fill(child: HoldRing(controller: _ring)),
+              Positioned.fill(
+                child: UnlockRing(
+                  controller: _unlock,
+                  onUnlock: () => widget.onUnlock?.call(),
+                ),
+              ),
             ],
           ),
         ),
@@ -198,110 +263,13 @@ class ScoreViewState extends State<ScoreView> {
     );
   }
 
-  Widget _scrollView() {
-    return NotificationListener<ScrollUpdateNotification>(
-      onNotification: (n) {
-        final viewport = n.metrics.viewportDimension;
-        final p = ((n.metrics.pixels + viewport / 3) / _pageHeight())
-            .floor()
-            .clamp(0, _pageCount - 1);
-        if (p != _scrollPage) {
-          _scrollPage = p;
-          widget.onPageChanged(p);
-        }
-        return false;
-      },
-      child: GestureDetector(
-        // Fling velocity (px/s) scaled into the same threshold as drag distance.
-        onHorizontalDragEnd: (d) =>
-            _onSwipe(Offset((d.primaryVelocity ?? 0) / 10, 0)),
-        child: ColoredBox(
-          color: EncoreColors.stage,
-          child: ListView.separated(
-            controller: _scroll,
-            // Start below the reader toolbar and end above the seek bar.
-            padding: EdgeInsets.only(
-              top: 56 + MediaQuery.paddingOf(context).top,
-              bottom: 80,
-            ),
-            itemCount: _pageCount,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) => ScorePage(
-              document: widget.document,
-              pageNumber: i + 1,
-              paper: widget.paper,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  void _refresh() => setState(() {});
 
-  Widget _pagedView() {
-    final pages = [
-      for (
-        var p = widget.page;
-        p < widget.page + (widget.twoUp ? 2 : 1) && p < _pageCount;
-        p++
-      )
-        p,
-    ];
-    final content = widget.twoUp
-        ? Padding(
-            padding: const EdgeInsets.all(24),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 20,
-              children: [
-                for (final p in pages)
-                  Flexible(
-                    child: ScorePage(
-                      document: widget.document,
-                      pageNumber: p + 1,
-                      paper: widget.paper,
-                      shadow: true,
-                    ),
-                  ),
-              ],
-            ),
-          )
-        : Center(
-            child: ScorePage(
-              document: widget.document,
-              pageNumber: pages.first + 1,
-              paper: widget.paper,
-            ),
-          );
-    return ColoredBox(
-      color: widget.twoUp ? EncoreColors.stage : widget.paper.color,
-      child: InteractiveViewer(
-        transformationController: _zoom,
-        maxScale: 4,
-        panEnabled: _zoomed,
-        onInteractionStart: (_) => _drag = Offset.zero,
-        onInteractionUpdate: (d) {
-          if (d.pointerCount == 1 && !_zoomed) _drag += d.focalPointDelta;
-          setState(() {}); // refresh panEnabled when the zoom changes
-        },
-        onInteractionEnd: (_) {
-          if (!_zoomed) _onSwipe(_drag);
-          _drag = Offset.zero;
-        },
-        child: TweenAnimationBuilder<double>(
-          key: ValueKey('${widget.page}-${widget.twoUp}'),
-          tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 240),
-          curve: const Cubic(0.2, 0.8, 0.2, 1),
-          builder: (context, t, child) => Opacity(
-            opacity: 0.35 + 0.65 * t,
-            child: Transform.translate(
-              offset: Offset(widget.direction * 28 * (1 - t), 0),
-              child: child,
-            ),
-          ),
-          child: content,
-        ),
-      ),
-    );
-  }
+  ScorePage _scorePage(int index, {bool shadow = false}) => ScorePage(
+    document: widget.document,
+    pageNumber: index + 1,
+    paper: widget.paper,
+    shadow: shadow,
+    overlay: widget.pageOverlay?.call(index),
+  );
 }

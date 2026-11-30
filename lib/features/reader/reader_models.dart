@@ -51,6 +51,45 @@ class ReaderPrefs {
   bool tapZones = true;
   bool swipe = true;
   bool holdToAnnotate = true;
+
+  /// What tapping the left edge, centre and right edge does.
+  ZoneAction left = ZoneAction.previous;
+  ZoneAction centre = ZoneAction.controls;
+  ZoneAction right = ZoneAction.next;
+
+  /// Where the centre zone starts and ends, as fractions of the width.
+  double leftEdge = 0.25;
+  double rightEdge = 0.75;
+
+  /// Top corners act as shortcuts while the controls are hidden.
+  bool corners = false;
+  CornerAction topLeft = CornerAction.scores;
+  CornerAction topRight = CornerAction.lastTool;
+
+  /// Shared by every reader, so settings survive moving between scores.
+  static final shared = ReaderPrefs();
+}
+
+/// What a tap zone of the page does.
+enum ZoneAction {
+  previous('Previous page'),
+  next('Next page'),
+  controls('Show / hide controls'),
+  markup('Mark up'),
+  nothing('Nothing');
+
+  const ZoneAction(this.label);
+  final String label;
+}
+
+/// What a top corner does while the controls are hidden.
+enum CornerAction {
+  nothing('Nothing'),
+  scores('Open Scores'),
+  lastTool('Repeat last tool');
+
+  const CornerAction(this.label);
+  final String label;
 }
 
 /// First-run hints shared by every reader, for this run of the app.
@@ -69,3 +108,42 @@ ColorFilter brightnessFilter(double brightness) => ColorFilter.matrix([
   0, 0, brightness, 0, 0,
   0, 0, 0, 1, 0,
 ]);
+
+/// How a page fits the screen: whole page, full width, or the best of the
+/// two for the orientation (width in landscape single page).
+enum FitMode {
+  page('Page'),
+  width('Width'),
+  best('Best');
+
+  const FitMode(this.label);
+  final String label;
+}
+
+/// The reader's display options (the Display card), per reader. With
+/// [remember] they're kept for the score ([remembered]) and come back the
+/// next time it opens.
+class DisplayOptions {
+  bool twoUp = false;
+  bool halfPage = false;
+  Paper paper = Paper.white;
+  double brightness = 1;
+  FitMode fit = FitMode.best;
+  bool continuous = false;
+  bool remember = false;
+
+  /// Performance mode: only edge taps, swipes and pedals do anything.
+  bool performing = false;
+
+  DisplayOptions copy() => DisplayOptions()
+    ..twoUp = twoUp
+    ..halfPage = halfPage
+    ..paper = paper
+    ..brightness = brightness
+    ..fit = fit
+    ..continuous = continuous
+    ..remember = remember;
+
+  /// Options remembered per score id, for this run of the app.
+  static final remembered = <int, DisplayOptions>{};
+}

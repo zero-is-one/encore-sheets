@@ -13,6 +13,7 @@ class ScorePage extends StatelessWidget {
     required this.paper,
     this.shadow = false,
     this.annotations = true,
+    this.overlay,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class ScorePage extends StatelessWidget {
   final Paper paper;
   final bool shadow;
   final bool annotations;
+
+  /// Drawn over the page, in its bounds (marks such as links and buttons).
+  final Widget? overlay;
 
   /// US Letter.
   static const double aspectRatio = 8.5 / 11;
@@ -57,6 +61,7 @@ class ScorePage extends StatelessWidget {
           children: [
             page,
             if (annotations && pageNumber == 1) const _SampleAnnotations(),
+            ?overlay,
           ],
         ),
       ),

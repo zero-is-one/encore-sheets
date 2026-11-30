@@ -50,6 +50,8 @@ class SidebarNavItem extends StatelessWidget {
     this.active = false,
     this.leading,
     this.countHighlight = false,
+    this.trailing,
+    this.onLongPress,
     super.key,
   });
 
@@ -61,6 +63,10 @@ class SidebarNavItem extends StatelessWidget {
   final Widget? leading;
   final bool countHighlight;
 
+  /// Shown after the count (e.g. a lock).
+  final Widget? trailing;
+  final VoidCallback? onLongPress;
+
   @override
   Widget build(BuildContext context) {
     final fg = active ? Colors.white : EncoreColors.white(0.7);
@@ -68,6 +74,7 @@ class SidebarNavItem extends StatelessWidget {
       height: 40,
       child: Tap(
         onTap: onTap,
+        onLongPress: onLongPress,
         color: active ? EncoreColors.white(0.09) : Colors.transparent,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -108,6 +115,7 @@ class SidebarNavItem extends StatelessWidget {
                       : EncoreColors.white(0.4),
                 ),
               ),
+              ?trailing,
             ],
           ),
         ),
@@ -122,11 +130,15 @@ class SidebarFooter extends StatelessWidget {
   const SidebarFooter({
     required this.onSettings,
     required this.onSupport,
+    this.onSync,
     super.key,
   });
 
   final VoidCallback onSettings;
   final VoidCallback onSupport;
+
+  /// Tapping the sync status opens Sync.
+  final VoidCallback? onSync;
 
   @override
   Widget build(BuildContext context) {
@@ -137,55 +149,55 @@ class SidebarFooter extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: EncoreColors.white(0.04),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const AppIcon(
-                      TablerIcons.cloud_filled,
-                      size: 12,
-                      color: EncoreColors.emerald,
-                    ),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'Synced · 2 min ago',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: EncoreText.sans(
-                          size: 12,
-                          color: EncoreColors.white(0.75),
+          Tap(
+            onTap: onSync,
+            color: EncoreColors.white(0.04),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const AppIcon(
+                        TablerIcons.cloud_filled,
+                        size: 12,
+                        color: EncoreColors.emerald,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          'Synced · 2 min ago',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: EncoreText.sans(
+                            size: 12,
+                            color: EncoreColors.white(0.75),
+                          ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: 0.23,
+                      minHeight: 6,
+                      backgroundColor: EncoreColors.white(0.1),
+                      color: EncoreColors.white(0.5),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: 0.23,
-                    minHeight: 6,
-                    backgroundColor: EncoreColors.white(0.1),
-                    color: EncoreColors.white(0.5),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '1.2 GB of 5 GB used',
-                  style: EncoreText.sans(
-                    size: 10.5,
-                    color: EncoreColors.white(0.4),
+                  const SizedBox(height: 6),
+                  Text(
+                    '1.2 GB of 5 GB used',
+                    style: EncoreText.sans(
+                      size: 10.5,
+                      color: EncoreColors.white(0.4),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),

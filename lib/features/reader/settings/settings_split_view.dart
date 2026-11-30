@@ -9,13 +9,24 @@ import 'settings_rows.dart';
 /// One settings category: its sidebar icon and name, and its rows.
 typedef SettingsSection = ({IconData icon, String title, List<Widget> rows});
 
+/// A settings page opened from a row (e.g. Page turning › Gestures).
+typedef SettingsPage = ({String title, Widget body});
+
 /// Settings categories in a sidebar, with the chosen one's rows beside it.
 /// Below [_splitWidth] the sidebar becomes a list you tap into, with a
-/// back row to return to it.
+/// back row to return to it. An open [page] replaces the rows, with a back
+/// row to its category ([onClosePage]); picking a category closes it too.
 class SettingsSplitView extends StatefulWidget {
-  const SettingsSplitView({required this.sections, super.key});
+  const SettingsSplitView({
+    required this.sections,
+    this.page,
+    this.onClosePage,
+    super.key,
+  });
 
   final List<SettingsSection> sections;
+  final SettingsPage? page;
+  final VoidCallback? onClosePage;
 
   @override
   State<SettingsSplitView> createState() => _SettingsSplitViewState();
@@ -29,17 +40,41 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
   /// Narrow layout only: whether a category is open instead of the list.
   var _open = false;
 
+  void _select(int i) {
+    widget.onClosePage?.call();
+    setState(() {
+      _selected = i;
+      _open = true;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final sections = widget.sections;
     final section = sections[_selected];
-    final detail = SettingsGroup(
-      title: section.title.toUpperCase(),
-      rows: section.rows,
-    );
+    final page = widget.page;
+    final detail = page == null
+        ? SettingsGroup(title: section.title.toUpperCase(), rows: section.rows)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 12),
+              SettingsNavItem(
+                icon: TablerIcons.chevron_left,
+                label: section.title,
+                onTap: widget.onClosePage ?? () {},
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                child: Text(page.title, style: EncoreText.serif(size: 20)),
+              ),
+              page.body,
+            ],
+          );
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth < _splitWidth) {
+          if (page != null) return detail;
           if (_open) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,10 +98,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
                     icon: s.icon,
                     label: s.title,
                     opens: true,
-                    onTap: () => setState(() {
-                      _selected = i;
-                      _open = true;
-                    }),
+                    onTap: () => _select(i),
                   ),
               ],
             ),
@@ -87,7 +119,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
                         icon: s.icon,
                         label: s.title,
                         selected: i == _selected,
-                        onTap: () => setState(() => _selected = i),
+                        onTap: () => _select(i),
                       ),
                   ],
                 ),

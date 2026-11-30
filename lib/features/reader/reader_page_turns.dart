@@ -21,6 +21,10 @@ mixin _PageTurns on State<ReaderScreen> {
   bool get _twoUp;
   bool get _controls;
   ReaderPrefs get _prefs;
+  bool get _performing;
+
+  /// After every page turn (records audio page cues).
+  void _pageTurned();
 
   void _disposeTurns() {
     _pillTimer?.cancel();
@@ -63,6 +67,7 @@ mixin _PageTurns on State<ReaderScreen> {
       _page = target;
       _direction = dir;
     });
+    _pageTurned();
     _flashPill();
   }
 
@@ -74,6 +79,12 @@ mixin _PageTurns on State<ReaderScreen> {
     if (l == null || i < 0 || i >= l.scoreIds.length) {
       return _showToast(dir > 0 ? 'Last page' : 'First page');
     }
-    replaceReader(context, l.scores[i], setlist: l, continuing: true);
+    replaceReader(
+      context,
+      l.scores[i],
+      setlist: l,
+      continuing: true,
+      perform: _performing,
+    );
   }
 }

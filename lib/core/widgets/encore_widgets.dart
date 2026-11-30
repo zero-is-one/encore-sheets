@@ -68,9 +68,7 @@ class FrostedPanel extends StatelessWidget {
             decoration: BoxDecoration(
               color: EncoreColors.ink.withValues(alpha: opacity),
               borderRadius: shape,
-              border: Border.all(
-                color: borderColor ?? EncoreColors.white(0.1),
-              ),
+              border: Border.all(color: borderColor ?? EncoreColors.white(0.1)),
             ),
             child: child,
           ),
@@ -85,6 +83,7 @@ class Tap extends StatelessWidget {
   const Tap({
     required this.child,
     this.onTap,
+    this.onLongPress,
     this.radius = 12,
     this.color = Colors.transparent,
     this.border,
@@ -93,6 +92,7 @@ class Tap extends StatelessWidget {
 
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
   final double radius;
   final Color color;
   final BoxBorder? border;
@@ -110,6 +110,7 @@ class Tap extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap ?? () {},
+          onLongPress: onLongPress,
           borderRadius: shape,
           child: child,
         ),

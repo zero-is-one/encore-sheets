@@ -4,16 +4,19 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Row of icon + label segments with one selected (display options).
+/// Row of label segments, each with an optional icon, with one selected
+/// (display options, settings pages).
 class ReaderSegmented extends StatelessWidget {
   const ReaderSegmented({
     required this.options,
     required this.selected,
     required this.onSelect,
+    this.height = 44,
     super.key,
   });
 
-  final List<(IconData, String)> options;
+  final List<(IconData?, String)> options;
+  final double height;
   final int selected;
   final ValueChanged<int> onSelect;
 
@@ -31,7 +34,7 @@ class ReaderSegmented extends StatelessWidget {
           for (var i = 0; i < options.length; i++)
             Expanded(
               child: SizedBox(
-                height: 44,
+                height: height,
                 child: Tap(
                   onTap: () => onSelect(i),
                   radius: 8,
@@ -39,14 +42,16 @@ class ReaderSegmented extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      AppIcon(
-                        options[i].$1,
-                        size: 13,
-                        color: i == selected
-                            ? EncoreColors.ink
-                            : EncoreColors.white(0.75),
-                      ),
-                      const SizedBox(width: 8),
+                      if (options[i].$1 case final icon?) ...[
+                        AppIcon(
+                          icon,
+                          size: 13,
+                          color: i == selected
+                              ? EncoreColors.ink
+                              : EncoreColors.white(0.75),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       Text(
                         options[i].$2,
                         style: EncoreText.sans(

@@ -1,0 +1,209 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_switch.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import 'score_marks.dart';
+
+/// Edits one bookmark in place in the Bookmarks popover: title, start
+/// page, optional end page, colour and "Play as its own item". [onDone]
+/// when finished; [onDelete] removes it.
+class BookmarkEditor extends StatefulWidget {
+  const BookmarkEditor({
+    required this.bookmark,
+    required this.pageCount,
+    required this.onDone,
+    required this.onDelete,
+    super.key,
+  });
+
+  final Bookmark bookmark;
+  final int pageCount;
+  final VoidCallback onDone;
+  final VoidCallback onDelete;
+
+  @override
+  State<BookmarkEditor> createState() => _BookmarkEditorState();
+}
+
+class _BookmarkEditorState extends State<BookmarkEditor> {
+  late final _title = TextEditingController(text: widget.bookmark.title);
+
+  Bookmark get _b => widget.bookmark;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final t = _title.text.trim();
+    if (t.isNotEmpty) _b.title = t;
+    widget.onDone();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+    final last = widget.pageCount - 1;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+          child: Text(
+            'EDIT BOOKMARK',
+            style: EncoreText.label(size: 11, color: EncoreColors.white(0.45)),
+          ),
+        ),
+        TextField(
+          controller: _title,
+          autofocus: true,
+          onSubmitted: (_) => _save(),
+          style: EncoreText.sans(size: 14),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: EncoreColors.white(0.06),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+        _Stepper(
+          label: 'Start page',
+          value: '${_b.start + 1}',
+          onStep: (d) => setState(() {
+            _b.start = (_b.start + d).clamp(0, last);
+            if (_b.end case final e? when e < _b.start) _b.end = _b.start;
+          }),
+        ),
+        _Stepper(
+          label: 'End page',
+          value: _b.end == null ? 'None' : '${_b.end! + 1}',
+          onStep: (d) => setState(() {
+            final next = (_b.end ?? _b.start) + d;
+            _b.end = next <= _b.start && d < 0
+                ? null
+                : next.clamp(_b.start, last);
+          }),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Text('Colour', style: muted),
+            const Spacer(),
+            for (final c in markColors)
+              GestureDetector(
+                onTap: () => setState(() => _b.color = c),
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  margin: const EdgeInsets.only(left: 6),
+                  decoration: BoxDecoration(
+                    color: c,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: c == _b.color ? Colors.white : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Play as its own item in setlists',
+                style: EncoreText.sans(size: 13),
+              ),
+            ),
+            EncoreSwitch(
+              value: _b.ownItem,
+              onTap: () => setState(() => _b.ownItem = !_b.ownItem),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            SoftButton(
+              icon: TablerIcons.trash,
+              label: 'Delete',
+              height: 38,
+              radius: 10,
+              fontSize: 13,
+              onTap: widget.onDelete,
+            ),
+            const Spacer(),
+            AmberButton(
+              label: 'Done',
+              height: 38,
+              radius: 10,
+              fontSize: 13,
+              onTap: _save,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.label,
+    required this.value,
+    required this.onStep,
+  });
+
+  final String label;
+  final String value;
+  final ValueChanged<int> onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+            ),
+          ),
+          RoundIconButton(
+            icon: TablerIcons.minus,
+            size: 30,
+            background: EncoreColors.white(0.08),
+            onTap: () => onStep(-1),
+          ),
+          SizedBox(
+            width: 52,
+            child: Text(
+              value,
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            ),
+          ),
+          RoundIconButton(
+            icon: TablerIcons.plus,
+            size: 30,
+            background: EncoreColors.white(0.08),
+            onTap: () => onStep(1),
+          ),
+        ],
+      ),
+    );
+  }
+}

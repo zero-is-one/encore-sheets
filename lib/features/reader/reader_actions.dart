@@ -1,0 +1,92 @@
+part of 'reader_screen.dart';
+
+/// What the reader does for Tools menu items, key and pedal actions,
+/// corner shortcuts, Escape and the setlist editor's result.
+extension _Actions on _ReaderScreenState {
+  void _onTool(ReaderTool t) {
+    if (t.locked) return _showToast('${t.label} is locked by Restrictions');
+    _lastTool = t;
+    _update(() => _pop = null);
+    switch (t) {
+      case ReaderTool.annotate:
+        _startAnnotating();
+      case ReaderTool.links:
+        _startAnnotating(AnnotationTool.link);
+      case ReaderTool.display:
+        _update(() => _display = true);
+      case ReaderTool.buttons:
+        _update(() {
+          _editButtons = true;
+          _controls = false;
+        });
+      case ReaderTool.crop:
+        _update(() {
+          _crop = CropDraft();
+          _controls = false;
+        });
+      case ReaderTool.rearrange:
+        unawaited(PageEditorScreen.open(context, score: widget.score));
+      case ReaderTool.share:
+        _update(() => _toolCard = ToolCard.shareScore);
+      case ReaderTool.cue:
+        _update(() => _pop = ReaderPop.practice);
+      case ReaderTool.logbook:
+        unawaited(LogbookScreen.open(context));
+      case ReaderTool.ensemble:
+        _update(() => _toolCard = ToolCard.ensemble);
+      case ReaderTool.backup:
+        _update(() => _toolCard = ToolCard.backup);
+      case ReaderTool.sync:
+        _update(() => _toolCard = ToolCard.sync);
+    }
+  }
+
+  Future<void> _editSetlist(Setlist? l) async {
+    final result = await SetlistEditorScreen.open(context, setlist: l);
+    if (result == null || !mounted) return;
+    switch (result.action) {
+      case SetlistEditorAction.share:
+        _update(() {
+          _sharing = result.setlist;
+          _toolCard = ToolCard.shareSetlist;
+        });
+      case SetlistEditorAction.play:
+        final scores = result.setlist.scores;
+        if (scores.isEmpty) return _showToast('Add a score to play');
+        replaceReader(
+          context,
+          scores.first,
+          setlist: result.setlist,
+          perform: result.perform,
+        );
+    }
+  }
+
+  void _onAction(ReaderAction a) => switch (a) {
+    ReaderAction.next => _view.currentState?.step(1),
+    ReaderAction.previous => _view.currentState?.step(-1),
+    ReaderAction.controls => _update(() => _controls = !_controls),
+    ReaderAction.markup =>
+      _annotating ? _update(() => _annotating = false) : _startAnnotating(),
+    ReaderAction.audio => _practice.toggleTrack(),
+  };
+
+  void _onCorner(CornerAction a) => switch (a) {
+    CornerAction.scores => _update(() {
+      _controls = true;
+      _pop = ReaderPop.scores;
+    }),
+    CornerAction.lastTool => _onTool(_lastTool ?? ReaderTool.display),
+    CornerAction.nothing => null,
+  };
+
+  void _escape() => _update(() {
+    _annotating = false;
+    _display = false;
+    _editButtons = false;
+    _crop = null;
+    _opts.performing = false;
+    _closeCards();
+    _pop = null;
+  });
+}

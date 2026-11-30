@@ -6,36 +6,36 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 import '../browse/popover_controls.dart';
+import '../settings/app_prefs.dart';
+import 'reader_tools.dart';
 import 'tool_hero_card.dart';
 
-/// One entry in the Tools menu. Items without an action aren't built yet.
-typedef _Tool = (IconData icon, String label, VoidCallback? onTap);
+export 'reader_tools.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. A search
-/// field filters every tool. Without a search, Annotate and Display sit as
-/// large cards at the top, and every other tool is listed below under a
-/// labelled group (This score, Practice, Library). Sync status, Settings and
-/// Support are pinned at the bottom (adding scores lives in the Scores
-/// popover's Import menu). It slides in from the right edge.
+/// field filters every tool. Without a search, pinned tools sit as a row
+/// of icon buttons at the top (long-press any row to pin or unpin it),
+/// then Annotate and Display as large cards, then every other tool under
+/// its group (This score, Practice, Library). Sync status, Settings and
+/// Support are pinned at the bottom. Tools locked by Restrictions show a
+/// lock and call [onLocked] instead. It slides in from the right edge.
 class ReaderToolsMenu extends StatefulWidget {
   const ReaderToolsMenu({
     required this.onClose,
-    required this.onAnnotate,
-    required this.onDisplay,
+    required this.onTool,
     required this.onSettings,
     required this.onSupport,
-    required this.onLogbook,
+    this.onLocked,
     super.key,
   });
 
   static const width = 280.0;
 
   final VoidCallback onClose;
-  final VoidCallback onAnnotate;
-  final VoidCallback onDisplay;
+  final ValueChanged<ReaderTool> onTool;
   final VoidCallback onSettings;
   final VoidCallback onSupport;
-  final VoidCallback onLogbook;
+  final ValueChanged<ReaderTool>? onLocked;
 
   @override
   State<ReaderToolsMenu> createState() => _ReaderToolsMenuState();
@@ -44,34 +44,8 @@ class ReaderToolsMenu extends StatefulWidget {
 class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   String _query = '';
 
-  static const List<_Tool> _scoreTools = [
-    (TablerIcons.link, 'Links', null),
-    (TablerIcons.hand_finger, 'Buttons', null),
-    (TablerIcons.stack_2, 'Rearrange', null),
-    (TablerIcons.crop, 'Crop', null),
-    (TablerIcons.share, 'Share', null),
-  ];
-
-  List<_Tool> get _practiceTools => [
-    (TablerIcons.player_play, 'Cue', null),
-    (TablerIcons.notebook, 'Logbook', widget.onLogbook),
-  ];
-
-  static const List<_Tool> _libraryTools = [
-    (TablerIcons.history, 'Backup', null),
-  ];
-
-  /// The labelled groups listed below the hero cards.
-  List<(String, List<_Tool>)> get _groups => [
-    ('This score', _scoreTools),
-    ('Practice', _practiceTools),
-    ('Library', _libraryTools),
-  ];
-
-  List<_Tool> get _heroTools => [
-    (TablerIcons.brush, 'Annotate', widget.onAnnotate),
-    (TablerIcons.adjustments_horizontal, 'Display', widget.onDisplay),
-  ];
+  void _open(ReaderTool t) =>
+      t.locked ? widget.onLocked?.call(t) : widget.onTool(t);
 
   @override
   Widget build(BuildContext context) {
@@ -92,59 +66,84 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         ),
         child: SafeArea(
           left: false,
-          child: Column(
-            children: [
-              _header(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                child: PopoverSearchField(
-                  hint: 'Find a tool',
-                  onSearch: (q) => setState(() => _query = q),
+          child: ListenableBuilder(
+            listenable: Listenable.merge([pinnedTools, Restrictions.shared]),
+            builder: (context, _) => Column(
+              children: [
+                _header(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                  child: PopoverSearchField(
+                    hint: 'Find a tool',
+                    onSearch: (q) => setState(() => _query = q),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                  children: _query.isEmpty ? _browse() : _results(),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                    children: _query.isEmpty ? _browse() : _results(),
+                  ),
                 ),
-              ),
-              SidebarFooter(
-                onSettings: widget.onSettings,
-                onSupport: widget.onSupport,
-              ),
-            ],
+                SidebarFooter(
+                  onSettings: widget.onSettings,
+                  onSupport: widget.onSupport,
+                  onSync: () => _open(ReaderTool.sync),
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// Hero cards, then each group of tools under its label.
-  List<Widget> _browse() => [
-    Row(
-      children: [
-        for (final (i, (icon, label, onTap)) in _heroTools.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: ToolHeroCard(icon: icon, label: label, onTap: onTap!),
-          ),
-        ],
+  /// Pinned tools, hero cards, then each group of tools under its label.
+  List<Widget> _browse() {
+    final pins = pinnedTools.value;
+    final heroes = [ReaderTool.annotate, ReaderTool.display];
+    return [
+      if (pins.isNotEmpty) ...[
+        const SidebarSectionLabel('Pinned'),
+        Wrap(spacing: 6, runSpacing: 6, children: pins.map(_pin).toList()),
+        const SizedBox(height: 16),
       ],
-    ),
-    for (final (label, tools) in _groups) ...[
-      const SizedBox(height: 20),
-      SidebarSectionLabel(label),
-      ...tools.map(_row),
-    ],
-  ];
+      Row(
+        children: [
+          for (final (i, t) in heroes.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: GestureDetector(
+                onLongPress: () => togglePin(t),
+                child: ToolHeroCard(
+                  icon: t.locked ? TablerIcons.lock : t.icon,
+                  label: t.label,
+                  onTap: () => _open(t),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+      for (final group in ReaderTool.groups) ...[
+        const SizedBox(height: 20),
+        SidebarSectionLabel(group),
+        ...ReaderTool.values.where((t) => t.group == group).map(_row),
+      ],
+      const SizedBox(height: 12),
+      Text(
+        'Hold a tool to pin it to the top.',
+        textAlign: TextAlign.center,
+        style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.35)),
+      ),
+    ];
+  }
 
   /// Every tool whose name contains the search, in one flat list.
   List<Widget> _results() {
     final q = _query.toLowerCase();
-    final matches = [
-      ..._heroTools,
-      for (final (_, tools) in _groups) ...tools,
-    ].where((t) => t.$2.toLowerCase().contains(q)).toList();
+    final matches = ReaderTool.values
+        .where((t) => t.label.toLowerCase().contains(q))
+        .toList();
     if (matches.isEmpty) {
       return [
         Padding(
@@ -160,10 +159,41 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     return matches.map(_row).toList();
   }
 
-  Widget _row(_Tool t) =>
-      SidebarNavItem(icon: t.$1, label: t.$2, count: '', onTap: t.$3 ?? () {});
+  Widget _row(ReaderTool t) => SidebarNavItem(
+    icon: t.icon,
+    label: t.label,
+    count: '',
+    onTap: () => _open(t),
+    onLongPress: () => togglePin(t),
+    trailing: t.locked
+        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.white(0.45))
+        : pinnedTools.value.contains(t)
+        ? const AppIcon(TablerIcons.pin, size: 12, color: EncoreColors.amber)
+        : null,
+  );
 
-  /// "Tools" title and close button, 72 high like the sidebar's brand row.
+  /// A pinned tool: an icon button; long-press unpins it.
+  Widget _pin(ReaderTool t) => Tooltip(
+    message: t.label,
+    child: SizedBox.square(
+      dimension: 44,
+      child: Tap(
+        onTap: () => _open(t),
+        onLongPress: () => togglePin(t),
+        radius: 10,
+        color: EncoreColors.white(0.07),
+        child: Center(
+          child: AppIcon(
+            t.locked ? TablerIcons.lock : t.icon,
+            size: 16,
+            color: Colors.white,
+          ),
+        ),
+      ),
+    ),
+  );
+
+  /// "Tools" title, a lock while Restrictions are on, and the close button.
   Widget _header() => Container(
     height: 72,
     padding: const EdgeInsets.only(left: 24, right: 12),
@@ -172,7 +202,19 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     ),
     child: Row(
       children: [
-        Expanded(child: Text('Tools', style: EncoreText.serif(size: 22))),
+        Text('Tools', style: EncoreText.serif(size: 22)),
+        if (Restrictions.shared.any) ...[
+          const SizedBox(width: 10),
+          Tooltip(
+            message: 'Restrictions are on',
+            child: AppIcon(
+              TablerIcons.lock,
+              size: 14,
+              color: EncoreColors.white(0.5),
+            ),
+          ),
+        ],
+        const Spacer(),
         SizedBox.square(
           dimension: 40,
           child: Tap(

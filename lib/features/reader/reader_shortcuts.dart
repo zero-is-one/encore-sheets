@@ -1,34 +1,20 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Keyboard bindings for the reader: arrows, Page Up/Down and Space turn
-/// pages ([onStep] with +1 or -1), Escape closes modes and popovers.
-/// Without [pageTurns] (a popover with a text field is open) only Escape is
-/// bound, so typing and caret keys reach the field.
+import 'settings/app_prefs.dart';
+
+/// Keyboard bindings for the reader, from [InputBindings] (pedals send keys
+/// too): each bound key runs [onAction] with its action; Escape closes
+/// modes and popovers. Without [pageTurns] (a popover with a text field is
+/// open) only Escape is bound, so typing and caret keys reach the field.
 Map<ShortcutActivator, VoidCallback> readerShortcuts({
-  required ValueChanged<int> onStep,
+  required ValueChanged<ReaderAction> onAction,
   required VoidCallback onEscape,
   bool pageTurns = true,
 }) => {
-  if (pageTurns) ..._pageTurnShortcuts(onStep),
+  if (pageTurns)
+    for (final MapEntry(key: action, value: keys)
+        in InputBindings.shared.keys.entries)
+      for (final k in keys) SingleActivator(k): () => onAction(action),
   const SingleActivator(LogicalKeyboardKey.escape): onEscape,
-};
-
-/// Page-turn keys only (see [readerShortcuts]).
-Map<ShortcutActivator, VoidCallback> _pageTurnShortcuts(
-  ValueChanged<int> onStep,
-) => {
-  for (final k in [
-    LogicalKeyboardKey.arrowRight,
-    LogicalKeyboardKey.arrowDown,
-    LogicalKeyboardKey.pageDown,
-    LogicalKeyboardKey.space,
-  ])
-    SingleActivator(k): () => onStep(1),
-  for (final k in [
-    LogicalKeyboardKey.arrowLeft,
-    LogicalKeyboardKey.arrowUp,
-    LogicalKeyboardKey.pageUp,
-  ])
-    SingleActivator(k): () => onStep(-1),
 };

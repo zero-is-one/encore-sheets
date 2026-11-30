@@ -1,7 +1,9 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
 
 /// The corner pills: the setlist [piece] ("3 of 5 · Gymnopédie No. 1",
 /// flashed on arriving in it) beside the [page] pill ("1 / 3", flashed on
@@ -98,6 +100,76 @@ class AnnotationFrame extends StatelessWidget {
           width: 4,
         ),
       ),
+    ),
+  );
+}
+
+/// Green camera dot by the page pill while face gestures turn pages.
+class FaceDot extends StatelessWidget {
+  const FaceDot({super.key});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: 'Face gestures are on',
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: EncoreColors.ink.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          SizedBox.square(
+            dimension: 8,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: EncoreColors.emerald,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          AppIcon(TablerIcons.camera, size: 12, color: EncoreColors.emerald),
+        ],
+      ),
+    ),
+  );
+}
+
+/// "‹ p. 2 / 4 ›" pill for turning pages while placing a jump link.
+class PagerPill extends StatelessWidget {
+  const PagerPill({required this.label, required this.onStep, super.key});
+
+  final String label;
+  final ValueChanged<int> onStep;
+
+  @override
+  Widget build(BuildContext context) => FrostedPanel(
+    radius: 24,
+    padding: const EdgeInsets.all(4),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        RoundIconButton(
+          icon: TablerIcons.chevron_left,
+          size: 40,
+          iconSize: 14,
+          background: Colors.transparent,
+          onTap: () => onStep(-1),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(label, style: EncoreText.sans(size: 13)),
+        ),
+        RoundIconButton(
+          icon: TablerIcons.chevron_right,
+          size: 40,
+          iconSize: 14,
+          background: Colors.transparent,
+          onTap: () => onStep(1),
+        ),
+      ],
     ),
   );
 }

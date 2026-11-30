@@ -1,3 +1,4 @@
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -5,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> _pump(
   WidgetTester tester, {
-  VoidCallback? onAnnotate,
-  VoidCallback? onLogbook,
+  ValueChanged<ReaderTool>? onTool,
+  ValueChanged<ReaderTool>? onLocked,
 }) async {
   tester.view.physicalSize = const Size(1200, 1600);
   tester.view.devicePixelRatio = 1;
@@ -18,11 +19,10 @@ Future<void> _pump(
           alignment: Alignment.centerRight,
           child: ReaderToolsMenu(
             onClose: () {},
-            onAnnotate: onAnnotate ?? () {},
-            onDisplay: () {},
+            onTool: onTool ?? (_) {},
+            onLocked: onLocked,
             onSettings: () {},
             onSupport: () {},
-            onLogbook: onLogbook ?? () {},
           ),
         ),
       ),
@@ -33,12 +33,18 @@ Future<void> _pump(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  tearDown(() {
+    pinnedTools.value = [];
+    Restrictions.shared
+      ..passcode = null
+      ..locked.clear();
+  });
 
   testWidgets('hero cards open their tools', (tester) async {
-    var annotated = false;
-    await _pump(tester, onAnnotate: () => annotated = true);
+    ReaderTool? opened;
+    await _pump(tester, onTool: (t) => opened = t);
     await tester.tap(find.text('Annotate'));
-    expect(annotated, isTrue);
+    expect(opened, ReaderTool.annotate);
   });
 
   testWidgets('every tool is listed under its group', (tester) async {
@@ -46,12 +52,10 @@ void main() {
     for (final label in ['This score', 'Practice', 'Library']) {
       expect(find.text(label), findsOneWidget);
     }
-    for (final tool in ['Crop', 'Cue', 'Logbook', 'Backup']) {
+    for (final tool in ['Crop', 'Cue', 'Logbook', 'Backup', 'Ensemble']) {
       expect(find.text(tool), findsOneWidget);
     }
     expect(find.text('Piano'), findsNothing);
-    expect(find.text('Record'), findsNothing);
-    expect(find.text('More tools'), findsNothing);
   });
 
   testWidgets('search filters every tool into one flat list', (tester) async {
@@ -67,10 +71,24 @@ void main() {
     expect(find.text('No tools match "zzz"'), findsOneWidget);
   });
 
-  testWidgets('Logbook opens from the Practice group', (tester) async {
-    var opened = false;
-    await _pump(tester, onLogbook: () => opened = true);
-    await tester.tap(find.text('Logbook'));
-    expect(opened, isTrue);
+  testWidgets('holding a tool pins it to the top', (tester) async {
+    await _pump(tester);
+    expect(find.text('Pinned'), findsNothing);
+    await tester.longPress(find.text('Crop'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pinned'), findsOneWidget);
+    expect(pinnedTools.value, [ReaderTool.crop]);
+  });
+
+  testWidgets('locked tools call onLocked instead', (tester) async {
+    Restrictions.shared
+      ..passcode = '1234'
+      ..locked.add(Restriction.importShare);
+    ReaderTool? opened;
+    ReaderTool? locked;
+    await _pump(tester, onTool: (t) => opened = t, onLocked: (t) => locked = t);
+    await tester.tap(find.text('Share'));
+    expect(locked, ReaderTool.share);
+    expect(opened, isNull);
   });
 }
