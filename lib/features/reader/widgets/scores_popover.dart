@@ -10,7 +10,7 @@ import '../../library/widgets/score_collection.dart';
 import '../../library/widgets/scores_header.dart';
 import '../reader_screen.dart';
 import 'list_popover_panel.dart';
-import 'popover_search_row.dart';
+import 'popover_controls.dart';
 
 /// The library's "Scores" section (search, import, sort, filter chips and
 /// the score list, full or compact) in a popover under the toolbar's
@@ -79,14 +79,17 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         layout: _layout,
         chip: _chip,
         onSort: (s) => setState(() => _sort = s),
+        sortInChips: true,
         onLayout: (l) => setState(() => _layout = l),
         onChip: (c) => setState(() => _chip = c),
         layouts: const [ScoreLayout.list, ScoreLayout.compact],
-        toolbar: PopoverSearchRow(
+        action: PopoverCreateButton(
+          label: 'Import',
+          onTap: (r) => setState(() => _menu = (anchor: r, scoreId: null)),
+        ),
+        toolbar: PopoverSearchField(
           hint: 'Search title, composer, tag…',
-          createLabel: 'Import',
           onSearch: (q) => setState(() => _query = q),
-          onCreate: (r) => setState(() => _menu = (anchor: r, scoreId: null)),
         ),
       ),
       list: ScoreCollection(

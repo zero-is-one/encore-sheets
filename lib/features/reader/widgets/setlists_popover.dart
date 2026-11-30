@@ -6,7 +6,7 @@ import '../../library/widgets/scores_header.dart';
 import '../../library/widgets/setlist_list_row.dart';
 import '../reader_screen.dart';
 import 'list_popover_panel.dart';
-import 'popover_search_row.dart';
+import 'popover_controls.dart';
 
 /// All setlists, laid out like the Scores popover (list or compact), under
 /// the toolbar's setlists button. Opening a setlist opens its current score
@@ -68,13 +68,12 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
         layouts: const [ScoreLayout.list, ScoreLayout.compact],
-        toolbar: PopoverSearchRow(
+        // Creating setlists isn't built yet (the library's "New setlist"
+        // card is a placeholder too).
+        action: PopoverCreateButton(label: 'New setlist', onTap: (_) {}),
+        toolbar: PopoverSearchField(
           hint: 'Search setlists…',
-          createLabel: 'New setlist',
           onSearch: (q) => setState(() => _query = q),
-          // Creating setlists isn't built yet (the library's "New setlist"
-          // card is a placeholder too).
-          onCreate: (_) {},
         ),
       ),
       list: SliverPadding(

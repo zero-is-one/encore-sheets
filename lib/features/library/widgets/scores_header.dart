@@ -6,10 +6,13 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../library_view.dart';
+import 'score_controls.dart';
 
-/// "Scores 16" heading with sort + layout controls (or the drag hint when
-/// editing a setlist), followed by the filter chips. Without [onSort] or
-/// [onChip] (e.g. the setlists list) the sort menu or chips are left out.
+/// "Scores 16" heading with sort + layout controls and an optional [action]
+/// at the right (or the drag hint when editing a setlist), then an optional
+/// [toolbar] row and the filter chips. Without [onSort] or [onChip] (e.g.
+/// the setlists list) the sort menu or chips are left out; with
+/// [sortInChips] the sort menu is the first chip instead of in the heading.
 class ScoresHeader extends StatelessWidget {
   const ScoresHeader({
     required this.title,
@@ -19,31 +22,38 @@ class ScoresHeader extends StatelessWidget {
     this.editing = false,
     this.sort = ScoreSort.recent,
     this.onSort,
+    this.sortInChips = false,
     this.chip = 'All',
     this.onChip,
     this.layouts = const [ScoreLayout.grid, ScoreLayout.list],
+    this.action,
     this.toolbar,
     super.key,
   });
-
-  /// Optional row between the heading and the chips (e.g. search + create).
-  final Widget? toolbar;
 
   final String title;
   final int count;
   final bool editing;
   final ScoreSort sort;
-  final ScoreLayout layout;
-  final String chip;
   final ValueChanged<ScoreSort>? onSort;
+  final bool sortInChips;
+  final ScoreLayout layout;
   final ValueChanged<ScoreLayout> onLayout;
+  final String chip;
   final ValueChanged<String>? onChip;
 
   /// Layouts offered by the toggle, in order.
   final List<ScoreLayout> layouts;
 
+  /// Button at the right end of the heading row (e.g. Import).
+  final Widget? action;
+
+  /// Row between the heading and the chips (e.g. search).
+  final Widget? toolbar;
+
   @override
   Widget build(BuildContext context) {
+    final onSort = this.onSort;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -92,16 +102,16 @@ class ScoresHeader extends StatelessWidget {
               else
                 Row(
                   mainAxisSize: MainAxisSize.min,
+                  spacing: 8,
                   children: [
-                    if (onSort case final onSort?) ...[
-                      _SortMenu(sort: sort, onSort: onSort),
-                      const SizedBox(width: 8),
-                    ],
-                    _LayoutToggle(
+                    if (onSort != null && !sortInChips)
+                      SortMenu(sort: sort, onSort: onSort),
+                    LayoutToggle(
                       layout: layout,
                       layouts: layouts,
                       onLayout: onLayout,
                     ),
+                    ?action,
                   ],
                 ),
             ],
@@ -112,151 +122,59 @@ class ScoresHeader extends StatelessWidget {
           toolbar,
         ],
         if (onChip case final onChip? when !editing) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: toolbar == null ? 16 : 12),
           SizedBox(
             height: 36,
-            child: ListView.separated(
+            child: ListView(
               scrollDirection: Axis.horizontal,
-              itemCount: sampleFilterChips.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (_, i) {
-                final c = sampleFilterChips[i];
-                final on = c == chip;
-                return Tap(
-                  onTap: () => onChip(c),
-                  radius: 18,
-                  color: on ? Colors.white : EncoreColors.white(0.04),
-                  border: Border.all(
-                    color: on ? Colors.white : EncoreColors.white(0.1),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Center(
-                      child: Text(
-                        c,
-                        style: EncoreText.sans(
-                          size: 12.5,
-                          weight: FontWeight.w500,
-                          color: on
-                              ? EncoreColors.ink
-                              : EncoreColors.white(0.7),
-                        ),
-                      ),
+              children: [
+                if (onSort != null && sortInChips) ...[
+                  SortMenu(sort: sort, onSort: onSort, chip: true),
+                  Container(
+                    width: 1,
+                    height: 20,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
                     ),
+                    color: EncoreColors.white(0.12),
                   ),
-                );
-              },
+                ],
+                for (final c in sampleFilterChips) ...[
+                  _chip(c, onChip),
+                  const SizedBox(width: 8),
+                ],
+              ],
             ),
           ),
         ],
       ],
+    );
+  }
+
+  Widget _chip(String c, ValueChanged<String> onChip) {
+    final on = c == chip;
+    return Tap(
+      onTap: () => onChip(c),
+      radius: 18,
+      color: on ? Colors.white : EncoreColors.white(0.04),
+      border: Border.all(color: on ? Colors.white : EncoreColors.white(0.1)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Center(
+          child: Text(
+            c,
+            style: EncoreText.sans(
+              size: 12.5,
+              weight: FontWeight.w500,
+              color: on ? EncoreColors.ink : EncoreColors.white(0.7),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
   TextStyle get _hint =>
       EncoreText.sans(size: 12, color: EncoreColors.white(0.45));
-}
-
-class _SortMenu extends StatelessWidget {
-  const _SortMenu({required this.sort, required this.onSort});
-
-  final ScoreSort sort;
-  final ValueChanged<ScoreSort> onSort;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<ScoreSort>(
-      initialValue: sort,
-      onSelected: onSort,
-      color: EncoreColors.ink,
-      position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
-      ),
-      itemBuilder: (_) => [
-        for (final s in ScoreSort.values)
-          PopupMenuItem(
-            value: s,
-            child: Text(s.label, style: EncoreText.sans(size: 13)),
-          ),
-      ],
-      child: Container(
-        height: 40,
-        padding: const EdgeInsets.only(left: 14, right: 12),
-        decoration: BoxDecoration(
-          color: EncoreColors.white(0.07),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: EncoreColors.white(0.1)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(sort.label, style: EncoreText.sans(size: 13)),
-            const SizedBox(width: 12),
-            Fa(
-              FontAwesomeIcons.chevronDown,
-              size: 10,
-              color: EncoreColors.white(0.45),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LayoutToggle extends StatelessWidget {
-  const _LayoutToggle({
-    required this.layout,
-    required this.layouts,
-    required this.onLayout,
-  });
-
-  final ScoreLayout layout;
-  final List<ScoreLayout> layouts;
-  final ValueChanged<ScoreLayout> onLayout;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget button(ScoreLayout value, FaIconData icon) {
-      final on = layout == value;
-      return SizedBox(
-        width: 36,
-        height: 32,
-        child: Tap(
-          onTap: () => onLayout(value),
-          radius: 8,
-          color: on ? Colors.white : Colors.transparent,
-          child: Center(
-            child: Fa(
-              icon,
-              size: 13,
-              color: on ? EncoreColors.ink : EncoreColors.white(0.6),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EncoreColors.white(0.1)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final l in layouts)
-            button(l, switch (l) {
-              ScoreLayout.grid => FontAwesomeIcons.grip,
-              ScoreLayout.list => FontAwesomeIcons.list,
-              ScoreLayout.compact => FontAwesomeIcons.bars,
-            }),
-        ],
-      ),
-    );
-  }
 }
