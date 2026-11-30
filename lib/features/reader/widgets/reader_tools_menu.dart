@@ -120,7 +120,6 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             child: ToolHeroCard(
               icon: icon,
               label: label,
-              accent: i == 0,
               onTap: onTap!,
             ),
           ),
