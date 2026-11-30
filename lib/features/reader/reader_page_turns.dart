@@ -1,8 +1,8 @@
 part of 'reader_screen.dart';
 
 /// Page position and turning for [ReaderScreen]: the page pill, the
-/// first/last page toast and, in a setlist, turning past the end into the
-/// neighbouring piece (the first turn shows "Up next", the second opens it).
+/// first/last page toast and, in a setlist, turning past the end straight
+/// into the neighbouring piece.
 mixin _PageTurns on State<ReaderScreen> {
   int _page = 0;
 
@@ -12,10 +12,6 @@ mixin _PageTurns on State<ReaderScreen> {
   String? _toast;
   Timer? _pillTimer;
   Timer? _toastTimer;
-
-  /// Direction of a turn past the first/last page waiting for a second turn
-  /// to open the neighbouring setlist piece ("Up next" card shown).
-  int? _pastEnd;
 
   bool get _twoUp;
   bool get _controls;
@@ -46,43 +42,24 @@ mixin _PageTurns on State<ReaderScreen> {
   }
 
   void _turn(int dir, int count) {
-    // Turning back from "Up next" just closes it.
-    if (_pastEnd != null && _pastEnd != dir) {
-      return setState(() => _pastEnd = null);
-    }
     final step = _twoUp ? 2 : 1;
     final target = _page + dir * step;
     if (target < 0 || target >= count) return _turnPastEnd(dir);
     setState(() {
       _page = target;
       _direction = dir;
-      _pastEnd = null;
     });
     _flashPill();
   }
 
-  /// The piece before/after this one in the setlist, if any.
-  Score? _neighbour(int dir) {
-    final l = widget.setlist;
-    if (l == null) return null;
-    final i = setlistIndex(l, widget.score) + dir;
-    return i >= 0 && i < l.scoreIds.length ? l.scores[i] : null;
-  }
-
-  /// A turn past the first/last page: outside a setlist (or at its ends) a
-  /// toast; otherwise "Up next", then the neighbouring piece.
+  /// A turn past the first/last page: in a setlist it opens the previous /
+  /// next piece; outside one (or at the setlist's ends) it shows a toast.
   void _turnPastEnd(int dir) {
-    final next = _neighbour(dir);
-    if (next == null) {
-      setState(() => _pastEnd = null);
+    final l = widget.setlist;
+    final i = l == null ? -1 : setlistIndex(l, widget.score) + dir;
+    if (l == null || i < 0 || i >= l.scoreIds.length) {
       return _showToast(dir > 0 ? 'Last page' : 'First page');
     }
-    if (_pastEnd == dir) return _openNeighbour(dir);
-    setState(() => _pastEnd = dir);
-  }
-
-  void _openNeighbour(int dir) {
-    final next = _neighbour(dir);
-    if (next != null) replaceReader(context, next, setlist: widget.setlist);
+    replaceReader(context, l.scores[i], setlist: l);
   }
 }

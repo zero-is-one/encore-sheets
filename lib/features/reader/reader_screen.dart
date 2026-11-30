@@ -19,7 +19,6 @@ import 'widgets/reader_toast.dart';
 import 'widgets/reader_top_bar.dart';
 import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
-import 'widgets/up_next_card.dart';
 
 part 'reader_page_turns.dart';
 
@@ -159,10 +158,7 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                   enabled: !_annotating && !_display && !_settings && !_details,
                   onTurn: (dir) => _turn(dir, count),
                   onPastEnd: _turnPastEnd,
-                  onPageChanged: (p) => setState(() {
-                    _page = p;
-                    _pastEnd = null;
-                  }),
+                  onPageChanged: (p) => setState(() => _page = p),
                   onToggleControls: () => setState(() {
                     if (_pop != null) {
                       _pop = null;
@@ -247,17 +243,6 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
               bottom: 16 + safe.bottom,
               child: PagePill(label: '$label / $count', visible: _pill),
             ),
-            if ((_pastEnd, widget.setlist) case (final dir?, final l?))
-              Positioned.fill(
-                child: Center(
-                  child: UpNextCard(
-                    setlist: l,
-                    next: _neighbour(dir)!,
-                    forward: dir > 0,
-                    onOpen: () => _openNeighbour(dir),
-                  ),
-                ),
-              ),
             if (_toast != null)
               Positioned(
                 top: 70 + safe.top,
