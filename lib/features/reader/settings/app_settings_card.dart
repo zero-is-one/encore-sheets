@@ -3,12 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/reader_dialogs.dart';
 import 'settings_rows.dart';
+import 'settings_split_view.dart';
 
-/// App settings (Settings in the Tools menu): General, Navigation,
-/// Appearance, Metadata, Annotation and More. UI only for now: switches
-/// and pickers change on screen but nothing is applied or saved, except
-/// Gestures and Controls, which open the working reader settings
-/// ([onReaderSettings]).
+/// App settings (Settings in the Tools menu): a sidebar of categories
+/// (General, Page turning, Display, Library, Annotation, More) beside the
+/// chosen one's rows. UI only for now: switches and pickers change on
+/// screen but nothing is applied or saved, except Gestures and Controls,
+/// which open the working reader settings ([onReaderSettings]).
 class AppSettingsCard extends StatefulWidget {
   const AppSettingsCard({
     required this.onClose,
@@ -74,66 +75,76 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     return ReaderDialog(
       eyebrow: 'ENCORE SHEETS',
       title: 'Settings',
-      width: 460,
+      width: 640,
       onClose: widget.onClose,
       children: [
-        SettingsGroup(
-          title: 'GENERAL',
-          rows: [
-            _toggle(TablerIcons.lock, 'Auto-lock'),
-            _page(TablerIcons.search, 'Search'),
-            _page(TablerIcons.devices, 'Devices'),
-            _page(TablerIcons.plug_connected, 'MIDI'),
-          ],
-        ),
-        SettingsGroup(
-          title: 'NAVIGATION',
-          rows: [
-            _toggle(TablerIcons.binoculars, 'Up next'),
-            _page(TablerIcons.hand_finger, 'Gestures', onTap: reader),
-            _page(TablerIcons.command, 'Page turners and shortcuts'),
-            _choice(TablerIcons.files, 'Page transitions'),
-            _choice(TablerIcons.list_details, 'Flip between scores'),
-            _choice(TablerIcons.columns_2, 'Page advance'),
-          ],
-        ),
-        SettingsGroup(
-          title: 'APPEARANCE',
-          rows: [
-            _toggle(TablerIcons.app_window, 'Show status bar'),
-            _page(TablerIcons.device_desktop, 'Controls', onTap: reader),
-            _page(TablerIcons.palette, 'Theme'),
-          ],
-        ),
-        SettingsGroup(
-          title: 'METADATA',
-          rows: [
-            _toggle(TablerIcons.device_speaker, 'Use external audio'),
-            _page(TablerIcons.sort_ascending, 'Sorting'),
-            _page(TablerIcons.file_text, 'PDF annotations', value: 'On'),
-          ],
-        ),
-        SettingsGroup(
-          title: 'ANNOTATION',
-          rows: [
-            _toggle(TablerIcons.zoom, 'Exit two-up mode'),
-            _page(TablerIcons.ballpen, 'Stylus'),
-            _page(TablerIcons.tools, 'Annotation tools'),
-            _choice(TablerIcons.signature, 'Variable width'),
-          ],
-        ),
-        SettingsGroup(
-          title: 'MORE',
-          rows: [
-            _page(TablerIcons.accessible, 'Accessibility'),
-            _page(TablerIcons.square, 'App icon'),
-            _page(TablerIcons.adjustments_cog, 'Advanced options'),
-            _page(TablerIcons.shield_lock, 'Restrictions', value: 'Off'),
-            SettingsRow(
-              icon: TablerIcons.circle_x,
-              label: 'Reset',
-              action: 'Reset…',
-              onTap: () {},
+        SettingsSplitView(
+          sections: [
+            (
+              icon: TablerIcons.adjustments,
+              title: 'General',
+              rows: [
+                _toggle(TablerIcons.lock, 'Auto-lock'),
+                _page(TablerIcons.search, 'Search'),
+                _page(TablerIcons.devices, 'Devices'),
+                _page(TablerIcons.plug_connected, 'MIDI'),
+              ],
+            ),
+            (
+              icon: TablerIcons.arrows_left_right,
+              title: 'Page turning',
+              rows: [
+                _toggle(TablerIcons.binoculars, 'Up next'),
+                _page(TablerIcons.hand_finger, 'Gestures', onTap: reader),
+                _page(TablerIcons.command, 'Page turners and shortcuts'),
+                _choice(TablerIcons.files, 'Page transitions'),
+                _choice(TablerIcons.list_details, 'Flip between scores'),
+                _choice(TablerIcons.columns_2, 'Page advance'),
+              ],
+            ),
+            (
+              icon: TablerIcons.palette,
+              title: 'Display',
+              rows: [
+                _toggle(TablerIcons.app_window, 'Show status bar'),
+                _page(TablerIcons.device_desktop, 'Controls', onTap: reader),
+                _page(TablerIcons.palette, 'Theme'),
+              ],
+            ),
+            (
+              icon: TablerIcons.tags,
+              title: 'Library',
+              rows: [
+                _toggle(TablerIcons.device_speaker, 'Use external audio'),
+                _page(TablerIcons.sort_ascending, 'Sorting'),
+                _page(TablerIcons.file_text, 'PDF annotations', value: 'On'),
+              ],
+            ),
+            (
+              icon: TablerIcons.brush,
+              title: 'Annotation',
+              rows: [
+                _toggle(TablerIcons.zoom, 'Exit two-up mode'),
+                _page(TablerIcons.ballpen, 'Stylus'),
+                _page(TablerIcons.tools, 'Annotation tools'),
+                _choice(TablerIcons.signature, 'Variable width'),
+              ],
+            ),
+            (
+              icon: TablerIcons.dots,
+              title: 'More',
+              rows: [
+                _page(TablerIcons.accessible, 'Accessibility'),
+                _page(TablerIcons.square, 'App icon'),
+                _page(TablerIcons.adjustments_cog, 'Advanced options'),
+                _page(TablerIcons.shield_lock, 'Restrictions', value: 'Off'),
+                SettingsRow(
+                  icon: TablerIcons.circle_x,
+                  label: 'Reset',
+                  action: 'Reset…',
+                  onTap: () {},
+                ),
+              ],
             ),
           ],
         ),
