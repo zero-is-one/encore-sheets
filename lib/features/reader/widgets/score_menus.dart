@@ -6,7 +6,8 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Dropdown under the Import button.
+/// Dropdown beside the Scores popover's Import button: every way to add
+/// scores (none of them are built yet).
 class ImportMenu extends StatelessWidget {
   const ImportMenu({required this.onPick, super.key});
 
@@ -21,6 +22,8 @@ class ImportMenu extends StatelessWidget {
       'Browse classical editions',
     ),
     (TablerIcons.cloud_download, 'Cloud storage', 'Drive, Dropbox, iCloud'),
+    (TablerIcons.building_store, 'Store', 'Buy and download editions'),
+    (TablerIcons.file_text, 'Templates', 'Blank staff paper, tab and more'),
   ];
 
   @override

@@ -7,8 +7,9 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style: tools for
-/// this score, ways to add scores and app-wide items, with the sync status
-/// and Settings at the bottom. It slides in from the right edge.
+/// this score and app-wide items, with the sync status and Settings at the
+/// bottom (adding scores lives in the Scores popover's Import menu). It
+/// slides in from the right edge.
 class ReaderToolsMenu extends StatelessWidget {
   const ReaderToolsMenu({
     required this.onClose,
@@ -39,15 +40,6 @@ class ReaderToolsMenu extends StatelessWidget {
           (TablerIcons.stack_2, 'Rearrange', null),
           (TablerIcons.crop, 'Crop', null),
           (TablerIcons.share, 'Share', null),
-        ],
-      ),
-      (
-        'ADD SCORES',
-        [
-          (TablerIcons.building_store, 'Store', null),
-          (TablerIcons.cloud, 'Services', null),
-          (TablerIcons.camera, 'Scan', null),
-          (TablerIcons.file_text, 'Templates', null),
         ],
       ),
       (
