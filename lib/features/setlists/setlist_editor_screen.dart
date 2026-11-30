@@ -19,7 +19,7 @@ export 'setlist_editor_model.dart'
 /// header, total time and Play in the footer.
 ///
 /// Rows reorder by their grips; with a row selected, Alt+↑/↓ moves it and
-/// Delete removes it. Prototype on sample data: nothing is saved.
+/// Delete removes it. Leaving it (Back, Play or Share) saves it.
 class SetlistEditorScreen extends StatefulWidget {
   const SetlistEditorScreen({this.setlist, super.key});
 
@@ -55,10 +55,22 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
     super.dispose();
   }
 
+  /// Saves the setlist to the library (unless it's a new one left blank).
+  Setlist _save() {
+    final l = _model.toSetlist();
+    if (_model.isBlank) return l;
+    // A new setlist gets its id on the first save; later saves keep it.
+    return _saved = Library.shared.saveSetlist(
+      l.copyWith(id: _saved?.id ?? l.id),
+    );
+  }
+
+  Setlist? _saved;
+
   void _close(SetlistEditorAction action) => Navigator.of(context).pop(
     SetlistEditorResult(
       action: action,
-      setlist: _model.toSetlist(),
+      setlist: _save(),
       perform: action == SetlistEditorAction.play && _model.perform,
     ),
   );
@@ -94,6 +106,16 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return PopScope(
+      // Back (the button or the system gesture) saves on the way out.
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop && result == null) _save();
+      },
+      child: _scaffold(),
+    );
+  }
+
+  Widget _scaffold() {
     return Scaffold(
       backgroundColor: EncoreColors.night,
       body: SafeArea(

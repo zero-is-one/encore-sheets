@@ -4,6 +4,10 @@ part of 'reader_screen.dart';
 /// first/last page toast and, in a setlist, turning past the end straight
 /// into the neighbouring piece.
 mixin _PageTurns on State<ReaderScreen> {
+  /// The open score as the library has it now (its details may have been
+  /// edited since it opened).
+  Score get _score => Library.shared.tryById(widget.score.id) ?? widget.score;
+
   int _page = 0;
 
   /// Direction of the last turn (for the page animation).
@@ -59,8 +63,21 @@ mixin _PageTurns on State<ReaderScreen> {
     _pillTimer = Timer(shown, () => setState(() => _pill = false));
   }
 
+  /// The next setlist piece, while the last page is showing and Up next
+  /// is on.
+  Score? _upNext(int count) {
+    final l = widget.setlist;
+    if (l == null || !GeneralSettings.shared.upNext) return null;
+    if (_page + (_twoUp ? 2 : 1) < count) return null;
+    final i = setlistIndex(l, widget.score) + 1;
+    return i > 0 && i < l.scoreIds.length ? l.scores.elementAtOrNull(i) : null;
+  }
+
   void _turn(int dir, int count) {
-    final step = _twoUp ? 2 : 1;
+    // Page advance: two-up turns a whole spread unless set to single pages.
+    final step = _twoUp && GeneralSettings.shared.advance != PageAdvance.single
+        ? 2
+        : 1;
     final target = _page + dir * step;
     if (target < 0 || target >= count) return _turnPastEnd(dir);
     setState(() {
@@ -74,11 +91,21 @@ mixin _PageTurns on State<ReaderScreen> {
   /// A turn past the first/last page: in a setlist it opens the previous /
   /// next piece; outside one (or at the setlist's ends) it shows a toast.
   void _turnPastEnd(int dir) {
+    final edge = dir > 0 ? 'Last page' : 'First page';
+    final flip = GeneralSettings.shared.flip;
+    if (flip == FlipScores.off) return _showToast(edge);
     final l = widget.setlist;
-    final i = l == null ? -1 : setlistIndex(l, widget.score) + dir;
-    if (l == null || i < 0 || i >= l.scoreIds.length) {
-      return _showToast(dir > 0 ? 'Last page' : 'First page');
+    if (l == null) {
+      // Flip through the library, A–Z by title.
+      if (flip != FlipScores.library) return _showToast(edge);
+      final all = [...Library.shared.scores]
+        ..sort((a, b) => a.title.compareTo(b.title));
+      final i = all.indexWhere((s) => s.id == widget.score.id) + dir;
+      if (i < 0 || i >= all.length) return _showToast(edge);
+      return replaceReader(context, all[i], continuing: true);
     }
+    final i = setlistIndex(l, widget.score) + dir;
+    if (i < 0 || i >= l.scoreIds.length) return _showToast(edge);
     replaceReader(
       context,
       l.scores[i],

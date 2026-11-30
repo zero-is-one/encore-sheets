@@ -5,7 +5,17 @@ part of 'reader_screen.dart';
 /// Tools menu. With "Remember for this score" they come back next time.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   late final DisplayOptions _opts =
-      DisplayOptions.remembered[widget.score.id]?.copy() ?? DisplayOptions();
+      DisplayOptions.remembered[widget.score.id]?.copy() ?? _defaultDisplay();
+
+  /// A score with nothing remembered: Page advance › Half page reads it in
+  /// half-page turns.
+  static DisplayOptions _defaultDisplay() {
+    final d = DisplayOptions();
+    if (GeneralSettings.shared.advance == PageAdvance.half) {
+      d.view = ViewMode.halfPage;
+    }
+    return d;
+  }
 
   /// The display options card is open.
   bool _display = false;
@@ -24,14 +34,17 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
               _opts.fit == FitMode.width ||
               (_opts.fit == FitMode.best && _landscape));
 
-  void _changedDisplay() => setState(() {
-    if (_twoUp) _page -= _page % 2;
-    if (_opts.remember) {
-      DisplayOptions.remembered[widget.score.id] = _opts.copy();
-    } else {
-      DisplayOptions.remembered.remove(widget.score.id);
-    }
-  });
+  void _changedDisplay() {
+    setState(() {
+      if (_twoUp) _page -= _page % 2;
+      if (_opts.remember) {
+        DisplayOptions.remembered[widget.score.id] = _opts.copy();
+      } else {
+        DisplayOptions.remembered.remove(widget.score.id);
+      }
+    });
+    PrefsStore.save();
+  }
 
   Widget _displayCard() => Positioned.fill(
     child: DisplayOptionsCard(

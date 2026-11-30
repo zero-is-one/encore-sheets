@@ -41,6 +41,20 @@ class SetlistsPopover extends StatefulWidget {
 }
 
 class _SetlistsPopoverState extends State<SetlistsPopover> {
+  @override
+  void initState() {
+    super.initState();
+    Library.shared.addListener(_libraryChanged);
+  }
+
+  void _libraryChanged() => setState(() {});
+
+  @override
+  void dispose() {
+    Library.shared.removeListener(_libraryChanged);
+    super.dispose();
+  }
+
   ListLayout _layout = ListLayout.list;
   String _query = '';
 
@@ -64,7 +78,8 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
       widget.onDismiss();
       return;
     }
-    replaceReader(context, scores[l.active ? l.position - 1 : 0], setlist: l);
+    final at = l.active ? (l.position - 1).clamp(0, scores.length - 1) : 0;
+    replaceReader(context, scores[at], setlist: l);
   }
 
   @override
@@ -132,6 +147,14 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
           onShare: () {
             close();
             widget.onShare?.call(menu.setlist);
+          },
+          onDuplicate: () {
+            close();
+            Library.shared.duplicateSetlist(menu.setlist);
+          },
+          onDelete: () {
+            close();
+            Library.shared.deleteSetlist(menu.setlist.id);
           },
         ),
       ),

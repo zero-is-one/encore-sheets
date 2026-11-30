@@ -55,7 +55,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     if (_details)
       Positioned.fill(
         child: ScoreDetailsCard(
-          score: widget.score,
+          score: _score,
           page: _page,
           pageCount: pageCount,
           onClose: () => setState(() => _details = false),
@@ -79,7 +79,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     void close() => setState(() => _toolCard = null);
     return switch (card) {
       ToolCard.shareScore => ShareCard.score(
-        score: widget.score,
+        score: _score,
         onClose: close,
         onToast: _showToast,
       ),
@@ -93,7 +93,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
       ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
       ToolCard.zones => ReflowZonesCard(
-        score: widget.score,
+        score: _score,
         marks: _marks,
         page: _page,
         onClose: close,

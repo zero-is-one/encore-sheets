@@ -6,7 +6,8 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Setlists pane: every setlist, checked when it contains the score.
+/// Setlists pane: every setlist, checked when it contains the score; tap
+/// one to add the score to it (at the end) or take it out.
 class DetailsSetlists extends StatelessWidget {
   const DetailsSetlists({required this.score, super.key});
 
@@ -14,10 +15,27 @@ class DetailsSetlists extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Library.shared,
+      builder: (context, _) => _rows(),
+    );
+  }
+
+  Widget _rows() {
+    final library = Library.shared;
     return Column(
       children: [
-        for (final l in Library.shared.setlists)
+        if (library.setlists.isEmpty)
+          const DetailsEmpty(
+            icon: TablerIcons.playlist,
+            title: 'No setlists yet',
+            body: 'Make one from the Setlists button in the toolbar.',
+          ),
+        for (final l in library.setlists)
           _CheckRow(
+            onTap: () => l.scoreIds.contains(score.id)
+                ? library.removeFromSetlist(l.id, score.id)
+                : library.addToSetlist(l.id, [score.id]),
             icon: TablerIcons.playlist,
             title: l.name,
             subtitle: l.scoreIds.contains(score.id)
@@ -73,6 +91,7 @@ class DetailsEmpty extends StatelessWidget {
 
 class _CheckRow extends StatelessWidget {
   const _CheckRow({
+    required this.onTap,
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -83,9 +102,14 @@ class _CheckRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool checked;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    return Tap(onTap: onTap, child: _row());
+  }
+
+  Widget _row() {
     return Container(
       height: 56,
       decoration: BoxDecoration(

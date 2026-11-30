@@ -5,6 +5,7 @@ import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
 import 'features/library/empty_library_screen.dart';
 import 'features/reader/reader_screen.dart';
+import 'features/reader/settings/general_settings.dart';
 
 class EncoreApp extends StatefulWidget {
   const EncoreApp({super.key});
@@ -35,6 +36,23 @@ class _EncoreAppState extends State<EncoreApp> {
       debugShowCheckedModeBanner: false,
       theme: buildEncoreTheme(),
       home: homeScreen(),
+      // Settings › Accessibility › Larger text scales the whole interface.
+      builder: (context, child) => ListenableBuilder(
+        listenable: GeneralSettings.shared,
+        builder: (context, _) {
+          final media = MediaQuery.of(context);
+          return GeneralSettings.shared.largeText
+              ? MediaQuery(
+                  data: media.copyWith(
+                    textScaler: TextScaler.linear(
+                      media.textScaler.scale(1) * 1.15,
+                    ),
+                  ),
+                  child: child!,
+                )
+              : child!;
+        },
+      ),
     );
   }
 }

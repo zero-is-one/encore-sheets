@@ -25,7 +25,7 @@ extension _Chrome on _ReaderScreenState {
         from: const Offset(0, -1),
         top: 0,
         child: ReaderTopBar(
-          score: widget.score,
+          score: _score,
           setlist: widget.setlist,
           openPop: _pop,
           onPop: _togglePop,
@@ -125,12 +125,14 @@ extension _Chrome on _ReaderScreenState {
                       lead:
                           '${setlistIndex(widget.setlist!, widget.score) + 1}'
                           ' of ${widget.setlist!.scoreIds.length}',
-                      title: widget.score.title,
+                      title: _score.title,
                     ),
               page: _prefs.pagePill ? '$label / $count' : null,
               showPiece: _piecePill,
               showPage: _pill,
             ),
+            if (_upNext(count) case final next?)
+              PagePill(lead: 'Up next', label: next.title, visible: true),
           ],
         ),
       ),
@@ -248,7 +250,7 @@ extension _Chrome on _ReaderScreenState {
       pop: _pop!,
       top: 62 + safeTop,
       at: (
-        score: widget.score,
+        score: _score,
         setlist: widget.setlist,
         document: document,
         page: _page,

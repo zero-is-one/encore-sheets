@@ -90,20 +90,7 @@ extension _Layouts on ScoreViewState {
           if (!_zoomed) _onSwipe(_drag);
           _drag = Offset.zero;
         },
-        child: TweenAnimationBuilder<double>(
-          key: ValueKey('${widget.page}-${widget.twoUp}'),
-          tween: Tween(begin: 0, end: 1),
-          duration: const Duration(milliseconds: 240),
-          curve: const Cubic(0.2, 0.8, 0.2, 1),
-          builder: (context, t, child) => Opacity(
-            opacity: 0.35 + 0.65 * t,
-            child: Transform.translate(
-              offset: Offset(widget.direction * 28 * (1 - t), 0),
-              child: child,
-            ),
-          ),
-          child: content,
-        ),
+        child: _turnAnimation(content),
       ),
     );
   }
@@ -172,6 +159,42 @@ extension _Reflow on ScoreViewState {
           ),
         );
       },
+    );
+  }
+}
+
+/// How a page turn animates (Settings › Page transitions; Reduce motion
+/// turns it off).
+extension _Transitions on ScoreViewState {
+  Widget _turnAnimation(Widget content) {
+    final g = GeneralSettings.shared;
+    final kind = g.reduceMotion ? PageTransition.off : g.transition;
+    if (kind == PageTransition.off) return content;
+    final dir = widget.direction;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('${widget.page}-${widget.twoUp}'),
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: kind == PageTransition.curl ? 380 : 240),
+      curve: const Cubic(0.2, 0.8, 0.2, 1),
+      builder: (context, t, child) => switch (kind) {
+        PageTransition.fade => Opacity(opacity: t, child: child),
+        // A page swinging in from its spine, like turning a leaf.
+        PageTransition.curl => Transform(
+          alignment: dir >= 0 ? Alignment.centerLeft : Alignment.centerRight,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.0012)
+            ..rotateY((dir >= 0 ? -1 : 1) * (1 - t) * 1.2),
+          child: Opacity(opacity: 0.4 + 0.6 * t, child: child),
+        ),
+        _ => Opacity(
+          opacity: 0.35 + 0.65 * t,
+          child: Transform.translate(
+            offset: Offset(dir * 28 * (1 - t), 0),
+            child: child,
+          ),
+        ),
+      },
+      child: content,
     );
   }
 }

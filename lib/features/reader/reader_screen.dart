@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
@@ -38,6 +39,7 @@ import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
+import 'settings/general_settings.dart';
 import 'settings/prefs_store.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
@@ -119,7 +121,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (widget.perform) _opts.performing = true;
     // Back where you left it, unless turning into it from a setlist.
     if (!widget.continuing) _page = ReaderMemory.lastPage[widget.score.id] ?? 0;
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    _applySystemSettings();
+    GeneralSettings.shared.addListener(_settingsChanged);
+    Library.shared.addListener(_libraryChanged);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -146,6 +150,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   void dispose() {
     ReaderMemory.lastPage[widget.score.id] = _page;
     PrefsStore.save();
+    GeneralSettings.shared.removeListener(_settingsChanged);
+    Library.shared.removeListener(_libraryChanged);
+    unawaited(WakelockPlus.disable().catchError((Object _) {}));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
     _practice.dispose();
@@ -155,11 +162,43 @@ class _ReaderScreenState extends State<ReaderScreen>
     super.dispose();
   }
 
+  /// Auto-lock off keeps the screen awake while reading; Show status bar
+  /// keeps the system status bar over the reader.
+  void _applySystemSettings() {
+    final g = GeneralSettings.shared;
+    unawaited(
+      (g.autoLock ? WakelockPlus.disable() : WakelockPlus.enable()).catchError(
+        (Object _) {},
+      ),
+    );
+    unawaited(
+      g.statusBar
+          ? SystemChrome.setEnabledSystemUIMode(
+              SystemUiMode.manual,
+              overlays: [SystemUiOverlay.top],
+            )
+          : SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
+    );
+  }
+
+  void _libraryChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _settingsChanged() {
+    _applySystemSettings();
+    if (mounted) setState(() {});
+  }
+
   @override
   bool get _landscape =>
       MediaQuery.orientationOf(context) == Orientation.landscape;
   @override
-  bool get _twoUp => _opts.twoUp && _landscape;
+  bool get _twoUp =>
+      _opts.twoUp &&
+      _landscape &&
+      // Settings › Exit two-up mode: mark up one page at a time, larger.
+      !(_annotating && GeneralSettings.shared.exitTwoUpToAnnotate);
 
   @override
   void _editZones() => setState(() {

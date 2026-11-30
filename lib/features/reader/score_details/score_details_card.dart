@@ -148,6 +148,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           padding: const EdgeInsets.fromLTRB(28, 20, 24, 24),
           child: switch (_section) {
             DetailsSection.properties => DetailsProperties(
+              key: ValueKey(widget.score.id),
               score: widget.score,
               page: widget.page,
               pageCount: widget.pageCount,

@@ -7,12 +7,14 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// A setlist row's ⋯ menu in the Setlists popover: edit it in the setlist
-/// editor, or share it.
+/// editor, share, duplicate or delete it.
 class SetlistRowMenu extends StatelessWidget {
   const SetlistRowMenu({
     required this.setlist,
     required this.onEdit,
     required this.onShare,
+    required this.onDuplicate,
+    required this.onDelete,
     super.key,
   });
 
@@ -21,6 +23,10 @@ class SetlistRowMenu extends StatelessWidget {
   final Setlist setlist;
   final VoidCallback onEdit;
   final VoidCallback onShare;
+  final VoidCallback onDuplicate;
+
+  /// Deletes the setlist (the menu asks first).
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -58,8 +64,50 @@ class SetlistRowMenu extends StatelessWidget {
           ),
           item(TablerIcons.pencil, 'Edit setlist', onEdit),
           item(TablerIcons.share, 'Share…', onShare),
+          item(TablerIcons.copy, 'Duplicate', onDuplicate),
+          _DeleteItem(onDelete: onDelete),
         ],
       ),
     );
   }
+}
+
+/// "Delete setlist", which turns into "Tap again to delete" first.
+class _DeleteItem extends StatefulWidget {
+  const _DeleteItem({required this.onDelete});
+
+  final VoidCallback onDelete;
+
+  @override
+  State<_DeleteItem> createState() => _DeleteItemState();
+}
+
+class _DeleteItemState extends State<_DeleteItem> {
+  bool _armed = false;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    child: Tap(
+      onTap: _armed ? widget.onDelete : () => setState(() => _armed = true),
+      radius: 10,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          spacing: 12,
+          children: [
+            const AppIcon(
+              TablerIcons.trash,
+              size: 15,
+              color: EncoreColors.rose,
+            ),
+            Text(
+              _armed ? 'Tap again to delete' : 'Delete setlist',
+              style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

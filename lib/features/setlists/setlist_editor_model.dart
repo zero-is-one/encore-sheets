@@ -43,25 +43,45 @@ int scoreSeconds(Score score) => ((score.pages * 0.9 + 0.6) * 60).round();
 String formatDuration(int seconds) =>
     '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 
-/// Mutable working copy of a setlist in the editor. Nothing is saved: the
-/// screen turns it back into a [Setlist] with [toSetlist].
+/// Mutable working copy of a setlist in the editor. The screen saves it to
+/// the library when it closes ([toSetlist]).
 class SetlistEditorModel extends ChangeNotifier {
   SetlistEditorModel({Setlist? setlist})
     : id = setlist?.id ?? 'new',
       name = setlist?.name ?? 'Untitled setlist',
-      label = setlist?.meta ?? '' {
-    for (final scoreId in setlist?.scoreIds ?? const <int>[]) {
-      entries.add(SetlistEntry.score(_nextKey++, scoreId));
+      label = setlist?.meta ?? '',
+      folder = setlist?.folder ?? '',
+      notes = setlist?.notes ?? '',
+      perform = setlist?.perform ?? false,
+      playOrder =
+          PlayOrder.values.asNameMap()[setlist?.playOrder] ?? PlayOrder.manual {
+    final ids = [...?setlist?.scoreIds];
+    final slots = {
+      for (final p in setlist?.placeholders ?? const <SetlistPlaceholder>[])
+        p.index: p.note,
+    };
+    final total = ids.length + slots.length;
+    for (var i = 0; i < total; i++) {
+      if (slots.containsKey(i)) {
+        entries.add(SetlistEntry.placeholder(_nextKey++, note: slots[i]!));
+      } else if (ids.isNotEmpty) {
+        entries.add(SetlistEntry.score(_nextKey++, ids.removeAt(0)));
+      }
     }
   }
 
   final String id;
   String name;
   String label;
-  String folder = '';
-  String notes = '';
-  PlayOrder playOrder = PlayOrder.manual;
-  bool perform = false;
+  String folder;
+  String notes;
+  PlayOrder playOrder;
+  bool perform;
+
+  /// Nothing has been added and the name is untouched (a new setlist left
+  /// as it was isn't saved).
+  bool get isBlank =>
+      id == 'new' && entries.isEmpty && name == 'Untitled setlist';
 
   final entries = <SetlistEntry>[];
 
@@ -159,12 +179,21 @@ class SetlistEditorModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The edited setlist: its scores in order, placeholders left out.
+  /// The edited setlist: its scores in order, with the placeholders' places
+  /// and notes kept beside them.
   Setlist toSetlist() => Setlist(
     id: id,
     name: name.trim().isEmpty ? 'Untitled setlist' : name.trim(),
     meta: label.trim().isEmpty ? 'Setlist' : label.trim(),
     scoreIds: [for (final e in entries) ?e.scoreId],
+    folder: folder.trim(),
+    notes: notes.trim(),
+    perform: perform,
+    playOrder: playOrder.name,
+    placeholders: [
+      for (final (i, e) in entries.indexed)
+        if (e.isPlaceholder) (index: i, note: e.note),
+    ],
   );
 }
 

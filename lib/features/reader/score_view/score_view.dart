@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../marks/pasted_music_layer.dart';
 import '../reader_models.dart';
+import '../settings/general_settings.dart';
 import 'hold_ring.dart';
 import 'score_page.dart';
 import 'tap_burst.dart';

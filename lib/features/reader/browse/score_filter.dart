@@ -1,4 +1,5 @@
 import '../../../core/sample_data/sample_library.dart';
+import '../settings/general_settings.dart';
 import 'browse_models.dart';
 import 'score_sections.dart';
 
@@ -17,17 +18,7 @@ List<Score> filterScores({
   }
   final q = query.toLowerCase();
   if (q.isNotEmpty) {
-    list = list
-        .where(
-          (s) => [
-            s.title,
-            s.subtitle,
-            s.composer,
-            s.era,
-            ...s.tags,
-          ].join(' ').toLowerCase().contains(q),
-        )
-        .toList();
+    list = list.where((s) => searchText(s).contains(q)).toList();
   }
   switch (sort) {
     case ScoreSort.title:
@@ -47,4 +38,18 @@ List<Score> filterScores({
       break;
   }
   return list;
+}
+
+/// What the search matches in [s], lower-cased: the fields chosen in
+/// Settings › Search.
+String searchText(Score s) {
+  final f = GeneralSettings.shared.searchIn;
+  return [
+    if (f.contains(SearchField.title)) s.title,
+    if (f.contains(SearchField.reference)) s.subtitle,
+    if (f.contains(SearchField.composer)) s.composer,
+    if (f.contains(SearchField.genre)) s.era,
+    if (f.contains(SearchField.tags)) ...s.tags,
+    if (f.contains(SearchField.labels)) ...s.labels,
+  ].join(' ').toLowerCase();
 }
