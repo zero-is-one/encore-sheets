@@ -32,6 +32,7 @@ Map<String, Object?> inkToJson(Map<int, List<InkItem>> pages) => {
             'p': _flat(i.points),
             if (i.pressures.isNotEmpty)
               'f': [for (final f in i.pressures) _r(f)],
+            if (i.tilts.isNotEmpty) 'a': [for (final a in i.tilts) _r(a)],
             if (i.text.isNotEmpty) 't': i.text,
           },
       ],
@@ -54,6 +55,11 @@ void inkFromJson(Map<int, List<InkItem>> pages, Map<String, Object?> j) {
           pressures: [
             for (final f in ((m['f'] as List?) ?? const []).cast<num>())
               f.toDouble(),
+          ],
+          // Tilt ('a') was added later: optional, and older readers skip it.
+          tilts: [
+            for (final a in ((m['a'] as List?) ?? const []).cast<num>())
+              a.toDouble(),
           ],
           text: m['t'] as String? ?? '',
         ),
