@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
+import '../practice/practice_popover.dart';
+import '../practice/practice_tools.dart';
 import '../reader_models.dart';
-import 'audio_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
 import 'score_dropdown.dart';
@@ -15,6 +16,7 @@ List<Widget> readerPopoverLayer({
   required ReaderPop pop,
   required Score score,
   required Setlist? setlist,
+  required PracticeTools practice,
   required double top,
   required VoidCallback onDismiss,
   required VoidCallback onInfo,
@@ -56,10 +58,10 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: BookmarksPopover(onGoTo: onGoTo),
     ),
-    ReaderPop.audio => Positioned(
+    ReaderPop.practice => Positioned(
       right: 54,
       top: top,
-      child: const AudioPopover(),
+      child: PracticePopover(tools: practice),
     ),
     // Full-height side menu over the top bar.
     ReaderPop.tools => Positioned(

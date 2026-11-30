@@ -109,9 +109,9 @@ class ReaderTopBar extends StatelessWidget {
                             onTap: () => onPop(ReaderPop.bookmarks),
                           ),
                           _ToolButton(
-                            icon: TablerIcons.wave_square,
-                            active: openPop == ReaderPop.audio,
-                            onTap: () => onPop(ReaderPop.audio),
+                            icon: TablerIcons.metronome,
+                            active: openPop == ReaderPop.practice,
+                            onTap: () => onPop(ReaderPop.practice),
                           ),
                           _ToolButton(
                             icon: TablerIcons.dots,

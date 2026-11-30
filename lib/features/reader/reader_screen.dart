@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import 'open_reader.dart';
+import 'practice/practice_tools.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
@@ -51,6 +52,10 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
 
   /// Score details popup (from the info button in the title dropdowns).
   bool _details = false;
+
+  /// Metronome, tuner, recorder and piano: kept here so they run on while
+  /// the practice popover is closed.
+  final _practice = PracticeTools();
   ReaderPop? _pop;
   Timer? _autoHide;
 
@@ -74,6 +79,7 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
+    _practice.dispose();
     _disposeTurns();
     super.dispose();
   }
@@ -206,6 +212,7 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                 pop: _pop!,
                 score: widget.score,
                 setlist: widget.setlist,
+                practice: _practice,
                 top: 62 + safe.top,
                 onDismiss: () => setState(() => _pop = null),
                 onInfo: () => setState(() {
