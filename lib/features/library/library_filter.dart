@@ -61,12 +61,3 @@ const libraryViewTitles = {
   LibraryViewKind.favorites: 'Favorites',
   LibraryViewKind.annotated: 'Annotated',
 };
-
-/// Subtitle under the library heading: search, setlist or library summary.
-String librarySubtitle({required String query, required Setlist? setlist}) =>
-    query.isNotEmpty
-    ? 'Results for “$query”'
-    : setlist != null
-    ? '${setlist.scoreIds.length} scores · ${setlist.minutes} min · ${setlist.meta}'
-          '${setlist.active ? ' · playing ${setlist.position} of ${setlist.scoreIds.length}' : ''}'
-    : '${sampleScores.length} scores · ${sampleSetlists.length} setlists · 11 composers';

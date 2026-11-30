@@ -6,9 +6,9 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../library/widgets/sidebar_parts.dart';
 
-/// Side menu from the toolbar's "…" button, styled like the library
-/// sidebar: tools for this score, ways to add scores, and app-wide items.
-/// It slides in from the right edge.
+/// Side menu from the toolbar's "…" button, in the sidebar style: tools for
+/// this score, ways to add scores and app-wide items, with the sync status
+/// and Settings at the bottom. It slides in from the right edge.
 class ReaderToolsMenu extends StatelessWidget {
   const ReaderToolsMenu({
     required this.onClose,
@@ -60,7 +60,6 @@ class ReaderToolsMenu extends StatelessWidget {
           (FontAwesomeIcons.arrowsRotate, 'Sync', null),
           (FontAwesomeIcons.clockRotateLeft, 'Backup', null),
           (FontAwesomeIcons.circleQuestion, 'Support', null),
-          (FontAwesomeIcons.gear, 'Settings', onSettings),
         ],
       ),
     ];
@@ -102,6 +101,8 @@ class ReaderToolsMenu extends StatelessWidget {
                   ],
                 ),
               ),
+              // Sync and storage status, then Settings, pinned at the bottom.
+              SidebarFooter(onSettings: onSettings),
             ],
           ),
         ),
@@ -109,7 +110,7 @@ class ReaderToolsMenu extends StatelessWidget {
     );
   }
 
-  /// "Tools" title and close button, the height of the library's brand row.
+  /// "Tools" title and close button, 72 high like the sidebar's brand row.
   Widget _header() => Container(
     height: 72,
     padding: const EdgeInsets.only(left: 24, right: 12),

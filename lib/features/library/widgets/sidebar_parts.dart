@@ -5,67 +5,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// App mark and name at the top of the sidebar.
-class SidebarBrand extends StatelessWidget {
-  const SidebarBrand({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 72,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: EncoreColors.amber,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x59F5B841),
-                  blurRadius: 18,
-                  offset: Offset(0, 6),
-                ),
-              ],
-            ),
-            child: const Center(
-              child: Fa(
-                FontAwesomeIcons.music,
-                size: 15,
-                color: EncoreColors.ink,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Encore Sheets',
-                style: EncoreText.serif(size: 18, height: 1),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Your music library',
-                style: EncoreText.sans(
-                  size: 10.5,
-                  color: EncoreColors.white(0.45),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Small caps section heading, with an optional add button.
 class SidebarSectionLabel extends StatelessWidget {
   const SidebarSectionLabel(this.text, {this.onAdd, super.key});
@@ -177,9 +116,12 @@ class SidebarNavItem extends StatelessWidget {
   }
 }
 
-/// Sync and storage status above the Settings item.
+/// Sync and storage status above the Settings item (bottom of the reader's
+/// Tools menu).
 class SidebarFooter extends StatelessWidget {
-  const SidebarFooter({super.key});
+  const SidebarFooter({required this.onSettings, super.key});
+
+  final VoidCallback onSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +184,7 @@ class SidebarFooter extends StatelessWidget {
             icon: FontAwesomeIcons.gear,
             label: 'Settings',
             count: '',
-            onTap: () {},
+            onTap: onSettings,
           ),
         ],
       ),
