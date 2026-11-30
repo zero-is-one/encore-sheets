@@ -146,6 +146,19 @@ class ScoreMarks extends ChangeNotifier {
   final List<PastedMusic> pastes = [];
   final List<({int page, Rect rect})> cuts = [];
 
+  /// Reflow: the systems found on each page (page fractions, top to
+  /// bottom). Sample zones stand in for detection until the PDF package
+  /// is chosen; [zonesOf] fills them in on first use.
+  final Map<int, List<Rect>> zones = {};
+
+  List<Rect> zonesOf(int page) => zones.putIfAbsent(
+    page,
+    () => [
+      for (var i = 0; i < 5; i++)
+        Rect.fromLTWH(0.05, 0.13 + i * 0.165, 0.9, 0.15),
+    ],
+  );
+
   /// Half-page split of each page, as a fraction of its height.
   final Map<int, double> splits = {};
 

@@ -25,6 +25,8 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// Gesture guide: shown on the first open, and from Reader settings.
   bool _guide = !ReaderOnboarding.gestureGuideSeen;
 
+  ScoreMarks get _marks;
+
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
       _settings ||
@@ -116,6 +118,11 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.sync => SyncCard(onClose: close, onToast: _showToast),
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
       ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
+      ToolCard.zones => ReflowZonesCard(
+        marks: _marks,
+        page: _page,
+        onClose: close,
+      ),
       ToolCard.present => PresentCard(onClose: close, onToast: _showToast),
     };
   }
@@ -130,4 +137,5 @@ enum ToolCard {
   ensemble,
   trash,
   present,
+  zones,
 }

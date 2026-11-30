@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/theme/encore_colors.dart';
+import '../marks/pasted_music_layer.dart';
 import '../reader_models.dart';
 import 'hold_ring.dart';
 import 'score_page.dart';
@@ -46,6 +47,7 @@ class ScoreView extends StatefulWidget {
     this.pageOverlay,
     this.onCorner,
     this.onUnlock,
+    this.reflow,
     super.key,
   });
 
@@ -81,6 +83,11 @@ class ScoreView extends StatefulWidget {
   final Widget Function(int page)? pageOverlay;
   final ValueChanged<CornerAction>? onCorner;
   final VoidCallback? onUnlock;
+
+  /// Reflow systems: these regions (page and page fractions) shown one
+  /// after another, each enlarged to the width; null shows whole pages.
+  /// [scrollMode] should be on with it.
+  final List<({int page, Rect rect})>? reflow;
 
   @override
   State<ScoreView> createState() => ScoreViewState();
@@ -262,7 +269,11 @@ class ScoreViewState extends State<ScoreView> {
           child: Stack(
             children: [
               Positioned.fill(
-                child: widget.scrollMode ? _scrollView() : _pagedView(),
+                child: widget.reflow != null
+                    ? _reflowView(widget.reflow!)
+                    : widget.scrollMode
+                    ? _scrollView()
+                    : _pagedView(),
               ),
               Positioned.fill(child: HoldRing(controller: _ring)),
               Positioned.fill(

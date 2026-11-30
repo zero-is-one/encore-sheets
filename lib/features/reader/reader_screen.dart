@@ -26,6 +26,7 @@ import 'marks/buttons_editor_panel.dart';
 import 'marks/crop_overlay.dart';
 import 'marks/page_marks_layer.dart';
 import 'marks/pasted_music_layer.dart';
+import 'marks/reflow_zones_card.dart';
 import 'marks/score_marks.dart';
 import 'open_reader.dart';
 import 'practice/practice_tools.dart';
@@ -154,6 +155,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   bool get _twoUp => _opts.twoUp && _landscape;
 
   @override
+  void _editZones() => setState(() {
+    _display = false;
+    _toolCard = ToolCard.zones;
+  });
+
+  @override
   void _pageTurned() => _practice.addCue(_page + 1);
 
   @override
@@ -242,6 +249,13 @@ class _ReaderScreenState extends State<ReaderScreen>
                   onDisplayOptions: () => setState(() => _display = true),
                   onAnnotate: _startAnnotating,
                   onCorner: _onCorner,
+                  reflow: _opts.reflow
+                      ? [
+                          for (var p = 0; p < count; p++)
+                            for (final r in _marks.zonesOf(p))
+                              (page: p, rect: r),
+                        ]
+                      : null,
                   onUnlock: () {
                     setState(() {
                       _opts.performing = false;

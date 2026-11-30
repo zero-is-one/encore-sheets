@@ -21,6 +21,7 @@ class DisplayOptionsCard extends StatelessWidget {
     required this.onClose,
     required this.onSettings,
     required this.onAutoscroll,
+    required this.onEditZones,
     super.key,
   });
 
@@ -32,6 +33,9 @@ class DisplayOptionsCard extends StatelessWidget {
 
   /// Starts or stops automatic scrolling.
   final VoidCallback onAutoscroll;
+
+  /// Opens the reflow zone editor.
+  final VoidCallback onEditZones;
 
   void _set(VoidCallback change) {
     change();
@@ -101,6 +105,24 @@ class DisplayOptionsCard extends StatelessWidget {
           selected: o.continuous ? 1 : 0,
           onSelect: (i) => _set(() => o.continuous = i == 1),
         ),
+        const SizedBox(height: 8),
+        DisplaySwitchRow(
+          title: 'Reflow systems',
+          subtitle: 'Each line of music on its own, enlarged to the width.',
+          value: o.reflow,
+          onTap: () => _set(() => o.reflow = !o.reflow),
+        ),
+        if (o.reflow)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: onEditZones,
+              child: Text(
+                'Edit zones…',
+                style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+              ),
+            ),
+          ),
         heading('Paper'),
         PaperPicker(paper: o.paper, onPaper: (p) => _set(() => o.paper = p)),
         const SizedBox(height: 16),

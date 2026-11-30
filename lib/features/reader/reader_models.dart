@@ -138,6 +138,9 @@ class DisplayOptions {
   /// Performance mode: only edge taps, swipes and pedals do anything.
   bool performing = false;
 
+  /// Reflow systems: each system on its own, enlarged, in one strip.
+  bool reflow = false;
+
   /// Automatic scrolling: seconds per screen (5–60), carrying on into the
   /// next setlist piece, and whether it's running now.
   int scrollSeconds = 18;
@@ -152,6 +155,7 @@ class DisplayOptions {
     ..fit = fit
     ..continuous = continuous
     ..remember = remember
+    ..reflow = reflow
     ..scrollSeconds = scrollSeconds
     ..scrollNext = scrollNext;
 

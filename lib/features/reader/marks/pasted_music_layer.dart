@@ -79,6 +79,7 @@ class MusicClip extends StatelessWidget {
     required this.rect,
     required this.pageSize,
     required this.paper,
+    this.outlined = true,
     super.key,
   });
 
@@ -88,12 +89,17 @@ class MusicClip extends StatelessWidget {
   final Size pageSize;
   final Color paper;
 
+  /// A faint amber edge (pasted music); off for reflowed systems.
+  final bool outlined;
+
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
-        border: Border.all(color: EncoreColors.amber.withValues(alpha: 0.6)),
+        border: outlined
+            ? Border.all(color: EncoreColors.amber.withValues(alpha: 0.6))
+            : null,
       ),
       child: ColoredBox(
         color: paper,

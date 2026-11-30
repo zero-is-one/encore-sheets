@@ -16,13 +16,17 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   bool get _landscape;
   void _toggleScroll();
 
+  /// Opens the reflow zone editor.
+  void _editZones();
+
   /// Pages scroll vertically: Continuous, or a single page fitted to the
   /// width (Width, or Best in landscape).
   bool get _scrollMode =>
+      _opts.reflow ||
       !_twoUp &&
-      (_opts.continuous ||
-          _opts.fit == FitMode.width ||
-          (_opts.fit == FitMode.best && _landscape));
+          (_opts.continuous ||
+              _opts.fit == FitMode.width ||
+              (_opts.fit == FitMode.best && _landscape));
 
   void _changedDisplay() => setState(() {
     if (_twoUp) _page -= _page % 2;
@@ -39,6 +43,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       options: _opts,
       onChanged: _changedDisplay,
       onAutoscroll: _toggleScroll,
+      onEditZones: _editZones,
       onClose: () => setState(() => _display = false),
       onSettings: () => setState(() {
         _display = false;
