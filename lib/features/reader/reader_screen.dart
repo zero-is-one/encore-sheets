@@ -17,6 +17,8 @@ import '../share/share_card.dart';
 import '../sync/sync_card.dart';
 import 'annotation/annotation_canvas.dart';
 import 'annotation/annotation_toolbar.dart';
+import 'find/find_bar.dart';
+import 'find/score_search.dart';
 import 'marks/buttons_editor_panel.dart';
 import 'marks/crop_overlay.dart';
 import 'marks/page_marks_layer.dart';
@@ -197,7 +199,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     return CallbackShortcuts(
       bindings: readerShortcuts(
         onAction: _onAction,
-        pageTurns: !listOpen && !_cardOpen,
+        pageTurns: !listOpen && !_cardOpen && !_finding,
+        onFind: () => setState(() => _finding = true),
         onEscape: _escape,
       ),
       child: Focus(

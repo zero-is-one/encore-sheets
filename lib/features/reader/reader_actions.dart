@@ -10,6 +10,8 @@ extension _Actions on _ReaderScreenState {
     switch (t) {
       case ReaderTool.annotate:
         _startAnnotating();
+      case ReaderTool.find:
+        _update(() => _finding = true);
       case ReaderTool.links:
         _startAnnotating(AnnotationTool.link);
       case ReaderTool.display:
@@ -82,6 +84,8 @@ extension _Actions on _ReaderScreenState {
   };
 
   void _escape() => _update(() {
+    _finding = false;
+    _hit = null;
     _annotating = false;
     _display = false;
     _editButtons = false;

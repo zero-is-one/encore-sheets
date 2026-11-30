@@ -8,6 +8,7 @@ import '../settings/app_prefs.dart';
 enum ReaderTool {
   annotate('Annotate', TablerIcons.brush, null, Restriction.annotations),
   display('Display', TablerIcons.adjustments_horizontal, null, null),
+  find('Find in score', TablerIcons.search, 'This score', null),
   links('Links', TablerIcons.link, 'This score', Restriction.annotations),
   buttons(
     'Buttons',

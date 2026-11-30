@@ -163,6 +163,25 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
+      if (_finding)
+        Positioned(
+          top: (_controls ? 62 : 16) + safe.top,
+          left: 12,
+          right: 12,
+          child: Center(
+            child: FindBar(
+              search: (q) => findInScore(q, _marks),
+              onHit: (h) {
+                _goTo(h.page);
+                _update(() => _hit = h);
+              },
+              onClose: () => _update(() {
+                _finding = false;
+                _hit = null;
+              }),
+            ),
+          ),
+        ),
       if (_toast != null)
         Positioned(
           top: 70 + safe.top,

@@ -1,0 +1,231 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import 'score_search.dart';
+
+/// Find in score: a slim bar under the top bar with the search field,
+/// "2 of 5", ‹ › to step through the matches and ×, then the matches
+/// listed by page. Enter steps forward, Shift+Enter back, Escape closes.
+/// Choosing a match calls [onHit] (the reader jumps there and outlines
+/// it).
+class FindBar extends StatefulWidget {
+  const FindBar({
+    required this.search,
+    required this.onHit,
+    required this.onClose,
+    super.key,
+  });
+
+  /// Matches for a query.
+  final List<FindHit> Function(String query) search;
+  final ValueChanged<FindHit> onHit;
+  final VoidCallback onClose;
+
+  @override
+  State<FindBar> createState() => _FindBarState();
+}
+
+class _FindBarState extends State<FindBar> {
+  final _field = TextEditingController();
+  List<FindHit> _hits = const [];
+  int _current = -1;
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _search(String q) => setState(() {
+    _hits = widget.search(q);
+    _current = -1;
+  });
+
+  void _go(int i) {
+    if (_hits.isEmpty) return;
+    final next = i % _hits.length;
+    setState(() => _current = next < 0 ? next + _hits.length : next);
+    widget.onHit(_hits[_current]);
+  }
+
+  KeyEventResult _onKey(FocusNode _, KeyEvent e) {
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    if (e.logicalKey == LogicalKeyboardKey.escape) {
+      widget.onClose();
+      return KeyEventResult.handled;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.enter) {
+      final back = HardwareKeyboard.instance.isShiftPressed;
+      _go(_current + (back ? -1 : 1));
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+    final query = _field.text.trim();
+    return FrostedPanel(
+      width: 460,
+      radius: 18,
+      padding: const EdgeInsets.all(8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const SizedBox(width: 8),
+              AppIcon(
+                TablerIcons.search,
+                size: 14,
+                color: EncoreColors.white(0.5),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Focus(
+                  onKeyEvent: _onKey,
+                  child: TextField(
+                    controller: _field,
+                    autofocus: true,
+                    onChanged: _search,
+                    style: EncoreText.sans(size: 14),
+                    decoration: InputDecoration(
+                      isDense: true,
+                      border: InputBorder.none,
+                      hintText: 'Find in score',
+                      hintStyle: EncoreText.sans(
+                        size: 14,
+                        color: EncoreColors.white(0.35),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (query.isNotEmpty)
+                Text(
+                  _hits.isEmpty
+                      ? 'No matches'
+                      : _current < 0
+                      ? '${_hits.length} found'
+                      : '${_current + 1} of ${_hits.length}',
+                  style: muted,
+                ),
+              const SizedBox(width: 4),
+              _button(
+                TablerIcons.chevron_up,
+                'Previous',
+                () => _go(_current - 1),
+              ),
+              _button(
+                TablerIcons.chevron_down,
+                'Next',
+                () => _go(_current + 1),
+              ),
+              _button(TablerIcons.x, 'Close', widget.onClose),
+            ],
+          ),
+          if (_hits.isNotEmpty) ...[
+            Divider(height: 12, color: EncoreColors.white(0.08)),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 200),
+              child: ListView(
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                children: [
+                  for (final (i, h) in _hits.indexed) _row(i, h, muted),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _row(int i, FindHit h, TextStyle muted) => Tap(
+    onTap: () => _go(i),
+    radius: 10,
+    color: i == _current
+        ? EncoreColors.amber.withValues(alpha: 0.12)
+        : Colors.transparent,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: Row(
+        children: [
+          SizedBox(width: 54, child: Text('Page ${h.page + 1}', style: muted)),
+          Expanded(
+            child: Text(
+              h.snippet,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(size: 13.5),
+            ),
+          ),
+          Text(h.source.label, style: muted),
+        ],
+      ),
+    ),
+  );
+
+  Widget _button(IconData icon, String tip, VoidCallback onTap) => Tooltip(
+    message: tip,
+    child: RoundIconButton(
+      icon: icon,
+      size: 34,
+      iconSize: 13,
+      background: Colors.transparent,
+      foreground: EncoreColors.white(0.75),
+      onTap: onTap,
+    ),
+  );
+}
+
+/// Amber outline around a match on the page, fading out after a moment.
+class FindOutline extends StatelessWidget {
+  const FindOutline({required this.hit, super.key});
+
+  final FindHit hit;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final s = box.biggest;
+        final r = hit.at;
+        return Stack(
+          children: [
+            Positioned(
+              left: r.left * s.width - 4,
+              top: r.top * s.height - 4,
+              width: r.width * s.width + 8,
+              height: r.height * s.height + 8,
+              child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(hit),
+                  tween: Tween(begin: 1, end: 0.35),
+                  duration: const Duration(milliseconds: 1600),
+                  builder: (context, t, _) => DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: EncoreColors.amber.withValues(alpha: 0.18 * t),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: EncoreColors.amber.withValues(alpha: t),
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

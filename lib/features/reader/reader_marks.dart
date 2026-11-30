@@ -16,6 +16,10 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
   /// Crop mode: handles over the current page.
   CropDraft? _crop;
 
+  /// Find in score is open, and the match last stepped to.
+  bool _finding = false;
+  FindHit? _hit;
+
   /// After a jump: the page to go back to, while the Back pill shows.
   int? _backTo;
   Timer? _backTimer;
@@ -119,6 +123,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
             ),
           ),
         if (_crop case final c? when current) CropHandles(draft: c),
+        if (_hit case final h? when h.page == i) FindOutline(hit: h),
         if (_annotating)
           AnnotationCanvas(
             session: _annotation,
