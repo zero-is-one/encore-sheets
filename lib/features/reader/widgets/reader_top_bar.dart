@@ -100,7 +100,7 @@ class ReaderTopBar extends StatelessWidget {
                         spacing: 4,
                         children: [
                           _ToolButton(
-                            icon: TablerIcons.writing_sign,
+                            icon: TablerIcons.brush,
                             onTap: onAnnotate,
                           ),
                           _ToolButton(

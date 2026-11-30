@@ -103,7 +103,7 @@ class ScoreListRow extends StatelessWidget {
               child: score.annotated
                   ? const Center(
                       child: AppIcon(
-                        TablerIcons.writing_sign,
+                        TablerIcons.brush,
                         size: 11,
                         color: EncoreColors.amber,
                       ),
