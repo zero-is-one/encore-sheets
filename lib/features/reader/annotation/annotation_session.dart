@@ -50,7 +50,7 @@ class AnnotationSession extends ChangeNotifier {
   PageRect? copied;
 
   /// Saved pens, shared by every reader.
-  static final presets = <NamedPreset>[...samplePresets];
+  static final presets = startingPresets();
 
   /// Layers, shared by every reader; [activeLayer] receives new ink.
   static final layers = <AnnotationLayer>[

@@ -15,7 +15,7 @@ enum ReaderAction {
 }
 
 /// Keys (pedals send keys too) bound to each [ReaderAction]. App-wide, for
-/// this run of the app (nothing is saved yet).
+/// saved with the preferences (`PrefsStore`).
 class InputBindings extends ChangeNotifier {
   static final shared = InputBindings();
 
@@ -48,6 +48,14 @@ class InputBindings extends ChangeNotifier {
 
   void unbind(ReaderAction action, LogicalKeyboardKey key) {
     keys[action]!.remove(key);
+    notifyListeners();
+  }
+
+  /// Back to the first-run bindings.
+  void restoreDefaults() {
+    for (final e in InputBindings().keys.entries) {
+      keys[e.key] = [...e.value];
+    }
     notifyListeners();
   }
 }
@@ -146,23 +154,49 @@ final appLanguage = ValueNotifier<String>('Device');
 
 /// A named set of reader and drawing settings (Concert, Practice…).
 class SettingsProfile {
-  SettingsProfile(this.name, this.summary);
+  SettingsProfile(this.name, this.summary, {Map<String, Object?>? settings})
+    : settings = settings ?? {};
 
   String name;
 
-  /// What it sets, in a line ("Perform on · paper sepia · no tap zones").
+  /// What it sets, in a line ('Perform on · paper sepia · no tap zones').
   String summary;
+
+  /// The settings it applies: `reader`, `general` and `stylus` maps (see
+  /// `PrefsStore`), each holding only the values it sets.
+  Map<String, Object?> settings;
 }
 
-/// Saved profiles and the one applied last. UI only: applying one changes
-/// nothing yet, it's only marked active.
+/// Saved profiles and the one applied last (`ProfileActions` applies and
+/// captures them).
 class Profiles extends ChangeNotifier {
   static final shared = Profiles();
 
   final List<SettingsProfile> items = [
-    SettingsProfile('Concert', 'Perform on · controls hidden · pedals only'),
-    SettingsProfile('Practice', 'Metronome visible · tap zones · two-up off'),
-    SettingsProfile('Teaching', 'Two-up · markings shown · stylus pressure'),
+    SettingsProfile(
+      'Concert',
+      'Controls hidden · no tap zones or swipes · pedals only',
+      settings: {
+        'reader': {'autoHide': true, 'tapZones': false, 'swipe': false},
+        'general': {'autoLock': false},
+      },
+    ),
+    SettingsProfile(
+      'Practice',
+      'Controls stay · tap zones and swipes · screen stays on',
+      settings: {
+        'reader': {'autoHide': false, 'tapZones': true, 'swipe': true},
+        'general': {'autoLock': false},
+      },
+    ),
+    SettingsProfile(
+      'Teaching',
+      'Hold to mark up · stylus pressure · seek bar always shown',
+      settings: {
+        'reader': {'holdToAnnotate': true, 'alwaysShowSeek': true},
+        'stylus': {'pressure': true},
+      },
+    ),
   ];
   SettingsProfile? active;
 

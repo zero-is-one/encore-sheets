@@ -3,7 +3,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/models/score.dart';
 import '../../core/theme/encore_colors.dart';
-import '../reader/reader_models.dart';
+import '../../core/widgets/score_document.dart';
 import 'page_editor_model.dart';
 import 'widgets/floating_toast.dart';
 import 'widgets/insert_pages_menu.dart';
@@ -48,8 +48,8 @@ class PageEditorScreen extends StatelessWidget {
               pageCount: pageCount ?? score.pages,
               thumb: thumb,
             )
-          : PdfDocumentViewBuilder.asset(
-              testScoreAsset,
+          : ScoreDocumentBuilder(
+              score: score,
               builder: (context, document) => document == null
                   ? const Center(
                       child: CircularProgressIndicator(

@@ -1,25 +1,56 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/sample_data/sample_library.dart';
+import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
+import 'features/library/empty_library_screen.dart';
 import 'features/reader/reader_screen.dart';
 
-class EncoreApp extends StatelessWidget {
+class EncoreApp extends StatefulWidget {
   const EncoreApp({super.key});
 
   @override
+  State<EncoreApp> createState() => _EncoreAppState();
+}
+
+class _EncoreAppState extends State<EncoreApp> {
+  // Pending saves are written when the app goes to the background.
+  late final _lifecycle = AppLifecycleListener(
+    onPause: AppStorage.flush,
+    onHide: AppStorage.flush,
+    onDetach: AppStorage.flush,
+  );
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // The reader is the home screen: it opens on the active setlist at its
-    // current piece. Scores and setlists are browsed from its toolbar.
-    final setlist = sampleSetlists.firstWhere((l) => l.active);
+    _lifecycle;
     return MaterialApp(
       title: 'Encore Sheets',
       debugShowCheckedModeBanner: false,
       theme: buildEncoreTheme(),
-      home: ReaderScreen(
-        score: setlist.scores[setlist.position - 1],
-        setlist: setlist,
-      ),
+      home: homeScreen(),
     );
   }
+}
+
+/// The reader is the home screen: it opens on the setlist being played at
+/// its current piece, or else the most recently opened score. An empty
+/// library asks for a first import.
+Widget homeScreen() {
+  final library = Library.shared;
+  final setlist = library.activeSetlist;
+  final scores = setlist?.scores ?? const <Score>[];
+  if (setlist != null && scores.isNotEmpty) {
+    final i = (library.activePosition - 1).clamp(0, scores.length - 1);
+    return ReaderScreen(score: scores[i], setlist: setlist);
+  }
+  final recent = library.scores.firstOrNull;
+  if (recent != null) return ReaderScreen(score: recent);
+  return const EmptyLibraryScreen();
 }

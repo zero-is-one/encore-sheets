@@ -11,8 +11,16 @@ abstract final class EncoreColors {
   /// Library background.
   static const night = Color(0xFF0F1014);
 
-  /// Reader background around pages.
-  static const stage = Color(0xFF24252B);
+  /// Reader background around pages: the Theme setting picks one of
+  /// [stages].
+  static Color stage = stages.first.color;
+
+  static const stages = [
+    (name: 'Graphite', color: Color(0xFF24252B)),
+    (name: 'Black', color: Color(0xFF000000)),
+    (name: 'Warm', color: Color(0xFF2B2622)),
+    (name: 'Slate', color: Color(0xFF1E2530)),
+  ];
 
   /// Setlist editor rows.
   static const row = Color(0xFF16171C);

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -17,9 +16,11 @@ class SeekPreview extends StatelessWidget {
     required this.count,
     required this.twoUp,
     required this.paper,
+    this.bookmark,
     super.key,
   });
 
+  final String? bookmark;
   final PdfDocument document;
   final int index;
   final int count;
@@ -68,9 +69,9 @@ class SeekPreview extends StatelessWidget {
                       : 'Page ${index + 1} of $count',
                   style: EncoreText.sans(size: 13, weight: FontWeight.w600),
                 ),
-                if (index < sampleBookmarks.length)
+                if (bookmark case final b?)
                   Text(
-                    sampleBookmarks[index],
+                    b,
                     style: EncoreText.sans(
                       size: 10.5,
                       color: EncoreColors.white(0.55),

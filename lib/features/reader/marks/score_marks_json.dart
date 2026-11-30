@@ -1,0 +1,135 @@
+import 'dart:ui';
+
+import 'score_marks.dart';
+
+List<double> _rect(Rect r) => [r.left, r.top, r.width, r.height];
+Rect _toRect(Object? o) {
+  final l = (o! as List).cast<num>();
+  return Rect.fromLTWH(
+    l[0].toDouble(),
+    l[1].toDouble(),
+    l[2].toDouble(),
+    l[3].toDouble(),
+  );
+}
+
+List<double> _offset(Offset o) => [o.dx, o.dy];
+Offset _toOffset(Object? o) {
+  final l = (o! as List).cast<num>();
+  return Offset(l[0].toDouble(), l[1].toDouble());
+}
+
+Map<String, Object?> marksToJson(ScoreMarks m) => {
+  'bookmarks': [
+    for (final b in m.bookmarks)
+      {
+        'title': b.title,
+        'start': b.start,
+        'end': b.end,
+        'color': b.color.toARGB32(),
+        'ownItem': b.ownItem,
+      },
+  ],
+  'links': [
+    for (final l in m.links)
+      {
+        'label': l.label,
+        'from': l.from,
+        'at': _offset(l.at),
+        'to': l.to,
+        'landing': _offset(l.landing),
+      },
+  ],
+  'buttons': [
+    for (final b in m.buttons)
+      {
+        'page': b.page,
+        'at': _offset(b.at),
+        'label': b.label,
+        'action': b.action.name,
+        'color': b.color.toARGB32(),
+        'value': b.value,
+      },
+  ],
+  'pastes': [
+    for (final p in m.pastes)
+      {
+        'from': p.from,
+        'rect': _rect(p.rect),
+        'page': p.page,
+        'at': _offset(p.at),
+      },
+  ],
+  'cuts': [
+    for (final c in m.cuts) {'page': c.page, 'rect': _rect(c.rect)},
+  ],
+  'zones': {
+    for (final e in m.zones.entries)
+      '${e.key}': [for (final r in e.value) _rect(r)],
+  },
+  'crops': {for (final e in m.crops.entries) '${e.key}': _rect(e.value)},
+  'splits': {for (final e in m.splits.entries) '${e.key}': e.value},
+};
+
+ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
+  List<Map<String, Object?>> list(String key) => [
+    for (final e in (j[key] as List?) ?? const []) (e as Map).cast(),
+  ];
+  Map<String, Object?> map(String key) => ((j[key] as Map?) ?? const {}).cast();
+  final m = ScoreMarks.empty(id);
+  m.bookmarks.addAll([
+    for (final b in list('bookmarks'))
+      Bookmark(
+        title: b['title'] as String? ?? '',
+        start: b['start'] as int? ?? 0,
+        end: b['end'] as int?,
+        color: Color(b['color'] as int? ?? 0xFFF59E0B),
+        ownItem: b['ownItem'] as bool? ?? false,
+      ),
+  ]);
+  m.links.addAll([
+    for (final l in list('links'))
+      JumpLink(
+        label: l['label'] as String? ?? '',
+        from: l['from'] as int? ?? 0,
+        at: _toOffset(l['at']),
+        to: l['to'] as int? ?? 0,
+        landing: _toOffset(l['landing']),
+      ),
+  ]);
+  m.buttons.addAll([
+    for (final b in list('buttons'))
+      PageButton(
+        page: b['page'] as int? ?? 0,
+        at: _toOffset(b['at']),
+        label: b['label'] as String? ?? '',
+        action:
+            ButtonAction.values.asNameMap()[b['action']] ?? ButtonAction.page,
+        color: Color(b['color'] as int? ?? 0xFF38BDF8),
+        value: b['value'] as String? ?? '',
+      ),
+  ]);
+  m.pastes.addAll([
+    for (final p in list('pastes'))
+      PastedMusic(
+        from: p['from'] as int? ?? 0,
+        rect: _toRect(p['rect']),
+        page: p['page'] as int? ?? 0,
+        at: _toOffset(p['at']),
+      ),
+  ]);
+  m.cuts.addAll([
+    for (final c in list('cuts'))
+      (page: c['page'] as int? ?? 0, rect: _toRect(c['rect'])),
+  ]);
+  for (final e in map('zones').entries) {
+    m.zones[int.parse(e.key)] = [for (final r in e.value! as List) _toRect(r)];
+  }
+  for (final e in map('crops').entries) {
+    m.crops[int.parse(e.key)] = _toRect(e.value);
+  }
+  for (final e in map('splits').entries) {
+    m.splits[int.parse(e.key)] = (e.value! as num).toDouble();
+  }
+  return m;
+}

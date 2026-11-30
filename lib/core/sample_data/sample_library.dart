@@ -1,13 +1,23 @@
-// Sample library content used while the screens are built (look & feel only).
+// Sample library: what tests (and an unsaved, in-memory library) start with.
 // Mirrors the data in the Library and Reader design references.
 
+import '../library/library.dart';
 import '../models/score.dart';
 import '../models/setlist.dart';
 
+export '../library/library.dart' show Library, TrashedScore;
 export '../models/score.dart';
 export '../models/setlist.dart';
 
-const sampleScores = <Score>[
+/// The bundled test score every sample score reads.
+const testScoreAsset = 'assets/test_scores/minuet_in_g.pdf';
+
+DateTime _ago(int hours) => DateTime.now().subtract(Duration(hours: hours));
+
+/// The score with [id] in the shared library (or its Trash).
+Score scoreById(int id) => Library.shared.byId(id);
+
+final List<Score> sampleScores = <Score>[
   Score(
     id: 1,
     title: 'Minuet in G Major',
@@ -19,8 +29,7 @@ const sampleScores = <Score>[
     cover: CoverStyle.henle,
     favorite: true,
     annotated: true,
-    open: true,
-    lastOpened: 'Now',
+    openedAt: _ago(0),
   ),
   Score(
     id: 2,
@@ -33,7 +42,7 @@ const sampleScores = <Score>[
     cover: CoverStyle.paper,
     favorite: true,
     annotated: true,
-    lastOpened: '1h ago',
+    openedAt: _ago(1),
   ),
   Score(
     id: 3,
@@ -45,7 +54,7 @@ const sampleScores = <Score>[
     tags: ['Recital'],
     cover: CoverStyle.navy,
     favorite: true,
-    lastOpened: 'Yesterday',
+    openedAt: _ago(26),
   ),
   Score(
     id: 4,
@@ -57,7 +66,7 @@ const sampleScores = <Score>[
     tags: ['Recital'],
     cover: CoverStyle.peters,
     annotated: true,
-    lastOpened: 'Yesterday',
+    openedAt: _ago(26),
   ),
   Score(
     id: 5,
@@ -69,7 +78,7 @@ const sampleScores = <Score>[
     tags: ['Recital'],
     cover: CoverStyle.schirmer,
     annotated: true,
-    lastOpened: '2 days ago',
+    openedAt: _ago(50),
   ),
   Score(
     id: 6,
@@ -81,7 +90,7 @@ const sampleScores = <Score>[
     tags: ['Sunday'],
     cover: CoverStyle.burgundy,
     favorite: true,
-    lastOpened: '3 days ago',
+    openedAt: _ago(74),
   ),
   Score(
     id: 7,
@@ -93,7 +102,7 @@ const sampleScores = <Score>[
     tags: ['Grade 3'],
     cover: CoverStyle.henle,
     annotated: true,
-    lastOpened: '4 days ago',
+    openedAt: _ago(98),
   ),
   Score(
     id: 8,
@@ -104,7 +113,7 @@ const sampleScores = <Score>[
     pages: 2,
     tags: ['Grade 3', 'Technique'],
     cover: CoverStyle.paper,
-    lastOpened: 'Last week',
+    openedAt: _ago(200),
   ),
   Score(
     id: 9,
@@ -115,7 +124,7 @@ const sampleScores = <Score>[
     pages: 3,
     tags: ['Grade 3'],
     cover: CoverStyle.peters,
-    lastOpened: 'Last week',
+    openedAt: _ago(200),
   ),
   Score(
     id: 10,
@@ -127,7 +136,7 @@ const sampleScores = <Score>[
     tags: ['Sunday'],
     cover: CoverStyle.navy,
     annotated: true,
-    lastOpened: 'Last week',
+    openedAt: _ago(200),
   ),
   Score(
     id: 11,
@@ -139,7 +148,7 @@ const sampleScores = <Score>[
     tags: ['Sunday'],
     cover: CoverStyle.burgundy,
     favorite: true,
-    lastOpened: '2 weeks ago',
+    openedAt: _ago(340),
   ),
   Score(
     id: 12,
@@ -150,7 +159,7 @@ const sampleScores = <Score>[
     pages: 4,
     tags: ['Technique'],
     cover: CoverStyle.schirmer,
-    lastOpened: '2 weeks ago',
+    openedAt: _ago(340),
   ),
   Score(
     id: 13,
@@ -161,7 +170,7 @@ const sampleScores = <Score>[
     pages: 2,
     tags: ['Sunday'],
     cover: CoverStyle.paper,
-    lastOpened: '3 weeks ago',
+    openedAt: _ago(500),
   ),
   Score(
     id: 14,
@@ -172,7 +181,7 @@ const sampleScores = <Score>[
     pages: 6,
     tags: ['Sunday'],
     cover: CoverStyle.henle,
-    lastOpened: 'Last month',
+    openedAt: _ago(800),
   ),
   Score(
     id: 15,
@@ -185,7 +194,7 @@ const sampleScores = <Score>[
     cover: CoverStyle.navy,
     favorite: true,
     annotated: true,
-    lastOpened: 'Last month',
+    openedAt: _ago(800),
   ),
   Score(
     id: 16,
@@ -196,7 +205,7 @@ const sampleScores = <Score>[
     pages: 5,
     tags: ['Sunday'],
     cover: CoverStyle.paper,
-    lastOpened: 'Last month',
+    openedAt: _ago(800),
   ),
 ];
 
@@ -206,8 +215,6 @@ const sampleSetlists = <Setlist>[
     name: 'Spring Recital 2025',
     meta: 'Apr 12',
     scoreIds: [2, 1, 3, 5, 4],
-    active: true,
-    position: 2,
   ),
   Setlist(
     id: 'sunday',
@@ -229,19 +236,6 @@ const sampleSetlists = <Setlist>[
   ),
 ];
 
-const sampleFilterChips = [
-  'All',
-  'Baroque',
-  'Classical',
-  'Romantic',
-  'Impressionist',
-  'Contemporary',
-  'Ragtime',
-  'Recital',
-  'Grade 3',
-  'Technique',
-];
-
 /// Bookmarks of the open test score (Minuet in G Major), one per page.
 const sampleBookmarks = [
   'Minuet I — A section',
@@ -250,4 +244,26 @@ const sampleBookmarks = [
   'Da capo / ending',
 ];
 
-Score scoreById(int id) => sampleScores.firstWhere((s) => s.id == id);
+/// Two scores in the sample Trash, not in the library.
+const sampleTrash = <Score>[
+  Score(
+    id: 101,
+    title: 'Gnossienne No. 1',
+    subtitle: 'Lent',
+    composer: 'Erik Satie',
+    era: 'Impressionist',
+    pages: 3,
+    tags: ['Recital'],
+    cover: CoverStyle.navy,
+  ),
+  Score(
+    id: 102,
+    title: 'Sonatina in G',
+    subtitle: 'Anh. 5 No. 1',
+    composer: 'Ludwig van Beethoven',
+    era: 'Classical',
+    pages: 2,
+    tags: ['Grade 3'],
+    cover: CoverStyle.paper,
+  ),
+];

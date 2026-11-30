@@ -26,8 +26,12 @@ class SeekBar extends StatefulWidget {
     required this.twoUp,
     required this.paper,
     required this.onSeek,
+    this.bookmarkAt,
     super.key,
   });
+
+  /// The bookmark name covering a 0-based page, if any.
+  final String? Function(int page)? bookmarkAt;
 
   final PdfDocument document;
   final int page;
@@ -155,6 +159,7 @@ class _SeekBarState extends State<SeekBar> {
           count: _count,
           twoUp: widget.twoUp,
           paper: widget.paper,
+          bookmark: widget.bookmarkAt?.call(target),
         ),
       ),
     );

@@ -2,63 +2,39 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/sample_data/sample_library.dart';
 
-/// A score in the Trash, and how many days ago it was deleted.
-typedef TrashedScore = ({Score score, int daysAgo});
+/// A trashed score and how many days ago it was deleted.
+typedef TrashItem = ({Score score, int daysAgo});
 
-/// Deleted scores, kept for [keepDays] before they're erased for good.
-/// Shared by the whole app, in memory for this run (nothing is saved).
+/// The library's Trash: deleted scores, kept for [keepDays] before they're
+/// erased for good. A view of [Library.shared].
 class Trash extends ChangeNotifier {
-  static final shared = Trash();
+  Trash._();
 
-  static const keepDays = 30;
+  static final shared = Trash._();
 
-  /// Starts with two sample scores that aren't in the library.
-  final List<TrashedScore> items = [
-    (
-      score: const Score(
-        id: 101,
-        title: 'Gnossienne No. 1',
-        subtitle: 'Lent',
-        composer: 'Erik Satie',
-        era: 'Impressionist',
-        pages: 3,
-        tags: ['Recital'],
-        cover: CoverStyle.navy,
-        lastOpened: 'Last month',
-      ),
-      daysAgo: 3,
-    ),
-    (
-      score: const Score(
-        id: 102,
-        title: 'Sonatina in G',
-        subtitle: 'Anh. 5 No. 1',
-        composer: 'Ludwig van Beethoven',
-        era: 'Classical',
-        pages: 2,
-        tags: ['Grade 3'],
-        cover: CoverStyle.paper,
-        lastOpened: 'Last month',
-      ),
-      daysAgo: 12,
-    ),
+  static const keepDays = Library.keepDays;
+
+  Library get _library => Library.shared;
+
+  @override
+  void addListener(VoidCallback listener) => _library.addListener(listener);
+
+  @override
+  void removeListener(VoidCallback listener) =>
+      _library.removeListener(listener);
+
+  List<TrashItem> get items => [
+    for (final t in _library.trash)
+      (score: t.score, daysAgo: DateTime.now().difference(t.deletedAt).inDays),
   ];
 
-  bool contains(int id) => items.any((t) => t.score.id == id);
+  bool contains(int id) => _library.isTrashed(id);
 
   /// Moves [scores] to the Trash.
-  void add(Iterable<Score> scores) {
-    items.insertAll(0, [for (final s in scores) (score: s, daysAgo: 0)]);
-    notifyListeners();
-  }
+  void add(Iterable<Score> scores) =>
+      _library.trashScores([for (final s in scores) s.id]);
 
-  void recover(Score s) {
-    items.removeWhere((t) => t.score.id == s.id);
-    notifyListeners();
-  }
+  void recover(Score s) => _library.recover(s.id);
 
-  void empty() {
-    items.clear();
-    notifyListeners();
-  }
+  void empty() => _library.emptyTrash();
 }

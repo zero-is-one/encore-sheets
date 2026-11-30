@@ -101,9 +101,6 @@ abstract final class ReaderOnboarding {
   static bool gestureGuideSeen = false;
 }
 
-/// Asset used while the reader is being built.
-const testScoreAsset = 'assets/test_scores/minuet_in_g.pdf';
-
 /// How a page fits the screen: whole page, full width, or the best of the
 /// two for the orientation (width in landscape single page).
 enum FitMode {

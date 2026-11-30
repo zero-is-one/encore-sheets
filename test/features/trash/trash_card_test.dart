@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:encore_sheets/features/trash/trash_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() => Library.shared = Library.sample());
 
   testWidgets('explains itself; Recover, then Empty Trash asks first', (
     tester,

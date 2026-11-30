@@ -16,7 +16,7 @@ class DetailsSetlists extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        for (final l in sampleSetlists)
+        for (final l in Library.shared.setlists)
           _CheckRow(
             icon: TablerIcons.playlist,
             title: l.name,

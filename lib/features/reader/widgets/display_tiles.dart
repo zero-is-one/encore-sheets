@@ -32,8 +32,7 @@ class DisplayViewTiles extends StatelessWidget {
 
   static const _hints = {
     ViewMode.twoUp: 'Two pages side by side in landscape.',
-    ViewMode.halfPage:
-        'Drag the amber tab on the page to set where it splits.',
+    ViewMode.halfPage: 'Drag the amber tab on the page to set where it splits.',
   };
 
   @override

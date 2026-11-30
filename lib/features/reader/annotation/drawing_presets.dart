@@ -14,7 +14,7 @@ class NamedPreset {
 
 /// The starting presets: pencil-like greys, red and blue pens, thick black,
 /// and yellow and green highlighters.
-final samplePresets = <NamedPreset>[
+List<NamedPreset> startingPresets() => <NamedPreset>[
   NamedPreset('Pencil', const Color(0xFF9CA3AF), 1.5, 1),
   NamedPreset('Red pen', const Color(0xFFDC2626), 2, 1),
   NamedPreset('Violet', const Color(0xFF6D5BD0), 1.5, 1),

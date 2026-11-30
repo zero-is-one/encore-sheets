@@ -5,6 +5,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../marks/score_marks.dart';
 import 'reader_dialogs.dart';
 
 /// Support popup (Support at the bottom of the Tools menu): the app and
@@ -98,9 +99,12 @@ class SupportCard extends StatelessWidget {
                 style: EncoreText.sans(size: 14, weight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
-              stat('${sampleScores.length} scores', '1.2 GB'),
-              stat('${sampleBookmarks.length} bookmarks', ''),
-              stat('${sampleSetlists.length} setlists', ''),
+              stat('${Library.shared.scores.length} scores', ''),
+              stat(
+                '${Library.shared.scores.fold(0, (n, s) => n + ScoreMarks.of(s.id).bookmarks.length)} bookmarks',
+                '',
+              ),
+              stat('${Library.shared.setlists.length} setlists', ''),
             ],
           ),
         ),

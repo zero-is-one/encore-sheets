@@ -117,7 +117,7 @@ class _ReportTile extends StatelessWidget {
               color: EncoreColors.paperWhite,
               borderRadius: BorderRadius.circular(4),
             ),
-            child: const Center(
+            child: Center(
               child: AppIcon(
                 TablerIcons.file_analytics,
                 size: 18,
@@ -138,7 +138,7 @@ class _ReportTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${report.scope} · ${report.summary}',
+                  '${report.scope} Â· ${report.summary}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(

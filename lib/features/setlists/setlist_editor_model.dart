@@ -146,9 +146,9 @@ class SetlistEditorModel extends ChangeNotifier {
       case PlayOrder.title:
         scored.sort((a, b) => a.score!.title.compareTo(b.score!.title));
       case PlayOrder.leastRecent:
-        // sampleScores runs from most to least recently opened.
+        // The library runs from most to least recently opened.
         int rank(SetlistEntry e) =>
-            sampleScores.indexWhere((s) => s.id == e.scoreId);
+            Library.shared.scores.indexWhere((s) => s.id == e.scoreId);
         scored.sort((a, b) => rank(b).compareTo(rank(a)));
       case PlayOrder.shuffle:
         scored.shuffle(random);

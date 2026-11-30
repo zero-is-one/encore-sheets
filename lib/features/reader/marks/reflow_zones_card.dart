@@ -2,9 +2,11 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/score_document.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
 import '../widgets/reader_dialogs.dart';
@@ -15,12 +17,14 @@ import 'score_marks.dart';
 /// (a title or footer you don't want enlarged); ‹ › moves between pages.
 class ReflowZonesCard extends StatefulWidget {
   const ReflowZonesCard({
+    required this.score,
     required this.marks,
     required this.page,
     required this.onClose,
     super.key,
   });
 
+  final Score score;
   final ScoreMarks marks;
 
   /// 0-based page to start on.
@@ -68,8 +72,8 @@ class _ReflowZonesCardState extends State<ReflowZonesCard> {
           style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
         ),
         const SizedBox(height: 12),
-        PdfDocumentViewBuilder.asset(
-          testScoreAsset,
+        ScoreDocumentBuilder(
+          score: widget.score,
           builder: (context, doc) =>
               doc == null ? const SizedBox(height: 300) : _pageView(doc),
         ),

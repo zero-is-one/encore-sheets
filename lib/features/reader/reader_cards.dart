@@ -84,7 +84,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         onToast: _showToast,
       ),
       ToolCard.shareSetlist => ShareCard.setlist(
-        setlist: _sharing ?? widget.setlist ?? sampleSetlists.first,
+        setlist: _sharing ?? widget.setlist ?? Library.shared.setlists.first,
         onClose: close,
         onToast: _showToast,
       ),
@@ -93,6 +93,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
       ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
       ToolCard.zones => ReflowZonesCard(
+        score: widget.score,
         marks: _marks,
         page: _page,
         onClose: close,

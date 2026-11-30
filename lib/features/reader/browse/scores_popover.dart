@@ -2,8 +2,12 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/widgets/app_toast.dart';
+import '../../import/import_actions.dart';
 import '../../import/scan/scan_screen.dart';
+import '../../import/widgets/import_menu.dart';
 import '../open_reader.dart';
+import '../settings/app_prefs.dart';
 import 'batch_edit_panel.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
@@ -22,7 +26,7 @@ import 'select_header_actions.dart';
 /// or compact) in a popover under the toolbar's Scores button. Opening a
 /// score replaces the reader with that score. Select mode adds checkboxes
 /// and a bar of batch actions (edit details, add to setlist, share,
-/// delete), applied to the sample library in memory only.
+/// delete), saved to the library.
 class ScoresPopover extends StatefulWidget {
   const ScoresPopover({
     required this.current,
@@ -47,8 +51,8 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   String _chip = 'All';
   ScoreSort _sort = ScoreSort.recent;
   ListLayout _layout = ListLayout.list;
-  final Set<int> _favorites = {
-    for (final s in sampleScores)
+  Set<int> get _favorites => {
+    for (final s in Library.shared.scores)
       if (s.favorite) s.id,
   };
 
@@ -67,7 +71,16 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   final List<GlobalKey> _sectionKeys = [];
 
   @override
+  void initState() {
+    super.initState();
+    Library.shared.addListener(_libraryChanged);
+  }
+
+  void _libraryChanged() => setState(() {});
+
+  @override
   void dispose() {
+    Library.shared.removeListener(_libraryChanged);
     _scroll.dispose();
     super.dispose();
   }
@@ -116,6 +129,35 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     _editing = false;
   });
 
+  Future<void> _import(ImportSource source) async {
+    if (Restrictions.shared.locks(Restriction.importShare)) {
+      return showAppToast(context, 'Imports are locked by Restrictions');
+    }
+    switch (source) {
+      case ImportSource.scan:
+        await ScanScreen.open(context);
+      case ImportSource.catalog:
+        await openCatalog();
+      case ImportSource.files || ImportSource.cloud:
+        await _imported(importFromFiles());
+    }
+  }
+
+  /// Waits for [scores] to import, then opens the only one, or names how
+  /// many were added.
+  Future<void> _imported(Future<List<Score>> scores) async {
+    final List<Score> added;
+    try {
+      added = await scores;
+    } on Object catch (e) {
+      if (mounted) showAppToast(context, 'Import failed: $e');
+      return;
+    }
+    if (!mounted || added.isEmpty) return;
+    if (added.length == 1) return replaceReader(context, added.first);
+    showAppToast(context, 'Added ${added.length} scores');
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = ListPopoverPanel.sizeOf(context, widget.top);
@@ -123,7 +165,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       chip: _chip,
       query: _query,
       sort: _sort,
-      from: _edits.visible(sampleScores),
+      from: _edits.visible(Library.shared.scores),
     );
     final sections = scoreSections(scores, _sort);
     final indexed = sections != null && sections.isNotEmpty;
@@ -215,12 +257,13 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       width: width,
       height: height,
       favorites: _favorites,
-      onScan: () => ScanScreen.open(context),
+      onImport: _import,
+      onTemplate: (t) => _imported(createFromTemplate(t).then((s) => [s])),
       onClose: () => setState(() => _menu = null),
-      onFavorite: (id) => setState(() {
-        _favorites.contains(id) ? _favorites.remove(id) : _favorites.add(id);
-        _menu = null;
-      }),
+      onFavorite: (id) {
+        Library.shared.toggleFavorite(id);
+        setState(() => _menu = null);
+      },
       onAddTo: (id) => setState(
         () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),

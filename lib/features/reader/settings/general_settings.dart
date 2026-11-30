@@ -1,0 +1,159 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/encore_colors.dart';
+
+/// How pages change on a turn.
+enum PageTransition {
+  off('Off'),
+  slide('Slide'),
+  fade('Fade'),
+  curl('Curl');
+
+  const PageTransition(this.label);
+  final String label;
+}
+
+/// Where a turn past the last page (or before the first) goes.
+enum FlipScores {
+  setlists('Setlists'),
+  library('Library'),
+  off('Off');
+
+  const FlipScores(this.label);
+  final String label;
+}
+
+/// How far one turn moves.
+enum PageAdvance {
+  visible('Visible pages'),
+  single('Single page'),
+  half('Half page');
+
+  const PageAdvance(this.label);
+  final String label;
+}
+
+/// How much pen pressure changes the line width.
+enum VariableWidth {
+  low('Low', 0.35),
+  medium('Medium', 0.6),
+  high('High', 0.9),
+  off('Off', 0);
+
+  const VariableWidth(this.label, this.amount);
+  final String label;
+
+  /// 0: constant width; towards 1: thin at light pressure.
+  final double amount;
+}
+
+/// Which fields the library search looks in.
+enum SearchField {
+  title('Title'),
+  composer('Composer'),
+  genre('Genre'),
+  tags('Tags'),
+  labels('Labels'),
+  reference('Reference');
+
+  const SearchField(this.label);
+  final String label;
+}
+
+/// App-wide settings from the Settings card that aren't reader gestures:
+/// shared by every screen, saved with the other preferences.
+class GeneralSettings extends ChangeNotifier {
+  static final shared = GeneralSettings();
+
+  /// Let the screen sleep while reading (off keeps it awake).
+  bool autoLock = false;
+
+  /// Name the next setlist piece near the end of a score.
+  bool upNext = true;
+  bool statusBar = true;
+
+  /// Leave two-up when marking up, so the page is drawn larger.
+  bool exitTwoUpToAnnotate = false;
+
+  /// Bigger text and controls.
+  bool largeText = false;
+  bool reduceMotion = false;
+
+  PageTransition transition = PageTransition.slide;
+  FlipScores flip = FlipScores.setlists;
+  PageAdvance advance = PageAdvance.visible;
+  VariableWidth variableWidth = VariableWidth.medium;
+  final Set<SearchField> searchIn = {...SearchField.values};
+
+  /// Reader background: an index into [EncoreColors.stages].
+  int stage = 0;
+
+  void update(VoidCallback change) {
+    change();
+    EncoreColors.stage = EncoreColors
+        .stages[stage.clamp(0, EncoreColors.stages.length - 1)]
+        .color;
+    notifyListeners();
+  }
+
+  /// Puts every setting back as it was on first run.
+  void reset() => update(() {
+    autoLock = false;
+    upNext = true;
+    statusBar = true;
+    exitTwoUpToAnnotate = false;
+    largeText = false;
+    reduceMotion = false;
+    transition = PageTransition.slide;
+    flip = FlipScores.setlists;
+    advance = PageAdvance.visible;
+    variableWidth = VariableWidth.medium;
+    stage = 0;
+    searchIn
+      ..clear()
+      ..addAll(SearchField.values);
+  });
+
+  Map<String, Object?> toJson() => {
+    'autoLock': autoLock,
+    'upNext': upNext,
+    'statusBar': statusBar,
+    'exitTwoUp': exitTwoUpToAnnotate,
+    'largeText': largeText,
+    'reduceMotion': reduceMotion,
+    'transition': transition.name,
+    'flip': flip.name,
+    'advance': advance.name,
+    'variableWidth': variableWidth.name,
+    'searchIn': [for (final f in searchIn) f.name],
+    'stage': stage,
+  };
+
+  void fromJson(Map<String, Object?> j) {
+    stage = j['stage'] as int? ?? stage;
+    EncoreColors.stage = EncoreColors
+        .stages[stage.clamp(0, EncoreColors.stages.length - 1)]
+        .color;
+    T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>
+        values.asNameMap()[name] ?? fallback;
+    autoLock = j['autoLock'] as bool? ?? autoLock;
+    upNext = j['upNext'] as bool? ?? upNext;
+    statusBar = j['statusBar'] as bool? ?? statusBar;
+    exitTwoUpToAnnotate = j['exitTwoUp'] as bool? ?? exitTwoUpToAnnotate;
+    largeText = j['largeText'] as bool? ?? largeText;
+    reduceMotion = j['reduceMotion'] as bool? ?? reduceMotion;
+    transition = pick(PageTransition.values, j['transition'], transition);
+    flip = pick(FlipScores.values, j['flip'], flip);
+    advance = pick(PageAdvance.values, j['advance'], advance);
+    variableWidth = pick(
+      VariableWidth.values,
+      j['variableWidth'],
+      variableWidth,
+    );
+    if (j['searchIn'] case final List<Object?> list) {
+      searchIn
+        ..clear()
+        ..addAll([for (final n in list) ?SearchField.values.asNameMap()[n]]);
+    }
+  }
+}

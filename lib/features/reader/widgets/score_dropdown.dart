@@ -66,7 +66,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
   /// Outside a setlist: "Add to setlist…" and the setlists the score is in.
   List<Widget> _setlistLinks(Score s) {
     final setlists = [
-      for (final l in sampleSetlists)
+      for (final l in Library.shared.setlists)
         if (l.scoreIds.contains(s.id)) l,
     ];
     return [

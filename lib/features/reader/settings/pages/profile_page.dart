@@ -5,6 +5,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../app_prefs.dart';
+import '../prefs_store.dart';
 import 'settings_controls.dart';
 
 /// Settings › Setting presets › a preset (or "Save current settings as…" when
@@ -81,11 +82,7 @@ class _ProfilePageState extends State<ProfilePage> {
             radius: 12,
             expand: true,
             onTap: () {
-              final made = SettingsProfile(_named, 'Your settings from today');
-              _p.update(() {
-                _p.items.add(made);
-                _p.active = made;
-              });
+              _p.saveCurrent(_named);
               widget.onDone();
             },
           )
@@ -96,7 +93,7 @@ class _ProfilePageState extends State<ProfilePage> {
             height: 44,
             radius: 12,
             expand: true,
-            onTap: () => setState(() => _p.update(() => _p.active = p)),
+            onTap: () => setState(() => _p.apply(p)),
           ),
           const SizedBox(height: 8),
           SoftButton(
@@ -104,8 +101,7 @@ class _ProfilePageState extends State<ProfilePage> {
             label: 'Update with current settings',
             height: 40,
             radius: 12,
-            onTap: () =>
-                _p.update(() => p.summary = 'Your settings from today'),
+            onTap: () => _p.recapture(p),
           ),
           const SizedBox(height: 8),
           SoftButton(

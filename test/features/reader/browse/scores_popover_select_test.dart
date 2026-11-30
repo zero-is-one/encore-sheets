@@ -59,8 +59,8 @@ Future<void> _selectTwo(WidgetTester tester) async {
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  // The Trash is shared: put deleted library scores back after each test.
-  tearDown(() => Trash.shared.items.removeWhere((t) => t.score.id < 100));
+  // The library is shared: start each test from the sample library.
+  setUp(() => Library.shared = Library.sample());
 
   testWidgets('select mode shows checkboxes and hides the ⋯ buttons', (
     tester,

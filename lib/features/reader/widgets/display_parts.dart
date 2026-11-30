@@ -18,9 +18,7 @@ class PaperPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       spacing: 10,
-      children: [
-        for (final p in Paper.values) _swatch(p),
-      ],
+      children: [for (final p in Paper.values) _swatch(p)],
     );
   }
 

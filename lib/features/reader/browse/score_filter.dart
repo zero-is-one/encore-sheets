@@ -11,7 +11,7 @@ List<Score> filterScores({
   required ScoreSort sort,
   List<Score>? from,
 }) {
-  var list = [...from ?? sampleScores];
+  var list = [...from ?? Library.shared.scores];
   if (chip != 'All') {
     list = list.where((s) => s.era == chip || s.tags.contains(chip)).toList();
   }

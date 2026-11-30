@@ -51,7 +51,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
   List<Setlist> get _visible {
     final q = _query.toLowerCase();
     return [
-      for (final l in sampleSetlists)
+      for (final l in Library.shared.setlists)
         if ('${l.name} ${l.meta}'.toLowerCase().contains(q)) l,
     ];
   }

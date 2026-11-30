@@ -86,7 +86,7 @@ class BrowseHeader extends StatelessWidget {
                     color: EncoreColors.white(0.12),
                   ),
                 ],
-                for (final c in sampleFilterChips) ...[
+                for (final c in Library.shared.filterChips) ...[
                   _chip(c, onChip),
                   const SizedBox(width: 8),
                 ],

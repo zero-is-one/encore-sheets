@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../pages/widgets/floating_toast.dart';
-import '../../reader/reader_models.dart';
 import 'scan_models.dart';
 import 'widgets/capture_view.dart';
 import 'widgets/review_view.dart';

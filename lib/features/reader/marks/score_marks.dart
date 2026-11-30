@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
+import 'score_marks_json.dart';
 
 /// A bookmark: a page, or a range of pages ([end]) that can play as its
 /// own item in a setlist ([ownItem]). Pages are 0-based.
@@ -105,11 +107,15 @@ const markColors = [
 ];
 
 /// Bookmarks, jump links, on-page buttons and half-page splits of one
-/// score, kept in memory for this run of the app ([of]).
+/// score ([of]), saved to `marks/<id>.json` on every [changed].
 class ScoreMarks extends ChangeNotifier {
-  ScoreMarks._();
+  ScoreMarks._(this.id);
 
-  factory ScoreMarks._sample() => ScoreMarks._()
+  /// No marks yet (for loading).
+  factory ScoreMarks.empty(int id) => ScoreMarks._(id);
+
+  /// The sample marks, for the in-memory sample library.
+  factory ScoreMarks._sample(int id) => ScoreMarks._(id)
     ..bookmarks.addAll([
       for (final (i, t) in sampleBookmarks.indexed)
         Bookmark(title: t, start: i, color: markColors[i % 4]),
@@ -134,9 +140,18 @@ class ScoreMarks extends ChangeNotifier {
 
   static final _all = <int, ScoreMarks>{};
 
-  /// The marks of score [id], starting from the sample marks.
-  static ScoreMarks of(int id) => _all.putIfAbsent(id, ScoreMarks._sample);
+  /// The marks of score [id]: saved ones, or the sample marks when
+  /// nothing is saved to disk.
+  static ScoreMarks of(int id) => _all.putIfAbsent(id, () {
+    if (!AppStorage.persistent) return ScoreMarks._sample(id);
+    final json = AppStorage.read('marks/$id');
+    return json == null ? ScoreMarks._(id) : marksFromJson(id, json);
+  });
 
+  /// Forgets loaded marks (after a restore).
+  static void clearCache() => _all.clear();
+
+  final int id;
   final List<Bookmark> bookmarks = [];
   final List<JumpLink> links = [];
   final List<PageButton> buttons = [];
@@ -147,9 +162,12 @@ class ScoreMarks extends ChangeNotifier {
   final List<({int page, Rect rect})> cuts = [];
 
   /// Reflow: the systems found on each page (page fractions, top to
-  /// bottom). Sample zones stand in for detection until the PDF package
-  /// is chosen; [zonesOf] fills them in on first use.
+  /// bottom), detected from the rendered page (see `detectSystems`) or
+  /// set by hand. [zonesOf] falls back to an even guess.
   final Map<int, List<Rect>> zones = {};
+
+  /// Per-page crop (page fractions), applied when the page is drawn.
+  final Map<int, Rect> crops = {};
 
   List<Rect> zonesOf(int page) => zones.putIfAbsent(
     page,
@@ -165,6 +183,21 @@ class ScoreMarks extends ChangeNotifier {
   static const defaultSplit = 0.5;
   double splitOf(int page) => splits[page] ?? defaultSplit;
 
-  /// Call after changing any mark.
-  void changed() => notifyListeners();
+  /// The bookmark covering 0-based [page]: one whose range holds it, else
+  /// the last one starting on or before it.
+  String? bookmarkAt(int page) {
+    Bookmark? best;
+    for (final b in bookmarks) {
+      final end = b.end ?? b.start;
+      if (b.start <= page && page <= end) return b.title;
+      if (b.start <= page && (best == null || b.start > best.start)) best = b;
+    }
+    return best?.title;
+  }
+
+  /// Call after changing any mark: saves and notifies.
+  void changed() {
+    AppStorage.write('marks/$id', marksToJson(this));
+    notifyListeners();
+  }
 }

@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/encore_widgets.dart';
+import '../../core/widgets/score_document.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
 import '../logbook/logbook_screen.dart';
@@ -37,6 +38,7 @@ import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
+import 'settings/prefs_store.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
 import 'widgets/display_options_card.dart';
@@ -120,11 +122,14 @@ class _ReaderScreenState extends State<ReaderScreen>
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
-    if (widget.continuing) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _announceArrival();
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final library = Library.shared..opened(widget.score.id);
+      if (widget.setlist case final l?) {
+        library.play(l.id, setlistIndex(l, widget.score) + 1);
+      }
+      if (widget.continuing) _announceArrival();
+    });
     _autoHide = Timer(const Duration(seconds: 5), () {
       if (mounted &&
           _prefs.autoHide &&
@@ -140,6 +145,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void dispose() {
     ReaderMemory.lastPage[widget.score.id] = _page;
+    PrefsStore.save();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
     _practice.dispose();
@@ -191,8 +197,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: EncoreColors.stage,
-      body: PdfDocumentViewBuilder.asset(
-        testScoreAsset,
+      body: ScoreDocumentBuilder(
+        score: widget.score,
         builder: (context, document) => document == null
             ? const Center(
                 child: CircularProgressIndicator(color: EncoreColors.amber),

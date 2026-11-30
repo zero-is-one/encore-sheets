@@ -42,9 +42,9 @@ class _LibraryPaneState extends State<LibraryPane> {
 
   List<Score> get _matches {
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return sampleScores;
+    if (q.isEmpty) return Library.shared.scores;
     return [
-      for (final s in sampleScores)
+      for (final s in Library.shared.scores)
         if (s.title.toLowerCase().contains(q) ||
             s.composer.toLowerCase().contains(q))
           s,

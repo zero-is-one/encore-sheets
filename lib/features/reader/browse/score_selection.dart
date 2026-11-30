@@ -1,5 +1,4 @@
 import '../../../core/sample_data/sample_library.dart';
-import '../../trash/trash.dart';
 
 /// One batch edit from the Edit details panel. A null field leaves each
 /// score's value alone.
@@ -23,73 +22,49 @@ class BatchEdit {
   final int? rating;
 }
 
-/// The Scores popover's in-memory changes to the library: edited copies of
-/// scores, ratings and difficulties (which [Score] doesn't carry), (deleted scores go to the [Trash]). Nothing is saved: the library is sample data.
+/// Batch changes from the Scores popover, written to [Library.shared]
+/// (deleted scores go to the Trash).
 class ScoreEdits {
-  final Map<int, Score> _scores = {};
-  final Map<int, int> _ratings = {};
-  final Map<int, int> _difficulties = {};
+  Library get _library => Library.shared;
 
-  /// [s] with its edits.
-  Score of(Score s) => _scores[s.id] ?? s;
+  /// [s] as the library has it now.
+  Score of(Score s) => _library.tryById(s.id) ?? s;
 
-  int rating(int id) => _ratings[id] ?? 0;
+  int rating(int id) => _library.tryById(id)?.rating ?? 0;
 
-  int difficulty(int id) => _difficulties[id] ?? 0;
+  int difficulty(int id) => _library.tryById(id)?.difficulty ?? 0;
 
-  /// [all] with edits applied and deleted scores left out.
+  /// [all] as the library has them, trashed scores left out.
   List<Score> visible(List<Score> all) => [
     for (final s in all)
-      if (!Trash.shared.contains(s.id)) of(s),
+      if (!_library.isTrashed(s.id)) of(s),
   ];
 
   /// Moves [ids] to the Trash (Tools › Trash recovers them).
-  void delete(Iterable<int> ids) =>
-      Trash.shared.add([for (final id in ids) of(scoreById(id))]);
+  void delete(Iterable<int> ids) => _library.trashScores(ids);
 
   /// Applies [edit] to each of [ids].
   void apply(Iterable<int> ids, BatchEdit edit) {
-    for (final id in ids) {
-      final s = of(scoreById(id));
-      final tags = edit.tags;
-      _scores[id] = _copy(
-        s,
-        composer: edit.composer,
-        era: edit.era,
-        tags: tags == null
-            ? null
-            : edit.appendTags
-            ? [
+    _library.updateAll([
+      for (final id in ids)
+        if (_library.tryById(id) case final s?)
+          s.copyWith(
+            composer: edit.composer,
+            era: edit.era,
+            tags: switch (edit.tags) {
+              null => null,
+              final tags when edit.appendTags => [
                 ...s.tags,
                 for (final t in tags)
                   if (!s.tags.contains(t)) t,
-              ]
-            : tags,
-      );
-      if (edit.rating case final r?) _ratings[id] = r;
-      if (edit.difficulty case final d?) _difficulties[id] = d;
-    }
+              ],
+              final tags => tags,
+            },
+            rating: edit.rating,
+            difficulty: edit.difficulty,
+          ),
+    ]);
   }
-
-  static Score _copy(
-    Score s, {
-    String? composer,
-    String? era,
-    List<String>? tags,
-  }) => Score(
-    id: s.id,
-    title: s.title,
-    subtitle: s.subtitle,
-    composer: composer ?? s.composer,
-    era: era ?? s.era,
-    pages: s.pages,
-    tags: tags ?? s.tags,
-    cover: s.cover,
-    lastOpened: s.lastOpened,
-    favorite: s.favorite,
-    annotated: s.annotated,
-    open: s.open,
-  );
 }
 
 /// The value every one of [values] shares, or null when they differ.

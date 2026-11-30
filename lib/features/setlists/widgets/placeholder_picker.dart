@@ -35,7 +35,7 @@ Future<int?> pickPlaceholderScore(BuildContext context, {String note = ''}) =>
                   child: ListView(
                     shrinkWrap: true,
                     children: [
-                      for (final s in sampleScores)
+                      for (final s in Library.shared.scores)
                         Tap(
                           onTap: () => Navigator.of(context).pop(s.id),
                           child: Padding(

@@ -51,6 +51,7 @@ extension _Chrome on _ReaderScreenState {
                   twoUp: _twoUp,
                   paper: _opts.paper,
                   onSeek: _goTo,
+                  bookmarkAt: _marks.bookmarkAt,
                 ),
               ),
               const SizedBox(width: 8),

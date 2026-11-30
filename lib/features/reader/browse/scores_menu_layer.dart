@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../import/templates.dart';
+import '../../import/widgets/import_menu.dart';
 import '../widgets/score_menus.dart';
 import 'score_row_menu.dart';
 
@@ -25,7 +27,8 @@ List<Widget> scoresMenuLayer({
   required VoidCallback onClose,
   required ValueChanged<int> onFavorite,
   required ValueChanged<int> onAddTo,
-  VoidCallback? onScan,
+  required ValueChanged<ImportSource> onImport,
+  required ValueChanged<ScoreTemplate> onTemplate,
 }) {
   final topLeft = box.globalToLocal(menu.anchor.topLeft);
   final bottomRight = box.globalToLocal(menu.anchor.bottomRight);
@@ -41,13 +44,14 @@ List<Widget> scoresMenuLayer({
       ),
       top: topLeft.dy,
       child: ImportMenu(
-        onPick: onClose,
-        onScan: onScan == null
-            ? null
-            : () {
-                onClose();
-                onScan();
-              },
+        onSource: (s) {
+          onClose();
+          onImport(s);
+        },
+        onTemplate: (t) {
+          onClose();
+          onTemplate(t);
+        },
       ),
     );
   } else {

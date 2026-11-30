@@ -6,73 +6,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Dropdown beside the Scores popover's Import button: every way to add
-/// scores (none of them are built yet).
-class ImportMenu extends StatelessWidget {
-  const ImportMenu({required this.onPick, this.onScan, super.key});
-
-  final VoidCallback onPick;
-
-  /// "Scan with camera" (otherwise it just closes the menu, like the rest).
-  final VoidCallback? onScan;
-
-  static const _items = [
-    (TablerIcons.file_type_pdf, 'From Files', 'PDF, MusicXML, images'),
-    (TablerIcons.camera_filled, 'Scan with camera', 'Auto-crop & straighten'),
-    (
-      TablerIcons.building_bank,
-      'Public-domain catalog',
-      'Browse classical editions',
-    ),
-    (TablerIcons.cloud_download, 'Cloud storage', 'Drive, Dropbox, iCloud'),
-    (TablerIcons.file_text, 'Templates', 'Blank staff paper, tab and more'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return FrostedPanel(
-      width: 260,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (icon, title, sub) in _items)
-            Tap(
-              onTap: title == 'Scan with camera' ? (onScan ?? onPick) : onPick,
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Row(
-                  children: [
-                    _IconTile(icon: icon),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: EncoreText.sans(
-                            size: 13,
-                            weight: FontWeight.w500,
-                          ),
-                        ),
-                        Text(
-                          sub,
-                          style: EncoreText.sans(
-                            size: 11,
-                            color: EncoreColors.white(0.45),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Popover listing setlists with membership checks for the given scores.
 class AddToSetlistMenu extends StatelessWidget {
   const AddToSetlistMenu({
@@ -89,6 +22,13 @@ class AddToSetlistMenu extends StatelessWidget {
     final what = scoreIds.length == 1
         ? scoreById(scoreIds.first).title
         : '${scoreIds.length} scores';
+    return ListenableBuilder(
+      listenable: Library.shared,
+      builder: (context, _) => _panel(what),
+    );
+  }
+
+  Widget _panel(String what) {
     return FrostedPanel(
       width: 280,
       child: Column(
@@ -114,7 +54,7 @@ class AddToSetlistMenu extends StatelessWidget {
               ],
             ),
           ),
-          for (final l in sampleSetlists)
+          for (final l in Library.shared.setlists)
             _SetlistOption(setlist: l, scoreIds: scoreIds),
           const SizedBox(height: 4),
           SizedBox(
@@ -122,7 +62,20 @@ class AddToSetlistMenu extends StatelessWidget {
             child: DashedBox(
               radius: 12,
               child: Tap(
-                onTap: onDone,
+                onTap: () {
+                  final title = scoreIds.length == 1
+                      ? scoreById(scoreIds.first).title
+                      : 'New setlist';
+                  Library.shared.saveSetlist(
+                    Setlist(
+                      id: 'new',
+                      name: title,
+                      meta: 'Setlist',
+                      scoreIds: scoreIds,
+                    ),
+                  );
+                  onDone();
+                },
                 child: Center(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -167,7 +120,16 @@ class _SetlistOption extends StatelessWidget {
     final all = scoreIds.every(setlist.scoreIds.contains);
     final some = !all && scoreIds.any(setlist.scoreIds.contains);
     return Tap(
-      onTap: () {},
+      onTap: () {
+        final library = Library.shared;
+        if (all) {
+          for (final id in scoreIds) {
+            library.removeFromSetlist(setlist.id, id);
+          }
+        } else {
+          library.addToSetlist(setlist.id, scoreIds);
+        }
+      },
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Row(
@@ -241,21 +203,4 @@ class _SetlistOption extends StatelessWidget {
       ),
     );
   }
-}
-
-class _IconTile extends StatelessWidget {
-  const _IconTile({required this.icon});
-
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 36,
-    height: 36,
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.08),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Center(child: AppIcon(icon, size: 14, color: Colors.white)),
-  );
 }
