@@ -144,8 +144,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
     final safe = MediaQuery.paddingOf(context);
-    // Scores/Setlists popovers fill the screen's height and have a search.
-    final listOpen = _pop == ReaderPop.scores || _pop == ReaderPop.setlists;
+    // Scores/Setlists popovers and the tools side menu fill the screen's
+    // height (the popovers also have a search field).
+    final listOpen = switch (_pop) {
+      ReaderPop.scores || ReaderPop.setlists || ReaderPop.tools => true,
+      _ => false,
+    };
     final showSeek =
         !_annotating && !listOpen && (_controls || _prefs.alwaysShowSeek);
     final label = _twoUp

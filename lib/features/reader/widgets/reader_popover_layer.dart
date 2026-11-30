@@ -4,6 +4,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../reader_models.dart';
 import 'audio_popover.dart';
 import 'reader_tool_popovers.dart';
+import 'reader_tools_menu.dart';
 import 'scores_popover.dart';
 import 'setlist_popover.dart';
 import 'setlists_popover.dart';
@@ -50,22 +51,27 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: const AudioPopover(),
     ),
+    // Full-height side menu over the top bar.
     ReaderPop.tools => Positioned(
-      right: 12,
-      top: top,
-      child: ToolsPopover(
+      right: 0,
+      top: 0,
+      bottom: 0,
+      child: ReaderToolsMenu(
+        onClose: onDismiss,
         onAnnotate: onAnnotate,
         onDisplay: onDisplay,
         onSettings: onSettings,
       ),
     ),
   };
+  final sideMenu = pop == ReaderPop.tools;
   return [
     Positioned.fill(
-      top: top,
+      top: sideMenu ? 0 : top,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onDismiss,
+        child: sideMenu ? const ColoredBox(color: Color(0x59000000)) : null,
       ),
     ),
     panel,
