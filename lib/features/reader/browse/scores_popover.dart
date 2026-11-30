@@ -1,11 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../import/scan/scan_screen.dart';
 import '../open_reader.dart';
-import '../widgets/score_menus.dart';
+import 'batch_edit_panel.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
 import 'list_popover_panel.dart';
@@ -13,12 +12,17 @@ import 'popover_controls.dart';
 import 'score_filter.dart';
 import 'score_index_rail.dart';
 import 'score_list.dart';
-import 'score_row_menu.dart';
 import 'score_sections.dart';
+import 'score_selection.dart';
+import 'scores_menu_layer.dart';
+import 'select_bar.dart';
+import 'select_header_actions.dart';
 
 /// All scores (search, import, sort, filter chips and the score list, full
 /// or compact) in a popover under the toolbar's Scores button. Opening a
-/// score replaces the reader with that score.
+/// score replaces the reader with that score. Select mode adds checkboxes
+/// and a bar of batch actions (edit details, add to setlist, share,
+/// delete), applied to the sample library in memory only.
 class ScoresPopover extends StatefulWidget {
   const ScoresPopover({
     required this.current,
@@ -48,9 +52,14 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       if (s.favorite) s.id,
   };
 
-  /// Open menu, anchored to the button that opened it: the import menu (no
-  /// scoreId), a row's ⋯ menu (actions), or "add to setlist" for a score.
-  ({Rect anchor, int? scoreId, bool actions})? _menu;
+  ScoresMenu? _menu;
+
+  /// Selected ids in select mode; null outside it.
+  Set<int>? _selected;
+
+  /// The batch Edit details panel is open.
+  bool _editing = false;
+  final _edits = ScoreEdits();
 
   final _scroll = ScrollController();
 
@@ -85,6 +94,14 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   }
 
   void _open(Score s) {
+    if (_selected case final selected?) {
+      setState(
+        () => selected.contains(s.id)
+            ? selected.remove(s.id)
+            : selected.add(s.id),
+      );
+      return;
+    }
     if (s.id == widget.current.id) {
       widget.onDismiss();
       return;
@@ -93,15 +110,27 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     replaceReader(context, s);
   }
 
+  void _setSelecting(bool on) => setState(() {
+    _selected = on ? {} : null;
+    _menu = null;
+    _editing = false;
+  });
+
   @override
   Widget build(BuildContext context) {
     final size = ListPopoverPanel.sizeOf(context, widget.top);
-    final scores = filterScores(chip: _chip, query: _query, sort: _sort);
+    final scores = filterScores(
+      chip: _chip,
+      query: _query,
+      sort: _sort,
+      from: _edits.visible(sampleScores),
+    );
     final sections = scoreSections(scores, _sort);
     final indexed = sections != null && sections.isNotEmpty;
     while (_sectionKeys.length < (sections?.length ?? 0)) {
       _sectionKeys.add(GlobalKey());
     }
+    final selected = _selected;
     return ListPopoverPanel(
       top: widget.top,
       controller: _scroll,
@@ -113,18 +142,24 @@ class _ScoresPopoverState extends State<ScoresPopover> {
             )
           : null,
       header: BrowseHeader(
-        title: 'Scores',
-        count: scores.length,
+        title: selected == null ? 'Scores' : '${selected.length} selected',
+        count: selected == null ? scores.length : null,
         sort: _sort,
         layout: _layout,
         chip: _chip,
         onSort: (s) => setState(() => _sort = s),
         onLayout: (l) => setState(() => _layout = l),
         onChip: (c) => setState(() => _chip = c),
-        action: PopoverCreateButton(
-          label: 'Import',
-          onTap: (r) => setState(
-            () => _menu = (anchor: r, scoreId: null, actions: false),
+        action: SelectHeaderActions(
+          selecting: selected != null,
+          onSelect: _setSelecting,
+          onSelectAll: () =>
+              setState(() => selected?.addAll([for (final s in scores) s.id])),
+          import: PopoverCreateButton(
+            label: 'Import',
+            onTap: (r) => setState(
+              () => _menu = (anchor: r, scoreIds: null, actions: false),
+            ),
           ),
         ),
         search: PopoverSearchField(
@@ -140,77 +175,92 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         sectionKeys: _sectionKeys,
         endInset: indexed ? 10 : 0,
         favorites: _favorites,
+        selected: selected,
         onOpen: _open,
-        onMenu: (s, r) =>
-            setState(() => _menu = (anchor: r, scoreId: s.id, actions: true)),
+        onMenu: (s, r) => setState(
+          () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
+        ),
       ),
-      overlays: _openMenu(size.width, size.height),
+      footer: selected == null || selected.isEmpty
+          ? null
+          : SelectBar(
+              count: selected.length,
+              onEdit: () => setState(() => _editing = true),
+              onAddTo: (r) => setState(
+                () => _menu = (
+                  anchor: r,
+                  scoreIds: selected.toList(),
+                  actions: false,
+                ),
+              ),
+              onDelete: () => setState(() {
+                _edits.delete(selected);
+                _selected = null;
+              }),
+            ),
+      overlays: [
+        ..._openMenu(size.width, size.height),
+        if (_editing && selected != null) ..._batchEditor(size, selected),
+      ],
     );
   }
 
-  /// The open menu: the import menu beside the Import button, to the
-  /// panel's right; "add to setlist" right-aligned under (or above) its
-  /// button, inside the panel ([width] × [height]).
   List<Widget> _openMenu(double width, double height) {
     final menu = _menu;
     final box = context.findRenderObject() as RenderBox?;
     if (menu == null || box == null) return const [];
-    void close() => setState(() => _menu = null);
-    final topLeft = box.globalToLocal(menu.anchor.topLeft);
-    final bottomRight = box.globalToLocal(menu.anchor.bottomRight);
-    final scoreId = menu.scoreId;
-    final Positioned placed;
-    if (scoreId == null) {
-      const menuWidth = 260.0;
-      placed = Positioned(
-        // Beside the button, or as far right as the screen allows.
-        left: math.min(
-          bottomRight.dx + 12,
-          math.max(8, box.size.width - menuWidth - 8),
-        ),
-        top: topLeft.dy,
-        child: ImportMenu(onPick: close),
-      );
-    } else {
-      // Right-aligned under its button, or above it near the bottom.
-      final menuWidth = menu.actions ? ScoreRowMenu.width : 280.0;
-      final menuHeight = menu.actions ? ScoreRowMenu.height : 330.0;
-      final below = bottomRight.dy + 8 + menuHeight <= height;
-      final favorite = _favorites.contains(scoreId);
-      placed = Positioned(
-        left: (bottomRight.dx - menuWidth).clamp(
-          8,
-          math.max(8, width - menuWidth - 8),
-        ),
-        top: below ? bottomRight.dy + 8 : null,
-        bottom: below ? null : height - topLeft.dy + 8,
-        child: menu.actions
-            ? ScoreRowMenu(
-                score: scoreById(scoreId),
-                favorite: favorite,
-                onFavorite: () => setState(() {
-                  favorite
-                      ? _favorites.remove(scoreId)
-                      : _favorites.add(scoreId);
-                  _menu = null;
-                }),
-                // The setlist picker takes the menu's place.
-                onAddTo: () => setState(
-                  () => _menu = (
-                    anchor: menu.anchor,
-                    scoreId: scoreId,
-                    actions: false,
-                  ),
-                ),
-              )
-            : AddToSetlistMenu(scoreIds: [scoreId], onDone: close),
-      );
-    }
-    return [
-      Positioned.fill(
-        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: close),
+    return scoresMenuLayer(
+      menu: menu,
+      box: box,
+      width: width,
+      height: height,
+      favorites: _favorites,
+      onScan: () => ScanScreen.open(context),
+      onClose: () => setState(() => _menu = null),
+      onFavorite: (id) => setState(() {
+        _favorites.contains(id) ? _favorites.remove(id) : _favorites.add(id);
+        _menu = null;
+      }),
+      onAddTo: (id) => setState(
+        () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),
-      placed,
+    );
+  }
+
+  /// The batch Edit details panel, centered over a dimmed panel.
+  List<Widget> _batchEditor(Size size, Set<int> selected) {
+    void close() => setState(() => _editing = false);
+    return [
+      Positioned(
+        left: 0,
+        top: 0,
+        width: size.width,
+        height: size.height,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: close,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: const Color(0x99000000),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Center(
+              child: GestureDetector(
+                onTap: () {},
+                child: BatchEditPanel(
+                  scores: [for (final id in selected) _edits.of(scoreById(id))],
+                  edits: _edits,
+                  onCancel: close,
+                  onSave: (edit) => setState(() {
+                    _edits.apply(selected, edit);
+                    _editing = false;
+                  }),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     ];
   }
 }

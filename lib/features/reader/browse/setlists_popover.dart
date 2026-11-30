@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -7,6 +9,7 @@ import 'browse_models.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 import 'setlist_list_row.dart';
+import 'setlist_row_menu.dart';
 
 /// All setlists, laid out like the Scores popover (list or compact), under
 /// the toolbar's setlists button. Opening a setlist reads from it, starting
@@ -17,11 +20,17 @@ class SetlistsPopover extends StatefulWidget {
     required this.setlist,
     required this.top,
     required this.onDismiss,
+    this.onEdit,
+    this.onShare,
     super.key,
   });
 
   /// The setlist the reader is reading from, if any.
   final Setlist? setlist;
+
+  /// Opens the setlist editor on a setlist, or on a new one (null).
+  final ValueChanged<Setlist?>? onEdit;
+  final ValueChanged<Setlist>? onShare;
 
   /// Distance from the top of the screen to the popover.
   final double top;
@@ -34,6 +43,9 @@ class SetlistsPopover extends StatefulWidget {
 class _SetlistsPopoverState extends State<SetlistsPopover> {
   ListLayout _layout = ListLayout.list;
   String _query = '';
+
+  /// A row's open ⋯ menu, anchored to its button.
+  ({Rect anchor, Setlist setlist})? _menu;
 
   /// Setlists whose name or description contains the search text.
   List<Setlist> get _visible {
@@ -66,8 +78,10 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
         count: setlists.length,
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
-        // Creating setlists isn't built yet, so the button does nothing.
-        action: PopoverCreateButton(label: 'New setlist', onTap: (_) {}),
+        action: PopoverCreateButton(
+          label: 'New setlist',
+          onTap: (_) => widget.onEdit?.call(null),
+        ),
         search: PopoverSearchField(
           hint: 'Search setlists…',
           onSearch: (q) => setState(() => _query = q),
@@ -87,9 +101,40 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
             setlist: setlists[i],
             compact: compact,
             onTap: () => _open(setlists[i]),
+            onMenu: (r) =>
+                setState(() => _menu = (anchor: r, setlist: setlists[i])),
           ),
         ),
       ),
+      overlays: _overlays(),
     );
+  }
+
+  List<Widget> _overlays() {
+    final menu = _menu;
+    final box = context.findRenderObject() as RenderBox?;
+    if (menu == null || box == null) return const [];
+    void close() => setState(() => _menu = null);
+    final at = box.globalToLocal(menu.anchor.bottomRight);
+    return [
+      Positioned.fill(
+        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: close),
+      ),
+      Positioned(
+        left: math.max(8, at.dx - SetlistRowMenu.width),
+        top: at.dy + 6,
+        child: SetlistRowMenu(
+          setlist: menu.setlist,
+          onEdit: () {
+            close();
+            widget.onEdit?.call(menu.setlist);
+          },
+          onShare: () {
+            close();
+            widget.onShare?.call(menu.setlist);
+          },
+        ),
+      ),
+    ];
   }
 }

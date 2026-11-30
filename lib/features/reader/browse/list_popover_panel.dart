@@ -11,12 +11,15 @@ import '../../../core/widgets/encore_widgets.dart';
 /// wide) pinned to the right edge below where the header starts out. Place
 /// it with a bounded width reaching the screen's right edge: the panel
 /// takes [sizeOf]'s width at the left, and the space beside it lets menus
-/// open to the panel's right and still receive taps.
+/// open to the panel's right and still receive taps. An optional [footer]
+/// (e.g. the select bar) is pinned to the panel's bottom edge, under the
+/// overlays.
 class ListPopoverPanel extends StatefulWidget {
   const ListPopoverPanel({
     required this.top,
     required this.header,
     required this.list,
+    this.footer,
     this.overlays = const [],
     this.controller,
     this.rail,
@@ -31,7 +34,11 @@ class ListPopoverPanel extends StatefulWidget {
   final double top;
   final Widget header;
   final Widget list;
+  final Widget? footer;
   final List<Widget> overlays;
+
+  /// Room the list leaves below its last row for the [footer].
+  static const footerSpace = 76.0;
   final ScrollController? controller;
   final Widget? rail;
   final double railWidth;
@@ -110,16 +117,29 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
                       ),
                     ),
                     widget.list,
+                    if (widget.footer != null)
+                      const SliverToBoxAdapter(
+                        child: SizedBox(height: ListPopoverPanel.footerSpace),
+                      ),
                   ],
                 ),
               ),
             ),
+            if (widget.footer case final footer?)
+              Positioned(
+                left: 10,
+                width: size.width - 20,
+                bottom: 10,
+                child: footer,
+              ),
             if (rail != null && headerHeight != null)
               Positioned(
                 left: size.width - widget.railWidth - 6,
                 width: widget.railWidth,
                 top: _headerTop + headerHeight + 8,
-                bottom: 16,
+                bottom: widget.footer == null
+                    ? 16
+                    : ListPopoverPanel.footerSpace,
                 child: rail,
               ),
             ...widget.overlays,

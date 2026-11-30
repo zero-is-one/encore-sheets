@@ -27,7 +27,9 @@ class BrowseHeader extends StatelessWidget {
   });
 
   final String title;
-  final int count;
+
+  /// Shown after [title]; null hides it (e.g. "3 selected").
+  final int? count;
   final ListLayout layout;
   final ValueChanged<ListLayout> onLayout;
   final Widget action;
@@ -100,14 +102,15 @@ class BrowseHeader extends StatelessWidget {
     TextSpan(
       children: [
         TextSpan(text: title, style: EncoreText.serif(size: 22)),
-        TextSpan(
-          text: '  $count',
-          style: EncoreText.sans(
-            size: 14,
-            weight: FontWeight.w500,
-            color: EncoreColors.white(0.35),
+        if (count != null)
+          TextSpan(
+            text: '  $count',
+            style: EncoreText.sans(
+              size: 14,
+              weight: FontWeight.w500,
+              color: EncoreColors.white(0.35),
+            ),
           ),
-        ),
       ],
     ),
   );

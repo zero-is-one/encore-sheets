@@ -9,9 +9,12 @@ import '../../../core/widgets/encore_widgets.dart';
 /// Dropdown beside the Scores popover's Import button: every way to add
 /// scores (none of them are built yet).
 class ImportMenu extends StatelessWidget {
-  const ImportMenu({required this.onPick, super.key});
+  const ImportMenu({required this.onPick, this.onScan, super.key});
 
   final VoidCallback onPick;
+
+  /// "Scan with camera" (otherwise it just closes the menu, like the rest).
+  final VoidCallback? onScan;
 
   static const _items = [
     (TablerIcons.file_type_pdf, 'From Files', 'PDF, MusicXML, images'),
@@ -34,7 +37,7 @@ class ImportMenu extends StatelessWidget {
         children: [
           for (final (icon, title, sub) in _items)
             Tap(
-              onTap: onPick,
+              onTap: title == 'Scan with camera' ? (onScan ?? onPick) : onPick,
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Row(

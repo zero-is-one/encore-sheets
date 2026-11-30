@@ -16,11 +16,16 @@ class SetlistListRow extends StatelessWidget {
     required this.setlist,
     required this.onTap,
     this.compact = false,
+    this.onMenu,
     super.key,
   });
 
   final Setlist setlist;
   final VoidCallback onTap;
+
+  /// Opens the row's ⋯ menu (edit, share), anchored to its button.
+  /// Without it the row ends in a chevron.
+  final ValueChanged<Rect>? onMenu;
   final bool compact;
 
   @override
@@ -59,12 +64,24 @@ class SetlistListRow extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(width: 12),
-            AppIcon(
-              TablerIcons.chevron_right,
-              size: 11,
-              color: EncoreColors.white(0.3),
-            ),
+            const SizedBox(width: 8),
+            if (onMenu case final menu?)
+              Builder(
+                builder: (context) => RoundIconButton(
+                  size: 36,
+                  iconSize: 15,
+                  icon: TablerIcons.dots,
+                  background: Colors.transparent,
+                  foreground: EncoreColors.white(0.45),
+                  onTap: () => menu(rectOf(context)),
+                ),
+              )
+            else
+              AppIcon(
+                TablerIcons.chevron_right,
+                size: 11,
+                color: EncoreColors.white(0.3),
+              ),
           ],
         ),
       ),

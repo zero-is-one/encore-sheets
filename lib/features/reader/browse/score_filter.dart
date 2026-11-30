@@ -3,13 +3,15 @@ import 'browse_models.dart';
 import 'score_sections.dart';
 
 /// The library's scores narrowed by the filter [chip] (an era or tag, or
-/// "All") and the search [query], in [sort] order.
+/// "All") and the search [query], in [sort] order. [from] replaces the
+/// library (e.g. with in-memory edits applied).
 List<Score> filterScores({
   required String chip,
   required String query,
   required ScoreSort sort,
+  List<Score>? from,
 }) {
-  var list = [...sampleScores];
+  var list = [...from ?? sampleScores];
   if (chip != 'All') {
     list = list.where((s) => s.era == chip || s.tags.contains(chip)).toList();
   }

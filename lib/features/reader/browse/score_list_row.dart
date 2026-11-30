@@ -7,6 +7,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
 import '../../../core/widgets/score_cover.dart';
+import 'select_check.dart';
 
 /// Score row in the Scores popover: cover, title with its status marks
 /// (favorite, annotated) and OPEN pill, composer and catalogue, then pages
@@ -21,12 +22,17 @@ class ScoreListRow extends StatelessWidget {
     required this.onTap,
     required this.onMenu,
     this.compact = false,
+    this.selected,
     super.key,
   });
 
   final Score score;
   final bool compact;
   final bool favorite;
+
+  /// In select mode, whether the row is selected: the row leads with a
+  /// checkbox and drops its ⋯ button. Null outside select mode.
+  final bool? selected;
   final VoidCallback onTap;
 
   /// Opens the row's actions (favorite, add to setlist), anchored to the
@@ -36,15 +42,23 @@ class ScoreListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
+    final selected = this.selected;
     return Tap(
       onTap: onTap,
       radius: compact ? 10 : 16,
+      color: selected ?? false
+          ? EncoreColors.amber.withValues(alpha: 0.08)
+          : Colors.transparent,
       child: Padding(
         padding: compact
             ? const EdgeInsets.fromLTRB(12, 4, 16, 4)
             : const EdgeInsets.fromLTRB(10, 10, 16, 10),
         child: Row(
           children: [
+            if (selected != null) ...[
+              SelectCheck(selected: selected),
+              SizedBox(width: compact ? 12 : 14),
+            ],
             if (!compact) ...[
               SizedBox(width: 48, child: ScoreCover(score: score)),
               const SizedBox(width: 16),
@@ -102,19 +116,23 @@ class ScoreListRow extends StatelessWidget {
                 ),
               ),
             const SizedBox(width: 8),
-            Builder(
-              builder: (context) => Tooltip(
-                message: 'More',
-                child: RoundIconButton(
-                  size: 36,
-                  iconSize: 15,
-                  icon: TablerIcons.dots,
-                  background: Colors.transparent,
-                  foreground: EncoreColors.white(0.45),
-                  onTap: () => onMenu(rectOf(context)),
+            // The button's space stays, so columns don't shift.
+            if (selected != null)
+              const SizedBox.square(dimension: 36)
+            else
+              Builder(
+                builder: (context) => Tooltip(
+                  message: 'More',
+                  child: RoundIconButton(
+                    size: 36,
+                    iconSize: 15,
+                    icon: TablerIcons.dots,
+                    background: Colors.transparent,
+                    foreground: EncoreColors.white(0.45),
+                    onTap: () => onMenu(rectOf(context)),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
