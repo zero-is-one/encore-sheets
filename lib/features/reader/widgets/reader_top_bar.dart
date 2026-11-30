@@ -9,8 +9,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
-/// Reader toolbar: all scores + search, title/setlist, bookmarks, audio
-/// and tools.
+/// Reader toolbar: all scores, search and import; title/setlist;
+/// bookmarks, audio and tools.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -63,6 +63,12 @@ class ReaderTopBar extends StatelessWidget {
                             icon: FontAwesomeIcons.magnifyingGlass,
                             active: openPop == ReaderPop.library,
                             onTap: () => onPop(ReaderPop.library),
+                          ),
+                          _ToolButton(
+                            icon: FontAwesomeIcons.plus,
+                            size: 17,
+                            active: openPop == ReaderPop.import,
+                            onTap: () => onPop(ReaderPop.import),
                           ),
                         ],
                       ),

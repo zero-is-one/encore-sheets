@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../library/widgets/library_menus.dart';
 import '../reader_models.dart';
 import 'audio_popover.dart';
 import 'library_popover.dart';
@@ -30,6 +31,12 @@ List<Widget> readerPopoverLayer({
       left: 12,
       top: top,
       child: const LibraryPopover(),
+    ),
+    // Under the import button: 12 + two 40px buttons + two 4px gaps.
+    ReaderPop.import => Positioned(
+      left: 100,
+      top: top,
+      child: ImportMenu(onPick: onDismiss),
     ),
     ReaderPop.setlist => Positioned(
       left: 0,
