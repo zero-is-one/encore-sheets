@@ -216,6 +216,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                 openPop: _pop,
                 onPop: _togglePop,
                 onAnnotate: _startAnnotating,
+                metronome: _practice.metronome,
               ),
             ),
             if (_pop != null)

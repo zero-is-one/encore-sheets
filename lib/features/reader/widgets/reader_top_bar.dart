@@ -7,12 +7,15 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../practice/metronome.dart';
 import '../reader_models.dart';
+import 'practice_button.dart';
 import 'reader_title_block.dart';
 
 /// Reader toolbar: scores and setlists (each with search and create) at the
 /// left, the centered title (with the setlist eyebrow and ‹ › in a setlist),
-/// and annotate, bookmarks, audio and tools at the right.
+/// and annotate, bookmarks, practice (see [PracticeButton]) and tools at the
+/// right.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -20,10 +23,14 @@ class ReaderTopBar extends StatelessWidget {
     required this.openPop,
     required this.onPop,
     required this.onAnnotate,
+    required this.metronome,
     super.key,
   });
 
   final Score score;
+
+  /// Drives the Practice button's tempo chip while it runs.
+  final Metronome metronome;
 
   /// The setlist the score was opened from, if any (see [ReaderTitleBlock]).
   final Setlist? setlist;
@@ -122,9 +129,8 @@ class ReaderTopBar extends StatelessWidget {
                             active: openPop == ReaderPop.bookmarks,
                             onTap: () => onPop(ReaderPop.bookmarks),
                           ),
-                          _ToolButton(
-                            icon: TablerIcons.metronome,
-                            tooltip: 'Practice tools',
+                          PracticeButton(
+                            metronome: metronome,
                             active: openPop == ReaderPop.practice,
                             onTap: () => onPop(ReaderPop.practice),
                           ),
