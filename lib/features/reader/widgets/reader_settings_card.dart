@@ -84,7 +84,7 @@ class ReaderSettingsCard extends StatelessWidget {
               onChanged: () => flip(() => prefs.swipe = !prefs.swipe),
             ),
             _SwitchRow(
-              icon: TablerIcons.pencil,
+              icon: TablerIcons.writing_sign,
               title: 'Hold to annotate',
               subtitle: 'Tap and hold the page to enter annotation mode.',
               value: prefs.holdToAnnotate,

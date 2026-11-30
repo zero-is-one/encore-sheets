@@ -33,7 +33,7 @@ class ReaderToolsMenu extends StatelessWidget {
       (
         'EDIT THIS SCORE',
         [
-          (TablerIcons.pencil, 'Annotate', onAnnotate),
+          (TablerIcons.writing_sign, 'Annotate', onAnnotate),
           (TablerIcons.adjustments_horizontal, 'Display', onDisplay),
           (TablerIcons.link, 'Links', null),
           (TablerIcons.hand_finger, 'Buttons', null),
