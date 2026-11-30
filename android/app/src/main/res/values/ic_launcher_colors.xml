@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon backgrounds, from lib/core/theme/encore_colors.dart. -->
+<resources>
+    <color name="ic_launcher_ink">#15161B</color>
+    <color name="ic_launcher_paper">#FDFCF8</color>
+    <color name="ic_launcher_amber">#F5B841</color>
+</resources>

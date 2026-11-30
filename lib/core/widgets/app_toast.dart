@@ -12,7 +12,11 @@ Timer? _timer;
 /// whatever is open (one at a time). Ignores touches.
 void showAppToast(BuildContext context, String message) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
-  if (overlay == null) return;
+  if (overlay != null) showAppToastIn(overlay, message);
+}
+
+/// [showAppToast] in [overlay], for callers above the app's navigator.
+void showAppToastIn(OverlayState overlay, String message) {
   _timer?.cancel();
   _entry?.remove();
   final entry = OverlayEntry(

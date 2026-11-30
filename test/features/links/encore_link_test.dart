@@ -1,0 +1,76 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/links/encore_link.dart';
+import 'package:encore_sheets/features/share/share_formats.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+EncoreLink? _parse(String s) => EncoreLink.parse(Uri.parse(s));
+
+void main() {
+  setUp(() => Library.shared = Library.sample());
+
+  group('parse', () {
+    test('score and setlist links', () {
+      expect(_parse('encore://score/12'), const ScoreLink(12));
+      expect(_parse('ENCORE://Score/3/'), const ScoreLink(3));
+      expect(_parse('encore:score/4'), const ScoreLink(4));
+      expect(_parse('encore://setlist/spring'), const SetlistLink('spring'));
+    });
+
+    test('what Copy link copies parses back', () {
+      final lib = Library.shared;
+      final score = lib.scores.first;
+      final setlist = lib.setlists.first;
+      expect(_parse(scoreLink(score)), ScoreLink(score.id));
+      expect(_parse(setlistLink(setlist)), SetlistLink(setlist.id));
+    });
+
+    test('other links are ignored', () {
+      expect(_parse('https://score/12'), isNull);
+      expect(_parse('encore://ensemble/ABC123'), isNull);
+      expect(_parse('encore://score/abc'), isNull);
+      expect(_parse('encore://score'), isNull);
+      expect(_parse('encore://score/1/2'), isNull);
+    });
+  });
+
+  group('resolve', () {
+    test('a score opens on its own', () {
+      final score = Library.shared.scores.first;
+      final t = resolveLink(ScoreLink(score.id), Library.shared);
+      expect(t.score, same(score));
+      expect(t.setlist, isNull);
+      expect(t.missing, isNull);
+    });
+
+    test('an unknown or trashed score is missing', () {
+      final t = resolveLink(const ScoreLink(9999), Library.shared);
+      expect(t.score, isNull);
+      expect(t.missing, 'That score isn\'t in this library');
+      final lib = Library.shared..trashScores([3]);
+      expect(resolveLink(const ScoreLink(3), lib).missing, isNotNull);
+    });
+
+    test('the playing setlist resumes at its current piece', () {
+      final lib = Library.shared;
+      final active = lib.activeSetlist!;
+      final t = resolveLink(SetlistLink(active.id), lib);
+      expect(t.setlist, same(active));
+      expect(t.score, active.scores[active.position - 1]);
+    });
+
+    test('another setlist starts at its first piece', () {
+      final lib = Library.shared;
+      final other = lib.setlists.firstWhere(
+        (l) => !l.active && l.scores.isNotEmpty,
+      );
+      final t = resolveLink(SetlistLink(other.id), lib);
+      expect(t.score, other.scores.first);
+    });
+
+    test('an unknown setlist is missing', () {
+      final t = resolveLink(const SetlistLink('nope'), Library.shared);
+      expect(t.score, isNull);
+      expect(t.missing, 'That setlist isn\'t in this library');
+    });
+  });
+}

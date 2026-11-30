@@ -175,7 +175,12 @@ extension _Sections on _AppSettingsCardState {
             'Accessibility',
             page: const AccessibilityPage(),
           ),
-          _row(TablerIcons.square, 'App icon', page: const AppIconPage()),
+          _row(
+            TablerIcons.square,
+            'App icon',
+            value: AppIconSwitcher.instance.supported ? g.appIcon.label : null,
+            page: const AppIconPage(),
+          ),
           _row(
             TablerIcons.adjustments_cog,
             'Advanced options',

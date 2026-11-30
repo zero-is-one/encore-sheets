@@ -5,6 +5,7 @@ import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
 import 'features/ai/ai_host.dart';
 import 'features/library/empty_library_screen.dart';
+import 'features/links/deep_links.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/reader/settings/general_settings.dart';
 
@@ -16,6 +17,11 @@ class EncoreApp extends StatefulWidget {
 }
 
 class _EncoreAppState extends State<EncoreApp> {
+  final _navigator = GlobalKey<NavigatorState>();
+
+  // encore://score/<id> and encore://setlist/<id> links.
+  late final _links = DeepLinks(_navigator)..start();
+
   // Pending saves are written when the app goes to the background.
   late final _lifecycle = AppLifecycleListener(
     onPause: AppStorage.flush,
@@ -26,15 +32,18 @@ class _EncoreAppState extends State<EncoreApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _links.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     _lifecycle;
+    _links;
     return MaterialApp(
       title: 'Encore Sheets',
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigator,
       theme: buildEncoreTheme(),
       home: homeScreen(),
       // Settings › Accessibility › Larger text scales the whole interface.

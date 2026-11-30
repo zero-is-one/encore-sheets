@@ -120,8 +120,8 @@ class AccessibilityPage extends StatelessWidget {
   );
 }
 
-/// Settings › General › MIDI and More › App icon: what's needed before
-/// they can work (see reference/functional-notes.md).
+/// Settings › General › MIDI: what's needed before
+/// it can work (see reference/functional-notes.md).
 class NotAvailablePage extends StatelessWidget {
   const NotAvailablePage(this.message, {super.key});
 
@@ -131,17 +131,5 @@ class NotAvailablePage extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [SettingsNote(message)],
-  );
-}
-
-/// Settings › More › App icon.
-class AppIconPage extends StatelessWidget {
-  const AppIconPage({super.key});
-
-  @override
-  Widget build(BuildContext context) => const NotAvailablePage(
-    'Alternative app icons need extra launcher entries in the Android and '
-    'iOS projects, which this build doesn\'t include yet. The app keeps '
-    'its standard icon.',
   );
 }
