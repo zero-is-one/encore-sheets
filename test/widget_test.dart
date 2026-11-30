@@ -1,29 +1,20 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:encore_sheets/main.dart';
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('every setlist references existing scores', () {
+    for (final setlist in sampleSetlists) {
+      expect(setlist.scores, hasLength(setlist.scoreIds.length));
+    }
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('exactly one score is open and one setlist is active', () {
+    expect(sampleScores.where((s) => s.open), hasLength(1));
+    expect(sampleSetlists.where((l) => l.active), hasLength(1));
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('the open test score has a bookmark per page', () {
+    final open = sampleScores.firstWhere((s) => s.open);
+    expect(sampleBookmarks, hasLength(open.pages));
   });
 }

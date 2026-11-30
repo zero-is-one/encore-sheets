@@ -1,0 +1,151 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+
+/// Current setlist with previous/next score controls.
+class SetlistPopover extends StatelessWidget {
+  const SetlistPopover({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = sampleSetlists.first;
+    return FrostedPanel(
+      width: 320,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'SETLIST',
+                        style: EncoreText.label(
+                          size: 11,
+                          color: EncoreColors.white(0.45),
+                        ),
+                      ),
+                      Text(
+                        l.name,
+                        style: EncoreText.sans(
+                          size: 14,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '${l.position} of ${l.scoreIds.length}',
+                  style: EncoreText.sans(
+                    size: 11,
+                    color: EncoreColors.white(0.45),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          for (var i = 0; i < l.scores.length; i++) _row(l, i),
+          const SizedBox(height: 8),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: SoftButton(
+                  icon: FontAwesomeIcons.backwardStep,
+                  label: 'Previous',
+                  height: 40,
+                  radius: 12,
+                  fontSize: 13,
+                  bordered: false,
+                  onTap: () {},
+                ),
+              ),
+              Expanded(
+                child: AmberButton(
+                  label: 'Next score  ⏭',
+                  height: 40,
+                  radius: 12,
+                  fontSize: 13,
+                  expand: true,
+                  onTap: () {},
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 36,
+            child: Tap(
+              onTap: () {},
+              child: Center(
+                child: Text(
+                  'Switch setlist…',
+                  style: EncoreText.sans(
+                    size: 12,
+                    color: EncoreColors.white(0.6),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(Setlist l, int i) {
+    final done = i < l.position - 1;
+    final now = i == l.position - 1;
+    final color = now
+        ? EncoreColors.amber
+        : done
+        ? EncoreColors.white(0.55)
+        : Colors.white;
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: now
+            ? EncoreColors.amber.withValues(alpha: 0.15)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 20,
+            child: Text(
+              '${i + 1}',
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(
+                size: 11,
+                color: now ? color : EncoreColors.white(0.45),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l.scores[i].title,
+              style: EncoreText.sans(
+                size: 13,
+                weight: now ? FontWeight.w500 : FontWeight.w400,
+                color: color,
+              ),
+            ),
+          ),
+          if (done) Fa(FontAwesomeIcons.check, size: 11, color: color),
+          if (now) Fa(FontAwesomeIcons.volumeHigh, size: 11, color: color),
+        ],
+      ),
+    );
+  }
+}

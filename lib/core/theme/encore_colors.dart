@@ -1,0 +1,31 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Brand and surface colors from the Encore Sheets design.
+abstract final class EncoreColors {
+  /// Brand accent (buttons, active states, setlist progress).
+  static const amber = Color(0xFFF5B841);
+
+  /// Panels, sidebar and toolbars.
+  static const ink = Color(0xFF15161B);
+
+  /// Library background.
+  static const night = Color(0xFF0F1014);
+
+  /// Reader background around pages.
+  static const stage = Color(0xFF24252B);
+
+  /// Setlist editor rows.
+  static const row = Color(0xFF16171C);
+
+  /// Page paper tones (reader display options).
+  static const paperWhite = Color(0xFFFDFCF8);
+  static const paperSepia = Color(0xFFF2E6CB);
+  static const paperNight = Color(0xFF1D1D1F);
+
+  static const rose = Color(0xFFFB7185);
+  static const emerald = Color(0xFF34D399);
+  static const sky = Color(0xFF38BDF8);
+
+  /// White at the given opacity (the design uses many white/x% layers).
+  static Color white(double opacity) => Colors.white.withValues(alpha: opacity);
+}

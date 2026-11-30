@@ -1,0 +1,276 @@
+import 'dart:ui' as ui;
+
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/encore_colors.dart';
+import '../theme/encore_theme.dart';
+
+export 'dashed_box.dart';
+
+/// Font Awesome icon with the design's sizing defaults.
+class Fa extends StatelessWidget {
+  const Fa(this.icon, {this.size = 14, this.color, super.key});
+
+  final FaIconData icon;
+  final double size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => FaIcon(icon, size: size, color: color);
+}
+
+/// Dark frosted panel used for popovers, menus, sheets and floating bars.
+class FrostedPanel extends StatelessWidget {
+  const FrostedPanel({
+    required this.child,
+    this.radius = 16,
+    this.padding = const EdgeInsets.all(8),
+    this.width,
+    this.opacity = 0.95,
+    super.key,
+  });
+
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry padding;
+  final double? width;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(radius);
+    return Container(
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: shape,
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x80000000),
+            blurRadius: 50,
+            offset: Offset(0, 20),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: shape,
+        child: BackdropFilter(
+          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            padding: padding,
+            decoration: BoxDecoration(
+              color: EncoreColors.ink.withValues(alpha: opacity),
+              borderRadius: shape,
+              border: Border.all(color: EncoreColors.white(0.1)),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Rounded tappable surface with an ink response clipped to its shape.
+class Tap extends StatelessWidget {
+  const Tap({
+    required this.child,
+    this.onTap,
+    this.radius = 12,
+    this.color = Colors.transparent,
+    this.border,
+    super.key,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final double radius;
+  final Color color;
+  final BoxBorder? border;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = BorderRadius.circular(radius);
+    return Material(
+      color: Colors.transparent,
+      child: Ink(
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: shape,
+          border: border,
+        ),
+        child: InkWell(
+          onTap: onTap ?? () {},
+          borderRadius: shape,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Amber call-to-action button ("Import", "Resume", "Done", "Add scores").
+class AmberButton extends StatelessWidget {
+  const AmberButton({
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.height = 48,
+    this.radius = 16,
+    this.fontSize = 13.5,
+    this.horizontal = 16,
+    this.glow = false,
+    this.expand = false,
+    super.key,
+  });
+
+  final String label;
+  final FaIconData? icon;
+  final VoidCallback? onTap;
+  final double height;
+  final double radius;
+  final double fontSize;
+  final double horizontal;
+  final bool glow;
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      width: expand ? double.infinity : null,
+      decoration: glow
+          ? BoxDecoration(
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x40F5B841),
+                  blurRadius: 24,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            )
+          : null,
+      child: Tap(
+        onTap: onTap,
+        radius: radius,
+        color: EncoreColors.amber,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: horizontal),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (icon != null) ...[
+                Fa(icon!, size: fontSize - 1, color: EncoreColors.ink),
+                if (label.isNotEmpty) const SizedBox(width: 8),
+              ],
+              Text(
+                label,
+                style: EncoreText.sans(
+                  size: fontSize,
+                  weight: FontWeight.w600,
+                  color: EncoreColors.ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Translucent secondary button (white 7% with a hairline border).
+class SoftButton extends StatelessWidget {
+  const SoftButton({
+    this.label,
+    this.icon,
+    this.onTap,
+    this.height = 48,
+    this.radius = 16,
+    this.fontSize = 13.5,
+    this.horizontal = 16,
+    this.active = false,
+    this.bordered = true,
+    super.key,
+  });
+
+  final String? label;
+  final FaIconData? icon;
+  final VoidCallback? onTap;
+  final double height;
+  final double radius;
+  final double fontSize;
+  final double horizontal;
+  final bool active;
+  final bool bordered;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = active ? EncoreColors.ink : Colors.white;
+    return SizedBox(
+      height: height,
+      child: Tap(
+        onTap: onTap,
+        radius: radius,
+        color: active ? Colors.white : EncoreColors.white(0.07),
+        border: bordered ? Border.all(color: EncoreColors.white(0.1)) : null,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: horizontal),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) Fa(icon!, size: fontSize - 0.5, color: fg),
+              if (icon != null && label != null) const SizedBox(width: 8),
+              if (label != null)
+                Text(
+                  label!,
+                  style: EncoreText.sans(
+                    size: fontSize,
+                    weight: FontWeight.w500,
+                    color: fg,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Circular icon button.
+class RoundIconButton extends StatelessWidget {
+  const RoundIconButton({
+    required this.icon,
+    this.onTap,
+    this.size = 28,
+    this.iconSize = 12,
+    this.background = const Color(0x66000000),
+    this.foreground = Colors.white,
+    super.key,
+  });
+
+  final FaIconData icon;
+  final VoidCallback? onTap;
+  final double size;
+  final double iconSize;
+  final Color background;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: Tap(
+        onTap: onTap,
+        radius: size / 2,
+        color: background,
+        child: Center(
+          child: Fa(icon, size: iconSize, color: foreground),
+        ),
+      ),
+    );
+  }
+}

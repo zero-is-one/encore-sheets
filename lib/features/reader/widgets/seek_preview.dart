@@ -1,0 +1,86 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import '../reader_models.dart';
+import '../score_view/score_page.dart';
+
+/// Page preview shown above the seek bar while dragging: the page itself,
+/// its page number(s) and bookmark name.
+class SeekPreview extends StatelessWidget {
+  const SeekPreview({
+    required this.document,
+    required this.index,
+    required this.count,
+    required this.twoUp,
+    required this.paper,
+    super.key,
+  });
+
+  final PdfDocument document;
+  final int index;
+  final int count;
+  final bool twoUp;
+  final Paper paper;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 160,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 128,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x8C000000),
+                  blurRadius: 40,
+                  offset: Offset(0, 18),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: ScorePage(
+                document: document,
+                pageNumber: index + 1,
+                paper: paper,
+                annotations: false,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          FrostedPanel(
+            radius: 12,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Column(
+              children: [
+                Text(
+                  twoUp
+                      ? 'Pages ${index + 1}–${(index + 2).clamp(1, count)} of $count'
+                      : 'Page ${index + 1} of $count',
+                  style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+                ),
+                if (index < sampleBookmarks.length)
+                  Text(
+                    sampleBookmarks[index],
+                    style: EncoreText.sans(
+                      size: 10.5,
+                      color: EncoreColors.white(0.55),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
