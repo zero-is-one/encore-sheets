@@ -6,11 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../ai/ai_store.dart';
+import '../../../ai/mcp_server.dart';
 import '../../../backup/backup_actions.dart';
 import '../../practice/audio/sound.dart';
 import '../../widgets/support_card.dart';
 import '../../widgets/support_pages.dart';
-import '../app_prefs.dart';
 import '../settings_rows.dart';
 
 /// Settings › More › Advanced options: AI connections, the cache of
@@ -70,9 +71,10 @@ class _AdvancedPageState extends State<AdvancedPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ai = AiConnections.shared;
+    final ai = AiStore.shared;
+    final server = AiServer.shared;
     return ListenableBuilder(
-      listenable: ai,
+      listenable: Listenable.merge([ai, server]),
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -82,7 +84,9 @@ class _AdvancedPageState extends State<AdvancedPage> {
               SettingsRow(
                 icon: TablerIcons.sparkles,
                 label: 'AI connections',
-                value: ai.assistants.isEmpty
+                value: ai.pending.isNotEmpty
+                    ? '${ai.pending.length} to approve'
+                    : !server.running
                     ? 'Off'
                     : '${ai.assistants.length} connected',
                 opens: true,

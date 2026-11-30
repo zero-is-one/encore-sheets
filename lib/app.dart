@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'core/sample_data/sample_library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
+import 'features/ai/ai_host.dart';
 import 'features/library/empty_library_screen.dart';
 import 'features/reader/reader_screen.dart';
 import 'features/reader/settings/general_settings.dart';
@@ -37,21 +38,24 @@ class _EncoreAppState extends State<EncoreApp> {
       theme: buildEncoreTheme(),
       home: homeScreen(),
       // Settings › Accessibility › Larger text scales the whole interface.
-      builder: (context, child) => ListenableBuilder(
-        listenable: GeneralSettings.shared,
-        builder: (context, _) {
-          final media = MediaQuery.of(context);
-          return GeneralSettings.shared.largeText
-              ? MediaQuery(
-                  data: media.copyWith(
-                    textScaler: TextScaler.linear(
-                      media.textScaler.scale(1) * 1.15,
+      // AiHost: the assistant server's lifecycle and proposal notes.
+      builder: (context, child) => AiHost(
+        child: ListenableBuilder(
+          listenable: GeneralSettings.shared,
+          builder: (context, _) {
+            final media = MediaQuery.of(context);
+            return GeneralSettings.shared.largeText
+                ? MediaQuery(
+                    data: media.copyWith(
+                      textScaler: TextScaler.linear(
+                        media.textScaler.scale(1) * 1.15,
+                      ),
                     ),
-                  ),
-                  child: child!,
-                )
-              : child!;
-        },
+                    child: child!,
+                  )
+                : child!;
+          },
+        ),
       ),
     );
   }
