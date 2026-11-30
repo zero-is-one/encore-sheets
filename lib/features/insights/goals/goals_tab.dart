@@ -1,0 +1,109 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import '../insights_math.dart';
+import '../insights_models.dart';
+import '../insights_sample_data.dart';
+import 'goal_card.dart';
+import 'goal_detail.dart';
+
+/// Practice goals as a grid of progress rings. Tapping one opens it to edit
+/// it and see its results over the past ninety days; the last tile adds a
+/// goal. Changes last until Insights is closed.
+class GoalsTab extends StatefulWidget {
+  const GoalsTab({required this.logs, super.key});
+
+  final List<DayLog> logs;
+
+  @override
+  State<GoalsTab> createState() => _GoalsTabState();
+}
+
+class _GoalsTabState extends State<GoalsTab> {
+  final _goals = sampleGoals();
+
+  /// The goal open for editing, if any.
+  int? _open;
+
+  @override
+  Widget build(BuildContext context) {
+    final open = _open;
+    if (open != null) {
+      return GoalDetail(
+        goal: _goals[open],
+        logs: widget.logs,
+        onChanged: (g) => setState(() => _goals[open] = g),
+        onDelete: () => setState(() {
+          _goals.removeAt(open);
+          _open = null;
+        }),
+        onBack: () => setState(() => _open = null),
+      );
+    }
+    return GridView(
+      padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 260,
+        mainAxisExtent: 240,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+      ),
+      children: [
+        for (final (i, g) in _goals.indexed)
+          GoalCard(
+            goal: g,
+            history: goalHistory(g, widget.logs),
+            onTap: () => setState(() => _open = i),
+          ),
+        _NewGoalTile(
+          onTap: () => setState(() {
+            _goals.add(
+              const Goal(
+                target: 20,
+                measure: InsightsMeasure.time,
+                term: GoalTerm.day,
+              ),
+            );
+            _open = _goals.length - 1;
+          }),
+        ),
+      ],
+    );
+  }
+}
+
+class _NewGoalTile extends StatelessWidget {
+  const _NewGoalTile({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tap(
+    onTap: onTap,
+    radius: 16,
+    child: DashedBox(
+      radius: 16,
+      color: EncoreColors.white(0.2),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppIcon(TablerIcons.plus, size: 18, color: EncoreColors.white(0.6)),
+            const SizedBox(height: 8),
+            Text(
+              'New goal',
+              style: EncoreText.sans(
+                size: 13.5,
+                weight: FontWeight.w500,
+                color: EncoreColors.white(0.7),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

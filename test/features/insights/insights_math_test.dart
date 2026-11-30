@@ -1,0 +1,77 @@
+import 'package:encore_sheets/features/insights/insights_math.dart';
+import 'package:encore_sheets/features/insights/insights_models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+PlayEntry _e(String id, int minutes, [int views = 1]) =>
+    PlayEntry(id: id, title: id, minutes: minutes, views: views);
+
+/// Mon 3 Nov to Sun 16 Nov 2025: 10 minutes of s1 a day, plus 20 of s2 on
+/// the 10th.
+final _logs = [
+  for (var d = 3; d <= 16; d++)
+    DayLog(
+      date: DateTime(2025, 11, d),
+      items: [_e('s1', 10), if (d == 10) _e('s2', 20, 3)],
+      setlists: const [],
+    ),
+];
+
+void main() {
+  test('formats minutes', () {
+    expect(formatMinutes(38), '38m');
+    expect(formatMinutes(120), '2h');
+    expect(formatMinutes(72), '1h 12m');
+  });
+
+  test('terms start on the day, the Monday and the 1st', () {
+    final thu = DateTime(2025, 11, 13);
+    expect(termStart(GoalTerm.day, thu), DateTime(2025, 11, 13));
+    expect(termStart(GoalTerm.week, thu), DateTime(2025, 11, 10));
+    expect(termStart(GoalTerm.month, thu), DateTime(2025, 11));
+  });
+
+  test('a weekly goal has one result per week, newest last', () {
+    const goal = Goal(
+      target: 60,
+      measure: InsightsMeasure.time,
+      term: GoalTerm.week,
+    );
+    final h = goalHistory(goal, _logs);
+    expect(h.map((r) => r.amount), [70, 90]);
+    expect(goalFraction(goal, h.last.amount), 1);
+  });
+
+  test('a goal for one item counts only that item', () {
+    const goal = Goal(
+      target: 6,
+      measure: InsightsMeasure.views,
+      term: GoalTerm.day,
+      targetId: 's2',
+      targetTitle: 's2',
+    );
+    final h = goalHistory(goal, _logs);
+    expect(h.length, 14);
+    expect(h.map((r) => r.amount).reduce((a, b) => a + b), 3);
+    expect(goalFraction(goal, 3), 0.5);
+  });
+
+  test('day entries rank most played first', () {
+    final day = _logs[7];
+    expect(
+      day.ranked(InsightsSubject.items, InsightsMeasure.time).first.id,
+      's2',
+    );
+    expect(day.total(InsightsSubject.items, InsightsMeasure.time), 30);
+  });
+
+  test('report rows go back from the newest period', () {
+    const report = ReportTemplate(
+      name: 'r',
+      period: ReportPeriod.week,
+      span: 3,
+    );
+    final rows = reportRows(report, _logs);
+    expect(rows.map((r) => r.minutes), [90, 70, 0]);
+    expect(rows.first.label, 'Week of 10 Nov');
+  });
+}

@@ -3,7 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<void> _pump(WidgetTester tester, {VoidCallback? onAnnotate}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  VoidCallback? onAnnotate,
+  VoidCallback? onInsights,
+}) async {
   tester.view.physicalSize = const Size(1200, 1600);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -18,6 +22,7 @@ Future<void> _pump(WidgetTester tester, {VoidCallback? onAnnotate}) async {
             onDisplay: () {},
             onSettings: () {},
             onSupport: () {},
+            onInsights: onInsights ?? () {},
           ),
         ),
       ),
@@ -61,5 +66,15 @@ void main() {
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump();
     expect(find.text('No tools match "zzz"'), findsOneWidget);
+  });
+
+  testWidgets('Insights opens from More tools', (tester) async {
+    var opened = false;
+    await _pump(tester, onInsights: () => opened = true);
+    await tester.tap(find.text('More tools'));
+    await tester.pump();
+    expect(find.text('Dashboard'), findsNothing);
+    await tester.tap(find.text('Insights'));
+    expect(opened, isTrue);
   });
 }
