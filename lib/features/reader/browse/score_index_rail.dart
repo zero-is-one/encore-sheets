@@ -1,0 +1,146 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import 'score_sections.dart';
+
+/// A–Z index along the score list's right edge. Tap a letter or drag along
+/// the rail to jump: [onLetter] fires each time the letter under the
+/// finger changes, and a bubble beside the finger shows it. Letters in
+/// [available] are lit; the rest are dimmed but still jump (to the next
+/// letter that has scores). When the rail is too short for every letter,
+/// it shows some with dots between, and dragging still reaches them all.
+class ScoreIndexRail extends StatefulWidget {
+  const ScoreIndexRail({
+    required this.available,
+    required this.onLetter,
+    super.key,
+  });
+
+  static const width = 24.0;
+
+  /// Shortest height per shown letter before letters fold into dots.
+  static const letterHeight = 15.0;
+
+  final Set<String> available;
+  final ValueChanged<String> onLetter;
+
+  @override
+  State<ScoreIndexRail> createState() => _ScoreIndexRailState();
+}
+
+class _ScoreIndexRailState extends State<ScoreIndexRail> {
+  String? _active;
+  double _y = 0;
+
+  void _pick(double dy, double height) {
+    final i = (dy / height * indexLetters.length).floor().clamp(
+      0,
+      indexLetters.length - 1,
+    );
+    final letter = indexLetters[i];
+    setState(() => _y = dy.clamp(0, height));
+    if (letter == _active) return;
+    setState(() => _active = letter);
+    HapticFeedback.selectionClick();
+    widget.onLetter(letter);
+  }
+
+  void _release() => setState(() => _active = null);
+
+  /// The letters to draw for [height], with null for a dot.
+  static List<String?> _shown(double height) {
+    final all = indexLetters;
+    if (height / all.length >= ScoreIndexRail.letterHeight) return all;
+    var slots = (height / ScoreIndexRail.letterHeight).floor().clamp(3, 99);
+    if (slots.isEven) slots--;
+    final letters = (slots + 1) ~/ 2;
+    return [
+      for (var k = 0; k < letters; k++) ...[
+        if (k > 0) null,
+        all[(k * (all.length - 1) / (letters - 1)).round()],
+      ],
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final height = c.maxHeight;
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (d) => _pick(d.localPosition.dy, height),
+              onTapUp: (_) => _release(),
+              onVerticalDragStart: (d) => _pick(d.localPosition.dy, height),
+              onVerticalDragUpdate: (d) => _pick(d.localPosition.dy, height),
+              onVerticalDragEnd: (_) => _release(),
+              onVerticalDragCancel: _release,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                decoration: BoxDecoration(
+                  color: EncoreColors.white(_active == null ? 0 : 0.08),
+                  borderRadius: BorderRadius.circular(ScoreIndexRail.width),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [for (final l in _shown(height)) _letter(l)],
+                ),
+              ),
+            ),
+          ),
+          if (_active case final active?)
+            Positioned(
+              right: ScoreIndexRail.width + 12,
+              top: (_y - 28).clamp(0, (height - 56).clamp(0, height)),
+              child: IgnorePointer(child: _bubble(active)),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget _letter(String? letter) => SizedBox(
+    width: ScoreIndexRail.width,
+    child: Text(
+      letter ?? '•',
+      textAlign: TextAlign.center,
+      style: EncoreText.sans(
+        size: 10,
+        weight: FontWeight.w600,
+        color: switch (letter) {
+          null => EncoreColors.white(0.3),
+          final l when l == _active => Colors.white,
+          final l when widget.available.contains(l) => EncoreColors.amber,
+          _ => EncoreColors.white(0.22),
+        },
+      ),
+    ),
+  );
+
+  Widget _bubble(String letter) => Container(
+    width: 56,
+    height: 56,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: EncoreColors.ink,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: EncoreColors.white(0.12)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x66000000),
+          blurRadius: 20,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: Text(
+      letter,
+      style: EncoreText.serif(size: 28, color: EncoreColors.amber),
+    ),
+  );
+}

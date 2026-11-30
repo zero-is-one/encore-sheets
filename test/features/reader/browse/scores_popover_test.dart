@@ -1,0 +1,81 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
+import 'package:encore_sheets/features/reader/browse/score_list.dart';
+import 'package:encore_sheets/features/reader/browse/score_sections.dart';
+import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _pump(WidgetTester tester) async {
+  tester.view.physicalSize = const Size(1200, 700);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: ScoresPopover(
+          current: sampleScores.first,
+          top: 0,
+          onDismiss: () {},
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _sortBy(WidgetTester tester, String label) async {
+  await tester.tap(find.text('Recently opened'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pumpAndSettle();
+}
+
+/// Taps the rail where [letter] sits.
+Future<void> _tapRail(WidgetTester tester, String letter) async {
+  final rail = tester.getRect(find.byType(ScoreIndexRail));
+  final i = indexLetters.indexOf(letter);
+  await tester.tapAt(
+    Offset(
+      rail.center.dx,
+      rail.top + (i + 0.5) / indexLetters.length * rail.height,
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Finder _header(String label) => find.ancestor(
+  of: find.text(label),
+  matching: find.byType(ScoreSectionHeader),
+);
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  testWidgets('no rail or headers in recent order', (tester) async {
+    await _pump(tester);
+    expect(find.byType(ScoreIndexRail), findsNothing);
+    expect(find.byType(ScoreSectionHeader), findsNothing);
+  });
+
+  testWidgets('title sort shows the rail; a letter jumps to its section', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _sortBy(tester, 'Title A–Z');
+    expect(find.byType(ScoreIndexRail), findsOneWidget);
+
+    await _tapRail(tester, 'G');
+    expect(tester.getTopLeft(_header('G')).dy, closeTo(0, 2));
+  });
+
+  testWidgets('composer sort heads sections with composers', (tester) async {
+    await _pump(tester);
+    await _sortBy(tester, 'Composer');
+    expect(_header('J. S. Bach'), findsOneWidget);
+
+    await _tapRail(tester, 'D');
+    expect(tester.getTopLeft(_header('Claude Debussy')).dy, closeTo(0, 2));
+  });
+}

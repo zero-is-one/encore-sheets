@@ -6,15 +6,20 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// Frosted, scrolling panel used by the reader's Scores and Setlists
 /// popovers: a [header] above a [list] sliver, with [overlays] (menus)
-/// stacked on top. Place it with a bounded width reaching the screen's right
-/// edge: the panel takes [sizeOf]'s width at the left, and the space beside
-/// it lets menus open to the panel's right and still receive taps.
-class ListPopoverPanel extends StatelessWidget {
+/// stacked on top, and an optional [rail] (the index rail, [railWidth]
+/// wide) pinned to the right edge below where the header starts out. Place
+/// it with a bounded width reaching the screen's right edge: the panel
+/// takes [sizeOf]'s width at the left, and the space beside it lets menus
+/// open to the panel's right and still receive taps.
+class ListPopoverPanel extends StatefulWidget {
   const ListPopoverPanel({
     required this.top,
     required this.header,
     required this.list,
     this.overlays = const [],
+    this.controller,
+    this.rail,
+    this.railWidth = 0,
     super.key,
   });
 
@@ -26,6 +31,9 @@ class ListPopoverPanel extends StatelessWidget {
   final Widget header;
   final Widget list;
   final List<Widget> overlays;
+  final ScrollController? controller;
+  final Widget? rail;
+  final double railWidth;
 
   /// About half the screen wide (never narrower than the header needs),
   /// reaching down to just above the bottom edge.
@@ -39,8 +47,33 @@ class ListPopoverPanel extends StatelessWidget {
   }
 
   @override
+  State<ListPopoverPanel> createState() => _ListPopoverPanelState();
+}
+
+class _ListPopoverPanelState extends State<ListPopoverPanel> {
+  static const _headerTop = 20.0;
+  final _headerKey = GlobalKey();
+
+  /// The header's height, measured after layout: the rail starts below it.
+  double? _headerHeight;
+
+  void _measureHeader() {
+    final box = _headerKey.currentContext?.findRenderObject() as RenderBox?;
+    if (!mounted || box == null || !box.hasSize) return;
+    if (box.size.height != _headerHeight) {
+      setState(() => _headerHeight = box.size.height);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final size = sizeOf(context, top);
+    const pad = ListPopoverPanel.pad;
+    final size = ListPopoverPanel.sizeOf(context, widget.top);
+    final rail = widget.rail;
+    final headerHeight = _headerHeight;
+    if (rail != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeader());
+    }
     // Rows pick their layout from the screen width; inside the panel that is
     // the panel's width.
     return MediaQuery(
@@ -57,17 +90,36 @@ class ListPopoverPanel extends StatelessWidget {
               child: FrostedPanel(
                 padding: EdgeInsets.zero,
                 child: CustomScrollView(
+                  controller: widget.controller,
                   slivers: [
                     SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(pad, 20, pad, 16),
-                      sliver: SliverToBoxAdapter(child: header),
+                      padding: const EdgeInsets.fromLTRB(
+                        pad,
+                        _headerTop,
+                        pad,
+                        16,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: KeyedSubtree(
+                          key: _headerKey,
+                          child: widget.header,
+                        ),
+                      ),
                     ),
-                    list,
+                    widget.list,
                   ],
                 ),
               ),
             ),
-            ...overlays,
+            if (rail != null && headerHeight != null)
+              Positioned(
+                left: size.width - widget.railWidth - 6,
+                width: widget.railWidth,
+                top: _headerTop + headerHeight + 8,
+                bottom: 16,
+                child: rail,
+              ),
+            ...widget.overlays,
           ],
         ),
       ),

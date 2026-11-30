@@ -1,0 +1,63 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/browse_models.dart';
+import 'package:encore_sheets/features/reader/browse/score_filter.dart';
+import 'package:encore_sheets/features/reader/browse/score_sections.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('indexLetter files accents under their letter, the rest under #', () {
+    expect(indexLetter('Für Elise'), 'F');
+    expect(indexLetter('étude'), 'E');
+    expect(indexLetter('3 Scales'), '#');
+    expect(indexLetter('¡Olé!'), '#');
+    expect(indexLetter(''), '#');
+  });
+
+  test('compareIndexed ignores case and puts # first', () {
+    final titles = ['bolero', 'Allegro', '3 Scales', 'Étude']
+      ..sort(compareIndexed);
+    expect(titles, ['3 Scales', 'Allegro', 'bolero', 'Étude']);
+  });
+
+  test('title sort makes one section per letter, in order', () {
+    final sections = scoreSections(
+      filterScores(chip: 'All', query: '', sort: ScoreSort.title),
+      ScoreSort.title,
+    )!;
+    final labels = [for (final s in sections) s.label];
+    expect(labels, [...labels.toSet()]);
+    expect(labels.first, 'A');
+    expect(sections.expand((s) => s.scores), hasLength(sampleScores.length));
+  });
+
+  test('composer sort groups by composer, filed by surname', () {
+    final sections = scoreSections(
+      filterScores(chip: 'All', query: '', sort: ScoreSort.composer),
+      ScoreSort.composer,
+    )!;
+    final bach = sections.firstWhere((s) => s.label == 'J. S. Bach');
+    expect(bach.letter, 'B');
+    expect(bach.scores, hasLength(3));
+    final beethoven = sections.firstWhere(
+      (s) => s.label == 'Ludwig van Beethoven',
+    );
+    expect(beethoven.letter, 'B');
+    expect(sections.where((s) => s.label == 'J. S. Bach'), hasLength(1));
+  });
+
+  test('recent and page sorts have no index', () {
+    expect(scoreSections(sampleScores, ScoreSort.recent), isNull);
+    expect(scoreSections(sampleScores, ScoreSort.pages), isNull);
+  });
+
+  test('a letter without scores jumps to the next one, or the last', () {
+    final sections = [
+      for (final l in ['A', 'C', 'M'])
+        ScoreSection(label: l, letter: l, scores: []),
+    ];
+    expect(sectionForLetter(sections, '#'), 0);
+    expect(sectionForLetter(sections, 'B'), 1);
+    expect(sectionForLetter(sections, 'M'), 2);
+    expect(sectionForLetter(sections, 'Z'), 2);
+  });
+}

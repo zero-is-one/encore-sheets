@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
@@ -10,7 +11,9 @@ import 'browse_models.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 import 'score_filter.dart';
+import 'score_index_rail.dart';
 import 'score_list.dart';
+import 'score_sections.dart';
 
 /// All scores (search, import, sort, filter chips and the score list, full
 /// or compact) in a popover under the toolbar's Scores button. Opening a
@@ -48,6 +51,38 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   /// score, anchored to the button that opened it.
   ({Rect anchor, int? scoreId})? _menu;
 
+  final _scroll = ScrollController();
+
+  /// One key per list section, so the index rail can find where each starts.
+  final List<GlobalKey> _sectionKeys = [];
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Scrolls so section [i] starts at the top, its header pinned there.
+  void _jumpToSection(int i, {bool settle = true}) {
+    final sliver = _sectionKeys[i].currentContext?.findRenderObject();
+    if (sliver == null || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    final viewport = RenderAbstractViewport.of(sliver);
+    final target = viewport.getOffsetToReveal(sliver, 0).offset.clamp(
+      0.0,
+      position.maxScrollExtent,
+    );
+    if ((target - position.pixels).abs() < 0.5) return;
+    position.jumpTo(target);
+    // Rows not built yet were estimated; once they are, jump again to land
+    // exactly.
+    if (settle) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => mounted ? _jumpToSection(i, settle: false) : null,
+      );
+    }
+  }
+
   void _open(Score s) {
     if (s.id == widget.current.id) {
       widget.onDismiss();
@@ -61,8 +96,21 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   Widget build(BuildContext context) {
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final scores = filterScores(chip: _chip, query: _query, sort: _sort);
+    final sections = scoreSections(scores, _sort);
+    final indexed = sections != null && sections.isNotEmpty;
+    while (_sectionKeys.length < (sections?.length ?? 0)) {
+      _sectionKeys.add(GlobalKey());
+    }
     return ListPopoverPanel(
       top: widget.top,
+      controller: _scroll,
+      railWidth: ScoreIndexRail.width,
+      rail: indexed
+          ? ScoreIndexRail(
+              available: {for (final s in sections) s.letter},
+              onLetter: (l) => _jumpToSection(sectionForLetter(sections, l)),
+            )
+          : null,
       header: BrowseHeader(
         title: 'Scores',
         count: scores.length,
@@ -85,6 +133,9 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         scores: scores,
         layout: _layout,
         padding: ListPopoverPanel.pad,
+        sections: sections,
+        sectionKeys: _sectionKeys,
+        endInset: indexed ? 10 : 0,
         favorites: _favorites,
         onOpen: _open,
         onFavorite: (s) => setState(

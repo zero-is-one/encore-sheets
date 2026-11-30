@@ -1,11 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import 'browse_models.dart';
 import 'score_list_row.dart';
+import 'score_sections.dart';
 
 /// The Scores popover's scores as a sliver of rows, full or compact
-/// ([layout]).
+/// ([layout]). With [sections], the rows are grouped under sticky headers,
+/// each section's group keyed by [sectionKeys] so the index rail can find
+/// where it starts.
 class ScoreList extends StatelessWidget {
   const ScoreList({
     required this.scores,
@@ -15,6 +20,9 @@ class ScoreList extends StatelessWidget {
     required this.onOpen,
     required this.onFavorite,
     required this.onAddTo,
+    this.sections,
+    this.sectionKeys = const [],
+    this.endInset = 0,
     super.key,
   });
 
@@ -27,27 +35,77 @@ class ScoreList extends StatelessWidget {
   final ValueChanged<Score> onOpen;
   final ValueChanged<Score> onFavorite;
   final void Function(Score score, Rect anchor) onAddTo;
+  final List<ScoreSection>? sections;
+
+  /// One key per section, at least as many as [sections].
+  final List<GlobalKey> sectionKeys;
+
+  /// Extra right padding, clearing the index rail.
+  final double endInset;
 
   @override
   Widget build(BuildContext context) {
-    final compact = layout == ListLayout.compact;
+    final sections = this.sections;
     return SliverPadding(
-      padding: EdgeInsets.fromLTRB(padding, 0, padding, 20),
-      sliver: SliverList.separated(
-        itemCount: scores.length,
-        separatorBuilder: (_, _) => SizedBox(height: compact ? 2 : 4),
-        itemBuilder: (_, i) {
-          final s = scores[i];
-          return ScoreListRow(
-            score: s,
-            compact: compact,
-            favorite: favorites.contains(s.id),
-            onTap: () => onOpen(s),
-            onFavorite: () => onFavorite(s),
-            onAddTo: (r) => onAddTo(s, r),
-          );
-        },
-      ),
+      padding: EdgeInsets.fromLTRB(padding, 0, padding + endInset, 20),
+      sliver: sections == null
+          ? _rows(scores)
+          : SliverMainAxisGroup(
+              slivers: [
+                for (final (i, section) in sections.indexed)
+                  SliverMainAxisGroup(
+                    key: sectionKeys[i],
+                    slivers: [
+                      PinnedHeaderSliver(
+                        child: ScoreSectionHeader(label: section.label),
+                      ),
+                      _rows(section.scores),
+                    ],
+                  ),
+              ],
+            ),
     );
   }
+
+  Widget _rows(List<Score> scores) {
+    final compact = layout == ListLayout.compact;
+    return SliverList.separated(
+      itemCount: scores.length,
+      separatorBuilder: (_, _) => SizedBox(height: compact ? 2 : 4),
+      itemBuilder: (_, i) {
+        final s = scores[i];
+        return ScoreListRow(
+          score: s,
+          compact: compact,
+          favorite: favorites.contains(s.id),
+          onTap: () => onOpen(s),
+          onFavorite: () => onFavorite(s),
+          onAddTo: (r) => onAddTo(s, r),
+        );
+      },
+    );
+  }
+}
+
+/// Sticky header over a section of the score list: a letter or a composer.
+class ScoreSectionHeader extends StatelessWidget {
+  const ScoreSectionHeader({required this.label, super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: EncoreColors.ink,
+    padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+    child: Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: 12,
+        weight: FontWeight.w600,
+        color: EncoreColors.amber,
+      ),
+    ),
+  );
 }
