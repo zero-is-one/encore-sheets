@@ -143,3 +143,31 @@ class StylusPrefs extends ChangeNotifier {
 
 /// App language: 'Device' follows the system.
 final appLanguage = ValueNotifier<String>('Device');
+
+/// A named set of reader and drawing settings (Concert, Practice…).
+class SettingsProfile {
+  SettingsProfile(this.name, this.summary);
+
+  String name;
+
+  /// What it sets, in a line ("Perform on · paper sepia · no tap zones").
+  String summary;
+}
+
+/// Saved profiles and the one applied last. UI only: applying one changes
+/// nothing yet, it's only marked active.
+class Profiles extends ChangeNotifier {
+  static final shared = Profiles();
+
+  final List<SettingsProfile> items = [
+    SettingsProfile('Concert', 'Perform on · controls hidden · pedals only'),
+    SettingsProfile('Practice', 'Metronome visible · tap zones · two-up off'),
+    SettingsProfile('Teaching', 'Two-up · markings shown · stylus pressure'),
+  ];
+  SettingsProfile? active;
+
+  void update(VoidCallback change) {
+    change();
+    notifyListeners();
+  }
+}

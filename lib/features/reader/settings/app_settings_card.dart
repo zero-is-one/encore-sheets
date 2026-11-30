@@ -7,15 +7,16 @@ import 'pages/face_gestures_page.dart';
 import 'pages/gestures_page.dart';
 import 'pages/language_page.dart';
 import 'pages/page_turners_page.dart';
+import 'pages/profile_page.dart';
 import 'pages/restrictions_page.dart';
 import 'pages/stylus_page.dart';
 import 'settings_rows.dart';
 import 'settings_split_view.dart';
 
 /// App settings (Settings in the Tools menu): a sidebar of categories
-/// (General, Page turning, Display, Library, Annotation, More) beside the
+/// (General, Page turning, Display, Annotation, Profiles, More) beside the
 /// chosen one's rows. Some rows open a page in place of the rows (Gestures,
-/// Page turners and shortcuts, Face gestures, Language, Stylus,
+/// Page turners and shortcuts, Face gestures, Language, Stylus, a profile,
 /// Restrictions). Mostly UI only: switches and pickers change on screen,
 /// but nothing is saved. Gestures and key bindings apply to the reader;
 /// Controls opens the reader settings ([onReaderSettings]).
@@ -84,6 +85,8 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         : () => setState(() => _page = (title: label, body: page)),
   );
 
+  void _closePage() => setState(() => _page = null);
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -91,6 +94,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         Restrictions.shared,
         FaceTurns.shared,
         appLanguage,
+        Profiles.shared,
       ]),
       builder: (context, _) => ReaderDialog(
         eyebrow: 'ENCORE SHEETS',
@@ -165,15 +169,6 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         ],
       ),
       (
-        icon: TablerIcons.tags,
-        title: 'Library',
-        rows: [
-          _toggle(TablerIcons.device_speaker, 'Use external audio'),
-          _row(TablerIcons.sort_ascending, 'Sorting'),
-          _row(TablerIcons.file_text, 'PDF annotations', value: 'On'),
-        ],
-      ),
-      (
         icon: TablerIcons.brush,
         title: 'Annotation',
         rows: [
@@ -181,6 +176,26 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           _row(TablerIcons.ballpen, 'Stylus', page: const StylusPage()),
           _row(TablerIcons.tools, 'Annotation tools'),
           _choice(TablerIcons.signature, 'Variable width'),
+        ],
+      ),
+      (
+        icon: TablerIcons.user_circle,
+        title: 'Profiles',
+        rows: [
+          for (final p in Profiles.shared.items)
+            _row(
+              Profiles.shared.active == p
+                  ? TablerIcons.circle_check
+                  : TablerIcons.user_circle,
+              p.name,
+              value: Profiles.shared.active == p ? 'Active' : null,
+              page: ProfilePage(profile: p, onDone: _closePage),
+            ),
+          _row(
+            TablerIcons.plus,
+            'Save current settings as…',
+            page: ProfilePage(onDone: _closePage),
+          ),
         ],
       ),
       (
