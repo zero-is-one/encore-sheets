@@ -1,3 +1,4 @@
+import '../l10n/l10n.dart';
 import '../library/library.dart';
 import 'relative_time.dart';
 
@@ -97,8 +98,9 @@ class Score {
   /// Currently open in the reader.
   bool get open => Library.shared.openId == id;
 
-  /// "Now", "1h ago", "Yesterday"…
-  String get lastOpened => open ? 'Now' : relativeTime(openedAt);
+  /// "Now", "1h ago", "Yesterday"… in [l10n]'s language.
+  String lastOpened(AppLocalizations l10n) =>
+      open ? l10n.timeNow : relativeTime(l10n, openedAt);
 
   /// Performance length in seconds: as set, or about 54 s a page.
   int get lengthSeconds => seconds ?? ((pages * 0.9 + 0.6) * 60).round();

@@ -1,7 +1,12 @@
+import 'dart:ui' show Locale;
+
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
 import 'package:encore_sheets/core/models/relative_time.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final en = lookupAppLocalizations(const Locale('en'));
 
 void main() {
   setUp(() => Library.shared = Library.sample());
@@ -59,7 +64,7 @@ void main() {
     Library.shared.opened(5);
     expect(Library.shared.scores.first.id, 5);
     expect(scoreById(5).open, isTrue);
-    expect(scoreById(5).lastOpened, 'Now');
+    expect(scoreById(5).lastOpened(en), 'Now');
   });
 
   test('file names give a title and composer', () {
@@ -72,12 +77,15 @@ void main() {
 
   test('relative times', () {
     final now = DateTime(2026, 5, 10, 12);
-    expect(relativeTime(null), 'Never');
+    expect(relativeTime(en, null), 'Never');
     expect(
-      relativeTime(now.subtract(const Duration(hours: 2)), now: now),
+      relativeTime(en, now.subtract(const Duration(hours: 2)), now: now),
       '2h ago',
     );
-    expect(relativeTime(DateTime(2026, 5, 9, 20), now: now), 'Yesterday');
-    expect(relativeTime(DateTime(2026, 5, 6), now: now), '4 days ago');
+    expect(
+      relativeTime(en, DateTime(2026, 5, 9, 20), now: now),
+      'Yesterday',
+    );
+    expect(relativeTime(en, DateTime(2026, 5, 6), now: now), '4 days ago');
   });
 }

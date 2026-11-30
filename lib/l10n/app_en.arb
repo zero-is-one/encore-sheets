@@ -144,5 +144,74 @@
         "example": "English"
       }
     }
+  },
+  "timeNever": "Never",
+  "@timeNever": {
+    "description": "Relative time for something that has never happened (e.g. a score never opened, never synced)."
+  },
+  "timeNow": "Now",
+  "@timeNow": {
+    "description": "Relative time for a score that is open right now."
+  },
+  "timeJustNow": "Just now",
+  "@timeJustNow": {
+    "description": "Relative time: less than a minute ago."
+  },
+  "timeMinutesAgo": "{minutes} min ago",
+  "@timeMinutesAgo": {
+    "description": "Relative time: some minutes ago (1-59). Short.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{hours}h ago",
+  "@timeHoursAgo": {
+    "description": "Relative time: some hours ago, earlier today. Short (h = hours).",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "timeYesterday": "Yesterday",
+  "@timeYesterday": {
+    "description": "Relative time: yesterday."
+  },
+  "timeDaysAgo": "{days, plural, =1{1 day ago} other{{days} days ago}}",
+  "@timeDaysAgo": {
+    "description": "Relative time: 2 to 6 days ago.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLastWeek": "Last week",
+  "@timeLastWeek": {
+    "description": "Relative time: 7 to 13 days ago."
+  },
+  "timeWeeksAgo": "{weeks, plural, =1{1 week ago} other{{weeks} weeks ago}}",
+  "@timeWeeksAgo": {
+    "description": "Relative time: 2 to 4 weeks ago.",
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "timeLastMonth": "Last month",
+  "@timeLastMonth": {
+    "description": "Relative time: 30 to 59 days ago."
+  },
+  "timeMonthsAgo": "{months, plural, =1{1 month ago} other{{months} months ago}}",
+  "@timeMonthsAgo": {
+    "description": "Relative time: two or more months ago.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
   }
 }

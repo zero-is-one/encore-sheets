@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/relative_time.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/backup.dart';
@@ -65,7 +66,7 @@ class _BackupCardState extends State<BackupCard> {
   String get _lastBackup {
     final l = Backups.last;
     if (l == null) return 'Never';
-    return '${relativeTime(l.at)} · ${formatBytes(l.bytes)}';
+    return '${relativeTime(context.l10n, l.at)} · ${formatBytes(l.bytes)}';
   }
 
   void _toast(String message) => widget.onToast?.call(message);

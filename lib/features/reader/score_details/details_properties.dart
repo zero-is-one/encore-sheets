@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -70,7 +71,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
                   ),
                   const SizedBox(height: 4),
                   Text('${s.pages} pages · ~${s.minutes} min', style: muted),
-                  Text('Opened ${s.lastOpened.toLowerCase()}', style: muted),
+                  Text('Opened ${s.lastOpened(context.l10n).toLowerCase()}', style: muted),
                   Text(
                     'Page ${widget.page + 1} of ${widget.pageCount}',
                     style: muted,

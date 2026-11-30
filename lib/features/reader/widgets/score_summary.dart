@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -37,7 +38,7 @@ class ScoreSummary extends StatelessWidget {
                   Text('${s.composer} · ${s.subtitle}', style: muted),
                   Text(
                     '${s.pages} pages · ~${s.minutes} min · opened '
-                    '${s.lastOpened.toLowerCase()}',
+                    '${s.lastOpened(context.l10n).toLowerCase()}',
                     style: muted,
                   ),
                 ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/relative_time.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -82,7 +83,7 @@ class _SyncCardState extends State<SyncCard> {
     final at = _s.lastSync;
     return at == null
         ? 'Not synced yet'
-        : 'Synced · ${relativeTime(at).toLowerCase()}';
+        : 'Synced · ${relativeTime(context.l10n, at).toLowerCase()}';
   }
 
   static String _plain(Object e) =>
