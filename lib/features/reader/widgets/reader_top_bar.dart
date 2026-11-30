@@ -65,8 +65,7 @@ class ReaderTopBar extends StatelessWidget {
                       // on narrow windows they drop back to icons.
                       child: LayoutBuilder(
                         builder: (context, box) {
-                          final labels =
-                              box.maxWidth >= _labeledWidth(context);
+                          final labels = box.maxWidth >= _labeledWidth(context);
                           return Row(
                             spacing: labels ? 8 : 4,
                             children: [
@@ -219,8 +218,7 @@ class _ToolButton extends StatelessWidget {
   }
 }
 
-/// Scores or Setlists as a pill. While its popover is open it turns amber,
-/// with a notch on the bar's bottom edge pointing down into the popover.
+/// Scores or Setlists as a pill. While its popover is open it turns amber.
 class _LabeledButton extends StatelessWidget {
   const _LabeledButton({
     required this.icon,
@@ -239,64 +237,31 @@ class _LabeledButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = active ? EncoreColors.amber : EncoreColors.white(0.9);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        SizedBox(
-          height: 36,
-          child: Tap(
-            onTap: onTap,
-            radius: 8,
-            color: active
-                ? EncoreColors.amber.withValues(alpha: 0.15)
-                : EncoreColors.white(0.08),
-            border: Border.all(
-              color: active
-                  ? EncoreColors.amber.withValues(alpha: 0.45)
-                  : Colors.transparent,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 7,
-                children: [
-                  AppIcon(icon, size: size, color: fg),
-                  Text(label, style: _labelStyle.copyWith(color: fg)),
-                ],
-              ),
-            ),
+    return SizedBox(
+      height: 36,
+      child: Tap(
+        onTap: onTap,
+        radius: 8,
+        color: active
+            ? EncoreColors.amber.withValues(alpha: 0.15)
+            : EncoreColors.white(0.08),
+        border: Border.all(
+          color: active
+              ? EncoreColors.amber.withValues(alpha: 0.45)
+              : Colors.transparent,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 7,
+            children: [
+              AppIcon(icon, size: size, color: fg),
+              Text(label, style: _labelStyle.copyWith(color: fg)),
+            ],
           ),
         ),
-        if (active)
-          const Positioned(
-            left: 0,
-            right: 0,
-            // The pill sits 10 above the bar's bottom edge.
-            bottom: -10,
-            child: Center(
-              child: CustomPaint(size: Size(12, 6), painter: _Notch()),
-            ),
-          ),
-      ],
+      ),
     );
   }
-}
-
-/// A small amber triangle pointing down.
-class _Notch extends CustomPainter {
-  const _Notch();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..close();
-    canvas.drawPath(path, Paint()..color = EncoreColors.amber);
-  }
-
-  @override
-  bool shouldRepaint(_Notch oldDelegate) => false;
 }
