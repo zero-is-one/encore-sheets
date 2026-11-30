@@ -111,6 +111,7 @@ class ScanPageStrip extends StatelessWidget {
     quarterTurns: p.quarterTurns,
     child: ScanPhoto(
       page: page(context, p.sourcePage),
+      real: session.real,
       inset: 5,
       filter: scanFilter(contrast: session.contrast, bw: session.blackAndWhite),
     ),

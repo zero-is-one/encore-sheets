@@ -33,6 +33,7 @@ class CornerEditor extends StatelessWidget {
                   Positioned.fill(
                     child: ScanPhoto(
                       page: page(context, p.sourcePage),
+                      real: session.real,
                       filter: scanFilter(
                         contrast: session.contrast,
                         bw: session.blackAndWhite,

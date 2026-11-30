@@ -7,8 +7,10 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../scan_models.dart';
 import 'scan_photo.dart';
 
-/// Camera step: a simulated live view with the detected page outlined, a
-/// shutter, the number captured so far and "Done (N)" to review them.
+/// Camera step: the shutter opens the camera (or, in tests, a simulated
+/// live view stands in), with the last photo and its detected page
+/// outlined, the number captured so far, a gallery button and "Done (N)"
+/// to review them.
 /// Controls sit below the viewfinder in portrait and beside it in landscape.
 class CaptureView extends StatefulWidget {
   const CaptureView({
@@ -16,6 +18,8 @@ class CaptureView extends StatefulWidget {
     required this.page,
     required this.onClose,
     required this.onDone,
+    this.onShoot,
+    this.onPick,
     super.key,
   });
 
@@ -23,6 +27,13 @@ class CaptureView extends StatefulWidget {
   final ScanPageBuilder page;
   final VoidCallback onClose;
   final VoidCallback onDone;
+
+  /// Takes a real photo (the camera app); without it the shutter adds a
+  /// stand-in page.
+  final Future<void> Function()? onShoot;
+
+  /// Adds photos already taken (the gallery or files).
+  final Future<void> Function()? onPick;
 
   @override
   State<CaptureView> createState() => _CaptureViewState();
@@ -32,6 +43,7 @@ class _CaptureViewState extends State<CaptureView> {
   var _flash = false;
 
   Future<void> _shoot() async {
+    if (widget.onShoot case final shoot?) return shoot();
     widget.session.capture();
     setState(() => _flash = true);
     await Future<void>.delayed(const Duration(milliseconds: 90));
@@ -52,11 +64,13 @@ class _CaptureViewState extends State<CaptureView> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Center(
-                  child: ScanPhoto(
-                    perspective: true,
-                    detectedEdges: true,
-                    page: widget.page(context, next),
-                  ),
+                  child: widget.onShoot == null
+                      ? ScanPhoto(
+                          perspective: true,
+                          detectedEdges: true,
+                          page: widget.page(context, next),
+                        )
+                      : _lastPhoto(),
                 ),
               ),
             ),
@@ -74,7 +88,9 @@ class _CaptureViewState extends State<CaptureView> {
               top: 20,
               left: 0,
               right: 0,
-              child: Center(child: _hint()),
+              child: Center(
+                child: widget.onShoot == null || s.count > 0 ? _hint() : null,
+              ),
             ),
             Positioned.fill(
               child: IgnorePointer(
@@ -88,6 +104,13 @@ class _CaptureViewState extends State<CaptureView> {
           ],
         );
         final controls = [
+          if (widget.onPick case final pick?)
+            RoundIconButton(
+              icon: TablerIcons.photo,
+              onTap: pick,
+              size: 48,
+              iconSize: 18,
+            ),
           _count(),
           _Shutter(onTap: _shoot),
           AmberButton(
@@ -201,4 +224,34 @@ class _Shutter extends StatelessWidget {
       ),
     ),
   );
+}
+
+extension on _CaptureViewState {
+  /// The last photo with its page outlined, or how to start.
+  Widget _lastPhoto() {
+    final s = widget.session;
+    final p = s.pages.lastOrNull;
+    if (p == null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: [
+          AppIcon(TablerIcons.camera, size: 40, color: EncoreColors.white(0.4)),
+          Text(
+            'Tap the shutter to photograph a page',
+            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+          ),
+          Text(
+            'Lay it flat in good light; the edges are found for you.',
+            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+          ),
+        ],
+      );
+    }
+    return ScanPhoto(
+      real: true,
+      detectedEdges: true,
+      page: widget.page(context, p.sourcePage),
+    );
+  }
 }

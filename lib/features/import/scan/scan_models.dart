@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 /// Draws page [pageNumber] (1-based) of the stand-in photo source. Tests
@@ -31,7 +33,8 @@ class ScanPage {
 }
 
 /// A scanning session: captured pages, the one being reviewed and the
-/// output settings. Prototype only: no camera, nothing saved.
+/// output settings. Photos come from the camera ([addPhoto]); without any
+/// (tests) [capture] cycles through stand-in pages.
 class ScanSession extends ChangeNotifier {
   ScanSession({required this.sourcePages, DateTime? now})
     : name = defaultScanName(now ?? DateTime.now());
@@ -40,6 +43,24 @@ class ScanSession extends ChangeNotifier {
   final int sourcePages;
 
   final List<ScanPage> _pages = [];
+
+  /// The photos taken, in the order taken (a page's [ScanPage.sourcePage]
+  /// is its photo, 1-based).
+  final List<Uint8List> photos = [];
+
+  /// Pages are real photos (not stand-ins).
+  bool get real => photos.isNotEmpty;
+
+  /// Adds a photo as a new page with its page [corners], and selects it.
+  void addPhoto(Uint8List bytes, List<Offset> corners) {
+    photos.add(bytes);
+    final p = ScanPage(id: _nextId++, sourcePage: photos.length);
+    p.corners.setAll(0, corners);
+    _pages.add(p);
+    _selected = _pages.length - 1;
+    notifyListeners();
+  }
+
   int _nextId = 1;
   int _selected = 0;
 

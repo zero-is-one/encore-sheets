@@ -14,8 +14,12 @@ class ScanPhoto extends StatelessWidget {
     this.detectedEdges = false,
     this.filter,
     this.inset = 18,
+    this.real = false,
     super.key,
   });
+
+  /// [page] is a real photo: shown as it is, with no desk or tilt.
+  final bool real;
 
   /// Desk visible round the page.
   final double inset;
@@ -37,6 +41,17 @@ class ScanPhoto extends StatelessWidget {
     Widget sheet = ColoredBox(color: Colors.white, child: page);
     if (filter != null) {
       sheet = ColorFiltered(colorFilter: filter!, child: sheet);
+    }
+    if (real) {
+      return AspectRatio(
+        aspectRatio: scanPageAspect,
+        child: detectedEdges
+            ? CustomPaint(
+                foregroundPainter: const _DashedEdgePainter(),
+                child: sheet,
+              )
+            : sheet,
+      );
     }
     sheet = DecoratedBox(
       decoration: const BoxDecoration(
