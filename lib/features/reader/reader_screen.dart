@@ -195,12 +195,6 @@ class _ReaderScreenState extends State<ReaderScreen>
             Positioned.fill(
               child: VisiblePulse(metronome: _practice.metronome),
             ),
-            Positioned.fill(
-              child: ZoneHints(
-                visible:
-                    _controls && !_annotating && _pop == null && !_cardOpen,
-              ),
-            ),
             if (_annotating) ...[
               const Positioned.fill(child: AnnotationFrame()),
               Positioned.fill(

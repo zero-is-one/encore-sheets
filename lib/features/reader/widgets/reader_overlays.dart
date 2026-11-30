@@ -1,54 +1,7 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
-
-/// Tap-zone hints shown with the controls: chevrons at the page edges.
-/// The gestures themselves are taught once, by the gesture guide.
-class ZoneHints extends StatelessWidget {
-  const ZoneHints({required this.visible, super.key});
-
-  final bool visible;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget chevron(IconData icon) => Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: EncoreColors.ink.withValues(alpha: 0.7),
-        shape: BoxShape.circle,
-      ),
-      child: Center(
-        child: AppIcon(icon, size: 13, color: EncoreColors.white(0.9)),
-      ),
-    );
-    return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: visible ? 1 : 0,
-        duration: const Duration(milliseconds: 300),
-        child: Stack(
-          children: [
-            Positioned(
-              left: 12,
-              top: 0,
-              bottom: 0,
-              child: Center(child: chevron(TablerIcons.chevron_left)),
-            ),
-            Positioned(
-              right: 12,
-              top: 0,
-              bottom: 0,
-              child: Center(child: chevron(TablerIcons.chevron_right)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 /// The corner pills: the setlist [piece] ("3 of 5 · Gymnopédie No. 1",
 /// flashed on arriving in it) beside the [page] pill ("1 / 3", flashed on
