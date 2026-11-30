@@ -58,5 +58,13 @@ app.*.map.json
 /tmp/
 /local-notes/
 
+# Design references and notes (kept local, never committed)
+/reference/
+
+# Claude Code: personal settings and machine-specific preview servers.
+# Shared config (.claude/settings.json, commands, agents, skills) is committed.
+/.claude/settings.local.json
+/.claude/launch.json
+
 # FVM (project SDK link; the pinned version lives in .fvmrc)
 .fvm/
