@@ -1,19 +1,31 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
+import 'ink/ink_model.dart';
 
 /// Layers of markings, under the annotation bar: each layer with an eye
 /// (show or hide), a radio (the active layer, which new ink goes on) and a
 /// ⋯ menu (rename, duplicate, share, delete); then Add layer and Import.
-/// UI only: layers hold no ink yet.
+/// Share sends the layer's ink on this score as a `.encorelayer` file;
+/// Import adds one as a new layer.
 class LayersPopover extends StatefulWidget {
-  const LayersPopover({required this.onClose, super.key});
+  const LayersPopover({required this.onClose, this.ink, super.key});
 
   final VoidCallback onClose;
+
+  /// The open score's ink (duplicate, share and import act on it).
+  final ScoreInk? ink;
 
   @override
   State<LayersPopover> createState() => _LayersPopoverState();
@@ -41,12 +53,11 @@ class _LayersPopoverState extends State<LayersPopover> {
         _renaming = l;
         _rename.text = l.name;
       case 'Duplicate':
-        _layers.insert(
-          _layers.indexOf(l) + 1,
-          AnnotationLayer('${l.name} copy'),
-        );
+        final copy = AnnotationLayer('${l.name} copy');
+        _layers.insert(_layers.indexOf(l) + 1, copy);
+        widget.ink?.copyLayer(l.id, copy.id);
       case 'Share':
-        _note = 'Sharing "${l.name}" isn\'t connected yet';
+        unawaited(_share(l));
       case 'Delete':
         if (_layers.length > 1) {
           final active = _layers[AnnotationSession.activeLayer];
@@ -57,6 +68,64 @@ class _LayersPopoverState extends State<LayersPopover> {
         }
     }
   });
+
+  /// Every change here (visibility, names, the active layer) is saved and
+  /// redraws the pages.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _changed();
+  }
+
+  void _changed() {
+    PrefsStore.save();
+    widget.ink?.touch();
+  }
+
+  Future<void> _share(AnnotationLayer l) async {
+    final ink = widget.ink;
+    if (ink == null) return;
+    final bytes = utf8.encode(jsonEncode(ink.exportLayer(l.id, l.name)));
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(
+            Uint8List.fromList(bytes),
+            name: '${l.name}.encorelayer',
+            mimeType: 'application/json',
+          ),
+        ],
+        fileNameOverrides: ['${l.name}.encorelayer'],
+      ),
+    );
+  }
+
+  Future<void> _import() async {
+    final ink = widget.ink;
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'Encore layer',
+          extensions: ['encorelayer', 'json'],
+          uniformTypeIdentifiers: ['public.json', 'public.data'],
+        ),
+      ],
+    );
+    if (file == null || ink == null) return;
+    try {
+      final json = (jsonDecode(await file.readAsString()) as Map)
+          .cast<String, Object?>();
+      final layer = AnnotationLayer(json['name'] as String? ?? 'Imported');
+      ink.importLayer(json, layer.id);
+      setState(() {
+        _layers.add(layer);
+        _note = 'Imported "${layer.name}"';
+      });
+      _changed();
+    } on Object {
+      setState(() => _note = "That file isn't an Encore layer");
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,10 +193,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                   height: 38,
                   radius: 10,
                   fontSize: 13,
-                  onTap: () => setState(() {
-                    _layers.add(AnnotationLayer("Colleague's bowings"));
-                    _note = 'Imported a layer from "bowings.encorelayer"';
-                  }),
+                  onTap: _import,
                 ),
               ),
             ],

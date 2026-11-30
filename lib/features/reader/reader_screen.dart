@@ -22,6 +22,8 @@ import '../sync/sync_card.dart';
 import '../trash/trash_card.dart';
 import 'annotation/annotation_canvas.dart';
 import 'annotation/annotation_toolbar.dart';
+import 'annotation/ink/ink_model.dart';
+import 'annotation/ink/ink_painter.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/buttons_editor_panel.dart';
@@ -61,6 +63,7 @@ part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_marks.dart';
 part 'reader_page_turns.dart';
+part 'reader_system.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
@@ -106,6 +109,11 @@ class _ReaderScreenState extends State<ReaderScreen>
   ReaderPop? _pop;
   Timer? _autoHide;
 
+  /// Markup started by the stylus touching the page; it ends a moment
+  /// after the stylus lifts (Settings › Stylus).
+  bool _byStylus = false;
+  Timer? _stylusReturn;
+
   /// The last tool opened from the Tools menu (a corner shortcut repeats it).
   ReaderTool? _lastTool;
 
@@ -121,6 +129,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (widget.perform) _opts.performing = true;
     // Back where you left it, unless turning into it from a setlist.
     if (!widget.continuing) _page = ReaderMemory.lastPage[widget.score.id] ?? 0;
+    _annotation
+      ..onStylusDown = (() => _stylusReturn?.cancel())
+      ..onStylusUp = _stylusLifted;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     Library.shared.addListener(_libraryChanged);
@@ -155,6 +166,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
+    _stylusReturn?.cancel();
     _practice.dispose();
     _disposeTurns();
     _disposeMarks();
@@ -162,31 +174,12 @@ class _ReaderScreenState extends State<ReaderScreen>
     super.dispose();
   }
 
-  /// Auto-lock off keeps the screen awake while reading; Show status bar
-  /// keeps the system status bar over the reader.
-  void _applySystemSettings() {
-    final g = GeneralSettings.shared;
-    unawaited(
-      (g.autoLock ? WakelockPlus.disable() : WakelockPlus.enable()).catchError(
-        (Object _) {},
-      ),
-    );
-    unawaited(
-      g.statusBar
-          ? SystemChrome.setEnabledSystemUIMode(
-              SystemUiMode.manual,
-              overlays: [SystemUiOverlay.top],
-            )
-          : SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
-    );
-  }
-
-  void _libraryChanged() {
+  void _settingsChanged() {
+    _applySystemSettings();
     if (mounted) setState(() {});
   }
 
-  void _settingsChanged() {
-    _applySystemSettings();
+  void _libraryChanged() {
     if (mounted) setState(() {});
   }
 
@@ -219,18 +212,6 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   void _togglePop(ReaderPop pop) =>
       setState(() => _pop = _pop == pop ? null : pop);
-
-  void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
-    if (Restrictions.shared.locks(Restriction.annotations)) {
-      return _showToast('Annotations are locked by Restrictions');
-    }
-    _annotation.choose(tool);
-    setState(() {
-      _annotating = true;
-      _controls = false;
-      _pop = null;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -298,6 +279,7 @@ class _ReaderScreenState extends State<ReaderScreen>
                 }),
                 onDisplayOptions: () => setState(() => _display = true),
                 onAnnotate: _startAnnotating,
+                onStylusMarkup: () => _byStylus = true,
                 onCorner: _onCorner,
                 reflow: _opts.reflow
                     ? [

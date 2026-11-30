@@ -144,7 +144,6 @@ class _ReflowZonesCardState extends State<ReflowZonesCard> {
           document: doc,
           pageNumber: _page + 1,
           paper: Paper.white,
-          annotations: false,
           overlay: LayoutBuilder(
             builder: (context, box) {
               final s = box.biggest;

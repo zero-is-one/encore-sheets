@@ -1,0 +1,244 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/library/library.dart';
+import '../../../../core/storage/app_storage.dart';
+import 'ink_json.dart';
+
+/// What an ink item is.
+enum InkKind { pen, highlighter, text, stamp }
+
+/// One mark on a page, in page fractions (0–1 across and down) so it
+/// stays put at any zoom. A pen or highlighter stroke has [points] (and
+/// [pressures], 0–1, one per point, when drawn with a stylus); text and
+/// stamps sit at the first point with their [text].
+@immutable
+class InkItem {
+  const InkItem({
+    required this.kind,
+    required this.layer,
+    required this.color,
+    required this.width,
+    required this.points,
+    this.opacity = 1,
+    this.pressures = const [],
+    this.text = '',
+  });
+
+  final InkKind kind;
+
+  /// Index of the layer it's on (see `AnnotationSession.layers`).
+  final int layer;
+  final Color color;
+
+  /// Line width (strokes) or font size (text, stamps), in points on a page
+  /// 800 wide; scaled with the page.
+  final double width;
+  final double opacity;
+  final List<Offset> points;
+  final List<double> pressures;
+  final String text;
+
+  bool get isStroke => kind == InkKind.pen || kind == InkKind.highlighter;
+
+  /// Rough bounds in page fractions.
+  Rect get bounds {
+    if (points.isEmpty) return Rect.zero;
+    if (!isStroke) {
+      final p = points.first;
+      final w = (text.length.clamp(1, 40)) * width / 800 * 0.6;
+      final h = width / 800 * 1.3 * (800 / 1035);
+      return Rect.fromLTWH(p.dx, p.dy, w, h);
+    }
+    var r = Rect.fromPoints(points.first, points.first);
+    for (final p in points) {
+      r = r.expandToInclude(Rect.fromPoints(p, p));
+    }
+    return r.inflate(width / 800);
+  }
+
+  InkItem onLayer(int l) => InkItem(
+    kind: kind,
+    layer: l,
+    color: color,
+    width: width,
+    opacity: opacity,
+    points: points,
+    pressures: pressures,
+    text: text,
+  );
+
+  InkItem recoloured(Color c) => InkItem(
+    kind: kind,
+    layer: layer,
+    color: c,
+    width: width,
+    opacity: opacity,
+    points: points,
+    pressures: pressures,
+    text: text,
+  );
+
+  InkItem moved(Offset by) => InkItem(
+    kind: kind,
+    layer: layer,
+    color: color,
+    width: width,
+    opacity: opacity,
+    points: [for (final p in points) p + by],
+    pressures: pressures,
+    text: text,
+  );
+}
+
+/// The ink on every page of one score ([of]), with undo and redo. Saved to
+/// `ink/<id>.json` after every change.
+class ScoreInk extends ChangeNotifier {
+  ScoreInk._(this.id);
+
+  static final _all = <int, ScoreInk>{};
+
+  static ScoreInk of(int id) => _all.putIfAbsent(id, () {
+    final ink = ScoreInk._(id);
+    final json = AppStorage.read('ink/$id');
+    if (json != null) inkFromJson(ink.pages, json);
+    return ink;
+  });
+
+  /// Forgets loaded ink (after a restore).
+  static void clearCache() => _all.clear();
+
+  final int id;
+
+  /// Items on each 0-based page, oldest first.
+  final Map<int, List<InkItem>> pages = {};
+
+  final List<_Edit> _undo = [];
+  final List<_Edit> _redo = [];
+
+  List<InkItem> on(int page) => pages[page] ?? const [];
+
+  bool get canUndo => _undo.isNotEmpty;
+  bool get canRedo => _redo.isNotEmpty;
+  bool get isEmpty => pages.values.every((l) => l.isEmpty);
+
+  /// Replaces page [page]'s items with [items], as one undoable step.
+  void setPage(int page, List<InkItem> items) {
+    _undo.add(_Edit(page, [...on(page)], [...items]));
+    _redo.clear();
+    _put(page, items);
+  }
+
+  void add(int page, InkItem item) => setPage(page, [...on(page), item]);
+
+  void undo() {
+    final e = _undo.isEmpty ? null : _undo.removeLast();
+    if (e == null) return;
+    _redo.add(e);
+    _put(e.page, e.before);
+  }
+
+  void redo() {
+    final e = _redo.isEmpty ? null : _redo.removeLast();
+    if (e == null) return;
+    _undo.add(e);
+    _put(e.page, e.after);
+  }
+
+  /// Steps taken since [mark] (a [checkpoint]); for Discard changes.
+  int checkpoint() => _undo.length;
+
+  /// Undoes back to [mark] and forgets those steps.
+  void revertTo(int mark) {
+    while (_undo.length > mark) {
+      undo();
+    }
+    _redo.clear();
+    notifyListeners();
+  }
+
+  /// Removes every item on [layer] (all pages), as one step per page.
+  void clearLayer(int layer) {
+    for (final p in [...pages.keys]) {
+      final kept = [
+        for (final i in on(p))
+          if (i.layer != layer) i,
+      ];
+      if (kept.length != on(p).length) setPage(p, kept);
+    }
+  }
+
+  /// Repaints (after layers are shown, hidden or renamed).
+  void touch() => notifyListeners();
+
+  /// Copies every item on layer [from] onto layer [to].
+  void copyLayer(int from, int to) {
+    for (final p in [...pages.keys]) {
+      final copies = [
+        for (final i in on(p))
+          if (i.layer == from) i.onLayer(to),
+      ];
+      if (copies.isNotEmpty) setPage(p, [...on(p), ...copies]);
+    }
+  }
+
+  /// Layer [layer]'s ink, for sharing as a `.encorelayer` file.
+  Map<String, Object?> exportLayer(int layer, String name) => {
+    'format': 'encorelayer',
+    'version': 1,
+    'name': name,
+    'pages': inkToJson({
+      for (final e in pages.entries)
+        e.key: [
+          for (final i in e.value)
+            if (i.layer == layer) i,
+        ],
+    }),
+  };
+
+  /// Adds a shared layer's ink (see [exportLayer]) onto layer [layer].
+  void importLayer(Map<String, Object?> json, int layer) {
+    final read = <int, List<InkItem>>{};
+    inkFromJson(read, ((json['pages'] as Map?) ?? const {}).cast());
+    for (final e in read.entries) {
+      setPage(e.key, [...on(e.key), for (final i in e.value) i.onLayer(layer)]);
+    }
+  }
+
+  /// Moves page indexes after a page edit: [order] lists, for each new
+  /// page, the old page it came from (null for an inserted page).
+  void remapPages(List<int?> order) {
+    final old = Map.of(pages);
+    pages.clear();
+    for (final (i, from) in order.indexed) {
+      if (from != null && old[from] != null) pages[i] = old[from]!;
+    }
+    _undo.clear();
+    _redo.clear();
+    _save();
+  }
+
+  void _put(int page, List<InkItem> items) {
+    pages[page] = items;
+    _save();
+  }
+
+  void _save() {
+    AppStorage.write('ink/$id', inkToJson(pages));
+    // The library marks scores with ink.
+    final s = Library.shared.tryById(id);
+    if (s != null && s.annotated == isEmpty) {
+      Library.shared.update(s.copyWith(annotated: !isEmpty));
+    }
+    notifyListeners();
+  }
+}
+
+class _Edit {
+  _Edit(this.page, this.before, this.after);
+
+  final int page;
+  final List<InkItem> before;
+  final List<InkItem> after;
+}

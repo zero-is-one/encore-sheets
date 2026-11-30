@@ -5,8 +5,10 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../widgets/reader_segmented.dart';
 import 'annotation_session.dart';
+import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
 import 'pen_editor.dart';
+import 'toolbar_parts.dart';
 
 /// What opens under the annotation toolbar: the Layers popover, the pen
 /// editor, or a hint for the tool in use (Select's Ink / Printed music
@@ -25,6 +27,7 @@ class ToolbarPanels extends StatelessWidget {
         final Widget? panel;
         if (s.layersOpen) {
           panel = LayersPopover(
+            ink: s.ink,
             onClose: () => s.update(() => s.layersOpen = false),
           );
         } else if (s.editingPen case final i?) {
@@ -32,13 +35,36 @@ class ToolbarPanels extends StatelessWidget {
             index: i,
             onDone: () => s.update(() => s.editingPen = null),
           );
+        } else if (s.tool == AnnotationTool.shapes) {
+          panel = _choices(
+            [for (final k in ShapeKind.values) k.label],
+            ShapeKind.values.indexOf(s.shape),
+            (i) => s.update(() => s.shape = ShapeKind.values[i]),
+            'Drag on the page to draw it.',
+          );
+        } else if (s.tool == AnnotationTool.stamps) {
+          panel = _choices(
+            stampSymbols,
+            stampSymbols.indexOf(s.stamp),
+            (i) => s.update(() => s.stamp = stampSymbols[i]),
+            'Tap the page to place it.',
+          );
+        } else if (s.tool == AnnotationTool.text) {
+          panel = _hint('Tap where the text goes.');
         } else if (s.tool == AnnotationTool.select) {
           panel = _hint(
             s.copied != null
                 ? 'Copied. Turn to any page and tap where to paste.'
                 : s.printed
                 ? 'Draw a box over the printed music to copy it.'
+                : s.copiedInk != null
+                ? 'Copied. Tap where to paste it (any page).'
+                : s.inkSelection.isNotEmpty
+                ? 'Drag the selection to move it.'
                 : 'Draw a box around ink to select it.',
+            bottom: !s.printed && s.inkSelection.isNotEmpty
+                ? InkSelectionActions(session: s)
+                : null,
             top: SizedBox(
               width: 280,
               child: ReaderSegmented(
@@ -68,7 +94,33 @@ class ToolbarPanels extends StatelessWidget {
     );
   }
 
-  Widget _hint(String text, {Widget? top}) => FrostedPanel(
+  /// A row of choices (shapes, stamps) with a hint under it.
+  Widget _choices(
+    List<String> labels,
+    int selected,
+    ValueChanged<int> onSelect,
+    String hint,
+  ) => _hint(
+    hint,
+    top: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        alignment: WrapAlignment.center,
+        children: [
+          for (final (i, l) in labels.indexed)
+            ToolbarPill(
+              label: l,
+              primary: i == selected,
+              onTap: () => onSelect(i),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _hint(String text, {Widget? top, Widget? bottom}) => FrostedPanel(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -78,6 +130,7 @@ class ToolbarPanels extends StatelessWidget {
           text,
           style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
         ),
+        if (bottom != null) ...[const SizedBox(height: 8), bottom],
       ],
     ),
   );

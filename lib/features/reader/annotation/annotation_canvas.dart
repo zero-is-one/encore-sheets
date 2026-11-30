@@ -6,6 +6,8 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../annotation/toolbar_parts.dart';
 import '../marks/score_marks.dart';
 import 'annotation_session.dart';
+import 'ink/ink_canvas.dart';
+import 'ink/ink_model.dart';
 
 /// Laid over page [page] while annotating, for the tools that act on the
 /// page itself:
@@ -13,10 +15,11 @@ import 'annotation_session.dart';
 ///   lands; the link is added to [marks]
 /// - Select › Printed music: draw a box, then Copy or Cut it; with music
 ///   copied, tap anywhere to paste it there
-/// Other tools pass touches through (nothing is drawn yet).
+/// Every other tool draws ink ([InkCanvas]).
 class AnnotationCanvas extends StatefulWidget {
   const AnnotationCanvas({
     required this.session,
+    required this.ink,
     required this.marks,
     required this.page,
     this.onMessage,
@@ -24,6 +27,7 @@ class AnnotationCanvas extends StatefulWidget {
   });
 
   final AnnotationSession session;
+  final ScoreInk ink;
   final ScoreMarks marks;
   final int page;
 
@@ -95,7 +99,9 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
       listenable: _s,
       builder: (context, _) {
         final active = _s.tool == AnnotationTool.link || _printed;
-        if (!active) return const SizedBox.shrink();
+        if (!active) {
+          return InkCanvas(session: _s, ink: widget.ink, page: widget.page);
+        }
         return LayoutBuilder(
           builder: (context, box) {
             final size = box.biggest;

@@ -38,6 +38,10 @@ extension _Layouts on ScoreViewState {
           color: EncoreColors.stage,
           child: ListView.separated(
             controller: _scroll,
+            // Marking up: one finger draws instead of scrolling.
+            physics: widget.enabled
+                ? null
+                : const NeverScrollableScrollPhysics(),
             // Start below the reader toolbar and end above the seek bar.
             padding: EdgeInsets.only(
               top: 56 + MediaQuery.paddingOf(context).top,
@@ -130,6 +134,9 @@ extension _Reflow on ScoreViewState {
             color: widget.paper.color,
             child: ListView.builder(
               controller: _scroll,
+              physics: widget.enabled
+                  ? null
+                  : const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
                 12,
                 56 + MediaQuery.paddingOf(context).top,

@@ -6,7 +6,8 @@ part of 'reader_screen.dart';
 /// crop handles, and the annotation canvas while marking up.
 mixin _PageMarks on State<ReaderScreen>, _PageTurns {
   late final ScoreMarks _marks = ScoreMarks.of(widget.score.id);
-  final _annotation = AnnotationSession();
+  late final ScoreInk _ink = ScoreInk.of(widget.score.id);
+  late final _annotation = AnnotationSession()..ink = _ink;
 
   /// The on-page buttons editor is open; [_placing] waits for a tap.
   bool _editButtons = false;
@@ -95,6 +96,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
           page: i,
           paper: _opts.paper.color,
         ),
+        InkLayer(ink: _ink, page: i, session: _annotating ? _annotation : null),
         if (_editButtons)
           IgnorePointer(
             child: ColoredBox(color: Colors.black.withValues(alpha: 0.25)),
@@ -127,6 +129,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
         if (_annotating)
           AnnotationCanvas(
             session: _annotation,
+            ink: _ink,
             marks: _marks,
             page: i,
             onMessage: _showToast,

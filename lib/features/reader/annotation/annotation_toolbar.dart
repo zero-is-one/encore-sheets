@@ -10,21 +10,14 @@ import 'toolbar_parts.dart';
 
 export 'annotation_session.dart';
 
-/// The bar's three quick colours.
-const quickColors = <Color>[
-  Color(0xFF111111),
-  Color(0xFFDC2626),
-  Color(0xFF2563EB),
-];
-
 /// Annotation toolbar. Easy by default: one row with pencil, highlighter
 /// and eraser, three colours, undo and redo, More and Done, with drag
 /// handles at both ends. More adds a second row ([AnnotationMoreRow]).
 /// Whether More was left open is remembered for the next annotation
 /// session (in memory for now).
 ///
-/// Mostly UI only: tools highlight when chosen but nothing is drawn; Done
-/// and discard both leave annotation mode ([onDone]). The tool lives in
+/// The page draws with the chosen tool (see `InkCanvas`). Done keeps the
+/// ink; Discard changes undoes this session's ink first. The tool lives in
 /// [session], so the page can act on it (links, copying printed music).
 class AnnotationToolbar extends StatefulWidget {
   const AnnotationToolbar({
@@ -53,20 +46,12 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
   /// Kept across annotation sessions, so power users open More once.
   static bool _expanded = false;
 
-  int _color = 0;
-
-  /// Saved pen chosen in the More row, or null for a quick colour.
-  int? _preset;
-
-  /// The ruler is shown or hidden, independent of the drawing tool.
-  bool _ruler = false;
-
   AnnotationSession get _s => widget.session;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _s,
+      listenable: Listenable.merge([_s, ?_s.ink]),
       builder: (context, _) => FittedBox(
         fit: BoxFit.scaleDown,
         child: FrostedPanel(
@@ -82,16 +67,21 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
                   AnnotationMoreRow(
                     session: _s,
                     page: widget.page,
-                    preset: _preset,
-                    ruler: _ruler,
-                    onPreset: (i) => setState(() {
-                      _preset = i;
+                    preset: _s.preset,
+                    ruler: _s.ruler,
+                    onPreset: (i) => _s.update(() {
+                      _s.preset = i;
                       if (_s.tool == AnnotationTool.eraser) {
                         _s.choose(AnnotationTool.pencil);
                       }
                     }),
-                    onRuler: () => setState(() => _ruler = !_ruler),
-                    onDiscard: widget.onDone,
+                    onRuler: () => _s.update(() => _s.ruler = !_s.ruler),
+                    onClearPage: () =>
+                        _s.ink?.setPage(widget.page - 1, const []),
+                    onDiscard: () {
+                      _s.ink?.revertTo(_s.startedAt);
+                      widget.onDone();
+                    },
                   ),
                 ],
               ],
@@ -131,22 +121,25 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
         for (final (i, c) in quickColors.indexed)
           ColorDot(
             color: c,
-            selected: _preset == null && _color == i,
-            onTap: () => setState(() {
-              _color = i;
-              _preset = null;
+            selected: _s.preset == null && _s.quickColor == i,
+            onTap: () => _s.update(() {
+              _s.quickColor = i;
+              _s.preset = null;
+              if (_s.tool == AnnotationTool.eraser) {
+                _s.choose(AnnotationTool.pencil);
+              }
             }),
           ),
         const ToolbarDivider(),
         ToolbarButton(
           icon: TablerIcons.arrow_back_up,
           tooltip: 'Undo',
-          onTap: () {},
+          onTap: () => _s.ink?.undo(),
         ),
         ToolbarButton(
           icon: TablerIcons.arrow_forward_up,
           tooltip: 'Redo',
-          onTap: () {},
+          onTap: () => _s.ink?.redo(),
         ),
         const ToolbarDivider(),
         const Spacer(),

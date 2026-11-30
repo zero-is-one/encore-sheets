@@ -53,7 +53,6 @@ class SeekPreview extends StatelessWidget {
                 document: document,
                 pageNumber: index + 1,
                 paper: paper,
-                annotations: false,
               ),
             ),
           ),

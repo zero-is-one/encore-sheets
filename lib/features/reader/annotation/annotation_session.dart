@@ -1,6 +1,54 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'drawing_presets.dart';
+import 'ink/ink_model.dart';
+
+/// The bar's three quick colours.
+const quickColors = <Color>[
+  Color(0xFF111111),
+  Color(0xFFDC2626),
+  Color(0xFF2563EB),
+];
+
+/// What the Shapes tool draws.
+enum ShapeKind {
+  line('Line'),
+  arrow('Arrow'),
+  rectangle('Box'),
+  ellipse('Circle'),
+  crescendo('Cresc.'),
+  diminuendo('Dim.');
+
+  const ShapeKind(this.label);
+  final String label;
+}
+
+/// Signs the Stamps tool places.
+const stampSymbols = [
+  '♭',
+  '♯',
+  '♮',
+  '𝄐',
+  '>',
+  '^',
+  'p',
+  'pp',
+  'mp',
+  'mf',
+  'f',
+  'ff',
+  'sfz',
+  'rit.',
+  'a tempo',
+  'cresc.',
+  'dim.',
+  ',',
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+];
 
 /// Drawing tools. The first three are always on the bar; the rest live in
 /// the More row. [link] places a repeat / coda jump.
@@ -17,8 +65,12 @@ enum AnnotationTool {
 
 /// A named layer of markings (Teacher, Fingering, Performance…).
 class AnnotationLayer {
-  AnnotationLayer(this.name, {this.visible = true});
+  AnnotationLayer(this.name, {this.visible = true, int? id})
+    : id = id ?? AnnotationSession.newLayerId();
 
+  /// Stored on each ink item, so ink stays on its layer when others are
+  /// added, moved or deleted.
+  final int id;
   String name;
   bool visible;
 }
@@ -28,8 +80,8 @@ typedef PageRect = ({int page, Rect rect});
 
 /// The state of one annotation session in the reader: the tool, what the
 /// More-row panels show, and work in progress on the page (a jump link's
-/// start, a selection box, copied printed music). Pens and layers are
-/// app-wide for this run of the app.
+/// start, a selection box, copied printed music or ink), and the pen. Pens
+/// and layers are app-wide and saved with the preferences.
 class AnnotationSession extends ChangeNotifier {
   AnnotationTool tool = AnnotationTool.pencil;
 
@@ -49,16 +101,67 @@ class AnnotationSession extends ChangeNotifier {
   PageRect? selection;
   PageRect? copied;
 
+  /// The score's ink (set by the reader) and the undo step this session
+  /// started at, for Discard changes.
+  ScoreInk? ink;
+  int startedAt = 0;
+
+  /// Called by the page when a stylus touches or lifts (the reader uses
+  /// them to return to reading after the stylus is put down).
+  VoidCallback? onStylusDown;
+  VoidCallback? onStylusUp;
+
+  /// The pen: a quick colour (index), or a saved pen when [preset] is set.
+  int quickColor = 0;
+  int? preset;
+
+  /// Strokes snap to straight lines.
+  bool ruler = false;
+  ShapeKind shape = ShapeKind.line;
+  String stamp = '♭';
+
+  /// Ink chosen with Select › Ink (indexes on [inkPage]), and ink copied
+  /// from it, waiting to be pasted.
+  int? inkPage;
+  Set<int> inkSelection = {};
+  List<InkItem>? copiedInk;
+
+  /// Colour, width and opacity new pen strokes get.
+  ({Color color, double width, double opacity}) get pen {
+    final p = preset;
+    if (p != null && p < presets.length) {
+      final n = presets[p];
+      return (color: n.color, width: n.width, opacity: n.opacity);
+    }
+    return (color: quickColors[quickColor], width: 2, opacity: 1);
+  }
+
+  /// The highlighter: the pen's colour (yellow for black), wide and see-
+  /// through.
+  ({Color color, double width, double opacity}) get marker {
+    final c = preset == null && quickColor == 0
+        ? const Color(0xFFFACC15)
+        : pen.color;
+    return (color: c, width: 14, opacity: 0.4);
+  }
+
   /// Saved pens, shared by every reader.
   static final presets = startingPresets();
 
   /// Layers, shared by every reader; [activeLayer] receives new ink.
   static final layers = <AnnotationLayer>[
-    AnnotationLayer('Teacher'),
-    AnnotationLayer('Fingering'),
-    AnnotationLayer('Performance'),
+    AnnotationLayer('Teacher', id: 0),
+    AnnotationLayer('Fingering', id: 1),
+    AnnotationLayer('Performance', id: 2),
   ];
   static int activeLayer = 0;
+
+  /// Id of the layer new ink goes on.
+  static int get activeLayerId =>
+      layers.isEmpty ? 0 : layers[activeLayer.clamp(0, layers.length - 1)].id;
+
+  static int newLayerId() =>
+      [-1, for (final l in layers) l.id].reduce((a, b) => a > b ? a : b) + 1;
 
   void update(VoidCallback change) {
     change();
@@ -68,6 +171,9 @@ class AnnotationSession extends ChangeNotifier {
   void choose(AnnotationTool t) => update(() {
     tool = t;
     if (t != AnnotationTool.link) linkStart = null;
-    if (t != AnnotationTool.select) selection = null;
+    if (t != AnnotationTool.select) {
+      selection = null;
+      inkSelection = {};
+    }
   });
 }

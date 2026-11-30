@@ -81,7 +81,7 @@ abstract final class PrefsStore {
     ],
     'layers': [
       for (final l in AnnotationSession.layers)
-        {'name': l.name, 'visible': l.visible},
+        {'id': l.id, 'name': l.name, 'visible': l.visible},
     ],
     'activeLayer': AnnotationSession.activeLayer,
     'guideSeen': ReaderOnboarding.gestureGuideSeen,
@@ -168,6 +168,7 @@ abstract final class PrefsStore {
             AnnotationLayer(
               l['name']! as String,
               visible: l['visible'] as bool? ?? true,
+              id: l['id'] as int?,
             ),
         ]);
     }

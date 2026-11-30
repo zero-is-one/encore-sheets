@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../marks/pasted_music_layer.dart';
 import '../reader_models.dart';
+import '../settings/app_prefs.dart';
 import '../settings/general_settings.dart';
 import 'hold_ring.dart';
 import 'score_page.dart';
@@ -52,8 +54,12 @@ class ScoreView extends StatefulWidget {
     this.onUnlock,
     this.onLockedTaps,
     this.reflow,
+    this.onStylusMarkup,
     super.key,
   });
+
+  /// Markup was started by the stylus touching the page.
+  final VoidCallback? onStylusMarkup;
 
   final PdfDocument document;
 
@@ -259,6 +265,15 @@ class ScoreViewState extends State<ScoreView> {
     return LayoutBuilder(
       builder: (context, box) => Listener(
         onPointerDown: (e) {
+          // Settings › Stylus › Start marking up on touch.
+          if (e.kind == PointerDeviceKind.stylus &&
+              widget.enabled &&
+              !widget.performing &&
+              StylusPrefs.shared.startOnTouch) {
+            widget.onAnnotate();
+            widget.onStylusMarkup?.call();
+            return;
+          }
           if (_canHold) _ring.show(e.localPosition);
           if (widget.performing) _unlock.down(e.pointer, e.localPosition);
         },

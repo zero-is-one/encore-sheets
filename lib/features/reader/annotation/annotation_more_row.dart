@@ -17,6 +17,7 @@ class AnnotationMoreRow extends StatelessWidget {
     required this.ruler,
     required this.onPreset,
     required this.onRuler,
+    required this.onClearPage,
     required this.onDiscard,
     super.key,
   });
@@ -29,6 +30,7 @@ class AnnotationMoreRow extends StatelessWidget {
   final bool ruler;
   final ValueChanged<int> onPreset;
   final VoidCallback onRuler;
+  final VoidCallback onClearPage;
   final VoidCallback onDiscard;
 
   Widget _tool(AnnotationTool t, IconData icon, String tooltip) =>
@@ -90,7 +92,7 @@ class AnnotationMoreRow extends StatelessWidget {
           ToolbarButton(
             icon: TablerIcons.trash,
             tooltip: 'Clear page',
-            onTap: () {},
+            onTap: onClearPage,
           ),
           ToolbarButton(
             icon: TablerIcons.stack_2,
