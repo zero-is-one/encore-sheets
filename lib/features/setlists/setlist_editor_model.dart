@@ -1,0 +1,186 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/sample_data/sample_library.dart';
+
+/// How the setlist's running order is arranged.
+enum PlayOrder {
+  manual('Manual'),
+  title('Title'),
+  leastRecent('Least recently played'),
+  shuffle('Shuffle');
+
+  const PlayOrder(this.label);
+
+  final String label;
+}
+
+/// One slot in the running order: a score, or a placeholder (no score yet)
+/// with a [note] such as "Hymn TBC". [key] is stable across reorders.
+class SetlistEntry {
+  SetlistEntry.score(this.key, int this.scoreId) : note = '';
+
+  SetlistEntry.placeholder(this.key, {this.note = ''}) : scoreId = null;
+
+  final int key;
+  int? scoreId;
+  String note;
+
+  bool get isPlaceholder => scoreId == null;
+
+  Score? get score => switch (scoreId) {
+    final id? => scoreById(id),
+    null => null,
+  };
+}
+
+/// Rough performance length of [score] in seconds (the unrounded
+/// [Score.minutes]).
+int scoreSeconds(Score score) => ((score.pages * 0.9 + 0.6) * 60).round();
+
+/// "3:10"-style duration.
+String formatDuration(int seconds) =>
+    '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+
+/// Mutable working copy of a setlist in the editor. Nothing is saved: the
+/// screen turns it back into a [Setlist] with [toSetlist].
+class SetlistEditorModel extends ChangeNotifier {
+  SetlistEditorModel({Setlist? setlist})
+    : id = setlist?.id ?? 'new',
+      name = setlist?.name ?? 'Untitled setlist',
+      label = setlist?.meta ?? '' {
+    for (final scoreId in setlist?.scoreIds ?? const <int>[]) {
+      entries.add(SetlistEntry.score(_nextKey++, scoreId));
+    }
+  }
+
+  final String id;
+  String name;
+  String label;
+  String folder = '';
+  String notes = '';
+  PlayOrder playOrder = PlayOrder.manual;
+  bool perform = false;
+
+  final entries = <SetlistEntry>[];
+
+  /// Key of the selected row (keyboard reorder and delete), if any.
+  int? selectedKey;
+
+  var _nextKey = 0;
+
+  int get pieces => entries.where((e) => !e.isPlaceholder).length;
+
+  int get totalSeconds => entries.fold(
+    0,
+    (sum, e) => sum + (e.score == null ? 0 : scoreSeconds(e.score!)),
+  );
+
+  int get totalMinutes => (totalSeconds / 60).round();
+
+  bool contains(int scoreId) => entries.any((e) => e.scoreId == scoreId);
+
+  void update(VoidCallback change) {
+    change();
+    notifyListeners();
+  }
+
+  /// Adds [scoreId] at [index] (the end when null).
+  void add(int scoreId, {int? index}) {
+    final entry = SetlistEntry.score(_nextKey++, scoreId);
+    entries.insert(index?.clamp(0, entries.length) ?? entries.length, entry);
+    notifyListeners();
+  }
+
+  void addPlaceholder({String note = ''}) {
+    entries.add(SetlistEntry.placeholder(_nextKey++, note: note));
+    notifyListeners();
+  }
+
+  void remove(int key) {
+    entries.removeWhere((e) => e.key == key);
+    if (selectedKey == key) selectedKey = null;
+    notifyListeners();
+  }
+
+  /// Fills placeholder [key] with [scoreId].
+  void fill(int key, int scoreId) {
+    entries.firstWhere((e) => e.key == key).scoreId = scoreId;
+    notifyListeners();
+  }
+
+  void select(int? key) {
+    selectedKey = selectedKey == key ? null : key;
+    notifyListeners();
+  }
+
+  /// Moves the row at [oldIndex] to [newIndex] (counted with it removed, as
+  /// [ReorderableListView.onReorderItem] gives it).
+  void reorder(int oldIndex, int newIndex) {
+    entries.insert(newIndex, entries.removeAt(oldIndex));
+    playOrder = PlayOrder.manual;
+    notifyListeners();
+  }
+
+  /// Moves the selected row by [delta] (Alt+↑/↓). Returns whether it moved.
+  bool moveSelected(int delta) {
+    final i = entries.indexWhere((e) => e.key == selectedKey);
+    final to = i + delta;
+    if (i < 0 || to < 0 || to >= entries.length) return false;
+    entries.insert(to, entries.removeAt(i));
+    playOrder = PlayOrder.manual;
+    notifyListeners();
+    return true;
+  }
+
+  /// Rearranges the scores by [order]; placeholders keep to the end.
+  void applyOrder(PlayOrder order, {Random? random}) {
+    playOrder = order;
+    final scored = entries.where((e) => !e.isPlaceholder).toList();
+    final slots = entries.where((e) => e.isPlaceholder).toList();
+    switch (order) {
+      case PlayOrder.manual:
+        notifyListeners();
+        return;
+      case PlayOrder.title:
+        scored.sort((a, b) => a.score!.title.compareTo(b.score!.title));
+      case PlayOrder.leastRecent:
+        // sampleScores runs from most to least recently opened.
+        int rank(SetlistEntry e) =>
+            sampleScores.indexWhere((s) => s.id == e.scoreId);
+        scored.sort((a, b) => rank(b).compareTo(rank(a)));
+      case PlayOrder.shuffle:
+        scored.shuffle(random);
+    }
+    entries
+      ..clear()
+      ..addAll([...scored, ...slots]);
+    notifyListeners();
+  }
+
+  /// The edited setlist: its scores in order, placeholders left out.
+  Setlist toSetlist() => Setlist(
+    id: id,
+    name: name.trim().isEmpty ? 'Untitled setlist' : name.trim(),
+    meta: label.trim().isEmpty ? 'Setlist' : label.trim(),
+    scoreIds: [for (final e in entries) ?e.scoreId],
+  );
+}
+
+/// What the editor was closed with.
+enum SetlistEditorAction { play, share }
+
+/// Returned by `SetlistEditorScreen.open` when the editor closes with Play
+/// or Share ([perform]: start the setlist in performance mode).
+class SetlistEditorResult {
+  const SetlistEditorResult({
+    required this.action,
+    required this.setlist,
+    this.perform = false,
+  });
+
+  final SetlistEditorAction action;
+  final Setlist setlist;
+  final bool perform;
+}
