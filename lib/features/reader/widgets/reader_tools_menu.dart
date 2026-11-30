@@ -49,9 +49,7 @@ class ReaderToolsMenu extends StatelessWidget {
           (TablerIcons.microphone, 'Record', null),
           (TablerIcons.player_play, 'Cue', null),
           (TablerIcons.gauge, 'Dashboard', null),
-          (TablerIcons.refresh, 'Sync', null),
           (TablerIcons.history, 'Backup', null),
-          (TablerIcons.help_circle, 'Support', null),
         ],
       ),
     ];
@@ -93,8 +91,9 @@ class ReaderToolsMenu extends StatelessWidget {
                   ],
                 ),
               ),
-              // Sync and storage status, then Settings, pinned at the bottom.
-              SidebarFooter(onSettings: onSettings),
+              // Sync and storage status, Settings and Support (not built
+              // yet), pinned at the bottom.
+              SidebarFooter(onSettings: onSettings, onSupport: () {}),
             ],
           ),
         ),

@@ -116,12 +116,17 @@ class SidebarNavItem extends StatelessWidget {
   }
 }
 
-/// Sync and storage status above the Settings item (bottom of the reader's
-/// Tools menu).
+/// Sync and storage status above the Settings and Support items (bottom of
+/// the reader's Tools menu).
 class SidebarFooter extends StatelessWidget {
-  const SidebarFooter({required this.onSettings, super.key});
+  const SidebarFooter({
+    required this.onSettings,
+    required this.onSupport,
+    super.key,
+  });
 
   final VoidCallback onSettings;
+  final VoidCallback onSupport;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +190,12 @@ class SidebarFooter extends StatelessWidget {
             label: 'Settings',
             count: '',
             onTap: onSettings,
+          ),
+          SidebarNavItem(
+            icon: TablerIcons.help_circle,
+            label: 'Support',
+            count: '',
+            onTap: onSupport,
           ),
         ],
       ),
