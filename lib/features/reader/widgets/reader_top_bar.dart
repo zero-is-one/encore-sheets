@@ -7,8 +7,8 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../open_reader.dart';
 import '../reader_models.dart';
+import 'setlist_stepper.dart';
 
 /// Reader toolbar: scores and setlists (each with search and create), then
 /// the title/setlist left-aligned; annotate, bookmarks, audio and tools at
@@ -25,8 +25,9 @@ class ReaderTopBar extends StatelessWidget {
 
   final Score score;
 
-  /// The setlist the score was opened from; without one the subtitle shows
-  /// the page count instead of the setlist position.
+  /// The setlist the score was opened from: shown in the subtitle, with a
+  /// stepper pill after the title. Without one the subtitle shows the page
+  /// count.
   final Setlist? setlist;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
@@ -78,64 +79,20 @@ class ReaderTopBar extends StatelessWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Tap(
-                          // The title opens the setlist, when there is one.
-                          onTap: setlist == null
-                              ? null
-                              : () => onPop(ReaderPop.setlist),
-                          radius: 8,
-                          color: openPop == ReaderPop.setlist
-                              ? EncoreColors.white(0.06)
-                              : Colors.transparent,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 4,
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  score.title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: EncoreText.serif(
-                                    size: 18,
-                                    weight: FontWeight.w500,
-                                    height: 22 / 18,
-                                  ),
-                                ),
-                                Text.rich(
-                                  TextSpan(
-                                    children: [
-                                      TextSpan(text: '${score.composer} · '),
-                                      if (setlist case final l?) ...[
-                                        TextSpan(
-                                          text: l.name,
-                                          style: const TextStyle(
-                                            color: EncoreColors.amber,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text:
-                                              ' · ${setlistIndex(l, score) + 1} of ${l.scoreIds.length}',
-                                        ),
-                                      ] else
-                                        TextSpan(text: '${score.pages} pages'),
-                                    ],
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: EncoreText.sans(
-                                    size: 11.5,
-                                    height: 16 / 11.5,
-                                    color: EncoreColors.white(0.5),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: _title()),
+                            if (setlist case final l?) ...[
+                              const SizedBox(width: 4),
+                              SetlistStepper(
+                                setlist: l,
+                                current: score,
+                                open: openPop == ReaderPop.setlist,
+                                onOpenSetlist: () => onPop(ReaderPop.setlist),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
@@ -171,6 +128,59 @@ class ReaderTopBar extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Title over "composer · setlist" (or "composer · N pages"). In a
+  /// setlist it opens the setlist popover, like the stepper's middle.
+  Widget _title() {
+    final l = setlist;
+    return Tap(
+      onTap: l == null ? null : () => onPop(ReaderPop.setlist),
+      radius: 8,
+      color: openPop == ReaderPop.setlist
+          ? EncoreColors.white(0.06)
+          : Colors.transparent,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              score.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.serif(
+                size: 18,
+                weight: FontWeight.w500,
+                height: 22 / 18,
+              ),
+            ),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${score.composer} · '),
+                  if (l != null)
+                    TextSpan(
+                      text: l.name,
+                      style: const TextStyle(color: EncoreColors.amber),
+                    )
+                  else
+                    TextSpan(text: '${score.pages} pages'),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(
+                size: 11.5,
+                height: 16 / 11.5,
+                color: EncoreColors.white(0.5),
+              ),
+            ),
+          ],
         ),
       ),
     );
