@@ -107,8 +107,9 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
           page: i,
           paper: _opts.paper.color,
         ),
-        // Presenting a clean page: the music only.
-        if (!(Presenter.shared.on && Presenter.shared.clean))
+        // Presenting a clean page by mirroring: the music only. (A second
+        // screen shows its own clean page; this one keeps the markings.)
+        if (!Presenter.shared.hidesMarkings)
           InkLayer(
             ink: _ink,
             page: i,
