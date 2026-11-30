@@ -5,10 +5,12 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'practice_tools.dart';
+import 'tone_controls.dart';
 
-/// Tuner: the heard note, how many cents sharp or flat on a −50…+50 scale,
-/// and the reference pitch (A = 440 Hz by default). The reading is fixed
-/// until the microphone is wired up.
+/// Tuner, in two modes (switch at the top). Listen: the heard note and how
+/// many cents sharp or flat on a −50…+50 scale (a fixed reading until the
+/// microphone is wired up). Tone: a reference tone to tune against
+/// ([ToneControls]). Both use the reference pitch (A = 440 Hz by default).
 class TunerPanel extends StatelessWidget {
   const TunerPanel({required this.tools, super.key});
 
@@ -17,12 +19,25 @@ class TunerPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tools;
-    final cents = t.heardCents;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _ModeSwitch(tone: t.toneMode, onChanged: t.setToneMode),
+        const SizedBox(height: 14),
+        if (t.toneMode) ToneControls(tools: t) else _listen(),
+        const SizedBox(height: 16),
+        _referenceRow(),
+      ],
+    );
+  }
+
+  Widget _listen() {
+    final cents = tools.heardCents;
     final inTune = cents.abs() <= 5;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(t.heardNote, style: EncoreText.serif(size: 56, height: 1)),
+        Text(tools.heardNote, style: EncoreText.serif(size: 56, height: 1)),
         const SizedBox(height: 4),
         Text(
           '${cents >= 0 ? '+' : ''}$cents cents · ${inTune
@@ -37,34 +52,87 @@ class TunerPanel extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         _Scale(cents: cents),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Reference  A = ${t.referencePitch} Hz',
-                style: EncoreText.sans(
-                  size: 12.5,
-                  color: EncoreColors.white(0.7),
-                ),
-              ),
-            ),
-            for (final (icon, delta) in [
-              (TablerIcons.minus, -1),
-              (TablerIcons.plus, 1),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: RoundIconButton(
-                  icon: icon,
-                  size: 32,
-                  background: EncoreColors.white(0.08),
-                  onTap: () => t.setReferencePitch(t.referencePitch + delta),
-                ),
-              ),
-          ],
-        ),
       ],
+    );
+  }
+
+  Widget _referenceRow() => Row(
+    children: [
+      Expanded(
+        child: Text(
+          'Reference  A = ${tools.referencePitch} Hz',
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.7)),
+        ),
+      ),
+      for (final (icon, delta) in [
+        (TablerIcons.minus, -1),
+        (TablerIcons.plus, 1),
+      ])
+        Padding(
+          padding: const EdgeInsets.only(left: 6),
+          child: RoundIconButton(
+            icon: icon,
+            size: 32,
+            background: EncoreColors.white(0.08),
+            onTap: () => tools.setReferencePitch(tools.referencePitch + delta),
+          ),
+        ),
+    ],
+  );
+}
+
+/// Listen / Tone switch at the top of the tuner.
+class _ModeSwitch extends StatelessWidget {
+  const _ModeSwitch({required this.tone, required this.onChanged});
+
+  final bool tone;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget option(bool value, IconData icon, String label) {
+      final on = value == tone;
+      final color = on ? EncoreColors.ink : EncoreColors.white(0.75);
+      return Expanded(
+        child: SizedBox(
+          height: 34,
+          child: Tap(
+            onTap: () => onChanged(value),
+            radius: 8,
+            color: on ? Colors.white : Colors.transparent,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AppIcon(icon, size: 12, color: color),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: EncoreText.sans(
+                    size: 12.5,
+                    weight: FontWeight.w500,
+                    color: color,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: EncoreColors.white(0.06),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        spacing: 3,
+        children: [
+          option(false, TablerIcons.microphone, 'Listen'),
+          option(true, TablerIcons.wave_sine, 'Tone'),
+        ],
+      ),
     );
   }
 }

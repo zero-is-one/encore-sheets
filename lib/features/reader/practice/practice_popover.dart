@@ -82,9 +82,15 @@ class _PracticePopoverState extends State<PracticePopover> {
             ),
             tile(
               PracticeTool.tuner,
-              '${t.heardNote} ${t.referencePitch}',
-              'Tap to listen',
-              false,
+              t.tonePlaying
+                  ? 'Tone ${t.toneName}'
+                  : '${t.heardNote} ${t.referencePitch}',
+              t.tonePlaying
+                  ? 'Playing · ${t.toneHz.toStringAsFixed(0)} Hz'
+                  : t.toneMode
+                  ? 'Tone ready'
+                  : 'Tap to listen',
+              t.tonePlaying,
             ),
           ],
         ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,8 +9,8 @@ typedef Take = ({String name, Duration length});
 /// State of the reader's practice tools (metronome, tuner, recorder,
 /// piano). Owned by the reader, so a running metronome or recording keeps
 /// going while the popover is closed. No sound or microphone yet: the
-/// metronome only counts beats, the recorder only times takes and the
-/// tuner shows a fixed reading.
+/// metronome only counts beats, the recorder only times takes, the tuner
+/// shows a fixed reading and its reference tone is silent.
 class PracticeTools extends ChangeNotifier {
   // Metronome.
   int bpm = 108;
@@ -24,6 +25,27 @@ class PracticeTools extends ChangeNotifier {
   int referencePitch = 440;
   final String heardNote = 'A';
   final int heardCents = 4;
+
+  /// Tuner mode: listen to the instrument, or produce a reference tone.
+  bool toneMode = false;
+
+  /// Note (index into [noteNames]) and octave of the reference tone.
+  int toneNote = 9;
+  int toneOctave = 4;
+  bool tonePlaying = false;
+
+  static const noteNames = [
+    'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
+  ];
+
+  /// "A4" for the reference tone.
+  String get toneName => '${noteNames[toneNote]}$toneOctave';
+
+  /// Frequency of the reference tone in Hz, from [referencePitch] (A4).
+  double get toneHz {
+    final semitones = (toneOctave - 4) * 12 + toneNote - 9;
+    return referencePitch * math.pow(2, semitones / 12).toDouble();
+  }
 
   // Recorder.
   Duration? recording;
@@ -83,6 +105,27 @@ class PracticeTools extends ChangeNotifier {
 
   void setReferencePitch(int value) {
     referencePitch = value.clamp(415, 466);
+    notifyListeners();
+  }
+
+  void setToneMode(bool tone) {
+    toneMode = tone;
+    if (!tone) tonePlaying = false;
+    notifyListeners();
+  }
+
+  void setToneNote(int note) {
+    toneNote = note;
+    notifyListeners();
+  }
+
+  void setToneOctave(int octave) {
+    toneOctave = octave.clamp(2, 6);
+    notifyListeners();
+  }
+
+  void toggleTone() {
+    tonePlaying = !tonePlaying;
     notifyListeners();
   }
 
