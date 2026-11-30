@@ -24,6 +24,7 @@ enum ReaderTool {
   ),
   crop('Crop', TablerIcons.crop, 'This score', Restriction.annotations),
   share('Share', TablerIcons.share, 'This score', Restriction.importShare),
+  present('Present', TablerIcons.cast, 'This score', Restriction.connections),
   cue('Cue', TablerIcons.player_play, 'Practice', null),
   logbook('Logbook', TablerIcons.notebook, 'Practice', null),
   ensemble('Ensemble', TablerIcons.users, 'Practice', Restriction.connections),

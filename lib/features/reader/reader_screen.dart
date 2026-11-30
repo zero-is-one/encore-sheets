@@ -12,6 +12,8 @@ import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
 import '../logbook/logbook_screen.dart';
 import '../pages/page_editor_screen.dart';
+import '../present/present_card.dart';
+import '../present/presenter.dart';
 import '../setlists/setlist_editor_screen.dart';
 import '../share/share_card.dart';
 import '../sync/sync_card.dart';

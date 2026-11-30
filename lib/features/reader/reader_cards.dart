@@ -116,9 +116,18 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.sync => SyncCard(onClose: close, onToast: _showToast),
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
       ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
+      ToolCard.present => PresentCard(onClose: close, onToast: _showToast),
     };
   }
 }
 
 /// Cards opened from the Tools menu.
-enum ToolCard { shareScore, shareSetlist, backup, sync, ensemble, trash }
+enum ToolCard {
+  shareScore,
+  shareSetlist,
+  backup,
+  sync,
+  ensemble,
+  trash,
+  present,
+}

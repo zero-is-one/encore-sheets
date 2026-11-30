@@ -225,3 +225,28 @@ class ScrollPill extends StatelessWidget {
     );
   }
 }
+
+/// Small cast mark by the page pill while the score is presented on
+/// another display.
+class PresentingChip extends StatelessWidget {
+  const PresentingChip({required this.name, super.key});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: 'Presenting on $name',
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: EncoreColors.ink.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const AppIcon(
+        TablerIcons.cast,
+        size: 12,
+        color: EncoreColors.amber,
+      ),
+    ),
+  );
+}

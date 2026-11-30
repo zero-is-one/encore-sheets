@@ -65,6 +65,12 @@ extension _Chrome on _ReaderScreenState {
                 onFaster: () => _scrollSpeed(-1),
               ),
             ListenableBuilder(
+              listenable: Presenter.shared,
+              builder: (context, _) => Presenter.shared.display == null
+                  ? const SizedBox.shrink()
+                  : PresentingChip(name: Presenter.shared.display!.name),
+            ),
+            ListenableBuilder(
               listenable: FaceTurns.shared,
               builder: (context, _) => FaceTurns.shared.on
                   ? const FaceDot()

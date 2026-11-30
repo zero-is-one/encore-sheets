@@ -5,6 +5,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
+import '../../present/presenter.dart';
 import '../browse/popover_controls.dart';
 import '../settings/app_prefs.dart';
 import 'reader_tools.dart';
@@ -67,7 +68,11 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         child: SafeArea(
           left: false,
           child: ListenableBuilder(
-            listenable: Listenable.merge([pinnedTools, Restrictions.shared]),
+            listenable: Listenable.merge([
+              pinnedTools,
+              Restrictions.shared,
+              Presenter.shared,
+            ]),
             builder: (context, _) => Column(
               children: [
                 _header(),
@@ -167,6 +172,15 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     onLongPress: () => togglePin(t),
     trailing: t.locked
         ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.white(0.45))
+        : t == ReaderTool.present && Presenter.shared.on
+        ? Text(
+            'On',
+            style: EncoreText.sans(
+              size: 11.5,
+              weight: FontWeight.w600,
+              color: EncoreColors.amber,
+            ),
+          )
         : pinnedTools.value.contains(t)
         ? const AppIcon(TablerIcons.pin, size: 12, color: EncoreColors.amber)
         : null,
