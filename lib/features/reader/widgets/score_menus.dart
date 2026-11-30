@@ -22,7 +22,6 @@ class ImportMenu extends StatelessWidget {
       'Browse classical editions',
     ),
     (TablerIcons.cloud_download, 'Cloud storage', 'Drive, Dropbox, iCloud'),
-    (TablerIcons.building_store, 'Store', 'Buy and download editions'),
     (TablerIcons.file_text, 'Templates', 'Blank staff paper, tab and more'),
   ];
 
