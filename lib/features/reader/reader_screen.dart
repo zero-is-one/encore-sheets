@@ -14,6 +14,8 @@ import '../../core/widgets/score_document.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_session.dart';
+import '../face/face_gestures.dart';
+import '../face/face_turner.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/practice_log.dart';
 import '../midi/midi_hub.dart';
@@ -165,6 +167,12 @@ class _ReaderScreenState extends State<ReaderScreen>
     _midiSubs = [
       MidiHub.shared.actions.listen(_onAction),
       MidiHub.shared.scoreRequests.listen(_openFromMidi),
+      // Face gestures (Settings › Page turning): the camera runs while open.
+      (FaceTurner.shared..attach()).steps.listen(
+        (s) => _onAction(
+          s == FaceStep.next ? ReaderAction.next : ReaderAction.previous,
+        ),
+      ),
     ];
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -209,6 +217,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     for (final s in _midiSubs) {
       unawaited(s.cancel());
     }
+    FaceTurner.shared.detach();
     _autoHide?.cancel();
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();

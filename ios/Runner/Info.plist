@@ -7,7 +7,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The tuner listens to your instrument, and the recorder records your practice.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan sheet music with the camera.</string>
+	<string>Scan sheet music with the camera, and turn pages with face gestures (images stay on this device).</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
