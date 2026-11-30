@@ -205,20 +205,3 @@ class Profiles extends ChangeNotifier {
     notifyListeners();
   }
 }
-
-/// The AI assistant connection (Settings › More › Advanced options ›
-/// AI connections). UI only: nothing connects.
-class AiConnections extends ChangeNotifier {
-  static final shared = AiConnections();
-
-  String server = 'https://mcp.encore.local';
-  String? code;
-  final List<String> assistants = ['Claude · connected 3 days ago'];
-  bool syncing = false;
-  String lastSync = 'Today, 08:40';
-
-  void update(VoidCallback change) {
-    change();
-    notifyListeners();
-  }
-}

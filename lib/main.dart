@@ -7,6 +7,8 @@ import 'app.dart';
 import 'core/library/library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/storage/backup.dart';
+import 'features/ai/ai_store.dart';
+import 'features/ai/mcp_server.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/reader/settings/prefs_store.dart';
 
@@ -16,6 +18,9 @@ Future<void> main() async {
   await AppStorage.init();
   await Library.load();
   PrefsStore.load();
+  // The assistant (MCP) server, if the user turned it on.
+  AiStore.shared.load();
+  unawaited(AiServer.shared.startIfEnabled());
   // MIDI devices: reconnects the ones used last time.
   MidiHub.shared.load();
   unawaited(MidiHub.shared.start());

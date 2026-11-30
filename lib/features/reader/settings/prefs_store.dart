@@ -13,7 +13,7 @@ export 'prefs_json.dart';
 
 /// Saving and loading every preference (`prefs.json`): reader gestures,
 /// key bindings, face gestures, restrictions, stylus, language, setting
-/// presets, the assistant server, general settings, drawing pens and
+/// presets, general settings, drawing pens and
 /// layers, and per-score reading memory (page left on, remembered display
 /// options).
 abstract final class PrefsStore {
@@ -33,7 +33,6 @@ abstract final class PrefsStore {
       Restrictions.shared,
       StylusPrefs.shared,
       Profiles.shared,
-      AiConnections.shared,
       appLanguage,
     ]) {
       l.addListener(save);
@@ -68,11 +67,6 @@ abstract final class PrefsStore {
         {'name': p.name, 'summary': p.summary, 'settings': p.settings},
     ],
     'activeProfile': Profiles.shared.active?.name,
-    'ai': {
-      'server': AiConnections.shared.server,
-      'assistants': AiConnections.shared.assistants,
-      'lastSync': AiConnections.shared.lastSync,
-    },
     'pens': [
       for (final p in AnnotationSession.presets)
         {
@@ -140,15 +134,6 @@ abstract final class PrefsStore {
       Profiles.shared.active = Profiles.shared.items
           .where((p) => p.name == active)
           .firstOrNull;
-    }
-    final ai = map(j['ai']);
-    AiConnections.shared
-      ..server = ai['server'] as String? ?? AiConnections.shared.server
-      ..lastSync = ai['lastSync'] as String? ?? 'Never';
-    if (ai['assistants'] case final List<Object?> list) {
-      AiConnections.shared.assistants
-        ..clear()
-        ..addAll(list.cast<String>());
     }
     if (j['pens'] case final List<Object?> pens) {
       AnnotationSession.presets
