@@ -77,15 +77,19 @@ class ReaderTopBar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Flexible(
+                    // Fills its share (so the sides stay at the edges) and
+                    // centers the title within it.
+                    Expanded(
                       flex: 3,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
-                        child: ReaderTitleBlock(
-                          score: score,
-                          setlist: setlist,
-                          openPop: openPop,
-                          onPop: onPop,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          child: ReaderTitleBlock(
+                            score: score,
+                            setlist: setlist,
+                            openPop: openPop,
+                            onPop: onPop,
+                          ),
                         ),
                       ),
                     ),
