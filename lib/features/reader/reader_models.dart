@@ -104,14 +104,6 @@ abstract final class ReaderOnboarding {
 /// Asset used while the reader is being built.
 const testScoreAsset = 'assets/test_scores/minuet_in_g.pdf';
 
-/// Dims the page to [brightness] (1 = unchanged), leaving alpha alone.
-ColorFilter brightnessFilter(double brightness) => ColorFilter.matrix([
-  brightness, 0, 0, 0, 0, //
-  0, brightness, 0, 0, 0,
-  0, 0, brightness, 0, 0,
-  0, 0, 0, 1, 0,
-]);
-
 /// How a page fits the screen: whole page, full width, or the best of the
 /// two for the orientation (width in landscape single page).
 enum FitMode {
@@ -130,7 +122,6 @@ class DisplayOptions {
   bool twoUp = false;
   bool halfPage = false;
   Paper paper = Paper.white;
-  double brightness = 1;
   FitMode fit = FitMode.best;
   bool continuous = false;
   bool remember = false;
@@ -153,7 +144,6 @@ class DisplayOptions {
     ..twoUp = twoUp
     ..halfPage = halfPage
     ..paper = paper
-    ..brightness = brightness
     ..fit = fit
     ..continuous = continuous
     ..remember = remember

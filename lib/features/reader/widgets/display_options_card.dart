@@ -11,10 +11,10 @@ import 'display_tiles.dart';
 import 'reader_dialogs.dart';
 import 'reader_segmented.dart';
 
-/// Display options, in three parts: quick-action tiles (Perform,
-/// Reflow, Half page), "This score" (layout, fit, scroll, paper,
-/// brightness; kept with "Remember"), and "All scores" (shared reader preferences). Changes [options] and [prefs] in
-/// place and calls [onChanged].
+/// Display options, in three parts: quick-action tiles (Reflow,
+/// Half page), "This score" (layout, fit, scroll, paper; kept with
+/// "Remember"), and "All scores" (shared reader preferences). Changes
+/// [options] and [prefs] in place and calls [onChanged].
 class DisplayOptionsCard extends StatelessWidget {
   const DisplayOptionsCard({
     required this.title,
@@ -106,16 +106,6 @@ class DisplayOptionsCard extends StatelessWidget {
               child: PaperPicker(
                 paper: o.paper,
                 onPaper: (p) => _set(() => o.paper = p),
-              ),
-            ),
-            DisplayRow(
-              label: 'Brightness',
-              child: DisplaySlider(
-                value: o.brightness,
-                min: 0.6,
-                max: 1.1,
-                readout: '${(o.brightness * 100).round()}%',
-                onChanged: (b) => _set(() => o.brightness = b),
               ),
             ),
           ],

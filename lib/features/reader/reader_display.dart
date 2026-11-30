@@ -1,8 +1,7 @@
 part of 'reader_screen.dart';
 
 /// Display options for [ReaderScreen] ([DisplayOptions]: half-page turns,
-/// two pages in landscape, fit, scrolling, paper, brightness, performance
-/// mode) and their card, opened by double-tapping the page or from the
+/// two pages in landscape, fit, scrolling, paper, reflow) and their card, opened by double-tapping the page or from the
 /// Tools menu. With "Remember for this score" they come back next time.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   late final DisplayOptions _opts =

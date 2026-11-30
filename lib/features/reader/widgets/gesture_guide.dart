@@ -32,7 +32,7 @@ class GestureGuide extends StatelessWidget {
       const _Tile(
         kind: GestureKind.doubleTap,
         title: 'Double-tap',
-        body: 'Paper, brightness and layout.',
+        body: 'Paper and layout.',
       ),
       if (prefs.holdToAnnotate)
         const _Tile(

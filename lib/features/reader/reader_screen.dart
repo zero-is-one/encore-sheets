@@ -227,53 +227,49 @@ class _ReaderScreenState extends State<ReaderScreen>
           fit: StackFit.expand,
           children: [
             Positioned.fill(
-              child: ColorFiltered(
-                colorFilter: brightnessFilter(_opts.brightness),
-                child: ScoreView(
-                  key: _view,
-                  document: document,
-                  page: _page,
-                  direction: _direction,
-                  twoUp: _twoUp,
-                  scrollMode: _scrollMode,
-                  paper: _opts.paper,
-                  prefs: _prefs,
-                  enabled: !_annotating && !_display && !_cardOpen && !editing,
-                  performing: _opts.performing,
-                  controlsHidden: !_controls,
-                  pageOverlay: (i) => _pageOverlay(i, document),
-                  onTurn: (dir) => _turn(dir, count),
-                  onPastEnd: _turnPastEnd,
-                  onPageChanged: (p) => setState(() => _page = p),
-                  onToggleControls: () => setState(() {
-                    if (_pop != null) {
-                      _pop = null;
-                    } else if (_transport) {
-                      _transport = false;
-                    } else {
-                      _controls = !_controls;
-                    }
-                  }),
-                  onDisplayOptions: () => setState(() => _display = true),
-                  onAnnotate: _startAnnotating,
-                  onCorner: _onCorner,
-                  reflow: _opts.reflow
-                      ? [
-                          for (var p = 0; p < count; p++)
-                            for (final r in _marks.zonesOf(p))
-                              (page: p, rect: r),
-                        ]
-                      : null,
-                  onLockedTaps: () =>
-                      _showToast('Hold two fingers on the page to unlock'),
-                  onUnlock: () {
-                    setState(() {
-                      _opts.performing = false;
-                      _controls = true;
-                    });
-                    _showToast('Performance mode off');
-                  },
-                ),
+              child: ScoreView(
+                key: _view,
+                document: document,
+                page: _page,
+                direction: _direction,
+                twoUp: _twoUp,
+                scrollMode: _scrollMode,
+                paper: _opts.paper,
+                prefs: _prefs,
+                enabled: !_annotating && !_display && !_cardOpen && !editing,
+                performing: _opts.performing,
+                controlsHidden: !_controls,
+                pageOverlay: (i) => _pageOverlay(i, document),
+                onTurn: (dir) => _turn(dir, count),
+                onPastEnd: _turnPastEnd,
+                onPageChanged: (p) => setState(() => _page = p),
+                onToggleControls: () => setState(() {
+                  if (_pop != null) {
+                    _pop = null;
+                  } else if (_transport) {
+                    _transport = false;
+                  } else {
+                    _controls = !_controls;
+                  }
+                }),
+                onDisplayOptions: () => setState(() => _display = true),
+                onAnnotate: _startAnnotating,
+                onCorner: _onCorner,
+                reflow: _opts.reflow
+                    ? [
+                        for (var p = 0; p < count; p++)
+                          for (final r in _marks.zonesOf(p)) (page: p, rect: r),
+                      ]
+                    : null,
+                onLockedTaps: () =>
+                    _showToast('Hold two fingers on the page to unlock'),
+                onUnlock: () {
+                  setState(() {
+                    _opts.performing = false;
+                    _controls = true;
+                  });
+                  _showToast('Performance mode off');
+                },
               ),
             ),
             Positioned.fill(

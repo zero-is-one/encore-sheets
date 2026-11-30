@@ -131,59 +131,6 @@ class DisplaySwitchRow extends StatelessWidget {
   }
 }
 
-/// An amber slider with a value readout on its right.
-class DisplaySlider extends StatelessWidget {
-  const DisplaySlider({
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.readout,
-    required this.onChanged,
-    this.divisions,
-    super.key,
-  });
-
-  final double value;
-  final double min;
-  final double max;
-  final int? divisions;
-  final String readout;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: EncoreColors.amber,
-              thumbColor: EncoreColors.amber,
-              inactiveTrackColor: EncoreColors.white(0.15),
-              overlayShape: SliderComponentShape.noOverlay,
-            ),
-            child: Slider(
-              value: value,
-              min: min,
-              max: max,
-              divisions: divisions,
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-        SizedBox(
-          width: 44,
-          child: Text(
-            readout,
-            textAlign: TextAlign.end,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Paper tones as small swatches; the chosen one is ringed in amber.
 class PaperPicker extends StatelessWidget {
   const PaperPicker({required this.paper, required this.onPaper, super.key});
