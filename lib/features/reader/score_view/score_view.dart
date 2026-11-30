@@ -26,6 +26,7 @@ class ScoreView extends StatefulWidget {
     required this.prefs,
     required this.enabled,
     required this.onTurn,
+    required this.onPastEnd,
     required this.onPageChanged,
     required this.onToggleControls,
     required this.onDisplayOptions,
@@ -48,6 +49,10 @@ class ScoreView extends StatefulWidget {
   /// False while annotating or a dialog is open.
   final bool enabled;
   final ValueChanged<int> onTurn;
+
+  /// Scroll mode: a step down at the bottom (+1) or up at the top (-1). In
+  /// paged mode [onTurn] gets those turns and checks the bounds itself.
+  final ValueChanged<int> onPastEnd;
   final ValueChanged<int> onPageChanged;
   final VoidCallback onToggleControls;
   final VoidCallback onDisplayOptions;
@@ -101,10 +106,12 @@ class ScoreViewState extends State<ScoreView> {
       return;
     }
     final viewport = _scroll.position.viewportDimension;
-    final target = (_scroll.offset + dir * viewport * 0.85).clamp(
-      0.0,
-      _scroll.position.maxScrollExtent,
-    );
+    final max = _scroll.position.maxScrollExtent;
+    if (dir > 0 ? _scroll.offset >= max - 1 : _scroll.offset <= 1) {
+      widget.onPastEnd(dir);
+      return;
+    }
+    final target = (_scroll.offset + dir * viewport * 0.85).clamp(0.0, max);
     _scroll.animateTo(
       target,
       duration: const Duration(milliseconds: 280),

@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
+import 'open_reader.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_view/score_view.dart';
@@ -17,6 +18,9 @@ import 'widgets/reader_toast.dart';
 import 'widgets/reader_top_bar.dart';
 import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
+import 'widgets/up_next_card.dart';
+
+part 'reader_page_turns.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
@@ -31,25 +35,21 @@ class ReaderScreen extends StatefulWidget {
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
 
-class _ReaderScreenState extends State<ReaderScreen> {
+class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
   final _view = GlobalKey<ScoreViewState>();
+  @override
   final _prefs = ReaderPrefs();
-  int _page = 0;
-  int _direction = 0;
   bool _twoUpPref = false;
   bool _halfPage = false;
   Paper _paper = Paper.white;
   double _brightness = 1;
+  @override
   bool _controls = true;
   bool _annotating = false;
   bool _display = false;
   bool _settings = false;
-  bool _pill = false;
   ReaderPop? _pop;
-  String? _toast;
   Timer? _autoHide;
-  Timer? _pillTimer;
-  Timer? _toastTimer;
 
   @override
   void initState() {
@@ -71,48 +71,15 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
-    _pillTimer?.cancel();
-    _toastTimer?.cancel();
+    _disposeTurns();
     super.dispose();
   }
 
   bool get _landscape =>
       MediaQuery.orientationOf(context) == Orientation.landscape;
+  @override
   bool get _twoUp => _twoUpPref && _landscape;
   bool get _scrollMode => _landscape && !_twoUp;
-
-  void _showToast(String message) {
-    _toastTimer?.cancel();
-    setState(() => _toast = message);
-    _toastTimer = Timer(
-      const Duration(milliseconds: 1600),
-      () => setState(() => _toast = null),
-    );
-  }
-
-  void _flashPill() {
-    if (_controls || !_prefs.pagePill || _prefs.alwaysShowSeek) return;
-    _pillTimer?.cancel();
-    setState(() => _pill = true);
-    _pillTimer = Timer(
-      const Duration(milliseconds: 1300),
-      () => setState(() => _pill = false),
-    );
-  }
-
-  void _turn(int dir, int count) {
-    final step = _twoUp ? 2 : 1;
-    final target = _page + dir * step;
-    if (target < 0 || target >= count) {
-      _showToast(dir > 0 ? 'Last page' : 'First page');
-      return;
-    }
-    setState(() {
-      _page = target;
-      _direction = dir;
-    });
-    _flashPill();
-  }
 
   void _goTo(int page) => setState(() {
     _direction = page >= _page ? 1 : -1;
@@ -186,7 +153,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
                   prefs: _prefs,
                   enabled: !_annotating && !_display && !_settings,
                   onTurn: (dir) => _turn(dir, count),
-                  onPageChanged: (p) => setState(() => _page = p),
+                  onPastEnd: _turnPastEnd,
+                  onPageChanged: (p) => setState(() {
+                    _page = p;
+                    _pastEnd = null;
+                  }),
                   onToggleControls: () => setState(() {
                     if (_pop != null) {
                       _pop = null;
@@ -268,6 +239,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
               bottom: 16 + safe.bottom,
               child: PagePill(label: '$label / $count', visible: _pill),
             ),
+            if ((_pastEnd, widget.setlist) case (final dir?, final l?))
+              Positioned.fill(
+                child: Center(
+                  child: UpNextCard(
+                    setlist: l,
+                    next: _neighbour(dir)!,
+                    forward: dir > 0,
+                    onOpen: () => _openNeighbour(dir),
+                  ),
+                ),
+              ),
             if (_toast != null)
               Positioned(
                 top: 70 + safe.top,
