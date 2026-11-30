@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
+import 'annotation/annotation_toolbar.dart';
 import 'open_reader.dart';
 import 'practice/practice_tools.dart';
 import 'practice/visible_pulse.dart';
@@ -187,13 +188,12 @@ class _ReaderScreenState extends State<ReaderScreen>
             if (_annotating) ...[
               const Positioned.fill(child: AnnotationFrame()),
               Positioned(
-                top: 12 + safe.top,
+                top: 8 + safe.top,
                 left: 8,
                 right: 8,
-                child: Center(
-                  child: AnnotationBar(
-                    onDone: () => setState(() => _annotating = false),
-                  ),
+                child: AnnotationToolbar(
+                  page: _page + 1,
+                  onDone: () => setState(() => _annotating = false),
                 ),
               ),
             ],
