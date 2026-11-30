@@ -1,0 +1,105 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+
+/// A score row's ⋯ menu in the Scores popover: favorite or unfavorite the
+/// score, or add it to a setlist (which opens the setlist picker in its
+/// place).
+class ScoreRowMenu extends StatelessWidget {
+  const ScoreRowMenu({
+    required this.score,
+    required this.favorite,
+    required this.onFavorite,
+    required this.onAddTo,
+    super.key,
+  });
+
+  static const width = 240.0;
+
+  /// Rough height, for placing it above its button near the bottom.
+  static const height = 140.0;
+
+  final Score score;
+  final bool favorite;
+  final VoidCallback onFavorite;
+  final VoidCallback onAddTo;
+
+  @override
+  Widget build(BuildContext context) {
+    return FrostedPanel(
+      width: width,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
+            child: Text(
+              score.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+            ),
+          ),
+          _Item(
+            icon: favorite ? TablerIcons.heart_off : TablerIcons.heart,
+            color: EncoreColors.rose,
+            label: favorite ? 'Remove from favorites' : 'Add to favorites',
+            onTap: onFavorite,
+          ),
+          _Item(
+            icon: TablerIcons.playlist_add,
+            label: 'Add to setlist',
+            onTap: onAddTo,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Item extends StatelessWidget {
+  const _Item({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: Tap(
+        onTap: onTap,
+        radius: 10,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            spacing: 12,
+            children: [
+              AppIcon(icon, size: 15, color: color ?? EncoreColors.white(0.8)),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(size: 13.5),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

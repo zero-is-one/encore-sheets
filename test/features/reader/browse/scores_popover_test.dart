@@ -78,4 +78,26 @@ void main() {
     await _tapRail(tester, 'D');
     expect(tester.getTopLeft(_header('Claude Debussy')).dy, closeTo(0, 2));
   });
+
+  testWidgets('a row ⋯ toggles favorite and opens add to setlist', (
+    tester,
+  ) async {
+    await _pump(tester);
+    // The first row is the open score, a favorite.
+    Future<void> openMenu() async {
+      await tester.tap(find.byTooltip('More').first);
+      await tester.pumpAndSettle();
+    }
+
+    await openMenu();
+    await tester.tap(find.text('Remove from favorites'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove from favorites'), findsNothing);
+
+    await openMenu();
+    expect(find.text('Add to favorites'), findsOneWidget);
+    await tester.tap(find.text('Add to setlist'));
+    await tester.pumpAndSettle();
+    expect(find.text('ADD TO SETLIST'), findsOneWidget);
+  });
 }

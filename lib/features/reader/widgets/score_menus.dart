@@ -130,11 +130,15 @@ class AddToSetlistMenu extends StatelessWidget {
                         color: EncoreColors.white(0.75),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'New setlist with this',
-                        style: EncoreText.sans(
-                          size: 13,
-                          color: EncoreColors.white(0.75),
+                      Flexible(
+                        child: Text(
+                          'New setlist with this',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: EncoreText.sans(
+                            size: 13,
+                            color: EncoreColors.white(0.75),
+                          ),
                         ),
                       ),
                     ],

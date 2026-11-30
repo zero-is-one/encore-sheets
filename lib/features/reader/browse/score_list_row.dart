@@ -8,17 +8,18 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
 import '../../../core/widgets/score_cover.dart';
 
-/// Score row in the Scores popover: cover, title (+ OPEN pill), composer
-/// and catalogue, then pages, notes, favorite and add-to-setlist. [compact]
-/// drops the cover and puts title and composer on one line, keeping the
-/// same buttons.
+/// Score row in the Scores popover: cover, title with its status marks
+/// (favorite, annotated) and OPEN pill, composer and catalogue, then pages
+/// and one ⋯ button for the row's actions. [compact] drops the cover and
+/// puts title and composer on one line. The marks follow the title so both
+/// layouts show them, and the row ends in a single quiet button rather
+/// than a toggle and a button on every row.
 class ScoreListRow extends StatelessWidget {
   const ScoreListRow({
     required this.score,
     required this.favorite,
     required this.onTap,
-    required this.onFavorite,
-    required this.onAddTo,
+    required this.onMenu,
     this.compact = false,
     super.key,
   });
@@ -27,8 +28,10 @@ class ScoreListRow extends StatelessWidget {
   final bool compact;
   final bool favorite;
   final VoidCallback onTap;
-  final VoidCallback onFavorite;
-  final ValueChanged<Rect> onAddTo;
+
+  /// Opens the row's actions (favorite, add to setlist), anchored to the
+  /// ⋯ button.
+  final ValueChanged<Rect> onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -98,35 +101,18 @@ class ScoreListRow extends StatelessWidget {
                   ),
                 ),
               ),
-            SizedBox(
-              width: 24,
-              child: score.annotated
-                  ? const Center(
-                      child: AppIcon(
-                        TablerIcons.brush,
-                        size: 11,
-                        color: EncoreColors.amber,
-                      ),
-                    )
-                  : null,
-            ),
-            RoundIconButton(
-              size: 32,
-              iconSize: 13,
-              icon: favorite ? TablerIcons.heart_filled : TablerIcons.heart,
-              background: Colors.transparent,
-              foreground: favorite
-                  ? EncoreColors.rose
-                  : EncoreColors.white(0.3),
-              onTap: onFavorite,
-            ),
+            const SizedBox(width: 8),
             Builder(
-              builder: (context) => RoundIconButton(
-                size: 32,
-                icon: TablerIcons.plus,
-                background: EncoreColors.white(0.07),
-                foreground: EncoreColors.white(0.7),
-                onTap: () => onAddTo(rectOf(context)),
+              builder: (context) => Tooltip(
+                message: 'More',
+                child: RoundIconButton(
+                  size: 36,
+                  iconSize: 15,
+                  icon: TablerIcons.dots,
+                  background: Colors.transparent,
+                  foreground: EncoreColors.white(0.45),
+                  onTap: () => onMenu(rectOf(context)),
+                ),
               ),
             ),
           ],
@@ -147,16 +133,40 @@ class ScoreListRow extends StatelessWidget {
     child: OpenPill(compact: true),
   );
 
-  /// Title (+ open pill) over composer and subtitle.
+  /// Small favorite and annotated marks after the title (status only; the
+  /// actions are in the ⋯ menu).
+  List<Widget> _marks() => [
+    if (favorite)
+      const Padding(
+        padding: EdgeInsets.only(left: 6),
+        child: AppIcon(
+          TablerIcons.heart_filled,
+          size: 11,
+          color: EncoreColors.rose,
+        ),
+      ),
+    if (score.annotated)
+      const Padding(
+        padding: EdgeInsets.only(left: 6),
+        child: AppIcon(TablerIcons.brush, size: 11, color: EncoreColors.amber),
+      ),
+  ];
+
+  /// Title, marks and open pill: the title gives way first.
+  Widget _titleLine() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(child: _title()),
+      ..._marks(),
+      if (score.open) _openPill(),
+    ],
+  );
+
+  /// Title line over composer and subtitle.
   Widget _text() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Row(
-        children: [
-          Flexible(child: _title()),
-          if (score.open) _openPill(),
-        ],
-      ),
+      _titleLine(),
       Text(
         '${score.composer} · ${score.subtitle}',
         maxLines: 1,
@@ -169,8 +179,7 @@ class ScoreListRow extends StatelessWidget {
   /// Title, then composer, on one line.
   Widget _compactText() => Row(
     children: [
-      Flexible(flex: 3, child: _title()),
-      if (score.open) _openPill(),
+      Flexible(flex: 3, child: _titleLine()),
       const SizedBox(width: 10),
       Flexible(
         flex: 2,

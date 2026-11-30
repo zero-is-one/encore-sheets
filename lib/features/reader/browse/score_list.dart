@@ -18,8 +18,7 @@ class ScoreList extends StatelessWidget {
     required this.padding,
     required this.favorites,
     required this.onOpen,
-    required this.onFavorite,
-    required this.onAddTo,
+    required this.onMenu,
     this.sections,
     this.sectionKeys = const [],
     this.endInset = 0,
@@ -33,8 +32,9 @@ class ScoreList extends StatelessWidget {
   final double padding;
   final Set<int> favorites;
   final ValueChanged<Score> onOpen;
-  final ValueChanged<Score> onFavorite;
-  final void Function(Score score, Rect anchor) onAddTo;
+
+  /// A row's ⋯ button was tapped (see [ScoreListRow.onMenu]).
+  final void Function(Score score, Rect anchor) onMenu;
   final List<ScoreSection>? sections;
 
   /// One key per section, at least as many as [sections].
@@ -79,8 +79,7 @@ class ScoreList extends StatelessWidget {
           compact: compact,
           favorite: favorites.contains(s.id),
           onTap: () => onOpen(s),
-          onFavorite: () => onFavorite(s),
-          onAddTo: (r) => onAddTo(s, r),
+          onMenu: (r) => onMenu(s, r),
         );
       },
     );

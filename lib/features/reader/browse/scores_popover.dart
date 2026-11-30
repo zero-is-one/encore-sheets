@@ -13,6 +13,7 @@ import 'popover_controls.dart';
 import 'score_filter.dart';
 import 'score_index_rail.dart';
 import 'score_list.dart';
+import 'score_row_menu.dart';
 import 'score_sections.dart';
 
 /// All scores (search, import, sort, filter chips and the score list, full
@@ -47,9 +48,9 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       if (s.favorite) s.id,
   };
 
-  /// Open menu: the import menu (no [scoreId]) or "add to setlist" for a
-  /// score, anchored to the button that opened it.
-  ({Rect anchor, int? scoreId})? _menu;
+  /// Open menu, anchored to the button that opened it: the import menu (no
+  /// scoreId), a row's ⋯ menu (actions), or "add to setlist" for a score.
+  ({Rect anchor, int? scoreId, bool actions})? _menu;
 
   final _scroll = ScrollController();
 
@@ -68,10 +69,10 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     if (sliver == null || !_scroll.hasClients) return;
     final position = _scroll.position;
     final viewport = RenderAbstractViewport.of(sliver);
-    final target = viewport.getOffsetToReveal(sliver, 0).offset.clamp(
-      0.0,
-      position.maxScrollExtent,
-    );
+    final target = viewport
+        .getOffsetToReveal(sliver, 0)
+        .offset
+        .clamp(0.0, position.maxScrollExtent);
     if ((target - position.pixels).abs() < 0.5) return;
     position.jumpTo(target);
     // Rows not built yet were estimated; once they are, jump again to land
@@ -122,7 +123,9 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         onChip: (c) => setState(() => _chip = c),
         action: PopoverCreateButton(
           label: 'Import',
-          onTap: (r) => setState(() => _menu = (anchor: r, scoreId: null)),
+          onTap: (r) => setState(
+            () => _menu = (anchor: r, scoreId: null, actions: false),
+          ),
         ),
         search: PopoverSearchField(
           hint: 'Search title, composer, tag…',
@@ -138,12 +141,8 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         endInset: indexed ? 10 : 0,
         favorites: _favorites,
         onOpen: _open,
-        onFavorite: (s) => setState(
-          () => _favorites.contains(s.id)
-              ? _favorites.remove(s.id)
-              : _favorites.add(s.id),
-        ),
-        onAddTo: (s, r) => setState(() => _menu = (anchor: r, scoreId: s.id)),
+        onMenu: (s, r) =>
+            setState(() => _menu = (anchor: r, scoreId: s.id, actions: true)),
       ),
       overlays: _openMenu(size.width, size.height),
     );
@@ -173,8 +172,11 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         child: ImportMenu(onPick: close),
       );
     } else {
-      const menuWidth = 280.0;
-      final below = bottomRight.dy + 8 + 330 <= height;
+      // Right-aligned under its button, or above it near the bottom.
+      final menuWidth = menu.actions ? ScoreRowMenu.width : 280.0;
+      final menuHeight = menu.actions ? ScoreRowMenu.height : 330.0;
+      final below = bottomRight.dy + 8 + menuHeight <= height;
+      final favorite = _favorites.contains(scoreId);
       placed = Positioned(
         left: (bottomRight.dx - menuWidth).clamp(
           8,
@@ -182,7 +184,26 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         ),
         top: below ? bottomRight.dy + 8 : null,
         bottom: below ? null : height - topLeft.dy + 8,
-        child: AddToSetlistMenu(scoreIds: [scoreId], onDone: close),
+        child: menu.actions
+            ? ScoreRowMenu(
+                score: scoreById(scoreId),
+                favorite: favorite,
+                onFavorite: () => setState(() {
+                  favorite
+                      ? _favorites.remove(scoreId)
+                      : _favorites.add(scoreId);
+                  _menu = null;
+                }),
+                // The setlist picker takes the menu's place.
+                onAddTo: () => setState(
+                  () => _menu = (
+                    anchor: menu.anchor,
+                    scoreId: scoreId,
+                    actions: false,
+                  ),
+                ),
+              )
+            : AddToSetlistMenu(scoreIds: [scoreId], onDone: close),
       );
     }
     return [
