@@ -28,12 +28,12 @@ void main() {
     expect(m.bpm, 60);
   });
 
-  testWidgets('count in stops after the set measures', (tester) async {
+  testWidgets('count in stops after the set bars', (tester) async {
     final m = Metronome()
       ..setBpm(120)
       ..setBeatsPerBar(4)
-      ..setCountIn(on: true, measures: 2)
-      ..setMode(MetronomeMode.audible);
+      ..setCountIn(on: true, bars: 2)
+      ..toggle();
     addTearDown(m.dispose);
     await tester.pump(const Duration(milliseconds: 500 * 7 + 10));
     expect(m.running, isTrue);
@@ -49,10 +49,10 @@ void main() {
       ..onAutoTurn = (() => turns++)
       ..setBpm(120)
       ..setAutoturn(on: true, beats: 6)
-      ..setMode(MetronomeMode.visible);
+      ..toggle();
     addTearDown(m.dispose);
     await tester.pump(const Duration(milliseconds: 500 * 12 + 10));
     expect(turns, 2);
-    m.setMode(MetronomeMode.off);
+    m.toggle();
   });
 }

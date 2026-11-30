@@ -3,170 +3,166 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'metronome.dart';
-import 'tempo_wheel.dart';
 
-/// Metronome: the tempo wheel with the time signature and tempo above it
-/// and the autoturn beats per page and count-in measures below, the
-/// Autoturn and Count in switches, and the Off / Audible / Visible / Both
-/// mode bar that starts and stops it.
+/// Metronome: a big tempo with − / + and a slider, time signature chips and
+/// Tap tempo, a light per beat, Start / Stop, then labelled rows for how it
+/// keeps time (click sound, flashing page border), count in and autoturn.
 class MetronomePanel extends StatelessWidget {
   const MetronomePanel({required this.metronome, super.key});
 
   final Metronome metronome;
 
-  /// Time signatures offered: beats per bar and the beat unit.
-  static const _meters = [(2, 'four'), (3, 'four'), (4, 'four'), (6, 'eight')];
+  static const _meters = [(2, '2/4'), (3, '3/4'), (4, '4/4'), (6, '6/8')];
 
   @override
   Widget build(BuildContext context) {
     final m = metronome;
-    final meter = _meters.indexWhere((e) => e.$1 == m.beatsPerBar);
+    Widget step(IconData icon, int delta) => RoundIconButton(
+      icon: icon,
+      size: 40,
+      background: EncoreColors.white(0.08),
+      onTap: () => m.setBpm(m.bpm + delta),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 268,
-          child: Stack(
-            children: [
-              Align(
-                alignment: const Alignment(0, -0.1),
-                child: TempoWheel(metronome: m),
-              ),
-              Positioned(
-                left: 0,
-                top: 0,
-                child: _Corner(
-                  value: '${m.beatsPerBar}',
-                  unit: '/${_meters[meter < 0 ? 1 : meter].$2}',
-                  // Tap cycles through the time signatures.
-                  onTap: () => m.setBeatsPerBar(
-                    _meters[(meter + 1) % _meters.length].$1,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                top: 0,
-                child: _Corner(value: '${m.bpm}', unit: '/minute', end: true),
-              ),
-              Positioned(
-                left: 0,
-                bottom: 0,
-                child: _Corner(
-                  value: '${m.beatsPerPage}',
-                  unit: 'beats / page',
-                  // Steps a measure at a time.
-                  onStep: (d) =>
-                      m.setAutoturn(beats: m.beatsPerPage + d * m.beatsPerBar),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: _Corner(
-                  value: '${m.countInMeasures}',
-                  unit: 'measures',
-                  end: true,
-                  onStep: (d) => m.setCountIn(measures: m.countInMeasures + d),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
         Row(
           children: [
-            _Switch(
-              label: 'Autoturn',
-              on: m.autoturn,
-              onTap: () => m.setAutoturn(on: !m.autoturn),
+            step(TablerIcons.minus, -1),
+            Expanded(
+              child: Column(
+                children: [
+                  Text(
+                    '${m.bpm}',
+                    style: EncoreText.sans(
+                      size: 44,
+                      weight: FontWeight.w600,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'BPM · ${m.tempoName}',
+                    style: EncoreText.sans(
+                      size: 11.5,
+                      color: EncoreColors.white(0.5),
+                    ),
+                  ),
+                ],
+              ),
             ),
+            step(TablerIcons.plus, 1),
+          ],
+        ),
+        SliderTheme(
+          data: SliderThemeData(
+            trackHeight: 4,
+            activeTrackColor: EncoreColors.amber,
+            inactiveTrackColor: EncoreColors.white(0.15),
+            thumbColor: Colors.white,
+            overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
+          ),
+          child: Slider(
+            value: m.bpm.toDouble(),
+            min: Metronome.minBpm.toDouble(),
+            max: Metronome.maxBpm.toDouble(),
+            onChanged: (v) => m.setBpm(v.round()),
+          ),
+        ),
+        Row(
+          spacing: 4,
+          children: [
+            for (final (beats, label) in _meters)
+              _Chip(
+                label: label,
+                on: beats == m.beatsPerBar,
+                onTap: () => m.setBeatsPerBar(beats),
+              ),
             const Spacer(),
-            _Switch(
-              label: 'Count in',
-              on: m.countIn,
-              onTap: () => m.setCountIn(on: !m.countIn),
+            SoftButton(
+              icon: TablerIcons.hand_finger,
+              label: 'Tap tempo',
+              height: 32,
+              radius: 16,
+              fontSize: 12,
+              horizontal: 12,
+              onTap: m.tap,
             ),
           ],
         ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 10,
+          children: [
+            for (var i = 0; i < m.beatsPerBar; i++)
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: m.running && i == m.beat
+                      ? EncoreColors.amber
+                      : EncoreColors.white(0.2),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        AmberButton(
+          icon: m.running ? TablerIcons.player_stop : TablerIcons.player_play,
+          label: m.running ? 'Stop' : 'Start',
+          height: 44,
+          radius: 12,
+          fontSize: 13.5,
+          expand: true,
+          onTap: m.toggle,
+        ),
         const SizedBox(height: 12),
-        _ModeBar(mode: m.mode, onChanged: m.setMode),
+        _Setting(
+          icon: TablerIcons.volume,
+          title: 'Click sound',
+          value: m.sound,
+          onTap: () => m.setSound(!m.sound),
+        ),
+        _Setting(
+          icon: TablerIcons.border_outer,
+          title: 'Flash page border',
+          value: m.flash,
+          onTap: () => m.setFlash(!m.flash),
+        ),
+        _Setting(
+          icon: TablerIcons.player_track_next,
+          title: 'Count in',
+          detail:
+              'Stops after ${m.countInBars} '
+              'bar${m.countInBars == 1 ? '' : 's'}',
+          value: m.countIn,
+          onTap: () => m.setCountIn(on: !m.countIn),
+          onStep: (d) => m.setCountIn(bars: m.countInBars + d),
+        ),
+        _Setting(
+          icon: TablerIcons.file_arrow_right,
+          title: 'Autoturn',
+          detail: 'Next page every ${m.beatsPerPage} beats',
+          value: m.autoturn,
+          onTap: () => m.setAutoturn(on: !m.autoturn),
+          // A bar at a time.
+          onStep: (d) =>
+              m.setAutoturn(beats: m.beatsPerPage + d * m.beatsPerBar),
+        ),
       ],
     );
   }
 }
 
-/// A value in a corner of the wheel: big number, small unit, optional
-/// − / + steppers ([onStep] with -1 or 1).
-class _Corner extends StatelessWidget {
-  const _Corner({
-    required this.value,
-    required this.unit,
-    this.end = false,
-    this.onTap,
-    this.onStep,
-  });
-
-  final String value;
-  final String unit;
-  final bool end;
-  final VoidCallback? onTap;
-  final ValueChanged<int>? onStep;
-
-  @override
-  Widget build(BuildContext context) {
-    final align = end ? CrossAxisAlignment.end : CrossAxisAlignment.start;
-    Widget step(IconData icon, int d) => SizedBox.square(
-      dimension: 26,
-      child: Tap(
-        onTap: () => onStep!(d),
-        radius: 13,
-        color: EncoreColors.white(0.07),
-        child: Center(
-          child: AppIcon(icon, size: 10, color: EncoreColors.white(0.75)),
-        ),
-      ),
-    );
-    return Tap(
-      onTap: onTap,
-      radius: 8,
-      child: Column(
-        crossAxisAlignment: align,
-        children: [
-          Text(
-            value,
-            style: EncoreText.sans(
-              size: 26,
-              weight: FontWeight.w600,
-              height: 1,
-            ),
-          ),
-          Text(
-            unit,
-            style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.5)),
-          ),
-          if (onStep != null) ...[
-            const SizedBox(height: 4),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 4,
-              children: [
-                step(TablerIcons.minus, -1),
-                step(TablerIcons.plus, 1),
-              ],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// Pill switch (Autoturn, Count in); amber when on.
-class _Switch extends StatelessWidget {
-  const _Switch({required this.label, required this.on, required this.onTap});
+/// Time signature chip.
+class _Chip extends StatelessWidget {
+  const _Chip({required this.label, required this.on, required this.onTap});
 
   final String label;
   final bool on;
@@ -174,22 +170,18 @@ class _Switch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const amber = EncoreColors.amber;
     return Tap(
       onTap: onTap,
-      radius: 16,
-      color: on ? amber.withValues(alpha: 0.16) : EncoreColors.white(0.06),
-      border: Border.all(
-        color: on ? amber.withValues(alpha: 0.6) : EncoreColors.white(0.1),
-      ),
+      radius: 14,
+      color: on ? Colors.white : EncoreColors.white(0.06),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         child: Text(
           label,
           style: EncoreText.sans(
-            size: 12.5,
+            size: 12,
             weight: FontWeight.w500,
-            color: on ? amber : EncoreColors.white(0.75),
+            color: on ? EncoreColors.ink : EncoreColors.white(0.75),
           ),
         ),
       ),
@@ -197,52 +189,78 @@ class _Switch extends StatelessWidget {
   }
 }
 
-/// Off / Audible / Visible / Both; choosing a mode starts the metronome,
-/// Off stops it.
-class _ModeBar extends StatelessWidget {
-  const _ModeBar({required this.mode, required this.onChanged});
+/// A labelled switch row, with − / + for its number ([onStep]) when it has
+/// one.
+class _Setting extends StatelessWidget {
+  const _Setting({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.onTap,
+    this.detail,
+    this.onStep,
+  });
 
-  final MetronomeMode mode;
-  final ValueChanged<MetronomeMode> onChanged;
+  final IconData icon;
+  final String title;
+  final String? detail;
+  final bool value;
+  final VoidCallback onTap;
+  final ValueChanged<int>? onStep;
 
   @override
   Widget build(BuildContext context) {
+    Widget step(IconData icon, int d) => Padding(
+      padding: const EdgeInsets.only(right: 4),
+      child: SizedBox.square(
+        dimension: 28,
+        child: Tap(
+          onTap: () => onStep!(d),
+          radius: 14,
+          color: EncoreColors.white(0.07),
+          child: Center(
+            child: AppIcon(icon, size: 10, color: EncoreColors.white(0.75)),
+          ),
+        ),
+      ),
+    );
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
-        borderRadius: BorderRadius.circular(12),
+        border: Border(top: BorderSide(color: EncoreColors.white(0.07))),
       ),
       child: Row(
-        spacing: 3,
         children: [
-          for (final m in MetronomeMode.values)
-            Expanded(
-              child: SizedBox(
-                height: 36,
-                child: Tap(
-                  onTap: () => onChanged(m),
-                  radius: 9,
-                  color: m == mode
-                      ? (m == MetronomeMode.off
-                            ? Colors.white
-                            : EncoreColors.amber)
-                      : Colors.transparent,
-                  child: Center(
-                    child: Text(
-                      m.label,
-                      style: EncoreText.sans(
-                        size: 12.5,
-                        weight: FontWeight.w500,
-                        color: m == mode
-                            ? EncoreColors.ink
-                            : EncoreColors.white(0.75),
-                      ),
+          SizedBox(
+            width: 22,
+            child: AppIcon(icon, size: 13, color: EncoreColors.white(0.65)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+                ),
+                if (detail case final d?)
+                  Text(
+                    d,
+                    style: EncoreText.sans(
+                      size: 11,
+                      color: EncoreColors.white(0.5),
                     ),
                   ),
-                ),
-              ),
+              ],
             ),
+          ),
+          if (onStep != null) ...[
+            step(TablerIcons.minus, -1),
+            step(TablerIcons.plus, 1),
+            const SizedBox(width: 6),
+          ],
+          EncoreSwitch(value: value, onTap: onTap),
         ],
       ),
     );

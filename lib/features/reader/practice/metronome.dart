@@ -2,52 +2,43 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-/// How the metronome keeps time: not at all, a tick, a pulsing border
-/// around the score, or both.
-enum MetronomeMode {
-  off('Off'),
-  audible('Audible'),
-  visible('Visible'),
-  both('Both');
-
-  const MetronomeMode(this.label);
-  final String label;
-
-  bool get showsPulse => this == visible || this == both;
-}
-
-/// Metronome state: tempo, time signature and mode, plus tap tempo,
-/// count-in (stop after N measures) and autoturn (turn the page every N
-/// beats, via [onAutoTurn]). No sound yet: Audible only counts beats.
+/// Metronome state: tempo, time signature, Start / Stop, how it keeps time
+/// ([sound] clicks and / or [flash] of the page border), tap tempo, count
+/// in (stop after N bars) and autoturn (turn the page every N beats, via
+/// [onAutoTurn]). No sound yet: the click setting is kept but silent.
 class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
 
   int bpm = 108;
   int beatsPerBar = 3;
-  MetronomeMode mode = MetronomeMode.off;
+  bool running = false;
+
+  /// Keep time with a click.
+  bool sound = true;
+
+  /// Keep time with a pulsing border around the score.
+  bool flash = false;
 
   /// 0-based beat within the bar while running.
   int beat = 0;
 
-  /// Beats since it started (for count-in and autoturn).
+  /// Beats since it started (for count in and autoturn).
   int beatsCounted = 0;
 
   bool countIn = false;
-  int countInMeasures = 2;
+  int countInBars = 2;
 
   bool autoturn = false;
 
-  /// Beats on each page before autoturn turns it (0: not set).
-  int beatsPerPage = 0;
+  /// Beats on each page before autoturn turns it.
+  int beatsPerPage = 48;
 
   /// Turns the page (set by the reader).
   VoidCallback? onAutoTurn;
 
   Timer? _tick;
   final List<DateTime> _taps = [];
-
-  bool get running => mode != MetronomeMode.off;
 
   /// Tempo marking for [bpm].
   String get tempoName => switch (bpm) {
@@ -71,17 +62,26 @@ class Metronome extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Starts (or stops, with [MetronomeMode.off]) from the first beat.
-  void setMode(MetronomeMode value) {
-    final wasRunning = running;
-    mode = value;
-    if (!running) {
-      _tick?.cancel();
-    } else if (!wasRunning) {
+  /// Starts from the first beat, or stops.
+  void toggle() {
+    running = !running;
+    if (running) {
       beat = 0;
       beatsCounted = 0;
       _startTicking();
+    } else {
+      _tick?.cancel();
     }
+    notifyListeners();
+  }
+
+  void setSound(bool on) {
+    sound = on;
+    notifyListeners();
+  }
+
+  void setFlash(bool on) {
+    flash = on;
     notifyListeners();
   }
 
@@ -101,15 +101,15 @@ class Metronome extends ChangeNotifier {
     setBpm((60e6 / gap).round());
   }
 
-  void setCountIn({bool? on, int? measures}) {
+  void setCountIn({bool? on, int? bars}) {
     countIn = on ?? countIn;
-    countInMeasures = (measures ?? countInMeasures).clamp(1, 16);
+    countInBars = (bars ?? countInBars).clamp(1, 16);
     notifyListeners();
   }
 
   void setAutoturn({bool? on, int? beats}) {
     autoturn = on ?? autoturn;
-    beatsPerPage = (beats ?? beatsPerPage).clamp(0, 999);
+    beatsPerPage = (beats ?? beatsPerPage).clamp(1, 999);
     notifyListeners();
   }
 
@@ -124,12 +124,8 @@ class Metronome extends ChangeNotifier {
   void _onBeat() {
     beat = (beat + 1) % beatsPerBar;
     beatsCounted++;
-    if (autoturn && beatsPerPage > 0 && beatsCounted % beatsPerPage == 0) {
-      onAutoTurn?.call();
-    }
-    if (countIn && beatsCounted >= countInMeasures * beatsPerBar) {
-      return setMode(MetronomeMode.off);
-    }
+    if (autoturn && beatsCounted % beatsPerPage == 0) onAutoTurn?.call();
+    if (countIn && beatsCounted >= countInBars * beatsPerBar) return toggle();
     notifyListeners();
   }
 
