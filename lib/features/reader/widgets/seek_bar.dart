@@ -1,12 +1,10 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 import 'seek_preview.dart';
 
@@ -60,11 +58,11 @@ class _SeekBarState extends State<SeekBar> {
   }
 
   /// Positions the drag preview above the knob. The track starts after the
-  /// left padding, page label and gap (20 + 52 + 16) and ends before the gap,
-  /// bookmark button and right padding (16 + 36 + 6).
+  /// left padding, page label and gap (20 + 52 + 16) and ends at the right
+  /// padding (20).
   Widget _preview(double barWidth) {
     const trackLeft = 20.0 + 52 + 16;
-    final trackWidth = barWidth - trackLeft - 16 - 36 - 6;
+    final trackWidth = barWidth - trackLeft - 20;
     final f = _drag!;
     return Positioned(
       left: trackLeft + (f * trackWidth).clamp(40, trackWidth - 40) - 80,
@@ -88,7 +86,7 @@ class _SeekBarState extends State<SeekBar> {
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           height: 48,
-          padding: const EdgeInsets.only(left: 20, right: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(24),
@@ -116,14 +114,6 @@ class _SeekBarState extends State<SeekBar> {
               ),
               const SizedBox(width: 16),
               Expanded(child: _track()),
-              const SizedBox(width: 16),
-              const RoundIconButton(
-                icon: TablerIcons.bookmark_filled,
-                size: 36,
-                iconSize: 14,
-                background: Colors.transparent,
-                foreground: EncoreColors.amber,
-              ),
             ],
           ),
         ),
