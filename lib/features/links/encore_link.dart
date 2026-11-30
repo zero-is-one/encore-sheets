@@ -3,8 +3,9 @@ import '../../core/sample_data/sample_library.dart';
 /// An `encore://` link the app opens: what Share › Copy link copies
 /// (`encore://score/<id>`, `encore://setlist/<id>`, see share_formats.dart).
 ///
-/// Ids are this device's library ids for now; once scores and setlists
-/// carry permanent sync ids, links can move to those.
+/// The id is the permanent uid synced devices share, so a link copied on
+/// one device opens on another. Older links carry this device's library
+/// id, which still works here.
 sealed class EncoreLink {
   const EncoreLink();
 
@@ -20,10 +21,7 @@ sealed class EncoreLink {
     if (parts.length != 2) return null;
     final id = parts[1];
     return switch (parts[0].toLowerCase()) {
-      'score' => switch (int.tryParse(id)) {
-        final n? => ScoreLink(n),
-        null => null,
-      },
+      'score' => ScoreLink(id),
       'setlist' => SetlistLink(id),
       _ => null,
     };
@@ -32,7 +30,9 @@ sealed class EncoreLink {
 
 final class ScoreLink extends EncoreLink {
   const ScoreLink(this.id);
-  final int id;
+
+  /// The score's uid, or (older links) its library id.
+  final String id;
 
   @override
   bool operator ==(Object other) => other is ScoreLink && other.id == id;
@@ -61,7 +61,10 @@ typedef LinkTarget = ({Score? score, Setlist? setlist, String? missing});
 LinkTarget resolveLink(EncoreLink link, Library library) {
   switch (link) {
     case ScoreLink(:final id):
-      final score = library.scores.where((s) => s.id == id).firstOrNull;
+      final local = int.tryParse(id);
+      final score =
+          library.scores.where((s) => s.uid == id).firstOrNull ??
+          library.scores.where((s) => s.id == local).firstOrNull;
       return score == null
           ? (
               score: null,
@@ -70,7 +73,9 @@ LinkTarget resolveLink(EncoreLink link, Library library) {
             )
           : (score: score, setlist: null, missing: null);
     case SetlistLink(:final id):
-      final setlist = library.setlistById(id);
+      final setlist =
+          library.setlists.where((l) => l.uid == id).firstOrNull ??
+          library.setlistById(id);
       final scores = setlist?.scores ?? const <Score>[];
       if (setlist == null) {
         return (

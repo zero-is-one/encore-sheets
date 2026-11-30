@@ -10,9 +10,9 @@ void main() {
 
   group('parse', () {
     test('score and setlist links', () {
-      expect(_parse('encore://score/12'), const ScoreLink(12));
-      expect(_parse('ENCORE://Score/3/'), const ScoreLink(3));
-      expect(_parse('encore:score/4'), const ScoreLink(4));
+      expect(_parse('encore://score/12'), const ScoreLink('12'));
+      expect(_parse('ENCORE://Score/3/'), const ScoreLink('3'));
+      expect(_parse('encore:score/4'), const ScoreLink('4'));
       expect(_parse('encore://setlist/spring'), const SetlistLink('spring'));
     });
 
@@ -20,14 +20,14 @@ void main() {
       final lib = Library.shared;
       final score = lib.scores.first;
       final setlist = lib.setlists.first;
-      expect(_parse(scoreLink(score)), ScoreLink(score.id));
-      expect(_parse(setlistLink(setlist)), SetlistLink(setlist.id));
+      expect(_parse(scoreLink(score)), ScoreLink(score.uid));
+      expect(_parse(setlistLink(setlist)), SetlistLink(setlist.uid));
     });
 
     test('other links are ignored', () {
       expect(_parse('https://score/12'), isNull);
       expect(_parse('encore://ensemble/ABC123'), isNull);
-      expect(_parse('encore://score/abc'), isNull);
+      
       expect(_parse('encore://score'), isNull);
       expect(_parse('encore://score/1/2'), isNull);
     });
@@ -36,18 +36,24 @@ void main() {
   group('resolve', () {
     test('a score opens on its own', () {
       final score = Library.shared.scores.first;
-      final t = resolveLink(ScoreLink(score.id), Library.shared);
+      final t = resolveLink(ScoreLink(score.uid), Library.shared);
       expect(t.score, same(score));
       expect(t.setlist, isNull);
       expect(t.missing, isNull);
     });
 
+    test('an older link by library id still opens the score', () {
+      final score = Library.shared.scores.first;
+      final t = resolveLink(ScoreLink('${score.id}'), Library.shared);
+      expect(t.score, same(score));
+    });
+
     test('an unknown or trashed score is missing', () {
-      final t = resolveLink(const ScoreLink(9999), Library.shared);
+      final t = resolveLink(const ScoreLink('9999'), Library.shared);
       expect(t.score, isNull);
       expect(t.missing, 'That score isn\'t in this library');
       final lib = Library.shared..trashScores([3]);
-      expect(resolveLink(const ScoreLink(3), lib).missing, isNotNull);
+      expect(resolveLink(const ScoreLink('3'), lib).missing, isNotNull);
     });
 
     test('the playing setlist resumes at its current piece', () {

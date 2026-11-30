@@ -58,5 +58,8 @@ String setlistAsText(Setlist setlist) => [
 ].join('\n');
 
 /// The in-app link to a score or setlist.
-String scoreLink(Score score) => 'encore://score/${score.id}';
-String setlistLink(Setlist setlist) => 'encore://setlist/${setlist.id}';
+/// Links by permanent uid, so they open on the user's other devices too.
+String scoreLink(Score score) =>
+    'encore://score/${score.uid.isEmpty ? score.id : score.uid}';
+String setlistLink(Setlist setlist) =>
+    'encore://setlist/${setlist.uid.isEmpty ? setlist.id : setlist.uid}';
