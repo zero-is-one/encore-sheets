@@ -65,7 +65,7 @@ class ReaderTopBar extends StatelessWidget {
                             onTap: () => onPop(ReaderPop.library),
                           ),
                           _ToolButton(
-                            icon: FontAwesomeIcons.plus,
+                            icon: FontAwesomeIcons.circlePlus,
                             size: 17,
                             active: openPop == ReaderPop.import,
                             onTap: () => onPop(ReaderPop.import),
