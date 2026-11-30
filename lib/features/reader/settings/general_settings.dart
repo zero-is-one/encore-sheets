@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
+import 'app_icon/app_icon_choice.dart';
 
 /// How pages change on a turn.
 enum PageTransition {
@@ -88,6 +89,10 @@ class GeneralSettings extends ChangeNotifier {
   /// Reader background: an index into [EncoreColors.stages].
   int stage = 0;
 
+  /// The home-screen icon picked in Settings › More › App icon. Reset
+  /// leaves it: the launcher keeps whatever icon was set.
+  AppIconChoice appIcon = AppIconChoice.standard;
+
   void update(VoidCallback change) {
     change();
     EncoreColors.stage = EncoreColors
@@ -127,6 +132,7 @@ class GeneralSettings extends ChangeNotifier {
     'variableWidth': variableWidth.name,
     'searchIn': [for (final f in searchIn) f.name],
     'stage': stage,
+    'appIcon': appIcon.name,
   };
 
   void fromJson(Map<String, Object?> j) {
@@ -144,6 +150,7 @@ class GeneralSettings extends ChangeNotifier {
     reduceMotion = j['reduceMotion'] as bool? ?? reduceMotion;
     transition = pick(PageTransition.values, j['transition'], transition);
     flip = pick(FlipScores.values, j['flip'], flip);
+    appIcon = pick(AppIconChoice.values, j['appIcon'], appIcon);
     advance = pick(PageAdvance.values, j['advance'], advance);
     variableWidth = pick(
       VariableWidth.values,
