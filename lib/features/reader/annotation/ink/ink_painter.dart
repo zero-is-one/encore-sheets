@@ -4,6 +4,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import 'ink_model.dart';
+import 'ink_tilt.dart';
 
 /// Draws the ink of one page on its visible layers, plus [extra] (the
 /// stroke being drawn) and a box around the items [session] has selected.
@@ -132,16 +133,21 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
         ..blendMode = highlighter ? BlendMode.multiply : BlendMode.srcOver;
       final pts = i.points;
       if (pts.isEmpty) return;
+      // Tilt shades pen strokes only, not the highlighter.
+      final tilt = !highlighter && i.tilts.length == pts.length;
       if (pts.length == 1) {
+        final t = tilt ? i.tilts.first : 0.0;
         canvas.drawCircle(
           at(pts.first),
-          i.width * k / 2,
-          paint..style = PaintingStyle.fill,
+          i.width * k / 2 * tiltWidthFactor(t),
+          paint
+            ..style = PaintingStyle.fill
+            ..color = color.withValues(alpha: color.a * tiltOpacityFactor(t)),
         );
         return;
       }
       final pressure = i.pressures.length == pts.length && amount > 0;
-      if (!pressure) {
+      if (!pressure && !tilt) {
         final path = Path()..moveTo(at(pts.first).dx, at(pts.first).dy);
         for (var n = 1; n < pts.length; n++) {
           // Smooth through midpoints.
@@ -154,9 +160,19 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
         canvas.drawPath(path, paint..strokeWidth = i.width * k);
         return;
       }
+      // Variable width: one segment at a time.
       for (var n = 1; n < pts.length; n++) {
-        final f = (i.pressures[n - 1] + i.pressures[n]) / 2;
-        paint.strokeWidth = i.width * k * (1 - amount + amount * f * 1.4);
+        var w = i.width * k;
+        if (pressure) {
+          final f = (i.pressures[n - 1] + i.pressures[n]) / 2;
+          w *= 1 - amount + amount * f * 1.4;
+        }
+        if (tilt) {
+          final t = (i.tilts[n - 1] + i.tilts[n]) / 2;
+          w *= tiltWidthFactor(t);
+          paint.color = color.withValues(alpha: color.a * tiltOpacityFactor(t));
+        }
+        paint.strokeWidth = w;
         canvas.drawLine(at(pts[n - 1]), at(pts[n]), paint);
       }
   }

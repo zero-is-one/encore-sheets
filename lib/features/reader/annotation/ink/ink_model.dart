@@ -11,8 +11,8 @@ enum InkKind { pen, highlighter, text, stamp }
 
 /// One mark on a page, in page fractions (0–1 across and down) so it
 /// stays put at any zoom. A pen or highlighter stroke has [points] (and
-/// [pressures], 0–1, one per point, when drawn with a stylus); text and
-/// stamps sit at the first point with their [text].
+/// [pressures] and [tilts], 0–1, one per point, when drawn with a stylus);
+/// text and stamps sit at the first point with their [text].
 @immutable
 class InkItem {
   const InkItem({
@@ -23,6 +23,7 @@ class InkItem {
     required this.points,
     this.opacity = 1,
     this.pressures = const [],
+    this.tilts = const [],
     this.text = '',
   });
 
@@ -38,6 +39,10 @@ class InkItem {
   final double opacity;
   final List<Offset> points;
   final List<double> pressures;
+
+  /// Stylus tilt, 0 (upright) to 1 (flat), one per point, when drawn with
+  /// a stylus and Settings › Stylus › Tilt on; shades pen strokes.
+  final List<double> tilts;
   final String text;
 
   bool get isStroke => kind == InkKind.pen || kind == InkKind.highlighter;
@@ -66,6 +71,7 @@ class InkItem {
     opacity: opacity,
     points: points,
     pressures: pressures,
+    tilts: tilts,
     text: text,
   );
 
@@ -77,6 +83,7 @@ class InkItem {
     opacity: opacity,
     points: points,
     pressures: pressures,
+    tilts: tilts,
     text: text,
   );
 
@@ -88,6 +95,7 @@ class InkItem {
     opacity: opacity,
     points: [for (final p in points) p + by],
     pressures: pressures,
+    tilts: tilts,
     text: text,
   );
 }

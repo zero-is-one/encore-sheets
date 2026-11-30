@@ -7,13 +7,16 @@ import 'ink_model.dart';
 import 'ink_painter.dart';
 import 'ink_shapes.dart';
 import 'ink_text_dialog.dart';
+import 'ink_tilt.dart';
 
 part 'ink_canvas_select.dart';
+part 'ink_canvas_stroke.dart';
 
 /// Laid over page [page] while marking up with an ink tool: draws with the
 /// pen or highlighter (straight with the ruler), rubs out whole strokes
 /// with the eraser, drags out shapes, places stamps and text, and boxes ink
-/// with Select › Ink. Stylus pressure varies the width. With a stylus in
+/// with Select › Ink. Stylus pressure varies the width, and (when on) tilt
+/// shades pen strokes like a pencil. With a stylus in
 /// use and "Finger draws" off, fingers are ignored.
 class InkCanvas extends StatefulWidget {
   const InkCanvas({
@@ -37,6 +40,7 @@ class InkCanvas extends StatefulWidget {
 class _InkCanvasState extends State<InkCanvas> {
   final List<Offset> _points = [];
   final List<double> _pressures = [];
+  final List<double> _tilts = [];
   int? _pointer;
   bool _stylus = false;
 
@@ -117,18 +121,10 @@ class _InkCanvasState extends State<InkCanvas> {
       _points
         ..clear()
         ..add(at);
-      _pressures
-        ..clear()
-        ..add(_pressure(e));
+      _pressures.clear();
+      _tilts.clear();
+      _sample(e);
     });
-  }
-
-  double _pressure(PointerEvent e) {
-    if (!_stylus || !StylusPrefs.shared.pressure) return 0.5;
-    final range = e.pressureMax - e.pressureMin;
-    return range <= 0
-        ? 0.5
-        : ((e.pressure - e.pressureMin) / range).clamp(0, 1);
   }
 
   void _move(PointerMoveEvent e, Size size) {
@@ -144,7 +140,7 @@ class _InkCanvasState extends State<InkCanvas> {
     }
     setState(() {
       _points.add(at);
-      _pressures.add(_pressure(e));
+      _sample(e);
     });
   }
 
@@ -165,44 +161,8 @@ class _InkCanvasState extends State<InkCanvas> {
     setState(() {
       _points.clear();
       _pressures.clear();
+      _tilts.clear();
     });
-  }
-
-  /// The stroke being drawn, as it would be saved.
-  InkItem? _current() {
-    if (_points.isEmpty) return null;
-    final tool = _active;
-    final layer = AnnotationSession.activeLayerId;
-    final pen = _s.pen;
-    switch (tool) {
-      case AnnotationTool.pencil || AnnotationTool.highlighter:
-        final marker = tool == AnnotationTool.highlighter;
-        final p = marker ? _s.marker : pen;
-        // The ruler draws a straight line from where the stroke began.
-        final straight = _s.ruler && _points.length > 1;
-        final pts = straight ? [_points.first, _points.last] : [..._points];
-        return InkItem(
-          kind: marker ? InkKind.highlighter : InkKind.pen,
-          layer: layer,
-          color: p.color,
-          width: p.width,
-          opacity: p.opacity,
-          points: pts,
-          pressures: _stylus && !straight ? [..._pressures] : const [],
-        );
-      case AnnotationTool.shapes:
-        if (_points.length < 2) return null;
-        return InkItem(
-          kind: InkKind.pen,
-          layer: layer,
-          color: pen.color,
-          width: pen.width,
-          opacity: pen.opacity,
-          points: shapePoints(_s.shape, _points.first, _points.last),
-        );
-      default:
-        return null;
-    }
   }
 
   void _erase(Offset at) {

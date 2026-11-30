@@ -127,11 +127,13 @@ class Restrictions extends ChangeNotifier {
   }
 }
 
-/// Stylus and finger behaviour while marking up (tilt isn't used yet).
+/// Stylus and finger behaviour while marking up.
 class StylusPrefs extends ChangeNotifier {
   static final shared = StylusPrefs();
 
   bool pressure = true;
+
+  /// Tilting the stylus over makes pen strokes wider and lighter.
   bool tilt = false;
   bool startOnTouch = true;
   bool returnOnLift = true;
