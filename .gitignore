@@ -68,3 +68,6 @@ app.*.map.json
 
 # FVM (project SDK link; the pinned version lives in .fvmrc)
 .fvm/
+
+# Agent worktrees
+.claude/worktrees/
