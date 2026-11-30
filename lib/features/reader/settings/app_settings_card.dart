@@ -17,9 +17,10 @@ import 'settings_rows.dart';
 import 'settings_split_view.dart';
 
 /// App settings (Settings in the Tools menu): a sidebar of categories
-/// (General, Page turning, Display, Annotation, Profiles, More) beside the
-/// chosen one's rows. Some rows open a page in place of the rows (Gestures,
-/// Page turners and shortcuts, Face gestures, Language, Stylus, a profile,
+/// (General, Page turning, Display, Annotation, Setting presets, More)
+/// beside the chosen one's rows. Some rows open a page in place of the rows
+/// (Gestures, Page turners and shortcuts, Face gestures, Language, Stylus, a
+/// preset,
 /// Restrictions). Mostly UI only: switches and pickers change on screen,
 /// but nothing is saved. Gestures, key bindings and the Display section's
 /// control switches apply to the reader ([ReaderPrefs.shared]).
@@ -143,7 +144,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
   List<SettingsSection> _sections() {
     const turners = PageTurnersPage();
     return [
-      (
+      SettingsSection(
         icon: TablerIcons.adjustments,
         title: 'General',
         rows: [
@@ -159,7 +160,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           _row(TablerIcons.plug_connected, 'MIDI'),
         ],
       ),
-      (
+      SettingsSection(
         icon: TablerIcons.arrows_left_right,
         title: 'Page turning',
         rows: [
@@ -185,7 +186,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           _choice(TablerIcons.columns_2, 'Page advance'),
         ],
       ),
-      (
+      SettingsSection(
         icon: TablerIcons.palette,
         title: 'Display',
         rows: [
@@ -211,7 +212,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           _row(TablerIcons.palette, 'Theme'),
         ],
       ),
-      (
+      SettingsSection(
         icon: TablerIcons.brush,
         title: 'Annotation',
         rows: [
@@ -221,15 +222,18 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           _choice(TablerIcons.signature, 'Variable width'),
         ],
       ),
-      (
-        icon: TablerIcons.user_circle,
-        title: 'Profiles',
+      SettingsSection(
+        icon: TablerIcons.stack_2,
+        title: 'Setting presets',
+        note:
+            'Save your current settings under a name, then switch back to '
+            'them in one tap.',
         rows: [
           for (final p in Profiles.shared.items)
             _row(
               Profiles.shared.active == p
                   ? TablerIcons.circle_check
-                  : TablerIcons.user_circle,
+                  : TablerIcons.stack_2,
               p.name,
               value: Profiles.shared.active == p ? 'Active' : null,
               page: ProfilePage(profile: p, onDone: _closePage),
@@ -241,7 +245,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
           ),
         ],
       ),
-      (
+      SettingsSection(
         icon: TablerIcons.dots,
         title: 'More',
         rows: [

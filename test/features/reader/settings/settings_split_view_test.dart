@@ -5,8 +5,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 final _sections = <SettingsSection>[
-  (icon: TablerIcons.adjustments, title: 'General', rows: [const Text('Lock')]),
-  (icon: TablerIcons.brush, title: 'Annotation', rows: [const Text('Stylus')]),
+  const SettingsSection(
+    icon: TablerIcons.adjustments,
+    title: 'General',
+    rows: [Text('Lock')],
+  ),
+  const SettingsSection(
+    icon: TablerIcons.brush,
+    title: 'Annotation',
+    rows: [Text('Stylus')],
+  ),
 ];
 
 Future<void> _pump(WidgetTester tester, double width) => tester.pumpWidget(

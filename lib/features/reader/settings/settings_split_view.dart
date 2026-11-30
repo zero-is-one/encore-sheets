@@ -6,8 +6,21 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'settings_rows.dart';
 
-/// One settings category: its sidebar icon and name, and its rows.
-typedef SettingsSection = ({IconData icon, String title, List<Widget> rows});
+/// One settings category: its sidebar icon and name, its rows, and an
+/// optional [note] shown under its title.
+class SettingsSection {
+  const SettingsSection({
+    required this.icon,
+    required this.title,
+    required this.rows,
+    this.note,
+  });
+
+  final IconData icon;
+  final String title;
+  final List<Widget> rows;
+  final String? note;
+}
 
 /// A settings page opened from a row (e.g. Page turning › Gestures).
 typedef SettingsPage = ({String title, Widget body});
@@ -63,7 +76,11 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
     final section = sections[_selected];
     final page = widget.page;
     final detail = page == null
-        ? SettingsGroup(title: section.title.toUpperCase(), rows: section.rows)
+        ? SettingsGroup(
+            title: section.title.toUpperCase(),
+            note: section.note,
+            rows: section.rows,
+          )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

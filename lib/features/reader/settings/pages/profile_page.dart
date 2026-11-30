@@ -7,7 +7,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../app_prefs.dart';
 import 'settings_controls.dart';
 
-/// Settings › Profiles › a profile (or "Save current settings as…" when
+/// Settings › Setting presets › a preset (or "Save current settings as…" when
 /// [profile] is null): its name, what it sets, Apply and Delete. Saving
 /// a new one captures the current reader, page-turning and drawing
 /// settings. [onDone] returns to the list.
@@ -32,7 +32,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   String get _named =>
-      _name.text.trim().isEmpty ? 'My profile' : _name.text.trim();
+      _name.text.trim().isEmpty ? 'My preset' : _name.text.trim();
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +76,7 @@ class _ProfilePageState extends State<ProfilePage> {
         if (p == null)
           AmberButton(
             icon: TablerIcons.device_floppy,
-            label: 'Save profile',
+            label: 'Save preset',
             height: 44,
             radius: 12,
             expand: true,
@@ -110,7 +110,7 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 8),
           SoftButton(
             icon: TablerIcons.trash,
-            label: 'Delete profile',
+            label: 'Delete preset',
             height: 40,
             radius: 12,
             onTap: () {
@@ -123,8 +123,8 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ],
         const SettingsNote(
-          'Applying a profile changes those settings at once. Your current '
-          'settings aren\'t kept unless you save them as a profile first.',
+          'Applying a preset changes those settings at once. Your current '
+          'settings aren\'t kept unless you save them as a preset first.',
         ),
       ],
     );

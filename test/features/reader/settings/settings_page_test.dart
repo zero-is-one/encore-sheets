@@ -16,11 +16,11 @@ void main() {
             width: 600,
             child: SingleChildScrollView(
               child: SettingsSplitView(
-                sections: [
-                  (
+                sections: const [
+                  SettingsSection(
                     icon: TablerIcons.brush,
                     title: 'Annotation',
-                    rows: [const Text('Stylus row')],
+                    rows: [Text('Stylus row')],
                   ),
                 ],
                 page: (title: 'Stylus', body: const Text('Pressure')),

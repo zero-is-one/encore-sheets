@@ -26,26 +26,24 @@ void main() {
     p.active = null;
   });
 
-  testWidgets('saving current settings adds an active profile', (tester) async {
+  testWidgets('saving current settings adds an active preset', (tester) async {
     var done = false;
     await _pump(tester, ProfilePage(onDone: () => done = true));
     await tester.enterText(find.byType(TextField), 'Rehearsal');
-    await tester.tap(find.text('Save profile'));
+    await tester.tap(find.text('Save preset'));
     expect(done, isTrue);
     expect(p.items.last.name, 'Rehearsal');
     expect(p.active, p.items.last);
   });
 
-  testWidgets('apply marks a profile active; delete removes it', (
-    tester,
-  ) async {
+  testWidgets('apply marks a preset active; delete removes it', (tester) async {
     final concert = p.items.first;
     await _pump(tester, ProfilePage(profile: concert, onDone: () {}));
     await tester.tap(find.text('Apply Concert'));
     await tester.pump();
     expect(p.active, concert);
     expect(find.text('Applied'), findsOneWidget);
-    await tester.tap(find.text('Delete profile'));
+    await tester.tap(find.text('Delete preset'));
     expect(p.items.contains(concert), isFalse);
     expect(p.active, isNull);
   });

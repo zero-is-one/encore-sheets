@@ -19,10 +19,7 @@ void main() {
           body: Stack(
             children: [
               Positioned.fill(
-                child: AppSettingsCard(
-                  onClose: () {},
-                  onShowGuide: () {},
-                ),
+                child: AppSettingsCard(onClose: () {}, onShowGuide: () {}),
               ),
             ],
           ),

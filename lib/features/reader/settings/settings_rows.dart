@@ -8,10 +8,18 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// A titled group of settings rows in a rounded box, with dividers.
 class SettingsGroup extends StatelessWidget {
-  const SettingsGroup({required this.title, required this.rows, super.key});
+  const SettingsGroup({
+    required this.title,
+    required this.rows,
+    this.note,
+    super.key,
+  });
 
   final String title;
   final List<Widget> rows;
+
+  /// A short line under [title] explaining the group.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +35,17 @@ class SettingsGroup extends StatelessWidget {
               style: EncoreText.label(color: EncoreColors.white(0.45)),
             ),
           ),
+          if (note case final note?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+              child: Text(
+                note,
+                style: EncoreText.sans(
+                  size: 13,
+                  color: EncoreColors.white(0.6),
+                ),
+              ),
+            ),
           Container(
             decoration: BoxDecoration(
               color: EncoreColors.white(0.05),
