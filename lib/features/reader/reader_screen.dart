@@ -236,6 +236,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 setlist: widget.setlist,
                 top: 62 + safe.top,
                 onDismiss: () => setState(() => _pop = null),
+                onOpenSetlists: () => setState(() => _pop = ReaderPop.setlists),
                 onGoTo: _goTo,
                 onAnnotate: _startAnnotating,
                 onDisplay: () => setState(() {

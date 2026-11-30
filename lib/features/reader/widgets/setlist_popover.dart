@@ -13,10 +13,14 @@ class SetlistPopover extends StatelessWidget {
   const SetlistPopover({
     required this.setlist,
     required this.current,
+    required this.onSwitch,
     super.key,
   });
 
   final Setlist setlist;
+
+  /// "Switch setlist…": show all setlists instead.
+  final VoidCallback onSwitch;
 
   /// The score open in the reader.
   final Score current;
@@ -104,7 +108,7 @@ class SetlistPopover extends StatelessWidget {
           SizedBox(
             height: 36,
             child: Tap(
-              onTap: () {},
+              onTap: onSwitch,
               child: Center(
                 child: Text(
                   'Switch setlist…',

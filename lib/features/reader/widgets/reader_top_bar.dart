@@ -8,7 +8,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
-import 'setlist_stepper.dart';
+import 'setlist_badge.dart';
 
 /// Reader toolbar: scores and setlists (each with search and create), then
 /// the title/setlist left-aligned; annotate, bookmarks, audio and tools at
@@ -25,9 +25,9 @@ class ReaderTopBar extends StatelessWidget {
 
   final Score score;
 
-  /// The setlist the score was opened from: shown in the subtitle, with a
-  /// stepper pill after the title. Without one the subtitle shows the page
-  /// count.
+  /// The setlist the score was opened from: the Setlists button becomes an
+  /// amber "2/5" badge for it and the subtitle names it. Without one the
+  /// subtitle shows the page count.
   final Setlist? setlist;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
@@ -65,11 +65,21 @@ class ReaderTopBar extends StatelessWidget {
                       onTap: () => onPop(ReaderPop.scores),
                     ),
                     const SizedBox(width: 4),
-                    _ToolButton(
-                      icon: FontAwesomeIcons.listOl,
-                      active: openPop == ReaderPop.setlists,
-                      onTap: () => onPop(ReaderPop.setlists),
-                    ),
+                    if (setlist case final l?)
+                      SetlistBadge(
+                        setlist: l,
+                        current: score,
+                        active:
+                            openPop == ReaderPop.setlist ||
+                            openPop == ReaderPop.setlists,
+                        onTap: () => onPop(ReaderPop.setlist),
+                      )
+                    else
+                      _ToolButton(
+                        icon: FontAwesomeIcons.listOl,
+                        active: openPop == ReaderPop.setlists,
+                        onTap: () => onPop(ReaderPop.setlists),
+                      ),
                     Container(
                       width: 1,
                       height: 24,
@@ -79,21 +89,7 @@ class ReaderTopBar extends StatelessWidget {
                     Expanded(
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: _title()),
-                            if (setlist case final l?) ...[
-                              const SizedBox(width: 4),
-                              SetlistStepper(
-                                setlist: l,
-                                current: score,
-                                open: openPop == ReaderPop.setlist,
-                                onOpenSetlist: () => onPop(ReaderPop.setlist),
-                              ),
-                            ],
-                          ],
-                        ),
+                        child: _title(),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -133,16 +129,16 @@ class ReaderTopBar extends StatelessWidget {
     );
   }
 
-  /// Title over "composer · setlist" (or "composer · N pages"). In a
-  /// setlist it opens the setlist popover, like the stepper's middle;
-  /// otherwise the score info popover.
+  /// Title over "composer · setlist" (or "composer · N pages"); it always
+  /// opens the score info popover.
   Widget _title() {
     final l = setlist;
-    final pop = l == null ? ReaderPop.info : ReaderPop.setlist;
     return Tap(
-      onTap: () => onPop(pop),
+      onTap: () => onPop(ReaderPop.info),
       radius: 8,
-      color: openPop == pop ? EncoreColors.white(0.06) : Colors.transparent,
+      color: openPop == ReaderPop.info
+          ? EncoreColors.white(0.06)
+          : Colors.transparent,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Column(

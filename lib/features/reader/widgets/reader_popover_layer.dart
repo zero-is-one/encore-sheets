@@ -18,6 +18,7 @@ List<Widget> readerPopoverLayer({
   required Setlist? setlist,
   required double top,
   required VoidCallback onDismiss,
+  required VoidCallback onOpenSetlists,
   required ValueChanged<int> onGoTo,
   required VoidCallback onAnnotate,
   required VoidCallback onDisplay,
@@ -30,22 +31,26 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: ScoresPopover(current: score, top: top, onDismiss: onDismiss),
     ),
-    // Under the second 40px button (4px gap, starting at 12).
+    // Setlists, and the open setlist, open under the second toolbar button
+    // (the Setlists button or setlist badge: 12 + 40 + 4).
     ReaderPop.setlists => Positioned(
       left: 56,
       right: 0,
       top: top,
       child: SetlistsPopover(setlist: setlist, top: top, onDismiss: onDismiss),
     ),
-    // Setlist and info open under the left-aligned title: two 40px buttons
-    // (4px gap) from 12, then the 17px divider.
     ReaderPop.setlist => Positioned(
-      left: 113,
+      left: 56,
       top: top,
       child: setlist == null
           ? const SizedBox.shrink()
-          : SetlistPopover(setlist: setlist, current: score),
+          : SetlistPopover(
+              setlist: setlist,
+              current: score,
+              onSwitch: onOpenSetlists,
+            ),
     ),
+    // Under the left-aligned title (after the 17px divider).
     ReaderPop.info => Positioned(
       left: 113,
       top: top,
