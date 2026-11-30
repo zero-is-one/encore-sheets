@@ -87,10 +87,25 @@ extension _System on _ReaderScreenState {
     if (target != _page) _goTo(target.clamp(0, _score.pages - 1));
   }
 
-  /// Leading a session: tells the followers where this reader is.
-  void _publishPage() => Ensemble.shared.publish((
-    title: _score.title,
-    scoreId: _score.id,
-    page: _page,
-  ));
+  /// Leading a session: tells the followers where this reader is. With a
+  /// second screen connected, it follows too (Tools › Present).
+  void _publishPage() {
+    Ensemble.shared.publish((
+      title: _score.title,
+      scoreId: _score.id,
+      page: _page,
+    ));
+    if (Presenter.shared.screens.isNotEmpty) {
+      final path = Library.pathOf(_score);
+      Presenter.shared.show(
+        PresentPage(
+          page: _page,
+          path: path,
+          asset: path == null ? Library.assetOf(_score) : null,
+          twoUp: _twoUp,
+          paper: _opts.paper,
+        ),
+      );
+    }
+  }
 }

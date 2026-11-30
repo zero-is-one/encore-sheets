@@ -19,6 +19,7 @@ import '../logbook/practice_log.dart';
 import '../midi/midi_hub.dart';
 import '../pages/page_editor_screen.dart';
 import '../present/present_card.dart';
+import '../present/present_page.dart';
 import '../present/presenter.dart';
 import '../setlists/setlist_editor_screen.dart';
 import '../share/share_card.dart';
