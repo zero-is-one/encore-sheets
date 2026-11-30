@@ -26,6 +26,7 @@ class ScoresHeader extends StatelessWidget {
     this.chip = 'All',
     this.onChip,
     this.layouts = const [ScoreLayout.grid, ScoreLayout.list],
+    this.layoutBesideTitle = false,
     this.action,
     this.toolbar,
     super.key,
@@ -44,6 +45,9 @@ class ScoresHeader extends StatelessWidget {
 
   /// Layouts offered by the toggle, in order.
   final List<ScoreLayout> layouts;
+
+  /// Put the layout toggle right after the title instead of at the right.
+  final bool layoutBesideTitle;
 
   /// Button at the right end of the heading row (e.g. Import).
   final Widget? action;
@@ -65,21 +69,14 @@ class ScoresHeader extends StatelessWidget {
             spacing: 12,
             runSpacing: 12,
             children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: title, style: EncoreText.serif(size: 22)),
-                    TextSpan(
-                      text: '  $count',
-                      style: EncoreText.sans(
-                        size: 14,
-                        weight: FontWeight.w500,
-                        color: EncoreColors.white(0.35),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if (layoutBesideTitle)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 14,
+                  children: [_title(), _toggle()],
+                )
+              else
+                _title(),
               if (editing)
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -106,11 +103,7 @@ class ScoresHeader extends StatelessWidget {
                   children: [
                     if (onSort != null && !sortInChips)
                       SortMenu(sort: sort, onSort: onSort),
-                    LayoutToggle(
-                      layout: layout,
-                      layouts: layouts,
-                      onLayout: onLayout,
-                    ),
+                    if (!layoutBesideTitle) _toggle(),
                     ?action,
                   ],
                 ),
@@ -151,6 +144,25 @@ class ScoresHeader extends StatelessWidget {
       ],
     );
   }
+
+  Widget _title() => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: title, style: EncoreText.serif(size: 22)),
+        TextSpan(
+          text: '  $count',
+          style: EncoreText.sans(
+            size: 14,
+            weight: FontWeight.w500,
+            color: EncoreColors.white(0.35),
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _toggle() =>
+      LayoutToggle(layout: layout, layouts: layouts, onLayout: onLayout);
 
   Widget _chip(String c, ValueChanged<String> onChip) {
     final on = c == chip;

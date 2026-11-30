@@ -83,6 +83,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         onLayout: (l) => setState(() => _layout = l),
         onChip: (c) => setState(() => _chip = c),
         layouts: const [ScoreLayout.list, ScoreLayout.compact],
+        layoutBesideTitle: true,
         action: PopoverCreateButton(
           label: 'Import',
           onTap: (r) => setState(() => _menu = (anchor: r, scoreId: null)),

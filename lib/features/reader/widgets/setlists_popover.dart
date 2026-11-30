@@ -68,6 +68,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
         layouts: const [ScoreLayout.list, ScoreLayout.compact],
+        layoutBesideTitle: true,
         // Creating setlists isn't built yet (the library's "New setlist"
         // card is a placeholder too).
         action: PopoverCreateButton(label: 'New setlist', onTap: (_) {}),
