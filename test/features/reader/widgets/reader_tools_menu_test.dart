@@ -41,39 +41,35 @@ void main() {
     expect(annotated, isTrue);
   });
 
-  testWidgets('More tools folds open and closed', (tester) async {
+  testWidgets('every tool is listed under its group', (tester) async {
     await _pump(tester);
-    expect(find.text('Crop'), findsOneWidget);
+    for (final label in ['This score', 'Practice', 'Library']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    for (final tool in ['Crop', 'Cue', 'Logbook', 'Backup']) {
+      expect(find.text(tool), findsOneWidget);
+    }
     expect(find.text('Piano'), findsNothing);
-    await tester.tap(find.text('More tools'));
-    await tester.pump();
-    expect(find.text('Piano'), findsOneWidget);
-    await tester.tap(find.text('Fewer tools'));
-    await tester.pump();
-    expect(find.text('Piano'), findsNothing);
+    expect(find.text('Record'), findsNothing);
+    expect(find.text('More tools'), findsNothing);
   });
 
-  testWidgets('search filters every tool, folded ones included', (
-    tester,
-  ) async {
+  testWidgets('search filters every tool into one flat list', (tester) async {
     await _pump(tester);
-    await tester.enterText(find.byType(TextField), 'pi');
+    await tester.enterText(find.byType(TextField), 'cu');
     await tester.pump();
-    expect(find.text('Piano'), findsOneWidget);
+    expect(find.text('Cue'), findsOneWidget);
     expect(find.text('Crop'), findsNothing);
-    expect(find.text('More tools'), findsNothing);
+    expect(find.text('Practice'), findsNothing);
 
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pump();
     expect(find.text('No tools match "zzz"'), findsOneWidget);
   });
 
-  testWidgets('Logbook opens from More tools', (tester) async {
+  testWidgets('Logbook opens from the Practice group', (tester) async {
     var opened = false;
     await _pump(tester, onLogbook: () => opened = true);
-    await tester.tap(find.text('More tools'));
-    await tester.pump();
-    expect(find.text('Dashboard'), findsNothing);
     await tester.tap(find.text('Logbook'));
     expect(opened, isTrue);
   });

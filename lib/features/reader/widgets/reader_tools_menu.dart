@@ -13,8 +13,8 @@ typedef _Tool = (IconData icon, String label, VoidCallback? onTap);
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. A search
 /// field filters every tool. Without a search, Annotate and Display sit as
-/// large cards at the top, the other tools for this score are listed below,
-/// and app-wide tools fold under "More tools". Sync status, Settings and
+/// large cards at the top, and every other tool is listed below under a
+/// labelled group (This score, Practice, Library). Sync status, Settings and
 /// Support are pinned at the bottom (adding scores lives in the Scores
 /// popover's Import menu). It slides in from the right edge.
 class ReaderToolsMenu extends StatefulWidget {
@@ -43,7 +43,6 @@ class ReaderToolsMenu extends StatefulWidget {
 
 class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   String _query = '';
-  bool _moreOpen = false;
 
   static const List<_Tool> _scoreTools = [
     (TablerIcons.link, 'Links', null),
@@ -53,12 +52,20 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     (TablerIcons.share, 'Share', null),
   ];
 
-  List<_Tool> get _moreTools => [
-    (TablerIcons.piano, 'Piano', null),
-    (TablerIcons.microphone, 'Record', null),
+  List<_Tool> get _practiceTools => [
     (TablerIcons.player_play, 'Cue', null),
     (TablerIcons.notebook, 'Logbook', widget.onLogbook),
+  ];
+
+  static const List<_Tool> _libraryTools = [
     (TablerIcons.history, 'Backup', null),
+  ];
+
+  /// The labelled groups listed below the hero cards.
+  List<(String, List<_Tool>)> get _groups => [
+    ('This score', _scoreTools),
+    ('Practice', _practiceTools),
+    ('Library', _libraryTools),
   ];
 
   List<_Tool> get _heroTools => [
@@ -112,7 +119,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     );
   }
 
-  /// Hero cards, this score's other tools, then the folding More section.
+  /// Hero cards, then each group of tools under its label.
   List<Widget> _browse() => [
     Row(
       children: [
@@ -124,16 +131,11 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         ],
       ],
     ),
-    const SizedBox(height: 12),
-    ..._scoreTools.map(_row),
-    const SizedBox(height: 8),
-    SidebarNavItem(
-      icon: _moreOpen ? TablerIcons.chevron_up : TablerIcons.chevron_down,
-      label: _moreOpen ? 'Fewer tools' : 'More tools',
-      count: _moreOpen ? '' : '${_moreTools.length}',
-      onTap: () => setState(() => _moreOpen = !_moreOpen),
-    ),
-    if (_moreOpen) ..._moreTools.map(_row),
+    for (final (label, tools) in _groups) ...[
+      const SizedBox(height: 20),
+      SidebarSectionLabel(label),
+      ...tools.map(_row),
+    ],
   ];
 
   /// Every tool whose name contains the search, in one flat list.
@@ -141,8 +143,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     final q = _query.toLowerCase();
     final matches = [
       ..._heroTools,
-      ..._scoreTools,
-      ..._moreTools,
+      for (final (_, tools) in _groups) ...tools,
     ].where((t) => t.$2.toLowerCase().contains(q)).toList();
     if (matches.isEmpty) {
       return [
