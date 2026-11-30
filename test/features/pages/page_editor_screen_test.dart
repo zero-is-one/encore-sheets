@@ -1,0 +1,103 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/pages/page_editor_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _pump(
+  WidgetTester tester, {
+  Size size = const Size(1200, 900),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: PageEditorScreen(
+        score: sampleScores.first,
+        pageCount: 4,
+        thumbBuilder: (context, page) =>
+            Center(child: Text('pdf $page', key: ValueKey('pdf-$page'))),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  testWidgets('shows every page with its position', (tester) async {
+    await _pump(tester);
+    expect(find.text('Rearrange pages'), findsOneWidget);
+    for (var p = 1; p <= 4; p++) {
+      expect(find.byKey(ValueKey('pdf-$p')), findsOneWidget);
+    }
+    expect(find.textContaining('selected'), findsNothing);
+  });
+
+  testWidgets('selecting shows the action bar; delete removes', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byKey(const ValueKey('pdf-2')));
+    await tester.tap(find.byKey(const ValueKey('pdf-3')));
+    await tester.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pdf-2')), findsNothing);
+    expect(find.byKey(const ValueKey('pdf-3')), findsNothing);
+    expect(find.textContaining('selected'), findsNothing);
+  });
+
+  testWidgets('extract shows a toast and clears the selection', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byKey(const ValueKey('pdf-2')));
+    await tester.tap(find.byKey(const ValueKey('pdf-3')));
+    await tester.pump();
+    await tester.tap(find.text('Extract to new score'));
+    await tester.pump();
+    expect(
+      find.text("Extracted 2 pages to 'Minuet in G Major (pages 2–3)'"),
+      findsOneWidget,
+    );
+    expect(find.text('2 selected'), findsNothing);
+  });
+
+  testWidgets('insert from another score adds labelled pages', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.text('Insert pages').first);
+    await tester.pump();
+    await tester.tap(find.text('From another score…'));
+    await tester.pump();
+    await tester.tap(find.text('Für Elise'));
+    await tester.pumpAndSettle();
+    expect(find.text('Für Elise p.1'), findsOneWidget);
+  });
+
+  testWidgets('long-press drag moves a page before another', (tester) async {
+    await _pump(tester);
+    final first = tester.getRect(find.byKey(const ValueKey('pdf-1')));
+    final g = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('pdf-4'))),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await g.moveTo(first.centerLeft + const Offset(4, 0));
+    await tester.pump();
+    await g.moveTo(first.centerLeft + const Offset(2, 0));
+    await tester.pump();
+    await g.up();
+    await tester.pumpAndSettle();
+    final x = [
+      for (var p = 1; p <= 4; p++)
+        tester.getCenter(find.byKey(ValueKey('pdf-$p'))).dx,
+    ];
+    expect(x[3] < x[0], isTrue, reason: 'page 4 now comes first');
+  });
+
+  testWidgets('narrow portrait window still lays out', (tester) async {
+    await _pump(tester, size: const Size(420, 900));
+    expect(find.byKey(const ValueKey('pdf-1')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

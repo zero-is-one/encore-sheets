@@ -1,0 +1,130 @@
+import 'package:encore_sheets/features/import/scan/scan_models.dart';
+import 'package:encore_sheets/features/import/scan/scan_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _shutter = ValueKey('scan-shutter');
+
+Future<void> _pump(
+  WidgetTester tester, {
+  Size size = const Size(1200, 900),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => Center(
+            child: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ScanScreen(
+                    sourcePages: 2,
+                    pageBuilder: (context, n) => Text('src $n'),
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _capture(WidgetTester tester, int times) async {
+  for (var i = 0; i < times; i++) {
+    await tester.tap(find.byKey(_shutter));
+    await tester.pumpAndSettle();
+  }
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  group('ScanSession', () {
+    test('captures cycle through the source pages', () {
+      final s = ScanSession(sourcePages: 2, now: DateTime(2026, 11, 30))
+        ..capture()
+        ..capture()
+        ..capture();
+      expect([for (final p in s.pages) p.sourcePage], [1, 2, 1]);
+      expect(s.selectedIndex, 2);
+      expect(s.name, 'Scan 30 Nov');
+    });
+
+    test('remove keeps a valid selection', () {
+      final s = ScanSession(sourcePages: 2)
+        ..capture()
+        ..capture()
+        ..capture()
+        ..remove(3);
+      expect(s.count, 2);
+      expect(s.selectedIndex, 1);
+      s
+        ..remove(1)
+        ..remove(2);
+      expect(s.count, 0);
+      expect(s.selected, isNull);
+    });
+
+    test('move keeps the reviewed page selected', () {
+      final s = ScanSession(sourcePages: 4)
+        ..capture()
+        ..capture()
+        ..capture()
+        ..select(0)
+        ..move(1, 2);
+      expect([for (final p in s.pages) p.id], [2, 3, 1]);
+      expect(s.selected!.id, 1);
+    });
+  });
+
+  testWidgets('shutter counts captures and Done opens the review', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.text('Done (0)'), findsOneWidget);
+    await _capture(tester, 3);
+    expect(find.text('Done (3)'), findsOneWidget);
+
+    await tester.tap(find.text('Done (3)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review scan'), findsOneWidget);
+    expect(find.text('Page 3 of 3'), findsOneWidget);
+  });
+
+  testWidgets('× removes a page; Save PDF toasts and closes', (tester) async {
+    await _pump(tester);
+    await _capture(tester, 3);
+    await tester.tap(find.text('Done (3)'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('scan-remove-2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('scan-remove-2')), findsNothing);
+    expect(find.textContaining('of 2'), findsOneWidget);
+
+    await tester.tap(find.text('Save PDF'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review scan'), findsNothing);
+    expect(find.textContaining('· 2 pages'), findsOneWidget);
+  });
+
+  testWidgets('Add page returns to the camera', (tester) async {
+    await _pump(tester, size: const Size(500, 900));
+    await _capture(tester, 1);
+    await tester.tap(find.text('Done (1)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add page'));
+    await tester.pumpAndSettle();
+    expect(find.text('Done (1)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

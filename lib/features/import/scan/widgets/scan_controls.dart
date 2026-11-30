@@ -1,0 +1,150 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/encore_switch.dart';
+import '../../../../core/widgets/encore_widgets.dart';
+import '../scan_models.dart';
+
+/// Review settings: name, rotate, contrast, black and white, then
+/// "Add page" and "Save PDF". A side panel when the window is wide, a
+/// block under the page otherwise.
+class ScanControls extends StatelessWidget {
+  const ScanControls({
+    required this.session,
+    required this.name,
+    required this.onAddPage,
+    required this.onSave,
+    this.compact = false,
+    super.key,
+  });
+
+  final ScanSession session;
+  final TextEditingController name;
+  final VoidCallback onAddPage;
+  final VoidCallback onSave;
+
+  /// Narrow layout: rotate and B&W share a row, buttons side by side.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final rotate = SoftButton(
+      icon: TablerIcons.rotate_clockwise,
+      label: 'Rotate',
+      onTap: session.rotateSelected,
+      height: 40,
+      radius: 12,
+      fontSize: 12.5,
+      horizontal: 12,
+    );
+    final bw = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Black & white', style: _body),
+        const SizedBox(width: 10),
+        EncoreSwitch(
+          value: session.blackAndWhite,
+          onTap: session.toggleBlackAndWhite,
+        ),
+      ],
+    );
+    final save = AmberButton(
+      icon: TablerIcons.device_floppy,
+      label: 'Save PDF',
+      onTap: session.count == 0 ? null : onSave,
+      height: 44,
+      radius: 14,
+      expand: !compact,
+    );
+    final add = SoftButton(
+      icon: TablerIcons.camera_plus,
+      label: 'Add page',
+      onTap: onAddPage,
+      height: 44,
+      radius: 14,
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        TextField(
+          controller: name,
+          onChanged: session.rename,
+          style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+          cursorColor: EncoreColors.amber,
+          decoration: InputDecoration(
+            isDense: true,
+            labelText: 'Name',
+            labelStyle: EncoreText.sans(
+              size: 12,
+              color: EncoreColors.white(0.5),
+            ),
+            filled: true,
+            fillColor: EncoreColors.white(0.06),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+          ),
+        ),
+        if (compact)
+          Row(children: [rotate, const Spacer(), bw])
+        else ...[
+          Align(alignment: Alignment.centerLeft, child: rotate),
+          bw,
+        ],
+        _contrast(),
+        if (compact)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: 10,
+            children: [add, save],
+          )
+        else ...[
+          const SizedBox(height: 4),
+          add,
+          save,
+        ],
+      ],
+    );
+  }
+
+  TextStyle get _body =>
+      EncoreText.sans(size: 13, weight: FontWeight.w500, color: Colors.white);
+
+  Widget _contrast() => Row(
+    children: [
+      AppIcon(TablerIcons.contrast, size: 15, color: EncoreColors.white(0.7)),
+      const SizedBox(width: 8),
+      Text('Contrast', style: _body),
+      Expanded(
+        child: SliderTheme(
+          data: SliderThemeData(
+            trackHeight: 4,
+            activeTrackColor: EncoreColors.amber,
+            inactiveTrackColor: EncoreColors.white(0.15),
+            thumbColor: Colors.white,
+            overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
+          ),
+          child: Slider(
+            value: session.contrast,
+            min: 0.5,
+            max: 2,
+            onChanged: session.setContrast,
+          ),
+        ),
+      ),
+      SizedBox(
+        width: 40,
+        child: Text(
+          '${(session.contrast * 100).round()}%',
+          textAlign: TextAlign.right,
+          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+        ),
+      ),
+    ],
+  );
+}

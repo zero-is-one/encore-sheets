@@ -1,0 +1,160 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/encore_widgets.dart';
+import '../scan_models.dart';
+import 'corner_editor.dart';
+import 'scan_controls.dart';
+import 'scan_page_strip.dart';
+
+/// Window width from which the controls move into a side panel.
+const _sidePanelWidth = 760.0;
+
+/// Review step: the selected page with its crop handles, the page strip
+/// and the output settings.
+class ReviewView extends StatelessWidget {
+  const ReviewView({
+    required this.session,
+    required this.page,
+    required this.name,
+    required this.onClose,
+    required this.onAddPage,
+    required this.onSave,
+    super.key,
+  });
+
+  final ScanSession session;
+  final ScanPageBuilder page;
+  final TextEditingController name;
+  final VoidCallback onClose;
+  final VoidCallback onAddPage;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final wide = c.maxWidth >= _sidePanelWidth;
+        final editor = Padding(
+          padding: const EdgeInsets.all(28),
+          child: session.count == 0
+              ? Center(
+                  child: Text(
+                    'No pages yet. Add one with the camera.',
+                    style: EncoreText.sans(
+                      size: 13,
+                      color: EncoreColors.white(0.5),
+                    ),
+                  ),
+                )
+              : CornerEditor(session: session, page: page),
+        );
+        final strip = DecoratedBox(
+          decoration: BoxDecoration(
+            color: EncoreColors.ink,
+            border: Border(top: BorderSide(color: EncoreColors.white(0.06))),
+          ),
+          child: ScanPageStrip(session: session, page: page, onAdd: onAddPage),
+        );
+        ScanControls controls({required bool compact}) => ScanControls(
+          session: session,
+          name: name,
+          onAddPage: onAddPage,
+          onSave: onSave,
+          compact: compact,
+        );
+        return Column(
+          children: [
+            _header(),
+            Expanded(
+              child: wide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Expanded(child: editor),
+                              strip,
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: 320,
+                          decoration: BoxDecoration(
+                            color: EncoreColors.ink,
+                            border: Border(
+                              left: BorderSide(color: EncoreColors.white(0.06)),
+                            ),
+                          ),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(20),
+                            child: controls(compact: false),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        Expanded(child: editor),
+                        strip,
+                        Container(
+                          color: EncoreColors.ink,
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                          child: controls(compact: true),
+                        ),
+                      ],
+                    ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _header() => Container(
+    height: 64,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    decoration: BoxDecoration(
+      color: EncoreColors.ink,
+      border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+    ),
+    child: Row(
+      children: [
+        SizedBox.square(
+          dimension: 44,
+          child: Tap(
+            onTap: onClose,
+            radius: 8,
+            child: Center(
+              child: AppIcon(
+                TablerIcons.x,
+                size: 16,
+                color: EncoreColors.white(0.7),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        const AppIcon(TablerIcons.scan, size: 18, color: EncoreColors.amber),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            'Review scan',
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.serif(size: 20),
+          ),
+        ),
+        Text(
+          session.count == 0
+              ? 'No pages'
+              : 'Page ${session.selectedIndex + 1} of ${session.count}',
+          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+        ),
+        const SizedBox(width: 12),
+      ],
+    ),
+  );
+}

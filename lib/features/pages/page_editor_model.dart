@@ -1,0 +1,154 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Draws page [pageNumber] (1-based) of the score's PDF. Injected by tests
+/// so they can skip PDF rendering.
+typedef PageThumbBuilder = Widget Function(
+  BuildContext context,
+  int pageNumber,
+);
+
+/// One page in the editor: which source page it shows, how it's rotated,
+/// and, for inserted pages, where it came from.
+@immutable
+class PageEntry {
+  const PageEntry({
+    required this.id,
+    required this.sourcePage,
+    this.quarterTurns = 0,
+    this.sourceLabel,
+  });
+
+  /// Stable identity while pages move around.
+  final int id;
+
+  /// 1-based page number in the source.
+  final int sourcePage;
+
+  /// Clockwise quarter turns, 0–3.
+  final int quarterTurns;
+
+  /// Source name for pages inserted from elsewhere ("Für Elise"); null for
+  /// this score's own pages.
+  final String? sourceLabel;
+
+  /// Placeholder text for inserted pages ("Für Elise p.1").
+  String? get placeholder =>
+      sourceLabel == null ? null : '$sourceLabel p.$sourcePage';
+
+  PageEntry copyWith({int? id, int? quarterTurns}) => PageEntry(
+    id: id ?? this.id,
+    sourcePage: sourcePage,
+    quarterTurns: quarterTurns ?? this.quarterTurns,
+    sourceLabel: sourceLabel,
+  );
+}
+
+/// The page list being rearranged, plus the selection. Prototype only:
+/// nothing is written back to the score.
+class PageEditorModel extends ChangeNotifier {
+  PageEditorModel({required int pageCount, required this.scoreTitle})
+    : _pages = [
+        for (var i = 1; i <= pageCount; i++) PageEntry(id: i, sourcePage: i),
+      ],
+      _nextId = pageCount + 1;
+
+  final String scoreTitle;
+  final List<PageEntry> _pages;
+  final Set<int> _selected = {};
+  int _nextId;
+
+  List<PageEntry> get pages => List.unmodifiable(_pages);
+  Set<int> get selected => Set.unmodifiable(_selected);
+  int get selectedCount => _selected.length;
+  bool isSelected(int id) => _selected.contains(id);
+
+  void toggle(int id) {
+    if (!_selected.remove(id)) _selected.add(id);
+    notifyListeners();
+  }
+
+  void clearSelection() {
+    _selected.clear();
+    notifyListeners();
+  }
+
+  /// Rotates the selected pages by [delta] quarter turns (−1 left, 1 right).
+  void rotateSelected(int delta) {
+    for (final (i, p) in _pages.indexed) {
+      if (_selected.contains(p.id)) {
+        _pages[i] = p.copyWith(quarterTurns: (p.quarterTurns + delta) % 4);
+      }
+    }
+    notifyListeners();
+  }
+
+  /// Puts a copy right after each selected page; the copies stay unselected.
+  void duplicateSelected() {
+    for (var i = _pages.length - 1; i >= 0; i--) {
+      final p = _pages[i];
+      if (_selected.contains(p.id)) {
+        _pages.insert(i + 1, p.copyWith(id: _nextId++));
+      }
+    }
+    notifyListeners();
+  }
+
+  void deleteSelected() {
+    _pages.removeWhere((p) => _selected.contains(p.id));
+    _selected.clear();
+    notifyListeners();
+  }
+
+  /// 1-based positions of the selected pages, in order.
+  List<int> get selectedPositions => [
+    for (final (i, p) in _pages.indexed)
+      if (_selected.contains(p.id)) i + 1,
+  ];
+
+  /// Name the selection would get as its own score:
+  /// "Minuet in G Major (pages 2–3)".
+  String get extractName {
+    final pos = selectedPositions;
+    if (pos.isEmpty) return scoreTitle;
+    if (pos.length == 1) return '$scoreTitle (page ${pos.first})';
+    final contiguous = pos.last - pos.first == pos.length - 1;
+    final range = contiguous ? '${pos.first}–${pos.last}' : pos.join(', ');
+    return '$scoreTitle (pages $range)';
+  }
+
+  /// Toast text for "Extract to new score" (UI only: no score is created).
+  String extractSelected() {
+    final n = selectedCount;
+    final message =
+        "Extracted $n ${n == 1 ? 'page' : 'pages'} to '$extractName'";
+    _selected.clear();
+    notifyListeners();
+    return message;
+  }
+
+  /// Moves page [id] so it sits before the page now at [insertAt] (0..length).
+  void move(int id, int insertAt) {
+    final from = _pages.indexWhere((p) => p.id == id);
+    if (from < 0) return;
+    var to = insertAt.clamp(0, _pages.length);
+    if (from < to) to--;
+    if (from == to) return;
+    _pages.insert(to, _pages.removeAt(from));
+    notifyListeners();
+  }
+
+  /// Inserts [count] placeholder pages from [sourceLabel], after the last
+  /// selected page or at the end. Returns how many were added.
+  int insertFrom(String sourceLabel, int count) {
+    final positions = selectedPositions;
+    var at = positions.isEmpty ? _pages.length : positions.last;
+    for (var p = 1; p <= count; p++) {
+      _pages.insert(
+        at++,
+        PageEntry(id: _nextId++, sourcePage: p, sourceLabel: sourceLabel),
+      );
+    }
+    notifyListeners();
+    return count;
+  }
+}
