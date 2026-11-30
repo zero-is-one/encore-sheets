@@ -1,0 +1,55 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<List<ReaderPop>> _pump(WidgetTester tester, double width) async {
+  tester.view.physicalSize = Size(width, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final opened = <ReaderPop>[];
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: ReaderTopBar(
+            score: sampleScores.first,
+            setlist: null,
+            openPop: null,
+            onPop: opened.add,
+            onAnnotate: () {},
+          ),
+        ),
+      ),
+    ),
+  );
+  return opened;
+}
+
+void main() {
+  setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  testWidgets('names Scores and Setlists on a tablet-wide bar', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, 1200);
+
+    await tester.tap(find.text('Scores'));
+    await tester.tap(find.text('Setlists'));
+    expect(opened, [ReaderPop.scores, ReaderPop.setlists]);
+    // Icon-only actions are named by tooltips.
+    expect(find.byTooltip('Practice tools'), findsOneWidget);
+    expect(find.byTooltip('Annotate'), findsOneWidget);
+  });
+
+  testWidgets('drops to icons with tooltips on a narrow bar', (tester) async {
+    await _pump(tester, 640);
+
+    expect(find.text('Scores'), findsNothing);
+    expect(find.byTooltip('Scores'), findsOneWidget);
+    expect(find.byTooltip('Setlists'), findsOneWidget);
+  });
+}

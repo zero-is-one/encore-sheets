@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 import 'reader_title_block.dart';
@@ -60,21 +61,33 @@ class ReaderTopBar extends StatelessWidget {
                     // a portrait tablet and in narrow desktop windows.
                     Expanded(
                       flex: 2,
-                      child: Row(
-                        spacing: 4,
-                        children: [
-                          _ToolButton(
-                            icon: TablerIcons.music,
-                            size: 15,
-                            active: openPop == ReaderPop.scores,
-                            onTap: () => onPop(ReaderPop.scores),
-                          ),
-                          _ToolButton(
-                            icon: TablerIcons.playlist,
-                            active: openPop == ReaderPop.setlists,
-                            onTap: () => onPop(ReaderPop.setlists),
-                          ),
-                        ],
+                      // Scores and Setlists are places, so they get names;
+                      // on narrow windows they drop back to icons.
+                      child: LayoutBuilder(
+                        builder: (context, box) {
+                          final labels =
+                              box.maxWidth >= _labeledWidth(context);
+                          return Row(
+                            spacing: labels ? 8 : 4,
+                            children: [
+                              _ToolButton(
+                                icon: TablerIcons.music,
+                                size: 15,
+                                tooltip: 'Scores',
+                                label: labels ? 'Scores' : null,
+                                active: openPop == ReaderPop.scores,
+                                onTap: () => onPop(ReaderPop.scores),
+                              ),
+                              _ToolButton(
+                                icon: TablerIcons.playlist,
+                                tooltip: 'Setlists',
+                                label: labels ? 'Setlists' : null,
+                                active: openPop == ReaderPop.setlists,
+                                onTap: () => onPop(ReaderPop.setlists),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ),
                     // Fills its share (so the sides stay at the edges) and
@@ -101,20 +114,24 @@ class ReaderTopBar extends StatelessWidget {
                         children: [
                           _ToolButton(
                             icon: TablerIcons.brush,
+                            tooltip: 'Annotate',
                             onTap: onAnnotate,
                           ),
                           _ToolButton(
                             icon: TablerIcons.bookmark,
+                            tooltip: 'Bookmarks',
                             active: openPop == ReaderPop.bookmarks,
                             onTap: () => onPop(ReaderPop.bookmarks),
                           ),
                           _ToolButton(
                             icon: TablerIcons.metronome,
+                            tooltip: 'Practice tools',
                             active: openPop == ReaderPop.practice,
                             onTap: () => onPop(ReaderPop.practice),
                           ),
                           _ToolButton(
                             icon: TablerIcons.dots,
+                            tooltip: 'More',
                             size: 17,
                             active: openPop == ReaderPop.tools,
                             onTap: () => onPop(ReaderPop.tools),
@@ -133,31 +150,83 @@ class ReaderTopBar extends StatelessWidget {
   }
 }
 
+TextStyle get _labelStyle => EncoreText.sans(
+  size: 13,
+  weight: FontWeight.w500,
+  color: EncoreColors.white(0.9),
+);
+
+/// Width the left side needs to show "Scores" and "Setlists" as words, at
+/// the device's text size.
+double _labeledWidth(BuildContext context) {
+  final scaler = MediaQuery.textScalerOf(context);
+  double pill(String label) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: _labelStyle),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return 12 + 16 + 7 + width + 12;
+  }
+
+  return pill('Scores') + 8 + pill('Setlists');
+}
+
+/// A toolbar button: an icon, or an icon and a [label] on a soft pill.
+/// [tooltip] names it on hover and long-press.
 class _ToolButton extends StatelessWidget {
   const _ToolButton({
     required this.icon,
+    required this.tooltip,
     required this.onTap,
+    this.label,
     this.active = false,
     this.size = 16,
   });
 
   final IconData icon;
+  final String tooltip;
   final VoidCallback onTap;
+  final String? label;
   final bool active;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: 40,
-      child: Tap(
-        onTap: onTap,
-        radius: 8,
-        color: active ? EncoreColors.white(0.1) : Colors.transparent,
-        child: Center(
-          child: AppIcon(icon, size: size, color: EncoreColors.white(0.85)),
-        ),
-      ),
-    );
+    final glyph = AppIcon(icon, size: size, color: EncoreColors.white(0.85));
+    final text = label;
+    final button = text == null
+        ? SizedBox.square(
+            dimension: 40,
+            child: Tap(
+              onTap: onTap,
+              radius: 8,
+              color: active ? EncoreColors.white(0.1) : Colors.transparent,
+              child: Center(child: glyph),
+            ),
+          )
+        : SizedBox(
+            height: 36,
+            child: Tap(
+              onTap: onTap,
+              radius: 8,
+              color: EncoreColors.white(active ? 0.16 : 0.08),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 7,
+                  children: [
+                    glyph,
+                    Text(text, style: _labelStyle),
+                  ],
+                ),
+              ),
+            ),
+          );
+    // A labeled button already says what it is.
+    return text == null ? Tooltip(message: tooltip, child: button) : button;
   }
 }
