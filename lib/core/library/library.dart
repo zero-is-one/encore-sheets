@@ -8,6 +8,7 @@ import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 
 part 'library_setlists.dart';
+part 'library_starter.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
 
@@ -229,7 +230,8 @@ class Library extends ChangeNotifier {
   };
 
   /// Loads the saved library into [shared], or starts a new one holding
-  /// the bundled test score on first run.
+  /// the bundled test score, the starter pieces and a starter setlist on
+  /// first run. A saved library never gets the starter set added.
   static Future<void> load() async {
     final json = AppStorage.read('library');
     if (json != null) {
@@ -238,17 +240,16 @@ class Library extends ChangeNotifier {
       if (json['version'] != 2) shared._changed();
       return;
     }
-    shared = Library._(scores: [await _bundledScore()], setlists: const []);
+    shared = Library._(
+      scores: [await _bundledScore(), ...await _starterScores()],
+      setlists: const [starterSetlist],
+    );
     shared._changed();
   }
 
   /// The bundled test score, copied into the library folder.
   static Future<Score> _bundledScore() async {
-    const file = 'scores/1.pdf';
-    final data = await rootBundle.load(sample.testScoreAsset);
-    final f = AppStorage.file(file);
-    await f.parent.create(recursive: true);
-    await f.writeAsBytes(data.buffer.asUint8List());
+    final file = await _copyAsset(sample.testScoreAsset, 1);
     return sample.sampleScores.first.copyWith(
       file: file,
       favorite: false,

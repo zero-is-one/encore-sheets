@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/library/library.dart' show starterScoresCredit;
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -52,7 +53,8 @@ const _releaseNotes = '''
 • Setlists that save, play in order and share as a list, one PDF or a package.
 • Metronome, tuner, recorder, keyboard and linked recordings with page cues.
 • Logbook of your practice, with goals and PDF reports.
-• Backup, snapshots, WebDAV sync and ensemble page turns.''';
+• Backup, snapshots, WebDAV sync and ensemble page turns.
+• A new library starts with six short pieces and a setlist to try. $starterScoresCredit''';
 
 /// Opens Support row [label].
 Future<void> openSupportRow(
