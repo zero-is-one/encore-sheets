@@ -21,7 +21,7 @@ extension _Sections on _AppSettingsCardState {
           _row(
             TablerIcons.language,
             'Language',
-            value: languageLabel(appLanguage.value),
+            value: languageLabel(context, appLanguage.value),
             page: const LanguagePage(),
           ),
           _row(TablerIcons.search, 'Search', page: const SearchSettingsPage()),

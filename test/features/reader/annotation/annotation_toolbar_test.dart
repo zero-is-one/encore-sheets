@@ -4,12 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 Future<void> _pump(WidgetTester tester, {VoidCallback? onDone}) async {
   tester.view.physicalSize = const Size(1200, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Scaffold(
         body: AnnotationToolbarLayer(page: 3, onDone: onDone ?? () {}),
       ),

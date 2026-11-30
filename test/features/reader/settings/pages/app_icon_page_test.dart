@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/localized_app.dart';
+
 /// Records icon changes instead of asking the platform.
 class _FakeSwitcher extends AppIconSwitcher {
   _FakeSwitcher({this.isSupported = true});
@@ -28,7 +30,7 @@ void main() {
   tearDown(() => AppIconSwitcher.instance = AppIconSwitcher());
 
   Future<void> pump(WidgetTester tester) => tester.pumpWidget(
-    const MaterialApp(
+    const LocalizedApp(
       home: Scaffold(body: SingleChildScrollView(child: AppIconPage())),
     ),
   );

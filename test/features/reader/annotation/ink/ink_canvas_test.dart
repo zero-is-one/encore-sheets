@@ -9,6 +9,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/localized_app.dart';
+
 /// Draws one stroke with [kind], the pointer tilted [tilt] radians.
 Future<InkItem> _draw(
   WidgetTester tester, {
@@ -19,7 +21,7 @@ Future<InkItem> _draw(
   final ink = ScoreInk.of(3);
   final session = AnnotationSession()..tool = tool;
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Center(
         child: SizedBox(
           width: 400,

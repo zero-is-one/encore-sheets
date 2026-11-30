@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/l10n/l10n.dart';
 import 'core/sample_data/sample_library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
@@ -7,6 +8,7 @@ import 'features/ai/ai_host.dart';
 import 'features/library/empty_library_screen.dart';
 import 'features/links/deep_links.dart';
 import 'features/reader/reader_screen.dart';
+import 'features/reader/settings/app_prefs.dart';
 import 'features/reader/settings/general_settings.dart';
 
 class EncoreApp extends StatefulWidget {
@@ -29,6 +31,9 @@ class _EncoreAppState extends State<EncoreApp> {
     onDetach: AppStorage.flush,
   );
 
+  // Picked once: a language switch must not swap the open screen.
+  late final Widget _home = homeScreen();
+
   @override
   void dispose() {
     _lifecycle.dispose();
@@ -40,12 +45,24 @@ class _EncoreAppState extends State<EncoreApp> {
   Widget build(BuildContext context) {
     _lifecycle;
     _links;
+    // Settings › General › Language: switching rebuilds the app in place.
+    return ValueListenableBuilder(
+      valueListenable: appLanguage,
+      builder: (context, language, _) => _app(localeForLanguage(language)),
+    );
+  }
+
+  Widget _app(Locale? locale) {
     return MaterialApp(
       title: 'Encore Sheets',
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigator,
       theme: buildEncoreTheme(),
-      home: homeScreen(),
+      locale: locale,
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: resolveAppLocale,
+      home: _home,
       // Settings › Accessibility › Larger text scales the whole interface.
       // AiHost: the assistant server's lifecycle and proposal notes.
       builder: (context, child) => AiHost(

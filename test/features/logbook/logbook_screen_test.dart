@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/localized_app.dart';
+
 Future<void> _pump(WidgetTester tester, Size size) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const MaterialApp(home: LogbookScreen()));
+  await tester.pumpWidget(const LocalizedApp(home: LogbookScreen()));
   await tester.pumpAndSettle();
 }
 

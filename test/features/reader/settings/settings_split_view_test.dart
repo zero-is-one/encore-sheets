@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 final _sections = <SettingsSection>[
   const SettingsSection(
     icon: TablerIcons.adjustments,
@@ -18,7 +20,7 @@ final _sections = <SettingsSection>[
 ];
 
 Future<void> _pump(WidgetTester tester, double width) => tester.pumpWidget(
-  MaterialApp(
+  LocalizedApp(
     home: Scaffold(
       body: Center(
         child: SizedBox(

@@ -1,48 +1,36 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../browse/popover_controls.dart';
 import '../app_prefs.dart';
 
-/// App languages, each in its own name, then English.
-const appLanguages = <(String, String)>[
-  ('العربية', 'Arabic'),
-  ('Català', 'Catalan'),
-  ('中文', 'Chinese'),
-  ('Čeština', 'Czech'),
-  ('Dansk', 'Danish'),
-  ('Nederlands', 'Dutch'),
-  ('English', 'English'),
-  ('Suomi', 'Finnish'),
-  ('Français', 'French'),
-  ('Deutsch', 'German'),
-  ('Ελληνικά', 'Greek'),
-  ('עברית', 'Hebrew'),
-  ('Magyar', 'Hungarian'),
-  ('Italiano', 'Italian'),
-  ('日本語', 'Japanese'),
-  ('한국어', 'Korean'),
-  ('Norsk', 'Norwegian'),
-  ('Polski', 'Polish'),
-  ('Português', 'Portuguese'),
-  ('Română', 'Romanian'),
-  ('Русский', 'Russian'),
-  ('Español', 'Spanish'),
-  ('Svenska', 'Swedish'),
-  ('Türkçe', 'Turkish'),
-  ('Українська', 'Ukrainian'),
-];
+/// The app language the device's languages pick (English if the app has
+/// none of them).
+AppLanguage deviceAppLanguage() {
+  final locale = resolveAppLocale(
+    WidgetsBinding.instance.platformDispatcher.locales,
+    AppLocalizations.supportedLocales,
+  );
+  return languageForLocale(locale) ?? languageForLocale(const Locale('en'))!;
+}
 
-/// The Language row's value: "Device (English)" or the chosen language.
-String languageLabel(String language) =>
-    language == 'Device' ? 'Device (English)' : language;
+/// The Language row's value: "Device (English)" or the chosen language,
+/// each in its own name.
+String languageLabel(BuildContext context, String language) {
+  final chosen = localeForLanguage(language);
+  if (chosen == null) {
+    return context.l10n.languageDeviceValue(deviceAppLanguage().native);
+  }
+  return languageForLocale(chosen)!.native;
+}
 
 /// Settings › General › Language: follow the device, or pick one of
-/// [appLanguages] from a searchable list. UI only: the app stays in
-/// English.
+/// [appLanguages] from a searchable list. The app switches as soon as one
+/// is picked (`EncoreApp` listens to [appLanguage]).
 class LanguagePage extends StatefulWidget {
   const LanguagePage({super.key});
 
@@ -55,10 +43,11 @@ class _LanguagePageState extends State<LanguagePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final q = _query.toLowerCase();
     final matches = [
       for (final l in appLanguages)
-        if ('${l.$1} ${l.$2}'.toLowerCase().contains(q)) l,
+        if ('${l.native} ${l.english}'.toLowerCase().contains(q)) l,
     ];
     return ValueListenableBuilder(
       valueListenable: appLanguage,
@@ -67,23 +56,24 @@ class _LanguagePageState extends State<LanguagePage> {
         children: [
           const SizedBox(height: 16),
           PopoverSearchField(
-            hint: 'Search languages',
+            hint: l10n.languageSearchHint,
             onSearch: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 12),
           if (q.isEmpty)
             _Option(
-              title: 'Device language',
-              subtitle: 'English',
-              selected: current == 'Device',
-              onTap: () => appLanguage.value = 'Device',
+              title: l10n.languageDevice,
+              subtitle: deviceAppLanguage().native,
+              selected: localeForLanguage(current) == null,
+              onTap: () => appLanguage.value = deviceLanguage,
             ),
-          for (final (native, english) in matches)
+          // Each in its own name, with the English name to search by.
+          for (final l in matches)
             _Option(
-              title: native,
-              subtitle: native == english ? null : english,
-              selected: current == english,
-              onTap: () => appLanguage.value = english,
+              title: l.native,
+              subtitle: l.native == l.english ? null : l.english,
+              selected: current == l.english,
+              onTap: () => appLanguage.value = l.english,
             ),
         ],
       ),

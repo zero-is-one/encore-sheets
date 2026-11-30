@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/localized_app.dart';
+
 /// Opens the editor from a host button; [result] gets what it closed with.
 Future<List<SetlistEditorResult?>> _open(
   WidgetTester tester, {
@@ -17,7 +19,7 @@ Future<List<SetlistEditorResult?>> _open(
   addTearDown(tester.view.reset);
   final results = <SetlistEditorResult?>[];
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(

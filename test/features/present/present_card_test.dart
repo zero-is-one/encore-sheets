@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../helpers/localized_app.dart';
+
 const _channel = MethodChannel('encore/present');
 
 /// Native → Dart: what PresentHost sends when displays come and go.
@@ -24,7 +26,7 @@ Future<void> _pumpCard(WidgetTester tester, List<String> toasts) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Scaffold(
         body: Stack(
           children: [

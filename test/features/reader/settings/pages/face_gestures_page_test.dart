@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/localized_app.dart';
 import '../../../face/fake_face_source.dart';
 
 Future<void> _open(WidgetTester tester) async {
@@ -14,7 +15,7 @@ Future<void> _open(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    const MaterialApp(
+    const LocalizedApp(
       home: Scaffold(body: SingleChildScrollView(child: FaceGesturesPage())),
     ),
   );

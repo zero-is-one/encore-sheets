@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
 import '../../midi/fake_midi_backend.dart';
 
 void main() {
@@ -20,7 +21,7 @@ void main() {
     MidiHub.shared = MidiHub(() => fake);
     await tester.runAsync(MidiHub.shared.start);
     await tester.pumpWidget(
-      const MaterialApp(
+      const LocalizedApp(
         home: Scaffold(
           body: SingleChildScrollView(child: DetailsMidi(scoreId: 1)),
         ),

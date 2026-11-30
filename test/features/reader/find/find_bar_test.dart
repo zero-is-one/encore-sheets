@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 final _text = ScoreTextIndex([
   (page: 0, text: 'Minuet I', at: const Rect.fromLTWH(0.36, 0.06, 0.28, 0.04)),
   (page: 1, text: 'Fine', at: const Rect.fromLTWH(0.82, 0.88, 0.1, 0.035)),
@@ -33,7 +35,7 @@ void main() {
   testWidgets('typing lists matches; next steps through them', (tester) async {
     FindHit? hit;
     await tester.pumpWidget(
-      MaterialApp(
+      LocalizedApp(
         home: Scaffold(
           body: Center(
             child: FindBar(

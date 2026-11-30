@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/localized_app.dart';
+
 Future<void> _code(WidgetTester tester, String code) async {
   for (final d in code.split('')) {
     await tester.tap(find.text(d));
@@ -24,7 +26,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      const MaterialApp(
+      const LocalizedApp(
         home: Scaffold(body: SingleChildScrollView(child: RestrictionsPage())),
       ),
     );

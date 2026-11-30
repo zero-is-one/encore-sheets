@@ -3,12 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   Future<void> pump(WidgetTester tester, {required bool open}) =>
       tester.pumpWidget(
-        MaterialApp(
+        LocalizedApp(
           home: Scaffold(
             body: Center(
               child: AutoscrollButton(

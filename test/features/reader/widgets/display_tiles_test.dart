@@ -4,13 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   testWidgets('one view at a time: Reflow clears Half page', (tester) async {
     final o = DisplayOptions();
     await tester.pumpWidget(
-      MaterialApp(
+      LocalizedApp(
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => DisplayViewTiles(

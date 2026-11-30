@@ -4,13 +4,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   testWidgets('an open page replaces the rows; back closes it', (tester) async {
     var closed = false;
     await tester.pumpWidget(
-      MaterialApp(
+      LocalizedApp(
         home: Scaffold(
           body: SizedBox(
             width: 600,

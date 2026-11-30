@@ -1,0 +1,148 @@
+{
+  "@@locale": "en",
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Button that closes a dialog or panel without making the change. Keep short."
+  },
+  "commonDone": "Done",
+  "@commonDone": {
+    "description": "Button that confirms and closes an editor or panel. Keep short."
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Button that saves changes. Keep short."
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Button or menu item that deletes the selected item. Keep short."
+  },
+  "commonRemove": "Remove",
+  "@commonRemove": {
+    "description": "Button or menu item that removes an item from a list (without deleting it everywhere). Keep short."
+  },
+  "commonRename": "Rename",
+  "@commonRename": {
+    "description": "Menu item that renames an item. Keep short."
+  },
+  "commonDuplicate": "Duplicate",
+  "@commonDuplicate": {
+    "description": "Menu item that makes a copy of an item. Keep short."
+  },
+  "commonEdit": "Edit",
+  "@commonEdit": {
+    "description": "Button or menu item that opens an editor. Keep short."
+  },
+  "commonAdd": "Add",
+  "@commonAdd": {
+    "description": "Button that adds an item. Keep short."
+  },
+  "commonCopy": "Copy",
+  "@commonCopy": {
+    "description": "Button that copies text to the clipboard. Keep short."
+  },
+  "commonShare": "Share",
+  "@commonShare": {
+    "description": "Button or menu item that shares an item with other apps or people. Keep short."
+  },
+  "commonClose": "Close",
+  "@commonClose": {
+    "description": "Button or tooltip that closes a panel or dialog. Keep short."
+  },
+  "commonBack": "Back",
+  "@commonBack": {
+    "description": "Button or tooltip that goes back to the previous page. Keep short."
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Button that acknowledges a message. Keep short."
+  },
+  "commonRetry": "Try again",
+  "@commonRetry": {
+    "description": "Button that retries a failed action. Keep short."
+  },
+  "commonUndo": "Undo",
+  "@commonUndo": {
+    "description": "Button that undoes the last change. Keep short."
+  },
+  "commonRedo": "Redo",
+  "@commonRedo": {
+    "description": "Button that redoes the change that was just undone. Keep short."
+  },
+  "commonReset": "Reset",
+  "@commonReset": {
+    "description": "Button that puts a setting back to its default. Keep short."
+  },
+  "commonClear": "Clear",
+  "@commonClear": {
+    "description": "Button that empties a field or removes all items of a selection. Keep short."
+  },
+  "commonMore": "More",
+  "@commonMore": {
+    "description": "Button or tooltip that opens a menu with more actions. Keep short."
+  },
+  "commonSearch": "Search",
+  "@commonSearch": {
+    "description": "Placeholder or button for a search field. Keep short."
+  },
+  "commonAll": "All",
+  "@commonAll": {
+    "description": "Filter chip or option meaning every item. Keep short."
+  },
+  "commonNone": "None",
+  "@commonNone": {
+    "description": "Option meaning no item is chosen. Keep short."
+  },
+  "commonOn": "On",
+  "@commonOn": {
+    "description": "Value shown next to a setting that is turned on. Keep short."
+  },
+  "commonOff": "Off",
+  "@commonOff": {
+    "description": "Value shown next to a setting that is turned off. Keep short."
+  },
+  "commonScoreCount": "{count, plural, =0{No scores} =1{1 score} other{{count} scores}}",
+  "@commonScoreCount": {
+    "description": "Number of scores (pieces of sheet music), e.g. in a setlist or library summary.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonPageCount": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@commonPageCount": {
+    "description": "Number of pages of a score.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonSetlistCount": "{count, plural, =0{No setlists} =1{1 setlist} other{{count} setlists}}",
+  "@commonSetlistCount": {
+    "description": "Number of setlists (ordered lists of scores to play at a concert).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageSearchHint": "Search languages",
+  "@languageSearchHint": {
+    "description": "Placeholder of the search field at the top of Settings › General › Language."
+  },
+  "languageDevice": "Device language",
+  "@languageDevice": {
+    "description": "First option in Settings › General › Language: follow the device's language."
+  },
+  "languageDeviceValue": "Device ({language})",
+  "@languageDeviceValue": {
+    "description": "Value of the Language row in Settings when the app follows the device. The placeholder is the name of the language in use, in that language (e.g. 'Deutsch').",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  }
+}

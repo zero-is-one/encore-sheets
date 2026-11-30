@@ -72,3 +72,6 @@ app.*.map.json
 # Agent worktrees
 .claude/worktrees/
 android/.kotlin/
+
+# Generated from the ARB files by gen_l10n on pub get, build and run
+/lib/l10n/app_localizations*.dart

@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -15,7 +17,7 @@ void main() {
     final before = p.alwaysShowSeek;
     addTearDown(() => p.alwaysShowSeek = before);
     await tester.pumpWidget(
-      MaterialApp(
+      LocalizedApp(
         home: Scaffold(
           body: Stack(
             children: [

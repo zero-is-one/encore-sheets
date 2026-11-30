@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 const _shutter = ValueKey('scan-shutter');
 
 Future<void> _pump(
@@ -14,7 +16,7 @@ Future<void> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Scaffold(
         body: Builder(
           builder: (context) => Center(

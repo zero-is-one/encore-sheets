@@ -1,0 +1,12 @@
+# gen_l10n settings. `flutter pub get` (and build/run/test) regenerates
+# lib/l10n/app_localizations*.dart from the ARB files; the generated files
+# are not committed. See lib/l10n/README.md.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
+# Every message needs an "@key" entry with a description for translators.
+required-resource-attributes: true
+# English first: it is the fallback for device languages the app lacks.
+preferred-supported-locales: [en]

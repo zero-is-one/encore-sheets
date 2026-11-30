@@ -30,6 +30,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Pinned by flutter_localizations; keep it matching.
+  intl: ^0.20.3
   material_ui: ^1.1.0
   pdfrx: ^3.2.0
   google_fonts: ^9.0.0
@@ -71,6 +75,9 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 flutter:
+  # Generates lib/l10n/app_localizations*.dart from the ARB files on pub get,
+  # build and run (see l10n.yaml and lib/l10n/README.md).
+  generate: true
 
   # App code uses Tabler icons only (flutter_tabler_icons). The Material
   # Icons font stays because Flutter's own widgets (popup menus, drawers, …)

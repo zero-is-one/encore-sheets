@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _host(ReaderPrefs prefs, VoidCallback onClose) => MaterialApp(
+import '../../../helpers/localized_app.dart';
+
+Widget _host(ReaderPrefs prefs, VoidCallback onClose) => LocalizedApp(
   home: Scaffold(
     body: GestureGuide(prefs: prefs, onClose: onClose),
   ),

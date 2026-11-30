@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _host(Widget card) => MaterialApp(
+import '../../helpers/localized_app.dart';
+
+Widget _host(Widget card) => LocalizedApp(
   home: Scaffold(
     body: Stack(children: [Positioned.fill(child: card)]),
   ),

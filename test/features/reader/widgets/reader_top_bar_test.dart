@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/localized_app.dart';
+
 Future<List<ReaderPop>> _pump(
   WidgetTester tester,
   double width, {
@@ -16,7 +18,7 @@ Future<List<ReaderPop>> _pump(
   addTearDown(tester.view.reset);
   final opened = <ReaderPop>[];
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Scaffold(
         body: Align(
           alignment: Alignment.topCenter,
