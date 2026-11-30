@@ -154,11 +154,15 @@ class SidebarFooter extends StatelessWidget {
                       color: EncoreColors.emerald,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      'Synced · 2 min ago',
-                      style: EncoreText.sans(
-                        size: 12,
-                        color: EncoreColors.white(0.75),
+                    Flexible(
+                      child: Text(
+                        'Synced · 2 min ago',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: EncoreText.sans(
+                          size: 12,
+                          color: EncoreColors.white(0.75),
+                        ),
                       ),
                     ),
                   ],
