@@ -10,8 +10,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   /// The display options card is open.
   bool _display = false;
 
-  set _settings(bool open);
-
   bool get _landscape;
 
   /// Opens the reflow zone editor.
@@ -39,14 +37,9 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
     child: DisplayOptionsCard(
       title: widget.score.title,
       options: _opts,
-      prefs: _prefs,
       onChanged: _changedDisplay,
       onEditZones: _editZones,
       onClose: () => setState(() => _display = false),
-      onSettings: () => setState(() {
-        _display = false;
-        _settings = true;
-      }),
     ),
   );
 }

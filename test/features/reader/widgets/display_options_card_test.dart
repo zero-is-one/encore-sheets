@@ -23,10 +23,8 @@ void main() {
             builder: (context, setState) => DisplayOptionsCard(
               title: 'Minuet',
               options: o,
-              prefs: ReaderPrefs(),
               onChanged: () => setState(() {}),
               onClose: () {},
-              onSettings: () {},
               onEditZones: onEditZones ?? () {},
             ),
           ),
@@ -53,12 +51,29 @@ void main() {
     expect(editing, isTrue);
   });
 
-  testWidgets('Remember chip keeps the options for the score', (tester) async {
+  testWidgets('Remember row keeps the options for the score', (tester) async {
     final o = DisplayOptions();
     await pumpCard(tester, o);
-    await tester.tap(find.text('Remember'));
+    await tester.tap(find.text('Remember for this score'));
     await tester.pump();
     expect(o.remember, isTrue);
-    expect(find.text('Remembered'), findsOneWidget);
+  });
+
+  testWidgets('layout and fit tiles set the options', (tester) async {
+    final o = DisplayOptions();
+    await pumpCard(tester, o);
+    await tester.tap(find.text('Two-up'));
+    await tester.tap(find.text('Width'));
+    await tester.tap(find.text('Sepia'));
+    await tester.pump();
+    expect(o.twoUp, isTrue);
+    expect(o.fit, FitMode.width);
+    expect(o.paper, Paper.sepia);
+  });
+
+  testWidgets('shared reader preferences are not on the card', (tester) async {
+    await pumpCard(tester, DisplayOptions());
+    expect(find.text('ALL SCORES'), findsNothing);
+    expect(find.text('Swipe to turn'), findsNothing);
   });
 }

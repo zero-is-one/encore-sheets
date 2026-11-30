@@ -1,40 +1,31 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
-import 'display_all_scores.dart';
+import 'display_choices.dart';
 import 'display_parts.dart';
 import 'display_tiles.dart';
 import 'reader_dialogs.dart';
 import 'reader_segmented.dart';
 
-/// Display options, in three parts: quick-action tiles (Reflow,
-/// Half page), "This score" (layout, fit, scroll, paper; kept with
-/// "Remember"), and "All scores" (shared reader preferences). Changes
-/// [options] and [prefs] in place and calls [onChanged].
+/// Display options for one score: page turns (Half page, Reflow), layout,
+/// fit, scroll and paper, each as a labelled group, with "Remember for
+/// this score" at the foot. Preferences shared by every score live in
+/// Reader settings. Changes [options] in place and calls [onChanged].
 class DisplayOptionsCard extends StatelessWidget {
   const DisplayOptionsCard({
     required this.title,
     required this.options,
-    required this.prefs,
     required this.onChanged,
     required this.onClose,
-    required this.onSettings,
     required this.onEditZones,
     super.key,
   });
 
   final String title;
   final DisplayOptions options;
-  final ReaderPrefs prefs;
   final VoidCallback onChanged;
   final VoidCallback onClose;
-
-  /// Opens the full Reader settings card.
-  final VoidCallback onSettings;
 
   /// Opens the reflow zone editor.
   final VoidCallback onEditZones;
@@ -47,123 +38,84 @@ class DisplayOptionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final o = options;
+    const gap = SizedBox(height: 18);
     return ReaderDialog(
       eyebrow: 'DISPLAY OPTIONS',
       title: title,
-      width: 440,
+      width: 400,
       onClose: onClose,
       children: [
-        const SizedBox(height: 16),
+        const SizedBox(height: 20),
         DisplayQuickTiles(
           options: o,
           onChanged: onChanged,
           onEditZones: onEditZones,
         ),
-        const SizedBox(height: 12),
-        DisplaySection(
-          label: 'THIS SCORE',
-          trailing: _RememberChip(
-            on: o.remember,
-            onTap: () => _set(() => o.remember = !o.remember),
-          ),
-          children: [
-            DisplayRow(
-              label: 'Layout',
-              child: ReaderSegmented(
-                height: 34,
-                options: const [
-                  (TablerIcons.square, 'Single'),
-                  (TablerIcons.book, 'Two-up'),
-                ],
-                selected: o.twoUp ? 1 : 0,
-                onSelect: (i) => _set(() => o.twoUp = i == 1),
-              ),
-            ),
-            DisplayRow(
-              label: 'Fit',
-              child: ReaderSegmented(
-                height: 34,
-                options: const [
-                  (null, 'Page'),
-                  (null, 'Width'),
-                  (null, 'Best'),
-                ],
-                selected: o.fit.index,
-                onSelect: (i) => _set(() => o.fit = FitMode.values[i]),
-              ),
-            ),
-            DisplayRow(
-              label: 'Scroll',
-              child: ReaderSegmented(
-                height: 34,
-                options: const [(null, 'Paged'), (null, 'Continuous')],
-                selected: o.continuous ? 1 : 0,
-                onSelect: (i) => _set(() => o.continuous = i == 1),
-              ),
-            ),
-            DisplayRow(
-              label: 'Paper',
-              child: PaperPicker(
-                paper: o.paper,
-                onPaper: (p) => _set(() => o.paper = p),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        DisplayAllScores(
-          prefs: prefs,
-          onChanged: onChanged,
-          onSettings: onSettings,
-        ),
-      ],
-    );
-  }
-}
-
-/// "Remember" toggle in the This score heading: amber with a pin when the
-/// options are kept for the score.
-class _RememberChip extends StatelessWidget {
-  const _RememberChip({required this.on, required this.onTap});
-
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = on ? EncoreColors.amber : EncoreColors.white(0.6);
-    return Semantics(
-      button: true,
-      toggled: on,
-      child: Tap(
-        onTap: onTap,
-        radius: 8,
-        color: on
-            ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.06),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
+        gap,
+        DisplayGroup(
+          label: 'LAYOUT',
+          child: DisplayChoices(
             children: [
-              AppIcon(
-                on ? TablerIcons.pinned : TablerIcons.pin,
-                size: 12,
-                color: fg,
+              DisplayChoice(
+                diagram: PageShape.single,
+                label: 'Single',
+                on: !o.twoUp,
+                onTap: () => _set(() => o.twoUp = false),
               ),
-              const SizedBox(width: 4),
-              Text(
-                on ? 'Remembered' : 'Remember',
-                style: EncoreText.sans(
-                  size: 12,
-                  weight: FontWeight.w500,
-                  color: fg,
-                ),
+              DisplayChoice(
+                diagram: PageShape.twoUp,
+                label: 'Two-up',
+                on: o.twoUp,
+                onTap: () => _set(() => o.twoUp = true),
               ),
             ],
           ),
         ),
-      ),
+        gap,
+        DisplayGroup(
+          label: 'FIT',
+          child: DisplayChoices(
+            children: [
+              for (final (fit, shape) in const [
+                (FitMode.page, PageShape.fitPage),
+                (FitMode.width, PageShape.fitWidth),
+                (FitMode.best, PageShape.fitBest),
+              ])
+                DisplayChoice(
+                  diagram: shape,
+                  label: fit.label,
+                  on: o.fit == fit,
+                  onTap: () => _set(() => o.fit = fit),
+                ),
+            ],
+          ),
+        ),
+        gap,
+        DisplayGroup(
+          label: 'SCROLL',
+          child: ReaderSegmented(
+            height: 34,
+            options: const [(null, 'Paged'), (null, 'Continuous')],
+            selected: o.continuous ? 1 : 0,
+            onSelect: (i) => _set(() => o.continuous = i == 1),
+          ),
+        ),
+        gap,
+        DisplayGroup(
+          label: 'PAPER',
+          child: PaperPicker(
+            paper: o.paper,
+            onPaper: (p) => _set(() => o.paper = p),
+          ),
+        ),
+        const SizedBox(height: 16),
+        Divider(height: 1, color: EncoreColors.white(0.06)),
+        const SizedBox(height: 8),
+        RememberRow(
+          on: o.remember,
+          onTap: () => _set(() => o.remember = !o.remember),
+        ),
+      ],
     );
   }
 }

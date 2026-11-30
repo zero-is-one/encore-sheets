@@ -1,3 +1,4 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -6,132 +7,7 @@ import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
-/// A boxed group of rows on the Display card, with a small heading and an
-/// optional [trailing] widget beside it.
-class DisplaySection extends StatelessWidget {
-  const DisplaySection({
-    required this.label,
-    required this.children,
-    this.trailing,
-    this.onHeaderTap,
-    super.key,
-  });
-
-  final String label;
-  final Widget? trailing;
-
-  /// Makes the heading tappable (a collapsible section).
-  final VoidCallback? onHeaderTap;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final header = SizedBox(
-      height: 32,
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: EncoreText.label(size: 11))),
-          ?trailing,
-        ],
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-      decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (onHeaderTap case final tap?)
-            Tap(onTap: tap, radius: 8, child: header)
-          else
-            header,
-          for (final c in children) ...[
-            Divider(height: 1, color: EncoreColors.white(0.06)),
-            c,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// A label on the left with a control filling the rest of the row.
-class DisplayRow extends StatelessWidget {
-  const DisplayRow({required this.label, required this.child, super.key});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 84,
-            child: Text(label, style: EncoreText.sans(size: 14)),
-          ),
-          Expanded(child: child),
-        ],
-      ),
-    );
-  }
-}
-
-/// A title (and optional subtitle) with a switch, for the Display card.
-class DisplaySwitchRow extends StatelessWidget {
-  const DisplaySwitchRow({
-    required this.title,
-    required this.value,
-    required this.onTap,
-    this.subtitle,
-    super.key,
-  });
-
-  final String title;
-  final String? subtitle;
-  final bool value;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tap(
-      onTap: onTap,
-      radius: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: EncoreText.sans(size: 14)),
-                  if (subtitle case final s?)
-                    Text(
-                      s,
-                      style: EncoreText.sans(
-                        size: 11.5,
-                        color: EncoreColors.white(0.45),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            EncoreSwitch(value: value, onTap: onTap),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Paper tones as small swatches; the chosen one is ringed in amber.
+/// Paper tones as labelled swatches; the chosen one is ringed in amber.
 class PaperPicker extends StatelessWidget {
   const PaperPicker({required this.paper, required this.onPaper, super.key});
 
@@ -143,18 +19,30 @@ class PaperPicker extends StatelessWidget {
     return Row(
       spacing: 10,
       children: [
-        for (final p in Paper.values)
-          Semantics(
-            button: true,
-            selected: p == paper,
-            label: '${p.name[0].toUpperCase()}${p.name.substring(1)} paper',
-            child: Tap(
+        for (final p in Paper.values) _swatch(p),
+      ],
+    );
+  }
+
+  Widget _swatch(Paper p) {
+    final name = '${p.name[0].toUpperCase()}${p.name.substring(1)}';
+    final on = p == paper;
+    return Semantics(
+      button: true,
+      selected: on,
+      label: '$name paper',
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: () => onPaper(p),
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          spacing: 6,
+          children: [
+            Tap(
               onTap: () => onPaper(p),
               radius: 10,
               border: Border.all(
-                color: p == paper
-                    ? EncoreColors.amber
-                    : EncoreColors.white(0.12),
+                color: on ? EncoreColors.amber : EncoreColors.white(0.12),
                 width: 2,
               ),
               child: Padding(
@@ -180,8 +68,66 @@ class PaperPicker extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-      ],
+            Text(
+              name,
+              style: EncoreText.sans(
+                size: 12,
+                color: on ? EncoreColors.amber : EncoreColors.white(0.6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Remember for this score" with a switch, at the foot of the Display
+/// card: the pin lights amber when on.
+class RememberRow extends StatelessWidget {
+  const RememberRow({required this.on, required this.onTap, super.key});
+
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tap(
+      onTap: onTap,
+      radius: 10,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            AppIcon(
+              on ? TablerIcons.pinned : TablerIcons.pin,
+              size: 16,
+              color: on ? EncoreColors.amber : EncoreColors.white(0.5),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Remember for this score',
+                    style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                  ),
+                  Text(
+                    'Opens this way next time',
+                    style: EncoreText.sans(
+                      size: 11.5,
+                      color: EncoreColors.white(0.45),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            EncoreSwitch(value: on, onTap: onTap),
+          ],
+        ),
+      ),
     );
   }
 }
