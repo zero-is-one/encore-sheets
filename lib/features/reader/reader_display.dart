@@ -41,6 +41,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
     child: DisplayOptionsCard(
       title: widget.score.title,
       options: _opts,
+      prefs: _prefs,
       onChanged: _changedDisplay,
       onAutoscroll: _toggleScroll,
       onEditZones: _editZones,
