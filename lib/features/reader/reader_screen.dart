@@ -13,6 +13,7 @@ import '../../core/widgets/score_document.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
 import '../logbook/logbook_screen.dart';
+import '../logbook/practice_log.dart';
 import '../pages/page_editor_screen.dart';
 import '../present/present_card.dart';
 import '../present/presenter.dart';
@@ -115,6 +116,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   bool _byStylus = false;
   Timer? _stylusReturn;
 
+  /// Reading time goes to the Logbook every half minute.
+  Timer? _practiceTimer;
+  DateTime _practiceFrom = DateTime.now();
+
   /// The last tool opened from the Tools menu (a corner shortcut repeats it).
   ReaderTool? _lastTool;
 
@@ -149,7 +154,12 @@ class _ReaderScreenState extends State<ReaderScreen>
         library.play(l.id, setlistIndex(l, widget.score) + 1);
       }
       if (widget.continuing) _announceArrival();
+      _logPractice(view: true);
     });
+    _practiceTimer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _logPractice(),
+    );
     _autoHide = Timer(const Duration(seconds: 5), () {
       if (mounted &&
           _prefs.autoHide &&
@@ -173,6 +183,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     _autoHide?.cancel();
     _stylusReturn?.cancel();
+    _practiceTimer?.cancel();
+    _logPractice();
     _practice.dispose();
     _disposeTurns();
     _disposeMarks();

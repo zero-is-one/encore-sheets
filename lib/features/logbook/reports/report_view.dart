@@ -8,11 +8,11 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
+import '../logbook_share.dart';
 import '../widgets/logbook_parts.dart';
 
 /// A report's results: totals, then a row per period with its time and
-/// views. Share (top right) would export it as a PDF; in the prototype it
-/// does nothing.
+/// views. Share PDF (top right) sends it as a PDF.
 class ReportView extends StatelessWidget {
   const ReportView({
     required this.report,
@@ -56,7 +56,7 @@ class ReportView extends StatelessWidget {
               radius: 10,
               fontSize: 12.5,
               horizontal: 14,
-              onTap: () {},
+              onTap: () => shareReport(report, logs),
             ),
           ],
         ),

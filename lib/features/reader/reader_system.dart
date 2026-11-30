@@ -49,4 +49,24 @@ extension _System on _ReaderScreenState {
       _pop = null;
     });
   }
+
+  /// Adds the time since the last call to today's Logbook (only while the
+  /// app is in front), with an open when [view].
+  void _logPractice({bool view = false}) {
+    final now = DateTime.now();
+    final front =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    final seconds = front ? now.difference(_practiceFrom).inSeconds : 0;
+    _practiceFrom = now;
+    final l = widget.setlist;
+    PracticeLog.shared.record(
+      scoreId: widget.score.id,
+      title: _score.title,
+      // A reader left open for hours isn't all practice: cap each stretch.
+      seconds: seconds.clamp(0, 600),
+      view: view,
+      setlistId: l?.id,
+      setlistTitle: l?.name,
+    );
+  }
 }

@@ -1,0 +1,208 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/storage/app_storage.dart';
+import 'logbook_models.dart';
+import 'logbook_sample_data.dart';
+
+/// Seconds and opens of one score or setlist on one day.
+class _Tally {
+  _Tally(this.title, {this.seconds = 0, this.views = 0});
+
+  String title;
+  int seconds;
+  int views;
+}
+
+/// What was played each day, and the goals and report templates, saved to
+/// `logbook.json`. The reader [record]s every visit. Without saved storage
+/// (tests) it starts with the sample logs.
+class PracticeLog extends ChangeNotifier {
+  PracticeLog._();
+
+  static final shared = PracticeLog._().._load();
+
+  /// Reads `logbook.json` again (after a restore).
+  void reload() {
+    _days.clear();
+    goals.clear();
+    reports.clear();
+    _load();
+    notifyListeners();
+  }
+
+  /// By day ('2026-11-30'), then by id ('s12' for a score, 'lspring' for a
+  /// setlist).
+  final Map<String, Map<String, _Tally>> _days = {};
+  final List<Goal> goals = [];
+  final List<ReportTemplate> reports = [];
+  bool _sample = false;
+
+  static String _key(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  /// Adds [seconds] of reading (and an open, with [view]) of score
+  /// [scoreId] today, and the same to setlist [setlistId] if given. Reads
+  /// shorter than 5 seconds count only as an open.
+  void record({
+    required int scoreId,
+    required String title,
+    int seconds = 0,
+    bool view = false,
+    String? setlistId,
+    String? setlistTitle,
+    DateTime? at,
+  }) {
+    if (_sample) {
+      _days.clear();
+      _sample = false;
+    }
+    final day = _days.putIfAbsent(_key(at ?? DateTime.now()), () => {});
+    void add(String id, String name) {
+      final t = day.putIfAbsent(id, () => _Tally(name))..title = name;
+      if (seconds >= 5) t.seconds += seconds;
+      if (view) t.views++;
+    }
+
+    add('s$scoreId', title);
+    if (setlistId != null) add('l$setlistId', setlistTitle ?? 'Setlist');
+    changed();
+  }
+
+  /// The last [days] days, oldest first, ending today.
+  List<DayLog> days({int days = logbookDays}) {
+    if (_sample) return sampleDayLogs;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    return [
+      for (var i = days - 1; i >= 0; i--)
+        _dayLog(today.subtract(Duration(days: i))),
+    ];
+  }
+
+  DayLog _dayLog(DateTime date) {
+    final d = _days[_key(date)] ?? const <String, _Tally>{};
+    PlayEntry entry(MapEntry<String, _Tally> e) => PlayEntry(
+      id: e.key,
+      title: e.value.title,
+      minutes: (e.value.seconds / 60).round(),
+      views: e.value.views,
+    );
+    return DayLog(
+      date: date,
+      items: [
+        for (final e in d.entries)
+          if (e.key.startsWith('s')) entry(e),
+      ],
+      setlists: [
+        for (final e in d.entries)
+          if (e.key.startsWith('l')) entry(e),
+      ],
+    );
+  }
+
+  /// Saves and notifies (also after editing [goals] or [reports]).
+  void changed() {
+    AppStorage.write('logbook', _toJson());
+    notifyListeners();
+  }
+
+  void _load() {
+    if (!AppStorage.persistent) {
+      _sample = true;
+      goals.addAll(sampleGoals());
+      reports.addAll(sampleReports);
+      return;
+    }
+    final j = AppStorage.read('logbook');
+    if (j == null) {
+      // A first goal to start from.
+      goals.add(
+        const Goal(
+          target: 30,
+          measure: LogbookMeasure.time,
+          term: GoalTerm.day,
+        ),
+      );
+      reports.add(sampleReports.first);
+      return;
+    }
+    for (final e in ((j['days'] as Map?) ?? const {}).entries) {
+      _days[e.key as String] = {
+        for (final t in (e.value as Map).entries)
+          if (t.value case final Map<Object?, Object?> v)
+            t.key as String: _Tally(
+              v['t'] as String? ?? '',
+              seconds: v['s'] as int? ?? 0,
+              views: v['v'] as int? ?? 0,
+            ),
+      };
+    }
+    goals.addAll([
+      for (final g in (j['goals'] as List?) ?? const [])
+        _goal((g as Map).cast()),
+    ]);
+    reports.addAll([
+      for (final r in (j['reports'] as List?) ?? const [])
+        _report((r as Map).cast()),
+    ]);
+  }
+
+  Map<String, Object?> _toJson() => {
+    'days': {
+      for (final d in _days.entries)
+        d.key: {
+          for (final t in d.value.entries)
+            t.key: {
+              't': t.value.title,
+              's': t.value.seconds,
+              'v': t.value.views,
+            },
+        },
+    },
+    'goals': [
+      for (final g in goals)
+        {
+          'target': g.target,
+          'measure': g.measure.name,
+          'term': g.term.name,
+          'subject': g.subject.name,
+          'id': g.targetId,
+          'title': g.targetTitle,
+        },
+    ],
+    'reports': [
+      for (final r in reports)
+        {
+          'name': r.name,
+          'period': r.period.name,
+          'span': r.span,
+          'items': r.items,
+          'setlists': r.setlists,
+          'id': r.targetId,
+          'title': r.targetTitle,
+        },
+    ],
+  };
+
+  static Goal _goal(Map<String, Object?> j) => Goal(
+    target: j['target'] as int? ?? 30,
+    measure:
+        LogbookMeasure.values.asNameMap()[j['measure']] ?? LogbookMeasure.time,
+    term: GoalTerm.values.asNameMap()[j['term']] ?? GoalTerm.day,
+    subject:
+        LogbookSubject.values.asNameMap()[j['subject']] ?? LogbookSubject.items,
+    targetId: j['id'] as String?,
+    targetTitle: j['title'] as String?,
+  );
+
+  static ReportTemplate _report(Map<String, Object?> j) => ReportTemplate(
+    name: j['name'] as String? ?? 'Report',
+    period: ReportPeriod.values.asNameMap()[j['period']] ?? ReportPeriod.week,
+    span: j['span'] as int? ?? 4,
+    items: j['items'] as bool? ?? true,
+    setlists: j['setlists'] as bool? ?? false,
+    targetId: j['id'] as String?,
+    targetTitle: j['title'] as String?,
+  );
+}

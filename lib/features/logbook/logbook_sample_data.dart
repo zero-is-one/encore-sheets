@@ -63,9 +63,9 @@ DayLog _day(DateTime date, List<Score> rotation, Random rnd) {
 
 /// Every item and setlist a goal or report can be about, by subject.
 List<({LogbookSubject subject, String id, String title})> logbookTargets() => [
-  for (final s in sampleScores.take(8))
+  for (final s in Library.shared.scores)
     (subject: LogbookSubject.items, id: 's${s.id}', title: s.title),
-  for (final l in sampleSetlists)
+  for (final l in Library.shared.setlists)
     (subject: LogbookSubject.setlists, id: 'l${l.id}', title: l.name),
 ];
 

@@ -5,7 +5,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_models.dart';
-import '../logbook_sample_data.dart';
+import '../practice_log.dart';
 import 'report_editor.dart';
 import 'report_view.dart';
 
@@ -21,7 +21,14 @@ class ReportsTab extends StatefulWidget {
 }
 
 class _ReportsTabState extends State<ReportsTab> {
-  final _reports = [...sampleReports];
+  final _reports = PracticeLog.shared.reports;
+
+  /// Every change to the reports is saved.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    PracticeLog.shared.changed();
+  }
 
   /// The report open, and whether it's open for editing.
   ({int index, bool editing})? _open;

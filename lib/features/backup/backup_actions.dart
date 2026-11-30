@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
 import '../../core/library/library.dart';
+import '../logbook/practice_log.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/settings/prefs_store.dart';
@@ -51,6 +52,7 @@ Future<void> reloadAfterRestore(BuildContext context) async {
   ScoreInk.clearCache();
   await Library.load();
   PrefsStore.load();
+  PracticeLog.shared.reload();
   if (!context.mounted) return;
   await Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
     MaterialPageRoute<void>(builder: (_) => homeScreen()),

@@ -8,14 +8,14 @@ import '../reader/settings/settings_split_view.dart';
 import 'analytics/analytics_tab.dart';
 import 'goals/goals_tab.dart';
 import 'logbook_models.dart';
-import 'logbook_sample_data.dart';
+import 'practice_log.dart';
 import 'reports/reports_tab.dart';
 import 'widgets/logbook_parts.dart';
 
 /// Logbook (Tools menu): what you've played and for how long. Analytics,
 /// Goals and Reports sit in a sidebar when the window is wide enough, and
-/// as tabs along the top otherwise. Prototype on sample data: nothing is
-/// tracked or saved yet.
+/// as tabs along the top otherwise. The reader records every visit
+/// ([PracticeLog]).
 class LogbookScreen extends StatefulWidget {
   const LogbookScreen({this.logs, super.key});
 
@@ -41,7 +41,7 @@ const _tabs = [
 
 class _LogbookScreenState extends State<LogbookScreen> {
   var _tab = 0;
-  late final _logs = widget.logs ?? sampleDayLogs;
+  late final _logs = widget.logs ?? PracticeLog.shared.days();
 
   @override
   Widget build(BuildContext context) {

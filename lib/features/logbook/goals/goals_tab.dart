@@ -6,7 +6,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
-import '../logbook_sample_data.dart';
+import '../practice_log.dart';
 import 'goal_card.dart';
 import 'goal_detail.dart';
 
@@ -23,7 +23,14 @@ class GoalsTab extends StatefulWidget {
 }
 
 class _GoalsTabState extends State<GoalsTab> {
-  final _goals = sampleGoals();
+  final _goals = PracticeLog.shared.goals;
+
+  /// Every change to the goals is saved.
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    PracticeLog.shared.changed();
+  }
 
   /// The goal open for editing, if any.
   int? _open;
