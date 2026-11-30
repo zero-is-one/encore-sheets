@@ -68,8 +68,15 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
         _turnPastEnd(-1);
       case ButtonAction.page:
         _goTo(((int.tryParse(b.value) ?? 1) - 1).clamp(0, 999));
-      case ButtonAction.pitch || ButtonAction.website:
-        _showToast('${b.label}: not connected yet');
+      case ButtonAction.pitch:
+        // The value names the note: "A4", "F♯3" (A4 when it's blank).
+        final note = b.value.trim().replaceAll('#', '♯');
+        _practice.playNote(note.isEmpty ? 'A4' : note);
+      case ButtonAction.website:
+        final v = b.value.trim();
+        final uri = Uri.tryParse(v.contains('://') ? v : 'https://$v');
+        if (v.isEmpty || uri == null) return _showToast('No web address set');
+        unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
     }
   }
 

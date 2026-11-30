@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/sample_data/sample_library.dart';
@@ -107,7 +108,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Metronome, tuner, recorder, piano and linked track: kept here so they
   /// run on while the practice popover is closed.
   @override
-  final _practice = PracticeTools();
+  late final _practice = PracticeTools(scoreId: widget.score.id);
   ReaderPop? _pop;
   Timer? _autoHide;
 
@@ -147,6 +148,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _marks.addListener(_libraryChanged);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
+    // A linked track with page cues turns the pages as it plays.
+    _practice.track.onCue = (page) => _goTo(page - 1);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final library = Library.shared..opened(widget.score.id);

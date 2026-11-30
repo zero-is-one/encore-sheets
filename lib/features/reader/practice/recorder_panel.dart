@@ -61,28 +61,59 @@ class RecorderPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Divider(height: 1, color: EncoreColors.white(0.08)),
-        for (final take in t.takes.take(4))
+        if (t.micDenied)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              'The microphone is off for Encore: allow it in the system '
+              'settings to record.',
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(size: 11.5, color: EncoreColors.amber),
+            ),
+          ),
+        for (final take in t.takes.take(6))
           SizedBox(
             height: 40,
-            child: Row(
-              children: [
-                AppIcon(
-                  TablerIcons.player_play,
-                  size: 12,
-                  color: EncoreColors.white(0.6),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(take.name, style: EncoreText.sans(size: 13)),
-                ),
-                Text(
-                  formatDuration(take.length),
-                  style: EncoreText.sans(
+            child: Tap(
+              onTap: () => t.playTake(take),
+              radius: 8,
+              child: Row(
+                children: [
+                  AppIcon(
+                    t.playingTake == take
+                        ? TablerIcons.player_stop
+                        : TablerIcons.player_play,
                     size: 12,
-                    color: EncoreColors.white(0.45),
+                    color: take.path == null
+                        ? EncoreColors.white(0.25)
+                        : EncoreColors.white(0.7),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(take.name, style: EncoreText.sans(size: 13)),
+                  ),
+                  Text(
+                    formatDuration(take.length),
+                    style: EncoreText.sans(
+                      size: 12,
+                      color: EncoreColors.white(0.45),
+                    ),
+                  ),
+                  if (take.path != null)
+                    Tap(
+                      onTap: () => t.deleteTake(take),
+                      radius: 8,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: AppIcon(
+                          TablerIcons.trash,
+                          size: 12,
+                          color: EncoreColors.white(0.4),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
       ],

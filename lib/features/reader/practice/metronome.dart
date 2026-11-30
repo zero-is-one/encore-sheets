@@ -2,10 +2,14 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'audio/sound.dart';
+import 'audio/wav.dart';
+
 /// Metronome state: tempo, time signature, Start / Stop, how it keeps time
 /// ([sound] clicks and / or [flash] of the page border), tap tempo, count
 /// in (stop after N bars) and autoturn (turn the page every N beats, via
-/// [onAutoTurn]). No sound yet: the click setting is kept but silent.
+/// [onAutoTurn]). The click is one generated bar looped by the audio
+/// player, so it keeps steady time; the beat counter follows a timer.
 class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
@@ -39,6 +43,16 @@ class Metronome extends ChangeNotifier {
 
   Timer? _tick;
   final List<DateTime> _taps = [];
+  final _sound = Sound();
+
+  /// Starts (or restarts, after a tempo or metre change) the click.
+  void _click() {
+    if (running && sound) {
+      unawaited(_sound.playBytes(metronomeBar(bpm, beatsPerBar), loop: true));
+    } else {
+      unawaited(_sound.stop());
+    }
+  }
 
   /// Tempo marking for [bpm].
   String get tempoName => switch (bpm) {
@@ -52,13 +66,21 @@ class Metronome extends ChangeNotifier {
 
   void setBpm(int value) {
     bpm = value.clamp(minBpm, maxBpm);
-    if (running) _startTicking();
+    if (running) {
+      beat = 0;
+      _startTicking();
+      _click();
+    }
     notifyListeners();
   }
 
   void setBeatsPerBar(int value) {
     beatsPerBar = value;
     beat = 0;
+    if (running) {
+      _startTicking();
+      _click();
+    }
     notifyListeners();
   }
 
@@ -72,11 +94,13 @@ class Metronome extends ChangeNotifier {
     } else {
       _tick?.cancel();
     }
+    _click();
     notifyListeners();
   }
 
   void setSound(bool on) {
     sound = on;
+    _click();
     notifyListeners();
   }
 
@@ -132,6 +156,7 @@ class Metronome extends ChangeNotifier {
   @override
   void dispose() {
     _tick?.cancel();
+    unawaited(_sound.dispose());
     super.dispose();
   }
 }

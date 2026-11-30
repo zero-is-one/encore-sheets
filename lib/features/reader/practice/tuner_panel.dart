@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +26,10 @@ class TunerPanel extends StatelessWidget {
       children: [
         _ModeSwitch(tone: t.toneMode, onChanged: t.setToneMode),
         const SizedBox(height: 14),
-        if (t.toneMode) ToneControls(tools: t) else _listen(),
+        if (t.toneMode)
+          ToneControls(tools: t)
+        else
+          _Microphone(tools: t, child: _listen()),
         const SizedBox(height: 16),
         _referenceRow(),
       ],
@@ -191,6 +196,54 @@ class _Scale extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Keeps the tuner's microphone on while it's shown, and says when it
+/// can't be used.
+class _Microphone extends StatefulWidget {
+  const _Microphone({required this.tools, required this.child});
+
+  final PracticeTools tools;
+  final Widget child;
+
+  @override
+  State<_Microphone> createState() => _MicrophoneState();
+}
+
+class _MicrophoneState extends State<_Microphone> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(widget.tools.listen(true));
+  }
+
+  @override
+  void dispose() {
+    unawaited(widget.tools.listen(false));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.tools;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        widget.child,
+        const SizedBox(height: 8),
+        Text(
+          t.micDenied
+              ? 'Allow the microphone for Encore in the system settings.'
+              : t.listening
+              ? t.heardHz == null
+                    ? 'Listening… play a note'
+                    : '${t.heardHz!.toStringAsFixed(1)} Hz'
+              : 'Microphone off',
+          style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
+        ),
+      ],
     );
   }
 }

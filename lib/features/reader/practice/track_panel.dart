@@ -62,7 +62,7 @@ class TrackPanel extends StatelessWidget {
           height: 36,
           radius: 18,
           fontSize: 12.5,
-          onTap: t.link,
+          onTap: () => tools.linkTrack(),
         ),
       ],
     ),
