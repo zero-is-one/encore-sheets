@@ -9,6 +9,38 @@
 # State is published to build/tablet/<slot>.status.json; output goes to
 # build/tablet/<slot>.log.
 
+function Get-FileTimes([string[]]$Paths) {
+  $map = @{}
+  Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue |
+    ForEach-Object { $map[$_.FullName] = $_.LastWriteTimeUtc.Ticks }
+  return $map
+}
+
+function Update-SourceTimes($Paths) {
+  # Returns $true when anything under $Paths changed; records changed files as unapplied.
+  $w = $script:tabletWatch
+  $now = Get-FileTimes $Paths
+  $changed = $now.Count -ne $w.srcTimes.Count
+  foreach ($k in $now.Keys) {
+    if ($w.srcTimes[$k] -ne $now[$k]) { $changed = $true; [void]$w.unapplied.Add($k) }
+  }
+  $w.srcTimes = $now
+  return $changed
+}
+
+function Set-FilesTouched {
+  # Flutter decides what to recompile from file timestamps and occasionally misses
+  # an edit ("Reloaded 0 libraries"). Bumping the timestamps makes it notice.
+  $w = $script:tabletWatch
+  $stamp = [DateTime]::UtcNow
+  foreach ($f in @($w.unapplied)) {
+    if (Test-Path $f) {
+      (Get-Item $f).LastWriteTimeUtc = $stamp
+      $w.srcTimes[$f] = $stamp.Ticks
+    }
+  }
+}
+
 function Get-FilesStamp([string[]]$Paths) {
   $files = @(Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue)
   if ($files.Count -eq 0) { return '0' }
@@ -39,10 +71,10 @@ function Set-WatchStatus($Ctx, $State, [string]$Message, [string]$Request) {
   } | ConvertTo-Json | Set-Content $Ctx.Status -Encoding UTF8
 }
 
-function Send-Restart($Ctx, [bool]$Full, [string]$Request) {
+function Send-Restart($Ctx, [bool]$Full, [string]$Request, [bool]$Retry = $false) {
   $w = $script:tabletWatch
   $w.nextId++
-  $w.pending[$w.nextId] = @{ full = $Full; request = $Request; started = Get-Date }
+  $w.pending[$w.nextId] = @{ full = $Full; request = $Request; started = Get-Date; retry = $Retry }
   $msg = @(@{
       id     = $w.nextId
       method = 'app.restart'
@@ -80,7 +112,17 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
     $ms = [int]((Get-Date) - $p.started).TotalMilliseconds
     $failed = $m.error -or ($m.result -and $m.result.code -ne 0)
     $detail = if ($m.error) { "$($m.error)" } elseif ($m.result) { "$($m.result.message)" } else { '' }
-    if (-not $failed) {
+    $missed = -not $failed -and -not $p.full -and $detail -match 'Reloaded 0 libraries' -and
+      $w.unapplied.Count -gt 0
+    if ($missed -and -not $p.retry) {
+      Write-WatchLog $Ctx 'Flutter missed the changed files; re-stamping them and retrying.' 'Yellow'
+      Set-FilesTouched
+      Send-Restart $Ctx $false $p.request $true
+    } elseif ($missed) {
+      Write-WatchLog $Ctx 'Reload still saw no changes. Doing a hot restart.' 'Yellow'
+      Send-Restart $Ctx $true $p.request
+    } elseif (-not $failed) {
+      $w.unapplied.Clear()
       $w.reloads++
       $kind = if ($p.full) { 'Hot restart' } else { 'Hot reload' }
       Write-WatchLog $Ctx "$kind OK in ${ms}ms $detail" 'Green'
@@ -116,14 +158,15 @@ function Invoke-WatchSession($Ctx) {
   $script:tabletWatch = @{
     proc = $null; appId = $null; nextId = 0; pending = @{}; reloads = 0
     state = 'starting'; stopped = $false; lastRequest = $null; dirty = $false
+    srcTimes = @{}; unapplied = New-Object 'System.Collections.Generic.HashSet[string]'
   }
   $w = $script:tabletWatch
+  $w.srcTimes = Get-FileTimes $srcPaths
   Set-WatchStatus $Ctx 'starting' 'Building and launching (first build can take minutes)' $null
   Write-WatchLog $Ctx "Starting flutter run for slot '$($Ctx.SlotId)' on $($Ctx.Device)..." 'Cyan'
   $w.proc = [System.Diagnostics.Process]::Start($psi)
   $out = $w.proc.StandardOutput.ReadLineAsync()
   $err = $w.proc.StandardError.ReadLineAsync()
-  $srcStamp = Get-FilesStamp $srcPaths
   $depStamp = Get-FilesStamp $depPaths
   $nextPoll = Get-Date
   $result = 'exit'
@@ -150,8 +193,7 @@ function Invoke-WatchSession($Ctx) {
         Write-WatchLog $Ctx 'pubspec/native files changed. Rebuilding...' 'Yellow'
         $result = 'relaunch'; break
       }
-      $newSrc = Get-FilesStamp $srcPaths
-      if ($newSrc -ne $srcStamp) { $srcStamp = $newSrc; $w.dirty = $true }
+      if (Update-SourceTimes $srcPaths) { $w.dirty = $true }
 
       $ready = $w.appId -and $w.pending.Count -eq 0
       if (-not $ready) { continue }
