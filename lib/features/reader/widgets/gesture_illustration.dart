@@ -68,10 +68,7 @@ class GestureIllustration extends StatelessWidget {
       left: 8,
       right: 8,
       bottom: 6,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: _bar(8),
-      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(4), child: _bar(8)),
     ),
     _ring(const Offset(width / 2, height / 2), 18),
     _finger(const Offset(width / 2, height / 2)),
@@ -188,10 +185,7 @@ class _Staves extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           for (var s = 0; s < 4; s++)
-            Column(
-              spacing: 2,
-              children: [for (var l = 0; l < 5; l++) line],
-            ),
+            Column(spacing: 2, children: [for (var l = 0; l < 5; l++) line]),
         ],
       ),
     );

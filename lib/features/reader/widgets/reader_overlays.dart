@@ -50,12 +50,52 @@ class ZoneHints extends StatelessWidget {
   }
 }
 
-/// "2 / 4" pill flashed in the corner when turning pages with controls hidden.
+/// The corner pills: the setlist [piece] ("3 of 5 · Gymnopédie No. 1",
+/// flashed on arriving in it) beside the [page] pill ("1 / 3", flashed on
+/// page turns). A null pill isn't drawn.
+class TurnPills extends StatelessWidget {
+  const TurnPills({
+    required this.piece,
+    required this.page,
+    required this.showPiece,
+    required this.showPage,
+    super.key,
+  });
+
+  final ({String lead, String title})? piece;
+  final String? page;
+  final bool showPiece;
+  final bool showPage;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = piece;
+    final pageLabel = page;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        if (p != null)
+          PagePill(lead: p.lead, label: p.title, visible: showPiece),
+        if (pageLabel != null) PagePill(label: pageLabel, visible: showPage),
+      ],
+    );
+  }
+}
+
+/// "2 / 4" pill flashed in the corner when turning pages with controls
+/// hidden. With a [lead] ("3 of 5", in amber) it names a setlist piece.
 class PagePill extends StatelessWidget {
-  const PagePill({required this.label, required this.visible, super.key});
+  const PagePill({
+    required this.label,
+    required this.visible,
+    this.lead,
+    super.key,
+  });
 
   final String label;
   final bool visible;
+  final String? lead;
 
   @override
   Widget build(BuildContext context) {
@@ -69,8 +109,21 @@ class PagePill extends StatelessWidget {
             color: EncoreColors.ink.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Text(
-            label,
+          child: Text.rich(
+            TextSpan(
+              children: [
+                if (lead != null)
+                  TextSpan(
+                    text: '$lead  ·  ',
+                    style: EncoreText.sans(
+                      size: 12,
+                      weight: FontWeight.w500,
+                      color: EncoreColors.amber,
+                    ),
+                  ),
+                TextSpan(text: label),
+              ],
+            ),
             style: EncoreText.sans(size: 12, weight: FontWeight.w500),
           ),
         ),

@@ -32,12 +32,21 @@ part 'reader_page_turns.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
-  const ReaderScreen({required this.score, this.setlist, super.key});
+  const ReaderScreen({
+    required this.score,
+    this.setlist,
+    this.continuing = false,
+    super.key,
+  });
 
   final Score score;
 
   /// The setlist the score was opened from, if any (it contains [score]).
   final Setlist? setlist;
+
+  /// Opened as the next step through [setlist] (see `replaceReader`): the
+  /// controls stay hidden and a pill names the piece for a moment.
+  final bool continuing;
 
   @override
   State<ReaderScreen> createState() => _ReaderScreenState();
@@ -49,7 +58,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   final _prefs = ReaderPrefs();
   @override
-  bool _controls = true;
+  late bool _controls = !widget.continuing;
   bool _annotating = false;
 
   /// Metronome, tuner, recorder and piano: kept here so they run on while
@@ -64,6 +73,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     // Metronome autoturn: a step forward, like a pedal press.
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
+    if (widget.continuing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _announceArrival();
+      });
+    }
     _autoHide = Timer(const Duration(seconds: 5), () {
       if (mounted &&
           _prefs.autoHide &&
@@ -253,8 +267,21 @@ class _ReaderScreenState extends State<ReaderScreen>
             ),
             Positioned(
               right: 16,
-              bottom: 16 + safe.bottom,
-              child: PagePill(label: '$label / $count', visible: _pill),
+              // Above the seek bar when it stays on screen.
+              bottom: 16 + safe.bottom + (_prefs.alwaysShowSeek ? 60 : 0),
+              child: TurnPills(
+                piece: widget.setlist == null
+                    ? null
+                    : (
+                        lead:
+                            '${setlistIndex(widget.setlist!, widget.score) + 1}'
+                            ' of ${widget.setlist!.scoreIds.length}',
+                        title: widget.score.title,
+                      ),
+                page: _prefs.pagePill ? '$label / $count' : null,
+                showPiece: _piecePill,
+                showPage: _pill,
+              ),
             ),
             if (_toast != null)
               Positioned(

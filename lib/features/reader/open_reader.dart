@@ -4,10 +4,20 @@ import '../../core/sample_data/sample_library.dart';
 import 'reader_screen.dart';
 
 /// Replaces the open reader with [score], read from [setlist] if given.
-void replaceReader(BuildContext context, Score score, {Setlist? setlist}) {
+/// [continuing] marks a move to another piece of the same setlist (a page
+/// turn past the end, or picking it from the setlist's running order): the
+/// new reader keeps the controls hidden and briefly names the piece, so
+/// nothing pops up over the music mid-performance.
+void replaceReader(
+  BuildContext context,
+  Score score, {
+  Setlist? setlist,
+  bool continuing = false,
+}) {
   Navigator.of(context).pushReplacement(
     MaterialPageRoute<void>(
-      builder: (_) => ReaderScreen(score: score, setlist: setlist),
+      builder: (_) =>
+          ReaderScreen(score: score, setlist: setlist, continuing: continuing),
     ),
   );
 }

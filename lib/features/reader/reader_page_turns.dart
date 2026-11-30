@@ -13,6 +13,11 @@ mixin _PageTurns on State<ReaderScreen> {
   Timer? _pillTimer;
   Timer? _toastTimer;
 
+  /// The piece pill beside the page pill, shown for a moment after turning
+  /// into this piece from the previous one in a setlist.
+  bool _piecePill = false;
+  Timer? _pieceTimer;
+
   bool get _twoUp;
   bool get _controls;
   ReaderPrefs get _prefs;
@@ -20,6 +25,18 @@ mixin _PageTurns on State<ReaderScreen> {
   void _disposeTurns() {
     _pillTimer?.cancel();
     _toastTimer?.cancel();
+    _pieceTimer?.cancel();
+  }
+
+  /// After a turn into this piece: name it (and its page) for a moment,
+  /// so the performer knows they've landed in the right piece. Nothing
+  /// else appears over the music.
+  void _announceArrival() {
+    const shown = Duration(milliseconds: 1800);
+    _pieceTimer?.cancel();
+    setState(() => _piecePill = true);
+    _pieceTimer = Timer(shown, () => setState(() => _piecePill = false));
+    _flashPill(shown);
   }
 
   void _showToast(String message) {
@@ -31,14 +48,11 @@ mixin _PageTurns on State<ReaderScreen> {
     );
   }
 
-  void _flashPill() {
+  void _flashPill([Duration shown = const Duration(milliseconds: 1300)]) {
     if (_controls || !_prefs.pagePill || _prefs.alwaysShowSeek) return;
     _pillTimer?.cancel();
     setState(() => _pill = true);
-    _pillTimer = Timer(
-      const Duration(milliseconds: 1300),
-      () => setState(() => _pill = false),
-    );
+    _pillTimer = Timer(shown, () => setState(() => _pill = false));
   }
 
   void _turn(int dir, int count) {
@@ -60,6 +74,6 @@ mixin _PageTurns on State<ReaderScreen> {
     if (l == null || i < 0 || i >= l.scoreIds.length) {
       return _showToast(dir > 0 ? 'Last page' : 'First page');
     }
-    replaceReader(context, l.scores[i], setlist: l);
+    replaceReader(context, l.scores[i], setlist: l, continuing: true);
   }
 }

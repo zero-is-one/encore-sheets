@@ -89,7 +89,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
             TablerIcons.playlist,
             l.name,
             '${setlistIndex(l, s) + 1} of ${l.scoreIds.length}',
-            () => replaceReader(context, s, setlist: l),
+            () => replaceReader(context, s, setlist: l, continuing: true),
           ),
       ],
     ];

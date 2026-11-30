@@ -117,11 +117,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         for (final (i, (icon, label, onTap)) in _heroTools.indexed) ...[
           if (i > 0) const SizedBox(width: 8),
           Expanded(
-            child: ToolHeroCard(
-              icon: icon,
-              label: label,
-              onTap: onTap!,
-            ),
+            child: ToolHeroCard(icon: icon, label: label, onTap: onTap!),
           ),
         ],
       ],
@@ -161,12 +157,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     return matches.map(_row).toList();
   }
 
-  Widget _row(_Tool t) => SidebarNavItem(
-    icon: t.$1,
-    label: t.$2,
-    count: '',
-    onTap: t.$3 ?? () {},
-  );
+  Widget _row(_Tool t) =>
+      SidebarNavItem(icon: t.$1, label: t.$2, count: '', onTap: t.$3 ?? () {});
 
   /// "Tools" title and close button, 72 high like the sidebar's brand row.
   Widget _header() => Container(

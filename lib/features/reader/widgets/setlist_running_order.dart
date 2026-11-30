@@ -28,7 +28,7 @@ class SetlistRunningOrder extends StatelessWidget {
     final index = setlistIndex(l, current);
     void go(int i) {
       if (i >= 0 && i < l.scoreIds.length && i != index) {
-        replaceReader(context, l.scores[i], setlist: l);
+        replaceReader(context, l.scores[i], setlist: l, continuing: true);
       }
     }
 
