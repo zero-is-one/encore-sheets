@@ -222,6 +222,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                 score: widget.score,
                 openPop: _pop,
                 onPop: _togglePop,
+                onAnnotate: _startAnnotating,
               ),
             ),
             if (_pop != null)

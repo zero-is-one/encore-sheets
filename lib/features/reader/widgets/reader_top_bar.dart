@@ -10,18 +10,20 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
 /// Reader toolbar: scores and setlists (each with search and create);
-/// title/setlist; bookmarks, audio and tools.
+/// title/setlist; annotate, bookmarks, audio and tools.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
     required this.openPop,
     required this.onPop,
+    required this.onAnnotate,
     super.key,
   });
 
   final Score score;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
+  final VoidCallback onAnnotate;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +129,10 @@ class ReaderTopBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         spacing: 4,
                         children: [
+                          _ToolButton(
+                            icon: FontAwesomeIcons.penNib,
+                            onTap: onAnnotate,
+                          ),
                           _ToolButton(
                             icon: FontAwesomeIcons.solidBookmark,
                             color: EncoreColors.amber,
