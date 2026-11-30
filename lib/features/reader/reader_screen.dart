@@ -8,6 +8,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import 'open_reader.dart';
 import 'practice/practice_tools.dart';
+import 'practice/visible_pulse.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
@@ -63,6 +64,8 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
   void initState() {
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    // Metronome autoturn: a step forward, like a pedal press.
+    _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     _autoHide = Timer(const Duration(seconds: 5), () {
       if (mounted &&
           _prefs.autoHide &&
@@ -176,6 +179,9 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                   onAnnotate: _startAnnotating,
                 ),
               ),
+            ),
+            Positioned.fill(
+              child: VisiblePulse(metronome: _practice.metronome),
             ),
             Positioned.fill(
               child: ZoneHints(

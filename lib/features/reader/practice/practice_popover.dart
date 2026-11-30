@@ -76,9 +76,10 @@ class _PracticePopoverState extends State<PracticePopover> {
           children: [
             tile(
               PracticeTool.metronome,
-              '${t.bpm} BPM',
-              '${t.ticking ? 'Playing' : 'Stopped'} · ${t.beatsPerBar}/4',
-              t.ticking,
+              '${t.metronome.bpm} BPM',
+              '${t.metronome.running ? t.metronome.mode.label : 'Off'} · '
+                  '${t.metronome.beatsPerBar} beats',
+              t.metronome.running,
             ),
             tile(
               PracticeTool.tuner,
@@ -147,7 +148,9 @@ class _PracticePopoverState extends State<PracticePopover> {
       ),
       const SizedBox(height: 10),
       switch (tool) {
-        PracticeTool.metronome => MetronomePanel(tools: widget.tools),
+        PracticeTool.metronome => MetronomePanel(
+          metronome: widget.tools.metronome,
+        ),
         PracticeTool.tuner => TunerPanel(tools: widget.tools),
         PracticeTool.record => RecorderPanel(tools: widget.tools),
         PracticeTool.piano => PianoPanel(tools: widget.tools),

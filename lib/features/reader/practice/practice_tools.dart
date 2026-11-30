@@ -3,23 +3,24 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'metronome.dart';
+
+export 'metronome.dart';
+
 /// A finished recording.
 typedef Take = ({String name, Duration length});
 
-/// State of the reader's practice tools (metronome, tuner, recorder,
-/// piano). Owned by the reader, so a running metronome or recording keeps
-/// going while the popover is closed. No sound or microphone yet: the
-/// metronome only counts beats, the recorder only times takes, the tuner
+/// State of the reader's practice tools ([metronome], tuner, recorder,
+/// piano), passing on the metronome's changes. Owned by the reader, so a
+/// running metronome or recording keeps going while the popover is closed.
+/// No sound or microphone yet: the recorder only times takes, the tuner
 /// shows a fixed reading and its reference tone is silent.
 class PracticeTools extends ChangeNotifier {
-  // Metronome.
-  int bpm = 108;
-  int beatsPerBar = 3;
-  bool ticking = false;
+  PracticeTools() {
+    metronome.addListener(notifyListeners);
+  }
 
-  /// 0-based beat within the bar while [ticking].
-  int beat = 0;
-  Timer? _tick;
+  final metronome = Metronome();
 
   // Tuner.
   int referencePitch = 440;
@@ -58,50 +59,6 @@ class PracticeTools extends ChangeNotifier {
 
   // Piano.
   String? lastNote;
-
-  static const minBpm = 30;
-  static const maxBpm = 240;
-
-  /// Tempo marking for [bpm].
-  String get tempoName => switch (bpm) {
-    < 60 => 'Largo',
-    < 76 => 'Adagio',
-    < 108 => 'Andante',
-    < 120 => 'Moderato',
-    < 168 => 'Allegro',
-    _ => 'Presto',
-  };
-
-  void setBpm(int value) {
-    bpm = value.clamp(minBpm, maxBpm);
-    if (ticking) _startTicking();
-    notifyListeners();
-  }
-
-  void setBeatsPerBar(int value) {
-    beatsPerBar = value;
-    beat = 0;
-    notifyListeners();
-  }
-
-  void toggleMetronome() {
-    ticking = !ticking;
-    beat = 0;
-    if (ticking) {
-      _startTicking();
-    } else {
-      _tick?.cancel();
-    }
-    notifyListeners();
-  }
-
-  void _startTicking() {
-    _tick?.cancel();
-    _tick = Timer.periodic(Duration(milliseconds: 60000 ~/ bpm), (_) {
-      beat = (beat + 1) % beatsPerBar;
-      notifyListeners();
-    });
-  }
 
   void setReferencePitch(int value) {
     referencePitch = value.clamp(415, 466);
@@ -151,7 +108,7 @@ class PracticeTools extends ChangeNotifier {
 
   @override
   void dispose() {
-    _tick?.cancel();
+    metronome.dispose();
     _clock?.cancel();
     super.dispose();
   }
