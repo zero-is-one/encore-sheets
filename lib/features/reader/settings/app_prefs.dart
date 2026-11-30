@@ -82,7 +82,7 @@ enum FaceMode {
   final String label;
 }
 
-/// Hands-free page turns with the front camera (UI only: no camera yet).
+/// Hands-free page turns with the front camera (run by `FaceTurner`).
 class FaceTurns extends ChangeNotifier {
   static final shared = FaceTurns();
 
