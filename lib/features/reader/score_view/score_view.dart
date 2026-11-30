@@ -16,6 +16,7 @@ import 'tap_zones.dart';
 import 'unlock_ring.dart';
 
 part 'score_view_layouts.dart';
+part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
 
 /// Shows the score and turns gestures into reader actions:
@@ -111,7 +112,8 @@ class ScoreView extends StatefulWidget {
   State<ScoreView> createState() => ScoreViewState();
 }
 
-class ScoreViewState extends State<ScoreView> {
+class ScoreViewState extends State<ScoreView>
+    with SingleTickerProviderStateMixin {
   final _zoom = TransformationController();
   final _scroll = ScrollController();
   final _ring = HoldRingController();
@@ -121,6 +123,17 @@ class ScoreViewState extends State<ScoreView> {
   DateTime? _lastTap;
   Offset _drag = Offset.zero;
   int _scrollPage = 0;
+
+  /// Paged swipe: how far the page is pulled sideways; [_settle] animates
+  /// it on release. [_swipeAxis]: 0 undecided, 1 sideways, -1 up or down.
+  double _swipeDx = 0;
+  late final AnimationController _settle = AnimationController.unbounded(
+    vsync: this,
+  )..addListener(() => setState(() => _swipeDx = _settle.value));
+  int _swipeAxis = 0;
+
+  /// The page a swipe just turned to (shown without a turn animation).
+  int? _dragTurnPage;
 
   int get _pageCount => widget.document.pages.length;
 
@@ -154,6 +167,11 @@ class ScoreViewState extends State<ScoreView> {
         widget.performing) {
       _zoom.value = Matrix4.identity();
     }
+    if (oldWidget.page != widget.page && widget.page != _dragTurnPage) {
+      _dragTurnPage = null;
+      _settle.stop();
+      _swipeDx = 0;
+    }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
       _scrollPage = widget.page;
       _scroll.animateTo(
@@ -168,6 +186,7 @@ class ScoreViewState extends State<ScoreView> {
   void dispose() {
     _singleTap?.cancel();
     _zoom.dispose();
+    _settle.dispose();
     _scroll.dispose();
     _ring.dispose();
     _unlock.dispose();
