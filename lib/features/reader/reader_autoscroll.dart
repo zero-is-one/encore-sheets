@@ -1,15 +1,18 @@
 part of 'reader_screen.dart';
 
-/// Automatic scrolling for [ReaderScreen]: started from the Display card
-/// (or a bound key), it switches to continuous scrolling and moves a
-/// screen every [DisplayOptions.scrollSeconds]. At the end of the score it
-/// stops, or in a setlist (with "Continue to next setlist piece") turns
-/// into the next piece after 4 seconds. While it runs a small pill
-/// (slower · pause · faster) shows with the controls; nothing shows over
-/// the music when they're hidden.
+/// Automatic scrolling for [ReaderScreen]: started from the transport the
+/// button beside the seek bar opens (or a bound key), it switches to
+/// continuous scrolling and moves a screen every
+/// [DisplayOptions.scrollSeconds]. At the end of the score it stops, or in
+/// a setlist (with "Continue to next setlist piece") turns into the next
+/// piece after 4 seconds. The transport shows with the seek bar; nothing
+/// shows over the music when the controls are hidden.
 mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   Timer? _scrollTick;
   Timer? _nextPiece;
+
+  /// The transport (by the seek bar) is open.
+  bool _transport = false;
 
   GlobalKey<ScoreViewState> get _view;
 
@@ -20,7 +23,6 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _nextPiece?.cancel();
   }
 
-  @override
   void _toggleScroll() => _opts.scrolling ? _stopScroll() : _startScroll();
 
   void _startScroll() {
@@ -29,6 +31,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
         ..continuous = true
         ..scrolling = true;
       _display = false;
+      _transport = true;
     });
     _scrollTick?.cancel();
     _scrollTick = Timer.periodic(_tick, (_) {

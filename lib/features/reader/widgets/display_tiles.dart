@@ -6,23 +6,19 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
-/// The Display card's quick actions: Perform, Auto-scroll, Reflow and Half
-/// page, as big tiles that light up amber when on. Below them, a hint or
+/// The Display card's quick actions: Perform, Reflow and Half page, as big
+/// tiles that light up amber when on. Below them, a hint or
 /// link for whichever needs one.
 class DisplayQuickTiles extends StatelessWidget {
   const DisplayQuickTiles({
     required this.options,
     required this.onChanged,
-    required this.onAutoscroll,
     required this.onEditZones,
     super.key,
   });
 
   final DisplayOptions options;
   final VoidCallback onChanged;
-
-  /// Starts or stops automatic scrolling.
-  final VoidCallback onAutoscroll;
 
   /// Opens the reflow zone editor.
   final VoidCallback onEditZones;
@@ -47,14 +43,6 @@ class DisplayQuickTiles extends StatelessWidget {
               label: 'Perform',
               on: o.performing,
               onTap: () => _set(() => o.performing = !o.performing),
-            ),
-            _Tile(
-              icon: o.scrolling
-                  ? TablerIcons.player_stop
-                  : TablerIcons.player_play,
-              label: o.scrolling ? 'Stop scroll' : 'Auto-scroll',
-              on: o.scrolling,
-              onTap: onAutoscroll,
             ),
             _Tile(
               icon: TablerIcons.align_justified,

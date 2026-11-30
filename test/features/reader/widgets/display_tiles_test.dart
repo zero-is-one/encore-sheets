@@ -7,11 +7,8 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('tiles toggle Perform and Half page, and start scrolling', (
-    tester,
-  ) async {
+  testWidgets('tiles toggle Perform and Half page', (tester) async {
     final o = DisplayOptions();
-    var toggled = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -19,7 +16,6 @@ void main() {
             builder: (context, setState) => DisplayQuickTiles(
               options: o,
               onChanged: () => setState(() {}),
-              onAutoscroll: () => toggled++,
               onEditZones: () {},
             ),
           ),
@@ -33,7 +29,5 @@ void main() {
     await tester.pump();
     expect(o.halfPage, isTrue);
     expect(find.textContaining('amber tab'), findsOneWidget);
-    await tester.tap(find.text('Auto-scroll'));
-    expect(toggled, 1);
   });
 }

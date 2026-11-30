@@ -37,6 +37,7 @@ import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
+import 'widgets/autoscroll_transport.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
 import 'widgets/reader_overlays.dart';

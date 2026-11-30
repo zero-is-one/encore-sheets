@@ -41,29 +41,63 @@ extension _Chrome on _ReaderScreenState {
         bottom: 16 + safe.bottom,
         horizontal: 12,
         child: Center(
-          child: SeekBar(
-            document: document,
-            page: _page,
-            twoUp: _twoUp,
-            paper: _opts.paper,
-            onSeek: _goTo,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: SeekBar(
+                  document: document,
+                  page: _page,
+                  twoUp: _twoUp,
+                  paper: _opts.paper,
+                  onSeek: _goTo,
+                ),
+              ),
+              const SizedBox(width: 8),
+              AutoscrollButton(
+                scrolling: _opts.scrolling,
+                open: _transport,
+                onTap: () => _update(() => _transport = !_transport),
+              ),
+            ],
+          ),
+        ),
+      ),
+      SlideInControls(
+        visible: showSeek && _transport && !_opts.performing,
+        from: const Offset(0, 0.5),
+        bottom: 16 + safe.bottom + 56,
+        horizontal: 12,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: AutoscrollTransport(
+            scrolling: _opts.scrolling,
+            seconds: _opts.scrollSeconds,
+            next: _opts.scrollNext,
+            onPlay: _toggleScroll,
+            onSlower: () => _scrollSpeed(1),
+            onFaster: () => _scrollSpeed(-1),
+            onNext: widget.setlist == null
+                ? null
+                : () {
+                    _opts.scrollNext = !_opts.scrollNext;
+                    _changedDisplay();
+                  },
+            onClose: () => _update(() => _transport = false),
           ),
         ),
       ),
       Positioned(
         right: 16,
         // Above the seek bar when it stays on screen.
-        bottom: 16 + safe.bottom + (_prefs.alwaysShowSeek ? 60 : 0),
+        bottom:
+            16 +
+            safe.bottom +
+            (_prefs.alwaysShowSeek ? 60 : 0) +
+            (showSeek && _transport ? 56 : 0),
         child: Row(
           spacing: 8,
           children: [
-            if (_opts.scrolling && _controls)
-              ScrollPill(
-                seconds: _opts.scrollSeconds,
-                onSlower: () => _scrollSpeed(1),
-                onStop: _stopScroll,
-                onFaster: () => _scrollSpeed(-1),
-              ),
             ListenableBuilder(
               listenable: Presenter.shared,
               builder: (context, _) => Presenter.shared.display == null

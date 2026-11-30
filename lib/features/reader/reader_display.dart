@@ -14,7 +14,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   set _settings(bool open);
 
   bool get _landscape;
-  void _toggleScroll();
 
   /// Opens the reflow zone editor.
   void _editZones();
@@ -43,7 +42,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       options: _opts,
       prefs: _prefs,
       onChanged: _changedDisplay,
-      onAutoscroll: _toggleScroll,
       onEditZones: _editZones,
       onClose: () => setState(() => _display = false),
       onSettings: () => setState(() {

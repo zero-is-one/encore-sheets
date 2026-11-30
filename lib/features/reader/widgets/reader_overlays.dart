@@ -174,58 +174,6 @@ class PagerPill extends StatelessWidget {
   );
 }
 
-/// Slower · pause · faster, by the page pill while automatic scrolling
-/// runs and the controls are up.
-class ScrollPill extends StatelessWidget {
-  const ScrollPill({
-    required this.seconds,
-    required this.onSlower,
-    required this.onStop,
-    required this.onFaster,
-    super.key,
-  });
-
-  final int seconds;
-  final VoidCallback onSlower;
-  final VoidCallback onStop;
-  final VoidCallback onFaster;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget button(
-      IconData icon,
-      String tip,
-      VoidCallback onTap, {
-      bool on = false,
-    }) => Tooltip(
-      message: tip,
-      child: RoundIconButton(
-        icon: icon,
-        size: 32,
-        iconSize: 12,
-        background: on ? EncoreColors.amber : Colors.transparent,
-        foreground: on ? EncoreColors.ink : Colors.white,
-        onTap: onTap,
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: EncoreColors.ink.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(19),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          button(TablerIcons.minus, 'Slower ($seconds s a screen)', onSlower),
-          button(TablerIcons.player_pause, 'Stop scrolling', onStop, on: true),
-          button(TablerIcons.plus, 'Faster', onFaster),
-        ],
-      ),
-    );
-  }
-}
-
 /// Small cast mark by the page pill while the score is presented on
 /// another display.
 class PresentingChip extends StatelessWidget {

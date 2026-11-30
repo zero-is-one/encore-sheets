@@ -12,9 +12,8 @@ import 'reader_dialogs.dart';
 import 'reader_segmented.dart';
 
 /// Display options, in three parts: quick-action tiles (Perform,
-/// Auto-scroll, Reflow, Half page), "This score" (layout, fit, scroll,
-/// paper, brightness, scroll speed; kept with "Remember"), and "All
-/// scores" (shared reader preferences). Changes [options] and [prefs] in
+/// Reflow, Half page), "This score" (layout, fit, scroll, paper,
+/// brightness; kept with "Remember"), and "All scores" (shared reader preferences). Changes [options] and [prefs] in
 /// place and calls [onChanged].
 class DisplayOptionsCard extends StatelessWidget {
   const DisplayOptionsCard({
@@ -24,7 +23,6 @@ class DisplayOptionsCard extends StatelessWidget {
     required this.onChanged,
     required this.onClose,
     required this.onSettings,
-    required this.onAutoscroll,
     required this.onEditZones,
     super.key,
   });
@@ -37,9 +35,6 @@ class DisplayOptionsCard extends StatelessWidget {
 
   /// Opens the full Reader settings card.
   final VoidCallback onSettings;
-
-  /// Starts or stops automatic scrolling.
-  final VoidCallback onAutoscroll;
 
   /// Opens the reflow zone editor.
   final VoidCallback onEditZones;
@@ -62,7 +57,6 @@ class DisplayOptionsCard extends StatelessWidget {
         DisplayQuickTiles(
           options: o,
           onChanged: onChanged,
-          onAutoscroll: onAutoscroll,
           onEditZones: onEditZones,
         ),
         const SizedBox(height: 12),
@@ -123,24 +117,6 @@ class DisplayOptionsCard extends StatelessWidget {
                 readout: '${(o.brightness * 100).round()}%',
                 onChanged: (b) => _set(() => o.brightness = b),
               ),
-            ),
-            DisplayRow(
-              label: 'Scroll speed',
-              child: DisplaySlider(
-                // Left is slow (60 s a screen), right is fast (5 s).
-                value: (65 - o.scrollSeconds).toDouble(),
-                min: 5,
-                max: 60,
-                divisions: 55,
-                readout: '${o.scrollSeconds} s',
-                onChanged: (v) => _set(() => o.scrollSeconds = 65 - v.round()),
-              ),
-            ),
-            DisplaySwitchRow(
-              title: 'Continue to next setlist piece',
-              subtitle: 'When auto-scroll reaches the end.',
-              value: o.scrollNext,
-              onTap: () => _set(() => o.scrollNext = !o.scrollNext),
             ),
           ],
         ),

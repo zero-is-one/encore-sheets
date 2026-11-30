@@ -27,7 +27,6 @@ void main() {
               onChanged: () => setState(() {}),
               onClose: () {},
               onSettings: () {},
-              onAutoscroll: () {},
               onEditZones: onEditZones ?? () {},
             ),
           ),
