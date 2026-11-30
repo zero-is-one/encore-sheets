@@ -29,7 +29,7 @@ void main() {
               onSlower: () => calls.add('slower'),
               onFaster: () => calls.add('faster'),
               onAddTime: () => calls.add('add'),
-              onClose: () => calls.add('close'),
+              onLock: () => calls.add('lock'),
               onNext: setlist ? () => calls.add('next') : null,
             ),
           ),
@@ -39,7 +39,7 @@ void main() {
     return calls;
   }
 
-  testWidgets('scrolling transport plays, changes speed, and closes', (
+  testWidgets('scrolling transport plays, changes speed, and locks', (
     tester,
   ) async {
     final calls = await pump(tester, setlist: true);
@@ -47,14 +47,16 @@ void main() {
     await tester.tap(find.byTooltip('Start scrolling'));
     await tester.tap(find.byTooltip('Slower'));
     await tester.tap(find.byTooltip('Faster'));
-    await tester.tap(find.byTooltip('Continues to the next setlist piece'));
-    await tester.tap(find.byTooltip('Close'));
-    expect(calls, ['play', 'slower', 'faster', 'next', 'close']);
+    await tester.tap(find.text('Continue into next piece'));
+    await tester.tap(find.text('Lock the page'));
+    expect(calls, ['play', 'slower', 'faster', 'next', 'lock']);
+    expect(find.byTooltip('Close'), findsNothing);
   });
 
-  testWidgets('next-piece button only shows in a setlist', (tester) async {
+  testWidgets('next-piece row only shows in a setlist', (tester) async {
     await pump(tester);
-    expect(find.byTooltip('Continues to the next setlist piece'), findsNothing);
+    expect(find.text('Continue into next piece'), findsNothing);
+    expect(find.text('Lock the page'), findsOneWidget);
   });
 
   testWidgets('paged transport times pages and adds time while running', (

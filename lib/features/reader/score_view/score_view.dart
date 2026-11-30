@@ -8,6 +8,7 @@ import '../marks/pasted_music_layer.dart';
 import '../reader_models.dart';
 import 'hold_ring.dart';
 import 'score_page.dart';
+import 'tap_burst.dart';
 import 'tap_zones.dart';
 import 'unlock_ring.dart';
 
@@ -23,7 +24,8 @@ part 'score_view_layouts.dart';
 /// - tap and hold anywhere to annotate
 /// In [performing] mode only edge taps, swipes and keys turn pages: no
 /// zoom, no controls, no annotating. Holding two fingers still fills a
-/// ring and unlocks ([onUnlock]).
+/// ring and unlocks ([onUnlock]); tapping the centre over and over calls
+/// [onLockedTaps], to show how.
 /// In landscape (single page) the page fills the width and scrolls vertically;
 /// taps and swipes scroll top-to-bottom and between pages.
 class ScoreView extends StatefulWidget {
@@ -47,6 +49,7 @@ class ScoreView extends StatefulWidget {
     this.pageOverlay,
     this.onCorner,
     this.onUnlock,
+    this.onLockedTaps,
     this.reflow,
     super.key,
   });
@@ -84,6 +87,9 @@ class ScoreView extends StatefulWidget {
   final ValueChanged<CornerAction>? onCorner;
   final VoidCallback? onUnlock;
 
+  /// Several quick taps on the centre while [performing].
+  final VoidCallback? onLockedTaps;
+
   /// Reflow systems: these regions (page and page fractions) shown one
   /// after another, each enlarged to the width; null shows whole pages.
   /// [scrollMode] should be on with it.
@@ -98,6 +104,7 @@ class ScoreViewState extends State<ScoreView> {
   final _scroll = ScrollController();
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
+  final _burst = TapBurst();
   Timer? _singleTap;
   DateTime? _lastTap;
   Offset _drag = Offset.zero;
@@ -217,6 +224,9 @@ class ScoreViewState extends State<ScoreView> {
             > 0 => ZoneAction.next,
             _ => ZoneAction.nothing,
           };
+    if (widget.performing && hit.edge == 0 && _burst.tap(now)) {
+      widget.onLockedTaps?.call();
+    }
     switch (action) {
       case ZoneAction.previous:
         return step(-1);

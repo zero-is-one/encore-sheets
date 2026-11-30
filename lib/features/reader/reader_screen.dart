@@ -37,6 +37,7 @@ import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
+import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
@@ -247,6 +248,8 @@ class _ReaderScreenState extends State<ReaderScreen>
                   onToggleControls: () => setState(() {
                     if (_pop != null) {
                       _pop = null;
+                    } else if (_transport) {
+                      _transport = false;
                     } else {
                       _controls = !_controls;
                     }
@@ -261,6 +264,8 @@ class _ReaderScreenState extends State<ReaderScreen>
                               (page: p, rect: r),
                         ]
                       : null,
+                  onLockedTaps: () =>
+                      _showToast('Hold two fingers on the page to unlock'),
                   onUnlock: () {
                     setState(() {
                       _opts.performing = false;

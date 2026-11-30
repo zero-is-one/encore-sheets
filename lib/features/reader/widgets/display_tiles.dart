@@ -6,7 +6,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
-/// The Display card's quick actions: Perform, Reflow and Half page, as big
+/// The Display card's quick actions: Reflow and Half page, as big
 /// tiles that light up amber when on. Below them, a hint or
 /// link for whichever needs one.
 class DisplayQuickTiles extends StatelessWidget {
@@ -39,12 +39,6 @@ class DisplayQuickTiles extends StatelessWidget {
           spacing: 8,
           children: [
             _Tile(
-              icon: TablerIcons.music,
-              label: 'Perform',
-              on: o.performing,
-              onTap: () => _set(() => o.performing = !o.performing),
-            ),
-            _Tile(
               icon: TablerIcons.align_justified,
               label: 'Reflow',
               on: o.reflow,
@@ -58,15 +52,6 @@ class DisplayQuickTiles extends StatelessWidget {
             ),
           ],
         ),
-        if (o.performing)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              'Only the edges, swipes and pedals turn pages. Hold two '
-              'fingers on the page to unlock.',
-              style: hint,
-            ),
-          ),
         if (o.halfPage)
           Padding(
             padding: const EdgeInsets.only(top: 8),

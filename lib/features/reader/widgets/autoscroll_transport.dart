@@ -1,79 +1,29 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'autoscroll_button.dart';
 
 /// How far through a page's time a timed turn is (0–1), and whole seconds
 /// left before it.
 typedef TurnCountdown = ({double progress, int left});
 
-/// Round button beside the seek bar that opens the auto-advance transport.
-/// Amber while running, ringed while the transport is open. Its icon shows
-/// whether it will turn pages ([paged]) or scroll.
-class AutoscrollButton extends StatelessWidget {
-  const AutoscrollButton({
-    required this.paged,
-    required this.running,
-    required this.open,
-    required this.onTap,
-    super.key,
-  });
-
-  final bool paged;
-  final bool running;
-  final bool open;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = paged ? 'Auto-turn' : 'Auto-scroll';
-    return Tooltip(
-      message: name,
-      child: Semantics(
-        button: true,
-        toggled: open,
-        label: name,
-        child: SizedBox.square(
-          dimension: 48,
-          child: Tap(
-            onTap: onTap,
-            radius: 24,
-            color: running
-                ? EncoreColors.amber
-                : EncoreColors.ink.withValues(alpha: 0.85),
-            border: Border.all(
-              color: open && !running
-                  ? EncoreColors.amber
-                  : EncoreColors.white(0.1),
-            ),
-            child: Center(
-              child: AppIcon(
-                paged ? TablerIcons.clock_play : TablerIcons.arrow_autofit_down,
-                size: 16,
-                color: running
-                    ? EncoreColors.ink
-                    : open
-                    ? EncoreColors.amber
-                    : Colors.white,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The auto-advance transport: play or pause, slower, the speed, faster,
-/// "continue to next setlist piece" (in a setlist), and close. When it
-/// turns pages ([paged]) the speed is seconds a page, a ring around play
-/// counts down to the next turn, and "+5 s" adds time to this page; when
-/// it scrolls the speed is seconds a screen.
+/// The play card opened from the button beside the seek bar, in two parts.
+///
+/// Auto-turn (or Auto-scroll): play or pause, slower, the speed, faster,
+/// and "+5 s" while timing pages, with a ring around play counting down to
+/// the next turn; in a setlist, "Continue into next piece". When it turns
+/// pages ([paged]) the speed is seconds a page; when it scrolls, seconds a
+/// screen.
+///
+/// Perform: "Lock the page" ([onLock]) turns on performance mode.
+///
+/// It has no close button of its own: the button that opens it turns into
+/// an X while it's open, and tapping the page closes it too.
 class AutoscrollTransport extends StatelessWidget {
   const AutoscrollTransport({
     required this.paged,
@@ -85,7 +35,7 @@ class AutoscrollTransport extends StatelessWidget {
     required this.onSlower,
     required this.onFaster,
     required this.onAddTime,
-    required this.onClose,
+    required this.onLock,
     this.onNext,
     super.key,
   });
@@ -107,9 +57,11 @@ class AutoscrollTransport extends StatelessWidget {
 
   /// "+5 s" on this page.
   final VoidCallback onAddTime;
-  final VoidCallback onClose;
 
-  /// Flips [next]; null outside a setlist, which hides the button.
+  /// Locks the page (performance mode).
+  final VoidCallback onLock;
+
+  /// Flips [next]; null outside a setlist, which hides the row.
   final VoidCallback? onNext;
 
   @override
@@ -119,7 +71,6 @@ class AutoscrollTransport extends StatelessWidget {
       String tip,
       VoidCallback onTap, {
       bool on = false,
-      bool lit = false,
       double size = 40,
     }) => Tooltip(
       message: tip,
@@ -127,12 +78,8 @@ class AutoscrollTransport extends StatelessWidget {
         icon: icon,
         size: size,
         iconSize: 14,
-        background: on ? EncoreColors.amber : Colors.transparent,
-        foreground: on
-            ? EncoreColors.ink
-            : lit
-            ? EncoreColors.amber
-            : Colors.white,
+        background: on ? EncoreColors.amber : EncoreColors.white(0.06),
+        foreground: on ? EncoreColors.ink : Colors.white,
         onTap: onTap,
       ),
     );
@@ -144,102 +91,138 @@ class AutoscrollTransport extends StatelessWidget {
           : (paged ? 'Start turning pages' : 'Start scrolling'),
       onPlay,
       on: true,
-      size: timed ? 34 : 40,
+      size: timed ? 36 : 44,
     );
+    final heading = EncoreText.label(size: 11, color: EncoreColors.white(0.6));
     return Container(
-      padding: const EdgeInsets.all(4),
+      width: 320,
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
       decoration: BoxDecoration(
-        color: EncoreColors.ink.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(24),
+        color: EncoreColors.ink.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(color: EncoreColors.white(0.1)),
       ),
-      child: Row(
+      child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (timed)
-            ValueListenableBuilder(
-              valueListenable: countdown,
-              builder: (context, c, child) => Semantics(
-                label: '${c.left} seconds to the next page',
-                child: CustomPaint(
-                  painter: _RingPainter(c.progress),
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: Center(child: child),
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 10),
+            child: Text(paged ? 'AUTO-TURN' : 'AUTO-SCROLL', style: heading),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Row(
+              children: [
+                if (timed)
+                  ValueListenableBuilder(
+                    valueListenable: countdown,
+                    builder: (context, c, child) => Semantics(
+                      label: '${c.left} seconds to the next page',
+                      child: CustomPaint(
+                        painter: CountdownRingPainter(c.progress),
+                        child: SizedBox.square(
+                          dimension: 44,
+                          child: Center(child: child),
+                        ),
+                      ),
+                    ),
+                    child: play,
+                  )
+                else
+                  play,
+                const SizedBox(width: 8),
+                button(TablerIcons.minus, 'Slower', onSlower),
+                Expanded(
+                  child: Text(
+                    paged ? '$seconds s / page' : '$seconds s / screen',
+                    textAlign: TextAlign.center,
+                    style: EncoreText.sans(size: 13, weight: FontWeight.w500),
                   ),
                 ),
-              ),
-              child: play,
-            )
-          else
-            play,
-          const SizedBox(width: 4),
-          button(TablerIcons.minus, 'Slower', onSlower),
-          SizedBox(
-            width: 84,
-            child: Text(
-              paged ? '$seconds s / page' : '$seconds s / screen',
-              textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12, weight: FontWeight.w500),
+                button(TablerIcons.plus, 'Faster', onFaster),
+                if (timed) ...[
+                  const SizedBox(width: 6),
+                  button(TablerIcons.clock_plus, '+5 s this page', onAddTime),
+                ],
+              ],
             ),
           ),
-          button(TablerIcons.plus, 'Faster', onFaster),
-          if (timed)
-            button(TablerIcons.clock_plus, '+5 s this page', onAddTime),
-          if (onNext case final tap?) ...[
-            Container(
-              width: 1,
-              height: 20,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              color: EncoreColors.white(0.15),
+          if (onNext case final tap?)
+            Tap(
+              onTap: tap,
+              radius: 10,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Continue into next piece',
+                        style: EncoreText.sans(size: 14),
+                      ),
+                    ),
+                    EncoreSwitch(value: next, onTap: tap),
+                  ],
+                ),
+              ),
             ),
-            button(
-              TablerIcons.player_track_next,
-              next
-                  ? 'Continues to the next setlist piece'
-                  : 'Stops at the end of the score',
-              tap,
-              lit: next,
-            ),
-          ],
-          button(TablerIcons.x, 'Close', onClose),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(0, 14, 8, 10),
+            child: Divider(height: 1, color: EncoreColors.white(0.08)),
+          ),
+          Text('PERFORM', style: heading),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: _LockButton(onTap: onLock),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Amber arc filling clockwise from the top as the page's time runs out.
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.progress);
+/// "Lock the page", with how to unlock underneath.
+class _LockButton extends StatelessWidget {
+  const _LockButton({required this.onTap});
 
-  final double progress;
+  final VoidCallback onTap;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 2.5;
-    final rect = (Offset.zero & size).deflate(stroke / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    canvas
-      ..drawArc(
-        rect,
-        0,
-        math.pi * 2,
-        false,
-        paint..color = EncoreColors.white(0.15),
-      )
-      ..drawArc(
-        rect,
-        -math.pi / 2,
-        math.pi * 2 * progress,
-        false,
-        paint..color = EncoreColors.amber,
-      );
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: onTap,
+        radius: 12,
+        color: EncoreColors.white(0.06),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              const AppIcon(TablerIcons.lock, size: 18),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Lock the page', style: EncoreText.sans(size: 14)),
+                    Text(
+                      'Only edges, swipes and pedals turn pages. Hold two '
+                      'fingers to unlock.',
+                      style: EncoreText.sans(
+                        size: 11.5,
+                        color: EncoreColors.white(0.55),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
 }

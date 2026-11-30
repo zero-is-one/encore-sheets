@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('tiles toggle Perform and Half page', (tester) async {
+  testWidgets('tiles toggle Half page; Perform has moved out', (tester) async {
     final o = DisplayOptions();
     await tester.pumpWidget(
       MaterialApp(
@@ -22,9 +22,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('Perform'));
-    await tester.pump();
-    expect(o.performing, isTrue);
+    expect(find.text('Perform'), findsNothing);
     await tester.tap(find.text('Half page'));
     await tester.pump();
     expect(o.halfPage, isTrue);

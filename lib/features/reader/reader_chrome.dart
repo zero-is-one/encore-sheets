@@ -85,7 +85,13 @@ extension _Chrome on _ReaderScreenState {
                     _opts.scrollNext = !_opts.scrollNext;
                     _changedDisplay();
                   },
-            onClose: () => _update(() => _transport = false),
+            onLock: () {
+              _update(() {
+                _opts.performing = true;
+                _transport = false;
+              });
+              _showToast('Page locked · hold two fingers to unlock');
+            },
           ),
         ),
       Positioned(
