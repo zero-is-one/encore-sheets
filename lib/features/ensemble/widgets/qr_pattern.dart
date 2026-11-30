@@ -1,11 +1,24 @@
+import 'dart:typed_data';
+
+import 'package:image/image.dart' as img;
 import 'package:material_ui/material_ui.dart';
+import 'package:zxing2/qrcode.dart';
 
-/// A QR-like square (not a real code): three corner finders and a fixed
-/// pseudo-random grid from [seed], dark on white.
+/// The link a session's QR code holds.
+String ensembleLink(String code) => 'encore://ensemble/$code';
+
+/// The session code in a scanned [text] (the link or the bare code).
+String? ensembleCodeIn(String text) {
+  final m = RegExp(r'^(?:ENCORE://ENSEMBLE/)?([A-Z0-9]{4})$')
+      .firstMatch(text.trim().toUpperCase());
+  return m?[1];
+}
+
+/// A QR code of [data], dark on white.
 class QrPattern extends StatelessWidget {
-  const QrPattern({this.seed = 7, this.size = 148, super.key});
+  const QrPattern({required this.data, this.size = 148, super.key});
 
-  final int seed;
+  final String data;
   final double size;
 
   @override
@@ -18,63 +31,69 @@ class QrPattern extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: CustomPaint(painter: QrPainter(seed: seed)),
+      child: CustomPaint(painter: QrPainter(data)),
     );
   }
 }
 
-/// Paints the [QrPattern] grid.
+/// Paints the QR code of [data].
 class QrPainter extends CustomPainter {
-  QrPainter({required this.seed}) : cells = _grid(seed);
+  QrPainter(this.data) : cells = _cells(data);
 
-  final int seed;
+  final String data;
+
+  /// Dark modules, row by row.
   final List<List<bool>> cells;
 
-  static const count = 21;
-
-  static List<List<bool>> _grid(int seed) {
-    var state = seed * 2654435761 % 4294967296;
-    bool next() {
-      state = (state * 1103515245 + 12345) % 2147483648;
-      return (state >> 16) % 100 < 46;
-    }
-
+  static List<List<bool>> _cells(String data) {
+    final m = Encoder.encode(data, ErrorCorrectionLevel.m).matrix!;
     return [
-      for (var y = 0; y < count; y++) [for (var x = 0; x < count; x++) next()],
+      for (var y = 0; y < m.height; y++)
+        [for (var x = 0; x < m.width; x++) m.get(x, y) == 1],
     ];
   }
 
-  /// Whether (x, y) falls in a corner finder's 8×8 zone (finder plus gap).
-  static bool _inFinder(int x, int y) =>
-      (x < 8 && y < 8) ||
-      (x >= count - 8 && y < 8) ||
-      (x < 8 && y >= count - 8);
-
   @override
   void paint(Canvas canvas, Size size) {
-    final cell = size.width / count;
-    final dark = Paint()..color = const Color(0xFF15161B);
-    for (var y = 0; y < count; y++) {
-      for (var x = 0; x < count; x++) {
-        if (_inFinder(x, y) || !cells[y][x]) continue;
-        canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell, cell), dark);
+    final cell = size.width / cells.length;
+    final paint = Paint()..color = const Color(0xFF111111);
+    for (final (y, row) in cells.indexed) {
+      for (final (x, dark) in row.indexed) {
+        if (dark) {
+          canvas.drawRect(
+            Rect.fromLTWH(x * cell, y * cell, cell + 0.5, cell + 0.5),
+            paint,
+          );
+        }
       }
-    }
-    for (final (fx, fy) in [(0, 0), (count - 7, 0), (0, count - 7)]) {
-      final o = Offset(fx * cell, fy * cell);
-      canvas
-        ..drawRect(o & Size.square(cell * 7), dark)
-        ..drawRect(
-          (o + Offset(cell, cell)) & Size.square(cell * 5),
-          Paint()..color = Colors.white,
-        )
-        ..drawRect(
-          (o + Offset(cell * 2, cell * 2)) & Size.square(cell * 3),
-          dark,
-        );
     }
   }
 
   @override
-  bool shouldRepaint(QrPainter oldDelegate) => oldDelegate.seed != seed;
+  bool shouldRepaint(QrPainter old) => old.data != data;
+}
+
+/// The text of the QR code in [photo], or null if none is found.
+String? readQr(Uint8List photo) {
+  final decoded = img.decodeImage(photo);
+  if (decoded == null) return null;
+  var image = img.bakeOrientation(decoded);
+  if (image.width > 1200) image = img.copyResize(image, width: 1200);
+  final pixels = image
+      .convert(numChannels: 4)
+      .getBytes(order: img.ChannelOrder.abgr)
+      .buffer
+      .asInt32List();
+  final source = RGBLuminanceSource(image.width, image.height, pixels);
+  for (final bitmap in [
+    BinaryBitmap(HybridBinarizer(source)),
+    BinaryBitmap(GlobalHistogramBinarizer(source)),
+  ]) {
+    try {
+      return QRCodeReader().decode(bitmap).text;
+    } on Object {
+      // Try the next binarizer.
+    }
+  }
+  return null;
 }

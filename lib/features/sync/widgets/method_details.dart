@@ -4,140 +4,79 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../ensemble/widgets/qr_pattern.dart';
+import '../sync_engine.dart';
 
-/// Nearby device: the paired sample iPad, and Pair new device, which shows
-/// a pairing code and QR-like pattern until cancelled.
-class NearbyDetails extends StatefulWidget {
+/// Nearby device: not built yet (see reference/functional-notes.md); a
+/// WebDAV folder syncs devices meanwhile.
+class NearbyDetails extends StatelessWidget {
   const NearbyDetails({super.key});
 
-  static const pairingCode = '482 913';
-
   @override
-  State<NearbyDetails> createState() => _NearbyDetailsState();
-}
-
-class _NearbyDetailsState extends State<NearbyDetails> {
-  bool _pairing = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: EncoreColors.white(0.05),
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Row(
-            children: [
-              AppIcon(
-                TablerIcons.device_ipad,
-                size: 15,
-                color: EncoreColors.white(0.8),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Luke’s iPad', style: EncoreText.sans(size: 13.5)),
-                    Text('Paired · seen 2 min ago', style: muted),
-                  ],
-                ),
-              ),
-              const AppIcon(
-                TablerIcons.circle_check_filled,
-                size: 14,
-                color: EncoreColors.emerald,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      AppIcon(
+        TablerIcons.info_circle,
+        size: 13,
+        color: EncoreColors.white(0.5),
+      ),
+      const SizedBox(width: 8),
+      Expanded(
+        child: Text(
+          'Syncing straight to a nearby device isn\'t available yet. Use a '
+          'WebDAV folder (Nextcloud, a NAS…) to keep devices in step.',
+          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
         ),
-        const SizedBox(height: 10),
-        if (_pairing)
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: EncoreColors.white(0.05),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Wrap(
-              alignment: WrapAlignment.spaceAround,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 16,
-              runSpacing: 12,
-              children: [
-                const QrPattern(seed: 31, size: 120),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('Pairing code', style: muted),
-                    const SizedBox(height: 4),
-                    Text(
-                      NearbyDetails.pairingCode,
-                      style: EncoreText.sans(
-                        size: 28,
-                        weight: FontWeight.w700,
-                        letterSpacing: 3,
-                        color: EncoreColors.amber,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text('Waiting for the other device…', style: muted),
-                    const SizedBox(height: 10),
-                    SoftButton(
-                      label: 'Cancel',
-                      height: 32,
-                      radius: 9,
-                      fontSize: 12.5,
-                      horizontal: 12,
-                      onTap: () => setState(() => _pairing = false),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          )
-        else
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SoftButton(
-              label: 'Pair new device',
-              icon: TablerIcons.devices,
-              height: 36,
-              radius: 10,
-              fontSize: 13,
-              horizontal: 12,
-              onTap: () => setState(() => _pairing = true),
-            ),
-          ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }
 
-/// WebDAV folder: server URL and folder fields (not used yet).
+/// WebDAV folder: server, folder, user name and password, and Test
+/// connection.
 class WebDavDetails extends StatelessWidget {
-  const WebDavDetails({required this.onTest, super.key});
+  const WebDavDetails({
+    required this.settings,
+    required this.onTest,
+    super.key,
+  });
 
+  final SyncSettings settings;
   final VoidCallback onTest;
 
   @override
   Widget build(BuildContext context) {
+    final s = settings;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        const _Field(
+        _Field(
           label: 'Server',
           hint: 'https://cloud.example.com/dav',
           keyboard: TextInputType.url,
+          value: s.server,
+          onChanged: (v) => s.update(() => s.server = v),
         ),
-        const _Field(label: 'Folder', hint: '/Encore Sheets'),
+        _Field(
+          label: 'Folder',
+          hint: '/Encore Sheets',
+          value: s.folder,
+          onChanged: (v) => s.update(() => s.folder = v),
+        ),
+        _Field(
+          label: 'User',
+          hint: 'Optional',
+          value: s.user,
+          onChanged: (v) => s.update(() => s.user = v),
+        ),
+        _Field(
+          label: 'Password',
+          hint: 'Optional (an app password is best)',
+          value: s.password,
+          obscure: true,
+          onChanged: (v) => s.update(() => s.password = v),
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: SoftButton(
@@ -182,13 +121,36 @@ class ICloudDetails extends StatelessWidget {
   }
 }
 
-/// A labelled one-line text field.
-class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.hint, this.keyboard});
+/// A labelled one-line text field, saved as it's typed.
+class _Field extends StatefulWidget {
+  const _Field({
+    required this.label,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+    this.keyboard,
+    this.obscure = false,
+  });
 
   final String label;
   final String hint;
+  final String value;
+  final ValueChanged<String> onChanged;
   final TextInputType? keyboard;
+  final bool obscure;
+
+  @override
+  State<_Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<_Field> {
+  late final _text = TextEditingController(text: widget.value);
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -203,9 +165,9 @@ class _Field extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: 56,
+            width: 72,
             child: Text(
-              label,
+              widget.label,
               style: EncoreText.sans(
                 size: 12.5,
                 color: EncoreColors.white(0.5),
@@ -214,11 +176,15 @@ class _Field extends StatelessWidget {
           ),
           Expanded(
             child: TextField(
-              keyboardType: keyboard,
+              controller: _text,
+              keyboardType: widget.keyboard,
+              obscureText: widget.obscure,
+              autocorrect: false,
+              onChanged: widget.onChanged,
               cursorColor: EncoreColors.amber,
               style: EncoreText.sans(size: 13.5),
               decoration: InputDecoration.collapsed(
-                hintText: hint,
+                hintText: widget.hint,
                 hintStyle: EncoreText.sans(
                   size: 13.5,
                   color: EncoreColors.white(0.3),

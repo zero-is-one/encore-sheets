@@ -13,6 +13,7 @@ import '../../core/widgets/encore_widgets.dart';
 import '../../core/widgets/score_document.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
+import '../ensemble/ensemble_session.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/practice_log.dart';
 import '../pages/page_editor_screen.dart';
@@ -139,6 +140,12 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (widget.perform) _opts.performing = true;
     // Back where you left it, unless turning into it from a setlist.
     if (!widget.continuing) _page = ReaderMemory.lastPage[widget.score.id] ?? 0;
+    // Following a session into this score: start where the leader is.
+    final e = Ensemble.shared;
+    if (e.role == EnsembleRole.follow && e.state?.title == widget.score.title) {
+      _page = e.state!.page;
+    }
+    e.onLeaderMoved = _leaderMoved;
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
       ..onStylusUp = _stylusLifted;
@@ -180,6 +187,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     ReaderMemory.lastPage[widget.score.id] = _page;
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
+    if (Ensemble.shared.onLeaderMoved == _leaderMoved) {
+      Ensemble.shared.onLeaderMoved = null;
+    }
     Library.shared.removeListener(_libraryChanged);
     _marks.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
@@ -221,7 +231,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   });
 
   @override
-  void _pageTurned() => _practice.addCue(_page + 1);
+  void _pageTurned() {
+    _practice.addCue(_page + 1);
+    _publishPage();
+  }
 
   @override
   void _goTo(int page) => setState(() {
@@ -251,6 +264,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
+    _publishPage();
     // After a page edit the score may be shorter.
     if (_page >= count) _page = (count - 1).clamp(0, count);
     if (_finding && !_textRead) {

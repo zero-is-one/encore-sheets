@@ -7,12 +7,6 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/settings_rows.dart';
 import 'qr_pattern.dart';
 
-/// Sample devices following this tablet's session.
-const ensembleFollowers = [
-  (TablerIcons.device_tablet, 'Cello tablet'),
-  (TablerIcons.device_ipad, 'Viola iPad'),
-];
-
 /// Leading a session: the code and a QR to scan, who's following, and End
 /// session. When [live] is false, a Start session button instead.
 class LeadPanel extends StatelessWidget {
@@ -21,8 +15,14 @@ class LeadPanel extends StatelessWidget {
     required this.live,
     required this.onStart,
     required this.onEnd,
+    this.followers = const [],
+    this.page,
     super.key,
   });
+
+  /// Devices following, and the page shown (1-based).
+  final List<String> followers;
+  final int? page;
 
   final String code;
   final bool live;
@@ -98,15 +98,24 @@ class LeadPanel extends StatelessWidget {
                   ),
                 ],
               ),
-              const QrPattern(),
+              QrPattern(data: ensembleLink(code)),
             ],
           ),
         ),
         SettingsGroup(
-          title: '${ensembleFollowers.length} FOLLOWING',
+          title: '${followers.length} FOLLOWING',
           rows: [
-            for (final (icon, name) in ensembleFollowers)
-              SettingsRow(icon: icon, label: name, value: 'Page 1'),
+            if (followers.isEmpty)
+              const SettingsRow(
+                icon: TablerIcons.wifi,
+                label: 'Waiting: join from a device on this Wi-Fi',
+              ),
+            for (final name in followers)
+              SettingsRow(
+                icon: TablerIcons.device_tablet,
+                label: name,
+                value: page == null ? null : 'Page $page',
+              ),
           ],
         ),
         const SizedBox(height: 14),

@@ -20,36 +20,13 @@ void main() {
     await tester.pumpWidget(_host(card));
   }
 
-  testWidgets('Lead shows code, QR and followers', (tester) async {
-    await pump(tester, EnsembleCard(onClose: () {}));
-    expect(find.text(EnsembleCard.sessionCode), findsOneWidget);
-    expect(find.byType(QrPattern), findsOneWidget);
-    expect(find.text('2 FOLLOWING'), findsOneWidget);
-    expect(find.text('Cello tablet'), findsOneWidget);
-
-    await tester.tap(find.text('End session'));
-    await tester.pump();
-    expect(find.text('Start session'), findsOneWidget);
-  });
-
-  testWidgets('joining with a code follows it, Leave goes back', (
+  testWidgets('starts with no session: Start session, and Join', (
     tester,
   ) async {
-    final toasts = <String>[];
-    await pump(tester, EnsembleCard(onClose: () {}, onToast: toasts.add));
+    await pump(tester, EnsembleCard(onClose: () {}));
+    expect(find.text('Start session'), findsOneWidget);
     await tester.tap(find.text('Join'));
     await tester.pump();
-
-    await tester.enterText(find.byType(TextField), 'k7qm');
-    await tester.pump();
-    await tester.tap(find.text('Join').last);
-    await tester.pump();
-    expect(find.text('Following K7QM'), findsOneWidget);
-    expect(toasts, ['Following K7QM']);
-
-    await tester.tap(find.text('Leave'));
-    await tester.pump();
-    expect(find.text('Following K7QM'), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
   });
 
@@ -62,5 +39,22 @@ void main() {
     await tester.tap(find.text('Left page'));
     await tester.pump();
     expect(find.text('This tablet shows the left-hand page'), findsOneWidget);
+    // Back as it was for other tests.
+    await tester.tap(find.text('Two-device spread'));
+    await tester.pump();
+  });
+
+  test('session codes are read from the QR link or typed', () {
+    expect(ensembleCodeIn(ensembleLink('K7QM')), 'K7QM');
+    expect(ensembleCodeIn('k7qm'), 'K7QM');
+    expect(ensembleCodeIn('hello'), isNull);
+  });
+
+  test('the QR code is a real, square code', () {
+    final p = QrPainter(ensembleLink('K7QM'));
+    expect(p.cells.length, greaterThanOrEqualTo(21));
+    expect(p.cells.every((r) => r.length == p.cells.length), isTrue);
+    // Finder pattern in the top-left corner.
+    expect(p.cells[0][0], isTrue);
   });
 }

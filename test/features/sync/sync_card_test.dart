@@ -1,5 +1,4 @@
 import 'package:encore_sheets/features/sync/sync_card.dart';
-import 'package:encore_sheets/features/sync/widgets/method_details.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,35 +19,27 @@ void main() {
     await tester.pumpWidget(_host(card));
   }
 
-  testWidgets('Sync now spins, then shows just now', (tester) async {
+  testWidgets('starts unsynced on WebDAV; methods switch', (tester) async {
     await pump(tester, SyncCard(onClose: () {}));
-    expect(find.text('Synced · 2 min ago'), findsOneWidget);
+    expect(find.text('Not synced yet'), findsOneWidget);
+    expect(find.text('Server'), findsOneWidget);
 
-    await tester.tap(find.text('Sync now'));
+    await tester.tap(find.text('Nearby device'));
     await tester.pump();
-    expect(find.text('Syncing…'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-    await tester.pump(SyncCard.syncTime);
-    expect(find.text('Synced · just now'), findsOneWidget);
-  });
-
-  testWidgets('pairing shows a code; methods switch', (tester) async {
-    await pump(tester, SyncCard(onClose: () {}));
-    expect(find.text('Luke’s iPad'), findsOneWidget);
-
-    await tester.tap(find.text('Pair new device'));
-    await tester.pump();
-    expect(find.text(NearbyDetails.pairingCode), findsOneWidget);
+    expect(find.text('Server'), findsNothing);
+    expect(find.textContaining("isn't available yet"), findsOneWidget);
+    expect(find.text('Using Nearby device'), findsOneWidget);
 
     await tester.tap(find.text('WebDAV folder'));
     await tester.pump();
-    expect(find.text('Luke’s iPad'), findsNothing);
     expect(find.text('Server'), findsOneWidget);
-    expect(find.text('Using WebDAV folder'), findsOneWidget);
-    expect(
-      find.text('Ink and reader settings stay on this device.'),
-      findsOneWidget,
-    );
+  });
+
+  testWidgets('Test connection asks for a server first', (tester) async {
+    final toasts = <String>[];
+    await pump(tester, SyncCard(onClose: () {}, onToast: toasts.add));
+    await tester.tap(find.text('Test connection'));
+    await tester.pump();
+    expect(toasts.single, contains('Enter the server address'));
   });
 }

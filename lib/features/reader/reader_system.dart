@@ -69,4 +69,28 @@ extension _System on _ReaderScreenState {
       setlistTitle: l?.name,
     );
   }
+
+  /// Following a session: the leader turned a page or changed score.
+  void _leaderMoved(EnsembleState st) {
+    final e = Ensemble.shared;
+    if (!mounted) return;
+    if (st.title != _score.title) {
+      if (!e.followsScores) return;
+      final match = Library.shared.scores
+          .where((s) => s.title == st.title)
+          .firstOrNull;
+      if (match == null) return _showToast('Leader is on ${st.title}');
+      return replaceReader(context, match, continuing: true);
+    }
+    if (!e.followsPages) return;
+    final target = e.spread && e.rightPage ? st.page + 1 : st.page;
+    if (target != _page) _goTo(target.clamp(0, _score.pages - 1));
+  }
+
+  /// Leading a session: tells the followers where this reader is.
+  void _publishPage() => Ensemble.shared.publish((
+    title: _score.title,
+    scoreId: _score.id,
+    page: _page,
+  ));
 }

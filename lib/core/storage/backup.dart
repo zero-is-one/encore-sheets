@@ -20,6 +20,8 @@ abstract final class Backups {
   static Future<Uint8List> create({
     required bool full,
     void Function(double)? onProgress,
+    bool Function(String relative)? include,
+    bool record = true,
   }) async {
     await AppStorage.flush();
     final root = AppStorage.root;
@@ -28,13 +30,14 @@ abstract final class Backups {
       for (final e in root.listSync(recursive: true))
         if (e is File && !e.path.endsWith('.tmp')) e,
     ]..removeWhere((f) => !full && f.path.toLowerCase().endsWith('.pdf'));
+    String rel(File f) => f.path
+        .substring(root.path.length + 1)
+        .replaceAll(Platform.pathSeparator, '/');
+    if (include != null) files.removeWhere((f) => !include(rel(f)));
     final a = Archive();
     for (final (i, f) in files.indexed) {
-      final rel = f.path
-          .substring(root.path.length + 1)
-          .replaceAll(Platform.pathSeparator, '/');
       final bytes = await f.readAsBytes();
-      a.addFile(ArchiveFile(rel, bytes.length, bytes));
+      a.addFile(ArchiveFile(rel(f), bytes.length, bytes));
       onProgress?.call((i + 1) / files.length);
     }
     final info = utf8.encode(
@@ -48,11 +51,13 @@ abstract final class Backups {
     );
     a.addFile(ArchiveFile('backup.json', info.length, info));
     final zip = Uint8List.fromList(ZipEncoder().encode(a));
-    AppStorage.write('backup', {
-      'last': DateTime.now().toIso8601String(),
-      'bytes': zip.length,
-      'full': full,
-    });
+    if (record) {
+      AppStorage.write('backup', {
+        'last': DateTime.now().toIso8601String(),
+        'bytes': zip.length,
+        'full': full,
+      });
+    }
     return zip;
   }
 
@@ -67,7 +72,11 @@ abstract final class Backups {
   /// Puts a backup's files back. Without [settings], `prefs.json` is left
   /// as it is. A backup without PDFs keeps the PDFs already here. Reload
   /// the library and preferences afterwards.
-  static Future<void> restore(Uint8List zip, {bool settings = true}) async {
+  static Future<void> restore(
+    Uint8List zip, {
+    bool settings = true,
+    bool Function(String relative)? keep,
+  }) async {
     final a = ZipDecoder().decodeBytes(zip);
     final info = a.findFile('backup.json');
     if (info == null) {
@@ -83,6 +92,10 @@ abstract final class Backups {
     for (final e in root.listSync(recursive: true)) {
       if (e is! File) continue;
       final name = e.path.toLowerCase();
+      final relative = e.path
+          .substring(root.path.length + 1)
+          .replaceAll(Platform.pathSeparator, '/');
+      if (keep?.call(relative) ?? false) continue;
       if (!full && name.endsWith('.pdf')) continue;
       if (!settings && name.endsWith('${Platform.pathSeparator}prefs.json')) {
         continue;
@@ -92,6 +105,7 @@ abstract final class Backups {
     for (final f in a.files) {
       if (!f.isFile || f.name == 'backup.json') continue;
       if (!settings && f.name == 'prefs.json') continue;
+      if (keep?.call(f.name) ?? false) continue;
       final out = AppStorage.file(f.name);
       await out.parent.create(recursive: true);
       await out.writeAsBytes(f.content as List<int>);
@@ -112,7 +126,7 @@ abstract final class Backups {
     final dir = _snapshotDir;
     if (dir == null) return;
     await dir.create(recursive: true);
-    final zip = await create(full: false);
+    final zip = await create(full: false, record: false);
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final safe = reason.replaceAll(RegExp('[^A-Za-z0-9 ]'), '');
     await File(
