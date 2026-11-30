@@ -6,7 +6,9 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// Frosted, scrolling panel used by the reader's Scores and Setlists
 /// popovers: a [header] above a [list] sliver, with [overlays] (menus)
-/// stacked on top.
+/// stacked on top. Place it with a bounded width reaching the screen's right
+/// edge: the panel takes [sizeOf]'s width at the left, and the space beside
+/// it lets menus open to the panel's right and still receive taps.
 class ListPopoverPanel extends StatelessWidget {
   const ListPopoverPanel({
     required this.top,
@@ -43,11 +45,15 @@ class ListPopoverPanel extends StatelessWidget {
     // the panel's width.
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(size: size),
-      child: SizedBox.fromSize(
-        size: size,
+      child: SizedBox(
+        height: size.height,
         child: Stack(
           children: [
-            Positioned.fill(
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: size.width,
               child: FrostedPanel(
                 padding: EdgeInsets.zero,
                 child: CustomScrollView(

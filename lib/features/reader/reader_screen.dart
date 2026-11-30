@@ -144,17 +144,17 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
     final safe = MediaQuery.paddingOf(context);
+    // Scores/Setlists popovers fill the screen's height and have a search.
+    final listOpen = _pop == ReaderPop.scores || _pop == ReaderPop.setlists;
     final showSeek =
-        !_annotating &&
-        _pop != ReaderPop.scores &&
-        _pop != ReaderPop.setlists &&
-        (_controls || _prefs.alwaysShowSeek);
+        !_annotating && !listOpen && (_controls || _prefs.alwaysShowSeek);
     final label = _twoUp
         ? '${_page + 1}–${(_page + 2).clamp(1, count)}'
         : '${_page + 1}';
     return CallbackShortcuts(
       bindings: readerShortcuts(
         onStep: (dir) => _view.currentState?.step(dir),
+        pageTurns: !listOpen,
         onEscape: () => setState(() {
           _annotating = false;
           _display = false;

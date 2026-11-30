@@ -10,9 +10,11 @@ import '../../library/widgets/score_collection.dart';
 import '../../library/widgets/scores_header.dart';
 import '../reader_screen.dart';
 import 'list_popover_panel.dart';
+import 'popover_search_row.dart';
 
-/// The library's "Scores" section (sort, filter chips and the score
-/// list, full or compact) in a popover under the toolbar's scores button.
+/// The library's "Scores" section (search, import, sort, filter chips and
+/// the score list, full or compact) in a popover under the toolbar's
+/// scores button.
 /// Opening a score replaces the reader with that score.
 class ScoresPopover extends StatefulWidget {
   const ScoresPopover({
@@ -34,9 +36,7 @@ class ScoresPopover extends StatefulWidget {
 }
 
 class _ScoresPopoverState extends State<ScoresPopover> {
-  static const _menuWidth = 280.0;
-  static const _menuHeight = 330.0;
-
+  String _query = '';
   String _chip = 'All';
   ScoreSort _sort = ScoreSort.recent;
   ScoreLayout _layout = ScoreLayout.list;
@@ -44,7 +44,10 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     for (final s in sampleScores)
       if (s.favorite) s.id,
   };
-  ({int id, Rect anchor})? _addTo;
+
+  /// Open menu: the import menu (no [scoreId]) or "add to setlist" for a
+  /// score, anchored to the button that opened it.
+  ({Rect anchor, int? scoreId})? _menu;
 
   void _open(Score s) {
     if (s.id == widget.current.id) {
@@ -64,7 +67,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       kind: LibraryViewKind.all,
       favorites: _favorites,
       chip: _chip,
-      query: '',
+      query: _query,
       sort: _sort,
     );
     return ListPopoverPanel(
@@ -79,6 +82,12 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         onLayout: (l) => setState(() => _layout = l),
         onChip: (c) => setState(() => _chip = c),
         layouts: const [ScoreLayout.list, ScoreLayout.compact],
+        toolbar: PopoverSearchRow(
+          hint: 'Search title, composer, tag…',
+          createLabel: 'Import',
+          onSearch: (q) => setState(() => _query = q),
+          onCreate: (r) => setState(() => _menu = (anchor: r, scoreId: null)),
+        ),
       ),
       list: ScoreCollection(
         scores: scores,
@@ -95,21 +104,48 @@ class _ScoresPopoverState extends State<ScoresPopover> {
               ? _favorites.remove(s.id)
               : _favorites.add(s.id),
         ),
-        onAddTo: (s, r) => setState(() => _addTo = (id: s.id, anchor: r)),
+        onAddTo: (s, r) => setState(() => _menu = (anchor: r, scoreId: s.id)),
       ),
-      overlays: _addToMenu(size.width, size.height),
+      overlays: _openMenu(size.width, size.height),
     );
   }
 
-  /// "Add to setlist" menu next to the tapped score, kept inside the panel.
-  List<Widget> _addToMenu(double width, double height) {
-    final addTo = _addTo;
+  /// The open menu: the import menu beside the Import button, to the
+  /// panel's right; "add to setlist" right-aligned under (or above) its
+  /// button, inside the panel ([width] × [height]).
+  List<Widget> _openMenu(double width, double height) {
+    final menu = _menu;
     final box = context.findRenderObject() as RenderBox?;
-    if (addTo == null || box == null) return const [];
-    final topLeft = box.globalToLocal(addTo.anchor.topLeft);
-    final bottomRight = box.globalToLocal(addTo.anchor.bottomRight);
-    final below = bottomRight.dy + 8 + _menuHeight <= height;
-    void close() => setState(() => _addTo = null);
+    if (menu == null || box == null) return const [];
+    void close() => setState(() => _menu = null);
+    final topLeft = box.globalToLocal(menu.anchor.topLeft);
+    final bottomRight = box.globalToLocal(menu.anchor.bottomRight);
+    final scoreId = menu.scoreId;
+    final Positioned placed;
+    if (scoreId == null) {
+      const menuWidth = 260.0;
+      placed = Positioned(
+        // Beside the button, or as far right as the screen allows.
+        left: math.min(
+          bottomRight.dx + 12,
+          math.max(8, box.size.width - menuWidth - 8),
+        ),
+        top: topLeft.dy,
+        child: ImportMenu(onPick: close),
+      );
+    } else {
+      const menuWidth = 280.0;
+      final below = bottomRight.dy + 8 + 330 <= height;
+      placed = Positioned(
+        left: (bottomRight.dx - menuWidth).clamp(
+          8,
+          math.max(8, width - menuWidth - 8),
+        ),
+        top: below ? bottomRight.dy + 8 : null,
+        bottom: below ? null : height - topLeft.dy + 8,
+        child: AddToSetlistMenu(scoreIds: [scoreId], onDone: close),
+      );
+    }
     return [
       Positioned.fill(
         child: GestureDetector(
@@ -117,15 +153,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
           onTap: close,
         ),
       ),
-      Positioned(
-        left: (bottomRight.dx - _menuWidth).clamp(
-          8,
-          math.max(8, width - _menuWidth - 8),
-        ),
-        top: below ? bottomRight.dy + 8 : null,
-        bottom: below ? null : height - topLeft.dy + 8,
-        child: AddToSetlistMenu(scoreIds: [addTo.id], onDone: close),
-      ),
+      placed,
     ];
   }
 }

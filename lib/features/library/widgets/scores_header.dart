@@ -22,8 +22,12 @@ class ScoresHeader extends StatelessWidget {
     this.chip = 'All',
     this.onChip,
     this.layouts = const [ScoreLayout.grid, ScoreLayout.list],
+    this.toolbar,
     super.key,
   });
+
+  /// Optional row between the heading and the chips (e.g. search + create).
+  final Widget? toolbar;
 
   final String title;
   final int count;
@@ -103,6 +107,10 @@ class ScoresHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (toolbar case final toolbar?) ...[
+          const SizedBox(height: 14),
+          toolbar,
+        ],
         if (onChip case final onChip? when !editing) ...[
           const SizedBox(height: 16),
           SizedBox(

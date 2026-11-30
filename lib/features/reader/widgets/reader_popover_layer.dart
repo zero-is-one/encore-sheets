@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
-import '../../library/widgets/library_menus.dart';
 import '../reader_models.dart';
 import 'audio_popover.dart';
-import 'library_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'scores_popover.dart';
 import 'setlist_popover.dart';
@@ -25,24 +23,16 @@ List<Widget> readerPopoverLayer({
   final panel = switch (pop) {
     ReaderPop.scores => Positioned(
       left: 12,
+      right: 0,
       top: top,
       child: ScoresPopover(current: score, top: top, onDismiss: onDismiss),
     ),
-    ReaderPop.library => Positioned(
-      left: 12,
-      top: top,
-      child: const LibraryPopover(),
-    ),
-    // Left-side buttons are 40px wide with 4px gaps, starting at 12.
+    // Under the second 40px button (4px gap, starting at 12).
     ReaderPop.setlists => Positioned(
       left: 56,
+      right: 0,
       top: top,
       child: SetlistsPopover(current: score, top: top, onDismiss: onDismiss),
-    ),
-    ReaderPop.import => Positioned(
-      left: 144,
-      top: top,
-      child: ImportMenu(onPick: onDismiss),
     ),
     ReaderPop.setlist => Positioned(
       left: 0,

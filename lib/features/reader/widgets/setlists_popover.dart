@@ -6,6 +6,7 @@ import '../../library/widgets/scores_header.dart';
 import '../../library/widgets/setlist_list_row.dart';
 import '../reader_screen.dart';
 import 'list_popover_panel.dart';
+import 'popover_search_row.dart';
 
 /// All setlists, laid out like the Scores popover (list or compact), under
 /// the toolbar's setlists button. Opening a setlist opens its current score
@@ -31,6 +32,16 @@ class SetlistsPopover extends StatefulWidget {
 
 class _SetlistsPopoverState extends State<SetlistsPopover> {
   ScoreLayout _layout = ScoreLayout.list;
+  String _query = '';
+
+  /// Setlists whose name or description contains the search text.
+  List<Setlist> get _visible {
+    final q = _query.toLowerCase();
+    return [
+      for (final l in sampleSetlists)
+        if ('${l.name} ${l.meta}'.toLowerCase().contains(q)) l,
+    ];
+  }
 
   void _open(Setlist l) {
     final scores = l.scores;
@@ -48,14 +59,23 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
   @override
   Widget build(BuildContext context) {
     final compact = _layout == ScoreLayout.compact;
+    final setlists = _visible;
     return ListPopoverPanel(
       top: widget.top,
       header: ScoresHeader(
         title: 'Setlists',
-        count: sampleSetlists.length,
+        count: setlists.length,
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
         layouts: const [ScoreLayout.list, ScoreLayout.compact],
+        toolbar: PopoverSearchRow(
+          hint: 'Search setlists…',
+          createLabel: 'New setlist',
+          onSearch: (q) => setState(() => _query = q),
+          // Creating setlists isn't built yet (the library's "New setlist"
+          // card is a placeholder too).
+          onCreate: (_) {},
+        ),
       ),
       list: SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -65,12 +85,12 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
           20,
         ),
         sliver: SliverList.separated(
-          itemCount: sampleSetlists.length,
+          itemCount: setlists.length,
           separatorBuilder: (_, _) => SizedBox(height: compact ? 2 : 4),
           itemBuilder: (_, i) => SetlistListRow(
-            setlist: sampleSetlists[i],
+            setlist: setlists[i],
             compact: compact,
-            onTap: () => _open(sampleSetlists[i]),
+            onTap: () => _open(setlists[i]),
           ),
         ),
       ),
