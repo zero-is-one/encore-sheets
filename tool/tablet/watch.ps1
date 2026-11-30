@@ -41,8 +41,14 @@ function Set-FilesTouched {
   }
 }
 
+# Returns $null when a folder can't be read right now (e.g. Gradle is
+# writing into android/app/build); callers skip that poll.
 function Get-FilesStamp([string[]]$Paths) {
-  $files = @(Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue)
+  try {
+    $files = @(Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue)
+  } catch [System.UnauthorizedAccessException] {
+    return $null
+  }
   if ($files.Count -eq 0) { return '0' }
   $max = ($files | ForEach-Object { $_.LastWriteTimeUtc.Ticks } | Measure-Object -Maximum).Maximum
   return "$($files.Count)|$max"
@@ -189,6 +195,8 @@ function Invoke-WatchSession($Ctx) {
       $nextPoll = (Get-Date).AddMilliseconds(400)
 
       $newDep = Get-FilesStamp $depPaths
+      if ($null -eq $newDep) { continue }
+      if ($null -eq $depStamp) { $depStamp = $newDep; continue }
       if ($newDep -ne $depStamp) {
         Write-WatchLog $Ctx 'pubspec/native files changed. Rebuilding...' 'Yellow'
         $result = 'relaunch'; break
