@@ -22,6 +22,7 @@ import 'widgets/reader_top_bar.dart';
 import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
 
+part 'reader_display.dart';
 part 'reader_page_turns.dart';
 
 /// Full-screen score reader with auto-hiding controls.
@@ -37,18 +38,15 @@ class ReaderScreen extends StatefulWidget {
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
 
-class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
+class _ReaderScreenState extends State<ReaderScreen>
+    with _PageTurns, _DisplayOptions {
   final _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs();
-  bool _twoUpPref = false;
-  bool _halfPage = false;
-  Paper _paper = Paper.white;
-  double _brightness = 1;
   @override
   bool _controls = true;
   bool _annotating = false;
-  bool _display = false;
+  @override
   bool _settings = false;
 
   /// Score details popup (from the info button in the title dropdowns).
@@ -263,28 +261,7 @@ class _ReaderScreenState extends State<ReaderScreen> with _PageTurns {
                 right: 0,
                 child: ReaderToast(message: _toast!),
               ),
-            if (_display)
-              Positioned.fill(
-                child: DisplayOptionsCard(
-                  title: widget.score.title,
-                  halfPage: _halfPage,
-                  twoUp: _twoUpPref,
-                  paper: _paper,
-                  brightness: _brightness,
-                  onHalfPage: (v) => setState(() => _halfPage = v),
-                  onTwoUp: (v) => setState(() {
-                    _twoUpPref = v;
-                    if (v) _page -= _page % 2;
-                  }),
-                  onPaper: (p) => setState(() => _paper = p),
-                  onBrightness: (b) => setState(() => _brightness = b),
-                  onClose: () => setState(() => _display = false),
-                  onSettings: () => setState(() {
-                    _display = false;
-                    _settings = true;
-                  }),
-                ),
-              ),
+            if (_display) _displayCard(),
             if (_settings)
               Positioned.fill(
                 child: ReaderSettingsCard(
