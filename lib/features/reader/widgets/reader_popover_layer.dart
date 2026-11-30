@@ -31,30 +31,35 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: ScoresPopover(current: score, top: top, onDismiss: onDismiss),
     ),
-    // Setlists, and the open setlist, open under the second toolbar button
-    // (the Setlists button or setlist badge: 12 + 40 + 4).
+    // Under the Setlists button (12 + 40 + 4).
     ReaderPop.setlists => Positioned(
       left: 56,
       right: 0,
       top: top,
       child: SetlistsPopover(setlist: setlist, top: top, onDismiss: onDismiss),
     ),
+    // The open setlist and score info open under the centered title.
     ReaderPop.setlist => Positioned(
-      left: 56,
+      left: 0,
+      right: 0,
       top: top,
-      child: setlist == null
-          ? const SizedBox.shrink()
-          : SetlistPopover(
-              setlist: setlist,
-              current: score,
-              onSwitch: onOpenSetlists,
-            ),
+      child: Center(
+        child: setlist == null
+            ? const SizedBox.shrink()
+            : SetlistPopover(
+                setlist: setlist,
+                current: score,
+                onSwitch: onOpenSetlists,
+              ),
+      ),
     ),
-    // Under the left-aligned title (after the 17px divider).
     ReaderPop.info => Positioned(
-      left: 113,
+      left: 0,
+      right: 0,
       top: top,
-      child: ScoreInfoPopover(score: score, onDismiss: onDismiss),
+      child: Center(
+        child: ScoreInfoPopover(score: score, onDismiss: onDismiss),
+      ),
     ),
     ReaderPop.bookmarks => Positioned(
       right: 96,

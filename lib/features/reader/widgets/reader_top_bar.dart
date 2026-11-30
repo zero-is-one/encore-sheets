@@ -5,14 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
-import 'setlist_badge.dart';
+import 'reader_title_block.dart';
 
-/// Reader toolbar: scores and setlists (each with search and create), then
-/// the title/setlist left-aligned; annotate, bookmarks, audio and tools at
-/// the right.
+/// Reader toolbar: scores and setlists (each with search and create) at the
+/// left, the centered title (with the setlist eyebrow and ‹ › in a setlist),
+/// and annotate, bookmarks, audio and tools at the right.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -25,9 +24,7 @@ class ReaderTopBar extends StatelessWidget {
 
   final Score score;
 
-  /// The setlist the score was opened from: the Setlists button becomes an
-  /// amber "2/5" badge for it and the subtitle names it. Without one the
-  /// subtitle shows the page count.
+  /// The setlist the score was opened from, if any (see [ReaderTitleBlock]).
   final Setlist? setlist;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
@@ -58,125 +55,75 @@ class ReaderTopBar extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Row(
                   children: [
-                    _ToolButton(
-                      icon: FontAwesomeIcons.music,
-                      size: 15,
-                      active: openPop == ReaderPop.scores,
-                      onTap: () => onPop(ReaderPop.scores),
-                    ),
-                    const SizedBox(width: 4),
-                    if (setlist case final l?)
-                      SetlistBadge(
-                        setlist: l,
-                        current: score,
-                        active:
-                            openPop == ReaderPop.setlist ||
-                            openPop == ReaderPop.setlists,
-                        onTap: () => onPop(ReaderPop.setlist),
-                      )
-                    else
-                      _ToolButton(
-                        icon: FontAwesomeIcons.listOl,
-                        active: openPop == ReaderPop.setlists,
-                        onTap: () => onPop(ReaderPop.setlists),
+                    // Equal sides keep the title centered. 2:3:2 shares the
+                    // width so the right side still fits its four buttons on
+                    // a portrait tablet and in narrow desktop windows.
+                    Expanded(
+                      flex: 2,
+                      child: Row(
+                        spacing: 4,
+                        children: [
+                          _ToolButton(
+                            icon: FontAwesomeIcons.music,
+                            size: 15,
+                            active: openPop == ReaderPop.scores,
+                            onTap: () => onPop(ReaderPop.scores),
+                          ),
+                          _ToolButton(
+                            icon: FontAwesomeIcons.listOl,
+                            active: openPop == ReaderPop.setlists,
+                            onTap: () => onPop(ReaderPop.setlists),
+                          ),
+                        ],
                       ),
-                    Container(
-                      width: 1,
-                      height: 24,
-                      margin: const EdgeInsets.symmetric(horizontal: 8),
-                      color: EncoreColors.white(0.12),
+                    ),
+                    Flexible(
+                      flex: 3,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: ReaderTitleBlock(
+                          score: score,
+                          setlist: setlist,
+                          openPop: openPop,
+                          onPop: onPop,
+                        ),
+                      ),
                     ),
                     Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _title(),
+                      flex: 2,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        spacing: 4,
+                        children: [
+                          _ToolButton(
+                            icon: FontAwesomeIcons.penNib,
+                            onTap: onAnnotate,
+                          ),
+                          _ToolButton(
+                            icon: FontAwesomeIcons.solidBookmark,
+                            color: EncoreColors.amber,
+                            active: openPop == ReaderPop.bookmarks,
+                            onTap: () => onPop(ReaderPop.bookmarks),
+                          ),
+                          _ToolButton(
+                            icon: FontAwesomeIcons.waveSquare,
+                            active: openPop == ReaderPop.audio,
+                            onTap: () => onPop(ReaderPop.audio),
+                          ),
+                          _ToolButton(
+                            icon: FontAwesomeIcons.ellipsis,
+                            size: 17,
+                            active: openPop == ReaderPop.tools,
+                            onTap: () => onPop(ReaderPop.tools),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Row(
-                      spacing: 4,
-                      children: [
-                        _ToolButton(
-                          icon: FontAwesomeIcons.penNib,
-                          onTap: onAnnotate,
-                        ),
-                        _ToolButton(
-                          icon: FontAwesomeIcons.solidBookmark,
-                          color: EncoreColors.amber,
-                          active: openPop == ReaderPop.bookmarks,
-                          onTap: () => onPop(ReaderPop.bookmarks),
-                        ),
-                        _ToolButton(
-                          icon: FontAwesomeIcons.waveSquare,
-                          active: openPop == ReaderPop.audio,
-                          onTap: () => onPop(ReaderPop.audio),
-                        ),
-                        _ToolButton(
-                          icon: FontAwesomeIcons.ellipsis,
-                          size: 17,
-                          active: openPop == ReaderPop.tools,
-                          onTap: () => onPop(ReaderPop.tools),
-                        ),
-                      ],
                     ),
                   ],
                 ),
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// Title over "composer · setlist" (or "composer · N pages"); it always
-  /// opens the score info popover.
-  Widget _title() {
-    final l = setlist;
-    return Tap(
-      onTap: () => onPop(ReaderPop.info),
-      radius: 8,
-      color: openPop == ReaderPop.info
-          ? EncoreColors.white(0.06)
-          : Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              score.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.serif(
-                size: 18,
-                weight: FontWeight.w500,
-                height: 22 / 18,
-              ),
-            ),
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '${score.composer} · '),
-                  if (l != null)
-                    TextSpan(
-                      text: l.name,
-                      style: const TextStyle(color: EncoreColors.amber),
-                    )
-                  else
-                    TextSpan(text: '${score.pages} pages'),
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(
-                size: 11.5,
-                height: 16 / 11.5,
-                color: EncoreColors.white(0.5),
-              ),
-            ),
-          ],
         ),
       ),
     );
