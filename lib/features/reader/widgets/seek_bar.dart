@@ -1,15 +1,24 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../reader_models.dart';
+import '../seek/seek_scrub.dart';
+import '../seek/seek_track.dart';
 import 'seek_preview.dart';
 
-/// Bottom seek bar: page count, dotted track with page ticks and a knob.
-/// Dragging shows a page preview with its bookmark name; releasing jumps.
+/// Bottom seek bar: the page count, then the track.
+///
+/// Short scores show a numbered segment per page. Long scores show a plain
+/// line, and holding the finger still while scrubbing opens a magnifier of
+/// the nearby pages for exact landing. [SeekScrub] describes the behavior
+/// in full. While scrubbing, a page preview with its bookmark name floats
+/// above the target. Releasing jumps there.
 class SeekBar extends StatefulWidget {
   const SeekBar({
     required this.document,
@@ -31,14 +40,83 @@ class SeekBar extends StatefulWidget {
 }
 
 class _SeekBarState extends State<SeekBar> {
-  double? _drag; // 0..1 while dragging
+  final _barKey = GlobalKey();
+  final _trackKey = GlobalKey();
+  late SeekScrub _scrub = _newScrub();
+
+  /// Opens the magnifier once the finger has rested for
+  /// [SeekScrub.holdDelay]. Restarted whenever the finger moves further
+  /// than [SeekScrub.holdSlop] from [_restX].
+  Timer? _hold;
+  double _restX = 0;
+  double _lastX = 0;
 
   int get _count => widget.document.pages.length;
 
-  int _indexAt(double f) {
-    var i = (f * (_count - 1)).round();
-    if (widget.twoUp) i -= i % 2;
-    return i;
+  SeekScrub _newScrub() => SeekScrub(count: _count, step: widget.twoUp ? 2 : 1);
+
+  @override
+  void didUpdateWidget(SeekBar old) {
+    super.didUpdateWidget(old);
+    if (old.twoUp != widget.twoUp || old.document != widget.document) {
+      _hold?.cancel();
+      _scrub = _newScrub();
+    }
+  }
+
+  @override
+  void dispose() {
+    _hold?.cancel();
+    super.dispose();
+  }
+
+  double get _trackWidth =>
+      (_trackKey.currentContext?.findRenderObject() as RenderBox?)
+          ?.size
+          .width ??
+      0;
+
+  void _startHold(double x) {
+    _restX = x;
+    _hold?.cancel();
+    _hold = Timer(SeekScrub.holdDelay, () {
+      if (!mounted) return;
+      if (_scrub.magnify(_lastX)) {
+        HapticFeedback.selectionClick();
+        setState(() {});
+      }
+    });
+  }
+
+  void _down(PointerDownEvent e) {
+    _lastX = e.localPosition.dx;
+    setState(() => _scrub.press(_lastX, _trackWidth));
+    _startHold(_lastX);
+  }
+
+  void _moved(PointerMoveEvent e) {
+    _lastX = e.localPosition.dx;
+    final before = _scrub.target;
+    setState(() => _scrub.move(_lastX, _trackWidth));
+    // Each page step in the segments gets a tick.
+    if (_scrub.zoomed && _scrub.target != before) {
+      HapticFeedback.selectionClick();
+    }
+    if (!_scrub.magnified && (_lastX - _restX).abs() > SeekScrub.holdSlop) {
+      _startHold(_lastX);
+    }
+  }
+
+  void _up(PointerEvent _) {
+    _hold?.cancel();
+    final page = _scrub.release();
+    setState(() {});
+    if (page != null) widget.onSeek(page);
+  }
+
+  void _cancel(PointerEvent _) {
+    _hold?.cancel();
+    setState(() => _scrub.release());
   }
 
   @override
@@ -46,31 +124,34 @@ class _SeekBarState extends State<SeekBar> {
     final label = widget.twoUp
         ? '${widget.page + 1}–${(widget.page + 2).clamp(1, _count)}'
         : '${widget.page + 1}';
+    final target = _scrub.target;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 768),
-      child: LayoutBuilder(
-        builder: (context, box) => Stack(
-          clipBehavior: Clip.none,
-          children: [_bar(label), if (_drag != null) _preview(box.maxWidth)],
-        ),
+      child: Stack(
+        key: _barKey,
+        clipBehavior: Clip.none,
+        children: [_bar(label), if (target != null) _preview(target)],
       ),
     );
   }
 
-  /// Positions the drag preview above the knob. The track starts after the
-  /// left padding, page label and gap (20 + 52 + 16) and ends at the right
-  /// padding (20).
-  Widget _preview(double barWidth) {
-    const trackLeft = 20.0 + 52 + 16;
-    final trackWidth = barWidth - trackLeft - 20;
-    final f = _drag!;
+  /// The page preview, centered above [target] on the track.
+  Widget _preview(int target) {
+    final bar = _barKey.currentContext?.findRenderObject() as RenderBox?;
+    final track = _trackKey.currentContext?.findRenderObject() as RenderBox?;
+    var left = 0.0;
+    if (bar != null && track != null && track.hasSize) {
+      final origin = track.localToGlobal(Offset.zero, ancestor: bar).dx;
+      final x = origin + _scrub.xOf(target, track.size.width);
+      left = x.clamp(80.0, bar.size.width - 80) - 80;
+    }
     return Positioned(
-      left: trackLeft + (f * trackWidth).clamp(40, trackWidth - 40) - 80,
+      left: left,
       bottom: 44,
       child: IgnorePointer(
         child: SeekPreview(
           document: widget.document,
-          index: _indexAt(f),
+          index: target,
           count: _count,
           twoUp: widget.twoUp,
           paper: widget.paper,
@@ -94,8 +175,8 @@ class _SeekBarState extends State<SeekBar> {
           ),
           child: Row(
             children: [
-              SizedBox(
-                width: 52,
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 52),
                 child: Text.rich(
                   TextSpan(
                     text: label,
@@ -113,110 +194,28 @@ class _SeekBarState extends State<SeekBar> {
                 ),
               ),
               const SizedBox(width: 16),
-              Expanded(child: _track()),
+              Expanded(
+                // Raw pointer events: the hold-to-magnify timer needs the
+                // finger's position from the first touch, before any drag
+                // gesture would win.
+                child: Listener(
+                  key: _trackKey,
+                  behavior: HitTestBehavior.opaque,
+                  onPointerDown: _down,
+                  onPointerMove: _moved,
+                  onPointerUp: _up,
+                  onPointerCancel: _cancel,
+                  child: SeekTrack(
+                    scrub: _scrub,
+                    page: _scrub.target ?? widget.page,
+                    twoUp: widget.twoUp,
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
-
-  Widget _track() {
-    return LayoutBuilder(
-      builder: (context, box) {
-        final w = box.maxWidth;
-        final pos = _drag ?? (_count <= 1 ? 0.0 : widget.page / (_count - 1));
-        void update(double x) =>
-            setState(() => _drag = (x / w).clamp(0.0, 1.0));
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onHorizontalDragStart: (d) => update(d.localPosition.dx),
-          onHorizontalDragUpdate: (d) => update(d.localPosition.dx),
-          onHorizontalDragEnd: (_) => _finish(),
-          onTapDown: (d) => update(d.localPosition.dx),
-          onTapUp: (_) => _finish(),
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.centerLeft,
-            children: [
-              Positioned.fill(
-                child: CustomPaint(
-                  painter: _DotsPainter(fraction: pos, ticks: _count),
-                ),
-              ),
-              Positioned(
-                left: pos * w - 12,
-                child: AnimatedScale(
-                  scale: _drag != null ? 1.3 : 1,
-                  duration: const Duration(milliseconds: 150),
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: EncoreColors.white(0.15),
-                        width: 4,
-                        strokeAlign: BorderSide.strokeAlignOutside,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x8C000000),
-                          blurRadius: 12,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  void _finish() {
-    final f = _drag;
-    if (f == null) return;
-    setState(() => _drag = null);
-    widget.onSeek(_indexAt(f));
-  }
-}
-
-/// Dotted track (dim), dotted fill up to the knob (white) and page ticks.
-class _DotsPainter extends CustomPainter {
-  _DotsPainter({required this.fraction, required this.ticks});
-
-  final double fraction;
-  final int ticks;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final y = size.height / 2;
-    final dim = Paint()..color = EncoreColors.white(0.32);
-    final lit = Paint()..color = Colors.white;
-    final fillTo = fraction * size.width;
-    for (var x = 4.0; x < size.width; x += 8) {
-      canvas.drawCircle(Offset(x, y), 1.3, x <= fillTo ? lit : dim);
-    }
-    if (ticks < 2) return;
-    final ring = Paint()..color = EncoreColors.ink;
-    for (var i = 0; i < ticks; i++) {
-      final x = i / (ticks - 1) * size.width;
-      canvas
-        ..drawCircle(Offset(x, y), 6, ring)
-        ..drawCircle(
-          Offset(x, y),
-          4,
-          x <= fillTo + 0.5 ? lit : (Paint()..color = EncoreColors.white(0.6)),
-        );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DotsPainter old) =>
-      old.fraction != fraction || old.ticks != ticks;
 }
