@@ -45,7 +45,11 @@ List<Widget> readerPopoverLayer({
       child: Center(
         child: setlist == null
             ? const SizedBox.shrink()
-            : SetlistPopover(setlist: setlist, current: score),
+            : SetlistPopover(
+                setlist: setlist,
+                current: score,
+                onDismiss: onDismiss,
+              ),
       ),
     ),
     ReaderPop.info => Positioned(

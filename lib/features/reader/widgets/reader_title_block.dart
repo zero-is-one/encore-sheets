@@ -8,10 +8,10 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../open_reader.dart';
 import '../reader_models.dart';
 
-/// Centered title of the reader's top bar. Tapping the title always opens
-/// score info. In a setlist an amber eyebrow above it ("SPRING RECITAL ·
-/// 2 OF 5") opens the setlist; otherwise the composer and page count sit
-/// under the title.
+/// Centered title of the reader's top bar. Outside a setlist the composer
+/// and page count sit under it and it opens score info. In a setlist an
+/// amber eyebrow sits above it ("SPRING RECITAL · 2 OF 5"), and both open
+/// the combined setlist dropdown.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -78,7 +78,8 @@ class ReaderTitleBlock extends StatelessWidget {
           ),
           vertical: 1,
         ),
-        _tap(ReaderPop.info, _title(), vertical: 1),
+        // In a setlist the title opens the same combined dropdown.
+        _tap(ReaderPop.setlist, _title(), vertical: 1),
       ],
     );
   }

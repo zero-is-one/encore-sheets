@@ -5,14 +5,19 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../library/widgets/library_menus.dart';
 import '../open_reader.dart';
+import 'setlist_current_card.dart';
 
-/// The setlist the reader was opened from, with the open score highlighted
-/// and previous/next score controls. Tapping a row opens that score.
-class SetlistPopover extends StatelessWidget {
+/// The reader's one dropdown while reading a setlist (from its title or
+/// the amber setlist label): the running order, with the open piece
+/// expanded into a card with its details, plus previous/next controls.
+/// Tapping another row opens that piece.
+class SetlistPopover extends StatefulWidget {
   const SetlistPopover({
     required this.setlist,
     required this.current,
+    required this.onDismiss,
     super.key,
   });
 
@@ -20,10 +25,23 @@ class SetlistPopover extends StatelessWidget {
 
   /// The score open in the reader.
   final Score current;
+  final VoidCallback onDismiss;
+
+  @override
+  State<SetlistPopover> createState() => _SetlistPopoverState();
+}
+
+class _SetlistPopoverState extends State<SetlistPopover> {
+  /// Showing the "add to setlist" checklist instead of the running order.
+  bool _adding = false;
 
   @override
   Widget build(BuildContext context) {
-    final l = setlist;
+    final l = widget.setlist;
+    final current = widget.current;
+    if (_adding) {
+      return AddToSetlistMenu(scoreIds: [current.id], onDone: widget.onDismiss);
+    }
     final index = setlistIndex(l, current);
     void go(int i) {
       if (i >= 0 && i < l.scoreIds.length && i != index) {
@@ -32,7 +50,7 @@ class SetlistPopover extends StatelessWidget {
     }
 
     return FrostedPanel(
-      width: 320,
+      width: 340,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -40,25 +58,18 @@ class SetlistPopover extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
             child: Row(
               children: [
+                const Fa(
+                  FontAwesomeIcons.listOl,
+                  size: 11,
+                  color: EncoreColors.amber,
+                ),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'SETLIST',
-                        style: EncoreText.label(
-                          size: 11,
-                          color: EncoreColors.white(0.45),
-                        ),
-                      ),
-                      Text(
-                        l.name,
-                        style: EncoreText.sans(
-                          size: 14,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    l.name.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.label(color: EncoreColors.amber),
                   ),
                 ),
                 Text(
@@ -72,7 +83,17 @@ class SetlistPopover extends StatelessWidget {
             ),
           ),
           for (var i = 0; i < l.scores.length; i++)
-            Tap(onTap: () => go(i), radius: 12, child: _row(l, i, index)),
+            if (i == index)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: SetlistCurrentCard(
+                  score: current,
+                  number: i + 1,
+                  onAddToSetlist: () => setState(() => _adding = true),
+                ),
+              )
+            else
+              Tap(onTap: () => go(i), radius: 12, child: _row(l, i, index)),
           const SizedBox(height: 8),
           Row(
             spacing: 8,
@@ -105,22 +126,12 @@ class SetlistPopover extends StatelessWidget {
     );
   }
 
+  /// A piece other than the open one: dimmed with a check once played.
   Widget _row(Setlist l, int i, int index) {
     final done = i < index;
-    final now = i == index;
-    final color = now
-        ? EncoreColors.amber
-        : done
-        ? EncoreColors.white(0.55)
-        : Colors.white;
-    return Container(
+    final color = done ? EncoreColors.white(0.55) : Colors.white;
+    return Padding(
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: now
-            ? EncoreColors.amber.withValues(alpha: 0.15)
-            : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Row(
         children: [
           SizedBox(
@@ -128,25 +139,19 @@ class SetlistPopover extends StatelessWidget {
             child: Text(
               '${i + 1}',
               textAlign: TextAlign.center,
-              style: EncoreText.sans(
-                size: 11,
-                color: now ? color : EncoreColors.white(0.45),
-              ),
+              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
             ),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
               l.scores[i].title,
-              style: EncoreText.sans(
-                size: 13,
-                weight: now ? FontWeight.w500 : FontWeight.w400,
-                color: color,
-              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(size: 13, color: color),
             ),
           ),
           if (done) Fa(FontAwesomeIcons.check, size: 11, color: color),
-          if (now) Fa(FontAwesomeIcons.volumeHigh, size: 11, color: color),
         ],
       ),
     );
