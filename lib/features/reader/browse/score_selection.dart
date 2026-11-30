@@ -1,4 +1,5 @@
 import '../../../core/sample_data/sample_library.dart';
+import '../../trash/trash.dart';
 
 /// One batch edit from the Edit details panel. A null field leaves each
 /// score's value alone.
@@ -23,13 +24,11 @@ class BatchEdit {
 }
 
 /// The Scores popover's in-memory changes to the library: edited copies of
-/// scores, ratings and difficulties (which [Score] doesn't carry), and
-/// deleted scores. Nothing is saved: the library is sample data.
+/// scores, ratings and difficulties (which [Score] doesn't carry), (deleted scores go to the [Trash]). Nothing is saved: the library is sample data.
 class ScoreEdits {
   final Map<int, Score> _scores = {};
   final Map<int, int> _ratings = {};
   final Map<int, int> _difficulties = {};
-  final Set<int> _deleted = {};
 
   /// [s] with its edits.
   Score of(Score s) => _scores[s.id] ?? s;
@@ -41,10 +40,12 @@ class ScoreEdits {
   /// [all] with edits applied and deleted scores left out.
   List<Score> visible(List<Score> all) => [
     for (final s in all)
-      if (!_deleted.contains(s.id)) of(s),
+      if (!Trash.shared.contains(s.id)) of(s),
   ];
 
-  void delete(Iterable<int> ids) => _deleted.addAll(ids);
+  /// Moves [ids] to the Trash (Tools › Trash recovers them).
+  void delete(Iterable<int> ids) =>
+      Trash.shared.add([for (final id in ids) of(scoreById(id))]);
 
   /// Applies [edit] to each of [ids].
   void apply(Iterable<int> ids, BatchEdit edit) {

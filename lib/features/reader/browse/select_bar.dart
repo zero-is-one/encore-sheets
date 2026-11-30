@@ -126,7 +126,7 @@ class _SelectBarState extends State<SelectBar> {
       const SizedBox(width: 8),
       Expanded(
         child: Text(
-          'Delete $n ${n == 1 ? 'score' : 'scores'}?',
+          'Move $n ${n == 1 ? 'score' : 'scores'} to Trash?',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
@@ -152,7 +152,7 @@ class _SelectBarState extends State<SelectBar> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Center(
               child: Text(
-                'Delete',
+                'Move to Trash',
                 style: EncoreText.sans(
                   size: 13,
                   weight: FontWeight.w600,

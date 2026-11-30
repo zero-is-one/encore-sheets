@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/select_check.dart';
+import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,8 @@ Future<void> _selectTwo(WidgetTester tester) async {
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  // The Trash is shared: put deleted library scores back after each test.
+  tearDown(() => Trash.shared.items.removeWhere((t) => t.score.id < 100));
 
   testWidgets('select mode shows checkboxes and hides the ⋯ buttons', (
     tester,
@@ -93,14 +96,17 @@ void main() {
     expect(find.text('1 selected'), findsOneWidget);
   });
 
-  testWidgets('delete asks first, then removes the scores', (tester) async {
+  testWidgets('delete asks first, then moves the scores to Trash', (
+    tester,
+  ) async {
     await _pump(tester);
     await _selectTwo(tester);
     await _tap(tester, find.text('Delete'));
-    expect(find.text('Delete 2 scores?'), findsOneWidget);
+    expect(find.text('Move 2 scores to Trash?'), findsOneWidget);
     expect(_row(_first), findsOneWidget);
 
-    await _tap(tester, find.text('Delete'));
+    await _tap(tester, find.text('Move to Trash'));
+    expect(Trash.shared.contains(1), isTrue);
     expect(_row(_first), findsNothing);
     expect(_row(_second), findsNothing);
     // Back out of select mode.

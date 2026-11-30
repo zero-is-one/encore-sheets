@@ -28,6 +28,7 @@ enum ReaderTool {
   logbook('Logbook', TablerIcons.notebook, 'Practice', null),
   ensemble('Ensemble', TablerIcons.users, 'Practice', Restriction.connections),
   backup('Backup', TablerIcons.history, 'Library', null),
+  trash('Trash', TablerIcons.trash, 'Library', null),
   sync('Sync', TablerIcons.cloud, 'Library', Restriction.connections);
 
   const ReaderTool(this.label, this.icon, this.group, this.restriction);

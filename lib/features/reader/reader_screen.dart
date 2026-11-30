@@ -15,6 +15,7 @@ import '../pages/page_editor_screen.dart';
 import '../setlists/setlist_editor_screen.dart';
 import '../share/share_card.dart';
 import '../sync/sync_card.dart';
+import '../trash/trash_card.dart';
 import 'annotation/annotation_canvas.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'find/find_bar.dart';

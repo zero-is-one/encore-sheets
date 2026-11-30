@@ -1,4 +1,3 @@
-import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,20 +38,6 @@ void main() {
     expect(find.text('Creating backup…'), findsNothing);
     expect(find.text('Just now · 1.1 GB'), findsOneWidget);
     expect(toasts, ['Backup created']);
-  });
-
-  testWidgets('Recover and Empty in Recently deleted', (tester) async {
-    await pump(tester, BackupCard(onClose: () {}));
-    final first = sampleScores[8].title;
-    expect(find.text(first), findsOneWidget);
-
-    await tapText(tester, 'Recover');
-    expect(find.text(first), findsNothing);
-
-    await tapText(tester, 'Empty');
-    expect(find.text('Delete 2 scores for good?'), findsOneWidget);
-    await tapText(tester, 'Empty');
-    expect(find.text('Nothing here'), findsOneWidget);
   });
 
   testWidgets('snapshot Restore asks first', (tester) async {

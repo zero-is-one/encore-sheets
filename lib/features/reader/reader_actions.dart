@@ -40,6 +40,8 @@ extension _Actions on _ReaderScreenState {
         _update(() => _toolCard = ToolCard.backup);
       case ReaderTool.sync:
         _update(() => _toolCard = ToolCard.sync);
+      case ReaderTool.trash:
+        _update(() => _toolCard = ToolCard.trash);
     }
   }
 

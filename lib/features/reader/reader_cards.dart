@@ -2,7 +2,7 @@ part of 'reader_screen.dart';
 
 /// The full-screen cards over [ReaderScreen]: reader settings, app
 /// settings, the score's Metadata, Support and the Tools cards (share,
-/// backup, sync, ensemble). At most one is open.
+/// backup, sync, ensemble, trash). At most one is open.
 mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// Reader settings (controls and gestures).
   bool _settings = false;
@@ -115,9 +115,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.backup => BackupCard(onClose: close, onToast: _showToast),
       ToolCard.sync => SyncCard(onClose: close, onToast: _showToast),
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
+      ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
     };
   }
 }
 
 /// Cards opened from the Tools menu.
-enum ToolCard { shareScore, shareSetlist, backup, sync, ensemble }
+enum ToolCard { shareScore, shareSetlist, backup, sync, ensemble, trash }

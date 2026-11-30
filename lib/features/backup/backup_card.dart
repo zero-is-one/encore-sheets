@@ -3,9 +3,6 @@ import 'dart:async';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/sample_data/sample_library.dart';
-import '../../core/theme/encore_colors.dart';
-import '../../core/theme/encore_theme.dart';
 import '../reader/settings/settings_rows.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'widgets/backup_list_row.dart';
@@ -20,7 +17,7 @@ const _snapshots = [
 ];
 
 /// Backup panel: last backup and Create backup (Full / Metadata only),
-/// Restore from file, local snapshots and Recently deleted. Look and feel
+/// Restore from file, local snapshots (deleted scores are in Tools › Trash). Look and feel
 /// only: nothing is written or read.
 class BackupCard extends StatefulWidget {
   const BackupCard({required this.onClose, this.onToast, super.key});
@@ -42,12 +39,6 @@ class _BackupCardState extends State<BackupCard> {
   Timer? _timer;
   bool _includeSettings = true;
   int? _confirmSnapshot;
-  bool _confirmEmpty = false;
-  final List<Score> _deleted = [
-    sampleScores[8],
-    sampleScores[6],
-    sampleScores[11],
-  ];
 
   static const _tick = Duration(milliseconds: 100);
 
@@ -136,91 +127,7 @@ class _BackupCardState extends State<BackupCard> {
                 ),
           ],
         ),
-        _deletedHeader(),
-        _box([
-          if (_confirmEmpty)
-            InlineConfirm(
-              message: 'Delete ${_deleted.length} scores for good?',
-              confirmLabel: 'Empty',
-              destructive: true,
-              onCancel: () => setState(() => _confirmEmpty = false),
-              onConfirm: () => setState(() {
-                _deleted.clear();
-                _confirmEmpty = false;
-              }),
-            ),
-          for (final s in _deleted)
-            BackupListRow(
-              icon: TablerIcons.trash,
-              title: s.title,
-              subtitle: '${s.composer} · deleted ${s.lastOpened.toLowerCase()}',
-              action: 'Recover',
-              onAction: () {
-                setState(() => _deleted.remove(s));
-                _toast('Recovered ${s.title}');
-              },
-            ),
-          if (_deleted.isEmpty) _empty(),
-        ]),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(
-            'Deleted scores are kept for 30 days.',
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
-          ),
-        ),
       ],
     );
   }
-
-  /// Section label with "Empty" on the right, above Recently deleted.
-  Widget _deletedHeader() => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            'RECENTLY DELETED',
-            style: EncoreText.label(color: EncoreColors.white(0.45)),
-          ),
-        ),
-        if (_deleted.isNotEmpty && !_confirmEmpty)
-          GestureDetector(
-            onTap: () => setState(() => _confirmEmpty = true),
-            child: Text(
-              'Empty',
-              style: EncoreText.sans(size: 12.5, color: EncoreColors.rose),
-            ),
-          ),
-      ],
-    ),
-  );
-
-  /// Rows in a rounded box with dividers, like SettingsGroup's.
-  Widget _box(List<Widget> rows) => Container(
-    margin: const EdgeInsets.only(top: 8),
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Column(
-      children: [
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) Divider(height: 1, color: EncoreColors.white(0.06)),
-          row,
-        ],
-      ],
-    ),
-  );
-
-  Widget _empty() => SizedBox(
-    height: 46,
-    child: Center(
-      child: Text(
-        'Nothing here',
-        style: EncoreText.sans(size: 13, color: EncoreColors.white(0.4)),
-      ),
-    ),
-  );
 }
