@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Amber icon: white mark on amber. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_amber" />
+    <foreground android:drawable="@drawable/ic_launcher_mark_white" />
+    <monochrome android:drawable="@drawable/ic_launcher_mark_white" />
+</adaptive-icon>

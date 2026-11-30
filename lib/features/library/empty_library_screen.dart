@@ -5,6 +5,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/app_toast.dart';
+import '../../core/widgets/encore_mark.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../import/import_actions.dart';
 import '../import/scan/scan_screen.dart';
@@ -55,11 +56,8 @@ class EmptyLibraryScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 14,
             children: [
-              AppIcon(
-                TablerIcons.music,
-                size: 40,
-                color: EncoreColors.white(0.4),
-              ),
+              const EncoreMark(size: 56, color: EncoreColors.amber),
+              const SizedBox(height: 6),
               Text('Your library is empty', style: EncoreText.serif(size: 26)),
               Text(
                 'Add a score to start reading.',
