@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Display options · 2 · Bottom dock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .stage { bottom: 96px; }
+  .dock {
+    position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6;
+    display: flex; align-items: center; gap: 4px; padding: 6px;
+    background: rgba(22,23,28,.94); backdrop-filter: blur(16px);
+    border: 1px solid var(--w10); border-radius: 20px; box-shadow: 0 14px 40px rgba(0,0,0,.5);
+  }
+  .dock .item {
+    width: 76px; height: 58px; border-radius: 14px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--w60);
+  }
+  .dock .item .val { color: #fff; font-size: 11.5px; }
+  .dock .item.on { background: var(--w10); }
+  .dock .toggle.on { background: var(--amber-soft); color: var(--amber); }
+  .dock .toggle.on .val { color: var(--amber); }
+  .dock .sep { width: 1px; height: 34px; background: var(--w10); margin: 0 4px; }
+  .pop {
+    position: absolute; bottom: 96px; z-index: 7; width: 300px; padding: 14px;
+    background: rgba(22,23,28,.97); border: 1px solid var(--w10); border-radius: 18px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 10px;
+  }
+  .pop::after {
+    content: ''; position: absolute; bottom: -7px; left: var(--arrow, 50%); width: 12px; height: 12px;
+    background: rgba(22,23,28,.97); border-right: 1px solid var(--w10); border-bottom: 1px solid var(--w10);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .opt {
+    display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; text-align: left;
+  }
+  .opt.on { background: var(--amber-soft); color: var(--amber); }
+  .opt b { display: block; font-weight: 500; font-size: 14px; }
+  .opt small { color: var(--w45); font-size: 11.5px; }
+  .opt.on small { color: rgba(245,184,65,.7); }
+  .papers { display: flex; justify-content: space-between; }
+  .papers button { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--w60); }
+  .papers .swatch { width: 74px; height: 52px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="1-side-sheet.html">1 · Side sheet</a><a href="2-bottom-dock.html" class="here">2 · Bottom dock</a><a href="3-view-modes.html">3 · View modes</a><a href="4-quick-hud.html">4 · Quick HUD</a><a href="5-top-shelf.html">5 · Top shelf</a></nav>
+  <div class="num">CONCEPT 2</div>
+  <h1>Bottom dock with popovers</h1>
+  <p>A floating dock along the bottom edge shows every setting with its current value at a glance. Tapping one opens a small popover just for that choice; nothing covers the page. Remember is a pin on the dock, and the shared reader preferences move to Reader settings.</p>
+</div>
+
+<div class="frame">
+<div class="tablet" data-paper="white" data-layout="one" data-fit="width" data-scroll="paged" data-reflow="off" data-half="off" data-remember="off" data-pop="fit">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Minuet in G</b><span>Page 1 of 3</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn on"><i class="ti ti-adjustments-horizontal"></i></button>
+    <button class="icon-btn"><i class="ti ti-dots"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div><div class="sheet second"></div></div>
+
+  <div class="pop" style="left:257px;--arrow:52px" data-show="pop:layout">
+    <div class="eyebrow">Layout</div>
+    <button class="opt" data-set="layout:one"><span class="mini"><i style="width:20px;height:30px"></i></span><span><b>Single page</b><small>One page at a time</small></span></button>
+    <button class="opt" data-set="layout:two"><span class="mini"><i style="width:18px;height:28px"></i><i style="width:18px;height:28px"></i></span><span><b>Two-up</b><small>Side by side in landscape</small></span></button>
+  </div>
+  <div class="pop" style="left:257px;--arrow:132px" data-show="pop:fit">
+    <div class="eyebrow">Fit</div>
+    <button class="opt" data-set="fit:page"><span class="mini"><i style="width:20px;height:30px"></i></span><span><b>Whole page</b><small>See the full page, no scrolling</small></span></button>
+    <button class="opt" data-set="fit:width"><span class="mini" style="align-items:flex-start"><i style="width:46px;height:60px;margin-top:4px"></i></span><span><b>Width</b><small>Larger notes, scroll down the page</small></span></button>
+    <button class="opt" data-set="fit:best"><span class="mini"><i style="width:28px;height:36px"></i></span><span><b>Best</b><small>Page in portrait, width in landscape</small></span></button>
+  </div>
+  <div class="pop" style="left:337px;--arrow:132px" data-show="pop:scroll">
+    <div class="eyebrow">Scroll</div>
+    <button class="opt" data-set="scroll:paged"><i class="ti ti-file"></i><span><b>Paged</b><small>Turn page by page</small></span></button>
+    <button class="opt" data-set="scroll:cont"><i class="ti ti-arrows-vertical"></i><span><b>Continuous</b><small>One long strip</small></span></button>
+  </div>
+  <div class="pop" style="left:417px;--arrow:132px" data-show="pop:paper">
+    <div class="eyebrow">Paper</div>
+    <div class="papers">
+      <button data-set="paper:white"><span class="swatch sw-white"><i>♩</i></span>White</button>
+      <button data-set="paper:sepia"><span class="swatch sw-sepia"><i>♩</i></span>Sepia</button>
+      <button data-set="paper:night"><span class="swatch sw-night"><i>♩</i></span>Night</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <button class="item" data-set="pop:layout" data-unset><i class="ti ti-book"></i><span class="val" data-show="layout:one">Single</span><span class="val" data-show="layout:two" hidden>Two-up</span></button>
+    <button class="item" data-set="pop:fit" data-unset><i class="ti ti-arrows-maximize"></i><span class="val" data-show="fit:page">Page</span><span class="val" data-show="fit:width" hidden>Width</span><span class="val" data-show="fit:best" hidden>Best</span></button>
+    <button class="item" data-set="pop:scroll" data-unset><i class="ti ti-arrows-vertical"></i><span class="val" data-show="scroll:paged">Paged</span><span class="val" data-show="scroll:cont" hidden>Continuous</span></button>
+    <button class="item" data-set="pop:paper" data-unset><i class="ti ti-palette"></i><span class="val" data-show="paper:white">White</span><span class="val" data-show="paper:sepia" hidden>Sepia</span><span class="val" data-show="paper:night" hidden>Night</span></button>
+    <span class="sep"></span>
+    <button class="item toggle" data-toggle="half"><i class="ti ti-separator-horizontal"></i><span class="val">Half page</span></button>
+    <button class="item toggle" data-toggle="reflow"><i class="ti ti-align-justified"></i><span class="val">Reflow</span></button>
+    <span class="sep"></span>
+    <button class="item toggle" data-toggle="remember"><i class="ti ti-pin"></i><span class="val">Remember</span></button>
+    <button class="item"><i class="ti ti-settings"></i><span class="val">Settings</span></button>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY</h3><ul><li>Current state is always visible as labels — no need to open anything to check.</li><li>One decision per popover; each is tiny and self-explaining.</li><li>Close to the thumbs on a tablet held at the bottom.</li></ul></div>
+  <div><h3>PORTRAIT &amp; DESKTOP</h3><ul><li>Portrait: dock stays one row (8 × 76px fits 768px), popovers open upwards.</li><li>Desktop: dock can be toggled with a key (D) and the popovers take arrow keys.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Sits where the seek bar lives — the dock would replace it while open.</li><li>Global preferences (tap/swipe turns) leave this surface entirely.</li></ul></div>
+</div>
+<script src="mock.js"></script>
+</body>
+</html>

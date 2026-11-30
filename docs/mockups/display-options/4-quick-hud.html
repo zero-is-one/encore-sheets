@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Display options · 4 · Quick HUD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .topbar { opacity: 0; }
+  .stage { top: 0; }
+  .ripple {
+    position: absolute; left: 500px; top: 330px; width: 64px; height: 64px; margin: -32px 0 0 -32px; z-index: 6;
+    border-radius: 50%; border: 2px solid var(--amber); background: rgba(245,184,65,.12);
+  }
+  .hud {
+    position: absolute; left: 548px; top: 190px; width: 330px; z-index: 7; padding: 14px;
+    background: rgba(18,19,24,.88); backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid var(--w10); border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,.55);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .btn {
+    aspect-ratio: 1; border-radius: 18px; background: var(--w06);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-size: 10.5px; font-weight: 500; color: var(--w60);
+  }
+  .btn .ti { font-size: 22px; color: var(--w80); }
+  .btn.on { background: var(--amber); color: var(--ink); }
+  .btn.on .ti { color: var(--ink); }
+  .line { display: flex; align-items: center; gap: 10px; }
+  .line .seg { flex: 1; }
+  .line .seg button { height: 38px; }
+  .dots { display: flex; gap: 8px; }
+  .dot { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--w12); padding: 3px; }
+  .dot i { display: block; width: 100%; height: 100%; border-radius: 50%; }
+  .dot.on { border-color: var(--amber); }
+  .bottom { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid var(--w06); }
+  .pill {
+    display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px;
+    background: var(--w06); font-size: 12.5px; font-weight: 500; color: var(--w80);
+  }
+  .pill.on { background: var(--amber-soft); color: var(--amber); }
+  .bottom .grow { flex: 1; }
+  .tip { position: absolute; left: 548px; top: 536px; z-index: 7; font-size: 12px; color: var(--w60);
+    background: rgba(18,19,24,.8); padding: 6px 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="1-side-sheet.html">1 · Side sheet</a><a href="2-bottom-dock.html">2 · Bottom dock</a><a href="3-view-modes.html">3 · View modes</a><a href="4-quick-hud.html" class="here">4 · Quick HUD</a><a href="5-top-shelf.html">5 · Top shelf</a></nav>
+  <div class="num">CONCEPT 4</div>
+  <h1>Quick HUD at your finger</h1>
+  <p>Double-tapping the page opens a compact glass palette right where you tapped — no top bar, no modal. Big icon toggles for the four things you change mid-rehearsal, one row for Fit, paper dots, and a pin for Remember. Everything else lives behind “More”.</p>
+</div>
+
+<div class="frame">
+<div class="tablet" data-paper="white" data-layout="one" data-fit="page" data-scroll="paged" data-reflow="off" data-half="on" data-remember="on">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div><div class="sheet second"></div><div class="badge reflow"><i class="ti ti-align-justified"></i>Reflow · 4 zones</div></div>
+  <div class="ripple"></div>
+
+  <div class="hud">
+    <div class="grid">
+      <button class="btn" data-toggle="half"><i class="ti ti-separator-horizontal"></i>Half page</button>
+      <button class="btn" data-toggle="reflow"><i class="ti ti-align-justified"></i>Reflow</button>
+      <button class="btn" data-toggle="two" onclick="const t=document.querySelector('.tablet');setTimeout(()=>{t.dataset.layout=t.dataset.two==='on'?'two':'one';},0)"><i class="ti ti-book"></i>Two-up</button>
+      <button class="btn" data-toggle="cont" onclick="const t=document.querySelector('.tablet');setTimeout(()=>{t.dataset.scroll=t.dataset.cont==='on'?'cont':'paged';},0)"><i class="ti ti-arrows-vertical"></i>Scroll</button>
+    </div>
+    <div class="line">
+      <div class="seg">
+        <button data-set="fit:page" title="Fit page"><i class="ti ti-arrows-minimize"></i>Page</button>
+        <button data-set="fit:width" title="Fit width"><i class="ti ti-arrows-horizontal"></i>Width</button>
+        <button data-set="fit:best" title="Best fit"><i class="ti ti-sparkles"></i>Best</button>
+      </div>
+    </div>
+    <div class="line">
+      <div class="dots">
+        <button class="dot" data-set="paper:white" title="White"><i style="background:#fdfcf8"></i></button>
+        <button class="dot" data-set="paper:sepia" title="Sepia"><i style="background:#f2e6cb"></i></button>
+        <button class="dot" data-set="paper:night" title="Night"><i style="background:#1d1d1f;box-shadow:inset 0 0 0 1px #444"></i></button>
+      </div>
+      <span style="flex:1"></span>
+      <span class="link" data-show="reflow:on" hidden>Edit zones</span>
+      <span style="font-size:12px;color:var(--w45)" data-show="half:on">Drag the amber tab to split</span>
+    </div>
+    <div class="bottom">
+      <button class="pill" data-toggle="remember"><i class="ti ti-pin"></i>Remember</button>
+      <span class="grow"></span>
+      <button class="pill"><i class="ti ti-dots"></i>More</button>
+    </div>
+  </div>
+  <div class="tip">Tap anywhere on the page to close</div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY</h3><ul><li>Lowest friction: appears in place, one tap per change, one tap to dismiss.</li><li>Large 66px targets — workable on a music stand at arm's length.</li><li>Score stays visible around it.</li></ul></div>
+  <div><h3>PORTRAIT &amp; DESKTOP</h3><ul><li>Palette flips to whichever side of the tap has room; size is fixed.</li><li>Desktop: opens at the cursor on double-click, or centred with a shortcut.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Icon-first: Half page vs Reflow icons need learning (labels help).</li><li>No room for global preferences; “More” jumps to Reader settings.</li></ul></div>
+</div>
+<script src="mock.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Display options · 5 · Top shelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .stage { top: 250px; }
+  .shelf {
+    position: absolute; top: 60px; left: 0; right: 0; height: 190px; z-index: 4;
+    background: var(--row); border-bottom: 1px solid var(--w10); box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    display: flex; padding: 16px 8px 14px;
+  }
+  .col { padding: 0 18px; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--w06); }
+  .col:last-child { border-right: 0; }
+  .col.grow { flex: 1; }
+  .stack { display: flex; flex-direction: column; gap: 8px; }
+  .chip {
+    display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px;
+    background: var(--w06); font-size: 13px; font-weight: 500; color: var(--w80); white-space: nowrap;
+  }
+  .chip.on { background: var(--amber-soft); color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber-line); }
+  .pair { display: flex; gap: 8px; }
+  .big {
+    width: 82px; height: 92px; border-radius: 14px; background: var(--w06); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--w80);
+  }
+  .big.on { background: var(--amber-soft); color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber-line); }
+  .papers { display: flex; gap: 8px; }
+  .papers button { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: var(--w60); }
+  .papers .swatch { width: 58px; height: 64px; }
+  .seg.v { flex-direction: column; width: 150px; }
+  .seg.v button { flex: none; height: 36px; justify-content: flex-start; padding: 0 10px; }
+  .keep { width: 210px; }
+  .keep .row { min-height: 36px; font-size: 13px; }
+  .keep .row b { font-weight: 500; }
+  .kbd { font: 500 10.5px var(--sans); color: var(--w45); border: 1px solid var(--w12); border-radius: 4px; padding: 1px 5px; margin-left: auto; }
+  .chip.on .kbd, .big.on .kbd { color: var(--amber); border-color: var(--amber-line); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="1-side-sheet.html">1 · Side sheet</a><a href="2-bottom-dock.html">2 · Bottom dock</a><a href="3-view-modes.html">3 · View modes</a><a href="4-quick-hud.html">4 · Quick HUD</a><a href="5-top-shelf.html" class="here">5 · Top shelf</a></nav>
+  <div class="num">CONCEPT 5</div>
+  <h1>Top shelf</h1>
+  <p>The Display button pulls a shelf down from the top bar, like a ribbon. Every option sits in one horizontal band with its keyboard shortcut, and the score just slides down beneath it. Built for landscape and desktop windows, where width is cheap and height is precious.</p>
+</div>
+
+<div class="frame">
+<div class="tablet" data-paper="sepia" data-layout="two" data-fit="page" data-scroll="paged" data-reflow="off" data-half="off" data-remember="on" data-tap="on" data-swipe="off">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Minuet in G</b><span>Pages 1–2 of 3</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn on"><i class="ti ti-chevron-up"></i></button>
+    <button class="icon-btn"><i class="ti ti-dots"></i></button>
+  </div>
+
+  <div class="shelf">
+    <div class="col">
+      <div class="eyebrow">Layout</div>
+      <div class="pair">
+        <button class="big" data-set="layout:one"><span class="mini"><i style="width:20px;height:30px"></i></span>Single</button>
+        <button class="big" data-set="layout:two"><span class="mini"><i style="width:18px;height:28px"></i><i style="width:18px;height:28px"></i></span>Two-up</button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="eyebrow">Fit</div>
+      <div class="seg v">
+        <button data-set="fit:page">Whole page<span class="kbd">P</span></button>
+        <button data-set="fit:width">Width<span class="kbd">W</span></button>
+        <button data-set="fit:best">Best<span class="kbd">B</span></button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="eyebrow">Turns</div>
+      <div class="stack">
+        <button class="chip" data-toggle="half"><i class="ti ti-separator-horizontal"></i>Half page<span class="kbd">H</span></button>
+        <button class="chip" data-toggle="reflow"><i class="ti ti-align-justified"></i>Reflow<span class="kbd">R</span></button>
+        <button class="chip" data-toggle="cont" onclick="const t=document.querySelector('.tablet');setTimeout(()=>{t.dataset.scroll=t.dataset.cont==='on'?'cont':'paged';},0)"><i class="ti ti-arrows-vertical"></i>Continuous<span class="kbd">C</span></button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="eyebrow">Paper</div>
+      <div class="papers">
+        <button data-set="paper:white"><span class="swatch sw-white"><i>♩</i></span>White</button>
+        <button data-set="paper:sepia"><span class="swatch sw-sepia"><i>♩</i></span>Sepia</button>
+        <button data-set="paper:night"><span class="swatch sw-night"><i>♩</i></span>Night</button>
+      </div>
+    </div>
+    <div class="col grow keep">
+      <div class="eyebrow">Keep</div>
+      <div class="row"><span class="grow"><b>Remember for this score</b></span><button class="sw" data-toggle="remember"></button></div>
+      <div class="row"><span class="grow">Tap edges to turn</span><button class="sw" data-toggle="tap"></button></div>
+      <div class="row"><span class="grow">Swipe to turn</span><button class="sw" data-toggle="swipe"></button></div>
+    </div>
+  </div>
+
+  <div class="stage"><div class="sheet"></div><div class="sheet second"></div><div class="badge reflow"><i class="ti ti-align-justified"></i>Reflow · 4 zones</div></div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY</h3><ul><li>Everything visible in one glance, no tabs or sections to open.</li><li>Shortcuts printed on the controls teach the keyboard path.</li><li>Shelf never overlaps the page — it pushes it.</li></ul></div>
+  <div><h3>PORTRAIT &amp; DESKTOP</h3><ul><li>Portrait: shelf wraps to two bands (Layout/Fit/Turns, then Paper/Keep), ~330px tall.</li><li>Desktop: a natural fit for a wide window; can stay pinned open.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Pushes the page down, so Fit page shrinks it while open.</li><li>Mixes per-score and global switches in one “Keep” column — needs clear labels.</li></ul></div>
+</div>
+<script src="mock.js"></script>
+</body>
+</html>

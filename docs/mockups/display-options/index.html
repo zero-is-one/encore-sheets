@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Display options redesign · mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .list { max-width: 1194px; margin: 0 auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · READER</div>
+  <h1>Display options — five directions</h1>
+  <p>Today Display options is a centred 440px card over a dimmed page: quick tiles, a “This score” box and a collapsed “All scores” box. Each mockup below is clickable — the score behind it reacts to the controls.</p>
+</div>
+<div class="list">
+  <a href="1-side-sheet.html"><span class="num">1</span><b>Docked side sheet</b><span>Right-edge sheet, live preview beside it, tabs for This score / All scores, Remember in a sticky footer.</span></a>
+  <a href="2-bottom-dock.html"><span class="num">2</span><b>Bottom dock with popovers</b><span>A floating dock showing each setting's current value; one small popover per choice.</span></a>
+  <a href="3-view-modes.html"><span class="num">3</span><b>Pick a view mode</b><span>Layout, scroll, half page and reflow folded into five picture cards, plus a “this score / default for all” scope.</span></a>
+  <a href="4-quick-hud.html"><span class="num">4</span><b>Quick HUD at your finger</b><span>A compact glass palette that opens where you double-tapped. Big targets, minimal text.</span></a>
+  <a href="5-top-shelf.html"><span class="num">5</span><b>Top shelf</b><span>A ribbon that drops from the top bar with every option and its keyboard shortcut in one band.</span></a>
+</div>
+</body>
+</html>
