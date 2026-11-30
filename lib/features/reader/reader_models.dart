@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/encore_colors.dart';
 
 /// Which toolbar popover is open.
-enum ReaderPop { scores, setlists, bookmarks, setlist, info, audio, tools }
+/// [info] is the title dropdown (score, plus its setlist when reading one).
+enum ReaderPop { scores, setlists, bookmarks, info, audio, tools }
 
 /// Page paper tone (display options).
 enum Paper {

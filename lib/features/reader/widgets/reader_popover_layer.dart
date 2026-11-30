@@ -5,9 +5,8 @@ import '../reader_models.dart';
 import 'audio_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
-import 'score_info_popover.dart';
+import 'score_dropdown.dart';
 import 'scores_popover.dart';
-import 'setlist_popover.dart';
 import 'setlists_popover.dart';
 
 /// Stack children for the open toolbar [pop]: a tap-to-dismiss scrim below
@@ -38,26 +37,17 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: SetlistsPopover(setlist: setlist, top: top, onDismiss: onDismiss),
     ),
-    // The open setlist and score info open under the centered title.
-    ReaderPop.setlist => Positioned(
-      left: 0,
-      right: 0,
-      top: top,
-      child: Center(
-        child: setlist == null
-            ? const SizedBox.shrink()
-            : SetlistPopover(setlist: setlist, current: score, onInfo: onInfo),
-      ),
-    ),
+    // The title dropdown opens under the centered title.
     ReaderPop.info => Positioned(
       left: 0,
       right: 0,
       top: top,
       child: Center(
-        child: ScoreInfoPopover(
+        child: ScoreDropdown(
           score: score,
-          onDismiss: onDismiss,
+          setlist: setlist,
           onInfo: onInfo,
+          onDismiss: onDismiss,
         ),
       ),
     ),

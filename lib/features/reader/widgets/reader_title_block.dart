@@ -9,9 +9,9 @@ import '../open_reader.dart';
 import '../reader_models.dart';
 
 /// Centered title of the reader's top bar. Outside a setlist the composer
-/// and page count sit under it and it opens score info. In a setlist an
-/// amber eyebrow sits above it ("SPRING RECITAL · 2 OF 5"), and both open
-/// the combined setlist dropdown.
+/// and page count sit under it; in a setlist an amber eyebrow sits above it
+/// ("SPRING RECITAL · 2 OF 5"). Either opens the same title dropdown
+/// ([ReaderPop.info]): the score, plus its setlist when reading one.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -56,7 +56,7 @@ class ReaderTitleBlock extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _tap(
-          ReaderPop.setlist,
+          ReaderPop.info,
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -78,8 +78,7 @@ class ReaderTitleBlock extends StatelessWidget {
           ),
           vertical: 1,
         ),
-        // In a setlist the title opens the same combined dropdown.
-        _tap(ReaderPop.setlist, _title(), vertical: 1),
+        _tap(ReaderPop.info, _title(), vertical: 1),
       ],
     );
   }
