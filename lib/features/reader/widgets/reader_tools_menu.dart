@@ -16,6 +16,7 @@ class ReaderToolsMenu extends StatelessWidget {
     required this.onAnnotate,
     required this.onDisplay,
     required this.onSettings,
+    required this.onSupport,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class ReaderToolsMenu extends StatelessWidget {
   final VoidCallback onAnnotate;
   final VoidCallback onDisplay;
   final VoidCallback onSettings;
+  final VoidCallback onSupport;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +95,7 @@ class ReaderToolsMenu extends StatelessWidget {
               ),
               // Sync and storage status, Settings and Support (not built
               // yet), pinned at the bottom.
-              SidebarFooter(onSettings: onSettings, onSupport: () {}),
+              SidebarFooter(onSettings: onSettings, onSupport: onSupport),
             ],
           ),
         ),

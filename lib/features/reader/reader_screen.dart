@@ -21,6 +21,7 @@ import 'widgets/reader_toast.dart';
 import 'widgets/reader_top_bar.dart';
 import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
+import 'widgets/support_card.dart';
 
 part 'reader_display.dart';
 part 'reader_page_turns.dart';
@@ -51,6 +52,9 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   /// Score details popup (from the info button in the title dropdowns).
   bool _details = false;
+
+  /// Support popup (from Support in the Tools menu).
+  bool _support = false;
 
   /// Metronome, tuner, recorder and piano: kept here so they run on while
   /// the practice popover is closed.
@@ -143,6 +147,7 @@ class _ReaderScreenState extends State<ReaderScreen>
           _annotating = false;
           _display = false;
           _details = false;
+          _support = false;
           _pop = null;
         }),
       ),
@@ -162,7 +167,12 @@ class _ReaderScreenState extends State<ReaderScreen>
                   scrollMode: _scrollMode,
                   paper: _paper,
                   prefs: _prefs,
-                  enabled: !_annotating && !_display && !_settings && !_details,
+                  enabled:
+                      !_annotating &&
+                      !_display &&
+                      !_settings &&
+                      !_details &&
+                      !_support,
                   onTurn: (dir) => _turn(dir, count),
                   onPastEnd: _turnPastEnd,
                   onPageChanged: (p) => setState(() => _page = p),
@@ -233,6 +243,10 @@ class _ReaderScreenState extends State<ReaderScreen>
                   _pop = null;
                   _settings = true;
                 }),
+                onSupport: () => setState(() {
+                  _pop = null;
+                  _support = true;
+                }),
               ),
             SlideInControls(
               visible: showSeek,
@@ -277,6 +291,12 @@ class _ReaderScreenState extends State<ReaderScreen>
                   page: _page,
                   pageCount: count,
                   onClose: () => setState(() => _details = false),
+                ),
+              ),
+            if (_support)
+              Positioned.fill(
+                child: SupportCard(
+                  onClose: () => setState(() => _support = false),
                 ),
               ),
           ],
