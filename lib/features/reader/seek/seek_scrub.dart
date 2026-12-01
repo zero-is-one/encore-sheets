@@ -13,11 +13,12 @@ import 'dart:math' as math;
 ///   the current page, with a knob. Touching or dragging maps the finger
 ///   across the whole score (coarse), so one swipe can reach any page.
 /// * **Magnifier:** while scrubbing a long score, holding the finger still
-///   for [holdDelay] zooms the bar to the [window] pages around the
-///   target, drawn as the same numbered pills. From then until release the
-///   drag is relative: moving one pill's width moves one page, so an exact
-///   page is easy to land on. The window follows the target and stops at
-///   the start and end of the score.
+///   for [holdDelay] zooms the bar to [window] pages, drawn as the same
+///   numbered pills, with the target's pill under the finger. From then
+///   until release the finger lands on the pill under it, so an exact page
+///   is easy to reach. Dragging past either end of the bar slides the
+///   window on a page per pill width, as far as the start or end of the
+///   score.
 /// * Releasing jumps to the target. In two-up layouts, targets snap to the
 ///   left page of a spread ([step] 2).
 ///
@@ -46,8 +47,12 @@ class SeekScrub {
   int? target;
 
   bool _magnified = false;
-  double _anchorX = 0;
-  int _anchorPage = 0;
+
+  /// First page of the magnified window.
+  int _start = 0;
+
+  /// [_start] when the finger left the bar, while it's past an end.
+  int? _edgeStart;
 
   /// The score is short enough to always show every page as a segment.
   bool get short => count <= window;
@@ -58,24 +63,30 @@ class SeekScrub {
   /// The magnifier is open on a long score.
   bool get magnified => _magnified;
 
+  int get _lastStart => math.max(0, count - window);
+
   /// Finger down at [x] on a track [width] wide.
   void press(double x, double width) => target = _absolute(x, width);
 
   /// Finger moved to [x].
   void move(double x, double width) {
     if (target == null) return;
-    target = _magnified ? _relative(x, width) : _absolute(x, width);
+    target = _magnified ? _underFinger(x, width) : _absolute(x, width);
   }
 
-  /// Opens the magnifier around the current target, with the finger at
-  /// [x] as the anchor for relative dragging. It has no effect on short
-  /// scores, which are already zoomed. Returns whether it opened.
-  bool magnify(double x) {
+  /// Opens the magnifier on the current target, its pill placed under the
+  /// finger at [x] on a track [width] wide (as near as the ends of the
+  /// score allow). It has no effect on short scores, which are already
+  /// zoomed. Returns whether it opened.
+  bool magnify(double x, double width) {
     final page = target;
     if (short || _magnified || page == null) return false;
     _magnified = true;
-    _anchorX = x;
-    _anchorPage = page;
+    _edgeStart = null;
+    _start = (page - _slot(x, width).clamp(0, window - 1)).clamp(
+      0,
+      _lastStart,
+    );
     return true;
   }
 
@@ -88,12 +99,13 @@ class SeekScrub {
     return page;
   }
 
-  /// First page of the segments shown around [page]: 0 for short scores,
-  /// otherwise a [window]-page run centered on [page] where the score
-  /// allows.
+  /// First page of the segments shown: 0 for short scores, the magnified
+  /// window's while magnified, otherwise a [window]-page run centered on
+  /// [page] where the score allows.
   int windowStart(int page) {
     if (short) return 0;
-    return (page - window ~/ 2).clamp(0, math.max(0, count - window));
+    if (_magnified) return _start;
+    return (page - window ~/ 2).clamp(0, _lastStart);
   }
 
   /// Number of segments drawn while [zoomed].
@@ -117,10 +129,24 @@ class SeekScrub {
     return _snap(page);
   }
 
-  int _relative(double x, double width) {
-    final slot = width / window;
-    final moved = ((x - _anchorX) / slot).round();
-    return _snap((_anchorPage + moved * step).clamp(0, count - 1));
+  /// Which of the [window] pill slots [x] is in (negative, or [window] and
+  /// up, past the ends of the track).
+  int _slot(double x, double width) =>
+      width <= 0 ? 0 : (x / (width / window)).floor();
+
+  /// Magnified: the page of the pill under the finger. Past an end of the
+  /// bar, the window slides on one page per pill width beyond it.
+  int _underFinger(double x, double width) {
+    final slot = _slot(x, width);
+    if (slot >= 0 && slot < window) {
+      _edgeStart = null;
+      return _snap((_start + slot).clamp(0, count - 1));
+    }
+    final from = _edgeStart ??= _start;
+    final over = slot < 0 ? slot : slot - window + 1;
+    _start = (from + over).clamp(0, _lastStart);
+    final page = slot < 0 ? _start : _start + window - 1;
+    return _snap(page.clamp(0, count - 1));
   }
 
   int _snap(int page) => page - page % step;

@@ -80,7 +80,7 @@ class _SeekBarState extends State<SeekBar> {
     _hold?.cancel();
     _hold = Timer(SeekScrub.holdDelay, () {
       if (!mounted) return;
-      if (_scrub.magnify(_lastX)) {
+      if (_scrub.magnify(_lastX, _trackWidth)) {
         HapticFeedback.selectionClick();
         setState(() {});
       }
