@@ -40,16 +40,29 @@ void main() {
       ..locked.clear();
   });
 
-  testWidgets('hero cards open their tools', (tester) async {
+  testWidgets('View & share rows open their tools', (tester) async {
+    final opened = <ReaderTool>[];
+    await _pump(tester, onTool: opened.add);
+    expect(find.text('View & share'), findsOneWidget);
+    for (final label in ['Display', 'Present', 'Share']) {
+      await tester.tap(find.text(label));
+    }
+    expect(opened, [ReaderTool.display, ReaderTool.present, ReaderTool.share]);
+  });
+
+  testWidgets('Annotate has no row but a search finds it', (tester) async {
     ReaderTool? opened;
     await _pump(tester, onTool: (t) => opened = t);
+    expect(find.text('Annotate'), findsNothing);
+    await tester.enterText(find.byType(TextField), 'anno');
+    await tester.pump();
     await tester.tap(find.text('Annotate'));
     expect(opened, ReaderTool.annotate);
   });
 
   testWidgets('every tool is listed under its group', (tester) async {
     await _pump(tester);
-    for (final label in ['This score', 'Practice', 'Library']) {
+    for (final label in ['View & share', 'This score', 'Practice', 'Library']) {
       expect(find.text(label), findsOneWidget);
     }
     for (final tool in ['Crop', 'Cue', 'Logbook', 'Backup', 'Ensemble']) {
