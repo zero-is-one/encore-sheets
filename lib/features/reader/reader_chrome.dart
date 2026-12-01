@@ -28,7 +28,7 @@ extension _Chrome on _ReaderScreenState {
         );
     return [
       SlideInControls(
-        visible: _controls && !_annotating && !editing && !_opts.performing,
+        visible: _controls && !_annotating && !editing && !_session.performing,
         from: const Offset(0, -1),
         top: 0,
         child: ReaderTopBar(
@@ -43,7 +43,7 @@ extension _Chrome on _ReaderScreenState {
       ),
       if (_pop != null) ..._popovers(document, safe.top),
       SlideInControls(
-        visible: showSeek && !_opts.performing,
+        visible: showSeek && !_session.performing,
         from: const Offset(0, 1),
         bottom: 16 + safe.bottom,
         horizontal: 12,
@@ -69,7 +69,7 @@ extension _Chrome on _ReaderScreenState {
               const SizedBox(width: 8),
               AutoscrollButton(
                 paged: _autoTurns,
-                running: _opts.scrolling,
+                running: _session.scrolling,
                 open: _transport,
                 onTap: () => _update(() => _transport = !_transport),
               ),
@@ -78,13 +78,13 @@ extension _Chrome on _ReaderScreenState {
         ),
       ),
       // Built only while open, sized to itself in the corner.
-      if (showSeek && _transport && !_opts.performing)
+      if (showSeek && _transport && !_session.performing)
         PositionedDirectional(
           end: 12,
           bottom: 16 + safe.bottom + 56,
           child: AutoscrollTransport(
             paged: _autoTurns,
-            running: _opts.scrolling,
+            running: _session.scrolling,
             seconds: _autoTurns ? _opts.pageSeconds : _opts.scrollSeconds,
             countdown: _turnCountdown,
             next: _opts.scrollNext,
@@ -100,7 +100,7 @@ extension _Chrome on _ReaderScreenState {
                   },
             onLock: () {
               _update(() {
-                _opts.performing = true;
+                _session.performing = true;
                 _transport = false;
               });
               _showToast(l10n.readerPageLocked);
@@ -113,7 +113,7 @@ extension _Chrome on _ReaderScreenState {
         bottom:
             16 +
             safe.bottom +
-            (showSeek && !_opts.performing ? 60 : 0) +
+            (showSeek && !_session.performing ? 60 : 0) +
             (showSeek && _transport ? 56 : 0),
         child: Row(
           spacing: 8,

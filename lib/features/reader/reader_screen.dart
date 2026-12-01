@@ -170,12 +170,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   void _update(VoidCallback change) => setState(change);
 
   @override
-  bool get _performing => _opts.performing;
+  bool get _performing => _session.performing;
 
   @override
   void initState() {
     super.initState();
-    if (widget.perform) _opts.performing = true;
+    if (widget.perform) _session.performing = true;
     // Back where you left it, unless turning into it from a setlist.
     _page =
         widget.page ??

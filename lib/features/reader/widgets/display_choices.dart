@@ -111,33 +111,14 @@ enum PageShape {
   /// Two pages side by side.
   twoUp,
 
-  /// A whole page, fitted to the height.
-  fitPage,
-
-  /// A page as wide as the box, running off the bottom.
-  fitWidth,
-
-  /// A page a little larger than [fitPage].
-  fitBest,
-
-  /// A page as tall as the box, running off both sides.
-  fitHeight,
-
-  /// A page stretched to fill the box.
-  fitStretch,
-
   /// Pages stacked in a strip, running off the bottom.
   scroll,
-
-  /// A page with the half-page split across it.
-  halfPage,
 
   /// Single systems, wide and short, one under another.
   reflow,
 }
 
-/// A small picture of how pages sit on the screen, for layout and fit
-/// choices.
+/// A small picture of how pages sit on the screen, for the view choices.
 class PageDiagram extends StatelessWidget {
   const PageDiagram({required this.shape, required this.on, super.key});
 
@@ -162,19 +143,6 @@ class PageDiagram extends StatelessWidget {
         spacing: 3,
         children: [page(18, 28), page(18, 28)],
       ),
-      PageShape.fitPage => page(20, 30),
-      // Runs past the bottom edge: scrolls down the page.
-      PageShape.fitWidth => Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: page(46, 36),
-        ),
-      ),
-      PageShape.fitBest => page(28, 36),
-      // Wider than the box: clipped at both sides.
-      PageShape.fitHeight => OverflowBox(maxWidth: 64, child: page(64, 40)),
-      PageShape.fitStretch => page(52, 36),
       // The second page runs past the bottom edge (clipped by the Stack).
       PageShape.scroll => SizedBox(
         width: 22,
@@ -185,13 +153,6 @@ class PageDiagram extends StatelessWidget {
             Positioned(top: 27, child: page(22, 20)),
           ],
         ),
-      ),
-      PageShape.halfPage => Stack(
-        alignment: Alignment.center,
-        children: [
-          page(22, 32),
-          Container(width: 32, height: 2, color: _splitColor(on)),
-        ],
       ),
       PageShape.reflow => Column(
         mainAxisSize: MainAxisSize.min,
@@ -214,6 +175,3 @@ class PageDiagram extends StatelessWidget {
   }
 }
 
-/// The split line on the half-page diagram: amber on a muted page, dark on
-/// a lit one.
-Color _splitColor(bool on) => on ? EncoreColors.ink : EncoreColors.amber;

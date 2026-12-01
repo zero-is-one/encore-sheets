@@ -66,14 +66,6 @@ extension _Sections on _AppSettingsCardState {
             (v) => v.label(l10n),
             (v) => g.flip = v,
           ),
-          _choice(
-            TablerIcons.columns_2,
-            l10n.settingsPageAdvance,
-            PageAdvance.values,
-            g.advance,
-            (v) => v.label(l10n),
-            (v) => g.advance = v,
-          ),
         ],
       ),
       SettingsSection(
@@ -97,6 +89,16 @@ extension _Sections on _AppSettingsCardState {
             l10n.settingsAutoHideControls,
             (p) => p.autoHide,
             (p, on) => p.autoHide = on,
+          ),
+          // The Display card offers Page, Width and Auto; Height and
+          // Stretch are here too.
+          _choice(
+            TablerIcons.arrows_maximize,
+            l10n.settingsPageFit,
+            FitMode.values,
+            DisplayOptions.shared.fit,
+            (v) => v.label(l10n),
+            (v) => DisplayOptions.shared.fit = v,
           ),
           _choice(
             TablerIcons.layout_align_middle,

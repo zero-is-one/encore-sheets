@@ -1,10 +1,8 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 
@@ -79,88 +77,6 @@ class PaperPicker extends StatelessWidget {
                 color: on ? EncoreColors.amber : EncoreColors.white(0.6),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// "Remember for this score" with a switch, at the foot of the Display
-/// card: the pin lights amber when on. Off, the card's changes become the
-/// default for every score without its own options.
-class RememberRow extends StatelessWidget {
-  const RememberRow({required this.on, required this.onTap, super.key});
-
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return DisplaySwitchRow(
-      icon: on ? TablerIcons.pinned : TablerIcons.pin,
-      title: l10n.displayRemember,
-      hint: on ? l10n.displayRememberHint : l10n.displayRememberOffHint,
-      on: on,
-      onTap: onTap,
-    );
-  }
-}
-
-/// A row on the Display card: icon, title over a hint, and a switch. The
-/// icon lights amber when [on].
-class DisplaySwitchRow extends StatelessWidget {
-  const DisplaySwitchRow({
-    required this.icon,
-    required this.title,
-    required this.hint,
-    required this.on,
-    required this.onTap,
-    super.key,
-  });
-
-  final IconData icon;
-  final String title;
-  final String hint;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tap(
-      onTap: onTap,
-      radius: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          children: [
-            AppIcon(
-              icon,
-              size: 16,
-              color: on ? EncoreColors.amber : EncoreColors.white(0.5),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w500),
-                  ),
-                  Text(
-                    hint,
-                    style: EncoreText.sans(
-                      size: 11.5,
-                      color: EncoreColors.white(0.45),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            EncoreSwitch(value: on, onTap: onTap),
           ],
         ),
       ),

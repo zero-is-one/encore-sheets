@@ -16,8 +16,8 @@ export 'prefs_json.dart';
 /// Saving and loading every preference (`prefs.json`): reader gestures,
 /// key bindings, face gestures, restrictions, stylus, language, setting
 /// presets, general settings, drawing pens and
-/// layers, and per-score reading memory (page left on, remembered display
-/// options).
+/// layers, the display options, and per-score reading memory (the page
+/// each score was left on).
 abstract final class PrefsStore {
   static bool _listening = false;
 
@@ -89,11 +89,7 @@ abstract final class PrefsStore {
     'lastPage': {
       for (final e in ReaderMemory.lastPage.entries) '${e.key}': e.value,
     },
-    'display': {
-      for (final e in DisplayOptions.remembered.entries)
-        '${e.key}': displayToJson(e.value),
-    },
-    'displayDefault': displayToJson(DisplayOptions.defaults),
+    'displayDefault': displayToJson(DisplayOptions.shared),
   };
 
   static void _apply(Map<String, Object?> j) {
@@ -174,13 +170,14 @@ abstract final class PrefsStore {
     for (final e in map(j['lastPage']).entries) {
       ReaderMemory.lastPage[int.parse(e.key)] = e.value! as int;
     }
-    for (final e in map(j['display']).entries) {
-      DisplayOptions.remembered[int.parse(e.key)] = displayFromJson(
-        map(e.value),
-      );
-    }
+    // Display options used to be kept per score too ('display'); now one
+    // set serves every score, so those are left behind.
     if (j['displayDefault'] case final Map<Object?, Object?> d) {
-      DisplayOptions.defaults = displayFromJson(d.cast())..remember = false;
+      DisplayOptions.shared = displayFromJson(d.cast());
+    }
+    // Page advance › Half page moved to the Display card's Turn by.
+    if (map(j['general'])['advance'] == 'half') {
+      DisplayOptions.shared.halfTurns = true;
     }
   }
 }

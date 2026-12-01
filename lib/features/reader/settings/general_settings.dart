@@ -35,17 +35,16 @@ enum FlipScores {
   };
 }
 
-/// How far one turn moves.
+/// How far one turn moves in two-up (the Display card's Turn by): both
+/// pages, one page, or one side at a time.
 enum PageAdvance {
   visible,
   single,
-  half,
   alternate;
 
   String label(AppLocalizations l10n) => switch (this) {
-    visible => l10n.settingsAdvanceVisible,
+    visible => l10n.displayTurnBothPages,
     single => l10n.settingsAdvanceSingle,
-    half => l10n.settingsAdvanceHalf,
     alternate => l10n.settingsAdvanceAlternate,
   };
 }

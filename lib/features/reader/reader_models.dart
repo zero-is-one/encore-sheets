@@ -134,89 +134,78 @@ enum ViewMode {
   pages,
   twoUp,
   scroll,
-  halfPage,
   reflow;
 
   String label(AppLocalizations l10n) => switch (this) {
     pages => l10n.readerViewPages,
     twoUp => l10n.readerViewTwoUp,
     scroll => l10n.readerViewScroll,
-    halfPage => l10n.readerViewHalfPage,
     reflow => l10n.readerViewReflow,
   };
 }
 
-/// The reader's display options (the Display card), per reader. With
-/// [remember] they're kept for the score ([remembered]) and come back the
-/// next time it opens.
+/// The reader's display options (the Display card): one set, [shared] by
+/// every score.
 class DisplayOptions {
   bool twoUp = false;
-  bool halfPage = false;
   Paper paper = Paper.white;
   FitMode fit = FitMode.best;
   bool continuous = false;
 
-  /// Scrolling turns stop at each page's split line too.
+  /// Turn by half a page: a single page shows the next page's top over its
+  /// bottom first, and scrolling pages also stop at each page's split line.
   bool halfTurns = false;
-
-  /// Kept for this score; off, the score follows [defaults].
-  bool remember = false;
-
-  /// Performance mode: only edge taps, swipes and pedals do anything.
-  bool performing = false;
 
   /// Reflow systems: each system on its own, enlarged, in one strip.
   bool reflow = false;
 
   /// Auto-advance: seconds per page when it turns pages (2–120), seconds
-  /// per screen when it scrolls (5–60), carrying on into the next setlist
-  /// piece, and whether it's running now.
+  /// per screen when it scrolls (5–60), and carrying on into the next
+  /// setlist piece.
   int pageSeconds = 12;
   int scrollSeconds = 18;
   bool scrollNext = true;
-  bool scrolling = false;
 
   /// The view these flags add up to. Reflow wins over everything, then
-  /// half-page turns, scrolling and two-up.
+  /// scrolling and two-up.
   ViewMode get view => reflow
       ? ViewMode.reflow
-      : halfPage
-      ? ViewMode.halfPage
       : continuous
       ? ViewMode.scroll
       : twoUp
       ? ViewMode.twoUp
       : ViewMode.pages;
 
-  /// Sets the flags for [mode], clearing the others. Half-page turns need
-  /// a whole page on screen, so they also fit the page.
+  /// Sets the flags for [mode], clearing the others.
   set view(ViewMode mode) {
     twoUp = mode == ViewMode.twoUp;
     continuous = mode == ViewMode.scroll;
-    halfPage = mode == ViewMode.halfPage;
     reflow = mode == ViewMode.reflow;
-    if (halfPage) fit = FitMode.page;
   }
 
   DisplayOptions copy() => DisplayOptions()
     ..twoUp = twoUp
-    ..halfPage = halfPage
     ..paper = paper
     ..fit = fit
     ..continuous = continuous
     ..halfTurns = halfTurns
-    ..remember = remember
     ..reflow = reflow
     ..pageSeconds = pageSeconds
     ..scrollSeconds = scrollSeconds
     ..scrollNext = scrollNext;
 
-  /// Options kept per score id, saved with the preferences.
-  static final remembered = <int, DisplayOptions>{};
+  /// The options every score uses, saved with the preferences.
+  static DisplayOptions shared = DisplayOptions();
+}
 
-  /// What every score without its own options uses (Display card with
-  /// "Remember for this score" off, or Apply to all scores).
-  static DisplayOptions defaults = DisplayOptions();
+/// What one reader is doing right now, never saved: performance mode, and
+/// whether auto-advance is running.
+class ReaderSession {
+  /// Performance mode: only edge taps, swipes and pedals do anything.
+  bool performing = false;
+
+  /// Auto-advance is running.
+  bool scrolling = false;
 }
 
 /// Where each score was left, for this run of the app.

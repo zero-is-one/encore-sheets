@@ -57,7 +57,7 @@ extension _Body on _ReaderScreenState {
                 paper: _opts.paper,
                 prefs: _prefs,
                 enabled: !_annotating && !_display && !_cardOpen && !editing,
-                performing: _opts.performing,
+                performing: _session.performing,
                 controlsHidden: !_controls,
                 pageOverlay: (i) => _pageOverlay(i, document),
                 onTurn: (dir) => _turn(dir, count),
@@ -93,7 +93,7 @@ extension _Body on _ReaderScreenState {
                 onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
                 onUnlock: () {
                   _update(() {
-                    _opts.performing = false;
+                    _session.performing = false;
                     _controls = true;
                   });
                   _showToast(context.l10n.readerPerformanceOff);

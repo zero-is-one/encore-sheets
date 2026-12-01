@@ -95,7 +95,7 @@ extension _Actions on _ReaderScreenState {
       score,
       setlist: inSetlist ? l : null,
       continuing: inSetlist,
-      perform: _opts.performing,
+      perform: _session.performing,
     );
   }
 
@@ -115,7 +115,7 @@ extension _Actions on _ReaderScreenState {
     _display = false;
     _editButtons = false;
     _crop = null;
-    _opts.performing = false;
+    _session.performing = false;
     _closeCards();
     _pop = null;
   });

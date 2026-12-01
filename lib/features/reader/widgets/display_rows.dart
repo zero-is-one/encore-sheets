@@ -1,0 +1,175 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+
+/// Height of a [DisplaySegments] or [DisplayInfo], so a row keeps its size
+/// whichever of the two it shows.
+const double displayRowHeight = 40;
+
+/// A labelled row on the Display card: a small caps heading with an
+/// optional [note] at its right, above [child]. The note takes one line, so
+/// the card never changes height as it comes and goes.
+class DisplayRow extends StatelessWidget {
+  const DisplayRow({
+    required this.label,
+    required this.child,
+    this.note,
+    super.key,
+  });
+
+  final String label;
+  final String? note;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(label, style: EncoreText.label(size: 11)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                note ?? '',
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: EncoreText.sans(
+                  size: 11.5,
+                  color: EncoreColors.white(0.5),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        child,
+      ],
+    );
+  }
+}
+
+/// Equal-width label segments, the [selected] one amber like the view
+/// tiles. [selected] -1 lights none (a choice made in Settings that has no
+/// segment here).
+class DisplaySegments extends StatelessWidget {
+  const DisplaySegments({
+    required this.labels,
+    required this.selected,
+    required this.onSelect,
+    super.key,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: displayRowHeight,
+      child: Row(
+        spacing: 6,
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(child: _segment(i)),
+        ],
+      ),
+    );
+  }
+
+  Widget _segment(int i) {
+    final on = i == selected;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: Tap(
+        onTap: () => onSelect(i),
+        radius: 10,
+        color: on
+            ? EncoreColors.amber.withValues(alpha: 0.16)
+            : EncoreColors.white(0.06),
+        border: Border.all(
+          color: on
+              ? EncoreColors.amber.withValues(alpha: 0.5)
+              : Colors.transparent,
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              labels[i],
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(
+                size: 13,
+                weight: FontWeight.w500,
+                color: on ? EncoreColors.amber : EncoreColors.white(0.8),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// In place of [DisplaySegments] when the view decides: one line saying
+/// what happens, with an optional [action] link at the end.
+class DisplayInfo extends StatelessWidget {
+  const DisplayInfo({
+    required this.icon,
+    required this.text,
+    this.action,
+    this.onAction,
+    super.key,
+  });
+
+  final IconData icon;
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: displayRowHeight,
+      padding: const EdgeInsets.only(left: 12, right: 4),
+      decoration: BoxDecoration(
+        color: EncoreColors.white(0.03),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          AppIcon(icon, size: 15, color: EncoreColors.white(0.5)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(
+                size: 13,
+                color: EncoreColors.white(0.65),
+              ),
+            ),
+          ),
+          if (action case final a?)
+            TextButton(
+              onPressed: onAction,
+              child: Text(
+                a,
+                style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

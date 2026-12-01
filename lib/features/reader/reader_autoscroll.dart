@@ -49,11 +49,11 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   double get _pageBudget => _opts.pageSeconds + _pageExtra;
 
-  void _toggleScroll() => _opts.scrolling ? _stopScroll() : _startScroll();
+  void _toggleScroll() => _session.scrolling ? _stopScroll() : _startScroll();
 
   void _startScroll() {
     setState(() {
-      _opts.scrolling = true;
+      _session.scrolling = true;
       _display = false;
       _transport = true;
     });
@@ -66,7 +66,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _scrollTick?.cancel();
     _nextPiece?.cancel();
     _restartPageTimer();
-    setState(() => _opts.scrolling = false);
+    setState(() => _session.scrolling = false);
   }
 
   void _advance() {

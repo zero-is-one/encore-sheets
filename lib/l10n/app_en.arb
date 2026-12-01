@@ -282,10 +282,6 @@
   "@settingsFlipScores": {
     "description": "Row in Settings › Page turning; tapping cycles where a turn past the last page goes (Setlists, Library, Off)."
   },
-  "settingsPageAdvance": "Page advance",
-  "@settingsPageAdvance": {
-    "description": "Row in Settings › Page turning; tapping cycles how far one turn moves (Visible pages, Single page, Half page)."
-  },
   "settingsShowStatusBar": "Show status bar",
   "@settingsShowStatusBar": {
     "description": "Switch row in Settings › Display: show the system status bar (clock, battery) while reading."
@@ -446,21 +442,13 @@
   "@settingsFlipLibrary": {
     "description": "Flip between scores value: a turn past the last page goes to the next score in the library. Keep short."
   },
-  "settingsAdvanceVisible": "Visible pages",
-  "@settingsAdvanceVisible": {
-    "description": "Page advance value: one turn moves past every page on screen (two in two-up). Keep short."
-  },
   "settingsAdvanceSingle": "Single page",
   "@settingsAdvanceSingle": {
-    "description": "Page advance value: one turn moves one page. Keep short."
-  },
-  "settingsAdvanceHalf": "Half page",
-  "@settingsAdvanceHalf": {
-    "description": "Page advance value: one turn moves half a page. Keep short."
+    "description": "Display options, Turn by choice with two pages side by side: each turn moves on one page. Keep short: segment label."
   },
   "settingsAdvanceAlternate": "Alternate sides",
   "@settingsAdvanceAlternate": {
-    "description": "Page advance value: in two-page view each turn changes one side, left and right in turn, so the page being read never moves. Keep short."
+    "description": "Display options, Turn by choice with two pages side by side: each turn replaces the page you finished, left and right in turn. Keep short: segment label."
   },
   "settingsVariableWidthLow": "Low",
   "@settingsVariableWidthLow": {
@@ -1256,9 +1244,9 @@
   "@readerFitWidth": {
     "description": "Display options, fit choice: the page fills the screen width. Keep short: tile label."
   },
-  "readerFitBest": "Best",
+  "readerFitBest": "Auto",
   "@readerFitBest": {
-    "description": "Display options, fit choice: the best of page or width for the orientation. Keep short: tile label."
+    "description": "Display options, fit choice: width in landscape, whole page in portrait, picked automatically. Keep short: segment label."
   },
   "readerFitHeight": "Height",
   "@readerFitHeight": {
@@ -1280,9 +1268,9 @@
   "@readerViewScroll": {
     "description": "Display options, view choice: pages in one continuous vertical scroll. Keep short: tile label."
   },
-  "readerViewHalfPage": "Half page",
-  "@readerViewHalfPage": {
-    "description": "Display options, view choice: half-page turns (the bottom half turns first). Keep short: tile label."
+  "displayTurnHalfPage": "Half page",
+  "@displayTurnHalfPage": {
+    "description": "Display options, Turn by choice: the bottom half of the page turns first, so you can read ahead. Keep short: segment label."
   },
   "readerViewReflow": "Reflow",
   "@readerViewReflow": {
@@ -1666,61 +1654,71 @@
       }
     }
   },
-  "displayRemember": "Remember for this score",
-  "@displayRemember": {
-    "description": "Switch row at the foot of the Display options card: keep these display options for this score."
-  },
-  "displayRememberHint": "Opens this way next time",
-  "@displayRememberHint": {
-    "description": "Small hint under 'Remember for this score' on the Display options card."
-  },
-  "displayRememberOffHint": "Off: changes apply to every score without its own",
-  "@displayRememberOffHint": {
-    "description": "Small hint under \"Remember for this score\" on the Display options card while it is off: changes made on the card become the default for every score that has no settings of its own."
-  },
   "displayHintTwoUp": "Two pages side by side in landscape.",
   "@displayHintTwoUp": {
-    "description": "Hint under the view choices on the Display options card when 'Two pages' is chosen."
-  },
-  "displayHintHalfPage": "Drag the amber tab on the page to set where it splits.",
-  "@displayHintHalfPage": {
-    "description": "Hint under the view choices on the Display options card when 'Half page' is chosen (the page is split in two halves that turn separately)."
-  },
-  "displayHalfTurns": "Half-page turns",
-  "@displayHalfTurns": {
-    "description": "Switch row on the Display options card (scrolling views): each page turn also stops at the page split line, so a turn moves about half a page."
+    "description": "Short note beside the Fit heading on the Display options card when Two pages is chosen but the tablet is upright: two pages show side by side only in landscape. One line."
   },
   "displayHalfTurnsHint": "Turns stop at each page’s split line too",
   "@displayHalfTurnsHint": {
-    "description": "Small hint under \"Half-page turns\" on the Display options card."
+    "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen and pages scroll: turns also stop at each page’s split line. One line."
   },
-  "displayApplyTo": "Apply to",
-  "@displayApplyTo": {
-    "description": "Label at the foot of the Display options card, before the buttons \"This setlist\" and \"All scores\" that copy these display settings to other scores."
+  "displayTurnBy": "TURN BY",
+  "@displayTurnBy": {
+    "description": "Small all-caps heading of the turn choices (Whole page, Half page...) on the Display options card. Keep short."
   },
-  "displayApplySetlist": "This setlist",
-  "@displayApplySetlist": {
-    "description": "Button on the Display options card: copy these display settings to every score in the setlist being played. Keep short."
+  "displayTurnWholePage": "Whole page",
+  "@displayTurnWholePage": {
+    "description": "Display options, Turn by choice: each turn shows the next whole page. Keep short: segment label."
   },
-  "displayApplyAll": "All scores",
-  "@displayApplyAll": {
-    "description": "Button on the Display options card: use these display settings for every score in the library. Keep short."
+  "displayTurnWholeScreen": "Whole screen",
+  "@displayTurnWholeScreen": {
+    "description": "Display options, Turn by choice while pages scroll: each turn moves on one screen. Keep short: segment label."
   },
-  "displayApplyAllAsk": "Use these for every score? Scores lose their own settings.",
-  "@displayApplyAllAsk": {
-    "description": "Question shown after tapping \"All scores\" on the Display options card, next to Cancel and Apply buttons."
+  "displayTurnBothPages": "Both pages",
+  "@displayTurnBothPages": {
+    "description": "Display options, Turn by choice with two pages side by side: each turn shows the next two pages. Keep short: segment label."
   },
-  "displayApply": "Apply",
-  "@displayApply": {
-    "description": "Button that confirms applying display settings to every score. Keep short."
+  "displayTurnHalfHint": "Drag the amber tab to move the split",
+  "@displayTurnHalfHint": {
+    "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen: dragging the amber tab on the page moves where it splits. One line."
   },
-  "displayAppliedSetlist": "Applied to every score in the setlist",
-  "@displayAppliedSetlist": {
-    "description": "Reader toast after applying display settings to every score in the setlist."
+  "displayTurnReflow": "Turns a screen at a time",
+  "@displayTurnReflow": {
+    "description": "Display options, Turn by line for the Reflow view (each line of music enlarged in a strip): a turn moves on one screen."
   },
-  "displayAppliedAll": "Every score now uses these settings",
-  "@displayAppliedAll": {
-    "description": "Reader toast after applying display settings to every score."
+  "displayFitAutoHint": "Width in landscape, page in portrait",
+  "@displayFitAutoHint": {
+    "description": "Short note beside the Fit heading on the Display options card while Auto is chosen: it fits the width in landscape and the whole page in portrait. One line."
+  },
+  "displayFitOther": "Set in Settings: {fit}",
+  "@displayFitOther": {
+    "description": "Short note beside the Fit heading on the Display options card when the fit was chosen in Settings (Height or Stretch) and has no button on the card. One line.",
+    "placeholders": {
+      "fit": {
+        "type": "String",
+        "example": "Height"
+      }
+    }
+  },
+  "displayFitTwoUp": "Both pages fit the screen",
+  "@displayFitTwoUp": {
+    "description": "Display options, Fit line for the Two pages view: both pages are fitted to the screen."
+  },
+  "displayFitScroll": "Pages fill the width",
+  "@displayFitScroll": {
+    "description": "Display options, Fit line for the Scroll view: pages are as wide as the screen."
+  },
+  "displayFitReflow": "Each line fills the width",
+  "@displayFitReflow": {
+    "description": "Display options, Fit line for the Reflow view (each line of music enlarged in a strip): each line is as wide as the screen."
+  },
+  "settingsPageFit": "Page fit",
+  "@settingsPageFit": {
+    "description": "Row in Settings › Display: how a page fits the screen (Page, Width, Auto, Height, Stretch)."
+  },
+  "displayAllScores": "All scores",
+  "@displayAllScores": {
+    "description": "Title of the Display options card: the options apply to every score."
   },
   "displayEditZones": "Edit zones…",
   "@displayEditZones": {

@@ -9,30 +9,25 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('one view at a time: Reflow clears Half page', (tester) async {
+  testWidgets('one view at a time: Reflow clears Scroll', (tester) async {
     final o = DisplayOptions();
     await tester.pumpWidget(
       LocalizedApp(
         home: Scaffold(
           body: StatefulBuilder(
-            builder: (context, setState) => DisplayViewTiles(
-              options: o,
-              onChanged: () => setState(() {}),
-              onEditZones: () {},
-            ),
+            builder: (context, setState) =>
+                DisplayViewTiles(options: o, onChanged: () => setState(() {})),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('Half page'));
+    expect(find.text('Half page'), findsNothing);
+    await tester.tap(find.text('Scroll'));
     await tester.pump();
-    expect(o.halfPage, isTrue);
-    expect(find.textContaining('amber tab'), findsOneWidget);
+    expect(o.continuous, isTrue);
     await tester.tap(find.text('Reflow'));
     await tester.pump();
     expect(o.reflow, isTrue);
-    expect(o.halfPage, isFalse);
-    expect(find.textContaining('amber tab'), findsNothing);
-    expect(find.text('Edit zones…'), findsOneWidget);
+    expect(o.continuous, isFalse);
   });
 }

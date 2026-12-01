@@ -55,26 +55,25 @@ void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
 
 Map<String, Object?> displayToJson(DisplayOptions d) => {
   'twoUp': d.twoUp,
-  'halfPage': d.halfPage,
   'paper': d.paper.name,
   'fit': d.fit.name,
   'continuous': d.continuous,
   'halfTurns': d.halfTurns,
-  'remember': d.remember,
   'reflow': d.reflow,
   'pageSeconds': d.pageSeconds,
   'scrollSeconds': d.scrollSeconds,
   'scrollNext': d.scrollNext,
 };
 
+/// The saved display options. The Half page view of older versions is
+/// Pages with half-page turns.
 DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   ..twoUp = j['twoUp'] as bool? ?? false
-  ..halfPage = j['halfPage'] as bool? ?? false
   ..paper = Paper.values.asNameMap()[j['paper']] ?? Paper.white
   ..fit = FitMode.values.asNameMap()[j['fit']] ?? FitMode.best
   ..continuous = j['continuous'] as bool? ?? false
-  ..halfTurns = j['halfTurns'] as bool? ?? false
-  ..remember = j['remember'] as bool? ?? true
+  ..halfTurns =
+      (j['halfTurns'] as bool? ?? false) || (j['halfPage'] as bool? ?? false)
   ..reflow = j['reflow'] as bool? ?? false
   ..pageSeconds = j['pageSeconds'] as int? ?? 12
   ..scrollSeconds = j['scrollSeconds'] as int? ?? 18
