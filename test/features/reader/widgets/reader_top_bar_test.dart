@@ -177,4 +177,13 @@ void main() {
       inExclusiveRange(at('Bookmarks').right, at('Practice tools').left),
     );
   });
+
+  testWidgets('names Import as a bare action on a wide bar', (tester) async {
+    final opened = await _pump(tester, 1800);
+
+    await tester.tap(find.text('Import'));
+    expect(opened, [ReaderPop.import]);
+    expect(find.byIcon(TablerIcons.plus), findsOneWidget);
+    expect(find.byIcon(TablerIcons.file_import), findsNothing);
+  });
 }

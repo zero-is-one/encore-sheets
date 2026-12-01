@@ -100,23 +100,25 @@ class ReaderTopBar extends StatelessWidget {
     );
   }
 
-  /// Scores and Setlists are places, so they get names when there's room;
-  /// Import is an action, so it stays an icon.
+  /// Scores and Setlists are places, so they get names first when there's
+  /// room. Import is an action: once there's room for it too it shows as a
+  /// bare "+ Import", with no fill, so it doesn't read as a third list.
   Widget _places(BuildContext context) {
     final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, box) {
         // 8px gaps, 8px of slack for glyph advances wider than nominal.
-        final need =
+        final places =
             toolbarPillWidth(context, l10n.toolbarScores) +
             8 +
             toolbarPillWidth(context, l10n.toolbarSetlists) +
             8 +
             ToolbarDivider.width +
-            8 +
-            40 +
             8;
-        final labels = box.maxWidth >= need;
+        final labels = box.maxWidth >= places + 40 + 8;
+        final importLabel =
+            box.maxWidth >=
+            places + toolbarPillWidth(context, l10n.browseImport) + 8;
         return Row(
           spacing: labels ? 8 : 4,
           children: [
@@ -137,8 +139,12 @@ class ReaderTopBar extends StatelessWidget {
             ),
             const ToolbarDivider(),
             ToolbarButton(
-              icon: TablerIcons.file_import,
+              // Alone, a plus could mean a new setlist; with its name it
+              // reads as "add music".
+              icon: importLabel ? TablerIcons.plus : TablerIcons.file_import,
               tooltip: l10n.browseImport,
+              label: importLabel ? l10n.browseImport : null,
+              kind: ToolbarKind.action,
               active: openPop == ReaderPop.import,
               onTap: () => onPop(ReaderPop.import),
             ),
@@ -177,7 +183,7 @@ class ReaderTopBar extends StatelessWidget {
               icon: TablerIcons.brush,
               tooltip: l10n.toolsAnnotate,
               label: labels ? l10n.toolsAnnotate : null,
-              outlined: true,
+              kind: ToolbarKind.mode,
               onTap: onAnnotate,
             ),
             ToolbarButton(

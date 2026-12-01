@@ -4,6 +4,18 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
+/// What a toolbar button does, which sets how its pill looks at rest.
+enum ToolbarKind {
+  /// Opens a list (Scores, Setlists, Practice): a soft fill.
+  place,
+
+  /// Switches the reader into a mode (Annotate): an outline, no fill.
+  mode,
+
+  /// Does something once (Import): bare, no fill or outline.
+  action,
+}
+
 /// Text style of a labeled toolbar button.
 TextStyle get toolbarLabelStyle => EncoreText.sans(
   size: 13,
@@ -25,8 +37,7 @@ Color toolbarFill({required bool active, bool lit = false, bool pill = false}) {
 }
 
 /// The amber outline that marks a button whose popover is open. An
-/// [outlined] button (one that switches the reader into a mode, not one that
-/// opens a list) keeps a faint outline at rest.
+/// [outlined] button (a [ToolbarKind.mode]) keeps a faint outline at rest.
 Border toolbarBorder({required bool active, bool outlined = false}) =>
     Border.all(
       color: active
@@ -71,7 +82,7 @@ class ToolbarButton extends StatelessWidget {
     required this.onTap,
     this.label,
     this.active = false,
-    this.outlined = false,
+    this.kind = ToolbarKind.place,
     this.size = 16,
     super.key,
   });
@@ -82,9 +93,8 @@ class ToolbarButton extends StatelessWidget {
   final String? label;
   final bool active;
 
-  /// It switches the reader into a mode (Annotate): drawn with an outline
-  /// and no fill, so it doesn't read as one more list.
-  final bool outlined;
+  /// How its pill looks at rest; see [ToolbarKind].
+  final ToolbarKind kind;
   final double size;
 
   @override
@@ -101,7 +111,10 @@ class ToolbarButton extends StatelessWidget {
             onTap: onTap,
             radius: 8,
             color: toolbarFill(active: active),
-            border: toolbarBorder(active: active, outlined: outlined),
+            border: toolbarBorder(
+              active: active,
+              outlined: kind == ToolbarKind.mode,
+            ),
             child: Center(child: glyph),
           ),
         ),
@@ -110,7 +123,7 @@ class ToolbarButton extends StatelessWidget {
     // A labeled button already says what it is.
     return ToolbarPill(
       active: active,
-      outlined: outlined,
+      kind: kind,
       onTap: onTap,
       leading: glyph,
       label: Text(
@@ -131,15 +144,15 @@ class ToolbarPill extends StatelessWidget {
     required this.active,
     required this.onTap,
     this.lit = false,
-    this.outlined = false,
+    this.kind = ToolbarKind.place,
     super.key,
   });
 
   final Widget leading;
   final Widget label;
 
-  /// See [ToolbarButton.outlined].
-  final bool outlined;
+  /// See [ToolbarButton.kind].
+  final ToolbarKind kind;
 
   /// Its popover is open.
   final bool active;
@@ -155,8 +168,15 @@ class ToolbarPill extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 8,
-        color: toolbarFill(active: active, lit: lit, pill: !outlined),
-        border: toolbarBorder(active: active, outlined: outlined),
+        color: toolbarFill(
+          active: active,
+          lit: lit,
+          pill: kind == ToolbarKind.place,
+        ),
+        border: toolbarBorder(
+          active: active,
+          outlined: kind == ToolbarKind.mode,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
