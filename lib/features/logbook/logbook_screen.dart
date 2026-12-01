@@ -12,11 +12,12 @@ import 'logbook_models.dart';
 import 'practice_log.dart';
 import 'reports/reports_tab.dart';
 import 'widgets/logbook_parts.dart';
+import 'widgets/logging_toggle.dart';
 
 /// Logbook (Tools menu): what you've played and for how long. Analytics,
 /// Goals and Reports sit in a sidebar when the window is wide enough, and
-/// as tabs along the top otherwise. The reader records every visit
-/// ([PracticeLog]).
+/// as tabs along the top otherwise. Once the switch at the top is on, the
+/// reader records every visit ([PracticeLog]).
 class LogbookScreen extends StatefulWidget {
   const LogbookScreen({this.logs, super.key});
 
@@ -65,6 +66,10 @@ class _LogbookScreenState extends State<LogbookScreen> {
             return Column(
               children: [
                 _header(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  child: LoggingToggle(),
+                ),
                 Expanded(
                   child: wide
                       ? Row(

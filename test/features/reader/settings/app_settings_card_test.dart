@@ -33,7 +33,6 @@ void main() {
     await tester.pump();
     expect(find.text('Controls'), findsNothing);
     expect(find.text('Auto-hide controls on open'), findsOneWidget);
-    expect(find.text('Show page number on turn'), findsOneWidget);
     await tester.tap(find.text('Always show seek bar'));
     await tester.pump();
     expect(p.alwaysShowSeek, !before);

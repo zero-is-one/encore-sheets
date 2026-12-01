@@ -1,7 +1,8 @@
 part of 'reader_screen.dart';
 
-/// The full-screen cards over [ReaderScreen]: app settings, the score's Metadata, Support and the Tools cards (share,
-/// backup, sync, ensemble, trash). At most one is open.
+/// The full-screen cards over [ReaderScreen]: app settings, the score's
+/// Metadata, Support, the page grid and the Tools cards (share, backup,
+/// sync, ensemble, trash). At most one is open.
 mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// App settings (Settings in the Tools menu).
   bool _appSettings = false;
@@ -18,6 +19,9 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// The setlist [ToolCard.shareSetlist] shares.
   Setlist? _sharing;
 
+  /// The page grid (the seek bar's grid button), over these pages.
+  SeekPages? _grid;
+
   /// Gesture guide: shown on the first open, and from Settings › Gestures.
   bool _guide = !ReaderOnboarding.gestureGuideSeen;
 
@@ -25,9 +29,15 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
 
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
-      _appSettings || _details || _support || _guide || _toolCard != null;
+      _appSettings ||
+      _details ||
+      _support ||
+      _guide ||
+      _toolCard != null ||
+      _grid != null;
 
   void _closeCards() {
+    _grid = null;
     _appSettings = false;
     _details = false;
     _support = false;
@@ -72,6 +82,15 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         ),
       ),
     if (_toolCard case final card?) Positioned.fill(child: _toolCardFor(card)),
+    if (_grid case final pages?)
+      Positioned.fill(
+        child: PageGridCard(
+          pages: pages,
+          title: widget.setlist?.name ?? _score.title,
+          paper: _opts.paper,
+          onClose: () => setState(() => _grid = null),
+        ),
+      ),
     if (_guide)
       Positioned.fill(
         child: GestureGuide(

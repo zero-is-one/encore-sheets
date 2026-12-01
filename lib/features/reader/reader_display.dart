@@ -4,6 +4,7 @@ part of 'reader_screen.dart';
 /// two pages in landscape, fit, scrolling, paper, reflow) and their card, opened by double-tapping the page or from the
 /// Tools menu. With "Remember for this score" they come back next time.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
+  @override
   late final DisplayOptions _opts =
       DisplayOptions.remembered[widget.score.id]?.copy() ?? _defaultDisplay();
 

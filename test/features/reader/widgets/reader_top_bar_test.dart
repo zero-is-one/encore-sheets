@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,6 +13,8 @@ Future<List<ReaderPop>> _pump(
   WidgetTester tester,
   double width, {
   Metronome? metronome,
+  Setlist? setlist,
+  Score? score,
 }) async {
   tester.view.physicalSize = Size(width, 1000);
   tester.view.devicePixelRatio = 1;
@@ -23,8 +26,8 @@ Future<List<ReaderPop>> _pump(
         body: Align(
           alignment: Alignment.topCenter,
           child: ReaderTopBar(
-            score: sampleScores.first,
-            setlist: null,
+            score: score ?? sampleScores.first,
+            setlist: setlist,
             openPop: null,
             onPop: opened.add,
             onAnnotate: () {},
@@ -80,5 +83,37 @@ void main() {
     metronome.toggle();
     await tester.pump();
     expect(find.text('108'), findsNothing);
+  });
+
+  testWidgets('the setlist eyebrow and title are one tap target', (
+    tester,
+  ) async {
+    Library.shared = Library.sample();
+    final setlist = sampleSetlists.first;
+    final score = Library.shared.tryById(setlist.scoreIds[1])!;
+    final opened = await _pump(tester, 1200, setlist: setlist, score: score);
+    final block = find.byType(ReaderTitleBlock);
+
+    expect(
+      find.descendant(of: block, matching: find.byType(InkWell)),
+      findsOneWidget,
+    );
+    await tester.tap(find.textContaining('2 OF 5'));
+    await tester.tap(find.text(score.title));
+    expect(opened, [ReaderPop.info, ReaderPop.info]);
+  });
+
+  testWidgets('the title alone is one tap target outside a setlist', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, 640);
+    final block = find.byType(ReaderTitleBlock);
+
+    expect(
+      find.descendant(of: block, matching: find.byType(InkWell)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(sampleScores.first.title));
+    expect(opened, [ReaderPop.info]);
   });
 }

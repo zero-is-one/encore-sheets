@@ -9,10 +9,11 @@ import '../reader_models.dart';
 import '../score_view/score_page.dart';
 
 /// Page preview shown above the seek bar while dragging: the page itself,
-/// its page number(s) and bookmark name.
+/// its page number(s) and a label (bookmark name, or the setlist piece).
 class SeekPreview extends StatelessWidget {
   const SeekPreview({
     required this.document,
+    required this.documentPage,
     required this.index,
     required this.count,
     required this.twoUp,
@@ -23,6 +24,11 @@ class SeekPreview extends StatelessWidget {
 
   final String? bookmark;
   final PdfDocument document;
+
+  /// 0-based page of [document] to show.
+  final int documentPage;
+
+  /// 0-based position along the seek bar's [count] pages.
   final int index;
   final int count;
   final bool twoUp;
@@ -52,7 +58,7 @@ class SeekPreview extends StatelessWidget {
               borderRadius: BorderRadius.circular(4),
               child: ScorePage(
                 document: document,
-                pageNumber: index + 1,
+                pageNumber: documentPage + 1,
                 paper: paper,
               ),
             ),

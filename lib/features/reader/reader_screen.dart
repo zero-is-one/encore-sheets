@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -32,6 +31,7 @@ import 'annotation/annotation_canvas.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'annotation/ink/ink_model.dart';
 import 'annotation/ink/ink_painter.dart';
+import 'annotation/ruler/ruler_layer.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/buttons_editor_panel.dart';
@@ -48,6 +48,9 @@ import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
+import 'seek/page_grid_card.dart';
+import 'seek/seek_pages.dart';
+import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
@@ -73,6 +76,7 @@ part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_marks.dart';
 part 'reader_page_turns.dart';
+part 'reader_setlist.dart';
 part 'reader_system.dart';
 
 /// Full-screen score reader with auto-hiding controls.
@@ -82,10 +86,25 @@ class ReaderScreen extends StatefulWidget {
     this.setlist,
     this.continuing = false,
     this.perform = false,
+    this.page,
+    this.direction = 0,
+    this.swiped = false,
+    this.controls = false,
     super.key,
   });
 
   final Score score;
+
+  /// Open with the controls showing, even when [continuing] (a seek from
+  /// the previous piece's seek bar).
+  final bool controls;
+
+  /// The page to open on (-1: the last), instead of where it was left.
+  /// [direction] is the way the turn into it went (page animation), and
+  /// [swiped] means a swipe already brought the page in, so it shows still.
+  final int? page;
+  final int direction;
+  final bool swiped;
 
   /// The setlist the score was opened from, if any (it contains [score]).
   final Setlist? setlist;
@@ -102,13 +121,19 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen>
-    with _PageTurns, _ReaderCards, _DisplayOptions, _Autoscroll, _PageMarks {
+    with
+        _SetlistPages,
+        _PageTurns,
+        _ReaderCards,
+        _DisplayOptions,
+        _Autoscroll,
+        _PageMarks {
   @override
   final _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs.shared;
-  @override
-  late bool _controls = !widget.continuing && !widget.perform;
+  late bool _controls =
+      widget.controls || (!widget.continuing && !widget.perform);
   @override
   bool _annotating = false;
 
@@ -118,6 +143,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   late final _practice = PracticeTools(scoreId: widget.score.id);
   ReaderPop? _pop;
   Timer? _autoHide;
+
+  /// A finger is on the seek bar: the controls don't hide under it.
+  bool _scrubbing = false;
   List<StreamSubscription<Object?>> _midiSubs = const [];
 
   /// Markup started by the stylus touching the page; it ends a moment
@@ -146,7 +174,10 @@ class _ReaderScreenState extends State<ReaderScreen>
     super.initState();
     if (widget.perform) _opts.performing = true;
     // Back where you left it, unless turning into it from a setlist.
-    if (!widget.continuing) _page = ReaderMemory.lastPage[widget.score.id] ?? 0;
+    _page =
+        widget.page ??
+        (widget.continuing ? 0 : ReaderMemory.lastPage[widget.score.id] ?? 0);
+    _direction = widget.direction;
     // Following a session into this score: start where the leader is.
     final e = Ensemble.shared;
     if (e.role == EnsembleRole.follow && e.state?.title == widget.score.title) {
@@ -161,21 +192,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.addListener(_libraryChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
-    // Metronome autoturn: a step forward, like a pedal press.
-    _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
-    // A linked track with page cues turns the pages as it plays.
-    _practice.track.onCue = (page) => _goTo(page - 1);
-    // MIDI: bound messages run reader actions; a score's trigger opens it.
-    _midiSubs = [
-      MidiHub.shared.actions.listen(_onAction),
-      MidiHub.shared.scoreRequests.listen(_openFromMidi),
-      // Face gestures (Settings › Page turning): the camera runs while open.
-      (FaceTurner.shared..attach()).steps.listen(
-        (s) => _onAction(
-          s == FaceStep.next ? ReaderAction.next : ReaderAction.previous,
-        ),
-      ),
-    ];
+    _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Patch changes and the like, on every open (setlist moves too).
@@ -191,16 +208,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       const Duration(seconds: 30),
       (_) => _logPractice(),
     );
-    _autoHide = Timer(const Duration(seconds: 5), () {
-      if (mounted &&
-          _prefs.autoHide &&
-          _pop == null &&
-          !_annotating &&
-          !_display &&
-          !_cardOpen) {
-        setState(() => _controls = false);
-      }
-    });
+    _hideLater();
   }
 
   @override
@@ -215,7 +223,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _marks.removeListener(_libraryChanged);
     Presenter.shared.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    GeneralSettings.shared.applySystemBars();
     for (final s in _midiSubs) {
       unawaited(s.cancel());
     }
@@ -226,6 +234,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _logPractice();
     _practice.dispose();
     _disposeTurns();
+    _disposePieces();
     _disposeMarks();
     _disposeAutoscroll();
     super.dispose();

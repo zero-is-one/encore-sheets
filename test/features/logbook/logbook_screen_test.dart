@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/logbook/logbook_screen.dart';
+import 'package:encore_sheets/features/logbook/practice_log.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,6 +34,17 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('the log starts off, and its switch turns it on', (tester) async {
+    addTearDown(() => PracticeLog.shared.enabled = false);
+    await _pump(tester, const Size(1280, 800));
+    expect(PracticeLog.shared.enabled, isFalse);
+    expect(find.textContaining('nothing is being recorded'), findsOneWidget);
+    await tester.tap(find.text('Keep a practice log'));
+    await tester.pumpAndSettle();
+    expect(PracticeLog.shared.enabled, isTrue);
+    expect(find.textContaining('nothing is being recorded'), findsNothing);
+  });
 
   testWidgets('a goal opens to its results and editor', (tester) async {
     await _pump(tester, const Size(1280, 800));

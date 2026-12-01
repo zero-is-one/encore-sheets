@@ -9,6 +9,7 @@ import '../../app.dart';
 import '../../core/library/library.dart';
 import '../logbook/practice_log.dart';
 import '../reader/annotation/ink/ink_model.dart';
+import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/settings/prefs_store.dart';
 import '../share/share_export.dart';
@@ -51,6 +52,7 @@ Future<Uint8List?> pickBackup() async {
 Future<void> reloadAfterRestore(BuildContext context) async {
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
+  CustomStamps.shared.reload();
   await Library.load();
   PrefsStore.load();
   PracticeLog.shared.reload();

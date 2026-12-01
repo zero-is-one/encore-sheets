@@ -9,6 +9,7 @@ import 'annotation_session.dart';
 import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
 import 'pen_editor.dart';
+import 'stamps/stamp_palette.dart';
 import 'toolbar_parts.dart';
 
 /// What opens under the annotation toolbar: the Layers popover, the pen
@@ -45,12 +46,7 @@ class ToolbarPanels extends StatelessWidget {
             l10n.annotationShapesHint,
           );
         } else if (s.tool == AnnotationTool.stamps) {
-          panel = _choices(
-            stampSymbols,
-            stampSymbols.indexOf(s.stamp),
-            (i) => s.update(() => s.stamp = stampSymbols[i]),
-            l10n.annotationStampsHint,
-          );
+          panel = StampPalette(session: s);
         } else if (s.tool == AnnotationTool.text) {
           panel = _hint(l10n.annotationTextHint);
         } else if (s.tool == AnnotationTool.select) {

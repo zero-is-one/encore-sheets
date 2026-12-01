@@ -31,7 +31,7 @@ Future<void> _pump(WidgetTester tester) async {
 }
 
 /// Text [text] (or, with [contains], text containing it) outside any
-/// [ScoreCover]: covers print titles and composers too.
+/// [ScoreCover] (covers once printed titles and composers; now pictures).
 Finder _row(String text, {bool contains = false}) =>
     find.byElementPredicate((e) {
       final w = e.widget;

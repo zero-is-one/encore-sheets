@@ -10,15 +10,15 @@ import '../../present/presenter.dart';
 import '../browse/popover_controls.dart';
 import '../settings/app_prefs.dart';
 import 'reader_tools.dart';
-import 'tool_hero_card.dart';
 
 export 'reader_tools.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. A search
 /// field filters every tool. Without a search, pinned tools sit as a row
 /// of icon buttons at the top (long-press any row to pin or unpin it),
-/// then Annotate and Display as large cards, then every other tool under
-/// its group (This score, Practice, Library). Sync status, Settings and
+/// then every tool under its group (View & share, This score, Practice,
+/// Library). Annotate has no row: the top bar's pen opens it, and a search
+/// still finds it. Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
 /// lock and call [onLocked] instead. It slides in from the right edge.
 class ReaderToolsMenu extends StatefulWidget {
@@ -112,10 +112,9 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     );
   }
 
-  /// Pinned tools, hero cards, then each group of tools under its label.
+  /// Pinned tools, then each group of tools under its label.
   List<Widget> _browse(AppLocalizations l10n) {
     final pins = pinnedTools.value;
-    final heroes = [ReaderTool.annotate, ReaderTool.display];
     return [
       if (pins.isNotEmpty) ...[
         SidebarSectionLabel(l10n.toolsPinned),
@@ -126,25 +125,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         ),
         const SizedBox(height: 16),
       ],
-      Row(
-        children: [
-          for (final (i, t) in heroes.indexed) ...[
-            if (i > 0) const SizedBox(width: 8),
-            Expanded(
-              child: GestureDetector(
-                onLongPress: () => togglePin(t),
-                child: ToolHeroCard(
-                  icon: t.locked ? TablerIcons.lock : t.icon,
-                  label: t.label(l10n),
-                  onTap: () => _open(t),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-      for (final group in ReaderToolGroup.values) ...[
-        const SizedBox(height: 20),
+      for (final (i, group) in ReaderToolGroup.values.indexed) ...[
+        if (i > 0) const SizedBox(height: 20),
         SidebarSectionLabel(group.label(l10n)),
         for (final t in ReaderTool.values)
           if (t.group == group) _row(l10n, t),

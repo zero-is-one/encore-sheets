@@ -88,7 +88,7 @@ void main() {
       find
           .descendant(
             of: find.byType(Dialog),
-            // The cover prints the title too; the row's label comes last.
+            // The row's label: the last match, if anything repeats it.
             matching: find.text('Prelude in C Major'),
           )
           .last,

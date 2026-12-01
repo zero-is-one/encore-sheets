@@ -56,28 +56,35 @@ extension _Layouts on ScoreViewState {
     );
   }
 
-  Widget _pagedView() {
+  /// The spread starting at page [first]: one page, or two side by side.
+  Widget _spread(int first) => _spreadOf(first, _pageCount, _scorePage);
+
+  /// The spread starting at page [first] of a score [count] pages long,
+  /// each page built by [page].
+  Widget _spreadOf(
+    int first,
+    int count,
+    ScorePage Function(int index, {bool shadow}) page,
+  ) {
     final pages = [
-      for (
-        var p = widget.page;
-        p < widget.page + (widget.twoUp ? 2 : 1) && p < _pageCount;
-        p++
-      )
+      for (var p = first; p < first + (widget.twoUp ? 2 : 1) && p < count; p++)
         p,
     ];
-    final content = widget.twoUp
+    return widget.twoUp
         ? Padding(
             padding: const EdgeInsets.all(24),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 20,
               children: [
-                for (final p in pages)
-                  Flexible(child: _scorePage(p, shadow: true)),
+                for (final p in pages) Flexible(child: page(p, shadow: true)),
               ],
             ),
           )
-        : Center(child: _scorePage(pages.first));
+        : Center(child: page(pages.first));
+  }
+
+  Widget _pagedView() {
     return ColoredBox(
       color: widget.twoUp ? EncoreColors.stage : widget.paper.color,
       child: InteractiveViewer(
@@ -85,16 +92,20 @@ extension _Layouts on ScoreViewState {
         maxScale: 4,
         scaleEnabled: !widget.performing,
         panEnabled: _zoomed,
-        onInteractionStart: (_) => _drag = Offset.zero,
+        onInteractionStart: (_) => _swipeStart(),
         onInteractionUpdate: (d) {
-          if (d.pointerCount == 1 && !_zoomed) _drag += d.focalPointDelta;
+          if (d.pointerCount == 1 && !_zoomed) {
+            _swipeUpdate(d.focalPointDelta);
+          }
           _refresh(); // panEnabled follows the zoom
         },
-        onInteractionEnd: (_) {
-          if (!_zoomed) _onSwipe(_drag);
-          _drag = Offset.zero;
-        },
-        child: _turnAnimation(content),
+        onInteractionEnd: (d) => _swipeEnd(d.velocity.pixelsPerSecond.dx),
+        child: _swipeStrip(
+          widget.page == _dragTurnPage
+              ? _spread(widget.page)
+              : _turnAnimation(_spread(widget.page)),
+          _spread,
+        ),
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/library/library.dart';
 import '../../../../core/storage/app_storage.dart';
+import '../stamps/stamps.dart';
 import 'ink_json.dart';
 
 /// What an ink item is.
@@ -52,6 +53,17 @@ class InkItem {
     if (points.isEmpty) return Rect.zero;
     if (!isStroke) {
       final p = points.first;
+      // A Bravura stamp: its ink box, centred on its point. Fractions down
+      // the page assume a portrait page (800 × 1035), as below.
+      final g = kind == InkKind.stamp ? stampGlyph(text) : null;
+      if (g != null) {
+        final space = width / 4 / 800;
+        return Rect.fromCenter(
+          center: p,
+          width: g.width * space,
+          height: g.height * space * (800 / 1035),
+        ).inflate(2 / 800);
+      }
       final w = (text.length.clamp(1, 40)) * width / 800 * 0.6;
       final h = width / 800 * 1.3 * (800 / 1035);
       return Rect.fromLTWH(p.dx, p.dy, w, h);
@@ -131,9 +143,17 @@ class ScoreInk extends ChangeNotifier {
   bool get canRedo => _redo.isNotEmpty;
   bool get isEmpty => pages.values.every((l) => l.isEmpty);
 
-  /// Replaces page [page]'s items with [items], as one undoable step.
-  void setPage(int page, List<InkItem> items) {
-    _undo.add(_Edit(page, [...on(page)], [...items]));
+  /// Replaces page [page]'s items with [items], as one undoable step. With
+  /// [join] the change folds into the last step if it was on this page,
+  /// so one eraser drag undoes in one go.
+  void setPage(int page, List<InkItem> items, {bool join = false}) {
+    final last = _undo.lastOrNull;
+    if (join && last != null && last.page == page) {
+      _undo.removeLast();
+      _undo.add(_Edit(page, last.before, [...items]));
+    } else {
+      _undo.add(_Edit(page, [...on(page)], [...items]));
+    }
     _redo.clear();
     _put(page, items);
   }

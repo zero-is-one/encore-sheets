@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
+import 'ruler/ruler_guide.dart';
 
 /// The bar's three quick colours.
 const quickColors = <Color>[
@@ -29,33 +30,6 @@ enum ShapeKind {
     diminuendo => l10n.annotationShapeDiminuendo,
   };
 }
-
-/// Signs the Stamps tool places.
-const stampSymbols = [
-  '♭',
-  '♯',
-  '♮',
-  '𝄐',
-  '>',
-  '^',
-  'p',
-  'pp',
-  'mp',
-  'mf',
-  'f',
-  'ff',
-  'sfz',
-  'rit.',
-  'a tempo',
-  'cresc.',
-  'dim.',
-  ',',
-  '1',
-  '2',
-  '3',
-  '4',
-  '5',
-];
 
 /// Drawing tools. The first three are always on the bar; the rest live in
 /// the More row. [link] places a repeat / coda jump.
@@ -122,10 +96,14 @@ class AnnotationSession extends ChangeNotifier {
   int quickColor = 0;
   int? preset;
 
-  /// Strokes snap to straight lines.
+  /// The ruler shows over the page (the toolbar's ruler button), placed
+  /// and turned as [rulerGuide] says. Strokes started near its edges run
+  /// along them; others stop at it.
   bool ruler = false;
+  final rulerGuide = RulerGuide();
   ShapeKind shape = ShapeKind.line;
-  String stamp = '♭';
+  /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
+  String stamp = 'smufl:accidentalFlat';
 
   /// Ink chosen with Select › Ink (indexes on [inkPage]), and ink copied
   /// from it, waiting to be pasted.
@@ -155,12 +133,13 @@ class AnnotationSession extends ChangeNotifier {
   /// Saved pens, shared by every reader.
   static final presets = startingPresets();
 
-  /// Layers, shared by every reader; [activeLayer] receives new ink.
-  static final layers = <AnnotationLayer>[
-    AnnotationLayer('Teacher', id: 0),
-    AnnotationLayer('Fingering', id: 1),
-    AnnotationLayer('Performance', id: 2),
-  ];
+  /// Layers, shared by every reader; [activeLayer] receives new ink. A new
+  /// install starts with one, Performance; saved layers replace it (see
+  /// `PrefsStore`). It keeps id 0, the old first default, so ink drawn
+  /// before layers were ever saved stays on a shown layer.
+  static final layers = <AnnotationLayer>[defaultLayer()];
+  static AnnotationLayer defaultLayer() =>
+      AnnotationLayer('Performance', id: 0);
   static int activeLayer = 0;
 
   /// Id of the layer new ink goes on.

@@ -1,7 +1,6 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -10,7 +9,8 @@ import '../open_reader.dart';
 
 /// Bottom of the reader's title dropdown in a setlist: the setlist's name
 /// and position, its pieces (played ones checked, the open one in amber;
-/// tapping another opens it), and Previous / Next.
+/// tapping another opens it), and Previous / Next (each dimmed and inert at
+/// its end of the setlist).
 class SetlistRunningOrder extends StatelessWidget {
   const SetlistRunningOrder({
     required this.setlist,
@@ -25,7 +25,6 @@ class SetlistRunningOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final l = setlist;
     final index = setlistIndex(l, current);
     void go(int i) {
@@ -56,7 +55,7 @@ class SetlistRunningOrder extends StatelessWidget {
                 ),
               ),
               Text(
-                l10n.scoreMenuPosition(index + 1, l.scoreIds.length),
+                '${index + 1} of ${l.scoreIds.length}',
                 style: EncoreText.sans(
                   size: 11,
                   color: EncoreColors.white(0.45),
@@ -72,24 +71,20 @@ class SetlistRunningOrder extends StatelessWidget {
           spacing: 8,
           children: [
             Expanded(
-              child: SoftButton(
-                icon: TablerIcons.player_track_prev,
-                label: l10n.runningOrderPrevious,
-                height: 40,
-                radius: 12,
-                fontSize: 13,
-                bordered: false,
-                onTap: () => go(index - 1),
+              child: _StepButton(
+                label: 'Previous',
+                icon: TablerIcons.chevron_left,
+                onTap: index > 0 ? () => go(index - 1) : null,
               ),
             ),
             Expanded(
-              child: AmberButton(
-                label: l10n.runningOrderNext,
-                height: 40,
-                radius: 12,
-                fontSize: 13,
-                expand: true,
-                onTap: () => go(index + 1),
+              child: _StepButton(
+                label: 'Next',
+                icon: TablerIcons.chevron_right,
+                primary: true,
+                onTap: index < l.scoreIds.length - 1
+                    ? () => go(index + 1)
+                    : null,
               ),
             ),
           ],
@@ -143,6 +138,70 @@ class SetlistRunningOrder extends StatelessWidget {
           if (done) AppIcon(TablerIcons.check, size: 11, color: color),
           if (now) AppIcon(TablerIcons.volume, size: 11, color: color),
         ],
+      ),
+    );
+  }
+}
+
+/// Previous or Next piece: 44px tall, the chevron on the side it moves
+/// toward. [primary] (Next) is amber; Previous is a soft white. Without
+/// [onTap] (at that end of the setlist) it's dimmed and ignores taps.
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final fg = primary ? EncoreColors.ink : Colors.white;
+    final glyph = AppIcon(icon, size: 14, color: fg);
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(
+        size: 13,
+        weight: primary ? FontWeight.w600 : FontWeight.w500,
+        color: fg,
+      ),
+    );
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: '$label piece',
+      excludeSemantics: true,
+      child: IgnorePointer(
+        ignoring: !enabled,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.35,
+          child: SizedBox(
+            height: 44,
+            child: Tap(
+              onTap: onTap,
+              radius: 12,
+              color: primary ? EncoreColors.amber : EncoreColors.white(0.07),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: 6,
+                  children: primary
+                      ? [Flexible(child: text), glyph]
+                      : [glyph, Flexible(child: text)],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

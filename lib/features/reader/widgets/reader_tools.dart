@@ -4,14 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../settings/app_prefs.dart';
 
-/// A group of tools in the reader's Tools menu.
+/// A group of tools in the reader's Tools menu, in menu order.
 enum ReaderToolGroup {
+  viewShare,
   thisScore,
   practice,
   library;
 
   /// The group's label in the menu.
   String label(AppLocalizations l10n) => switch (this) {
+    viewShare => l10n.toolsGroupViewShare,
     thisScore => l10n.toolsGroupThisScore,
     practice => l10n.toolsGroupPractice,
     library => l10n.toolsGroupLibrary,
@@ -22,7 +24,9 @@ enum ReaderToolGroup {
 /// shared-device passcode can lock it under.
 enum ReaderTool {
   annotate(TablerIcons.brush, null, Restriction.annotations),
-  display(TablerIcons.adjustments_horizontal, null, null),
+  display(TablerIcons.adjustments_horizontal, ReaderToolGroup.viewShare, null),
+  present(TablerIcons.cast, ReaderToolGroup.viewShare, Restriction.connections),
+  share(TablerIcons.share, ReaderToolGroup.viewShare, Restriction.importShare),
   find(TablerIcons.search, ReaderToolGroup.thisScore, null),
   links(TablerIcons.link, ReaderToolGroup.thisScore, Restriction.annotations),
   buttons(
@@ -36,8 +40,6 @@ enum ReaderTool {
     Restriction.annotations,
   ),
   crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
-  share(TablerIcons.share, ReaderToolGroup.thisScore, Restriction.importShare),
-  present(TablerIcons.cast, ReaderToolGroup.thisScore, Restriction.connections),
   cue(TablerIcons.player_play, ReaderToolGroup.practice, null),
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
   ensemble(
@@ -52,7 +54,8 @@ enum ReaderTool {
   const ReaderTool(this.icon, this.group, this.restriction);
   final IconData icon;
 
-  /// Group in the menu; null for the two hero cards.
+  /// Group in the menu; null for Annotate, which the top bar's pen opens,
+  /// so the menu only shows it in a search.
   final ReaderToolGroup? group;
   final Restriction? restriction;
 

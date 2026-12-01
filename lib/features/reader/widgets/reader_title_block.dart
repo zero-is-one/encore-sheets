@@ -1,7 +1,6 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -11,8 +10,9 @@ import '../reader_models.dart';
 
 /// Centered title of the reader's top bar. Outside a setlist the composer
 /// and page count sit under it; in a setlist an amber eyebrow sits above it
-/// ("SPRING RECITAL · 2 OF 5"). Either opens the same title dropdown
-/// ([ReaderPop.info]): the score, plus its setlist when reading one.
+/// ("SPRING RECITAL · 2 OF 5"). The whole block is one tap target opening
+/// the title dropdown ([ReaderPop.info]): the score, plus its setlist when
+/// reading one.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -29,60 +29,65 @@ class ReaderTitleBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final l = setlist;
-    if (l == null) {
-      return _tap(
-        ReaderPop.info,
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _title(),
-            Text(
-              l10n.toolbarComposerPages(score.composer, score.pages),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(
-                size: 11.5,
-                height: 16 / 11.5,
-                color: EncoreColors.white(0.5),
-              ),
-            ),
-          ],
+    // One target with one highlight shape, so the eyebrow and the title
+    // never draw separate, overlapping ink.
+    return Semantics(
+      button: true,
+      child: Tap(
+        onTap: () => onPop(ReaderPop.info),
+        radius: 8,
+        color: openPop == ReaderPop.info
+            ? EncoreColors.white(0.06)
+            : Colors.transparent,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: l == null ? 4 : 3,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: l == null
+                ? [_title(), _byline()]
+                : [_eyebrow(l), const SizedBox(height: 1), _title()],
+          ),
         ),
-      );
-    }
+      ),
+    );
+  }
+
+  /// Outside a setlist: composer and page count.
+  Widget _byline() => Text(
+    '${score.composer} · ${score.pages} pages',
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: EncoreText.sans(
+      size: 11.5,
+      height: 16 / 11.5,
+      color: EncoreColors.white(0.5),
+    ),
+  );
+
+  /// In a setlist: its name and position, with a chevron for the dropdown.
+  Widget _eyebrow(Setlist l) {
     final index = setlistIndex(l, score);
-    final count = l.scoreIds.length;
-    return Column(
+    return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _tap(
-          ReaderPop.info,
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: Text(
-                  l10n
-                      .toolbarSetlistEyebrow(l.name, index + 1, count)
-                      .toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.label(size: 10, color: EncoreColors.amber),
-                ),
-              ),
-              const SizedBox(width: 5),
-              const AppIcon(
-                TablerIcons.chevron_down,
-                size: 8,
-                color: EncoreColors.amber,
-              ),
-            ],
+        Flexible(
+          child: Text(
+            '${l.name} · ${index + 1} of ${l.scoreIds.length}'.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.label(size: 10, color: EncoreColors.amber),
           ),
-          vertical: 1,
         ),
-        _tap(ReaderPop.info, _title(), vertical: 1),
+        const SizedBox(width: 5),
+        const AppIcon(
+          TablerIcons.chevron_down,
+          size: 8,
+          color: EncoreColors.amber,
+        ),
       ],
     );
   }
@@ -93,16 +98,5 @@ class ReaderTitleBlock extends StatelessWidget {
     overflow: TextOverflow.ellipsis,
     textAlign: TextAlign.center,
     style: EncoreText.serif(size: 18, weight: FontWeight.w500, height: 22 / 18),
-  );
-
-  /// [child] as a tap target opening [pop], highlighted while it's open.
-  Widget _tap(ReaderPop pop, Widget child, {double vertical = 4}) => Tap(
-    onTap: () => onPop(pop),
-    radius: 8,
-    color: openPop == pop ? EncoreColors.white(0.06) : Colors.transparent,
-    child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: vertical),
-      child: child,
-    ),
   );
 }

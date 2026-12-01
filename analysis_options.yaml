@@ -4,6 +4,8 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
+    # Agent worktrees: full copies of the app nested in this checkout.
+    - .claude/**
     - build/**
     - android/**
     - ios/**

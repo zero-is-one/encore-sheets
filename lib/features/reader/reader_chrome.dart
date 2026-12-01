@@ -17,9 +17,15 @@ extension _Chrome on _ReaderScreenState {
         !listOpen &&
         (_controls || _prefs.alwaysShowSeek);
     final l10n = context.l10n;
-    final label = _twoUp
-        ? l10n.readerPageRange(_page + 1, (_page + 2).clamp(1, count))
-        : '${_page + 1}';
+    final setlistSeek = _setlistSeek(_page);
+    final seek =
+        setlistSeek ??
+        SeekPages.score(
+          document: document,
+          page: _page,
+          onSeek: _goTo,
+          bookmarkAt: _marks.bookmarkAt,
+        );
     return [
       SlideInControls(
         visible: _controls && !_annotating && !editing && !_opts.performing,
@@ -50,12 +56,13 @@ extension _Chrome on _ReaderScreenState {
                 child: Directionality(
                   textDirection: TextDirection.ltr,
                   child: SeekBar(
-                    document: document,
-                    page: _page,
-                    twoUp: _twoUp,
+                    pages: seek,
+                    // Through a whole setlist, spreads start afresh in each
+                    // piece, so it seeks single pages.
+                    twoUp: _twoUp && setlistSeek == null,
                     paper: _opts.paper,
-                    onSeek: _goTo,
-                    bookmarkAt: _marks.bookmarkAt,
+                    onScrubbing: (on) => _scrubbing = on,
+                    onGrid: () => _update(() => _grid = seek),
                   ),
                 ),
               ),
@@ -102,11 +109,11 @@ extension _Chrome on _ReaderScreenState {
         ),
       PositionedDirectional(
         end: 16,
-        // Above the seek bar when it stays on screen.
+        // Above the seek bar while it shows.
         bottom:
             16 +
             safe.bottom +
-            (_prefs.alwaysShowSeek ? 60 : 0) +
+            (showSeek && !_opts.performing ? 60 : 0) +
             (showSeek && _transport ? 56 : 0),
         child: Row(
           spacing: 8,
@@ -125,27 +132,14 @@ extension _Chrome on _ReaderScreenState {
                   ? const FaceDot()
                   : const SizedBox.shrink(),
             ),
-            TurnPills(
-              piece: widget.setlist == null
-                  ? null
-                  : (
-                      lead: l10n.readerSetlistPosition(
-                        setlistIndex(widget.setlist!, widget.score) + 1,
-                        widget.setlist!.scoreIds.length,
-                      ),
-                      title: _score.title,
-                    ),
-              page: _prefs.pagePill
-                  ? l10n.readerPageOfCount(label, count)
-                  : null,
-              showPiece: _piecePill,
-              showPage: _pill,
-            ),
-            if (_upNext(count) case final next?)
+            if (widget.setlist case final l?)
               PagePill(
-                lead: l10n.readerUpNext,
-                label: next.title,
-                visible: true,
+                lead: l10n.readerSetlistPosition(
+                  setlistIndex(l, widget.score) + 1,
+                  l.scoreIds.length,
+                ),
+                label: _score.title,
+                visible: _piecePill,
               ),
           ],
         ),

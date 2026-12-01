@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
+import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -79,5 +80,33 @@ void main() {
     expect(find.byTooltip('Stamps'), findsOneWidget);
     await tester.tap(find.text('Less'));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('ending annotation closes the Layers popover', (tester) async {
+    final session = AnnotationSession();
+    addTearDown(session.dispose);
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget app({required bool annotating}) => MaterialApp(
+      home: Scaffold(
+        body: annotating
+            ? AnnotationToolbarLayer(page: 0, session: session, onDone: () {})
+            : const SizedBox.shrink(),
+      ),
+    );
+
+    await tester.pumpWidget(app(annotating: true));
+    await tester.pumpAndSettle();
+    // Opened without a rebuild: the popover's pills overflow in the test
+    // font, and only the flag matters here.
+    session.layersOpen = true;
+
+    await tester.pumpWidget(app(annotating: false));
+    expect(session.layersOpen, isFalse);
+
+    await tester.pumpWidget(app(annotating: true));
+    await tester.pumpAndSettle();
+    expect(find.byType(LayersPopover), findsNothing);
   });
 }

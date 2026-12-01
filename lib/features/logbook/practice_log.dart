@@ -15,7 +15,8 @@ class _Tally {
 
 /// What was played each day, and the goals and report templates, saved to
 /// `logbook.json`. The reader [record]s every visit. Without saved storage
-/// (tests) it starts with the sample logs.
+/// (tests) it starts with the sample logs. Off until the player turns it on
+/// ([enabled]); until then nothing is recorded.
 class PracticeLog extends ChangeNotifier {
   PracticeLog._();
 
@@ -23,6 +24,7 @@ class PracticeLog extends ChangeNotifier {
 
   /// Reads `logbook.json` again (after a restore).
   void reload() {
+    _enabled = false;
     _days.clear();
     goals.clear();
     reports.clear();
@@ -36,6 +38,16 @@ class PracticeLog extends ChangeNotifier {
   final List<Goal> goals = [];
   final List<ReportTemplate> reports = [];
   bool _sample = false;
+  bool _enabled = false;
+
+  /// Whether the reader's visits are recorded. Off by default, also for
+  /// logbooks saved before this setting existed.
+  bool get enabled => _enabled;
+  set enabled(bool on) {
+    if (on == _enabled) return;
+    _enabled = on;
+    changed();
+  }
 
   static String _key(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-'
@@ -43,7 +55,8 @@ class PracticeLog extends ChangeNotifier {
 
   /// Adds [seconds] of reading (and an open, with [view]) of score
   /// [scoreId] today, and the same to setlist [setlistId] if given. Reads
-  /// shorter than 5 seconds count only as an open.
+  /// shorter than 5 seconds count only as an open. Does nothing while the
+  /// log is off ([enabled]).
   void record({
     required int scoreId,
     required String title,
@@ -53,6 +66,7 @@ class PracticeLog extends ChangeNotifier {
     String? setlistTitle,
     DateTime? at,
   }) {
+    if (!_enabled) return;
     if (_sample) {
       _days.clear();
       _sample = false;
@@ -127,6 +141,7 @@ class PracticeLog extends ChangeNotifier {
       reports.add(sampleReports.first);
       return;
     }
+    _enabled = j['enabled'] as bool? ?? false;
     for (final e in ((j['days'] as Map?) ?? const {}).entries) {
       _days[e.key as String] = {
         for (final t in (e.value as Map).entries)
@@ -149,6 +164,7 @@ class PracticeLog extends ChangeNotifier {
   }
 
   Map<String, Object?> _toJson() => {
+    'enabled': _enabled,
     'days': {
       for (final d in _days.entries)
         d.key: {

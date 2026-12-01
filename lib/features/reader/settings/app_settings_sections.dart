@@ -38,12 +38,6 @@ extension _Sections on _AppSettingsCardState {
         icon: TablerIcons.arrows_left_right,
         title: l10n.settingsSectionPageTurning,
         rows: [
-          _toggle(
-            TablerIcons.binoculars,
-            l10n.settingsUpNext,
-            (g) => g.upNext,
-            (g, on) => g.upNext = on,
-          ),
           _row(
             TablerIcons.hand_finger,
             l10n.settingsGestures,
@@ -107,12 +101,6 @@ extension _Sections on _AppSettingsCardState {
             l10n.settingsAutoHideControls,
             (p) => p.autoHide,
             (p, on) => p.autoHide = on,
-          ),
-          _pref(
-            TablerIcons.hash,
-            l10n.settingsShowPageNumber,
-            (p) => p.pagePill,
-            (p, on) => p.pagePill = on,
           ),
           _row(
             TablerIcons.palette,

@@ -5648,5 +5648,9 @@
   "linksSetlistEmpty": "That setlist is empty",
   "@linksSetlistEmpty": {
     "description": "Toast when an encore:// link to a setlist was opened but the setlist has no scores."
+  },
+  "toolsGroupViewShare": "View & share",
+  "@toolsGroupViewShare": {
+    "description": "Section label in the Tools menu: tools that change how the score looks or send it elsewhere (Display, Present, Share)."
   }
 }

@@ -4,8 +4,15 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 
-/// Asks for a text annotation; null when cancelled.
-Future<String?> askInkText(BuildContext context, {String initial = ''}) {
+/// Asks for a text annotation (or, with [title], [action] and [hint], any
+/// short text: a stamp's name); null when cancelled.
+Future<String?> askInkText(
+  BuildContext context, {
+  String initial = '',
+  String? title,
+  String? action,
+  String? hint,
+}) {
   final text = TextEditingController(text: initial);
   return showDialog<String>(
     context: context,
@@ -14,7 +21,7 @@ Future<String?> askInkText(BuildContext context, {String initial = ''}) {
       return AlertDialog(
         backgroundColor: EncoreColors.ink,
         title: Text(
-          l10n.annotationTextDialogTitle,
+          title ?? l10n.annotationTextDialogTitle,
           style: EncoreText.serif(size: 22),
         ),
         content: TextField(
@@ -24,7 +31,9 @@ Future<String?> askInkText(BuildContext context, {String initial = ''}) {
           minLines: 1,
           style: EncoreText.sans(size: 15),
           cursorColor: EncoreColors.amber,
-          decoration: InputDecoration(hintText: l10n.annotationTextDialogHint),
+          decoration: InputDecoration(
+            hintText: hint ?? l10n.annotationTextDialogHint,
+          ),
           onSubmitted: (v) => Navigator.of(context).pop(v),
         ),
         actions: [
@@ -35,7 +44,7 @@ Future<String?> askInkText(BuildContext context, {String initial = ''}) {
           TextButton(
             onPressed: () => Navigator.of(context).pop(text.text),
             child: Text(
-              l10n.commonAdd,
+              action ?? l10n.commonAdd,
               style: EncoreText.sans(size: 14, color: EncoreColors.amber),
             ),
           ),

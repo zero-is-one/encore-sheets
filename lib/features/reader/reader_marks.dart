@@ -30,9 +30,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
   Timer? _backTimer;
 
   bool get _annotating;
-  DisplayOptions get _opts;
   PracticeTools get _practice;
-  void _goTo(int page);
 
   void _disposeMarks() {
     _backTimer?.cancel();

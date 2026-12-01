@@ -226,6 +226,15 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer> {
     setState(() => _offset = to - home);
   }
 
+  /// The layer is built only while annotating, so this runs however
+  /// annotating ends (Done, Discard, a page action, leaving the score): the
+  /// Layers popover closes with it and starts closed next time.
+  @override
+  void dispose() {
+    _session.layersOpen = false;
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(

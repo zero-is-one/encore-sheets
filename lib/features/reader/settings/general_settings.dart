@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -101,9 +104,8 @@ class GeneralSettings extends ChangeNotifier {
   /// Let the screen sleep while reading (off keeps it awake).
   bool autoLock = false;
 
-  /// Name the next setlist piece near the end of a score.
-  bool upNext = true;
-  bool statusBar = true;
+  /// Off: the app covers the status bar (clock, battery) where it can.
+  bool statusBar = false;
 
   /// Leave two-up when marking up, so the page is drawn larger.
   bool exitTwoUpToAnnotate = false;
@@ -125,6 +127,23 @@ class GeneralSettings extends ChangeNotifier {
   /// leaves it: the launcher keeps whatever icon was set.
   AppIconChoice appIcon = AppIconChoice.standard;
 
+  /// Shows or hides the system bars for [statusBar]. Hidden, the app
+  /// covers the clock and battery (and the navigation bar) wherever the
+  /// platform allows; a swipe from the edge brings them back for a moment.
+  /// Shown, the reader keeps only the status bar.
+  void applySystemBars({bool reading = false}) {
+    unawaited(
+      !statusBar
+          ? SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky)
+          : reading
+          ? SystemChrome.setEnabledSystemUIMode(
+              SystemUiMode.manual,
+              overlays: [SystemUiOverlay.top],
+            )
+          : SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
+    );
+  }
+
   void update(VoidCallback change) {
     change();
     EncoreColors.stage = EncoreColors
@@ -136,8 +155,7 @@ class GeneralSettings extends ChangeNotifier {
   /// Puts every setting back as it was on first run.
   void reset() => update(() {
     autoLock = false;
-    upNext = true;
-    statusBar = true;
+    statusBar = false;
     exitTwoUpToAnnotate = false;
     largeText = false;
     reduceMotion = false;
@@ -153,8 +171,7 @@ class GeneralSettings extends ChangeNotifier {
 
   Map<String, Object?> toJson() => {
     'autoLock': autoLock,
-    'upNext': upNext,
-    'statusBar': statusBar,
+    'showStatusBar': statusBar,
     'exitTwoUp': exitTwoUpToAnnotate,
     'largeText': largeText,
     'reduceMotion': reduceMotion,
@@ -175,8 +192,8 @@ class GeneralSettings extends ChangeNotifier {
     T pick<T extends Enum>(List<T> values, Object? name, T fallback) =>
         values.asNameMap()[name] ?? fallback;
     autoLock = j['autoLock'] as bool? ?? autoLock;
-    upNext = j['upNext'] as bool? ?? upNext;
-    statusBar = j['statusBar'] as bool? ?? statusBar;
+    // A new key: the old one defaulted to showing it.
+    statusBar = j['showStatusBar'] as bool? ?? statusBar;
     exitTwoUpToAnnotate = j['exitTwoUp'] as bool? ?? exitTwoUpToAnnotate;
     largeText = j['largeText'] as bool? ?? largeText;
     reduceMotion = j['reduceMotion'] as bool? ?? reduceMotion;
