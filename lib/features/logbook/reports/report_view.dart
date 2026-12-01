@@ -1,8 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -29,7 +31,9 @@ class ReportView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rows = reportRows(report, logs);
+    final l10n = context.l10n;
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    final rows = reportRows(l10n, report, logs);
     final minutes = rows.fold(0, (s, r) => s + r.minutes);
     final views = rows.fold(0, (s, r) => s + r.views);
     final top = rows.fold(0, (m, r) => max(m, r.minutes));
@@ -37,7 +41,7 @@ class ReportView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
       children: [
         LogbookSubHeader(
-          back: 'Reports',
+          back: l10n.logbookTabReports,
           title: report.name,
           onBack: onBack,
           trailing: [
@@ -50,30 +54,33 @@ class ReportView extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             AmberButton(
-              label: 'Share PDF',
+              label: l10n.logbookSharePdf,
               icon: TablerIcons.share,
               height: 36,
               radius: 10,
               fontSize: 12.5,
               horizontal: 14,
-              onTap: () => shareReport(report, logs),
+              onTap: () => shareReport(l10n, report, logs),
             ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
-          '${report.scope} · ${report.summary}',
+          report.subtitle(l10n),
           style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5)),
         ),
         const SizedBox(height: 16),
         Row(
           spacing: 12,
           children: [
-            _total('Time played', formatMinutes(minutes)),
-            _total('Views', '$views'),
+            _total(l10n.logbookTimePlayed, formatMinutes(l10n, minutes)),
+            _total(l10n.logbookViews, number.format(views)),
             _total(
-              'Average per ${report.period.unit}',
-              formatMinutes(rows.isEmpty ? 0 : (minutes / rows.length).round()),
+              report.period.averageLabel(l10n),
+              formatMinutes(
+                l10n,
+                rows.isEmpty ? 0 : (minutes / rows.length).round(),
+              ),
             ),
           ],
         ),
@@ -82,12 +89,17 @@ class ReportView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Column(
             children: [
-              _row('Period', 'Time', 'Views', header: true),
+              _row(
+                l10n.logbookPeriod,
+                l10n.logbookTime,
+                l10n.logbookViews,
+                header: true,
+              ),
               for (final r in rows)
                 _row(
                   r.label,
-                  formatMinutes(r.minutes),
-                  '${r.views}',
+                  formatMinutes(l10n, r.minutes),
+                  number.format(r.views),
                   fraction: top == 0 ? 0 : r.minutes / top,
                 ),
             ],
@@ -148,7 +160,7 @@ class ReportView extends StatelessWidget {
             child: header
                 ? const SizedBox()
                 : Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: FractionallySizedBox(
                       widthFactor: max(fraction, 0.02),
                       child: Container(
@@ -165,7 +177,7 @@ class ReportView extends StatelessWidget {
             width: 80,
             child: Text(
               header ? time.toUpperCase() : time,
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: style,
             ),
           ),
@@ -173,7 +185,7 @@ class ReportView extends StatelessWidget {
             width: 64,
             child: Text(
               header ? views.toUpperCase() : views,
-              textAlign: TextAlign.right,
+              textAlign: TextAlign.end,
               style: style,
             ),
           ),

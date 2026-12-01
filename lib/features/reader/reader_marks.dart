@@ -57,7 +57,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
       case ButtonAction.tempo:
         m.setBpm(int.tryParse(b.value) ?? m.bpm);
         if (!m.running) m.toggle();
-        _showToast('Metronome · ${m.bpm} BPM');
+        _showToast(context.l10n.readerMetronomeBpm(m.bpm));
       case ButtonAction.metronome:
         m.toggle();
       case ButtonAction.audio:
@@ -75,7 +75,9 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
       case ButtonAction.website:
         final v = b.value.trim();
         final uri = Uri.tryParse(v.contains('://') ? v : 'https://$v');
-        if (v.isEmpty || uri == null) return _showToast('No web address set');
+        if (v.isEmpty || uri == null) {
+          return _showToast(context.l10n.readerNoWebAddress);
+        }
         unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
     }
   }

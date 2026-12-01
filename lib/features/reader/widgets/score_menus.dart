@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -19,16 +20,17 @@ class AddToSetlistMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final what = scoreIds.length == 1
         ? scoreById(scoreIds.first).title
-        : '${scoreIds.length} scores';
+        : l10n.commonScoreCount(scoreIds.length);
     return ListenableBuilder(
       listenable: Library.shared,
-      builder: (context, _) => _panel(what),
+      builder: (context, _) => _panel(l10n, what),
     );
   }
 
-  Widget _panel(String what) {
+  Widget _panel(AppLocalizations l10n, String what) {
     return FrostedPanel(
       width: 280,
       child: Column(
@@ -41,7 +43,7 @@ class AddToSetlistMenu extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ADD TO SETLIST',
+                  l10n.scoreMenuAddToSetlistHeading,
                   style: EncoreText.label(color: EncoreColors.white(0.45)),
                 ),
                 const SizedBox(height: 2),
@@ -88,7 +90,7 @@ class AddToSetlistMenu extends StatelessWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'New setlist with this',
+                          l10n.scoreMenuNewSetlistWithThis,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: EncoreText.sans(
@@ -165,7 +167,10 @@ class _SetlistOption extends StatelessWidget {
                     style: EncoreText.sans(size: 13),
                   ),
                   Text(
-                    '${setlist.scoreIds.length} scores · ${setlist.minutes} min',
+                    context.l10n.scoreMenuSetlistMeta(
+                      setlist.scoreIds.length,
+                      setlist.minutes,
+                    ),
                     style: EncoreText.sans(
                       size: 11,
                       color: EncoreColors.white(0.45),

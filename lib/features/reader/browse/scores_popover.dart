@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../import/import_actions.dart';
@@ -135,6 +136,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final scores = filterScores(
       chip: _chip,
@@ -159,7 +161,9 @@ class _ScoresPopoverState extends State<ScoresPopover> {
             )
           : null,
       header: BrowseHeader(
-        title: selected == null ? 'Scores' : '${selected.length} selected',
+        title: selected == null
+            ? l10n.browseScoresTitle
+            : l10n.browseSelectedCount(selected.length),
         count: selected == null ? scores.length : null,
         sort: _sort,
         layout: _layout,
@@ -173,14 +177,14 @@ class _ScoresPopoverState extends State<ScoresPopover> {
           onSelectAll: () =>
               setState(() => selected?.addAll([for (final s in scores) s.id])),
           import: PopoverCreateButton(
-            label: 'Import',
+            label: l10n.browseImport,
             onTap: (r) => setState(
               () => _menu = (anchor: r, scoreIds: null, actions: false),
             ),
           ),
         ),
         search: PopoverSearchField(
-          hint: 'Search title, composer, tag…',
+          hint: l10n.browseSearchScoresHint,
           onSearch: (q) => setState(() => _query = q),
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -101,7 +102,7 @@ class _NewGoalTile extends StatelessWidget {
             AppIcon(TablerIcons.plus, size: 18, color: EncoreColors.white(0.6)),
             const SizedBox(height: 8),
             Text(
-              'New goal',
+              context.l10n.logbookNewGoal,
               style: EncoreText.sans(
                 size: 13.5,
                 weight: FontWeight.w500,

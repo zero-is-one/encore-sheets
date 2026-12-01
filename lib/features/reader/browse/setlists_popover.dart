@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../open_reader.dart';
 import 'browse_header.dart';
@@ -84,21 +85,22 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final compact = _layout == ListLayout.compact;
     final setlists = _visible;
     return ListPopoverPanel(
       top: widget.top,
       header: BrowseHeader(
-        title: 'Setlists',
+        title: l10n.setlistsTitle,
         count: setlists.length,
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
         action: PopoverCreateButton(
-          label: 'New setlist',
+          label: l10n.setlistNew,
           onTap: (_) => widget.onEdit?.call(null),
         ),
         search: PopoverSearchField(
-          hint: 'Search setlists…',
+          hint: l10n.setlistSearchHint,
           onSearch: (q) => setState(() => _query = q),
         ),
       ),

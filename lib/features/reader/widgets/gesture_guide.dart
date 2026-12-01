@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -17,33 +18,34 @@ class GestureGuide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final tiles = [
       if (prefs.tapZones)
-        const _Tile(
+        _Tile(
           kind: GestureKind.edges,
-          title: 'Tap the edges',
-          body: 'Turn back or forward.',
+          title: l10n.guideEdgesTitle,
+          body: l10n.guideEdgesBody,
         ),
-      const _Tile(
+      _Tile(
         kind: GestureKind.center,
-        title: 'Tap the middle',
-        body: 'Show or hide the controls.',
+        title: l10n.guideCenterTitle,
+        body: l10n.guideCenterBody,
       ),
-      const _Tile(
+      _Tile(
         kind: GestureKind.doubleTap,
-        title: 'Double-tap',
-        body: 'Paper and layout.',
+        title: l10n.guideDoubleTapTitle,
+        body: l10n.guideDoubleTapBody,
       ),
       if (prefs.holdToAnnotate)
-        const _Tile(
+        _Tile(
           kind: GestureKind.hold,
-          title: 'Touch and hold',
-          body: 'Write on the page.',
+          title: l10n.guideHoldTitle,
+          body: l10n.guideHoldBody,
         ),
     ];
     return ReaderDialog(
-      eyebrow: 'GESTURES',
-      title: 'Reading a score',
+      eyebrow: l10n.guideEyebrow,
+      title: l10n.guideTitle,
       width: 440,
       onClose: onClose,
       children: [
@@ -65,14 +67,13 @@ class GestureGuide extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'Pedals and arrow keys turn pages too. Find this again in Reader '
-          'settings.',
+          l10n.guideFooter,
           textAlign: TextAlign.center,
           style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.45)),
         ),
         const SizedBox(height: 16),
         AmberButton(
-          label: 'Got it',
+          label: l10n.guideGotIt,
           height: 44,
           radius: 12,
           fontSize: 14,

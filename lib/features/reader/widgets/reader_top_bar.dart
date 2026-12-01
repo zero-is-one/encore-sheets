@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -44,6 +45,7 @@ class ReaderTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -83,15 +85,15 @@ class ReaderTopBar extends StatelessWidget {
                               _ToolButton(
                                 icon: TablerIcons.music,
                                 size: 15,
-                                tooltip: 'Scores',
-                                label: labels ? 'Scores' : null,
+                                tooltip: l10n.toolbarScores,
+                                label: labels ? l10n.toolbarScores : null,
                                 active: openPop == ReaderPop.scores,
                                 onTap: () => onPop(ReaderPop.scores),
                               ),
                               _ToolButton(
                                 icon: TablerIcons.playlist,
-                                tooltip: 'Setlists',
-                                label: labels ? 'Setlists' : null,
+                                tooltip: l10n.toolbarSetlists,
+                                label: labels ? l10n.toolbarSetlists : null,
                                 active: openPop == ReaderPop.setlists,
                                 onTap: () => onPop(ReaderPop.setlists),
                               ),
@@ -124,12 +126,12 @@ class ReaderTopBar extends StatelessWidget {
                         children: [
                           _ToolButton(
                             icon: TablerIcons.brush,
-                            tooltip: 'Annotate',
+                            tooltip: l10n.toolsAnnotate,
                             onTap: onAnnotate,
                           ),
                           _ToolButton(
                             icon: TablerIcons.bookmark,
-                            tooltip: 'Bookmarks',
+                            tooltip: l10n.toolbarBookmarks,
                             active: openPop == ReaderPop.bookmarks,
                             onTap: () => onPop(ReaderPop.bookmarks),
                           ),
@@ -141,7 +143,7 @@ class ReaderTopBar extends StatelessWidget {
                           ),
                           _ToolButton(
                             icon: TablerIcons.dots,
-                            tooltip: 'More',
+                            tooltip: l10n.commonMore,
                             size: 17,
                             active: openPop == ReaderPop.tools,
                             onTap: () => onPop(ReaderPop.tools),
@@ -170,10 +172,11 @@ TextStyle get _labelStyle => EncoreText.sans(
 /// the device's text size.
 double _labeledWidth(BuildContext context) {
   final scaler = MediaQuery.textScalerOf(context);
+  final direction = Directionality.of(context);
   double pill(String label) {
     final painter = TextPainter(
       text: TextSpan(text: label, style: _labelStyle),
-      textDirection: TextDirection.ltr,
+      textDirection: direction,
       textScaler: scaler,
     )..layout();
     final width = painter.width;
@@ -181,7 +184,8 @@ double _labeledWidth(BuildContext context) {
     return 12 + 16 + 7 + width + 12;
   }
 
-  return pill('Scores') + 8 + pill('Setlists');
+  final l10n = context.l10n;
+  return pill(l10n.toolbarScores) + 8 + pill(l10n.toolbarSetlists);
 }
 
 /// A toolbar button: an icon, or an icon and a [label] on a soft pill.

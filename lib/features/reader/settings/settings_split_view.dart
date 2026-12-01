@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -87,6 +88,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
               const SizedBox(height: 12),
               SettingsNavItem(
                 icon: TablerIcons.chevron_left,
+                directionalIcon: true,
                 label: widget.backLabel ?? section.title,
                 onTap: widget.onClosePage ?? () {},
               ),
@@ -108,7 +110,8 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
                 const SizedBox(height: 12),
                 SettingsNavItem(
                   icon: TablerIcons.chevron_left,
-                  label: 'All settings',
+                  directionalIcon: true,
+                  label: context.l10n.settingsAllSettings,
                   onTap: () => setState(() => _open = false),
                 ),
                 detail,
@@ -175,6 +178,7 @@ class SettingsNavItem extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.opens = false,
+    this.directionalIcon = false,
     super.key,
   });
 
@@ -183,6 +187,10 @@ class SettingsNavItem extends StatelessWidget {
   final VoidCallback onTap;
   final bool selected;
   final bool opens;
+
+  /// [icon] points along the reading direction (a back chevron): mirrored
+  /// in right-to-left languages.
+  final bool directionalIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +207,15 @@ class SettingsNavItem extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
-              SizedBox(width: 20, child: AppIcon(icon, size: 15, color: color)),
+              SizedBox(
+                width: 20,
+                child: AppIcon(
+                  icon,
+                  size: 15,
+                  color: color,
+                  directional: directionalIcon,
+                ),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -213,6 +229,7 @@ class SettingsNavItem extends StatelessWidget {
                   TablerIcons.chevron_right,
                   size: 11,
                   color: EncoreColors.white(0.3),
+                  directional: true,
                 ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -44,12 +45,13 @@ class PracticeButton extends StatelessWidget {
         final running = metronome.running;
         final track = tools?.track;
         final playing = !running && (track?.playing ?? false);
+        final l10n = context.l10n;
         return Tooltip(
           message: running
-              ? 'Practice tools · ${metronome.bpm} BPM'
+              ? l10n.toolbarPracticeMetronome(metronome.bpm)
               : playing
-              ? 'Practice tools · Playing ${track!.name}'
-              : 'Practice tools',
+              ? l10n.toolbarPracticePlaying(track!.name ?? '')
+              : l10n.toolbarPracticeTools,
           child: SizedBox.square(
             dimension: size,
             child: Tap(
@@ -97,9 +99,9 @@ class PracticeButton extends StatelessWidget {
             ),
           ),
         ),
-        Positioned(
+        PositionedDirectional(
           top: 6,
-          right: 6,
+          end: 6,
           child: TweenAnimationBuilder<double>(
             // A new key per beat restarts the blink.
             key: ValueKey(m.beatsCounted),

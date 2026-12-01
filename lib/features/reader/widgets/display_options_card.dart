@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
 import 'display_choices.dart';
@@ -37,10 +38,11 @@ class DisplayOptionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final o = options;
     const gap = SizedBox(height: 18);
     return ReaderDialog(
-      eyebrow: 'DISPLAY OPTIONS',
+      eyebrow: l10n.displayEyebrow,
       title: title,
       width: 460,
       onClose: onClose,
@@ -55,7 +57,7 @@ class DisplayOptionsCard extends StatelessWidget {
         if (o.view == ViewMode.pages) ...[
           gap,
           DisplayGroup(
-            label: 'FIT',
+            label: l10n.displayFit,
             child: DisplayChoices(
               children: [
                 for (final (fit, shape) in const [
@@ -65,7 +67,7 @@ class DisplayOptionsCard extends StatelessWidget {
                 ])
                   DisplayChoice(
                     diagram: shape,
-                    label: fit.label,
+                    label: fit.label(l10n),
                     on: o.fit == fit,
                     onTap: () => _set(() => o.fit = fit),
                   ),
@@ -75,7 +77,7 @@ class DisplayOptionsCard extends StatelessWidget {
         ],
         gap,
         DisplayGroup(
-          label: 'PAPER',
+          label: l10n.displayPaper,
           child: PaperPicker(
             paper: o.paper,
             onPaper: (p) => _set(() => o.paper = p),

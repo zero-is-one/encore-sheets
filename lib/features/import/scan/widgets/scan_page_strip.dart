@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -28,78 +29,91 @@ class ScanPageStrip extends StatelessWidget {
     final pages = session.pages;
     final thumbH = height - 40;
     final thumbW = thumbH * scanPageAspect;
+    final add = context.l10n.commonAdd;
+    // The scanned pages are the new score's order: left to right in every
+    // language.
     return SizedBox(
       height: height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        itemCount: pages.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, i) {
-          if (i == pages.length) {
-            return SizedBox(
-              width: thumbW,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: thumbH,
-                    child: DashedBox(
-                      radius: 6,
-                      child: Tap(
-                        onTap: onAdd,
-                        radius: 6,
-                        child: Center(
-                          child: AppIcon(
-                            TablerIcons.camera_plus,
-                            size: 18,
-                            color: EncoreColors.white(0.55),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text('Add', style: _label(false)),
-                ],
-              ),
-            );
-          }
-          final p = pages[i];
-          final thumb = _thumb(context, p, i, thumbW, thumbH);
-          return DragTarget<int>(
-            onWillAcceptWithDetails: (d) => d.data != p.id,
-            onAcceptWithDetails: (d) => session.move(d.data, i),
-            builder: (context, candidates, _) => LongPressDraggable<int>(
-              data: p.id,
-              delay: const Duration(milliseconds: 250),
-              feedback: Opacity(
-                opacity: 0.85,
-                child: SizedBox(
-                  width: thumbW,
-                  height: thumbH,
-                  child: _image(context, p),
-                ),
-              ),
-              childWhenDragging: Opacity(opacity: 0.3, child: thumb),
-              child: Container(
-                decoration: BoxDecoration(
-                  border: Border(
-                    left: BorderSide(
-                      color: candidates.isNotEmpty
-                          ? EncoreColors.amber
-                          : Colors.transparent,
-                      width: 3,
-                    ),
-                  ),
-                ),
-                child: thumb,
-              ),
-            ),
-          );
-        },
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: _strip(pages, thumbW, thumbH, add),
       ),
     );
   }
+
+  Widget _strip(
+    List<ScanPage> pages,
+    double thumbW,
+    double thumbH,
+    String add,
+  ) => ListView.separated(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    itemCount: pages.length + 1,
+    separatorBuilder: (_, _) => const SizedBox(width: 12),
+    itemBuilder: (context, i) {
+      if (i == pages.length) {
+        return SizedBox(
+          width: thumbW,
+          child: Column(
+            children: [
+              SizedBox(
+                height: thumbH,
+                child: DashedBox(
+                  radius: 6,
+                  child: Tap(
+                    onTap: onAdd,
+                    radius: 6,
+                    child: Center(
+                      child: AppIcon(
+                        TablerIcons.camera_plus,
+                        size: 18,
+                        color: EncoreColors.white(0.55),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(add, style: _label(false)),
+            ],
+          ),
+        );
+      }
+      final p = pages[i];
+      final thumb = _thumb(context, p, i, thumbW, thumbH);
+      return DragTarget<int>(
+        onWillAcceptWithDetails: (d) => d.data != p.id,
+        onAcceptWithDetails: (d) => session.move(d.data, i),
+        builder: (context, candidates, _) => LongPressDraggable<int>(
+          data: p.id,
+          delay: const Duration(milliseconds: 250),
+          feedback: Opacity(
+            opacity: 0.85,
+            child: SizedBox(
+              width: thumbW,
+              height: thumbH,
+              child: _image(context, p),
+            ),
+          ),
+          childWhenDragging: Opacity(opacity: 0.3, child: thumb),
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: candidates.isNotEmpty
+                      ? EncoreColors.amber
+                      : Colors.transparent,
+                  width: 3,
+                ),
+              ),
+            ),
+            child: thumb,
+          ),
+        ),
+      );
+    },
+  );
 
   TextStyle _label(bool on) => EncoreText.sans(
     size: 11,

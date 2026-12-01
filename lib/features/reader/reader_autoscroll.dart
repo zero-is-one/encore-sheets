@@ -115,13 +115,13 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
       _stopScroll();
       return _showToast(
         _autoTurns
-            ? 'End of score · auto-turn stopped'
-            : 'End of score · scrolling stopped',
+            ? context.l10n.readerEndAutoTurn
+            : context.l10n.readerEndScrolling,
       );
     }
     // A timed turn has already given the last page its time.
     if (_autoTurns) return _turnPastEnd(1);
-    _showToast('Next piece in 4 s');
+    _showToast(context.l10n.readerNextPieceIn(4));
     _nextPiece = Timer(const Duration(seconds: 4), () => _turnPastEnd(1));
   }
 

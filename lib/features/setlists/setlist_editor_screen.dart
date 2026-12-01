@@ -162,7 +162,9 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
         width: (width * 0.4).clamp(300.0, 420.0),
         decoration: BoxDecoration(
           color: EncoreColors.ink.withValues(alpha: 0.5),
-          border: Border(right: BorderSide(color: EncoreColors.white(0.06))),
+          border: BorderDirectional(
+            end: BorderSide(color: EncoreColors.white(0.06)),
+          ),
         ),
         child: LibraryPane(model: _model),
       ),

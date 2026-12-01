@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -69,18 +70,20 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
 
     walk(outline);
     if (!mounted) return;
+    final l10n = context.l10n;
     if (found.isEmpty) {
-      widget.onToast?.call('This PDF has no outline to import');
+      widget.onToast?.call(l10n.toolbarBookmarksNoOutline);
       return;
     }
     _marks.bookmarks.addAll(found);
     _marks.changed();
     setState(() {});
-    widget.onToast?.call('Imported ${found.length} bookmarks');
+    widget.onToast?.call(l10n.toolbarBookmarksImported(found.length));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final editing = _editing;
     return FrostedPanel(
       width: 300,
@@ -99,25 +102,27 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                 setState(() => _editing = null);
               },
             )
-          : _list(),
+          : _list(l10n),
     );
   }
 
-  Widget _list() => Column(
+  Widget _list(AppLocalizations l10n) => Column(
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
         child: Text(
-          'BOOKMARKS',
+          l10n.toolbarBookmarksHeading,
           style: EncoreText.label(size: 11, color: EncoreColors.white(0.45)),
         ),
       ),
       ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 320),
         child: SingleChildScrollView(
-          child: Column(children: [for (final b in _marks.bookmarks) _row(b)]),
+          child: Column(
+            children: [for (final b in _marks.bookmarks) _row(l10n, b)],
+          ),
         ),
       ),
       const SizedBox(height: 4),
@@ -129,7 +134,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
             onTap: _add,
             child: Center(
               child: Text(
-                '+  Bookmark this page',
+                l10n.toolbarBookmarkThisPage,
                 style: EncoreText.sans(
                   size: 13,
                   color: EncoreColors.white(0.7),
@@ -154,7 +159,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Import from PDF outline…',
+                  l10n.toolbarBookmarksImportOutline,
                   style: EncoreText.sans(
                     size: 12.5,
                     color: EncoreColors.white(0.6),
@@ -168,10 +173,10 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     ],
   );
 
-  Widget _row(Bookmark b) => Tap(
+  Widget _row(AppLocalizations l10n, Bookmark b) => Tap(
     onTap: () => widget.onGoTo(b.start),
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(10, 6, 2, 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 2, 6),
       child: Row(
         children: [
           Container(
@@ -195,7 +200,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                 ),
                 if (b.ownItem)
                   Text(
-                    'Plays as its own item',
+                    l10n.toolbarBookmarkOwnItem,
                     style: EncoreText.sans(
                       size: 10.5,
                       color: EncoreColors.amber,
@@ -205,7 +210,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
             ),
           ),
           Text(
-            b.pages,
+            b.pages(context.l10n),
             style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
           ),
           SizedBox.square(

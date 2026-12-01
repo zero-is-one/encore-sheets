@@ -1,65 +1,97 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import 'app_icon/app_icon_choice.dart';
 
 /// How pages change on a turn.
 enum PageTransition {
-  off('Off'),
-  slide('Slide'),
-  fade('Fade'),
-  curl('Curl');
+  off,
+  slide,
+  fade,
+  curl;
 
-  const PageTransition(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    off => l10n.commonOff,
+    slide => l10n.settingsTransitionSlide,
+    fade => l10n.settingsTransitionFade,
+    curl => l10n.settingsTransitionCurl,
+  };
 }
 
 /// Where a turn past the last page (or before the first) goes.
 enum FlipScores {
-  setlists('Setlists'),
-  library('Library'),
-  off('Off');
+  setlists,
+  library,
+  off;
 
-  const FlipScores(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    setlists => l10n.settingsFlipSetlists,
+    library => l10n.settingsFlipLibrary,
+    off => l10n.commonOff,
+  };
 }
 
 /// How far one turn moves.
 enum PageAdvance {
-  visible('Visible pages'),
-  single('Single page'),
-  half('Half page');
+  visible,
+  single,
+  half;
 
-  const PageAdvance(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    visible => l10n.settingsAdvanceVisible,
+    single => l10n.settingsAdvanceSingle,
+    half => l10n.settingsAdvanceHalf,
+  };
 }
 
 /// How much pen pressure changes the line width.
 enum VariableWidth {
-  low('Low', 0.35),
-  medium('Medium', 0.6),
-  high('High', 0.9),
-  off('Off', 0);
+  low(0.35),
+  medium(0.6),
+  high(0.9),
+  off(0);
 
-  const VariableWidth(this.label, this.amount);
-  final String label;
+  const VariableWidth(this.amount);
 
   /// 0: constant width; towards 1: thin at light pressure.
   final double amount;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    low => l10n.settingsVariableWidthLow,
+    medium => l10n.settingsVariableWidthMedium,
+    high => l10n.settingsVariableWidthHigh,
+    off => l10n.commonOff,
+  };
 }
 
 /// Which fields the library search looks in.
 enum SearchField {
-  title('Title'),
-  composer('Composer'),
-  genre('Genre'),
-  tags('Tags'),
-  labels('Labels'),
-  reference('Reference');
+  title,
+  composer,
+  genre,
+  tags,
+  labels,
+  reference;
 
-  const SearchField(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    title => l10n.settingsSearchFieldTitle,
+    composer => l10n.settingsSearchFieldComposer,
+    genre => l10n.settingsSearchFieldGenre,
+    tags => l10n.settingsSearchFieldTags,
+    labels => l10n.settingsSearchFieldLabels,
+    reference => l10n.settingsSearchFieldReference,
+  };
 }
+
+/// The name of reader background [index] of [EncoreColors.stages].
+String stageName(AppLocalizations l10n, int index) => switch (index) {
+  0 => l10n.settingsThemeGraphite,
+  1 => l10n.settingsThemeBlack,
+  2 => l10n.settingsThemeWarm,
+  3 => l10n.settingsThemeSlate,
+  _ => EncoreColors.stages[index].name,
+};
 
 /// App-wide settings from the Settings card that aren't reader gestures:
 /// shared by every screen, saved with the other preferences.

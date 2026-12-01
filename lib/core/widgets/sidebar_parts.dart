@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 import 'encore_widgets.dart';
@@ -15,7 +16,7 @@ class SidebarSectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 4, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 8),
       child: Row(
         children: [
           Expanded(child: Text(text, style: EncoreText.label())),
@@ -142,6 +143,7 @@ class SidebarFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -167,7 +169,7 @@ class SidebarFooter extends StatelessWidget {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Synced · 2 min ago',
+                          l10n.coreSidebarSynced(l10n.timeMinutesAgo(2)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: EncoreText.sans(
@@ -190,7 +192,7 @@ class SidebarFooter extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '1.2 GB of 5 GB used',
+                    l10n.coreSidebarStorageUsed(1.2, 5),
                     style: EncoreText.sans(
                       size: 10.5,
                       color: EncoreColors.white(0.4),
@@ -203,13 +205,13 @@ class SidebarFooter extends StatelessWidget {
           const SizedBox(height: 8),
           SidebarNavItem(
             icon: TablerIcons.settings,
-            label: 'Settings',
+            label: l10n.coreSidebarSettings,
             count: '',
             onTap: onSettings,
           ),
           SidebarNavItem(
             icon: TablerIcons.help_circle,
-            label: 'Support',
+            label: l10n.coreSidebarSupport,
             count: '',
             onTap: onSupport,
           ),

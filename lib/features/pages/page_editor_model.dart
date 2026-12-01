@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/library/pdf_pages.dart';
 
 /// Draws page [pageNumber] (1-based) of the score's PDF. Injected by tests
@@ -41,8 +42,10 @@ class PageEntry {
   final String? sourceLabel;
 
   /// Placeholder text for inserted pages ("Für Elise p.1").
-  String? get placeholder =>
-      sourceLabel == null ? null : '$sourceLabel p.$sourcePage';
+  String? placeholder(AppLocalizations l10n) => switch (sourceLabel) {
+    final label? => l10n.pagesPlaceholder(label, sourcePage),
+    null => null,
+  };
 
   PageEntry copyWith({int? id, int? quarterTurns}) => PageEntry(
     id: id ?? this.id,
@@ -118,7 +121,8 @@ class PageEditorModel extends ChangeNotifier {
   ];
 
   /// Name the selection would get as its own score:
-  /// "Minuet in G Major (pages 2–3)".
+  /// "Minuet in G Major (pages 2–3)". Saved as the new score's title (user
+  /// data, renamable), so it stays in English.
   String get extractName {
     final pos = selectedPositions;
     if (pos.isEmpty) return scoreTitle;
@@ -156,10 +160,8 @@ class PageEditorModel extends ChangeNotifier {
 
   /// Toast text after extracting the selection to a new score; clears the
   /// selection.
-  String extractSelected() {
-    final n = selectedCount;
-    final message =
-        "Extracted $n ${n == 1 ? 'page' : 'pages'} to '$extractName'";
+  String extractSelected(AppLocalizations l10n) {
+    final message = l10n.pagesExtracted(selectedCount, extractName);
     _selected.clear();
     notifyListeners();
     return message;

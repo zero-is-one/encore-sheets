@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../backup/widgets/backup_list_row.dart';
@@ -26,36 +27,32 @@ class _TrashCardState extends State<TrashCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.6));
     return ListenableBuilder(
       listenable: _trash,
       builder: (context, _) => ReaderDialog(
-        eyebrow: 'LIBRARY',
-        title: 'Trash',
+        eyebrow: l10n.trashEyebrow,
+        title: l10n.trashTitle,
         width: 480,
         onClose: widget.onClose,
         children: [
           const SizedBox(height: 12),
           Text(
-            'When you delete a score it comes here instead of being erased. '
-            "It stays for ${Trash.keepDays} days, then it's deleted for "
-            'good. Recover puts it back with its markings, bookmarks and '
-            'setlist places.',
+            l10n.trashIntro(Trash.keepDays),
             style: muted.copyWith(height: 1.45),
           ),
           const SizedBox(height: 16),
           if (_confirmEmpty)
             InlineConfirm(
-              message:
-                  'Delete ${_trash.items.length} scores for good? This '
-                  "can't be undone.",
-              confirmLabel: 'Empty Trash',
+              message: l10n.trashEmptyConfirm(_trash.items.length),
+              confirmLabel: l10n.trashEmpty,
               destructive: true,
               onCancel: () => setState(() => _confirmEmpty = false),
               onConfirm: () {
                 _trash.empty();
                 setState(() => _confirmEmpty = false);
-                widget.onToast?.call('Trash emptied');
+                widget.onToast?.call(l10n.trashEmptied);
               },
             ),
           Container(
@@ -72,31 +69,33 @@ class _TrashCardState extends State<TrashCard> {
                   BackupListRow(
                     icon: TablerIcons.file_music,
                     title: t.score.title,
-                    subtitle:
-                        '${t.score.composer} · ${_when(t.daysAgo)} · '
-                        '${Trash.keepDays - t.daysAgo} days left',
-                    action: 'Recover',
+                    subtitle: l10n.trashItemSubtitle(
+                      t.score.composer,
+                      _when(l10n, t.daysAgo),
+                      Trash.keepDays - t.daysAgo,
+                    ),
+                    action: l10n.trashRecover,
                     onAction: () {
                       _trash.recover(t.score);
-                      widget.onToast?.call('Recovered ${t.score.title}');
+                      widget.onToast?.call(l10n.trashRecovered(t.score.title));
                     },
                   ),
                 ],
                 if (_trash.items.isEmpty)
                   SizedBox(
                     height: 64,
-                    child: Center(child: Text('Trash is empty', style: muted)),
+                    child: Center(child: Text(l10n.trashIsEmpty, style: muted)),
                   ),
               ],
             ),
           ),
           if (_trash.items.isNotEmpty && !_confirmEmpty)
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton(
                 onPressed: () => setState(() => _confirmEmpty = true),
                 child: Text(
-                  'Empty Trash',
+                  l10n.trashEmpty,
                   style: EncoreText.sans(size: 13, color: EncoreColors.rose),
                 ),
               ),
@@ -106,9 +105,9 @@ class _TrashCardState extends State<TrashCard> {
     );
   }
 
-  static String _when(int days) => switch (days) {
-    0 => 'deleted today',
-    1 => 'deleted yesterday',
-    _ => 'deleted $days days ago',
+  static String _when(AppLocalizations l10n, int days) => switch (days) {
+    0 => l10n.trashDeletedToday,
+    1 => l10n.trashDeletedYesterday,
+    _ => l10n.trashDeletedDaysAgo(days),
   };
 }

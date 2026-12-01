@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -30,6 +31,7 @@ class ScoreRowMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return FrostedPanel(
       width: width,
       child: Column(
@@ -48,12 +50,14 @@ class ScoreRowMenu extends StatelessWidget {
           _Item(
             icon: favorite ? TablerIcons.heart_off : TablerIcons.heart,
             color: EncoreColors.rose,
-            label: favorite ? 'Remove from favorites' : 'Add to favorites',
+            label: favorite
+                ? l10n.browseRemoveFromFavorites
+                : l10n.browseAddToFavorites,
             onTap: onFavorite,
           ),
           _Item(
             icon: TablerIcons.playlist_add,
-            label: 'Add to setlist',
+            label: l10n.setlistAddTo,
             onTap: onAddTo,
           ),
         ],

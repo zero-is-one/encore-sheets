@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -28,13 +30,15 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final width = NumberFormat('0.0', l10n.localeName);
     final pens = AnnotationSession.presets;
     final layers = AnnotationSession.layers;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'SAVED PENS',
+          title: l10n.settingsGroupSavedPens,
           rows: [
             for (final (i, p) in pens.indexed)
               SizedBox(
@@ -57,7 +61,7 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
                         child: Text(p.name, style: EncoreText.sans(size: 14)),
                       ),
                       Text(
-                        '${p.width.toStringAsFixed(1)} pt',
+                        l10n.settingsPenWidth(width.format(p.width)),
                         style: EncoreText.sans(
                           size: 12,
                           color: EncoreColors.white(0.45),
@@ -78,7 +82,7 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
           ],
         ),
         SettingsGroup(
-          title: 'LAYERS',
+          title: l10n.settingsGroupLayers,
           rows: [
             for (final (i, l) in layers.indexed)
               SettingsRow(
@@ -86,7 +90,9 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
                     ? TablerIcons.circle_check
                     : TablerIcons.stack_2,
                 label: l.name,
-                value: AnnotationSession.activeLayer == i ? 'New ink' : null,
+                value: AnnotationSession.activeLayer == i
+                    ? l10n.settingsLayerNewInk
+                    : null,
                 onTap: () => _change(() => AnnotationSession.activeLayer = i),
               ),
           ],
@@ -94,7 +100,7 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
         const SizedBox(height: 12),
         SoftButton(
           icon: TablerIcons.refresh,
-          label: 'Restore the starting pens',
+          label: l10n.settingsRestorePens,
           height: 40,
           radius: 12,
           onTap: () => _change(
@@ -103,11 +109,7 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
               ..addAll(startingPresets()),
           ),
         ),
-        const SettingsNote(
-          'Add or edit pens from the markup bar: tap + beside the pens, or '
-          'hold a pen to edit it. Layers are shown and hidden from the '
-          'Layers button there.',
-        ),
+        SettingsNote(l10n.settingsAnnotationToolsNote),
       ],
     );
   }

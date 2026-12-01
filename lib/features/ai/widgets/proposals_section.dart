@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -25,7 +26,7 @@ class ProposalsSection extends StatelessWidget {
     final pending = AiStore.shared.pending;
     if (pending.isEmpty) return const SizedBox.shrink();
     return SettingsBlock(
-      title: 'WAITING FOR YOUR APPROVAL',
+      title: context.l10n.aiProposalsTitle,
       child: Column(
         children: [
           for (final p in pending.reversed) ...[
@@ -45,6 +46,7 @@ class _ProposalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55));
     final scores = [for (final id in p.scoreIds) ?Library.shared.tryById(id)];
     final minutes = scores.fold(0, (sum, s) => sum + s.minutes);
@@ -76,8 +78,11 @@ class _ProposalCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'From ${p.assistant} · ${scores.length} '
-            '${scores.length == 1 ? 'piece' : 'pieces'} · about $minutes min',
+            l10n.aiProposalSummary(
+              p.assistant,
+              l10n.aiPieceCount(scores.length),
+              minutes,
+            ),
             style: muted,
           ),
           if (p.note.isNotEmpty) ...[
@@ -89,31 +94,36 @@ class _ProposalCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                '${i + 1}. ${s.title}'
-                '${s.composer.isEmpty ? '' : ' — ${s.composer}'}',
+                s.composer.isEmpty
+                    ? l10n.aiProposalItem(i + 1, s.title)
+                    : l10n.aiProposalItemWithComposer(
+                        i + 1,
+                        s.title,
+                        s.composer,
+                      ),
                 style: EncoreText.sans(size: 13),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
           if (scores.length > 8)
-            Text('and ${scores.length - 8} more', style: muted),
+            Text(l10n.aiProposalMore(scores.length - 8), style: muted),
           const SizedBox(height: 12),
           Row(
             children: [
               AmberButton(
-                label: 'Approve',
+                label: l10n.aiApprove,
                 icon: TablerIcons.check,
                 height: 38,
                 radius: 10,
                 fontSize: 13,
                 onTap: () {
                   final made = AiStore.shared.approve(p);
-                  showAppToast(context, 'Setlist “${made.name}” created');
+                  showAppToast(context, l10n.aiSetlistCreated(made.name));
                 },
               ),
               const SizedBox(width: 10),
               SoftButton(
-                label: 'Discard',
+                label: l10n.aiDiscard,
                 icon: TablerIcons.x,
                 height: 38,
                 radius: 10,

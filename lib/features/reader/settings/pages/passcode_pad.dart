@@ -27,6 +27,10 @@ class PasscodePad extends StatefulWidget {
 }
 
 class _PasscodePadState extends State<PasscodePad> {
+  static const _keys = [
+    '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '<', //
+  ];
+
   String _code = '';
 
   void _press(String digit) {
@@ -76,15 +80,14 @@ class _PasscodePadState extends State<PasscodePad> {
           ),
           SizedBox(
             width: 228,
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 10,
-              children: [
-                for (final k in [
-                  '1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '<', //
-                ])
-                  _key(k),
-              ],
+            // A keypad keeps 1 2 3 left to right in every language.
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 10,
+                children: [for (final k in _keys) _key(k)],
+              ),
             ),
           ),
         ],

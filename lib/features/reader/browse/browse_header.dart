@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -87,7 +88,9 @@ class BrowseHeader extends StatelessWidget {
                   ),
                 ],
                 for (final c in Library.shared.filterChips) ...[
-                  _chip(c, onChip),
+                  // "All" is the library's no-filter value; the rest are
+                  // the scores' own eras and tags.
+                  _chip(c, c == 'All' ? context.l10n.commonAll : c, onChip),
                   const SizedBox(width: 8),
                 ],
               ],
@@ -115,7 +118,7 @@ class BrowseHeader extends StatelessWidget {
     ),
   );
 
-  Widget _chip(String c, ValueChanged<String> onChip) {
+  Widget _chip(String c, String label, ValueChanged<String> onChip) {
     final on = c == chip;
     return Tap(
       onTap: () => onChip(c),
@@ -126,7 +129,7 @@ class BrowseHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Center(
           child: Text(
-            c,
+            label,
             style: EncoreText.sans(
               size: 12.5,
               weight: FontWeight.w500,

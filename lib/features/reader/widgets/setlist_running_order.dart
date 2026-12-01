@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -24,6 +25,7 @@ class SetlistRunningOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final l = setlist;
     final index = setlistIndex(l, current);
     void go(int i) {
@@ -54,7 +56,7 @@ class SetlistRunningOrder extends StatelessWidget {
                 ),
               ),
               Text(
-                '${index + 1} of ${l.scoreIds.length}',
+                l10n.scoreMenuPosition(index + 1, l.scoreIds.length),
                 style: EncoreText.sans(
                   size: 11,
                   color: EncoreColors.white(0.45),
@@ -72,7 +74,7 @@ class SetlistRunningOrder extends StatelessWidget {
             Expanded(
               child: SoftButton(
                 icon: TablerIcons.player_track_prev,
-                label: 'Previous',
+                label: l10n.runningOrderPrevious,
                 height: 40,
                 radius: 12,
                 fontSize: 13,
@@ -82,7 +84,7 @@ class SetlistRunningOrder extends StatelessWidget {
             ),
             Expanded(
               child: AmberButton(
-                label: 'Next score  ⏭',
+                label: l10n.runningOrderNext,
                 height: 40,
                 radius: 12,
                 fontSize: 13,

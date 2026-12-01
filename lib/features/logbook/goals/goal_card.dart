@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -25,6 +27,7 @@ class GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final now = history.isEmpty ? 0 : history.last.amount;
     final previous = goal.term == GoalTerm.allTime || history.length < 2
         ? null
@@ -54,7 +57,7 @@ class GoalCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    goal.title,
+                    goal.title(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(size: 14, weight: FontWeight.w500),
@@ -63,9 +66,9 @@ class GoalCard extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 21, top: 2),
+              padding: const EdgeInsetsDirectional.only(start: 21, top: 2),
               child: Text(
-                goal.summary,
+                goal.summary(l10n),
                 style: EncoreText.sans(
                   size: 12,
                   color: EncoreColors.white(0.45),
@@ -83,13 +86,17 @@ class GoalCard extends StatelessWidget {
                         return GoalRing(
                           fraction: fraction,
                           size: size,
-                          child: _centre(now, fraction, size),
+                          child: _centre(l10n, now, fraction, size),
                         );
                       },
                     ),
                   ),
                   if (previous != null)
-                    Positioned(left: 0, bottom: 0, child: _previous(previous)),
+                    PositionedDirectional(
+                      start: 0,
+                      bottom: 0,
+                      child: _previous(l10n, previous),
+                    ),
                 ],
               ),
             ),
@@ -99,28 +106,33 @@ class GoalCard extends StatelessWidget {
     );
   }
 
-  Widget _centre(int now, double fraction, double size) => Column(
+  Widget _centre(
+    AppLocalizations l10n,
+    int now,
+    double fraction,
+    double size,
+  ) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(
-        '${(fraction * 100).round()}%',
+        NumberFormat.percentPattern(l10n.localeName).format(fraction),
         style: EncoreText.serif(size: size / 5),
       ),
       Text(
-        formatAmount(now, goal.measure),
+        formatAmount(l10n, now, goal.measure),
         style: EncoreText.sans(size: size / 11, color: EncoreColors.white(0.5)),
       ),
     ],
   );
 
-  Widget _previous(int amount) => Column(
+  Widget _previous(AppLocalizations l10n, int amount) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
       GoalRing(fraction: goalFraction(goal, amount), size: 30, stroke: 3),
       const SizedBox(height: 4),
       Text(
-        goal.term.previous,
+        goal.term.previous(l10n),
         style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.45)),
       ),
     ],

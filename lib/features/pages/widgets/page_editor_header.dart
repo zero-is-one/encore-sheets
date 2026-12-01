@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -27,6 +28,7 @@ class PageEditorHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -49,6 +51,7 @@ class PageEditorHeader extends StatelessWidget {
                       TablerIcons.arrow_left,
                       size: 16,
                       color: EncoreColors.white(0.7),
+                      directional: true,
                     ),
                   ),
                 ),
@@ -60,12 +63,12 @@ class PageEditorHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Rearrange pages',
+                      l10n.pagesEditorTitle,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.serif(size: compact ? 18 : 22),
                     ),
                     Text(
-                      '$scoreTitle · $pageCount pages',
+                      l10n.pagesEditorSubtitle(scoreTitle, pageCount),
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
                         size: 12,
@@ -78,7 +81,7 @@ class PageEditorHeader extends StatelessWidget {
               const SizedBox(width: 8),
               SoftButton(
                 icon: TablerIcons.file_plus,
-                label: compact ? null : 'Insert pages',
+                label: compact ? null : l10n.pagesInsertPages,
                 active: insertOpen,
                 onTap: onInsert,
                 height: 44,
@@ -86,7 +89,12 @@ class PageEditorHeader extends StatelessWidget {
                 horizontal: compact ? 14 : 16,
               ),
               const SizedBox(width: 8),
-              AmberButton(label: 'Done', onTap: onDone, height: 44, radius: 14),
+              AmberButton(
+                label: l10n.commonDone,
+                onTap: onDone,
+                height: 44,
+                radius: 14,
+              ),
             ],
           );
         },

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
@@ -9,6 +10,7 @@ import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/sync/library_merge.dart';
 import 'package:encore_sheets/features/sync/sync_run.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A sync folder in memory (JSON round-tripped, like a real one).
@@ -121,7 +123,10 @@ void main() {
 
     // Nothing changed: nothing more to do.
     final again = await a.sync(folder);
-    expect(again.summary, 'Already up to date');
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(again.summary(en), 'Already up to date');
+    expect(got.summary(en), 'Synced · 3 items updated here');
+    expect(first.summary(en), 'Synced · 3 sent');
     expect(folder.pdfWrites, 2);
   });
 

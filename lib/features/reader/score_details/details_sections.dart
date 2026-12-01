@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -17,19 +18,19 @@ class DetailsSetlists extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Library.shared,
-      builder: (context, _) => _rows(),
+      builder: (context, _) => _rows(context.l10n),
     );
   }
 
-  Widget _rows() {
+  Widget _rows(AppLocalizations l10n) {
     final library = Library.shared;
     return Column(
       children: [
         if (library.setlists.isEmpty)
-          const DetailsEmpty(
+          DetailsEmpty(
             icon: TablerIcons.playlist,
-            title: 'No setlists yet',
-            body: 'Make one from the Setlists button in the toolbar.',
+            title: l10n.detailsNoSetlists,
+            body: l10n.detailsNoSetlistsBody,
           ),
         for (final l in library.setlists)
           _CheckRow(
@@ -39,9 +40,12 @@ class DetailsSetlists extends StatelessWidget {
             icon: TablerIcons.playlist,
             title: l.name,
             subtitle: l.scoreIds.contains(score.id)
-                ? '${l.scoreIds.indexOf(score.id) + 1} of '
-                      '${l.scoreIds.length} · ${l.meta}'
-                : '${l.scoreIds.length} scores · ${l.meta}',
+                ? l10n.detailsSetlistPosition(
+                    l.scoreIds.indexOf(score.id) + 1,
+                    l.scoreIds.length,
+                    l.meta,
+                  )
+                : l10n.detailsSetlistSummary(l.scoreIds.length, l.meta),
             checked: l.scoreIds.contains(score.id),
           ),
       ],

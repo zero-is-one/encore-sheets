@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -41,22 +42,23 @@ class _ProgramHeaderState extends State<ProgramHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final m = widget.model;
     final label = EditorField(
       controller: _label,
-      hint: 'Label, e.g. Sunday recital',
+      hint: l10n.setlistLabelHint,
       icon: TablerIcons.tag,
       onChanged: (v) => m.label = v,
     );
     final folder = EditorField(
       controller: _folder,
-      hint: 'Folder',
+      hint: l10n.setlistFolderHint,
       icon: TablerIcons.folder,
       onChanged: (v) => m.folder = v,
     );
     final notes = EditorField(
       controller: _notes,
-      hint: 'Program notes, e.g. Encore: Für Elise if time',
+      hint: l10n.setlistNotesHint,
       icon: TablerIcons.notes,
       maxLines: 3,
       onChanged: (v) => m.notes = v,
@@ -115,22 +117,26 @@ class PlayOrderPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         spacing: 6,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, right: 4),
-            child: Text('PLAY ORDER', style: EncoreText.label()),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              l10n.setlistPlayOrderHeading,
+              style: EncoreText.label(),
+            ),
           ),
-          for (final o in PlayOrder.values) _chip(o),
+          for (final o in PlayOrder.values) _chip(l10n, o),
         ],
       ),
     );
   }
 
-  Widget _chip(PlayOrder o) {
+  Widget _chip(AppLocalizations l10n, PlayOrder o) {
     final on = o == selected;
     final fg = on ? EncoreColors.ink : EncoreColors.white(0.75);
     return SizedBox(
@@ -147,7 +153,7 @@ class PlayOrderPicker extends StatelessWidget {
             children: [
               AppIcon(_orderIcons[o]!, size: 12, color: fg),
               Text(
-                o.label,
+                o.label(l10n),
                 style: EncoreText.sans(
                   size: 12,
                   weight: on ? FontWeight.w600 : FontWeight.w400,

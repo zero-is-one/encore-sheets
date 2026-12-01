@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
+
 /// Draws page [pageNumber] (1-based) of the stand-in photo source. Tests
 /// inject one so they can skip PDF rendering.
 typedef ScanPageBuilder = Widget Function(BuildContext context, int pageNumber);
@@ -142,12 +144,14 @@ class ScanSession extends ChangeNotifier {
   }
 
   /// Toast text for "Save PDF": "Saved 'Scan 30 Nov' · 3 pages".
-  String get savedMessage {
+  String savedMessage(AppLocalizations l10n) {
     final title = name.trim().isEmpty ? defaultScanName(DateTime.now()) : name;
-    return "Saved '${title.trim()}' · $count ${count == 1 ? 'page' : 'pages'}";
+    return l10n.scanSaved(title.trim(), count);
   }
 }
 
+/// English on purpose: the default name is saved as the new score's title
+/// (user data the user can rename).
 const _months = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',

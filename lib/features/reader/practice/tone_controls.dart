@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -15,6 +17,7 @@ class ToneControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = tools;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -29,7 +32,7 @@ class ToneControls extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${t.toneHz.toStringAsFixed(1)} Hz',
+          l10n.tunerHz(NumberFormat('0.0', l10n.localeName).format(t.toneHz)),
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
         ),
         const SizedBox(height: 12),
@@ -46,7 +49,7 @@ class ToneControls extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Octave ${t.toneOctave}',
+                l10n.tunerOctave(t.toneOctave),
                 style: EncoreText.sans(
                   size: 12.5,
                   color: EncoreColors.white(0.7),
@@ -58,7 +61,7 @@ class ToneControls extends StatelessWidget {
               (TablerIcons.plus, 1),
             ])
               Padding(
-                padding: const EdgeInsets.only(left: 6),
+                padding: const EdgeInsetsDirectional.only(start: 6),
                 child: RoundIconButton(
                   icon: icon,
                   size: 32,
@@ -73,7 +76,7 @@ class ToneControls extends StatelessWidget {
           icon: t.tonePlaying
               ? TablerIcons.player_stop
               : TablerIcons.player_play,
-          label: t.tonePlaying ? 'Stop tone' : 'Play tone',
+          label: t.tonePlaying ? l10n.tunerStopTone : l10n.tunerPlayTone,
           height: 44,
           radius: 12,
           fontSize: 13.5,

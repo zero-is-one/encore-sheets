@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../logbook_models.dart';
@@ -18,6 +19,7 @@ class AnalyticsStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final total = values.fold(0, (a, b) => a + b);
     final active = values.where((v) => v > 0).length;
     final average = active == 0 ? 0 : (total / active).round();
@@ -26,13 +28,16 @@ class AnalyticsStats extends StatelessWidget {
       spacing: 12,
       children: [
         _Stat(
-          label: time ? 'Total time' : 'Total views',
-          value: formatAmount(total, measure),
+          label: time ? l10n.logbookTotalTime : l10n.logbookTotalViews,
+          value: formatAmount(l10n, total, measure),
         ),
-        _Stat(label: 'Days played', value: '$active of ${values.length}'),
         _Stat(
-          label: time ? 'Average per day' : 'Views per day',
-          value: formatAmount(average, measure),
+          label: l10n.logbookDaysPlayed,
+          value: l10n.logbookDaysPlayedValue(active, values.length),
+        ),
+        _Stat(
+          label: time ? l10n.logbookAveragePerDay : l10n.logbookViewsPerDay,
+          value: formatAmount(l10n, average, measure),
         ),
       ],
     );

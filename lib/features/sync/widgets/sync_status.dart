@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -22,8 +23,9 @@ class SyncStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
       decoration: BoxDecoration(
         color: EncoreColors.white(0.05),
         borderRadius: BorderRadius.circular(14),
@@ -51,11 +53,11 @@ class SyncStatus extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  syncing ? 'Syncing…' : status,
+                  syncing ? l10n.syncSyncing : status,
                   style: EncoreText.sans(size: 14, weight: FontWeight.w500),
                 ),
                 Text(
-                  'Using $method',
+                  l10n.syncUsingMethod(method),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
@@ -70,7 +72,7 @@ class SyncStatus extends StatelessWidget {
           Opacity(
             opacity: syncing ? 0.4 : 1,
             child: SoftButton(
-              label: 'Sync now',
+              label: l10n.syncNow,
               icon: TablerIcons.refresh,
               height: 36,
               radius: 10,

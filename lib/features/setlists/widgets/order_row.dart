@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -80,7 +81,9 @@ class OrderRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            Expanded(child: score == null ? _placeholderText() : _text()),
+            Expanded(
+              child: score == null ? _placeholderText(context.l10n) : _text(),
+            ),
             if (score != null)
               Text(
                 formatDuration(scoreSeconds(score)),
@@ -91,7 +94,7 @@ class OrderRow extends StatelessWidget {
               ),
             const SizedBox(width: 4),
             Tooltip(
-              message: 'Remove',
+              message: context.l10n.commonRemove,
               child: RoundIconButton(
                 key: ValueKey('remove-${entry.key}'),
                 size: 40,
@@ -137,7 +140,7 @@ class OrderRow extends StatelessWidget {
     );
   }
 
-  Widget _placeholderText() => Column(
+  Widget _placeholderText(AppLocalizations l10n) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
@@ -149,7 +152,7 @@ class OrderRow extends StatelessWidget {
           style: EncoreText.sans(size: 14, weight: FontWeight.w500),
         ),
       Text(
-        'Placeholder · tap to choose',
+        l10n.setlistPlaceholderRow,
         style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5)),
       ),
     ],

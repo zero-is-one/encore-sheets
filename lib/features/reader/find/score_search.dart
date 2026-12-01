@@ -1,17 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../annotation/ink/ink_model.dart';
 import '../marks/score_marks.dart';
 
 /// Where a match was found.
 enum FindSource {
-  text('Text'),
-  annotation('Annotation'),
-  bookmark('Bookmark');
+  text,
+  annotation,
+  bookmark;
 
-  const FindSource(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    text => l10n.findSourceText,
+    annotation => l10n.findSourceAnnotation,
+    bookmark => l10n.findSourceBookmark,
+  };
 }
 
 /// One match: its 0-based [page], [source], the words around it, and

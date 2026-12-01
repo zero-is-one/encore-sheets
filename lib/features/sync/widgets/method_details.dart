@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -22,40 +23,41 @@ class WebDavDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = settings;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
         SyncField(
-          label: 'Server',
+          label: l10n.syncFieldServer,
           hint: 'https://cloud.example.com/dav',
           keyboard: TextInputType.url,
           value: s.server,
           onChanged: (v) => s.update(() => s.server = v),
         ),
         SyncField(
-          label: 'Folder',
+          label: l10n.syncFieldFolder,
           hint: '/Encore Sheets',
           value: s.folder,
           onChanged: (v) => s.update(() => s.folder = v),
         ),
         SyncField(
-          label: 'User',
-          hint: 'Optional',
+          label: l10n.syncFieldUser,
+          hint: l10n.syncOptional,
           value: s.user,
           onChanged: (v) => s.update(() => s.user = v),
         ),
         SyncField(
-          label: 'Password',
-          hint: 'Optional (an app password is best)',
+          label: l10n.syncFieldPassword,
+          hint: l10n.syncPasswordHint,
           value: s.password,
           obscure: true,
           onChanged: (v) => s.update(() => s.password = v),
         ),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: SoftButton(
-            label: 'Test connection',
+            label: l10n.syncTestConnection,
             icon: TablerIcons.server,
             height: 36,
             radius: 10,
@@ -75,10 +77,7 @@ class ICloudDetails extends StatelessWidget {
   const ICloudDetails({super.key});
 
   @override
-  Widget build(BuildContext context) => const SyncNote(
-    'Syncing through iCloud Drive isn\'t available yet. Use Nearby device '
-    'or a WebDAV folder (Nextcloud, a NAS…) to keep devices in step.',
-  );
+  Widget build(BuildContext context) => SyncNote(context.l10n.syncICloudNote);
 }
 
 /// A short note with an info icon.

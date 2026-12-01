@@ -12,6 +12,7 @@ import '../../core/storage/backup.dart';
 import '../reader/settings/settings_rows.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'backup_actions.dart';
+import 'snapshot_labels.dart';
 import 'widgets/backup_list_row.dart';
 import 'widgets/create_backup_panel.dart';
 import 'widgets/inline_confirm.dart';
@@ -36,7 +37,7 @@ class _BackupCardState extends State<BackupCard> {
   int? _confirmSnapshot;
   bool _confirmRestore = false;
   List<Snapshot> _snapshots = const [];
-  late final (String, String) _sizes = _measure();
+  late final (int, int) _sizes = _measure();
 
   @override
   void initState() {
@@ -50,9 +51,9 @@ class _BackupCardState extends State<BackupCard> {
   }
 
   /// Sizes of a full and a metadata-only backup, from the files.
-  static (String, String) _measure() {
+  static (int, int) _measure() {
     final root = AppStorage.root;
-    if (root == null || !root.existsSync()) return ('0 B', '0 B');
+    if (root == null || !root.existsSync()) return (0, 0);
     var all = 0, meta = 0;
     for (final e in root.listSync(recursive: true)) {
       if (e is! File) continue;
@@ -60,18 +61,22 @@ class _BackupCardState extends State<BackupCard> {
       all += n;
       if (!e.path.toLowerCase().endsWith('.pdf')) meta += n;
     }
-    return (formatBytes(all), formatBytes(meta));
+    return (all, meta);
   }
 
+  String _size(int bytes) => formatBytes(bytes, context.l10n.localeName);
+
   String get _lastBackup {
+    final l10n = context.l10n;
     final l = Backups.last;
-    if (l == null) return 'Never';
-    return '${relativeTime(context.l10n, l.at)} · ${formatBytes(l.bytes)}';
+    if (l == null) return l10n.timeNever;
+    return l10n.backupLastValue(relativeTime(l10n, l.at), _size(l.bytes));
   }
 
   void _toast(String message) => widget.onToast?.call(message);
 
   Future<void> _create() async {
+    final l10n = context.l10n;
     setState(() => _progress = 0);
     try {
       final zip = await Backups.create(
@@ -79,15 +84,20 @@ class _BackupCardState extends State<BackupCard> {
         onProgress: (p) => mounted ? setState(() => _progress = p) : null,
       );
       final saved = await saveBackup(zip);
-      if (saved) _toast('Backup created · ${formatBytes(zip.length)}');
+      if (saved) {
+        _toast(
+          l10n.backupCreated(formatBytes(zip.length, l10n.localeName)),
+        );
+      }
     } on Object catch (e) {
-      _toast('Backup failed: $e');
+      _toast(l10n.backupFailed('$e'));
     } finally {
       if (mounted) setState(() => _progress = null);
     }
   }
 
   Future<void> _restore(Future<List<int>?> Function() read) async {
+    final l10n = context.l10n;
     try {
       final bytes = await read();
       if (bytes == null) return;
@@ -96,18 +106,19 @@ class _BackupCardState extends State<BackupCard> {
         settings: _includeSettings,
       );
       if (!mounted) return;
-      _toast('Library restored');
+      _toast(l10n.backupRestored);
       await reloadAfterRestore(context);
     } on Object catch (e) {
-      _toast('Restore failed: $e');
+      _toast(l10n.backupRestoreFailed('$e'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ReaderDialog(
-      eyebrow: 'LIBRARY',
-      title: 'Backup',
+      eyebrow: l10n.backupLibraryEyebrow,
+      title: l10n.backupTitle,
       width: 500,
       onClose: widget.onClose,
       children: [
@@ -118,17 +129,15 @@ class _BackupCardState extends State<BackupCard> {
           onKind: (k) => setState(() => _kind = k),
           progress: _progress,
           onCreate: _create,
-          sizes: _sizes,
+          sizes: (_size(_sizes.$1), _size(_sizes.$2)),
         ),
         SettingsGroup(
-          title: 'RESTORE',
+          title: l10n.backupRestoreHeader,
           rows: [
             if (_confirmRestore)
               InlineConfirm(
-                message:
-                    'Replace this library with a backup? A snapshot of it '
-                    'is kept first.',
-                confirmLabel: 'Choose file',
+                message: l10n.backupRestoreConfirm,
+                confirmLabel: l10n.backupChooseFile,
                 onCancel: () => setState(() => _confirmRestore = false),
                 onConfirm: () {
                   setState(() => _confirmRestore = false);
@@ -138,13 +147,13 @@ class _BackupCardState extends State<BackupCard> {
             else
               SettingsRow(
                 icon: TablerIcons.upload,
-                label: 'Restore from file…',
+                label: l10n.backupRestoreFromFile,
                 opens: true,
                 onTap: () => setState(() => _confirmRestore = true),
               ),
             SettingsRow(
               icon: TablerIcons.settings,
-              label: 'Include app settings',
+              label: l10n.backupIncludeSettings,
               toggle: _includeSettings,
               onToggle: () =>
                   setState(() => _includeSettings = !_includeSettings),
@@ -152,20 +161,20 @@ class _BackupCardState extends State<BackupCard> {
           ],
         ),
         SettingsGroup(
-          title: 'LOCAL SNAPSHOTS',
+          title: l10n.backupSnapshotsHeader,
           rows: [
             if (_snapshots.isEmpty)
-              const SettingsRow(
+              SettingsRow(
                 icon: TablerIcons.history,
-                label: 'None yet: one is taken each day',
+                label: l10n.backupNoSnapshots,
               ),
             for (final (i, s) in _snapshots.indexed)
               if (_confirmSnapshot == i)
                 InlineConfirm(
-                  message:
-                      'Restore the library to ${_when(s.taken)}? PDFs '
-                      'you have now are kept.',
-                  confirmLabel: 'Restore',
+                  message: l10n.backupRestoreSnapshotConfirm(
+                    snapshotTime(l10n, s.taken),
+                  ),
+                  confirmLabel: l10n.backupRestore,
                   onCancel: () => setState(() => _confirmSnapshot = null),
                   onConfirm: () {
                     setState(() => _confirmSnapshot = null);
@@ -175,30 +184,17 @@ class _BackupCardState extends State<BackupCard> {
               else
                 BackupListRow(
                   icon: TablerIcons.history,
-                  title: _when(s.taken),
-                  subtitle: '${s.reason} · ${s.scores} scores',
-                  action: 'Restore',
+                  title: snapshotTime(l10n, s.taken),
+                  subtitle: l10n.backupSnapshotSubtitle(
+                    snapshotReason(l10n, s.reason),
+                    l10n.commonScoreCount(s.scores),
+                  ),
+                  action: l10n.backupRestore,
                   onAction: () => setState(() => _confirmSnapshot = i),
                 ),
           ],
         ),
       ],
     );
-  }
-
-  static String _when(DateTime t) {
-    final hm =
-        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-    final now = DateTime.now();
-    final days = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).difference(DateTime(t.year, t.month, t.day)).inDays;
-    return switch (days) {
-      0 => 'Today, $hm',
-      1 => 'Yesterday, $hm',
-      _ => '${t.day}/${t.month}/${t.year}, $hm',
-    };
   }
 }

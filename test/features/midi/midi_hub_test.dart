@@ -1,9 +1,13 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fake_midi_backend.dart';
+
+final _en = lookupAppLocalizations(const Locale('en'));
 
 void main() {
   late FakeMidiBackend fake;
@@ -46,7 +50,7 @@ void main() {
       ..press([0xB0, 64, 0])
       ..press([0xB0, 64, 127]);
     final m = await learned;
-    expect(m?.triggerLabel, 'CC 64 · ch 1');
+    expect(m?.triggerLabel(_en), 'CC 64 · ch 1');
     expect(hub.learning, isFalse);
   });
 
@@ -124,7 +128,8 @@ void main() {
     fake.bluetoothOn = false;
     await hub.scan();
     expect(hub.scanning, isFalse);
-    expect(hub.error, contains('Bluetooth'));
+    expect(hub.error?.problem, MidiProblem.bluetoothOff);
+    expect(hub.error?.message(_en), contains('Bluetooth'));
     fake.bluetoothOn = true;
     await hub.scan();
     expect(hub.scanning, isTrue);

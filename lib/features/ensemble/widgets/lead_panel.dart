@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -31,6 +32,7 @@ class LeadPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     if (!live) {
       return Padding(
         padding: const EdgeInsets.only(top: 16),
@@ -38,12 +40,12 @@ class LeadPanel extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Lead a session and other devices turn pages with you.',
+              l10n.ensembleLeadIntro,
               style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
             ),
             const SizedBox(height: 12),
             AmberButton(
-              label: 'Start session',
+              label: l10n.ensembleStartSession,
               icon: TablerIcons.broadcast,
               height: 44,
               radius: 12,
@@ -75,7 +77,7 @@ class LeadPanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'SESSION CODE',
+                    l10n.ensembleSessionCodeHeading,
                     style: EncoreText.label(color: EncoreColors.white(0.45)),
                   ),
                   const SizedBox(height: 6),
@@ -90,7 +92,7 @@ class LeadPanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Type it or scan to join',
+                    l10n.ensembleSessionCodeHint,
                     style: EncoreText.sans(
                       size: 12,
                       color: EncoreColors.white(0.5),
@@ -103,25 +105,25 @@ class LeadPanel extends StatelessWidget {
           ),
         ),
         SettingsGroup(
-          title: '${followers.length} FOLLOWING',
+          title: l10n.ensembleFollowersHeading(followers.length),
           rows: [
             if (followers.isEmpty)
-              const SettingsRow(
+              SettingsRow(
                 icon: TablerIcons.wifi,
-                label: 'Waiting: join from a device on this Wi-Fi',
+                label: l10n.ensembleWaitingForFollowers,
               ),
             for (final name in followers)
               SettingsRow(
                 icon: TablerIcons.device_tablet,
                 label: name,
-                value: page == null ? null : 'Page $page',
+                value: page == null ? null : l10n.ensembleFollowerPage(page!),
               ),
           ],
         ),
         const SizedBox(height: 14),
         Center(
           child: SoftButton(
-            label: 'End session',
+            label: l10n.ensembleEndSession,
             icon: TablerIcons.x,
             height: 42,
             radius: 12,

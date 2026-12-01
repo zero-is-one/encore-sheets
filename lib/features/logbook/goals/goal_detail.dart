@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -40,6 +42,7 @@ class _GoalDetailState extends State<GoalDetail> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final goal = widget.goal;
     final history = goalHistory(goal, widget.logs);
     return Stack(
@@ -48,8 +51,8 @@ class _GoalDetailState extends State<GoalDetail> {
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
           children: [
             LogbookSubHeader(
-              back: 'Goals',
-              title: goal.title,
+              back: l10n.logbookTabGoals,
+              title: goal.title(l10n),
               onBack: widget.onBack,
               trailing: [
                 SoftButton(
@@ -70,7 +73,7 @@ class _GoalDetailState extends State<GoalDetail> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
-                      'Results · tap one to share it',
+                      l10n.logbookGoalResults,
                       style: EncoreText.sans(
                         size: 12,
                         color: EncoreColors.white(0.45),
@@ -78,7 +81,7 @@ class _GoalDetailState extends State<GoalDetail> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _timeline(history),
+                  _timeline(l10n, history),
                 ],
               ),
             ),
@@ -98,51 +101,62 @@ class _GoalDetailState extends State<GoalDetail> {
     );
   }
 
-  Widget _timeline(List<GoalResult> history) {
+  Widget _timeline(AppLocalizations l10n, List<GoalResult> history) {
     final goal = widget.goal;
     final small = goal.term == GoalTerm.day;
+    // A time axis: newest on the right in every language.
     return SizedBox(
       height: small ? 74 : 92,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        reverse: true,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        itemCount: history.length,
-        separatorBuilder: (_, _) => SizedBox(width: small ? 4 : 10),
-        itemBuilder: (context, i) {
-          final r = history[history.length - 1 - i];
-          final f = goalFraction(goal, r.amount);
-          final label = switch (goal.term) {
-            GoalTerm.day => '${r.start.day}',
-            GoalTerm.week => formatShortDay(r.start),
-            GoalTerm.month => formatMonth(r.start).substring(0, 3),
-            GoalTerm.allTime => 'So far',
-          };
-          return SizedBox(
-            width: small ? 34 : 60,
-            child: Tap(
-              onTap: () => setState(() => _sharing = r),
-              radius: 10,
-              color: i == 0 ? EncoreColors.white(0.06) : Colors.transparent,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  GoalRing(fraction: f, size: small ? 24 : 40),
-                  const SizedBox(height: 6),
-                  Text(
-                    label,
-                    maxLines: 1,
-                    style: EncoreText.sans(
-                      size: 10.5,
-                      color: EncoreColors.white(i == 0 ? 0.85 : 0.45),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: _timelineList(l10n, goal, history, small: small),
       ),
     );
   }
+
+  Widget _timelineList(
+    AppLocalizations l10n,
+    Goal goal,
+    List<GoalResult> history, {
+    required bool small,
+  }) => ListView.separated(
+    scrollDirection: Axis.horizontal,
+    reverse: true,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    itemCount: history.length,
+    separatorBuilder: (_, _) => SizedBox(width: small ? 4 : 10),
+    itemBuilder: (context, i) {
+      final r = history[history.length - 1 - i];
+      final f = goalFraction(goal, r.amount);
+      final label = switch (goal.term) {
+        GoalTerm.day => DateFormat.d(l10n.localeName).format(r.start),
+        GoalTerm.week => formatShortDay(l10n, r.start),
+        GoalTerm.month => formatShortMonth(l10n, r.start),
+        GoalTerm.allTime => l10n.logbookSoFar,
+      };
+      return SizedBox(
+        width: small ? 34 : 60,
+        child: Tap(
+          onTap: () => setState(() => _sharing = r),
+          radius: 10,
+          color: i == 0 ? EncoreColors.white(0.06) : Colors.transparent,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              GoalRing(fraction: f, size: small ? 24 : 40),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                maxLines: 1,
+                style: EncoreText.sans(
+                  size: 10.5,
+                  color: EncoreColors.white(i == 0 ? 0.85 : 0.45),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

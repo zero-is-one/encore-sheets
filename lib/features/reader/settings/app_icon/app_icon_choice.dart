@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dynamic_icon_plus/flutter_dynamic_icon_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 
 /// The home-screen icons Settings › More › App icon offers. [platformName]
@@ -11,21 +12,21 @@ import '../../../../core/theme/encore_colors.dart';
 /// alternate icon set (ios/Runner/Assets.xcassets); the default is `null`
 /// on iOS and the `.DEFAULT` alias on Android.
 enum AppIconChoice {
-  standard('Default', null, EncoreColors.ink, EncoreColors.amber),
-  light('Light', 'IconLight', EncoreColors.paperWhite, EncoreColors.ink),
-  amber('Amber', 'IconAmber', EncoreColors.amber, Colors.white);
+  standard(null, EncoreColors.ink, EncoreColors.amber),
+  light('IconLight', EncoreColors.paperWhite, EncoreColors.ink),
+  amber('IconAmber', EncoreColors.amber, Colors.white);
 
-  const AppIconChoice(
-    this.label,
-    this.platformName,
-    this.background,
-    this.mark,
-  );
+  const AppIconChoice(this.platformName, this.background, this.mark);
 
-  final String label;
   final String? platformName;
   final Color background;
   final Color mark;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    standard => l10n.settingsAppIconDefault,
+    light => l10n.settingsAppIconLight,
+    amber => l10n.settingsAppIconAmber,
+  };
 
   /// The choice the platform reports: an iOS icon name, or an Android
   /// alias's class name (`com.….IconLight`). Anything else is the default.

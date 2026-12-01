@@ -4,19 +4,24 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart' show starterScoresCredit;
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 
-/// Device and library details for support.
+/// The app's name, never translated.
+const _appName = 'Encore Sheets';
+
+/// Device and library details for support. Kept in English on purpose:
+/// it is diagnostic text copied or sent to the developers.
 String deviceInformation(BuildContext context, String version) {
   final size = MediaQuery.sizeOf(context);
   final ratio = MediaQuery.devicePixelRatioOf(context);
   final lib = Library.shared;
   return [
-    'Encore Sheets $version',
+    '$_appName $version',
     'System: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
     'Device: ${Platform.localHostname}',
     'Screen: ${size.width.round()} × ${size.height.round()} pt at ${ratio}x',
@@ -27,69 +32,94 @@ String deviceInformation(BuildContext context, String version) {
   ].join('\n');
 }
 
-const _help = '''
-Turning pages: tap the right or left edge, swipe, or use a pedal or the arrow keys. Tap the middle to show the controls.
+/// The rows of the Support popup.
+enum SupportRow {
+  quickStart,
+  userGuide,
+  knowledgeBase,
+  deviceInfo,
+  feedback,
+  website,
+  privacy,
+  latestNews,
+  releaseNotes;
 
-Marking up: hold the page (or touch it with a stylus), pick a tool, and tap Done. Layers keep teacher, fingering and performance markings apart.
+  /// The row's label, also the title of the page it opens.
+  String label(AppLocalizations l10n) => switch (this) {
+    quickStart => l10n.supportQuickStart,
+    userGuide => l10n.supportUserGuide,
+    knowledgeBase => l10n.supportKnowledgeBase,
+    deviceInfo => l10n.supportDeviceInfo,
+    feedback => l10n.supportFeedback,
+    website => l10n.supportWebsite,
+    privacy => l10n.supportPrivacy,
+    latestNews => l10n.supportLatestNews,
+    releaseNotes => l10n.supportReleaseNotes,
+  };
+}
 
-Library: Scores lists everything; import PDFs, images or a scan from Import. Setlists play pieces in order, turning straight into the next one.
+/// The user guide, one paragraph per topic.
+String _help(AppLocalizations l10n) => [
+  l10n.helpTurningPages,
+  l10n.helpMarkingUp,
+  l10n.helpLibrary,
+  l10n.helpPractice,
+  l10n.helpSafety,
+].join('\n\n');
 
-Practice: the piano button holds the metronome, tuner, recorder, keyboard and a linked recording with page cues.
+String _privacy(AppLocalizations l10n) => [
+  l10n.privacyOnDevice,
+  l10n.privacyNothingSent,
+  l10n.privacyNoAccount(_appName),
+].join('\n\n');
 
-Safety: Tools › Backup saves your library to a file; a snapshot is taken every day, and deleted scores wait 30 days in Trash.''';
+/// Release notes: the version, then a bulleted list.
+String _releaseNotes(AppLocalizations l10n) => [
+  '1.0.0',
+  for (final item in [
+    l10n.releaseNotesLibrary,
+    l10n.releaseNotesInk,
+    l10n.releaseNotesPageEditor,
+    l10n.releaseNotesSetlists,
+    l10n.releaseNotesPractice,
+    l10n.releaseNotesLogbook,
+    l10n.releaseNotesBackup,
+    l10n.releaseNotesStarter(starterScoresCredit),
+  ])
+    '• $item',
+].join('\n');
 
-const _privacy = '''
-Your scores, markings, setlists, recordings and practice log stay on this device.
-
-Nothing is sent anywhere unless you do it: sharing a file, syncing with a WebDAV folder you set up, or joining an ensemble session on your own network.
-
-Encore Sheets has no account, no analytics and no advertising.''';
-
-const _releaseNotes = '''
-1.0.0
-• Your library is saved: import PDFs and images, scan with the camera, or start from blank staff paper.
-• Ink: pen, highlighter, eraser, shapes, stamps and text, with layers, undo and stylus pressure.
-• Page editor, crop and straighten, reflow by systems, and search in the score's text.
-• Setlists that save, play in order and share as a list, one PDF or a package.
-• Metronome, tuner, recorder, keyboard and linked recordings with page cues.
-• Logbook of your practice, with goals and PDF reports.
-• Backup, snapshots, WebDAV sync and ensemble page turns.
-• A new library starts with six short pieces and a setlist to try. $starterScoresCredit''';
-
-/// Opens Support row [label].
+/// Opens Support [row].
 Future<void> openSupportRow(
   BuildContext context,
-  String label, {
+  SupportRow row, {
   required String version,
   VoidCallback? onShowGuide,
 }) async {
-  switch (label) {
-    case 'Quick start guide':
+  final l10n = context.l10n;
+  final title = row.label(l10n);
+  switch (row) {
+    case SupportRow.quickStart:
       onShowGuide?.call();
-    case 'User guide' || 'Knowledge base':
-      await _showText(context, label, _help);
-    case 'Device information':
+    case SupportRow.userGuide || SupportRow.knowledgeBase:
+      await _showText(context, title, _help(l10n));
+    case SupportRow.deviceInfo:
       final info = deviceInformation(context, version);
-      await _showText(context, label, info, copy: info);
-    case 'Feedback and support':
+      await _showText(context, title, info, copy: info);
+    case SupportRow.feedback:
       final info = deviceInformation(context, version);
       await SharePlus.instance.share(
         ShareParams(
-          subject: 'Encore Sheets feedback',
-          text: 'What happened, and what you expected:\n\n\n---\n$info',
+          subject: l10n.supportFeedbackSubject(_appName),
+          text: '${l10n.supportFeedbackPrompt}\n\n\n---\n$info',
         ),
       );
-    case 'Privacy policy':
-      await _showText(context, label, _privacy);
-    case 'Release notes' || 'Latest news':
-      await _showText(context, label, _releaseNotes);
-    case 'Website':
-      await _showText(
-        context,
-        label,
-        'Encore Sheets has no website yet. Use Feedback and support to get '
-        'in touch.',
-      );
+    case SupportRow.privacy:
+      await _showText(context, title, _privacy(l10n));
+    case SupportRow.releaseNotes || SupportRow.latestNews:
+      await _showText(context, title, _releaseNotes(l10n));
+    case SupportRow.website:
+      await _showText(context, title, l10n.supportNoWebsite(_appName));
   }
 }
 
@@ -117,12 +147,15 @@ Future<void> _showText(
       if (copy != null)
         TextButton(
           onPressed: () => Clipboard.setData(ClipboardData(text: copy)),
-          child: Text('Copy', style: EncoreText.sans(size: 14)),
+          child: Text(
+            context.l10n.commonCopy,
+            style: EncoreText.sans(size: 14),
+          ),
         ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
         child: Text(
-          'Done',
+          context.l10n.commonDone,
           style: EncoreText.sans(size: 14, color: EncoreColors.amber),
         ),
       ),

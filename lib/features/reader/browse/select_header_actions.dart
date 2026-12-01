@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -25,19 +26,26 @@ class SelectHeaderActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: selecting
           ? [
-              _TextButton(label: 'Select all', onTap: onSelectAll),
+              _TextButton(label: l10n.browseSelectAll, onTap: onSelectAll),
               _TextButton(
-                label: 'Cancel',
+                label: l10n.commonCancel,
                 strong: true,
                 onTap: () => onSelect(false),
               ),
             ]
-          : [_TextButton(label: 'Select', onTap: () => onSelect(true)), import],
+          : [
+              _TextButton(
+                label: l10n.browseSelect,
+                onTap: () => onSelect(true),
+              ),
+              import,
+            ],
     );
   }
 }

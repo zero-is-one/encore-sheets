@@ -77,7 +77,7 @@ void main() {
 
     await tester.tap(find.text('Present on Mirrored screen'));
     await tester.pump();
-    expect(Presenter.shared.display?.name, 'Mirrored screen');
+    expect(Presenter.shared.display, mirroredScreen);
     expect(Presenter.shared.hidesMarkings, isFalse);
     expect(toasts, ['Presenting on Mirrored screen']);
     expect(calls.where((c) => c.method == 'start'), isEmpty);

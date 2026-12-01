@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -83,12 +84,15 @@ class AutoscrollTransport extends StatelessWidget {
         onTap: onTap,
       ),
     );
+    final l10n = context.l10n;
     final timed = paged && running;
     final play = button(
       running ? TablerIcons.player_pause : TablerIcons.player_play,
       running
-          ? (paged ? 'Stop turning' : 'Stop scrolling')
-          : (paged ? 'Start turning pages' : 'Start scrolling'),
+          ? (paged ? l10n.autoscrollStopTurning : l10n.autoscrollStopScrolling)
+          : (paged
+                ? l10n.autoscrollStartTurning
+                : l10n.autoscrollStartScrolling),
       onPlay,
       on: true,
       size: timed ? 36 : 44,
@@ -96,7 +100,7 @@ class AutoscrollTransport extends StatelessWidget {
     final heading = EncoreText.label(size: 11, color: EncoreColors.white(0.6));
     return Container(
       width: 320,
-      padding: const EdgeInsets.fromLTRB(16, 8, 8, 14),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 14),
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(18),
@@ -108,17 +112,20 @@ class AutoscrollTransport extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 6, bottom: 10),
-            child: Text(paged ? 'AUTO-TURN' : 'AUTO-SCROLL', style: heading),
+            child: Text(
+              paged ? l10n.autoscrollHeadingTurn : l10n.autoscrollHeadingScroll,
+              style: heading,
+            ),
           ),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: Row(
               children: [
                 if (timed)
                   ValueListenableBuilder(
                     valueListenable: countdown,
                     builder: (context, c, child) => Semantics(
-                      label: '${c.left} seconds to the next page',
+                      label: l10n.autoscrollCountdown(c.left),
                       child: CustomPaint(
                         painter: CountdownRingPainter(c.progress),
                         child: SizedBox.square(
@@ -132,18 +139,24 @@ class AutoscrollTransport extends StatelessWidget {
                 else
                   play,
                 const SizedBox(width: 8),
-                button(TablerIcons.minus, 'Slower', onSlower),
+                button(TablerIcons.minus, l10n.autoscrollSlower, onSlower),
                 Expanded(
                   child: Text(
-                    paged ? '$seconds s / page' : '$seconds s / screen',
+                    paged
+                        ? l10n.autoscrollSecondsPerPage(seconds)
+                        : l10n.autoscrollSecondsPerScreen(seconds),
                     textAlign: TextAlign.center,
                     style: EncoreText.sans(size: 13, weight: FontWeight.w500),
                   ),
                 ),
-                button(TablerIcons.plus, 'Faster', onFaster),
+                button(TablerIcons.plus, l10n.autoscrollFaster, onFaster),
                 if (timed) ...[
                   const SizedBox(width: 6),
-                  button(TablerIcons.clock_plus, '+5 s this page', onAddTime),
+                  button(
+                    TablerIcons.clock_plus,
+                    l10n.autoscrollAddTime,
+                    onAddTime,
+                  ),
                 ],
               ],
             ),
@@ -153,12 +166,12 @@ class AutoscrollTransport extends StatelessWidget {
               onTap: tap,
               radius: 10,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 10, 8, 0),
+                padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(
-                        'Continue into next piece',
+                        l10n.autoscrollContinueNext,
                         style: EncoreText.sans(size: 14),
                       ),
                     ),
@@ -168,13 +181,13 @@ class AutoscrollTransport extends StatelessWidget {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(0, 14, 8, 10),
+            padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 8, 10),
             child: Divider(height: 1, color: EncoreColors.white(0.08)),
           ),
-          Text('PERFORM', style: heading),
+          Text(l10n.autoscrollHeadingPerform, style: heading),
           const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsetsDirectional.only(end: 8),
             child: _LockButton(onTap: onLock),
           ),
         ],
@@ -191,6 +204,7 @@ class _LockButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Semantics(
       button: true,
       child: Tap(
@@ -207,10 +221,12 @@ class _LockButton extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Lock the page', style: EncoreText.sans(size: 14)),
                     Text(
-                      'Only edges, swipes and pedals turn pages. Hold two '
-                      'fingers to unlock.',
+                      l10n.autoscrollLockTitle,
+                      style: EncoreText.sans(size: 14),
+                    ),
+                    Text(
+                      l10n.autoscrollLockBody,
                       style: EncoreText.sans(
                         size: 11.5,
                         color: EncoreColors.white(0.55),

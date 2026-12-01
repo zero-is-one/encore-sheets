@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/backup.dart';
@@ -41,19 +42,43 @@ class SyncReport {
   final int sent;
 
   /// Something worth telling (e.g. an older sync folder was migrated).
-  final String? note;
+  final SyncReportNote? note;
 
-  String get summary {
-    final parts = [
-      if (received > 0)
-        '$received ${received == 1 ? 'item' : 'items'} updated here',
-      if (sent > 0) '$sent sent',
-    ];
-    final base = parts.isEmpty
-        ? 'Already up to date'
-        : 'Synced · ${parts.join(', ')}';
-    return note == null ? base : '$base. $note';
+  /// "Synced · 3 items updated here, 2 sent", in the user's language.
+  String summary(AppLocalizations l10n) {
+    final details = switch ((received > 0, sent > 0)) {
+      (true, true) => l10n.syncReportBoth(
+        l10n.syncReportReceived(received),
+        l10n.syncReportSent(sent),
+      ),
+      (true, false) => l10n.syncReportReceived(received),
+      (false, true) => l10n.syncReportSent(sent),
+      (false, false) => null,
+    };
+    final base = details == null
+        ? l10n.syncUpToDate
+        : l10n.syncReportSynced(details);
+    return switch (note) {
+      null => base,
+      SyncReportNote.legacyMigrated => l10n.syncReportWithNote(
+        base,
+        l10n.syncNoteLegacyMigrated,
+      ),
+      SyncReportNote.legacyUnreadable => l10n.syncReportWithNote(
+        base,
+        l10n.syncNoteLegacyUnreadable,
+      ),
+    };
   }
+}
+
+/// Something a sync tells besides its counts.
+enum SyncReportNote {
+  /// An older version's sync folder was brought up to date.
+  legacyMigrated,
+
+  /// An older version's sync folder couldn't be read; it started afresh.
+  legacyUnreadable,
 }
 
 /// Merges this library with [peer]'s, item by item (see
@@ -63,7 +88,7 @@ class SyncReport {
 Future<SyncReport> runSync(
   SyncPeer peer, {
   bool sendPdfs = true,
-  String? note,
+  SyncReportNote? note,
 }) async {
   final lib = Library.shared;
   final (state, local) = await prepareLocal();

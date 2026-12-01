@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -74,9 +75,9 @@ class _CaptureViewState extends State<CaptureView> {
                 ),
               ),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 12,
-              left: 12,
+              start: 12,
               child: RoundIconButton(
                 icon: TablerIcons.x,
                 onTap: widget.onClose,
@@ -114,7 +115,7 @@ class _CaptureViewState extends State<CaptureView> {
           _count(),
           _Shutter(onTap: _shoot),
           AmberButton(
-            label: 'Done (${s.count})',
+            label: context.l10n.scanDoneCount(s.count),
             onTap: s.count == 0 ? null : widget.onDone,
             height: 44,
             radius: 14,
@@ -168,7 +169,7 @@ class _CaptureViewState extends State<CaptureView> {
       borderRadius: BorderRadius.circular(16),
     ),
     child: Text(
-      'Page detected · hold steady',
+      context.l10n.scanPageDetected,
       style: EncoreText.sans(
         size: 12,
         weight: FontWeight.w500,
@@ -187,7 +188,7 @@ class _CaptureViewState extends State<CaptureView> {
           style: EncoreText.serif(size: 26, color: Colors.white),
         ),
         Text(
-          widget.session.count == 1 ? 'page captured' : 'pages captured',
+          context.l10n.scanPagesCaptured(widget.session.count),
           style: EncoreText.sans(size: 11, color: EncoreColors.white(0.5)),
         ),
       ],
@@ -203,7 +204,7 @@ class _Shutter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: 'Capture page',
+    label: context.l10n.scanCapturePage,
     child: GestureDetector(
       key: const ValueKey('scan-shutter'),
       onTap: onTap,
@@ -238,11 +239,13 @@ extension on _CaptureViewState {
         children: [
           AppIcon(TablerIcons.camera, size: 40, color: EncoreColors.white(0.4)),
           Text(
-            'Tap the shutter to photograph a page',
+            context.l10n.scanEmptyTitle,
+            textAlign: TextAlign.center,
             style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
           ),
           Text(
-            'Lay it flat in good light; the edges are found for you.',
+            context.l10n.scanEmptyHint,
+            textAlign: TextAlign.center,
             style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
           ),
         ],

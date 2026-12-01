@@ -91,7 +91,8 @@ mixin _PageTurns on State<ReaderScreen> {
   /// A turn past the first/last page: in a setlist it opens the previous /
   /// next piece; outside one (or at the setlist's ends) it shows a toast.
   void _turnPastEnd(int dir) {
-    final edge = dir > 0 ? 'Last page' : 'First page';
+    final l10n = context.l10n;
+    final edge = dir > 0 ? l10n.readerLastPage : l10n.readerFirstPage;
     final flip = GeneralSettings.shared.flip;
     if (flip == FlipScores.off) return _showToast(edge);
     final l = widget.setlist;

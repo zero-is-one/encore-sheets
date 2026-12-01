@@ -273,9 +273,10 @@ String formatDuration(Duration d) =>
 
 /// Linking a track: a file next to the score, or the sample without one.
 extension LinkTrack on PracticeTools {
-  Future<void> linkTrack() async {
+  /// [fileTypeLabel] names audio files in the system file picker.
+  Future<void> linkTrack({required String fileTypeLabel}) async {
     if (scoreId case final id? when AppStorage.persistent) {
-      await PracticeStore.pickTrack(id, this);
+      await PracticeStore.pickTrack(id, this, fileTypeLabel: fileTypeLabel);
     } else {
       track.link();
     }

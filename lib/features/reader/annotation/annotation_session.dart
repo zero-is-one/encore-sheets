@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
 
@@ -12,15 +13,21 @@ const quickColors = <Color>[
 
 /// What the Shapes tool draws.
 enum ShapeKind {
-  line('Line'),
-  arrow('Arrow'),
-  rectangle('Box'),
-  ellipse('Circle'),
-  crescendo('Cresc.'),
-  diminuendo('Dim.');
+  line,
+  arrow,
+  rectangle,
+  ellipse,
+  crescendo,
+  diminuendo;
 
-  const ShapeKind(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    line => l10n.annotationShapeLine,
+    arrow => l10n.annotationShapeArrow,
+    rectangle => l10n.annotationShapeBox,
+    ellipse => l10n.annotationShapeCircle,
+    crescendo => l10n.annotationShapeCrescendo,
+    diminuendo => l10n.annotationShapeDiminuendo,
+  };
 }
 
 /// Signs the Stamps tool places.

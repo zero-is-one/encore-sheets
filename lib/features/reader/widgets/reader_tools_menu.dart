@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -50,23 +51,32 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // It sits at the end edge: the right, or the left in right-to-left
+    // languages.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 1, end: 0),
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      builder: (_, t, child) =>
-          FractionalTranslation(translation: Offset(t, 0), child: child),
+      builder: (_, t, child) => FractionalTranslation(
+        translation: Offset(rtl ? -t : t, 0),
+        child: child,
+      ),
       child: Container(
         width: ReaderToolsMenu.width,
         decoration: BoxDecoration(
           color: EncoreColors.ink,
-          border: Border(left: BorderSide(color: EncoreColors.white(0.1))),
+          border: BorderDirectional(
+            start: BorderSide(color: EncoreColors.white(0.1)),
+          ),
           boxShadow: const [
             BoxShadow(color: Color(0x66000000), blurRadius: 40),
           ],
         ),
         child: SafeArea(
-          left: false,
+          left: rtl,
+          right: !rtl,
           child: ListenableBuilder(
             listenable: Listenable.merge([
               pinnedTools,
@@ -75,18 +85,18 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             ]),
             builder: (context, _) => Column(
               children: [
-                _header(),
+                _header(l10n),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                   child: PopoverSearchField(
-                    hint: 'Find a tool',
+                    hint: l10n.toolsSearchHint,
                     onSearch: (q) => setState(() => _query = q),
                   ),
                 ),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                    children: _query.isEmpty ? _browse() : _results(),
+                    children: _query.isEmpty ? _browse(l10n) : _results(l10n),
                   ),
                 ),
                 SidebarFooter(
@@ -103,13 +113,17 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   }
 
   /// Pinned tools, hero cards, then each group of tools under its label.
-  List<Widget> _browse() {
+  List<Widget> _browse(AppLocalizations l10n) {
     final pins = pinnedTools.value;
     final heroes = [ReaderTool.annotate, ReaderTool.display];
     return [
       if (pins.isNotEmpty) ...[
-        const SidebarSectionLabel('Pinned'),
-        Wrap(spacing: 6, runSpacing: 6, children: pins.map(_pin).toList()),
+        SidebarSectionLabel(l10n.toolsPinned),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [for (final t in pins) _pin(l10n, t)],
+        ),
         const SizedBox(height: 16),
       ],
       Row(
@@ -121,7 +135,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                 onLongPress: () => togglePin(t),
                 child: ToolHeroCard(
                   icon: t.locked ? TablerIcons.lock : t.icon,
-                  label: t.label,
+                  label: t.label(l10n),
                   onTap: () => _open(t),
                 ),
               ),
@@ -129,14 +143,15 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
           ],
         ],
       ),
-      for (final group in ReaderTool.groups) ...[
+      for (final group in ReaderToolGroup.values) ...[
         const SizedBox(height: 20),
-        SidebarSectionLabel(group),
-        ...ReaderTool.values.where((t) => t.group == group).map(_row),
+        SidebarSectionLabel(group.label(l10n)),
+        for (final t in ReaderTool.values)
+          if (t.group == group) _row(l10n, t),
       ],
       const SizedBox(height: 12),
       Text(
-        'Hold a tool to pin it to the top.',
+        l10n.toolsPinHint,
         textAlign: TextAlign.center,
         style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.35)),
       ),
@@ -144,29 +159,29 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   }
 
   /// Every tool whose name contains the search, in one flat list.
-  List<Widget> _results() {
+  List<Widget> _results(AppLocalizations l10n) {
     final q = _query.toLowerCase();
     final matches = ReaderTool.values
-        .where((t) => t.label.toLowerCase().contains(q))
+        .where((t) => t.label(l10n).toLowerCase().contains(q))
         .toList();
     if (matches.isEmpty) {
       return [
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 24),
           child: Text(
-            'No tools match "$_query"',
+            l10n.toolsNoMatch(_query),
             textAlign: TextAlign.center,
             style: EncoreText.sans(size: 13, color: EncoreColors.white(0.45)),
           ),
         ),
       ];
     }
-    return matches.map(_row).toList();
+    return [for (final t in matches) _row(l10n, t)];
   }
 
-  Widget _row(ReaderTool t) => SidebarNavItem(
+  Widget _row(AppLocalizations l10n, ReaderTool t) => SidebarNavItem(
     icon: t.icon,
-    label: t.label,
+    label: t.label(l10n),
     count: '',
     onTap: () => _open(t),
     onLongPress: () => togglePin(t),
@@ -174,7 +189,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.white(0.45))
         : t == ReaderTool.present && Presenter.shared.on
         ? Text(
-            'On',
+            l10n.commonOn,
             style: EncoreText.sans(
               size: 11.5,
               weight: FontWeight.w600,
@@ -187,8 +202,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   );
 
   /// A pinned tool: an icon button; long-press unpins it.
-  Widget _pin(ReaderTool t) => Tooltip(
-    message: t.label,
+  Widget _pin(AppLocalizations l10n, ReaderTool t) => Tooltip(
+    message: t.label(l10n),
     child: SizedBox.square(
       dimension: 44,
       child: Tap(
@@ -208,19 +223,19 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   );
 
   /// "Tools" title, a lock while Restrictions are on, and the close button.
-  Widget _header() => Container(
+  Widget _header(AppLocalizations l10n) => Container(
     height: 72,
-    padding: const EdgeInsets.only(left: 24, right: 12),
+    padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
     ),
     child: Row(
       children: [
-        Text('Tools', style: EncoreText.serif(size: 22)),
+        Text(l10n.toolsTitle, style: EncoreText.serif(size: 22)),
         if (Restrictions.shared.any) ...[
           const SizedBox(width: 10),
           Tooltip(
-            message: 'Restrictions are on',
+            message: l10n.toolsRestrictionsOn,
             child: AppIcon(
               TablerIcons.lock,
               size: 14,

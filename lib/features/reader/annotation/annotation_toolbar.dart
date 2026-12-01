@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'annotation_more_row.dart';
@@ -61,7 +62,7 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _mainRow(),
+                _mainRow(context.l10n),
                 if (_expanded) ...[
                   Divider(height: 1, color: EncoreColors.white(0.08)),
                   AnnotationMoreRow(
@@ -105,18 +106,26 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
     onDragUpdate: widget.onDragUpdate,
   );
 
-  Widget _mainRow() => SizedBox(
+  Widget _mainRow(AppLocalizations l10n) => SizedBox(
     height: 48,
     child: Row(
       children: [
         _grip(),
-        _toolButton(AnnotationTool.pencil, TablerIcons.pencil, 'Pencil'),
+        _toolButton(
+          AnnotationTool.pencil,
+          TablerIcons.pencil,
+          l10n.annotationToolPencil,
+        ),
         _toolButton(
           AnnotationTool.highlighter,
           TablerIcons.highlight,
-          'Highlighter',
+          l10n.annotationToolHighlighter,
         ),
-        _toolButton(AnnotationTool.eraser, TablerIcons.eraser, 'Eraser'),
+        _toolButton(
+          AnnotationTool.eraser,
+          TablerIcons.eraser,
+          l10n.annotationToolEraser,
+        ),
         const ToolbarDivider(),
         for (final (i, c) in quickColors.indexed)
           ColorDot(
@@ -133,23 +142,29 @@ class _AnnotationToolbarState extends State<AnnotationToolbar> {
         const ToolbarDivider(),
         ToolbarButton(
           icon: TablerIcons.arrow_back_up,
-          tooltip: 'Undo',
+          directional: true,
+          tooltip: l10n.commonUndo,
           onTap: () => _s.ink?.undo(),
         ),
         ToolbarButton(
           icon: TablerIcons.arrow_forward_up,
-          tooltip: 'Redo',
+          directional: true,
+          tooltip: l10n.commonRedo,
           onTap: () => _s.ink?.redo(),
         ),
         const ToolbarDivider(),
         const Spacer(),
         ToolbarPill(
-          label: _expanded ? 'Less' : 'More',
+          label: _expanded ? l10n.annotationLess : l10n.annotationMore,
           icon: _expanded ? TablerIcons.chevron_up : TablerIcons.chevron_down,
           onTap: () => setState(() => _expanded = !_expanded),
         ),
         const SizedBox(width: 6),
-        ToolbarPill(label: 'Done', primary: true, onTap: widget.onDone),
+        ToolbarPill(
+          label: l10n.commonDone,
+          primary: true,
+          onTap: widget.onDone,
+        ),
         _grip(),
       ],
     ),

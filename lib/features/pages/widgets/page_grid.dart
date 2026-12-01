@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -63,46 +64,51 @@ class _PageGridState extends State<PageGrid> {
         final w = (inner - _gap * (cols - 1)) / cols;
         // Tile padding (6 + 2.5 border each side) around a portrait page.
         final h = (w - 17) / pageAspect + 17 + pageTileLabelHeight;
-        return GridView.builder(
-          padding: EdgeInsets.fromLTRB(
-            _pad,
-            _pad,
-            _pad,
-            _pad + widget.bottomInset,
-          ),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: cols,
-            mainAxisSpacing: _gap,
-            crossAxisSpacing: _gap,
-            childAspectRatio: w / h,
-          ),
-          itemCount: pages.length + 1,
-          itemBuilder: (context, i) {
-            if (i == pages.length) return _endTile(pages.length);
-            final entry = pages[i];
-            final at = _insertAt;
-            return PageTile(
-              key: ValueKey(entry.id),
-              entry: entry,
-              position: i + 1,
-              selected: widget.model.isSelected(entry.id),
-              thumb: widget.thumb,
-              width: w,
-              barLeft: at == i,
-              barRight:
-                  at == i + 1 && ((i + 1) % cols == 0 || i == pages.length - 1),
-              onTap: () => widget.model.toggle(entry.id),
-              onHover: (after) => _hover(i + (after ? 1 : 0)),
-              onDrop: _drop,
-              onDragEnd: () {
-                if (_insertAt != null) setState(() => _insertAt = null);
-              },
-            );
-          },
+        // Pages are the music's order: left to right in every language.
+        return Directionality(
+          textDirection: TextDirection.ltr,
+          child: _grid(pages, cols, w, h),
         );
       },
     );
   }
+
+  Widget _grid(
+    List<PageEntry> pages,
+    int cols,
+    double w,
+    double h,
+  ) => GridView.builder(
+    padding: EdgeInsets.fromLTRB(_pad, _pad, _pad, _pad + widget.bottomInset),
+    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: cols,
+      mainAxisSpacing: _gap,
+      crossAxisSpacing: _gap,
+      childAspectRatio: w / h,
+    ),
+    itemCount: pages.length + 1,
+    itemBuilder: (context, i) {
+      if (i == pages.length) return _endTile(pages.length);
+      final entry = pages[i];
+      final at = _insertAt;
+      return PageTile(
+        key: ValueKey(entry.id),
+        entry: entry,
+        position: i + 1,
+        selected: widget.model.isSelected(entry.id),
+        thumb: widget.thumb,
+        width: w,
+        barLeft: at == i,
+        barRight: at == i + 1 && ((i + 1) % cols == 0 || i == pages.length - 1),
+        onTap: () => widget.model.toggle(entry.id),
+        onHover: (after) => _hover(i + (after ? 1 : 0)),
+        onDrop: _drop,
+        onDragEnd: () {
+          if (_insertAt != null) setState(() => _insertAt = null);
+        },
+      );
+    },
+  );
 
   Widget _endTile(int length) => DragTarget<int>(
     onWillAcceptWithDetails: (d) => true,
@@ -132,7 +138,9 @@ class _PageGridState extends State<PageGrid> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        candidates.isNotEmpty ? 'Move to end' : 'Insert pages',
+                        candidates.isNotEmpty
+                            ? context.l10n.pagesMoveToEnd
+                            : context.l10n.pagesInsertPages,
                         style: EncoreText.sans(
                           size: 12,
                           weight: FontWeight.w500,

@@ -24,6 +24,15 @@ class SeekTrack extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scrubbing = scrub.target != null;
+    // Pages run left to right in every language: the pills' order must
+    // match [SeekScrub]'s physical x, even in a right-to-left app.
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: _track(scrubbing),
+    );
+  }
+
+  Widget _track(bool scrubbing) {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 160),
       child: scrub.zoomed

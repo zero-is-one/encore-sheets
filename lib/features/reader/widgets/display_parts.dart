@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -16,19 +17,24 @@ class PaperPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Row(
       spacing: 10,
-      children: [for (final p in Paper.values) _swatch(p)],
+      children: [for (final p in Paper.values) _swatch(l10n, p)],
     );
   }
 
-  Widget _swatch(Paper p) {
-    final name = '${p.name[0].toUpperCase()}${p.name.substring(1)}';
+  Widget _swatch(AppLocalizations l10n, Paper p) {
+    final name = switch (p) {
+      Paper.white => l10n.displayPaperWhite,
+      Paper.sepia => l10n.displayPaperSepia,
+      Paper.night => l10n.displayPaperNight,
+    };
     final on = p == paper;
     return Semantics(
       button: true,
       selected: on,
-      label: '$name paper',
+      label: l10n.displayPaperSwatch(p.name),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: () => onPaper(p),
@@ -90,6 +96,7 @@ class RememberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Tap(
       onTap: onTap,
       radius: 10,
@@ -108,11 +115,11 @@ class RememberRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Remember for this score',
+                    l10n.displayRemember,
                     style: EncoreText.sans(size: 14, weight: FontWeight.w500),
                   ),
                   Text(
-                    'Opens this way next time',
+                    l10n.displayRememberHint,
                     style: EncoreText.sans(
                       size: 11.5,
                       color: EncoreColors.white(0.45),

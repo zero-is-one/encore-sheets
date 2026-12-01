@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
 import '../toolbar_parts.dart';
@@ -30,25 +31,26 @@ class InkSelectionActions extends StatelessWidget {
       s.update(() => s.inkSelection = {});
     }
 
+    final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
         ToolbarPill(
-          label: 'Copy',
+          label: l10n.annotationSelectionCopy,
           onTap: () => s.update(() {
             s.copiedInk = chosen;
             s.inkSelection = {};
           }),
         ),
         ToolbarPill(
-          label: 'Cut',
+          label: l10n.annotationSelectionCut,
           onTap: () {
             s.update(() => s.copiedInk = chosen);
             remove();
           },
         ),
-        ToolbarPill(label: 'Delete', onTap: remove),
+        ToolbarPill(label: l10n.commonDelete, onTap: remove),
         for (final c in quickColors)
           GestureDetector(
             onTap: () => ink.setPage(page, [

@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -16,6 +17,7 @@ class SortMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return PopupMenuButton<ScoreSort>(
       initialValue: sort,
       onSelected: onSort,
@@ -29,7 +31,7 @@ class SortMenu extends StatelessWidget {
         for (final s in ScoreSort.values)
           PopupMenuItem(
             value: s,
-            child: Text(s.label, style: EncoreText.sans(size: 13)),
+            child: Text(s.label(l10n), style: EncoreText.sans(size: 13)),
           ),
       ],
       child: Container(
@@ -50,7 +52,7 @@ class SortMenu extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              sort.label,
+              sort.label(l10n),
               style: EncoreText.sans(
                 size: 12.5,
                 weight: FontWeight.w500,

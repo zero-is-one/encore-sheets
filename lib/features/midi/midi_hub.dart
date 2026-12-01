@@ -6,6 +6,9 @@ import '../../core/midi/midi_backend.dart';
 import '../../core/midi/midi_message.dart';
 import '../../core/storage/app_storage.dart';
 import '../reader/settings/app_prefs.dart';
+import 'midi_error.dart';
+
+export 'midi_error.dart';
 
 part 'midi_hub_json.dart';
 
@@ -43,7 +46,7 @@ class MidiHub extends ChangeNotifier {
   bool started = false;
 
   /// Why MIDI or the last device action didn't work.
-  String? error;
+  MidiError? error;
 
   final Map<ReaderAction, List<MidiMessage>> bindings = {
     for (final a in ReaderAction.values) a: [],
@@ -83,7 +86,7 @@ class MidiHub extends ChangeNotifier {
       }
     } on Object {
       _backend = null;
-      error = "MIDI isn't available on this device.";
+      error = const MidiError(MidiProblem.unavailable);
       notifyListeners();
     }
   }
@@ -106,9 +109,7 @@ class MidiHub extends ChangeNotifier {
       remembered.add(d.name);
       changed();
     } on Object {
-      error =
-          "Couldn't connect to ${d.name}. For Bluetooth, check it's in "
-          'pairing mode and Nearby devices is allowed.';
+      error = MidiError(MidiProblem.connectFailed, device: d.name);
     }
     await refresh();
   }
@@ -133,8 +134,7 @@ class MidiHub extends ChangeNotifier {
       ok = false;
     }
     if (!ok) {
-      error = 'Turn on Bluetooth and allow Encore Sheets to find nearby '
-          'devices.';
+      error = const MidiError(MidiProblem.bluetoothOff);
       return notifyListeners();
     }
     scanning = true;

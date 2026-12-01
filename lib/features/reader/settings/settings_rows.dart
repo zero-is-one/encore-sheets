@@ -135,6 +135,7 @@ class SettingsRow extends StatelessWidget {
                     TablerIcons.chevron_right,
                     size: 11,
                     color: EncoreColors.white(0.3),
+                    directional: true,
                   ),
                 ],
               ],

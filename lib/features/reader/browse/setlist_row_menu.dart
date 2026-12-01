@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -30,6 +31,7 @@ class SetlistRowMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Widget item(IconData icon, String label, VoidCallback onTap) => SizedBox(
       height: 44,
       child: Tap(
@@ -62,9 +64,9 @@ class SetlistRowMenu extends StatelessWidget {
               style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
             ),
           ),
-          item(TablerIcons.pencil, 'Edit setlist', onEdit),
-          item(TablerIcons.share, 'Share…', onShare),
-          item(TablerIcons.copy, 'Duplicate', onDuplicate),
+          item(TablerIcons.pencil, l10n.setlistMenuEdit, onEdit),
+          item(TablerIcons.share, l10n.setlistMenuShare, onShare),
+          item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
           _DeleteItem(onDelete: onDelete),
         ],
       ),
@@ -102,7 +104,9 @@ class _DeleteItemState extends State<_DeleteItem> {
               color: EncoreColors.rose,
             ),
             Text(
-              _armed ? 'Tap again to delete' : 'Delete setlist',
+              _armed
+                  ? context.l10n.setlistMenuDeleteConfirm
+                  : context.l10n.setlistMenuDelete,
               style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
             ),
           ],

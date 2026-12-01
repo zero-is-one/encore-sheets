@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -89,7 +90,12 @@ class TrackChip extends StatelessWidget {
           ? EncoreColors.amber.withValues(alpha: 0.16)
           : EncoreColors.white(0.06),
       child: Padding(
-        padding: EdgeInsets.fromLTRB(10, 6, onRemove == null ? 10 : 6, 6),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          10,
+          6,
+          onRemove == null ? 10 : 6,
+          6,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -123,6 +129,7 @@ class TrackLoopChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = track;
     return Row(
       spacing: 4,
@@ -137,17 +144,21 @@ class TrackLoopChips extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         TrackChip(
-          label: t.loopA == null ? 'Set A' : 'A ${formatDuration(t.loopA!)}',
+          label: t.loopA == null
+              ? l10n.trackSetA
+              : l10n.trackLoopA(formatDuration(t.loopA!)),
           on: t.loopA != null,
           onTap: t.setLoopA,
         ),
         TrackChip(
-          label: t.loopB == null ? 'Set B' : 'B ${formatDuration(t.loopB!)}',
+          label: t.loopB == null
+              ? l10n.trackSetB
+              : l10n.trackLoopB(formatDuration(t.loopB!)),
           on: t.loopB != null,
           onTap: t.setLoopB,
         ),
         if (t.loopA != null || t.loopB != null)
-          TrackChip(label: 'Clear', onTap: t.clearLoop),
+          TrackChip(label: l10n.commonClear, onTap: t.clearLoop),
       ],
     );
   }
@@ -162,16 +173,17 @@ class TrackCues extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = track;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TrackSetting(
           icon: TablerIcons.file_music,
-          title: 'Record page cues',
+          title: l10n.trackRecordCues,
           detail: t.recordingCues
-              ? 'Turn pages as the music plays'
-              : '${t.cues.length} cue${t.cues.length == 1 ? '' : 's'}',
+              ? l10n.trackRecordCuesActive
+              : l10n.trackCueCount(t.cues.length),
           value: t.recordingCues,
           onTap: t.toggleRecordingCues,
           badge: t.recordingCues
@@ -188,14 +200,14 @@ class TrackCues extends StatelessWidget {
         ),
         if (t.cues.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(left: 30, bottom: 8),
+            padding: const EdgeInsetsDirectional.only(start: 30, bottom: 8),
             child: Wrap(
               spacing: 4,
               runSpacing: 4,
               children: [
                 for (final c in t.cues)
                   TrackChip(
-                    label: 'p.${c.page}  ${formatDuration(c.at)}',
+                    label: l10n.trackCueChip(c.page, formatDuration(c.at)),
                     onTap: () => t.seek(c.at),
                     onRemove: t.recordingCues
                         ? () => t.removeCue(c.page)

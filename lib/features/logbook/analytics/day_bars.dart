@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../logbook_math.dart';
@@ -31,6 +32,7 @@ class DayBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final top = values.fold(0, max);
     return LayoutBuilder(
       builder: (context, c) {
@@ -66,8 +68,8 @@ class DayBars extends StatelessWidget {
                         left: i / values.length * c.maxWidth,
                         child: Text(
                           i == 0 && d.day != 1
-                              ? formatShortDay(d)
-                              : formatMonth(d).substring(0, 3),
+                              ? formatShortDay(l10n, d)
+                              : formatShortMonth(l10n, d),
                           style: EncoreText.sans(
                             size: 11,
                             color: EncoreColors.white(0.4),

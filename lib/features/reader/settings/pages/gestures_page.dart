@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../reader_models.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
@@ -28,13 +29,14 @@ class _GesturesPageState extends State<GesturesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = _prefs;
     final corner = _zone == PageZone.topLeft || _zone == PageZone.topRight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsBlock(
-          title: 'TAP ZONES',
+          title: l10n.settingsGroupTapZones,
           child: ZoneDiagram(
             prefs: p,
             selected: _zone,
@@ -47,40 +49,34 @@ class _GesturesPageState extends State<GesturesPage> {
           ChoiceChips<CornerAction>(
             options: CornerAction.values,
             selected: _zone == PageZone.topLeft ? p.topLeft : p.topRight,
-            label: (a) => a.label,
+            label: (a) => a.label(l10n),
             onSelect: (a) => _set(
               () => _zone == PageZone.topLeft ? p.topLeft = a : p.topRight = a,
             ),
           )
         else if (_zone == PageZone.centre)
-          const SettingsNote(
-            'The centre always shows and hides the controls, so you can '
-            'always get back to the toolbar and Settings.',
-          )
+          SettingsNote(l10n.settingsCentreZoneNote)
         else
           ChoiceChips<ZoneAction>(
             options: ZoneAction.values,
             selected: _zone == PageZone.left ? p.left : p.right,
-            label: (a) => a.label,
+            label: (a) => a.label(l10n),
             onSelect: (a) =>
                 _set(() => _zone == PageZone.left ? p.left = a : p.right = a),
           ),
-        const SettingsNote(
-          'Tap an edge to choose what it does. Drag the amber lines to '
-          'make a zone wider.',
-        ),
+        SettingsNote(l10n.settingsTapZonesNote),
         SettingsGroup(
-          title: 'GESTURES',
+          title: l10n.settingsGroupGestures,
           rows: [
             SettingsRow(
               icon: TablerIcons.hand_finger,
-              label: 'Tap zones turn pages',
+              label: l10n.settingsTapZonesTurn,
               toggle: p.tapZones,
               onToggle: () => _set(() => p.tapZones = !p.tapZones),
             ),
             SettingsRow(
               icon: TablerIcons.layout_navbar,
-              label: 'Corner shortcuts',
+              label: l10n.settingsCornerShortcuts,
               toggle: p.corners,
               onToggle: () => _set(() {
                 p.corners = !p.corners;
@@ -89,29 +85,26 @@ class _GesturesPageState extends State<GesturesPage> {
             ),
             SettingsRow(
               icon: TablerIcons.hand_move,
-              label: 'Swipe to turn',
+              label: l10n.settingsSwipeToTurn,
               toggle: p.swipe,
               onToggle: () => _set(() => p.swipe = !p.swipe),
             ),
             SettingsRow(
               icon: TablerIcons.hand_click,
-              label: 'Hold to annotate',
+              label: l10n.settingsHoldToAnnotate,
               toggle: p.holdToAnnotate,
               onToggle: () => _set(() => p.holdToAnnotate = !p.holdToAnnotate),
             ),
             SettingsRow(
               icon: TablerIcons.help_circle,
-              label: 'Show gesture guide',
+              label: l10n.settingsShowGestureGuide,
               opens: true,
               onTap: widget.onShowGuide,
             ),
           ],
         ),
         if (p.corners)
-          const SettingsNote(
-            'Corners only act while the controls are hidden, so the top '
-            'bar stays easy to reach.',
-          ),
+          SettingsNote(l10n.settingsCornersNote),
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/features/reader/settings/app_icon/app_icon_choice.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/pages/app_icon_page.dart';
@@ -41,8 +42,9 @@ void main() {
     final fake = _FakeSwitcher();
     AppIconSwitcher.instance = fake;
     await pump(tester);
+    final l10n = lookupAppLocalizations(const Locale('en'));
     for (final c in AppIconChoice.values) {
-      expect(find.text(c.label), findsOneWidget);
+      expect(find.text(c.label(l10n)), findsOneWidget);
     }
 
     await tester.tap(find.text('Amber'));

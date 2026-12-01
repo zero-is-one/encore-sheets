@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import 'legacy_remote.dart';
 import 'library_merge.dart';
+import 'sync_error.dart';
 import 'sync_run.dart';
 import 'sync_settings.dart';
 import 'sync_state.dart';
@@ -26,7 +27,7 @@ class WebDav extends SyncPeer {
   bool _pdfFolderReady = false;
 
   /// Set when reading the folder found something worth telling.
-  String? note;
+  SyncReportNote? note;
 
   Uri _uri(String name) {
     final base = s.server.trim().replaceAll(RegExp(r'/+$'), '');
@@ -58,34 +59,35 @@ class WebDav extends SyncPeer {
     return http.Response.fromStream(streamed);
   }
 
-  /// Checks the server answers and the folder exists (making it if not).
-  Future<String> test() async {
+  /// Checks the server answers and the folder exists, making it if not:
+  /// true when it was made. Throws a [SyncError].
+  Future<bool> test() async {
     if (s.server.trim().isEmpty) {
-      throw const FormatException('Enter the server address');
+      throw const SyncError(SyncProblem.noServer);
     }
     await s.ready;
     final r = await _send('PROPFIND', _uri(''), headers: {'Depth': '0'});
     if (r.statusCode == 401) {
-      throw const HttpException('The server refused the user name or password');
+      throw const SyncError(SyncProblem.badLogin);
     }
     if (r.statusCode == 404) {
       final made = await _send('MKCOL', _uri(''));
       if (made.statusCode >= 300) {
-        throw HttpException('Could not make the folder (${made.statusCode})');
+        throw SyncError(SyncProblem.folderNotMade, status: made.statusCode);
       }
-      return 'Connected · folder created';
+      return true;
     }
     if (r.statusCode >= 300) {
-      throw HttpException('The server answered ${r.statusCode}');
+      throw SyncError(SyncProblem.serverAnswered, status: r.statusCode);
     }
-    return 'Connected';
+    return false;
   }
 
   Future<Uint8List?> _get(String name) async {
     final r = await _send('GET', _uri(name));
     if (r.statusCode == 404) return null;
     if (r.statusCode >= 300) {
-      throw HttpException('Reading $name failed (${r.statusCode})');
+      throw SyncError(SyncProblem.readFailed, status: r.statusCode, name: name);
     }
     return r.bodyBytes;
   }
@@ -98,7 +100,11 @@ class WebDav extends SyncPeer {
       headers: {'Content-Type': type},
     );
     if (r.statusCode >= 300) {
-      throw HttpException('Uploading $name failed (${r.statusCode})');
+      throw SyncError(
+        SyncProblem.uploadFailed,
+        status: r.statusCode,
+        name: name,
+      );
     }
   }
 
@@ -117,10 +123,7 @@ class WebDav extends SyncPeer {
       final j = (jsonDecode(utf8.decode(m)) as Map).cast<String, Object?>();
       if (j['format'] != SyncManifest.format ||
           (j['version'] as int? ?? 0) > SyncManifest.version) {
-        throw const FormatException(
-          'The folder was synced by a newer version of Encore: update the '
-          'app on this device',
-        );
+        throw const SyncError(SyncProblem.newerVersion);
       }
       return SyncManifest.fromJson(j);
     }
@@ -143,12 +146,10 @@ class WebDav extends SyncPeer {
       );
       _legacyPdfs = legacy.pdfs;
       _migrating = true;
-      note = 'The folder\'s older sync was brought up to date';
+      note = SyncReportNote.legacyMigrated;
       return legacy.manifest;
     } on Object {
-      note =
-          'The folder\'s older sync couldn\'t be read, so it started afresh '
-          '(the old files are left as they were)';
+      note = SyncReportNote.legacyUnreadable;
       return null;
     }
   }
@@ -157,7 +158,7 @@ class WebDav extends SyncPeer {
   Future<Uint8List> readPdf(String uid) async {
     if (_legacyPdfs[uid] case final b?) return b;
     final b = await _get('pdfs/$uid.pdf');
-    if (b == null) throw HttpException('The folder is missing a PDF ($uid)');
+    if (b == null) throw SyncError(SyncProblem.missingPdf, name: uid);
     return b;
   }
 
@@ -167,7 +168,7 @@ class WebDav extends SyncPeer {
       final r = await _send('MKCOL', _uri('pdfs'));
       // 405: it exists already.
       if (r.statusCode >= 300 && r.statusCode != 405) {
-        throw HttpException('Could not make the PDF folder (${r.statusCode})');
+        throw SyncError(SyncProblem.pdfFolderNotMade, status: r.statusCode);
       }
       _pdfFolderReady = true;
     }

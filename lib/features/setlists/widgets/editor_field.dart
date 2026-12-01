@@ -50,7 +50,7 @@ class EditorField extends StatelessWidget {
         prefixIcon: icon == null
             ? null
             : Padding(
-                padding: const EdgeInsets.only(left: 12, right: 8),
+                padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
                 child: AppIcon(icon!, size: 13, color: EncoreColors.white(0.4)),
               ),
         prefixIconConstraints: const BoxConstraints(minHeight: 20),

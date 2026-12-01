@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../ai/ai_store.dart';
 import '../../../ai/mcp_server.dart';
 import '../../../backup/backup_actions.dart';
@@ -71,6 +72,7 @@ class _AdvancedPageState extends State<AdvancedPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final ai = AiStore.shared;
     final server = AiServer.shared;
     return ListenableBuilder(
@@ -79,38 +81,38 @@ class _AdvancedPageState extends State<AdvancedPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SettingsGroup(
-            title: 'CONNECTIONS',
+            title: l10n.settingsGroupConnections,
             rows: [
               SettingsRow(
                 icon: TablerIcons.sparkles,
-                label: 'AI connections',
+                label: l10n.settingsAiConnections,
                 value: ai.pending.isNotEmpty
-                    ? '${ai.pending.length} to approve'
+                    ? l10n.settingsAiPendingCount(ai.pending.length)
                     : !server.running
-                    ? 'Off'
-                    : '${ai.assistants.length} connected',
+                    ? l10n.commonOff
+                    : l10n.settingsAiConnectedCount(ai.assistants.length),
                 opens: true,
                 onTap: widget.onAiConnections,
               ),
             ],
           ),
           SettingsGroup(
-            title: 'STORAGE',
+            title: l10n.settingsGroupStorage,
             rows: [
               SettingsRow(
                 icon: TablerIcons.photo,
-                label: 'Cache',
+                label: l10n.settingsCache,
                 value: _cache == null ? '…' : formatBytes(_cache!),
-                action: 'Clear',
+                action: l10n.commonClear,
                 onTap: _clear,
               ),
               SettingsRow(
                 icon: TablerIcons.bug,
-                label: 'Share diagnostics',
-                action: 'Share',
+                label: l10n.settingsShareDiagnostics,
+                action: l10n.commonShare,
                 onTap: () => SharePlus.instance.share(
                   ShareParams(
-                    subject: 'Encore Sheets diagnostics',
+                    subject: l10n.settingsDiagnosticsSubject,
                     text: deviceInformation(context, SupportCard.version),
                   ),
                 ),

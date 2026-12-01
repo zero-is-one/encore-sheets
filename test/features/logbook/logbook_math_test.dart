@@ -1,6 +1,10 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/features/logbook/logbook_math.dart';
 import 'package:encore_sheets/features/logbook/logbook_models.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+final _l10n = lookupAppLocalizations(const Locale('en'));
 
 PlayEntry _e(String id, int minutes, [int views = 1]) =>
     PlayEntry(id: id, title: id, minutes: minutes, views: views);
@@ -18,9 +22,9 @@ final _logs = [
 
 void main() {
   test('formats minutes', () {
-    expect(formatMinutes(38), '38m');
-    expect(formatMinutes(120), '2h');
-    expect(formatMinutes(72), '1h 12m');
+    expect(formatMinutes(_l10n, 38), '38m');
+    expect(formatMinutes(_l10n, 120), '2h');
+    expect(formatMinutes(_l10n, 72), '1h 12m');
   });
 
   test('terms start on the day, the Monday and the 1st', () {
@@ -70,8 +74,8 @@ void main() {
       period: ReportPeriod.week,
       span: 3,
     );
-    final rows = reportRows(report, _logs);
+    final rows = reportRows(_l10n, report, _logs);
     expect(rows.map((r) => r.minutes), [90, 70, 0]);
-    expect(rows.first.label, 'Week of 10 Nov');
+    expect(rows.first.label, 'Week of Nov 10');
   });
 }

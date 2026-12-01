@@ -81,14 +81,13 @@ extension _Body on _ReaderScreenState {
                           for (final r in _marks.zonesOf(p)) (page: p, rect: r),
                       ]
                     : null,
-                onLockedTaps: () =>
-                    _showToast('Hold two fingers on the page to unlock'),
+                onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
                 onUnlock: () {
                   _update(() {
                     _opts.performing = false;
                     _controls = true;
                   });
-                  _showToast('Performance mode off');
+                  _showToast(context.l10n.readerPerformanceOff);
                 },
               ),
             ),

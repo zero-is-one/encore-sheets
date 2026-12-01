@@ -7,6 +7,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/score_cover.dart';
+import 'saved_field.dart';
 
 /// Properties pane of the score details: a file summary next to the cover,
 /// then one row per field (title, composers, genres, tags, labels,
@@ -52,6 +53,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
   @override
   Widget build(BuildContext context) {
     final s = _score;
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,10 +72,16 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
                     style: EncoreText.sans(size: 14, weight: FontWeight.w600),
                   ),
                   const SizedBox(height: 4),
-                  Text('${s.pages} pages · ~${s.minutes} min', style: muted),
-                  Text('Opened ${s.lastOpened(context.l10n).toLowerCase()}', style: muted),
                   Text(
-                    'Page ${widget.page + 1} of ${widget.pageCount}',
+                    l10n.detailsFileSummary(s.pages, s.minutes),
+                    style: muted,
+                  ),
+                  Text(
+                    l10n.detailsOpened(s.lastOpened(l10n).toLowerCase()),
+                    style: muted,
+                  ),
+                  Text(
+                    l10n.detailsPageOf(widget.page + 1, widget.pageCount),
                     style: muted,
                   ),
                 ],
@@ -84,7 +92,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         const SizedBox(height: 20),
         _field(
           TablerIcons.typography,
-          'Title',
+          l10n.detailsFieldTitle,
           _text(
             s.title,
             (v) => _save(
@@ -94,7 +102,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.feather,
-          'Composers',
+          l10n.detailsFieldComposers,
           _text(
             s.composer,
             (v) => _save((s) => s.copyWith(composer: v.trim())),
@@ -102,12 +110,12 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.masks_theater,
-          'Genres',
+          l10n.detailsFieldGenres,
           _text(s.era, (v) => _save((s) => s.copyWith(era: v.trim()))),
         ),
         _field(
           TablerIcons.tags,
-          'Tags',
+          l10n.detailsFieldTags,
           _text(
             s.tags.join(', '),
             (v) => _save((s) => s.copyWith(tags: _list(v))),
@@ -115,7 +123,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.tag,
-          'Labels',
+          l10n.detailsFieldLabels,
           _text(
             s.labels.join(', '),
             (v) => _save((s) => s.copyWith(labels: _list(v))),
@@ -123,7 +131,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.id,
-          'Reference',
+          l10n.detailsFieldReference,
           _text(
             s.subtitle,
             (v) => _save((s) => s.copyWith(subtitle: v.trim())),
@@ -131,7 +139,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.star,
-          'Rating',
+          l10n.detailsFieldRating,
           _scale(
             s.rating,
             5,
@@ -145,7 +153,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.circle_half,
-          'Difficulty',
+          l10n.detailsFieldDifficulty,
           _scale(
             s.difficulty,
             3,
@@ -162,7 +170,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.stopwatch,
-          'Time',
+          l10n.detailsFieldTime,
           _text(
             formatLength(s.lengthSeconds),
             (v) => _save(
@@ -174,7 +182,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
         ),
         _field(
           TablerIcons.music,
-          'Key',
+          l10n.detailsFieldKey,
           _text(
             s.keySignature,
             (v) => _save((s) => s.copyWith(keySignature: v.trim())),
@@ -230,68 +238,6 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
           ),
         ),
     ],
-  );
-}
-
-/// A one-line text field saved when editing ends (Enter, or leaving it),
-/// only if the text changed.
-class SavedField extends StatefulWidget {
-  const SavedField({required this.initial, required this.onSave, super.key});
-
-  final String initial;
-  final ValueChanged<String> onSave;
-
-  @override
-  State<SavedField> createState() => _SavedFieldState();
-}
-
-class _SavedFieldState extends State<SavedField> {
-  late final _text = TextEditingController(text: widget.initial);
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() {
-      if (!_focus.hasFocus) _commit();
-    });
-  }
-
-  @override
-  void didUpdateWidget(SavedField old) {
-    super.didUpdateWidget(old);
-    if (!_focus.hasFocus && widget.initial != _text.text) {
-      _text.text = widget.initial;
-    }
-  }
-
-  void _commit() {
-    if (_text.text != widget.initial) widget.onSave(_text.text);
-  }
-
-  @override
-  void dispose() {
-    // Closed mid-edit: save after this frame, not while the tree is
-    // being torn down.
-    final text = _text.text;
-    final save = widget.onSave;
-    if (text != widget.initial) Future.microtask(() => save(text));
-    _text.dispose();
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: _text,
-    focusNode: _focus,
-    onSubmitted: (_) => _commit(),
-    cursorColor: EncoreColors.amber,
-    style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.8)),
-    decoration: InputDecoration.collapsed(
-      hintText: 'Add',
-      hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.25)),
-    ),
   );
 }
 

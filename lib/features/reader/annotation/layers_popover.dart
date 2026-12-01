@@ -1,18 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'ink/ink_model.dart';
+import 'layer_files.dart';
 
 /// Layers of markings, under the annotation bar: each layer with an eye
 /// (show or hide), a radio (the active layer, which new ink goes on) and a
@@ -46,19 +44,20 @@ class _LayersPopoverState extends State<LayersPopover> {
     super.dispose();
   }
 
-  void _act(String what, AnnotationLayer l) => setState(() {
+  void _act(_LayerAction what, AnnotationLayer l) => setState(() {
     _menu = null;
     switch (what) {
-      case 'Rename':
+      case _LayerAction.rename:
         _renaming = l;
         _rename.text = l.name;
-      case 'Duplicate':
+      case _LayerAction.duplicate:
+        // Saved, user-renamable name: stays as typed here.
         final copy = AnnotationLayer('${l.name} copy');
         _layers.insert(_layers.indexOf(l) + 1, copy);
         widget.ink?.copyLayer(l.id, copy.id);
-      case 'Share':
-        unawaited(_share(l));
-      case 'Delete':
+      case _LayerAction.share:
+        if (widget.ink case final ink?) unawaited(shareLayer(ink, l));
+      case _LayerAction.delete:
         if (_layers.length > 1) {
           final active = _layers[AnnotationSession.activeLayer];
           _layers.remove(l);
@@ -82,53 +81,28 @@ class _LayersPopoverState extends State<LayersPopover> {
     widget.ink?.touch();
   }
 
-  Future<void> _share(AnnotationLayer l) async {
-    final ink = widget.ink;
-    if (ink == null) return;
-    final bytes = utf8.encode(jsonEncode(ink.exportLayer(l.id, l.name)));
-    await SharePlus.instance.share(
-      ShareParams(
-        files: [
-          XFile.fromData(
-            Uint8List.fromList(bytes),
-            name: '${l.name}.encorelayer',
-            mimeType: 'application/json',
-          ),
-        ],
-        fileNameOverrides: ['${l.name}.encorelayer'],
-      ),
-    );
-  }
-
   Future<void> _import() async {
+    final l10n = context.l10n;
     final ink = widget.ink;
-    final file = await openFile(
-      acceptedTypeGroups: const [
-        XTypeGroup(
-          label: 'Encore layer',
-          extensions: ['encorelayer', 'json'],
-          uniformTypeIdentifiers: ['public.json', 'public.data'],
-        ),
-      ],
-    );
-    if (file == null || ink == null) return;
     try {
-      final json = (jsonDecode(await file.readAsString()) as Map)
-          .cast<String, Object?>();
+      final json = await pickLayerFile(l10n.layersFileType);
+      if (json == null || ink == null || !mounted) return;
+      // Saved, user-renamable name: the fallback stays in English.
       final layer = AnnotationLayer(json['name'] as String? ?? 'Imported');
       ink.importLayer(json, layer.id);
       setState(() {
         _layers.add(layer);
-        _note = 'Imported "${layer.name}"';
+        _note = l10n.layersImported(layer.name);
       });
       _changed();
     } on Object {
-      setState(() => _note = "That file isn't an Encore layer");
+      if (mounted) setState(() => _note = l10n.layersImportInvalid);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return FrostedPanel(
       width: 320,
       padding: const EdgeInsets.all(10),
@@ -139,9 +113,9 @@ class _LayersPopoverState extends State<LayersPopover> {
           Row(
             children: [
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsetsDirectional.only(start: 8),
                 child: Text(
-                  'LAYERS',
+                  l10n.layersTitle,
                   style: EncoreText.label(
                     size: 11,
                     color: EncoreColors.white(0.45),
@@ -176,11 +150,12 @@ class _LayersPopoverState extends State<LayersPopover> {
               Expanded(
                 child: SoftButton(
                   icon: TablerIcons.plus,
-                  label: 'Add layer',
+                  label: l10n.layersAdd,
                   height: 38,
                   radius: 10,
                   fontSize: 13,
                   onTap: () => setState(() {
+                    // Saved, user-renamable name: stays in English.
                     _layers.add(AnnotationLayer('Layer ${_layers.length + 1}'));
                     AnnotationSession.activeLayer = _layers.length - 1;
                   }),
@@ -189,7 +164,7 @@ class _LayersPopoverState extends State<LayersPopover> {
               Expanded(
                 child: SoftButton(
                   icon: TablerIcons.file_import,
-                  label: 'Import…',
+                  label: l10n.layersImport,
                   height: 38,
                   radius: 10,
                   fontSize: 13,
@@ -282,13 +257,13 @@ class _LayersPopoverState extends State<LayersPopover> {
   }
 
   Widget _menuRow(AnnotationLayer l) => Padding(
-    padding: const EdgeInsets.only(left: 34, bottom: 6),
+    padding: const EdgeInsetsDirectional.only(start: 34, bottom: 6),
     child: Wrap(
       spacing: 6,
       children: [
-        for (final what in ['Rename', 'Duplicate', 'Share', 'Delete'])
+        for (final what in _LayerAction.values)
           SoftButton(
-            label: what,
+            label: what.label(context.l10n),
             height: 30,
             radius: 8,
             fontSize: 12,
@@ -298,4 +273,19 @@ class _LayersPopoverState extends State<LayersPopover> {
       ],
     ),
   );
+}
+
+/// The ⋯ menu of a layer.
+enum _LayerAction {
+  rename,
+  duplicate,
+  share,
+  delete;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    rename => l10n.commonRename,
+    duplicate => l10n.commonDuplicate,
+    share => l10n.commonShare,
+    delete => l10n.commonDelete,
+  };
 }

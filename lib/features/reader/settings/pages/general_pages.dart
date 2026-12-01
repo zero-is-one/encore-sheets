@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../general_settings.dart';
 import '../settings_rows.dart';
@@ -10,12 +11,12 @@ import 'settings_controls.dart';
 class _General extends StatelessWidget {
   const _General(this.builder);
 
-  final Widget Function(GeneralSettings g) builder;
+  final Widget Function(GeneralSettings g, AppLocalizations l10n) builder;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: GeneralSettings.shared,
-    builder: (context, _) => builder(GeneralSettings.shared),
+    builder: (context, _) => builder(GeneralSettings.shared, context.l10n),
   );
 }
 
@@ -25,16 +26,16 @@ class SearchSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _General(
-    (g) => Column(
+    (g, l10n) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'SEARCH IN',
+          title: l10n.settingsGroupSearchIn,
           rows: [
             for (final f in SearchField.values)
               SettingsRow(
                 icon: TablerIcons.search,
-                label: f.label,
+                label: f.label(l10n),
                 toggle: g.searchIn.contains(f),
                 onToggle: () => g.update(
                   () => g.searchIn.contains(f) && g.searchIn.length > 1
@@ -44,10 +45,7 @@ class SearchSettingsPage extends StatelessWidget {
               ),
           ],
         ),
-        const SettingsNote(
-          'The Scores search matches any of these fields. At least one '
-          'stays on.',
-        ),
+        SettingsNote(l10n.settingsSearchNote),
       ],
     ),
   );
@@ -59,27 +57,24 @@ class ThemePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _General(
-    (g) => Column(
+    (g, l10n) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'READER BACKGROUND',
+          title: l10n.settingsGroupReaderBackground,
           rows: [
-            for (final (i, s) in EncoreColors.stages.indexed)
+            for (final (i, _) in EncoreColors.stages.indexed)
               SettingsRow(
                 icon: g.stage == i
                     ? TablerIcons.circle_check
                     : TablerIcons.circle,
-                label: s.name,
-                value: g.stage == i ? 'On' : null,
+                label: stageName(l10n, i),
+                value: g.stage == i ? l10n.commonOn : null,
                 onTap: () => g.update(() => g.stage = i),
               ),
           ],
         ),
-        const SettingsNote(
-          'Black suits OLED screens and dark stages; Warm and Slate are '
-          'gentler on the eyes than Graphite in a dim room.',
-        ),
+        SettingsNote(l10n.settingsThemeNote),
       ],
     ),
   );
@@ -91,30 +86,27 @@ class AccessibilityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _General(
-    (g) => Column(
+    (g, l10n) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'READING',
+          title: l10n.settingsGroupReading,
           rows: [
             SettingsRow(
               icon: TablerIcons.text_size,
-              label: 'Larger text and controls',
+              label: l10n.settingsLargerText,
               toggle: g.largeText,
               onToggle: () => g.update(() => g.largeText = !g.largeText),
             ),
             SettingsRow(
               icon: TablerIcons.player_pause,
-              label: 'Reduce motion',
+              label: l10n.settingsReduceMotion,
               toggle: g.reduceMotion,
               onToggle: () => g.update(() => g.reduceMotion = !g.reduceMotion),
             ),
           ],
         ),
-        const SettingsNote(
-          'Larger text scales the whole interface by 15%. Reduce motion '
-          'turns pages without animation.',
-        ),
+        SettingsNote(l10n.settingsAccessibilityNote),
       ],
     ),
   );

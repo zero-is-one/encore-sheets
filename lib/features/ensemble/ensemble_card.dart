@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../reader/settings/app_prefs.dart';
@@ -25,7 +26,12 @@ class EnsembleCard extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
 
-  static const followModes = Ensemble.followModes;
+  /// The follow-mode choices, by [Ensemble.followMode] index.
+  static List<String> followModes(AppLocalizations l10n) => [
+    l10n.ensembleFollowPageTurns,
+    l10n.ensembleFollowScoreChanges,
+    l10n.ensembleFollowBoth,
+  ];
 
   @override
   State<EnsembleCard> createState() => _EnsembleCardState();
@@ -41,20 +47,22 @@ class _EnsembleCardState extends State<EnsembleCard> {
   bool get _locked => Restrictions.shared.locks(Restriction.connections);
 
   Future<void> _run(Future<void> Function() work) async {
-    if (_locked) return _toast('Connections are locked by Restrictions');
+    if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
+    final l10n = context.l10n;
     setState(() => _busy = true);
     try {
       await work();
     } on Object catch (e) {
-      _toast('Network error: $e');
+      _toast(l10n.ensembleNetworkError('$e'));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _join(String code) => _run(() async {
+    final l10n = context.l10n;
     final ok = await _e.join(code);
-    _toast(ok ? 'Following $code' : 'No session $code on this network');
+    _toast(ok ? l10n.ensembleFollowing(code) : l10n.ensembleNoSession(code));
   });
 
   Future<void> _scan() async {
@@ -62,29 +70,32 @@ class _EnsembleCardState extends State<EnsembleCard> {
     if (shot == null) return;
     final text = readQr(await shot.readAsBytes());
     final code = text == null ? null : ensembleCodeIn(text);
-    if (code == null) return _toast('No session code in that photo');
+    if (!mounted) return;
+    if (code == null) return _toast(context.l10n.ensembleNoCodeInPhoto);
     await _join(code);
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(listenable: _e, builder: (context, _) => _card());
+    return ListenableBuilder(
+      listenable: _e,
+      builder: (context, _) => _card(context.l10n),
+    );
   }
 
-  Widget _card() {
-    final side = _e.rightPage ? 'right' : 'left';
+  Widget _card(AppLocalizations l10n) {
     final page = _e.state?.page;
     return ReaderDialog(
-      eyebrow: 'TOOLS',
-      title: 'Ensemble',
+      eyebrow: l10n.ensembleEyebrow,
+      title: l10n.ensembleTitle,
       width: 480,
       onClose: widget.onClose,
       children: [
         const SizedBox(height: 20),
         ReaderSegmented(
-          options: const [
-            (TablerIcons.broadcast, 'Lead'),
-            (TablerIcons.users, 'Join'),
+          options: [
+            (TablerIcons.broadcast, l10n.ensembleLead),
+            (TablerIcons.users, l10n.ensembleJoin),
           ],
           selected: _joining ? 1 : 0,
           onSelect: (i) => setState(() => _joining = i == 1),
@@ -112,16 +123,20 @@ class _EnsembleCardState extends State<EnsembleCard> {
             onStart: () => unawaited(_run(_e.lead)),
             onEnd: () {
               unawaited(_e.leave());
-              _toast('Session ended');
+              _toast(l10n.ensembleSessionEnded);
             },
           ),
-        _label(_joining ? 'FOLLOW' : 'OTHERS FOLLOW'),
+        _label(
+          _joining
+              ? l10n.ensembleFollowHeading
+              : l10n.ensembleOthersFollowHeading,
+        ),
         TextSegmented(
-          options: EnsembleCard.followModes,
+          options: EnsembleCard.followModes(l10n),
           selected: _e.followMode,
           onSelect: (i) => _e.update(() => _e.followMode = i),
         ),
-        _label('SPREAD MODE'),
+        _label(l10n.ensembleSpreadHeading),
         Container(
           decoration: BoxDecoration(
             color: EncoreColors.white(0.05),
@@ -132,8 +147,10 @@ class _EnsembleCardState extends State<EnsembleCard> {
             children: [
               SwitchTile(
                 icon: TablerIcons.book_2,
-                label: 'Two-device spread',
-                subtitle: 'This tablet shows the $side-hand page',
+                label: l10n.ensembleSpread,
+                subtitle: _e.rightPage
+                    ? l10n.ensembleSpreadShowsRight
+                    : l10n.ensembleSpreadShowsLeft,
                 value: _e.spread,
                 onToggle: () => _e.update(() => _e.spread = !_e.spread),
               ),
@@ -141,7 +158,7 @@ class _EnsembleCardState extends State<EnsembleCard> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
                   child: TextSegmented(
-                    options: const ['Left page', 'Right page'],
+                    options: [l10n.ensembleLeftPage, l10n.ensembleRightPage],
                     selected: _e.rightPage ? 1 : 0,
                     onSelect: (i) => _e.update(() => _e.rightPage = i == 1),
                   ),

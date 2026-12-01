@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../face/face_live_preview.dart';
 import '../../../face/face_source.dart';
@@ -39,6 +40,7 @@ class _FaceGesturesPageState extends State<FaceGesturesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = _turner;
     final f = t.prefs;
     return ListenableBuilder(
@@ -49,30 +51,30 @@ class _FaceGesturesPageState extends State<FaceGesturesPage> {
           const SizedBox(height: 16),
           FaceLivePreview(turner: t),
           SettingsBlock(
-            title: 'GESTURE',
+            title: l10n.settingsFaceGroupGesture,
             child: ChoiceChips<FaceMode>(
               options: FaceMode.values,
               selected: f.mode,
-              label: (m) => m.label,
+              label: (m) => m.label(l10n),
               onSelect: (m) => f.update(() => f.mode = m),
             ),
           ),
           SettingsGroup(
-            title: 'TUNING',
+            title: l10n.settingsFaceGroupTuning,
             rows: [
               SettingsSlider(
-                label: 'Threshold',
+                label: l10n.settingsFaceThreshold,
                 value: f.threshold,
                 valueLabel: f.threshold < 0.34
-                    ? 'Sensitive'
+                    ? l10n.settingsFaceThresholdSensitive
                     : f.threshold < 0.67
-                    ? 'Normal'
-                    : 'Deliberate',
+                    ? l10n.settingsFaceThresholdNormal
+                    : l10n.settingsFaceThresholdDeliberate,
                 onChanged: (v) => f.update(() => f.threshold = v),
               ),
               SettingsRow(
                 icon: TablerIcons.arrows_exchange,
-                label: 'Reverse directions',
+                label: l10n.settingsFaceReverse,
                 toggle: f.reverse,
                 onToggle: () => f.update(() => f.reverse = !f.reverse),
               ),
@@ -80,14 +82,11 @@ class _FaceGesturesPageState extends State<FaceGesturesPage> {
           ),
           const SizedBox(height: 16),
           if (!t.supported)
-            const SettingsNote(
-              'Face gestures need a tablet: they work on Android tablets and '
-              'iPads with a front camera.',
-            )
+            SettingsNote(l10n.settingsFaceNeedsTablet)
           else ...[
             if (f.on)
               SoftButton(
-                label: 'Stop face gestures',
+                label: l10n.settingsFaceStop,
                 icon: TablerIcons.player_stop,
                 height: 44,
                 radius: 12,
@@ -95,31 +94,26 @@ class _FaceGesturesPageState extends State<FaceGesturesPage> {
               )
             else
               AmberButton(
-                label: 'Start face gestures',
+                label: l10n.settingsFaceStart,
                 icon: TablerIcons.camera,
                 height: 44,
                 radius: 12,
                 expand: true,
                 onTap: t.enable,
               ),
-            if (_problem(t.error) case final p?) SettingsNote(p),
-            const SettingsNote(
-              'Uses the front camera. Images stay on this device and are '
-              'never saved. Watch the bar while you try a gesture: a page '
-              'turns when it passes the line.',
-            ),
+            if (_problem(l10n, t.error) case final p?) SettingsNote(p),
+            SettingsNote(l10n.settingsFacePrivacyNote),
           ],
         ],
       ),
     );
   }
 
-  static String? _problem(FaceSourceError? e) => switch (e) {
-    null => null,
-    FaceSourceError.denied =>
-      'Camera access is off. Allow it for Encore in system settings, then '
-          'start again.',
-    FaceSourceError.noCamera => 'This device has no front camera.',
-    FaceSourceError.failed => 'The camera could not start. Try again.',
-  };
+  static String? _problem(AppLocalizations l10n, FaceSourceError? e) =>
+      switch (e) {
+        null => null,
+        FaceSourceError.denied => l10n.settingsFaceErrorDenied,
+        FaceSourceError.noCamera => l10n.settingsFaceErrorNoCamera,
+        FaceSourceError.failed => l10n.settingsFaceErrorFailed,
+      };
 }

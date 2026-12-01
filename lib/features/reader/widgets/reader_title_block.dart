@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -28,6 +29,7 @@ class ReaderTitleBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final l = setlist;
     if (l == null) {
       return _tap(
@@ -37,7 +39,7 @@ class ReaderTitleBlock extends StatelessWidget {
           children: [
             _title(),
             Text(
-              '${score.composer} · ${score.pages} pages',
+              l10n.toolbarComposerPages(score.composer, score.pages),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
@@ -62,7 +64,9 @@ class ReaderTitleBlock extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  '${l.name} · ${index + 1} of $count'.toUpperCase(),
+                  l10n
+                      .toolbarSetlistEyebrow(l.name, index + 1, count)
+                      .toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.label(size: 10, color: EncoreColors.amber),

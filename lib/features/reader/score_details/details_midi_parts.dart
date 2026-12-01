@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/midi/midi_message.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -117,7 +118,7 @@ class MidiMessageRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              message.label,
+              message.label(context.l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(size: 13.5),

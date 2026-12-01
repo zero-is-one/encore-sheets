@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -27,56 +28,60 @@ class SupportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ReaderDialog(
-      eyebrow: 'HELP',
-      title: 'Support',
+      eyebrow: l10n.supportEyebrow,
+      title: l10n.supportTitle,
       width: 440,
       onClose: onClose,
       children: [
         const SizedBox(height: 20),
-        _header(),
+        _header(l10n),
         const SizedBox(height: 22),
-        _label('SUPPORT'),
+        _label(l10n.supportSectionSupport),
         _Group(
-          onTap: (label) => _open(context, label),
+          onTap: (row) => _open(context, row),
           rows: const [
-            (TablerIcons.circle_number_1, 'Quick start guide', false),
-            (TablerIcons.book, 'User guide', false),
-            (TablerIcons.bulb, 'Knowledge base', false),
-            (TablerIcons.device_tablet, 'Device information', true),
-            (TablerIcons.mail, 'Feedback and support', true),
+            (TablerIcons.circle_number_1, SupportRow.quickStart, false),
+            (TablerIcons.book, SupportRow.userGuide, false),
+            (TablerIcons.bulb, SupportRow.knowledgeBase, false),
+            (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
+            (TablerIcons.mail, SupportRow.feedback, true),
           ],
         ),
         const SizedBox(height: 20),
-        _label('ABOUT'),
+        _label(l10n.supportSectionAbout),
         _Group(
-          onTap: (label) => _open(context, label),
+          onTap: (row) => _open(context, row),
           rows: const [
-            (TablerIcons.compass, 'Website', false),
-            (TablerIcons.shield_lock, 'Privacy policy', false),
-            (TablerIcons.news, 'Latest news', true),
+            (TablerIcons.compass, SupportRow.website, false),
+            (TablerIcons.shield_lock, SupportRow.privacy, false),
+            (TablerIcons.news, SupportRow.latestNews, true),
           ],
         ),
         const SizedBox(height: 20),
-        _label('LINKS'),
+        _label(l10n.supportSectionLinks),
         _Group(
-          onTap: (label) => _open(context, label),
-          rows: const [(TablerIcons.list_details, 'Release notes', true)],
+          onTap: (row) => _open(context, row),
+          rows: const [
+            (TablerIcons.list_details, SupportRow.releaseNotes, true),
+          ],
         ),
       ],
     );
   }
 
-  Future<void> _open(BuildContext context, String label) => openSupportRow(
-    context,
-    label,
-    version: version,
-    onShowGuide: onShowGuide,
-  );
+  Future<void> _open(BuildContext context, SupportRow row) =>
+      openSupportRow(context, row, version: version, onShowGuide: onShowGuide);
 
   /// App mark, name and version, then the library summary.
-  Widget _header() {
+  Widget _header(AppLocalizations l10n) {
     final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+    final lib = Library.shared;
+    final bookmarks = lib.scores.fold(
+      0,
+      (n, s) => n + ScoreMarks.of(s.id).bookmarks.length,
+    );
     Widget stat(String label, String value) => Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: Row(
@@ -109,20 +114,20 @@ class SupportCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Encore Sheets $version', style: EncoreText.serif(size: 20)),
+              Text(
+                l10n.supportVersion('Encore Sheets', version),
+                style: EncoreText.serif(size: 20),
+              ),
               Text('© 2026 Encore Sheets', style: muted),
               const SizedBox(height: 14),
               Text(
-                'Your library',
+                l10n.supportYourLibrary,
                 style: EncoreText.sans(size: 14, weight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
-              stat('${Library.shared.scores.length} scores', ''),
-              stat(
-                '${Library.shared.scores.fold(0, (n, s) => n + ScoreMarks.of(s.id).bookmarks.length)} bookmarks',
-                '',
-              ),
-              stat('${Library.shared.setlists.length} setlists', ''),
+              stat(l10n.supportStatScores(lib.scores.length), ''),
+              stat(l10n.supportStatBookmarks(bookmarks), ''),
+              stat(l10n.supportStatSetlists(lib.setlists.length), ''),
             ],
           ),
         ),
@@ -141,11 +146,12 @@ class SupportCard extends StatelessWidget {
 class _Group extends StatelessWidget {
   const _Group({required this.rows, required this.onTap});
 
-  final List<(IconData, String, bool)> rows;
-  final ValueChanged<String> onTap;
+  final List<(IconData, SupportRow, bool)> rows;
+  final ValueChanged<SupportRow> onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       decoration: BoxDecoration(
         color: EncoreColors.white(0.05),
@@ -153,12 +159,12 @@ class _Group extends StatelessWidget {
       ),
       child: Column(
         children: [
-          for (final (i, (icon, label, more)) in rows.indexed) ...[
+          for (final (i, (icon, row, more)) in rows.indexed) ...[
             if (i > 0) Divider(height: 1, color: EncoreColors.white(0.06)),
             SizedBox(
               height: 46,
               child: Tap(
-                onTap: () => onTap(label),
+                onTap: () => onTap(row),
                 radius: 14,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -167,13 +173,17 @@ class _Group extends StatelessWidget {
                       AppIcon(icon, size: 15, color: EncoreColors.amber),
                       const SizedBox(width: 14),
                       Expanded(
-                        child: Text(label, style: EncoreText.sans(size: 14)),
+                        child: Text(
+                          row.label(l10n),
+                          style: EncoreText.sans(size: 14),
+                        ),
                       ),
                       if (more)
                         AppIcon(
                           TablerIcons.chevron_right,
                           size: 11,
                           color: EncoreColors.white(0.3),
+                          directional: true,
                         ),
                     ],
                   ),

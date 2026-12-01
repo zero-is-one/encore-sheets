@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -65,6 +66,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
 
   /// Outside a setlist: "Add to setlist…" and the setlists the score is in.
   List<Widget> _setlistLinks(Score s) {
+    final l10n = context.l10n;
     final setlists = [
       for (final l in Library.shared.setlists)
         if (l.scoreIds.contains(s.id)) l,
@@ -72,7 +74,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
     return [
       _row(
         TablerIcons.plus,
-        'Add to setlist…',
+        l10n.scoreMenuAddToSetlist,
         null,
         () => setState(() => _adding = true),
       ),
@@ -80,7 +82,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
           child: Text(
-            'IN ${setlists.length} SETLIST${setlists.length == 1 ? '' : 'S'}',
+            l10n.scoreMenuInSetlists(setlists.length),
             style: EncoreText.label(color: EncoreColors.white(0.45)),
           ),
         ),
@@ -88,7 +90,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
           _row(
             TablerIcons.playlist,
             l.name,
-            '${setlistIndex(l, s) + 1} of ${l.scoreIds.length}',
+            l10n.scoreMenuPosition(setlistIndex(l, s) + 1, l.scoreIds.length),
             () => replaceReader(context, s, setlist: l, continuing: true),
           ),
       ],
@@ -135,6 +137,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
               TablerIcons.chevron_right,
               size: 10,
               color: EncoreColors.white(0.3),
+              directional: true,
             ),
           ],
         ),

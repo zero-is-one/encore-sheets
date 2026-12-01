@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 
 /// Which toolbar popover is open.
@@ -75,24 +76,32 @@ class ReaderPrefs {
 
 /// What a tap zone of the page does.
 enum ZoneAction {
-  previous('Previous page'),
-  next('Next page'),
-  controls('Show / hide controls'),
-  markup('Mark up'),
-  nothing('Nothing');
+  previous,
+  next,
+  controls,
+  markup,
+  nothing;
 
-  const ZoneAction(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    previous => l10n.readerZonePrevious,
+    next => l10n.readerZoneNext,
+    controls => l10n.readerZoneControls,
+    markup => l10n.readerZoneMarkup,
+    nothing => l10n.readerZoneNothing,
+  };
 }
 
 /// What a top corner does while the controls are hidden.
 enum CornerAction {
-  nothing('Nothing'),
-  scores('Open Scores'),
-  lastTool('Repeat last tool');
+  nothing,
+  scores,
+  lastTool;
 
-  const CornerAction(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    nothing => l10n.readerCornerNothing,
+    scores => l10n.readerCornerScores,
+    lastTool => l10n.readerCornerLastTool,
+  };
 }
 
 /// First-run hints shared by every reader, for this run of the app.
@@ -104,25 +113,33 @@ abstract final class ReaderOnboarding {
 /// How a page fits the screen: whole page, full width, or the best of the
 /// two for the orientation (width in landscape single page).
 enum FitMode {
-  page('Page'),
-  width('Width'),
-  best('Best');
+  page,
+  width,
+  best;
 
-  const FitMode(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    page => l10n.readerFitPage,
+    width => l10n.readerFitWidth,
+    best => l10n.readerFitBest,
+  };
 }
 
 /// How a score is read: one view choice on the Display card standing for
 /// the [DisplayOptions] flags that only make sense on their own.
 enum ViewMode {
-  pages('Pages'),
-  twoUp('Two pages'),
-  scroll('Scroll'),
-  halfPage('Half page'),
-  reflow('Reflow');
+  pages,
+  twoUp,
+  scroll,
+  halfPage,
+  reflow;
 
-  const ViewMode(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    pages => l10n.readerViewPages,
+    twoUp => l10n.readerViewTwoUp,
+    scroll => l10n.readerViewScroll,
+    halfPage => l10n.readerViewHalfPage,
+    reflow => l10n.readerViewReflow,
+  };
 }
 
 /// The reader's display options (the Display card), per reader. With

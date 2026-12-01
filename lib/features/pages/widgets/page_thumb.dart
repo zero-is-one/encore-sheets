@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -19,7 +20,7 @@ class PageThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = entry.placeholder;
+    final label = entry.placeholder(context.l10n);
     return Center(
       child: RotatedBox(
         quarterTurns: entry.quarterTurns,

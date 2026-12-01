@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -60,6 +61,7 @@ class _SelectBarState extends State<SelectBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final toast = _toast;
     final n = widget.count;
     return Column(
@@ -80,19 +82,19 @@ class _SelectBarState extends State<SelectBar> {
           borderColor: EncoreColors.white(0.14),
           child: SizedBox(
             height: 44,
-            child: _confirming ? _confirm(n) : _actions(),
+            child: _confirming ? _confirm(l10n, n) : _actions(l10n),
           ),
         ),
       ],
     );
   }
 
-  Widget _actions() => Row(
+  Widget _actions(AppLocalizations l10n) => Row(
     children: [
       Expanded(
         child: _Action(
           icon: TablerIcons.pencil,
-          label: 'Edit details',
+          label: l10n.browseEditDetails,
           onTap: widget.onEdit,
         ),
       ),
@@ -100,7 +102,7 @@ class _SelectBarState extends State<SelectBar> {
         child: Builder(
           builder: (context) => _Action(
             icon: TablerIcons.playlist_add,
-            label: 'Add to setlist',
+            label: l10n.setlistAddTo,
             onTap: () => widget.onAddTo(rectOf(context)),
           ),
         ),
@@ -108,16 +110,16 @@ class _SelectBarState extends State<SelectBar> {
       Expanded(
         child: _Action(
           icon: TablerIcons.share,
-          label: 'Share',
+          label: l10n.commonShare,
           onTap: () => widget.onShare == null
-              ? _showToast("Sharing isn't available here")
+              ? _showToast(l10n.browseSharingUnavailable)
               : widget.onShare!(),
         ),
       ),
       Expanded(
         child: _Action(
           icon: TablerIcons.trash,
-          label: 'Delete',
+          label: l10n.commonDelete,
           color: EncoreColors.rose,
           onTap: () => setState(() => _confirming = true),
         ),
@@ -125,20 +127,20 @@ class _SelectBarState extends State<SelectBar> {
     ],
   );
 
-  Widget _confirm(int n) => Row(
+  Widget _confirm(AppLocalizations l10n, int n) => Row(
     spacing: 8,
     children: [
       const SizedBox(width: 8),
       Expanded(
         child: Text(
-          'Move $n ${n == 1 ? 'score' : 'scores'} to Trash?',
+          l10n.browseMoveToTrashQuestion(n),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
         ),
       ),
       SoftButton(
-        label: 'Cancel',
+        label: l10n.commonCancel,
         height: 40,
         radius: 10,
         fontSize: 13,
@@ -157,7 +159,7 @@ class _SelectBarState extends State<SelectBar> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Center(
               child: Text(
-                'Move to Trash',
+                l10n.browseMoveToTrash,
                 style: EncoreText.sans(
                   size: 13,
                   weight: FontWeight.w600,

@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -29,6 +30,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final others = [
       for (final s in Library.shared.scores)
         if (s.id != widget.currentScoreId) s,
@@ -42,9 +44,10 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
             ? [
                 _row(
                   TablerIcons.chevron_left,
-                  'From another score',
+                  l10n.pagesInsertFromScoreTitle,
                   () => setState(() => _scores = false),
                   bold: true,
+                  directionalIcon: true,
                 ),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 360),
@@ -57,7 +60,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                           TablerIcons.music,
                           s.title,
                           () => widget.onScore(s),
-                          trailing: '${s.pages} pp',
+                          trailing: l10n.pagesScorePageCount(s.pages),
                         ),
                     ],
                   ),
@@ -66,11 +69,15 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
             : [
                 _row(
                   TablerIcons.files,
-                  'From another score…',
+                  l10n.pagesInsertFromScore,
                   () => setState(() => _scores = true),
                   chevron: true,
                 ),
-                _row(TablerIcons.file_import, 'From a file…', widget.onFile),
+                _row(
+                  TablerIcons.file_import,
+                  l10n.pagesInsertFromFile,
+                  widget.onFile,
+                ),
               ],
       ),
     );
@@ -83,6 +90,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
     String? trailing,
     bool chevron = false,
     bool bold = false,
+    bool directionalIcon = false,
   }) => SizedBox(
     height: 44,
     child: Tap(
@@ -92,7 +100,12 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: [
-            AppIcon(icon, size: 15, color: EncoreColors.white(0.7)),
+            AppIcon(
+              icon,
+              size: 15,
+              color: EncoreColors.white(0.7),
+              directional: directionalIcon,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -118,6 +131,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                 TablerIcons.chevron_right,
                 size: 13,
                 color: EncoreColors.white(0.4),
+                directional: true,
               ),
           ],
         ),

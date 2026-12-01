@@ -1,14 +1,21 @@
+import '../l10n/l10n.dart';
+
 /// Kinds of MIDI message a score can send, offered as presets by "Add
 /// message".
 enum MidiKind {
-  programChange('Program change'),
-  controlChange('Control change'),
-  bankProgram('Bank select + program'),
-  noteOn('Note on'),
-  customHex('Custom hex');
+  programChange,
+  controlChange,
+  bankProgram,
+  noteOn,
+  customHex;
 
-  const MidiKind(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    programChange => l10n.midiKindProgramChange,
+    controlChange => l10n.midiKindControlChange,
+    bankProgram => l10n.midiKindBankProgram,
+    noteOn => l10n.midiKindNoteOn,
+    customHex => l10n.midiKindCustomHex,
+  };
 }
 
 /// One MIDI message. [value] is the program, controller or note; [extra]
@@ -80,9 +87,9 @@ class MidiMessage {
     };
   }
 
-  factory MidiMessage.fromJson(Map<String, Object?> j) => MidiMessage.fromBytes([
-    for (final b in (j['bytes'] as List?) ?? const []) (b as num).toInt(),
-  ]);
+  factory MidiMessage.fromJson(Map<String, Object?> j) => MidiMessage.fromBytes(
+    [for (final b in (j['bytes'] as List?) ?? const []) (b as num).toInt()],
+  );
 
   Map<String, Object?> toJson() => {'bytes': data};
 
@@ -98,30 +105,30 @@ class MidiMessage {
     'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
   ];
 
+  /// The note's name and octave: "C4" (notation, not translated).
+  String get _note => '${_notes[value % 12]}${value ~/ 12 - 1}';
+
   /// "Program change · ch 1 · 5".
-  String get label {
-    final ch = 'ch $channel';
-    return switch (kind) {
-      MidiKind.programChange => 'Program change · $ch · $value',
-      MidiKind.controlChange => 'Control change · $ch · CC $value = $extra',
-      MidiKind.bankProgram => 'Bank $extra + program · $ch · $value',
-      MidiKind.noteOn =>
-        'Note on · $ch · ${_notes[value % 12]}${value ~/ 12 - 1}',
-      MidiKind.customHex => 'Custom',
-    };
-  }
+  String label(AppLocalizations l10n) => switch (kind) {
+    MidiKind.programChange => l10n.midiLabelProgramChange(channel, value),
+    MidiKind.controlChange => l10n.midiLabelControlChange(
+      channel,
+      value,
+      extra,
+    ),
+    MidiKind.bankProgram => l10n.midiLabelBankProgram(extra, channel, value),
+    MidiKind.noteOn => l10n.midiLabelNoteOn(channel, _note),
+    MidiKind.customHex => l10n.midiLabelCustom,
+  };
 
   /// Short name for an incoming trigger: "Note C4 · ch 1", "CC 64 · ch 1",
   /// "Program 5 · ch 1", or the hex.
-  String get triggerLabel {
-    final ch = 'ch $channel';
-    return switch (kind) {
-      MidiKind.programChange => 'Program $value · $ch',
-      MidiKind.controlChange => 'CC $value · $ch',
-      MidiKind.noteOn => 'Note ${_notes[value % 12]}${value ~/ 12 - 1} · $ch',
-      _ => hex,
-    };
-  }
+  String triggerLabel(AppLocalizations l10n) => switch (kind) {
+    MidiKind.programChange => l10n.midiTriggerProgram(value, channel),
+    MidiKind.controlChange => l10n.midiTriggerControl(value, channel),
+    MidiKind.noteOn => l10n.midiTriggerNote(_note, channel),
+    _ => hex,
+  };
 
   /// The raw bytes.
   List<int> get data {

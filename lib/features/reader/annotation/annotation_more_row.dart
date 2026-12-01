@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import 'annotation_session.dart';
 import 'drawing_presets.dart';
@@ -43,6 +44,7 @@ class AnnotationMoreRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final s = session;
     final layer = AnnotationSession.layers[AnnotationSession.activeLayer];
     return SizedBox(
@@ -53,17 +55,29 @@ class AnnotationMoreRow extends StatelessWidget {
           // Stamps: a flat sign, as on the stamps panel.
           ToolbarButton(
             label: '♭',
-            tooltip: 'Stamps',
+            tooltip: l10n.annotationToolStamps,
             selected: s.tool == AnnotationTool.stamps,
             onTap: () => s.choose(AnnotationTool.stamps),
           ),
-          _tool(AnnotationTool.shapes, TablerIcons.vector_spline, 'Shapes'),
-          _tool(AnnotationTool.text, TablerIcons.cursor_text, 'Text'),
-          _tool(AnnotationTool.select, TablerIcons.marquee_2, 'Select'),
-          _tool(AnnotationTool.link, TablerIcons.link, 'Link (repeat / coda)'),
+          _tool(
+            AnnotationTool.shapes,
+            TablerIcons.vector_spline,
+            l10n.annotationToolShapes,
+          ),
+          _tool(
+            AnnotationTool.text,
+            TablerIcons.cursor_text,
+            l10n.annotationToolText,
+          ),
+          _tool(
+            AnnotationTool.select,
+            TablerIcons.marquee_2,
+            l10n.annotationToolSelect,
+          ),
+          _tool(AnnotationTool.link, TablerIcons.link, l10n.annotationToolLink),
           ToolbarButton(
             icon: TablerIcons.ruler_2,
-            tooltip: 'Ruler',
+            tooltip: l10n.annotationRuler,
             selected: ruler,
             onTap: onRuler,
           ),
@@ -72,7 +86,7 @@ class AnnotationMoreRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
               child: Tooltip(
-                message: '${p.name} · hold to edit',
+                message: l10n.penHoldToEdit(p.name),
                 child: PresetSwatch(
                   preset: p,
                   selected: preset == i,
@@ -83,7 +97,7 @@ class AnnotationMoreRow extends StatelessWidget {
             ),
           ToolbarButton(
             icon: TablerIcons.plus,
-            tooltip: 'New pen',
+            tooltip: l10n.penNew,
             color: EncoreColors.amber,
             onTap: () => s.update(() => s.editingPen = -1),
           ),
@@ -91,12 +105,12 @@ class AnnotationMoreRow extends StatelessWidget {
           const Spacer(),
           ToolbarButton(
             icon: TablerIcons.trash,
-            tooltip: 'Clear page',
+            tooltip: l10n.annotationClearPage,
             onTap: onClearPage,
           ),
           ToolbarButton(
             icon: TablerIcons.stack_2,
-            tooltip: 'Layers (page $page, ${layer.name})',
+            tooltip: l10n.layersTooltip(page, layer.name),
             selected: s.layersOpen,
             onTap: () => s.update(() {
               s.layersOpen = !s.layersOpen;
@@ -105,7 +119,7 @@ class AnnotationMoreRow extends StatelessWidget {
           ),
           ToolbarButton(
             icon: TablerIcons.x,
-            tooltip: 'Discard changes',
+            tooltip: l10n.annotationDiscardChanges,
             onTap: onDiscard,
           ),
           const SizedBox(width: 32),

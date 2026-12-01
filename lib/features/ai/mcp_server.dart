@@ -35,8 +35,11 @@ class AiServer extends ChangeNotifier {
   /// while running.
   String? address;
 
-  /// Why the server couldn't start, if it couldn't.
-  String? error;
+  /// Why the server couldn't start (or can't be reached), if so.
+  AiServerError? error;
+
+  /// The system's message for [AiServerError.startFailed].
+  String errorDetail = '';
 
   /// Requests answered since it started.
   int requests = 0;
@@ -75,11 +78,12 @@ class AiServer extends ChangeNotifier {
       s.listen((r) => unawaited(_serve(r)));
       final ip = await lanAddress();
       address = 'http://${ip ?? 'localhost'}:${s.port}/mcp';
-      if (ip == null) error = 'Not on a network: connect to Wi-Fi.';
+      if (ip == null) error = AiServerError.noNetwork;
     } on SocketException catch (e) {
       error = e.osError?.errorCode == 98 || e.osError?.errorCode == 10048
-          ? 'Port $port is in use by another app.'
-          : "Couldn't start the server: ${e.message}";
+          ? AiServerError.portInUse
+          : AiServerError.startFailed;
+      errorDetail = e.message;
     } finally {
       _starting = false;
       notifyListeners();
@@ -198,4 +202,16 @@ class AiServer extends ChangeNotifier {
     if (reply == null) return sendEmpty(req, 202);
     await sendJson(req, 200, reply);
   }
+}
+
+/// Why [AiServer] isn't reachable.
+enum AiServerError {
+  /// Running, but the device has no local network address.
+  noNetwork,
+
+  /// Another app holds [AiServer.port].
+  portInUse,
+
+  /// Couldn't listen ([AiServer.errorDetail] says why).
+  startFailed,
 }

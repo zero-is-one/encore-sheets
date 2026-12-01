@@ -38,7 +38,7 @@ extension _System on _ReaderScreenState {
 
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
     if (Restrictions.shared.locks(Restriction.annotations)) {
-      return _showToast('Annotations are locked by Restrictions');
+      return _showToast(context.l10n.readerAnnotationsLocked);
     }
     _annotation
       ..choose(tool)
@@ -79,7 +79,9 @@ extension _System on _ReaderScreenState {
       final match = Library.shared.scores
           .where((s) => s.title == st.title)
           .firstOrNull;
-      if (match == null) return _showToast('Leader is on ${st.title}');
+      if (match == null) {
+        return _showToast(context.l10n.readerLeaderOn(st.title));
+      }
       return replaceReader(context, match, continuing: true);
     }
     if (!e.followsPages) return;

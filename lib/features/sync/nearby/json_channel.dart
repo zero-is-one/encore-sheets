@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import '../sync_error.dart';
+
 /// JSON messages, one per line, over a socket: [send] one, or wait for
 /// the [next] (in order).
 class JsonChannel {
@@ -19,7 +21,7 @@ class JsonChannel {
             }
           },
           onError: (Object e) => _fail(e),
-          onDone: () => _fail(const SocketException('The other device left')),
+          onDone: () => _fail(const SyncError(SyncProblem.peerLeft)),
         );
   }
 

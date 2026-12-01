@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -22,7 +23,7 @@ class AppIconPage extends StatelessWidget {
       g.update(() => g.appIcon = choice);
     } on Object catch (e) {
       if (context.mounted) {
-        showAppToast(context, 'Couldn\'t change the icon: $e');
+        showAppToast(context, context.l10n.settingsAppIconError('$e'));
       }
     }
   }
@@ -30,9 +31,9 @@ class AppIconPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!AppIconSwitcher.instance.supported) {
-      return const Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [SettingsNote('App icon choice is on tablets.')],
+        children: [SettingsNote(context.l10n.settingsAppIconUnsupported)],
       );
     }
     return ListenableBuilder(
@@ -55,10 +56,7 @@ class AppIconPage extends StatelessWidget {
                   ),
               ],
             ),
-            const SettingsNote(
-              'On Android the new icon appears on the home screen once you '
-              'close Encore from recent apps.',
-            ),
+            SettingsNote(context.l10n.settingsAppIconAndroidNote),
           ],
         );
       },
@@ -82,7 +80,7 @@ class _IconTile extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     selected: selected,
-    label: '${choice.label} icon',
+    label: context.l10n.settingsAppIconSemantics(choice.label(context.l10n)),
     child: Tap(
       onTap: onTap,
       radius: 18,
@@ -118,7 +116,7 @@ class _IconTile extends StatelessWidget {
                     color: EncoreColors.amber,
                   ),
                 Text(
-                  choice.label,
+                  choice.label(context.l10n),
                   style: EncoreText.sans(
                     size: 13,
                     color: selected ? Colors.white : EncoreColors.white(0.7),

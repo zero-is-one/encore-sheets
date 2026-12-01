@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/library/pdf_pages.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/score_document.dart';
@@ -132,9 +133,11 @@ Future<void> shareBytes(
 /// (null: never expires).
 int? expiryDays(int index) => const [null, 1, 7, 30][index];
 
-/// Builds and shares [format] for a score or a setlist.
+/// Builds and shares [format] for a score or a setlist; [l10n] words the
+/// text list.
 Future<void> shareFormat(
   ShareFormat format, {
+  required AppLocalizations l10n,
   Score? score,
   Setlist? setlist,
   int expiry = 0,
@@ -166,7 +169,9 @@ Future<void> shareFormat(
       );
     case ShareFormat.textList:
       await SharePlus.instance.share(
-        ShareParams(text: '${setlist!.name}\n\n${setlistAsText(setlist)}'),
+        ShareParams(
+          text: '${setlist!.name}\n\n${setlistAsText(l10n, setlist)}',
+        ),
       );
     case ShareFormat.combinedPdf:
       await shareBytes(

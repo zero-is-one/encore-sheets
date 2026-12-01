@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -55,44 +56,51 @@ class _ShareCardState extends State<ShareCard> {
       : setlistLink(widget.setlist!);
 
   Future<void> _copyLink() async {
+    final copied = context.l10n.shareLinkCopied;
     await Clipboard.setData(ClipboardData(text: _link));
-    widget.onToast?.call('Link copied');
+    widget.onToast?.call(copied);
   }
 
   bool _busy = false;
 
   Future<void> _share() async {
     if (Restrictions.shared.locks(Restriction.importShare)) {
-      return widget.onToast?.call('Sharing is locked by Restrictions');
+      return widget.onToast?.call(context.l10n.shareLockedByRestrictions);
     }
+    final l10n = context.l10n;
     setState(() => _busy = true);
     try {
       await shareFormat(
         _format,
+        l10n: l10n,
         score: widget.score,
         setlist: widget.setlist,
         expiry: _expiry,
       );
       widget.onClose();
     } on Object {
-      widget.onToast?.call('Could not share: ');
+      widget.onToast?.call(l10n.shareCouldNotShare);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
   Future<void> _print() async {
+    final l10n = context.l10n;
     try {
       await printShared(score: widget.score, setlist: widget.setlist);
     } on Object {
-      widget.onToast?.call('Could not print: ');
+      widget.onToast?.call(l10n.shareCouldNotPrint);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ReaderDialog(
-      eyebrow: widget.setlist == null ? 'SHARE SCORE' : 'SHARE SETLIST',
+      eyebrow: widget.setlist == null
+          ? l10n.shareScoreEyebrow
+          : l10n.shareSetlistEyebrow,
       title: _title,
       width: 480,
       onClose: widget.onClose,
@@ -101,24 +109,24 @@ class _ShareCardState extends State<ShareCard> {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: Text(
-            'FORMAT',
+            l10n.shareFormatHeading,
             style: EncoreText.label(color: EncoreColors.white(0.45)),
           ),
         ),
         for (final f in _formats) ...[
           ShareOptionRow(
             icon: f.icon,
-            title: f.title,
-            description: f.description,
+            title: f.title(l10n),
+            description: f.description(l10n),
             selected: f == _format,
             onTap: () => setState(() => _format = f),
           ),
-          if (f == _format) ..._details(f),
+          if (f == _format) ..._details(l10n, f),
           const SizedBox(height: 8),
         ],
         const SizedBox(height: 8),
         AmberButton(
-          label: _busy ? 'Preparing…' : 'Share…',
+          label: _busy ? l10n.sharePreparing : l10n.shareShareButton,
           icon: TablerIcons.share,
           height: 46,
           radius: 12,
@@ -127,17 +135,17 @@ class _ShareCardState extends State<ShareCard> {
           onTap: _busy ? null : _share,
         ),
         SettingsGroup(
-          title: 'MORE',
+          title: l10n.shareMoreHeading,
           rows: [
             SettingsRow(
               icon: TablerIcons.link,
-              label: 'Copy link',
-              action: 'Copy',
+              label: l10n.shareCopyLink,
+              action: l10n.commonCopy,
               onTap: _copyLink,
             ),
             SettingsRow(
               icon: TablerIcons.printer,
-              label: 'Print',
+              label: l10n.sharePrint,
               opens: true,
               onTap: _print,
             ),
@@ -148,19 +156,19 @@ class _ShareCardState extends State<ShareCard> {
   }
 
   /// Extra settings shown under the selected format.
-  List<Widget> _details(ShareFormat f) => switch (f) {
+  List<Widget> _details(AppLocalizations l10n, ShareFormat f) => switch (f) {
     ShareFormat.editable => [
       const SizedBox(height: 10),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Text(
-          'Link expires',
+          l10n.shareLinkExpires,
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
         ),
       ),
       const SizedBox(height: 6),
       TextSegmented(
-        options: shareExpiries,
+        options: shareExpiries(l10n),
         selected: _expiry,
         onSelect: (i) => setState(() => _expiry = i),
       ),
@@ -168,7 +176,7 @@ class _ShareCardState extends State<ShareCard> {
     ],
     ShareFormat.textList => [
       const SizedBox(height: 8),
-      _TextPreview(text: setlistAsText(widget.setlist!)),
+      _TextPreview(text: setlistAsText(l10n, widget.setlist!)),
     ],
     _ => const [],
   };

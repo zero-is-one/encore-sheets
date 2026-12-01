@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -110,7 +111,7 @@ class FaceDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Face gestures are on',
+    message: context.l10n.overlayFaceGestures,
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
@@ -137,7 +138,8 @@ class FaceDot extends StatelessWidget {
   );
 }
 
-/// "‹ p. 2 / 4 ›" pill for turning pages while placing a jump link.
+/// "‹ p. 2 / 4 ›" pill for turning pages while placing a jump link. Pages
+/// run left to right in every language, so it never mirrors.
 class PagerPill extends StatelessWidget {
   const PagerPill({required this.label, required this.onStep, super.key});
 
@@ -150,6 +152,7 @@ class PagerPill extends StatelessWidget {
     padding: const EdgeInsets.all(4),
     child: Row(
       mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
       children: [
         RoundIconButton(
           icon: TablerIcons.chevron_left,
@@ -183,7 +186,7 @@ class PresentingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Presenting on $name',
+    message: context.l10n.overlayPresenting(name),
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

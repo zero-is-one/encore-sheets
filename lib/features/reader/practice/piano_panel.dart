@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -24,7 +25,7 @@ class PianoPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          last ?? 'Tap a key',
+          last ?? context.l10n.practicePianoTapKey,
           style: EncoreText.sans(
             size: last == null ? 12 : 18,
             weight: last == null ? FontWeight.w400 : FontWeight.w600,
@@ -32,43 +33,51 @@ class PianoPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
+        // A keyboard runs low to high from the left in every language.
         SizedBox(
           height: 120,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              const count = 14;
-              final keyW = box.maxWidth / count;
-              final notes = [
-                for (var i = 0; i < count; i++)
-                  '${_whites[i % 7]}${4 + i ~/ 7}',
-              ];
-              return Stack(
-                children: [
-                  Row(
-                    children: [
-                      for (final n in notes)
-                        _key(n, keyW, 120, white: true, on: n == last),
-                    ],
-                  ),
-                  for (var octave = 0; octave < 2; octave++)
-                    for (final after in _sharpsAfter)
-                      Positioned(
-                        left: (octave * 7 + after + 1) * keyW - keyW * 0.3,
-                        top: 0,
-                        child: _key(
-                          '${_whites[after]}♯${4 + octave}',
-                          keyW * 0.6,
-                          74,
-                          white: false,
-                          on: '${_whites[after]}♯${4 + octave}' == last,
-                        ),
-                      ),
-                ],
-              );
-            },
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: _keyboard(),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _keyboard() {
+    final last = tools.lastNote;
+    return LayoutBuilder(
+      builder: (context, box) {
+        const count = 14;
+        final keyW = box.maxWidth / count;
+        final notes = [
+          for (var i = 0; i < count; i++) '${_whites[i % 7]}${4 + i ~/ 7}',
+        ];
+        return Stack(
+          children: [
+            Row(
+              children: [
+                for (final n in notes)
+                  _key(n, keyW, 120, white: true, on: n == last),
+              ],
+            ),
+            for (var octave = 0; octave < 2; octave++)
+              for (final after in _sharpsAfter)
+                Positioned(
+                  left: (octave * 7 + after + 1) * keyW - keyW * 0.3,
+                  top: 0,
+                  child: _key(
+                    '${_whites[after]}♯${4 + octave}',
+                    keyW * 0.6,
+                    74,
+                    white: false,
+                    on: '${_whites[after]}♯${4 + octave}' == last,
+                  ),
+                ),
+          ],
+        );
+      },
     );
   }
 

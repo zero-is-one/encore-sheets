@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -46,13 +47,14 @@ class _JoinPanelState extends State<JoinPanel> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.following case final code?) return _followingBox(code);
+    final l10n = context.l10n;
+    if (widget.following case final code?) return _followingBox(l10n, code);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 16),
         AmberButton(
-          label: 'Scan code',
+          label: l10n.ensembleScanCode,
           icon: TablerIcons.scan,
           height: 44,
           radius: 12,
@@ -62,7 +64,7 @@ class _JoinPanelState extends State<JoinPanel> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Or type the code on the leader’s screen',
+          l10n.ensembleTypeCodeHint,
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
         ),
         const SizedBox(height: 8),
@@ -73,7 +75,7 @@ class _JoinPanelState extends State<JoinPanel> {
               child: Container(
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 decoration: BoxDecoration(
                   color: EncoreColors.white(0.06),
                   borderRadius: BorderRadius.circular(12),
@@ -108,7 +110,7 @@ class _JoinPanelState extends State<JoinPanel> {
             Opacity(
               opacity: _ready ? 1 : 0.4,
               child: SoftButton(
-                label: 'Join',
+                label: l10n.ensembleJoin,
                 height: 44,
                 radius: 12,
                 active: _ready,
@@ -121,10 +123,10 @@ class _JoinPanelState extends State<JoinPanel> {
     );
   }
 
-  Widget _followingBox(String code) => Padding(
+  Widget _followingBox(AppLocalizations l10n, String code) => Padding(
     padding: const EdgeInsets.only(top: 16),
     child: Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
       decoration: BoxDecoration(
         color: EncoreColors.emerald.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(14),
@@ -143,11 +145,11 @@ class _JoinPanelState extends State<JoinPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Following $code',
+                  l10n.ensembleFollowing(code),
                   style: EncoreText.sans(size: 14, weight: FontWeight.w600),
                 ),
                 Text(
-                  'Pages turn when the leader turns',
+                  l10n.ensembleFollowingSubtitle,
                   style: EncoreText.sans(
                     size: 12,
                     color: EncoreColors.white(0.55),
@@ -157,7 +159,7 @@ class _JoinPanelState extends State<JoinPanel> {
             ),
           ),
           SoftButton(
-            label: 'Leave',
+            label: l10n.ensembleLeave,
             height: 34,
             radius: 10,
             fontSize: 12.5,

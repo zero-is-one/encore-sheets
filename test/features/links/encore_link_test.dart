@@ -1,7 +1,11 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/links/encore_link.dart';
 import 'package:encore_sheets/features/share/share_formats.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+final _l10n = lookupAppLocalizations(const Locale('en'));
 
 EncoreLink? _parse(String s) => EncoreLink.parse(Uri.parse(s));
 
@@ -27,7 +31,7 @@ void main() {
     test('other links are ignored', () {
       expect(_parse('https://score/12'), isNull);
       expect(_parse('encore://ensemble/ABC123'), isNull);
-      
+
       expect(_parse('encore://score'), isNull);
       expect(_parse('encore://score/1/2'), isNull);
     });
@@ -51,7 +55,8 @@ void main() {
     test('an unknown or trashed score is missing', () {
       final t = resolveLink(const ScoreLink('9999'), Library.shared);
       expect(t.score, isNull);
-      expect(t.missing, 'That score isn\'t in this library');
+      expect(t.missing, LinkMissing.score);
+      expect(t.missing!.message(_l10n), 'That score isn\'t in this library');
       final lib = Library.shared..trashScores([3]);
       expect(resolveLink(const ScoreLink('3'), lib).missing, isNotNull);
     });
@@ -76,7 +81,8 @@ void main() {
     test('an unknown setlist is missing', () {
       final t = resolveLink(const SetlistLink('nope'), Library.shared);
       expect(t.score, isNull);
-      expect(t.missing, 'That setlist isn\'t in this library');
+      expect(t.missing, LinkMissing.setlist);
+      expect(t.missing!.message(_l10n), 'That setlist isn\'t in this library');
     });
   });
 }

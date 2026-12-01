@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/midi/midi_backend.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -61,35 +62,32 @@ class _MidiPageState extends State<MidiPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'DEVICES',
+          title: context.l10n.settingsGroupDevices,
           rows: [
             for (final d in _hub.devices) _deviceRow(d),
             if (_hub.devices.isEmpty)
-              const SettingsRow(
+              SettingsRow(
                 icon: TablerIcons.plug_x,
-                label: 'No MIDI devices found',
+                label: context.l10n.settingsMidiNoDevices,
               ),
             SettingsRow(
               icon: TablerIcons.radar,
               label: _hub.scanning
-                  ? 'Looking for Bluetooth MIDI…'
-                  : 'Bluetooth MIDI devices',
-              action: _hub.scanning ? 'Stop' : 'Scan',
+                  ? context.l10n.settingsMidiScanning
+                  : context.l10n.settingsMidiBluetooth,
+              action: _hub.scanning
+                  ? context.l10n.settingsMidiStopScan
+                  : context.l10n.settingsMidiScan,
               onTap: () => unawaited(_hub.scan()),
             ),
           ],
         ),
-        if (_hub.error case final e?) SettingsNote(e),
+        if (_hub.error case final e?) SettingsNote(e.message(context.l10n)),
         SettingsGroup(
-          title: 'ACTIONS',
+          title: context.l10n.settingsGroupActions,
           rows: [for (final a in ReaderAction.values) _actionRow(a)],
         ),
-        const SettingsNote(
-          'USB devices appear when plugged in. Put Bluetooth devices in '
-          'pairing mode, then Scan. Connected devices reconnect next time. '
-          'To send a patch change when a score opens, or open a score from '
-          'a MIDI message, use the score\'s details › MIDI.',
-        ),
+        SettingsNote(context.l10n.settingsMidiNote),
       ],
     ),
   );
@@ -97,8 +95,10 @@ class _MidiPageState extends State<MidiPage> {
   Widget _deviceRow(MidiDeviceInfo d) => SettingsRow(
     icon: d.bluetooth ? TablerIcons.bluetooth : TablerIcons.piano,
     label: d.name,
-    value: d.connected ? 'Connected' : null,
-    action: d.connected ? 'Disconnect' : 'Connect',
+    value: d.connected ? context.l10n.settingsMidiConnected : null,
+    action: d.connected
+        ? context.l10n.settingsMidiDisconnect
+        : context.l10n.settingsMidiConnect,
     onTap: () => unawaited(d.connected ? _hub.disconnect(d) : _hub.connect(d)),
   );
 
@@ -113,7 +113,10 @@ class _MidiPageState extends State<MidiPage> {
             padding: const EdgeInsets.only(top: 6),
             child: SizedBox(
               width: 130,
-              child: Text(a.label, style: EncoreText.sans(size: 14)),
+              child: Text(
+                a.label(context.l10n),
+                style: EncoreText.sans(size: 14),
+              ),
             ),
           ),
           Expanded(
@@ -124,11 +127,13 @@ class _MidiPageState extends State<MidiPage> {
               children: [
                 for (final m in _hub.bindings[a]!)
                   _Chip(
-                    label: m.triggerLabel,
+                    label: m.triggerLabel(context.l10n),
                     onTap: () => _hub.unbind(a, m),
                   ),
                 _Chip(
-                  label: waiting ? 'Press on the device…' : 'Learn…',
+                  label: waiting
+                      ? context.l10n.settingsMidiWaiting
+                      : context.l10n.settingsMidiLearn,
                   amber: true,
                   onTap: () => unawaited(_learn(a)),
                 ),

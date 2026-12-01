@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
@@ -21,19 +22,20 @@ class FaceLivePreview extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([turner, turner.prefs]),
       builder: (context, _) {
+        final l10n = context.l10n;
         final prefs = turner.prefs;
         final live = turner.running;
         final face = live && turner.seesFace;
         final hint = switch (prefs.mode) {
-          FaceMode.head => 'Turn your head right for next, left for previous',
-          FaceMode.wink => 'Wink right eye for next, left eye for previous',
-          FaceMode.mouth => 'Open your mouth for next page',
+          FaceMode.head => l10n.faceHintHead,
+          FaceMode.wink => l10n.faceHintWink,
+          FaceMode.mouth => l10n.faceHintMouth,
         };
         final status = !live
-            ? (prefs.on ? 'Starting camera…' : 'Camera off')
+            ? (prefs.on ? l10n.faceStartingCamera : l10n.faceCameraOff)
             : face
-            ? '● Face found'
-            : '● Watching · no face';
+            ? l10n.faceFound
+            : l10n.faceWatchingNoFace;
         final accent = face ? EncoreColors.emerald : EncoreColors.white(0.4);
         return Container(
           height: 150,
@@ -53,8 +55,8 @@ class FaceLivePreview extends StatelessWidget {
                   color: face ? EncoreColors.emerald : EncoreColors.white(0.25),
                 ),
               ),
-              Positioned(
-                left: 12,
+              PositionedDirectional(
+                start: 12,
                 top: 10,
                 child: Text(
                   status,
@@ -66,13 +68,13 @@ class FaceLivePreview extends StatelessWidget {
                 ),
               ),
               if (live && turner.lastStep != null)
-                Positioned(
-                  right: 12,
+                PositionedDirectional(
+                  end: 12,
                   top: 10,
                   child: Text(
                     turner.lastStep == FaceStep.next
-                        ? 'Last: next'
-                        : 'Last: previous',
+                        ? l10n.faceLastNext
+                        : l10n.faceLastPrevious,
                     style: EncoreText.sans(
                       size: 11.5,
                       color: EncoreColors.white(0.6),
@@ -121,9 +123,10 @@ class _LevelMeter extends StatelessWidget {
   Widget build(BuildContext context) {
     final over = level >= trigger;
     return Semantics(
-      label:
-          'Gesture ${(level * 100).round()}%, '
-          'turns at ${(trigger * 100).round()}%',
+      label: context.l10n.faceLevelSemantics(
+        (level * 100).round(),
+        (trigger * 100).round(),
+      ),
       child: SizedBox(
         height: 8,
         child: LayoutBuilder(
@@ -142,8 +145,10 @@ class _LevelMeter extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
-              Positioned(
-                left: (c.maxWidth * trigger - 1).clamp(0.0, c.maxWidth - 2),
+              // The fill grows from the start side (Stack's default
+              // alignment), so the tick is measured from the start too.
+              PositionedDirectional(
+                start: (c.maxWidth * trigger - 1).clamp(0.0, c.maxWidth - 2),
                 top: 0,
                 bottom: 0,
                 child: Container(width: 2, color: EncoreColors.white(0.85)),

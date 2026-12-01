@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/midi/midi_message.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -25,6 +26,7 @@ class MidiTriggerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = trigger;
+    final l10n = context.l10n;
     return Row(
       children: [
         SizedBox(
@@ -42,8 +44,8 @@ class MidiTriggerRow extends StatelessWidget {
             children: [
               Text(
                 learning
-                    ? 'Waiting for a MIDI message…'
-                    : t?.triggerLabel ?? 'Not set',
+                    ? l10n.detailsMidiWaiting
+                    : t?.triggerLabel(l10n) ?? l10n.detailsMidiNotSet,
                 style: EncoreText.sans(
                   size: 13.5,
                   color: learning
@@ -66,7 +68,7 @@ class MidiTriggerRow extends StatelessWidget {
         ),
         if (t != null && !learning)
           Padding(
-            padding: const EdgeInsets.only(right: 6),
+            padding: const EdgeInsetsDirectional.only(end: 6),
             child: RoundIconButton(
               icon: TablerIcons.x,
               size: 30,
@@ -77,7 +79,7 @@ class MidiTriggerRow extends StatelessWidget {
           ),
         SoftButton(
           icon: learning ? TablerIcons.x : TablerIcons.ear,
-          label: learning ? 'Cancel' : 'Learn',
+          label: learning ? l10n.commonCancel : l10n.detailsMidiLearn,
           height: 34,
           radius: 17,
           fontSize: 12.5,

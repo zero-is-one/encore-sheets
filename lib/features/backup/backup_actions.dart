@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../app.dart';
@@ -60,12 +61,15 @@ Future<void> reloadAfterRestore(BuildContext context) async {
   );
 }
 
-/// "2.3 MB"-style size.
-String formatBytes(int bytes) {
-  if (bytes < 1024) return '$bytes B';
-  if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-  if (bytes < 1024 * 1024 * 1024) {
-    return '${(bytes / 1024 / 1024).toStringAsFixed(1)} MB';
-  }
-  return '${(bytes / 1024 / 1024 / 1024).toStringAsFixed(2)} GB';
+/// "2.3 MB"-style size, the number written for [locale] (e.g. "2,3 MB"
+/// in German; English when null). Units stay symbols.
+String formatBytes(int bytes, [String? locale]) {
+  String n(double v, int digits) => NumberFormat.decimalPatternDigits(
+    locale: locale,
+    decimalDigits: digits,
+  ).format(v);
+  if (bytes < 1024) return '${n(bytes.toDouble(), 0)} B';
+  if (bytes < 1024 * 1024) return '${n(bytes / 1024, 0)} KB';
+  if (bytes < 1024 * 1024 * 1024) return '${n(bytes / 1024 / 1024, 1)} MB';
+  return '${n(bytes / 1024 / 1024 / 1024, 2)} GB';
 }

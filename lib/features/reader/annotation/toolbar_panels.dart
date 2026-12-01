@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -23,6 +24,7 @@ class ToolbarPanels extends StatelessWidget {
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
+        final l10n = context.l10n;
         final s = session;
         final Widget? panel;
         if (s.layersOpen) {
@@ -37,31 +39,31 @@ class ToolbarPanels extends StatelessWidget {
           );
         } else if (s.tool == AnnotationTool.shapes) {
           panel = _choices(
-            [for (final k in ShapeKind.values) k.label],
+            [for (final k in ShapeKind.values) k.label(l10n)],
             ShapeKind.values.indexOf(s.shape),
             (i) => s.update(() => s.shape = ShapeKind.values[i]),
-            'Drag on the page to draw it.',
+            l10n.annotationShapesHint,
           );
         } else if (s.tool == AnnotationTool.stamps) {
           panel = _choices(
             stampSymbols,
             stampSymbols.indexOf(s.stamp),
             (i) => s.update(() => s.stamp = stampSymbols[i]),
-            'Tap the page to place it.',
+            l10n.annotationStampsHint,
           );
         } else if (s.tool == AnnotationTool.text) {
-          panel = _hint('Tap where the text goes.');
+          panel = _hint(l10n.annotationTextHint);
         } else if (s.tool == AnnotationTool.select) {
           panel = _hint(
             s.copied != null
-                ? 'Copied. Turn to any page and tap where to paste.'
+                ? l10n.annotationSelectPrintedCopied
                 : s.printed
-                ? 'Draw a box over the printed music to copy it.'
+                ? l10n.annotationSelectPrintedHint
                 : s.copiedInk != null
-                ? 'Copied. Tap where to paste it (any page).'
+                ? l10n.annotationSelectInkCopied
                 : s.inkSelection.isNotEmpty
-                ? 'Drag the selection to move it.'
-                : 'Draw a box around ink to select it.',
+                ? l10n.annotationSelectInkMoveHint
+                : l10n.annotationSelectInkHint,
             bottom: !s.printed && s.inkSelection.isNotEmpty
                 ? InkSelectionActions(session: s)
                 : null,
@@ -69,7 +71,10 @@ class ToolbarPanels extends StatelessWidget {
               width: 280,
               child: ReaderSegmented(
                 height: 34,
-                options: const [(null, 'Ink'), (null, 'Printed music')],
+                options: [
+                  (null, l10n.annotationSelectInk),
+                  (null, l10n.annotationSelectPrinted),
+                ],
                 selected: s.printed ? 1 : 0,
                 onSelect: (i) => s.update(() {
                   s.printed = i == 1;
@@ -81,9 +86,8 @@ class ToolbarPanels extends StatelessWidget {
         } else if (s.tool == AnnotationTool.link) {
           panel = _hint(
             s.linkStart == null
-                ? 'Tap the D.S., D.C. or coda sign to start a jump.'
-                : 'Now turn to where it jumps (arrow keys or ‹ › on the '
-                      'pill) and tap where to land.',
+                ? l10n.annotationLinkStartHint
+                : l10n.annotationLinkLandHint,
           );
         } else {
           panel = null;

@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -47,6 +48,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
     final last = widget.pageCount - 1;
     return Column(
@@ -56,7 +58,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
           child: Text(
-            'EDIT BOOKMARK',
+            l10n.bookmarkEditTitle,
             style: EncoreText.label(size: 11, color: EncoreColors.white(0.45)),
           ),
         ),
@@ -77,7 +79,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
         ),
         const SizedBox(height: 10),
         _Stepper(
-          label: 'Start page',
+          label: l10n.bookmarkStartPage,
           value: '${_b.start + 1}',
           onStep: (d) => setState(() {
             _b.start = (_b.start + d).clamp(0, last);
@@ -85,8 +87,8 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           }),
         ),
         _Stepper(
-          label: 'End page',
-          value: _b.end == null ? 'None' : '${_b.end! + 1}',
+          label: l10n.bookmarkEndPage,
+          value: _b.end == null ? l10n.commonNone : '${_b.end! + 1}',
           onStep: (d) => setState(() {
             final next = (_b.end ?? _b.start) + d;
             _b.end = next <= _b.start && d < 0
@@ -97,7 +99,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
         const SizedBox(height: 6),
         Row(
           children: [
-            Text('Colour', style: muted),
+            Text(l10n.bookmarkColour, style: muted),
             const Spacer(),
             for (final c in markColors)
               GestureDetector(
@@ -105,7 +107,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
                 child: Container(
                   width: 22,
                   height: 22,
-                  margin: const EdgeInsets.only(left: 6),
+                  margin: const EdgeInsetsDirectional.only(start: 6),
                   decoration: BoxDecoration(
                     color: c,
                     shape: BoxShape.circle,
@@ -123,7 +125,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           children: [
             Expanded(
               child: Text(
-                'Play as its own item in setlists',
+                l10n.bookmarkOwnItem,
                 style: EncoreText.sans(size: 13),
               ),
             ),
@@ -138,7 +140,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           children: [
             SoftButton(
               icon: TablerIcons.trash,
-              label: 'Delete',
+              label: l10n.commonDelete,
               height: 38,
               radius: 10,
               fontSize: 13,
@@ -146,7 +148,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
             ),
             const Spacer(),
             AmberButton(
-              label: 'Done',
+              label: l10n.commonDone,
               height: 38,
               radius: 10,
               fontSize: 13,

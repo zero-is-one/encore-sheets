@@ -16,8 +16,9 @@ extension _Chrome on _ReaderScreenState {
         !editing &&
         !listOpen &&
         (_controls || _prefs.alwaysShowSeek);
+    final l10n = context.l10n;
     final label = _twoUp
-        ? '${_page + 1}–${(_page + 2).clamp(1, count)}'
+        ? l10n.readerPageRange(_page + 1, (_page + 2).clamp(1, count))
         : '${_page + 1}';
     return [
       SlideInControls(
@@ -45,13 +46,17 @@ extension _Chrome on _ReaderScreenState {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: SeekBar(
-                  document: document,
-                  page: _page,
-                  twoUp: _twoUp,
-                  paper: _opts.paper,
-                  onSeek: _goTo,
-                  bookmarkAt: _marks.bookmarkAt,
+                // Pages run left to right in every language.
+                child: Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: SeekBar(
+                    document: document,
+                    page: _page,
+                    twoUp: _twoUp,
+                    paper: _opts.paper,
+                    onSeek: _goTo,
+                    bookmarkAt: _marks.bookmarkAt,
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -67,8 +72,8 @@ extension _Chrome on _ReaderScreenState {
       ),
       // Built only while open, sized to itself in the corner.
       if (showSeek && _transport && !_opts.performing)
-        Positioned(
-          right: 12,
+        PositionedDirectional(
+          end: 12,
           bottom: 16 + safe.bottom + 56,
           child: AutoscrollTransport(
             paged: _autoTurns,
@@ -91,12 +96,12 @@ extension _Chrome on _ReaderScreenState {
                 _opts.performing = true;
                 _transport = false;
               });
-              _showToast('Page locked · hold two fingers to unlock');
+              _showToast(l10n.readerPageLocked);
             },
           ),
         ),
-      Positioned(
-        right: 16,
+      PositionedDirectional(
+        end: 16,
         // Above the seek bar when it stays on screen.
         bottom:
             16 +
@@ -110,7 +115,9 @@ extension _Chrome on _ReaderScreenState {
               listenable: Presenter.shared,
               builder: (context, _) => Presenter.shared.display == null
                   ? const SizedBox.shrink()
-                  : PresentingChip(name: Presenter.shared.display!.name),
+                  : PresentingChip(
+                      name: Presenter.shared.display!.label(context.l10n),
+                    ),
             ),
             ListenableBuilder(
               listenable: FaceTurns.shared,
@@ -122,27 +129,34 @@ extension _Chrome on _ReaderScreenState {
               piece: widget.setlist == null
                   ? null
                   : (
-                      lead:
-                          '${setlistIndex(widget.setlist!, widget.score) + 1}'
-                          ' of ${widget.setlist!.scoreIds.length}',
+                      lead: l10n.readerSetlistPosition(
+                        setlistIndex(widget.setlist!, widget.score) + 1,
+                        widget.setlist!.scoreIds.length,
+                      ),
                       title: _score.title,
                     ),
-              page: _prefs.pagePill ? '$label / $count' : null,
+              page: _prefs.pagePill
+                  ? l10n.readerPageOfCount(label, count)
+                  : null,
               showPiece: _piecePill,
               showPage: _pill,
             ),
             if (_upNext(count) case final next?)
-              PagePill(lead: 'Up next', label: next.title, visible: true),
+              PagePill(
+                lead: l10n.readerUpNext,
+                label: next.title,
+                visible: true,
+              ),
           ],
         ),
       ),
       if (_backTo case final back?)
-        Positioned(
-          left: 16,
+        PositionedDirectional(
+          start: 16,
           bottom: 16 + safe.bottom,
           child: AmberButton(
             icon: TablerIcons.arrow_back_up,
-            label: 'Back to p. ${back + 1}',
+            label: l10n.readerBackToPage(back + 1),
             height: 40,
             radius: 20,
             onTap: () {
@@ -164,19 +178,19 @@ extension _Chrome on _ReaderScreenState {
                 ? const SizedBox.shrink()
                 : Center(
                     child: PagerPill(
-                      label: 'p. ${_page + 1} / $count',
+                      label: l10n.readerPagerLabel(_page + 1, count),
                       onStep: (d) => _view.currentState?.step(d),
                     ),
                   ),
           ),
         ),
       if (_editButtons)
-        Positioned(
-          right: 16,
+        PositionedDirectional(
+          end: 16,
           top: 16 + safe.top,
           bottom: 16 + safe.bottom,
           child: Align(
-            alignment: Alignment.topRight,
+            alignment: AlignmentDirectional.topEnd,
             child: ListenableBuilder(
               listenable: _marks,
               builder: (context, _) => ButtonsEditorPanel(
@@ -254,7 +268,8 @@ extension _Chrome on _ReaderScreenState {
         }),
         onGoTo: _goTo,
         onTool: _onTool,
-        onLocked: (t) => _showToast('${t.label} is locked by Restrictions'),
+        onLocked: (t) =>
+            _showToast(context.l10n.readerToolLocked(t.label(context.l10n))),
         onSettings: () => _update(() {
           _pop = null;
           _appSettings = true;

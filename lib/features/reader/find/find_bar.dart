@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -68,6 +69,7 @@ class _FindBarState extends State<FindBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
     final query = _field.text.trim();
     return FrostedPanel(
@@ -98,7 +100,7 @@ class _FindBarState extends State<FindBar> {
                     decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
-                      hintText: 'Find in score',
+                      hintText: l10n.findHint,
                       hintStyle: EncoreText.sans(
                         size: 14,
                         color: EncoreColors.white(0.35),
@@ -110,24 +112,24 @@ class _FindBarState extends State<FindBar> {
               if (query.isNotEmpty)
                 Text(
                   _hits.isEmpty
-                      ? 'No matches'
+                      ? l10n.findNoMatches
                       : _current < 0
-                      ? '${_hits.length} found'
-                      : '${_current + 1} of ${_hits.length}',
+                      ? l10n.findFoundCount(_hits.length)
+                      : l10n.findMatchPosition(_current + 1, _hits.length),
                   style: muted,
                 ),
               const SizedBox(width: 4),
               _button(
                 TablerIcons.chevron_up,
-                'Previous',
+                l10n.findPrevious,
                 () => _go(_current - 1),
               ),
               _button(
                 TablerIcons.chevron_down,
-                'Next',
+                l10n.findNext,
                 () => _go(_current + 1),
               ),
-              _button(TablerIcons.x, 'Close', widget.onClose),
+              _button(TablerIcons.x, l10n.commonClose, widget.onClose),
             ],
           ),
           if (_hits.isNotEmpty) ...[
@@ -138,7 +140,7 @@ class _FindBarState extends State<FindBar> {
                 shrinkWrap: true,
                 padding: EdgeInsets.zero,
                 children: [
-                  for (final (i, h) in _hits.indexed) _row(i, h, muted),
+                  for (final (i, h) in _hits.indexed) _row(l10n, i, h, muted),
                 ],
               ),
             ),
@@ -148,7 +150,7 @@ class _FindBarState extends State<FindBar> {
     );
   }
 
-  Widget _row(int i, FindHit h, TextStyle muted) => Tap(
+  Widget _row(AppLocalizations l10n, int i, FindHit h, TextStyle muted) => Tap(
     onTap: () => _go(i),
     radius: 10,
     color: i == _current
@@ -158,7 +160,10 @@ class _FindBarState extends State<FindBar> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: [
-          SizedBox(width: 54, child: Text('Page ${h.page + 1}', style: muted)),
+          SizedBox(
+            width: 54,
+            child: Text(l10n.findPage(h.page + 1), style: muted),
+          ),
           Expanded(
             child: Text(
               h.snippet,
@@ -167,7 +172,7 @@ class _FindBarState extends State<FindBar> {
               style: EncoreText.sans(size: 13.5),
             ),
           ),
-          Text(h.source.label, style: muted),
+          Text(h.source.label(l10n), style: muted),
         ],
       ),
     ),

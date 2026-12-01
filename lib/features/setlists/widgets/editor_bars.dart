@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -54,9 +55,12 @@ class _EditorTopBarState extends State<EditorTopBar> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    // The default name is saved with the setlist, so it stays as stored.
     final name = widget.model.name.isEmpty
         ? 'Untitled setlist'
         : widget.model.name;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -67,14 +71,18 @@ class _EditorTopBarState extends State<EditorTopBar> {
       child: Row(
         children: [
           Tooltip(
-            message: 'Back',
-            child: RoundIconButton(
-              icon: TablerIcons.arrow_left,
-              size: 44,
-              iconSize: 16,
-              background: Colors.transparent,
-              foreground: EncoreColors.white(0.8),
-              onTap: widget.onBack,
+            message: l10n.commonBack,
+            // The back arrow points against the reading direction.
+            child: Transform.flip(
+              flipX: rtl,
+              child: RoundIconButton(
+                icon: TablerIcons.arrow_left,
+                size: 44,
+                iconSize: 16,
+                background: Colors.transparent,
+                foreground: EncoreColors.white(0.8),
+                onTap: widget.onBack,
+              ),
             ),
           ),
           const SizedBox(width: 8),
@@ -118,7 +126,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
           ),
           const SizedBox(width: 8),
           Tooltip(
-            message: 'Share',
+            message: l10n.commonShare,
             child: RoundIconButton(
               icon: TablerIcons.share,
               size: 44,
@@ -129,7 +137,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
           ),
           const SizedBox(width: 8),
           AmberButton(
-            label: 'Play',
+            label: l10n.setlistPlay,
             icon: TablerIcons.player_play_filled,
             height: 44,
             radius: 14,
@@ -153,7 +161,7 @@ class EditorFooter extends StatelessWidget {
     return ListenableBuilder(
       listenable: model,
       builder: (context, _) {
-        final n = model.pieces;
+        final l10n = context.l10n;
         return Container(
           height: 68,
           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -165,8 +173,7 @@ class EditorFooter extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$n ${n == 1 ? 'piece' : 'pieces'} · '
-                  '${model.totalMinutes} min total',
+                  l10n.setlistFooterSummary(model.pieces, model.totalMinutes),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
@@ -177,7 +184,7 @@ class EditorFooter extends StatelessWidget {
                 ),
               ),
               Text(
-                'Perform',
+                l10n.setlistPerform,
                 style: EncoreText.sans(
                   size: 13,
                   color: EncoreColors.white(0.7),
@@ -185,7 +192,7 @@ class EditorFooter extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Tooltip(
-                message: 'Start in performance mode',
+                message: l10n.setlistPerformTooltip,
                 child: EncoreSwitch(
                   value: model.perform,
                   onTap: () =>
@@ -194,7 +201,7 @@ class EditorFooter extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               AmberButton(
-                label: 'Play',
+                label: l10n.setlistPlay,
                 icon: TablerIcons.player_play_filled,
                 height: 44,
                 radius: 14,

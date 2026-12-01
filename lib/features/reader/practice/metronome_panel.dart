@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -19,6 +20,7 @@ class MetronomePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final m = metronome;
     Widget step(IconData icon, int delta) => RoundIconButton(
       icon: icon,
@@ -46,7 +48,7 @@ class MetronomePanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'BPM · ${m.tempoName}',
+                    l10n.metronomeBpmTempo(m.tempoName),
                     style: EncoreText.sans(
                       size: 11.5,
                       color: EncoreColors.white(0.5),
@@ -85,7 +87,7 @@ class MetronomePanel extends StatelessWidget {
             const Spacer(),
             SoftButton(
               icon: TablerIcons.hand_finger,
-              label: 'Tap tempo',
+              label: l10n.metronomeTapTempo,
               height: 32,
               radius: 16,
               fontSize: 12,
@@ -115,7 +117,7 @@ class MetronomePanel extends StatelessWidget {
         const SizedBox(height: 14),
         AmberButton(
           icon: m.running ? TablerIcons.player_stop : TablerIcons.player_play,
-          label: m.running ? 'Stop' : 'Start',
+          label: m.running ? l10n.metronomeStop : l10n.metronomeStart,
           height: 44,
           radius: 12,
           fontSize: 13.5,
@@ -125,30 +127,28 @@ class MetronomePanel extends StatelessWidget {
         const SizedBox(height: 12),
         _Setting(
           icon: TablerIcons.volume,
-          title: 'Click sound',
+          title: l10n.metronomeClickSound,
           value: m.sound,
           onTap: () => m.setSound(!m.sound),
         ),
         _Setting(
           icon: TablerIcons.border_outer,
-          title: 'Flash page border',
+          title: l10n.metronomeFlashBorder,
           value: m.flash,
           onTap: () => m.setFlash(!m.flash),
         ),
         _Setting(
           icon: TablerIcons.player_track_next,
-          title: 'Count in',
-          detail:
-              'Stops after ${m.countInBars} '
-              'bar${m.countInBars == 1 ? '' : 's'}',
+          title: l10n.metronomeCountIn,
+          detail: l10n.metronomeCountInDetail(m.countInBars),
           value: m.countIn,
           onTap: () => m.setCountIn(on: !m.countIn),
           onStep: (d) => m.setCountIn(bars: m.countInBars + d),
         ),
         _Setting(
           icon: TablerIcons.file_arrow_right,
-          title: 'Autoturn',
-          detail: 'Next page every ${m.beatsPerPage} beats',
+          title: l10n.metronomeAutoturn,
+          detail: l10n.metronomeAutoturnDetail(m.beatsPerPage),
           value: m.autoturn,
           onTap: () => m.setAutoturn(on: !m.autoturn),
           // A bar at a time.
@@ -211,7 +211,7 @@ class _Setting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget step(IconData icon, int d) => Padding(
-      padding: const EdgeInsets.only(right: 4),
+      padding: const EdgeInsetsDirectional.only(end: 4),
       child: SizedBox.square(
         dimension: 28,
         child: Tap(

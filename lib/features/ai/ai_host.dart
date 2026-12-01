@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../reader/settings/app_prefs.dart';
@@ -89,8 +90,7 @@ class _AiHostState extends State<AiHost> {
                       border: Border.all(color: EncoreColors.white(0.1)),
                     ),
                     child: Text(
-                      '${p.assistant} proposed “${p.name}”. Approve it in '
-                      'Settings › Advanced options › AI connections.',
+                      context.l10n.aiProposalArrived(p.assistant, p.name),
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
                         size: 12.5,

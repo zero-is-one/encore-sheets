@@ -3,16 +3,34 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../core/l10n/l10n.dart';
+
 /// Blank manuscript pages a new score can start from.
 enum ScoreTemplate {
-  staff('Staff paper', '12 staves a page'),
-  grand('Grand staff', 'Piano: 6 braced systems'),
-  tab('Guitar tab', '6-line tablature'),
-  lead('Lead sheet', 'Title, chords and 8 staves');
+  staff('Staff paper'),
+  grand('Grand staff'),
+  tab('Guitar tab'),
+  lead('Lead sheet');
 
-  const ScoreTemplate(this.label, this.detail);
-  final String label;
-  final String detail;
+  const ScoreTemplate(this.defaultTitle);
+
+  /// Title (and file name) of a score made from this template. Saved as
+  /// user data the user can rename, so it stays in English.
+  final String defaultTitle;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    staff => l10n.importTemplateStaff,
+    grand => l10n.importTemplateGrand,
+    tab => l10n.importTemplateTab,
+    lead => l10n.importTemplateLead,
+  };
+
+  String detail(AppLocalizations l10n) => switch (this) {
+    staff => l10n.importTemplateStaffDetail,
+    grand => l10n.importTemplateGrandDetail,
+    tab => l10n.importTemplateTabDetail,
+    lead => l10n.importTemplateLeadDetail,
+  };
 }
 
 /// [pages] pages of [t] as a PDF (A4 portrait).

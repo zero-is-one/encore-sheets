@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -29,6 +30,7 @@ class PageActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Widget action(IconData icon, String label, VoidCallback onTap) =>
         SoftButton(
           icon: icon,
@@ -52,7 +54,7 @@ class PageActionBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Text(
-                '$count selected',
+                l10n.pagesSelectedCount(count),
                 style: EncoreText.sans(
                   size: 13,
                   weight: FontWeight.w600,
@@ -60,13 +62,17 @@ class PageActionBar extends StatelessWidget {
                 ),
               ),
             ),
-            action(TablerIcons.rotate, 'Rotate left', onRotateLeft),
-            action(TablerIcons.rotate_clockwise, 'Rotate right', onRotateRight),
-            action(TablerIcons.copy, 'Duplicate', onDuplicate),
-            action(TablerIcons.trash, 'Delete', onDelete),
+            action(TablerIcons.rotate, l10n.pagesRotateLeft, onRotateLeft),
+            action(
+              TablerIcons.rotate_clockwise,
+              l10n.pagesRotateRight,
+              onRotateRight,
+            ),
+            action(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
+            action(TablerIcons.trash, l10n.commonDelete, onDelete),
             AmberButton(
               icon: TablerIcons.file_export,
-              label: 'Extract to new score',
+              label: l10n.pagesExtractToNewScore,
               onTap: onExtract,
               height: 40,
               radius: 12,
@@ -74,7 +80,7 @@ class PageActionBar extends StatelessWidget {
               horizontal: 12,
             ),
             Tooltip(
-              message: 'Clear selection',
+              message: l10n.pagesClearSelection,
               child: RoundIconButton(
                 icon: TablerIcons.x,
                 onTap: onClear,

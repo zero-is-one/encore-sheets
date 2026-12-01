@@ -4,22 +4,31 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import 'present_page.dart';
 
 /// A display the score can be shown on: a second screen of its own
-/// ([screen] is the system's display id) or this screen mirrored.
-typedef PresentDisplay = ({
-  String name,
-  String via,
-  IconData icon,
-  int? screen,
-});
+/// ([screen] is the system's display id) or this screen mirrored. [name]
+/// is the system's name for a second screen (null: none given, or this
+/// screen mirrored); show it with [PresentDisplayText.label].
+typedef PresentDisplay = ({String? name, IconData icon, int? screen});
+
+/// What the Present card shows for a display.
+extension PresentDisplayText on PresentDisplay {
+  /// The display's name, or a generic one.
+  String label(AppLocalizations l10n) =>
+      name ??
+      (screen == null ? l10n.presentMirroredScreen : l10n.presentSecondScreen);
+
+  /// How it is connected, shown at the row's end.
+  String via(AppLocalizations l10n) =>
+      screen == null ? l10n.presentViaMirroring : l10n.presentSecondScreen;
+}
 
 /// The fallback: a TV, projector or cast receiver showing this screen
 /// through the system's own mirroring (AirPlay, Cast, Smart View, a cable).
-const mirroredScreen = (
-  name: 'Mirrored screen',
-  via: 'AirPlay, Cast or a cable',
+const PresentDisplay mirroredScreen = (
+  name: null,
   icon: TablerIcons.cast,
   screen: null,
 );
@@ -93,8 +102,7 @@ class Presenter extends ChangeNotifier {
       for (final d in list ?? const <Object?>[])
         if (d is Map && d['id'] is int)
           (
-            name: '${d['name'] ?? 'Second screen'}',
-            via: 'Second screen',
+            name: d['name'] == null ? null : '${d['name']}',
             icon: TablerIcons.device_tv,
             screen: d['id'] as int,
           ),

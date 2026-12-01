@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -89,7 +90,7 @@ class SyncMethodCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (active) _badge() else _radio(),
+                  if (active) _badge(context) else _radio(),
                 ],
               ),
             ),
@@ -104,14 +105,14 @@ class SyncMethodCard extends StatelessWidget {
     );
   }
 
-  Widget _badge() => Container(
+  Widget _badge(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
       color: EncoreColors.amber.withValues(alpha: 0.15),
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
-      'Active',
+      context.l10n.syncActive,
       style: EncoreText.sans(
         size: 11,
         weight: FontWeight.w600,

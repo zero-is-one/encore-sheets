@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -136,6 +138,8 @@ class CropBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final degrees = NumberFormat('0.0', l10n.localeName);
     return ListenableBuilder(
       listenable: draft,
       builder: (context, _) => FrostedPanel(
@@ -153,7 +157,7 @@ class CropBar extends StatelessWidget {
                   color: EncoreColors.white(0.6),
                 ),
                 const SizedBox(width: 8),
-                Text('Straighten', style: EncoreText.sans(size: 13)),
+                Text(l10n.cropStraighten, style: EncoreText.sans(size: 13)),
                 Expanded(
                   child: SliderTheme(
                     data: SliderThemeData(
@@ -162,18 +166,23 @@ class CropBar extends StatelessWidget {
                       inactiveTrackColor: EncoreColors.white(0.15),
                       overlayShape: SliderComponentShape.noOverlay,
                     ),
-                    child: Slider(
-                      value: draft.angle,
-                      min: -10,
-                      max: 10,
-                      onChanged: (v) => draft.update(() => draft.angle = v),
+                    // The page's rotation: physical, minus (anticlockwise)
+                    // on the left in every language.
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Slider(
+                        value: draft.angle,
+                        min: -10,
+                        max: 10,
+                        onChanged: (v) => draft.update(() => draft.angle = v),
+                      ),
                     ),
                   ),
                 ),
                 SizedBox(
                   width: 44,
                   child: Text(
-                    '${draft.angle.toStringAsFixed(1)}°',
+                    l10n.cropAngle(degrees.format(draft.angle)),
                     textAlign: TextAlign.end,
                     style: EncoreText.sans(
                       size: 12.5,
@@ -186,10 +195,10 @@ class CropBar extends StatelessWidget {
             const SizedBox(height: 10),
             ReaderSegmented(
               height: 36,
-              options: const [
-                (null, 'This page'),
-                (null, 'All pages'),
-                (null, 'Auto all'),
+              options: [
+                (null, l10n.cropScopeThisPage),
+                (null, l10n.cropScopeAllPages),
+                (null, l10n.cropScopeAutoAll),
               ],
               selected: draft.scope,
               onSelect: (i) => draft.update(() => draft.scope = i),
@@ -198,7 +207,7 @@ class CropBar extends StatelessWidget {
             Row(
               children: [
                 SoftButton(
-                  label: 'Reset',
+                  label: l10n.commonReset,
                   height: 38,
                   radius: 10,
                   fontSize: 13,
@@ -209,7 +218,7 @@ class CropBar extends StatelessWidget {
                 ),
                 const Spacer(),
                 AmberButton(
-                  label: 'Done',
+                  label: l10n.commonDone,
                   height: 38,
                   radius: 10,
                   fontSize: 13,

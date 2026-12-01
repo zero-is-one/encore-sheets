@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
@@ -11,11 +12,12 @@ import 'settings_controls.dart';
 class StylusPage extends StatelessWidget {
   const StylusPage({super.key});
 
-  static const _buttons = ['Eraser', 'Highlighter', 'Undo', 'Off'];
+  static const _buttons = StylusPrefs.buttons;
   static const _delays = [1, 3, 5];
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final s = StylusPrefs.shared;
     return ListenableBuilder(
       listenable: s,
@@ -23,24 +25,24 @@ class StylusPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SettingsGroup(
-            title: 'PEN',
+            title: l10n.settingsGroupPen,
             rows: [
               SettingsRow(
                 icon: TablerIcons.signature,
-                label: 'Pressure changes width',
+                label: l10n.settingsStylusPressure,
                 toggle: s.pressure,
                 onToggle: () => s.update(() => s.pressure = !s.pressure),
               ),
               SettingsRow(
                 icon: TablerIcons.angle,
-                label: 'Tilt shades like a pencil',
+                label: l10n.settingsStylusTilt,
                 toggle: s.tilt,
                 onToggle: () => s.update(() => s.tilt = !s.tilt),
               ),
               SettingsRow(
                 icon: TablerIcons.click,
-                label: 'Side button',
-                value: s.button,
+                label: l10n.settingsStylusSideButton,
+                value: StylusPrefs.buttonLabel(l10n, s.button),
                 onCycle: () => s.update(
                   () => s.button =
                       _buttons[(_buttons.indexOf(s.button) + 1) %
@@ -50,18 +52,18 @@ class StylusPage extends StatelessWidget {
             ],
           ),
           SettingsGroup(
-            title: 'MARKUP MODE',
+            title: l10n.settingsGroupMarkupMode,
             rows: [
               SettingsRow(
                 icon: TablerIcons.ballpen,
-                label: 'Start markup when the stylus touches',
+                label: l10n.settingsStylusStartOnTouch,
                 toggle: s.startOnTouch,
                 onToggle: () =>
                     s.update(() => s.startOnTouch = !s.startOnTouch),
               ),
               SettingsRow(
                 icon: TablerIcons.book_2,
-                label: 'Return to reading when it lifts',
+                label: l10n.settingsStylusReturnOnLift,
                 toggle: s.returnOnLift,
                 onToggle: () =>
                     s.update(() => s.returnOnLift = !s.returnOnLift),
@@ -69,8 +71,8 @@ class StylusPage extends StatelessWidget {
               if (s.returnOnLift)
                 SettingsRow(
                   icon: TablerIcons.clock,
-                  label: 'After',
-                  value: '${s.returnDelay} s',
+                  label: l10n.settingsStylusReturnAfter,
+                  value: l10n.settingsStylusReturnDelay(s.returnDelay),
                   onCycle: () => s.update(
                     () => s.returnDelay =
                         _delays[(_delays.indexOf(s.returnDelay) + 1) %
@@ -79,18 +81,13 @@ class StylusPage extends StatelessWidget {
                 ),
               SettingsRow(
                 icon: TablerIcons.hand_finger,
-                label: 'Finger draws too',
+                label: l10n.settingsStylusFingerDraws,
                 toggle: s.fingerDraws,
                 onToggle: () => s.update(() => s.fingerDraws = !s.fingerDraws),
               ),
             ],
           ),
-          const SettingsNote(
-            'With tilt on, lay the stylus over to shade with the pen: the '
-            'line gets wider and lighter. Not every stylus reports tilt. '
-            'With "Finger draws" off, fingers scroll and turn pages while '
-            'you mark up with the stylus.',
-          ),
+          SettingsNote(l10n.settingsStylusNote),
         ],
       ),
     );

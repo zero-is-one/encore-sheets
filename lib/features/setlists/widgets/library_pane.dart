@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -53,6 +54,7 @@ class _LibraryPaneState extends State<LibraryPane> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final matches = _matches;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,10 +63,15 @@ class _LibraryPaneState extends State<LibraryPane> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Row(
             children: [
-              Expanded(child: Text('LIBRARY', style: EncoreText.label())),
+              Expanded(
+                child: Text(
+                  l10n.setlistLibraryHeading,
+                  style: EncoreText.label(),
+                ),
+              ),
               if (widget.onDone != null)
                 AmberButton(
-                  label: 'Done',
+                  label: l10n.commonDone,
                   height: 32,
                   radius: 10,
                   fontSize: 12.5,
@@ -72,7 +79,7 @@ class _LibraryPaneState extends State<LibraryPane> {
                 )
               else if (widget.draggable)
                 Text(
-                  'Drag into the order',
+                  l10n.setlistDragHint,
                   style: EncoreText.sans(
                     size: 11,
                     color: EncoreColors.white(0.35),
@@ -85,7 +92,7 @@ class _LibraryPaneState extends State<LibraryPane> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: EditorField(
             controller: _search,
-            hint: 'Search title or composer',
+            hint: l10n.setlistLibrarySearchHint,
             icon: TablerIcons.search,
             onChanged: (v) => setState(() => _query = v),
           ),
@@ -94,7 +101,7 @@ class _LibraryPaneState extends State<LibraryPane> {
           child: matches.isEmpty
               ? Center(
                   child: Text(
-                    'No scores match "$_query"',
+                    l10n.setlistNoMatches(_query),
                     style: EncoreText.sans(
                       size: 13,
                       color: EncoreColors.white(0.4),

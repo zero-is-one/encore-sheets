@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/restrictions_page.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +38,8 @@ void main() {
     await _code(tester, '2580');
     expect(Restrictions.shared.passcode, '2580');
 
-    await tester.tap(find.text(Restriction.importShare.label));
+    final l10n = lookupAppLocalizations(const Locale('en'));
+    await tester.tap(find.text(Restriction.importShare.label(l10n)));
     await tester.pump();
     expect(Restrictions.shared.locks(Restriction.importShare), isTrue);
     expect(Restrictions.shared.any, isTrue);

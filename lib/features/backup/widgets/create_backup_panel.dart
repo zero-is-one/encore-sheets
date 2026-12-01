@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -30,10 +32,9 @@ class CreateBackupPanel extends StatelessWidget {
   final double? progress;
   final VoidCallback onCreate;
 
-  static const kinds = ['Full', 'Metadata only'];
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
     return Container(
       padding: const EdgeInsets.all(14),
@@ -52,13 +53,13 @@ class CreateBackupPanel extends StatelessWidget {
                 color: EncoreColors.emerald,
               ),
               const SizedBox(width: 10),
-              Text('Last backup', style: muted),
+              Text(l10n.backupLast, style: muted),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   lastBackup,
                   key: const ValueKey('last-backup'),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(size: 13, weight: FontWeight.w500),
@@ -68,16 +69,15 @@ class CreateBackupPanel extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           TextSegmented(
-            options: kinds,
+            options: [l10n.backupKindFull, l10n.backupKindMetadata],
             selected: kind,
             onSelect: progress == null ? onKind : (_) {},
           ),
           const SizedBox(height: 6),
           Text(
             kind == 0
-                ? 'Scores, markings, setlists and settings (about ${sizes.$1})'
-                : 'Titles, tags, setlists and markings, no PDFs '
-                      '(about ${sizes.$2})',
+                ? l10n.backupFullDetail(sizes.$1)
+                : l10n.backupMetadataDetail(sizes.$2),
             style: muted,
           ),
           const SizedBox(height: 14),
@@ -85,7 +85,7 @@ class CreateBackupPanel extends StatelessWidget {
             _Progress(value: p)
           else
             AmberButton(
-              label: 'Create backup',
+              label: l10n.backupCreate,
               icon: TablerIcons.archive,
               height: 44,
               radius: 12,
@@ -106,6 +106,7 @@ class _Progress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return SizedBox(
       height: 44,
       child: Column(
@@ -116,12 +117,12 @@ class _Progress extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Creating backup…',
+                  l10n.backupCreating,
                   style: EncoreText.sans(size: 13),
                 ),
               ),
               Text(
-                '${(value * 100).round()}%',
+                NumberFormat.percentPattern(l10n.localeName).format(value),
                 style: EncoreText.sans(
                   size: 12,
                   color: EncoreColors.white(0.6),

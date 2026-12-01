@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/app_storage.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
@@ -186,9 +187,9 @@ extension ProfileActions on Profiles {
   };
 
   /// Saves the current settings as a new preset named [name] and marks it
-  /// active.
-  SettingsProfile saveCurrent(String name) {
-    final made = SettingsProfile(name, _summary(), settings: capture());
+  /// active. Its summary is written in [l10n]'s language.
+  SettingsProfile saveCurrent(String name, AppLocalizations l10n) {
+    final made = SettingsProfile(name, _summary(l10n), settings: capture());
     update(() {
       items.add(made);
       active = made;
@@ -197,10 +198,10 @@ extension ProfileActions on Profiles {
   }
 
   /// Replaces [p]'s settings with the current ones.
-  void recapture(SettingsProfile p) => update(() {
+  void recapture(SettingsProfile p, AppLocalizations l10n) => update(() {
     p
       ..settings = capture()
-      ..summary = _summary();
+      ..summary = _summary(l10n);
   });
 
   /// Changes the settings [p] holds, and marks it active.
@@ -218,15 +219,24 @@ extension ProfileActions on Profiles {
     PrefsStore.save();
   }
 
-  static String _summary() {
+  static String _summary(AppLocalizations l10n) {
     final r = ReaderPrefs.shared;
     final g = GeneralSettings.shared;
     return [
-      if (r.autoHide) 'controls hide' else 'controls stay',
-      if (r.tapZones) 'tap zones' else 'no tap zones',
-      if (!r.swipe) 'no swipes',
-      if (g.autoLock) 'screen may sleep' else 'screen stays on',
-      'transitions ${g.transition.label.toLowerCase()}',
+      if (r.autoHide)
+        l10n.settingsSummaryControlsHide
+      else
+        l10n.settingsSummaryControlsStay,
+      if (r.tapZones)
+        l10n.settingsSummaryTapZones
+      else
+        l10n.settingsSummaryNoTapZones,
+      if (!r.swipe) l10n.settingsSummaryNoSwipes,
+      if (g.autoLock)
+        l10n.settingsSummaryScreenMaySleep
+      else
+        l10n.settingsSummaryScreenStaysOn,
+      l10n.settingsSummaryTransitions(g.transition.label(l10n).toLowerCase()),
     ].join(' · ').replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase());
   }
 }

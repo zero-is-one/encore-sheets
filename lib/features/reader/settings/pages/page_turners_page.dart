@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -53,6 +54,7 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Focus(
       focusNode: _focus,
       onKeyEvent: _onKey,
@@ -62,20 +64,20 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SettingsGroup(
-              title: 'DEVICES',
+              title: l10n.settingsGroupDevices,
               rows: [
-                const SettingsRow(
+                SettingsRow(
                   icon: TablerIcons.bluetooth,
-                  label: 'Keyboard pedals (AirTurn, PageFlip…)',
-                  value: 'Pair in system Bluetooth',
+                  label: l10n.settingsKeyboardPedals,
+                  value: l10n.settingsPairInBluetooth,
                 ),
                 SettingsRow(
                   icon: TablerIcons.plug_connected,
-                  label: 'MIDI devices',
+                  label: l10n.settingsMidiDevices,
                   value: switch (MidiHub.shared.connected.length) {
-                    0 => 'None connected',
+                    0 => l10n.settingsMidiNoneConnected,
                     1 => MidiHub.shared.connected.first.name,
-                    final n => '$n connected',
+                    final n => l10n.settingsMidiConnectedCount(n),
                   },
                   opens: widget.onMidi != null,
                   onTap: widget.onMidi,
@@ -83,14 +85,13 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
               ],
             ),
             SettingsGroup(
-              title: 'ACTIONS',
+              title: l10n.settingsGroupActions,
               rows: [for (final a in ReaderAction.values) _actionRow(a)],
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
               child: Text(
-                'Tap Bind, then press the pedal or key. Tap a key to remove '
-                'it.',
+                l10n.settingsBindNote,
                 style: EncoreText.sans(
                   size: 12,
                   color: EncoreColors.white(0.45),
@@ -114,7 +115,10 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
             padding: const EdgeInsets.only(top: 6),
             child: SizedBox(
               width: 130,
-              child: Text(a.label, style: EncoreText.sans(size: 14)),
+              child: Text(
+                a.label(context.l10n),
+                style: EncoreText.sans(size: 14),
+              ),
             ),
           ),
           Expanded(
@@ -129,7 +133,9 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
                     onTap: () => _bindings.unbind(a, k),
                   ),
                 _KeyChip(
-                  label: waiting ? 'Press a key…' : 'Bind…',
+                  label: waiting
+                      ? context.l10n.settingsBindWaiting
+                      : context.l10n.settingsBind,
                   amber: true,
                   onTap: () =>
                       waiting ? setState(() => _capturing = null) : _capture(a),

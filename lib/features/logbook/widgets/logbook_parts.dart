@@ -110,12 +110,13 @@ class LogbookSubHeader extends StatelessWidget {
             onTap: onBack,
             radius: 8,
             child: Padding(
-              padding: const EdgeInsets.only(left: 4, right: 10),
+              padding: const EdgeInsetsDirectional.only(start: 4, end: 10),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const AppIcon(
                     TablerIcons.chevron_left,
+                    directional: true,
                     size: 13,
                     color: EncoreColors.amber,
                   ),
@@ -216,6 +217,7 @@ class LogbookRow extends StatelessWidget {
             const SizedBox(width: 8),
             AppIcon(
               TablerIcons.chevron_right,
+              directional: true,
               size: 11,
               color: EncoreColors.white(0.3),
             ),

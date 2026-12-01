@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -35,11 +36,16 @@ class LibraryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final row = _row();
+    final l10n = context.l10n;
+    final row = _row(l10n);
     if (!draggable) return row;
     final feedback = Material(
       color: Colors.transparent,
-      child: FrostedPanel(width: 280, padding: EdgeInsets.zero, child: _row()),
+      child: FrostedPanel(
+        width: 280,
+        padding: EdgeInsets.zero,
+        child: _row(l10n),
+      ),
     );
     final faded = Opacity(opacity: 0.4, child: row);
     return _pointerDrag
@@ -57,10 +63,10 @@ class LibraryRow extends StatelessWidget {
           );
   }
 
-  Widget _row() => Tap(
+  Widget _row(AppLocalizations l10n) => Tap(
     onTap: added ? null : onAdd,
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 8, 8),
       child: Row(
         children: [
           SizedBox(width: 34, child: ScoreCover(score: score)),
@@ -88,12 +94,12 @@ class LibraryRow extends StatelessWidget {
             ),
           ),
           Text(
-            '${score.minutes} min',
+            l10n.setlistMinutes(score.minutes),
             style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
           ),
           const SizedBox(width: 8),
           Tooltip(
-            message: added ? 'In the setlist' : 'Add to setlist',
+            message: added ? l10n.setlistInSetlist : l10n.setlistAddTo,
             child: RoundIconButton(
               key: ValueKey('add-${score.id}'),
               size: 34,

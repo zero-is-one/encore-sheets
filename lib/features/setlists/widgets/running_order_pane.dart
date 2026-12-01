@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -34,18 +35,21 @@ class RunningOrderPane extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 16, 8),
             child: SizedBox(
               height: 32,
               child: Row(
                 children: [
                   Expanded(
-                    child: Text('RUNNING ORDER', style: EncoreText.label()),
+                    child: Text(
+                      context.l10n.setlistRunningOrderHeading,
+                      style: EncoreText.label(),
+                    ),
                   ),
                   if (onAddScores != null)
                     SoftButton(
                       icon: TablerIcons.playlist_add,
-                      label: 'Add scores',
+                      label: context.l10n.setlistAddScores,
                       height: 32,
                       radius: 10,
                       fontSize: 12.5,
@@ -123,8 +127,8 @@ class RunningOrderPane extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(
               onAddScores == null
-                  ? 'Add scores from the library, or drag them here'
-                  : 'No pieces yet. Add scores to build the order.',
+                  ? context.l10n.setlistEmptyOrderDrag
+                  : context.l10n.setlistEmptyOrder,
               textAlign: TextAlign.center,
               style: EncoreText.sans(size: 13, color: EncoreColors.white(0.4)),
             ),
@@ -144,7 +148,7 @@ class RunningOrderPane extends StatelessWidget {
                   color: EncoreColors.white(0.55),
                 ),
                 Text(
-                  'Add placeholder',
+                  context.l10n.setlistAddPlaceholder,
                   style: EncoreText.sans(
                     size: 13,
                     color: EncoreColors.white(0.6),

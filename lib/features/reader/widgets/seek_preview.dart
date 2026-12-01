@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -64,8 +65,12 @@ class SeekPreview extends StatelessWidget {
               children: [
                 Text(
                   twoUp
-                      ? 'Pages ${index + 1}–${(index + 2).clamp(1, count)} of $count'
-                      : 'Page ${index + 1} of $count',
+                      ? context.l10n.seekBarPreviewPages(
+                          index + 1,
+                          (index + 2).clamp(1, count),
+                          count,
+                        )
+                      : context.l10n.seekBarPreviewPage(index + 1, count),
                   style: EncoreText.sans(size: 13, weight: FontWeight.w600),
                 ),
                 if (bookmark case final b?)

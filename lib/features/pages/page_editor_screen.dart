@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/models/score.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/score_document.dart';
@@ -117,10 +118,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
   void _insert(String label, int pages, String source) {
     _model.insertFrom(label, pages, source: source);
     setState(() => _insertOpen = false);
-    showFloatingToast(
-      context,
-      'Inserted $pages ${pages == 1 ? 'page' : 'pages'} from $label',
-    );
+    showFloatingToast(context, context.l10n.pagesInserted(pages, label));
   }
 
   Future<void> _insertFile() async {
@@ -136,7 +134,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     try {
       await work();
     } on Object catch (e) {
-      if (mounted) showFloatingToast(context, 'Could not save the pages: $e');
+      if (mounted) {
+        showFloatingToast(context, context.l10n.pagesSaveFailed('$e'));
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -144,7 +144,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
 
   Future<void> _extract() => _run(() async {
     if (widget.writes) await extractPages(widget.score, _model, _files);
-    if (mounted) showFloatingToast(context, _model.extractSelected());
+    if (mounted) {
+      showFloatingToast(context, _model.extractSelected(context.l10n));
+    }
   });
 
   /// Done: writes the pages back to the score (if anything changed).
@@ -213,9 +215,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     onTap: () => setState(() => _insertOpen = false),
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   top: 64,
-                  right: 12,
+                  end: 12,
                   child: InsertPagesMenu(
                     currentScoreId: widget.score.id,
                     onScore: (s) => _insert(s.title, s.pages, 'score:${s.id}'),

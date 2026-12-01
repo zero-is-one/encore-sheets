@@ -12,15 +12,32 @@ export 'dashed_box.dart';
 /// the visual size: Tabler glyphs sit inside padding on a 24-unit grid, so
 /// they're drawn 20% larger to fill it.
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.icon, {this.size = 14, this.color, super.key});
+  const AppIcon(
+    this.icon, {
+    this.size = 14,
+    this.color,
+    this.directional = false,
+    super.key,
+  });
 
   final IconData icon;
   final double size;
   final Color? color;
 
+  /// Mirrors the icon in right-to-left languages: for chevrons and arrows
+  /// that point along the reading direction of the interface (back,
+  /// disclosure, "next" in a list). Never for page turns: scores read
+  /// left to right in every language.
+  final bool directional;
+
   @override
-  Widget build(BuildContext context) =>
-      Icon(icon, size: size * 1.2, color: color);
+  Widget build(BuildContext context) {
+    final glyph = Icon(icon, size: size * 1.2, color: color);
+    final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    return directional && rtl
+        ? Transform.flip(flipX: true, child: glyph)
+        : glyph;
+  }
 }
 
 /// Dark frosted panel used for popovers, menus, sheets and floating bars.

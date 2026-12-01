@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
 import 'passcode_pad.dart';
@@ -37,14 +38,14 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
           _r.update(() => _r.passcode = code);
           _step = _Step.idle;
         } else {
-          _error = "Codes didn't match. Try again.";
+          _error = context.l10n.settingsPasscodeMismatch;
           _step = _Step.set;
         }
       case _Step.unlock:
         if (code == _r.passcode) {
           _step = _Step.idle;
         } else {
-          _error = 'Wrong passcode';
+          _error = context.l10n.settingsPasscodeWrong;
         }
       case _Step.idle:
         break;
@@ -53,18 +54,22 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     switch (_step) {
       case _Step.set:
         return PasscodePad(
-          prompt: 'Choose a 4-digit passcode',
+          prompt: l10n.settingsPasscodeChoose,
           error: _error,
           onDone: _entered,
         );
       case _Step.confirm:
-        return PasscodePad(prompt: 'Enter it again', onDone: _entered);
+        return PasscodePad(
+          prompt: l10n.settingsPasscodeConfirm,
+          onDone: _entered,
+        );
       case _Step.unlock:
         return PasscodePad(
-          prompt: 'Enter the passcode to change restrictions',
+          prompt: l10n.settingsPasscodeUnlock,
           error: _error,
           onDone: _entered,
         );
@@ -76,20 +81,20 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsGroup(
-          title: 'PASSCODE',
+          title: l10n.settingsGroupPasscode,
           rows: [
             SettingsRow(
               icon: TablerIcons.lock_password,
-              label: set ? 'Passcode' : 'Set passcode',
-              value: set ? 'On' : null,
-              action: set ? 'Change' : null,
+              label: set ? l10n.settingsPasscode : l10n.settingsSetPasscode,
+              value: set ? l10n.commonOn : null,
+              action: set ? l10n.settingsPasscodeChange : null,
               opens: !set,
               onTap: () => setState(() => _step = _Step.set),
             ),
           ],
         ),
         SettingsGroup(
-          title: 'LOCK',
+          title: l10n.settingsGroupLock,
           rows: [
             for (final r in Restriction.values)
               SettingsRow(
@@ -98,7 +103,7 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
                   Restriction.importShare => TablerIcons.file_import,
                   Restriction.connections => TablerIcons.plug_connected,
                 },
-                label: r.label,
+                label: r.label(l10n),
                 toggle: _r.locked.contains(r),
                 onToggle: () {
                   if (!set) {
@@ -118,12 +123,12 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
         ),
         if (set)
           SettingsGroup(
-            title: 'TURN OFF',
+            title: l10n.settingsGroupTurnOff,
             rows: [
               SettingsRow(
                 icon: TablerIcons.lock_open,
-                label: 'Remove passcode and restrictions',
-                action: 'Remove',
+                label: l10n.settingsRemovePasscode,
+                action: l10n.settingsPasscodeRemoveAction,
                 onTap: () => setState(
                   () => _r.update(() {
                     _r.passcode = null;
@@ -133,10 +138,7 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
               ),
             ],
           ),
-        const SettingsNote(
-          'Locked tools show a lock in the Tools menu and ask for nothing: '
-          'a teacher unlocks them here.',
-        ),
+        SettingsNote(l10n.settingsRestrictionsNote),
       ],
     );
   }

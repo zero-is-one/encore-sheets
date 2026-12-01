@@ -4,7 +4,8 @@ part of 'reader_screen.dart';
 /// corner shortcuts, Escape and the setlist editor's result.
 extension _Actions on _ReaderScreenState {
   void _onTool(ReaderTool t) {
-    if (t.locked) return _showToast('${t.label} is locked by Restrictions');
+    final l10n = context.l10n;
+    if (t.locked) return _showToast(l10n.readerToolLocked(t.label(l10n)));
     _lastTool = t;
     _update(() => _pop = null);
     switch (t) {
@@ -60,7 +61,9 @@ extension _Actions on _ReaderScreenState {
         });
       case SetlistEditorAction.play:
         final scores = result.setlist.scores;
-        if (scores.isEmpty) return _showToast('Add a score to play');
+        if (scores.isEmpty) {
+          return _showToast(context.l10n.readerAddScoreToPlay);
+        }
         replaceReader(
           context,
           scores.first,
@@ -126,19 +129,19 @@ extension _Actions on _ReaderScreenState {
       case 0:
         full ? m.crops.remove(_page) : m.crops[_page] = c.rect;
         c.angle == 0 ? m.angles.remove(_page) : m.angles[_page] = c.angle;
-        _showToast('Crop saved for page ${_page + 1}');
+        _showToast(context.l10n.readerCropSavedPage(_page + 1));
       case 1:
         for (var p = 0; p < document.pages.length; p++) {
           full ? m.crops.remove(p) : m.crops[p] = c.rect;
           c.angle == 0 ? m.angles.remove(p) : m.angles[p] = c.angle;
         }
-        _showToast('Crop saved for all pages');
+        _showToast(context.l10n.readerCropSavedAll);
       default:
-        _showToast('Finding the music on each page…');
+        _showToast(context.l10n.readerCropFinding);
         for (final (p, page) in document.pages.indexed) {
           m.crops[p] = await contentBounds(page);
         }
-        if (mounted) _showToast('Auto-fitted every page');
+        if (mounted) _showToast(context.l10n.readerCropAutoFitted);
     }
     m.changed();
     if (mounted) _update(() => _crop = null);

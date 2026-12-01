@@ -1,17 +1,25 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
+
 /// Reader actions a key, pedal or MIDI message can be bound to.
 enum ReaderAction {
-  next('Next page'),
-  previous('Previous page'),
-  controls('Show / hide controls'),
-  markup('Start / stop markup'),
-  audio('Play / pause audio'),
-  autoscroll('Start / stop autoscroll');
+  next,
+  previous,
+  controls,
+  markup,
+  audio,
+  autoscroll;
 
-  const ReaderAction(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    next => l10n.settingsActionNext,
+    previous => l10n.settingsActionPrevious,
+    controls => l10n.settingsActionControls,
+    markup => l10n.settingsActionMarkup,
+    audio => l10n.settingsActionAudio,
+    autoscroll => l10n.settingsActionAutoscroll,
+  };
 }
 
 /// Keys (pedals send keys too) bound to each [ReaderAction]. App-wide, for
@@ -74,12 +82,15 @@ String keyName(LogicalKeyboardKey key) => switch (key) {
 
 /// How face gestures turn pages.
 enum FaceMode {
-  head('Head turn'),
-  wink('Wink'),
-  mouth('Open mouth');
+  head,
+  wink,
+  mouth;
 
-  const FaceMode(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    head => l10n.settingsFaceModeHead,
+    wink => l10n.settingsFaceModeWink,
+    mouth => l10n.settingsFaceModeMouth,
+  };
 }
 
 /// Hands-free page turns with the front camera (run by `FaceTurner`).
@@ -103,12 +114,15 @@ class FaceTurns extends ChangeNotifier {
 
 /// What a shared-device passcode locks.
 enum Restriction {
-  annotations('Annotations and on-page edits'),
-  importShare('PDF imports and sharing'),
-  connections('External connections and automation');
+  annotations,
+  importShare,
+  connections;
 
-  const Restriction(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    annotations => l10n.settingsRestrictionAnnotations,
+    importShare => l10n.settingsRestrictionImportShare,
+    connections => l10n.settingsRestrictionConnections,
+  };
 }
 
 /// Passcode locks for a shared school or orchestra tablet.
@@ -141,8 +155,21 @@ class StylusPrefs extends ChangeNotifier {
   /// Seconds after lifting the stylus before reading resumes.
   int returnDelay = 3;
 
-  /// What the stylus's side button does.
+  /// What the stylus's side button does: one of [buttons] (saved as is;
+  /// shown through [buttonLabel]).
   String button = 'Eraser';
+
+  static const buttons = ['Eraser', 'Highlighter', 'Undo', 'Off'];
+
+  /// The side button choice [value] in the current language.
+  static String buttonLabel(AppLocalizations l10n, String value) =>
+      switch (value) {
+        'Eraser' => l10n.settingsStylusButtonEraser,
+        'Highlighter' => l10n.settingsStylusButtonHighlighter,
+        'Undo' => l10n.settingsStylusButtonUndo,
+        'Off' => l10n.commonOff,
+        _ => value,
+      };
   bool fingerDraws = false;
 
   void update(VoidCallback change) {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:app_links/app_links.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/app_toast.dart';
 import '../reader/reader_screen.dart';
@@ -55,7 +56,8 @@ class DeepLinks {
         ),
       );
     } else if (state.overlay case final overlay?) {
-      showAppToastIn(overlay, target.missing!);
+      // The navigator sits under the app's Localizations.
+      showAppToastIn(overlay, target.missing!.message(state.context.l10n));
     }
   }
 }

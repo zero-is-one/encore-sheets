@@ -1,7 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/encore_colors.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../backup/widgets/inline_confirm.dart';
 import '../reader_models.dart';
 import '../widgets/reader_dialogs.dart';
@@ -147,7 +147,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
       ]),
       builder: (context, _) => ReaderDialog(
         eyebrow: 'ENCORE SHEETS',
-        title: 'Settings',
+        title: context.l10n.settingsTitle,
         width: 680,
         onClose: () {
           PrefsStore.save();

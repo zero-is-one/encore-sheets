@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -29,15 +30,16 @@ class GoalEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return LogbookPanel(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Column(
         children: [
           _field(
-            'About',
+            l10n.logbookGoalAbout,
             TargetPicker(
-              label: goal.title,
-              allLabel: 'All practice',
+              label: goal.title(l10n),
+              allLabel: l10n.logbookAllPractice,
               targets: logbookTargets(),
               onPicked: (t) => onChanged(
                 goal.copyWith(
@@ -49,9 +51,9 @@ class GoalEditor extends StatelessWidget {
             ),
           ),
           _field(
-            'Measure',
+            l10n.logbookGoalMeasure,
             LogbookChoice(
-              options: const ['Time', 'Views'],
+              options: [l10n.logbookTime, l10n.logbookViews],
               selected: goal.measure.index,
               onSelect: (i) {
                 final m = LogbookMeasure.values[i];
@@ -66,15 +68,20 @@ class GoalEditor extends StatelessWidget {
             ),
           ),
           _field(
-            'Every',
+            l10n.logbookGoalEvery,
             LogbookChoice(
-              options: const ['Day', 'Week', 'Month', 'All time'],
+              options: [
+                l10n.logbookDay,
+                l10n.logbookWeek,
+                l10n.logbookMonth,
+                l10n.logbookAllTime,
+              ],
               selected: goal.term.index,
               onSelect: (i) =>
                   onChanged(goal.copyWith(term: GoalTerm.values[i])),
             ),
           ),
-          _field('At least', _stepper(), last: true),
+          _field(l10n.logbookGoalAtLeast, _stepper(l10n), last: true),
         ],
       ),
     );
@@ -102,7 +109,7 @@ class GoalEditor extends StatelessWidget {
           ),
           Flexible(
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: FittedBox(fit: BoxFit.scaleDown, child: control),
             ),
           ),
@@ -111,7 +118,7 @@ class GoalEditor extends StatelessWidget {
     );
   }
 
-  Widget _stepper() {
+  Widget _stepper(AppLocalizations l10n) {
     Widget button(IconData icon, int delta) => SoftButton(
       icon: icon,
       height: 36,
@@ -130,8 +137,8 @@ class GoalEditor extends StatelessWidget {
           width: 96,
           child: Text(
             goal.measure == LogbookMeasure.time
-                ? formatMinutes(goal.target)
-                : '${goal.target} views',
+                ? formatMinutes(l10n, goal.target)
+                : l10n.logbookViewCount(goal.target),
             textAlign: TextAlign.center,
             style: EncoreText.sans(size: 15, weight: FontWeight.w500),
           ),

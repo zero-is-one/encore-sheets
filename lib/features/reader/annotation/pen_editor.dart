@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -33,6 +35,8 @@ class PenEditor extends StatefulWidget {
 
 class _PenEditorState extends State<PenEditor> {
   final _presets = AnnotationSession.presets;
+
+  // 'New pen' and 'Pen' are saved, user-renamable names: kept in English.
   late final _pen = widget.index < 0
       ? NamedPreset('New pen', PenEditor.colors.first, 2, 1)
       : _copy(_presets[widget.index]);
@@ -97,6 +101,7 @@ class _PenEditorState extends State<PenEditor> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = _pen;
     return FrostedPanel(
       width: 340,
@@ -151,19 +156,19 @@ class _PenEditorState extends State<PenEditor> {
           ),
           const SizedBox(height: 8),
           _slider(
-            'Width',
+            l10n.penWidth,
             p.width,
             0.5,
             10,
-            p.width.toStringAsFixed(1),
+            NumberFormat('0.0', l10n.localeName).format(p.width),
             (v) => setState(() => p.width = v),
           ),
           _slider(
-            'Opacity',
+            l10n.penOpacity,
             p.opacity,
             0.1,
             1,
-            '${(p.opacity * 100).round()}%',
+            NumberFormat.percentPattern(l10n.localeName).format(p.opacity),
             (v) => setState(() => p.opacity = v),
           ),
           const SizedBox(height: 10),
@@ -172,7 +177,7 @@ class _PenEditorState extends State<PenEditor> {
               if (widget.index >= 0)
                 SoftButton(
                   icon: TablerIcons.trash,
-                  label: 'Delete',
+                  label: l10n.commonDelete,
                   height: 36,
                   radius: 10,
                   fontSize: 12.5,
@@ -183,7 +188,7 @@ class _PenEditorState extends State<PenEditor> {
                 ),
               const Spacer(),
               SoftButton(
-                label: 'Cancel',
+                label: l10n.commonCancel,
                 height: 36,
                 radius: 10,
                 fontSize: 12.5,
@@ -191,7 +196,7 @@ class _PenEditorState extends State<PenEditor> {
               ),
               const SizedBox(width: 8),
               AmberButton(
-                label: 'Save',
+                label: l10n.commonSave,
                 height: 36,
                 radius: 10,
                 fontSize: 12.5,

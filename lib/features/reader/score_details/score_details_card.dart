@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -14,14 +15,21 @@ import 'details_sections.dart';
 
 /// Sections in the score details sidebar.
 enum DetailsSection {
-  properties('Properties', TablerIcons.info_circle),
-  setlists('Setlists', TablerIcons.playlist),
-  audio('Audio', TablerIcons.volume),
-  midi('MIDI', TablerIcons.adjustments_horizontal);
+  properties(TablerIcons.info_circle),
+  setlists(TablerIcons.playlist),
+  audio(TablerIcons.volume),
+  midi(TablerIcons.adjustments_horizontal);
 
-  const DetailsSection(this.label, this.icon);
-  final String label;
+  const DetailsSection(this.icon);
   final IconData icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    properties => l10n.detailsSectionProperties,
+    setlists => l10n.detailsSectionSetlists,
+    audio => l10n.detailsSectionAudio,
+    // A brand name: the same in every language.
+    midi => 'MIDI',
+  };
 }
 
 /// Score details popup (from the info button in the title dropdowns): a
@@ -90,14 +98,19 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     padding: const EdgeInsets.fromLTRB(10, 20, 10, 12),
     decoration: BoxDecoration(
       color: EncoreColors.white(0.03),
-      border: Border(right: BorderSide(color: EncoreColors.white(0.08))),
+      border: BorderDirectional(
+        end: BorderSide(color: EncoreColors.white(0.08)),
+      ),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text('Metadata', style: EncoreText.serif(size: 20)),
+          child: Text(
+            context.l10n.detailsTitle,
+            style: EncoreText.serif(size: 20),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 2, 12, 16),
@@ -111,7 +124,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
         for (final s in DetailsSection.values)
           SidebarNavItem(
             icon: s.icon,
-            label: s.label,
+            label: s.label(context.l10n),
             count: '',
             active: _section == s,
             onTap: () => setState(() => _section = s),
@@ -124,12 +137,12 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(28, 16, 16, 0),
+        padding: const EdgeInsetsDirectional.fromSTEB(28, 16, 16, 0),
         child: Row(
           children: [
             Expanded(
               child: Text(
-                _section.label,
+                _section.label(context.l10n),
                 style: EncoreText.serif(size: 28, height: 1.1),
               ),
             ),
@@ -145,7 +158,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
       ),
       Expanded(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 20, 24, 24),
+          padding: const EdgeInsetsDirectional.fromSTEB(28, 20, 24, 24),
           child: switch (_section) {
             DetailsSection.properties => DetailsProperties(
               key: ValueKey(widget.score.id),
@@ -154,12 +167,10 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
               pageCount: widget.pageCount,
             ),
             DetailsSection.setlists => DetailsSetlists(score: widget.score),
-            DetailsSection.audio => const DetailsEmpty(
+            DetailsSection.audio => DetailsEmpty(
               icon: TablerIcons.volume,
-              title: 'No recordings linked',
-              body:
-                  'Link a recording or backing track to play along with '
-                  'this score.',
+              title: context.l10n.detailsNoRecordings,
+              body: context.l10n.detailsNoRecordingsBody,
             ),
             DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
           },

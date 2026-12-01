@@ -178,54 +178,63 @@ class _SeekBarState extends State<SeekBar> {
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: EncoreColors.white(0.1)),
           ),
-          child: Row(
-            children: [
-              // Short scores number every page in the pills, so the count
-              // would say it twice. Long scores need it: neither the line
-              // nor the magnifier shows where you are in the whole book.
-              if (!_scrub.short) ...[
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 52),
-                  child: Text.rich(
-                    TextSpan(
-                      text: label,
-                      style: EncoreText.sans(size: 12, weight: FontWeight.w600),
-                      children: [
-                        TextSpan(
-                          text: ' / $_count',
-                          style: EncoreText.sans(
-                            size: 12,
-                            color: EncoreColors.white(0.45),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-              ],
-              Expanded(
-                // Raw pointer events: the hold-to-magnify timer needs the
-                // finger's position from the first touch, before any drag
-                // gesture would win.
-                child: Listener(
-                  key: _trackKey,
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: _down,
-                  onPointerMove: _moved,
-                  onPointerUp: _up,
-                  onPointerCancel: _cancel,
-                  child: SeekTrack(
-                    scrub: _scrub,
-                    page: _scrub.target ?? widget.page,
-                    twoUp: widget.twoUp,
-                  ),
-                ),
-              ),
-            ],
+          // The track runs through the pages left to right in every
+          // language, like the score itself.
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: _row(label),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _row(String label) {
+    return Row(
+      children: [
+        // Short scores number every page in the pills, so the count
+        // would say it twice. Long scores need it: neither the line
+        // nor the magnifier shows where you are in the whole book.
+        if (!_scrub.short) ...[
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 52),
+            child: Text.rich(
+              TextSpan(
+                text: label,
+                style: EncoreText.sans(size: 12, weight: FontWeight.w600),
+                children: [
+                  TextSpan(
+                    text: ' / $_count',
+                    style: EncoreText.sans(
+                      size: 12,
+                      color: EncoreColors.white(0.45),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+        ],
+        Expanded(
+          // Raw pointer events: the hold-to-magnify timer needs the
+          // finger's position from the first touch, before any drag
+          // gesture would win.
+          child: Listener(
+            key: _trackKey,
+            behavior: HitTestBehavior.opaque,
+            onPointerDown: _down,
+            onPointerMove: _moved,
+            onPointerUp: _up,
+            onPointerCancel: _cancel,
+            child: SeekTrack(
+              scrub: _scrub,
+              page: _scrub.target ?? widget.page,
+              twoUp: widget.twoUp,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

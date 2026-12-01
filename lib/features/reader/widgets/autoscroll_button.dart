@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
@@ -26,11 +27,12 @@ class AutoscrollButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final name = open
-        ? 'Close'
+        ? l10n.commonClose
         : paged
-        ? 'Auto-turn and perform'
-        : 'Auto-scroll and perform';
+        ? l10n.autoscrollButtonTurn
+        : l10n.autoscrollButtonScroll;
     final lit = open || running;
     return Tooltip(
       message: name,

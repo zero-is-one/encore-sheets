@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../reader_models.dart';
@@ -34,6 +35,7 @@ class ZoneDiagram extends StatelessWidget {
       builder: (context, box) {
         final w = box.maxWidth;
         final p = prefs;
+        final l10n = context.l10n;
         Widget zone(PageZone z, double from, double to, String action) =>
             Positioned(
               left: from * w,
@@ -42,9 +44,9 @@ class ZoneDiagram extends StatelessWidget {
               bottom: 0,
               child: _Zone(
                 name: switch (z) {
-                  PageZone.left => 'Left',
-                  PageZone.right => 'Right',
-                  _ => 'Centre',
+                  PageZone.left => l10n.settingsZoneLeft,
+                  PageZone.right => l10n.settingsZoneRight,
+                  _ => l10n.settingsZoneCentre,
                 },
                 action: action,
                 selected: selected == z,
@@ -58,8 +60,9 @@ class ZoneDiagram extends StatelessWidget {
           width: w * _corner,
           height: height * 0.24,
           child: _Zone(
-            name: leftSide ? 'Corner' : 'Corner',
-            action: a.label,
+            // Corners show only their action.
+            name: '',
+            action: a.label(l10n),
             selected: selected == z,
             corner: true,
             onTap: () => onSelect(z),
@@ -100,9 +103,14 @@ class ZoneDiagram extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: Stack(
             children: [
-              zone(PageZone.left, 0, p.leftEdge, p.left.label),
-              zone(PageZone.centre, p.leftEdge, p.rightEdge, p.centre.label),
-              zone(PageZone.right, p.rightEdge, 1, p.right.label),
+              zone(PageZone.left, 0, p.leftEdge, p.left.label(l10n)),
+              zone(
+                PageZone.centre,
+                p.leftEdge,
+                p.rightEdge,
+                p.centre.label(l10n),
+              ),
+              zone(PageZone.right, p.rightEdge, 1, p.right.label(l10n)),
               if (p.corners) ...[
                 corner(PageZone.topLeft, true, p.topLeft),
                 corner(PageZone.topRight, false, p.topRight),

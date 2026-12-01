@@ -45,9 +45,9 @@ List<Widget> readerPopoverLayer({
   required double top,
 }) {
   final panel = switch (pop) {
-    ReaderPop.scores => Positioned(
-      left: 12,
-      right: 0,
+    ReaderPop.scores => PositionedDirectional(
+      start: 12,
+      end: 0,
       top: top,
       child: ScoresPopover(
         current: at.score,
@@ -55,11 +55,11 @@ List<Widget> readerPopoverLayer({
         onDismiss: does.onDismiss,
       ),
     ),
-    // Both list popovers open from the bar's left edge, under the
+    // Both list popovers open from the bar's start edge, under the
     // Scores and Setlists buttons (whose width depends on their labels).
-    ReaderPop.setlists => Positioned(
-      left: 12,
-      right: 0,
+    ReaderPop.setlists => PositionedDirectional(
+      start: 12,
+      end: 0,
       top: top,
       child: SetlistsPopover(
         setlist: at.setlist,
@@ -83,8 +83,8 @@ List<Widget> readerPopoverLayer({
         ),
       ),
     ),
-    ReaderPop.bookmarks => Positioned(
-      right: 96,
+    ReaderPop.bookmarks => PositionedDirectional(
+      end: 96,
       top: top,
       child: BookmarksPopover(
         marks: at.marks,
@@ -94,14 +94,14 @@ List<Widget> readerPopoverLayer({
         onToast: does.onToast,
       ),
     ),
-    ReaderPop.practice => Positioned(
-      right: 54,
+    ReaderPop.practice => PositionedDirectional(
+      end: 54,
       top: top,
       child: PracticePopover(tools: at.practice),
     ),
     // Full-height side menu over the top bar.
-    ReaderPop.tools => Positioned(
-      right: 0,
+    ReaderPop.tools => PositionedDirectional(
+      end: 0,
       top: 0,
       bottom: 0,
       child: ReaderToolsMenu(

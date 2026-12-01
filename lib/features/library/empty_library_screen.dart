@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -24,12 +25,15 @@ class EmptyLibraryScreen extends StatelessWidget {
         replaceReader(context, scores.first);
       }
     } on Object catch (e) {
-      if (context.mounted) showAppToast(context, 'Import failed: $e');
+      if (context.mounted) {
+        showAppToast(context, context.l10n.libraryImportFailed('$e'));
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Widget button(IconData icon, String label, VoidCallback onTap) => SizedBox(
       width: 280,
       height: 52,
@@ -58,9 +62,9 @@ class EmptyLibraryScreen extends StatelessWidget {
             children: [
               const EncoreMark(size: 56, color: EncoreColors.amber),
               const SizedBox(height: 6),
-              Text('Your library is empty', style: EncoreText.serif(size: 26)),
+              Text(l10n.libraryEmptyTitle, style: EncoreText.serif(size: 26)),
               Text(
-                'Add a score to start reading.',
+                l10n.libraryEmptyBody,
                 style: EncoreText.sans(
                   size: 14,
                   color: EncoreColors.white(0.6),
@@ -69,17 +73,17 @@ class EmptyLibraryScreen extends StatelessWidget {
               const SizedBox(height: 10),
               button(
                 TablerIcons.file_type_pdf,
-                'Import PDFs or images',
-                () => _then(context, importFromFiles()),
+                l10n.libraryImportFiles,
+                () => _then(context, importFromFiles(context.l10n)),
               ),
               button(
                 TablerIcons.camera,
-                'Scan with camera',
+                l10n.libraryScanCamera,
                 () => ScanScreen.open(context),
               ),
               button(
                 TablerIcons.file_music,
-                'Blank staff paper',
+                l10n.libraryBlankStaff,
                 () => _then(
                   context,
                   createFromTemplate(ScoreTemplate.staff).then((s) => [s]),

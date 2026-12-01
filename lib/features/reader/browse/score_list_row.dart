@@ -52,8 +52,8 @@ class ScoreListRow extends StatelessWidget {
           : Colors.transparent,
       child: Padding(
         padding: compact
-            ? const EdgeInsets.fromLTRB(12, 4, 16, 4)
-            : const EdgeInsets.fromLTRB(10, 10, 16, 10),
+            ? const EdgeInsetsDirectional.fromSTEB(12, 4, 16, 4)
+            : const EdgeInsetsDirectional.fromSTEB(10, 10, 16, 10),
         child: Row(
           children: [
             if (selected != null) ...[
@@ -96,8 +96,8 @@ class ScoreListRow extends StatelessWidget {
               SizedBox(
                 width: 56,
                 child: Text(
-                  '${score.pages} pp',
-                  textAlign: TextAlign.right,
+                  context.l10n.browsePagesShort(score.pages),
+                  textAlign: TextAlign.end,
                   style: EncoreText.sans(
                     size: 12,
                     color: EncoreColors.white(0.5),
@@ -109,7 +109,7 @@ class ScoreListRow extends StatelessWidget {
                 width: 96,
                 child: Text(
                   score.lastOpened(context.l10n),
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.end,
                   style: EncoreText.sans(
                     size: 12,
                     color: EncoreColors.white(0.4),
@@ -123,7 +123,7 @@ class ScoreListRow extends StatelessWidget {
             else
               Builder(
                 builder: (context) => Tooltip(
-                  message: 'More',
+                  message: context.l10n.commonMore,
                   child: RoundIconButton(
                     size: 36,
                     iconSize: 15,
@@ -148,7 +148,7 @@ class ScoreListRow extends StatelessWidget {
   );
 
   Widget _openPill() => const Padding(
-    padding: EdgeInsets.only(left: 8),
+    padding: EdgeInsetsDirectional.only(start: 8),
     child: OpenPill(compact: true),
   );
 
@@ -157,7 +157,7 @@ class ScoreListRow extends StatelessWidget {
   List<Widget> _marks() => [
     if (favorite)
       const Padding(
-        padding: EdgeInsets.only(left: 6),
+        padding: EdgeInsetsDirectional.only(start: 6),
         child: AppIcon(
           TablerIcons.heart_filled,
           size: 11,
@@ -166,7 +166,7 @@ class ScoreListRow extends StatelessWidget {
       ),
     if (score.annotated)
       const Padding(
-        padding: EdgeInsets.only(left: 6),
+        padding: EdgeInsetsDirectional.only(start: 6),
         child: AppIcon(TablerIcons.brush, size: 11, color: EncoreColors.amber),
       ),
   ];

@@ -54,7 +54,8 @@ class Metronome extends ChangeNotifier {
     }
   }
 
-  /// Tempo marking for [bpm].
+  /// Tempo marking for [bpm]. Italian musical terms, the same in every
+  /// language, so not localized.
   String get tempoName => switch (bpm) {
     < 60 => 'Largo',
     < 76 => 'Adagio',

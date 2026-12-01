@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -59,7 +60,7 @@ class _ReportsTabState extends State<ReportsTab> {
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
       children: [
         Text(
-          'Share your practice as a PDF with a teacher or colleague.',
+          context.l10n.logbookReportsIntro,
           style: EncoreText.sans(size: 13, color: EncoreColors.white(0.5)),
         ),
         const SizedBox(height: 16),
@@ -73,9 +74,9 @@ class _ReportsTabState extends State<ReportsTab> {
         ],
         const SizedBox(height: 8),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: SoftButton(
-            label: 'New report',
+            label: context.l10n.logbookNewReport,
             icon: TablerIcons.plus,
             height: 44,
             radius: 12,
@@ -114,7 +115,7 @@ class _ReportTile extends StatelessWidget {
     color: EncoreColors.ink,
     border: Border.all(color: EncoreColors.white(0.06)),
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
       child: Row(
         children: [
           Container(
@@ -145,7 +146,7 @@ class _ReportTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${report.scope} Â· ${report.summary}',
+                  report.subtitle(context.l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
@@ -164,6 +165,7 @@ class _ReportTile extends StatelessWidget {
               child: const Center(
                 child: AppIcon(
                   TablerIcons.circle_arrow_right,
+                  directional: true,
                   size: 20,
                   color: EncoreColors.amber,
                 ),

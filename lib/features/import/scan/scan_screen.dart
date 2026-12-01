@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -111,7 +112,9 @@ class _ScanFlowState extends State<ScanFlow> {
       );
       if (shot != null) await _add([shot]);
     } on Object catch (e) {
-      if (mounted) showFloatingToast(context, 'Camera unavailable: $e');
+      if (mounted) {
+        showFloatingToast(context, context.l10n.scanCameraUnavailable('$e'));
+      }
     }
   }
 
@@ -119,13 +122,15 @@ class _ScanFlowState extends State<ScanFlow> {
     try {
       await _add(await _picker.pickMultiImage(maxWidth: 3000));
     } on Object catch (e) {
-      if (mounted) showFloatingToast(context, 'Could not open photos: $e');
+      if (mounted) {
+        showFloatingToast(context, context.l10n.scanPhotosFailed('$e'));
+      }
     }
   }
 
   Future<void> _save() async {
     if (!widget.camera) {
-      showFloatingToast(context, _session.savedMessage);
+      showFloatingToast(context, _session.savedMessage(context.l10n));
       await Navigator.of(context).maybePop();
       return;
     }
@@ -148,11 +153,13 @@ class _ScanFlowState extends State<ScanFlow> {
           : s.name.trim();
       final score = await Library.shared.importImages(pages, title: title);
       if (!mounted) return;
-      showFloatingToast(context, s.savedMessage);
+      showFloatingToast(context, s.savedMessage(context.l10n));
       Navigator.of(context).pop();
       replaceReader(context, score);
     } on Object catch (e) {
-      if (mounted) showFloatingToast(context, 'Could not save the scan: $e');
+      if (mounted) {
+        showFloatingToast(context, context.l10n.scanSaveFailed('$e'));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

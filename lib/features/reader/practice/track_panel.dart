@@ -1,7 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -19,6 +21,7 @@ class TrackPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = tools.track;
     return Focus(
       autofocus: true,
@@ -30,11 +33,11 @@ class TrackPanel extends StatelessWidget {
         }
         return KeyEventResult.ignored;
       },
-      child: t.linked ? _player(t) : _empty(t),
+      child: t.linked ? _player(l10n, t) : _empty(l10n),
     );
   }
 
-  Widget _empty(AudioTrack t) => Padding(
+  Widget _empty(AppLocalizations l10n) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 24),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -46,33 +49,33 @@ class TrackPanel extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'No track linked',
+          l10n.trackNoneTitle,
           style: EncoreText.sans(size: 14, weight: FontWeight.w600),
         ),
         const SizedBox(height: 4),
         Text(
-          'Play along with a recording or backing track.',
+          l10n.trackNoneBody,
           textAlign: TextAlign.center,
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
         ),
         const SizedBox(height: 14),
         SoftButton(
           icon: TablerIcons.link,
-          label: 'Link a recording…',
+          label: l10n.trackLink,
           height: 36,
           radius: 18,
           fontSize: 12.5,
-          onTap: () => tools.linkTrack(),
+          onTap: () => tools.linkTrack(fileTypeLabel: l10n.trackAudioFileType),
         ),
       ],
     ),
   );
 
-  Widget _player(AudioTrack t) {
+  Widget _player(AppLocalizations l10n, AudioTrack t) {
     final seconds = t.length.inMilliseconds / 1000;
-    final pitch = t.pitch == 0
-        ? '0 st'
-        : '${t.pitch > 0 ? '+' : '−'}${t.pitch.abs()} st';
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    final sign = t.pitch > 0 ? '+' : (t.pitch < 0 ? '−' : '');
+    final pitch = l10n.trackPitchValue('$sign${number.format(t.pitch.abs())}');
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -89,7 +92,10 @@ class TrackPanel extends StatelessWidget {
               ),
             ),
             Text(
-              '${formatDuration(t.position)} / ${formatDuration(t.length)}',
+              l10n.trackTime(
+                formatDuration(t.position),
+                formatDuration(t.length),
+              ),
               style: EncoreText.sans(
                 size: 12,
                 weight: FontWeight.w500,
@@ -98,23 +104,28 @@ class TrackPanel extends StatelessWidget {
             ),
           ],
         ),
-        SliderTheme(
-          data: SliderThemeData(
-            trackHeight: 4,
-            activeTrackColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
-            thumbColor: Colors.white,
-            overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
-          ),
-          child: Slider(
-            value: (t.position.inMilliseconds / 1000).clamp(0, seconds),
-            max: seconds,
-            onChanged: (v) =>
-                t.seek(Duration(milliseconds: (v * 1000).round())),
+        // Media time and transport controls aren't mirrored in RTL.
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: SliderTheme(
+            data: SliderThemeData(
+              trackHeight: 4,
+              activeTrackColor: EncoreColors.amber,
+              inactiveTrackColor: EncoreColors.white(0.15),
+              thumbColor: Colors.white,
+              overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
+            ),
+            child: Slider(
+              value: (t.position.inMilliseconds / 1000).clamp(0, seconds),
+              max: seconds,
+              onChanged: (v) =>
+                  t.seek(Duration(milliseconds: (v * 1000).round())),
+            ),
           ),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          textDirection: TextDirection.ltr,
           spacing: 18,
           children: [
             RoundIconButton(
@@ -149,15 +160,17 @@ class TrackPanel extends StatelessWidget {
           children: [
             Expanded(
               child: TrackStepper(
-                label: 'Speed',
-                value: '${t.speed.toStringAsFixed(2)}×',
+                label: l10n.trackSpeed,
+                value: l10n.trackSpeedValue(
+                  NumberFormat('0.00', l10n.localeName).format(t.speed),
+                ),
                 highlight: (t.speed - 1).abs() > 0.001,
                 onStep: (d) => t.setSpeed(t.speed + d * AudioTrack.speedStep),
               ),
             ),
             Expanded(
               child: TrackStepper(
-                label: 'Pitch',
+                label: l10n.trackPitch,
                 value: pitch,
                 highlight: t.pitch != 0,
                 onStep: (d) => t.setPitch(t.pitch + d),
@@ -171,8 +184,8 @@ class TrackPanel extends StatelessWidget {
         TrackCues(track: t),
         TrackSetting(
           icon: TablerIcons.arrows_exchange,
-          title: 'Keep playing across scores',
-          detail: 'Don’t stop when another score opens',
+          title: l10n.trackKeepPlaying,
+          detail: l10n.trackKeepPlayingDetail,
           value: t.keepPlayingAcrossScores,
           onTap: () => t.setKeepPlaying(!t.keepPlayingAcrossScores),
         ),

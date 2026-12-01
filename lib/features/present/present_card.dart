@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
@@ -39,45 +40,42 @@ class _PresentCardState extends State<PresentCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55));
     return ListenableBuilder(
       listenable: _p,
       builder: (context, _) {
         final chosen = _chosen;
+        final chosenName = chosen.label(l10n);
         return ReaderDialog(
-          eyebrow: 'THIS SCORE',
-          title: 'Present',
+          eyebrow: l10n.presentEyebrow,
+          title: l10n.presentTitle,
           width: 460,
           onClose: widget.onClose,
           children: [
             const SizedBox(height: 10),
-            Text(_intro(), style: muted),
+            Text(_intro(l10n), style: muted),
             const SizedBox(height: 16),
             Text(
-              'DISPLAY',
+              l10n.presentDisplayHeading,
               style: EncoreText.label(color: EncoreColors.white(0.45)),
             ),
             const SizedBox(height: 8),
-            for (final d in _p.displays) _display(d, chosen),
+            for (final d in _p.displays) _display(l10n, d, chosen),
             const SizedBox(height: 16),
             Text(
-              'SHOW',
+              l10n.presentShowHeading,
               style: EncoreText.label(color: EncoreColors.white(0.45)),
             ),
             const SizedBox(height: 8),
             if (chosen.screen != null)
-              Text(
-                'Just the music, full screen on ${chosen.name}. This screen '
-                'keeps its controls and markings, and the page follows your '
-                'turns.',
-                style: muted,
-              )
+              Text(l10n.presentShowSecondScreen(chosenName), style: muted)
             else ...[
               ReaderSegmented(
                 height: 40,
-                options: const [
-                  (TablerIcons.file_music, 'Clean page'),
-                  (TablerIcons.devices, 'Mirror'),
+                options: [
+                  (TablerIcons.file_music, l10n.presentCleanPage),
+                  (TablerIcons.devices, l10n.presentMirror),
                 ],
                 selected: _p.clean ? 0 : 1,
                 onSelect: (i) => _p.setClean(i == 0),
@@ -85,9 +83,8 @@ class _PresentCardState extends State<PresentCard> {
               const SizedBox(height: 6),
               Text(
                 _p.clean
-                    ? 'Just the music: no markings, toolbar or pop-ups.'
-                    : 'Exactly what this screen shows, markings and controls '
-                          'included.',
+                    ? l10n.presentCleanPageDescription
+                    : l10n.presentMirrorDescription,
                 style: muted,
               ),
             ],
@@ -95,18 +92,18 @@ class _PresentCardState extends State<PresentCard> {
             if (_p.on)
               SoftButton(
                 icon: TablerIcons.player_stop,
-                label: 'Stop presenting',
+                label: l10n.presentStop,
                 height: 44,
                 radius: 12,
                 onTap: () {
                   _p.stop();
-                  widget.onToast?.call('Stopped presenting');
+                  widget.onToast?.call(l10n.presentStopped);
                 },
               )
             else
               AmberButton(
                 icon: TablerIcons.cast,
-                label: 'Present on ${chosen.name}',
+                label: l10n.presentOn(chosenName),
                 height: 44,
                 radius: 12,
                 expand: true,
@@ -120,41 +117,33 @@ class _PresentCardState extends State<PresentCard> {
 
   Future<void> _start(PresentDisplay d) async {
     final toast = widget.onToast;
+    final l10n = context.l10n;
+    final name = d.label(l10n);
     widget.onClose();
     await _p.start(d);
     toast?.call(
-      _p.display == d
-          ? 'Presenting on ${d.name}'
-          : "Couldn't show the score on ${d.name}",
+      _p.display == d ? l10n.presentStarted(name) : l10n.presentFailed(name),
     );
   }
 
   /// What presenting does here:a second screen when one is connected,
   /// else the system's mirroring (or, on a computer, the other screen).
-  String _intro() {
-    if (_p.screens.isNotEmpty) {
-      return 'Show the score on a TV or projector, for a lesson or a '
-          'rehearsal: a second screen is connected, so it can show the '
-          'page by itself while you keep reading here.';
-    }
+  String _intro(AppLocalizations l10n) {
+    if (_p.screens.isNotEmpty) return l10n.presentIntroSecondScreen;
     return switch (defaultTargetPlatform) {
-      TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux =>
-        'Show the score on a TV or projector: mirror your desktop to it, '
-            'or extend the desktop and drag this window onto it, then '
-            'present here.',
-      TargetPlatform.android =>
-        'Show the score on a TV or projector, for a lesson or a rehearsal: '
-            'connect it with a cable or Cast screen and it shows up here as '
-            "a second screen. Or start your device's screen mirroring, then "
-            'present here.',
-      _ =>
-        'Show the score on a TV or projector, for a lesson or a '
-            "rehearsal: start your device's screen mirroring (AirPlay, "
-            'Cast, Smart View or a cable), then present here.',
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux => l10n.presentIntroDesktop,
+      TargetPlatform.android => l10n.presentIntroAndroid,
+      _ => l10n.presentIntroMirroring,
     };
   }
 
-  Widget _display(PresentDisplay d, PresentDisplay chosen) {
+  Widget _display(
+    AppLocalizations l10n,
+    PresentDisplay d,
+    PresentDisplay chosen,
+  ) {
     final selected = chosen == d;
     final live = _p.display == d;
     return Padding(
@@ -174,9 +163,11 @@ class _PresentCardState extends State<PresentCard> {
             children: [
               AppIcon(d.icon, size: 16, color: EncoreColors.white(0.8)),
               const SizedBox(width: 12),
-              Expanded(child: Text(d.name, style: EncoreText.sans(size: 14))),
+              Expanded(
+                child: Text(d.label(l10n), style: EncoreText.sans(size: 14)),
+              ),
               Text(
-                live ? 'Presenting' : d.via,
+                live ? l10n.presentPresenting : d.via(l10n),
                 style: EncoreText.sans(
                   size: 12,
                   weight: live ? FontWeight.w600 : FontWeight.w400,

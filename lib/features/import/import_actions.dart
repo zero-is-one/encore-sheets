@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../share/score_package.dart';
@@ -15,26 +16,27 @@ const _pdf = XTypeGroup(
   uniformTypeIdentifiers: ['com.adobe.pdf'],
 );
 
-const _packages = XTypeGroup(
-  label: 'Encore score or setlist',
-  extensions: ['encorescore', 'encoresetlist'],
-  mimeTypes: ['application/zip', 'application/octet-stream'],
-  uniformTypeIdentifiers: ['public.zip-archive', 'public.data'],
+XTypeGroup _packages(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importFileTypePackages,
+  extensions: const ['encorescore', 'encoresetlist'],
+  mimeTypes: const ['application/zip', 'application/octet-stream'],
+  uniformTypeIdentifiers: const ['public.zip-archive', 'public.data'],
 );
 
-const _images = XTypeGroup(
-  label: 'Images',
-  extensions: ['jpg', 'jpeg', 'png'],
-  mimeTypes: ['image/jpeg', 'image/png'],
-  uniformTypeIdentifiers: ['public.jpeg', 'public.png'],
+XTypeGroup _images(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importFileTypeImages,
+  extensions: const ['jpg', 'jpeg', 'png'],
+  mimeTypes: const ['image/jpeg', 'image/png'],
+  uniformTypeIdentifiers: const ['public.jpeg', 'public.png'],
 );
 
 /// Asks for PDFs or images and imports them: each PDF becomes a score, and
 /// the images picked together become one score, a page each. Returns the
-/// new scores (empty when cancelled).
-Future<List<Score>> importFromFiles() async {
+/// new scores (empty when cancelled). [l10n] names the file types in the
+/// picker.
+Future<List<Score>> importFromFiles(AppLocalizations l10n) async {
   final files = await openFiles(
-    acceptedTypeGroups: const [_pdf, _images, _packages],
+    acceptedTypeGroups: [_pdf, _images(l10n), _packages(l10n)],
   );
   return importPicked(files);
 }
@@ -64,8 +66,8 @@ Future<List<Score>> importPicked(List<XFile> files) async {
 }
 
 /// Makes a new score from blank template [t].
-Future<Score> createFromTemplate(ScoreTemplate t) async =>
-    Library.shared.importPdf(await templatePdf(t), fileName: '${t.label}.pdf');
+Future<Score> createFromTemplate(ScoreTemplate t) async => Library.shared
+    .importPdf(await templatePdf(t), fileName: '${t.defaultTitle}.pdf');
 
 /// Opens the IMSLP public-domain library in the browser; download a PDF
 /// there and import it with From Files.

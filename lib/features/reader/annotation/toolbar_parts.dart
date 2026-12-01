@@ -15,6 +15,7 @@ class ToolbarButton extends StatelessWidget {
     this.selected = false,
     this.color,
     this.tooltip,
+    this.directional = false,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class ToolbarButton extends StatelessWidget {
   final Color? color;
   final String? tooltip;
   final VoidCallback onTap;
+
+  /// Mirrors [icon] in right-to-left languages (undo / redo arrows).
+  final bool directional;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +46,12 @@ class ToolbarButton extends StatelessWidget {
                   label!,
                   style: EncoreText.serif(size: 22, height: 1, color: fg),
                 )
-              : AppIcon(icon!, size: 16, color: fg),
+              : AppIcon(
+                  icon!,
+                  size: 16,
+                  color: fg,
+                  directional: directional,
+                ),
         ),
       ),
     );

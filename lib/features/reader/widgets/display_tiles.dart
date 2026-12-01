@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../reader_models.dart';
@@ -30,17 +31,17 @@ class DisplayViewTiles extends StatelessWidget {
     ViewMode.reflow: PageShape.reflow,
   };
 
-  static const _hints = {
-    ViewMode.twoUp: 'Two pages side by side in landscape.',
-    ViewMode.halfPage: 'Drag the amber tab on the page to set where it splits.',
-  };
-
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final view = options.view;
-    final hint = _hints[view];
+    final hint = switch (view) {
+      ViewMode.twoUp => l10n.displayHintTwoUp,
+      ViewMode.halfPage => l10n.displayHintHalfPage,
+      _ => null,
+    };
     return DisplayGroup(
-      label: 'VIEW',
+      label: l10n.displayView,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -49,7 +50,7 @@ class DisplayViewTiles extends StatelessWidget {
               for (final m in ViewMode.values)
                 DisplayChoice(
                   diagram: _shapes[m],
-                  label: m.label,
+                  label: m.label(l10n),
                   on: view == m,
                   onTap: () {
                     options.view = m;
@@ -71,11 +72,11 @@ class DisplayViewTiles extends StatelessWidget {
             ),
           if (view == ViewMode.reflow)
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               child: TextButton(
                 onPressed: onEditZones,
                 child: Text(
-                  'Edit zones…',
+                  l10n.displayEditZones,
                   style: EncoreText.sans(size: 13, color: EncoreColors.amber),
                 ),
               ),

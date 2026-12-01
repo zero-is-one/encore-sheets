@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 import 'encore_widgets.dart';
@@ -12,12 +13,12 @@ Rect rectOf(BuildContext context) {
 }
 
 /// Amber "OPEN" pill for the score currently open in the reader ([label]
-/// "LIVE" marks the setlist being played).
+/// "LIVE" marks the setlist being played; null: "OPEN").
 class OpenPill extends StatelessWidget {
-  const OpenPill({this.compact = false, this.label = 'OPEN', super.key});
+  const OpenPill({this.compact = false, this.label, super.key});
 
   final bool compact;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +40,7 @@ class OpenPill extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(
-            label,
+            label ?? context.l10n.coreOpenPill,
             style: EncoreText.sans(
               size: compact ? 9.5 : 10,
               weight: FontWeight.w700,

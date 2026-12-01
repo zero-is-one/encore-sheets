@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../annotation/toolbar_parts.dart';
@@ -68,7 +69,7 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
       widget.marks.changed();
       _s.update(() => _s.linkStart = null);
       widget.onMessage?.call(
-        'Link added: p.${start.page + 1} → p.${widget.page + 1}',
+        context.l10n.annotationLinkAdded(start.page + 1, widget.page + 1),
       );
     } else if (_printed && _s.copied != null) {
       final c = _s.copied!;
@@ -77,7 +78,7 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
       );
       widget.marks.changed();
       _s.update(() => _s.copied = null);
-      widget.onMessage?.call('Pasted music from p.${c.page + 1}');
+      widget.onMessage?.call(context.l10n.annotationPastedMusic(c.page + 1));
     }
   }
 
@@ -104,6 +105,7 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
         }
         return LayoutBuilder(
           builder: (context, box) {
+            final l10n = context.l10n;
             final size = box.biggest;
             final sel = _s.selection;
             final start = _s.linkStart;
@@ -171,18 +173,18 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             ToolbarPill(
-                              label: 'Copy',
+                              label: l10n.annotationSelectionCopy,
                               onTap: () => _copy(cut: false),
                             ),
                             const SizedBox(width: 4),
                             ToolbarPill(
-                              label: 'Cut',
+                              label: l10n.annotationSelectionCut,
                               onTap: () => _copy(cut: true),
                             ),
                             const SizedBox(width: 4),
                             ToolbarButton(
                               icon: TablerIcons.x,
-                              tooltip: 'Cancel',
+                              tooltip: l10n.commonCancel,
                               onTap: () => _s.update(() => _s.selection = null),
                             ),
                           ],

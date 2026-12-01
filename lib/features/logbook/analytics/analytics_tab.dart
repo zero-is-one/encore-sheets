@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -32,6 +33,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final logs = widget.logs;
     final values = [
       for (final l in logs) l.total(_subject, _measure, id: _focus?.id),
@@ -47,7 +49,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
           alignment: WrapAlignment.spaceBetween,
           children: [
             LogbookChoice(
-              options: const ['Items', 'Setlists'],
+              options: [l10n.logbookItems, l10n.logbookSetlists],
               selected: _subject.index,
               onSelect: (i) => setState(() {
                 _subject = LogbookSubject.values[i];
@@ -55,7 +57,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
               }),
             ),
             LogbookChoice(
-              options: const ['Time', 'Views'],
+              options: [l10n.logbookTime, l10n.logbookViews],
               selected: _measure.index,
               onSelect: (i) =>
                   setState(() => _measure = LogbookMeasure.values[i]),
@@ -69,16 +71,14 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _chartTitle(),
+              _chartTitle(l10n),
               const SizedBox(height: 12),
               DayBars(
                 days: [for (final l in logs) l.date],
                 values: values,
                 selected: _day,
                 onSelect: (i) => setState(() => _day = i),
-                maxLabel: (m) =>
-                    formatAmount(m, _measure) +
-                    (_measure == LogbookMeasure.views ? ' views' : ''),
+                maxLabel: (m) => _amountLabel(l10n, m),
               ),
             ],
           ),
@@ -90,16 +90,18 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               LogbookCaption(
-                '${formatDay(day.date)} · '
-                '${_amountLabel(day.total(_subject, _measure))}',
+                l10n.logbookDayCaption(
+                  formatDay(l10n, day.date),
+                  _amountLabel(l10n, day.total(_subject, _measure)),
+                ),
               ),
               if (ranked.isEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 14),
                   child: Text(
                     _subject == LogbookSubject.items
-                        ? 'No scores played on this day.'
-                        : 'No setlists played on this day.',
+                        ? l10n.logbookNoScoresOnDay
+                        : l10n.logbookNoSetlistsOnDay,
                     style: EncoreText.sans(
                       size: 13,
                       color: EncoreColors.white(0.45),
@@ -109,7 +111,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
               for (final e in ranked)
                 LogbookRow(
                   title: e.title,
-                  value: _amountLabel(e.amount(_measure)),
+                  value: _amountLabel(l10n, e.amount(_measure)),
                   selected: e.id == _focus?.id,
                   onTap: () =>
                       setState(() => _focus = e.id == _focus?.id ? null : e),
@@ -121,16 +123,17 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
     );
   }
 
-  String _amountLabel(int v) => _measure == LogbookMeasure.time
-      ? formatMinutes(v)
-      : '$v view${v == 1 ? '' : 's'}';
+  String _amountLabel(AppLocalizations l10n, int v) =>
+      _measure == LogbookMeasure.time
+      ? formatMinutes(l10n, v)
+      : l10n.logbookViewCount(v);
 
   /// "Last 90 days", or the charted item with a button to go back to all.
-  Widget _chartTitle() {
+  Widget _chartTitle(AppLocalizations l10n) {
     final focus = _focus;
     final all = _subject == LogbookSubject.items
-        ? 'All scores and bookmarks'
-        : 'All setlists';
+        ? l10n.logbookAllScoresAndBookmarks
+        : l10n.logbookAllSetlists;
     return Row(
       children: [
         Expanded(
@@ -144,7 +147,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                 style: EncoreText.sans(size: 15, weight: FontWeight.w500),
               ),
               Text(
-                'Last ${widget.logs.length} days · tap a day for details',
+                l10n.logbookChartSubtitle(widget.logs.length),
                 style: EncoreText.sans(
                   size: 12,
                   color: EncoreColors.white(0.45),
@@ -155,7 +158,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
         ),
         if (focus != null)
           SoftButton(
-            label: 'Show all',
+            label: l10n.logbookShowAll,
             icon: TablerIcons.x,
             height: 34,
             radius: 10,

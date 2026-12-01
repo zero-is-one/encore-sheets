@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -26,7 +27,7 @@ class InlineConfirm extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = destructive ? EncoreColors.rose : EncoreColors.amber;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
       decoration: BoxDecoration(
         color: accent.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
@@ -43,7 +44,7 @@ class InlineConfirm extends StatelessWidget {
             spacing: 6,
             children: [
               SoftButton(
-                label: 'Cancel',
+                label: context.l10n.commonCancel,
                 height: 32,
                 radius: 9,
                 fontSize: 12.5,

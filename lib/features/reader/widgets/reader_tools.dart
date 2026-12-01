@@ -1,49 +1,82 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../settings/app_prefs.dart';
+
+/// A group of tools in the reader's Tools menu.
+enum ReaderToolGroup {
+  thisScore,
+  practice,
+  library;
+
+  /// The group's label in the menu.
+  String label(AppLocalizations l10n) => switch (this) {
+    thisScore => l10n.toolsGroupThisScore,
+    practice => l10n.toolsGroupPractice,
+    library => l10n.toolsGroupLibrary,
+  };
+}
 
 /// Every tool in the reader's Tools menu, with its group and what a
 /// shared-device passcode can lock it under.
 enum ReaderTool {
-  annotate('Annotate', TablerIcons.brush, null, Restriction.annotations),
-  display('Display', TablerIcons.adjustments_horizontal, null, null),
-  find('Find in score', TablerIcons.search, 'This score', null),
-  links('Links', TablerIcons.link, 'This score', Restriction.annotations),
+  annotate(TablerIcons.brush, null, Restriction.annotations),
+  display(TablerIcons.adjustments_horizontal, null, null),
+  find(TablerIcons.search, ReaderToolGroup.thisScore, null),
+  links(TablerIcons.link, ReaderToolGroup.thisScore, Restriction.annotations),
   buttons(
-    'Buttons',
     TablerIcons.hand_finger,
-    'This score',
+    ReaderToolGroup.thisScore,
     Restriction.annotations,
   ),
   rearrange(
-    'Rearrange',
     TablerIcons.stack_2,
-    'This score',
+    ReaderToolGroup.thisScore,
     Restriction.annotations,
   ),
-  crop('Crop', TablerIcons.crop, 'This score', Restriction.annotations),
-  share('Share', TablerIcons.share, 'This score', Restriction.importShare),
-  present('Present', TablerIcons.cast, 'This score', Restriction.connections),
-  cue('Cue', TablerIcons.player_play, 'Practice', null),
-  logbook('Logbook', TablerIcons.notebook, 'Practice', null),
-  ensemble('Ensemble', TablerIcons.users, 'Practice', Restriction.connections),
-  backup('Backup', TablerIcons.history, 'Library', null),
-  trash('Trash', TablerIcons.trash, 'Library', null),
-  sync('Sync', TablerIcons.cloud, 'Library', Restriction.connections);
+  crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
+  share(TablerIcons.share, ReaderToolGroup.thisScore, Restriction.importShare),
+  present(TablerIcons.cast, ReaderToolGroup.thisScore, Restriction.connections),
+  cue(TablerIcons.player_play, ReaderToolGroup.practice, null),
+  logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
+  ensemble(
+    TablerIcons.users,
+    ReaderToolGroup.practice,
+    Restriction.connections,
+  ),
+  backup(TablerIcons.history, ReaderToolGroup.library, null),
+  trash(TablerIcons.trash, ReaderToolGroup.library, null),
+  sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections);
 
-  const ReaderTool(this.label, this.icon, this.group, this.restriction);
-  final String label;
+  const ReaderTool(this.icon, this.group, this.restriction);
   final IconData icon;
 
-  /// Group label in the menu; null for the two hero cards.
-  final String? group;
+  /// Group in the menu; null for the two hero cards.
+  final ReaderToolGroup? group;
   final Restriction? restriction;
+
+  /// The tool's name in the menu.
+  String label(AppLocalizations l10n) => switch (this) {
+    annotate => l10n.toolsAnnotate,
+    display => l10n.toolsDisplay,
+    find => l10n.toolsFind,
+    links => l10n.toolsLinks,
+    buttons => l10n.toolsButtons,
+    rearrange => l10n.toolsRearrange,
+    crop => l10n.toolsCrop,
+    share => l10n.commonShare,
+    present => l10n.toolsPresent,
+    cue => l10n.toolsCue,
+    logbook => l10n.toolsLogbook,
+    ensemble => l10n.toolsEnsemble,
+    backup => l10n.toolsBackup,
+    trash => l10n.toolsTrash,
+    sync => l10n.toolsSync,
+  };
 
   bool get locked =>
       restriction != null && Restrictions.shared.locks(restriction!);
-
-  static const groups = ['This score', 'Practice', 'Library'];
 }
 
 /// Tools pinned to the top of the Tools menu (long-press a row), for this

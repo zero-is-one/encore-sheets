@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -59,16 +60,16 @@ class _ReflowZonesCardState extends State<ReflowZonesCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return ReaderDialog(
-      eyebrow: 'REFLOW SYSTEMS',
-      title: 'Edit zones',
+      eyebrow: l10n.reflowEyebrow,
+      title: l10n.reflowEditZonesTitle,
       width: 520,
       onClose: widget.onClose,
       children: [
         const SizedBox(height: 8),
         Text(
-          'Each outlined zone shows on its own, enlarged. Tap one to split '
-          'or remove it.',
+          l10n.reflowEditZonesBody,
           style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
         ),
         const SizedBox(height: 12),
@@ -81,38 +82,51 @@ class _ReflowZonesCardState extends State<ReflowZonesCard> {
         Row(
           spacing: 8,
           children: [
-            RoundIconButton(
-              icon: TablerIcons.chevron_left,
-              size: 38,
-              background: EncoreColors.white(0.08),
-              onTap: _page == 0
-                  ? null
-                  : () => setState(() {
-                      _page--;
+            // Page arrows: music never flips, so previous stays on the left.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  RoundIconButton(
+                    icon: TablerIcons.chevron_left,
+                    size: 38,
+                    background: EncoreColors.white(0.08),
+                    onTap: _page == 0
+                        ? null
+                        : () => setState(() {
+                            _page--;
+                            _selected = null;
+                          }),
+                  ),
+                  Text(
+                    l10n.reflowPageNumber(_page + 1),
+                    style: EncoreText.sans(size: 13),
+                  ),
+                  RoundIconButton(
+                    icon: TablerIcons.chevron_right,
+                    size: 38,
+                    background: EncoreColors.white(0.08),
+                    onTap: () => setState(() {
+                      _page++;
                       _selected = null;
                     }),
-            ),
-            Text('Page ${_page + 1}', style: EncoreText.sans(size: 13)),
-            RoundIconButton(
-              icon: TablerIcons.chevron_right,
-              size: 38,
-              background: EncoreColors.white(0.08),
-              onTap: () => setState(() {
-                _page++;
-                _selected = null;
-              }),
+                  ),
+                ],
+              ),
             ),
             const Spacer(),
             if (_selected != null) ...[
               SoftButton(
-                label: 'Split',
+                label: l10n.reflowSplit,
                 height: 38,
                 radius: 10,
                 fontSize: 13,
                 onTap: _split,
               ),
               SoftButton(
-                label: 'Remove',
+                label: l10n.commonRemove,
                 height: 38,
                 radius: 10,
                 fontSize: 13,
@@ -123,7 +137,7 @@ class _ReflowZonesCardState extends State<ReflowZonesCard> {
               ),
             ],
             AmberButton(
-              label: 'Done',
+              label: l10n.commonDone,
               height: 38,
               radius: 10,
               fontSize: 13,

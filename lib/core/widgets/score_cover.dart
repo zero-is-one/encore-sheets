@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../sample_data/sample_library.dart';
 import '../theme/encore_theme.dart';
 import 'paper_cover_content.dart';
@@ -50,31 +51,28 @@ class ScoreCover extends StatelessWidget {
 }
 
 class _Palette {
-  const _Palette(this.bg, this.fg, this.foot);
+  const _Palette(this.bg, this.fg);
   final Color bg;
   final Color fg;
-  final String foot;
 }
 
 const _palettes = {
-  CoverStyle.henle: _Palette(Color(0xFFB9CEE2), Color(0xFF1D3557), 'URTEXT'),
-  CoverStyle.peters: _Palette(
-    Color(0xFF1F4D3F),
-    Color(0xFFEFE2BD),
-    'PIANO SOLO',
-  ),
-  CoverStyle.schirmer: _Palette(
-    Color(0xFFE9C54A),
-    Color(0xFF1B1B1B),
-    'CLASSICS',
-  ),
-  CoverStyle.burgundy: _Palette(
-    Color(0xFF6D1F2B),
-    Color(0xFFECD39C),
-    'ENCORE EDITION',
-  ),
-  CoverStyle.navy: _Palette(Color(0xFF1F2C44), Color(0xFFEFE6D2), 'PIANO'),
-  CoverStyle.paper: _Palette(Color(0xFFFBF8F0), Color(0xFF1D1D1F), ''),
+  CoverStyle.henle: _Palette(Color(0xFFB9CEE2), Color(0xFF1D3557)),
+  CoverStyle.peters: _Palette(Color(0xFF1F4D3F), Color(0xFFEFE2BD)),
+  CoverStyle.schirmer: _Palette(Color(0xFFE9C54A), Color(0xFF1B1B1B)),
+  CoverStyle.burgundy: _Palette(Color(0xFF6D1F2B), Color(0xFFECD39C)),
+  CoverStyle.navy: _Palette(Color(0xFF1F2C44), Color(0xFFEFE6D2)),
+  CoverStyle.paper: _Palette(Color(0xFFFBF8F0), Color(0xFF1D1D1F)),
+};
+
+/// The edition line printed at the foot of a [style] cover ('' for none).
+String _foot(AppLocalizations l10n, CoverStyle style) => switch (style) {
+  CoverStyle.henle => l10n.coverFootUrtext,
+  CoverStyle.peters => l10n.coverFootPianoSolo,
+  CoverStyle.schirmer => l10n.coverFootClassics,
+  CoverStyle.burgundy => l10n.coverFootEncoreEdition,
+  CoverStyle.navy => l10n.coverFootPiano,
+  CoverStyle.paper => '',
 };
 
 class _CoverArt extends StatelessWidget {
@@ -88,6 +86,7 @@ class _CoverArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = _palettes[score.cover]!;
     final style = score.cover;
+    final foot = _foot(context.l10n, style);
     return ClipRRect(
       borderRadius: BorderRadius.circular(0.6 * em),
       child: Container(
@@ -139,13 +138,13 @@ class _CoverArt extends StatelessWidget {
               PaperCoverContent(score: score, color: p.fg)
             else
               _EditionContent(score: score, palette: p),
-            if (p.foot.isNotEmpty)
+            if (foot.isNotEmpty)
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 1.1 * em,
                 child: Text(
-                  p.foot,
+                  foot,
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.clip,

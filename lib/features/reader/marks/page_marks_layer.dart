@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -55,7 +56,7 @@ class PageMarksLayer extends StatelessWidget {
                     l.at,
                     _Chip(
                       icon: TablerIcons.link,
-                      label: '${l.label} → p.${l.to + 1}',
+                      label: context.l10n.marksJumpChip(l.label, l.to + 1),
                       color: EncoreColors.amber,
                       scale: k,
                       onTap: () => onJump(l),

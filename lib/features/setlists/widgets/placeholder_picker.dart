@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -27,7 +28,9 @@ Future<int?> pickPlaceholderScore(BuildContext context, {String note = ''}) =>
                 Padding(
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
                   child: Text(
-                    note.isEmpty ? 'Choose a score' : 'Choose: $note',
+                    note.isEmpty
+                        ? context.l10n.setlistChooseScore
+                        : context.l10n.setlistChooseFor(note),
                     style: EncoreText.serif(size: 17),
                   ),
                 ),

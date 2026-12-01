@@ -1,12 +1,18 @@
+import '../../../core/l10n/l10n.dart';
+
 /// Sort order of the Scores popover.
 enum ScoreSort {
-  recent('Recently opened'),
-  title('Title A–Z'),
-  composer('Composer'),
-  pages('Page count');
+  recent,
+  title,
+  composer,
+  pages;
 
-  const ScoreSort(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    recent => l10n.browseSortRecent,
+    title => l10n.browseSortTitle,
+    composer => l10n.browseSortComposer,
+    pages => l10n.browseSortPages,
+  };
 }
 
 /// How the Scores and Setlists popovers list their items: rows with a

@@ -1,23 +1,23 @@
+import 'package:intl/intl.dart';
+
+import '../../core/l10n/l10n.dart';
 import 'logbook_models.dart';
 
-const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-];
-const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+/// "Thu, Nov 27" (in English).
+String formatDay(AppLocalizations l10n, DateTime d) =>
+    DateFormat.MMMEd(l10n.localeName).format(d);
 
-/// "Thu 27 Nov".
-String formatDay(DateTime d) =>
-    '${_weekdays[d.weekday - 1]} ${d.day} ${_months[d.month - 1]}';
-
-/// "27 Nov".
-String formatShortDay(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+/// "Nov 27" (in English).
+String formatShortDay(AppLocalizations l10n, DateTime d) =>
+    DateFormat.MMMd(l10n.localeName).format(d);
 
 /// "November".
-String formatMonth(DateTime d) => const [
-  'January', 'February', 'March', 'April', 'May', 'June', //
-  'July', 'August', 'September', 'October', 'November', 'December',
-][d.month - 1];
+String formatMonth(AppLocalizations l10n, DateTime d) =>
+    DateFormat.MMMM(l10n.localeName).format(d);
+
+/// "Nov": a month name for a narrow label.
+String formatShortMonth(AppLocalizations l10n, DateTime d) =>
+    DateFormat.MMM(l10n.localeName).format(d);
 
 /// First day of the [term] that contains [day].
 DateTime termStart(GoalTerm term, DateTime day) => switch (term) {
@@ -65,20 +65,25 @@ List<GoalResult> goalHistory(Goal goal, List<DayLog> logs) {
 double goalFraction(Goal goal, int amount) =>
     goal.target <= 0 ? 0 : (amount / goal.target).clamp(0, 1).toDouble();
 
-/// Label for the term of [goal] that starts on [start] ("27 Nov",
-/// "Week of 24 Nov", "November").
-String termLabel(GoalTerm term, DateTime start) => switch (term) {
-  GoalTerm.day => formatDay(start),
-  GoalTerm.week => 'Week of ${formatShortDay(start)}',
-  GoalTerm.month => formatMonth(start),
-  GoalTerm.allTime => 'All time',
-};
+/// Label for the term of [goal] that starts on [start] ("Thu, Nov 27",
+/// "Week of Nov 24", "November").
+String termLabel(AppLocalizations l10n, GoalTerm term, DateTime start) =>
+    switch (term) {
+      GoalTerm.day => formatDay(l10n, start),
+      GoalTerm.week => l10n.logbookWeekOf(formatShortDay(l10n, start)),
+      GoalTerm.month => formatMonth(l10n, start),
+      GoalTerm.allTime => l10n.logbookAllTime,
+    };
 
 /// One row of a report: its period, and the time and views in it.
 typedef ReportRow = ({String label, int minutes, int views});
 
 /// [report]'s rows, newest period first.
-List<ReportRow> reportRows(ReportTemplate report, List<DayLog> logs) {
+List<ReportRow> reportRows(
+  AppLocalizations l10n,
+  ReportTemplate report,
+  List<DayLog> logs,
+) {
   final term = switch (report.period) {
     ReportPeriod.day => GoalTerm.day,
     ReportPeriod.week => GoalTerm.week,
@@ -102,7 +107,11 @@ List<ReportRow> reportRows(ReportTemplate report, List<DayLog> logs) {
         views += e.views;
       }
     }
-    rows.add((label: termLabel(term, start), minutes: minutes, views: views));
+    rows.add((
+      label: termLabel(l10n, term, start),
+      minutes: minutes,
+      views: views,
+    ));
     start = termStart(term, start.subtract(const Duration(days: 1)));
   }
   return rows;

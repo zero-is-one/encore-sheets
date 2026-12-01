@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -13,15 +14,22 @@ import 'tuner_panel.dart';
 
 /// The practice tools, in rail order.
 enum PracticeTool {
-  metronome('Metronome', TablerIcons.metronome),
-  tuner('Tuner', TablerIcons.wave_sine),
-  record('Record', TablerIcons.microphone),
-  piano('Piano', TablerIcons.piano),
-  track('Track', TablerIcons.headphones);
+  metronome(TablerIcons.metronome),
+  tuner(TablerIcons.wave_sine),
+  record(TablerIcons.microphone),
+  piano(TablerIcons.piano),
+  track(TablerIcons.headphones);
 
-  const PracticeTool(this.label, this.icon);
-  final String label;
+  const PracticeTool(this.icon);
   final IconData icon;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    metronome => l10n.practiceToolMetronome,
+    tuner => l10n.practiceToolTuner,
+    record => l10n.practiceToolRecord,
+    piano => l10n.practiceToolPiano,
+    track => l10n.practiceToolTrack,
+  };
 }
 
 /// Popover from the toolbar's metronome button. It opens on the metronome;
@@ -64,11 +72,11 @@ class _PracticePopoverState extends State<PracticePopover> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.only(right: 10),
-              margin: const EdgeInsets.only(right: 10),
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              margin: const EdgeInsetsDirectional.only(end: 10),
               decoration: BoxDecoration(
-                border: Border(
-                  right: BorderSide(color: EncoreColors.white(0.08)),
+                border: BorderDirectional(
+                  end: BorderSide(color: EncoreColors.white(0.08)),
                 ),
               ),
               child: _rail(),
@@ -102,7 +110,7 @@ class _PracticePopoverState extends State<PracticePopover> {
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
-            _tool.label.toUpperCase(),
+            _tool.label(context.l10n).toUpperCase(),
             style: EncoreText.label(color: EncoreColors.white(0.45)),
           ),
         ),
@@ -157,9 +165,9 @@ class _RailButton extends StatelessWidget {
             ),
           ),
           if (running && !selected)
-            const Positioned(
+            const PositionedDirectional(
               top: 5,
-              right: 5,
+              end: 5,
               child: SizedBox.square(
                 dimension: 7,
                 child: DecoratedBox(

@@ -1,0 +1,67 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+
+/// A one-line text field saved when editing ends (Enter, or leaving it),
+/// only if the text changed.
+class SavedField extends StatefulWidget {
+  const SavedField({required this.initial, required this.onSave, super.key});
+
+  final String initial;
+  final ValueChanged<String> onSave;
+
+  @override
+  State<SavedField> createState() => _SavedFieldState();
+}
+
+class _SavedFieldState extends State<SavedField> {
+  late final _text = TextEditingController(text: widget.initial);
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _commit();
+    });
+  }
+
+  @override
+  void didUpdateWidget(SavedField old) {
+    super.didUpdateWidget(old);
+    if (!_focus.hasFocus && widget.initial != _text.text) {
+      _text.text = widget.initial;
+    }
+  }
+
+  void _commit() {
+    if (_text.text != widget.initial) widget.onSave(_text.text);
+  }
+
+  @override
+  void dispose() {
+    // Closed mid-edit: save after this frame, not while the tree is
+    // being torn down.
+    final text = _text.text;
+    final save = widget.onSave;
+    if (text != widget.initial) Future.microtask(() => save(text));
+    _text.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _text,
+    focusNode: _focus,
+    onSubmitted: (_) => _commit(),
+    cursorColor: EncoreColors.amber,
+    style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.8)),
+    decoration: InputDecoration.collapsed(
+      hintText: context.l10n.detailsFieldEmpty,
+      hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.25)),
+    ),
+  );
+}

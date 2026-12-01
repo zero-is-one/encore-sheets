@@ -2,10 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../nearby/nearby_sync.dart';
+import '../sync_error.dart';
 import 'method_details.dart';
 import 'sync_field.dart';
 
@@ -20,6 +22,7 @@ class NearbyDetails extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = NearbySync.shared;
+    final l10n = context.l10n;
     return ListenableBuilder(
       listenable: n,
       builder: (context, _) => Column(
@@ -28,7 +31,7 @@ class NearbyDetails extends StatelessWidget {
         children: [
           if (n.code case final code?) ...[
             Text(
-              'CODE',
+              l10n.syncNearbyCodeLabel,
               style: EncoreText.label(color: EncoreColors.white(0.45)),
             ),
             Text(
@@ -40,18 +43,14 @@ class NearbyDetails extends StatelessWidget {
               ).copyWith(letterSpacing: 4),
             ),
           ] else ...[
-            const SyncNote(
-              'Open Sync on both devices, on the same Wi-Fi. Show a code on '
-              'one and type it on the other: each keeps the newer version '
-              'of every score and setlist.',
-            ),
+            SyncNote(l10n.syncNearbyHowTo),
             Row(
               spacing: 8,
               children: [
                 Expanded(
                   child: SyncField(
-                    label: 'Code',
-                    hint: '6 digits',
+                    label: l10n.syncFieldCode,
+                    hint: l10n.syncCodeHint,
                     keyboard: TextInputType.number,
                     formatters: [
                       FilteringTextInputFormatter.digitsOnly,
@@ -61,24 +60,28 @@ class NearbyDetails extends StatelessWidget {
                     onChanged: (v) => n.typedCode = v,
                   ),
                 ),
-                _button('Sync', TablerIcons.refresh, n.syncing ? null : onJoin),
+                _button(
+                  l10n.syncJoinButton,
+                  TablerIcons.refresh,
+                  n.syncing ? null : onJoin,
+                ),
               ],
             ),
           ],
-          if (n.status.isNotEmpty)
+          if (nearbyStatus(l10n, n) case final status?)
             Text(
-              n.status,
+              status,
               style: EncoreText.sans(
                 size: 12.5,
                 color: EncoreColors.white(0.6),
               ),
             ),
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: n.hosting
-                ? _button('Stop showing the code', TablerIcons.x, n.stop)
+                ? _button(l10n.syncStopShowing, TablerIcons.x, n.stop)
                 : _button(
-                    'Show a code instead',
+                    l10n.syncShowCode,
                     TablerIcons.devices,
                     n.syncing ? null : onHost,
                   ),
@@ -100,4 +103,22 @@ class NearbyDetails extends StatelessWidget {
       onTap: onTap ?? () {},
     ),
   );
+}
+
+/// The status line of [n] ("Synced with Studio iPad"); null when idle.
+String? nearbyStatus(AppLocalizations l10n, NearbySync n) {
+  final peer = n.peer ?? l10n.syncNearbyOtherDevice;
+  return switch (n.phase) {
+    NearbyPhase.idle => null,
+    NearbyPhase.showingCode => l10n.syncNearbyShowing,
+    NearbyPhase.looking => l10n.syncNearbyLooking,
+    NearbyPhase.syncing => l10n.syncNearbySyncingWith(peer),
+    NearbyPhase.synced => switch (n.hostedReport) {
+      final r? => l10n.syncNearbySyncedWithReport(peer, r.summary(l10n)),
+      null => l10n.syncNearbySyncedWith(peer),
+    },
+    NearbyPhase.failed => l10n.syncFailed(
+      syncErrorText(l10n, n.failure ?? ''),
+    ),
+  };
 }

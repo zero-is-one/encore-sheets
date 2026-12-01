@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -32,17 +33,19 @@ class _ProfilePageState extends State<ProfilePage> {
     super.dispose();
   }
 
-  String get _named =>
-      _name.text.trim().isEmpty ? 'My preset' : _name.text.trim();
+  String _named(AppLocalizations l10n) => _name.text.trim().isEmpty
+      ? l10n.settingsPresetDefaultName
+      : _name.text.trim();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final p = widget.profile;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SettingsBlock(
-          title: 'NAME',
+          title: l10n.settingsGroupName,
           child: TextField(
             controller: _name,
             autofocus: p == null,
@@ -53,7 +56,7 @@ class _ProfilePageState extends State<ProfilePage> {
               }
             },
             decoration: InputDecoration(
-              hintText: 'Rehearsal',
+              hintText: l10n.settingsPresetNameHint,
               isDense: true,
               filled: true,
               fillColor: EncoreColors.white(0.06),
@@ -65,11 +68,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
         SettingsBlock(
-          title: p == null ? 'WILL SAVE' : 'SETS',
+          title: p == null ? l10n.settingsGroupWillSave : l10n.settingsGroupSets,
           child: Text(
-            p?.summary ??
-                'Your current reader, page turning, display and drawing '
-                    'settings.',
+            p?.summary ?? l10n.settingsPresetWillSaveSummary,
             style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.7)),
           ),
         ),
@@ -77,19 +78,21 @@ class _ProfilePageState extends State<ProfilePage> {
         if (p == null)
           AmberButton(
             icon: TablerIcons.device_floppy,
-            label: 'Save preset',
+            label: l10n.settingsSavePreset,
             height: 44,
             radius: 12,
             expand: true,
             onTap: () {
-              _p.saveCurrent(_named);
+              _p.saveCurrent(_named(l10n), l10n);
               widget.onDone();
             },
           )
         else ...[
           AmberButton(
             icon: TablerIcons.check,
-            label: _p.active == p ? 'Applied' : 'Apply ${p.name}',
+            label: _p.active == p
+                ? l10n.settingsPresetApplied
+                : l10n.settingsApplyPreset(p.name),
             height: 44,
             radius: 12,
             expand: true,
@@ -98,15 +101,15 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 8),
           SoftButton(
             icon: TablerIcons.refresh,
-            label: 'Update with current settings',
+            label: l10n.settingsPresetUpdate,
             height: 40,
             radius: 12,
-            onTap: () => _p.recapture(p),
+            onTap: () => _p.recapture(p, l10n),
           ),
           const SizedBox(height: 8),
           SoftButton(
             icon: TablerIcons.trash,
-            label: 'Delete preset',
+            label: l10n.settingsDeletePreset,
             height: 40,
             radius: 12,
             onTap: () {
@@ -118,10 +121,7 @@ class _ProfilePageState extends State<ProfilePage> {
             },
           ),
         ],
-        const SettingsNote(
-          'Applying a preset changes those settings at once. Your current '
-          'settings aren\'t kept unless you save them as a preset first.',
-        ),
+        SettingsNote(l10n.settingsPresetNote),
       ],
     );
   }

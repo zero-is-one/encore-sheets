@@ -105,11 +105,15 @@ abstract final class PracticeStore {
 
   /// Asks for an audio file, copies it next to score [id]'s other audio
   /// and links it. False when cancelled or unplayable.
-  static Future<bool> pickTrack(int id, PracticeTools t) async {
+  static Future<bool> pickTrack(
+    int id,
+    PracticeTools t, {
+    required String fileTypeLabel,
+  }) async {
     final picked = await openFile(
-      acceptedTypeGroups: const [
+      acceptedTypeGroups: [
         XTypeGroup(
-          label: 'Audio',
+          label: fileTypeLabel,
           extensions: ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg'],
           mimeTypes: ['audio/*'],
           uniformTypeIdentifiers: ['public.audio'],

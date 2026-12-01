@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -20,6 +22,7 @@ class TunerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = tools;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -29,27 +32,29 @@ class TunerPanel extends StatelessWidget {
         if (t.toneMode)
           ToneControls(tools: t)
         else
-          _Microphone(tools: t, child: _listen()),
+          _Microphone(tools: t, child: _listen(l10n)),
         const SizedBox(height: 16),
-        _referenceRow(),
+        _referenceRow(l10n),
       ],
     );
   }
 
-  Widget _listen() {
+  Widget _listen(AppLocalizations l10n) {
     final cents = tools.heardCents;
     final inTune = cents.abs() <= 5;
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    final signed = '${cents >= 0 ? '+' : ''}${number.format(cents)}';
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(tools.heardNote, style: EncoreText.serif(size: 56, height: 1)),
         const SizedBox(height: 4),
         Text(
-          '${cents >= 0 ? '+' : ''}$cents cents · ${inTune
-              ? 'in tune'
+          inTune
+              ? l10n.tunerCentsInTune(signed)
               : cents > 0
-              ? 'sharp'
-              : 'flat'}',
+              ? l10n.tunerCentsSharp(signed)
+              : l10n.tunerCentsFlat(signed),
           style: EncoreText.sans(
             size: 12,
             color: inTune ? EncoreColors.emerald : EncoreColors.amber,
@@ -61,11 +66,11 @@ class TunerPanel extends StatelessWidget {
     );
   }
 
-  Widget _referenceRow() => Row(
+  Widget _referenceRow(AppLocalizations l10n) => Row(
     children: [
       Expanded(
         child: Text(
-          'Reference  A = ${tools.referencePitch} Hz',
+          l10n.tunerReference(tools.referencePitch),
           style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.7)),
         ),
       ),
@@ -74,7 +79,7 @@ class TunerPanel extends StatelessWidget {
         (TablerIcons.plus, 1),
       ])
         Padding(
-          padding: const EdgeInsets.only(left: 6),
+          padding: const EdgeInsetsDirectional.only(start: 6),
           child: RoundIconButton(
             icon: icon,
             size: 32,
@@ -95,6 +100,7 @@ class _ModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     Widget option(bool value, IconData icon, String label) {
       final on = value == tone;
       final color = on ? EncoreColors.ink : EncoreColors.white(0.75);
@@ -134,8 +140,8 @@ class _ModeSwitch extends StatelessWidget {
       child: Row(
         spacing: 3,
         children: [
-          option(false, TablerIcons.microphone, 'Listen'),
-          option(true, TablerIcons.wave_sine, 'Tone'),
+          option(false, TablerIcons.microphone, l10n.tunerListen),
+          option(true, TablerIcons.wave_sine, l10n.tunerTone),
         ],
       ),
     );
@@ -227,6 +233,7 @@ class _MicrophoneState extends State<_Microphone> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = widget.tools;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -235,12 +242,14 @@ class _MicrophoneState extends State<_Microphone> {
         const SizedBox(height: 8),
         Text(
           t.micDenied
-              ? 'Allow the microphone for Encore in the system settings.'
+              ? l10n.tunerMicDenied
               : t.listening
               ? t.heardHz == null
-                    ? 'Listening… play a note'
-                    : '${t.heardHz!.toStringAsFixed(1)} Hz'
-              : 'Microphone off',
+                    ? l10n.tunerListening
+                    : l10n.tunerHz(
+                        NumberFormat('0.0', l10n.localeName).format(t.heardHz!),
+                      )
+              : l10n.tunerMicOff,
           style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
         ),
       ],

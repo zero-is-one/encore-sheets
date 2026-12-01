@@ -2,18 +2,22 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 
 /// How the setlist's running order is arranged.
 enum PlayOrder {
-  manual('Manual'),
-  title('Title'),
-  leastRecent('Least recently played'),
-  shuffle('Shuffle');
+  manual,
+  title,
+  leastRecent,
+  shuffle;
 
-  const PlayOrder(this.label);
-
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    manual => l10n.setlistOrderManual,
+    title => l10n.setlistOrderTitle,
+    leastRecent => l10n.setlistOrderLeastRecent,
+    shuffle => l10n.setlistOrderShuffle,
+  };
 }
 
 /// One slot in the running order: a score, or a placeholder (no score yet)

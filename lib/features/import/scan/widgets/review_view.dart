@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -34,6 +35,7 @@ class ReviewView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, c) {
         final wide = c.maxWidth >= _sidePanelWidth;
@@ -42,7 +44,7 @@ class ReviewView extends StatelessWidget {
           child: session.count == 0
               ? Center(
                   child: Text(
-                    'No pages yet. Add one with the camera.',
+                    l10n.scanNoPagesYet,
                     style: EncoreText.sans(
                       size: 13,
                       color: EncoreColors.white(0.5),
@@ -67,7 +69,7 @@ class ReviewView extends StatelessWidget {
         );
         return Column(
           children: [
-            _header(),
+            _header(l10n),
             Expanded(
               child: wide
                   ? Row(
@@ -85,8 +87,10 @@ class ReviewView extends StatelessWidget {
                           width: 320,
                           decoration: BoxDecoration(
                             color: EncoreColors.ink,
-                            border: Border(
-                              left: BorderSide(color: EncoreColors.white(0.06)),
+                            border: BorderDirectional(
+                              start: BorderSide(
+                                color: EncoreColors.white(0.06),
+                              ),
                             ),
                           ),
                           child: SingleChildScrollView(
@@ -114,7 +118,7 @@ class ReviewView extends StatelessWidget {
     );
   }
 
-  Widget _header() => Container(
+  Widget _header(AppLocalizations l10n) => Container(
     height: 64,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
@@ -142,15 +146,15 @@ class ReviewView extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            'Review scan',
+            l10n.scanReviewTitle,
             overflow: TextOverflow.ellipsis,
             style: EncoreText.serif(size: 20),
           ),
         ),
         Text(
           session.count == 0
-              ? 'No pages'
-              : 'Page ${session.selectedIndex + 1} of ${session.count}',
+              ? l10n.scanNoPages
+              : l10n.scanPageOf(session.selectedIndex + 1, session.count),
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
         ),
         const SizedBox(width: 12),

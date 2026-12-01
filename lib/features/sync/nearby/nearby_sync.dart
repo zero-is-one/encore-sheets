@@ -10,6 +10,7 @@ import '../../../core/library/library.dart';
 import '../../../core/net/lan_beacon.dart';
 import '../../share/score_package.dart';
 import '../library_merge.dart';
+import '../sync_error.dart';
 import '../sync_run.dart';
 import '../sync_settings.dart';
 import 'json_channel.dart';
@@ -37,8 +38,18 @@ class NearbySync extends ChangeNotifier {
   /// The code shown while hosting (null: not hosting).
   String? code;
 
-  /// What happened last ("Synced with Studio iPad · …").
-  String status = '';
+  /// What happened last, for the status line ("Synced with Studio iPad").
+  NearbyPhase phase = NearbyPhase.idle;
+
+  /// The other device's name in [phase] (null: it sent none).
+  String? peer;
+
+  /// What the sync this device hosted did ([NearbyPhase.synced]; null
+  /// after a sync this device joined).
+  SyncReport? hostedReport;
+
+  /// Why the last sync failed ([NearbyPhase.failed]).
+  Object? failure;
 
   /// Busy syncing with the other device.
   bool syncing = false;
@@ -63,8 +74,19 @@ class NearbySync extends ChangeNotifier {
     }
   }
 
-  void _set({String? status, bool? syncing}) {
-    if (status != null) this.status = status;
+  void _set({
+    NearbyPhase? phase,
+    String? peer,
+    SyncReport? report,
+    Object? failure,
+    bool? syncing,
+  }) {
+    if (phase != null) {
+      this.phase = phase;
+      this.peer = peer;
+      hostedReport = report;
+      this.failure = failure;
+    }
     if (syncing != null) this.syncing = syncing;
     notifyListeners();
   }
@@ -85,7 +107,7 @@ class NearbySync extends ChangeNotifier {
     );
     _expiry = Timer(hostFor, stop);
     code = c;
-    _set(status: 'Type this code on the other device');
+    _set(phase: NearbyPhase.showingCode);
   }
 
   /// Stops showing the code.
@@ -98,7 +120,7 @@ class NearbySync extends ChangeNotifier {
     _server = null;
     if (code == null) return;
     code = null;
-    _set(status: '');
+    _set(phase: NearbyPhase.idle);
   }
 
   Future<void> _accept(Socket socket) async {
@@ -113,19 +135,19 @@ class NearbySync extends ChangeNotifier {
         ch.send({'t': 'denied'});
         return;
       }
-      final name = hello['name'] as String? ?? 'the other device';
+      final name = hello['name'] as String?;
       ch.send({'t': 'welcome', 'name': _deviceName});
-      _set(status: 'Syncing with $name…', syncing: true);
+      _set(phase: NearbyPhase.syncing, peer: name, syncing: true);
       await serveLibrary(ch, until: 'swap');
       final report = await runSync(ChannelPeer(ch));
       ch.send({'t': 'done'});
       SyncSettings.shared.update(
         () => SyncSettings.shared.lastSync = DateTime.now(),
       );
-      _set(status: 'Synced with $name · ${report.summary}');
+      _set(phase: NearbyPhase.synced, peer: name, report: report);
       onHostedSync?.call(report);
     } on Object catch (e) {
-      _set(status: 'Sync failed: ${_plain(e)}');
+      _set(phase: NearbyPhase.failed, failure: e);
     } finally {
       _set(syncing: false);
       await ch.close();
@@ -136,11 +158,9 @@ class NearbySync extends ChangeNotifier {
   Future<SyncReport> join(String joinCode) async {
     final c = joinCode.replaceAll(RegExp(r'\D'), '');
     if (c.length != 6) {
-      throw const FormatException(
-        'Type the 6-digit code from the other device',
-      );
+      throw const SyncError(SyncProblem.badCode);
     }
-    _set(status: 'Looking for the other device…', syncing: true);
+    _set(phase: NearbyPhase.looking, syncing: true);
     try {
       final found = await LanBeacon.find(
         port: discoveryPort,
@@ -149,9 +169,7 @@ class NearbySync extends ChangeNotifier {
       );
       final port = int.tryParse(found?.$2 ?? '');
       if (found == null || port == null) {
-        throw const SocketException(
-          'No device on this network is showing that code',
-        );
+        throw const SyncError(SyncProblem.noDevice);
       }
       // Closed with the channel below.
       // ignore: close_sinks
@@ -165,37 +183,34 @@ class NearbySync extends ChangeNotifier {
         ch.send({'t': 'hello', 'code': c, 'name': _deviceName});
         final w = await ch.next(timeout: const Duration(seconds: 10));
         if (w['t'] != 'welcome') {
-          throw SocketException(
-            w['t'] == 'busy'
-                ? 'The other device is busy syncing'
-                : 'The other device refused the code',
+          throw SyncError(
+            w['t'] == 'busy' ? SyncProblem.peerBusy : SyncProblem.peerRefused,
           );
         }
-        final name = w['name'] as String? ?? 'the other device';
-        _set(status: 'Syncing with $name…');
+        final name = w['name'] as String?;
+        _set(phase: NearbyPhase.syncing, peer: name);
         final report = await runSync(ChannelPeer(ch));
         ch.send({'t': 'swap'});
         await serveLibrary(ch, until: 'done');
         SyncSettings.shared.update(
           () => SyncSettings.shared.lastSync = DateTime.now(),
         );
-        _set(status: 'Synced with $name');
+        _set(phase: NearbyPhase.synced, peer: name);
         return report;
       } finally {
         await ch.close();
       }
     } on Object catch (e) {
-      _set(status: 'Sync failed: ${_plain(e)}');
+      _set(phase: NearbyPhase.failed, failure: e);
       rethrow;
     } finally {
       _set(syncing: false);
     }
   }
-
-  static String _plain(Object e) => '$e'
-      .replaceFirst(RegExp(r'^\w*Exception: '), '')
-      .replaceFirst(RegExp(r', errno = .*$'), '');
 }
+
+/// What [NearbySync] is doing, for its status line.
+enum NearbyPhase { idle, showingCode, looking, syncing, synced, failed }
 
 /// Answers the other device's `manifest` and `pdf` requests from this
 /// library until it sends [until].
@@ -244,7 +259,7 @@ class ChannelPeer extends SyncPeer {
     ch.send({'t': 'pdf', 'uid': uid});
     final m = await ch.next(timeout: const Duration(minutes: 5));
     if (m['t'] != 'pdf') {
-      throw SocketException('The other device has no PDF for a score ($uid)');
+      throw SyncError(SyncProblem.peerNoPdf, name: uid);
     }
     return base64.decode(m['b64'] as String? ?? '');
   }

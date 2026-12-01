@@ -210,8 +210,16 @@ class ScoreViewState extends State<ScoreView> {
       MediaQuery.sizeOf(context).width / ScorePage.aspectRatio + 12;
   double _pageTop(int page) => page * _pageHeight();
 
+  /// Music never flips: in a right-to-left app (Arabic, Hebrew) the score
+  /// still reads left to right. The two-up Row, the page animations and
+  /// everything drawn on a page stay left-to-right, and tap zones and
+  /// swipes go by the physical side of the screen (see [hitZone]).
   @override
   Widget build(BuildContext context) {
+    return Directionality(textDirection: TextDirection.ltr, child: _gestures());
+  }
+
+  Widget _gestures() {
     return LayoutBuilder(
       builder: (context, box) => Listener(
         onPointerDown: (e) {

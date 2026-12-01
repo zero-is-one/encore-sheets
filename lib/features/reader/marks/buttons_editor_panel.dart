@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -61,6 +62,7 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final buttons = widget.marks.buttons
         .where((b) => b.page == widget.page)
         .toList();
@@ -77,12 +79,12 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
               children: [
                 Expanded(
                   child: Text(
-                    'Buttons · page ${widget.page + 1}',
+                    l10n.marksButtonsTitle(widget.page + 1),
                     style: EncoreText.serif(size: 19),
                   ),
                 ),
                 AmberButton(
-                  label: 'Done',
+                  label: l10n.commonDone,
                   height: 34,
                   radius: 10,
                   fontSize: 13,
@@ -93,12 +95,12 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
             const SizedBox(height: 12),
             widget.placing
                 ? Text(
-                    'Tap the page where the button goes.',
+                    l10n.marksButtonsPlaceHint,
                     style: EncoreText.sans(size: 13, color: EncoreColors.amber),
                   )
                 : SoftButton(
                     icon: TablerIcons.plus,
-                    label: 'Add button',
+                    label: l10n.marksButtonsAdd,
                     height: 40,
                     radius: 12,
                     onTap: () => widget.onPlacing(true),
@@ -131,7 +133,7 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
                         ),
                       ),
                       Text(
-                        x.action.label,
+                        x.action.label(l10n),
                         style: EncoreText.sans(
                           size: 11,
                           color: EncoreColors.white(0.45),
@@ -141,16 +143,16 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
                   ),
                 ),
               ),
-            if (b != null) ..._details(b),
+            if (b != null) ..._details(l10n, b),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _details(PageButton b) => [
+  List<Widget> _details(AppLocalizations l10n, PageButton b) => [
     SettingsBlock(
-      title: 'LABEL',
+      title: l10n.marksButtonLabel,
       child: TextField(
         controller: _label,
         style: EncoreText.sans(size: 14),
@@ -167,7 +169,7 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
       ),
     ),
     SettingsBlock(
-      title: 'COLOUR',
+      title: l10n.marksButtonColour,
       child: Row(
         children: [
           for (final c in markColors)
@@ -176,7 +178,7 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
               child: Container(
                 width: 26,
                 height: 26,
-                margin: const EdgeInsets.only(right: 8),
+                margin: const EdgeInsetsDirectional.only(end: 8),
                 decoration: BoxDecoration(
                   color: c,
                   shape: BoxShape.circle,
@@ -191,18 +193,18 @@ class _ButtonsEditorPanelState extends State<ButtonsEditorPanel> {
       ),
     ),
     SettingsBlock(
-      title: 'WHEN TAPPED',
+      title: l10n.marksButtonWhenTapped,
       child: ChoiceChips<ButtonAction>(
         options: ButtonAction.values,
         selected: b.action,
-        label: (a) => a.label,
+        label: (a) => a.label(l10n),
         onSelect: (a) => setState(() => _edit(() => b.action = a)),
       ),
     ),
     const SizedBox(height: 14),
     SoftButton(
       icon: TablerIcons.trash,
-      label: 'Delete button',
+      label: l10n.marksButtonDelete,
       height: 38,
       radius: 10,
       fontSize: 13,

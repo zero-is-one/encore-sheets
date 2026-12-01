@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -44,7 +45,7 @@ class SplitLine extends StatelessWidget {
                 top: y - 18 * scale,
                 child: IgnorePointer(
                   child: Text(
-                    'next page starts below',
+                    context.l10n.marksSplitNextPageBelow,
                     style: EncoreText.sans(
                       size: 11 * scale,
                       weight: FontWeight.w600,
@@ -57,7 +58,7 @@ class SplitLine extends StatelessWidget {
                 right: 0,
                 top: y - tab / 2,
                 child: Tooltip(
-                  message: 'Drag to move the split · hold to reset',
+                  message: context.l10n.marksSplitTooltip,
                   child: GestureDetector(
                     onVerticalDragUpdate: (d) {
                       marks.splits[page] =

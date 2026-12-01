@@ -1,60 +1,59 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 
 /// What the Share card can send: three formats for a score, three for a
 /// setlist.
 enum ShareFormat {
-  markedPdf(
-    TablerIcons.file_type_pdf,
-    'PDF with markings',
-    'Pages as you see them, with your markings',
-  ),
-  cleanPdf(
-    TablerIcons.file,
-    'Clean PDF',
-    'The original pages, without your markings',
-  ),
-  editable(
-    TablerIcons.file_pencil,
-    'Editable score',
-    'A copy others can open and mark up in Encore',
-  ),
-  textList(
-    TablerIcons.list_numbers,
-    'Text list',
-    'Titles, composers and timings as plain text',
-  ),
-  combinedPdf(
-    TablerIcons.files,
-    'Combined PDF',
-    'Every score in setlist order, in one file',
-  ),
-  package(
-    TablerIcons.package,
-    'Package',
-    'Scores, order and markings in one Encore file',
-  );
+  markedPdf(TablerIcons.file_type_pdf),
+  cleanPdf(TablerIcons.file),
+  editable(TablerIcons.file_pencil),
+  textList(TablerIcons.list_numbers),
+  combinedPdf(TablerIcons.files),
+  package(TablerIcons.package);
 
-  const ShareFormat(this.icon, this.title, this.description);
+  const ShareFormat(this.icon);
 
   final IconData icon;
-  final String title;
-  final String description;
+
+  String title(AppLocalizations l10n) => switch (this) {
+    markedPdf => l10n.shareFormatMarkedPdf,
+    cleanPdf => l10n.shareFormatCleanPdf,
+    editable => l10n.shareFormatEditable,
+    textList => l10n.shareFormatTextList,
+    combinedPdf => l10n.shareFormatCombinedPdf,
+    package => l10n.shareFormatPackage,
+  };
+
+  String description(AppLocalizations l10n) => switch (this) {
+    markedPdf => l10n.shareFormatMarkedPdfDescription,
+    cleanPdf => l10n.shareFormatCleanPdfDescription,
+    editable => l10n.shareFormatEditableDescription,
+    textList => l10n.shareFormatTextListDescription,
+    combinedPdf => l10n.shareFormatCombinedPdfDescription,
+    package => l10n.shareFormatPackageDescription,
+  };
 
   static const forScore = [markedPdf, cleanPdf, editable];
   static const forSetlist = [textList, combinedPdf, package];
 }
 
-/// How long an editable score's link stays open.
-const shareExpiries = ['Never', '1 day', '7 days', '30 days'];
+/// How long an editable score's link stays open (by index, see
+/// `expiryDays`).
+List<String> shareExpiries(AppLocalizations l10n) => [
+  l10n.shareExpiryNever,
+  l10n.shareExpiryDays(1),
+  l10n.shareExpiryDays(7),
+  l10n.shareExpiryDays(30),
+];
 
 /// A setlist as numbered plain text, one score per line:
 /// "1. Prelude in C Major — J. S. Bach (2 min)".
-String setlistAsText(Setlist setlist) => [
+String setlistAsText(AppLocalizations l10n, Setlist setlist) => [
   for (final (i, s) in setlist.scores.indexed)
-    '${i + 1}. ${s.title} — ${s.composer} (${s.minutes} min)',
+    l10n.shareTextListLine(i + 1, s.title, s.composer, s.minutes),
 ].join('\n');
 
 /// The in-app link to a score or setlist.

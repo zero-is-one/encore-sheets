@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
@@ -33,10 +34,11 @@ class LogbookScreen extends StatefulWidget {
 /// Window width from which the tabs move into a sidebar.
 const _sidebarWidth = 720.0;
 
-const _tabs = [
-  (TablerIcons.chart_bar, 'Analytics'),
-  (TablerIcons.target_arrow, 'Goals'),
-  (TablerIcons.file_analytics, 'Reports'),
+/// The tabs' icons and labels.
+List<(IconData, String)> _tabs(AppLocalizations l10n) => [
+  (TablerIcons.chart_bar, l10n.logbookTabAnalytics),
+  (TablerIcons.target_arrow, l10n.logbookTabGoals),
+  (TablerIcons.file_analytics, l10n.logbookTabReports),
 ];
 
 class _LogbookScreenState extends State<LogbookScreen> {
@@ -81,7 +83,9 @@ class _LogbookScreenState extends State<LogbookScreen> {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: LogbookChoice(
-                                    options: [for (final t in _tabs) t.$2],
+                                    options: [
+                                      for (final t in _tabs(context.l10n)) t.$2,
+                                    ],
                                     selected: _tab,
                                     onSelect: (i) => setState(() => _tab = i),
                                   ),
@@ -103,7 +107,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
   /// "Logbook" title and close button, 72 high like the Tools menu's.
   Widget _header() => Container(
     height: 72,
-    padding: const EdgeInsets.only(left: 24, right: 12),
+    padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
@@ -116,9 +120,14 @@ class _LogbookScreenState extends State<LogbookScreen> {
           color: EncoreColors.amber,
         ),
         const SizedBox(width: 12),
-        Expanded(child: Text('Logbook', style: EncoreText.serif(size: 22))),
+        Expanded(
+          child: Text(
+            context.l10n.logbookTitle,
+            style: EncoreText.serif(size: 22),
+          ),
+        ),
         Text(
-          'Last ${_logs.length} days',
+          context.l10n.logbookLastDays(_logs.length),
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
         ),
         const SizedBox(width: 12),
@@ -145,12 +154,14 @@ class _LogbookScreenState extends State<LogbookScreen> {
     padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
     decoration: BoxDecoration(
       color: EncoreColors.ink,
-      border: Border(right: BorderSide(color: EncoreColors.white(0.06))),
+      border: BorderDirectional(
+        end: BorderSide(color: EncoreColors.white(0.06)),
+      ),
     ),
     child: Column(
       spacing: 2,
       children: [
-        for (final (i, (icon, label)) in _tabs.indexed)
+        for (final (i, (icon, label)) in _tabs(context.l10n).indexed)
           SettingsNavItem(
             icon: icon,
             label: label,

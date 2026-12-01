@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -90,6 +91,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final n = widget.scores.length;
     final maxHeight = MediaQuery.sizeOf(context).height - 48;
     final width = math.min(460.0, MediaQuery.sizeOf(context).width - 32);
@@ -105,12 +107,12 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Edit $n ${n == 1 ? 'score' : 'scores'}',
+                l10n.browseBatchEditTitle(n),
                 style: EncoreText.serif(size: 22),
               ),
               const SizedBox(height: 4),
               Text(
-                "Fields you leave alone keep each score's own value.",
+                l10n.browseBatchEditIntro,
                 style: EncoreText.sans(
                   size: 12,
                   color: EncoreColors.white(0.5),
@@ -119,7 +121,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
               const SizedBox(height: 12),
               BatchField(
                 icon: TablerIcons.feather,
-                label: 'Composer',
+                label: l10n.browseFieldComposer,
                 child: BatchTextField(
                   controller: _composerText,
                   mixed: _composer == null,
@@ -127,7 +129,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
               ),
               BatchField(
                 icon: TablerIcons.masks_theater,
-                label: 'Era',
+                label: l10n.browseFieldEra,
                 child: BatchTextField(
                   controller: _eraText,
                   mixed: _era == null,
@@ -135,7 +137,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
               ),
               BatchField(
                 icon: TablerIcons.tags,
-                label: 'Tags',
+                label: l10n.browseFieldTags,
                 trailing: AppendToggle(
                   append: _append,
                   onChanged: (v) => setState(() => _append = v),
@@ -144,13 +146,15 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                   controller: _tagsText,
                   mixed: !_append && _tags == null,
                   hint: _append
-                      ? 'Tags to add'
-                      : (_tags == null || _tags.isEmpty ? 'Add' : _tags),
+                      ? l10n.browseTagsToAdd
+                      : (_tags == null || _tags.isEmpty
+                            ? l10n.commonAdd
+                            : _tags),
                 ),
               ),
               BatchField(
                 icon: TablerIcons.circle_half,
-                label: 'Difficulty',
+                label: l10n.browseFieldDifficulty,
                 child: BatchScale(
                   value: _difficulty ?? _difficulty0 ?? 0,
                   max: 3,
@@ -168,7 +172,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
               ),
               BatchField(
                 icon: TablerIcons.star,
-                label: 'Rating',
+                label: l10n.browseFieldRating,
                 child: BatchScale(
                   value: _rating ?? _rating0 ?? 0,
                   max: 5,
@@ -187,14 +191,14 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                 spacing: 10,
                 children: [
                   SoftButton(
-                    label: 'Cancel',
+                    label: l10n.commonCancel,
                     height: 40,
                     radius: 12,
                     fontSize: 13,
                     onTap: widget.onCancel,
                   ),
                   AmberButton(
-                    label: 'Save',
+                    label: l10n.commonSave,
                     height: 40,
                     radius: 12,
                     fontSize: 13,

@@ -3,6 +3,10 @@
 /// in `logbook_sample_data.dart` is for tests).
 library;
 
+import 'package:intl/intl.dart';
+
+import '../../core/l10n/l10n.dart';
+
 /// What the analytics and goals count: items (scores and bookmarks) or
 /// setlists.
 enum LogbookSubject { items, setlists }
@@ -56,16 +60,27 @@ class DayLog {
 
 /// The span a goal is counted over.
 enum GoalTerm {
-  day('Daily', 'today', 'yesterday'),
-  week('Weekly', 'this week', 'last week'),
-  month('Monthly', 'this month', 'last month'),
-  allTime('All time', 'so far', '');
+  day,
+  week,
+  month,
+  allTime;
 
-  const GoalTerm(this.label, this.current, this.previous);
+  /// "Daily", "Weekly", "Monthly", "All time".
+  String label(AppLocalizations l10n) => switch (this) {
+    day => l10n.logbookDaily,
+    week => l10n.logbookWeekly,
+    month => l10n.logbookMonthly,
+    allTime => l10n.logbookAllTime,
+  };
 
-  final String label;
-  final String current;
-  final String previous;
+  /// The term before the current one ("yesterday", "last week"); empty
+  /// for all time.
+  String previous(AppLocalizations l10n) => switch (this) {
+    day => l10n.logbookPreviousDay,
+    week => l10n.logbookPreviousWeek,
+    month => l10n.logbookPreviousMonth,
+    allTime => '',
+  };
 }
 
 /// A minimum amount of playing per [term], for one item or setlist
@@ -87,13 +102,14 @@ class Goal {
   final String? targetId;
   final String? targetTitle;
 
-  String get title => targetTitle ?? 'All practice';
+  String title(AppLocalizations l10n) => targetTitle ?? l10n.logbookAllPractice;
 
-  String get summary {
+  /// "Daily · 20m".
+  String summary(AppLocalizations l10n) {
     final amount = measure == LogbookMeasure.time
-        ? formatMinutes(target)
-        : '$target views';
-    return '${term.label} · $amount';
+        ? formatMinutes(l10n, target)
+        : l10n.logbookViewCount(target);
+    return l10n.logbookGoalSummary(term.label(l10n), amount);
   }
 
   Goal copyWith({
@@ -113,14 +129,30 @@ class Goal {
 
 /// How a report groups its rows.
 enum ReportPeriod {
-  day('Daily', 'day'),
-  week('Weekly', 'week'),
-  month('Monthly', 'month');
+  day,
+  week,
+  month;
 
-  const ReportPeriod(this.label, this.unit);
+  /// "Day", "Week", "Month".
+  String label(AppLocalizations l10n) => switch (this) {
+    day => l10n.logbookDay,
+    week => l10n.logbookWeek,
+    month => l10n.logbookMonth,
+  };
 
-  final String label;
-  final String unit;
+  /// "Average per week".
+  String averageLabel(AppLocalizations l10n) => switch (this) {
+    day => l10n.logbookAveragePerDay,
+    week => l10n.logbookAveragePerWeek,
+    month => l10n.logbookAveragePerMonth,
+  };
+
+  /// "4 weeks".
+  String span(AppLocalizations l10n, int count) => switch (this) {
+    day => l10n.logbookSpanDays(count),
+    week => l10n.logbookSpanWeeks(count),
+    month => l10n.logbookSpanMonths(count),
+  };
 }
 
 /// A saved report: what it covers, grouped by [period], going back [span]
@@ -146,14 +178,22 @@ class ReportTemplate {
   final String? targetId;
   final String? targetTitle;
 
-  String get scope {
+  String scope(AppLocalizations l10n) {
     if (targetTitle != null) return targetTitle!;
-    if (items && setlists) return 'All items and setlists';
-    return setlists ? 'All setlists' : 'All items';
+    if (items && setlists) return l10n.logbookAllItemsAndSetlists;
+    return setlists ? l10n.logbookAllSetlists : l10n.logbookAllItems;
   }
 
-  String get summary =>
-      '${period.label} · last $span ${period.unit}${span == 1 ? '' : 's'}';
+  /// "Weekly · last 4 weeks".
+  String summary(AppLocalizations l10n) => switch (period) {
+    ReportPeriod.day => l10n.logbookReportSummaryDay(span),
+    ReportPeriod.week => l10n.logbookReportSummaryWeek(span),
+    ReportPeriod.month => l10n.logbookReportSummaryMonth(span),
+  };
+
+  /// "All items · Weekly · last 4 weeks".
+  String subtitle(AppLocalizations l10n) =>
+      l10n.logbookReportSubtitle(scope(l10n), summary(l10n));
 
   ReportTemplate copyWith({
     String? name,
@@ -174,13 +214,15 @@ class ReportTemplate {
 }
 
 /// "1h 12m", "38m", "2h".
-String formatMinutes(int minutes) {
+String formatMinutes(AppLocalizations l10n, int minutes) {
   final h = minutes ~/ 60;
   final m = minutes % 60;
-  if (h == 0) return '${m}m';
-  return m == 0 ? '${h}h' : '${h}h ${m}m';
+  if (h == 0) return l10n.logbookMinutes(m);
+  return m == 0 ? l10n.logbookHours(h) : l10n.logbookHoursMinutes(h, m);
 }
 
-/// [value] as time or as a view count.
-String formatAmount(int value, LogbookMeasure m) =>
-    m == LogbookMeasure.time ? formatMinutes(value) : '$value';
+/// [value] as time or as a bare view count.
+String formatAmount(AppLocalizations l10n, int value, LogbookMeasure m) =>
+    m == LogbookMeasure.time
+    ? formatMinutes(l10n, value)
+    : NumberFormat.decimalPattern(l10n.localeName).format(value);

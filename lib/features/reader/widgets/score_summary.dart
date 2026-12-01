@@ -37,8 +37,11 @@ class ScoreSummary extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text('${s.composer} · ${s.subtitle}', style: muted),
                   Text(
-                    '${s.pages} pages · ~${s.minutes} min · opened '
-                    '${s.lastOpened(context.l10n).toLowerCase()}',
+                    context.l10n.scoreMenuSummaryLine(
+                      s.pages,
+                      s.minutes,
+                      s.lastOpened(context.l10n).toLowerCase(),
+                    ),
                     style: muted,
                   ),
                 ],

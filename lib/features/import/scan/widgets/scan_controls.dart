@@ -1,6 +1,8 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_switch.dart';
@@ -30,9 +32,10 @@ class ScanControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final rotate = SoftButton(
       icon: TablerIcons.rotate_clockwise,
-      label: 'Rotate',
+      label: l10n.scanRotate,
       onTap: session.rotateSelected,
       height: 40,
       radius: 12,
@@ -42,7 +45,7 @@ class ScanControls extends StatelessWidget {
     final bw = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Black & white', style: _body),
+        Text(l10n.scanBlackAndWhite, style: _body),
         const SizedBox(width: 10),
         EncoreSwitch(
           value: session.blackAndWhite,
@@ -52,7 +55,7 @@ class ScanControls extends StatelessWidget {
     );
     final save = AmberButton(
       icon: TablerIcons.device_floppy,
-      label: 'Save PDF',
+      label: l10n.scanSavePdf,
       onTap: session.count == 0 ? null : onSave,
       height: 44,
       radius: 14,
@@ -60,7 +63,7 @@ class ScanControls extends StatelessWidget {
     );
     final add = SoftButton(
       icon: TablerIcons.camera_plus,
-      label: 'Add page',
+      label: l10n.scanAddPage,
       onTap: onAddPage,
       height: 44,
       radius: 14,
@@ -77,7 +80,7 @@ class ScanControls extends StatelessWidget {
           cursorColor: EncoreColors.amber,
           decoration: InputDecoration(
             isDense: true,
-            labelText: 'Name',
+            labelText: l10n.scanName,
             labelStyle: EncoreText.sans(
               size: 12,
               color: EncoreColors.white(0.5),
@@ -93,10 +96,10 @@ class ScanControls extends StatelessWidget {
         if (compact)
           Row(children: [rotate, const Spacer(), bw])
         else ...[
-          Align(alignment: Alignment.centerLeft, child: rotate),
+          Align(alignment: AlignmentDirectional.centerStart, child: rotate),
           bw,
         ],
-        _contrast(),
+        _contrast(l10n),
         if (compact)
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -115,11 +118,11 @@ class ScanControls extends StatelessWidget {
   TextStyle get _body =>
       EncoreText.sans(size: 13, weight: FontWeight.w500, color: Colors.white);
 
-  Widget _contrast() => Row(
+  Widget _contrast(AppLocalizations l10n) => Row(
     children: [
       AppIcon(TablerIcons.contrast, size: 15, color: EncoreColors.white(0.7)),
       const SizedBox(width: 8),
-      Text('Contrast', style: _body),
+      Text(l10n.scanContrast, style: _body),
       Expanded(
         child: SliderTheme(
           data: SliderThemeData(
@@ -140,8 +143,8 @@ class ScanControls extends StatelessWidget {
       SizedBox(
         width: 40,
         child: Text(
-          '${(session.contrast * 100).round()}%',
-          textAlign: TextAlign.right,
+          NumberFormat.percentPattern(l10n.localeName).format(session.contrast),
+          textAlign: TextAlign.end,
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
         ),
       ),

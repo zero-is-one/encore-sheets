@@ -23,7 +23,6 @@ class Ensemble extends ChangeNotifier {
   static final shared = Ensemble._();
 
   static const discoveryPort = 47321;
-  static const followModes = ['Page turns', 'Score changes', 'Both'];
 
   EnsembleRole role = EnsembleRole.none;
   String? code;

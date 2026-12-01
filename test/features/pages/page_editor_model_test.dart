@@ -1,5 +1,9 @@
+import 'package:encore_sheets/core/l10n/l10n.dart';
 import 'package:encore_sheets/features/pages/page_editor_model.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+final _l10n = lookupAppLocalizations(const Locale('en'));
 
 PageEditorModel _model([int pages = 4]) =>
     PageEditorModel(pageCount: pages, scoreTitle: 'Minuet in G Major');
@@ -57,7 +61,7 @@ void main() {
       ..toggle(2)
       ..toggle(3);
     expect(
-      m.extractSelected(),
+      m.extractSelected(_l10n),
       "Extracted 2 pages to 'Minuet in G Major (pages 2–3)'",
     );
     expect(m.selectedCount, 0);
@@ -80,11 +84,12 @@ void main() {
     final m = _model()..toggle(2);
     m.insertFrom('Für Elise', 2);
     expect(m.pages, hasLength(6));
-    expect(m.pages[2].placeholder, 'Für Elise p.1');
-    expect(m.pages[3].placeholder, 'Für Elise p.2');
+    expect(m.pages[2].placeholder(_l10n), 'Für Elise p.1');
+    expect(m.pages[3].placeholder(_l10n), 'Für Elise p.2');
+    expect(m.pages.first.placeholder(_l10n), isNull);
     m
       ..clearSelection()
       ..insertFrom('Scan.pdf', 1);
-    expect(m.pages.last.placeholder, 'Scan.pdf p.1');
+    expect(m.pages.last.placeholder(_l10n), 'Scan.pdf p.1');
   });
 }

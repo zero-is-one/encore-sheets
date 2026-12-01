@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -24,9 +25,10 @@ class Bookmark {
   Color color;
   bool ownItem;
 
-  String get pages => end == null || end == start
-      ? 'p. ${start + 1}'
-      : 'pp. ${start + 1}–${end! + 1}';
+  /// "p. 3" or "pp. 3–5", for the bookmarks list.
+  String pages(AppLocalizations l10n) => end == null || end == start
+      ? l10n.bookmarkPage(start + 1)
+      : l10n.bookmarkPageRange(start + 1, end! + 1);
 }
 
 /// A repeat or coda jump: tapping its marker on page [from] at [at] (page
@@ -49,17 +51,25 @@ class JumpLink {
 
 /// What an on-page button does when tapped while reading.
 enum ButtonAction {
-  nextPiece('Next setlist piece'),
-  previousPiece('Previous setlist piece'),
-  metronome('Start / stop metronome'),
-  tempo('Set metronome tempo'),
-  pitch('Play a pitch'),
-  audio('Play / pause audio'),
-  page('Go to page'),
-  website('Open a website');
+  nextPiece,
+  previousPiece,
+  metronome,
+  tempo,
+  pitch,
+  audio,
+  page,
+  website;
 
-  const ButtonAction(this.label);
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+    nextPiece => l10n.marksActionNextPiece,
+    previousPiece => l10n.marksActionPreviousPiece,
+    metronome => l10n.marksActionMetronome,
+    tempo => l10n.marksActionTempo,
+    pitch => l10n.marksActionPitch,
+    audio => l10n.marksActionAudio,
+    page => l10n.marksActionPage,
+    website => l10n.marksActionWebsite,
+  };
 }
 
 /// A tappable button placed on a page.

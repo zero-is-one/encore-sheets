@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -51,18 +52,18 @@ class BatchField extends StatelessWidget {
 }
 
 /// Text editor of a [BatchField]: hints "Mixed" when the scores' values
-/// differ, else [hint].
+/// differ, else [hint] (default "Add").
 class BatchTextField extends StatelessWidget {
   const BatchTextField({
     required this.controller,
     required this.mixed,
-    this.hint = 'Add',
+    this.hint,
     super.key,
   });
 
   final TextEditingController controller;
   final bool mixed;
-  final String hint;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) => TextField(
@@ -70,7 +71,9 @@ class BatchTextField extends StatelessWidget {
     cursorColor: EncoreColors.amber,
     style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.8)),
     decoration: InputDecoration.collapsed(
-      hintText: mixed ? 'Mixed' : hint,
+      hintText: mixed
+          ? context.l10n.browseMixed
+          : hint ?? context.l10n.commonAdd,
       hintStyle: EncoreText.sans(
         size: 13.5,
         color: EncoreColors.white(mixed ? 0.4 : 0.25),
@@ -112,7 +115,7 @@ class BatchScale extends StatelessWidget {
       if (mixed) ...[
         const SizedBox(width: 8),
         Text(
-          'Mixed',
+          context.l10n.browseMixed,
           style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.4)),
         ),
       ],
@@ -167,7 +170,10 @@ class AppendToggle extends StatelessWidget {
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [segment('Append', true), segment('Replace', false)],
+        children: [
+          segment(context.l10n.browseTagsAppend, true),
+          segment(context.l10n.browseTagsReplace, false),
+        ],
       ),
     );
   }
