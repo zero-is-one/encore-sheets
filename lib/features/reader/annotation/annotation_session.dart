@@ -126,12 +126,13 @@ class AnnotationSession extends ChangeNotifier {
   /// Saved pens, shared by every reader.
   static final presets = startingPresets();
 
-  /// Layers, shared by every reader; [activeLayer] receives new ink.
-  static final layers = <AnnotationLayer>[
-    AnnotationLayer('Teacher', id: 0),
-    AnnotationLayer('Fingering', id: 1),
-    AnnotationLayer('Performance', id: 2),
-  ];
+  /// Layers, shared by every reader; [activeLayer] receives new ink. A new
+  /// install starts with one, Performance; saved layers replace it (see
+  /// `PrefsStore`). It keeps id 0, the old first default, so ink drawn
+  /// before layers were ever saved stays on a shown layer.
+  static final layers = <AnnotationLayer>[defaultLayer()];
+  static AnnotationLayer defaultLayer() =>
+      AnnotationLayer('Performance', id: 0);
   static int activeLayer = 0;
 
   /// Id of the layer new ink goes on.
