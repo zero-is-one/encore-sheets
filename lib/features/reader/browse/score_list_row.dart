@@ -108,18 +108,6 @@ class ScoreListRow extends StatelessWidget {
                   ),
                 ),
               ),
-            if (width >= 1024)
-              SizedBox(
-                width: 96,
-                child: Text(
-                  score.lastOpened(context.l10n),
-                  textAlign: TextAlign.end,
-                  style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.4),
-                  ),
-                ),
-              ),
             const SizedBox(width: 8),
             // The button's space stays, so columns don't shift.
             if (selected != null)
