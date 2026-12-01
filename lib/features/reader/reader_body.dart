@@ -44,7 +44,17 @@ extension _Body on _ReaderScreenState {
         child: LayoutBuilder(
           builder: (context, box) => Column(
             children: [
-              Expanded(child: _pageStack(document, count, safe, editing)),
+              Expanded(
+                // The stamps panel docks beside the page in landscape and
+                // on desktop; the page narrows to make room.
+                child: Row(
+                  children: [
+                    Expanded(child: _pageStack(document, count, safe, editing)),
+                    if (_annotating)
+                      StampDockSlot(session: _annotation, beside: true),
+                  ],
+                ),
+              ),
               PianoDock(
                 piano: PianoController.shared,
                 maxHeight: box.maxHeight * 0.6,
@@ -140,6 +150,10 @@ extension _Body on _ReaderScreenState {
                 ? RulerLayer(ruler: _annotation.rulerGuide)
                 : const SizedBox.shrink(),
           ),
+        ),
+        // In portrait the stamps panel opens over the bottom of the page.
+        Positioned.fill(
+          child: StampDockSlot(session: _annotation, beside: false),
         ),
         Positioned.fill(
           child: AnnotationToolbarLayer(

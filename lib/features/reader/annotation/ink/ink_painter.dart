@@ -4,6 +4,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_paint.dart';
+import '../stamps/stamps.dart' show StampImages;
 
 import 'ink_model.dart';
 import 'ink_tilt.dart';
@@ -57,7 +58,8 @@ class InkPainter extends CustomPainter {
     this.extra,
     this.selected = const {},
     this.amount = 0.6,
-  });
+    // Image stamps appear once their picture has decoded.
+  }) : super(repaint: StampImages.shared);
 
   final List<InkItem> items;
   final InkItem? extra;

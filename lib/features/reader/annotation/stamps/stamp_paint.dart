@@ -53,7 +53,7 @@ class StampPreview extends StatelessWidget {
 
 /// A saved stamp's ink, scaled to fit and centred, all in [color].
 class _InkFitPainter extends CustomPainter {
-  _InkFitPainter(this.items, this.color);
+  _InkFitPainter(this.items, this.color) : super(repaint: StampImages.shared);
 
   final List<InkItem> items;
   final Color color;

@@ -38,6 +38,14 @@ void paintStamp(Canvas canvas, Offset at, String id, double size, Color color) {
     _paintFramed(canvas, at, frame, text, size, color);
     return;
   }
+  if (StampImages.shared.forId(id) case final img?) {
+    _paintImage(canvas, at, img, size, color);
+    return;
+  }
+  if (StyledText.parse(id) case final t?) {
+    _paintStyled(canvas, at, t, size, color);
+    return;
+  }
   final tp = TextPainter(
     text: TextSpan(text: id, style: textStampStyle(size, color)),
     textDirection: TextDirection.ltr,
@@ -93,6 +101,71 @@ void _paintFramed(
         style.copyWith(fontSize: size * 0.85),
       );
   }
+}
+
+/// A picture, [size] high, centred on [at]: ink only in [color], or in
+/// its own colours at [color]'s opacity. Nothing until it has decoded.
+void _paintImage(
+  Canvas canvas,
+  Offset at,
+  StampImage img,
+  double size,
+  Color color,
+) {
+  final image = StampImages.shared.decoded(img);
+  if (image == null) return;
+  final dst = Rect.fromCenter(
+    center: at,
+    width: size * img.aspect,
+    height: size,
+  );
+  final src = Rect.fromLTWH(
+    0,
+    0,
+    image.width.toDouble(),
+    image.height.toDouble(),
+  );
+  final paint = Paint()..filterQuality = FilterQuality.medium;
+  if (img.tint) {
+    paint.colorFilter = ColorFilter.mode(color, BlendMode.srcIn);
+  } else {
+    paint.color = Color.fromRGBO(0, 0, 0, color.a);
+  }
+  canvas.drawImageRect(image, src, dst, paint);
+}
+
+/// A text stamp the user made, centred on [at], in its frame.
+void _paintStyled(
+  Canvas canvas,
+  Offset at,
+  StyledText t,
+  double size,
+  Color color,
+) {
+  final box = Rect.fromCenter(
+    center: at,
+    width: styledTextExtent(t, size).width,
+    height: styledTextExtent(t, size).height,
+  );
+  final line = Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = size * 0.07;
+  final r = box.deflate(line.strokeWidth / 2);
+  switch (t.frame) {
+    case TextFrame.none:
+      break;
+    case TextFrame.box:
+      canvas.drawRect(r, line);
+    case TextFrame.rounded:
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(r, Radius.circular(size * 0.35)),
+        line,
+      );
+    case TextFrame.circle:
+      canvas.drawOval(r, line);
+  }
+  _paintCentred(canvas, at, t.text, styledTextStyle(t.font, size, color));
 }
 
 void _paintCentred(Canvas canvas, Offset at, String text, TextStyle style) {

@@ -2583,6 +2583,116 @@
   "@annotationStampNameHint": {
     "description": "Placeholder of the name field in the 'Rename stamp' dialog."
   },
+  "annotationStampOpacity": "Opacity",
+  "@annotationStampOpacity": {
+    "description": "Stamps panel: label of the slider that sets how see-through new stamps are. Keep short."
+  },
+  "annotationStampColourHint": "Placed in the stamp colour",
+  "@annotationStampColourHint": {
+    "description": "Stamp maker, Draw and Picture tabs: the stamp takes the colour chosen in the stamps panel when placed, not the colour shown here."
+  },
+  "annotationStampNew": "New stamp",
+  "@annotationStampNew": {
+    "description": "Stamps panel: button and title for making a stamp of your own (from text, a drawing or a picture)."
+  },
+  "annotationStampMakerText": "Text",
+  "@annotationStampMakerText": {
+    "description": "Stamp maker: tab for making a stamp from typed text. Keep short."
+  },
+  "annotationStampMakerDraw": "Draw",
+  "@annotationStampMakerDraw": {
+    "description": "Stamp maker: tab for drawing a stamp by hand. Keep short."
+  },
+  "annotationStampMakerPicture": "Picture",
+  "@annotationStampMakerPicture": {
+    "description": "Stamp maker: tab for making a stamp from a photo or image file. Keep short."
+  },
+  "annotationStampTextHint": "Text on the stamp",
+  "@annotationStampTextHint": {
+    "description": "Stamp maker, Text tab: placeholder of the field for the stamp's words (e.g. Solo, Tpt 2)."
+  },
+  "annotationStampFont": "Font",
+  "@annotationStampFont": {
+    "description": "Stamp maker, Text tab: label of the font choices. Keep short."
+  },
+  "annotationStampFontSerif": "Serif",
+  "@annotationStampFontSerif": {
+    "description": "Stamp maker: bold italic serif font, like printed tempo marks. Keep short."
+  },
+  "annotationStampFontSans": "Sans",
+  "@annotationStampFontSans": {
+    "description": "Stamp maker: bold sans-serif font. Keep short."
+  },
+  "annotationStampFontHand": "Handwritten",
+  "@annotationStampFontHand": {
+    "description": "Stamp maker: handwriting font. Keep short."
+  },
+  "annotationStampFrame": "Frame",
+  "@annotationStampFrame": {
+    "description": "Stamp maker, Text tab: label of the frame choices drawn around the text. Keep short."
+  },
+  "annotationStampFrameNone": "None",
+  "@annotationStampFrameNone": {
+    "description": "Stamp maker: no frame around the text. Keep short."
+  },
+  "annotationStampFrameBox": "Box",
+  "@annotationStampFrameBox": {
+    "description": "Stamp maker: a square-cornered box around the text. Keep short."
+  },
+  "annotationStampFrameRounded": "Rounded",
+  "@annotationStampFrameRounded": {
+    "description": "Stamp maker: a box with round corners around the text. Keep short."
+  },
+  "annotationStampFrameCircle": "Circle",
+  "@annotationStampFrameCircle": {
+    "description": "Stamp maker: a circle or oval around the text. Keep short."
+  },
+  "annotationStampDrawHint": "Draw your stamp here",
+  "@annotationStampDrawHint": {
+    "description": "Stamp maker, Draw tab: shown on the empty drawing area."
+  },
+  "annotationStampPickPicture": "Choose picture",
+  "@annotationStampPickPicture": {
+    "description": "Stamp maker, Picture tab: button that opens the photo library or a file picker."
+  },
+  "annotationStampTakePhoto": "Take photo",
+  "@annotationStampTakePhoto": {
+    "description": "Stamp maker, Picture tab: button that opens the camera."
+  },
+  "annotationStampInkOnly": "Ink only",
+  "@annotationStampInkOnly": {
+    "description": "Stamp maker, Picture tab: keep only the dark marks of the picture, drawn in the stamp colour. Keep short."
+  },
+  "annotationStampKeepColours": "Keep colours",
+  "@annotationStampKeepColours": {
+    "description": "Stamp maker, Picture tab: keep the picture's own colours, removing only white paper. Keep short."
+  },
+  "annotationStampPictureHint": "Photograph a mark on paper, or pick an image. White paper is removed.",
+  "@annotationStampPictureHint": {
+    "description": "Stamp maker, Picture tab: shown before a picture is chosen."
+  },
+  "annotationStampPictureFailed": "That picture couldn't be used.",
+  "@annotationStampPictureFailed": {
+    "description": "Stamp maker, Picture tab: the chosen file is not an image, or nothing is left once the paper is removed."
+  },
+  "annotationStampNameDrawing": "Drawing",
+  "@annotationStampNameDrawing": {
+    "description": "Stamp maker: name a drawn stamp gets when the user leaves the name empty."
+  },
+  "annotationStampNamePicture": "Picture",
+  "@annotationStampNamePicture": {
+    "description": "Stamp maker: name a picture stamp gets when the user leaves the name empty."
+  },
+  "annotationStampMakeFrom": "Make “{text}” a stamp",
+  "@annotationStampMakeFrom": {
+    "description": "Stamps panel: button shown when a search finds nothing; makes a text stamp of the words searched for. Use the quotation marks of the language.",
+    "placeholders": {
+      "text": {
+        "type": "String",
+        "example": "Solo B"
+      }
+    }
+  },
   "penHoldToEdit": "{name} · hold to edit",
   "@penHoldToEdit": {
     "description": "Tooltip of a saved pen swatch in the markup toolbar. The name is the user's pen name; holding (long-pressing) the swatch opens the pen editor.",

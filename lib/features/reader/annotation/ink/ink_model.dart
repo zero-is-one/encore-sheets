@@ -99,6 +99,18 @@ class InkItem {
     text: text,
   );
 
+  InkItem withOpacity(double o) => InkItem(
+    kind: kind,
+    layer: layer,
+    color: color,
+    width: width,
+    opacity: o,
+    points: points,
+    pressures: pressures,
+    tilts: tilts,
+    text: text,
+  );
+
   /// Grown by [factor] around [about] (page fractions): its points spread
   /// out from there and its line width or font size grows with them.
   InkItem scaled(double factor, Offset about) => InkItem(

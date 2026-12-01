@@ -6,6 +6,7 @@ import '../../../../core/storage/app_storage.dart';
 import '../ink/ink_json.dart';
 import '../ink/ink_model.dart';
 import 'stamp_catalog.dart';
+import 'stamp_images.dart';
 
 /// A stamp saved from the user's own ink: [items] in page fractions,
 /// centred on (0, 0).
@@ -62,6 +63,28 @@ class CustomStamps extends ChangeNotifier {
     return s;
   }
 
+  /// Saves a picture as a new stamp called [name], [height] design points
+  /// high (see [StampImages]).
+  CustomStamp addImage(
+    String name,
+    Uint8List png,
+    double aspect, {
+    required bool tint,
+    double height = 60,
+  }) {
+    final id = StampImages.shared.add(png, aspect, tint: tint);
+    return add(name, [
+      InkItem(
+        kind: InkKind.stamp,
+        layer: 0,
+        color: const Color(0xFF000000),
+        width: height,
+        points: const [Offset.zero],
+        text: id,
+      ),
+    ]);
+  }
+
   void rename(String id, String name) {
     byId(id)?.name = name;
     _changed();
@@ -79,6 +102,7 @@ class CustomStamps extends ChangeNotifier {
 
   Map<String, Object?> toJson() => {
     'next': _next,
+    'images': StampImages.shared.toJson(),
     'stamps': [
       for (final s in items)
         {
@@ -90,6 +114,9 @@ class CustomStamps extends ChangeNotifier {
   };
 
   void fromJson(Map<String, Object?> j) {
+    StampImages.shared.fromJson(
+      ((j['images'] as Map?) ?? const {}).cast<String, Object?>(),
+    );
     items.clear();
     for (final m
         in ((j['stamps'] as List?) ?? const []).cast<Map<Object?, Object?>>()) {
