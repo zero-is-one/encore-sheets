@@ -47,6 +47,8 @@ import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
+import 'seek/seek_pages.dart';
+import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
@@ -72,6 +74,7 @@ part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_marks.dart';
 part 'reader_page_turns.dart';
+part 'reader_setlist.dart';
 part 'reader_system.dart';
 
 /// Full-screen score reader with auto-hiding controls.
@@ -81,10 +84,20 @@ class ReaderScreen extends StatefulWidget {
     this.setlist,
     this.continuing = false,
     this.perform = false,
+    this.page,
+    this.direction = 0,
+    this.swiped = false,
     super.key,
   });
 
   final Score score;
+
+  /// The page to open on (-1: the last), instead of where it was left.
+  /// [direction] is the way the turn into it went (page animation), and
+  /// [swiped] means a swipe already brought the page in, so it shows still.
+  final int? page;
+  final int direction;
+  final bool swiped;
 
   /// The setlist the score was opened from, if any (it contains [score]).
   final Setlist? setlist;
@@ -101,7 +114,13 @@ class ReaderScreen extends StatefulWidget {
 }
 
 class _ReaderScreenState extends State<ReaderScreen>
-    with _PageTurns, _ReaderCards, _DisplayOptions, _Autoscroll, _PageMarks {
+    with
+        _SetlistPages,
+        _PageTurns,
+        _ReaderCards,
+        _DisplayOptions,
+        _Autoscroll,
+        _PageMarks {
   @override
   final _view = GlobalKey<ScoreViewState>();
   @override
@@ -145,7 +164,10 @@ class _ReaderScreenState extends State<ReaderScreen>
     super.initState();
     if (widget.perform) _opts.performing = true;
     // Back where you left it, unless turning into it from a setlist.
-    if (!widget.continuing) _page = ReaderMemory.lastPage[widget.score.id] ?? 0;
+    _page =
+        widget.page ??
+        (widget.continuing ? 0 : ReaderMemory.lastPage[widget.score.id] ?? 0);
+    _direction = widget.direction;
     // Following a session into this score: start where the leader is.
     final e = Ensemble.shared;
     if (e.role == EnsembleRole.follow && e.state?.title == widget.score.title) {
@@ -225,6 +247,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _logPractice();
     _practice.dispose();
     _disposeTurns();
+    _disposePieces();
     _disposeMarks();
     _disposeAutoscroll();
     super.dispose();

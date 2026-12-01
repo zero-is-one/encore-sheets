@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../reader_models.dart';
+import '../seek/seek_pages.dart';
 import '../seek/seek_scrub.dart';
 import '../seek/seek_track.dart';
 import 'seek_preview.dart';
@@ -16,28 +16,22 @@ import 'seek_preview.dart';
 ///
 /// Short scores show a numbered pill per page and no count. Long scores
 /// show "47 / 212" and a plain line, and holding the finger still while
-/// scrubbing opens a magnifier of numbered pills for the nearby pages. [SeekScrub] describes the behavior
-/// in full. While scrubbing, a page preview with its bookmark name floats
-/// above the target. Releasing jumps there.
+/// scrubbing opens a magnifier of numbered pills for the nearby pages.
+/// [SeekScrub] describes the behavior in full. While scrubbing, a page
+/// preview with its label (bookmark, or piece in a setlist) floats above
+/// the target. Releasing jumps there. In a setlist, [pages] runs through
+/// every piece, so the bar seeks the whole setlist.
 class SeekBar extends StatefulWidget {
   const SeekBar({
-    required this.document,
-    required this.page,
+    required this.pages,
     required this.twoUp,
     required this.paper,
-    required this.onSeek,
-    this.bookmarkAt,
     super.key,
   });
 
-  /// The bookmark name covering a 0-based page, if any.
-  final String? Function(int page)? bookmarkAt;
-
-  final PdfDocument document;
-  final int page;
+  final SeekPages pages;
   final bool twoUp;
   final Paper paper;
-  final ValueChanged<int> onSeek;
 
   @override
   State<SeekBar> createState() => _SeekBarState();
@@ -55,14 +49,15 @@ class _SeekBarState extends State<SeekBar> {
   double _restX = 0;
   double _lastX = 0;
 
-  int get _count => widget.document.pages.length;
+  int get _count => widget.pages.count;
+  int get _page => widget.pages.page;
 
   SeekScrub _newScrub() => SeekScrub(count: _count, step: widget.twoUp ? 2 : 1);
 
   @override
   void didUpdateWidget(SeekBar old) {
     super.didUpdateWidget(old);
-    if (old.twoUp != widget.twoUp || old.document != widget.document) {
+    if (old.twoUp != widget.twoUp || old.pages.count != widget.pages.count) {
       _hold?.cancel();
       _scrub = _newScrub();
     }
@@ -115,7 +110,7 @@ class _SeekBarState extends State<SeekBar> {
     _hold?.cancel();
     final page = _scrub.release();
     setState(() {});
-    if (page != null) widget.onSeek(page);
+    if (page != null) widget.pages.onSeek(page);
   }
 
   void _cancel(PointerEvent _) {
@@ -126,8 +121,8 @@ class _SeekBarState extends State<SeekBar> {
   @override
   Widget build(BuildContext context) {
     final label = widget.twoUp
-        ? '${widget.page + 1}–${(widget.page + 2).clamp(1, _count)}'
-        : '${widget.page + 1}';
+        ? '${_page + 1}–${(_page + 2).clamp(1, _count)}'
+        : '${_page + 1}';
     final target = _scrub.target;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 768),
@@ -149,17 +144,19 @@ class _SeekBarState extends State<SeekBar> {
       final x = origin + _scrub.xOf(target, track.size.width);
       left = x.clamp(80.0, bar.size.width - 80) - 80;
     }
+    final shown = widget.pages.pageAt(target);
     return Positioned(
       left: left,
       bottom: 44,
       child: IgnorePointer(
         child: SeekPreview(
-          document: widget.document,
+          document: shown.document,
+          documentPage: shown.page,
           index: target,
           count: _count,
           twoUp: widget.twoUp,
           paper: widget.paper,
-          bookmark: widget.bookmarkAt?.call(target),
+          bookmark: widget.pages.labelAt?.call(target),
         ),
       ),
     );
@@ -217,7 +214,7 @@ class _SeekBarState extends State<SeekBar> {
                   onPointerCancel: _cancel,
                   child: SeekTrack(
                     scrub: _scrub,
-                    page: _scrub.target ?? widget.page,
+                    page: _scrub.target ?? _page,
                     twoUp: widget.twoUp,
                   ),
                 ),

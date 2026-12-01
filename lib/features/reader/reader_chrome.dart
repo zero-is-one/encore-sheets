@@ -45,14 +45,25 @@ extension _Chrome on _ReaderScreenState {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: SeekBar(
-                  document: document,
-                  page: _page,
-                  twoUp: _twoUp,
-                  paper: _opts.paper,
-                  onSeek: _goTo,
-                  bookmarkAt: _marks.bookmarkAt,
-                ),
+                child: switch (_setlistSeek(_page)) {
+                  // Through the whole setlist. Spreads start afresh in
+                  // each piece, so it seeks single pages.
+                  final setlist? => SeekBar(
+                    pages: setlist,
+                    twoUp: false,
+                    paper: _opts.paper,
+                  ),
+                  null => SeekBar(
+                    pages: SeekPages.score(
+                      document: document,
+                      page: _page,
+                      onSeek: _goTo,
+                      bookmarkAt: _marks.bookmarkAt,
+                    ),
+                    twoUp: _twoUp,
+                    paper: _opts.paper,
+                  ),
+                },
               ),
               const SizedBox(width: 8),
               AutoscrollButton(

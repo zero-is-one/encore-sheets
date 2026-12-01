@@ -3,7 +3,7 @@ part of 'reader_screen.dart';
 /// Page position and turning for [ReaderScreen]: the page pill, the
 /// first/last page toast and, in a setlist, turning past the end straight
 /// into the neighbouring piece.
-mixin _PageTurns on State<ReaderScreen> {
+mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// The open score as the library has it now (its details may have been
   /// edited since it opened).
   Score get _score => Library.shared.tryById(widget.score.id) ?? widget.score;
@@ -22,10 +22,8 @@ mixin _PageTurns on State<ReaderScreen> {
   bool _piecePill = false;
   Timer? _pieceTimer;
 
-  bool get _twoUp;
   bool get _controls;
   ReaderPrefs get _prefs;
-  bool get _performing;
 
   /// After every page turn (records audio page cues).
   void _pageTurned();
@@ -90,7 +88,9 @@ mixin _PageTurns on State<ReaderScreen> {
 
   /// A turn past the first/last page: in a setlist it opens the previous /
   /// next piece; outside one (or at the setlist's ends) it shows a toast.
-  void _turnPastEnd(int dir) {
+  /// A setlist piece opens on the page next to this one: the previous
+  /// piece on its last page. [swiped]: the swipe already brought it in.
+  void _turnPastEnd(int dir, {bool swiped = false}) {
     final edge = dir > 0 ? 'Last page' : 'First page';
     final flip = GeneralSettings.shared.flip;
     if (flip == FlipScores.off) return _showToast(edge);
@@ -104,14 +104,10 @@ mixin _PageTurns on State<ReaderScreen> {
       if (i < 0 || i >= all.length) return _showToast(edge);
       return replaceReader(context, all[i], continuing: true);
     }
-    final i = setlistIndex(l, widget.score) + dir;
-    if (i < 0 || i >= l.scoreIds.length) return _showToast(edge);
-    replaceReader(
-      context,
-      l.scores[i],
-      setlist: l,
-      continuing: true,
-      perform: _performing,
-    );
+    final i = _pieceIndex + dir;
+    if (_pieceIndex < 0 || i < 0 || i >= _pieces!.scores.length) {
+      return _showToast(edge);
+    }
+    _openPiece(i, page: dir > 0 ? 0 : -1, direction: dir, swiped: swiped);
   }
 }

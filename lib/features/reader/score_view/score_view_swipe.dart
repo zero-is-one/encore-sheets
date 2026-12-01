@@ -2,9 +2,11 @@ part of 'score_view.dart';
 
 /// Paged mode: while swiping, the page follows the finger with the
 /// neighbouring page (or spread) beside it, then settles on whichever one
-/// the swipe chose. Past the first or last page the page only gives a
-/// little, and letting go hands the turn to [ScoreView.onTurn] (next piece
-/// in a setlist, or a toast).
+/// the swipe chose. Past the first or last page of a setlist piece, the
+/// neighbouring piece comes in the same way ([ScoreView.onSwipedPast]).
+/// Past the ends of anything else the page only gives a little, and
+/// letting go hands the turn to [ScoreView.onTurn] (a toast, or the next
+/// score in the library).
 extension _Swipe on ScoreViewState {
   bool get _canSwipe => widget.enabled && widget.prefs.swipe && !_zoomed;
 
@@ -33,7 +35,9 @@ extension _Swipe on ScoreViewState {
     }
     if (_swipeAxis != 1) return;
     final dx = _drag.dx;
-    final hasNext = _hasSpread(widget.page + (dx < 0 ? 1 : -1) * _swipeStep);
+    final dir = dx < 0 ? 1 : -1;
+    final hasNext =
+        _hasSpread(widget.page + dir * _swipeStep) || _piece(dir) != null;
     final w = _swipeWidth;
     _swipeDx = (hasNext ? dx : dx * 0.3).clamp(-w, w);
     _refresh();
@@ -52,6 +56,12 @@ extension _Swipe on ScoreViewState {
     }
     final target = widget.page + dir * _swipeStep;
     if (!_hasSpread(target)) {
+      final onPast = widget.onSwipedPast;
+      if (_piece(dir) != null && onPast != null) {
+        // The neighbouring piece stays where the swipe left it until the
+        // reader for it takes over.
+        return _settleTo(-dir * w, then: () => onPast(dir));
+      }
       _settleTo(0);
       return widget.onTurn(dir);
     }
@@ -100,13 +110,19 @@ extension _Swipe on ScoreViewState {
         final w = box.maxWidth;
         final prev = widget.page - step;
         final next = widget.page + step;
+        final before = _piece(-1);
+        final after = _piece(1);
         return ClipRect(
           child: Stack(
             children: [
               if (peek && _hasSpread(prev))
-                at(prev, _swipeDx - w, spread(prev)),
+                at(prev, _swipeDx - w, spread(prev))
+              else if (peek && before != null)
+                at(-1, _swipeDx - w, _pieceSpread(before, -1)),
               if (peek && _hasSpread(next))
-                at(next, _swipeDx + w, spread(next)),
+                at(next, _swipeDx + w, spread(next))
+              else if (peek && after != null)
+                at(_pageCount, _swipeDx + w, _pieceSpread(after, 1)),
               at(widget.page, _swipeDx, current),
             ],
           ),

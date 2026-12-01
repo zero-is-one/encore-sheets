@@ -16,6 +16,7 @@ import 'tap_zones.dart';
 import 'unlock_ring.dart';
 
 part 'score_view_layouts.dart';
+part 'score_view_pieces.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
 
@@ -58,8 +59,23 @@ class ScoreView extends StatefulWidget {
     this.reflow,
     this.pageCrop,
     this.onStylusMarkup,
+    this.previousPiece,
+    this.nextPiece,
+    this.onSwipedPast,
+    this.still = false,
     super.key,
   });
+
+  /// The setlist pieces before and after this score. Swiping past the
+  /// first or last page pulls them in beside it, as more pages of the same
+  /// score, and letting go there calls [onSwipedPast] with the direction.
+  final ScoreNeighbour? previousPiece;
+  final ScoreNeighbour? nextPiece;
+  final ValueChanged<int>? onSwipedPast;
+
+  /// Arrived by a swipe from the neighbouring piece: the page is already in
+  /// place, so it shows without a turn animation.
+  final bool still;
 
   /// Markup was started by the stylus touching the page.
   final VoidCallback? onStylusMarkup;
@@ -148,6 +164,7 @@ class ScoreViewState extends State<ScoreView>
     super.initState();
     // Opened on a remembered page: start the scroll view there.
     _scrollPage = widget.page;
+    if (widget.still) _dragTurnPage = widget.page;
     if (widget.page > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.scrollMode && _scroll.hasClients) {
@@ -288,17 +305,4 @@ class ScoreViewState extends State<ScoreView>
   }
 
   void _refresh() => setState(() {});
-
-  ScorePage _scorePage(int index, {bool shadow = false}) {
-    final crop = widget.pageCrop?.call(index);
-    return ScorePage(
-      document: widget.document,
-      pageNumber: index + 1,
-      paper: widget.paper,
-      shadow: shadow,
-      overlay: widget.pageOverlay?.call(index),
-      crop: crop?.rect,
-      angle: crop?.angle ?? 0,
-    );
-  }
 }

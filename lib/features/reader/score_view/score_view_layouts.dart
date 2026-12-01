@@ -57,13 +57,17 @@ extension _Layouts on ScoreViewState {
   }
 
   /// The spread starting at page [first]: one page, or two side by side.
-  Widget _spread(int first) {
+  Widget _spread(int first) => _spreadOf(first, _pageCount, _scorePage);
+
+  /// The spread starting at page [first] of a score [count] pages long,
+  /// each page built by [page].
+  Widget _spreadOf(
+    int first,
+    int count,
+    ScorePage Function(int index, {bool shadow}) page,
+  ) {
     final pages = [
-      for (
-        var p = first;
-        p < first + (widget.twoUp ? 2 : 1) && p < _pageCount;
-        p++
-      )
+      for (var p = first; p < first + (widget.twoUp ? 2 : 1) && p < count; p++)
         p,
     ];
     return widget.twoUp
@@ -73,12 +77,11 @@ extension _Layouts on ScoreViewState {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 20,
               children: [
-                for (final p in pages)
-                  Flexible(child: _scorePage(p, shadow: true)),
+                for (final p in pages) Flexible(child: page(p, shadow: true)),
               ],
             ),
           )
-        : Center(child: _scorePage(pages.first));
+        : Center(child: page(pages.first));
   }
 
   Widget _pagedView() {

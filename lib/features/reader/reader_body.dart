@@ -4,9 +4,11 @@ part of 'reader_screen.dart';
 extension _Body on _ReaderScreenState {
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
-    _publishPage();
+    // Turned back into this piece from the next: open on its last page.
+    if (_page < 0) _page = _twoUp ? (count - 1) - (count - 1) % 2 : count - 1;
     // After a page edit the score may be shorter.
     if (_page >= count) _page = (count - 1).clamp(0, count);
+    _publishPage();
     if (_finding && !_textRead) {
       _textRead = true;
       unawaited(
@@ -57,6 +59,10 @@ extension _Body on _ReaderScreenState {
                 pageOverlay: (i) => _pageOverlay(i, document),
                 onTurn: (dir) => _turn(dir, count),
                 onPastEnd: _turnPastEnd,
+                previousPiece: _neighbour(-1),
+                nextPiece: _neighbour(1),
+                onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
+                still: widget.swiped,
                 onPageChanged: (p) => _update(() => _page = p),
                 onToggleControls: () => _update(() {
                   if (_pop != null) {
