@@ -51,6 +51,7 @@ List<Widget> readerPopoverLayer({
       top: top,
       child: ScoresPopover(
         current: at.score,
+        inSetlist: at.setlist != null,
         top: top,
         onDismiss: does.onDismiss,
       ),

@@ -23,6 +23,7 @@ class ScoreListRow extends StatelessWidget {
     required this.onTap,
     required this.onMenu,
     this.compact = false,
+    this.open = false,
     this.selected,
     super.key,
   });
@@ -30,6 +31,9 @@ class ScoreListRow extends StatelessWidget {
   final Score score;
   final bool compact;
   final bool favorite;
+
+  /// Shows the OPEN pill: the score is being read on its own.
+  final bool open;
 
   /// In select mode, whether the row is selected: the row leads with a
   /// checkbox and drops its ⋯ button. Null outside select mode.
@@ -177,7 +181,7 @@ class ScoreListRow extends StatelessWidget {
     children: [
       Flexible(child: _title()),
       ..._marks(),
-      if (score.open) _openPill(),
+      if (open) _openPill(),
     ],
   );
 

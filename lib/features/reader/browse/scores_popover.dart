@@ -37,11 +37,16 @@ class ScoresPopover extends StatefulWidget {
     required this.current,
     required this.top,
     required this.onDismiss,
+    this.inSetlist = false,
     super.key,
   });
 
   /// The score open in the reader.
   final Score current;
+
+  /// [current] is being read as part of a setlist, so it isn't marked open
+  /// here: the list only marks a score read on its own.
+  final bool inSetlist;
 
   /// Distance from the top of the screen to the popover.
   final double top;
@@ -120,7 +125,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       );
       return;
     }
-    if (s.id == widget.current.id) {
+    if (s.id == widget.current.id && !widget.inSetlist) {
       widget.onDismiss();
       return;
     }
@@ -196,6 +201,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         sectionKeys: _sectionKeys,
         endInset: indexed ? 10 : 0,
         favorites: _favorites,
+        openId: widget.inSetlist ? null : widget.current.id,
         selected: selected,
         onOpen: _open,
         onMenu: (s, r) => setState(

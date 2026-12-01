@@ -19,6 +19,7 @@ class ScoreList extends StatelessWidget {
     required this.favorites,
     required this.onOpen,
     required this.onMenu,
+    this.openId,
     this.selected,
     this.sections,
     this.sectionKeys = const [],
@@ -32,6 +33,9 @@ class ScoreList extends StatelessWidget {
   /// Horizontal padding.
   final double padding;
   final Set<int> favorites;
+
+  /// The score to mark OPEN, if any.
+  final int? openId;
 
   /// In select mode, the selected scores' ids (rows show checkboxes, and
   /// [onOpen] should toggle); null otherwise.
@@ -83,6 +87,7 @@ class ScoreList extends StatelessWidget {
           score: s,
           compact: compact,
           favorite: favorites.contains(s.id),
+          open: s.id == openId,
           selected: selected?.contains(s.id),
           onTap: () => onOpen(s),
           onMenu: (r) => onMenu(s, r),
