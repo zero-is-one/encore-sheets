@@ -27,7 +27,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(TablerIcons.piano), findsOneWidget);
+    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
     expect(tester.getSize(find.byType(PracticeButton)), const Size(40, 40));
 
     tools.toggleTrack();
@@ -42,6 +42,6 @@ void main() {
     tools.metronome.toggle();
     tools.toggleTrack();
     await tester.pump();
-    expect(find.byIcon(TablerIcons.piano), findsOneWidget);
+    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
   });
 }

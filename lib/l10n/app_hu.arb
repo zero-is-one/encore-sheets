@@ -463,7 +463,7 @@
   "helpTurningPages": "Lapozás: koppints a jobb vagy bal szélre, húzd el az oldalt, vagy használj pedált vagy a nyílbillentyűket. Középre koppintva megjelennek a vezérlők.",
   "helpMarkingUp": "Jelölés: tartsd lenyomva az oldalt (vagy érintsd meg tollal), válassz eszközt, majd koppints a Kész gombra. A rétegek külön tartják a tanári, ujjrendi és előadói jelöléseket.",
   "helpLibrary": "Könyvtár: a Kották mindent felsorol; PDF-eket, képeket vagy szkennelést az Importálás menüben adhatsz hozzá. A Setlisták sorban játsszák a darabokat, és egyből a következőre lapoznak.",
-  "helpPractice": "Gyakorlás: a zongora gomb alatt van a metronóm, a hangológép, a felvevő, a billentyűzet és a csatolt felvétel oldalidőzítésekkel.",
+  "helpPractice": "Gyakorlás: a metronóm gomb alatt van a metronóm, a hangológép, a felvevő, a billentyűzet és a csatolt felvétel oldalidőzítésekkel.",
   "helpSafety": "Biztonság: az Eszközök › Biztonsági mentés fájlba menti a könyvtárad; minden nap pillanatkép készül, a törölt kották pedig 30 napig a Kukában várnak.",
   "privacyOnDevice": "A kottáid, jelöléseid, setlistáid, felvételeid és gyakorlási naplód ezen az eszközön maradnak.",
   "privacyNothingSent": "Semmi sem kerül el sehová, hacsak te nem teszed: ha megosztasz egy fájlt, szinkronizálsz egy általad beállított WebDAV-mappával, vagy csatlakozol egy együttes munkamenethez a saját hálózatodon.",

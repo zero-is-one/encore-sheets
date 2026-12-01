@@ -1926,7 +1926,7 @@
   },
   "toolsGroupPractice": "Practice",
   "@toolsGroupPractice": {
-    "description": "Section label in the Tools menu: practice tools."
+    "description": "Section label in the Tools menu: practice tools. Also the label of the top bar's Practice button on wide screens. Keep short."
   },
   "toolsGroupLibrary": "Library",
   "@toolsGroupLibrary": {
@@ -2229,7 +2229,7 @@
   "@helpLibrary": {
     "description": "Support › User guide text, paragraph 3 (library). 'Scores', 'Import' and 'Setlists' are names of places in the app."
   },
-  "helpPractice": "Practice: the piano button holds the metronome, tuner, recorder, keyboard and a linked recording with page cues.",
+  "helpPractice": "Practice: the metronome button holds the metronome, tuner, recorder, keyboard and a linked recording with page cues.",
   "@helpPractice": {
     "description": "Support › User guide text, paragraph 4 (practice tools)."
   },

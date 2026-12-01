@@ -6,17 +6,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import 'practice_button.dart';
 import 'reader_title_block.dart';
+import 'toolbar_button.dart';
 
-/// Reader toolbar: scores and setlists (each with search and create) at the
-/// left, the centered title (with the setlist eyebrow and ‹ › in a setlist),
-/// and annotate, bookmarks, practice (see [PracticeButton]) and tools at the
-/// right.
+/// Reader toolbar: scores and setlists (each with search and create) and
+/// import at the left, the centered title (with the setlist eyebrow and ‹ ›
+/// in a setlist), and annotate, bookmarks, practice (see [PracticeButton])
+/// and tools at the right. Where a side has room, its main buttons are named
+/// on pills; on narrow bars every button is an icon with a tooltip. The
+/// button whose popover is open turns amber.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -31,7 +32,7 @@ class ReaderTopBar extends StatelessWidget {
 
   final Score score;
 
-  /// Drives the Practice button's tempo chip while it runs.
+  /// Drives the Practice button's tempo while it runs.
   final Metronome metronome;
 
   /// All practice tools, so the Practice button can show a playing track.
@@ -45,7 +46,6 @@ class ReaderTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
@@ -72,43 +72,7 @@ class ReaderTopBar extends StatelessWidget {
                     // Equal sides keep the title centered. 2:3:2 shares the
                     // width so the right side still fits its four buttons on
                     // a portrait tablet and in narrow desktop windows.
-                    Expanded(
-                      flex: 2,
-                      // Scores and Setlists are places, so they get names;
-                      // on narrow windows they drop back to icons.
-                      child: LayoutBuilder(
-                        builder: (context, box) {
-                          final labels = box.maxWidth >= _labeledWidth(context);
-                          return Row(
-                            spacing: labels ? 8 : 4,
-                            children: [
-                              _ToolButton(
-                                icon: TablerIcons.music,
-                                size: 15,
-                                tooltip: l10n.toolbarScores,
-                                label: labels ? l10n.toolbarScores : null,
-                                active: openPop == ReaderPop.scores,
-                                onTap: () => onPop(ReaderPop.scores),
-                              ),
-                              _ToolButton(
-                                icon: TablerIcons.playlist,
-                                tooltip: l10n.toolbarSetlists,
-                                label: labels ? l10n.toolbarSetlists : null,
-                                active: openPop == ReaderPop.setlists,
-                                onTap: () => onPop(ReaderPop.setlists),
-                              ),
-                              // An action, not a place: icon only.
-                              _ToolButton(
-                                icon: TablerIcons.file_import,
-                                tooltip: l10n.browseImport,
-                                active: openPop == ReaderPop.import,
-                                onTap: () => onPop(ReaderPop.import),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
+                    Expanded(flex: 2, child: _places(context)),
                     // Fills its share (so the sides stay at the edges) and
                     // centers the title within it.
                     Expanded(
@@ -125,39 +89,7 @@ class ReaderTopBar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Expanded(
-                      flex: 2,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        spacing: 4,
-                        children: [
-                          _ToolButton(
-                            icon: TablerIcons.brush,
-                            tooltip: l10n.toolsAnnotate,
-                            onTap: onAnnotate,
-                          ),
-                          _ToolButton(
-                            icon: TablerIcons.bookmark,
-                            tooltip: l10n.toolbarBookmarks,
-                            active: openPop == ReaderPop.bookmarks,
-                            onTap: () => onPop(ReaderPop.bookmarks),
-                          ),
-                          PracticeButton(
-                            metronome: metronome,
-                            tools: tools,
-                            active: openPop == ReaderPop.practice,
-                            onTap: () => onPop(ReaderPop.practice),
-                          ),
-                          _ToolButton(
-                            icon: TablerIcons.dots,
-                            tooltip: l10n.commonMore,
-                            size: 17,
-                            active: openPop == ReaderPop.tools,
-                            onTap: () => onPop(ReaderPop.tools),
-                          ),
-                        ],
-                      ),
-                    ),
+                    Expanded(flex: 2, child: _tools(context)),
                   ],
                 ),
               ),
@@ -167,125 +99,101 @@ class ReaderTopBar extends StatelessWidget {
       ),
     );
   }
-}
 
-TextStyle get _labelStyle => EncoreText.sans(
-  size: 13,
-  weight: FontWeight.w500,
-  color: EncoreColors.white(0.9),
-);
-
-/// Width the left side needs to show "Scores" and "Setlists" as words (and
-/// the Import icon after them), at the device's text size.
-double _labeledWidth(BuildContext context) {
-  final scaler = MediaQuery.textScalerOf(context);
-  final direction = Directionality.of(context);
-  double pill(String label) {
-    final painter = TextPainter(
-      text: TextSpan(text: label, style: _labelStyle),
-      textDirection: direction,
-      textScaler: scaler,
-    )..layout();
-    final width = painter.width;
-    painter.dispose();
-    // Padding, icon, gap, text, padding, and the 1px border each side.
-    return 12 + 16 + 7 + width + 12 + 2;
-  }
-
-  final l10n = context.l10n;
-  // 8px of slack for glyph advances wider than their nominal size.
-  return pill(l10n.toolbarScores) + 8 + pill(l10n.toolbarSetlists) + 8 + 40 + 8;
-}
-
-/// A toolbar button: an icon, or an icon and a [label] on a soft pill.
-/// [tooltip] names it on hover and long-press.
-class _ToolButton extends StatelessWidget {
-  const _ToolButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    this.label,
-    this.active = false,
-    this.size = 16,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-  final String? label;
-  final bool active;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final glyph = AppIcon(icon, size: size, color: EncoreColors.white(0.85));
-    final text = label;
-    final button = text == null
-        ? SizedBox.square(
-            dimension: 40,
-            child: Tap(
-              onTap: onTap,
-              radius: 8,
-              color: active ? EncoreColors.white(0.1) : Colors.transparent,
-              child: Center(child: glyph),
+  /// Scores and Setlists are places, so they get names when there's room;
+  /// Import is an action, so it stays an icon.
+  Widget _places(BuildContext context) {
+    final l10n = context.l10n;
+    return LayoutBuilder(
+      builder: (context, box) {
+        // 8px gaps, 8px of slack for glyph advances wider than nominal.
+        final need =
+            toolbarPillWidth(context, l10n.toolbarScores) +
+            8 +
+            toolbarPillWidth(context, l10n.toolbarSetlists) +
+            8 +
+            40 +
+            8;
+        final labels = box.maxWidth >= need;
+        return Row(
+          spacing: labels ? 8 : 4,
+          children: [
+            ToolbarButton(
+              icon: TablerIcons.music,
+              size: 15,
+              tooltip: l10n.toolbarScores,
+              label: labels ? l10n.toolbarScores : null,
+              active: openPop == ReaderPop.scores,
+              onTap: () => onPop(ReaderPop.scores),
             ),
-          )
-        : _LabeledButton(
-            icon: icon,
-            size: size,
-            label: text,
-            active: active,
-            onTap: onTap,
-          );
-    // A labeled button already says what it is.
-    return text == null ? Tooltip(message: tooltip, child: button) : button;
+            ToolbarButton(
+              icon: TablerIcons.playlist,
+              tooltip: l10n.toolbarSetlists,
+              label: labels ? l10n.toolbarSetlists : null,
+              active: openPop == ReaderPop.setlists,
+              onTap: () => onPop(ReaderPop.setlists),
+            ),
+            ToolbarButton(
+              icon: TablerIcons.file_import,
+              tooltip: l10n.browseImport,
+              active: openPop == ReaderPop.import,
+              onTap: () => onPop(ReaderPop.import),
+            ),
+          ],
+        );
+      },
+    );
   }
-}
 
-/// Scores or Setlists as a pill. While its popover is open it turns amber.
-class _LabeledButton extends StatelessWidget {
-  const _LabeledButton({
-    required this.icon,
-    required this.size,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final double size;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fg = active ? EncoreColors.amber : EncoreColors.white(0.9);
-    return SizedBox(
-      height: 36,
-      child: Tap(
-        onTap: onTap,
-        radius: 8,
-        color: active
-            ? EncoreColors.amber.withValues(alpha: 0.15)
-            : EncoreColors.white(0.08),
-        border: Border.all(
-          color: active
-              ? EncoreColors.amber.withValues(alpha: 0.45)
-              : Colors.transparent,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 7,
-            children: [
-              AppIcon(icon, size: size, color: fg),
-              Text(label, style: _labelStyle.copyWith(color: fg)),
-            ],
-          ),
-        ),
-      ),
+  /// Annotate and Practice get names when there's room; Bookmarks and the
+  /// tools menu stay icons.
+  Widget _tools(BuildContext context) {
+    final l10n = context.l10n;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final need =
+            toolbarPillWidth(context, l10n.toolsAnnotate) +
+            8 +
+            40 +
+            8 +
+            toolbarPillWidth(context, l10n.toolsGroupPractice) +
+            8 +
+            40 +
+            8;
+        final labels = box.maxWidth >= need;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: labels ? 8 : 4,
+          children: [
+            ToolbarButton(
+              icon: TablerIcons.brush,
+              tooltip: l10n.toolsAnnotate,
+              label: labels ? l10n.toolsAnnotate : null,
+              onTap: onAnnotate,
+            ),
+            ToolbarButton(
+              icon: TablerIcons.bookmark,
+              tooltip: l10n.toolbarBookmarks,
+              active: openPop == ReaderPop.bookmarks,
+              onTap: () => onPop(ReaderPop.bookmarks),
+            ),
+            PracticeButton(
+              metronome: metronome,
+              tools: tools,
+              label: labels ? l10n.toolsGroupPractice : null,
+              active: openPop == ReaderPop.practice,
+              onTap: () => onPop(ReaderPop.practice),
+            ),
+            ToolbarButton(
+              icon: TablerIcons.adjustments_horizontal,
+              tooltip: l10n.commonMore,
+              size: 17,
+              active: openPop == ReaderPop.tools,
+              onTap: () => onPop(ReaderPop.tools),
+            ),
+          ],
+        );
+      },
     );
   }
 }

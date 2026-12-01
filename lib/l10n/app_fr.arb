@@ -463,7 +463,7 @@
   "helpTurningPages": "Tourner les pages : touchez le bord droit ou gauche, balayez, ou utilisez une pédale ou les touches fléchées. Touchez le milieu pour afficher les commandes.",
   "helpMarkingUp": "Annoter : maintenez la page (ou touchez-la avec un stylet), choisissez un outil, puis touchez OK. Les calques séparent les annotations du professeur, les doigtés et les indications de concert.",
   "helpLibrary": "Bibliothèque : Partitions liste tout ; importez des PDF, des images ou un scan depuis Importer. Les setlists jouent les morceaux dans l’ordre en enchaînant directement sur le suivant.",
-  "helpPractice": "Pratique : le bouton piano réunit le métronome, l’accordeur, l’enregistreur, le clavier et un enregistrement lié avec repères de page.",
+  "helpPractice": "Pratique : le bouton métronome réunit le métronome, l’accordeur, l’enregistreur, le clavier et un enregistrement lié avec repères de page.",
   "helpSafety": "Sécurité : Outils › Sauvegarde enregistre votre bibliothèque dans un fichier ; un instantané est pris chaque jour, et les partitions supprimées patientent 30 jours dans la Corbeille.",
   "privacyOnDevice": "Vos partitions, annotations, setlists, enregistrements et journal de pratique restent sur cet appareil.",
   "privacyNothingSent": "Rien n’est envoyé nulle part sans votre action : partager un fichier, synchroniser avec un dossier WebDAV que vous avez configuré, ou rejoindre une session d’ensemble sur votre propre réseau.",

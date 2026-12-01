@@ -1,8 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/theme/encore_colors.dart';
 import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +17,7 @@ Future<List<ReaderPop>> _pump(
   Metronome? metronome,
   Setlist? setlist,
   Score? score,
+  ReaderPop? openPop,
 }) async {
   tester.view.physicalSize = Size(width, 1000);
   tester.view.devicePixelRatio = 1;
@@ -28,7 +31,7 @@ Future<List<ReaderPop>> _pump(
           child: ReaderTopBar(
             score: score ?? sampleScores.first,
             setlist: setlist,
-            openPop: null,
+            openPop: openPop,
             onPop: opened.add,
             onAnnotate: () {},
             metronome: metronome ?? Metronome(),
@@ -50,9 +53,6 @@ void main() {
     await tester.tap(find.text('Setlists'));
     await tester.tap(find.byTooltip('Import'));
     expect(opened, [ReaderPop.scores, ReaderPop.setlists, ReaderPop.import]);
-    // Icon-only actions are named by tooltips.
-    expect(find.byTooltip('Practice tools'), findsOneWidget);
-    expect(find.byTooltip('Annotate'), findsOneWidget);
   });
 
   testWidgets('drops to icons with tooltips on a narrow bar', (tester) async {
@@ -61,6 +61,9 @@ void main() {
     expect(find.text('Scores'), findsNothing);
     expect(find.byTooltip('Scores'), findsOneWidget);
     expect(find.byTooltip('Setlists'), findsOneWidget);
+    expect(find.text('Annotate'), findsNothing);
+    expect(find.byTooltip('Annotate'), findsOneWidget);
+    expect(find.byTooltip('Practice tools'), findsOneWidget);
   });
 
   testWidgets('a running metronome shows its tempo without moving buttons', (
@@ -68,7 +71,7 @@ void main() {
   ) async {
     final metronome = Metronome();
     addTearDown(metronome.dispose);
-    final opened = await _pump(tester, 1200, metronome: metronome);
+    final opened = await _pump(tester, 640, metronome: metronome);
     Rect at(String tooltip) => tester.getRect(find.byTooltip(tooltip));
     final before = [at('Annotate'), at('Bookmarks'), at('More')];
 
@@ -116,5 +119,41 @@ void main() {
     );
     await tester.tap(find.text(sampleScores.first.title));
     expect(opened, [ReaderPop.info]);
+  });
+
+  testWidgets('names Annotate and Practice on a wide bar', (tester) async {
+    final metronome = Metronome();
+    addTearDown(metronome.dispose);
+    final opened = await _pump(tester, 1800, metronome: metronome);
+
+    await tester.tap(find.text('Practice'));
+    expect(opened, [ReaderPop.practice]);
+    expect(find.text('Annotate'), findsOneWidget);
+    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+    // Bookmarks and the tools menu stay icons.
+    expect(find.byTooltip('Bookmarks'), findsOneWidget);
+    expect(find.byTooltip('More'), findsOneWidget);
+
+    // The tempo takes the label's place without moving anything.
+    Rect more() => tester.getRect(find.byTooltip('More'));
+    final before = [tester.getRect(find.text('Annotate')), more()];
+    metronome.toggle();
+    await tester.pump();
+    expect(find.text('108'), findsOneWidget);
+    expect([tester.getRect(find.text('Annotate')), more()], before);
+    metronome.toggle();
+    await tester.pump();
+  });
+
+  testWidgets('the open popover\'s button turns amber', (tester) async {
+    await _pump(tester, 640, openPop: ReaderPop.bookmarks);
+
+    final icon = tester.widget<Icon>(
+      find.descendant(
+        of: find.byTooltip('Bookmarks'),
+        matching: find.byType(Icon),
+      ),
+    );
+    expect(icon.color, EncoreColors.amber);
   });
 }
