@@ -12,7 +12,7 @@ import 'ink/ink_model.dart';
 /// Laid over page [page] while annotating, for the tools that act on the
 /// page itself:
 /// - Link: tap the sign to start a jump, then (on any page) tap where it
-///   lands; the link is added to [marks]
+///   lands; the link is added to [marks]. Drag a link's sign to move it.
 /// - Select › Printed music: draw a box, then Copy or Cut it; with music
 ///   copied, tap anywhere to paste it there
 /// Every other tool draws ink ([InkCanvas]).
@@ -81,6 +81,32 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
     }
   }
 
+  /// Link tool: the link whose sign is being dragged.
+  JumpLink? _movingLink;
+
+  /// Link tool: pressing on a link's sign on this page and dragging moves
+  /// the sign.
+  void _linkDragStart(Offset local, Size size) {
+    for (final l in widget.marks.links.reversed) {
+      if (l.from != widget.page) continue;
+      final sign = Offset(l.at.dx * size.width, l.at.dy * size.height);
+      if ((sign - local).distance < 32) {
+        _movingLink = l;
+        return;
+      }
+    }
+  }
+
+  void _linkDragUpdate(Offset local, Size size) {
+    final l = _movingLink;
+    if (l == null) return;
+    l.at = Offset(
+      (local.dx / size.width).clamp(0.02, 0.98),
+      (local.dy / size.height).clamp(0.02, 0.98),
+    );
+    widget.marks.changed();
+  }
+
   void _copy({required bool cut}) {
     final sel = _s.selection!;
     if (cut) {
@@ -107,13 +133,19 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
             final size = box.biggest;
             final sel = _s.selection;
             final start = _s.linkStart;
+            final linking = _s.tool == AnnotationTool.link;
+            final boxing = _printed && _s.copied == null;
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTapUp: (d) => _tap(_frac(d.localPosition, size)),
-              onPanStart: _printed && _s.copied == null
+              onPanStart: linking
+                  ? (d) => _linkDragStart(d.localPosition, size)
+                  : boxing
                   ? (d) => _dragStart = _frac(d.localPosition, size)
                   : null,
-              onPanUpdate: _printed && _s.copied == null
+              onPanUpdate: linking
+                  ? (d) => _linkDragUpdate(d.localPosition, size)
+                  : boxing
                   ? (d) => _s.update(
                       () => _s.selection = (
                         page: widget.page,
@@ -124,6 +156,7 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
                       ),
                     )
                   : null,
+              onPanEnd: linking ? (_) => _movingLink = null : null,
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [

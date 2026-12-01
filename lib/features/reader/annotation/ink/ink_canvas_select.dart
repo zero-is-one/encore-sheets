@@ -26,17 +26,81 @@ extension _Select on _InkCanvasState {
     return r ?? Rect.zero;
   }
 
-  void _commitMove() {
+  /// Ends a move: the selection lands where it was dragged. False when it
+  /// barely moved (a tap), which leaves it where it was.
+  bool _commitMove() {
     final by = _moveBy;
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
     });
-    if (by == Offset.zero) return;
+    if (by.distance < 0.004) return false;
     final items = widget.ink.on(widget.page);
     widget.ink.setPage(widget.page, [
       for (final (n, i) in items.indexed)
         _s.inkSelection.contains(n) ? i.moved(by) : i,
+    ]);
+    return true;
+  }
+
+  /// Pressing on placed ink picks it up: it's selected and follows the
+  /// finger until it lifts. The topmost item under the finger wins. Without
+  /// [strokes] (the Text and Symbols tools) only text and symbols are
+  /// picked up, so those tools still place over a stroke.
+  bool _grab(Offset at, {bool strokes = false}) {
+    final items = widget.ink.on(widget.page);
+    for (var n = items.length - 1; n >= 0; n--) {
+      final i = items[n];
+      if (!layerVisible(i.layer) || (i.isStroke && !strokes)) continue;
+      if (!inkTouches(i, at, 0.012)) continue;
+      _s.update(() {
+        _s.inkPage = widget.page;
+        _s.inkSelection = {n};
+      });
+      _set(() {
+        _moveFrom = at;
+        _grabbed = n;
+      });
+      return true;
+    }
+    return false;
+  }
+
+  /// After a pick-up: Select keeps the item selected (for its actions).
+  /// The Text and Symbols tools let it go, and a tap on text with the Text
+  /// tool opens it to edit.
+  void _dropGrabbed({required bool moved}) {
+    final n = _grabbed;
+    _grabbed = null;
+    if (n == null || _active == AnnotationTool.select) return;
+    _s.update(() => _s.inkSelection = {});
+    if (!moved && _active == AnnotationTool.text) unawaited(_editText(n));
+  }
+
+  /// Edits text item [n]; cleared, it's removed.
+  Future<void> _editText(int n) async {
+    final before = widget.ink.on(widget.page);
+    if (n >= before.length || before[n].kind != InkKind.text) return;
+    final old = before[n];
+    final text = await askInkText(context, initial: old.text);
+    if (text == null || !mounted) return;
+    final t = text.trim();
+    final items = widget.ink.on(widget.page);
+    if (n >= items.length || !identical(items[n], old)) return;
+    widget.ink.setPage(widget.page, [
+      for (final (k, i) in items.indexed)
+        if (k != n)
+          i
+        else if (t.isNotEmpty)
+          InkItem(
+            kind: i.kind,
+            layer: i.layer,
+            color: i.color,
+            width: i.width,
+            opacity: i.opacity,
+            points: i.points,
+            text: t,
+          ),
     ]);
   }
 
