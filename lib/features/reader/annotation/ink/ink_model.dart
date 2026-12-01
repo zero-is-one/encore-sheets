@@ -53,15 +53,15 @@ class InkItem {
     if (points.isEmpty) return Rect.zero;
     if (!isStroke) {
       final p = points.first;
-      // A Bravura stamp: its ink box, centred on its point. Fractions down
-      // the page assume a portrait page (800 × 1035), as below.
-      final g = kind == InkKind.stamp ? stampGlyph(text) : null;
-      if (g != null) {
-        final space = width / 4 / 800;
+      // A glyph, cue or framed stamp: its ink box, centred on its point.
+      // Fractions down the page assume a portrait page (800 × 1035), as
+      // below.
+      final e = kind == InkKind.stamp ? stampExtent(text, width) : null;
+      if (e != null) {
         return Rect.fromCenter(
           center: p,
-          width: g.width * space,
-          height: g.height * space * (800 / 1035),
+          width: e.width / 800,
+          height: e.height / 800 * (800 / 1035),
         ).inflate(2 / 800);
       }
       final w = (text.length.clamp(1, 40)) * width / 800 * 0.6;
@@ -94,6 +94,20 @@ class InkItem {
     width: width,
     opacity: opacity,
     points: points,
+    pressures: pressures,
+    tilts: tilts,
+    text: text,
+  );
+
+  /// Grown by [factor] around [about] (page fractions): its points spread
+  /// out from there and its line width or font size grows with them.
+  InkItem scaled(double factor, Offset about) => InkItem(
+    kind: kind,
+    layer: layer,
+    color: color,
+    width: width * factor,
+    opacity: opacity,
+    points: [for (final p in points) about + (p - about) * factor],
     pressures: pressures,
     tilts: tilts,
     text: text,

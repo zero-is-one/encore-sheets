@@ -2535,6 +2535,46 @@
   "@annotationStampTabSigns": {
     "description": "Stamps palette tab: navigation signs and others (segno, coda, D.C., 8va, pedal). Keep short."
   },
+  "annotationStampTabFavourites": "Favorites",
+  "@annotationStampTabFavourites": {
+    "description": "Stamps palette tab: the stamps the user starred. Keep short."
+  },
+  "annotationStampTabCues": "Cues",
+  "@annotationStampTabCues": {
+    "description": "Stamps palette tab: pictures used as reminders (glasses for “watch the conductor”, a warning sign, breathe). Keep short."
+  },
+  "annotationStampTabRehearsal": "Rehearsal",
+  "@annotationStampTabRehearsal": {
+    "description": "Stamps palette tab: boxed rehearsal letters and first/second ending brackets. Keep short."
+  },
+  "annotationStampColour": "Colour",
+  "@annotationStampColour": {
+    "description": "Label of the row in the stamps palette that picks the colour new stamps get."
+  },
+  "annotationStampColourPen": "Pen",
+  "@annotationStampColourPen": {
+    "description": "Choice in the stamps palette colour row: stamps take the pen’s current colour. Keep short."
+  },
+  "annotationStampSmaller": "Smaller",
+  "@annotationStampSmaller": {
+    "description": "Tooltip: makes the stamp tapped on the page smaller."
+  },
+  "annotationStampBigger": "Bigger",
+  "@annotationStampBigger": {
+    "description": "Tooltip: makes the stamp tapped on the page bigger."
+  },
+  "annotationStampChosenHint": "Drag to move it, or drag the round corner to resize it.",
+  "@annotationStampChosenHint": {
+    "description": "Hint under the actions for a stamp tapped on the page."
+  },
+  "annotationStampShowAll": "Show all stamps",
+  "@annotationStampShowAll": {
+    "description": "Tooltip: opens the whole stamps palette from its one-row strip."
+  },
+  "annotationStampShowLess": "Show fewer stamps",
+  "@annotationStampShowLess": {
+    "description": "Tooltip: folds the stamps palette down to one row of favourite and recent stamps."
+  },
   "annotationStampRenameTitle": "Rename stamp",
   "@annotationStampRenameTitle": {
     "description": "Title of the dialog that renames one of the user's own stamps (opened by holding it in the Stamps palette)."

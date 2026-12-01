@@ -4,7 +4,7 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_paint.dart';
-import '../stamps/stamps.dart';
+
 import 'ink_model.dart';
 import 'ink_tilt.dart';
 
@@ -109,22 +109,19 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
   switch (i.kind) {
     case InkKind.text || InkKind.stamp:
       if (i.points.isEmpty) return;
-      // A Bravura stamp is centred on its point.
-      final g = i.kind == InkKind.stamp ? stampGlyph(i.text) : null;
-      if (g != null) {
-        paintGlyph(canvas, at(i.points.first), g, i.width * k, color);
+      if (i.kind == InkKind.stamp) {
+        paintStamp(canvas, at(i.points.first), i.text, i.width * k, color);
         return;
       }
       final tp = TextPainter(
         text: TextSpan(
           text: i.text,
-          style: i.kind == InkKind.text
-              ? EncoreText.hand(size: i.width * k, color: color)
-              : textStampStyle(i.width * k, color),
+          style: EncoreText.hand(size: i.width * k, color: color),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, at(i.points.first));
+      tp.dispose();
     case InkKind.pen || InkKind.highlighter:
       final highlighter = i.kind == InkKind.highlighter;
       final paint = Paint()

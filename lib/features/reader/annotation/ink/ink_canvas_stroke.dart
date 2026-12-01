@@ -51,4 +51,60 @@ extension _Stroke on _InkCanvasState {
     _pressures.add(stylusPressure(e));
     if (stylusTilt(e) case final t?) _tilts.add(t);
   }
+
+  void _erase(Offset at) {
+    const reach = 0.015;
+    final items = widget.ink.on(widget.page);
+    final kept = <InkItem>[];
+    var changed = false;
+    for (final i in items) {
+      final left = layerVisible(i.layer) ? eraseFrom(i, at, reach) : [i];
+      if (left.length != 1 || !identical(left.first, i)) changed = true;
+      kept.addAll(left);
+    }
+    if (!changed) return;
+    // One drag of the eraser is one undo step.
+    widget.ink.setPage(widget.page, kept, join: _erasing);
+    _erasing = true;
+  }
+
+  void _place(Offset at, String text, InkKind kind, double size) {
+    final pen = _s.pen;
+    widget.ink.add(
+      widget.page,
+      InkItem(
+        kind: kind,
+        layer: AnnotationSession.activeLayerId,
+        color: pen.color,
+        width: size,
+        points: [at],
+        text: text,
+      ),
+    );
+  }
+
+  Future<void> _addText(Offset at) async {
+    final text = await askInkText(context);
+    if (text == null || text.trim().isEmpty || !mounted) return;
+    _place(at, text.trim(), InkKind.text, 22);
+  }
+
+  /// The tool for this touch: an inverted stylus (its eraser end) erases,
+  /// and the side button does what Settings › Stylus says.
+  AnnotationTool _toolFor(PointerEvent e) {
+    if (e.kind == PointerDeviceKind.invertedStylus) {
+      return AnnotationTool.eraser;
+    }
+    if (e.buttons & kSecondaryStylusButton != 0) {
+      switch (StylusPrefs.shared.button) {
+        case 'Eraser':
+          return AnnotationTool.eraser;
+        case 'Highlighter':
+          return AnnotationTool.highlighter;
+        case 'Undo':
+          widget.ink.undo();
+      }
+    }
+    return _s.tool;
+  }
 }

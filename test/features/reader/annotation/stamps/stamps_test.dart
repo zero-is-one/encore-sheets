@@ -78,4 +78,94 @@ void main() {
     expect(p.sizeFor('smufl:coda'), 20);
     expect(p.sizeFor('rit.'), 15);
   });
+
+  test('every cue stamp has its icon, and framed ids read back', () {
+    for (final c in stampCategories) {
+      for (final s in c.stamps) {
+        if (s is IconStamp) expect(stampIcon(s.id), isNotNull, reason: s.id);
+        if (s is FramedStamp) {
+          expect(framedStamp(s.id), (frame: s.frame, text: s.text));
+        }
+      }
+    }
+    expect(framedStamp('box:A'), (frame: StampFrame.box, text: 'A'));
+    expect(framedStamp('smufl:coda'), isNull);
+    expect(framedStamp('box:'), isNull);
+    expect(framedStamp('rit.'), isNull);
+    expect(stampIcon('icon:nothing'), isNull);
+  });
+
+  test('glyph, cue and framed stamps are boxed around their point', () {
+    for (final id in ['icon:eyeglass', 'box:A', 'circle:2', 'ending:1.']) {
+      final e = stampExtent(id, 20)!;
+      expect(e.width, greaterThan(0), reason: id);
+      expect(e.height, greaterThan(0), reason: id);
+      final item = InkItem(
+        kind: InkKind.stamp,
+        layer: 0,
+        color: const Color(0xFF000000),
+        width: 20,
+        points: const [Offset(0.5, 0.5)],
+        text: id,
+      );
+      expect(item.bounds.center.dx, closeTo(0.5, 1e-9), reason: id);
+    }
+    expect(stampExtent('rit.', 20), isNull);
+    expect(
+      stampExtent('circle:1', 20)!.width,
+      stampExtent('circle:1', 20)!.height,
+    );
+  });
+
+  test('search finds cues, rehearsal letters and string numbers', () {
+    List<String> ids(String q) => [for (final s in searchStamps(q)) s.id];
+    expect(ids('glasses'), ['icon:eyeglass']);
+    expect(ids('watch'), contains('icon:eyeglass'));
+    expect(ids('rehearsal'), contains('box:C'));
+    expect(ids('string'), contains('circle:3'));
+    expect(ids('volta'), contains('ending:2.'));
+  });
+
+  test('stamp prefs keep favourites, colour and the folded palette', () {
+    final p = StampPrefs.shared
+      ..fromJson(const {})
+      ..toggleFavourite('smufl:coda')
+      ..toggleFavourite('icon:eyeglass')
+      ..used('rit.')
+      ..used('smufl:coda')
+      ..setColor(const Color(0xFFDC2626))
+      ..setCompact(true);
+    expect(p.favourites, ['smufl:coda', 'icon:eyeglass']);
+    expect(p.quick, ['smufl:coda', 'icon:eyeglass', 'rit.']);
+
+    final json = p.toJson();
+    p.fromJson(const {});
+    expect(p.favourites, isEmpty);
+    expect(p.color, isNull);
+    expect(p.compact, isFalse);
+    p.fromJson(const {
+      'favourites': ['smufl:coda', 'gone', 3],
+    });
+    expect(p.favourites, ['smufl:coda']);
+    p.fromJson(json);
+    expect(p.favourites, ['smufl:coda', 'icon:eyeglass']);
+    expect(p.color, const Color(0xFFDC2626));
+    expect(p.compact, isTrue);
+
+    p
+      ..toggleFavourite('smufl:coda')
+      ..forget('rit.');
+    expect(p.favourites, ['icon:eyeglass']);
+    expect(p.recent, ['smufl:coda']);
+    p.fromJson(const {});
+  });
+
+  test('new stamps are sized to sit at about the same height', () {
+    StampPrefs.shared.fromJson(const {'size': 40});
+    expect(StampPrefs.shared.sizeFor('smufl:coda'), 40);
+    expect(StampPrefs.shared.sizeFor('icon:eye'), 28);
+    expect(StampPrefs.shared.sizeFor('box:A'), 20);
+    expect(StampPrefs.shared.sizeFor('rit.'), 30);
+    StampPrefs.shared.fromJson(const {});
+  });
 }
