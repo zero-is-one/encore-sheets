@@ -44,11 +44,12 @@ void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   testWidgets('names Scores and Setlists on a tablet-wide bar', (tester) async {
-    final opened = await _pump(tester, 1200);
+    final opened = await _pump(tester, 1280);
 
     await tester.tap(find.text('Scores'));
     await tester.tap(find.text('Setlists'));
-    expect(opened, [ReaderPop.scores, ReaderPop.setlists]);
+    await tester.tap(find.byTooltip('Import'));
+    expect(opened, [ReaderPop.scores, ReaderPop.setlists, ReaderPop.import]);
     // Icon-only actions are named by tooltips.
     expect(find.byTooltip('Practice tools'), findsOneWidget);
     expect(find.byTooltip('Annotate'), findsOneWidget);

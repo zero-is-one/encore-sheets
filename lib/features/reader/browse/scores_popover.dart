@@ -5,9 +5,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
-import '../../import/import_actions.dart';
-import '../../import/scan/scan_screen.dart';
-import '../../import/widgets/import_menu.dart';
 import '../../share/score_package.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
@@ -27,7 +24,7 @@ import 'select_header_actions.dart';
 
 part 'scores_popover_actions.dart';
 
-/// All scores (search, import, sort, filter chips and the score list, full
+/// All scores (search, sort, filter chips and the score list, full
 /// or compact) in a popover under the toolbar's Scores button. Opening a
 /// score replaces the reader with that score. Select mode adds checkboxes
 /// and a bar of batch actions (edit details, add to setlist, share,
@@ -181,12 +178,6 @@ class _ScoresPopoverState extends State<ScoresPopover> {
           onSelect: _setSelecting,
           onSelectAll: () =>
               setState(() => selected?.addAll([for (final s in scores) s.id])),
-          import: PopoverCreateButton(
-            label: l10n.browseImport,
-            onTap: (r) => setState(
-              () => _menu = (anchor: r, scoreIds: null, actions: false),
-            ),
-          ),
         ),
         search: PopoverSearchField(
           hint: l10n.browseSearchScoresHint,
@@ -243,8 +234,6 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       width: width,
       height: height,
       favorites: _favorites,
-      onImport: _import,
-      onTemplate: (t) => _imported(createFromTemplate(t).then((s) => [s])),
       onClose: () => setState(() => _menu = null),
       onFavorite: (id) {
         Library.shared.toggleFavorite(id);

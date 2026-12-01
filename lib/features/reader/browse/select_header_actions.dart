@@ -5,15 +5,13 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Right end of the Scores popover's heading: a "Select" text button
-/// beside [import]; in select mode, "Select all" and "Cancel" in their
-/// place.
+/// Right end of the Scores popover's heading: a "Select" text button; in
+/// select mode, "Select all" and "Cancel" in its place.
 class SelectHeaderActions extends StatelessWidget {
   const SelectHeaderActions({
     required this.selecting,
     required this.onSelect,
     required this.onSelectAll,
-    required this.import,
     super.key,
   });
 
@@ -22,7 +20,6 @@ class SelectHeaderActions extends StatelessWidget {
   /// Enters (true) or leaves (false) select mode.
   final ValueChanged<bool> onSelect;
   final VoidCallback onSelectAll;
-  final Widget import;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +41,6 @@ class SelectHeaderActions extends StatelessWidget {
                 label: l10n.browseSelect,
                 onTap: () => onSelect(true),
               ),
-              import,
             ],
     );
   }

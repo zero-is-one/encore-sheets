@@ -97,6 +97,13 @@ class ReaderTopBar extends StatelessWidget {
                                 active: openPop == ReaderPop.setlists,
                                 onTap: () => onPop(ReaderPop.setlists),
                               ),
+                              // An action, not a place: icon only.
+                              _ToolButton(
+                                icon: TablerIcons.file_import,
+                                tooltip: l10n.browseImport,
+                                active: openPop == ReaderPop.import,
+                                onTap: () => onPop(ReaderPop.import),
+                              ),
                             ],
                           );
                         },
@@ -168,8 +175,8 @@ TextStyle get _labelStyle => EncoreText.sans(
   color: EncoreColors.white(0.9),
 );
 
-/// Width the left side needs to show "Scores" and "Setlists" as words, at
-/// the device's text size.
+/// Width the left side needs to show "Scores" and "Setlists" as words (and
+/// the Import icon after them), at the device's text size.
 double _labeledWidth(BuildContext context) {
   final scaler = MediaQuery.textScalerOf(context);
   final direction = Directionality.of(context);
@@ -181,11 +188,13 @@ double _labeledWidth(BuildContext context) {
     )..layout();
     final width = painter.width;
     painter.dispose();
-    return 12 + 16 + 7 + width + 12;
+    // Padding, icon, gap, text, padding, and the 1px border each side.
+    return 12 + 16 + 7 + width + 12 + 2;
   }
 
   final l10n = context.l10n;
-  return pill(l10n.toolbarScores) + 8 + pill(l10n.toolbarSetlists);
+  // 8px of slack for glyph advances wider than their nominal size.
+  return pill(l10n.toolbarScores) + 8 + pill(l10n.toolbarSetlists) + 8 + 40 + 8;
 }
 
 /// A toolbar button: an icon, or an icon and a [label] on a soft pill.

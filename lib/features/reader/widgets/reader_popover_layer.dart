@@ -8,6 +8,7 @@ import '../marks/score_marks.dart';
 import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
+import 'import_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
 import 'score_dropdown.dart';
@@ -69,6 +70,11 @@ List<Widget> readerPopoverLayer({
         onEdit: does.onEditSetlist,
         onShare: does.onShareSetlist,
       ),
+    ),
+    ReaderPop.import => PositionedDirectional(
+      start: 12,
+      top: top,
+      child: ImportPopover(onDismiss: does.onDismiss),
     ),
     // The title dropdown opens under the centered title.
     ReaderPop.info => Positioned(
