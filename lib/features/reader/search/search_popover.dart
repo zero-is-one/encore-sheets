@@ -55,6 +55,7 @@ class SearchPopover extends StatefulWidget {
 
 class _SearchPopoverState extends State<SearchPopover> {
   final _field = TextEditingController();
+  final _focus = FocusNode();
   final _recent = RecentSearches.shared;
   String _query = '';
 
@@ -66,6 +67,11 @@ class _SearchPopoverState extends State<SearchPopover> {
     super.initState();
     _recent.addListener(_changed);
     Library.shared.addListener(_changed);
+    // Asked for outright: `autofocus` gives way to whatever already has
+    // focus, and the reader keeps focus for its keys and pedals.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
   }
 
   void _changed() => setState(() {});
@@ -75,6 +81,7 @@ class _SearchPopoverState extends State<SearchPopover> {
     _recent.removeListener(_changed);
     Library.shared.removeListener(_changed);
     _field.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -188,7 +195,7 @@ class _SearchPopoverState extends State<SearchPopover> {
             Expanded(
               child: TextField(
                 controller: _field,
-                autofocus: true,
+                focusNode: _focus,
                 textInputAction: TextInputAction.search,
                 onChanged: (q) => setState(() => _query = q),
                 onSubmitted: _recent.add,

@@ -16,10 +16,16 @@ Future<void> _pump(WidgetTester tester, Size size) async {
   await tester.pumpWidget(
     LocalizedApp(
       home: Scaffold(
-        body: SearchPopover(
-          current: Library.shared.scores.first,
-          setlist: null,
-          onDismiss: () {},
+        // As in the reader: the keyboard isn't taken out of the body, and
+        // the reader holds focus for its keys and pedals.
+        resizeToAvoidBottomInset: false,
+        body: Focus(
+          autofocus: true,
+          child: SearchPopover(
+            current: Library.shared.scores.first,
+            setlist: null,
+            onDismiss: () {},
+          ),
         ),
       ),
     ),
@@ -47,7 +53,7 @@ void main() {
     expect(find.text('SETLISTS'), findsOneWidget);
     expect(find.text('nocturne'), findsOneWidget);
     final field = tester.widget<TextField>(find.byType(TextField));
-    expect(field.autofocus, isTrue);
+    expect(field.focusNode!.hasFocus, isTrue);
 
     await tester.enterText(find.byType(TextField), 'elise');
     await tester.pumpAndSettle();
@@ -63,6 +69,16 @@ void main() {
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       'nocturne',
+    );
+  });
+
+  testWidgets('stops above the keyboard', (tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await _pump(tester, const Size(1280, 800));
+    expect(
+      tester.getRect(find.byType(SearchColumns)).bottom,
+      lessThanOrEqualTo(800 - 300),
     );
   });
 

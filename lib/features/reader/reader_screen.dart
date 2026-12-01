@@ -286,6 +286,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: EncoreColors.stage,
+      // The keyboard goes over the music instead of squeezing it; panels
+      // that take typing (search) size themselves to what it leaves.
+      resizeToAvoidBottomInset: false,
       body: ScoreDocumentBuilder(
         score: widget.score,
         builder: (context, document) => document == null

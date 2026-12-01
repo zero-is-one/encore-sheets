@@ -44,14 +44,16 @@ class ListPopoverPanel extends StatefulWidget {
   final double railWidth;
 
   /// About half the screen wide (never narrower than the header needs),
-  /// reaching down to just above the bottom edge.
+  /// reaching down to just above the bottom edge, or the keyboard while
+  /// its search is being typed in.
   static Size sizeOf(BuildContext context, double top) {
     final media = MediaQuery.of(context);
     final width = math.min(
       media.size.width - 24,
       math.max(media.size.width * 0.55, 420.0),
     );
-    return Size(width, media.size.height - top - media.padding.bottom - 16);
+    final bottom = math.max(media.padding.bottom, media.viewInsets.bottom);
+    return Size(width, math.max(0, media.size.height - top - bottom - 16));
   }
 
   @override

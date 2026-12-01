@@ -195,7 +195,8 @@ extension _Chrome on _ReaderScreenState {
         PositionedDirectional(
           end: 16,
           top: 16 + safe.top,
-          bottom: 16 + safe.bottom,
+          // Stops above the keyboard while its label is being typed.
+          bottom: 16 + safe.bottom + MediaQuery.viewInsetsOf(context).bottom,
           child: Align(
             alignment: AlignmentDirectional.topEnd,
             child: ListenableBuilder(
