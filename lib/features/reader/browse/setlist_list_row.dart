@@ -47,9 +47,9 @@ class SetlistListRow extends StatelessWidget {
           children: [
             if (!compact) ...[
               SizedBox(
-                width: 48,
+                width: 41,
                 child: first == null
-                    ? const SizedBox(height: 64)
+                    ? const SizedBox(height: 54)
                     : ScoreCover(score: first),
               ),
               const SizedBox(width: 16),
