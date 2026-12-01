@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/storage/app_storage.dart';
+import '../audio/piano_sampler.dart';
 import '../audio/piano_voices.dart';
 import 'piano_keys.dart';
 
 /// The reader's piano: whether it's showing, how it's set up (kept between
 /// uses in `piano.json`), and the keys held down.
 class PianoController extends ChangeNotifier {
-  PianoController({PianoVoices? voices}) : _voices = voices ?? PianoVoices();
+  PianoController({PianoVoices? voices}) : _voices = voices ?? PianoVoices.forDevice();
 
   /// The app's piano, the same in every score.
   static final shared = PianoController()..load();
@@ -49,15 +50,23 @@ class PianoController extends ChangeNotifier {
 
   void show() {
     open = true;
+    _voices.open();
     notifyListeners();
   }
 
   void close() {
     open = false;
     held.clear();
-    _voices.stopAll();
+    _voices
+      ..stopAll()
+      ..close();
     notifyListeners();
   }
+
+  /// The keys from [low] to [high] are in view: gets their sound ready,
+  /// and an octave either side.
+  void prepare(int low, int high) =>
+      _voices.prepare(pianoWarmOrder(low, high));
 
   void setHeight(double value, {required double max}) {
     height = value.clamp(minHeight, max < minHeight ? minHeight : max);

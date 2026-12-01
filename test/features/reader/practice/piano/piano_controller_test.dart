@@ -9,6 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 class FakeVoices extends PianoVoices {
   final log = <String>[];
 
+  /// Each [prepare] call's notes.
+  final prepared = <List<int>>[];
+
+  @override
+  void prepare(Iterable<int> midis) => prepared.add(midis.toList());
+
   @override
   void play(int midi, {required int a4}) => log.add('play $midi @$a4');
 

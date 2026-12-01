@@ -1,58 +1,114 @@
-import 'dart:async';
-
+import 'piano_output.dart';
 import 'sound.dart';
-import 'wav.dart';
 
-/// Plays piano notes, several at once: each sounding note has a player of
-/// its own from a small pool, and the oldest note gives up its player when
-/// they run out.
+/// The piano's sound: MIDI-style note-on and note-off. This base class is
+/// silent (tests, web); [PianoVoices.forDevice] makes the real one.
 class PianoVoices {
-  PianoVoices({int voices = 10})
-    : _pool = List.generate(voices, (_) => Sound());
+  PianoVoices();
 
-  final List<Sound> _pool;
+  /// SoundFont piano notes played through a low-latency output, or silence
+  /// where there's no audio plugin.
+  factory PianoVoices.forDevice() =>
+      Sound.available ? SampledVoices(AudioplayersPianoOutput()) : PianoVoices();
 
-  /// Sounding notes, oldest first, each with its player.
-  final _sounding = <int, Sound>{};
+  /// The piano is showing: get the output ready to start a note at once.
+  void open() {}
+
+  /// The piano is hidden: let the output rest.
+  void close() {}
+
+  /// Get the notes [midis] ready, first to last (the keys in view).
+  void prepare(Iterable<int> midis) {}
 
   /// Starts [midi] (again, if it's still ringing), with A4 at [a4] Hz.
+  void play(int midi, {required int a4}) {}
+
+  /// Lets [midi] go: it fades out like a damped string.
+  void stop(int midi) {}
+
+  /// Lets every note go except those in [keep].
+  void stopAll({Set<int> keep = const {}}) {}
+
+  void dispose() {}
+}
+
+/// Notes from rendered samples: each key press starts a fresh voice in
+/// [output], so fast slides, repeats and chords all sound. A key pressed
+/// before its sample is ready starts as soon as it is, if still held.
+class SampledVoices extends PianoVoices {
+  SampledVoices(this.output) {
+    output.onReady = _ready;
+  }
+
+  final PianoOutput output;
+
+  /// How long a let-go note takes to fade.
+  static const release = Duration(milliseconds: 180);
+
+  /// How long a re-struck note's old voice takes to fade.
+  static const restrike = Duration(milliseconds: 40);
+
+  /// A key whose sample arrives later than this after its press stays
+  /// silent: by then the moment has passed.
+  static const lateLimit = Duration(milliseconds: 250);
+
+  final _sounding = <int, Object>{};
+  final _waiting = <int, ({int a4, DateTime at})>{};
+
+  /// Now, for [lateLimit] (replaced in tests).
+  DateTime Function() clock = DateTime.now;
+
+  @override
+  void open() => output.open();
+
+  @override
+  void close() => output.close();
+
+  @override
+  void prepare(Iterable<int> midis) => output.prepare(midis);
+
+  @override
   void play(int midi, {required int a4}) {
-    final voice = _sounding.remove(midi) ?? _free();
-    _sounding[midi] = voice;
-    unawaited(
-      voice.playMade((
-        'piano',
-        midi,
-        a4,
-      ), () => pianoNote(midiHz(midi, a4: a4.toDouble()), seconds: 2.4)),
-    );
-  }
-
-  Sound _free() {
-    final busy = _sounding.values.toSet();
-    for (final s in _pool) {
-      if (!busy.contains(s)) return s;
+    final old = _sounding.remove(midi);
+    if (old != null) output.release(old, restrike);
+    if (!output.has(midi)) {
+      _waiting[midi] = (a4: a4, at: clock());
+      output.prepare([midi]);
+      return;
     }
-    final oldest = _sounding.keys.first;
-    return _sounding.remove(oldest)!;
+    _start(midi, a4);
   }
 
-  /// Stops [midi].
+  void _start(int midi, int a4) {
+    final voice = output.start(midi, speed: a4 / 440);
+    if (voice != null) _sounding[midi] = voice;
+  }
+
+  void _ready(int midi) {
+    final w = _waiting.remove(midi);
+    if (w == null || clock().difference(w.at) > lateLimit) return;
+    _start(midi, w.a4);
+  }
+
+  @override
   void stop(int midi) {
-    if (_sounding.remove(midi) case final voice?) unawaited(voice.stop());
+    _waiting.remove(midi);
+    final voice = _sounding.remove(midi);
+    if (voice != null) output.release(voice, release);
   }
 
-  /// Stops every note except those in [keep].
+  @override
   void stopAll({Set<int> keep = const {}}) {
+    _waiting.removeWhere((m, _) => !keep.contains(m));
     for (final midi in [..._sounding.keys]) {
       if (!keep.contains(midi)) stop(midi);
     }
   }
 
-  Future<void> dispose() async {
+  @override
+  void dispose() {
     _sounding.clear();
-    for (final s in _pool) {
-      await s.dispose();
-    }
+    _waiting.clear();
+    output.dispose();
   }
 }
