@@ -207,6 +207,14 @@ class ScoreMarks extends ChangeNotifier {
     if (found) changed();
   }
 
+  /// Reset in the zone editor: drops [page]'s zones and looks for its
+  /// systems again (the even guess when none are found).
+  Future<void> redetectPage(PdfDocument doc, int page) async {
+    final systems = await detectSystems(doc.pages[page]);
+    systems.isEmpty ? zones.remove(page) : zones[page] = systems;
+    changed();
+  }
+
   /// Half-page split of each page, as a fraction of its height.
   final Map<int, double> splits = {};
 

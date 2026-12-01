@@ -80,7 +80,9 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.markup =>
       _annotating ? _update(() => _annotating = false) : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),
-    ReaderAction.autoscroll => _toggleScroll(),
+    // Reflow's Scroll mode: the same pause and resume as a centre tap.
+    ReaderAction.autoscroll =>
+      _reflowScrolls ? _reflowPlayPause() : _toggleScroll(),
   };
 
   /// A MIDI message set to open score [id] arrived (Score details › MIDI).

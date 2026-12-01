@@ -90,6 +90,11 @@ extension _Body on _ReaderScreenState {
                           for (final r in _marks.zonesOf(p)) (page: p, rect: r),
                       ]
                     : null,
+                reflowZoom: _opts.reflowZoom,
+                reflowScroll: _opts.reflowScroll,
+                onReflowZoom: _reflowZoomed,
+                onReflowSpeed: _reflowSpeed,
+                onReflowPlayPause: _reflowPlayPause,
                 onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
                 onUnlock: () {
                   _update(() {

@@ -114,7 +114,7 @@ enum PageShape {
   /// Pages stacked in a strip, running off the bottom.
   scroll,
 
-  /// Single systems, wide and short, one under another.
+  /// Systems end to end in one line, running off the right.
   reflow,
 }
 
@@ -154,10 +154,16 @@ class PageDiagram extends StatelessWidget {
           ],
         ),
       ),
-      PageShape.reflow => Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [page(44, 8), page(44, 8), page(44, 8)],
+      // Systems end to end in one line, running off the right edge.
+      PageShape.reflow => SizedBox(
+        width: 56,
+        height: 14,
+        child: Stack(
+          children: [
+            Positioned(left: 6, child: page(26, 14)),
+            Positioned(left: 36, child: page(26, 14)),
+          ],
+        ),
       ),
     };
     return ClipRRect(

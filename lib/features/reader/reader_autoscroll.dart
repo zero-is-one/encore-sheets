@@ -8,8 +8,10 @@ part of 'reader_screen.dart';
 ///   ([_turnCountdown]) fills toward the next turn; "+5 s" buys time for
 ///   this page only; turning by hand (touch, pedal, key) restarts the
 ///   timer.
-/// - Scrolling views (Continuous, Width, Reflow): moves a screen every
-///   [DisplayOptions.scrollSeconds].
+/// - Scroll: moves a screen every [DisplayOptions.scrollSeconds].
+/// - Reflow, Page mode: turns half a screen every half of
+///   [DisplayOptions.scrollSeconds]. Scroll mode: moves on continuously at
+///   [DisplayOptions.reflowSpeed].
 ///
 /// At the end of the score it stops, or in a setlist (with "Continue to
 /// next setlist piece") turns into the next piece. Nothing shows over the
@@ -49,6 +51,11 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   double get _pageBudget => _opts.pageSeconds + _pageExtra;
 
+  /// Reflow in Scroll mode, and its seconds per screen.
+  bool get _reflowScrolls => _opts.reflow && _opts.reflowScroll;
+  double get _reflowSeconds =>
+      reflowSpeeds[_opts.reflowSpeed.clamp(0, reflowSpeeds.length - 1)];
+
   void _toggleScroll() => _session.scrolling ? _stopScroll() : _startScroll();
 
   void _startScroll() {
@@ -71,8 +78,16 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   void _advance() {
     final dt = _tick.inMilliseconds / 1000;
+    if (_opts.reflow && !_opts.reflowScroll) {
+      _pageElapsed += dt;
+      if (_pageElapsed < _opts.scrollSeconds / 2) return;
+      _pageElapsed = 0;
+      if (_view.currentState?.turnReflow() ?? true) return;
+      return _reachedEnd();
+    }
     if (!_autoTurns) {
-      if (_view.currentState?.scrollBy(dt / _opts.scrollSeconds) ?? true) {
+      final seconds = _reflowScrolls ? _reflowSeconds : _opts.scrollSeconds;
+      if (_view.currentState?.scrollBy(dt / seconds) ?? true) {
         return;
       }
       return _reachedEnd();
@@ -130,6 +145,8 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     if (_autoTurns) {
       _opts.pageSeconds = (_opts.pageSeconds + delta).clamp(2, 120);
       _showCountdown();
+    } else if (_reflowScrolls) {
+      _opts.reflowSpeed = nextSpeed(_opts.reflowSpeed, -delta);
     } else {
       _opts.scrollSeconds = (_opts.scrollSeconds + delta).clamp(5, 60);
     }

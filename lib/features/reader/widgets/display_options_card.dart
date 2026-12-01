@@ -21,7 +21,6 @@ class DisplayOptionsCard extends StatelessWidget {
     required this.runsOn,
     required this.onChanged,
     required this.onClose,
-    required this.onEditZones,
     super.key,
   });
 
@@ -34,11 +33,11 @@ class DisplayOptionsCard extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onClose;
 
-  /// Opens the reflow zone editor.
-  final VoidCallback onEditZones;
-
   /// The fits offered here: Fit screen and Fit width.
   static const _fits = [FitMode.page, FitMode.width];
+
+  /// The zooms offered for Reflow (its bar has a slider for the rest).
+  static const _zooms = [1.0, 1.5, 2.0, 3.0];
 
   void _set(VoidCallback change) {
     change();
@@ -77,12 +76,11 @@ class DisplayOptionsCard extends StatelessWidget {
     final o = options;
     if (o.reflow) {
       return DisplayRow(
-        label: l10n.displayFit,
-        child: DisplayInfo(
-          icon: TablerIcons.arrows_horizontal,
-          text: l10n.displayFitReflow,
-          action: l10n.displayEditZones,
-          onAction: onEditZones,
+        label: l10n.displayZoom,
+        child: DisplaySegments(
+          labels: [for (final z in _zooms) l10n.reflowZoomValue(z)],
+          selected: _zooms.indexWhere((z) => (z - o.reflowZoom).abs() < 0.01),
+          onSelect: (i) => _set(() => o.reflowZoom = _zooms[i]),
         ),
       );
     }
@@ -112,9 +110,13 @@ class DisplayOptionsCard extends StatelessWidget {
     if (o.reflow) {
       return DisplayRow(
         label: l10n.displayTurnBy,
-        child: DisplayInfo(
-          icon: TablerIcons.arrows_vertical,
-          text: l10n.displayTurnReflow,
+        note: o.reflowScroll
+            ? l10n.displayTurnContinuous
+            : l10n.displayTurnHalfScreen,
+        child: DisplaySegments(
+          labels: [l10n.reflowModePage, l10n.reflowModeScroll],
+          selected: o.reflowScroll ? 1 : 0,
+          onSelect: (i) => _set(() => o.reflowScroll = i == 1),
         ),
       );
     }

@@ -15,9 +15,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   /// The display options card is open.
   bool _display = false;
 
-  /// Opens the reflow zone editor.
-  void _editZones();
-
   /// Turn by half page on a single page that fits the screen: the next
   /// page's top shows over this page's bottom first.
   @override
@@ -60,7 +57,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       options: _opts,
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
-      onEditZones: _editZones,
       onClose: () => setState(() => _display = false),
     ),
   );

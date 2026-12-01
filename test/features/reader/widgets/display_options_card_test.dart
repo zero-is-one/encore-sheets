@@ -17,7 +17,6 @@ void main() {
     WidgetTester tester,
     DisplayOptions o, {
     bool tall = false,
-    VoidCallback? onEditZones,
   }) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1;
@@ -31,7 +30,6 @@ void main() {
               runsOn: o.continuous || tall,
               onChanged: () => setState(() {}),
               onClose: () {},
-              onEditZones: onEditZones ?? () {},
             ),
           ),
         ),
@@ -57,18 +55,24 @@ void main() {
     expect(find.text('Remember for this score'), findsNothing);
   });
 
-  testWidgets('Reflow says how it fits and links to its zones', (tester) async {
+  testWidgets('Reflow offers zooms and Page or Scroll', (tester) async {
     final o = DisplayOptions();
-    var editing = false;
-    await pumpCard(tester, o, onEditZones: () => editing = true);
-    expect(find.text('Edit zones…'), findsNothing);
+    await pumpCard(tester, o);
     await tester.tap(find.text('Reflow'));
     await tester.pump();
     expect(o.reflow, isTrue);
-    expect(find.text('Each line fills the width'), findsOneWidget);
-    expect(find.text('Turns a screen at a time'), findsOneWidget);
-    await tester.tap(find.text('Edit zones…'));
-    expect(editing, isTrue);
+    expect(o.reflowFrom, ViewMode.pages);
+    expect(find.text('ZOOM'), findsOneWidget);
+    expect(find.text('1.5×'), findsOneWidget);
+    await tester.tap(find.text('2×'));
+    await tester.pump();
+    expect(o.reflowZoom, 2);
+    expect(find.text('Half a screen at a time'), findsOneWidget);
+    await tester.tap(find.text('Scroll').last);
+    await tester.pump();
+    expect(o.reflowScroll, isTrue);
+    expect(o.reflow, isTrue);
+    expect(find.text('Scrolls on by itself'), findsOneWidget);
   });
 
   testWidgets('fit and paper set the options', (tester) async {
