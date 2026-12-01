@@ -10,7 +10,8 @@ import 'reader_screen.dart';
 /// nothing pops up over the music mid-performance. It also swaps in with
 /// no route animation, so a setlist reads as one score; [page] (-1: the
 /// last page), [direction] and [swiped] carry the turn into the new
-/// reader (see [ReaderScreen]). [perform] opens it in performance mode.
+/// reader (see [ReaderScreen]); [controls] keeps the controls showing.
+/// [perform] opens it in performance mode.
 void replaceReader(
   BuildContext context,
   Score score, {
@@ -20,6 +21,7 @@ void replaceReader(
   int? page,
   int direction = 0,
   bool swiped = false,
+  bool controls = false,
 }) {
   Widget reader(BuildContext _) => ReaderScreen(
     score: score,
@@ -29,6 +31,7 @@ void replaceReader(
     page: page,
     direction: direction,
     swiped: swiped,
+    controls: controls,
   );
   Navigator.of(context).pushReplacement(
     continuing

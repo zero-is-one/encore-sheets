@@ -52,6 +52,7 @@ extension _Chrome on _ReaderScreenState {
                     pages: setlist,
                     twoUp: false,
                     paper: _opts.paper,
+                    onScrubbing: (on) => _scrubbing = on,
                   ),
                   null => SeekBar(
                     pages: SeekPages.score(
@@ -62,6 +63,7 @@ extension _Chrome on _ReaderScreenState {
                     ),
                     twoUp: _twoUp,
                     paper: _opts.paper,
+                    onScrubbing: (on) => _scrubbing = on,
                   ),
                 },
               ),

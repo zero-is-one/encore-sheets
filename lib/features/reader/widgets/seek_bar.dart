@@ -26,12 +26,16 @@ class SeekBar extends StatefulWidget {
     required this.pages,
     required this.twoUp,
     required this.paper,
+    this.onScrubbing,
     super.key,
   });
 
   final SeekPages pages;
   final bool twoUp;
   final Paper paper;
+
+  /// A finger went down on the track (true) or lifted (false).
+  final ValueChanged<bool>? onScrubbing;
 
   @override
   State<SeekBar> createState() => _SeekBarState();
@@ -91,6 +95,7 @@ class _SeekBarState extends State<SeekBar> {
     _lastX = e.localPosition.dx;
     setState(() => _scrub.press(_lastX, _trackWidth));
     _startHold(_lastX);
+    widget.onScrubbing?.call(true);
   }
 
   void _moved(PointerMoveEvent e) {
@@ -110,12 +115,14 @@ class _SeekBarState extends State<SeekBar> {
     _hold?.cancel();
     final page = _scrub.release();
     setState(() {});
+    widget.onScrubbing?.call(false);
     if (page != null) widget.pages.onSeek(page);
   }
 
   void _cancel(PointerEvent _) {
     _hold?.cancel();
     setState(() => _scrub.release());
+    widget.onScrubbing?.call(false);
   }
 
   @override

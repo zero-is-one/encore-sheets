@@ -57,12 +57,13 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// Opens piece [index] of the setlist in place of this one, on [page]
   /// (-1: its last page). [direction] is the way the turn went, for the
   /// page animation; [swiped] means the swipe has already brought the page
-  /// in, so it shows still.
+  /// in, so it shows still. [controls] keeps the controls showing.
   void _openPiece(
     int index, {
     int page = 0,
     int direction = 0,
     bool swiped = false,
+    bool controls = false,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
@@ -76,6 +77,7 @@ mixin _SetlistPages on State<ReaderScreen> {
       page: _twoUp && page > 0 ? page - page % 2 : page,
       direction: direction,
       swiped: swiped,
+      controls: controls,
     );
   }
 
@@ -108,6 +110,8 @@ mixin _SetlistPages on State<ReaderScreen> {
           at.piece,
           page: at.page,
           direction: at.piece > here ? 1 : -1,
+          // Seeking: the seek bar stays up in the new piece.
+          controls: true,
         );
       },
     );

@@ -87,10 +87,15 @@ class ReaderScreen extends StatefulWidget {
     this.page,
     this.direction = 0,
     this.swiped = false,
+    this.controls = false,
     super.key,
   });
 
   final Score score;
+
+  /// Open with the controls showing, even when [continuing] (a seek from
+  /// the previous piece's seek bar).
+  final bool controls;
 
   /// The page to open on (-1: the last), instead of where it was left.
   /// [direction] is the way the turn into it went (page animation), and
@@ -126,7 +131,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   final _prefs = ReaderPrefs.shared;
   @override
-  late bool _controls = !widget.continuing && !widget.perform;
+  late bool _controls =
+      widget.controls || (!widget.continuing && !widget.perform);
   @override
   bool _annotating = false;
 
@@ -136,6 +142,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   late final _practice = PracticeTools(scoreId: widget.score.id);
   ReaderPop? _pop;
   Timer? _autoHide;
+
+  /// A finger is on the seek bar: the controls don't hide under it.
+  bool _scrubbing = false;
   List<StreamSubscription<Object?>> _midiSubs = const [];
 
   /// Markup started by the stylus touching the page; it ends a moment
@@ -212,9 +221,16 @@ class _ReaderScreenState extends State<ReaderScreen>
       const Duration(seconds: 30),
       (_) => _logPractice(),
     );
+    _hideLater();
+  }
+
+  /// Hides the controls a moment after opening (Settings › Auto-hide).
+  /// While a finger is on the seek bar, it waits for another moment.
+  void _hideLater() {
     _autoHide = Timer(const Duration(seconds: 5), () {
-      if (mounted &&
-          _prefs.autoHide &&
+      if (!mounted) return;
+      if (_scrubbing) return _hideLater();
+      if (_prefs.autoHide &&
           _pop == null &&
           !_annotating &&
           !_display &&
