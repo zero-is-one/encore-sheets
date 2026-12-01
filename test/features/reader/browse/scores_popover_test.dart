@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
 import 'package:encore_sheets/features/reader/browse/score_list.dart';
+import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/browse/score_sections.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +29,7 @@ Future<void> _pump(WidgetTester tester) async {
 }
 
 Future<void> _sortBy(WidgetTester tester, String label) async {
-  await tester.tap(find.text('Recently opened'));
+  await tester.tap(find.byTooltip('Recently opened'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -79,6 +80,38 @@ void main() {
 
     await _tapRail(tester, 'D');
     expect(tester.getTopLeft(_header('Claude Debussy')).dy, closeTo(0, 2));
+  });
+
+  testWidgets('search stays hidden until its button opens it', (tester) async {
+    await _pump(tester);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  testWidgets('Filters narrow the list and show as removable chips', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final baroque = sampleScores.where((s) => s.era == 'Baroque').length;
+
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Baroque'));
+    await tester.pumpAndSettle();
+    final show = baroque == 1 ? 'Show 1 score' : 'Show $baroque scores';
+    expect(find.text(show), findsOneWidget);
+
+    await tester.tap(find.text(show));
+    await tester.pumpAndSettle();
+    expect(find.text('GENRE'), findsNothing);
+    expect(find.byType(ScoreListRow), findsNWidgets(baroque));
+
+    // The chip removes the filter.
+    await tester.tap(find.text('Baroque'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear all'), findsNothing);
   });
 
   testWidgets('a row ⋯ toggles favorite and opens add to setlist', (

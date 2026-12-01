@@ -192,12 +192,16 @@ class AmberButton extends StatelessWidget {
                 AppIcon(icon!, size: fontSize - 1, color: EncoreColors.ink),
                 if (label.isNotEmpty) const SizedBox(width: 8),
               ],
-              Text(
-                label,
-                style: EncoreText.sans(
-                  size: fontSize,
-                  weight: FontWeight.w600,
-                  color: EncoreColors.ink,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(
+                    size: fontSize,
+                    weight: FontWeight.w600,
+                    color: EncoreColors.ink,
+                  ),
                 ),
               ),
             ],

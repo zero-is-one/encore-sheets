@@ -12,11 +12,13 @@ class PopoverSearchField extends StatelessWidget {
   const PopoverSearchField({
     required this.hint,
     required this.onSearch,
+    this.autofocus = false,
     super.key,
   });
 
   final String hint;
   final ValueChanged<String> onSearch;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,7 @@ class PopoverSearchField extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              autofocus: autofocus,
               onChanged: (q) => onSearch(q.trim()),
               cursorColor: EncoreColors.amber,
               style: EncoreText.sans(size: 14, color: Colors.white),

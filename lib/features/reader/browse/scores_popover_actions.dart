@@ -1,7 +1,25 @@
 part of 'scores_popover.dart';
 
-/// Sharing selected scores.
+/// Sharing selected scores, and the Filters panel.
 extension _Actions on _ScoresPopoverState {
+  /// The Filters panel over the popover, [size] in size; [matching]
+  /// scores pass the filters and search.
+  List<Widget> _filterDrawer(Size size, int matching) {
+    final l10n = context.l10n;
+    return filterDrawerLayer(
+      panel: size,
+      sections: scoreFilterSections(
+        l10n: l10n,
+        scores: Library.shared.scores,
+        filters: _filters,
+        onChange: _setFilters,
+      ),
+      showLabel: l10n.browseFilterShowScores(matching),
+      onReset: _filters.isEmpty ? null : () => _setFilters(ScoreFilters.none),
+      onClose: _closeFilters,
+    );
+  }
+
   /// Shares the PDFs of [ids] in one go.
   Future<void> _shareSelected(Set<int> ids) async {
     if (Restrictions.shared.locks(Restriction.importShare)) {
