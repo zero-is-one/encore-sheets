@@ -9,5 +9,6 @@ import 'package:material_ui/material_ui.dart';
 abstract final class TablerFilledIcons {
   static const _family = 'TablerIconsFilled';
 
+  static const IconData fileMusic = IconData(0x10199, fontFamily: _family);
   static const IconData playlist = IconData(0x101b7, fontFamily: _family);
 }

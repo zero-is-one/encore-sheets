@@ -13,6 +13,12 @@ enum ToolbarKind {
   action,
 }
 
+/// How much bigger than its nominal size a toolbar icon is drawn.
+const toolbarIconScale = 1.1;
+
+/// The box a pill's icon sits in.
+const _pillIconBox = 16 * toolbarIconScale;
+
 /// Text style of a labeled toolbar button.
 TextStyle get toolbarLabelStyle => EncoreText.sans(
   size: 13,
@@ -62,7 +68,7 @@ double toolbarPillWidth(BuildContext context, String label) {
   )..layout();
   final width = painter.width;
   painter.dispose();
-  return 12 + 16 + 7 + width + 12 + 2;
+  return 12 + _pillIconBox + 7 + width + 12 + 2;
 }
 
 /// A toolbar button: a 40×40 icon, or an icon and a [label] on a soft pill.
@@ -93,7 +99,7 @@ class ToolbarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = active ? EncoreColors.amber : EncoreColors.white(0.85);
-    final glyph = AppIcon(icon, size: size, color: fg);
+    final glyph = AppIcon(icon, size: size * toolbarIconScale, color: fg);
     final text = label;
     if (text == null) {
       return Tooltip(
@@ -170,7 +176,10 @@ class ToolbarPill extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 7,
             children: [
-              SizedBox.square(dimension: 16, child: Center(child: leading)),
+              SizedBox.square(
+                dimension: _pillIconBox,
+                child: Center(child: leading),
+              ),
               label,
             ],
           ),

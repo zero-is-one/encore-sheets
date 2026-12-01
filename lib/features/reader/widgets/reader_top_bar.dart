@@ -125,7 +125,7 @@ class ReaderTopBar extends StatelessWidget {
           spacing: labels ? 8 : 4,
           children: [
             ToolbarButton(
-              icon: TablerIcons.book_filled,
+              icon: TablerFilledIcons.fileMusic,
               size: 15,
               tooltip: l10n.toolbarScores,
               label: labels ? l10n.toolbarScores : null,

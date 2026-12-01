@@ -56,7 +56,7 @@ class PracticeButton extends StatelessWidget {
         final l10n = context.l10n;
         final glyph = AppIcon(
           playing ? TablerIcons.player_play_filled : TablerIcons.metronome,
-          size: 16,
+          size: 16 * toolbarIconScale,
           color: lit || active ? EncoreColors.amber : EncoreColors.white(0.85),
         );
         final text = label;
