@@ -95,7 +95,8 @@ class _ReflowBarState extends State<ReflowBar> {
                           icon: TablerIcons.pencil,
                           tooltip: l10n.reflowEditZonesTitle,
                           label: wide ? l10n.commonEdit : null,
-                          kind: ToolbarKind.mode,
+                          // Bare, like Annotate in the top bar.
+                          kind: ToolbarKind.action,
                           onTap: widget.onEdit,
                         ),
                         Expanded(

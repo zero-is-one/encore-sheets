@@ -95,6 +95,11 @@ flutter:
     - family: Bravura
       fonts:
         - asset: assets/fonts/bravura/Bravura.otf
+    # Filled Tabler icons newer than flutter_tabler_icons (see
+    # lib/core/widgets/tabler_filled_icons.dart).
+    - family: TablerIconsFilled
+      fonts:
+        - asset: assets/fonts/tabler/tabler-icons-filled.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

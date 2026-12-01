@@ -166,7 +166,9 @@ void main() {
     expect(icon.color, EncoreColors.amber);
   });
 
-  testWidgets('dividers split the bar into groups', (tester) async {
+  testWidgets('a divider splits places from an icon-only Import', (
+    tester,
+  ) async {
     await _pump(tester, 640);
     Rect at(String tooltip) => tester.getRect(find.byTooltip(tooltip));
     final dividers = tester
@@ -174,15 +176,10 @@ void main() {
         .map((d) => tester.getRect(find.byWidget(d)).center.dx)
         .toList();
 
-    expect(dividers, hasLength(2));
-    // Places | Import, and reading | practice.
+    expect(dividers, hasLength(1));
     expect(
       dividers[0],
       inExclusiveRange(at('Setlists').right, at('Import').left),
-    );
-    expect(
-      dividers[1],
-      inExclusiveRange(at('Bookmarks').right, at('Practice tools').left),
     );
   });
 
@@ -192,6 +189,8 @@ void main() {
     await tester.tap(find.text('Import'));
     expect(opened, [ReaderPop.import]);
     expect(find.byIcon(TablerIcons.plus), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_import), findsNothing);
+    expect(find.byIcon(TablerIcons.square_rounded_plus_filled), findsNothing);
+    // The named "+ Import" needs no divider.
+    expect(find.byType(ToolbarDivider), findsNothing);
   });
 }
