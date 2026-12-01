@@ -7,7 +7,10 @@ extension _Chrome on _ReaderScreenState {
   List<Widget> _chrome(PdfDocument document, int count) {
     final safe = MediaQuery.paddingOf(context);
     final listOpen = switch (_pop) {
-      ReaderPop.scores || ReaderPop.setlists || ReaderPop.tools => true,
+      ReaderPop.scores ||
+      ReaderPop.setlists ||
+      ReaderPop.search ||
+      ReaderPop.tools => true,
       _ => false,
     };
     final editing = _editButtons || _crop != null;

@@ -48,12 +48,20 @@ void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   testWidgets('names Scores and Setlists on a tablet-wide bar', (tester) async {
-    final opened = await _pump(tester, 1280);
+    // The test font is far wider than Inter: labels that fit a 1280px
+    // tablet bar in the app need about 1430px here.
+    final opened = await _pump(tester, 1440);
 
     await tester.tap(find.text('Scores'));
     await tester.tap(find.text('Setlists'));
+    await tester.tap(find.byTooltip('Search'));
     await tester.tap(find.byTooltip('Import'));
-    expect(opened, [ReaderPop.scores, ReaderPop.setlists, ReaderPop.import]);
+    expect(opened, [
+      ReaderPop.scores,
+      ReaderPop.setlists,
+      ReaderPop.search,
+      ReaderPop.import,
+    ]);
   });
 
   testWidgets('drops to icons with tooltips on a narrow bar', (tester) async {

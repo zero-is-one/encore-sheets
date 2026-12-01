@@ -1777,6 +1777,34 @@
   "@toolbarSetlists": {
     "description": "Button and tooltip at the left of the reader's top bar that opens the list of setlists. Keep short."
   },
+  "searchHint": "Search scores, setlists, composers",
+  "@searchHint": {
+    "description": "Placeholder of the search field in the reader’s search popover (the magnifier in the top bar). It searches the whole library."
+  },
+  "searchRecentSearches": "Recent searches",
+  "@searchRecentSearches": {
+    "description": "Heading in the reader’s search popover above the user’s past searches."
+  },
+  "searchRecentScores": "Recent scores",
+  "@searchRecentScores": {
+    "description": "Heading in the reader’s search popover above the scores opened most recently (shown before anything is typed)."
+  },
+  "searchNoRecent": "Your searches show here",
+  "@searchNoRecent": {
+    "description": "Shown in the reader’s search popover under “Recent searches” before the user has searched for anything."
+  },
+  "searchNoMatches": "No matches",
+  "@searchNoMatches": {
+    "description": "Shown in a column of the reader’s search popover when nothing matches what was typed."
+  },
+  "searchRemoveRecent": "Remove",
+  "@searchRemoveRecent": {
+    "description": "Tooltip of the × button that removes one past search from the reader’s search popover."
+  },
+  "searchResize": "Drag to resize",
+  "@searchResize": {
+    "description": "Accessibility label of the handle at the bottom of the reader’s search popover, dragged to make it taller or shorter."
+  },
   "toolbarBookmarks": "Bookmarks",
   "@toolbarBookmarks": {
     "description": "Tooltip of the bookmark button in the reader's top bar."

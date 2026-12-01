@@ -8,6 +8,7 @@ import '../marks/score_marks.dart';
 import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
+import '../search/search_popover.dart';
 import 'import_popover.dart';
 import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
@@ -69,6 +70,17 @@ List<Widget> readerPopoverLayer({
         onDismiss: does.onDismiss,
         onEdit: does.onEditSetlist,
         onShare: does.onShareSetlist,
+      ),
+    ),
+    // Spans the screen below the bar (it sizes itself, and reaches down
+    // to the keyboard); taps beside it still reach the scrim.
+    ReaderPop.search => Positioned.fill(
+      top: top,
+      bottom: 12,
+      child: SearchPopover(
+        current: at.score,
+        setlist: at.setlist,
+        onDismiss: does.onDismiss,
       ),
     ),
     ReaderPop.import => PositionedDirectional(
