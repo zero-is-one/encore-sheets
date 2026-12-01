@@ -1,0 +1,128 @@
+import 'package:encore_sheets/core/models/score.dart';
+import 'package:encore_sheets/core/models/setlist.dart';
+import 'package:encore_sheets/features/reader/browse/filters/score_filters.dart';
+import 'package:encore_sheets/features/reader/browse/filters/setlist_filters.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final _now = DateTime(2026, 12, 1);
+
+Score _score({
+  String era = '',
+  String composer = '',
+  List<String> tags = const [],
+  List<String> labels = const [],
+  int difficulty = 0,
+  int rating = 0,
+  int? seconds,
+  bool favorite = false,
+  DateTime? openedAt,
+}) => Score(
+  id: 1,
+  title: 'T',
+  era: era,
+  composer: composer,
+  tags: tags,
+  labels: labels,
+  difficulty: difficulty,
+  rating: rating,
+  seconds: seconds,
+  favorite: favorite,
+  openedAt: openedAt,
+);
+
+void main() {
+  test('no filters match everything', () {
+    expect(ScoreFilters.none.isEmpty, isTrue);
+    expect(ScoreFilters.none.matches(_score(), now: _now), isTrue);
+  });
+
+  test('values in a group widen, groups narrow', () {
+    const f = ScoreFilters(genres: {'Baroque', 'Romantic'}, difficulties: {1});
+    expect(f.matches(_score(era: 'Romantic', difficulty: 1), now: _now), true);
+    expect(f.matches(_score(era: 'Romantic', difficulty: 2), now: _now), false);
+    expect(f.matches(_score(era: 'Jazz', difficulty: 1), now: _now), false);
+  });
+
+  test('tags match tags or labels', () {
+    const f = ScoreFilters(tags: {'Recital'});
+    expect(f.matches(_score(labels: ['Recital']), now: _now), isTrue);
+    expect(f.matches(_score(tags: ['Recital']), now: _now), isTrue);
+    expect(f.matches(_score(tags: ['Sunday']), now: _now), isFalse);
+  });
+
+  test('rating is a minimum, length a band', () {
+    const f = ScoreFilters(minRating: 4, length: LengthBand.upTo5);
+    expect(f.matches(_score(rating: 4, seconds: 300), now: _now), isTrue);
+    expect(f.matches(_score(rating: 3, seconds: 300), now: _now), isFalse);
+    expect(f.matches(_score(rating: 5, seconds: 400), now: _now), isFalse);
+    expect(LengthBand.over10.contains(10), isFalse);
+    expect(LengthBand.over10.contains(11), isTrue);
+  });
+
+  test('statuses must all hold', () {
+    const f = ScoreFilters(
+      status: {ScoreStatus.favorite, ScoreStatus.notPlayedRecently},
+    );
+    final old = _now.subtract(const Duration(days: 40));
+    final recent = _now.subtract(const Duration(days: 3));
+    expect(f.matches(_score(favorite: true, openedAt: old), now: _now), true);
+    expect(f.matches(_score(favorite: true), now: _now), isTrue);
+    expect(
+      f.matches(_score(favorite: true, openedAt: recent), now: _now),
+      isFalse,
+    );
+    expect(f.matches(_score(openedAt: old), now: _now), isFalse);
+  });
+
+  test('toggled adds and removes', () {
+    expect(toggled({1}, 2), {1, 2});
+    expect(toggled({1, 2}, 2), {1});
+  });
+
+  group('setlist filters', () {
+    Setlist list({
+      String folder = '',
+      DateTime? playedAt,
+      bool perform = false,
+    }) => Setlist(
+      id: 'a',
+      name: 'A',
+      meta: '',
+      scoreIds: const [],
+      folder: folder,
+      playedAt: playedAt,
+      perform: perform,
+    );
+
+    test('folder and last played', () {
+      const f = SetlistFilters(
+        folders: {'Church'},
+        played: {SetlistPlayed.thisWeek, SetlistPlayed.never},
+      );
+      final week = _now.subtract(const Duration(days: 2));
+      final month = _now.subtract(const Duration(days: 20));
+      expect(f.matches(list(folder: 'Church'), now: _now), isTrue);
+      expect(
+        f.matches(
+          list(folder: 'Church', playedAt: week),
+          now: _now,
+        ),
+        true,
+      );
+      expect(
+        f.matches(
+          list(folder: 'Church', playedAt: month),
+          now: _now,
+        ),
+        isFalse,
+      );
+      expect(f.matches(list(folder: 'Teaching'), now: _now), isFalse);
+    });
+
+    test('performance mode', () {
+      const f = SetlistFilters(perform: true);
+      expect(f.matches(list(perform: true), now: _now), isTrue);
+      expect(f.matches(list(), now: _now), isFalse);
+    });
+  });
+}

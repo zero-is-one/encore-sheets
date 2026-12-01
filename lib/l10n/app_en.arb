@@ -5811,5 +5811,135 @@
   "toolsGroupViewShare": "View & share",
   "@toolsGroupViewShare": {
     "description": "Section label in the Tools menu: tools that change how the score looks or send it elsewhere (Display, Present, Share)."
+  },
+  "browseFilters": "Filters",
+  "@browseFilters": {
+    "description": "Button and panel title in the Scores and Setlists popovers: opens the panel of filters that narrow the list. Keep short."
+  },
+  "browseFilterGenre": "Genre",
+  "@browseFilterGenre": {
+    "description": "Section of the Filters panel: the scores' genre or era (Baroque, Jazz). Short heading."
+  },
+  "browseFilterLength": "Length",
+  "@browseFilterLength": {
+    "description": "Section of the Filters panel: how long the score (or setlist) takes to play. Short heading."
+  },
+  "browseFilterStatus": "Status",
+  "@browseFilterStatus": {
+    "description": "Section of the Filters panel: yes/no filters such as favorite, annotated, never opened. Short heading."
+  },
+  "browseFilterTags": "Tags & labels",
+  "@browseFilterTags": {
+    "description": "Section of the Filters panel: the scores' tags and labels. Short heading."
+  },
+  "browseFilterFavorite": "Favorite",
+  "@browseFilterFavorite": {
+    "description": "Filter chip: only scores marked as favorite. Keep short."
+  },
+  "browseFilterAnnotated": "Annotated",
+  "@browseFilterAnnotated": {
+    "description": "Filter chip: only scores that have ink or annotations on a page. Keep short."
+  },
+  "browseFilterNotPlayed": "Not played in 30 days",
+  "@browseFilterNotPlayed": {
+    "description": "Filter chip: only scores not opened in the last 30 days (or never). Keep short."
+  },
+  "browseFilterNeverOpened": "Never opened",
+  "@browseFilterNeverOpened": {
+    "description": "Filter chip: only scores that have never been opened. Keep short."
+  },
+  "browseFilterUpTo": "Up to {minutes} min",
+  "@browseFilterUpTo": {
+    "description": "Length filter chip: lasts at most this many minutes. 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "browseFilterOver": "Over {minutes} min",
+  "@browseFilterOver": {
+    "description": "Length filter chip: lasts longer than this many minutes. 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "browseFilterClearAll": "Clear all",
+  "@browseFilterClearAll": {
+    "description": "Button after the active filter chips: removes every filter. Keep short."
+  },
+  "browseFilterShowScores": "{count, plural, =0{No matching scores} =1{Show 1 score} other{Show {count} scores}}",
+  "@browseFilterShowScores": {
+    "description": "Main button at the bottom of the Filters panel: closes it, showing the scores that match.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "browseFilterMore": "+{count} more",
+  "@browseFilterMore": {
+    "description": "Chip at the end of a shortened list of filter options: shows the rest.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "browseFilterFewer": "Show fewer",
+  "@browseFilterFewer": {
+    "description": "Chip at the end of an expanded list of filter options: shortens it again. Keep short."
+  },
+  "setlistFilterShow": "{count, plural, =0{No matching setlists} =1{Show 1 setlist} other{Show {count} setlists}}",
+  "@setlistFilterShow": {
+    "description": "Main button at the bottom of the setlists Filters panel: closes it, showing the setlists that match.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "setlistFilterFolder": "Folder",
+  "@setlistFilterFolder": {
+    "description": "Section of the setlists Filters panel: the folder a setlist is filed in. Short heading."
+  },
+  "setlistFilterNoFolder": "No folder",
+  "@setlistFilterNoFolder": {
+    "description": "Filter chip: setlists not filed in any folder. Keep short."
+  },
+  "setlistFilterPlayed": "Last played",
+  "@setlistFilterPlayed": {
+    "description": "Section of the setlists Filters panel: when the setlist was last played. Short heading."
+  },
+  "setlistFilterThisWeek": "This week",
+  "@setlistFilterThisWeek": {
+    "description": "Filter chip: setlists played in the last 7 days. Keep short."
+  },
+  "setlistFilterThisMonth": "This month",
+  "@setlistFilterThisMonth": {
+    "description": "Filter chip: setlists played in the last 30 days. Keep short."
+  },
+  "setlistFilterNeverPlayed": "Never played",
+  "@setlistFilterNeverPlayed": {
+    "description": "Filter chip: setlists that have never been played. Keep short."
+  },
+  "setlistFilterEmptySlots": "Has empty slots",
+  "@setlistFilterEmptySlots": {
+    "description": "Filter chip: setlists with a slot still waiting for a score. Keep short."
+  },
+  "setlistFilterPerform": "Performance mode",
+  "@setlistFilterPerform": {
+    "description": "Filter chip: setlists that open in performance mode. Keep short."
+  },
+  "setlistFilterOptions": "Options",
+  "@setlistFilterOptions": {
+    "description": "Section of the setlists Filters panel holding yes/no filters. Short heading."
   }
 }

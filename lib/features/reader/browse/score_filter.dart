@@ -1,20 +1,23 @@
 import '../../../core/sample_data/sample_library.dart';
 import '../settings/general_settings.dart';
 import 'browse_models.dart';
+import 'filters/score_filters.dart';
 import 'score_sections.dart';
 
-/// The library's scores narrowed by the filter [chip] (an era or tag, or
-/// "All") and the search [query], in [sort] order. [from] replaces the
-/// library (e.g. with in-memory edits applied).
+/// The library's scores narrowed by [filters] and the search [query], in
+/// [sort] order. [from] replaces the library (e.g. with in-memory edits
+/// applied); [now] is for the time-based filters.
 List<Score> filterScores({
-  required String chip,
   required String query,
   required ScoreSort sort,
+  ScoreFilters filters = ScoreFilters.none,
   List<Score>? from,
+  DateTime? now,
 }) {
   var list = [...from ?? Library.shared.scores];
-  if (chip != 'All') {
-    list = list.where((s) => s.era == chip || s.tags.contains(chip)).toList();
+  if (!filters.isEmpty) {
+    final at = now ?? DateTime.now();
+    list = list.where((s) => filters.matches(s, now: at)).toList();
   }
   final q = query.toLowerCase();
   if (q.isNotEmpty) {

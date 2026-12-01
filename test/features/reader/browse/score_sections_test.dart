@@ -21,7 +21,7 @@ void main() {
 
   test('title sort makes one section per letter, in order', () {
     final sections = scoreSections(
-      filterScores(chip: 'All', query: '', sort: ScoreSort.title),
+      filterScores(query: '', sort: ScoreSort.title),
       ScoreSort.title,
     )!;
     final labels = [for (final s in sections) s.label];
@@ -32,7 +32,7 @@ void main() {
 
   test('composer sort groups by composer, filed by surname', () {
     final sections = scoreSections(
-      filterScores(chip: 'All', query: '', sort: ScoreSort.composer),
+      filterScores(query: '', sort: ScoreSort.composer),
       ScoreSort.composer,
     )!;
     final bach = sections.firstWhere((s) => s.label == 'J. S. Bach');

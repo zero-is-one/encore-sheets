@@ -7,6 +7,9 @@ import '../../../core/sample_data/sample_library.dart';
 import '../open_reader.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
+import 'filters/filter_drawer.dart';
+import 'filters/setlist_filter_drawer.dart';
+import 'filters/setlist_filters.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 import 'setlist_list_row.dart';
@@ -58,18 +61,26 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
 
   ListLayout _layout = ListLayout.list;
   String _query = '';
+  SetlistFilters _filters = SetlistFilters.none;
+  bool _filtersOpen = false;
 
   /// A row's open ⋯ menu, anchored to its button.
   ({Rect anchor, Setlist setlist})? _menu;
 
-  /// Setlists whose name or description contains the search text.
+  /// Setlists that pass the filters and whose name or description contains
+  /// the search text.
   List<Setlist> get _visible {
     final q = _query.toLowerCase();
+    final now = DateTime.now();
     return [
       for (final l in Library.shared.setlists)
-        if ('${l.name} ${l.meta}'.toLowerCase().contains(q)) l,
+        if (_filters.matches(l, now: now) &&
+            '${l.name} ${l.meta}'.toLowerCase().contains(q))
+          l,
     ];
   }
+
+  void _setFilters(SetlistFilters f) => setState(() => _filters = f);
 
   void _open(Setlist l) {
     final scores = l.scores;
@@ -99,10 +110,16 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
           label: l10n.setlistNew,
           onTap: (_) => widget.onEdit?.call(null),
         ),
-        search: PopoverSearchField(
-          hint: l10n.setlistSearchHint,
-          onSearch: (q) => setState(() => _query = q),
+        searchHint: l10n.setlistSearchHint,
+        onSearch: (q) => setState(() => _query = q),
+        onFilters: () => setState(() => _filtersOpen = true),
+        filtersOpen: _filtersOpen,
+        activeFilters: setlistActiveFilters(
+          l10n: l10n,
+          filters: _filters,
+          onChange: _setFilters,
         ),
+        onClearFilters: () => _setFilters(SetlistFilters.none),
       ),
       list: SliverPadding(
         padding: const EdgeInsets.fromLTRB(
@@ -123,11 +140,28 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
           ),
         ),
       ),
-      overlays: _overlays(),
+      overlays: [
+        ..._menuLayer(),
+        if (_filtersOpen)
+          ...filterDrawerLayer(
+            panel: ListPopoverPanel.sizeOf(context, widget.top),
+            sections: setlistFilterSections(
+              l10n: l10n,
+              setlists: Library.shared.setlists,
+              filters: _filters,
+              onChange: _setFilters,
+            ),
+            showLabel: l10n.setlistFilterShow(setlists.length),
+            onReset: _filters.isEmpty
+                ? null
+                : () => _setFilters(SetlistFilters.none),
+            onClose: () => setState(() => _filtersOpen = false),
+          ),
+      ],
     );
   }
 
-  List<Widget> _overlays() {
+  List<Widget> _menuLayer() {
     final menu = _menu;
     final box = context.findRenderObject() as RenderBox?;
     if (menu == null || box == null) return const [];
