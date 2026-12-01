@@ -13,9 +13,7 @@ global `flutter`:
 - `fvm flutter test`
 - `fvm flutter run -d windows`
 
-Keep checks fast while iterating. Run the full analyze and test suite only
-once, right before a commit (in the background if it's slow). After each
-change, run the smallest check that covers it:
+Keep checks fast. After each change, run the smallest check that covers it:
 
 - `fvm flutter analyze --no-pub <changed files or folders>`
 - `fvm flutter test --no-pub --reporter failures-only <matching test files>`
@@ -23,6 +21,37 @@ change, run the smallest check that covers it:
   Don't pipe the output through `Select-Object -Last N`: it hides the
   failure details and holds back all output until the run ends.
 - Skip tests for UI-only tweaks that have no tests.
+
+Before a commit, run `fvm flutter analyze --no-pub` on the whole project and
+the tests for the features you touched. **The full test suite (about 5
+minutes) runs once per feature, when its branch is merged:** the session
+board's Close button, or `.\tool\close-branch.ps1 <branch> -Mode Merge`,
+runs it before merging. Work committed straight on `main` runs the full
+suite before its commit instead.
+
+**One heavy job at a time.** Run a full test suite, a build, or anything else
+that takes minutes through `.\tool\heavy.ps1`, for example
+`.\tool\heavy.ps1 fvm flutter test --no-pub --reporter compact`. It waits for
+a machine-wide lock, so two sessions never run one at the same time (the
+machine has 8 GB of RAM). Merges and tablet builds take the same lock.
+
+## Feature checklist
+
+Every feature, in this order:
+
+1. Work on your own branch (a worktree). Don't merge it into `main` yourself.
+2. Follow the conventions below: layouts, page turns, Tabler icons, files
+   under ~300 lines.
+3. New strings go in `app_en.arb` only, with their `@key` description. Don't
+   translate them: a batch pass does that later (see `lib/l10n/README.md`).
+4. Write tests for new logic, mirroring `lib/` under `test/`.
+5. Before each commit, run the full analyze and the touched features' tests
+   (above). Commit coherent pieces on your branch.
+6. Don't use the tablet unless the user asks (below).
+7. When you're done, say so with the branch and commit. The user merges it
+   from the session board, which runs the full test suite first.
+8. If your brief asks for status messages or a task-list file, keep them
+   current.
 
 ## Seeing changes on the test tablet
 
@@ -109,6 +138,8 @@ Rules:
   the `AppIcon` widget). Don't use Material `Icons`, `CupertinoIcons` or Font
   Awesome in app code.
 - Tests mirror `lib/` under `test/`.
+- Every user-visible string lives in `lib/l10n`. Features add English only;
+  translations happen in batches when the user asks.
 - Keep files under ~300 lines. When a file would grow past that, split it
   first: move widgets into their own files, and logic into `lib/core/` or
   the feature's own subfolders.

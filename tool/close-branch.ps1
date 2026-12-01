@@ -38,6 +38,7 @@ param(
 # become a terminating error. Failures are checked through $LASTEXITCODE.
 $ErrorActionPreference = 'Continue'
 $main = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'heavy-lock.ps1')
 $result = [ordered]@{ branch = $Branch; mode = $Mode; ok = $false; steps = @(); warnings = @(); error = $null }
 
 function Step([string]$Text) { $result.steps += $Text; if (-not $Json) { Write-Host $Text -ForegroundColor Cyan } }
@@ -143,6 +144,9 @@ function Save-Leftovers([string]$Dir, [string]$Message) {
 }
 
 function Invoke-Checks([string]$Dir) {
+  # The one full test run per feature (see CLAUDE.md), behind the machine-wide
+  # heavy-job lock so two merges never run test suites side by side.
+  $lock = Enter-HeavyLock "checks for $Branch"
   Step 'Running fvm flutter analyze...'
   Push-Location $Dir
   try {
@@ -152,7 +156,7 @@ function Invoke-Checks([string]$Dir) {
     $out = fvm flutter test --no-pub --reporter compact 2>&1
     if ($LASTEXITCODE -ne 0) { throw "Tests failed: $(($out | Select-Object -Last 5) -join ' ')" }
     Step 'Analyze and tests passed.'
-  } finally { Pop-Location }
+  } finally { Pop-Location; Exit-HeavyLock $lock }
 }
 
 try {
