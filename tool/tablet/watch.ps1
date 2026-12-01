@@ -73,8 +73,31 @@ function Set-WatchStatus($Ctx, $State, [string]$Message, [string]$Request) {
     message = $Message
     request = $Request        # id of the trigger request this state answers
     reloads = $script:tabletWatch.reloads
+    root    = $Ctx.Root
+    label   = $Ctx.Label
+    color   = $Ctx.Color
+    loaded  = $script:tabletWatch.loaded  # what the app last ran: branch, commit, dirty, loadedAt
     at      = (Get-Date).ToString('o')
   } | ConvertTo-Json | Set-Content $Ctx.Status -Encoding UTF8
+}
+
+function Send-BuildInfo($Ctx, [string]$Kind, [bool]$Fresh) {
+  # Tells the app which code it now runs (ext.encore.buildInfo, see
+  # lib/core/build_info/build_info.dart). Hot reloads keep the launch-time
+  # dart-defines, so without this its badge would show a stale commit.
+  $w = $script:tabletWatch
+  if (-not $w.appId) { return }
+  if ($Fresh) { $w.loaded = Get-BuildInfoValues $Ctx $Kind; $w.infoTries = 0 }
+  $w.infoTries++
+  $w.nextId++
+  $w.infoCalls[$w.nextId] = $true
+  $msg = @(@{
+      id     = $w.nextId
+      method = 'app.callServiceExtension'
+      params = @{ appId = $w.appId; methodName = 'ext.encore.buildInfo'; params = $w.loaded }
+    })
+  $w.proc.StandardInput.WriteLine((ConvertTo-Json -InputObject $msg -Depth 6 -Compress))
+  $w.proc.StandardInput.Flush()
 }
 
 function Send-Restart($Ctx, [bool]$Full, [string]$Request, [bool]$Retry = $false) {
@@ -103,6 +126,7 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
           # Only accept reload requests once the app is fully up.
           $w.appId = $m.params.appId
           Write-WatchLog $Ctx 'App running. Watching lib/ and assets/ for changes.' 'Green'
+          Send-BuildInfo $Ctx 'launch' $true
           Set-WatchStatus $Ctx 'ready' 'App started' $null
         }
         'app.log' { Write-WatchLog $Ctx "$($m.params.log)" }
@@ -110,6 +134,14 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
         'app.progress' { if ($m.params.message) { Write-WatchLog $Ctx $m.params.message } }
         'app.stop' { Write-WatchLog $Ctx 'App stopped.' 'Yellow'; $w.stopped = $true }
       }
+      continue
+    }
+    if ($null -ne $m.id -and $w.infoCalls.ContainsKey([int]$m.id)) {
+      # A restarted app may not have registered the extension yet: try again shortly.
+      $w.infoCalls.Remove([int]$m.id)
+      if (-not $m.error) { continue }
+      if ($w.infoTries -lt 10) { $w.infoRetryAt = (Get-Date).AddMilliseconds(500) }
+      else { Write-WatchLog $Ctx "Could not send build info to the app: $($m.error)" 'Yellow' }
       continue
     }
     if ($null -eq $m.id -or -not $w.pending.ContainsKey([int]$m.id)) { continue }
@@ -132,6 +164,7 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
       $w.reloads++
       $kind = if ($p.full) { 'Hot restart' } else { 'Hot reload' }
       Write-WatchLog $Ctx "$kind OK in ${ms}ms $detail" 'Green'
+      Send-BuildInfo $Ctx $(if ($p.full) { 'restart' } else { 'reload' }) $true
       Set-WatchStatus $Ctx 'ready' "$kind OK in ${ms}ms" $p.request
     } elseif (-not $p.full) {
       Write-WatchLog $Ctx "Hot reload rejected ($detail). Trying hot restart." 'Yellow'
@@ -152,7 +185,8 @@ function Invoke-WatchSession($Ctx) {
 
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = (Get-Command fvm).Source
-  $psi.Arguments = "flutter run --machine --debug -d $($Ctx.Device)"
+  $defines = (Get-DartDefineArgs $Ctx 'launch' | ForEach-Object { "`"$_`"" }) -join ' '
+  $psi.Arguments = "flutter run --machine --debug -d $($Ctx.Device) $defines"
   $psi.WorkingDirectory = $root
   $psi.UseShellExecute = $false
   $psi.RedirectStandardInput = $true
@@ -165,6 +199,7 @@ function Invoke-WatchSession($Ctx) {
     proc = $null; appId = $null; nextId = 0; pending = @{}; reloads = 0
     state = 'starting'; stopped = $false; lastRequest = $null; dirty = $false
     srcTimes = @{}; unapplied = New-Object 'System.Collections.Generic.HashSet[string]'
+    loaded = $null; infoCalls = @{}; infoTries = 0; infoRetryAt = $null
   }
   $w = $script:tabletWatch
   $w.srcTimes = Get-FileTimes $srcPaths
@@ -202,6 +237,10 @@ function Invoke-WatchSession($Ctx) {
         $result = 'relaunch'; break
       }
       if (Update-SourceTimes $srcPaths) { $w.dirty = $true }
+      if ($w.infoRetryAt -and (Get-Date) -ge $w.infoRetryAt) {
+        $w.infoRetryAt = $null
+        Send-BuildInfo $Ctx $w.loaded.kind $false
+      }
 
       $ready = $w.appId -and $w.pending.Count -eq 0
       if (-not $ready) { continue }

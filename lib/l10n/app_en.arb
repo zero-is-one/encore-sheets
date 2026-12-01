@@ -570,6 +570,30 @@
   "@settingsDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
+  "settingsGroupBuild": "THIS BUILD",
+  "@settingsGroupBuild": {
+    "description": "Group title (capitals) in Settings › More › Advanced options: details of the app build that is running."
+  },
+  "settingsBuildVersion": "Version",
+  "@settingsBuildVersion": {
+    "description": "Row in Advanced options › This build: the app version (e.g. 1.0.0)."
+  },
+  "settingsBuildCommit": "Commit",
+  "@settingsBuildCommit": {
+    "description": "Row in Advanced options › This build, developer builds only: the source code revision (a git commit id)."
+  },
+  "settingsBuildBranch": "Branch",
+  "@settingsBuildBranch": {
+    "description": "Row in Advanced options › This build, developer builds only: the source code branch (git)."
+  },
+  "settingsBuildDetails": "Build details",
+  "@settingsBuildDetails": {
+    "description": "Row in Advanced options › This build, with a Copy action: copies the build details as text."
+  },
+  "settingsBuildCopied": "Build details copied",
+  "@settingsBuildCopied": {
+    "description": "Short message after copying the build details."
+  },
   "settingsAiIntro": "Turn on the server and an assistant such as Claude Desktop on the same network can see your scores' and setlists' titles, composers and lengths, and propose setlists. It never sees your PDFs, markings or recordings, and never changes anything on its own: you approve each proposal here. Encore Sheets itself sends nothing to the cloud.",
   "@settingsAiIntro": {
     "description": "Explanation at the top of Settings › AI connections. 'Claude Desktop' and 'Encore Sheets' are product names."

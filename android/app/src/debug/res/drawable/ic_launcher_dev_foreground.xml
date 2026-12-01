@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds: the default icon's mark plus the slot colour band. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/ic_launcher_mark_amber" />
+    <item android:drawable="@drawable/ic_launcher_dev_band" />
+</layer-list>

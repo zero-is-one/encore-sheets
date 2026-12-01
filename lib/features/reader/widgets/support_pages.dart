@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/build_info/build_info.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart' show starterScoresCredit;
 import '../../../core/sample_data/sample_library.dart';
@@ -29,6 +30,7 @@ String deviceInformation(BuildContext context, String version) {
     'Library: ${lib.scores.length} scores, ${lib.setlists.length} setlists, '
         '${lib.trash.length} in Trash',
     'Storage: ${AppStorage.root?.path ?? 'in memory'}',
+    if (buildInfo.value.known) buildInfo.value.describe(),
   ].join('\n');
 }
 

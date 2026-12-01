@@ -9,6 +9,11 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // For debug builds' dev_slot_color (the launcher icon's slot band).
+    buildFeatures {
+        resValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -40,8 +45,15 @@ android {
                 ?.trim('_')
                 ?.takeIf { it.isNotEmpty() }
             applicationIdSuffix = if (slot != null) ".dev.$slot" else ".dev"
-            manifestPlaceholders["appLabel"] =
-                if (slot != null) "Encore ($slot)" else "Encore (dev)"
+            // Launcher name (branch first, since launchers cut long names)
+            // and the colour of the band on the icon (src/debug/res).
+            manifestPlaceholders["appLabel"] = System.getenv("ENCORE_DEV_LABEL")
+                ?.takeIf { it.isNotBlank() }
+                ?: if (slot != null) "Encore ($slot)" else "Encore (dev)"
+            val color = System.getenv("ENCORE_DEV_COLOR")
+                ?.takeIf { Regex("#[0-9A-Fa-f]{6}").matches(it) }
+                ?: "#9E9E9E"
+            resValue("color", "dev_slot_color", color)
         }
         release {
             // TODO: Add your own signing config for the release build.

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'core/build_info/build_badge.dart';
 import 'core/l10n/l10n.dart';
 import 'core/sample_data/sample_library.dart';
 import 'core/storage/app_storage.dart';
@@ -65,22 +66,25 @@ class _EncoreAppState extends State<EncoreApp> {
       home: _home,
       // Settings › Accessibility › Larger text scales the whole interface.
       // AiHost: the assistant server's lifecycle and proposal notes.
+      // BuildBadge: debug builds' slot and commit label.
       builder: (context, child) => AiHost(
-        child: ListenableBuilder(
-          listenable: GeneralSettings.shared,
-          builder: (context, _) {
-            final media = MediaQuery.of(context);
-            return GeneralSettings.shared.largeText
-                ? MediaQuery(
-                    data: media.copyWith(
-                      textScaler: TextScaler.linear(
-                        media.textScaler.scale(1) * 1.15,
+        child: BuildBadge(
+          child: ListenableBuilder(
+            listenable: GeneralSettings.shared,
+            builder: (context, _) {
+              final media = MediaQuery.of(context);
+              return GeneralSettings.shared.largeText
+                  ? MediaQuery(
+                      data: media.copyWith(
+                        textScaler: TextScaler.linear(
+                          media.textScaler.scale(1) * 1.15,
+                        ),
                       ),
-                    ),
-                    child: child!,
-                  )
-                : child!;
-          },
+                      child: child!,
+                    )
+                  : child!;
+            },
+          ),
         ),
       ),
     );

@@ -50,8 +50,18 @@ any UI change, show it on the tablet and read the screenshot to check it.**
 
 Rules:
 - Each checkout installs its own copy, keyed by a *slot* (default: the git
-  branch). The tablet shows it as "Encore (<slot>)", with package
-  `com.encoresheets.encore_sheets.dev.<slot>`. Pass `-Slot name` to override it.
+  branch), with package `com.encoresheets.encore_sheets.dev.<slot>`. Pass
+  `-Slot name` to override it. The launcher names it "<branch> · Encore"
+  (without a `claude/` prefix) and puts a band in the slot's colour on its
+  icon. In the app, a badge in the bottom-left corner shows the slot, the
+  commit it runs (`+changes`: with uncommitted edits) and when it was loaded.
+  The watcher updates it after every reload. Settings › More › Advanced
+  options › This build shows the same details.
+- `.\tool\tablet.ps1 -List` shows every dev copy on the tablet: its checkout,
+  branch, the commit it runs, its watcher, and which one is in front.
+  `-Prune` lists copies whose branch or worktree is gone. Run
+  `-Prune -Force` (which uninstalls them and deletes their data) only when
+  the user asks.
 - These scripts need the network, adb and files outside the repo (Gradle, FVM
   and Android SDK caches). Run them outside the command sandbox.
 - Stop your watcher with `.\tool\tablet.ps1 -Stop` when your session's work is

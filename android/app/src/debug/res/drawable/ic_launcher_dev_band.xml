@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: a band across the bottom of the icon in the slot's
+     colour (dev_slot_color, set by build.gradle.kts from tool/tablet.ps1),
+     so each checkout's copy is easy to tell apart on the launcher. It sits
+     below the mark (which ends at y 75) and inside the visible area (to 90). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="@color/dev_slot_color"
+        android:pathData="M0,79 H108 V108 H0 Z" />
+</vector>

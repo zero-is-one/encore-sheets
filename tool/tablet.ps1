@@ -5,7 +5,10 @@
 .DESCRIPTION
   Each checkout/worktree installs its own copy of the debug app, keyed by a
   "slot" (default: the current git branch), so several sessions can share one
-  tablet without overwriting each other. The tablet shows it as "Encore (<slot>)".
+  tablet without overwriting each other. The launcher names it after the branch
+  ("<branch> . Encore", without a "claude/" prefix) and puts a band in the
+  slot's colour on its icon. In the app, a small badge shows the slot, commit
+  and load time; tap it to shrink it to a dot.
 
   Fast path: start `-Watch` once (it keeps `flutter run` alive). From then on
   every save under lib/ hot-reloads in ~1-2s, and a plain `tablet.ps1` asks the
@@ -19,6 +22,9 @@
   .\tool\tablet.ps1 -Screenshot      # screenshot only
   .\tool\tablet.ps1 -Stop            # stop this slot's watcher
   .\tool\tablet.ps1 -Slot reader-ui  # override the slot name
+  .\tool\tablet.ps1 -List            # every dev copy on the tablet, and what it runs
+  .\tool\tablet.ps1 -Prune           # list dev copies whose branch or worktree is gone
+  .\tool\tablet.ps1 -Prune -Force    # ...and uninstall them (deletes their data)
 #>
 [CmdletBinding()]
 param(
@@ -28,6 +34,9 @@ param(
   [switch]$Full,
   [switch]$Screenshot,
   [switch]$Stop,
+  [switch]$List,
+  [switch]$Prune,
+  [switch]$Force,
   [int]$SettleSeconds = 4
 )
 
@@ -35,6 +44,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 . (Join-Path $PSScriptRoot 'tablet\common.ps1')
+. (Join-Path $PSScriptRoot 'tablet\checkout.ps1')
+. (Join-Path $PSScriptRoot 'tablet\slots.ps1')
 . (Join-Path $PSScriptRoot 'tablet\watch.ps1')
 
 $ctx = New-TabletContext $root $Slot $Device
@@ -49,6 +60,8 @@ if ($Stop) {
   if ($s) { $s.state = 'stopped'; $s | ConvertTo-Json | Set-Content $ctx.Status -Encoding UTF8 }
   return
 }
+if ($List) { Show-SlotList $ctx; return }
+if ($Prune) { Invoke-SlotPrune $ctx ([bool]$Force); return }
 if ($Watch) { Start-Watch $ctx; return }
 if ($Screenshot) { Save-Screenshot $ctx; return }
 

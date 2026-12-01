@@ -45,12 +45,19 @@ function Resolve-Device([string]$Device) {
 function New-TabletContext([string]$Root, [string]$Slot, [string]$Device) {
   Initialize-Tooling
   $slotId = Resolve-SlotId $Slot $Root
-  $env:ENCORE_DEV_SLOT = $slotId  # read by android/app/build.gradle.kts
+  $label = Get-SlotLabel $Slot $Root
+  $color = Get-SlotColor $slotId
+  # Read by android/app/build.gradle.kts: package suffix, launcher name, icon band.
+  $env:ENCORE_DEV_SLOT = $slotId
+  $env:ENCORE_DEV_LABEL = $label
+  $env:ENCORE_DEV_COLOR = $color
   $stateDir = Join-Path $Root 'build\tablet'
   New-Item -ItemType Directory -Force $stateDir | Out-Null
   return [pscustomobject]@{
     Root     = $Root
     SlotId   = $slotId
+    Label    = $label
+    Color    = $color
     Device   = Resolve-Device $Device
     Package  = "com.encoresheets.encore_sheets.dev.$slotId"
     Activity = 'com.encoresheets.encore_sheets.MainActivity'
@@ -94,7 +101,8 @@ function Invoke-FullInstall($Ctx, [int]$SettleSeconds) {
     'x86_64' { 'android-x64' }
     default { throw "Unsupported device ABI '$abi'." }
   }
-  fvm flutter build apk --debug --target-platform $platform
+  $defines = Get-DartDefineArgs $Ctx 'install'
+  fvm flutter build apk --debug --target-platform $platform @defines
   if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
   $apk = Join-Path $Ctx.Root 'build\app\outputs\flutter-apk\app-debug.apk'
   adb -s $Ctx.Device install -r -t $apk
