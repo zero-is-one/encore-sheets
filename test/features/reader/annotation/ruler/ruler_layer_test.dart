@@ -1,0 +1,81 @@
+import 'dart:math' as math;
+
+import 'package:encore_sheets/features/reader/annotation/ruler/ruler_guide.dart';
+import 'package:encore_sheets/features/reader/annotation/ruler/ruler_layer.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _middle = Offset(600, 450);
+
+Future<RulerGuide> _pump(WidgetTester tester, double degrees) async {
+  tester.view.physicalSize = const Size(1200, 900);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final ruler = RulerGuide()
+    ..placeAt(_middle)
+    ..turnTo(degrees * math.pi / 180);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(body: RulerLayer(ruler: ruler)),
+    ),
+  );
+  return ruler;
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  const angles = [0.0, 45, 90, 135, 177, 180, 225, 270, 315];
+  const moves = [
+    Offset(0, -60), // up
+    Offset(0, 60), // down
+    Offset(-60, 0), // left
+    Offset(60, 0), // right
+    Offset(40, -30), // up and right
+  ];
+
+  for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
+    for (final turn in angles) {
+      testWidgets('${kind.name}: turned $turn°, the ruler follows the drag', (
+        tester,
+      ) async {
+        final ruler = await _pump(tester, turn.toDouble());
+        final g = await tester.startGesture(_middle, kind: kind);
+        // Past the slop, so the drag has started.
+        await g.moveBy(const Offset(0, 30));
+        await tester.pump();
+        for (final move in moves) {
+          final before = ruler.centre!;
+          await g.moveBy(move);
+          await tester.pump();
+          final moved = ruler.centre! - before;
+          expect(moved.dx, closeTo(move.dx, 1e-6), reason: '$move');
+          expect(moved.dy, closeTo(move.dy, 1e-6), reason: '$move');
+        }
+        await g.up();
+      });
+    }
+  }
+
+  for (final turn in [0.0, 45, 87, 90, 93, 135, 177, 225, 315]) {
+    testWidgets('turned $turn°, the angle label is upright on screen', (
+      tester,
+    ) async {
+      final ruler = await _pump(tester, turn.toDouble());
+      final label = tester.renderObject<RenderBox>(
+        find.text('${ruler.degrees}°'),
+      );
+      final toScreen = label.getTransformTo(null);
+      final o = MatrixUtils.transformPoint(toScreen, Offset.zero);
+      final x = MatrixUtils.transformPoint(toScreen, const Offset(1, 0)) - o;
+      final y = MatrixUtils.transformPoint(toScreen, const Offset(0, 1)) - o;
+      // Left to right and top to bottom, as on screen.
+      expect(x.dx, closeTo(1, 1e-6));
+      expect(x.dy, closeTo(0, 1e-6));
+      expect(y.dx, closeTo(0, 1e-6));
+      expect(y.dy, closeTo(1, 1e-6));
+    });
+  }
+}
