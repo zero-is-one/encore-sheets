@@ -39,6 +39,21 @@ class _PianoKeyboardState extends State<PianoKeyboard> {
 
   int? _keyAt(Offset p) => _layout?.keyAt(p);
 
+  (int, int)? _inView;
+
+  /// Gets the sound of the keys in view ready, before they're pressed.
+  void _prepare(PianoLayout layout, double width) {
+    final from = layout.first.floor().clamp(0, PianoKeys.whiteCount - 1);
+    final to = (layout.first + width / layout.keyWidth).ceil().clamp(
+      from,
+      PianoKeys.whiteCount - 1,
+    );
+    final range = (PianoKeys.whiteMidi(from), PianoKeys.whiteMidi(to));
+    if (range == _inView) return;
+    _inView = range;
+    widget.piano.prepare(range.$1, range.$2);
+  }
+
   void _scrolled(PointerSignalEvent e) {
     if (e is! PointerScrollEvent) return;
     final p = widget.piano;
@@ -64,6 +79,7 @@ class _PianoKeyboardState extends State<PianoKeyboard> {
             blackDepth: keys * 0.62,
             first: PianoLayout.clampFirst(p.first, box.maxWidth / p.keyWidth),
           );
+          _prepare(layout, box.maxWidth);
           return Listener(
             behavior: HitTestBehavior.opaque,
             onPointerDown: (e) =>

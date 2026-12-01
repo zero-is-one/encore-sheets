@@ -52,7 +52,7 @@ void main() {
     expect(tester.getSize(find.byType(PianoKeyboard)).height, 200);
     for (final icon in [
       TablerIcons.menu_2,
-      TablerIcons.infinity,
+      TablerIcons.ripple,
       TablerIcons.settings,
       TablerIcons.x,
     ]) {
@@ -96,9 +96,56 @@ void main() {
     expect(piano.held, isEmpty);
   });
 
+  testWidgets('two fingers slide at once, each playing its own keys', (
+    tester,
+  ) async {
+    final piano = await pump(tester);
+    final a = await tester.startGesture(at(tester, 10, 150)); // C4
+    final b = await tester.startGesture(at(tester, 210, 150)); // G4
+    await a.moveTo(at(tester, 60, 150)); // D4
+    await b.moveTo(at(tester, 260, 150)); // A4
+    expect(piano.held, {62, 69});
+    await b.moveTo(at(tester, 310, 150)); // B4
+    expect(piano.held, {62, 71});
+    await a.up();
+    await b.up();
+    expect(piano.held, isEmpty);
+    expect(voices.log.where((l) => l.startsWith('play')), [
+      'play 60 @440',
+      'play 67 @440',
+      'play 62 @440',
+      'play 69 @440',
+      'play 71 @440',
+    ]);
+  });
+
+  testWidgets('a slide back onto a key plays it again', (tester) async {
+    await pump(tester);
+    final g = await tester.startGesture(at(tester, 10, 150));
+    await g.moveTo(at(tester, 60, 150));
+    await g.moveTo(at(tester, 20, 150));
+    await g.up();
+    expect(voices.log.where((l) => l.startsWith('play')), [
+      'play 60 @440',
+      'play 62 @440',
+      'play 60 @440',
+    ]);
+  });
+
+  testWidgets('the keys in view get their sound ready first', (tester) async {
+    final piano = await pump(tester);
+    // 1000px of 50px keys from C4: C4 to B6, plus an octave either side.
+    final first = voices.prepared.single;
+    expect(first.take(36).toSet(), {for (var m = 60; m <= 95; m++) m});
+    expect(first, containsAll([48, 107]));
+    piano.setFirst(30);
+    await tester.pump();
+    expect(voices.prepared, hasLength(2));
+  });
+
   testWidgets('the pedal button holds the pedal', (tester) async {
     final piano = await pump(tester);
-    await tester.tap(find.byIcon(TablerIcons.infinity));
+    await tester.tap(find.byIcon(TablerIcons.ripple));
     expect(piano.pedal, isTrue);
     await tester.tapAt(at(tester, 10, 150));
     expect(voices.log, ['play 60 @440']);

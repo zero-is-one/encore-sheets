@@ -63,6 +63,8 @@ dependencies:
   flutter_dynamic_icon_plus: ^1.6.0
   app_links: ^7.2.2
   path_drawing: ^1.0.1
+  dart_melty_soundfont: ^2.0.0
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -88,6 +90,9 @@ flutter:
     - assets/test_scores/
     - assets/scores/
     - assets/fonts/bravura/OFL.txt
+    # The piano tool's SoundFont: FreePats Upright Piano KW (small,
+    # 2019-07-03), CC0. See assets/sounds/piano-README.txt.
+    - assets/sounds/piano.sf2
 
   # Bravura (SIL OFL 1.1, Steinberg): the SMuFL music font stamps draw with.
   # Regenerate the glyph table with tool/smufl/gen_glyphs.dart.
