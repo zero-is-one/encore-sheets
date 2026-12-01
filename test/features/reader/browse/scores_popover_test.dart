@@ -28,8 +28,10 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// Picks sort [label] from the sort menu, whose tooltip names the current
+/// sort (Title A–Z, the default).
 Future<void> _sortBy(WidgetTester tester, String label) async {
-  await tester.tap(find.byTooltip('Recently opened'));
+  await tester.tap(find.byTooltip('Title A–Z'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -58,8 +60,21 @@ void main() {
   // Each library remembers its list's sort: start each test afresh.
   setUp(() => Library.shared = Library.sample());
 
-  testWidgets('no rail or headers in recent order', (tester) async {
+  testWidgets('scores sort by title by default; Recently opened is gone', (
+    tester,
+  ) async {
     await _pump(tester);
+    expect(find.byType(ScoreIndexRail), findsOneWidget);
+    expect(find.byType(ScoreSectionHeader), findsWidgets);
+    await tester.tap(find.byTooltip('Title A–Z'));
+    await tester.pumpAndSettle();
+    expect(find.text('Composer'), findsWidgets);
+    expect(find.text('Recently opened'), findsNothing);
+  });
+
+  testWidgets('no rail or headers in page-count order', (tester) async {
+    await _pump(tester);
+    await _sortBy(tester, 'Page count');
     expect(find.byType(ScoreIndexRail), findsNothing);
     expect(find.byType(ScoreSectionHeader), findsNothing);
   });
@@ -68,7 +83,6 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    await _sortBy(tester, 'Title A–Z');
     expect(find.byType(ScoreIndexRail), findsOneWidget);
 
     await _tapRail(tester, 'G');
@@ -120,19 +134,19 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    // The first row is the open score, a favorite.
+    // The first row by title, Arabesque No. 1, isn't a favorite.
     Future<void> openMenu() async {
       await tester.tap(find.byTooltip('More').first);
       await tester.pumpAndSettle();
     }
 
     await openMenu();
-    await tester.tap(find.text('Remove from favorites'));
+    await tester.tap(find.text('Add to favorites'));
     await tester.pumpAndSettle();
-    expect(find.text('Remove from favorites'), findsNothing);
+    expect(find.text('Add to favorites'), findsNothing);
 
     await openMenu();
-    expect(find.text('Add to favorites'), findsOneWidget);
+    expect(find.text('Remove from favorites'), findsOneWidget);
     await tester.tap(find.text('Add to setlist'));
     await tester.pumpAndSettle();
     expect(find.text('ADD TO SETLIST'), findsOneWidget);

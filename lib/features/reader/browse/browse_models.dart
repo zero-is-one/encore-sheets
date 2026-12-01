@@ -4,13 +4,11 @@ import 'filters/score_filters.dart';
 
 /// Sort order of the Scores popover.
 enum ScoreSort {
-  recent,
   title,
   composer,
   pages;
 
   String label(AppLocalizations l10n) => switch (this) {
-    recent => l10n.browseSortRecent,
     title => l10n.browseSortTitle,
     composer => l10n.browseSortComposer,
     pages => l10n.browseSortPages,
@@ -26,7 +24,7 @@ enum ListLayout { list, compact }
 /// as it was left.
 class ScoreBrowse {
   ScoreFilters filters = ScoreFilters.none;
-  ScoreSort sort = ScoreSort.recent;
+  ScoreSort sort = ScoreSort.title;
   ListLayout layout = ListLayout.list;
 
   /// By library uid, for each [Library] (a new or restored one starts

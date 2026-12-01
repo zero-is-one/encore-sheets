@@ -27,7 +27,7 @@ class BrowseHeader extends StatefulWidget {
     this.filtersOpen = false,
     this.activeFilters = const [],
     this.onClearFilters,
-    this.sort = ScoreSort.recent,
+    this.sort = ScoreSort.title,
     this.onSort,
     this.above,
     super.key,

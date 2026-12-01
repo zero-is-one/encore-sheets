@@ -2908,7 +2908,7 @@
   },
   "pianoLabels": "Labels",
   "@pianoLabels": {
-    "description": "Piano tool settings: switch that shows note names (C4, D4\u2026) under the keys."
+    "description": "Piano tool settings: switch that shows note names (C4, D42026) under the keys."
   },
   "pianoZoom": "Zoom",
   "@pianoZoom": {
@@ -5107,10 +5107,6 @@
   "browseSelectAll": "Select all",
   "@browseSelectAll": {
     "description": "Text button in the Scores popover heading, in select mode: selects every listed score. Keep short."
-  },
-  "browseSortRecent": "Recently opened",
-  "@browseSortRecent": {
-    "description": "Sort option of the Scores popover: most recently opened scores first. Shown in a chip-sized dropdown."
   },
   "browseSortTitle": "Title A–Z",
   "@browseSortTitle": {
