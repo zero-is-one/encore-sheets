@@ -26,10 +26,19 @@ change, run the smallest check that covers it:
 
 ## Seeing changes on the test tablet
 
-One Android tablet is attached over USB and shared by every session. **After
-any UI change, show it on the tablet and read the screenshot to check it.**
+One Android tablet is attached over USB and shared by every session.
 
-1. **Once per session**, start the watcher as a background command (it runs
+**Only use the tablet when the user asks** ("show it on the tablet", "push it
+to the tablet"). By default don't start a watcher, build, install or push:
+check work with `fvm flutter analyze` and the tests. Every tablet build costs
+minutes and memory, and several sessions building at once crashed the
+machine. When the user asks, push the change and leave checking it to them;
+don't read screenshots unless they ask for that too. Stop the watcher when
+they're done looking.
+
+When the user has asked:
+
+1. Start the watcher as a background command (it runs
    until stopped):
    `.\tool\tablet.ps1 -Watch`
    It keeps `flutter run` alive for this checkout. Every save under `lib/` or
