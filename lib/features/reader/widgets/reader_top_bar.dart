@@ -112,10 +112,11 @@ class ReaderTopBar extends StatelessWidget {
             toolbarPillWidth(context, l10n.toolbarScores) +
             8 +
             toolbarPillWidth(context, l10n.toolbarSetlists) +
-            8 +
-            ToolbarDivider.width +
             8;
-        final labels = box.maxWidth >= places + 40 + 8;
+        final labels =
+            box.maxWidth >= places + ToolbarDivider.width + 8 + 40 + 8;
+        // A named "+ Import" sets itself apart; only the bare icon needs
+        // the divider.
         final importLabel =
             box.maxWidth >=
             places + toolbarPillWidth(context, l10n.browseImport) + 8;
@@ -137,7 +138,7 @@ class ReaderTopBar extends StatelessWidget {
               active: openPop == ReaderPop.setlists,
               onTap: () => onPop(ReaderPop.setlists),
             ),
-            const ToolbarDivider(),
+            if (!importLabel) const ToolbarDivider(),
             ToolbarButton(
               // Alone, a plus could mean a new setlist; with its name it
               // reads as "add music".
@@ -184,7 +185,7 @@ class ReaderTopBar extends StatelessWidget {
               onTap: onAnnotate,
             ),
             ToolbarButton(
-              icon: TablerIcons.bookmark,
+              icon: TablerIcons.bookmark_filled,
               tooltip: l10n.toolbarBookmarks,
               active: openPop == ReaderPop.bookmarks,
               onTap: () => onPop(ReaderPop.bookmarks),
@@ -197,7 +198,7 @@ class ReaderTopBar extends StatelessWidget {
               onTap: () => onPop(ReaderPop.practice),
             ),
             ToolbarButton(
-              icon: TablerIcons.adjustments_horizontal,
+              icon: TablerIcons.tool,
               tooltip: l10n.commonMore,
               size: 17,
               active: openPop == ReaderPop.tools,

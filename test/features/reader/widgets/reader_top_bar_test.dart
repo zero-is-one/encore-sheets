@@ -158,7 +158,9 @@ void main() {
     expect(icon.color, EncoreColors.amber);
   });
 
-  testWidgets('one divider splits places from Import', (tester) async {
+  testWidgets('a divider splits places from an icon-only Import', (
+    tester,
+  ) async {
     await _pump(tester, 640);
     Rect at(String tooltip) => tester.getRect(find.byTooltip(tooltip));
     final dividers = tester
@@ -180,5 +182,7 @@ void main() {
     expect(opened, [ReaderPop.import]);
     expect(find.byIcon(TablerIcons.plus), findsOneWidget);
     expect(find.byIcon(TablerIcons.file_import), findsNothing);
+    // The named "+ Import" needs no divider.
+    expect(find.byType(ToolbarDivider), findsNothing);
   });
 }
