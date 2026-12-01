@@ -55,12 +55,48 @@ class RulerGuide extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Turn shown on the ruler, in whole degrees (0–179).
-  int get degrees => (angle * 180 / math.pi).round() % 180;
+  /// Tilt shown on the ruler, in whole degrees from level: −89 to 90,
+  /// positive when it rises to the right (counter-clockwise on screen),
+  /// 90 when upright. Nearly level reads as a small number either way.
+  int get degrees {
+    // [angle] turns clockwise on screen (y points down), so negate it.
+    var d = (-angle * 180 / math.pi).round() % 180;
+    if (d > 90) d -= 180;
+    return d;
+  }
+
+  /// The turn the angle label takes inside the turned band so that it
+  /// reads upright on screen at any angle: it undoes the band's.
+  static double labelTurn(double angle) => -angle;
 
   void placeAt(Offset middle) {
     centre = middle;
     notifyListeners();
+  }
+}
+
+/// Follows one drag of the ruler in screen coordinates, so the ruler moves
+/// with the fingers whatever its angle. (The band's gesture detector sits
+/// inside its rotation, so its own deltas are in the turned frame.)
+class RulerDrag {
+  Offset? _last;
+  int _count = 0;
+
+  /// How far the ruler moves now that the fingers' middle is at [focal]
+  /// (global), with [count] fingers down. A finger landing or lifting
+  /// moves the middle without the hand moving, so that step is skipped.
+  Offset step(Offset focal, int count) {
+    final last = _last;
+    final same = count == _count;
+    _last = focal;
+    _count = count;
+    return last == null || !same ? Offset.zero : focal - last;
+  }
+
+  /// A new drag starts from [focal] with [count] fingers.
+  void start(Offset focal, int count) {
+    _last = focal;
+    _count = count;
   }
 }
 

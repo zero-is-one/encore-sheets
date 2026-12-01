@@ -43,11 +43,12 @@ void main() {
   test('settles on level, 45° and upright when turned close to them', () {
     final r = level()..turnTo(math.pi / 4 + 0.02);
     expect(r.angle, math.pi / 4);
-    expect(r.degrees, 45);
+    // Turned clockwise on screen: it falls to the right.
+    expect(r.degrees, -45);
     r.turnTo(math.pi - 0.01);
     expect(r.angle, 0);
     r.turnTo(0.3);
-    expect(r.degrees, 17);
+    expect(r.degrees, -17);
   });
 
   test('moves by drags', () {
