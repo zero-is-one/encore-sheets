@@ -9,9 +9,27 @@
 # State is published to build/tablet/<slot>.status.json; output goes to
 # build/tablet/<slot>.log.
 
+function Get-WatchedFiles([string[]]$Paths) {
+  # Never `Get-ChildItem <file> -Recurse`: Windows PowerShell 5.1 then treats the
+  # name as a filter and searches the whole folder tree under it (build/ and
+  # .dart_tool/ included), which took ~5s here and stalled the watch loop.
+  foreach ($p in $Paths) {
+    if (Test-Path -LiteralPath $p -PathType Leaf) {
+      Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
+    } elseif (Test-Path -LiteralPath $p -PathType Container) {
+      Get-ChildItem -LiteralPath $p -Recurse -File -ErrorAction SilentlyContinue
+    }
+  }
+}
+
 function Get-FileTimes([string[]]$Paths) {
+  # Skips lib/l10n/app_localizations*.dart: Flutter regenerates those 26 files
+  # from the .arb files during builds and hot reloads, so counting them as saves
+  # made every launch and reload trigger a second, slow 26-library reload.
+  # Edits to the .arb files still trigger a reload, which regenerates them.
   $map = @{}
-  Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue |
+  Get-WatchedFiles $Paths |
+    Where-Object { -not ($_.Name -like 'app_localizations*.dart' -and $_.Directory.Name -eq 'l10n') } |
     ForEach-Object { $map[$_.FullName] = $_.LastWriteTimeUtc.Ticks }
   return $map
 }
@@ -45,7 +63,7 @@ function Set-FilesTouched {
 # writing into android/app/build); callers skip that poll.
 function Get-FilesStamp([string[]]$Paths) {
   try {
-    $files = @(Get-ChildItem -Path $Paths -Recurse -File -ErrorAction SilentlyContinue)
+    $files = @(Get-WatchedFiles $Paths)
   } catch [System.UnauthorizedAccessException] {
     return $null
   }
@@ -65,6 +83,11 @@ function Write-WatchLog($Ctx, [string]$Text, [string]$Color = 'Gray', [switch]$Q
 function Set-WatchStatus($Ctx, $State, [string]$Message, [string]$Request) {
   if (-not $script:tabletWatch) { $script:tabletWatch = @{ reloads = 0 } }
   $script:tabletWatch.state = $State
+  if ($Request -and $Request -ne 'save' -and $State -in 'ready', 'error') {
+    # Kept until the next answer, so a save-triggered reload that starts right
+    # away can't hide this result from the tablet.ps1 waiting for it.
+    $script:tabletWatch.answer = @{ request = $Request; state = $State; message = $Message }
+  }
   [pscustomobject]@{
     slot    = $Ctx.SlotId
     package = $Ctx.Package
@@ -72,6 +95,7 @@ function Set-WatchStatus($Ctx, $State, [string]$Message, [string]$Request) {
     state   = $State          # starting | ready | reloading | error | stopped
     message = $Message
     request = $Request        # id of the trigger request this state answers
+    answer  = $script:tabletWatch.answer  # last finished trigger request: request, state, message
     reloads = $script:tabletWatch.reloads
     root    = $Ctx.Root
     label   = $Ctx.Label

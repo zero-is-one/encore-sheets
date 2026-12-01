@@ -120,6 +120,7 @@ function Request-Reload($Ctx, [bool]$Full, [int]$TimeoutSeconds = 300) {
   while ((Get-Date) -lt $deadline) {
     Start-Sleep -Milliseconds 250
     $s = Read-WatchStatus $Ctx
+    if ($s -and $s.answer -and $s.answer.request -eq $req) { return $s.answer }
     if ($s -and $s.request -eq $req -and $s.state -in 'ready', 'error') { return $s }
     if (-not (Test-WatcherAlive $Ctx)) { throw 'Watcher stopped while reloading. See the log.' }
   }
