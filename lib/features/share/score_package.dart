@@ -110,7 +110,6 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
       era: meta.era,
       tags: meta.tags,
       labels: meta.labels,
-      cover: meta.cover,
       rating: meta.rating,
       difficulty: meta.difficulty,
       keySignature: meta.keySignature,

@@ -1,9 +1,6 @@
 import '../library/library.dart';
 import 'relative_time.dart';
 
-/// Printed-edition cover styles for score thumbnails.
-enum CoverStyle { henle, peters, schirmer, burgundy, navy, paper }
-
 /// One score in the library: its metadata and where its PDF lives.
 class Score {
   factory Score.fromJson(Map<String, Object?> j) => Score(
@@ -15,7 +12,6 @@ class Score {
     pages: j['pages'] as int? ?? 1,
     tags: [...?(j['tags'] as List?)?.cast<String>()],
     labels: [...?(j['labels'] as List?)?.cast<String>()],
-    cover: CoverStyle.values.asNameMap()[j['cover']] ?? CoverStyle.paper,
     openedAt: DateTime.tryParse(j['openedAt'] as String? ?? ''),
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
     favorite: j['favorite'] as bool? ?? false,
@@ -38,7 +34,6 @@ class Score {
     this.pages = 1,
     this.tags = const [],
     this.labels = const [],
-    this.cover = CoverStyle.paper,
     this.openedAt,
     this.addedAt,
     this.favorite = false,
@@ -64,7 +59,6 @@ class Score {
   final int pages;
   final List<String> tags;
   final List<String> labels;
-  final CoverStyle cover;
 
   /// When the score was last opened in the reader (null: never).
   final DateTime? openedAt;
@@ -117,7 +111,6 @@ class Score {
     int? pages,
     List<String>? tags,
     List<String>? labels,
-    CoverStyle? cover,
     DateTime? openedAt,
     bool? favorite,
     bool? annotated,
@@ -139,7 +132,6 @@ class Score {
     pages: pages ?? this.pages,
     tags: tags ?? this.tags,
     labels: labels ?? this.labels,
-    cover: cover ?? this.cover,
     openedAt: openedAt ?? this.openedAt,
     addedAt: addedAt ?? this.addedAt,
     favorite: favorite ?? this.favorite,
@@ -162,7 +154,6 @@ class Score {
     'pages': pages,
     'tags': tags,
     'labels': labels,
-    'cover': cover.name,
     'openedAt': openedAt?.toIso8601String(),
     'addedAt': addedAt?.toIso8601String(),
     'favorite': favorite,

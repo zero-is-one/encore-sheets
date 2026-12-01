@@ -45,7 +45,6 @@ Future<Score> extractPages(
       composer: score.composer,
       era: score.era,
       tags: score.tags,
-      cover: score.cover,
     ),
   );
   return made;

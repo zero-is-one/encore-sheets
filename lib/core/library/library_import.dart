@@ -33,7 +33,6 @@ extension LibraryImport on Library {
       title: title ?? named.title,
       composer: named.composer,
       pages: pages,
-      cover: CoverStyle.values[id % CoverStyle.values.length],
       addedAt: DateTime.now(),
       file: AppStorage.persistent ? file : null,
     );
