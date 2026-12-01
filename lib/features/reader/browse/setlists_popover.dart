@@ -82,17 +82,12 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
 
   void _setFilters(SetlistFilters f) => setState(() => _filters = f);
 
-  void _open(Setlist l) {
-    final scores = l.scores;
-    if (scores.isEmpty) return;
-    // Already reading this setlist: stay on the current score.
-    if (widget.setlist?.id == l.id) {
-      widget.onDismiss();
-      return;
-    }
-    final at = l.active ? (l.position - 1).clamp(0, scores.length - 1) : 0;
-    replaceReader(context, scores[at], setlist: l);
-  }
+  void _open(Setlist l) => openSetlist(
+    context,
+    l,
+    current: widget.setlist,
+    onSame: widget.onDismiss,
+  );
 
   @override
   Widget build(BuildContext context) {

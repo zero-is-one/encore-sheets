@@ -13,8 +13,8 @@ import 'practice_button.dart';
 import 'reader_title_block.dart';
 import 'toolbar_button.dart';
 
-/// Reader toolbar: scores and setlists (each with search and create) and
-/// import at the left, the centered title (with the setlist eyebrow and ‹ ›
+/// Reader toolbar: scores and setlists (each with search and create), a
+/// search of the whole library, and import at the left, the centered title (with the setlist eyebrow and ‹ ›
 /// in a setlist), and annotate, bookmarks, practice (see [PracticeButton])
 /// and tools at the right. Where a side has room, its main buttons are named
 /// on pills; on narrow bars every button is an icon with a tooltip. The
@@ -108,11 +108,14 @@ class ReaderTopBar extends StatelessWidget {
     final l10n = context.l10n;
     return LayoutBuilder(
       builder: (context, box) {
-        // 8px gaps, 8px of slack for glyph advances wider than nominal.
+        // 8px gaps, 8px of slack for glyph advances wider than nominal. The
+        // search button is always an icon (40px).
         final places =
             toolbarPillWidth(context, l10n.toolbarScores) +
             8 +
             toolbarPillWidth(context, l10n.toolbarSetlists) +
+            8 +
+            40 +
             8;
         final labels =
             box.maxWidth >= places + ToolbarDivider.width + 8 + 40 + 8;
@@ -122,7 +125,8 @@ class ReaderTopBar extends StatelessWidget {
             box.maxWidth >=
             places + toolbarPillWidth(context, l10n.browseImport) + 8;
         return Row(
-          spacing: labels ? 8 : 4,
+          // Four 40px icons and a divider must fit the narrowest bar.
+          spacing: labels ? 8 : 2,
           children: [
             ToolbarButton(
               icon: TablerFilledIcons.fileMusic,
@@ -138,6 +142,13 @@ class ReaderTopBar extends StatelessWidget {
               label: labels ? l10n.toolbarSetlists : null,
               active: openPop == ReaderPop.setlists,
               onTap: () => onPop(ReaderPop.setlists),
+            ),
+            // Tabler has no filled search glyph: it stays outlined.
+            ToolbarButton(
+              icon: TablerIcons.search,
+              tooltip: l10n.commonSearch,
+              active: openPop == ReaderPop.search,
+              onTap: () => onPop(ReaderPop.search),
             ),
             if (!importLabel) const ToolbarDivider(),
             ToolbarButton(

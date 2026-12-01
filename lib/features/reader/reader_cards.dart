@@ -50,10 +50,15 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     ReaderOnboarding.gestureGuideSeen = true;
   }
 
+  /// Height of the on-screen keyboard: the reader isn't resized for it
+  /// (it goes over the music), so cards stop above it themselves.
+  double get _keyboard => MediaQuery.viewInsetsOf(context).bottom;
+
   /// Stack children for the open card, if any.
   List<Widget> _cards(int pageCount) => [
     if (_appSettings)
       Positioned.fill(
+        bottom: _keyboard,
         child: AppSettingsCard(
           onClose: () => setState(() => _appSettings = false),
           onShowGuide: () => setState(() {
@@ -64,6 +69,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ),
     if (_details)
       Positioned.fill(
+        bottom: _keyboard,
         child: ScoreDetailsCard(
           score: _score,
           page: _page,
@@ -73,6 +79,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ),
     if (_support)
       Positioned.fill(
+        bottom: _keyboard,
         child: SupportCard(
           onClose: () => setState(() => _support = false),
           onShowGuide: () => setState(() {
@@ -81,9 +88,11 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
           }),
         ),
       ),
-    if (_toolCard case final card?) Positioned.fill(child: _toolCardFor(card)),
+    if (_toolCard case final card?)
+      Positioned.fill(bottom: _keyboard, child: _toolCardFor(card)),
     if (_grid case final pages?)
       Positioned.fill(
+        bottom: _keyboard,
         child: PageGridCard(
           pages: pages,
           title: widget.setlist?.name ?? _score.title,
@@ -93,6 +102,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ),
     if (_guide)
       Positioned.fill(
+        bottom: _keyboard,
         child: GestureGuide(
           prefs: _prefs,
           onClose: () => setState(_closeGuide),

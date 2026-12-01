@@ -47,3 +47,25 @@ void replaceReader(
 /// 0-based position of [score] in [setlist] (-1 if it isn't in it).
 int setlistIndex(Setlist setlist, Score score) =>
     setlist.scoreIds.indexOf(score.id);
+
+/// Reads from [setlist], starting at its current score (the first one,
+/// unless it is the setlist being played). Already reading it ([current]):
+/// stays on the current score and runs [onSame]. Does nothing for an empty
+/// setlist.
+void openSetlist(
+  BuildContext context,
+  Setlist setlist, {
+  required Setlist? current,
+  required VoidCallback onSame,
+}) {
+  final scores = setlist.scores;
+  if (scores.isEmpty) return;
+  if (current?.id == setlist.id) {
+    onSame();
+    return;
+  }
+  final at = setlist.active
+      ? (setlist.position - 1).clamp(0, scores.length - 1)
+      : 0;
+  replaceReader(context, scores[at], setlist: setlist);
+}
