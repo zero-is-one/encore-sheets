@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/tabler_filled_icons.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import 'practice_button.dart';
@@ -124,7 +125,7 @@ class ReaderTopBar extends StatelessWidget {
           spacing: labels ? 8 : 4,
           children: [
             ToolbarButton(
-              icon: TablerIcons.music,
+              icon: TablerIcons.book_filled,
               size: 15,
               tooltip: l10n.toolbarScores,
               label: labels ? l10n.toolbarScores : null,
@@ -132,7 +133,7 @@ class ReaderTopBar extends StatelessWidget {
               onTap: () => onPop(ReaderPop.scores),
             ),
             ToolbarButton(
-              icon: TablerIcons.playlist,
+              icon: TablerFilledIcons.playlist,
               tooltip: l10n.toolbarSetlists,
               label: labels ? l10n.toolbarSetlists : null,
               active: openPop == ReaderPop.setlists,
@@ -140,9 +141,11 @@ class ReaderTopBar extends StatelessWidget {
             ),
             if (!importLabel) const ToolbarDivider(),
             ToolbarButton(
-              // Alone, a plus could mean a new setlist; with its name it
-              // reads as "add music".
-              icon: importLabel ? TablerIcons.plus : TablerIcons.file_import,
+              // Named, a bare plus. Alone, a filled square plus, which
+              // the divider and tooltip set apart from the lists.
+              icon: importLabel
+                  ? TablerIcons.plus
+                  : TablerIcons.square_rounded_plus_filled,
               tooltip: l10n.browseImport,
               label: importLabel ? l10n.browseImport : null,
               kind: ToolbarKind.action,
@@ -185,7 +188,7 @@ class ReaderTopBar extends StatelessWidget {
               onTap: onAnnotate,
             ),
             ToolbarButton(
-              icon: TablerIcons.bookmark_filled,
+              icon: TablerIcons.bookmark,
               tooltip: l10n.toolbarBookmarks,
               active: openPop == ReaderPop.bookmarks,
               onTap: () => onPop(ReaderPop.bookmarks),

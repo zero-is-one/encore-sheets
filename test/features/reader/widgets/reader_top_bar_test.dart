@@ -181,7 +181,7 @@ void main() {
     await tester.tap(find.text('Import'));
     expect(opened, [ReaderPop.import]);
     expect(find.byIcon(TablerIcons.plus), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_import), findsNothing);
+    expect(find.byIcon(TablerIcons.square_rounded_plus_filled), findsNothing);
     // The named "+ Import" needs no divider.
     expect(find.byType(ToolbarDivider), findsNothing);
   });
