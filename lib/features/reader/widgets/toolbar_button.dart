@@ -6,15 +6,18 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// What a toolbar button does, which sets how its pill looks at rest.
 enum ToolbarKind {
-  /// Opens a list (Scores, Setlists, Practice): a soft fill.
+  /// Opens a list (Scores, Setlists): a soft fill.
   place,
 
-  /// Switches the reader into a mode (Annotate): an outline, no fill.
-  mode,
-
-  /// Does something once (Import): bare, no fill or outline.
+  /// Import, Annotate, Practice: bare, no fill or outline.
   action,
 }
+
+/// How much bigger than its nominal size a toolbar icon is drawn.
+const toolbarIconScale = 1.1;
+
+/// The box a pill's icon sits in.
+const _pillIconBox = 16 * toolbarIconScale;
 
 /// Text style of a labeled toolbar button.
 TextStyle get toolbarLabelStyle => EncoreText.sans(
@@ -36,16 +39,12 @@ Color toolbarFill({required bool active, bool lit = false, bool pill = false}) {
   return pill ? EncoreColors.white(0.08) : Colors.transparent;
 }
 
-/// The amber outline that marks a button whose popover is open. An
-/// [outlined] button (a [ToolbarKind.mode]) keeps a faint outline at rest.
-Border toolbarBorder({required bool active, bool outlined = false}) =>
-    Border.all(
-      color: active
-          ? EncoreColors.amber.withValues(alpha: 0.45)
-          : outlined
-          ? EncoreColors.white(0.28)
-          : Colors.transparent,
-    );
+/// The amber outline that marks a button whose popover is open.
+Border toolbarBorder({required bool active}) => Border.all(
+  color: active
+      ? EncoreColors.amber.withValues(alpha: 0.45)
+      : Colors.transparent,
+);
 
 /// A thin upright line between groups of toolbar buttons.
 class ToolbarDivider extends StatelessWidget {
@@ -69,7 +68,7 @@ double toolbarPillWidth(BuildContext context, String label) {
   )..layout();
   final width = painter.width;
   painter.dispose();
-  return 12 + 16 + 7 + width + 12 + 2;
+  return 12 + _pillIconBox + 7 + width + 12 + 2;
 }
 
 /// A toolbar button: a 40×40 icon, or an icon and a [label] on a soft pill.
@@ -100,7 +99,7 @@ class ToolbarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = active ? EncoreColors.amber : EncoreColors.white(0.85);
-    final glyph = AppIcon(icon, size: size, color: fg);
+    final glyph = AppIcon(icon, size: size * toolbarIconScale, color: fg);
     final text = label;
     if (text == null) {
       return Tooltip(
@@ -111,10 +110,7 @@ class ToolbarButton extends StatelessWidget {
             onTap: onTap,
             radius: 8,
             color: toolbarFill(active: active),
-            border: toolbarBorder(
-              active: active,
-              outlined: kind == ToolbarKind.mode,
-            ),
+            border: toolbarBorder(active: active),
             child: Center(child: glyph),
           ),
         ),
@@ -173,17 +169,17 @@ class ToolbarPill extends StatelessWidget {
           lit: lit,
           pill: kind == ToolbarKind.place,
         ),
-        border: toolbarBorder(
-          active: active,
-          outlined: kind == ToolbarKind.mode,
-        ),
+        border: toolbarBorder(active: active),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 7,
             children: [
-              SizedBox.square(dimension: 16, child: Center(child: leading)),
+              SizedBox.square(
+                dimension: _pillIconBox,
+                child: Center(child: leading),
+              ),
               label,
             ],
           ),

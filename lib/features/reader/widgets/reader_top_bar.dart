@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/widgets/tabler_filled_icons.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import 'practice_button.dart';
@@ -112,10 +113,11 @@ class ReaderTopBar extends StatelessWidget {
             toolbarPillWidth(context, l10n.toolbarScores) +
             8 +
             toolbarPillWidth(context, l10n.toolbarSetlists) +
-            8 +
-            ToolbarDivider.width +
             8;
-        final labels = box.maxWidth >= places + 40 + 8;
+        final labels =
+            box.maxWidth >= places + ToolbarDivider.width + 8 + 40 + 8;
+        // A named "+ Import" sets itself apart; only the bare icon needs
+        // the divider.
         final importLabel =
             box.maxWidth >=
             places + toolbarPillWidth(context, l10n.browseImport) + 8;
@@ -123,7 +125,7 @@ class ReaderTopBar extends StatelessWidget {
           spacing: labels ? 8 : 4,
           children: [
             ToolbarButton(
-              icon: TablerIcons.music,
+              icon: TablerFilledIcons.fileMusic,
               size: 15,
               tooltip: l10n.toolbarScores,
               label: labels ? l10n.toolbarScores : null,
@@ -131,17 +133,19 @@ class ReaderTopBar extends StatelessWidget {
               onTap: () => onPop(ReaderPop.scores),
             ),
             ToolbarButton(
-              icon: TablerIcons.playlist,
+              icon: TablerFilledIcons.playlist,
               tooltip: l10n.toolbarSetlists,
               label: labels ? l10n.toolbarSetlists : null,
               active: openPop == ReaderPop.setlists,
               onTap: () => onPop(ReaderPop.setlists),
             ),
-            const ToolbarDivider(),
+            if (!importLabel) const ToolbarDivider(),
             ToolbarButton(
-              // Alone, a plus could mean a new setlist; with its name it
-              // reads as "add music".
-              icon: importLabel ? TablerIcons.plus : TablerIcons.file_import,
+              // Named, a bare plus. Alone, a filled square plus, which
+              // the divider and tooltip set apart from the lists.
+              icon: importLabel
+                  ? TablerIcons.plus
+                  : TablerIcons.square_rounded_plus_filled,
               tooltip: l10n.browseImport,
               label: importLabel ? l10n.browseImport : null,
               kind: ToolbarKind.action,
@@ -154,10 +158,9 @@ class ReaderTopBar extends StatelessWidget {
     );
   }
 
-  /// Reading (Annotate, Bookmarks), then a divider, then practice and the
-  /// tools menu. Annotate and Practice get names when there's room; Bookmarks
-  /// and the tools menu stay icons. Annotate is outlined: it switches the
-  /// reader into a mode rather than opening a list.
+  /// Annotate, Bookmarks, Practice and the tools menu. Annotate and Practice
+  /// get names when there's room, bare with no fill or outline; Bookmarks and
+  /// the tools menu stay icons.
   Widget _tools(BuildContext context) {
     final l10n = context.l10n;
     return LayoutBuilder(
@@ -167,8 +170,6 @@ class ReaderTopBar extends StatelessWidget {
             8 +
             40 +
             8 +
-            ToolbarDivider.width +
-            8 +
             toolbarPillWidth(context, l10n.toolsGroupPractice) +
             8 +
             40 +
@@ -176,14 +177,14 @@ class ReaderTopBar extends StatelessWidget {
         final labels = box.maxWidth >= need;
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          // Four 40px icons and a divider must fit the narrowest bar.
+          // Four 40px icons must fit the narrowest bar.
           spacing: labels ? 8 : 2,
           children: [
             ToolbarButton(
               icon: TablerIcons.brush,
               tooltip: l10n.toolsAnnotate,
               label: labels ? l10n.toolsAnnotate : null,
-              kind: ToolbarKind.mode,
+              kind: ToolbarKind.action,
               onTap: onAnnotate,
             ),
             ToolbarButton(
@@ -192,7 +193,6 @@ class ReaderTopBar extends StatelessWidget {
               active: openPop == ReaderPop.bookmarks,
               onTap: () => onPop(ReaderPop.bookmarks),
             ),
-            const ToolbarDivider(),
             PracticeButton(
               metronome: metronome,
               tools: tools,
@@ -201,7 +201,7 @@ class ReaderTopBar extends StatelessWidget {
               onTap: () => onPop(ReaderPop.practice),
             ),
             ToolbarButton(
-              icon: TablerIcons.adjustments_horizontal,
+              icon: TablerIcons.tool,
               tooltip: l10n.commonMore,
               size: 17,
               active: openPop == ReaderPop.tools,
