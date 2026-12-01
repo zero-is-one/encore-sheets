@@ -143,6 +143,7 @@ void main() {
 
     // The new tag is searchable on both scores, and only them.
     await _tap(tester, find.text('Cancel'));
+    await _tap(tester, find.byTooltip('Search'));
     await tester.enterText(find.byType(TextField), 'encore');
     await tester.pumpAndSettle();
     expect(_row(_first), findsOneWidget);
