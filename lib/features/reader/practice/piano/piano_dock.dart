@@ -95,7 +95,7 @@ class PianoDock extends StatelessWidget {
               ),
             ),
             PianoToolbarIcon(
-              icon: TablerIcons.infinity,
+              icon: TablerIcons.ripple,
               tooltip: l10n.pianoSustain,
               active: piano.pedal,
               onTap: piano.togglePedal,

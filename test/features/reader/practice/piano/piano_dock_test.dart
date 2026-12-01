@@ -52,7 +52,7 @@ void main() {
     expect(tester.getSize(find.byType(PianoKeyboard)).height, 200);
     for (final icon in [
       TablerIcons.menu_2,
-      TablerIcons.infinity,
+      TablerIcons.ripple,
       TablerIcons.settings,
       TablerIcons.x,
     ]) {
@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('the pedal button holds the pedal', (tester) async {
     final piano = await pump(tester);
-    await tester.tap(find.byIcon(TablerIcons.infinity));
+    await tester.tap(find.byIcon(TablerIcons.ripple));
     expect(piano.pedal, isTrue);
     await tester.tapAt(at(tester, 10, 150));
     expect(voices.log, ['play 60 @440']);
