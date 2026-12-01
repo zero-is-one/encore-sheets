@@ -91,6 +91,10 @@ mixin _SetlistPages on State<ReaderScreen> {
     return SeekPages(
       count: pieces.pageCount,
       page: start + page,
+      sections: [
+        for (final (i, s) in pieces.scores.indexed)
+          (start: pieces.startOf(i), title: s.title),
+      ],
       pageAt: (i) {
         final at = pieces.locate(i);
         return (document: pieces.documentAt(at.piece)!, page: at.page);

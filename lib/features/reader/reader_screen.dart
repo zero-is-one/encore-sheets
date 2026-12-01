@@ -46,6 +46,7 @@ import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_view/score_view.dart';
+import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
 import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';

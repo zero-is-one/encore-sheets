@@ -16,6 +16,15 @@ extension _Chrome on _ReaderScreenState {
         !editing &&
         !listOpen &&
         (_controls || _prefs.alwaysShowSeek);
+    final setlistSeek = _setlistSeek(_page);
+    final seek =
+        setlistSeek ??
+        SeekPages.score(
+          document: document,
+          page: _page,
+          onSeek: _goTo,
+          bookmarkAt: _marks.bookmarkAt,
+        );
     return [
       SlideInControls(
         visible: _controls && !_annotating && !editing && !_opts.performing,
@@ -42,27 +51,15 @@ extension _Chrome on _ReaderScreenState {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: switch (_setlistSeek(_page)) {
-                  // Through the whole setlist. Spreads start afresh in
-                  // each piece, so it seeks single pages.
-                  final setlist? => SeekBar(
-                    pages: setlist,
-                    twoUp: false,
-                    paper: _opts.paper,
-                    onScrubbing: (on) => _scrubbing = on,
-                  ),
-                  null => SeekBar(
-                    pages: SeekPages.score(
-                      document: document,
-                      page: _page,
-                      onSeek: _goTo,
-                      bookmarkAt: _marks.bookmarkAt,
-                    ),
-                    twoUp: _twoUp,
-                    paper: _opts.paper,
-                    onScrubbing: (on) => _scrubbing = on,
-                  ),
-                },
+                child: SeekBar(
+                  pages: seek,
+                  // Through a whole setlist, spreads start afresh in each
+                  // piece, so it seeks single pages.
+                  twoUp: _twoUp && setlistSeek == null,
+                  paper: _opts.paper,
+                  onScrubbing: (on) => _scrubbing = on,
+                  onGrid: () => _update(() => _grid = seek),
+                ),
               ),
               const SizedBox(width: 8),
               AutoscrollButton(

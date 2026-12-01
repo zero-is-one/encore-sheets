@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+/// A run of pages headed by a title: one setlist piece in the page grid.
+typedef SeekSection = ({int start, String title});
+
 /// What the seek bar seeks through: one score's pages, or every page of a
 /// setlist as one run. Indexes are 0-based along that run.
 class SeekPages {
@@ -10,6 +13,7 @@ class SeekPages {
     required this.pageAt,
     required this.onSeek,
     this.labelAt,
+    this.sections = const [],
   });
 
   /// One score's pages, with each page's bookmark name from [bookmarkAt].
@@ -39,4 +43,8 @@ class SeekPages {
 
   /// Released on index [i].
   final ValueChanged<int> onSeek;
+
+  /// Where each setlist piece starts, in order (empty for one score). The
+  /// page grid heads each with its title.
+  final List<SeekSection> sections;
 }

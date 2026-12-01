@@ -2,17 +2,20 @@ import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 import '../seek/seek_pages.dart';
 import '../seek/seek_scrub.dart';
 import '../seek/seek_track.dart';
 import 'seek_preview.dart';
 
-/// Bottom seek bar: the page count (long scores only), then the track.
+/// Bottom seek bar: the page grid button with the page count (long scores
+/// only), then the track.
 ///
 /// Short scores show a numbered pill per page and no count. Long scores
 /// show "47 / 212" and a plain line, and holding the finger still while
@@ -27,8 +30,12 @@ class SeekBar extends StatefulWidget {
     required this.twoUp,
     required this.paper,
     this.onScrubbing,
+    this.onGrid,
     super.key,
   });
+
+  /// The grid button (or the page count beside it) was tapped.
+  final VoidCallback? onGrid;
 
   final SeekPages pages;
   final bool twoUp;
@@ -169,6 +176,50 @@ class _SeekBarState extends State<SeekBar> {
     );
   }
 
+  /// The grid icon and, for long scores, the page count: one button that
+  /// opens the page grid ([SeekBar.onGrid]). Short scores number every
+  /// page in the pills, so the count would say it twice. Long scores need
+  /// it: neither the line nor the magnifier shows where you are in the
+  /// whole book.
+  Widget _gridButton(String label) => Tap(
+    onTap: widget.onGrid,
+    radius: 18,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIcon(
+            TablerIcons.layout_grid,
+            size: 13,
+            color: EncoreColors.white(0.75),
+          ),
+          if (!_scrub.short) ...[
+            const SizedBox(width: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44),
+              child: Text.rich(
+                TextSpan(
+                  text: label,
+                  style: EncoreText.sans(size: 12, weight: FontWeight.w600),
+                  children: [
+                    TextSpan(
+                      text: ' / $_count',
+                      style: EncoreText.sans(
+                        size: 12,
+                        color: EncoreColors.white(0.45),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
   Widget _bar(String label) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
@@ -176,7 +227,7 @@ class _SeekBarState extends State<SeekBar> {
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.only(left: 6, right: 20),
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(24),
@@ -184,30 +235,8 @@ class _SeekBarState extends State<SeekBar> {
           ),
           child: Row(
             children: [
-              // Short scores number every page in the pills, so the count
-              // would say it twice. Long scores need it: neither the line
-              // nor the magnifier shows where you are in the whole book.
-              if (!_scrub.short) ...[
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 52),
-                  child: Text.rich(
-                    TextSpan(
-                      text: label,
-                      style: EncoreText.sans(size: 12, weight: FontWeight.w600),
-                      children: [
-                        TextSpan(
-                          text: ' / $_count',
-                          style: EncoreText.sans(
-                            size: 12,
-                            color: EncoreColors.white(0.45),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-              ],
+              _gridButton(label),
+              const SizedBox(width: 10),
               Expanded(
                 // Raw pointer events: the hold-to-magnify timer needs the
                 // finger's position from the first touch, before any drag
