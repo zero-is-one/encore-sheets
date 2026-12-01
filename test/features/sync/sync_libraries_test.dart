@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/features/sync/library_merge.dart';
 import 'package:encore_sheets/features/sync/sync_library.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +15,10 @@ void main() {
     final plan = mergeLibraries(_manifest(there), _manifest(here));
     expect(plan.applyLibraries.map((i) => i.uid), [band.uid]);
     applyPlan(plan, there, pdfFile: (_, _) => null, marks: (_, _) {});
-    expect(there.libraries.single.name, 'Band');
+    expect(there.libraries.map((l) => l.uid), [
+      MusicLibrary.starterUid,
+      band.uid,
+    ]);
     // Synced, not switched to: the other device keeps showing what it was.
     expect(there.current, '');
   });
@@ -23,13 +27,13 @@ void main() {
     final here = Library.sample();
     final band = here.addLibrary('Band');
     final there = Library.sample()
-      ..putSyncedLibrary(here.libraries.single)
+      ..putSyncedLibrary(here.libraryByUid(band.uid)!)
       ..switchLibrary(band.uid);
     here.deleteLibrary(band.uid);
     final plan = mergeLibraries(_manifest(there), _manifest(here));
     expect(plan.deleteLibraries.map((i) => i.uid), [band.uid]);
     applyPlan(plan, there, pdfFile: (_, _) => null, marks: (_, _) {});
-    expect(there.libraries, isEmpty);
+    expect(there.libraries.map((l) => l.uid), [MusicLibrary.starterUid]);
     expect(there.current, '');
   });
 
@@ -40,7 +44,7 @@ void main() {
       'setlists': <String, Object?>{},
     });
     final plan = mergeLibraries(_manifest(here), old);
-    expect(plan.merged.libraries.length, 1);
+    expect(plan.merged.libraries.length, 2);
     expect(plan.deleteLibraries, isEmpty);
   });
 }

@@ -25,28 +25,80 @@ Future<void> _pump(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _openMenu(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Choose library'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => Library.shared = Library.sample());
 
-  testWidgets('the Scores list shows only the chosen library', (tester) async {
+  testWidgets('one library: a label with its menu, no All or Delete', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.text('My library'), findsOneWidget);
+    expect(find.text('All Libraries'), findsNothing);
+
+    await _openMenu(tester);
+    expect(find.text('My library'), findsNWidgets(2));
+    expect(find.text('All Libraries'), findsNothing);
+    expect(find.text('${Library.shared.scores.length}'), findsOneWidget);
+    expect(find.text('New library…'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Library options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename library…'), findsOneWidget);
+    expect(find.text('Delete library…'), findsNothing);
+  });
+
+  testWidgets('more libraries: a row of names that switches', (tester) async {
     final lib = Library.shared;
     final band = lib.addLibrary('Big Band');
-    lib
-      ..setScoresInLibrary([lib.scores.last.id], band.uid, on: true)
-      ..switchLibrary('');
+    lib.setScoresInLibrary([lib.scores.last.id], band.uid, on: true);
     await _pump(tester);
-    expect(find.text('All Libraries'), findsOneWidget);
-    final all = tester.widgetList(find.byType(ScoreListRow)).length;
-    expect(all, greaterThan(1));
-
-    await tester.tap(find.byTooltip('Choose library'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Big Band').last);
-    await tester.pumpAndSettle();
-    expect(lib.current, band.uid);
-    expect(find.text('Big Band'), findsOneWidget);
+    for (final name in ['All Libraries', 'My library', 'Big Band']) {
+      expect(find.text(name), findsOneWidget);
+    }
     expect(find.byType(ScoreListRow), findsOneWidget);
-    expect(find.text(lib.scores.last.title), findsWidgets);
+
+    await tester.tap(find.text('All Libraries'));
+    await tester.pumpAndSettle();
+    expect(lib.current, '');
+    expect(find.byType(ScoreListRow), findsWidgets);
+
+    await tester.tap(find.text('My library'));
+    await tester.pumpAndSettle();
+    expect(lib.current, MusicLibrary.starterUid);
+  });
+
+  testWidgets('names that do not fit fall back to the label', (tester) async {
+    final lib = Library.shared;
+    for (var i = 0; i < 8; i++) {
+      lib.addLibrary('A rather long ensemble name $i');
+    }
+    await _pump(tester);
+    expect(find.text('A rather long ensemble name 7'), findsOneWidget);
+    expect(find.text('My library'), findsNothing);
+    await _openMenu(tester);
+    expect(find.text('My library'), findsOneWidget);
+  });
+
+  testWidgets('a library is deleted from its ⋯ menu', (tester) async {
+    final lib = Library.shared;
+    final band = lib.addLibrary('Big Band');
+    await _pump(tester);
+    await _openMenu(tester);
+    await tester.tap(find.byTooltip('Library options').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete library…'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete “Big Band”?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(lib.libraryByUid(band.uid), isNull);
+    expect(lib.hasOneLibrary, isTrue);
+    expect(find.text('My library'), findsOneWidget);
   });
 }

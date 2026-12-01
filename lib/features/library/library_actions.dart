@@ -2,9 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
+import '../../core/models/music_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../reader/annotation/ink/ink_text_dialog.dart';
+
+/// [l]'s name as shown: "My library" (in the app's language) for the
+/// starter library until it's renamed.
+String libraryName(AppLocalizations l10n, MusicLibrary l) =>
+    l.name.isEmpty ? l10n.libraryMyLibrary : l.name;
 
 /// Asks for a name and makes a library, which then shows.
 Future<void> newLibrary(BuildContext context) async {
@@ -19,14 +25,15 @@ Future<void> newLibrary(BuildContext context) async {
   Library.shared.addLibrary(name);
 }
 
-/// Asks for a new name for the library being shown.
-Future<void> renameCurrentLibrary(BuildContext context) async {
-  final library = Library.shared.currentLibrary;
-  if (library == null) return;
+/// Asks for a new name for [library].
+Future<void> askRenameLibrary(
+  BuildContext context,
+  MusicLibrary library,
+) async {
   final l10n = context.l10n;
   final name = await askInkText(
     context,
-    initial: library.name,
+    initial: libraryName(l10n, library),
     title: l10n.libraryRenameTitle,
     action: l10n.commonSave,
     hint: l10n.libraryNameHint,
@@ -35,11 +42,11 @@ Future<void> renameCurrentLibrary(BuildContext context) async {
   Library.shared.renameLibrary(library.uid, name);
 }
 
-/// Deletes the library being shown, once confirmed. Its scores and
-/// setlists stay.
-Future<void> deleteCurrentLibrary(BuildContext context) async {
-  final library = Library.shared.currentLibrary;
-  if (library == null) return;
+/// Deletes [library], once confirmed. Its scores and setlists stay.
+Future<void> askDeleteLibrary(
+  BuildContext context,
+  MusicLibrary library,
+) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (context) {
@@ -47,7 +54,7 @@ Future<void> deleteCurrentLibrary(BuildContext context) async {
       return AlertDialog(
         backgroundColor: EncoreColors.ink,
         title: Text(
-          l10n.libraryDeleteTitle(library.name),
+          l10n.libraryDeleteTitle(libraryName(l10n, library)),
           style: EncoreText.serif(size: 22),
         ),
         content: Text(

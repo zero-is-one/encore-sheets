@@ -111,7 +111,8 @@ void main() {
       );
     });
     final first = await a.sync(folder);
-    expect(first.sent, 3);
+    // Two scores, the setlist and My library.
+    expect(first.sent, 4);
     expect(folder.pdfs, hasLength(2));
 
     final got = await b.sync(folder);
@@ -126,7 +127,7 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
     expect(again.summary(en), 'Already up to date');
     expect(got.summary(en), 'Synced · 3 items updated here');
-    expect(first.summary(en), 'Synced · 3 sent');
+    expect(first.summary(en), 'Synced · 4 sent');
     expect(folder.pdfWrites, 2);
   });
 

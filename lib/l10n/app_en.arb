@@ -6060,7 +6060,7 @@
   },
   "libraryRename": "Rename library…",
   "@libraryRename": {
-    "description": "Item in the library menu that renames the library being shown."
+    "description": "Item in a library's ⋯ menu (in the library menu) that renames that library."
   },
   "libraryRenameTitle": "Rename library",
   "@libraryRenameTitle": {
@@ -6068,7 +6068,7 @@
   },
   "libraryDelete": "Delete library…",
   "@libraryDelete": {
-    "description": "Item in the library menu that deletes the library being shown (it asks first)."
+    "description": "Item in a library's ⋯ menu (in the library menu) that deletes that library (it asks first)."
   },
   "libraryDeleteTitle": "Delete “{name}”?",
   "@libraryDeleteTitle": {
@@ -6082,5 +6082,22 @@
   "libraryDeleteBody": "Its scores and setlists stay in All Libraries.",
   "@libraryDeleteBody": {
     "description": "Text of the dialog confirming a library's deletion: deleting a library keeps its scores and setlists."
+  },
+  "libraryMyLibrary": "My library",
+  "@libraryMyLibrary": {
+    "description": "Name of the library every user starts with, until they rename it. Shown above the Scores and Setlists lists and in the library menu."
+  },
+  "libraryOptionsTooltip": "Library options",
+  "@libraryOptionsTooltip": {
+    "description": "Tooltip of the ⋯ button on a library in the library menu; it opens Rename and Delete for that library."
+  },
+  "libraryCount": "{count}",
+  "@libraryCount": {
+    "description": "Number of scores in a library, shown at the right of its row in the library menu.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -9,123 +9,177 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../library_actions.dart';
+import 'library_menu.dart';
 
-/// The library being shown ("All Libraries" or one library's name) above
-/// the Scores and Setlists lists. Tapping it picks another library, makes
-/// a new one, or renames or deletes the one shown.
+/// The library being shown, above the Scores and Setlists lists.
+///
+/// With one library (at first "My library") it's a small amber label that
+/// opens the library menu. Once there are more, the row lists All and
+/// every library, the one shown in amber, and a tap switches; its ⋯ opens
+/// the menu (new, rename, delete). When that row doesn't fit, it's the
+/// label again ("All Libraries" in grey).
 class LibraryPicker extends StatelessWidget {
   const LibraryPicker({super.key});
 
-  static const _new = '+new';
-  static const _rename = '+rename';
-  static const _delete = '+delete';
+  static const _gap = 14.0;
+
+  /// Books icon and the ⋯ button, with their gaps.
+  static const _chrome = 13 + _gap + 30.0;
+
+  static TextStyle _style(Color color) =>
+      EncoreText.label(size: 11, color: color);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Library.shared,
-    builder: (context, _) => _menu(context),
+    builder: (context, _) => LayoutBuilder(
+      builder: (context, box) {
+        final l10n = context.l10n;
+        final library = Library.shared;
+        if (library.hasOneLibrary) {
+          return _Label(
+            name: libraryName(l10n, library.libraries.single),
+            amber: true,
+          );
+        }
+        final current = library.currentLibrary;
+        final names = [
+          ('', l10n.libraryAll),
+          for (final l in library.libraries) (l.uid, libraryName(l10n, l)),
+        ];
+        final width =
+            _chrome + names.fold(0.0, (w, n) => w + _width(n.$2) + _gap);
+        if (width > box.maxWidth) {
+          return _Label(
+            name: current == null
+                ? l10n.libraryAll
+                : libraryName(l10n, current),
+            amber: current != null,
+          );
+        }
+        return _Row(names: names, current: library.current);
+      },
+    ),
   );
 
-  Widget _menu(BuildContext context) {
-    final l10n = context.l10n;
-    final library = Library.shared;
-    final current = library.currentLibrary;
-    PopupMenuItem<String> item(
-      String value,
-      String label, {
-      IconData? icon,
-      bool checked = false,
-      Color? color,
-    }) => PopupMenuItem(
-      value: value,
-      height: 40,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 22,
-            child: checked
-                ? const AppIcon(
-                    TablerIcons.check,
-                    size: 14,
-                    color: EncoreColors.amber,
-                  )
-                : icon == null
-                ? null
-                : AppIcon(icon, size: 14, color: color ?? Colors.white),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, color: color),
-            ),
-          ),
-        ],
-      ),
-    );
-    return PopupMenuButton<String>(
-      tooltip: l10n.libraryPickerTooltip,
-      color: EncoreColors.ink,
-      position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
-      ),
-      onSelected: (v) => switch (v) {
-        _new => unawaited(newLibrary(context)),
-        _rename => unawaited(renameCurrentLibrary(context)),
-        _delete => unawaited(deleteCurrentLibrary(context)),
-        _ => library.switchLibrary(v),
-      },
-      itemBuilder: (_) => [
-        item('', l10n.libraryAll, checked: current == null),
-        for (final l in library.libraries)
-          item(l.uid, l.name, checked: l.uid == current?.uid),
-        const PopupMenuDivider(),
-        item(_new, l10n.libraryNew, icon: TablerIcons.plus),
-        if (current != null) ...[
-          item(_rename, l10n.libraryRename, icon: TablerIcons.pencil),
-          item(
-            _delete,
-            l10n.libraryDelete,
-            icon: TablerIcons.trash,
-            color: EncoreColors.rose,
-          ),
-        ],
-      ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              TablerIcons.books,
-              size: 13,
-              color: current == null
-                  ? EncoreColors.white(0.55)
-                  : EncoreColors.amber,
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                current?.name ?? l10n.libraryAll,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.label(
-                  size: 11,
-                  color: current == null
-                      ? EncoreColors.white(0.55)
-                      : EncoreColors.amber,
-                ),
+  static double _width(String text) {
+    final p = TextPainter(
+      text: TextSpan(text: text, style: _style(Colors.white)),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    final w = p.width;
+    p.dispose();
+    return w;
+  }
+}
+
+/// The library's name with a chevron; opens the library menu.
+class _Label extends StatelessWidget {
+  const _Label({required this.name, required this.amber});
+
+  final String name;
+  final bool amber;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = amber ? EncoreColors.amber : EncoreColors.white(0.55);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Tooltip(
+        message: context.l10n.libraryPickerTooltip,
+        child: Builder(
+          builder: (anchor) => Tap(
+            radius: 8,
+            onTap: () => unawaited(showLibraryMenu(anchor)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppIcon(TablerIcons.books, size: 13, color: color),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      name,
+                      overflow: TextOverflow.ellipsis,
+                      style: LibraryPicker._style(color),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  AppIcon(
+                    TablerIcons.chevron_down,
+                    size: 11,
+                    color: EncoreColors.white(0.45),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 4),
-            AppIcon(
-              TablerIcons.chevron_down,
-              size: 11,
-              color: EncoreColors.white(0.45),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// All and every library in a row, [current] in amber and underlined.
+class _Row extends StatelessWidget {
+  const _Row({required this.names, required this.current});
+
+  /// (uid, name) pairs, '' for All Libraries.
+  final List<(String, String)> names;
+  final String current;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      AppIcon(TablerIcons.books, size: 13, color: EncoreColors.white(0.45)),
+      for (final (uid, name) in names) ...[
+        const SizedBox(width: LibraryPicker._gap),
+        _name(uid, name),
+      ],
+      const SizedBox(width: 4),
+      Tooltip(
+        message: context.l10n.libraryPickerTooltip,
+        child: Builder(
+          builder: (anchor) => Tap(
+            radius: 8,
+            onTap: () => unawaited(showLibraryMenu(anchor)),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: AppIcon(
+                TablerIcons.dots,
+                size: 13,
+                color: EncoreColors.white(0.55),
+              ),
             ),
-          ],
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _name(String uid, String name) {
+    final on = uid == current;
+    return Tap(
+      radius: 6,
+      onTap: () => Library.shared.switchLibrary(uid),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              width: 1.5,
+              color: on ? EncoreColors.amber : Colors.transparent,
+            ),
+          ),
+        ),
+        child: Text(
+          name,
+          maxLines: 1,
+          style: LibraryPicker._style(
+            on ? EncoreColors.amber : EncoreColors.white(0.5),
+          ),
         ),
       ),
     );

@@ -25,7 +25,7 @@ extension LibrarySetlists on Library {
     final library = l.library.isNotEmpty
         ? l.library
         : fresh
-        ? _current
+        ? _home
         : setlistById(l.id)?.library ?? '';
     final saved = l.copyWith(
       id: id,

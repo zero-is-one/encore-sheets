@@ -5,32 +5,46 @@ part of 'library.dart';
 /// the menus, search and recents to it, and new imports and setlists go
 /// into it. All Libraries ('') shows everything. Deleting a library keeps
 /// its scores and setlists.
+///
+/// There is always at least one library. While there is only one ("My
+/// library" to start with) it holds everything: the menus show every score
+/// and setlist, and new ones go into it. Making a second library first puts
+/// every score and setlist that's in none into that one, so it keeps them.
 extension LibraryLibraries on Library {
   /// Every library, in the order they were made.
   List<MusicLibrary> get libraries => List.unmodifiable(_libraries);
 
-  /// Uid of the library the menus show ('' for All Libraries).
-  String get current => _current;
+  /// There is only one library, which shows everything.
+  bool get hasOneLibrary => _libraries.length < 2;
 
-  /// The library the menus show (null for All Libraries).
-  MusicLibrary? get currentLibrary => libraryByUid(_current);
+  /// Uid of the library the menus show ('' for All Libraries, and while
+  /// [hasOneLibrary]).
+  String get current => hasOneLibrary ? '' : _current;
+
+  /// The library the menus show (null for All Libraries, and while
+  /// [hasOneLibrary]).
+  MusicLibrary? get currentLibrary => libraryByUid(current);
+
+  /// Where new scores and setlists go: the current library, or the only
+  /// one.
+  String get _home => hasOneLibrary ? _libraries.first.uid : _current;
 
   MusicLibrary? libraryByUid(String uid) =>
       _libraries.where((l) => l.uid == uid).firstOrNull;
 
   /// [s] shows in the current library.
-  bool inCurrent(Score s) => _current.isEmpty || s.libraries.contains(_current);
+  bool inCurrent(Score s) => current.isEmpty || s.libraries.contains(current);
 
   /// The current library's scores, most recently opened (in it) first.
   List<Score> get visibleScores {
-    if (_current.isEmpty) return scores;
+    final here = current;
+    if (here.isEmpty) return scores;
     final mine = [
       for (final s in _scores)
-        if (s.libraries.contains(_current)) s,
+        if (s.libraries.contains(here)) s,
     ];
     final order = {
-      for (final (i, id) in (_recents[_current] ?? const <int>[]).indexed)
-        id: i,
+      for (final (i, id) in (_recents[here] ?? const <int>[]).indexed) id: i,
     };
     // Opened here first, by when; the rest keep the library-wide order.
     final opened = [
@@ -47,24 +61,25 @@ extension LibraryLibraries on Library {
   /// The current library's setlists (All Libraries: every one).
   List<Setlist> get visibleSetlists => [
     for (final l in _setlists)
-      if (_current.isEmpty || l.library == _current) l,
+      if (current.isEmpty || l.library == current) l,
   ];
 
-  /// Shows library [uid] ('' for All Libraries) from now on.
+  /// Shows library [uid] ('' for All Libraries) from now on. Does nothing
+  /// while [hasOneLibrary].
   void switchLibrary(String uid) {
     final next = libraryByUid(uid) == null ? '' : uid;
-    if (next == _current) return;
+    if (hasOneLibrary || next == _current) return;
     _current = next;
     _changed();
   }
 
-  /// Makes a library called [name] and switches to it. Returns it.
+  /// Makes a library called [name] and switches to it. Returns it. When
+  /// it's the second, the first gets every score and setlist that's in no
+  /// library, so it keeps what it showed.
   MusicLibrary addLibrary(String name) {
-    final l = MusicLibrary(
-      uid: newUid(),
-      name: name.trim(),
-      updatedAt: DateTime.now(),
-    );
+    final now = DateTime.now();
+    if (hasOneLibrary) _adoptLoose(_libraries.first.uid, now);
+    final l = MusicLibrary(uid: newUid(), name: name.trim(), updatedAt: now);
     _libraries = [..._libraries, l];
     _current = l.uid;
     _changed();
@@ -81,10 +96,23 @@ extension LibraryLibraries on Library {
     _changed();
   }
 
+  /// Puts every score and setlist that's in no library into [uid].
+  void _adoptLoose(String uid, DateTime now) {
+    _scores = [
+      for (final s in _scores)
+        s.libraries.isEmpty ? s.copyWith(libraries: [uid], updatedAt: now) : s,
+    ];
+    _setlists = [
+      for (final l in _setlists)
+        l.library.isEmpty ? l.copyWith(library: uid, updatedAt: now) : l,
+    ];
+  }
+
   /// Deletes library [uid]. Its scores and setlists stay (in All
-  /// Libraries and their other libraries).
+  /// Libraries and their other libraries). The last library can't be
+  /// deleted.
   void deleteLibrary(String uid) {
-    if (libraryByUid(uid) == null) return;
+    if (hasOneLibrary || libraryByUid(uid) == null) return;
     _goneLibraries[uid] = DateTime.now();
     _forgetLibrary(uid);
     final now = DateTime.now();
@@ -109,8 +137,13 @@ extension LibraryLibraries on Library {
       for (final l in _libraries)
         if (l.uid != uid) l,
     ];
+    // Another device may delete this side's last library.
+    if (_libraries.isEmpty) {
+      _libraries = [MusicLibrary.starter];
+      _goneLibraries.remove(MusicLibrary.starterUid);
+    }
     _recents.remove(uid);
-    if (_current == uid) _current = '';
+    if (_current == uid || hasOneLibrary) _current = '';
   }
 
   /// Puts scores [ids] in library [uid] ([on]) or takes them out.
