@@ -1,14 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 
-/// Name of the palette tab that lists stamps used lately.
+/// Id of the palette tab that lists stamps used lately.
 const recentTab = 'Recent';
 
-/// Name of the palette tab with the user's own stamps.
+/// Id of the palette tab with the user's own stamps.
 const mineTab = 'Mine';
+
+/// A palette tab's name in the app's language. [tab] is [recentTab],
+/// [mineTab] or a stamp category's name (English ids, kept as they are).
+String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
+  recentTab => l10n.annotationStampTabRecent,
+  mineTab => l10n.annotationStampTabMine,
+  'Dynamics' => l10n.annotationStampTabDynamics,
+  'Accidentals' => l10n.annotationStampTabAccidentals,
+  'Articulation' => l10n.annotationStampTabArticulation,
+  'Ornaments' => l10n.annotationStampTabOrnaments,
+  'Tempo' => l10n.annotationStampTabTempo,
+  'Jazz' => l10n.annotationStampTabJazz,
+  'Fingering' => l10n.annotationStampTabFingering,
+  'Signs' => l10n.annotationStampTabSigns,
+  _ => tab,
+};
 
 /// The palette tab to open: the one open last (kept while the app runs),
 /// or Mine after saving a stamp.
@@ -43,7 +60,7 @@ class StampTabs extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
             child: Text(
-              t,
+              stampTabLabel(context.l10n, t),
               style: EncoreText.sans(
                 size: 12.5,
                 weight: FontWeight.w600,

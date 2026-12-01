@@ -47,7 +47,8 @@ class MyStamp extends StampDef {
 const smuflPrefix = 'smufl:';
 const minePrefix = 'mine:';
 
-/// A palette tab.
+/// A palette tab. [name] is its id; `stampTabLabel` (stamp_tabs.dart)
+/// gives the name shown, so a new category needs a string there too.
 class StampCategory {
   const StampCategory(this.name, this.stamps);
 

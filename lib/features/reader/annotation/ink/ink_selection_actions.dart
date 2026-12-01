@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_tabs.dart';
@@ -20,9 +21,9 @@ Future<void> saveAsStamp(
   if (ink.isEmpty) return;
   final name = await askInkText(
     context,
-    title: 'Save as stamp',
-    action: 'Save',
-    hint: 'Bowing, breath, my fermata…',
+    title: context.l10n.annotationSaveAsStamp,
+    action: context.l10n.commonSave,
+    hint: context.l10n.annotationSaveAsStampHint,
   );
   if (name == null || name.trim().isEmpty) return;
   final made = CustomStamps.shared.add(name.trim(), ink);
@@ -42,6 +43,7 @@ class InkSelectionActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final s = session;
     final ink = s.ink;
     final page = s.inkPage;
@@ -65,22 +67,22 @@ class InkSelectionActions extends StatelessWidget {
       spacing: 6,
       children: [
         ToolbarPill(
-          label: 'Copy',
+          label: l10n.annotationSelectionCopy,
           onTap: () => s.update(() {
             s.copiedInk = chosen;
             s.inkSelection = {};
           }),
         ),
         ToolbarPill(
-          label: 'Cut',
+          label: l10n.annotationSelectionCut,
           onTap: () {
             s.update(() => s.copiedInk = chosen);
             remove();
           },
         ),
-        ToolbarPill(label: 'Delete', onTap: remove),
+        ToolbarPill(label: l10n.commonDelete, onTap: remove),
         ToolbarPill(
-          label: 'Save as stamp',
+          label: l10n.annotationSaveAsStamp,
           onTap: () => unawaited(saveAsStamp(context, s, chosen)),
         ),
         for (final c in quickColors)

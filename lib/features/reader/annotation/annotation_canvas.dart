@@ -59,7 +59,7 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
       }
       widget.marks.links.add(
         JumpLink(
-          label: 'Jump',
+          label: context.l10n.annotationLinkDefaultLabel,
           from: start.page,
           at: start.at,
           to: widget.page,

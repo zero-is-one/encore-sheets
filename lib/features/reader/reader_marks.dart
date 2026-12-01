@@ -84,7 +84,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
     final b = PageButton(
       page: page,
       at: at,
-      label: 'Button',
+      label: context.l10n.readerButtonDefaultLabel,
       action: ButtonAction.metronome,
     );
     _marks.buttons.add(b);

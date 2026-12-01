@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -57,10 +58,9 @@ class _StampPaletteState extends State<StampPalette> {
   }
 
   /// Shown when the open tab or search has no stamps.
-  String get _empty => _query.text.trim().isNotEmpty
-      ? 'No stamps match “${_query.text.trim()}”.'
-      : 'Make your own: draw or write it on the page, box it with '
-            'Select › Ink, then tap Save as stamp.';
+  String _empty(AppLocalizations l10n) => _query.text.trim().isNotEmpty
+      ? l10n.annotationStampNoMatch(_query.text.trim())
+      : l10n.annotationStampMineEmpty;
 
   void _pick(StampDef s) {
     widget.session.update(() => widget.session.stamp = s.id);
@@ -102,7 +102,7 @@ class _StampPaletteState extends State<StampPalette> {
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 18),
                         child: Text(
-                          _empty,
+                          _empty(context.l10n),
                           textAlign: TextAlign.center,
                           style: EncoreText.sans(
                             size: 12.5,
@@ -153,7 +153,7 @@ class _StampPaletteState extends State<StampPalette> {
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
-              hintText: 'Search stamps',
+              hintText: context.l10n.annotationStampSearchHint,
               hintStyle: EncoreText.sans(
                 size: 14,
                 color: EncoreColors.white(0.35),
@@ -177,7 +177,7 @@ class _StampPaletteState extends State<StampPalette> {
   Widget _sizeRow() => Row(
     children: [
       Text(
-        'Size',
+        context.l10n.annotationStampSize,
         style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
       ),
       Expanded(

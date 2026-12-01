@@ -41,7 +41,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
 
   void _add() {
     final b = Bookmark(
-      title: 'Page ${widget.page + 1}',
+      title: context.l10n.toolbarBookmarkDefaultTitle(widget.page + 1),
       start: widget.page,
       color: markColors[_marks.bookmarks.length % markColors.length],
     );

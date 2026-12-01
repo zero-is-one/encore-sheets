@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -48,8 +49,8 @@ class ReaderTitleBlock extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: l == null
-                ? [_title(), _byline()]
-                : [_eyebrow(l), const SizedBox(height: 1), _title()],
+                ? [_title(), _byline(context)]
+                : [_eyebrow(context, l), const SizedBox(height: 1), _title()],
           ),
         ),
       ),
@@ -57,8 +58,8 @@ class ReaderTitleBlock extends StatelessWidget {
   }
 
   /// Outside a setlist: composer and page count.
-  Widget _byline() => Text(
-    '${score.composer} · ${score.pages} pages',
+  Widget _byline(BuildContext context) => Text(
+    context.l10n.toolbarComposerPages(score.composer, score.pages),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
@@ -69,14 +70,16 @@ class ReaderTitleBlock extends StatelessWidget {
   );
 
   /// In a setlist: its name and position, with a chevron for the dropdown.
-  Widget _eyebrow(Setlist l) {
+  Widget _eyebrow(BuildContext context, Setlist l) {
     final index = setlistIndex(l, score);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
           child: Text(
-            '${l.name} · ${index + 1} of ${l.scoreIds.length}'.toUpperCase(),
+            context.l10n
+                .toolbarSetlistEyebrow(l.name, index + 1, l.scoreIds.length)
+                .toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EncoreText.label(size: 10, color: EncoreColors.amber),

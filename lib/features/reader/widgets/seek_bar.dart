@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -135,7 +136,7 @@ class _SeekBarState extends State<SeekBar> {
   @override
   Widget build(BuildContext context) {
     final label = widget.twoUp
-        ? '${_page + 1}–${(_page + 2).clamp(1, _count)}'
+        ? context.l10n.readerPageRange(_page + 1, (_page + 2).clamp(1, _count))
         : '${_page + 1}';
     final target = _scrub.target;
     return ConstrainedBox(

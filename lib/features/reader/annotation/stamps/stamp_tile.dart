@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
@@ -61,7 +62,8 @@ class StampTile extends StatelessWidget {
       box.size.bottomLeft(Offset.zero),
       ancestor: overlay,
     );
-    final choice = await showMenu<String>(
+    final l10n = context.l10n;
+    final choice = await showMenu<_StampAction>(
       context: context,
       color: EncoreColors.ink,
       position: RelativeRect.fromRect(
@@ -69,14 +71,16 @@ class StampTile extends StatelessWidget {
         Offset.zero & overlay.size,
       ),
       items: [
-        for (final a in const ['Rename', 'Delete'])
+        for (final a in _StampAction.values)
           PopupMenuItem(
             value: a,
             child: Text(
-              a,
+              a == _StampAction.delete ? l10n.commonDelete : l10n.commonRename,
               style: EncoreText.sans(
                 size: 14,
-                color: a == 'Delete' ? EncoreColors.rose : Colors.white,
+                color: a == _StampAction.delete
+                    ? EncoreColors.rose
+                    : Colors.white,
               ),
             ),
           ),
@@ -84,15 +88,15 @@ class StampTile extends StatelessWidget {
     );
     if (!context.mounted) return;
     final id = stamp.id;
-    if (choice == 'Delete') {
+    if (choice == _StampAction.delete) {
       CustomStamps.shared.remove(id);
-    } else if (choice == 'Rename') {
+    } else if (choice == _StampAction.rename) {
       final name = await askInkText(
         context,
         initial: stampLabel(stamp),
-        title: 'Rename stamp',
-        action: 'Rename',
-        hint: 'Stamp name',
+        title: l10n.annotationStampRenameTitle,
+        action: l10n.commonRename,
+        hint: l10n.annotationStampNameHint,
       );
       if (name != null && name.trim().isNotEmpty) {
         CustomStamps.shared.rename(id, name.trim());
@@ -100,3 +104,6 @@ class StampTile extends StatelessWidget {
     }
   }
 }
+
+/// The choices in the menu that holding one of the user's stamps opens.
+enum _StampAction { rename, delete }

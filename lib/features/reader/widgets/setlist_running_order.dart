@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -26,6 +27,7 @@ class SetlistRunningOrder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = setlist;
+    final l10n = context.l10n;
     final index = setlistIndex(l, current);
     void go(int i) {
       if (i >= 0 && i < l.scoreIds.length && i != index) {
@@ -55,7 +57,7 @@ class SetlistRunningOrder extends StatelessWidget {
                 ),
               ),
               Text(
-                '${index + 1} of ${l.scoreIds.length}',
+                l10n.scoreMenuPosition(index + 1, l.scoreIds.length),
                 style: EncoreText.sans(
                   size: 11,
                   color: EncoreColors.white(0.45),
@@ -72,14 +74,16 @@ class SetlistRunningOrder extends StatelessWidget {
           children: [
             Expanded(
               child: _StepButton(
-                label: 'Previous',
+                label: l10n.runningOrderPrevious,
+                semanticLabel: l10n.runningOrderPreviousPiece,
                 icon: TablerIcons.chevron_left,
                 onTap: index > 0 ? () => go(index - 1) : null,
               ),
             ),
             Expanded(
               child: _StepButton(
-                label: 'Next',
+                label: l10n.runningOrderNext,
+                semanticLabel: l10n.runningOrderNextPiece,
                 icon: TablerIcons.chevron_right,
                 primary: true,
                 onTap: index < l.scoreIds.length - 1
@@ -149,12 +153,16 @@ class SetlistRunningOrder extends StatelessWidget {
 class _StepButton extends StatelessWidget {
   const _StepButton({
     required this.label,
+    required this.semanticLabel,
     required this.icon,
     required this.onTap,
     this.primary = false,
   });
 
   final String label;
+
+  /// What a screen reader says, e.g. "Next piece".
+  final String semanticLabel;
   final IconData icon;
   final VoidCallback? onTap;
   final bool primary;
@@ -177,7 +185,7 @@ class _StepButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      label: '$label piece',
+      label: semanticLabel,
       excludeSemantics: true,
       child: IgnorePointer(
         ignoring: !enabled,

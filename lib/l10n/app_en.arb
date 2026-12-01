@@ -1166,6 +1166,10 @@
   "@readerNoWebAddress": {
     "description": "Reader toast when an on-page website button has no address."
   },
+  "readerButtonDefaultLabel": "Button",
+  "@readerButtonDefaultLabel": {
+    "description": "Default name of a new on-page button (one placed on the score that starts the metronome, plays a note or opens a website); shown on the button until the user renames it. Keep short."
+  },
   "readerLastPage": "Last page",
   "@readerLastPage": {
     "description": "Reader toast when trying to turn past the last page."
@@ -1770,6 +1774,15 @@
   "@toolbarBookmarkThisPage": {
     "description": "Dashed button in the bookmarks popover that adds a bookmark for the open page. Keep the leading plus sign."
   },
+  "toolbarBookmarkDefaultTitle": "Page {page}",
+  "@toolbarBookmarkDefaultTitle": {
+    "description": "Default title of a new bookmark added from the bookmarks popover: the page it marks. The user can rename it.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
   "toolbarBookmarksImportOutline": "Import from PDF outline…",
   "@toolbarBookmarksImportOutline": {
     "description": "Button in the bookmarks popover that turns the PDF's table of contents (outline) into bookmarks."
@@ -1968,9 +1981,17 @@
   "@runningOrderPrevious": {
     "description": "Button under a setlist's running order in the reader's title dropdown: open the previous piece. Keep short."
   },
-  "runningOrderNext": "Next score  ⏭",
+  "runningOrderNext": "Next",
   "@runningOrderNext": {
-    "description": "Button under a setlist's running order in the reader's title dropdown: open the next piece. Keep the ⏭ symbol. Keep short."
+    "description": "Button under a setlist's running order in the reader's title dropdown: open the next piece. Keep short."
+  },
+  "runningOrderPreviousPiece": "Previous piece",
+  "@runningOrderPreviousPiece": {
+    "description": "Screen-reader label of the Previous button under a setlist's running order in the reader's title dropdown: opens the previous piece of the setlist."
+  },
+  "runningOrderNextPiece": "Next piece",
+  "@runningOrderNextPiece": {
+    "description": "Screen-reader label of the Next button under a setlist's running order in the reader's title dropdown: opens the next piece of the setlist."
   },
   "seekBarPreviewPage": "Page {page} of {count}",
   "@seekBarPreviewPage": {
@@ -2214,6 +2235,10 @@
       }
     }
   },
+  "annotationLinkDefaultLabel": "Jump",
+  "@annotationLinkDefaultLabel": {
+    "description": "Default name of a new repeat/coda jump link placed on the score; shown on the link's chip on the page (e.g. 'Jump → p.3'). Keep short."
+  },
   "annotationPastedMusic": "Pasted music from p.{page}",
   "@annotationPastedMusic": {
     "description": "Short confirmation toast after pasting a region of printed music copied from another page. 'p.' abbreviates 'page'.",
@@ -2359,6 +2384,84 @@
   "annotationTextDialogHint": "lighter LH, breathe…",
   "@annotationTextDialogHint": {
     "description": "Placeholder example in the text-note dialog: typical short notes a musician writes on a score. 'LH' means left hand. Translate as natural examples, lowercase."
+  },
+  "annotationSaveAsStamp": "Save as stamp",
+  "@annotationSaveAsStamp": {
+    "description": "Pill button under ink chosen with Select › Ink, and the title of the dialog it opens: saves the chosen markup as one of the user's own stamps (reusable marks in the Stamps tool)."
+  },
+  "annotationSaveAsStampHint": "Bowing, breath, my fermata…",
+  "@annotationSaveAsStampHint": {
+    "description": "Placeholder in the 'Save as stamp' dialog's name field: examples of names a musician might give a stamp. Translate as natural examples."
+  },
+  "annotationStampSearchHint": "Search stamps",
+  "@annotationStampSearchHint": {
+    "description": "Placeholder of the search field at the top of the Stamps tool's palette."
+  },
+  "annotationStampNoMatch": "No stamps match “{query}”.",
+  "@annotationStampNoMatch": {
+    "description": "Stamps palette: shown when a search finds no stamps. Use the quotation marks of the language.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "trill"
+      }
+    }
+  },
+  "annotationStampMineEmpty": "Make your own: draw or write it on the page, box it with Select › Ink, then tap Save as stamp.",
+  "@annotationStampMineEmpty": {
+    "description": "Stamps palette, Mine tab with no stamps yet: how to make one. 'Select › Ink' is the Select tool's Ink choice and 'Save as stamp' the button that appears; use the same names as those."
+  },
+  "annotationStampSize": "Size",
+  "@annotationStampSize": {
+    "description": "Stamps palette: label of the slider that sets how big new stamps are. Keep short."
+  },
+  "annotationStampTabRecent": "Recent",
+  "@annotationStampTabRecent": {
+    "description": "Stamps palette tab: stamps used lately. Keep short."
+  },
+  "annotationStampTabMine": "Mine",
+  "@annotationStampTabMine": {
+    "description": "Stamps palette tab: the user's own stamps, saved from their markup. Keep short."
+  },
+  "annotationStampTabDynamics": "Dynamics",
+  "@annotationStampTabDynamics": {
+    "description": "Stamps palette tab: dynamic markings (p, f, crescendo…). Use the usual music term. Keep short."
+  },
+  "annotationStampTabAccidentals": "Accidentals",
+  "@annotationStampTabAccidentals": {
+    "description": "Stamps palette tab: accidentals (sharp, flat, natural). Use the usual music term. Keep short."
+  },
+  "annotationStampTabArticulation": "Articulation",
+  "@annotationStampTabArticulation": {
+    "description": "Stamps palette tab: articulation marks (staccato, accent, fermata, breath marks). Use the usual music term. Keep short."
+  },
+  "annotationStampTabOrnaments": "Ornaments",
+  "@annotationStampTabOrnaments": {
+    "description": "Stamps palette tab: ornaments (trill, turn, mordent, grace notes). Use the usual music term. Keep short."
+  },
+  "annotationStampTabTempo": "Tempo",
+  "@annotationStampTabTempo": {
+    "description": "Stamps palette tab: tempo markings (rit., accel., a tempo, metronome notes). Use the usual music term. Keep short."
+  },
+  "annotationStampTabJazz": "Jazz",
+  "@annotationStampTabJazz": {
+    "description": "Stamps palette tab: jazz and brass marks (scoop, fall, doit, chord symbols). Keep short."
+  },
+  "annotationStampTabFingering": "Fingering",
+  "@annotationStampTabFingering": {
+    "description": "Stamps palette tab: fingering numbers and string marks (bowing, pizz.). Use the usual music term. Keep short."
+  },
+  "annotationStampTabSigns": "Signs",
+  "@annotationStampTabSigns": {
+    "description": "Stamps palette tab: navigation signs and others (segno, coda, D.C., 8va, pedal). Keep short."
+  },
+  "annotationStampRenameTitle": "Rename stamp",
+  "@annotationStampRenameTitle": {
+    "description": "Title of the dialog that renames one of the user's own stamps (opened by holding it in the Stamps palette)."
+  },
+  "annotationStampNameHint": "Stamp name",
+  "@annotationStampNameHint": {
+    "description": "Placeholder of the name field in the 'Rename stamp' dialog."
   },
   "penHoldToEdit": "{name} · hold to edit",
   "@penHoldToEdit": {
@@ -2932,6 +3035,18 @@
   "logbookTabReports": "Reports",
   "@logbookTabReports": {
     "description": "Logbook: tab / sidebar item with report templates; also the back link from a report. Keep short."
+  },
+  "logbookLoggingTitle": "Keep a practice log",
+  "@logbookLoggingTitle": {
+    "description": "Logbook: title of the switch row at the top that turns recording of practice time on or off."
+  },
+  "logbookLoggingOn": "Records how long you read each score and setlist, and how often you open them.",
+  "@logbookLoggingOn": {
+    "description": "Logbook: text under 'Keep a practice log' while the switch is on: what is being recorded."
+  },
+  "logbookLoggingOff": "Off: nothing is being recorded. Turn it on to track your practice time.",
+  "@logbookLoggingOff": {
+    "description": "Logbook: text under 'Keep a practice log' while the switch is off (shown in amber as a warning)."
   },
   "logbookItems": "Items",
   "@logbookItems": {

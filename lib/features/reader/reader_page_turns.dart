@@ -68,7 +68,8 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// A setlist piece opens on the page next to this one: the previous
   /// piece on its last page. [swiped]: the swipe already brought it in.
   void _turnPastEnd(int dir, {bool swiped = false}) {
-    final edge = dir > 0 ? 'Last page' : 'First page';
+    final l10n = context.l10n;
+    final edge = dir > 0 ? l10n.readerLastPage : l10n.readerFirstPage;
     final flip = GeneralSettings.shared.flip;
     if (flip == FlipScores.off) return _showToast(edge);
     final l = widget.setlist;

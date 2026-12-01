@@ -7,13 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/localized_app.dart';
+
 Future<AnnotationSession> _pump(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1200, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final s = AnnotationSession()..tool = AnnotationTool.stamps;
   await tester.pumpWidget(
-    MaterialApp(
+    LocalizedApp(
       home: Scaffold(
         body: Center(child: StampPalette(session: s)),
       ),

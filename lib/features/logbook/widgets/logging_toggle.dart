@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -42,7 +43,7 @@ class LoggingToggle extends StatelessWidget {
                     spacing: 2,
                     children: [
                       Text(
-                        'Keep a practice log',
+                        context.l10n.logbookLoggingTitle,
                         style: EncoreText.sans(
                           size: 14,
                           weight: FontWeight.w500,
@@ -50,10 +51,8 @@ class LoggingToggle extends StatelessWidget {
                       ),
                       Text(
                         on
-                            ? 'Records how long you read each score and '
-                                  'setlist, and how often you open them.'
-                            : 'Off: nothing is being recorded. Turn it on to '
-                                  'track your practice time.',
+                            ? context.l10n.logbookLoggingOn
+                            : context.l10n.logbookLoggingOff,
                         style: EncoreText.sans(
                           size: 12,
                           color: on
