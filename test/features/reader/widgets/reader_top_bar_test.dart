@@ -158,7 +158,7 @@ void main() {
     expect(icon.color, EncoreColors.amber);
   });
 
-  testWidgets('dividers split the bar into groups', (tester) async {
+  testWidgets('one divider splits places from Import', (tester) async {
     await _pump(tester, 640);
     Rect at(String tooltip) => tester.getRect(find.byTooltip(tooltip));
     final dividers = tester
@@ -166,15 +166,10 @@ void main() {
         .map((d) => tester.getRect(find.byWidget(d)).center.dx)
         .toList();
 
-    expect(dividers, hasLength(2));
-    // Places | Import, and reading | practice.
+    expect(dividers, hasLength(1));
     expect(
       dividers[0],
       inExclusiveRange(at('Setlists').right, at('Import').left),
-    );
-    expect(
-      dividers[1],
-      inExclusiveRange(at('Bookmarks').right, at('Practice tools').left),
     );
   });
 

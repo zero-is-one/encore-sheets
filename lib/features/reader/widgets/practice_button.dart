@@ -70,6 +70,7 @@ class PracticeButton extends StatelessWidget {
               ? ToolbarPill(
                   active: active,
                   lit: lit,
+                  kind: ToolbarKind.action,
                   onTap: onTap,
                   leading: running ? _beat(6) : glyph,
                   label: _label(text, running: running, lit: lit),

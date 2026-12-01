@@ -6,13 +6,10 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// What a toolbar button does, which sets how its pill looks at rest.
 enum ToolbarKind {
-  /// Opens a list (Scores, Setlists, Practice): a soft fill.
+  /// Opens a list (Scores, Setlists): a soft fill.
   place,
 
-  /// Switches the reader into a mode (Annotate): an outline, no fill.
-  mode,
-
-  /// Does something once (Import): bare, no fill or outline.
+  /// Import, Annotate, Practice: bare, no fill or outline.
   action,
 }
 
@@ -36,16 +33,12 @@ Color toolbarFill({required bool active, bool lit = false, bool pill = false}) {
   return pill ? EncoreColors.white(0.08) : Colors.transparent;
 }
 
-/// The amber outline that marks a button whose popover is open. An
-/// [outlined] button (a [ToolbarKind.mode]) keeps a faint outline at rest.
-Border toolbarBorder({required bool active, bool outlined = false}) =>
-    Border.all(
-      color: active
-          ? EncoreColors.amber.withValues(alpha: 0.45)
-          : outlined
-          ? EncoreColors.white(0.28)
-          : Colors.transparent,
-    );
+/// The amber outline that marks a button whose popover is open.
+Border toolbarBorder({required bool active}) => Border.all(
+  color: active
+      ? EncoreColors.amber.withValues(alpha: 0.45)
+      : Colors.transparent,
+);
 
 /// A thin upright line between groups of toolbar buttons.
 class ToolbarDivider extends StatelessWidget {
@@ -111,10 +104,7 @@ class ToolbarButton extends StatelessWidget {
             onTap: onTap,
             radius: 8,
             color: toolbarFill(active: active),
-            border: toolbarBorder(
-              active: active,
-              outlined: kind == ToolbarKind.mode,
-            ),
+            border: toolbarBorder(active: active),
             child: Center(child: glyph),
           ),
         ),
@@ -173,10 +163,7 @@ class ToolbarPill extends StatelessWidget {
           lit: lit,
           pill: kind == ToolbarKind.place,
         ),
-        border: toolbarBorder(
-          active: active,
-          outlined: kind == ToolbarKind.mode,
-        ),
+        border: toolbarBorder(active: active),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
