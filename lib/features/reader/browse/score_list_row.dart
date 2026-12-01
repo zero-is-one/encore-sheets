@@ -61,7 +61,7 @@ class ScoreListRow extends StatelessWidget {
               SizedBox(width: compact ? 12 : 14),
             ],
             if (!compact) ...[
-              SizedBox(width: 41, child: ScoreCover(score: score)),
+              SizedBox(width: 48, child: ScoreCover(score: score)),
               const SizedBox(width: 16),
             ],
             Expanded(child: compact ? _compactText() : _text()),
