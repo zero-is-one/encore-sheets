@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Nooit gespeeld",
   "setlistFilterEmptySlots": "Met lege plekken",
   "setlistFilterPerform": "Optreedmodus",
-  "setlistFilterOptions": "Opties"
+  "setlistFilterOptions": "Opties",
+  "libraryAll": "Alle bibliotheken",
+  "libraryHeading": "Bibliotheken",
+  "libraryPickerTooltip": "Bibliotheek kiezen",
+  "libraryNew": "Nieuwe bibliotheek…",
+  "libraryNewTitle": "Nieuwe bibliotheek",
+  "libraryNameHint": "Naam, zoals een band of ensemble",
+  "libraryCreate": "Maken",
+  "libraryRename": "Bibliotheek hernoemen…",
+  "libraryRenameTitle": "Bibliotheek hernoemen",
+  "libraryDelete": "Bibliotheek verwijderen…",
+  "libraryDeleteTitle": "‘{name}’ verwijderen?",
+  "libraryDeleteBody": "De bladmuziek en setlists blijven in Alle bibliotheken."
 }

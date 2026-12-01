@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "لم تُعزف قط",
   "setlistFilterEmptySlots": "فيها خانات فارغة",
   "setlistFilterPerform": "وضع الأداء",
-  "setlistFilterOptions": "خيارات"
+  "setlistFilterOptions": "خيارات",
+  "libraryAll": "كل المكتبات",
+  "libraryHeading": "المكتبات",
+  "libraryPickerTooltip": "اختيار مكتبة",
+  "libraryNew": "مكتبة جديدة…",
+  "libraryNewTitle": "مكتبة جديدة",
+  "libraryNameHint": "الاسم، مثل فرقة أو مجموعة",
+  "libraryCreate": "إنشاء",
+  "libraryRename": "إعادة تسمية المكتبة…",
+  "libraryRenameTitle": "إعادة تسمية المكتبة",
+  "libraryDelete": "حذف المكتبة…",
+  "libraryDeleteTitle": "حذف «{name}»؟",
+  "libraryDeleteBody": "تبقى نوتاتها وقوائمها في كل المكتبات."
 }

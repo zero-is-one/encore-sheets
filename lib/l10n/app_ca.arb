@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Mai tocat",
   "setlistFilterEmptySlots": "Amb buits",
   "setlistFilterPerform": "Mode actuació",
-  "setlistFilterOptions": "Opcions"
+  "setlistFilterOptions": "Opcions",
+  "libraryAll": "Totes les biblioteques",
+  "libraryHeading": "Biblioteques",
+  "libraryPickerTooltip": "Tria una biblioteca",
+  "libraryNew": "Biblioteca nova…",
+  "libraryNewTitle": "Biblioteca nova",
+  "libraryNameHint": "Nom, com ara un grup o una formació",
+  "libraryCreate": "Crea",
+  "libraryRename": "Canvia el nom de la biblioteca…",
+  "libraryRenameTitle": "Canvia el nom de la biblioteca",
+  "libraryDelete": "Suprimeix la biblioteca…",
+  "libraryDeleteTitle": "Vols suprimir «{name}»?",
+  "libraryDeleteBody": "Les seves partitures i llistes es queden a Totes les biblioteques."
 }

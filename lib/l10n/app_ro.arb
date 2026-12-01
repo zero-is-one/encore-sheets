@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Niciodată cântat",
   "setlistFilterEmptySlots": "Cu locuri goale",
   "setlistFilterPerform": "Mod concert",
-  "setlistFilterOptions": "Opțiuni"
+  "setlistFilterOptions": "Opțiuni",
+  "libraryAll": "Toate bibliotecile",
+  "libraryHeading": "Biblioteci",
+  "libraryPickerTooltip": "Alege biblioteca",
+  "libraryNew": "Bibliotecă nouă…",
+  "libraryNewTitle": "Bibliotecă nouă",
+  "libraryNameHint": "Nume, de exemplu al unei formații sau al unui ansamblu",
+  "libraryCreate": "Creează",
+  "libraryRename": "Redenumește biblioteca…",
+  "libraryRenameTitle": "Redenumește biblioteca",
+  "libraryDelete": "Șterge biblioteca…",
+  "libraryDeleteTitle": "Ștergi „{name}”?",
+  "libraryDeleteBody": "Partiturile și listele ei rămân în Toate bibliotecile."
 }

@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "从未演奏",
   "setlistFilterEmptySlots": "有空位",
   "setlistFilterPerform": "演出模式",
-  "setlistFilterOptions": "选项"
+  "setlistFilterOptions": "选项",
+  "libraryAll": "所有乐库",
+  "libraryHeading": "乐库",
+  "libraryPickerTooltip": "选择乐库",
+  "libraryNew": "新建乐库…",
+  "libraryNewTitle": "新建乐库",
+  "libraryNameHint": "名称，例如乐队或乐团",
+  "libraryCreate": "创建",
+  "libraryRename": "重命名乐库…",
+  "libraryRenameTitle": "重命名乐库",
+  "libraryDelete": "删除乐库…",
+  "libraryDeleteTitle": "删除“{name}”？",
+  "libraryDeleteBody": "其中的乐谱和曲目单仍保留在所有乐库中。"
 }

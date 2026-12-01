@@ -17,12 +17,12 @@ LibrarySearch searchLibrary(String query, {required List<String> recent}) {
   final q = query.trim().toLowerCase();
   final library = Library.shared;
   if (q.isEmpty) {
-    final setlists = [...library.setlists]
+    final setlists = [...library.visibleSetlists]
       ..sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0));
     return (
       recent: recent,
       // The library keeps scores most recently opened first.
-      scores: [...library.scores.take(recentScoreCount)],
+      scores: [...library.visibleScores.take(recentScoreCount)],
       setlists: setlists,
     );
   }
@@ -33,11 +33,11 @@ LibrarySearch searchLibrary(String query, {required List<String> recent}) {
     ],
     // The fields Settings › Search picks, as in the Scores popover.
     scores: [
-      for (final s in library.scores)
+      for (final s in library.visibleScores)
         if (searchText(s).contains(q)) s,
     ],
     setlists: [
-      for (final l in library.setlists)
+      for (final l in library.visibleSetlists)
         if ('${l.name} ${l.meta}'.toLowerCase().contains(q)) l,
     ],
   );

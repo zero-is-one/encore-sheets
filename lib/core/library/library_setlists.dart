@@ -20,7 +20,19 @@ extension LibrarySetlists on Library {
         id = '${id}x';
       }
     }
-    final saved = l.copyWith(id: id, uid: uid, updatedAt: DateTime.now());
+    // A new setlist goes into the current library; editors rebuild a
+    // setlist without its library, so an edit keeps the saved one.
+    final library = l.library.isNotEmpty
+        ? l.library
+        : fresh
+        ? _current
+        : setlistById(l.id)?.library ?? '';
+    final saved = l.copyWith(
+      id: id,
+      uid: uid,
+      library: library,
+      updatedAt: DateTime.now(),
+    );
     final i = _setlists.indexWhere((x) => x.id == saved.id);
     _setlists = [..._setlists];
     if (i < 0) {

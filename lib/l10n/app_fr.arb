@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Jamais jouée",
   "setlistFilterEmptySlots": "Avec places vides",
   "setlistFilterPerform": "Mode concert",
-  "setlistFilterOptions": "Options"
+  "setlistFilterOptions": "Options",
+  "libraryAll": "Toutes les bibliothèques",
+  "libraryHeading": "Bibliothèques",
+  "libraryPickerTooltip": "Choisir une bibliothèque",
+  "libraryNew": "Nouvelle bibliothèque…",
+  "libraryNewTitle": "Nouvelle bibliothèque",
+  "libraryNameHint": "Nom, par exemple d'un groupe ou d'un ensemble",
+  "libraryCreate": "Créer",
+  "libraryRename": "Renommer la bibliothèque…",
+  "libraryRenameTitle": "Renommer la bibliothèque",
+  "libraryDelete": "Supprimer la bibliothèque…",
+  "libraryDeleteTitle": "Supprimer « {name} » ?",
+  "libraryDeleteBody": "Ses partitions et setlists restent dans Toutes les bibliothèques."
 }

@@ -110,7 +110,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     if (l == null) {
       // Flip through the library, A–Z by title.
       if (flip != FlipScores.library) return _showToast(edge);
-      final all = [...Library.shared.scores]
+      final all = [...Library.shared.visibleScores]
         ..sort((a, b) => a.title.compareTo(b.title));
       final i = all.indexWhere((s) => s.id == widget.score.id) + dir;
       if (i < 0 || i >= all.length) return _showToast(edge);

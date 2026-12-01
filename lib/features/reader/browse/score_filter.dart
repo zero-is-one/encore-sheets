@@ -14,7 +14,7 @@ List<Score> filterScores({
   List<Score>? from,
   DateTime? now,
 }) {
-  var list = [...from ?? Library.shared.scores];
+  var list = [...from ?? Library.shared.visibleScores];
   if (!filters.isEmpty) {
     final at = now ?? DateTime.now();
     list = list.where((s) => filters.matches(s, now: at)).toList();

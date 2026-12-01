@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Soha nem játszott",
   "setlistFilterEmptySlots": "Üres helyekkel",
   "setlistFilterPerform": "Előadás mód",
-  "setlistFilterOptions": "Beállítások"
+  "setlistFilterOptions": "Beállítások",
+  "libraryAll": "Minden könyvtár",
+  "libraryHeading": "Könyvtárak",
+  "libraryPickerTooltip": "Könyvtár kiválasztása",
+  "libraryNew": "Új könyvtár…",
+  "libraryNewTitle": "Új könyvtár",
+  "libraryNameHint": "Név, például egy zenekaré vagy együttesé",
+  "libraryCreate": "Létrehozás",
+  "libraryRename": "Könyvtár átnevezése…",
+  "libraryRenameTitle": "Könyvtár átnevezése",
+  "libraryDelete": "Könyvtár törlése…",
+  "libraryDeleteTitle": "Törli: „{name}”?",
+  "libraryDeleteBody": "A kottái és setlistjei a Minden könyvtárban maradnak."
 }

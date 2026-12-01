@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Aldri spilt",
   "setlistFilterEmptySlots": "Har tomme plasser",
   "setlistFilterPerform": "Konsertmodus",
-  "setlistFilterOptions": "Alternativer"
+  "setlistFilterOptions": "Alternativer",
+  "libraryAll": "Alle biblioteker",
+  "libraryHeading": "Biblioteker",
+  "libraryPickerTooltip": "Velg bibliotek",
+  "libraryNew": "Nytt bibliotek…",
+  "libraryNewTitle": "Nytt bibliotek",
+  "libraryNameHint": "Navn, for eksempel et band eller ensemble",
+  "libraryCreate": "Opprett",
+  "libraryRename": "Gi nytt navn til biblioteket…",
+  "libraryRenameTitle": "Gi nytt navn til biblioteket",
+  "libraryDelete": "Slett bibliotek…",
+  "libraryDeleteTitle": "Slette «{name}»?",
+  "libraryDeleteBody": "Notene og settlistene blir værende i Alle biblioteker."
 }

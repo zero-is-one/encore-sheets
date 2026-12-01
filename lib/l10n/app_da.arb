@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Aldrig spillet",
   "setlistFilterEmptySlots": "Har tomme pladser",
   "setlistFilterPerform": "Koncerttilstand",
-  "setlistFilterOptions": "Indstillinger"
+  "setlistFilterOptions": "Indstillinger",
+  "libraryAll": "Alle biblioteker",
+  "libraryHeading": "Biblioteker",
+  "libraryPickerTooltip": "Vælg bibliotek",
+  "libraryNew": "Nyt bibliotek…",
+  "libraryNewTitle": "Nyt bibliotek",
+  "libraryNameHint": "Navn, fx et band eller ensemble",
+  "libraryCreate": "Opret",
+  "libraryRename": "Omdøb bibliotek…",
+  "libraryRenameTitle": "Omdøb bibliotek",
+  "libraryDelete": "Slet bibliotek…",
+  "libraryDeleteTitle": "Slet »{name}«?",
+  "libraryDeleteBody": "Dets noder og setlister bliver i Alle biblioteker."
 }

@@ -74,11 +74,16 @@ Object? _canonical(Object? value) => switch (value) {
   _ => value,
 };
 
-/// Every score and setlist (deleted ones too) of one library, by uid.
+/// Every score, setlist and library (deleted ones too) of one library, by
+/// uid. (A manifest written before libraries existed has none.)
 class SyncManifest {
-  SyncManifest({Map<String, SyncItem>? scores, Map<String, SyncItem>? setlists})
-    : scores = scores ?? {},
-      setlists = setlists ?? {};
+  SyncManifest({
+    Map<String, SyncItem>? scores,
+    Map<String, SyncItem>? setlists,
+    Map<String, SyncItem>? libraries,
+  }) : scores = scores ?? {},
+       setlists = setlists ?? {},
+       libraries = libraries ?? {};
 
   factory SyncManifest.fromJson(Map<String, Object?> j) {
     Map<String, SyncItem> items(Object? m) => {
@@ -91,6 +96,7 @@ class SyncManifest {
     return SyncManifest(
       scores: items(j['scores']),
       setlists: items(j['setlists']),
+      libraries: items(j['libraries']),
     );
   }
 
@@ -100,12 +106,14 @@ class SyncManifest {
 
   final Map<String, SyncItem> scores;
   final Map<String, SyncItem> setlists;
+  final Map<String, SyncItem> libraries;
 
   Map<String, Object?> toJson() => {
     'format': format,
     'version': version,
     'scores': {for (final e in scores.entries) e.key: e.value.toJson()},
     'setlists': {for (final e in setlists.entries) e.key: e.value.toJson()},
+    'libraries': {for (final e in libraries.entries) e.key: e.value.toJson()},
   };
 }
 
@@ -118,11 +126,13 @@ class MergePlan {
   /// back from the Trash).
   final List<SyncItem> applyScores = [];
   final List<SyncItem> applySetlists = [];
+  final List<SyncItem> applyLibraries = [];
 
   /// Deleted on the other side after the last edit here: scores go to
-  /// the Trash, setlists are removed.
+  /// the Trash, setlists and libraries are removed.
   final List<SyncItem> trashScores = [];
   final List<SyncItem> deleteSetlists = [];
+  final List<SyncItem> deleteLibraries = [];
 
   /// Score uids whose remote PDF this library needs.
   final List<String> downloadPdfs = [];
@@ -137,7 +147,9 @@ class MergePlan {
       applyScores.isNotEmpty ||
       applySetlists.isNotEmpty ||
       trashScores.isNotEmpty ||
-      deleteSetlists.isNotEmpty;
+      deleteSetlists.isNotEmpty ||
+      applyLibraries.isNotEmpty ||
+      deleteLibraries.isNotEmpty;
 }
 
 /// Merges [local] with [remote], item by item (by uid): items only one
@@ -155,6 +167,9 @@ MergePlan mergeLibraries(
     local.scores,
     remote.scores,
     plan,
+    merged: plan.merged.scores,
+    apply: plan.applyScores,
+    delete: plan.trashScores,
     scores: true,
     sendPdfs: sendPdfs,
   );
@@ -162,20 +177,36 @@ MergePlan mergeLibraries(
     local.setlists,
     remote.setlists,
     plan,
-    scores: false,
+    merged: plan.merged.setlists,
+    apply: plan.applySetlists,
+    delete: plan.deleteSetlists,
+    sendPdfs: sendPdfs,
+  );
+  _mergeKind(
+    local.libraries,
+    remote.libraries,
+    plan,
+    merged: plan.merged.libraries,
+    apply: plan.applyLibraries,
+    delete: plan.deleteLibraries,
     sendPdfs: sendPdfs,
   );
   return plan;
 }
 
+/// Merges one kind of item into [merged], adding the remote versions this
+/// side takes to [apply] and its deletions to [delete]. Only [scores]
+/// have PDFs.
 void _mergeKind(
   Map<String, SyncItem> local,
   Map<String, SyncItem> remote,
   MergePlan plan, {
-  required bool scores,
+  required Map<String, SyncItem> merged,
+  required List<SyncItem> apply,
+  required List<SyncItem> delete,
   required bool sendPdfs,
+  bool scores = false,
 }) {
-  final merged = scores ? plan.merged.scores : plan.merged.setlists;
   for (final uid in {...local.keys, ...remote.keys}) {
     final l = local[uid];
     final r = remote[uid];
@@ -204,12 +235,10 @@ void _mergeKind(
       merged[uid] = r;
       if (l != null && l.contentKey == r.contentKey) continue;
       if (r.deleted) {
-        if (l != null && !l.deleted) {
-          (scores ? plan.trashScores : plan.deleteSetlists).add(r);
-        }
+        if (l != null && !l.deleted) delete.add(r);
         continue;
       }
-      (scores ? plan.applyScores : plan.applySetlists).add(r);
+      apply.add(r);
       if (scores && r.pdf != null && r.pdf != l?.pdf) {
         plan.downloadPdfs.add(uid);
       }

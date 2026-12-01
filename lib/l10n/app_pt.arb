@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Nunca tocado",
   "setlistFilterEmptySlots": "Com espaços vazios",
   "setlistFilterPerform": "Modo apresentação",
-  "setlistFilterOptions": "Opções"
+  "setlistFilterOptions": "Opções",
+  "libraryAll": "Todas as bibliotecas",
+  "libraryHeading": "Bibliotecas",
+  "libraryPickerTooltip": "Escolher biblioteca",
+  "libraryNew": "Nova biblioteca…",
+  "libraryNewTitle": "Nova biblioteca",
+  "libraryNameHint": "Nome, como uma banda ou um conjunto",
+  "libraryCreate": "Criar",
+  "libraryRename": "Renomear biblioteca…",
+  "libraryRenameTitle": "Renomear biblioteca",
+  "libraryDelete": "Excluir biblioteca…",
+  "libraryDeleteTitle": "Excluir “{name}”?",
+  "libraryDeleteBody": "Suas partituras e setlists continuam em Todas as bibliotecas."
 }

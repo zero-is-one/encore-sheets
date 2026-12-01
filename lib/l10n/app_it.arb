@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Mai suonata",
   "setlistFilterEmptySlots": "Con posti vuoti",
   "setlistFilterPerform": "Modalità concerto",
-  "setlistFilterOptions": "Opzioni"
+  "setlistFilterOptions": "Opzioni",
+  "libraryAll": "Tutte le librerie",
+  "libraryHeading": "Librerie",
+  "libraryPickerTooltip": "Scegli libreria",
+  "libraryNew": "Nuova libreria…",
+  "libraryNewTitle": "Nuova libreria",
+  "libraryNameHint": "Nome, ad esempio di una band o di un ensemble",
+  "libraryCreate": "Crea",
+  "libraryRename": "Rinomina libreria…",
+  "libraryRenameTitle": "Rinomina libreria",
+  "libraryDelete": "Elimina libreria…",
+  "libraryDeleteTitle": "Eliminare «{name}»?",
+  "libraryDeleteBody": "I suoi spartiti e le sue scalette restano in Tutte le librerie."
 }

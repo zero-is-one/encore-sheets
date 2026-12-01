@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "연주한 적 없음",
   "setlistFilterEmptySlots": "빈 자리 있음",
   "setlistFilterPerform": "공연 모드",
-  "setlistFilterOptions": "옵션"
+  "setlistFilterOptions": "옵션",
+  "libraryAll": "모든 라이브러리",
+  "libraryHeading": "라이브러리",
+  "libraryPickerTooltip": "라이브러리 선택",
+  "libraryNew": "새 라이브러리…",
+  "libraryNewTitle": "새 라이브러리",
+  "libraryNameHint": "이름(밴드나 앙상블 등)",
+  "libraryCreate": "만들기",
+  "libraryRename": "라이브러리 이름 변경…",
+  "libraryRenameTitle": "라이브러리 이름 변경",
+  "libraryDelete": "라이브러리 삭제…",
+  "libraryDeleteTitle": "'{name}'을(를) 삭제할까요?",
+  "libraryDeleteBody": "악보와 세트리스트는 모든 라이브러리에 남습니다."
 }

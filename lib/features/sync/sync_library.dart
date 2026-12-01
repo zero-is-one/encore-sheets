@@ -1,4 +1,5 @@
 import '../../core/library/library.dart';
+import '../../core/models/music_library.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import 'library_merge.dart';
@@ -77,6 +78,20 @@ SyncManifest manifestOf(
       data: setlistSyncData(l, lib),
     );
   }
+  for (final e in lib.deletedLibraries.entries) {
+    m.libraries[e.key] = SyncItem(
+      uid: e.key,
+      updatedAt: _utc(e.value),
+      deletedAt: _utc(e.value),
+    );
+  }
+  for (final l in lib.libraries) {
+    m.libraries[l.uid] = SyncItem(
+      uid: l.uid,
+      updatedAt: edited(l.updatedAt, null),
+      data: {'name': l.name},
+    );
+  }
   return m;
 }
 
@@ -125,6 +140,20 @@ int applyPlan(
   required void Function(int localId, Map<String, Object?> marks) marks,
 }) {
   var changed = 0;
+  for (final item in plan.applyLibraries) {
+    lib.putSyncedLibrary(
+      MusicLibrary(
+        uid: item.uid,
+        name: item.data['name'] as String? ?? '',
+        updatedAt: item.updatedAt,
+      ),
+    );
+    changed++;
+  }
+  for (final item in plan.deleteLibraries) {
+    lib.deleteSyncedLibrary(item.uid, item.stamp);
+    changed++;
+  }
   for (final item in plan.applyScores) {
     final local = lib.scoreByUid(item.uid);
     final id = local?.id ?? lib.nextScoreId;

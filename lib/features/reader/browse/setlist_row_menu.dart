@@ -6,9 +6,10 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../library/widgets/library_options.dart';
 
 /// A setlist row's ⋯ menu in the Setlists popover: edit it in the setlist
-/// editor, share, duplicate or delete it.
+/// editor, share, duplicate or delete it, and choose its library.
 class SetlistRowMenu extends StatelessWidget {
   const SetlistRowMenu({
     required this.setlist,
@@ -68,6 +69,10 @@ class SetlistRowMenu extends StatelessWidget {
           item(TablerIcons.share, l10n.setlistMenuShare, onShare),
           item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
           _DeleteItem(onDelete: onDelete),
+          ListenableBuilder(
+            listenable: Library.shared,
+            builder: (_, _) => SetlistLibraryOptions(setlist: setlist),
+          ),
         ],
       ),
     );

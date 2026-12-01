@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Nikdy nehráno",
   "setlistFilterEmptySlots": "S prázdnými místy",
   "setlistFilterPerform": "Koncertní režim",
-  "setlistFilterOptions": "Možnosti"
+  "setlistFilterOptions": "Možnosti",
+  "libraryAll": "Všechny knihovny",
+  "libraryHeading": "Knihovny",
+  "libraryPickerTooltip": "Vybrat knihovnu",
+  "libraryNew": "Nová knihovna…",
+  "libraryNewTitle": "Nová knihovna",
+  "libraryNameHint": "Název, třeba kapely nebo souboru",
+  "libraryCreate": "Vytvořit",
+  "libraryRename": "Přejmenovat knihovnu…",
+  "libraryRenameTitle": "Přejmenovat knihovnu",
+  "libraryDelete": "Smazat knihovnu…",
+  "libraryDeleteTitle": "Smazat „{name}“?",
+  "libraryDeleteBody": "Její noty a setlisty zůstanou ve Všech knihovnách."
 }
