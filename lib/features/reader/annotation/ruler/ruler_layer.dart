@@ -21,6 +21,7 @@ class RulerLayer extends StatefulWidget {
 
 class _RulerLayerState extends State<RulerLayer> {
   double _startAngle = 0;
+  final _drag = RulerDrag();
 
   /// Two fingers are turning it: the angle shows.
   bool _turning = false;
@@ -71,10 +72,13 @@ class _RulerLayerState extends State<RulerLayer> {
               behavior: HitTestBehavior.opaque,
               onScaleStart: (d) {
                 _startAngle = _r.angle;
+                _drag.start(d.focalPoint, d.pointerCount);
                 setState(() => _turning = d.pointerCount > 1);
               },
               onScaleUpdate: (d) {
-                _r.moveBy(d.focalPointDelta);
+                // Screen coordinates: focalPointDelta is in the band's
+                // turned frame, so it ran against the finger once turned.
+                _r.moveBy(_drag.step(d.focalPoint, d.pointerCount));
                 if (d.pointerCount > 1) {
                   if (!_turning) setState(() => _turning = true);
                   _r.turnTo(_startAngle + d.rotation);
@@ -87,12 +91,15 @@ class _RulerLayerState extends State<RulerLayer> {
                   child: AnimatedOpacity(
                     opacity: _turning ? 1 : 0,
                     duration: const Duration(milliseconds: 150),
-                    child: Text(
-                      '${_r.degrees}°',
-                      style: EncoreText.sans(
-                        size: 15,
-                        weight: FontWeight.w700,
-                        color: EncoreColors.ink,
+                    child: Transform.rotate(
+                      angle: RulerGuide.labelTurn(_r.angle),
+                      child: Text(
+                        '${_r.degrees}°',
+                        style: EncoreText.sans(
+                          size: 15,
+                          weight: FontWeight.w700,
+                          color: EncoreColors.ink,
+                        ),
                       ),
                     ),
                   ),
