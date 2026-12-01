@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/storage/app_storage.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
+import '../annotation/stamps/stamps.dart';
 import '../reader_models.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
@@ -33,6 +34,7 @@ abstract final class PrefsStore {
       Restrictions.shared,
       StylusPrefs.shared,
       Profiles.shared,
+      StampPrefs.shared,
       appLanguage,
     ]) {
       l.addListener(save);
@@ -81,6 +83,7 @@ abstract final class PrefsStore {
         {'id': l.id, 'name': l.name, 'visible': l.visible},
     ],
     'activeLayer': AnnotationSession.activeLayer,
+    'stamps': StampPrefs.shared.toJson(),
     'guideSeen': ReaderOnboarding.gestureGuideSeen,
     'lastPage': {
       for (final e in ReaderMemory.lastPage.entries) '${e.key}': e.value,
@@ -164,6 +167,7 @@ abstract final class PrefsStore {
       0,
       AnnotationSession.layers.length - 1,
     );
+    StampPrefs.shared.fromJson(map(j['stamps']));
     ReaderOnboarding.gestureGuideSeen = j['guideSeen'] as bool? ?? false;
     for (final e in map(j['lastPage']).entries) {
       ReaderMemory.lastPage[int.parse(e.key)] = e.value! as int;

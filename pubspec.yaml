@@ -80,6 +80,14 @@ flutter:
   assets:
     - assets/test_scores/
     - assets/scores/
+    - assets/fonts/bravura/OFL.txt
+
+  # Bravura (SIL OFL 1.1, Steinberg): the SMuFL music font stamps draw with.
+  # Regenerate the glyph table with tool/smufl/gen_glyphs.dart.
+  fonts:
+    - family: Bravura
+      fonts:
+        - asset: assets/fonts/bravura/Bravura.otf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

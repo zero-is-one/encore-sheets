@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
+import '../stamps/stamps.dart';
 import 'ink_erase.dart';
 import 'ink_model.dart';
 import 'ink_painter.dart';
@@ -123,7 +124,12 @@ class _InkCanvasState extends State<InkCanvas> {
         _s.update(() => _s.inkSelection = {});
       case AnnotationTool.stamps:
         if (_grab(at)) return;
-        _place(at, _s.stamp, InkKind.stamp, 30);
+        _place(
+          at,
+          _s.stamp,
+          InkKind.stamp,
+          StampPrefs.shared.sizeFor(_s.stamp),
+        );
         _pointer = null;
         return;
       case AnnotationTool.text:

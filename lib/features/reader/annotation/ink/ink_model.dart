@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/library/library.dart';
 import '../../../../core/storage/app_storage.dart';
+import '../stamps/stamps.dart';
 import 'ink_json.dart';
 
 /// What an ink item is.
@@ -52,6 +53,17 @@ class InkItem {
     if (points.isEmpty) return Rect.zero;
     if (!isStroke) {
       final p = points.first;
+      // A Bravura stamp: its ink box, centred on its point. Fractions down
+      // the page assume a portrait page (800 × 1035), as below.
+      final g = kind == InkKind.stamp ? stampGlyph(text) : null;
+      if (g != null) {
+        final space = width / 4 / 800;
+        return Rect.fromCenter(
+          center: p,
+          width: g.width * space,
+          height: g.height * space * (800 / 1035),
+        ).inflate(2 / 800);
+      }
       final w = (text.length.clamp(1, 40)) * width / 800 * 0.6;
       final h = width / 800 * 1.3 * (800 / 1035);
       return Rect.fromLTWH(p.dx, p.dy, w, h);

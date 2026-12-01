@@ -23,33 +23,6 @@ enum ShapeKind {
   final String label;
 }
 
-/// Signs the Stamps tool places.
-const stampSymbols = [
-  '♭',
-  '♯',
-  '♮',
-  '𝄐',
-  '>',
-  '^',
-  'p',
-  'pp',
-  'mp',
-  'mf',
-  'f',
-  'ff',
-  'sfz',
-  'rit.',
-  'a tempo',
-  'cresc.',
-  'dim.',
-  ',',
-  '1',
-  '2',
-  '3',
-  '4',
-  '5',
-];
-
 /// Drawing tools. The first three are always on the bar; the rest live in
 /// the More row. [link] places a repeat / coda jump.
 enum AnnotationTool {
@@ -118,7 +91,8 @@ class AnnotationSession extends ChangeNotifier {
   /// Strokes snap to straight lines.
   bool ruler = false;
   ShapeKind shape = ShapeKind.line;
-  String stamp = '♭';
+  /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
+  String stamp = 'smufl:accidentalFlat';
 
   /// Ink chosen with Select › Ink (indexes on [inkPage]), and ink copied
   /// from it, waiting to be pasted.
