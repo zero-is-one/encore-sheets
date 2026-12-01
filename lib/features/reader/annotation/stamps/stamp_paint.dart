@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../ink/ink_model.dart';
+import '../ink/ink_painter.dart';
 import 'stamps.dart';
 
 /// Style of a text stamp (rit., cresc.) and of stamps placed before
@@ -59,6 +61,13 @@ class StampPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (stamp is MyStamp) {
+      final items = CustomStamps.shared.byId(stamp.id)?.items ?? const [];
+      return SizedBox.square(
+        dimension: box,
+        child: CustomPaint(painter: _InkFitPainter(items, color)),
+      );
+    }
     final glyph = stampGlyph(stamp.id);
     if (glyph == null) {
       return Text(
@@ -76,6 +85,44 @@ class StampPreview extends StatelessWidget {
       child: CustomPaint(painter: _GlyphPainter(glyph, fontSize, color)),
     );
   }
+}
+
+/// A saved stamp's ink, scaled to fit and centred, all in [color].
+class _InkFitPainter extends CustomPainter {
+  _InkFitPainter(this.items, this.color);
+
+  final List<InkItem> items;
+  final Color color;
+
+  /// A page's height for its width (pages are taken as 800 × 1035).
+  static const _aspect = 1035 / 800;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (items.isEmpty) return;
+    final b = inkBounds(items);
+    // The width of a page that makes the ink fit the box.
+    final w = [
+      if (b.width > 0) size.width / b.width,
+      if (b.height > 0) size.height / (b.height * _aspect),
+    ].fold(double.infinity, (a, v) => v < a ? v : a);
+    if (!w.isFinite) return;
+    final page = Size(w, w * _aspect);
+    canvas
+      ..save()
+      ..translate(
+        size.width / 2 - b.center.dx * page.width,
+        size.height / 2 - b.center.dy * page.height,
+      );
+    for (final i in items) {
+      paintItem(canvas, page, i.recoloured(color), w / 800, 0);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_InkFitPainter old) =>
+      old.items != items || old.color != color;
 }
 
 class _GlyphPainter extends CustomPainter {

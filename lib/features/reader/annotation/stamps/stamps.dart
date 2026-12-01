@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../ink/ink_model.dart';
+import 'custom_stamps.dart';
 import 'smufl_glyph.dart';
 import 'smufl_glyphs.g.dart';
 import 'stamp_catalog.dart';
 
+export 'custom_stamps.dart';
 export 'smufl_glyph.dart';
 export 'stamp_catalog.dart';
 
@@ -20,25 +23,54 @@ String stampSearchText(StampDef s) => switch (s) {
   GlyphStamp(:final name) =>
     '${smuflGlyphs[name]?.description ?? name} ${s.terms}',
   TextStamp(:final text) => '$text ${s.terms}',
+  MyStamp(:final name) => name,
 }.toLowerCase();
 
 /// Short name of a stamp, for tooltips and screen readers.
 String stampLabel(StampDef s) => switch (s) {
   GlyphStamp(:final name) => smuflGlyphs[name]?.description ?? name,
   TextStamp(:final text) => text,
+  MyStamp(:final name) => name,
 };
 
+/// The user's own stamps, as palette entries.
+List<StampDef> get myStamps => [
+  for (final s in CustomStamps.shared.items) s.def,
+];
+
 /// Stamps whose words all start a word in [stampSearchText]
-/// ("mezzo f" finds mf; "rit" finds rit. and ritenuto), in catalog order.
+/// ("mezzo f" finds mf; "rit" finds rit. and ritenuto): the user's own
+/// first, then the catalog's, in order.
 List<StampDef> searchStamps(String query) {
   final words = query.toLowerCase().split(RegExp(r'\s+'))
     ..removeWhere((w) => w.isEmpty);
   if (words.isEmpty) return const [];
   final seen = <String>{};
   return [
-    for (final c in stampCategories)
-      for (final s in c.stamps)
-        if (seen.add(s.id) && _matches(stampSearchText(s), words)) s,
+    for (final s in [...myStamps, for (final c in stampCategories) ...c.stamps])
+      if (seen.add(s.id) && _matches(stampSearchText(s), words)) s,
+  ];
+}
+
+/// The ink a tap with stamp [id] places at [at] (page fractions): one
+/// glyph or text item, or a saved stamp's items centred there, all in
+/// [color] on [layer].
+List<InkItem> stampInk(String id, Offset at, Color color, int layer) {
+  if (id.startsWith(minePrefix)) {
+    return [
+      for (final i in CustomStamps.shared.byId(id)?.items ?? const <InkItem>[])
+        i.moved(at).recoloured(color).onLayer(layer),
+    ];
+  }
+  return [
+    InkItem(
+      kind: InkKind.stamp,
+      layer: layer,
+      color: color,
+      width: StampPrefs.shared.sizeFor(id),
+      points: [at],
+      text: id,
+    ),
   ];
 }
 
@@ -47,8 +79,9 @@ bool _matches(String text, List<String> words) {
   return words.every((w) => parts.any((p) => p.startsWith(w)));
 }
 
-/// The stamp with [id] in the catalog, if it's there.
+/// The stamp with [id] (the user's own or the catalog's), if it's there.
 StampDef? stampById(String id) {
+  if (id.startsWith(minePrefix)) return CustomStamps.shared.byId(id)?.def;
   for (final c in stampCategories) {
     for (final s in c.stamps) {
       if (s.id == id) return s;

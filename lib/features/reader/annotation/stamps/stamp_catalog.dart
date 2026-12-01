@@ -31,7 +31,21 @@ class TextStamp extends StampDef {
   String get id => text;
 }
 
+/// A stamp the user saved from their own ink (see `custom_stamps.dart`),
+/// stored as `mine:<n>`.
+class MyStamp extends StampDef {
+  const MyStamp(this.id, this.name);
+
+  @override
+  final String id;
+  final String name;
+
+  @override
+  String get terms => name;
+}
+
 const smuflPrefix = 'smufl:';
+const minePrefix = 'mine:';
 
 /// A palette tab.
 class StampCategory {

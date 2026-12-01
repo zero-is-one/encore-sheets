@@ -5,8 +5,8 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
-import 'stamp_paint.dart';
 import 'stamp_tabs.dart';
+import 'stamp_tile.dart';
 import 'stamps.dart';
 
 /// The Stamps tool's panel: search, a row of tabs (Recent, Dynamics,
@@ -22,9 +22,6 @@ class StampPalette extends StatefulWidget {
 }
 
 class _StampPaletteState extends State<StampPalette> {
-  /// The tab open last, kept while the app runs.
-  static String? _lastTab;
-
   final _query = TextEditingController();
   late String _tab;
 
@@ -34,7 +31,7 @@ class _StampPaletteState extends State<StampPalette> {
   void initState() {
     super.initState();
     _tab =
-        _lastTab ??
+        stampPaletteTab ??
         (_prefs.recent.isEmpty ? stampCategories.first.name : recentTab);
   }
 
@@ -46,6 +43,7 @@ class _StampPaletteState extends State<StampPalette> {
 
   List<String> get _tabs => [
     if (_prefs.recent.isNotEmpty) recentTab,
+    mineTab,
     for (final c in stampCategories) c.name,
   ];
 
@@ -54,8 +52,15 @@ class _StampPaletteState extends State<StampPalette> {
     if (_tab == recentTab) {
       return [for (final id in _prefs.recent) ?stampById(id)];
     }
+    if (_tab == mineTab) return myStamps;
     return stampCategories.firstWhere((c) => c.name == _tab).stamps;
   }
+
+  /// Shown when the open tab or search has no stamps.
+  String get _empty => _query.text.trim().isNotEmpty
+      ? 'No stamps match “${_query.text.trim()}”.'
+      : 'Make your own: draw or write it on the page, box it with '
+            'Select › Ink, then tap Save as stamp.';
 
   void _pick(StampDef s) {
     widget.session.update(() => widget.session.stamp = s.id);
@@ -65,7 +70,11 @@ class _StampPaletteState extends State<StampPalette> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_prefs, widget.session]),
+      listenable: Listenable.merge([
+        _prefs,
+        CustomStamps.shared,
+        widget.session,
+      ]),
       builder: (context, _) {
         final tabs = _tabs;
         if (!tabs.contains(_tab)) _tab = tabs.first;
@@ -84,7 +93,7 @@ class _StampPaletteState extends State<StampPalette> {
                 StampTabs(
                   tabs: tabs,
                   selected: _tab,
-                  onSelect: (t) => setState(() => _tab = _lastTab = t),
+                  onSelect: (t) => setState(() => _tab = stampPaletteTab = t),
                 ),
               const SizedBox(height: 6),
               ConstrainedBox(
@@ -93,7 +102,7 @@ class _StampPaletteState extends State<StampPalette> {
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 18),
                         child: Text(
-                          'No stamps match “${_query.text.trim()}”.',
+                          _empty,
                           textAlign: TextAlign.center,
                           style: EncoreText.sans(
                             size: 12.5,
@@ -107,7 +116,7 @@ class _StampPaletteState extends State<StampPalette> {
                           runSpacing: 4,
                           children: [
                             for (final s in shown)
-                              _StampTile(
+                              StampTile(
                                 stamp: s,
                                 selected: widget.session.stamp == s.id,
                                 onTap: () => _pick(s),
@@ -197,42 +206,4 @@ class _StampPaletteState extends State<StampPalette> {
       ),
     ],
   );
-}
-
-class _StampTile extends StatelessWidget {
-  const _StampTile({
-    required this.stamp,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final StampDef stamp;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = stamp is TextStamp;
-    return Tooltip(
-      message: stampLabel(stamp),
-      waitDuration: const Duration(milliseconds: 600),
-      child: Tap(
-        onTap: onTap,
-        radius: 10,
-        color: selected
-            ? EncoreColors.amber.withValues(alpha: 0.18)
-            : EncoreColors.white(0.04),
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 48),
-          height: 46,
-          padding: EdgeInsets.symmetric(horizontal: text ? 10 : 0),
-          alignment: Alignment.center,
-          child: StampPreview(
-            stamp: stamp,
-            color: selected ? EncoreColors.amber : Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
 }

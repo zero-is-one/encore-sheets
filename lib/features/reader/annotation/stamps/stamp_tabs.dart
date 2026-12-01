@@ -7,6 +7,13 @@ import '../../../../core/widgets/encore_widgets.dart';
 /// Name of the palette tab that lists stamps used lately.
 const recentTab = 'Recent';
 
+/// Name of the palette tab with the user's own stamps.
+const mineTab = 'Mine';
+
+/// The palette tab to open: the one open last (kept while the app runs),
+/// or Mine after saving a stamp.
+String? stampPaletteTab;
+
 /// The stamp palette's tabs: chips that wrap onto a second row, so every
 /// tab stays in view.
 class StampTabs extends StatelessWidget {

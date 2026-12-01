@@ -151,12 +151,15 @@ class _InkCanvasState extends State<InkCanvas> {
         _s.update(() => _s.inkSelection = {});
       case AnnotationTool.stamps:
         if (_grab(at)) return;
-        _place(
-          at,
-          _s.stamp,
-          InkKind.stamp,
-          StampPrefs.shared.sizeFor(_s.stamp),
-        );
+        widget.ink.setPage(widget.page, [
+          ...widget.ink.on(widget.page),
+          ...stampInk(
+            _s.stamp,
+            at,
+            _s.pen.color,
+            AnnotationSession.activeLayerId,
+          ),
+        ]);
         _pointer = null;
         return;
       case AnnotationTool.text:

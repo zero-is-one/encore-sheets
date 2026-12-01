@@ -1,0 +1,106 @@
+import 'dart:ui';
+
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/storage/app_storage.dart';
+import '../ink/ink_json.dart';
+import '../ink/ink_model.dart';
+import 'stamp_catalog.dart';
+
+/// A stamp saved from the user's own ink: [items] in page fractions,
+/// centred on (0, 0).
+class CustomStamp {
+  CustomStamp(this.id, this.name, this.items);
+
+  final String id;
+  String name;
+  final List<InkItem> items;
+
+  MyStamp get def => MyStamp(id, name);
+
+  /// Bounds of [items], in page fractions around (0, 0).
+  Rect get bounds => inkBounds(items);
+}
+
+/// Union of [items]' bounds.
+Rect inkBounds(List<InkItem> items) {
+  if (items.isEmpty) return Rect.zero;
+  var r = items.first.bounds;
+  for (final i in items.skip(1)) {
+    r = r.expandToInclude(i.bounds);
+  }
+  return r;
+}
+
+/// The user's own stamps, shared by every score and saved to
+/// `stamps.json` (so backups carry them).
+class CustomStamps extends ChangeNotifier {
+  CustomStamps._() {
+    final j = AppStorage.read(_file);
+    if (j != null) fromJson(j);
+  }
+
+  static final shared = CustomStamps._();
+  static const _file = 'stamps';
+
+  final List<CustomStamp> items = [];
+  int _next = 1;
+
+  /// Reads `stamps.json` again (after a restore).
+  void reload() => fromJson(AppStorage.read(_file) ?? const {});
+
+  CustomStamp? byId(String id) => items.where((s) => s.id == id).firstOrNull;
+
+  /// Saves [ink] (from any page) as a new stamp called [name].
+  CustomStamp add(String name, List<InkItem> ink) {
+    final mid = inkBounds(ink).center;
+    final s = CustomStamp('$minePrefix${_next++}', name, [
+      for (final i in ink) i.moved(-mid).onLayer(0),
+    ]);
+    items.add(s);
+    _changed();
+    return s;
+  }
+
+  void rename(String id, String name) {
+    byId(id)?.name = name;
+    _changed();
+  }
+
+  void remove(String id) {
+    items.removeWhere((s) => s.id == id);
+    _changed();
+  }
+
+  void _changed() {
+    AppStorage.write(_file, toJson());
+    notifyListeners();
+  }
+
+  Map<String, Object?> toJson() => {
+    'next': _next,
+    'stamps': [
+      for (final s in items)
+        {
+          'id': s.id,
+          'name': s.name,
+          'ink': inkToJson({0: s.items}),
+        },
+    ],
+  };
+
+  void fromJson(Map<String, Object?> j) {
+    items.clear();
+    for (final m
+        in ((j['stamps'] as List?) ?? const []).cast<Map<Object?, Object?>>()) {
+      final read = <int, List<InkItem>>{};
+      inkFromJson(read, ((m['ink'] as Map?) ?? const {}).cast());
+      final ink = read[0] ?? const [];
+      if (m['id'] case final String id when ink.isNotEmpty) {
+        items.add(CustomStamp(id, m['name'] as String? ?? 'Stamp', ink));
+      }
+    }
+    _next = j['next'] as int? ?? items.length + 1;
+    notifyListeners();
+  }
+}
