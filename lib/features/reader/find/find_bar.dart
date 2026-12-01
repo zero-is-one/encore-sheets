@@ -32,12 +32,24 @@ class FindBar extends StatefulWidget {
 
 class _FindBarState extends State<FindBar> {
   final _field = TextEditingController();
+  final _focus = FocusNode();
   List<FindHit> _hits = const [];
   int _current = -1;
 
   @override
+  void initState() {
+    super.initState();
+    // Asked for outright: `autofocus` gives way to whatever already has
+    // focus, and the reader keeps focus for its keys and pedals.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
   void dispose() {
     _field.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
@@ -94,7 +106,7 @@ class _FindBarState extends State<FindBar> {
                   onKeyEvent: _onKey,
                   child: TextField(
                     controller: _field,
-                    autofocus: true,
+                    focusNode: _focus,
                     onChanged: _search,
                     style: EncoreText.sans(size: 14),
                     decoration: InputDecoration(

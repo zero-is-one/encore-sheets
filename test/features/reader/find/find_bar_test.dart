@@ -55,4 +55,23 @@ void main() {
     expect(find.text('1 of 2'), findsOneWidget);
     expect(hit?.page, 1);
   });
+
+  testWidgets('takes focus from the reader when it opens', (tester) async {
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          // As in the reader, which holds focus for its keys and pedals.
+          body: Focus(
+            autofocus: true,
+            child: Center(
+              child: FindBar(search: (_) => [], onHit: (_) {}, onClose: () {}),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode!.hasFocus, isTrue);
+  });
 }
