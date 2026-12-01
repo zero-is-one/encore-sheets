@@ -49,14 +49,7 @@ extension _System on _ReaderScreenState {
         (Object _) {},
       ),
     );
-    unawaited(
-      g.statusBar
-          ? SystemChrome.setEnabledSystemUIMode(
-              SystemUiMode.manual,
-              overlays: [SystemUiOverlay.top],
-            )
-          : SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
-    );
+    g.applySystemBars(reading: true);
   }
 
   void _stylusLifted() {

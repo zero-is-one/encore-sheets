@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -130,7 +129,6 @@ class _ReaderScreenState extends State<ReaderScreen>
   final _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs.shared;
-  @override
   late bool _controls =
       widget.controls || (!widget.continuing && !widget.perform);
   @override
@@ -222,7 +220,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _marks.removeListener(_libraryChanged);
     Presenter.shared.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    GeneralSettings.shared.applySystemBars();
     for (final s in _midiSubs) {
       unawaited(s.cancel());
     }

@@ -33,12 +33,6 @@ extension _Sections on _AppSettingsCardState {
         icon: TablerIcons.arrows_left_right,
         title: 'Page turning',
         rows: [
-          _toggle(
-            TablerIcons.binoculars,
-            'Up next',
-            (g) => g.upNext,
-            (g, on) => g.upNext = on,
-          ),
           _row(
             TablerIcons.hand_finger,
             'Gestures',
@@ -102,12 +96,6 @@ extension _Sections on _AppSettingsCardState {
             'Auto-hide controls on open',
             (p) => p.autoHide,
             (p, on) => p.autoHide = on,
-          ),
-          _pref(
-            TablerIcons.hash,
-            'Show page number on turn',
-            (p) => p.pagePill,
-            (p, on) => p.pagePill = on,
           ),
           _row(
             TablerIcons.palette,

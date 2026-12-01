@@ -47,7 +47,6 @@ enum Paper {
 class ReaderPrefs {
   bool alwaysShowSeek = false;
   bool autoHide = true;
-  bool pagePill = true;
   bool tapZones = true;
   bool swipe = true;
   bool holdToAnnotate = true;

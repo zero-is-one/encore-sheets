@@ -11,6 +11,7 @@ import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
+import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
 import 'features/sync/sync_settings.dart';
 
@@ -23,6 +24,8 @@ Future<void> main() async {
   await AppStorage.init();
   await Library.load();
   PrefsStore.load();
+  // Full screen, over the clock and battery, unless Show status bar is on.
+  GeneralSettings.shared.applySystemBars();
   // The assistant (MCP) server, if the user turned it on.
   AiStore.shared.load();
   unawaited(AiServer.shared.startIfEnabled());

@@ -5,41 +5,8 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// The corner pills: the setlist [piece] ("3 of 5 · Gymnopédie No. 1",
-/// flashed on arriving in it) beside the [page] pill ("1 / 3", flashed on
-/// page turns). A null pill isn't drawn.
-class TurnPills extends StatelessWidget {
-  const TurnPills({
-    required this.piece,
-    required this.page,
-    required this.showPiece,
-    required this.showPage,
-    super.key,
-  });
-
-  final ({String lead, String title})? piece;
-  final String? page;
-  final bool showPiece;
-  final bool showPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = piece;
-    final pageLabel = page;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 8,
-      children: [
-        if (p != null)
-          PagePill(lead: p.lead, label: p.title, visible: showPiece),
-        if (pageLabel != null) PagePill(label: pageLabel, visible: showPage),
-      ],
-    );
-  }
-}
-
-/// "2 / 4" pill flashed in the corner when turning pages with controls
-/// hidden. With a [lead] ("3 of 5", in amber) it names a setlist piece.
+/// A pill in the corner, such as the Back pill after a jump. With a
+/// [lead] ("3 of 5", in amber) it names a setlist piece.
 class PagePill extends StatelessWidget {
   const PagePill({
     required this.label,

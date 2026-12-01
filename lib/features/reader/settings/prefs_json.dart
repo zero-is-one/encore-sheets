@@ -4,7 +4,6 @@ import 'app_prefs.dart';
 Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'alwaysShowSeek': p.alwaysShowSeek,
   'autoHide': p.autoHide,
-  'pagePill': p.pagePill,
   'tapZones': p.tapZones,
   'swipe': p.swipe,
   'holdToAnnotate': p.holdToAnnotate,
@@ -21,7 +20,6 @@ void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
   p
     ..alwaysShowSeek = j['alwaysShowSeek'] as bool? ?? p.alwaysShowSeek
     ..autoHide = j['autoHide'] as bool? ?? p.autoHide
-    ..pagePill = j['pagePill'] as bool? ?? p.pagePill
     ..tapZones = j['tapZones'] as bool? ?? p.tapZones
     ..swipe = j['swipe'] as bool? ?? p.swipe
     ..holdToAnnotate = j['holdToAnnotate'] as bool? ?? p.holdToAnnotate

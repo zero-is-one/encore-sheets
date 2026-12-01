@@ -16,9 +16,6 @@ extension _Chrome on _ReaderScreenState {
         !editing &&
         !listOpen &&
         (_controls || _prefs.alwaysShowSeek);
-    final label = _twoUp
-        ? '${_page + 1}–${(_page + 2).clamp(1, count)}'
-        : '${_page + 1}';
     return [
       SlideInControls(
         visible: _controls && !_annotating && !editing && !_opts.performing,
@@ -110,11 +107,11 @@ extension _Chrome on _ReaderScreenState {
         ),
       Positioned(
         right: 16,
-        // Above the seek bar when it stays on screen.
+        // Above the seek bar while it shows.
         bottom:
             16 +
             safe.bottom +
-            (_prefs.alwaysShowSeek ? 60 : 0) +
+            (showSeek && !_opts.performing ? 60 : 0) +
             (showSeek && _transport ? 56 : 0),
         child: Row(
           spacing: 8,
@@ -131,21 +128,14 @@ extension _Chrome on _ReaderScreenState {
                   ? const FaceDot()
                   : const SizedBox.shrink(),
             ),
-            TurnPills(
-              piece: widget.setlist == null
-                  ? null
-                  : (
-                      lead:
-                          '${setlistIndex(widget.setlist!, widget.score) + 1}'
-                          ' of ${widget.setlist!.scoreIds.length}',
-                      title: _score.title,
-                    ),
-              page: _prefs.pagePill ? '$label / $count' : null,
-              showPiece: _piecePill,
-              showPage: _pill,
-            ),
-            if (_upNext(count) case final next?)
-              PagePill(lead: 'Up next', label: next.title, visible: true),
+            if (widget.setlist case final l?)
+              PagePill(
+                lead:
+                    '${setlistIndex(l, widget.score) + 1}'
+                    ' of ${l.scoreIds.length}',
+                label: _score.title,
+                visible: _piecePill,
+              ),
           ],
         ),
       ),
