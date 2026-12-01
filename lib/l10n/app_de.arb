@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Nie gespielt",
   "setlistFilterEmptySlots": "Mit leeren Plätzen",
   "setlistFilterPerform": "Auftrittsmodus",
-  "setlistFilterOptions": "Optionen"
+  "setlistFilterOptions": "Optionen",
+  "libraryAll": "Alle Bibliotheken",
+  "libraryHeading": "Bibliotheken",
+  "libraryPickerTooltip": "Bibliothek wählen",
+  "libraryNew": "Neue Bibliothek…",
+  "libraryNewTitle": "Neue Bibliothek",
+  "libraryNameHint": "Name, etwa einer Band oder eines Ensembles",
+  "libraryCreate": "Erstellen",
+  "libraryRename": "Bibliothek umbenennen…",
+  "libraryRenameTitle": "Bibliothek umbenennen",
+  "libraryDelete": "Bibliothek löschen…",
+  "libraryDeleteTitle": "„{name}“ löschen?",
+  "libraryDeleteBody": "Ihre Noten und Setlists bleiben in Alle Bibliotheken."
 }

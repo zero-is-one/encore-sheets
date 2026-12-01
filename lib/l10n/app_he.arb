@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "מעולם לא נוגנה",
   "setlistFilterEmptySlots": "יש מקומות ריקים",
   "setlistFilterPerform": "מצב הופעה",
-  "setlistFilterOptions": "אפשרויות"
+  "setlistFilterOptions": "אפשרויות",
+  "libraryAll": "כל הספריות",
+  "libraryHeading": "ספריות",
+  "libraryPickerTooltip": "בחירת ספרייה",
+  "libraryNew": "ספרייה חדשה…",
+  "libraryNewTitle": "ספרייה חדשה",
+  "libraryNameHint": "שם, למשל של להקה או הרכב",
+  "libraryCreate": "יצירה",
+  "libraryRename": "שינוי שם הספרייה…",
+  "libraryRenameTitle": "שינוי שם הספרייה",
+  "libraryDelete": "מחיקת הספרייה…",
+  "libraryDeleteTitle": "למחוק את „{name}”?",
+  "libraryDeleteBody": "התווים והרשימות שלה יישארו בכל הספריות."
 }

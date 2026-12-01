@@ -10,12 +10,12 @@ extension _Actions on _ScoresPopoverState {
       panel: size,
       sections: scoreFilterSections(
         l10n: l10n,
-        scores: Library.shared.scores,
-        filters: _filters,
+        scores: Library.shared.visibleScores,
+        filters: _view.filters,
         onChange: _setFilters,
       ),
       showLabel: l10n.browseFilterShowScores(matching),
-      onReset: _filters.isEmpty ? null : () => _setFilters(ScoreFilters.none),
+      onReset: _view.filters.isEmpty ? null : () => _setFilters(ScoreFilters.none),
       onClose: _closeFilters,
     );
   }

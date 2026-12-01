@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Ei koskaan soitettu",
   "setlistFilterEmptySlots": "Tyhjiä paikkoja",
   "setlistFilterPerform": "Esitystila",
-  "setlistFilterOptions": "Valinnat"
+  "setlistFilterOptions": "Valinnat",
+  "libraryAll": "Kaikki kirjastot",
+  "libraryHeading": "Kirjastot",
+  "libraryPickerTooltip": "Valitse kirjasto",
+  "libraryNew": "Uusi kirjasto…",
+  "libraryNewTitle": "Uusi kirjasto",
+  "libraryNameHint": "Nimi, esimerkiksi bändin tai yhtyeen",
+  "libraryCreate": "Luo",
+  "libraryRename": "Nimeä kirjasto uudelleen…",
+  "libraryRenameTitle": "Nimeä kirjasto uudelleen",
+  "libraryDelete": "Poista kirjasto…",
+  "libraryDeleteTitle": "Poistetaanko ”{name}”?",
+  "libraryDeleteBody": "Sen nuotit ja settilistat jäävät Kaikki kirjastot -näkymään."
 }

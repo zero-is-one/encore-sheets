@@ -11,6 +11,7 @@ class Setlist {
     meta: j['meta'] as String? ?? '',
     scoreIds: [...?(j['scoreIds'] as List?)?.cast<int>()],
     folder: j['folder'] as String? ?? '',
+    library: j['library'] as String? ?? '',
     notes: j['notes'] as String? ?? '',
     perform: j['perform'] as bool? ?? false,
     playOrder: j['playOrder'] as String? ?? 'manual',
@@ -29,6 +30,7 @@ class Setlist {
     required this.meta,
     required this.scoreIds,
     this.folder = '',
+    this.library = '',
     this.notes = '',
     this.perform = false,
     this.playOrder = 'manual',
@@ -45,6 +47,10 @@ class Setlist {
   final String meta;
   final List<int> scoreIds;
   final String folder;
+
+  /// Uid of the library it (and so its [folder]) belongs to; empty: only
+  /// in All Libraries.
+  final String library;
   final String notes;
 
   /// Play opens it in performance mode.
@@ -83,6 +89,7 @@ class Setlist {
     String? meta,
     List<int>? scoreIds,
     String? folder,
+    String? library,
     String? notes,
     bool? perform,
     String? playOrder,
@@ -96,6 +103,7 @@ class Setlist {
     meta: meta ?? this.meta,
     scoreIds: scoreIds ?? this.scoreIds,
     folder: folder ?? this.folder,
+    library: library ?? this.library,
     notes: notes ?? this.notes,
     perform: perform ?? this.perform,
     playOrder: playOrder ?? this.playOrder,
@@ -111,6 +119,7 @@ class Setlist {
     'meta': meta,
     'scoreIds': scoreIds,
     'folder': folder,
+    if (library.isNotEmpty) 'library': library,
     'notes': notes,
     'perform': perform,
     'playOrder': playOrder,

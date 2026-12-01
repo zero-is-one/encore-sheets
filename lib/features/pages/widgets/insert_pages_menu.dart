@@ -32,7 +32,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final others = [
-      for (final s in Library.shared.scores)
+      for (final s in Library.shared.visibleScores)
         if (s.id != widget.currentScoreId) s,
     ];
     return FrostedPanel(

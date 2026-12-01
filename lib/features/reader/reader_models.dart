@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/library/library.dart';
 import '../../core/theme/encore_colors.dart';
 
 /// Which toolbar popover is open.
@@ -221,8 +222,26 @@ class DisplayOptions {
     ..scrollSeconds = scrollSeconds
     ..scrollNext = scrollNext;
 
-  /// The options every score uses, saved with the preferences.
-  static DisplayOptions shared = DisplayOptions();
+  /// The options of All Libraries, and of each library (by uid), saved
+  /// with the preferences.
+  static DisplayOptions everywhere = DisplayOptions();
+  static final Map<String, DisplayOptions> byLibrary = {};
+
+  /// The options every score uses in the current library: its own set,
+  /// which starts as a copy of All Libraries'.
+  static DisplayOptions get shared {
+    final lib = Library.shared.current;
+    return lib.isEmpty ? everywhere : byLibrary.putIfAbsent(lib, everywhere.copy);
+  }
+
+  static set shared(DisplayOptions options) {
+    final lib = Library.shared.current;
+    if (lib.isEmpty) {
+      everywhere = options;
+    } else {
+      byLibrary[lib] = options;
+    }
+  }
 }
 
 /// What one reader is doing right now, never saved: performance mode, and

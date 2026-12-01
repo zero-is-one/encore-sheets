@@ -6,7 +6,14 @@ import '../models/score.dart';
 import '../models/setlist.dart';
 
 export '../library/library.dart'
-    show Library, LibraryItems, LibrarySetlists, LibraryTrash, TrashedScore;
+    show
+        Library,
+        LibraryItems,
+        LibraryLibraries,
+        LibrarySetlists,
+        LibraryTrash,
+        TrashedScore;
+export '../models/music_library.dart';
 export '../models/score.dart';
 export '../models/setlist.dart';
 

@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Ни разу не играли",
   "setlistFilterEmptySlots": "С пустыми местами",
   "setlistFilterPerform": "Режим выступления",
-  "setlistFilterOptions": "Параметры"
+  "setlistFilterOptions": "Параметры",
+  "libraryAll": "Все библиотеки",
+  "libraryHeading": "Библиотеки",
+  "libraryPickerTooltip": "Выбрать библиотеку",
+  "libraryNew": "Новая библиотека…",
+  "libraryNewTitle": "Новая библиотека",
+  "libraryNameHint": "Название, например группы или ансамбля",
+  "libraryCreate": "Создать",
+  "libraryRename": "Переименовать библиотеку…",
+  "libraryRenameTitle": "Переименовать библиотеку",
+  "libraryDelete": "Удалить библиотеку…",
+  "libraryDeleteTitle": "Удалить «{name}»?",
+  "libraryDeleteBody": "Её ноты и сет-листы останутся во всех библиотеках."
 }

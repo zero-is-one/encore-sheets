@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Nigdy nie grane",
   "setlistFilterEmptySlots": "Z pustymi miejscami",
   "setlistFilterPerform": "Tryb koncertowy",
-  "setlistFilterOptions": "Opcje"
+  "setlistFilterOptions": "Opcje",
+  "libraryAll": "Wszystkie biblioteki",
+  "libraryHeading": "Biblioteki",
+  "libraryPickerTooltip": "Wybierz bibliotekę",
+  "libraryNew": "Nowa biblioteka…",
+  "libraryNewTitle": "Nowa biblioteka",
+  "libraryNameHint": "Nazwa, np. zespołu lub orkiestry",
+  "libraryCreate": "Utwórz",
+  "libraryRename": "Zmień nazwę biblioteki…",
+  "libraryRenameTitle": "Zmień nazwę biblioteki",
+  "libraryDelete": "Usuń bibliotekę…",
+  "libraryDeleteTitle": "Usunąć „{name}”?",
+  "libraryDeleteBody": "Jej nuty i setlisty zostaną we Wszystkich bibliotekach."
 }

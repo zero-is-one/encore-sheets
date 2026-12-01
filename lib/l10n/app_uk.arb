@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Жодного разу не грали",
   "setlistFilterEmptySlots": "З порожніми місцями",
   "setlistFilterPerform": "Режим виступу",
-  "setlistFilterOptions": "Параметри"
+  "setlistFilterOptions": "Параметри",
+  "libraryAll": "Усі бібліотеки",
+  "libraryHeading": "Бібліотеки",
+  "libraryPickerTooltip": "Вибрати бібліотеку",
+  "libraryNew": "Нова бібліотека…",
+  "libraryNewTitle": "Нова бібліотека",
+  "libraryNameHint": "Назва, наприклад гурту чи ансамблю",
+  "libraryCreate": "Створити",
+  "libraryRename": "Перейменувати бібліотеку…",
+  "libraryRenameTitle": "Перейменувати бібліотеку",
+  "libraryDelete": "Видалити бібліотеку…",
+  "libraryDeleteTitle": "Видалити «{name}»?",
+  "libraryDeleteBody": "Її ноти й сет-листи залишаться в усіх бібліотеках."
 }

@@ -89,7 +89,11 @@ abstract final class PrefsStore {
     'lastPage': {
       for (final e in ReaderMemory.lastPage.entries) '${e.key}': e.value,
     },
-    'displayDefault': displayToJson(DisplayOptions.shared),
+    'displayDefault': displayToJson(DisplayOptions.everywhere),
+    'displayByLibrary': {
+      for (final e in DisplayOptions.byLibrary.entries)
+        e.key: displayToJson(e.value),
+    },
   };
 
   static void _apply(Map<String, Object?> j) {
@@ -173,11 +177,15 @@ abstract final class PrefsStore {
     // Display options used to be kept per score too ('display'); now one
     // set serves every score, so those are left behind.
     if (j['displayDefault'] case final Map<Object?, Object?> d) {
-      DisplayOptions.shared = displayFromJson(d.cast());
+      DisplayOptions.everywhere = displayFromJson(d.cast());
+    }
+    // Each library's own display options.
+    for (final e in map(j['displayByLibrary']).entries) {
+      DisplayOptions.byLibrary[e.key] = displayFromJson(map(e.value));
     }
     // Page advance › Half page moved to the Display card's Turn by.
     if (map(j['general'])['advance'] == 'half') {
-      DisplayOptions.shared.halfTurns = true;
+      DisplayOptions.everywhere.halfTurns = true;
     }
   }
 }

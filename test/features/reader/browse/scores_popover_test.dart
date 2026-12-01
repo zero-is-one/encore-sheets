@@ -55,6 +55,8 @@ Finder _header(String label) => find.ancestor(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  // Each library remembers its list's sort: start each test afresh.
+  setUp(() => Library.shared = Library.sample());
 
   testWidgets('no rail or headers in recent order', (tester) async {
     await _pump(tester);

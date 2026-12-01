@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "未演奏",
   "setlistFilterEmptySlots": "空きスロットあり",
   "setlistFilterPerform": "本番モード",
-  "setlistFilterOptions": "オプション"
+  "setlistFilterOptions": "オプション",
+  "libraryAll": "すべてのライブラリ",
+  "libraryHeading": "ライブラリ",
+  "libraryPickerTooltip": "ライブラリを選択",
+  "libraryNew": "新しいライブラリ…",
+  "libraryNewTitle": "新しいライブラリ",
+  "libraryNameHint": "名前（バンドやアンサンブルなど）",
+  "libraryCreate": "作成",
+  "libraryRename": "ライブラリ名を変更…",
+  "libraryRenameTitle": "ライブラリ名を変更",
+  "libraryDelete": "ライブラリを削除…",
+  "libraryDeleteTitle": "「{name}」を削除しますか？",
+  "libraryDeleteBody": "楽譜とセットリストは「すべてのライブラリ」に残ります。"
 }

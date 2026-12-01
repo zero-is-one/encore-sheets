@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../library/widgets/library_picker.dart';
 import '../open_reader.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
@@ -73,7 +74,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
     final q = _query.toLowerCase();
     final now = DateTime.now();
     return [
-      for (final l in Library.shared.setlists)
+      for (final l in Library.shared.visibleSetlists)
         if (_filters.matches(l, now: now) &&
             '${l.name} ${l.meta}'.toLowerCase().contains(q))
           l,
@@ -97,6 +98,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
     return ListPopoverPanel(
       top: widget.top,
       header: BrowseHeader(
+        above: const LibraryPicker(),
         title: l10n.setlistsTitle,
         count: setlists.length,
         layout: _layout,
@@ -142,7 +144,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
             panel: ListPopoverPanel.sizeOf(context, widget.top),
             sections: setlistFilterSections(
               l10n: l10n,
-              setlists: Library.shared.setlists,
+              setlists: Library.shared.visibleSetlists,
               filters: _filters,
               onChange: _setFilters,
             ),

@@ -1135,5 +1135,17 @@
   "setlistFilterNeverPlayed": "Δεν παίχτηκε ποτέ",
   "setlistFilterEmptySlots": "Με κενές θέσεις",
   "setlistFilterPerform": "Λειτουργία συναυλίας",
-  "setlistFilterOptions": "Επιλογές"
+  "setlistFilterOptions": "Επιλογές",
+  "libraryAll": "Όλες οι βιβλιοθήκες",
+  "libraryHeading": "Βιβλιοθήκες",
+  "libraryPickerTooltip": "Επιλογή βιβλιοθήκης",
+  "libraryNew": "Νέα βιβλιοθήκη…",
+  "libraryNewTitle": "Νέα βιβλιοθήκη",
+  "libraryNameHint": "Όνομα, π.χ. μιας μπάντας ή ενός συνόλου",
+  "libraryCreate": "Δημιουργία",
+  "libraryRename": "Μετονομασία βιβλιοθήκης…",
+  "libraryRenameTitle": "Μετονομασία βιβλιοθήκης",
+  "libraryDelete": "Διαγραφή βιβλιοθήκης…",
+  "libraryDeleteTitle": "Διαγραφή «{name}»;",
+  "libraryDeleteBody": "Οι παρτιτούρες και οι λίστες της μένουν στις Όλες οι βιβλιοθήκες."
 }

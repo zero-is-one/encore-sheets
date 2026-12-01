@@ -5977,5 +5977,58 @@
   "setlistFilterOptions": "Options",
   "@setlistFilterOptions": {
     "description": "Section of the setlists Filters panel holding yes/no filters. Short heading."
+  },
+  "libraryAll": "All Libraries",
+  "@libraryAll": {
+    "description": "The library choice that shows every score and setlist. A library is a separate collection of scores and setlists, such as one per band."
+  },
+  "libraryHeading": "Libraries",
+  "@libraryHeading": {
+    "description": "Heading over the list of libraries a score belongs to (in its details and the Add to menu), or that a setlist belongs to. Short."
+  },
+  "libraryPickerTooltip": "Choose library",
+  "@libraryPickerTooltip": {
+    "description": "Tooltip of the library menu at the top of the Scores and Setlists lists."
+  },
+  "libraryNew": "New library…",
+  "@libraryNew": {
+    "description": "Item in the library menu that makes a new library."
+  },
+  "libraryNewTitle": "New library",
+  "@libraryNewTitle": {
+    "description": "Title of the dialog asking for a new library's name."
+  },
+  "libraryNameHint": "Name, such as a band or ensemble",
+  "@libraryNameHint": {
+    "description": "Hint in the library name field."
+  },
+  "libraryCreate": "Create",
+  "@libraryCreate": {
+    "description": "Button that makes the new library."
+  },
+  "libraryRename": "Rename library…",
+  "@libraryRename": {
+    "description": "Item in the library menu that renames the library being shown."
+  },
+  "libraryRenameTitle": "Rename library",
+  "@libraryRenameTitle": {
+    "description": "Title of the dialog for a library's new name."
+  },
+  "libraryDelete": "Delete library…",
+  "@libraryDelete": {
+    "description": "Item in the library menu that deletes the library being shown (it asks first)."
+  },
+  "libraryDeleteTitle": "Delete “{name}”?",
+  "@libraryDeleteTitle": {
+    "description": "Title of the dialog confirming a library's deletion.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteBody": "Its scores and setlists stay in All Libraries.",
+  "@libraryDeleteBody": {
+    "description": "Text of the dialog confirming a library's deletion: deleting a library keeps its scores and setlists."
   }
 }
