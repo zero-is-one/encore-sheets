@@ -112,6 +112,8 @@ class ReaderTopBar extends StatelessWidget {
             8 +
             toolbarPillWidth(context, l10n.toolbarSetlists) +
             8 +
+            ToolbarDivider.width +
+            8 +
             40 +
             8;
         final labels = box.maxWidth >= need;
@@ -133,6 +135,7 @@ class ReaderTopBar extends StatelessWidget {
               active: openPop == ReaderPop.setlists,
               onTap: () => onPop(ReaderPop.setlists),
             ),
+            const ToolbarDivider(),
             ToolbarButton(
               icon: TablerIcons.file_import,
               tooltip: l10n.browseImport,
@@ -145,8 +148,10 @@ class ReaderTopBar extends StatelessWidget {
     );
   }
 
-  /// Annotate and Practice get names when there's room; Bookmarks and the
-  /// tools menu stay icons.
+  /// Reading (Annotate, Bookmarks), then a divider, then practice and the
+  /// tools menu. Annotate and Practice get names when there's room; Bookmarks
+  /// and the tools menu stay icons. Annotate is outlined: it switches the
+  /// reader into a mode rather than opening a list.
   Widget _tools(BuildContext context) {
     final l10n = context.l10n;
     return LayoutBuilder(
@@ -156,6 +161,8 @@ class ReaderTopBar extends StatelessWidget {
             8 +
             40 +
             8 +
+            ToolbarDivider.width +
+            8 +
             toolbarPillWidth(context, l10n.toolsGroupPractice) +
             8 +
             40 +
@@ -163,12 +170,14 @@ class ReaderTopBar extends StatelessWidget {
         final labels = box.maxWidth >= need;
         return Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          spacing: labels ? 8 : 4,
+          // Four 40px icons and a divider must fit the narrowest bar.
+          spacing: labels ? 8 : 2,
           children: [
             ToolbarButton(
               icon: TablerIcons.brush,
               tooltip: l10n.toolsAnnotate,
               label: labels ? l10n.toolsAnnotate : null,
+              outlined: true,
               onTap: onAnnotate,
             ),
             ToolbarButton(
@@ -177,6 +186,7 @@ class ReaderTopBar extends StatelessWidget {
               active: openPop == ReaderPop.bookmarks,
               onTap: () => onPop(ReaderPop.bookmarks),
             ),
+            const ToolbarDivider(),
             PracticeButton(
               metronome: metronome,
               tools: tools,

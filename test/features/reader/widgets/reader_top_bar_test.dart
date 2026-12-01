@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_top_bar.dart';
+import 'package:encore_sheets/features/reader/widgets/toolbar_button.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -155,5 +156,25 @@ void main() {
       ),
     );
     expect(icon.color, EncoreColors.amber);
+  });
+
+  testWidgets('dividers split the bar into groups', (tester) async {
+    await _pump(tester, 640);
+    Rect at(String tooltip) => tester.getRect(find.byTooltip(tooltip));
+    final dividers = tester
+        .widgetList(find.byType(ToolbarDivider))
+        .map((d) => tester.getRect(find.byWidget(d)).center.dx)
+        .toList();
+
+    expect(dividers, hasLength(2));
+    // Places | Import, and reading | practice.
+    expect(
+      dividers[0],
+      inExclusiveRange(at('Setlists').right, at('Import').left),
+    );
+    expect(
+      dividers[1],
+      inExclusiveRange(at('Bookmarks').right, at('Practice tools').left),
+    );
   });
 }
