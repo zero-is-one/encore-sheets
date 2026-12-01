@@ -88,7 +88,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    Widget app({required bool annotating}) => MaterialApp(
+    Widget app({required bool annotating}) => LocalizedApp(
       home: Scaffold(
         body: annotating
             ? AnnotationToolbarLayer(page: 0, session: session, onDone: () {})

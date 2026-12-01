@@ -3,6 +3,7 @@ import 'package:encore_sheets/features/logbook/logbook_math.dart';
 import 'package:encore_sheets/features/logbook/logbook_models.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('en'));
 
@@ -21,6 +22,8 @@ final _logs = [
 ];
 
 void main() {
+  setUpAll(initializeDateFormatting);
+
   test('formats minutes', () {
     expect(formatMinutes(_l10n, 38), '38m');
     expect(formatMinutes(_l10n, 120), '2h');
