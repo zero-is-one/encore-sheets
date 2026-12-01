@@ -262,10 +262,6 @@
   "@settingsDevices": {
     "description": "Row in Settings › General that opens the page-turner devices and keyboard shortcuts page."
   },
-  "settingsUpNext": "Up next",
-  "@settingsUpNext": {
-    "description": "Switch row in Settings › Page turning: near the end of a score, show the next piece of the setlist."
-  },
   "settingsGestures": "Gestures",
   "@settingsGestures": {
     "description": "Row in Settings › Page turning that opens tap zone and swipe settings; also that page's title."
@@ -301,10 +297,6 @@
   "settingsAutoHideControls": "Auto-hide controls on open",
   "@settingsAutoHideControls": {
     "description": "Switch row in Settings › Display: hide the reader toolbars when a score opens."
-  },
-  "settingsShowPageNumber": "Show page number on turn",
-  "@settingsShowPageNumber": {
-    "description": "Switch row in Settings › Display: briefly show the page number after each page turn."
   },
   "settingsTheme": "Theme",
   "@settingsTheme": {
@@ -1128,19 +1120,6 @@
       }
     }
   },
-  "readerPageOfCount": "{page} / {count}",
-  "@readerPageOfCount": {
-    "description": "Small page pill in the reader: current page (or pages, e.g. '3–4') over the page count. Keep short.",
-    "placeholders": {
-      "page": {
-        "type": "String",
-        "example": "3–4"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "readerSetlistPosition": "{index} of {count}",
   "@readerSetlistPosition": {
     "description": "Small pill in the reader naming the piece's place in the setlist, e.g. '2 of 5'. Keep short.",
@@ -1152,10 +1131,6 @@
         "type": "int"
       }
     }
-  },
-  "readerUpNext": "Up next",
-  "@readerUpNext": {
-    "description": "Lead text of a small pill on the last page of a setlist piece, before the next piece's title. Keep short."
   },
   "readerBackToPage": "Back to p. {page}",
   "@readerBackToPage": {
@@ -2336,10 +2311,6 @@
   "annotationShapesHint": "Drag on the page to draw it.",
   "@annotationShapesHint": {
     "description": "Hint under the shape choices in the markup toolbar. 'it' is the chosen shape."
-  },
-  "annotationStampsHint": "Tap the page to place it.",
-  "@annotationStampsHint": {
-    "description": "Hint under the stamp choices in the markup toolbar. 'it' is the chosen musical sign."
   },
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {
@@ -4807,26 +4778,6 @@
   "coreOpenPill": "OPEN",
   "@coreOpenPill": {
     "description": "Small all-caps amber pill on the score that is open in the reader. Keep very short (~6 characters)."
-  },
-  "coverFootUrtext": "URTEXT",
-  "@coverFootUrtext": {
-    "description": "Printed at the foot of a generated score cover imitating a classic edition (blue style). 'Urtext' is a music-publishing term for a scholarly edition. All caps, keep short."
-  },
-  "coverFootPianoSolo": "PIANO SOLO",
-  "@coverFootPianoSolo": {
-    "description": "Printed at the foot of a generated score cover (green edition style). All caps, keep short."
-  },
-  "coverFootClassics": "CLASSICS",
-  "@coverFootClassics": {
-    "description": "Printed at the foot of a generated score cover (yellow edition style). All caps, keep short."
-  },
-  "coverFootEncoreEdition": "ENCORE EDITION",
-  "@coverFootEncoreEdition": {
-    "description": "Printed at the foot of a generated score cover (burgundy style). 'Encore' is the app name. All caps, keep short."
-  },
-  "coverFootPiano": "PIANO",
-  "@coverFootPiano": {
-    "description": "Printed at the foot of a generated score cover (navy style). All caps, keep short."
   },
   "browseScoresTitle": "Scores",
   "@browseScoresTitle": {
