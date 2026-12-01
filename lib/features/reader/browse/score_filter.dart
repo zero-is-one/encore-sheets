@@ -37,8 +37,6 @@ List<Score> filterScores({
       });
     case ScoreSort.pages:
       list.sort((a, b) => b.pages.compareTo(a.pages));
-    case ScoreSort.recent:
-      break;
   }
   return list;
 }

@@ -45,8 +45,7 @@ void main() {
     expect(sections.where((s) => s.label == 'J. S. Bach'), hasLength(1));
   });
 
-  test('recent and page sorts have no index', () {
-    expect(scoreSections(sampleScores, ScoreSort.recent), isNull);
+  test('page sort has no index', () {
     expect(scoreSections(sampleScores, ScoreSort.pages), isNull);
   });
 
