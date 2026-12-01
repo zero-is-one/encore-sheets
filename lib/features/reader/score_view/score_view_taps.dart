@@ -15,6 +15,10 @@ extension _Taps on ScoreViewState {
       cornersActive: widget.controlsHidden && !widget.performing,
     );
     if (hit.corner case final c?) return widget.onCorner?.call(c);
+    // Reflow scrolling by itself: the centre pauses and resumes it.
+    if (widget.reflow != null && widget.reflowScroll && hit.edge == 0) {
+      return widget.onReflowPlayPause?.call();
+    }
     // Performing: the edges always turn, the centre does nothing.
     final action = !widget.performing
         ? hit.action
@@ -92,7 +96,7 @@ extension _Taps on ScoreViewState {
             children: [
               Positioned.fill(
                 child: widget.reflow != null
-                    ? _reflowView(widget.reflow!)
+                    ? _reflowStrip(widget.reflow!)
                     : widget.scrollMode
                     ? _scrollView()
                     : _pagedView(),

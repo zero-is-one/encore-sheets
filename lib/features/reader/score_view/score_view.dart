@@ -6,13 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/theme/encore_colors.dart';
-import '../marks/pasted_music_layer.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
 import '../settings/general_settings.dart';
 import 'half_spread.dart';
 import 'hold_ring.dart';
 import 'page_turn_math.dart';
+import 'reflow_layout.dart';
+import 'reflow_strip.dart';
 import 'score_layout.dart';
 import 'score_page.dart';
 import 'tap_burst.dart';
@@ -63,6 +64,11 @@ class ScoreView extends StatefulWidget {
     this.onUnlock,
     this.onLockedTaps,
     this.reflow,
+    this.reflowZoom = 1.5,
+    this.reflowScroll = false,
+    this.onReflowZoom,
+    this.onReflowSpeed,
+    this.onReflowPlayPause,
     this.pageCrop,
     this.onStylusMarkup,
     this.previousPiece,
@@ -136,10 +142,21 @@ class ScoreView extends StatefulWidget {
   /// Several quick taps on the centre while [performing].
   final VoidCallback? onLockedTaps;
 
-  /// Reflow systems: these regions (page and page fractions) shown one
-  /// after another, each enlarged to the width; null shows whole pages.
-  /// [scrollMode] should be on with it.
-  final List<({int page, Rect rect})>? reflow;
+  /// Reflow: these regions (page and page fractions) end to end in one
+  /// horizontal line ([ReflowStrip]); null shows whole pages. [scrollMode]
+  /// should be on with it.
+  final List<ReflowZone>? reflow;
+
+  /// Reflow's zoom (1–3), and a call when a pinch changes it.
+  final double reflowZoom;
+  final ValueChanged<double>? onReflowZoom;
+
+  /// Reflow scrolls by itself: turns change the speed ([onReflowSpeed],
+  /// 1 faster, -1 slower) and a centre tap pauses or resumes
+  /// ([onReflowPlayPause]). Otherwise turns move half a screen.
+  final bool reflowScroll;
+  final ValueChanged<int>? onReflowSpeed;
+  final VoidCallback? onReflowPlayPause;
 
   @override
   State<ScoreView> createState() => ScoreViewState();
@@ -149,6 +166,7 @@ class ScoreViewState extends State<ScoreView>
     with SingleTickerProviderStateMixin {
   final _zoom = TransformationController();
   final _scroll = ScrollController();
+  final _strip = GlobalKey<ReflowStripState>();
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
   final _burst = TapBurst();
@@ -242,6 +260,9 @@ class ScoreViewState extends State<ScoreView>
   /// Automatic scrolling: moves the pages up by [fraction] of the screen.
   /// False once the end is reached (or when not in scroll mode).
   bool scrollBy(double fraction) => _scrollBy(fraction);
+
+  /// Reflow's timed turn: half a screen on. False at the end.
+  bool turnReflow() => _strip.currentState?.step(1) ?? false;
 
   /// Music never flips: in a right-to-left app (Arabic, Hebrew) the score
   /// still reads left to right. The two-up Row, the page animations and

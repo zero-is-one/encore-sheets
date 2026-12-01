@@ -60,6 +60,10 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
   'continuous': d.continuous,
   'halfTurns': d.halfTurns,
   'reflow': d.reflow,
+  'reflowZoom': d.reflowZoom,
+  'reflowScroll': d.reflowScroll,
+  'reflowSpeed': d.reflowSpeed,
+  'reflowFrom': d.reflowFrom.name,
   'pageSeconds': d.pageSeconds,
   'scrollSeconds': d.scrollSeconds,
   'scrollNext': d.scrollNext,
@@ -77,6 +81,10 @@ DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   ..halfTurns =
       (j['halfTurns'] as bool? ?? false) || (j['halfPage'] as bool? ?? false)
   ..reflow = j['reflow'] as bool? ?? false
+  ..reflowZoom = ((j['reflowZoom'] as num?)?.toDouble() ?? 1.5).clamp(1, 3)
+  ..reflowScroll = j['reflowScroll'] as bool? ?? false
+  ..reflowSpeed = j['reflowSpeed'] as int? ?? 4
+  ..reflowFrom = ViewMode.values.asNameMap()[j['reflowFrom']] ?? ViewMode.pages
   ..pageSeconds = j['pageSeconds'] as int? ?? 12
   ..scrollSeconds = j['scrollSeconds'] as int? ?? 18
   ..scrollNext = j['scrollNext'] as bool? ?? true;

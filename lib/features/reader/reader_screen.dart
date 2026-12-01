@@ -40,8 +40,8 @@ import 'marks/crop_overlay.dart';
 import 'marks/page_analysis.dart';
 import 'marks/page_marks_layer.dart';
 import 'marks/pasted_music_layer.dart';
-import 'marks/reflow_zones_card.dart';
 import 'marks/score_marks.dart';
+import 'marks/zone_editor.dart';
 import 'open_reader.dart';
 import 'practice/practice_tools.dart';
 import 'practice/visible_pulse.dart';
@@ -68,6 +68,7 @@ import 'widgets/reader_popover_layer.dart';
 import 'widgets/reader_toast.dart';
 import 'widgets/reader_tools_menu.dart';
 import 'widgets/reader_top_bar.dart';
+import 'widgets/reflow_bar.dart';
 import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
 import 'widgets/support_card.dart';
@@ -80,6 +81,7 @@ part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_marks.dart';
 part 'reader_page_turns.dart';
+part 'reader_reflow.dart';
 part 'reader_setlist.dart';
 part 'reader_system.dart';
 
@@ -256,7 +258,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   bool get _twoUp => _opts.twoUp;
 
-  @override
+  /// Opens the Reflow zone editor.
   void _editZones() => setState(() {
     _display = false;
     _toolCard = ToolCard.zones;

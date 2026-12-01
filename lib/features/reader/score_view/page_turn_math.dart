@@ -33,6 +33,27 @@ double? scrollTurnTarget({
   return target.clamp(0.0, max);
 }
 
+/// Reflow's Page mode: where a turn in direction [dir] goes from [offset],
+/// half of a [viewport] on, up to [max]. Null at either end (the turn goes
+/// past it).
+double? reflowTurnTarget({
+  required double offset,
+  required double viewport,
+  required double max,
+  required int dir,
+}) {
+  if (dir > 0 ? offset >= max - 1 : offset <= 1) return null;
+  return (offset + dir * viewport / 2).clamp(0.0, max);
+}
+
+/// Reflow's Scroll mode speeds, slowest first, in seconds per screen width.
+const reflowSpeeds = <double>[60, 45, 34, 26, 20, 15, 11, 8, 6];
+
+/// The speed index one step from [index]: faster with [dir] 1, slower with
+/// -1, kept inside [reflowSpeeds].
+int nextSpeed(int index, int dir) =>
+    (index + dir).clamp(0, reflowSpeeds.length - 1);
+
 /// Scroll stops for pages [pageHeight] tall (each followed by [gap]): every
 /// page top, and with [splitOf] each page's split line too.
 List<double> scrollStops({

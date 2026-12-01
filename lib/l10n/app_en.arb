@@ -1654,9 +1654,17 @@
   "@displayTurnHalfHint": {
     "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen: dragging the amber tab on the page moves where it splits. One line."
   },
-  "displayTurnReflow": "Turns a screen at a time",
-  "@displayTurnReflow": {
-    "description": "Display options, Turn by line for the Reflow view (each line of music enlarged in a strip): a turn moves on one screen."
+  "displayZoom": "ZOOM",
+  "@displayZoom": {
+    "description": "Small all-caps heading of the zoom choices (1×, 1.5×, 2×, 3×) on the Display options card in Reflow. Keep short."
+  },
+  "displayTurnHalfScreen": "Half a screen at a time",
+  "@displayTurnHalfScreen": {
+    "description": "Short note beside the Turn by heading on the Display options card in Reflow’s Page mode: each turn moves the music on by half the screen. One line."
+  },
+  "displayTurnContinuous": "Scrolls on by itself",
+  "@displayTurnContinuous": {
+    "description": "Short note beside the Turn by heading on the Display options card in Reflow’s Scroll mode: the music moves on continuously by itself. One line."
   },
   "displayFitTwoUp": "Both pages fit the screen",
   "@displayFitTwoUp": {
@@ -1665,14 +1673,6 @@
   "displayFitScroll": "Pages fill the width",
   "@displayFitScroll": {
     "description": "Display options, Fit line for the Scroll view: pages are as wide as the screen."
-  },
-  "displayFitReflow": "Each line fills the width",
-  "@displayFitReflow": {
-    "description": "Display options, Fit line for the Reflow view (each line of music enlarged in a strip): each line is as wide as the screen."
-  },
-  "displayEditZones": "Edit zones…",
-  "@displayEditZones": {
-    "description": "Link under the view choices on the Display options card when 'Reflow' is chosen; opens the editor for the zones (systems) the page is cut into."
   },
   "guideEyebrow": "GESTURES",
   "@guideEyebrow": {
@@ -2707,17 +2707,9 @@
   "@cropScopeAutoAll": {
     "description": "Segment in the crop bar: trim the margins of every page automatically. Keep short: one of three segments."
   },
-  "reflowEyebrow": "REFLOW SYSTEMS",
-  "@reflowEyebrow": {
-    "description": "Small all-caps eyebrow above the Edit zones dialog title. Reflow = re-laying out the systems (lines of music) of the score to fit the screen."
-  },
   "reflowEditZonesTitle": "Edit zones",
   "@reflowEditZonesTitle": {
     "description": "Title of the dialog where the user adjusts the zones (one per system of music) that reflow shows one at a time."
-  },
-  "reflowEditZonesBody": "Each outlined zone shows on its own, enlarged. Tap one to split or remove it.",
-  "@reflowEditZonesBody": {
-    "description": "Explanation at the top of the reflow Edit zones dialog."
   },
   "reflowPageNumber": "Page {page}",
   "@reflowPageNumber": {
@@ -2729,9 +2721,66 @@
       }
     }
   },
-  "reflowSplit": "Split",
-  "@reflowSplit": {
-    "description": "Button in the reflow Edit zones dialog: splits the selected zone into two. Keep short."
+  "reflowExit": "Exit Reflow",
+  "@reflowExit": {
+    "description": "Tooltip of the X button at the left of the Reflow bar (the reader’s top bar in Reflow, where lines of music run end to end in one horizontal line): leaves Reflow for the view used before."
+  },
+  "reflowZoom": "Zoom",
+  "@reflowZoom": {
+    "description": "Tooltip of the zoom button on the Reflow bar, and the screen-reader name of its zoom slider: how large the music is drawn."
+  },
+  "reflowZoomValue": "{zoom}×",
+  "@reflowZoomValue": {
+    "description": "Reflow zoom as a multiple of the normal size, on the Reflow bar’s zoom button and the Zoom choices of the Display options card. Keep the × sign. Short.",
+    "placeholders": {
+      "zoom": {
+        "type": "double",
+        "format": "decimalPattern",
+        "example": "1.5"
+      }
+    }
+  },
+  "reflowZoomIn": "Zoom in",
+  "@reflowZoomIn": {
+    "description": "Tooltip of the + button beside Reflow’s zoom slider: makes the music larger."
+  },
+  "reflowZoomOut": "Zoom out",
+  "@reflowZoomOut": {
+    "description": "Tooltip of the − button beside Reflow’s zoom slider: makes the music smaller."
+  },
+  "reflowModePage": "Page",
+  "@reflowModePage": {
+    "description": "Reflow navigation mode: each tap, pedal or key moves the line of music on by half the screen. Segment label on the Reflow bar and the Display options card. Keep short."
+  },
+  "reflowModeScroll": "Scroll",
+  "@reflowModeScroll": {
+    "description": "Reflow navigation mode: the line of music scrolls on by itself; side taps change the speed and a centre tap pauses. Segment label on the Reflow bar and the Display options card. Keep short."
+  },
+  "reflowSpeed": "Speed {speed}",
+  "@reflowSpeed": {
+    "description": "Brief message in Reflow’s Scroll mode after tapping a side of the screen to make scrolling faster or slower. speed is a step from 1 (slowest) to 9.",
+    "placeholders": {
+      "speed": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "reflowEditorHint": "Tap a zone to resize it, and again to delete it. Drag the green handle down to split it.",
+  "@reflowEditorHint": {
+    "description": "Explanation at the top of the Reflow zone editor. Zones are the grey boxes around lines of music; the green handle sits at the top of the selected zone."
+  },
+  "reflowAddZone": "Add zone",
+  "@reflowAddZone": {
+    "description": "Tooltip of the + button on the Reflow zone editor’s bottom bar: adds a new zone (box around a line of music) on this page."
+  },
+  "reflowMoveBar": "Move this bar",
+  "@reflowMoveBar": {
+    "description": "Tooltip of the grips at each end of the Reflow zone editor’s bottom bar: drag them to move the bar up or down, out of the way."
+  },
+  "reflowSplitHandle": "Drag down to split",
+  "@reflowSplitHandle": {
+    "description": "Tooltip and screen-reader name of the green handle at the top of the selected zone in the Reflow zone editor: drag it down to split the zone in two."
   },
   "practiceToolMetronome": "Metronome",
   "@practiceToolMetronome": {

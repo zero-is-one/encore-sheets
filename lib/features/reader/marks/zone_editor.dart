@@ -1,0 +1,265 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/score_document.dart';
+import '../reader_models.dart';
+import '../score_view/score_page.dart';
+import 'score_marks.dart';
+import 'zone_box.dart';
+import 'zone_editor_bar.dart';
+import 'zone_edits.dart';
+
+/// Reflow's zone editor, over the whole reader: one page with its zones
+/// (the systems Reflow lines up) as grey boxes. Tap a zone to select it
+/// and resize it by its handles; tap it again for Delete; drag its green
+/// handle down to split it. The bar at the bottom ([ZoneEditorBar]) adds a
+/// zone, moves between pages, looks for the page's systems again (Reset)
+/// and closes. Every change is saved with the score, in reading order.
+class ZoneEditor extends StatefulWidget {
+  const ZoneEditor({
+    required this.score,
+    required this.marks,
+    required this.page,
+    required this.onClose,
+    super.key,
+  });
+
+  final Score score;
+  final ScoreMarks marks;
+
+  /// 0-based page to start on.
+  final int page;
+  final VoidCallback onClose;
+
+  @override
+  State<ZoneEditor> createState() => _ZoneEditorState();
+}
+
+class _ZoneEditorState extends State<ZoneEditor> {
+  late int _page = widget.page;
+  int? _selected;
+  bool _deleting = false;
+
+  /// While dragging a split handle: the split, as a page fraction.
+  double? _splitY;
+
+  /// How far the bottom bar has been dragged up.
+  double _lift = 0;
+  bool _resetting = false;
+
+  List<Rect> get _zones => widget.marks.zonesOf(_page);
+
+  /// Replaces this page's zones with [zones] in reading order, keeps
+  /// [keep] selected (if given), and saves.
+  void _save(List<Rect> zones, {Rect? keep}) {
+    final sorted = sortZones(zones);
+    setState(() {
+      _zones
+        ..clear()
+        ..addAll(sorted);
+      final i = keep == null ? -1 : sorted.indexOf(keep);
+      _selected = i < 0 ? null : i;
+      _deleting = false;
+      _splitY = null;
+    });
+    widget.marks.changed();
+  }
+
+  void _tapZone(int i) => setState(() {
+    if (_selected == i) {
+      _deleting = !_deleting;
+    } else {
+      _selected = i;
+      _deleting = false;
+    }
+  });
+
+  void _deselect() => setState(() {
+    _selected = null;
+    _deleting = false;
+  });
+
+  void _toPage(int page) => setState(() {
+    _page = page;
+    _selected = null;
+    _deleting = false;
+  });
+
+  Future<void> _reset(PdfDocument doc) async {
+    setState(() => _resetting = true);
+    await widget.marks.redetectPage(doc, _page);
+    if (mounted) {
+      setState(() => _resetting = false);
+      _deselect();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: EncoreColors.stage,
+      child: ScoreDocumentBuilder(
+        score: widget.score,
+        builder: (context, doc) => doc == null
+            ? const Center(
+                child: CircularProgressIndicator(color: EncoreColors.amber),
+              )
+            : _editor(context, doc),
+      ),
+    );
+  }
+
+  Widget _editor(BuildContext context, PdfDocument doc) {
+    final l10n = context.l10n;
+    final count = doc.pages.length;
+    _page = _page.clamp(0, count - 1);
+    final safe = MediaQuery.paddingOf(context);
+    return LayoutBuilder(
+      builder: (context, box) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _deselect,
+              child: const SizedBox.expand(),
+            ),
+          ),
+          Positioned(
+            left: 16,
+            right: 16,
+            top: 12 + safe.top,
+            child: Column(
+              spacing: 4,
+              children: [
+                Text(
+                  l10n.reflowEditZonesTitle,
+                  style: EncoreText.sans(size: 16, weight: FontWeight.w600),
+                ),
+                Text(
+                  l10n.reflowEditorHint,
+                  textAlign: TextAlign.center,
+                  style: EncoreText.sans(
+                    size: 12.5,
+                    color: EncoreColors.white(0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned.fill(
+            top: 72 + safe.top,
+            bottom: 16 + safe.bottom,
+            left: 16,
+            right: 16,
+            child: Center(child: _pageView(doc)),
+          ),
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: (16 + safe.bottom + _lift).clamp(0, box.maxHeight - 76),
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ZoneEditorBar(
+                  page: _page,
+                  pageCount: count,
+                  onPage: _toPage,
+                  onAdd: switch (newZone(_zones)) {
+                    final z? => () => _save([..._zones, z], keep: z),
+                    null => null,
+                  },
+                  onReset: () => unawaited(_reset(doc)),
+                  onDone: widget.onClose,
+                  onLift: (dy) => setState(
+                    () => _lift = (_lift + dy).clamp(
+                      0,
+                      box.maxHeight - 92 - safe.bottom,
+                    ),
+                  ),
+                  resetting: _resetting,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pageView(PdfDocument doc) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // The whole page, as large as fits.
+        var w = box.maxWidth;
+        if (w / ScorePage.aspectRatio > box.maxHeight) {
+          w = box.maxHeight * ScorePage.aspectRatio;
+        }
+        final size = Size(w, w / ScorePage.aspectRatio);
+        return SizedBox.fromSize(
+          size: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: GestureDetector(
+                  onTap: _deselect,
+                  child: ScorePage(
+                    document: doc,
+                    pageNumber: _page + 1,
+                    paper: Paper.white,
+                  ),
+                ),
+              ),
+              for (final (i, r) in _zones.indexed) _zone(i, r, size),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _zone(int i, Rect r, Size page) {
+    const reach = ZoneBox.reach;
+    final selected = i == _selected;
+    final split = selected ? _splitY : null;
+    return Positioned(
+      left: r.left * page.width - reach,
+      top: r.top * page.height - reach,
+      width: r.width * page.width + 2 * reach,
+      height: r.height * page.height + 2 * reach,
+      child: ZoneBox(
+        selected: selected,
+        deleting: selected && _deleting,
+        splitAt: split == null ? null : (split - r.top) * page.height,
+        onTap: () => _tapZone(i),
+        onResize: (h, d) => setState(() {
+          _deleting = false;
+          _zones[i] = resizeZone(
+            _zones[i],
+            h,
+            Offset(d.dx / page.width, d.dy / page.height),
+          );
+        }),
+        onEditEnd: () => _save([..._zones], keep: _zones[i]),
+        onSplitMove: (dy) => setState(() {
+          _deleting = false;
+          _splitY = (r.top + dy / page.height).clamp(r.top, r.bottom);
+        }),
+        onSplitEnd: () {
+          final y = _splitY;
+          final parts = y == null ? null : splitZone(_zones, i, y);
+          parts == null
+              ? setState(() => _splitY = null)
+              : _save(parts, keep: parts[i]);
+        },
+        onDelete: () => _save([..._zones]..removeAt(i)),
+      ),
+    );
+  }
+}

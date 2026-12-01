@@ -16,6 +16,26 @@ void main() {
     expect(back.paper, Paper.night);
   });
 
+  test('Reflow options round-trip, and old prefs get the defaults', () {
+    final o = DisplayOptions()
+      ..view = ViewMode.scroll
+      ..view = ViewMode.reflow
+      ..reflowZoom = 2.25
+      ..reflowScroll = true
+      ..reflowSpeed = 6;
+    final back = displayFromJson(displayToJson(o));
+    expect(back.view, ViewMode.reflow);
+    expect(back.reflowZoom, 2.25);
+    expect(back.reflowScroll, isTrue);
+    expect(back.reflowSpeed, 6);
+    expect(back.reflowFrom, ViewMode.scroll);
+    final old = displayFromJson({'reflow': true});
+    expect(old.reflowZoom, 1.5);
+    expect(old.reflowScroll, isFalse);
+    expect(old.reflowFrom, ViewMode.pages);
+    expect(displayFromJson({'reflowZoom': 9}).reflowZoom, 3);
+  });
+
   test('the old Half page view reads as Pages turned by half page', () {
     final o = displayFromJson({'halfPage': true, 'fit': 'page'});
     expect(o.view, ViewMode.pages);

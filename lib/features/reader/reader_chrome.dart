@@ -28,18 +28,24 @@ extension _Chrome on _ReaderScreenState {
         );
     return [
       SlideInControls(
-        visible: _controls && !_annotating && !editing && !_session.performing,
+        visible:
+            (_controls || _reflowPaused) &&
+            !_annotating &&
+            !editing &&
+            !_session.performing,
         from: const Offset(0, -1),
         top: 0,
-        child: ReaderTopBar(
-          score: _score,
-          setlist: widget.setlist,
-          openPop: _pop,
-          onPop: _togglePop,
-          onAnnotate: () => _onTool(ReaderTool.annotate),
-          metronome: _practice.metronome,
-          tools: _practice,
-        ),
+        child: _opts.reflow
+            ? _reflowBar()
+            : ReaderTopBar(
+                score: _score,
+                setlist: widget.setlist,
+                openPop: _pop,
+                onPop: _togglePop,
+                onAnnotate: () => _onTool(ReaderTool.annotate),
+                metronome: _practice.metronome,
+                tools: _practice,
+              ),
       ),
       if (_pop != null) ..._popovers(document, safe.top),
       SlideInControls(
@@ -85,7 +91,11 @@ extension _Chrome on _ReaderScreenState {
           child: AutoscrollTransport(
             paged: _autoTurns,
             running: _session.scrolling,
-            seconds: _autoTurns ? _opts.pageSeconds : _opts.scrollSeconds,
+            seconds: _autoTurns
+                ? _opts.pageSeconds
+                : _reflowScrolls
+                ? _reflowSeconds.round()
+                : _opts.scrollSeconds,
             countdown: _turnCountdown,
             next: _opts.scrollNext,
             onPlay: _toggleScroll,

@@ -117,7 +117,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ToolCard.sync => SyncCard(onClose: close, onToast: _showToast),
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
       ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
-      ToolCard.zones => ReflowZonesCard(
+      ToolCard.zones => ZoneEditor(
         score: _score,
         marks: _marks,
         page: _page,

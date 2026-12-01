@@ -61,7 +61,8 @@ There are two modes, saved globally like the other display options.
 - **Scroll:** the strip moves continuously.
   - A tap on the right edge (or pedal / key "next") speeds it up by one step.
     A tap on the left edge (or "previous") slows it down by one step.
-  - A tap in the centre (or Space) pauses or resumes.
+  - A tap in the centre, or a key bound to auto-advance, pauses or
+    resumes. (Space stays "next" by default, since pedals send it.)
   - The speed is shown briefly as a small label, for example "Speed 4", and
     saved for next time.
   - Scrolling stops at the end of the score. In a setlist, it continues to
@@ -173,9 +174,9 @@ Turn and speed maths go in `page_turn_math.dart`:
   Wrap it in a vertical scroll when the band is taller than the screen.
   `score_view_layouts.dart` is already 266 lines, so remove `_reflowView` from
   it rather than growing it.
-- Continuous scrolling goes in `score_view/reflow_autoscroll.dart`: a
-  `Ticker` that advances the horizontal controller by speed × elapsed time.
-  It pauses on touch-down and resumes on release.
+- Continuous scrolling reuses the auto-advance timer in
+  `reader_autoscroll.dart`, which calls `ReflowStrip.scrollBy` every tick.
+  The strip holds still while a finger is on it.
 - `_step` in `score_view_scroll.dart` calls `reflowTurnTarget` in Page mode
   and `nextSpeed` in Scroll mode. `_onTapUp` sends a centre tap to pause or
   resume in Scroll mode.

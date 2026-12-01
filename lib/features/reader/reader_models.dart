@@ -155,8 +155,22 @@ class DisplayOptions {
   /// bottom first, and scrolling pages also stop at each page's split line.
   bool halfTurns = false;
 
-  /// Reflow systems: each system on its own, enlarged, in one strip.
+  /// Reflow: the systems laid end to end in one horizontal line.
   bool reflow = false;
+
+  /// Reflow's zoom, 1–3: 1 is the music's size on a page as wide as the
+  /// screen's shorter side.
+  double reflowZoom = 1.5;
+
+  /// Reflow scrolls on by itself ([reflowSpeed]) instead of turning half a
+  /// screen at a time.
+  bool reflowScroll = false;
+
+  /// Reflow's scroll speed: an index into `reflowSpeeds`.
+  int reflowSpeed = 4;
+
+  /// The view Reflow was entered from, for its Exit button.
+  ViewMode reflowFrom = ViewMode.pages;
 
   /// Auto-advance: seconds per page when it turns pages (2–120), seconds
   /// per screen when it scrolls (5–60), and carrying on into the next
@@ -177,6 +191,7 @@ class DisplayOptions {
 
   /// Sets the flags for [mode], clearing the others.
   set view(ViewMode mode) {
+    if (mode == ViewMode.reflow && !reflow) reflowFrom = view;
     twoUp = mode == ViewMode.twoUp;
     continuous = mode == ViewMode.scroll;
     reflow = mode == ViewMode.reflow;
@@ -189,6 +204,10 @@ class DisplayOptions {
     ..continuous = continuous
     ..halfTurns = halfTurns
     ..reflow = reflow
+    ..reflowZoom = reflowZoom
+    ..reflowScroll = reflowScroll
+    ..reflowSpeed = reflowSpeed
+    ..reflowFrom = reflowFrom
     ..pageSeconds = pageSeconds
     ..scrollSeconds = scrollSeconds
     ..scrollNext = scrollNext;
