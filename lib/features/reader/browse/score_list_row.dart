@@ -185,19 +185,33 @@ class ScoreListRow extends StatelessWidget {
     ],
   );
 
-  /// Title line over composer and subtitle.
-  Widget _text() => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      _titleLine(),
-      Text(
-        '${score.composer} · ${score.subtitle}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
-      ),
-    ],
+  /// Title line over composer and subtitle, and for an item the book it's
+  /// in ("Real Book, pp. 42–43").
+  Widget _text() => Builder(
+    builder: (context) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [_titleLine(), _details(context)],
+    ),
   );
+
+  Widget _details(BuildContext context) {
+    final parent = Library.shared.parentOf(score);
+    final l10n = context.l10n;
+    final pages = score.from == score.to
+        ? l10n.bookmarkPage(score.from + 1)
+        : l10n.bookmarkPageRange(score.from + 1, score.to + 1);
+    final place = parent == null ? '' : '${parent.title}, $pages';
+    return Text(
+      [
+        score.composer,
+        score.subtitle,
+        place,
+      ].where((t) => t.isNotEmpty).join(' · '),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+    );
+  }
 
   /// Title, then composer, on one line.
   Widget _compactText() => Row(

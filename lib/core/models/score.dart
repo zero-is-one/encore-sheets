@@ -24,6 +24,9 @@ class Score {
     file: j['file'] as String?,
     uid: j['uid'] as String? ?? '',
     updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
+    parent: j['parent'] as String? ?? '',
+    from: j['from'] as int? ?? 0,
+    to: j['to'] as int? ?? 0,
   );
 
   const Score({
@@ -46,6 +49,9 @@ class Score {
     this.file,
     this.uid = '',
     this.updatedAt,
+    this.parent = '',
+    this.from = 0,
+    this.to = 0,
   });
 
   final int id;
@@ -89,6 +95,22 @@ class Score {
   /// since sync began tracking it).
   final DateTime? updatedAt;
 
+  /// An item: a piece inside another score's PDF, made from one of its
+  /// bookmarks. [parent] is that score's uid ('' for a score with its own
+  /// PDF), and [from]–[to] the 0-based pages of the parent it shows.
+  final String parent;
+  final int from;
+  final int to;
+
+  /// A piece inside another score's PDF (see [parent]).
+  bool get isItem => parent.isNotEmpty;
+
+  /// The composers: [composer] split at commas ("Rodgers, Hammerstein").
+  List<String> get composers => splitValues(composer);
+
+  /// The genres: [era] split at commas.
+  List<String> get genres => splitValues(era);
+
   /// Currently open in the reader.
   bool get open => Library.shared.openId == id;
 
@@ -102,8 +124,11 @@ class Score {
   /// Rough performance length.
   int get minutes => (lengthSeconds / 60).round();
 
-  String get composerSurname =>
-      composer.trim().isEmpty ? '' : composer.trim().split(' ').last;
+  /// The first composer's surname, for sorting.
+  String get composerSurname => switch (composers) {
+    [final first, ...] => first.split(' ').last,
+    _ => '',
+  };
 
   Score copyWith({
     String? title,
@@ -125,6 +150,9 @@ class Score {
     String? uid,
     DateTime? updatedAt,
     DateTime? addedAt,
+    String? parent,
+    int? from,
+    int? to,
   }) => Score(
     id: id,
     title: title ?? this.title,
@@ -145,6 +173,9 @@ class Score {
     file: file ?? this.file,
     uid: uid ?? this.uid,
     updatedAt: updatedAt ?? this.updatedAt,
+    parent: parent ?? this.parent,
+    from: from ?? this.from,
+    to: to ?? this.to,
   );
 
   Map<String, Object?> toJson() => {
@@ -167,5 +198,12 @@ class Score {
     'file': file,
     'uid': uid,
     'updatedAt': updatedAt?.toIso8601String(),
+    if (isItem) ...{'parent': parent, 'from': from, 'to': to},
   };
 }
+
+/// [text]'s comma-separated values, trimmed, leaving out empty ones.
+List<String> splitValues(String text) => [
+  for (final v in text.split(','))
+    if (v.trim().isNotEmpty) v.trim(),
+];

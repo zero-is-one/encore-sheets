@@ -17,11 +17,16 @@ class BookmarkEditor extends StatefulWidget {
     required this.pageCount,
     required this.onDone,
     required this.onDelete,
+    this.canBeItem = true,
     super.key,
   });
 
   final Bookmark bookmark;
   final int pageCount;
+
+  /// Shows the own-item switch (off inside an item, which can't hold
+  /// items).
+  final bool canBeItem;
   final VoidCallback onDone;
   final VoidCallback onDelete;
 
@@ -120,21 +125,23 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
               ),
           ],
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.bookmarkOwnItem,
-                style: EncoreText.sans(size: 13),
+        if (widget.canBeItem) ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.bookmarkOwnItem,
+                  style: EncoreText.sans(size: 13),
+                ),
               ),
-            ),
-            EncoreSwitch(
-              value: _b.ownItem,
-              onTap: () => setState(() => _b.ownItem = !_b.ownItem),
-            ),
-          ],
-        ),
+              EncoreSwitch(
+                value: _b.ownItem,
+                onTap: () => setState(() => _b.ownItem = !_b.ownItem),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: 12),
         Row(
           children: [

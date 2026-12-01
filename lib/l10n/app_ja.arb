@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "PDF の目次から読み込む…",
   "toolbarBookmarkOwnItem": "単独の曲として再生",
   "toolbarBookmarksNoOutline": "この PDF には読み込める目次がありません",
+  "toolbarBookmarksImportCsv": "CSVから読み込む…",
+  "toolbarBookmarksCsvEmpty": "このファイルにブックマークが見つかりません",
   "toolbarBookmarksImported": "{count, plural, =1{ブックマークを 1 件読み込みました} other{ブックマークを {count} 件読み込みました}}",
   "overlayFaceGestures": "顔ジェスチャーがオンです",
   "overlayPresenting": "{name}に表示中",

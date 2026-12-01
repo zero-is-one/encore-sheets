@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "PDF ana hattından içe aktar…",
   "toolbarBookmarkOwnItem": "Ayrı bir öğe olarak çalınır",
   "toolbarBookmarksNoOutline": "Bu PDF’de içe aktarılacak ana hat yok",
+  "toolbarBookmarksImportCsv": "CSV'den içe aktar…",
+  "toolbarBookmarksCsvEmpty": "Bu dosyada yer imi bulunamadı",
   "toolbarBookmarksImported": "{count, plural, =1{1 yer imi içe aktarıldı} other{{count} yer imi içe aktarıldı}}",
   "overlayFaceGestures": "Yüz hareketleri açık",
   "overlayPresenting": "Sunuluyor: {name}",

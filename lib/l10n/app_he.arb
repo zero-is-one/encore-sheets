@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "ייבוא מתוכן העניינים של ה־PDF…",
   "toolbarBookmarkOwnItem": "מתנגן כפריט נפרד",
   "toolbarBookmarksNoOutline": "אין ב־PDF הזה תוכן עניינים לייבוא",
+  "toolbarBookmarksImportCsv": "ייבוא מקובץ CSV…",
+  "toolbarBookmarksCsvEmpty": "לא נמצאו סימניות בקובץ הזה",
   "toolbarBookmarksImported": "{count, plural, =1{יובאה סימנייה אחת} two{יובאו שתי סימניות} other{יובאו {count} סימניות}}",
   "overlayFaceGestures": "מחוות פנים פועלות",
   "overlayPresenting": "מוצג ב־{name}",

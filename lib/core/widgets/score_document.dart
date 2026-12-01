@@ -28,8 +28,23 @@ class ScoreDocumentBuilder extends StatelessWidget {
 /// or the bundled test score). pdfrx keeps one open document per key, and
 /// everything listening to it shares that document. The key includes the
 /// revision, so after a page edit the new file is opened.
+///
+/// An item opens its parent's PDF holding only its own pages, so to the
+/// reader it is a score like any other.
 PdfDocumentRef scoreDocumentRef(Score score) {
   final path = Library.pathOf(score);
+  if (score.isItem) {
+    final parent = Library.shared.parentOf(score);
+    final source = path ?? Library.assetOf(score);
+    return PdfDocumentRefByLoader(
+      (_) => openScoreDocument(score),
+      key: PdfDocumentRefKey(source, [
+        Library.revisionOf(parent?.id ?? score.id),
+        score.from,
+        score.to,
+      ]),
+    );
+  }
   final revision = [Library.revisionOf(score.id)];
   if (path != null) {
     return PdfDocumentRefFile(path, key: PdfDocumentRefKey(path, revision));
@@ -39,10 +54,22 @@ PdfDocumentRef scoreDocumentRef(Score score) {
 }
 
 /// Opens [score]'s PDF for work outside a widget (export, search, page
-/// edits). Dispose the document when done.
-Future<PdfDocument> openScoreDocument(Score score) {
+/// edits): an item's holds only its pages. Dispose the document when done.
+Future<PdfDocument> openScoreDocument(Score score) async {
   final path = Library.pathOf(score);
-  return path == null
-      ? PdfDocument.openAsset(Library.assetOf(score))
-      : PdfDocument.openFile(path);
+  final doc = path == null
+      ? await PdfDocument.openAsset(Library.assetOf(score))
+      : await PdfDocument.openFile(path);
+  if (score.isItem) {
+    final (from, to) = itemPages(score, doc.pages.length);
+    doc.pages = doc.pages.sublist(from, to + 1);
+  }
+  return doc;
+}
+
+/// [item]'s pages within a parent of [count] pages, kept inside it (the
+/// parent may have lost pages since).
+(int, int) itemPages(Score item, int count) {
+  final from = item.from.clamp(0, count - 1);
+  return (from, item.to.clamp(from, count - 1));
 }

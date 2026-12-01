@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Εισαγωγή από τα περιεχόμενα του PDF…",
   "toolbarBookmarkOwnItem": "Παίζει ως ξεχωριστό κομμάτι",
   "toolbarBookmarksNoOutline": "Αυτό το PDF δεν έχει περιεχόμενα για εισαγωγή",
+  "toolbarBookmarksImportCsv": "Εισαγωγή από CSV…",
+  "toolbarBookmarksCsvEmpty": "Δεν βρέθηκαν σελιδοδείκτες σε αυτό το αρχείο",
   "toolbarBookmarksImported": "{count, plural, =1{Εισήχθη 1 σελιδοδείκτης} other{Εισήχθησαν {count} σελιδοδείκτες}}",
   "overlayFaceGestures": "Οι χειρονομίες προσώπου είναι ενεργές",
   "overlayPresenting": "Παρουσίαση στην οθόνη {name}",

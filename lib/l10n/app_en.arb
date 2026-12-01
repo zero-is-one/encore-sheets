@@ -1867,9 +1867,17 @@
   "@toolbarBookmarksNoOutline": {
     "description": "Toast after 'Import from PDF outline…' when the PDF has no table of contents."
   },
+  "toolbarBookmarksImportCsv": "Import from CSV…",
+  "@toolbarBookmarksImportCsv": {
+    "description": "Button in the bookmarks popover that reads a songbook index (a CSV file of titles and page numbers) and makes each row a piece of its own in the library."
+  },
+  "toolbarBookmarksCsvEmpty": "No bookmarks found in that file",
+  "@toolbarBookmarksCsvEmpty": {
+    "description": "Toast after 'Import from CSV…' when the chosen file has no rows with a title and a page in this PDF."
+  },
   "toolbarBookmarksImported": "{count, plural, =1{Imported 1 bookmark} other{Imported {count} bookmarks}}",
   "@toolbarBookmarksImported": {
-    "description": "Toast after importing bookmarks from the PDF outline.",
+    "description": "Toast after importing bookmarks from the PDF outline or a CSV songbook index.",
     "placeholders": {
       "count": {
         "type": "int"

@@ -131,7 +131,9 @@ extension _System on _ReaderScreenState {
       final path = Library.pathOf(_score);
       Presenter.shared.show(
         PresentPage(
-          page: _page,
+          // The second screen opens the whole PDF: an item's pages start
+          // part-way through its parent's.
+          page: _page + (_score.isItem ? _score.from : 0),
           path: path,
           asset: path == null ? Library.assetOf(_score) : null,
           twoUp: _twoUp,

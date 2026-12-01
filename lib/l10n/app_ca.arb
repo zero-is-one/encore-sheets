@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Importa de l’índex del PDF…",
   "toolbarBookmarkOwnItem": "Es toca com a peça independent",
   "toolbarBookmarksNoOutline": "Aquest PDF no té cap índex per importar",
+  "toolbarBookmarksImportCsv": "Importa des d'un CSV…",
+  "toolbarBookmarksCsvEmpty": "No s'han trobat marcadors en aquest fitxer",
   "toolbarBookmarksImported": "{count, plural, =1{S’ha importat 1 marcador} other{S’han importat {count} marcadors}}",
   "overlayFaceGestures": "Els gestos facials estan activats",
   "overlayPresenting": "S’està projectant a {name}",

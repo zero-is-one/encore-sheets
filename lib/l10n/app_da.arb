@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Importér fra PDF-indholdsfortegnelse…",
   "toolbarBookmarkOwnItem": "Spilles som selvstændigt stykke",
   "toolbarBookmarksNoOutline": "Denne PDF har ingen indholdsfortegnelse at importere",
+  "toolbarBookmarksImportCsv": "Importér fra CSV…",
+  "toolbarBookmarksCsvEmpty": "Der blev ikke fundet bogmærker i filen",
   "toolbarBookmarksImported": "{count, plural, =1{Importerede 1 bogmærke} other{Importerede {count} bogmærker}}",
   "overlayFaceGestures": "Ansigtsbevægelser er slået til",
   "overlayPresenting": "Præsenterer på {name}",

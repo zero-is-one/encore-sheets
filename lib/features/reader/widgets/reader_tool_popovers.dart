@@ -1,17 +1,21 @@
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../marks/bookmark_editor.dart';
+import '../marks/bookmark_import.dart';
 import '../marks/score_marks.dart';
 
 /// Bookmarks of the open score: tap one to go there; its ⋯ edits it
-/// (title, page range, colour, play as its own item). The footer adds a
-/// bookmark for this page or imports the PDF's outline.
+/// (title, page range, colour, own item). The footer adds a bookmark for
+/// this page, imports the PDF's outline as page ranges, or imports a
+/// songbook index (CSV) as items.
 class BookmarksPopover extends StatefulWidget {
   const BookmarksPopover({
     required this.marks,
@@ -50,25 +54,21 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     setState(() => _editing = b);
   }
 
+  /// The PDF's outline as bookmarks, each running to the next one.
   Future<void> _import() async {
     final outline = await widget.document.loadOutline();
-    final found = <Bookmark>[];
+    final entries = <({String title, int page})>[];
     void walk(List<PdfOutlineNode> nodes) {
       for (final n in nodes) {
         if (n.dest case final d?) {
-          found.add(
-            Bookmark(
-              title: n.title,
-              start: d.pageNumber - 1,
-              color: markColors[found.length % markColors.length],
-            ),
-          );
+          entries.add((title: n.title, page: d.pageNumber - 1));
         }
         walk(n.children);
       }
     }
 
     walk(outline);
+    final found = bookmarksFromOutline(entries, widget.document.pages.length);
     if (!mounted) return;
     final l10n = context.l10n;
     if (found.isEmpty) {
@@ -81,6 +81,38 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     widget.onToast?.call(l10n.toolbarBookmarksImported(found.length));
   }
 
+  /// A songbook index (CSV) as items: one per row, with its details.
+  Future<void> _importCsv() async {
+    final file = await openFile(
+      acceptedTypeGroups: const [
+        XTypeGroup(
+          label: 'CSV',
+          extensions: ['csv', 'tsv', 'txt'],
+          uniformTypeIdentifiers: ['public.comma-separated-values-text'],
+          mimeTypes: ['text/csv', 'text/tab-separated-values', 'text/plain'],
+        ),
+      ],
+    );
+    if (file == null) return;
+    final rows = parseSongbookIndex(
+      await file.readAsString(),
+      widget.document.pages.length,
+    );
+    if (!mounted) return;
+    final l10n = context.l10n;
+    if (rows.isEmpty) {
+      widget.onToast?.call(l10n.toolbarBookmarksCsvEmpty);
+      return;
+    }
+    final n = addSongbookItems(_marks, rows);
+    setState(() {});
+    widget.onToast?.call(l10n.toolbarBookmarksImported(n));
+  }
+
+  /// Bookmarks inside an item can't be items of their own.
+  bool get _canMakeItems =>
+      !(Library.shared.tryById(_marks.id)?.isItem ?? false);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -92,6 +124,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
           ? BookmarkEditor(
               bookmark: editing,
               pageCount: widget.document.pages.length,
+              canBeItem: _canMakeItems,
               onDone: () {
                 _marks.changed();
                 setState(() => _editing = null);
@@ -144,22 +177,33 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
           ),
         ),
       ),
+      _importButton(
+        TablerIcons.list_tree,
+        l10n.toolbarBookmarksImportOutline,
+        _import,
+      ),
+      if (_canMakeItems)
+        _importButton(
+          TablerIcons.file_spreadsheet,
+          l10n.toolbarBookmarksImportCsv,
+          _importCsv,
+        ),
+    ],
+  );
+
+  Widget _importButton(IconData icon, String label, VoidCallback onTap) =>
       SizedBox(
-        height: 38,
+        height: 34,
         child: Tap(
-          onTap: _import,
+          onTap: onTap,
           child: Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                AppIcon(
-                  TablerIcons.list_tree,
-                  size: 12,
-                  color: EncoreColors.white(0.55),
-                ),
+                AppIcon(icon, size: 12, color: EncoreColors.white(0.55)),
                 const SizedBox(width: 8),
                 Text(
-                  l10n.toolbarBookmarksImportOutline,
+                  label,
                   style: EncoreText.sans(
                     size: 12.5,
                     color: EncoreColors.white(0.6),
@@ -169,9 +213,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
             ),
           ),
         ),
-      ),
-    ],
-  );
+      );
 
   Widget _row(AppLocalizations l10n, Bookmark b) => Tap(
     onTap: () => widget.onGoTo(b.start),

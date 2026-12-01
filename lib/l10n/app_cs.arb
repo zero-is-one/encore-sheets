@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Importovat z osnovy PDF…",
   "toolbarBookmarkOwnItem": "Hraje se jako samostatná položka",
   "toolbarBookmarksNoOutline": "Toto PDF nemá osnovu k importu",
+  "toolbarBookmarksImportCsv": "Importovat z CSV…",
+  "toolbarBookmarksCsvEmpty": "V tomto souboru nebyly nalezeny žádné záložky",
   "toolbarBookmarksImported": "{count, plural, one{Importována {count} záložka} few{Importovány {count} záložky} many{Importováno {count} záložky} other{Importováno {count} záložek}}",
   "overlayFaceGestures": "Gesta obličejem jsou zapnutá",
   "overlayPresenting": "Promítá se na {name}",

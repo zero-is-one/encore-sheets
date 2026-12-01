@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Aus PDF-Inhaltsverzeichnis importieren…",
   "toolbarBookmarkOwnItem": "Wird als eigenes Stück gespielt",
   "toolbarBookmarksNoOutline": "Dieses PDF hat kein Inhaltsverzeichnis zum Importieren",
+  "toolbarBookmarksImportCsv": "Aus CSV importieren…",
+  "toolbarBookmarksCsvEmpty": "In dieser Datei wurden keine Lesezeichen gefunden",
   "toolbarBookmarksImported": "{count, plural, =1{1 Lesezeichen importiert} other{{count} Lesezeichen importiert}}",
   "overlayFaceGestures": "Gesichtsgesten sind an",
   "overlayPresenting": "Präsentation auf {name}",

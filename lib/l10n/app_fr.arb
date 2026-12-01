@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Importer depuis la table du PDF…",
   "toolbarBookmarkOwnItem": "Joué comme un morceau à part",
   "toolbarBookmarksNoOutline": "Ce PDF n’a pas de table des matières à importer",
+  "toolbarBookmarksImportCsv": "Importer depuis un CSV…",
+  "toolbarBookmarksCsvEmpty": "Aucun signet trouvé dans ce fichier",
   "toolbarBookmarksImported": "{count, plural, =1{1 signet importé} other{{count} signets importés}}",
   "overlayFaceGestures": "Gestes du visage activés",
   "overlayPresenting": "Présentation sur {name}",

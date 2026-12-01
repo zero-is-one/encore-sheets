@@ -30,7 +30,12 @@ extension _Actions on _ReaderScreenState {
           _controls = false;
         });
       case ReaderTool.rearrange:
-        unawaited(PageEditorScreen.open(context, score: widget.score));
+        // An item has no PDF of its own: rearrange the book it's in.
+        final score = widget.score.isItem
+            ? Library.shared.parentOf(widget.score) ?? widget.score
+            : widget.score;
+        if (score.isItem) return;
+        unawaited(PageEditorScreen.open(context, score: score));
       case ReaderTool.share:
         _update(() => _toolCard = ToolCard.shareScore);
       case ReaderTool.cue:

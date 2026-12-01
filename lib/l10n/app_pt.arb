@@ -399,6 +399,8 @@
   "toolbarBookmarksImportOutline": "Importar do sumário do PDF…",
   "toolbarBookmarkOwnItem": "Toca como item próprio",
   "toolbarBookmarksNoOutline": "Este PDF não tem sumário para importar",
+  "toolbarBookmarksImportCsv": "Importar de CSV…",
+  "toolbarBookmarksCsvEmpty": "Nenhum marcador encontrado nesse arquivo",
   "toolbarBookmarksImported": "{count, plural, =1{1 marcador importado} other{{count} marcadores importados}}",
   "overlayFaceGestures": "Gestos faciais ativados",
   "overlayPresenting": "Apresentando em {name}",
