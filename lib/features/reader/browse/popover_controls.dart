@@ -5,6 +5,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
+import 'filters/filter_header_controls.dart';
 
 /// Full-width search field under the heading of the reader's Scores and
 /// Setlists popovers.
@@ -59,8 +60,8 @@ class PopoverSearchField extends StatelessWidget {
   }
 }
 
-/// Amber create button at the top right of those popovers ("Import",
-/// "New setlist"). [onTap] gets the button's screen rect, to anchor a menu.
+/// Amber + icon at the top right of those popovers ("New setlist"), [label]
+/// as its tooltip. [onTap] gets its screen rect, to anchor a menu.
 class PopoverCreateButton extends StatelessWidget {
   const PopoverCreateButton({
     required this.label,
@@ -73,13 +74,10 @@ class PopoverCreateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AmberButton(
+    return HeaderIconButton(
       icon: TablerIcons.plus,
-      label: label,
-      height: 40,
-      radius: 12,
-      fontSize: 13,
-      horizontal: 14,
+      tooltip: label,
+      color: EncoreColors.amber,
       onTap: () => onTap(rectOf(context)),
     );
   }

@@ -9,7 +9,8 @@ import '../../../../core/widgets/encore_widgets.dart';
 /// A filter that is on, as a removable chip under the popover heading.
 typedef ActiveFilter = ({String label, VoidCallback onRemove});
 
-/// Square icon button in the popover heading (search, sort, filters).
+/// Plain icon button in the popover heading (search, sort, filters,
+/// layout, select): no box, just the icon on a touch-sized target.
 /// [active] draws it amber; [badge] puts a count on its corner.
 class HeaderIconButton extends StatelessWidget {
   const HeaderIconButton({
@@ -18,16 +19,21 @@ class HeaderIconButton extends StatelessWidget {
     required this.onTap,
     this.active = false,
     this.badge = 0,
+    this.color,
     super.key,
   });
 
-  static const size = 40.0;
+  /// Width and height of the touch target.
+  static const size = 36.0;
 
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
   final bool active;
   final int badge;
+
+  /// The icon's colour when not [active].
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -36,18 +42,14 @@ class HeaderIconButton extends StatelessWidget {
       height: size,
       child: Tap(
         onTap: onTap,
-        radius: 12,
-        color: active
-            ? EncoreColors.amber.withValues(alpha: 0.12)
-            : EncoreColors.white(0.07),
-        border: Border.all(
-          color: active ? EncoreColors.amber : EncoreColors.white(0.1),
-        ),
+        radius: 10,
         child: Center(
           child: AppIcon(
             icon,
             size: 15,
-            color: active ? EncoreColors.amber : EncoreColors.white(0.8),
+            color: active
+                ? EncoreColors.amber
+                : color ?? EncoreColors.white(0.8),
           ),
         ),
       ),
@@ -61,8 +63,8 @@ class HeaderIconButton extends StatelessWidget {
               children: [
                 button,
                 Positioned(
-                  top: -5,
-                  right: -5,
+                  top: -3,
+                  right: -3,
                   child: IgnorePointer(child: CountBadge(count: badge)),
                 ),
               ],

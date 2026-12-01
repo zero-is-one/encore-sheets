@@ -9,11 +9,12 @@ import 'browse_models.dart';
 import 'filters/filter_header_controls.dart';
 import 'popover_controls.dart';
 
-/// Heading of the Scores and Setlists popovers: "Scores 16" with the
-/// list/compact toggle beside it, and at the right the search, sort (with
-/// [onSort]) and Filters buttons, then [action] (the create button). The
-/// search button opens a search field under the heading; closing it clears
-/// the search. The filters that are on show as removable chips below.
+/// Heading of the Scores and Setlists popovers, on one line: "Scores 16"
+/// (cut short with an ellipsis if it must), and at the right the sort and
+/// layout dropdown (sort only with [onSort]), the search and Filters icons,
+/// then [action] (Select and create icons). The search button opens a
+/// search field under the heading; closing it clears the search. The
+/// filters that are on show as removable chips below.
 class BrowseHeader extends StatefulWidget {
   const BrowseHeader({
     required this.title,
@@ -30,8 +31,13 @@ class BrowseHeader extends StatefulWidget {
     this.sort = ScoreSort.title,
     this.onSort,
     this.above,
+    this.tools = true,
     super.key,
   });
+
+  /// Shows the dropdown and the search and Filters icons. Select mode hides
+  /// them, leaving room for its Select all and Cancel.
+  final bool tools;
 
   /// Shown over the heading (the library picker).
   final Widget? above;
@@ -69,59 +75,40 @@ class _BrowseHeaderState extends State<BrowseHeader> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final onSort = widget.onSort;
     final active = widget.activeFilters;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.above case final above?) ...[
-          above,
-          const SizedBox(height: 6),
-        ],
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 14,
-                children: [
-                  _title(),
-                  LayoutToggle(
-                    layout: widget.layout,
-                    onLayout: widget.onLayout,
-                  ),
-                ],
+        // The picker's own padding is the gap above the title.
+        ?widget.above,
+        Row(
+          children: [
+            Expanded(child: _title()),
+            const SizedBox(width: 8),
+            if (widget.tools) ...[
+              ViewMenu(
+                layout: widget.layout,
+                onLayout: widget.onLayout,
+                sort: widget.sort,
+                onSort: widget.onSort,
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 8,
-                children: [
-                  HeaderIconButton(
-                    icon: TablerIcons.search,
-                    tooltip: l10n.commonSearch,
-                    active: _searching,
-                    onTap: _toggleSearch,
-                  ),
-                  if (onSort != null)
-                    SortMenu(sort: widget.sort, onSort: onSort),
-                  HeaderIconButton(
-                    icon: TablerIcons.adjustments_horizontal,
-                    tooltip: l10n.browseFilters,
-                    active: widget.filtersOpen || active.isNotEmpty,
-                    badge: active.length,
-                    onTap: widget.onFilters,
-                  ),
-                  const SizedBox(width: 2),
-                  widget.action,
-                ],
+              const SizedBox(width: 6),
+              HeaderIconButton(
+                icon: TablerIcons.search,
+                tooltip: l10n.commonSearch,
+                active: _searching,
+                onTap: _toggleSearch,
+              ),
+              HeaderIconButton(
+                icon: TablerIcons.adjustments_horizontal,
+                tooltip: l10n.browseFilters,
+                active: widget.filtersOpen || active.isNotEmpty,
+                badge: active.length,
+                onTap: widget.onFilters,
               ),
             ],
-          ),
+            widget.action,
+          ],
         ),
         if (_searching) ...[
           const SizedBox(height: 14),
@@ -157,5 +144,7 @@ class _BrowseHeaderState extends State<BrowseHeader> {
           ),
       ],
     ),
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
   );
 }

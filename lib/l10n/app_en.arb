@@ -5120,6 +5120,26 @@
   "@browseSortPages": {
     "description": "Sort option of the Scores popover: longest scores (most pages) first. Shown in a chip-sized dropdown."
   },
+  "browseViewTooltip": "Sort and layout",
+  "@browseViewTooltip": {
+    "description": "Tooltip of the small dropdown in the Scores and Setlists popovers' heading that sets the sort order and how rows are shown."
+  },
+  "browseSortBy": "Sort by",
+  "@browseSortBy": {
+    "description": "Section heading in the Scores popover's sort-and-layout dropdown, above the sort orders."
+  },
+  "browseLayoutHeading": "Layout",
+  "@browseLayoutHeading": {
+    "description": "Section heading in the Scores and Setlists popovers' sort-and-layout dropdown, above the two layouts (cover tiles, compact)."
+  },
+  "browseLayoutCompact": "Compact",
+  "@browseLayoutCompact": {
+    "description": "Layout choice in the Scores and Setlists popovers' dropdown: one line per item, no cover thumbnails."
+  },
+  "browseLayoutCovers": "Cover tiles",
+  "@browseLayoutCovers": {
+    "description": "Layout choice in the Scores and Setlists popovers' dropdown: a row per item with its cover thumbnail."
+  },
   "browsePagesShort": "{pages} pp",
   "@browsePagesShort": {
     "description": "Page count in a score row of the Scores popover, abbreviated (pp = pages). Very short: narrow column.",
@@ -5237,6 +5257,15 @@
   "setlistsTitle": "Setlists",
   "@setlistsTitle": {
     "description": "Heading of the Setlists popover in the reader. A setlist is an ordered list of scores to play at a concert or rehearsal. The number of setlists follows it."
+  },
+  "setlistsDeleteQuestion": "{count, plural, =1{Delete 1 setlist?} other{Delete {count} setlists?}}",
+  "@setlistsDeleteQuestion": {
+    "description": "Question in the Setlists popover's select bar after tapping Delete, before the selected setlists are deleted. Their scores stay.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "setlistNew": "New setlist",
   "@setlistNew": {

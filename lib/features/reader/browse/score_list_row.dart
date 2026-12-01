@@ -22,6 +22,7 @@ class ScoreListRow extends StatelessWidget {
     required this.favorite,
     required this.onTap,
     required this.onMenu,
+    this.onLongPress,
     this.compact = false,
     this.open = false,
     this.selected,
@@ -40,6 +41,9 @@ class ScoreListRow extends StatelessWidget {
   final bool? selected;
   final VoidCallback onTap;
 
+  /// Long-pressing the row (starts select mode).
+  final VoidCallback? onLongPress;
+
   /// Opens the row's actions (favorite, add to setlist), anchored to the
   /// ⋯ button.
   final ValueChanged<Rect> onMenu;
@@ -50,6 +54,7 @@ class ScoreListRow extends StatelessWidget {
     final selected = this.selected;
     return Tap(
       onTap: onTap,
+      onLongPress: onLongPress,
       radius: compact ? 10 : 16,
       color: selected ?? false
           ? EncoreColors.amber.withValues(alpha: 0.08)

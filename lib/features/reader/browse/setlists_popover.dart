@@ -13,13 +13,16 @@ import 'filters/setlist_filter_drawer.dart';
 import 'filters/setlist_filters.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
+import 'select_header_actions.dart';
 import 'setlist_list_row.dart';
 import 'setlist_row_menu.dart';
+import 'setlist_select_bar.dart';
 
-/// All setlists, laid out like the Scores popover (list or compact), under
-/// the toolbar's setlists button. Opening a setlist reads from it, starting
-/// at its current score (the first one, unless it is the setlist being
-/// played).
+/// All setlists, laid out like the Scores popover (compact or cover tiles),
+/// under the toolbar's setlists button. Opening a setlist reads from it,
+/// starting at its current score (the first one, unless it is the setlist
+/// being played). Long-press or the Select icon starts select mode, with a
+/// bar to duplicate or delete the selected setlists.
 class SetlistsPopover extends StatefulWidget {
   const SetlistsPopover({
     required this.setlist,
@@ -60,7 +63,44 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
     super.dispose();
   }
 
-  ListLayout _layout = ListLayout.list;
+  ListLayout _layout = ListLayout.compact;
+
+  /// Selected setlist ids in select mode; null outside it.
+  Set<String>? _selected;
+
+  /// Enters select mode ([first] already selected) or leaves it (null on).
+  void _setSelecting(bool on, [Setlist? first]) => setState(() {
+    _selected = on ? {?first?.id} : null;
+    _menu = null;
+  });
+
+  void _tap(Setlist l) {
+    if (_selected case final selected?) {
+      setState(
+        () => selected.contains(l.id)
+            ? selected.remove(l.id)
+            : selected.add(l.id),
+      );
+      return;
+    }
+    _open(l);
+  }
+
+  void _duplicateSelected() {
+    final lib = Library.shared;
+    for (final id in _selected ?? const <String>{}) {
+      if (lib.setlistById(id) case final l?) lib.duplicateSetlist(l);
+    }
+    _setSelecting(false);
+  }
+
+  void _deleteSelected() {
+    for (final id in _selected ?? const <String>{}) {
+      Library.shared.deleteSetlist(id);
+    }
+    _setSelecting(false);
+  }
+
   String _query = '';
   SetlistFilters _filters = SetlistFilters.none;
   bool _filtersOpen = false;
@@ -95,17 +135,30 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
     final l10n = context.l10n;
     final compact = _layout == ListLayout.compact;
     final setlists = _visible;
+    final selected = _selected;
     return ListPopoverPanel(
       top: widget.top,
       header: BrowseHeader(
         above: const LibraryPicker(),
-        title: l10n.setlistsTitle,
-        count: setlists.length,
+        tools: selected == null,
+        title: selected == null
+            ? l10n.setlistsTitle
+            : l10n.browseSelectedCount(selected.length),
+        count: selected == null ? setlists.length : null,
         layout: _layout,
         onLayout: (l) => setState(() => _layout = l),
-        action: PopoverCreateButton(
-          label: l10n.setlistNew,
-          onTap: (_) => widget.onEdit?.call(null),
+        action: SelectHeaderActions(
+          selecting: selected != null,
+          onSelect: _setSelecting,
+          onSelectAll: () => setState(
+            () => selected?.addAll([for (final l in setlists) l.id]),
+          ),
+          trailing: [
+            PopoverCreateButton(
+              label: l10n.setlistNew,
+              onTap: (_) => widget.onEdit?.call(null),
+            ),
+          ],
         ),
         searchHint: l10n.setlistSearchHint,
         onSearch: (q) => setState(() => _query = q),
@@ -131,12 +184,23 @@ class _SetlistsPopoverState extends State<SetlistsPopover> {
           itemBuilder: (_, i) => SetlistListRow(
             setlist: setlists[i],
             compact: compact,
-            onTap: () => _open(setlists[i]),
+            selected: selected?.contains(setlists[i].id),
+            onTap: () => _tap(setlists[i]),
+            onLongPress: selected == null
+                ? () => _setSelecting(true, setlists[i])
+                : null,
             onMenu: (r) =>
                 setState(() => _menu = (anchor: r, setlist: setlists[i])),
           ),
         ),
       ),
+      footer: selected == null || selected.isEmpty
+          ? null
+          : SetlistSelectBar(
+              count: selected.length,
+              onDuplicate: _duplicateSelected,
+              onDelete: _deleteSelected,
+            ),
       overlays: [
         ..._menuLayer(),
         if (_filtersOpen)

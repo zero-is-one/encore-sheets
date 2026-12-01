@@ -56,7 +56,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 /// Enters select mode and selects the two Bach scores.
 Future<void> _selectTwo(WidgetTester tester) async {
-  await _tap(tester, find.text('Select'));
+  await _tap(tester, find.byTooltip('Select'));
   await _tap(tester, _row(_first));
   await _tap(tester, _row(_second));
 }
@@ -73,7 +73,7 @@ void main() {
     expect(find.byType(SelectCheck), findsNothing);
     expect(find.byTooltip('More'), findsWidgets);
 
-    await _tap(tester, find.text('Select'));
+    await _tap(tester, find.byTooltip('Select'));
     expect(find.byType(SelectCheck), findsWidgets);
     expect(find.byTooltip('More'), findsNothing);
     expect(find.text('Cancel'), findsOneWidget);
@@ -85,6 +85,30 @@ void main() {
     await _tap(tester, find.text('Cancel'));
     expect(find.byType(SelectCheck), findsNothing);
     expect(find.text('Scores  16'), findsOneWidget);
+  });
+
+  testWidgets('long-pressing a score starts select mode with it selected', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.longPress(_row(_first));
+    await tester.pumpAndSettle();
+    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.text('Edit details'), findsOneWidget);
+    // The header's tools step aside in select mode.
+    expect(find.byTooltip('Search'), findsNothing);
+  });
+
+  testWidgets('the dropdown switches between compact and cover tiles', (
+    tester,
+  ) async {
+    await _pump(tester);
+    // Compact by default: no covers.
+    expect(find.byType(ScoreCover), findsNothing);
+    await _tap(tester, find.byTooltip('Sort and layout'));
+    expect(find.text('LAYOUT'), findsOneWidget);
+    await _tap(tester, find.text('Cover tiles'));
+    expect(find.byType(ScoreCover), findsWidgets);
   });
 
   testWidgets('selecting two rows shows the count and the bar', (tester) async {
@@ -114,7 +138,7 @@ void main() {
     expect(_row(_first), findsNothing);
     expect(_row(_second), findsNothing);
     // Back out of select mode.
-    expect(find.text('Select'), findsOneWidget);
+    expect(find.byTooltip('Select'), findsOneWidget);
     expect(find.byType(SelectCheck), findsNothing);
   });
 
