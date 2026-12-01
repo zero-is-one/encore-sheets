@@ -20,7 +20,16 @@ class SetlistPieces extends ChangeNotifier {
       final open = scoreDocumentRef(s).resolveListenable();
       _docs.add(open);
       open.addListener(_loaded);
-      unawaited(open.load());
+      // Opened progressively, only the first page is ready. Measure the
+      // rest behind the visible page, for seek previews and the previous
+      // piece's last page.
+      unawaited(
+        open.load().then(
+          (_) => Pdfrx.runAsBackgroundWork(
+            () async => open.document?.loadPagesProgressively<void>(),
+          ),
+        ),
+      );
     }
   }
 

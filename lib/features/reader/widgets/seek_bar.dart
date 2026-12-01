@@ -212,10 +212,18 @@ class _SeekBarState extends State<SeekBar> {
                   onPointerMove: _moved,
                   onPointerUp: _up,
                   onPointerCancel: _cancel,
-                  child: SeekTrack(
-                    scrub: _scrub,
-                    page: _scrub.target ?? _page,
-                    twoUp: widget.twoUp,
+                  // The whole height of the bar takes the touch. The line
+                  // drawn for long scores is only 3 px tall, and sized to
+                  // it, most touches would miss it.
+                  child: SizedBox(
+                    height: 48,
+                    child: Center(
+                      child: SeekTrack(
+                        scrub: _scrub,
+                        page: _scrub.target ?? _page,
+                        twoUp: widget.twoUp,
+                      ),
+                    ),
                   ),
                 ),
               ),
