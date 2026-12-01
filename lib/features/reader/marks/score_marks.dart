@@ -6,31 +6,12 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../score_view/score_layout.dart';
+import 'bookmark.dart';
+import 'bookmark_items.dart';
 import 'page_analysis.dart';
 import 'score_marks_json.dart';
 
-/// A bookmark: a page, or a range of pages ([end]) that can play as its
-/// own item in a setlist ([ownItem]). Pages are 0-based.
-class Bookmark {
-  Bookmark({
-    required this.title,
-    required this.start,
-    required this.color,
-    this.end,
-    this.ownItem = false,
-  });
-
-  String title;
-  int start;
-  int? end;
-  Color color;
-  bool ownItem;
-
-  /// "p. 3" or "pp. 3–5", for the bookmarks list.
-  String pages(AppLocalizations l10n) => end == null || end == start
-      ? l10n.bookmarkPage(start + 1)
-      : l10n.bookmarkPageRange(start + 1, end! + 1);
-}
+export 'bookmark.dart';
 
 /// A repeat or coda jump: tapping its marker on page [from] at [at] (page
 /// fractions) jumps to page [to], landing at [landing].
@@ -294,9 +275,11 @@ class ScoreMarks extends ChangeNotifier {
     changed();
   }
 
-  /// Call after changing any mark: saves and notifies.
+  /// Call after changing any mark: saves, brings the library's items in
+  /// line with the bookmarks, and notifies.
   void changed() {
     AppStorage.write('marks/$id', marksToJson(this));
+    syncBookmarkItems(this);
     notifyListeners();
   }
 }

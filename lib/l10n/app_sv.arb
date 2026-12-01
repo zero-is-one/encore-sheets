@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Importera från PDF-innehållsförteckning…",
   "toolbarBookmarkOwnItem": "Spelas som eget stycke",
   "toolbarBookmarksNoOutline": "Den här PDF-filen har ingen innehållsförteckning att importera",
+  "toolbarBookmarksImportCsv": "Importera från CSV…",
+  "toolbarBookmarksCsvEmpty": "Inga bokmärken hittades i filen",
   "toolbarBookmarksImported": "{count, plural, =1{1 bokmärke importerat} other{{count} bokmärken importerade}}",
   "overlayFaceGestures": "Ansiktsgester är på",
   "overlayPresenting": "Visar på {name}",

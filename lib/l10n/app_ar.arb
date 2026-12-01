@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "استيراد من فهرس PDF…",
   "toolbarBookmarkOwnItem": "تُعزَف كعنصر مستقل",
   "toolbarBookmarksNoOutline": "لا يحتوي ملف PDF هذا على فهرس لاستيراده",
+  "toolbarBookmarksImportCsv": "استيراد من CSV…",
+  "toolbarBookmarksCsvEmpty": "لم يُعثر على إشارات مرجعية في هذا الملف",
   "toolbarBookmarksImported": "{count, plural, zero{استُوردت {count} إشارة مرجعية} one{استُوردت إشارة مرجعية واحدة} two{استُوردت إشارتان مرجعيتان} few{استُوردت {count} إشارات مرجعية} many{استُوردت {count} إشارة مرجعية} other{استُوردت {count} إشارة مرجعية}}",
   "overlayFaceGestures": "إيماءات الوجه مفعّلة",
   "overlayPresenting": "يُعرَض على {name}",

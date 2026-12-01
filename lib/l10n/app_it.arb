@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Importa dall’indice del PDF…",
   "toolbarBookmarkOwnItem": "Si suona come brano a sé",
   "toolbarBookmarksNoOutline": "Questo PDF non ha un indice da importare",
+  "toolbarBookmarksImportCsv": "Importa da CSV…",
+  "toolbarBookmarksCsvEmpty": "Nessun segnalibro trovato in quel file",
   "toolbarBookmarksImported": "{count, plural, =1{1 segnalibro importato} other{{count} segnalibri importati}}",
   "overlayFaceGestures": "Gesti del viso attivi",
   "overlayPresenting": "Presentazione su {name}",

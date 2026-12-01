@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "从 PDF 目录导入…",
   "toolbarBookmarkOwnItem": "作为独立曲目播放",
   "toolbarBookmarksNoOutline": "此 PDF 没有可导入的目录",
+  "toolbarBookmarksImportCsv": "从 CSV 导入…",
+  "toolbarBookmarksCsvEmpty": "该文件中没有找到书签",
   "toolbarBookmarksImported": "{count, plural, =1{已导入 1 个书签} other{已导入 {count} 个书签}}",
   "overlayFaceGestures": "面部手势已开启",
   "overlayPresenting": "正在投屏到 {name}",

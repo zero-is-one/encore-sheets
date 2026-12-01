@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Importă din cuprinsul PDF-ului…",
   "toolbarBookmarkOwnItem": "Se cântă ca piesă separată",
   "toolbarBookmarksNoOutline": "Acest PDF nu are cuprins de importat",
+  "toolbarBookmarksImportCsv": "Importă din CSV…",
+  "toolbarBookmarksCsvEmpty": "Nu s-au găsit marcaje în acest fișier",
   "toolbarBookmarksImported": "{count, plural, =1{1 marcaj importat} few{{count} marcaje importate} other{{count} de marcaje importate}}",
   "overlayFaceGestures": "Gesturile faciale sunt active",
   "overlayPresenting": "Se prezintă pe {name}",

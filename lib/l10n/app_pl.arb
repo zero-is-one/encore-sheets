@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Importuj ze spisu treści PDF…",
   "toolbarBookmarkOwnItem": "Odtwarzana jako osobna pozycja",
   "toolbarBookmarksNoOutline": "Ten PDF nie ma spisu treści do zaimportowania",
+  "toolbarBookmarksImportCsv": "Importuj z CSV…",
+  "toolbarBookmarksCsvEmpty": "W tym pliku nie znaleziono zakładek",
   "toolbarBookmarksImported": "{count, plural, one{Zaimportowano {count} zakładkę} few{Zaimportowano {count} zakładki} many{Zaimportowano {count} zakładek} other{Zaimportowano {count} zakładki}}",
   "overlayFaceGestures": "Gesty twarzą są włączone",
   "overlayPresenting": "Prezentacja na: {name}",

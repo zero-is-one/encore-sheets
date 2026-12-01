@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Importálás a PDF tartalomjegyzékéből…",
   "toolbarBookmarkOwnItem": "Külön tételként szól",
   "toolbarBookmarksNoOutline": "Ennek a PDF-nek nincs importálható tartalomjegyzéke",
+  "toolbarBookmarksImportCsv": "Importálás CSV-ből…",
+  "toolbarBookmarksCsvEmpty": "Nem található könyvjelző ebben a fájlban",
   "toolbarBookmarksImported": "{count, plural, =1{1 könyvjelző importálva} other{{count} könyvjelző importálva}}",
   "overlayFaceGestures": "Az arcgesztusok be vannak kapcsolva",
   "overlayPresenting": "Kivetítés ide: {name}",

@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Імпортувати зі змісту PDF…",
   "toolbarBookmarkOwnItem": "Грається як окремий пункт",
   "toolbarBookmarksNoOutline": "У цьому PDF немає змісту для імпорту",
+  "toolbarBookmarksImportCsv": "Імпорт із CSV…",
+  "toolbarBookmarksCsvEmpty": "У цьому файлі не знайдено закладок",
   "toolbarBookmarksImported": "{count, plural, one{Імпортовано {count} закладку} few{Імпортовано {count} закладки} many{Імпортовано {count} закладок} other{Імпортовано {count} закладки}}",
   "overlayFaceGestures": "Жести обличчям увімкнено",
   "overlayPresenting": "Показ на {name}",

@@ -46,7 +46,8 @@ SyncManifest manifestOf(
     updatedAt: edited(s.updatedAt, s.addedAt),
     deletedAt: deletedAt?.toUtc(),
     data: scoreSyncData(s, marks(s.id)),
-    pdf: pdf(s),
+    // An item shows its parent's PDF, which syncs with the parent.
+    pdf: s.isItem ? null : pdf(s),
   );
   final m = SyncManifest();
   for (final e in lib.erasedScores.entries) {
@@ -115,7 +116,8 @@ Setlist setlistFromSync(SyncItem item, Library lib) {
 /// can find them), then setlists, then saves. [pdfFile] gives the
 /// library-relative file of each score's downloaded PDF (null: none was
 /// downloaded); [marks] saves a score's marks. Scores new to this library
-/// without a PDF are skipped. Returns how many items changed.
+/// without a PDF are skipped, except items (which show their parent's).
+/// Returns how many items changed.
 int applyPlan(
   MergePlan plan,
   Library lib, {
@@ -127,7 +129,8 @@ int applyPlan(
     final local = lib.scoreByUid(item.uid);
     final id = local?.id ?? lib.nextScoreId;
     final file = pdfFile(item, id);
-    if (local == null && file == null) continue;
+    final isItem = (item.data['parent'] as String? ?? '').isNotEmpty;
+    if (local == null && file == null && !isItem) continue;
     lib.putSyncedScore(scoreFromSync(item, id, local: local, file: file));
     marks(id, marksFromSync(item));
     if (file != null) Library.bumpRevision(id);

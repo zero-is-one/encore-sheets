@@ -7,6 +7,7 @@ import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 
+part 'library_items.dart';
 part 'library_setlists.dart';
 part 'library_starter.dart';
 part 'library_sync.dart';
@@ -259,9 +260,10 @@ class Library extends ChangeNotifier {
     );
   }
 
-  /// Absolute path of [s]'s PDF, or null for an asset.
+  /// Absolute path of [s]'s PDF (its parent's for an item), or null for an
+  /// asset.
   static String? pathOf(Score s) {
-    final f = s.file;
+    final f = _fileOf(s);
     if (f == null || f.startsWith('asset:') || !AppStorage.persistent) {
       return null;
     }
@@ -278,7 +280,7 @@ class Library extends ChangeNotifier {
 
   /// Asset name of [s]'s PDF (when it isn't a file).
   static String assetOf(Score s) {
-    final f = s.file;
+    final f = _fileOf(s);
     return f != null && f.startsWith('asset:')
         ? f.substring(6)
         : sample.testScoreAsset;

@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Importeer uit PDF-inhoudsopgave…",
   "toolbarBookmarkOwnItem": "Speelt als apart stuk",
   "toolbarBookmarksNoOutline": "Deze PDF heeft geen inhoudsopgave om te importeren",
+  "toolbarBookmarksImportCsv": "Importeren uit CSV…",
+  "toolbarBookmarksCsvEmpty": "Geen bladwijzers gevonden in dat bestand",
   "toolbarBookmarksImported": "{count, plural, =1{1 bladwijzer geïmporteerd} other{{count} bladwijzers geïmporteerd}}",
   "overlayFaceGestures": "Gezichtsgebaren staan aan",
   "overlayPresenting": "Presenteert op {name}",

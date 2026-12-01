@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Tuo PDF-sisällysluettelosta…",
   "toolbarBookmarkOwnItem": "Soitetaan omana kappaleenaan",
   "toolbarBookmarksNoOutline": "Tässä PDF-tiedostossa ei ole tuotavaa sisällysluetteloa",
+  "toolbarBookmarksImportCsv": "Tuo CSV-tiedostosta…",
+  "toolbarBookmarksCsvEmpty": "Tiedostosta ei löytynyt kirjanmerkkejä",
   "toolbarBookmarksImported": "{count, plural, =1{1 kirjanmerkki tuotu} other{{count} kirjanmerkkiä tuotu}}",
   "overlayFaceGestures": "Kasvoeleet ovat päällä",
   "overlayPresenting": "Esitetään näytöllä {name}",

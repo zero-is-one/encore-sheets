@@ -7,6 +7,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/score_cover.dart';
+import '../marks/bookmark_items.dart';
 import 'saved_field.dart';
 
 /// Properties pane of the score details: a file summary next to the cover,
@@ -34,7 +35,13 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
   Score get _score => Library.shared.tryById(widget.score.id) ?? widget.score;
 
   void _save(Score Function(Score s) change) {
-    Library.shared.update(change(_score));
+    final before = _score;
+    final after = change(before);
+    Library.shared.update(after);
+    // An item and the bookmark it was made from keep the same name.
+    if (after.isItem && after.title != before.title) {
+      renameItemBookmark(after, after.title);
+    }
     if (mounted) setState(() {});
   }
 

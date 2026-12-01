@@ -9,13 +9,23 @@ import '../../core/library/library_import.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
+import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_json.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
 
-/// The PDF bytes of [s] as stored (no markings).
+/// The PDF bytes of [s] as stored (no markings). An item's hold only its
+/// own pages.
 Future<Uint8List> scorePdfBytes(Score s) async {
+  if (s.isItem) {
+    final doc = await openScoreDocument(s);
+    try {
+      return await doc.encodePdf();
+    } finally {
+      await doc.dispose();
+    }
+  }
   final path = Library.pathOf(s);
   if (path != null) return File(path).readAsBytes();
   final data = await rootBundle.load(Library.assetOf(s));
@@ -121,8 +131,14 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
     inkFromJson(ink.pages, json('${p}ink.json'));
     ink.setPage(0, ink.on(0)); // saves, and marks the score annotated
     final marks = json('${p}marks.json');
-    if (marks.isNotEmpty) {
+    if (marks.isNotEmpty && AppStorage.persistent) {
       AppStorage.write('marks/${full.id}', marks);
+      // Its bookmark items are the sender's: make this library's own.
+      final m = ScoreMarks.of(full.id);
+      for (final b in m.bookmarks) {
+        b.item = '';
+      }
+      m.changed();
     }
     added.add(full);
   }

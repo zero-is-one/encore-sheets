@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "Импорт из оглавления PDF…",
   "toolbarBookmarkOwnItem": "Играется отдельной пьесой",
   "toolbarBookmarksNoOutline": "В этом PDF нет оглавления",
+  "toolbarBookmarksImportCsv": "Импорт из CSV…",
+  "toolbarBookmarksCsvEmpty": "В этом файле не найдено закладок",
   "toolbarBookmarksImported": "{count, plural, one{Импортирована {count} закладка} few{Импортировано {count} закладки} many{Импортировано {count} закладок} other{Импортировано {count} закладки}}",
   "overlayFaceGestures": "Жесты лицом включены",
   "overlayPresenting": "Показ: {name}",

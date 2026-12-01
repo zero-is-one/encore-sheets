@@ -5,9 +5,18 @@ part of 'library.dart';
 extension LibraryTrash on Library {
   bool isTrashed(int id) => _trash.any((t) => t.score.id == id);
 
-  /// Moves [ids] to the Trash.
+  /// Moves [ids] to the Trash, with the items made from them (they show
+  /// its PDF, so they can't stay without it).
   void trashScores(Iterable<int> ids) {
     final set = ids.toSet();
+    final parents = {
+      for (final s in _scores)
+        if (set.contains(s.id)) s.uid,
+    };
+    set.addAll([
+      for (final s in _scores)
+        if (s.isItem && parents.contains(s.parent)) s.id,
+    ]);
     final now = DateTime.now();
     _trash.insertAll(0, [
       for (final s in _scores)
@@ -22,11 +31,23 @@ extension LibraryTrash on Library {
 
   /// Brings score [id] back from the Trash (an edit, so it wins over the
   /// deletion on other devices).
+  /// An item brings back its parent; a score brings back the items
+  /// deleted with it.
   void recover(int id) {
     final t = _trash.where((t) => t.score.id == id).firstOrNull;
     if (t == null) return;
-    _trash.remove(t);
-    _scores = [..._scores, Library._edited(t.score)];
+    final s = t.score;
+    final back = [
+      for (final x in _trash)
+        if (x == t ||
+            (s.isItem && x.score.uid == s.parent) ||
+            (x.score.isItem &&
+                x.score.parent == s.uid &&
+                x.deletedAt == t.deletedAt))
+          x,
+    ];
+    _trash.removeWhere(back.contains);
+    _scores = [..._scores, for (final x in back) Library._edited(x.score)];
     _changed();
   }
 

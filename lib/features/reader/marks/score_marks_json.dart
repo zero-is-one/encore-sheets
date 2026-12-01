@@ -29,6 +29,7 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
         'end': b.end,
         'color': b.color.toARGB32(),
         'ownItem': b.ownItem,
+        if (b.item.isNotEmpty) 'item': b.item,
       },
   ],
   'links': [
@@ -74,6 +75,44 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
   'zooms': {for (final e in m.zooms.entries) '${e.key}': e.value.toJson()},
 };
 
+extension CopyMarks on ScoreMarks {
+  /// Replaces every mark with a copy of [other]'s (not saved: call
+  /// [ScoreMarks.changed] or a page remap after).
+  void copyFrom(ScoreMarks other) {
+    final m = marksFromJson(id, marksToJson(other));
+    bookmarks
+      ..clear()
+      ..addAll(m.bookmarks);
+    links
+      ..clear()
+      ..addAll(m.links);
+    buttons
+      ..clear()
+      ..addAll(m.buttons);
+    pastes
+      ..clear()
+      ..addAll(m.pastes);
+    cuts
+      ..clear()
+      ..addAll(m.cuts);
+    zones
+      ..clear()
+      ..addAll(m.zones);
+    crops
+      ..clear()
+      ..addAll(m.crops);
+    angles
+      ..clear()
+      ..addAll(m.angles);
+    splits
+      ..clear()
+      ..addAll(m.splits);
+    zooms
+      ..clear()
+      ..addAll(m.zooms);
+  }
+}
+
 ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
   List<Map<String, Object?>> list(String key) => [
     for (final e in (j[key] as List?) ?? const []) (e as Map).cast(),
@@ -88,6 +127,7 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
         end: b['end'] as int?,
         color: Color(b['color'] as int? ?? 0xFFF59E0B),
         ownItem: b['ownItem'] as bool? ?? false,
+        item: b['item'] as String? ?? '',
       ),
   ]);
   m.links.addAll([

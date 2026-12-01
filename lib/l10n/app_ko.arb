@@ -392,6 +392,8 @@
   "toolbarBookmarksImportOutline": "PDF 목차에서 가져오기…",
   "toolbarBookmarkOwnItem": "별도 항목으로 재생",
   "toolbarBookmarksNoOutline": "이 PDF에는 가져올 목차가 없어요",
+  "toolbarBookmarksImportCsv": "CSV에서 가져오기…",
+  "toolbarBookmarksCsvEmpty": "이 파일에서 책갈피를 찾지 못했습니다",
   "toolbarBookmarksImported": "{count, plural, =1{북마크 1개를 가져왔어요} other{북마크 {count}개를 가져왔어요}}",
   "overlayFaceGestures": "얼굴 제스처 켜짐",
   "overlayPresenting": "{name}에 표시 중",
