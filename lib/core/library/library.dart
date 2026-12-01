@@ -134,16 +134,6 @@ class Library extends ChangeNotifier {
   Setlist? setlistById(String id) =>
       _setlists.where((l) => l.id == id).firstOrNull;
 
-  /// Every genre and tag in use, for the filter chips.
-  List<String> get filterChips {
-    final eras = <String>{
-      for (final s in _scores)
-        if (s.era.isNotEmpty) s.era,
-    };
-    final tags = <String>{for (final s in _scores) ...s.tags}..removeAll(eras);
-    return ['All', ...eras, ...tags];
-  }
-
   int get nextScoreId =>
       [
         0,

@@ -7,8 +7,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'browse_models.dart';
 
-/// Sort dropdown shaped like the filter chips it leads, with a sort icon in
-/// front.
+/// Sort dropdown in the popover heading: a square icon button, the current
+/// order in its tooltip.
 class SortMenu extends StatelessWidget {
   const SortMenu({required this.sort, required this.onSort, super.key});
 
@@ -21,6 +21,7 @@ class SortMenu extends StatelessWidget {
     return PopupMenuButton<ScoreSort>(
       initialValue: sort,
       onSelected: onSort,
+      tooltip: sort.label(l10n),
       color: EncoreColors.ink,
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(
@@ -35,37 +36,18 @@ class SortMenu extends StatelessWidget {
           ),
       ],
       child: Container(
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.04),
-          borderRadius: BorderRadius.circular(18),
+          color: EncoreColors.white(0.07),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(color: EncoreColors.white(0.1)),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              TablerIcons.sort_descending,
-              size: 11,
-              color: EncoreColors.white(0.6),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              sort.label(l10n),
-              style: EncoreText.sans(
-                size: 12.5,
-                weight: FontWeight.w500,
-                color: EncoreColors.white(0.85),
-              ),
-            ),
-            const SizedBox(width: 8),
-            AppIcon(
-              TablerIcons.chevron_down,
-              size: 9,
-              color: EncoreColors.white(0.45),
-            ),
-          ],
+        alignment: Alignment.center,
+        child: AppIcon(
+          TablerIcons.sort_descending,
+          size: 15,
+          color: EncoreColors.white(0.8),
         ),
       ),
     );

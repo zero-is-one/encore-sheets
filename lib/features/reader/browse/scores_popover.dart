@@ -11,8 +11,10 @@ import '../settings/app_prefs.dart';
 import 'batch_edit_panel.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
+import 'filters/filter_drawer.dart';
+import 'filters/score_filter_drawer.dart';
+import 'filters/score_filters.dart';
 import 'list_popover_panel.dart';
-import 'popover_controls.dart';
 import 'score_filter.dart';
 import 'score_index_rail.dart';
 import 'score_list.dart';
@@ -55,7 +57,8 @@ class ScoresPopover extends StatefulWidget {
 
 class _ScoresPopoverState extends State<ScoresPopover> {
   String _query = '';
-  String _chip = 'All';
+  ScoreFilters _filters = ScoreFilters.none;
+  bool _filtersOpen = false;
   ScoreSort _sort = ScoreSort.recent;
   ListLayout _layout = ListLayout.list;
   Set<int> get _favorites => {
@@ -130,6 +133,10 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     replaceReader(context, s);
   }
 
+  void _setFilters(ScoreFilters f) => setState(() => _filters = f);
+
+  void _closeFilters() => setState(() => _filtersOpen = false);
+
   void _setSelecting(bool on) => setState(() {
     _selected = on ? {} : null;
     _menu = null;
@@ -141,7 +148,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     final l10n = context.l10n;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final scores = filterScores(
-      chip: _chip,
+      filters: _filters,
       query: _query,
       sort: _sort,
       from: _edits.visible(Library.shared.scores),
@@ -169,20 +176,24 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         count: selected == null ? scores.length : null,
         sort: _sort,
         layout: _layout,
-        chip: _chip,
         onSort: (s) => setState(() => _sort = s),
         onLayout: (l) => setState(() => _layout = l),
-        onChip: (c) => setState(() => _chip = c),
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
           onSelectAll: () =>
               setState(() => selected?.addAll([for (final s in scores) s.id])),
         ),
-        search: PopoverSearchField(
-          hint: l10n.browseSearchScoresHint,
-          onSearch: (q) => setState(() => _query = q),
+        searchHint: l10n.browseSearchScoresHint,
+        onSearch: (q) => setState(() => _query = q),
+        onFilters: () => setState(() => _filtersOpen = true),
+        filtersOpen: _filtersOpen,
+        activeFilters: scoreActiveFilters(
+          l10n: l10n,
+          filters: _filters,
+          onChange: _setFilters,
         ),
+        onClearFilters: () => _setFilters(ScoreFilters.none),
       ),
       list: ScoreList(
         scores: scores,
@@ -220,6 +231,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       overlays: [
         ..._openMenu(size.width, size.height),
         if (_editing && selected != null) ..._batchEditor(size, selected),
+        if (_filtersOpen) ..._filterDrawer(size, scores.length),
       ],
     );
   }
