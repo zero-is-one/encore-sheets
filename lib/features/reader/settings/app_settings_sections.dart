@@ -126,12 +126,6 @@ extension _Sections on _AppSettingsCardState {
         icon: TablerIcons.brush,
         title: l10n.settingsSectionAnnotation,
         rows: [
-          _toggle(
-            TablerIcons.zoom,
-            l10n.settingsExitTwoUp,
-            (g) => g.exitTwoUpToAnnotate,
-            (g, on) => g.exitTwoUpToAnnotate = on,
-          ),
           _row(
             TablerIcons.ballpen,
             l10n.settingsStylus,

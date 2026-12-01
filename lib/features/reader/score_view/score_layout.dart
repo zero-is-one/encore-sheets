@@ -12,12 +12,18 @@ class ScoreLayout {
     this.half = false,
     this.alternate = false,
     this.halfTurns = false,
+    this.tallPage = false,
     this.splitOf,
   });
 
-  /// How a single page (turned one at a time) fits the screen. Height and
-  /// Stretch only; Width and Best scroll, which the reader decides.
+  /// How a single page (turned one at a time) fits the screen. Width and
+  /// Auto come through [tallPage] when the page runs past the screen.
   final FitMode fit;
+
+  /// A single page drawn as wide as the screen and taller than it (Width,
+  /// or Auto in landscape): it starts at its top, and a turn first moves
+  /// down the rest of it.
+  final bool tallPage;
 
   /// Half page view: each turn changes half a page.
   final bool halfView;
@@ -30,7 +36,8 @@ class ScoreLayout {
   /// the right.
   final bool alternate;
 
-  /// Scrolling: turns also stop at each page's split line.
+  /// Scrolling, or a [tallPage]: turns also stop at each page's split
+  /// line.
   final bool halfTurns;
 
   /// Each page's half-page split, as a fraction of its height.

@@ -126,9 +126,6 @@ class GeneralSettings extends ChangeNotifier {
   /// Off: the app covers the status bar (clock, battery) where it can.
   bool statusBar = false;
 
-  /// Leave two-up when marking up, so the page is drawn larger.
-  bool exitTwoUpToAnnotate = false;
-
   /// Bigger text and controls.
   bool largeText = false;
   bool reduceMotion = false;
@@ -179,7 +176,6 @@ class GeneralSettings extends ChangeNotifier {
   void reset() => update(() {
     autoLock = false;
     statusBar = false;
-    exitTwoUpToAnnotate = false;
     largeText = false;
     reduceMotion = false;
     transition = PageTransition.slide;
@@ -197,7 +193,6 @@ class GeneralSettings extends ChangeNotifier {
   Map<String, Object?> toJson() => {
     'autoLock': autoLock,
     'showStatusBar': statusBar,
-    'exitTwoUp': exitTwoUpToAnnotate,
     'largeText': largeText,
     'reduceMotion': reduceMotion,
     'transition': transition.name,
@@ -221,7 +216,6 @@ class GeneralSettings extends ChangeNotifier {
     autoLock = j['autoLock'] as bool? ?? autoLock;
     // A new key: the old one defaulted to showing it.
     statusBar = j['showStatusBar'] as bool? ?? statusBar;
-    exitTwoUpToAnnotate = j['exitTwoUp'] as bool? ?? exitTwoUpToAnnotate;
     largeText = j['largeText'] as bool? ?? largeText;
     reduceMotion = j['reduceMotion'] as bool? ?? reduceMotion;
     transition = pick(PageTransition.values, j['transition'], transition);

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -204,6 +205,7 @@ class ScoreViewState extends State<ScoreView>
     if (oldWidget.page != widget.page ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.fit != widget.layout.fit ||
+        oldWidget.layout.tallPage != widget.layout.tallPage ||
         oldWidget.layout.halfView != widget.layout.halfView) {
       _applyZoom();
     }

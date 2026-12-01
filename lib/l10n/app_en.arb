@@ -318,10 +318,6 @@
   "@settingsTheme": {
     "description": "Row in Settings › Display that opens the reader background colour page; also that page's title."
   },
-  "settingsExitTwoUp": "Exit two-up mode",
-  "@settingsExitTwoUp": {
-    "description": "Switch row in Settings › Annotation: leave the two-pages-side-by-side view when marking up, so the page is drawn larger."
-  },
   "settingsStylus": "Stylus",
   "@settingsStylus": {
     "description": "Row in Settings › Annotation that opens stylus (pen) settings; also that page's title."
@@ -1616,9 +1612,9 @@
   "@autoscrollLockBody": {
     "description": "Explanation under the 'Lock the page' button in the reader's play card."
   },
-  "displayEyebrow": "DISPLAY OPTIONS",
-  "@displayEyebrow": {
-    "description": "Small all-caps eyebrow above the score title on the reader's Display options card."
+  "displayTitle": "Display options",
+  "@displayTitle": {
+    "description": "Title of the reader’s Display options card (view, fit, turn by, paper). Sentence case."
   },
   "displayView": "VIEW",
   "@displayView": {
@@ -1653,10 +1649,6 @@
         "example": "sepia"
       }
     }
-  },
-  "displayHintTwoUp": "Two pages side by side in landscape.",
-  "@displayHintTwoUp": {
-    "description": "Short note beside the Fit heading on the Display options card when Two pages is chosen but the tablet is upright: two pages show side by side only in landscape. One line."
   },
   "displayHalfTurnsHint": "Turns stop at each page’s split line too",
   "@displayHalfTurnsHint": {
@@ -1715,10 +1707,6 @@
   "settingsPageFit": "Page fit",
   "@settingsPageFit": {
     "description": "Row in Settings › Display: how a page fits the screen (Page, Width, Auto, Height, Stretch)."
-  },
-  "displayAllScores": "All scores",
-  "@displayAllScores": {
-    "description": "Title of the Display options card: the options apply to every score."
   },
   "displayEditZones": "Edit zones…",
   "@displayEditZones": {

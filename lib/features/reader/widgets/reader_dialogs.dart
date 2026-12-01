@@ -8,7 +8,7 @@ import '../../../core/widgets/encore_widgets.dart';
 /// Centered card over a dimmed backdrop (display options, reader settings).
 class ReaderDialog extends StatelessWidget {
   const ReaderDialog({
-    required this.eyebrow,
+    this.eyebrow,
     required this.title,
     required this.width,
     required this.onClose,
@@ -16,7 +16,8 @@ class ReaderDialog extends StatelessWidget {
     super.key,
   });
 
-  final String eyebrow;
+  /// Small caps line above [title]; none when null.
+  final String? eyebrow;
   final String title;
   final double width;
   final VoidCallback onClose;
@@ -50,14 +51,16 @@ class ReaderDialog extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                eyebrow,
-                                style: EncoreText.label(
-                                  size: 11,
-                                  color: EncoreColors.white(0.45),
+                              if (eyebrow case final e?) ...[
+                                Text(
+                                  e,
+                                  style: EncoreText.label(
+                                    size: 11,
+                                    color: EncoreColors.white(0.45),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 2),
+                                const SizedBox(height: 2),
+                              ],
                               Text(title, style: EncoreText.serif(size: 20)),
                             ],
                           ),

@@ -1,13 +1,16 @@
 part of 'score_view.dart';
 
-/// Turns and automatic scrolling while the pages scroll (Continuous, or a
-/// single page fitted to the width). A turn goes to the next page's top
+/// Turns and automatic scrolling while the pages scroll (Scroll and
+/// Reflow); a tall page steps down itself first ([_Zoom._stepTallPage]). A turn goes to the next page's top
 /// when it's at most a screen away, so no music is skipped and pages land
 /// square; with half-page turns ([ScoreLayout.halfTurns]) it also stops at
 /// each page's split line.
 extension _Scroll on ScoreViewState {
   void _step(int dir) {
-    if (!widget.scrollMode) return widget.onTurn(dir);
+    if (!widget.scrollMode) {
+      if (_stepTallPage(dir)) return;
+      return widget.onTurn(dir);
+    }
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
     final target = scrollTurnTarget(

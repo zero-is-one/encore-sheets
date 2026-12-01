@@ -11,12 +11,12 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  /// The card as the reader shows it; [landscape] decides whether Two pages
-  /// are side by side, and Width or Auto make pages scroll.
+  /// The card as the reader shows it. [tall]: a single page runs past the
+  /// screen (Width, or Auto in landscape).
   Future<void> pumpCard(
     WidgetTester tester,
     DisplayOptions o, {
-    bool landscape = false,
+    bool tall = false,
     VoidCallback? onEditZones,
   }) async {
     tester.view.physicalSize = const Size(1200, 2400);
@@ -28,13 +28,7 @@ void main() {
           body: StatefulBuilder(
             builder: (context, setState) => DisplayOptionsCard(
               options: o,
-              twoUp: o.twoUp && landscape,
-              scrollMode:
-                  o.reflow ||
-                  o.continuous ||
-                  !(o.twoUp && landscape) &&
-                      (o.fit == FitMode.width ||
-                          o.fit == FitMode.best && landscape),
+              runsOn: o.continuous || tall,
               onChanged: () => setState(() {}),
               onClose: () {},
               onEditZones: onEditZones ?? () {},
@@ -54,17 +48,16 @@ void main() {
     expect(zones.first.top, lessThan(zones.last.top));
   });
 
-  testWidgets('the card is for all scores, with no per-score switch', (
+  testWidgets('the card is titled Display options, no per-score switch', (
     tester,
   ) async {
     await pumpCard(tester, DisplayOptions());
-    expect(find.text('All scores'), findsOneWidget);
+    expect(find.text('Display options'), findsOneWidget);
+    expect(find.text('All scores'), findsNothing);
     expect(find.text('Remember for this score'), findsNothing);
   });
 
-  testWidgets('Reflow says how it fits and links to its zones', (
-    tester,
-  ) async {
+  testWidgets('Reflow says how it fits and links to its zones', (tester) async {
     final o = DisplayOptions();
     var editing = false;
     await pumpCard(tester, o, onEditZones: () => editing = true);
@@ -98,7 +91,7 @@ void main() {
 
   testWidgets('every view keeps the card the same height', (tester) async {
     final o = DisplayOptions();
-    await pumpCard(tester, o, landscape: true);
+    await pumpCard(tester, o);
     final height = cardHeight(tester);
     for (final view in ['Two pages', 'Scroll', 'Reflow', 'Pages']) {
       await tester.tap(find.text(view));
@@ -137,16 +130,22 @@ void main() {
     final g = GeneralSettings.shared;
     addTearDown(() => g.advance = PageAdvance.visible);
     final o = DisplayOptions()..twoUp = true;
-    await pumpCard(tester, o, landscape: true);
+    await pumpCard(tester, o);
     expect(find.text('Both pages fit the screen'), findsOneWidget);
     await tester.tap(find.text('Alternate sides'));
     await tester.pump();
     expect(g.advance, PageAdvance.alternate);
   });
 
-  testWidgets('two pages in portrait fit like one page', (tester) async {
-    await pumpCard(tester, DisplayOptions()..twoUp = true..fit = FitMode.page);
-    expect(find.text('Two pages side by side in landscape.'), findsOneWidget);
+  testWidgets('a tall page keeps whole-page turns, half stops at splits', (
+    tester,
+  ) async {
+    final o = DisplayOptions()
+      ..fit = FitMode.width
+      ..halfTurns = true;
+    await pumpCard(tester, o, tall: true);
     expect(find.text('Whole page'), findsOneWidget);
+    expect(find.text('Whole screen'), findsNothing);
+    expect(find.textContaining('split line'), findsOneWidget);
   });
 }

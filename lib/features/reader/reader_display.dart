@@ -23,16 +23,22 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   /// Turn by half page on a single page that fits the screen: the next
   /// page's top shows over this page's bottom first.
   @override
-  bool get _halfView => _opts.halfTurns && !_twoUp && !_scrollMode;
+  bool get _halfView =>
+      _opts.halfTurns && !_twoUp && !_scrollMode && !_tallPage;
 
-  /// Pages scroll vertically: Continuous, or a single page fitted to the
-  /// width (Width, or Auto in landscape).
-  bool get _scrollMode =>
-      _opts.reflow ||
-      !_twoUp &&
-          (_opts.continuous ||
-              _opts.fit == FitMode.width ||
-              (_opts.fit == FitMode.best && _landscape));
+  /// Pages scroll vertically: the Scroll and Reflow views, and only those.
+  bool get _scrollMode => _opts.reflow || _opts.continuous;
+
+  /// One page at a time drawn as wide as the screen and taller than it:
+  /// Width, or Auto in landscape, on a screen wider than a page's shape.
+  /// Turns step down it before going to the next page.
+  bool get _tallPage {
+    if (_twoUp || _scrollMode) return false;
+    final width =
+        _opts.fit == FitMode.width || _opts.fit == FitMode.best && _landscape;
+    final size = MediaQuery.sizeOf(context);
+    return width && size.width / size.height > ScorePage.aspectRatio;
+  }
 
   /// The score view's fit, half-page and alternate turns.
   ScoreLayout _layout(ScoreMarks marks) => ScoreLayout(
@@ -40,7 +46,8 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
     halfView: _halfView,
     half: _half,
     alternate: _alternate,
-    halfTurns: _opts.halfTurns && _scrollMode && !_opts.reflow,
+    halfTurns: _opts.halfTurns && (_scrollMode || _tallPage) && !_opts.reflow,
+    tallPage: _tallPage,
     splitOf: marks.splitOf,
   );
 
@@ -55,8 +62,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   Widget _displayCard() => Positioned.fill(
     child: DisplayOptionsCard(
       options: _opts,
-      twoUp: _twoUp,
-      scrollMode: _scrollMode,
+      runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
       onEditZones: _editZones,
       onClose: () => setState(() => _display = false),

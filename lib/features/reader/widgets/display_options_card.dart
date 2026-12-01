@@ -18,8 +18,7 @@ import 'reader_dialogs.dart';
 class DisplayOptionsCard extends StatelessWidget {
   const DisplayOptionsCard({
     required this.options,
-    required this.twoUp,
-    required this.scrollMode,
+    required this.runsOn,
     required this.onChanged,
     required this.onClose,
     required this.onEditZones,
@@ -28,12 +27,9 @@ class DisplayOptionsCard extends StatelessWidget {
 
   final DisplayOptions options;
 
-  /// Two pages are on screen side by side (Two pages, in landscape).
-  final bool twoUp;
-
-  /// Pages scroll rather than turn (Scroll, Reflow, or a page fitted to
-  /// the width).
-  final bool scrollMode;
+  /// Pages run on past the screen (Scroll, or a page drawn wider than the
+  /// screen is tall), so half-page turns stop at split lines.
+  final bool runsOn;
 
   final VoidCallback onChanged;
   final VoidCallback onClose;
@@ -54,8 +50,7 @@ class DisplayOptionsCard extends StatelessWidget {
     final l10n = context.l10n;
     const gap = SizedBox(height: 18);
     return ReaderDialog(
-      eyebrow: l10n.displayEyebrow,
-      title: l10n.displayAllScores,
+      title: l10n.displayTitle,
       width: 460,
       onClose: onClose,
       children: [
@@ -91,7 +86,7 @@ class DisplayOptionsCard extends StatelessWidget {
         ),
       );
     }
-    if (o.continuous || twoUp) {
+    if (o.continuous || o.twoUp) {
       return DisplayRow(
         label: l10n.displayFit,
         child: DisplayInfo(
@@ -104,11 +99,8 @@ class DisplayOptionsCard extends StatelessWidget {
     }
     final note = switch (o.fit) {
       FitMode.best => l10n.displayFitAutoHint,
-      FitMode.height || FitMode.stretch => l10n.displayFitOther(
-        o.fit.label(l10n),
-      ),
-      // Two pages chosen, but the tablet is upright.
-      _ when o.twoUp => l10n.displayHintTwoUp,
+      FitMode.height ||
+      FitMode.stretch => l10n.displayFitOther(o.fit.label(l10n)),
       _ => null,
     };
     return DisplayRow(
@@ -133,7 +125,7 @@ class DisplayOptionsCard extends StatelessWidget {
         ),
       );
     }
-    if (twoUp) {
+    if (o.twoUp) {
       final g = GeneralSettings.shared;
       return DisplayRow(
         label: l10n.displayTurnBy,
@@ -147,7 +139,7 @@ class DisplayOptionsCard extends StatelessWidget {
     }
     final note = !o.halfTurns
         ? null
-        : scrollMode
+        : runsOn
         ? l10n.displayHalfTurnsHint
         : l10n.displayTurnHalfHint;
     return DisplayRow(
@@ -155,7 +147,7 @@ class DisplayOptionsCard extends StatelessWidget {
       note: note,
       child: DisplaySegments(
         labels: [
-          if (scrollMode)
+          if (o.continuous)
             l10n.displayTurnWholeScreen
           else
             l10n.displayTurnWholePage,

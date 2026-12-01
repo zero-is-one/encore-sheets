@@ -50,6 +50,7 @@ import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_view/page_turn_math.dart';
 import 'score_view/score_layout.dart';
+import 'score_view/score_page.dart';
 import 'score_view/score_view.dart';
 import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
@@ -256,11 +257,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   bool get _landscape =>
       MediaQuery.orientationOf(context) == Orientation.landscape;
   @override
-  bool get _twoUp =>
-      _opts.twoUp &&
-      _landscape &&
-      // Settings › Exit two-up mode: mark up one page at a time, larger.
-      !(_annotating && GeneralSettings.shared.exitTwoUpToAnnotate);
+  bool get _twoUp => _opts.twoUp;
 
   @override
   void _editZones() => setState(() {

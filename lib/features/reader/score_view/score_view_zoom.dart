@@ -3,7 +3,8 @@ part of 'score_view.dart';
 /// Zoom in the paged view. A single page keeps the zoom it was left at
 /// ([ScoreView.pageZoom]), so it looks the same each time it comes round.
 /// Fit Height starts zoomed until the page fills the screen's height; pan
-/// to see its sides.
+/// to see its sides. A [ScoreLayout.tallPage] starts zoomed until it fills
+/// the width, at its top.
 extension _Zoom on ScoreViewState {
   /// Zoom is kept per page only for single pages turned whole.
   bool get _keepsZoom =>
@@ -19,9 +20,9 @@ extension _Zoom on ScoreViewState {
   /// makes it as tall as the screen, centred across.
   Matrix4 _baseZoom() {
     final size = _viewSize;
-    if (size == null || !_keepsZoom || widget.layout.fit != FitMode.height) {
-      return Matrix4.identity();
-    }
+    if (size == null || !_keepsZoom) return Matrix4.identity();
+    if (widget.layout.tallPage) return _widthZoom(size);
+    if (widget.layout.fit != FitMode.height) return Matrix4.identity();
     final h = size.width / ScorePage.aspectRatio;
     // Already as tall as the screen (landscape): nothing to do.
     if (h >= size.height - 1) return Matrix4.identity();
@@ -30,6 +31,41 @@ extension _Zoom on ScoreViewState {
     return Matrix4.identity()
       ..translateByDouble(size.width / 2 * (1 - s), -s * top, 0, 1)
       ..scaleByDouble(s, s, 1, 1);
+  }
+
+  /// A page as wide as [size], its top at the top of the screen.
+  Matrix4 _widthZoom(Size size) {
+    final w = size.height * ScorePage.aspectRatio;
+    // Already as wide as the screen (upright): nothing to do.
+    if (w >= size.width - 1) return Matrix4.identity();
+    final s = size.width / w;
+    return Matrix4.identity()
+      ..translateByDouble(size.width / 2 * (1 - s), 0, 0, 1)
+      ..scaleByDouble(s, s, 1, 1);
+  }
+
+  /// A turn on a [ScoreLayout.tallPage]: down (or up) the page a screen at
+  /// a time, stopping at its split line with half-page turns. False at the
+  /// page's end, where the turn goes to the next page.
+  bool _stepTallPage(int dir) {
+    final size = _viewSize;
+    if (size == null || !widget.layout.tallPage) return false;
+    final m = _zoom.value;
+    final scale = m.getMaxScaleOnAxis();
+    final shown =
+        scale * math.min(size.height, size.width / ScorePage.aspectRatio);
+    final split = widget.layout.split(widget.page) * shown;
+    final t = m.getTranslation();
+    final target = scrollTurnTarget(
+      offset: -t.y,
+      viewport: size.height,
+      max: math.max(0, shown - size.height),
+      stops: [0, if (widget.layout.halfTurns) split],
+      dir: dir,
+    );
+    if (target == null) return false;
+    _zoom.value = m.clone()..setTranslationRaw(t.x, -target, t.z);
+    return true;
   }
 
   /// The zoom page [page] shows at: its own, else the fit's.
