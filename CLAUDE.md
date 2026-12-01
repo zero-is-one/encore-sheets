@@ -13,6 +13,17 @@ global `flutter`:
 - `fvm flutter test`
 - `fvm flutter run -d windows`
 
+Keep checks fast while iterating. Run the full analyze and test suite only
+once, right before a commit (in the background if it's slow). After each
+change, run the smallest check that covers it:
+
+- `fvm flutter analyze --no-pub <changed files or folders>`
+- `fvm flutter test --no-pub --reporter failures-only <matching test files>`
+  (use `--reporter compact` if the pinned Flutter rejects `failures-only`).
+  Don't pipe the output through `Select-Object -Last N`: it hides the
+  failure details and holds back all output until the run ends.
+- Skip tests for UI-only tweaks that have no tests.
+
 ## Seeing changes on the test tablet
 
 One Android tablet is attached over USB and shared by every session. **After
