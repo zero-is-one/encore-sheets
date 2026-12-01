@@ -13,6 +13,12 @@ abstract final class AppStorage {
   static final Map<String, Timer> _pending = {};
   static final Map<String, Object?> _latest = {};
 
+  /// Documents being written now (still read from here until they land),
+  /// and each document's queue of writes: one at a time per file, so two
+  /// saves never share its temporary file.
+  static final Map<String, Object?> _saving = {};
+  static final Map<String, Future<void>> _queue = {};
+
   /// The library folder, or null when running in memory.
   static Directory? get root => _root;
 
@@ -34,6 +40,8 @@ abstract final class AppStorage {
     }
     _pending.clear();
     _latest.clear();
+    _saving.clear();
+    _queue.clear();
     beforeFlush.clear();
     _root = null;
   }
@@ -48,8 +56,8 @@ abstract final class AppStorage {
   /// Reads document [name] ("library" → library.json); null if missing or
   /// unreadable.
   static Map<String, Object?>? read(String name) {
-    if (_latest.containsKey(name)) {
-      return _latest[name] as Map<String, Object?>?;
+    for (final m in [_latest, _saving]) {
+      if (m.containsKey(name)) return m[name] as Map<String, Object?>?;
     }
     final root = _root;
     if (root == null) return null;
@@ -71,7 +79,7 @@ abstract final class AppStorage {
     _pending[name]?.cancel();
     _pending[name] = Timer(
       const Duration(milliseconds: 400),
-      () => _flush(name),
+      () => unawaited(_flush(name)),
     );
   }
 
@@ -79,27 +87,63 @@ abstract final class AppStorage {
   /// preferences) are written too.
   static final List<void Function()> beforeFlush = [];
 
-  /// Writes every pending document now.
+  /// Writes every pending document now, and waits for writes already
+  /// under way.
   static Future<void> flush() async {
     for (final f in beforeFlush) {
       f();
     }
     for (final name in [..._pending.keys]) {
       _pending.remove(name)?.cancel();
-      await _flush(name);
+      unawaited(_flush(name));
     }
+    await Future.wait([..._queue.values]);
   }
 
-  static Future<void> _flush(String name) async {
+  /// Queues a write of [name]'s latest version after any write of it
+  /// already under way.
+  static Future<void> _flush(String name) {
     _pending.remove(name);
+    return _enqueue(name, () => _write(name));
+  }
+
+  /// Runs [task] after the queued writes of [name]. A failure is logged,
+  /// and the document is written again with the next save or [flush].
+  static Future<void> _enqueue(String name, Future<void> Function() task) {
+    final done = (_queue[name] ?? Future<void>.value()).then((_) async {
+      try {
+        await task();
+      } on Object catch (e) {
+        debugPrint('Could not save $name.json: $e');
+      }
+    });
+    _queue[name] = done;
+    unawaited(
+      done.then((_) {
+        if (identical(_queue[name], done)) _queue.remove(name);
+      }),
+    );
+    return done;
+  }
+
+  static Future<void> _write(String name) async {
     final root = _root;
+    if (root == null || !_latest.containsKey(name)) return;
     final json = _latest.remove(name);
-    if (root == null || json == null) return;
-    final f = File('${root.path}/$name.json');
-    await f.parent.create(recursive: true);
-    final tmp = File('${f.path}.tmp');
-    await tmp.writeAsString(jsonEncode(json));
-    await tmp.rename(f.path);
+    _saving[name] = json;
+    try {
+      final f = File('${root.path}/$name.json');
+      await f.parent.create(recursive: true);
+      final tmp = File('${f.path}.tmp');
+      await tmp.writeAsString(jsonEncode(json));
+      await tmp.rename(f.path);
+    } on Object {
+      // Keep it for the next write, unless a newer version is waiting.
+      _latest.putIfAbsent(name, () => json);
+      rethrow;
+    } finally {
+      if (identical(_saving[name], json)) _saving.remove(name);
+    }
   }
 
   /// Drops unsaved writes (after the files were replaced by a restore).
@@ -109,15 +153,25 @@ abstract final class AppStorage {
     }
     _pending.clear();
     _latest.clear();
+    _saving.clear();
   }
 
   /// Deletes document [name].
   static void remove(String name) {
     _pending.remove(name)?.cancel();
     _latest.remove(name);
+    _saving.remove(name);
     final root = _root;
     if (root == null) return;
     final f = File('${root.path}/$name.json');
     if (f.existsSync()) f.deleteSync();
+    // A write under way would bring it back: delete it again after.
+    if (_queue.containsKey(name)) {
+      unawaited(
+        _enqueue(name, () async {
+          if (!_latest.containsKey(name) && f.existsSync()) f.deleteSync();
+        }),
+      );
+    }
   }
 }
