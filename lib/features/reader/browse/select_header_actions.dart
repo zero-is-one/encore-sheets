@@ -1,17 +1,21 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'filters/filter_header_controls.dart';
 
-/// Right end of the Scores popover's heading: a "Select" text button; in
-/// select mode, "Select all" and "Cancel" in its place.
+/// Right end of the Scores and Setlists popovers' heading: the Select icon
+/// after [trailing] (the create button); in select mode, "Select all" and
+/// "Cancel" in their place.
 class SelectHeaderActions extends StatelessWidget {
   const SelectHeaderActions({
     required this.selecting,
     required this.onSelect,
     required this.onSelectAll,
+    this.trailing = const [],
     super.key,
   });
 
@@ -21,12 +25,15 @@ class SelectHeaderActions extends StatelessWidget {
   final ValueChanged<bool> onSelect;
   final VoidCallback onSelectAll;
 
+  /// Shown after the Select icon outside select mode.
+  final List<Widget> trailing;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 6,
+      spacing: selecting ? 6 : 0,
       children: selecting
           ? [
               _TextButton(label: l10n.browseSelectAll, onTap: onSelectAll),
@@ -37,10 +44,12 @@ class SelectHeaderActions extends StatelessWidget {
               ),
             ]
           : [
-              _TextButton(
-                label: l10n.browseSelect,
+              HeaderIconButton(
+                icon: TablerIcons.checkbox,
+                tooltip: l10n.browseSelect,
                 onTap: () => onSelect(true),
               ),
+              ...trailing,
             ],
     );
   }

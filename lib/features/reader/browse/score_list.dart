@@ -19,6 +19,7 @@ class ScoreList extends StatelessWidget {
     required this.favorites,
     required this.onOpen,
     required this.onMenu,
+    this.onLongPress,
     this.openId,
     this.selected,
     this.sections,
@@ -41,6 +42,9 @@ class ScoreList extends StatelessWidget {
   /// [onOpen] should toggle); null otherwise.
   final Set<int>? selected;
   final ValueChanged<Score> onOpen;
+
+  /// A row was long-pressed (starts select mode).
+  final ValueChanged<Score>? onLongPress;
 
   /// A row's ⋯ button was tapped (see [ScoreListRow.onMenu]).
   final void Function(Score score, Rect anchor) onMenu;
@@ -90,6 +94,10 @@ class ScoreList extends StatelessWidget {
           open: s.id == openId,
           selected: selected?.contains(s.id),
           onTap: () => onOpen(s),
+          onLongPress: switch (onLongPress) {
+            final long? => () => long(s),
+            null => null,
+          },
           onMenu: (r) => onMenu(s, r),
         );
       },

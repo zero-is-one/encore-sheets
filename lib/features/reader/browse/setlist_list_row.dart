@@ -8,6 +8,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
 import '../../../core/widgets/score_cover.dart';
+import 'select_check.dart';
 
 /// Setlist row in the style of [ScoreListRow]: the first score's cover, name
 /// (+ LIVE pill) over its summary. [compact] drops the cover and puts name
@@ -18,11 +19,20 @@ class SetlistListRow extends StatelessWidget {
     required this.onTap,
     this.compact = false,
     this.onMenu,
+    this.onLongPress,
+    this.selected,
     super.key,
   });
 
   final Setlist setlist;
   final VoidCallback onTap;
+
+  /// Long-pressing the row (starts select mode).
+  final VoidCallback? onLongPress;
+
+  /// In select mode, whether the row is selected: the row leads with a
+  /// checkbox and drops its ⋯ button. Null outside select mode.
+  final bool? selected;
 
   /// Opens the row's ⋯ menu (edit, share), anchored to its button.
   /// Without it the row ends in a chevron.
@@ -33,10 +43,12 @@ class SetlistListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final first = setlist.scores.firstOrNull;
+    final selected = this.selected;
     return Tap(
       onTap: onTap,
+      onLongPress: onLongPress,
       radius: compact ? 10 : 16,
-      color: setlist.active
+      color: (selected ?? setlist.active)
           ? EncoreColors.amber.withValues(alpha: 0.08)
           : Colors.transparent,
       child: Padding(
@@ -45,6 +57,10 @@ class SetlistListRow extends StatelessWidget {
             : const EdgeInsetsDirectional.fromSTEB(10, 10, 16, 10),
         child: Row(
           children: [
+            if (selected != null) ...[
+              SelectCheck(selected: selected),
+              SizedBox(width: compact ? 12 : 14),
+            ],
             if (!compact) ...[
               SizedBox(
                 width: 48,
@@ -70,7 +86,9 @@ class SetlistListRow extends StatelessWidget {
               ),
             ],
             const SizedBox(width: 8),
-            if (onMenu case final menu?)
+            if (selected != null)
+              const SizedBox.square(dimension: 36)
+            else if (onMenu case final menu?)
               Builder(
                 builder: (context) => RoundIconButton(
                   size: 36,

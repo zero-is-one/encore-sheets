@@ -58,6 +58,7 @@ class ScoresPopover extends StatefulWidget {
 
 class _ScoresPopoverState extends State<ScoresPopover> {
   String _query = '';
+
   /// Filters, sort and layout: the current library's, kept per library.
   ScoreBrowse get _view => ScoreBrowse.of(Library.shared.current);
   bool _filtersOpen = false;
@@ -137,8 +138,8 @@ class _ScoresPopoverState extends State<ScoresPopover> {
 
   void _closeFilters() => setState(() => _filtersOpen = false);
 
-  void _setSelecting(bool on) => setState(() {
-    _selected = on ? {} : null;
+  void _setSelecting(bool on, [Score? first]) => setState(() {
+    _selected = on ? {?first?.id} : null;
     _menu = null;
     _editing = false;
   });
@@ -171,6 +172,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
           : null,
       header: BrowseHeader(
         above: const LibraryPicker(),
+        tools: selected == null,
         title: selected == null
             ? l10n.browseScoresTitle
             : l10n.browseSelectedCount(selected.length),
@@ -207,6 +209,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         openId: widget.inSetlist ? null : widget.current.id,
         selected: selected,
         onOpen: _open,
+        onLongPress: selected == null ? (s) => _setSelecting(true, s) : null,
         onMenu: (s, r) => setState(
           () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
         ),

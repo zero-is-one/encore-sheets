@@ -25,7 +25,7 @@ enum ListLayout { list, compact }
 class ScoreBrowse {
   ScoreFilters filters = ScoreFilters.none;
   ScoreSort sort = ScoreSort.title;
-  ListLayout layout = ListLayout.list;
+  ListLayout layout = ListLayout.compact;
 
   /// By library uid, for each [Library] (a new or restored one starts
   /// afresh).
