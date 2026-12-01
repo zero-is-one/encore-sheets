@@ -27,10 +27,14 @@ class BrowseHeader extends StatefulWidget {
     this.filtersOpen = false,
     this.activeFilters = const [],
     this.onClearFilters,
-    this.sort = ScoreSort.recent,
+    this.sort = ScoreSort.title,
     this.onSort,
+    this.above,
     super.key,
   });
+
+  /// Shown over the heading (the library picker).
+  final Widget? above;
 
   final String title;
 
@@ -70,6 +74,10 @@ class _BrowseHeaderState extends State<BrowseHeader> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (widget.above case final above?) ...[
+          above,
+          const SizedBox(height: 6),
+        ],
         SizedBox(
           width: double.infinity,
           child: Wrap(

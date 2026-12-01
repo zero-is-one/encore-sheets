@@ -6,9 +6,11 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../library/widgets/library_options.dart';
 
 /// Setlists pane: every setlist, checked when it contains the score; tap
-/// one to add the score to it (at the end) or take it out.
+/// one to add the score to it (at the end) or take it out. Then the
+/// libraries, checked when the score is in them.
 class DetailsSetlists extends StatelessWidget {
   const DetailsSetlists({required this.score, super.key});
 
@@ -26,13 +28,13 @@ class DetailsSetlists extends StatelessWidget {
     final library = Library.shared;
     return Column(
       children: [
-        if (library.setlists.isEmpty)
+        if (library.visibleSetlists.isEmpty)
           DetailsEmpty(
             icon: TablerIcons.playlist,
             title: l10n.detailsNoSetlists,
             body: l10n.detailsNoSetlistsBody,
           ),
-        for (final l in library.setlists)
+        for (final l in library.visibleSetlists)
           _CheckRow(
             onTap: () => l.scoreIds.contains(score.id)
                 ? library.removeFromSetlist(l.id, score.id)
@@ -48,6 +50,7 @@ class DetailsSetlists extends StatelessWidget {
                 : l10n.detailsSetlistSummary(l.scoreIds.length, l.meta),
             checked: l.scoreIds.contains(score.id),
           ),
+        ScoreLibraryOptions(scoreIds: [score.id]),
       ],
     );
   }

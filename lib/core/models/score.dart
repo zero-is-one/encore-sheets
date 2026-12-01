@@ -13,6 +13,7 @@ class Score {
     pages: j['pages'] as int? ?? 1,
     tags: [...?(j['tags'] as List?)?.cast<String>()],
     labels: [...?(j['labels'] as List?)?.cast<String>()],
+    libraries: [...?(j['libraries'] as List?)?.cast<String>()],
     openedAt: DateTime.tryParse(j['openedAt'] as String? ?? ''),
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
     favorite: j['favorite'] as bool? ?? false,
@@ -38,6 +39,7 @@ class Score {
     this.pages = 1,
     this.tags = const [],
     this.labels = const [],
+    this.libraries = const [],
     this.openedAt,
     this.addedAt,
     this.favorite = false,
@@ -66,6 +68,10 @@ class Score {
   final int pages;
   final List<String> tags;
   final List<String> labels;
+
+  /// Uids of the libraries it belongs to ([MusicLibrary]); empty: only in
+  /// All Libraries.
+  final List<String> libraries;
 
   /// When the score was last opened in the reader (null: never).
   final DateTime? openedAt;
@@ -138,6 +144,7 @@ class Score {
     int? pages,
     List<String>? tags,
     List<String>? labels,
+    List<String>? libraries,
     DateTime? openedAt,
     bool? favorite,
     bool? annotated,
@@ -162,6 +169,7 @@ class Score {
     pages: pages ?? this.pages,
     tags: tags ?? this.tags,
     labels: labels ?? this.labels,
+    libraries: libraries ?? this.libraries,
     openedAt: openedAt ?? this.openedAt,
     addedAt: addedAt ?? this.addedAt,
     favorite: favorite ?? this.favorite,
@@ -187,6 +195,7 @@ class Score {
     'pages': pages,
     'tags': tags,
     'labels': labels,
+    if (libraries.isNotEmpty) 'libraries': libraries,
     'openedAt': openedAt?.toIso8601String(),
     'addedAt': addedAt?.toIso8601String(),
     'favorite': favorite,

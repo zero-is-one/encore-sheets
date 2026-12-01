@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../library/widgets/library_picker.dart';
 import '../../share/score_package.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
@@ -57,10 +58,9 @@ class ScoresPopover extends StatefulWidget {
 
 class _ScoresPopoverState extends State<ScoresPopover> {
   String _query = '';
-  ScoreFilters _filters = ScoreFilters.none;
+  /// Filters, sort and layout: the current library's, kept per library.
+  ScoreBrowse get _view => ScoreBrowse.of(Library.shared.current);
   bool _filtersOpen = false;
-  ScoreSort _sort = ScoreSort.recent;
-  ListLayout _layout = ListLayout.list;
   Set<int> get _favorites => {
     for (final s in Library.shared.scores)
       if (s.favorite) s.id,
@@ -133,7 +133,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     replaceReader(context, s);
   }
 
-  void _setFilters(ScoreFilters f) => setState(() => _filters = f);
+  void _setFilters(ScoreFilters f) => setState(() => _view.filters = f);
 
   void _closeFilters() => setState(() => _filtersOpen = false);
 
@@ -148,12 +148,12 @@ class _ScoresPopoverState extends State<ScoresPopover> {
     final l10n = context.l10n;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final scores = filterScores(
-      filters: _filters,
+      filters: _view.filters,
       query: _query,
-      sort: _sort,
-      from: _edits.visible(Library.shared.scores),
+      sort: _view.sort,
+      from: _edits.visible(Library.shared.visibleScores),
     );
-    final sections = scoreSections(scores, _sort);
+    final sections = scoreSections(scores, _view.sort);
     final indexed = sections != null && sections.isNotEmpty;
     while (_sectionKeys.length < (sections?.length ?? 0)) {
       _sectionKeys.add(GlobalKey());
@@ -170,14 +170,15 @@ class _ScoresPopoverState extends State<ScoresPopover> {
             )
           : null,
       header: BrowseHeader(
+        above: const LibraryPicker(),
         title: selected == null
             ? l10n.browseScoresTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? scores.length : null,
-        sort: _sort,
-        layout: _layout,
-        onSort: (s) => setState(() => _sort = s),
-        onLayout: (l) => setState(() => _layout = l),
+        sort: _view.sort,
+        layout: _view.layout,
+        onSort: (s) => setState(() => _view.sort = s),
+        onLayout: (l) => setState(() => _view.layout = l),
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
@@ -190,14 +191,14 @@ class _ScoresPopoverState extends State<ScoresPopover> {
         filtersOpen: _filtersOpen,
         activeFilters: scoreActiveFilters(
           l10n: l10n,
-          filters: _filters,
+          filters: _view.filters,
           onChange: _setFilters,
         ),
         onClearFilters: () => _setFilters(ScoreFilters.none),
       ),
       list: ScoreList(
         scores: scores,
-        layout: _layout,
+        layout: _view.layout,
         padding: ListPopoverPanel.pad,
         sections: sections,
         sectionKeys: _sectionKeys,

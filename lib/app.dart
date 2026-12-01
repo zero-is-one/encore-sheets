@@ -102,7 +102,8 @@ Widget homeScreen() {
     final i = (library.activePosition - 1).clamp(0, scores.length - 1);
     return ReaderScreen(score: scores[i], setlist: setlist);
   }
-  final recent = library.scores.firstOrNull;
+  final recent =
+      library.visibleScores.firstOrNull ?? library.scores.firstOrNull;
   if (recent != null) return ReaderScreen(score: recent);
   return const EmptyLibraryScreen();
 }

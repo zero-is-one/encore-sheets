@@ -2,12 +2,15 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/item_uid.dart';
+import '../models/music_library.dart';
 import '../models/score.dart';
 import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 
 part 'library_items.dart';
+part 'library_json.dart';
+part 'library_libraries.dart';
 part 'library_setlists.dart';
 part 'library_starter.dart';
 part 'library_sync.dart';
@@ -25,48 +28,30 @@ typedef TrashedScore = ({Score score, DateTime deletedAt});
 /// devices, and an `updatedAt` the library bumps on each edit. Erased
 /// scores and deleted setlists leave a tombstone (uid → when), so sync
 /// can tell a deletion from an item the other device never had.
+///
+/// Scores and setlists can belong to libraries ([MusicLibrary], see
+/// `library_libraries.dart`): the menus show only the current one's.
 class Library extends ChangeNotifier {
-  factory Library.fromJson(Map<String, Object?> j) {
-    Map<String, DateTime> stones(Object? m) => {
-      for (final e in ((m as Map?) ?? const {}).entries)
-        e.key as String: ?DateTime.tryParse(e.value as String? ?? ''),
-    };
-    final tomb = (j['tombstones'] as Map?) ?? const {};
-    return Library._(
-      scores: [
-        for (final s in (j['scores'] as List?) ?? const [])
-          Score.fromJson((s as Map).cast()),
-      ],
-      setlists: [
-        for (final l in (j['setlists'] as List?) ?? const [])
-          Setlist.fromJson((l as Map).cast()),
-      ],
-      trash: [
-        for (final t in (j['trash'] as List?) ?? const [])
-          (
-            score: Score.fromJson(((t as Map)['score'] as Map).cast()),
-            deletedAt:
-                DateTime.tryParse(t['deletedAt'] as String? ?? '') ??
-                DateTime.now(),
-          ),
-      ],
-      goneScores: stones(tomb['scores']),
-      goneSetlists: stones(tomb['setlists']),
-      activeSetlistId: j['active'] as String?,
-      activePosition: j['position'] as int? ?? 1,
-    );
-  }
+  factory Library.fromJson(Map<String, Object?> j) => _libraryFromJson(j);
 
   /// Items saved before uids existed get one here (see [legacyScoreUid]).
   Library._({
     required List<Score> scores,
     required List<Setlist> setlists,
     List<TrashedScore> trash = const [],
+    List<MusicLibrary> libraries = const [],
     Map<String, DateTime> goneScores = const {},
     Map<String, DateTime> goneSetlists = const {},
+    Map<String, DateTime> goneLibraries = const {},
+    String current = '',
+    Map<String, List<int>> recents = const {},
     this.activeSetlistId,
     this.activePosition = 1,
-  }) : _scores = [for (final s in scores) _withUid(s)],
+  }) : _libraries = [...libraries],
+       _goneLibraries = {...goneLibraries},
+       _current = libraries.any((l) => l.uid == current) ? current : '',
+       _recents = {for (final e in recents.entries) e.key: [...e.value]},
+       _scores = [for (final s in scores) _withUid(s)],
        _setlists = [
          for (final l in setlists)
            l.uid.isEmpty ? l.copyWith(uid: legacySetlistUid(l)) : l,
@@ -110,6 +95,16 @@ class Library extends ChangeNotifier {
   final List<TrashedScore> _trash;
   final Map<String, DateTime> _goneScores;
   final Map<String, DateTime> _goneSetlists;
+  List<MusicLibrary> _libraries;
+  final Map<String, DateTime> _goneLibraries;
+
+  /// Uid of the library the menus show ('' for All Libraries). Kept on
+  /// this device only.
+  String _current;
+
+  /// Each library's recently opened scores (ids, most recent first). All
+  /// Libraries uses the order of [scores].
+  final Map<String, List<int>> _recents;
   String? activeSetlistId;
   int activePosition;
 
@@ -166,18 +161,28 @@ class Library extends ChangeNotifier {
     _changed();
   }
 
+  /// Adds [score] (a new import goes into the current library).
   void add(Score score) {
-    _scores = [_edited(score), ..._scores];
+    final into = score.libraries.isEmpty && _current.isNotEmpty
+        ? score.copyWith(libraries: [_current])
+        : score;
+    _scores = [_edited(into), ..._scores];
     _goneScores.remove(_scores.first.uid);
     _changed();
   }
 
-  /// Marks [id] open and most recently opened. (Not an edit: opening
-  /// doesn't change what syncs.)
+  /// Marks [id] open and most recently opened, in the current library's
+  /// recents too. (Not an edit: opening doesn't change what syncs.)
   void opened(int id) {
     final s = tryById(id);
     openId = id;
     if (s == null || !_scores.contains(s)) return;
+    if (_current.isNotEmpty) {
+      final recent = _recents.putIfAbsent(_current, () => [])
+        ..remove(id)
+        ..insert(0, id);
+      if (recent.length > 200) recent.removeLast();
+    }
     _scores = [
       s.copyWith(openedAt: DateTime.now()),
       ..._scores.where((x) => x.id != id),
@@ -200,25 +205,7 @@ class Library extends ChangeNotifier {
   /// Rebuilds listeners after an outside change (e.g. ink on a score).
   void touch() => _changed();
 
-  Map<String, Object?> toJson() => {
-    'version': 2,
-    'scores': [for (final s in _scores) s.toJson()],
-    'setlists': [for (final l in _setlists) l.toJson()],
-    'trash': [
-      for (final t in _trash)
-        {'score': t.score.toJson(), 'deletedAt': t.deletedAt.toIso8601String()},
-    ],
-    'tombstones': {
-      'scores': {
-        for (final e in _goneScores.entries) e.key: e.value.toIso8601String(),
-      },
-      'setlists': {
-        for (final e in _goneSetlists.entries) e.key: e.value.toIso8601String(),
-      },
-    },
-    'active': activeSetlistId,
-    'position': activePosition,
-  };
+  Map<String, Object?> toJson() => _libraryToJson(this);
 
   /// Loads the saved library into [shared], or starts a new one holding
   /// the bundled test score, the starter pieces and a starter setlist on

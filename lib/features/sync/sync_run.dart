@@ -194,6 +194,7 @@ int _countChanged(SyncManifest merged, SyncManifest? before) {
   for (final (now, old) in [
     (merged.scores, before?.scores),
     (merged.setlists, before?.setlists),
+    (merged.libraries, before?.libraries),
   ]) {
     for (final e in now.entries) {
       if (old?[e.key]?.contentKey != e.value.contentKey) n++;

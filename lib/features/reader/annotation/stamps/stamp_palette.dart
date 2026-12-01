@@ -6,13 +6,18 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
+import '../toolbar_parts.dart';
+import 'stamp_palette_rows.dart';
+import 'stamp_strip.dart';
 import 'stamp_tabs.dart';
 import 'stamp_tile.dart';
 import 'stamps.dart';
 
-/// The Stamps tool's panel: search, a row of tabs (Recent, Dynamics,
-/// Accidentals, …), the chosen tab's stamps, and the size new stamps get.
-/// Tapping a stamp picks it; tapping the page places it.
+/// The Stamps tool's panel: search, a row of tabs (Favourites, Recent,
+/// Mine, Dynamics, …), the chosen tab's stamps, and the size and colour
+/// new stamps get. Tapping a stamp picks it; tapping the page places it.
+/// It folds down to a strip of favourite and recent stamps
+/// ([StampStrip]), remembered for next time.
 class StampPalette extends StatefulWidget {
   const StampPalette({required this.session, super.key});
 
@@ -33,7 +38,11 @@ class _StampPaletteState extends State<StampPalette> {
     super.initState();
     _tab =
         stampPaletteTab ??
-        (_prefs.recent.isEmpty ? stampCategories.first.name : recentTab);
+        (_prefs.favourites.isNotEmpty
+            ? favouritesTab
+            : _prefs.recent.isNotEmpty
+            ? recentTab
+            : stampCategories.first.name);
   }
 
   @override
@@ -43,6 +52,7 @@ class _StampPaletteState extends State<StampPalette> {
   }
 
   List<String> get _tabs => [
+    if (_prefs.favourites.isNotEmpty) favouritesTab,
     if (_prefs.recent.isNotEmpty) recentTab,
     mineTab,
     for (final c in stampCategories) c.name,
@@ -50,11 +60,12 @@ class _StampPaletteState extends State<StampPalette> {
 
   List<StampDef> get _shown {
     if (_query.text.trim().isNotEmpty) return searchStamps(_query.text);
-    if (_tab == recentTab) {
-      return [for (final id in _prefs.recent) ?stampById(id)];
-    }
-    if (_tab == mineTab) return myStamps;
-    return stampCategories.firstWhere((c) => c.name == _tab).stamps;
+    return switch (_tab) {
+      favouritesTab => [for (final id in _prefs.favourites) ?stampById(id)],
+      recentTab => [for (final id in _prefs.recent) ?stampById(id)],
+      mineTab => myStamps,
+      _ => stampCategories.firstWhere((c) => c.name == _tab).stamps,
+    };
   }
 
   /// Shown when the open tab or search has no stamps.
@@ -62,10 +73,8 @@ class _StampPaletteState extends State<StampPalette> {
       ? l10n.annotationStampNoMatch(_query.text.trim())
       : l10n.annotationStampMineEmpty;
 
-  void _pick(StampDef s) {
-    widget.session.update(() => widget.session.stamp = s.id);
-    _prefs.used(s.id);
-  }
+  void _pick(StampDef s) =>
+      widget.session.update(() => widget.session.stamp = s.id);
 
   @override
   Widget build(BuildContext context) {
@@ -76,18 +85,39 @@ class _StampPaletteState extends State<StampPalette> {
         widget.session,
       ]),
       builder: (context, _) {
+        if (_prefs.compact) {
+          return StampStrip(
+            session: widget.session,
+            onExpand: () => _prefs.setCompact(false),
+          );
+        }
         final tabs = _tabs;
         if (!tabs.contains(_tab)) _tab = tabs.first;
         final shown = _shown;
         final searching = _query.text.trim().isNotEmpty;
         return FrostedPanel(
           width: 460,
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _searchField(),
+              Row(
+                children: [
+                  Expanded(
+                    child: StampSearchField(
+                      controller: _query,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  ToolbarButton(
+                    icon: TablerIcons.chevron_up,
+                    tooltip: context.l10n.annotationStampShowLess,
+                    onTap: () => _prefs.setCompact(true),
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               if (!searching)
                 StampTabs(
@@ -98,35 +128,11 @@ class _StampPaletteState extends State<StampPalette> {
               const SizedBox(height: 6),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxHeight: 208),
-                child: shown.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        child: Text(
-                          _empty(context.l10n),
-                          textAlign: TextAlign.center,
-                          style: EncoreText.sans(
-                            size: 12.5,
-                            color: EncoreColors.white(0.55),
-                          ),
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 4,
-                          runSpacing: 4,
-                          children: [
-                            for (final s in shown)
-                              StampTile(
-                                stamp: s,
-                                selected: widget.session.stamp == s.id,
-                                onTap: () => _pick(s),
-                              ),
-                          ],
-                        ),
-                      ),
+                child: shown.isEmpty ? _emptyText() : _grid(shown),
               ),
               const SizedBox(height: 4),
-              _sizeRow(),
+              const StampSizeRow(),
+              StampColorRow(penColor: widget.session.pen.color),
             ],
           ),
         );
@@ -134,76 +140,27 @@ class _StampPaletteState extends State<StampPalette> {
     );
   }
 
-  Widget _searchField() => Container(
-    height: 36,
-    padding: const EdgeInsets.symmetric(horizontal: 10),
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Row(
-      children: [
-        AppIcon(TablerIcons.search, size: 14, color: EncoreColors.white(0.5)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: TextField(
-            controller: _query,
-            onChanged: (_) => setState(() {}),
-            style: EncoreText.sans(size: 14),
-            decoration: InputDecoration(
-              isDense: true,
-              border: InputBorder.none,
-              hintText: context.l10n.annotationStampSearchHint,
-              hintStyle: EncoreText.sans(
-                size: 14,
-                color: EncoreColors.white(0.35),
-              ),
-            ),
-          ),
-        ),
-        if (_query.text.isNotEmpty)
-          GestureDetector(
-            onTap: () => setState(_query.clear),
-            child: AppIcon(
-              TablerIcons.x,
-              size: 14,
-              color: EncoreColors.white(0.6),
-            ),
-          ),
-      ],
+  Widget _emptyText() => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 18),
+    child: Text(
+      _empty(context.l10n),
+      textAlign: TextAlign.center,
+      style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
     ),
   );
 
-  Widget _sizeRow() => Row(
-    children: [
-      Text(
-        context.l10n.annotationStampSize,
-        style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
-      ),
-      Expanded(
-        child: SliderTheme(
-          data: SliderThemeData(
-            activeTrackColor: EncoreColors.amber,
-            thumbColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
-            overlayShape: SliderComponentShape.noOverlay,
+  Widget _grid(List<StampDef> shown) => SingleChildScrollView(
+    child: Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (final s in shown)
+          StampTile(
+            stamp: s,
+            selected: widget.session.stamp == s.id,
+            onTap: () => _pick(s),
           ),
-          child: Slider(
-            value: _prefs.size,
-            min: StampPrefs.minSize,
-            max: StampPrefs.maxSize,
-            onChanged: _prefs.setSize,
-          ),
-        ),
-      ),
-      SizedBox(
-        width: 34,
-        child: Text(
-          '${_prefs.size.round()}',
-          textAlign: TextAlign.end,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
-        ),
-      ),
-    ],
+      ],
+    ),
   );
 }

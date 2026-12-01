@@ -1,0 +1,70 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'ink_model.dart';
+
+/// Smallest and largest line width or font size scaling may leave an item
+/// with, in points on a page 800 wide.
+const minInkSize = 8.0;
+const maxInkSize = 240.0;
+
+/// Union of the bounds of [items] at the indexes in [chosen], or null if
+/// none of them are there.
+Rect? chosenBounds(List<InkItem> items, Set<int> chosen) {
+  Rect? r;
+  for (final n in chosen) {
+    if (n < 0 || n >= items.length) continue;
+    final b = items[n].bounds;
+    r = r == null ? b : r.expandToInclude(b);
+  }
+  return r;
+}
+
+/// [factor] limited so no chosen text or stamp grows past [maxInkSize] or
+/// shrinks under [minInkSize] (strokes keep their own minimum of 0.5).
+double clampScale(List<InkItem> items, Set<int> chosen, double factor) {
+  var lo = 0.05;
+  var hi = 20.0;
+  for (final n in chosen) {
+    if (n < 0 || n >= items.length) continue;
+    final i = items[n];
+    final min = i.isStroke ? 0.5 : minInkSize;
+    lo = math.max(lo, min / i.width);
+    hi = math.min(hi, maxInkSize / i.width);
+  }
+  if (lo > hi) return 1;
+  return factor.clamp(lo, hi);
+}
+
+/// [items] with the chosen ones grown by [factor] (limited by
+/// [clampScale]) around the middle of their bounds.
+List<InkItem> scaleChosen(
+  List<InkItem> items,
+  Set<int> chosen,
+  double factor, {
+  Offset? about,
+}) {
+  final c = about ?? chosenBounds(items, chosen)?.center;
+  if (c == null) return items;
+  final f = clampScale(items, chosen, factor);
+  return [
+    for (final (n, i) in items.indexed) chosen.contains(n) ? i.scaled(f, c) : i,
+  ];
+}
+
+/// [items] with copies of the chosen ones added at the end, moved by [by];
+/// returns the new list and the copies' indexes.
+(List<InkItem>, Set<int>) duplicateChosen(
+  List<InkItem> items,
+  Set<int> chosen,
+  Offset by,
+) {
+  final copies = [
+    for (final (n, i) in items.indexed)
+      if (chosen.contains(n)) i.moved(by),
+  ];
+  return (
+    [...items, ...copies],
+    {for (var k = 0; k < copies.length; k++) items.length + k},
+  );
+}

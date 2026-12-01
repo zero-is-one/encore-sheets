@@ -13,7 +13,9 @@ const _first = 'Minuet in G Major';
 const _second = 'Prelude in C Major';
 
 Future<void> _pump(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(1200, 700);
+  // Tall enough to list every score: they sort by title, so the two
+  // Bach scores aren't at the top.
+  tester.view.physicalSize = const Size(1200, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -52,7 +54,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-/// Enters select mode and selects the first two rows.
+/// Enters select mode and selects the two Bach scores.
 Future<void> _selectTwo(WidgetTester tester) async {
   await _tap(tester, find.text('Select'));
   await _tap(tester, _row(_first));

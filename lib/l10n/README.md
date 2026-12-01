@@ -25,8 +25,15 @@ Code without a `BuildContext` takes an `AppLocalizations l10n` argument
    entry. Its `description` is for translators: say where the text appears
    and what it means. Declare `placeholders` with a type and an example.
 2. Reuse `common…` keys for shared words (Cancel, Delete, Save, Next…).
-3. Add the translation to every other `app_<code>.arb`. A key missing from
-   a language falls back to English.
+3. Don't translate while building a feature. A key missing from a language
+   falls back to English, and the translation pass below fills it in.
+
+## Translating (in batches)
+
+When the user asks, or before a release, one session translates every key
+that some language lacks: compare each `app_<code>.arb` with `app_en.arb` and
+add the missing keys, following the rules below. The session board shows how
+many strings are untranslated on `main`.
 
 Rules for translations: keep placeholders and ICU plural/select structure
 as in English (add the plural categories the language needs, always keep

@@ -6,8 +6,10 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../library/widgets/library_options.dart';
 
-/// Popover listing setlists with membership checks for the given scores.
+/// Popover listing setlists, then libraries, with membership checks for
+/// the given scores.
 class AddToSetlistMenu extends StatelessWidget {
   const AddToSetlistMenu({
     required this.scoreIds,
@@ -56,7 +58,7 @@ class AddToSetlistMenu extends StatelessWidget {
               ],
             ),
           ),
-          for (final l in Library.shared.setlists)
+          for (final l in Library.shared.visibleSetlists)
             _SetlistOption(setlist: l, scoreIds: scoreIds),
           const SizedBox(height: 4),
           SizedBox(
@@ -105,6 +107,7 @@ class AddToSetlistMenu extends StatelessWidget {
               ),
             ),
           ),
+          ScoreLibraryOptions(scoreIds: scoreIds),
         ],
       ),
     );

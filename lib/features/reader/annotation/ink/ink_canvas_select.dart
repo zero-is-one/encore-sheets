@@ -33,6 +33,7 @@ extension _Select on _InkCanvasState {
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
+      _guides = const [];
     });
     if (by.distance < 0.004) return false;
     final items = widget.ink.on(widget.page);
@@ -66,13 +67,15 @@ extension _Select on _InkCanvasState {
     return false;
   }
 
-  /// After a pick-up: Select keeps the item selected (for its actions).
-  /// The Text and Symbols tools let it go, and a tap on text with the Text
-  /// tool opens it to edit.
+  /// After a pick-up: Select keeps the item selected (for its actions),
+  /// and so does a tap with the Stamps tool. Otherwise it's let go, and
+  /// a tap on text with the Text tool opens it to edit.
   void _dropGrabbed({required bool moved}) {
     final n = _grabbed;
     _grabbed = null;
     if (n == null || _active == AnnotationTool.select) return;
+    // The Stamps tool: a tap keeps the stamp chosen, for its actions.
+    if (_active == AnnotationTool.stamps && !moved) return;
     _s.update(() => _s.inkSelection = {});
     if (!moved && _active == AnnotationTool.text) unawaited(_editText(n));
   }

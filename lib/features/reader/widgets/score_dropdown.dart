@@ -68,7 +68,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
   List<Widget> _setlistLinks(Score s) {
     final l10n = context.l10n;
     final setlists = [
-      for (final l in Library.shared.setlists)
+      for (final l in Library.shared.visibleSetlists)
         if (l.scoreIds.contains(s.id)) l,
     ];
     return [

@@ -1,8 +1,10 @@
-﻿import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_palette.dart';
+import 'package:encore_sheets/features/reader/annotation/stamps/stamp_strip.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_tabs.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
+import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,9 +47,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(s.stamp, 'rit.');
 
-    // Now used, it shows on a Recent tab.
+    // Picking doesn't reorder anything; placing it makes it recent.
+    expect(find.text('Recent'), findsNothing);
+    StampPrefs.shared.used('rit.');
+    await tester.pumpAndSettle();
     expect(find.text('Recent'), findsOneWidget);
-    expect(StampPrefs.shared.recent, ['rit.']);
   });
 
   testWidgets('search lists matches from every tab', (tester) async {
@@ -92,5 +96,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Bow'), findsNothing);
     expect(CustomStamps.shared.items, isEmpty);
+  });
+
+  testWidgets('holding a stamp stars it onto a Favourites tab', (tester) async {
+    await _pump(tester);
+    await tester.longPress(find.byTooltip('mf'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add to favorites'));
+    await tester.pumpAndSettle();
+    expect(StampPrefs.shared.favourites, ['smufl:dynamicMF']);
+    expect(find.text('Favorites'), findsOneWidget);
+    await tester.tap(find.text('Favorites'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('mf'), findsOneWidget);
+    expect(find.byTooltip('mp'), findsNothing);
+
+    await tester.longPress(find.byTooltip('mf'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove from favorites'));
+    await tester.pumpAndSettle();
+    expect(StampPrefs.shared.favourites, isEmpty);
+    expect(find.text('Favorites'), findsNothing);
+  });
+
+  testWidgets('the colour row sets the stamps colour, or the pen', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byType(ColorDot).at(1));
+    await tester.pumpAndSettle();
+    expect(StampPrefs.shared.color, stampColors[1]);
+    await tester.tap(find.text('Pen'));
+    await tester.pumpAndSettle();
+    expect(StampPrefs.shared.color, isNull);
+  });
+
+  testWidgets('the palette folds down to a strip and back', (tester) async {
+    StampPrefs.shared
+      ..toggleFavourite('icon:eyeglass')
+      ..used('rit.');
+    final s = await _pump(tester);
+    await tester.tap(find.byTooltip('Show fewer stamps'));
+    await tester.pumpAndSettle();
+    expect(StampPrefs.shared.compact, isTrue);
+    expect(find.byType(TextField), findsNothing);
+    // The picked stamp, then favourites, then recent ones.
+    expect(find.byTooltip('Flat'), findsOneWidget);
+    expect(find.byTooltip('Glasses'), findsOneWidget);
+    await tester.tap(find.byTooltip('rit.'));
+    expect(s.stamp, 'rit.');
+
+    await tester.tap(find.byTooltip('Show all stamps'));
+    await tester.pumpAndSettle();
+    expect(StampPrefs.shared.compact, isFalse);
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  test('the strip lists the picked stamp, favourites, then recent ones', () {
+    final p = StampPrefs.shared
+      ..toggleFavourite('smufl:coda')
+      ..used('rit.')
+      ..used('smufl:coda');
+    expect(stripStamps('rit.', p), ['smufl:coda', 'rit.']);
+    expect(stripStamps('box:A', p), ['box:A', 'smufl:coda', 'rit.']);
   });
 }

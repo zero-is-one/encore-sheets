@@ -8,12 +8,17 @@ import '../../../../core/widgets/encore_widgets.dart';
 /// Id of the palette tab that lists stamps used lately.
 const recentTab = 'Recent';
 
+/// Id of the palette tab with the stamps the user starred.
+const favouritesTab = 'Favourites';
+
 /// Id of the palette tab with the user's own stamps.
 const mineTab = 'Mine';
 
-/// A palette tab's name in the app's language. [tab] is [recentTab],
-/// [mineTab] or a stamp category's name (English ids, kept as they are).
+/// A palette tab's name in the app's language. [tab] is [favouritesTab],
+/// [recentTab], [mineTab] or a stamp category's name (English ids, kept
+/// as they are).
 String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
+  favouritesTab => l10n.annotationStampTabFavourites,
   recentTab => l10n.annotationStampTabRecent,
   mineTab => l10n.annotationStampTabMine,
   'Dynamics' => l10n.annotationStampTabDynamics,
@@ -23,6 +28,8 @@ String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
   'Tempo' => l10n.annotationStampTabTempo,
   'Jazz' => l10n.annotationStampTabJazz,
   'Fingering' => l10n.annotationStampTabFingering,
+  'Cues' => l10n.annotationStampTabCues,
+  'Rehearsal' => l10n.annotationStampTabRehearsal,
   'Signs' => l10n.annotationStampTabSigns,
   _ => tab,
 };

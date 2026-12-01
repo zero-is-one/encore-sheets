@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
 import '../ruler/ruler_guide.dart';
+import '../stamps/stamp_snap.dart';
 import '../stamps/stamps.dart';
+import 'ink_edit.dart';
 import 'ink_erase.dart';
 import 'ink_model.dart';
 import 'ink_painter.dart';
@@ -15,6 +18,7 @@ import 'ink_text_dialog.dart';
 import 'ink_tilt.dart';
 
 part 'ink_canvas_select.dart';
+part 'ink_canvas_stamp.dart';
 part 'ink_canvas_stroke.dart';
 
 /// Laid over page [page] while marking up with an ink tool: draws with the
@@ -63,6 +67,20 @@ class _InkCanvasState extends State<InkCanvas> {
   /// join the same undo step).
   bool _erasing = false;
 
+  /// The Stamps tool: where the stamp being aimed would land (page
+  /// fractions), where the press began (pixels) and whether by finger.
+  Offset? _aim;
+  Offset? _aimDown;
+  bool _aimTouch = false;
+
+  /// Snap guides to draw while placing or moving stamps.
+  List<SnapGuide> _guides = const [];
+
+  /// The selection's grip is being dragged: the selection's middle (page
+  /// fractions), the grip's first distance from it (pixels), the page's
+  /// ink before, and whether a step was made yet.
+  ({Offset centre, double from, List<InkItem> before, bool started})? _resize;
+
   AnnotationSession get _s => widget.session;
 
   void _set(VoidCallback change) => setState(change);
@@ -82,25 +100,6 @@ class _InkCanvasState extends State<InkCanvas> {
       return false;
     }
     return true;
-  }
-
-  /// The tool for this touch: an inverted stylus (its eraser end) erases,
-  /// and the side button does what Settings › Stylus says.
-  AnnotationTool _toolFor(PointerEvent e) {
-    if (e.kind == PointerDeviceKind.invertedStylus) {
-      return AnnotationTool.eraser;
-    }
-    if (e.buttons & kSecondaryStylusButton != 0) {
-      switch (StylusPrefs.shared.button) {
-        case 'Eraser':
-          return AnnotationTool.eraser;
-        case 'Highlighter':
-          return AnnotationTool.highlighter;
-        case 'Undo':
-          widget.ink.undo();
-      }
-    }
-    return _s.tool;
   }
 
   AnnotationTool? _active;
@@ -140,6 +139,7 @@ class _InkCanvasState extends State<InkCanvas> {
     final at = _point(e, size);
     switch (_active!) {
       case AnnotationTool.select:
+        if (_startResize(e.localPosition, size)) return;
         final sel = _s.inkSelection;
         if (_s.inkPage == widget.page &&
             sel.isNotEmpty &&
@@ -150,17 +150,7 @@ class _InkCanvasState extends State<InkCanvas> {
         if (_grab(at, strokes: true)) return;
         _s.update(() => _s.inkSelection = {});
       case AnnotationTool.stamps:
-        if (_grab(at)) return;
-        widget.ink.setPage(widget.page, [
-          ...widget.ink.on(widget.page),
-          ...stampInk(
-            _s.stamp,
-            at,
-            _s.pen.color,
-            AnnotationSession.activeLayerId,
-          ),
-        ]);
-        _pointer = null;
+        _stampDown(e, at, size);
         return;
       case AnnotationTool.text:
         if (_grab(at)) return;
@@ -185,9 +175,17 @@ class _InkCanvasState extends State<InkCanvas> {
 
   void _move(PointerMoveEvent e, Size size) {
     if (e.pointer != _pointer) return;
+    if (_resize != null) {
+      _resizeTo(e.localPosition, size);
+      return;
+    }
     final at = _point(e, size);
+    if (_aimDown != null) {
+      _aimAt(at, e.localPosition, size);
+      return;
+    }
     if (_moveFrom case final from?) {
-      setState(() => _moveBy = at - from);
+      setState(() => _moveBy = _snapMove(at - from));
       return;
     }
     if (_active == AnnotationTool.eraser) {
@@ -204,6 +202,14 @@ class _InkCanvasState extends State<InkCanvas> {
     if (e.pointer != _pointer) return;
     _pointer = null;
     if (_stylus) _s.onStylusUp?.call();
+    if (_resize != null) {
+      setState(() => _resize = null);
+      return;
+    }
+    if (_aimDown != null) {
+      _endAim(place: e is! PointerCancelEvent);
+      return;
+    }
     if (_moveFrom != null) {
       final moved = _commitMove();
       _dropGrabbed(moved: moved);
@@ -220,43 +226,6 @@ class _InkCanvasState extends State<InkCanvas> {
       _pressures.clear();
       _tilts.clear();
     });
-  }
-
-  void _erase(Offset at) {
-    const reach = 0.015;
-    final items = widget.ink.on(widget.page);
-    final kept = <InkItem>[];
-    var changed = false;
-    for (final i in items) {
-      final left = layerVisible(i.layer) ? eraseFrom(i, at, reach) : [i];
-      if (left.length != 1 || !identical(left.first, i)) changed = true;
-      kept.addAll(left);
-    }
-    if (!changed) return;
-    // One drag of the eraser is one undo step.
-    widget.ink.setPage(widget.page, kept, join: _erasing);
-    _erasing = true;
-  }
-
-  void _place(Offset at, String text, InkKind kind, double size) {
-    final pen = _s.pen;
-    widget.ink.add(
-      widget.page,
-      InkItem(
-        kind: kind,
-        layer: AnnotationSession.activeLayerId,
-        color: pen.color,
-        width: size,
-        points: [at],
-        text: text,
-      ),
-    );
-  }
-
-  Future<void> _addText(Offset at) async {
-    final text = await askInkText(context);
-    if (text == null || text.trim().isEmpty || !mounted) return;
-    _place(at, text.trim(), InkKind.text, 22);
   }
 
   @override
@@ -310,6 +279,7 @@ class _InkCanvasState extends State<InkCanvas> {
                     Rect.fromPoints(_points.first, _points.last),
                   ),
                 ),
+              ..._stampLayers(),
             ],
           ),
         );

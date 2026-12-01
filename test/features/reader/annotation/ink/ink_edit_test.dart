@@ -1,0 +1,61 @@
+import 'dart:ui';
+
+import 'package:encore_sheets/features/reader/annotation/ink/ink_edit.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+InkItem _stamp(Offset at, double size) => InkItem(
+  kind: InkKind.stamp,
+  layer: 0,
+  color: const Color(0xFF111111),
+  width: size,
+  points: [at],
+  text: 'smufl:dynamicMF',
+);
+
+void main() {
+  test('scaling grows the chosen items around their middle', () {
+    final items = [
+      _stamp(const Offset(0.4, 0.5), 30),
+      _stamp(const Offset(0.6, 0.5), 30),
+      _stamp(const Offset(0.1, 0.1), 30),
+    ];
+    final out = scaleChosen(items, {0, 1}, 2);
+    expect(out[0].width, 60);
+    expect(out[0].points.single.dx, closeTo(0.3, 1e-9));
+    expect(out[1].points.single.dx, closeTo(0.7, 1e-9));
+    expect(identical(out[2], items[2]), isTrue);
+  });
+
+  test('scaling stops at the smallest and largest size', () {
+    final items = [_stamp(const Offset(0.5, 0.5), 40)];
+    expect(scaleChosen(items, {0}, 100).single.width, maxInkSize);
+    expect(scaleChosen(items, {0}, 0.01).single.width, minInkSize);
+    expect(clampScale(items, {0}, 1.5), 1.5);
+  });
+
+  test('a stroke scales its points and line width', () {
+    const line = InkItem(
+      kind: InkKind.pen,
+      layer: 0,
+      color: Color(0xFF111111),
+      width: 2,
+      points: [Offset(0.2, 0.2), Offset(0.4, 0.2)],
+    );
+    final s = line.scaled(0.5, const Offset(0.3, 0.2));
+    expect(s.points, const [Offset(0.25, 0.2), Offset(0.35, 0.2)]);
+    expect(s.width, 1);
+  });
+
+  test('duplicating adds moved copies and gives their indexes', () {
+    final items = [
+      _stamp(const Offset(0.4, 0.5), 30),
+      _stamp(const Offset(0.6, 0.5), 30),
+    ];
+    final (all, copies) = duplicateChosen(items, {1}, const Offset(0.1, 0));
+    expect(all, hasLength(3));
+    expect(copies, {2});
+    expect(all[2].points.single.dx, closeTo(0.7, 1e-9));
+    expect(chosenBounds(all, {9}), isNull);
+  });
+}
