@@ -9,6 +9,7 @@ import 'annotation_session.dart';
 import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
 import 'pen_editor.dart';
+import 'stamps/stamp_actions.dart';
 import 'stamps/stamp_palette.dart';
 import 'toolbar_parts.dart';
 
@@ -46,7 +47,13 @@ class ToolbarPanels extends StatelessWidget {
             l10n.annotationShapesHint,
           );
         } else if (s.tool == AnnotationTool.stamps) {
-          panel = StampPalette(session: s);
+          panel = switch (s.ink) {
+            final ink? when s.inkSelection.isNotEmpty => ListenableBuilder(
+              listenable: ink,
+              builder: (context, _) => StampActions(session: s),
+            ),
+            _ => StampPalette(session: s),
+          };
         } else if (s.tool == AnnotationTool.text) {
           panel = _hint(l10n.annotationTextHint);
         } else if (s.tool == AnnotationTool.select) {

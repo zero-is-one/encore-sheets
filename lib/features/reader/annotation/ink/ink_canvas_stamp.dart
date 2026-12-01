@@ -1,0 +1,169 @@
+part of 'ink_canvas.dart';
+
+/// How far above a finger (logical pixels) the stamp being aimed rises
+/// once the finger slides, so the finger doesn't hide where it lands.
+const _lift = 56.0;
+
+/// The Stamps tool, and resizing a selection: aiming a stamp before it's
+/// placed, snapping it level with its neighbours, and dragging the
+/// selection's corner grip.
+extension _Stamp on _InkCanvasState {
+  /// The colour new stamps get: the palette's, or the pen's.
+  Color get _stampColor => StampPrefs.shared.color ?? _s.pen.color;
+
+  /// The selection's resize grip shows (Select › Ink, or the Stamps tool
+  /// with a stamp tapped).
+  bool get _handleShown =>
+      _s.inkPage == widget.page &&
+      _s.inkSelection.isNotEmpty &&
+      !_s.printed &&
+      (_s.tool == AnnotationTool.select || _s.tool == AnnotationTool.stamps);
+
+  /// The middles of this page's stamps and text other than [skip], which
+  /// a stamp being placed or moved snaps to.
+  List<Offset> _snapTargets(Set<int> skip) => [
+    for (final (n, i) in widget.ink.on(widget.page).indexed)
+      if (!skip.contains(n) && !i.isStroke && layerVisible(i.layer))
+        i.bounds.center,
+  ];
+
+  /// The Stamps tool's press: grip, selection, a placed stamp (picked up
+  /// to drag or tap), or empty page (clears a selection, or starts aiming
+  /// a new stamp).
+  void _stampDown(PointerDownEvent e, Offset at, Size size) {
+    if (_startResize(e.localPosition, size)) return;
+    final sel = _s.inkSelection;
+    if (_s.inkPage == widget.page &&
+        sel.isNotEmpty &&
+        _selectionBounds().inflate(0.01).contains(at)) {
+      _moveFrom = at;
+      return;
+    }
+    if (_grab(at)) return;
+    if (sel.isNotEmpty) {
+      _s.update(() => _s.inkSelection = {});
+      _pointer = null;
+      return;
+    }
+    _set(() {
+      _aimDown = e.localPosition;
+      _aimTouch = e.kind == PointerDeviceKind.touch;
+    });
+    _aimAt(at, e.localPosition, size);
+  }
+
+  /// Moves the stamp being aimed: with a finger it rises above it as it
+  /// slides, and it snaps level with stamps nearby.
+  void _aimAt(Offset at, Offset local, Size size) {
+    final down = _aimDown;
+    if (down == null) return;
+    final slid = ((local - down).distance / 24).clamp(0.0, 1.0);
+    final lift = _aimTouch ? _lift * slid / size.height : 0.0;
+    final raw = at - Offset(0, lift);
+    final ink = _stampItems(raw);
+    if (ink.isEmpty) return;
+    final mid = inkBounds(ink).center;
+    final snap = snapStamp(mid, _snapTargets(const {}));
+    _set(() {
+      _aim = raw + (snap.at - mid);
+      _guides = snap.guides;
+    });
+  }
+
+  List<InkItem> _stampItems(Offset at) =>
+      stampInk(_s.stamp, at, _stampColor, AnnotationSession.activeLayerId);
+
+  /// The finger lifts: the stamp lands where it was aimed (not when the
+  /// touch was cancelled).
+  void _endAim({required bool place}) {
+    final at = _aim;
+    _set(() {
+      _aim = null;
+      _aimDown = null;
+      _guides = const [];
+    });
+    if (!place || at == null) return;
+    widget.ink.setPage(widget.page, [
+      ...widget.ink.on(widget.page),
+      ..._stampItems(at),
+    ]);
+    StampPrefs.shared.used(_s.stamp);
+  }
+
+  /// While dragging a selection of stamps or text: [by], nudged so the
+  /// selection's middle snaps level with its neighbours.
+  Offset _snapMove(Offset by) {
+    final items = widget.ink.on(widget.page);
+    final sel = _s.inkSelection;
+    final chosen = [
+      for (final n in sel)
+        if (n < items.length) items[n],
+    ];
+    if (chosen.isEmpty || chosen.any((i) => i.isStroke)) {
+      if (_guides.isNotEmpty) _guides = const [];
+      return by;
+    }
+    final mid = inkBounds(chosen).center + by;
+    final snap = snapStamp(mid, _snapTargets(sel));
+    _guides = snap.guides;
+    return by + (snap.at - mid);
+  }
+
+  /// A press on the selection's grip starts resizing it.
+  bool _startResize(Offset local, Size size) {
+    if (!_handleShown) return false;
+    final b = _selectionBounds();
+    final grip = ResizeHandlePainter.at(b, size);
+    if ((local - grip).distance > ResizeHandlePainter.radius + 16) {
+      return false;
+    }
+    final c = Offset(b.center.dx * size.width, b.center.dy * size.height);
+    _set(
+      () => _resize = (
+        centre: b.center,
+        from: math.max((local - c).distance, 8),
+        before: [...widget.ink.on(widget.page)],
+        started: false,
+      ),
+    );
+    return true;
+  }
+
+  /// Grows or shrinks the selection as its grip is dragged from or toward
+  /// its middle; one drag is one undo step.
+  void _resizeTo(Offset local, Size size) {
+    final r = _resize;
+    if (r == null) return;
+    final c = Offset(r.centre.dx * size.width, r.centre.dy * size.height);
+    final f = (local - c).distance / r.from;
+    widget.ink.setPage(
+      widget.page,
+      scaleChosen(r.before, _s.inkSelection, f, about: r.centre),
+      join: r.started,
+    );
+    if (!r.started) {
+      _resize = (
+        centre: r.centre,
+        from: r.from,
+        before: r.before,
+        started: true,
+      );
+    }
+  }
+
+  /// The ghost of the stamp being aimed, the snap guides and the grip.
+  List<Widget> _stampLayers() => [
+    if (_aim case final at?)
+      Opacity(
+        opacity: 0.55,
+        child: CustomPaint(painter: InkPainter(items: _stampItems(at))),
+      ),
+    if (_guides.isNotEmpty) CustomPaint(painter: SnapGuidePainter(_guides)),
+    if (_handleShown && _moveFrom == null)
+      ListenableBuilder(
+        listenable: widget.ink,
+        builder: (context, _) =>
+            CustomPaint(painter: ResizeHandlePainter(_selectionBounds())),
+      ),
+  ];
+}
