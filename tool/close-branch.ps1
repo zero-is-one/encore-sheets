@@ -38,7 +38,7 @@ param(
 # become a terminating error. Failures are checked through $LASTEXITCODE.
 $ErrorActionPreference = 'Continue'
 $main = Split-Path -Parent $PSScriptRoot
-$result = [ordered]@{ branch = $Branch; mode = $Mode; ok = $false; steps = @(); error = $null }
+$result = [ordered]@{ branch = $Branch; mode = $Mode; ok = $false; steps = @(); warnings = @(); error = $null }
 
 function Step([string]$Text) { $result.steps += $Text; if (-not $Json) { Write-Host $Text -ForegroundColor Cyan } }
 function Invoke-Git([string[]]$GitArgs, [string]$Dir = $main) {
@@ -62,7 +62,20 @@ function Find-Worktree([string]$Name) {
 # counted as leftovers, never committed, dropped on close.
 $script:Generated = '^(macos/Flutter/GeneratedPluginRegistrant\.swift|ios/Runner/GeneratedPluginRegistrant\.[hm]|(windows|linux)/flutter/generated_plugin)'
 
-function Get-Changed([string]$Dir) { @(git -C $Dir status --porcelain --untracked-files=all 2>$null | Where-Object { $_ } | ForEach-Object { $_.Substring(3) }) }
+function Assert-OwnCheckout([string]$Dir) {
+  # A worktree whose .git file is gone makes git fall through to the enclosing
+  # repo, the main checkout, so a status or commit there would hit main's files.
+  $top = "$(git -C $Dir rev-parse --show-toplevel 2>$null)".Trim() -replace '/', '\'
+  $want = [IO.Path]::GetFullPath($Dir).TrimEnd('\')
+  if (-not $top -or [IO.Path]::GetFullPath($top).TrimEnd('\') -ne $want) {
+    throw "$Dir is not a working git checkout any more (its .git file is missing). Nothing was changed."
+  }
+}
+
+function Get-Changed([string]$Dir) {
+  Assert-OwnCheckout $Dir
+  @(git -C $Dir status --porcelain --untracked-files=all 2>$null | Where-Object { $_ } | ForEach-Object { $_.Substring(3) })
+}
 function Get-Leftovers([string]$Dir) { @(Get-Changed $Dir | Where-Object { $_ -notmatch $script:Generated }) }
 function Get-GeneratedChanges([string]$Dir) { @(Get-Changed $Dir | Where-Object { $_ -match $script:Generated }) }
 
@@ -98,12 +111,31 @@ function Remove-OwnTabletCopy([string]$Name) {
 
 function Remove-Worktree($Wt) {
   # Worktrees made by the Claude app are locked; closing means removing them anyway.
+  # A folder Windows won't delete (an open Claude session or editor still has it
+  # as its working directory) is a warning, not a failure: by then the work is
+  # safe, so unregister the worktree and carry on.
   $force = if ($Wt.locked) { @('--force', '--force') } else { @('--force') }
-  Invoke-Git (@('worktree', 'remove') + $force + @($Wt.path)) | Out-Null
-  Step "Removed the worktree $($Wt.path)."
+  git -C $main worktree remove @force $Wt.path 2>&1 | Out-Null
+  if ($LASTEXITCODE -eq 0) { Step "Removed the worktree $($Wt.path)."; return }
+  if (Test-Path $Wt.path) { Remove-Item -Recurse -Force $Wt.path -ErrorAction SilentlyContinue }
+  # `worktree prune` keeps a worktree whose folder still exists, so drop git's
+  # own record of it (.git\worktrees\<name>, found by its gitdir file).
+  $admin = Join-Path $main '.git\worktrees'
+  Get-ChildItem $admin -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+    $gitdir = Join-Path $_.FullName 'gitdir'
+    if ((Test-Path $gitdir) -and ((Get-Content $gitdir -Raw).Trim() -replace '/', '\') -like "$($Wt.path)\*") {
+      Remove-Item -Recurse -Force $_.FullName
+    }
+  }
+  git -C $main worktree prune 2>&1 | Out-Null
+  if (Test-Path $Wt.path) {
+    $result.warnings += "Couldn't delete the folder $($Wt.path): something still has it open, probably its Claude session. Delete it after closing that session."
+    Step "Unregistered the worktree; its folder is still in use, so it was left behind."
+  } else { Step "Removed the worktree $($Wt.path)." }
 }
 
 function Save-Leftovers([string]$Dir, [string]$Message) {
+  Assert-OwnCheckout $Dir
   Reset-Generated $Dir
   Invoke-Git @('add', '-A') $Dir | Out-Null
   Invoke-Git @('commit', '-q', '-m', $Message) $Dir | Out-Null
