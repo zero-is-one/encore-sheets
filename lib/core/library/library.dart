@@ -31,6 +31,7 @@ typedef TrashedScore = ({Score score, DateTime deletedAt});
 ///
 /// Scores and setlists can belong to libraries ([MusicLibrary], see
 /// `library_libraries.dart`): the menus show only the current one's.
+/// There is always at least one: "My library" to start with.
 class Library extends ChangeNotifier {
   factory Library.fromJson(Map<String, Object?> j) => _libraryFromJson(j);
 
@@ -47,10 +48,14 @@ class Library extends ChangeNotifier {
     Map<String, List<int>> recents = const {},
     this.activeSetlistId,
     this.activePosition = 1,
-  }) : _libraries = [...libraries],
+  }) : _libraries = libraries.isEmpty
+           ? const [MusicLibrary.starter]
+           : [...libraries],
        _goneLibraries = {...goneLibraries},
        _current = libraries.any((l) => l.uid == current) ? current : '',
-       _recents = {for (final e in recents.entries) e.key: [...e.value]},
+       _recents = {
+         for (final e in recents.entries) e.key: [...e.value],
+       },
        _scores = [for (final s in scores) _withUid(s)],
        _setlists = [
          for (final l in setlists)
@@ -163,8 +168,9 @@ class Library extends ChangeNotifier {
 
   /// Adds [score] (a new import goes into the current library).
   void add(Score score) {
-    final into = score.libraries.isEmpty && _current.isNotEmpty
-        ? score.copyWith(libraries: [_current])
+    final home = _home;
+    final into = score.libraries.isEmpty && home.isNotEmpty
+        ? score.copyWith(libraries: [home])
         : score;
     _scores = [_edited(into), ..._scores];
     _goneScores.remove(_scores.first.uid);

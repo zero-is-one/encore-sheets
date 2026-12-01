@@ -1,11 +1,66 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+const _my = MusicLibrary.starterUid;
+
 void main() {
   late Library lib;
   setUp(() => lib = Library.shared = Library.sample());
+
+  test('a library starts with My library, which shows everything', () {
+    expect(lib.libraries.map((l) => l.uid), [_my]);
+    expect(lib.hasOneLibrary, isTrue);
+    expect(lib.current, '');
+    expect(lib.visibleScores.length, lib.scores.length);
+    lib.switchLibrary(_my);
+    expect(lib.current, '');
+    lib.add(Score(id: lib.nextScoreId, title: 'New chart'));
+    expect(lib.scores.first.libraries, [_my]);
+  });
+
+  test('the second library leaves My library holding everything', () {
+    final count = lib.scores.length;
+    final band = lib.addLibrary('Band');
+    expect(lib.hasOneLibrary, isFalse);
+    expect(lib.current, band.uid);
+    lib.switchLibrary(_my);
+    expect(lib.visibleScores.length, count);
+    expect(lib.visibleSetlists.length, lib.setlists.length);
+  });
+
+  test('the last library cannot be deleted; one left shows all', () {
+    lib.deleteLibrary(_my);
+    expect(lib.libraries.map((l) => l.uid), [_my]);
+    final band = lib.addLibrary('Band');
+    final s = lib.scores.first;
+    lib
+      ..setScoresInLibrary([s.id], _my, on: false)
+      ..setScoresInLibrary([s.id], band.uid, on: true)
+      ..switchLibrary(_my)
+      ..deleteLibrary(_my);
+    expect(lib.libraries.map((l) => l.uid), [band.uid]);
+    expect(lib.current, '');
+    expect(lib.visibleScores.length, lib.scores.length);
+  });
+
+  test('a library deleted elsewhere down to none brings back My library', () {
+    final band = lib.addLibrary('Band');
+    lib
+      ..deleteSyncedLibrary(_my, DateTime.now())
+      ..deleteSyncedLibrary(band.uid, DateTime.now());
+    expect(lib.libraries.map((l) => l.uid), [_my]);
+    expect(lib.deletedLibraries.keys, [band.uid]);
+  });
+
+  test('My library saves with its name empty until renamed', () {
+    final back = Library.fromJson(lib.toJson());
+    expect(back.libraries.single.name, '');
+    lib.renameLibrary(_my, ' Home ');
+    expect(Library.fromJson(lib.toJson()).libraries.single.name, 'Home');
+  });
 
   test('All Libraries shows everything; a new library starts empty', () {
     expect(lib.current, '');
@@ -27,7 +82,7 @@ void main() {
     lib
       ..setScoresInLibrary([s.id], a.uid, on: true)
       ..setScoresInLibrary([s.id], b.uid, on: true);
-    expect(lib.byId(s.id).libraries, [a.uid, b.uid]);
+    expect(lib.byId(s.id).libraries, [_my, a.uid, b.uid]);
     lib.switchLibrary(a.uid);
     expect(lib.visibleScores.map((x) => x.id), [s.id]);
     lib.switchLibrary(b.uid);
@@ -82,10 +137,10 @@ void main() {
     );
     final count = lib.scores.length;
     lib.deleteLibrary(band.uid);
-    expect(lib.libraries, isEmpty);
+    expect(lib.libraries.map((l) => l.uid), [_my]);
     expect(lib.current, '');
     expect(lib.scores.length, count);
-    expect(lib.byId(s.id).libraries, isEmpty);
+    expect(lib.byId(s.id).libraries, [_my]);
     expect(lib.setlistById(l.id)?.library, '');
     expect(lib.deletedLibraries.keys, [band.uid]);
   });
@@ -97,7 +152,7 @@ void main() {
       ..setScoresInLibrary([s.id], band.uid, on: true)
       ..opened(s.id);
     final back = Library.fromJson(lib.toJson());
-    expect(back.libraries.single.name, 'Band');
+    expect(back.libraries.map((l) => l.name), ['', 'Band']);
     expect(back.current, band.uid);
     expect(back.visibleScores.map((x) => x.id), [s.id]);
   });
@@ -112,6 +167,6 @@ void main() {
     final book = lib.scores.first;
     lib.setScoresInLibrary([book.id], band.uid, on: true);
     final item = lib.addItem(lib.byId(book.id), title: 'A', from: 0, to: 0);
-    expect(item.libraries, [band.uid]);
+    expect(item.libraries, [_my, band.uid]);
   });
 }

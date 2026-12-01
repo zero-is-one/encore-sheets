@@ -7,10 +7,11 @@ import '../../../core/models/setlist.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../library_actions.dart';
 
 /// The libraries, each with a check for whether scores [scoreIds] are in
 /// it (a dash when only some are). Tapping one puts them all in it or
-/// takes them all out. Nothing shows while there are no libraries.
+/// takes them all out. Nothing shows while there is only one library.
 class ScoreLibraryOptions extends StatelessWidget {
   const ScoreLibraryOptions({required this.scoreIds, super.key});
 
@@ -19,7 +20,7 @@ class ScoreLibraryOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = Library.shared;
-    if (library.libraries.isEmpty) return const SizedBox.shrink();
+    if (library.hasOneLibrary) return const SizedBox.shrink();
     final scores = [for (final id in scoreIds) ?library.tryById(id)];
     return _Section(
       children: [
@@ -28,7 +29,7 @@ class ScoreLibraryOptions extends StatelessWidget {
             final count = scores.where((s) => s.libraries.contains(l.uid));
             final all = count.length == scores.length;
             return _OptionRow(
-              name: l.name,
+              name: libraryName(context.l10n, l),
               mark: all
                   ? _Mark.on
                   : count.isEmpty
@@ -44,7 +45,7 @@ class ScoreLibraryOptions extends StatelessWidget {
 }
 
 /// The library setlist [setlist] (and its folder) belongs to, with All
-/// Libraries for none. Nothing shows while there are no libraries.
+/// Libraries for none. Nothing shows while there is only one library.
 class SetlistLibraryOptions extends StatelessWidget {
   const SetlistLibraryOptions({required this.setlist, super.key});
 
@@ -53,7 +54,7 @@ class SetlistLibraryOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final library = Library.shared;
-    if (library.libraries.isEmpty) return const SizedBox.shrink();
+    if (library.hasOneLibrary) return const SizedBox.shrink();
     final here = library.setlistById(setlist.id)?.library ?? setlist.library;
     Widget option(String uid, String name) => _OptionRow(
       name: name,
@@ -64,7 +65,8 @@ class SetlistLibraryOptions extends StatelessWidget {
     return _Section(
       children: [
         option('', context.l10n.libraryAll),
-        for (final l in library.libraries) option(l.uid, l.name),
+        for (final l in library.libraries)
+          option(l.uid, libraryName(context.l10n, l)),
       ],
     );
   }
@@ -145,9 +147,7 @@ class _OptionRow extends StatelessWidget {
                     : mark == _Mark.some
                     ? EncoreColors.amber.withValues(alpha: 0.3)
                     : Colors.transparent,
-                border: on
-                    ? null
-                    : Border.all(color: EncoreColors.white(0.25)),
+                border: on ? null : Border.all(color: EncoreColors.white(0.25)),
               ),
               child: on
                   ? Center(

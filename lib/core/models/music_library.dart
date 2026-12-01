@@ -12,8 +12,17 @@ class MusicLibrary {
 
   const MusicLibrary({required this.uid, required this.name, this.updatedAt});
 
+  /// The library every collection starts with, "My library". Its uid is
+  /// the same on every device, so two devices' first libraries sync as
+  /// one.
+  static const starter = MusicLibrary(uid: starterUid, name: '');
+  static const starterUid = 'my-library';
+
   /// Permanent id, the same on every synced device.
   final String uid;
+
+  /// Empty for [starter] until it's renamed: the app shows "My library"
+  /// in its own language.
   final String name;
 
   /// When it was last renamed or made (null: never since sync began).
