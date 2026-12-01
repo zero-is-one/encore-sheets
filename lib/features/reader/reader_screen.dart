@@ -254,9 +254,6 @@ class _ReaderScreenState extends State<ReaderScreen>
   }
 
   @override
-  bool get _landscape =>
-      MediaQuery.orientationOf(context) == Orientation.landscape;
-  @override
   bool get _twoUp => _opts.twoUp;
 
   @override

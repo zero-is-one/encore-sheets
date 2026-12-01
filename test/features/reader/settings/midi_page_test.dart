@@ -43,10 +43,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('CC 64 · ch 1'), findsOneWidget);
-    expect(
-      MidiHub.shared.bindings[ReaderAction.next]!.single.hex,
-      'B0 40 7F',
-    );
+    expect(MidiHub.shared.bindings[ReaderAction.next]!.single.hex, 'B0 40 7F');
 
     await tester.tap(find.text('CC 64 · ch 1'));
     await tester.pump();

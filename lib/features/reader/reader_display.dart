@@ -15,8 +15,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   /// The display options card is open.
   bool _display = false;
 
-  bool get _landscape;
-
   /// Opens the reflow zone editor.
   void _editZones();
 
@@ -30,14 +28,12 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   bool get _scrollMode => _opts.reflow || _opts.continuous;
 
   /// One page at a time drawn as wide as the screen and taller than it:
-  /// Width, or Auto in landscape, on a screen wider than a page's shape.
-  /// Turns step down it before going to the next page.
+  /// Fit width on a screen wider than a page's shape (sideways). Turns
+  /// step down it before going to the next page.
   bool get _tallPage {
-    if (_twoUp || _scrollMode) return false;
-    final width =
-        _opts.fit == FitMode.width || _opts.fit == FitMode.best && _landscape;
+    if (_twoUp || _scrollMode || _opts.fit != FitMode.width) return false;
     final size = MediaQuery.sizeOf(context);
-    return width && size.width / size.height > ScorePage.aspectRatio;
+    return size.width / size.height > ScorePage.aspectRatio;
   }
 
   /// The score view's fit, half-page and alternate turns.

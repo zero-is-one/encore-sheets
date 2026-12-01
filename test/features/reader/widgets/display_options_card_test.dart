@@ -12,7 +12,7 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   /// The card as the reader shows it. [tall]: a single page runs past the
-  /// screen (Width, or Auto in landscape).
+  /// screen (Fit width, sideways).
   Future<void> pumpCard(
     WidgetTester tester,
     DisplayOptions o, {
@@ -74,19 +74,13 @@ void main() {
   testWidgets('fit and paper set the options', (tester) async {
     final o = DisplayOptions();
     await pumpCard(tester, o);
-    expect(find.text('Width in landscape, page in portrait'), findsOneWidget);
-    await tester.tap(find.text('Width'));
+    expect(o.fit, FitMode.width);
+    expect(find.text('Auto'), findsNothing);
+    await tester.tap(find.text('Fit screen'));
     await tester.tap(find.text('Sepia'));
     await tester.pump();
-    expect(o.fit, FitMode.width);
+    expect(o.fit, FitMode.page);
     expect(o.paper, Paper.sepia);
-  });
-
-  testWidgets('a fit set in Settings lights no segment and is named', (
-    tester,
-  ) async {
-    await pumpCard(tester, DisplayOptions()..fit = FitMode.height);
-    expect(find.text('Set in Settings: Height'), findsOneWidget);
   });
 
   testWidgets('every view keeps the card the same height', (tester) async {
@@ -105,7 +99,7 @@ void main() {
   ) async {
     final o = DisplayOptions()..fit = FitMode.page;
     await pumpCard(tester, o);
-    expect(find.text('Whole page'), findsOneWidget);
+    expect(find.text('Next page'), findsOneWidget);
     await tester.tap(find.text('Half page'));
     await tester.pump();
     expect(o.halfTurns, isTrue);
@@ -144,7 +138,7 @@ void main() {
       ..fit = FitMode.width
       ..halfTurns = true;
     await pumpCard(tester, o, tall: true);
-    expect(find.text('Whole page'), findsOneWidget);
+    expect(find.text('Next page'), findsOneWidget);
     expect(find.text('Whole screen'), findsNothing);
     expect(find.textContaining('split line'), findsOneWidget);
   });

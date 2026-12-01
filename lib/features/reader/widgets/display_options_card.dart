@@ -37,8 +37,8 @@ class DisplayOptionsCard extends StatelessWidget {
   /// Opens the reflow zone editor.
   final VoidCallback onEditZones;
 
-  /// The fits offered here. Height and Stretch are in Settings.
-  static const _fits = [FitMode.page, FitMode.width, FitMode.best];
+  /// The fits offered here: Fit screen and Fit width.
+  static const _fits = [FitMode.page, FitMode.width];
 
   void _set(VoidCallback change) {
     change();
@@ -97,15 +97,8 @@ class DisplayOptionsCard extends StatelessWidget {
         ),
       );
     }
-    final note = switch (o.fit) {
-      FitMode.best => l10n.displayFitAutoHint,
-      FitMode.height ||
-      FitMode.stretch => l10n.displayFitOther(o.fit.label(l10n)),
-      _ => null,
-    };
     return DisplayRow(
       label: l10n.displayFit,
-      note: note,
       child: DisplaySegments(
         labels: [for (final f in _fits) f.label(l10n)],
         selected: _fits.indexOf(o.fit),
@@ -150,7 +143,7 @@ class DisplayOptionsCard extends StatelessWidget {
           if (o.continuous)
             l10n.displayTurnWholeScreen
           else
-            l10n.displayTurnWholePage,
+            l10n.displayTurnNextPage,
           l10n.displayTurnHalfPage,
         ],
         selected: o.halfTurns ? 1 : 0,

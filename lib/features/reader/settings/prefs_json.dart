@@ -70,7 +70,9 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
 DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   ..twoUp = j['twoUp'] as bool? ?? false
   ..paper = Paper.values.asNameMap()[j['paper']] ?? Paper.white
-  ..fit = FitMode.values.asNameMap()[j['fit']] ?? FitMode.best
+  // Auto (saved as 'best') was Fit width sideways and looked the same
+  // upright, so it reads as Fit width.
+  ..fit = FitMode.values.asNameMap()[j['fit']] ?? FitMode.width
   ..continuous = j['continuous'] as bool? ?? false
   ..halfTurns =
       (j['halfTurns'] as bool? ?? false) || (j['halfPage'] as bool? ?? false)

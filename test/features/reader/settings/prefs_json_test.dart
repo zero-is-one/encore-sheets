@@ -21,4 +21,8 @@ void main() {
     expect(o.view, ViewMode.pages);
     expect(o.halfTurns, isTrue);
   });
+
+  test('Auto (saved as best) reads as Fit width', () {
+    expect(displayFromJson({'fit': 'best'}).fit, FitMode.width);
+  });
 }

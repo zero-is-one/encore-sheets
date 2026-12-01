@@ -27,7 +27,7 @@ extension _Zoom on ScoreViewState {
     // Already as tall as the screen (landscape): nothing to do.
     if (h >= size.height - 1) return Matrix4.identity();
     final s = size.height / h;
-    final top = (size.height - h) * (GeneralSettings.shared.align.y + 1) / 2;
+    final top = (size.height - h) / 2;
     return Matrix4.identity()
       ..translateByDouble(size.width / 2 * (1 - s), -s * top, 0, 1)
       ..scaleByDouble(s, s, 1, 1);

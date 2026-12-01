@@ -62,7 +62,7 @@ extension _Layouts on ScoreViewState {
     final l = widget.layout;
     if (l.halfView && l.half && first + 1 < _pageCount) {
       return Align(
-        alignment: _pageAlign,
+        alignment: Alignment.center,
         child: HalfSpread(
           top: _scorePage(first + 1),
           bottom: _scorePage(first),
@@ -72,9 +72,6 @@ extension _Layouts on ScoreViewState {
     }
     return _spreadOf(first, _pageCount, _scorePage);
   }
-
-  /// Where a page shorter than the screen sits (Settings › Page alignment).
-  Alignment get _pageAlign => Alignment(0, GeneralSettings.shared.align.y);
 
   /// The spread starting at page [first] of a score [count] pages long,
   /// each page built by [page].
@@ -104,7 +101,7 @@ extension _Layouts on ScoreViewState {
   /// whatever the page's shape.
   Widget _single(Widget page) {
     if (widget.layout.fit != FitMode.stretch) {
-      return Align(alignment: _pageAlign, child: page);
+      return Align(alignment: Alignment.center, child: page);
     }
     return LayoutBuilder(
       builder: (context, box) => SizedBox.expand(

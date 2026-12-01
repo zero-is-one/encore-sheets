@@ -90,24 +90,6 @@ extension _Sections on _AppSettingsCardState {
             (p) => p.autoHide,
             (p, on) => p.autoHide = on,
           ),
-          // The Display card offers Page, Width and Auto; Height and
-          // Stretch are here too.
-          _choice(
-            TablerIcons.arrows_maximize,
-            l10n.settingsPageFit,
-            FitMode.values,
-            DisplayOptions.shared.fit,
-            (v) => v.label(l10n),
-            (v) => DisplayOptions.shared.fit = v,
-          ),
-          _choice(
-            TablerIcons.layout_align_middle,
-            l10n.settingsPageAlign,
-            PageAlign.values,
-            g.align,
-            (v) => v.label(l10n),
-            (v) => g.align = v,
-          ),
           _toggle(
             TablerIcons.zoom_out,
             l10n.settingsZoomOut,

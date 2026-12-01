@@ -109,20 +109,19 @@ abstract final class ReaderOnboarding {
   static bool gestureGuideSeen = false;
 }
 
-/// How a page fits the screen: whole page, full width, the best of the
-/// two for the orientation (width in landscape single page), full height
-/// (pan to see the sides), or stretched to fill the screen.
+/// How a page fits the screen: the whole page (Fit screen), full width
+/// (Fit width), full height (pan to see the sides), or stretched to fill
+/// the screen. The Display card offers the first two; Height and Stretch
+/// have no button for now.
 enum FitMode {
   page,
   width,
-  best,
   height,
   stretch;
 
   String label(AppLocalizations l10n) => switch (this) {
     page => l10n.readerFitPage,
     width => l10n.readerFitWidth,
-    best => l10n.readerFitBest,
     height => l10n.readerFitHeight,
     stretch => l10n.readerFitStretch,
   };
@@ -149,7 +148,7 @@ enum ViewMode {
 class DisplayOptions {
   bool twoUp = false;
   Paper paper = Paper.white;
-  FitMode fit = FitMode.best;
+  FitMode fit = FitMode.width;
   bool continuous = false;
 
   /// Turn by half a page: a single page shows the next page's top over its

@@ -290,22 +290,6 @@
   "@settingsAlwaysShowSeek": {
     "description": "Switch row in Settings › Display: keep the page seek bar visible."
   },
-  "settingsPageAlign": "Page alignment",
-  "@settingsPageAlign": {
-    "description": "Choice row in Settings › Display: where a page that is shorter than the screen sits (top, centre or bottom)."
-  },
-  "settingsAlignTop": "Top",
-  "@settingsAlignTop": {
-    "description": "Page alignment value: pages sit at the top of the screen. Keep short."
-  },
-  "settingsAlignCentre": "Centre",
-  "@settingsAlignCentre": {
-    "description": "Page alignment value: pages are centred on the screen. Keep short."
-  },
-  "settingsAlignBottom": "Bottom",
-  "@settingsAlignBottom": {
-    "description": "Page alignment value: pages sit at the bottom of the screen. Keep short."
-  },
   "settingsZoomOut": "Zoom out past fit",
   "@settingsZoomOut": {
     "description": "Switch row in Settings › Display: pinching can shrink a page smaller than the size that fits the screen (useful for tightly cropped pages)."
@@ -1232,17 +1216,13 @@
   "@readerCornerLastTool": {
     "description": "Choice for what tapping a top corner does: open the tool last used from the Tools menu again. Keep short: chip label."
   },
-  "readerFitPage": "Page",
+  "readerFitPage": "Fit screen",
   "@readerFitPage": {
-    "description": "Display options, fit choice: the whole page fits the screen. Keep short: tile label."
+    "description": "Display options, fit choice: the whole page fits on the screen. Keep short: segment label."
   },
-  "readerFitWidth": "Width",
+  "readerFitWidth": "Fit width",
   "@readerFitWidth": {
-    "description": "Display options, fit choice: the page fills the screen width. Keep short: tile label."
-  },
-  "readerFitBest": "Auto",
-  "@readerFitBest": {
-    "description": "Display options, fit choice: width in landscape, whole page in portrait, picked automatically. Keep short: segment label."
+    "description": "Display options, fit choice: the page is as wide as the screen; sideways it runs past the bottom and turns move down it first. Keep short: segment label."
   },
   "readerFitHeight": "Height",
   "@readerFitHeight": {
@@ -1658,9 +1638,9 @@
   "@displayTurnBy": {
     "description": "Small all-caps heading of the turn choices (Whole page, Half page...) on the Display options card. Keep short."
   },
-  "displayTurnWholePage": "Whole page",
-  "@displayTurnWholePage": {
-    "description": "Display options, Turn by choice: each turn shows the next whole page. Keep short: segment label."
+  "displayTurnNextPage": "Next page",
+  "@displayTurnNextPage": {
+    "description": "Display options, Turn by choice: each turn goes to the next page (a page taller than the screen is moved down first). Keep short: segment label."
   },
   "displayTurnWholeScreen": "Whole screen",
   "@displayTurnWholeScreen": {
@@ -1678,20 +1658,6 @@
   "@displayTurnReflow": {
     "description": "Display options, Turn by line for the Reflow view (each line of music enlarged in a strip): a turn moves on one screen."
   },
-  "displayFitAutoHint": "Width in landscape, page in portrait",
-  "@displayFitAutoHint": {
-    "description": "Short note beside the Fit heading on the Display options card while Auto is chosen: it fits the width in landscape and the whole page in portrait. One line."
-  },
-  "displayFitOther": "Set in Settings: {fit}",
-  "@displayFitOther": {
-    "description": "Short note beside the Fit heading on the Display options card when the fit was chosen in Settings (Height or Stretch) and has no button on the card. One line.",
-    "placeholders": {
-      "fit": {
-        "type": "String",
-        "example": "Height"
-      }
-    }
-  },
   "displayFitTwoUp": "Both pages fit the screen",
   "@displayFitTwoUp": {
     "description": "Display options, Fit line for the Two pages view: both pages are fitted to the screen."
@@ -1703,10 +1669,6 @@
   "displayFitReflow": "Each line fills the width",
   "@displayFitReflow": {
     "description": "Display options, Fit line for the Reflow view (each line of music enlarged in a strip): each line is as wide as the screen."
-  },
-  "settingsPageFit": "Page fit",
-  "@settingsPageFit": {
-    "description": "Row in Settings › Display: how a page fits the screen (Page, Width, Auto, Height, Stretch)."
   },
   "displayEditZones": "Edit zones…",
   "@displayEditZones": {
