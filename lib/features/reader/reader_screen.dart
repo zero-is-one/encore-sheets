@@ -191,21 +191,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.addListener(_libraryChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
-    // Metronome autoturn: a step forward, like a pedal press.
-    _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
-    // A linked track with page cues turns the pages as it plays.
-    _practice.track.onCue = (page) => _goTo(page - 1);
-    // MIDI: bound messages run reader actions; a score's trigger opens it.
-    _midiSubs = [
-      MidiHub.shared.actions.listen(_onAction),
-      MidiHub.shared.scoreRequests.listen(_openFromMidi),
-      // Face gestures (Settings › Page turning): the camera runs while open.
-      (FaceTurner.shared..attach()).steps.listen(
-        (s) => _onAction(
-          s == FaceStep.next ? ReaderAction.next : ReaderAction.previous,
-        ),
-      ),
-    ];
+    _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Patch changes and the like, on every open (setlist moves too).
@@ -222,22 +208,6 @@ class _ReaderScreenState extends State<ReaderScreen>
       (_) => _logPractice(),
     );
     _hideLater();
-  }
-
-  /// Hides the controls a moment after opening (Settings › Auto-hide).
-  /// While a finger is on the seek bar, it waits for another moment.
-  void _hideLater() {
-    _autoHide = Timer(const Duration(seconds: 5), () {
-      if (!mounted) return;
-      if (_scrubbing) return _hideLater();
-      if (_prefs.autoHide &&
-          _pop == null &&
-          !_annotating &&
-          !_display &&
-          !_cardOpen) {
-        setState(() => _controls = false);
-      }
-    });
   }
 
   @override
