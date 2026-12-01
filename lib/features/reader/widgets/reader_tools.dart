@@ -40,6 +40,7 @@ enum ReaderTool {
     Restriction.annotations,
   ),
   crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
+  piano(TablerIcons.piano, ReaderToolGroup.practice, null),
   cue(TablerIcons.player_play, ReaderToolGroup.practice, null),
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
   ensemble(
@@ -70,6 +71,7 @@ enum ReaderTool {
     crop => l10n.toolsCrop,
     share => l10n.commonShare,
     present => l10n.toolsPresent,
+    piano => l10n.practiceToolPiano,
     cue => l10n.toolsCue,
     logbook => l10n.toolsLogbook,
     ensemble => l10n.toolsEnsemble,
@@ -83,8 +85,8 @@ enum ReaderTool {
 }
 
 /// Tools pinned to the top of the Tools menu (long-press a row), for this
-/// run of the app.
-final pinnedTools = ValueNotifier<List<ReaderTool>>([]);
+/// run of the app. The piano starts pinned, so it's the menu's first item.
+final pinnedTools = ValueNotifier<List<ReaderTool>>([ReaderTool.piano]);
 
 void togglePin(ReaderTool t) {
   final pins = [...pinnedTools.value];

@@ -2856,15 +2856,31 @@
   },
   "practiceToolPiano": "Piano",
   "@practiceToolPiano": {
-    "description": "Practice tools popover (reader): name of the on-screen piano keyboard tool, shown in capitals as the panel heading. Keep short."
+    "description": "Practice tools popover (reader): name of the on-screen piano keyboard, a tool in the reader's Tools menu that docks a keyboard under the score. Keep short."
   },
   "practiceToolTrack": "Track",
   "@practiceToolTrack": {
     "description": "Practice tools popover (reader): name of the tool that plays a linked recording or backing track, shown in capitals as the panel heading. Keep short."
   },
-  "practicePianoTapKey": "Tap a key",
-  "@practicePianoTapKey": {
-    "description": "Piano practice tool: hint above the keyboard before any key was tapped. (Once tapped, the note name such as C4 is shown instead.)"
+  "pianoSustain": "Sustain pedal",
+  "@pianoSustain": {
+    "description": "Piano tool (reader): tooltip of the toolbar button that holds or releases the sustain (damper) pedal, so notes keep ringing after the keys are let go."
+  },
+  "pianoLabels": "Labels",
+  "@pianoLabels": {
+    "description": "Piano tool settings: switch that shows note names (C4, D4\u2026) under the keys."
+  },
+  "pianoZoom": "Zoom",
+  "@pianoZoom": {
+    "description": "Piano tool settings: row with minus and plus buttons that make the keys narrower or wider."
+  },
+  "pianoRange": "Keyboard range",
+  "@pianoRange": {
+    "description": "Piano tool (reader): accessibility name of the strip whose thumb shows which octaves of the keyboard are visible; drag it to move up or down."
+  },
+  "pianoResize": "Drag to resize",
+  "@pianoResize": {
+    "description": "Piano tool (reader): tooltip of the handle at the left of the piano toolbar; dragging it makes the keyboard taller or shorter."
   },
   "practiceRecorderTapToRecord": "Tap to record",
   "@practiceRecorderTapToRecord": {

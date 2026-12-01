@@ -40,103 +40,119 @@ extension _Body on _ReaderScreenState {
       ),
       child: Focus(
         autofocus: true,
-        child: Stack(
-          // Fill the body whatever the children are: the Scaffold gives
-          // loose constraints, so one zero-size non-positioned child
-          // would otherwise collapse the whole reader.
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              child: ScoreView(
-                key: _view,
-                document: document,
-                page: _page,
-                direction: _direction,
-                twoUp: _twoUp,
-                scrollMode: _scrollMode,
-                layout: _layout(_marks),
-                pageZoom: (p) => _marks.zooms[p],
-                onZoomed: _pageZoomed,
-                paper: _opts.paper,
-                prefs: _prefs,
-                enabled: !_annotating && !_display && !_cardOpen && !editing,
-                performing: _session.performing,
-                controlsHidden: !_controls,
-                pageOverlay: (i) => _pageOverlay(i, document),
-                onTurn: (dir) => _turn(dir, count),
-                onPastEnd: _turnPastEnd,
-                previousPiece: _neighbour(-1),
-                nextPiece: _neighbour(1),
-                onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
-                still: widget.swiped,
-                onPageChanged: (p) => _update(() => _page = p),
-                onToggleControls: () => _update(() {
-                  if (_pop != null) {
-                    _pop = null;
-                  } else if (_transport) {
-                    _transport = false;
-                  } else {
-                    _controls = !_controls;
-                  }
-                }),
-                onDisplayOptions: () => _update(() => _display = true),
-                onAnnotate: _startAnnotating,
-                onStylusMarkup: () => _byStylus = true,
-                // The page being cropped shows whole, under the handles.
-                pageCrop: (i) => _crop != null && i == _page
-                    ? (rect: null, angle: _crop!.angle)
-                    : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
-                onCorner: _onCorner,
-                reflow: _opts.reflow
-                    ? [
-                        for (var p = 0; p < count; p++)
-                          for (final r in _marks.zonesOf(p)) (page: p, rect: r),
-                      ]
-                    : null,
-                reflowZoom: _opts.reflowZoom,
-                reflowScroll: _opts.reflowScroll,
-                onReflowZoom: _reflowZoomed,
-                onReflowSpeed: _reflowSpeed,
-                onReflowPlayPause: _reflowPlayPause,
-                onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
-                onUnlock: () {
-                  _update(() {
-                    _session.performing = false;
-                    _controls = true;
-                  });
-                  _showToast(context.l10n.readerPerformanceOff);
-                },
-              ),
-            ),
-            Positioned.fill(
-              child: VisiblePulse(metronome: _practice.metronome),
-            ),
-            if (_annotating) ...[
-              const Positioned.fill(child: AnnotationFrame()),
-              // The ruler, over the page and under the toolbar.
-              Positioned.fill(
-                child: ListenableBuilder(
-                  listenable: _annotation,
-                  builder: (context, _) => _annotation.ruler
-                      ? RulerLayer(ruler: _annotation.rulerGuide)
-                      : const SizedBox.shrink(),
-                ),
-              ),
-              Positioned.fill(
-                child: AnnotationToolbarLayer(
-                  page: _page + 1,
-                  session: _annotation,
-                  topInset: 8 + safe.top,
-                  onDone: () => _update(() => _annotating = false),
-                ),
+        // The piano docks under the score, which shrinks to make room.
+        child: LayoutBuilder(
+          builder: (context, box) => Column(
+            children: [
+              Expanded(child: _pageStack(document, count, safe, editing)),
+              PianoDock(
+                piano: PianoController.shared,
+                maxHeight: box.maxHeight * 0.6,
               ),
             ],
-            ..._chrome(document, count),
-            if (_display) _displayCard(),
-            ..._cards(count),
-          ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _pageStack(
+    PdfDocument document,
+    int count,
+    EdgeInsets safe,
+    bool editing,
+  ) => Stack(
+    // Fill the body whatever the children are: the Scaffold gives
+    // loose constraints, so one zero-size non-positioned child
+    // would otherwise collapse the whole reader.
+    fit: StackFit.expand,
+    children: [
+      Positioned.fill(
+        child: ScoreView(
+          key: _view,
+          document: document,
+          page: _page,
+          direction: _direction,
+          twoUp: _twoUp,
+          scrollMode: _scrollMode,
+          layout: _layout(_marks),
+          pageZoom: (p) => _marks.zooms[p],
+          onZoomed: _pageZoomed,
+          paper: _opts.paper,
+          prefs: _prefs,
+          enabled: !_annotating && !_display && !_cardOpen && !editing,
+          performing: _session.performing,
+          controlsHidden: !_controls,
+          pageOverlay: (i) => _pageOverlay(i, document),
+          onTurn: (dir) => _turn(dir, count),
+          onPastEnd: _turnPastEnd,
+          previousPiece: _neighbour(-1),
+          nextPiece: _neighbour(1),
+          onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
+          still: widget.swiped,
+          onPageChanged: (p) => _update(() => _page = p),
+          onToggleControls: () => _update(() {
+            if (_pop != null) {
+              _pop = null;
+            } else if (_transport) {
+              _transport = false;
+            } else {
+              _controls = !_controls;
+            }
+          }),
+          onDisplayOptions: () => _update(() => _display = true),
+          onAnnotate: _startAnnotating,
+          onStylusMarkup: () => _byStylus = true,
+          // The page being cropped shows whole, under the handles.
+          pageCrop: (i) => _crop != null && i == _page
+              ? (rect: null, angle: _crop!.angle)
+              : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
+          onCorner: _onCorner,
+          reflow: _opts.reflow
+              ? [
+                  for (var p = 0; p < count; p++)
+                    for (final r in _marks.zonesOf(p)) (page: p, rect: r),
+                ]
+              : null,
+          reflowZoom: _opts.reflowZoom,
+          reflowScroll: _opts.reflowScroll,
+          onReflowZoom: _reflowZoomed,
+          onReflowSpeed: _reflowSpeed,
+          onReflowPlayPause: _reflowPlayPause,
+          onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
+          onUnlock: () {
+            _update(() {
+              _session.performing = false;
+              _controls = true;
+            });
+            _showToast(context.l10n.readerPerformanceOff);
+          },
+        ),
+      ),
+      Positioned.fill(child: VisiblePulse(metronome: _practice.metronome)),
+      if (_annotating) ...[
+        const Positioned.fill(child: AnnotationFrame()),
+        // The ruler, over the page and under the toolbar.
+        Positioned.fill(
+          child: ListenableBuilder(
+            listenable: _annotation,
+            builder: (context, _) => _annotation.ruler
+                ? RulerLayer(ruler: _annotation.rulerGuide)
+                : const SizedBox.shrink(),
+          ),
+        ),
+        Positioned.fill(
+          child: AnnotationToolbarLayer(
+            page: _page + 1,
+            session: _annotation,
+            topInset: 8 + safe.top,
+            onDone: () => _update(() => _annotating = false),
+          ),
+        ),
+      ],
+      ..._chrome(document, count),
+      if (_display) _displayCard(),
+      ..._cards(count),
+    ],
+  );
 }
