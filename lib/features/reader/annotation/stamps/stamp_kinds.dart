@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
+import '../../../../core/theme/encore_theme.dart';
 import 'smufl_glyph.dart';
 import 'smufl_glyphs.g.dart';
 import 'stamp_catalog.dart';
+import 'stamp_images.dart';
+import 'styled_text.dart';
 
 /// Tabler icons the Cues tab draws, by the name an [IconStamp] stores.
 const stampIcons = <String, IconData>{
@@ -51,6 +54,10 @@ Size? stampExtent(String id, double size) {
     return Size(g.width * space, g.height * space);
   }
   if (stampIcon(id) != null) return Size.square(size);
+  if (StampImages.shared.forId(id) case final img?) {
+    return Size(size * img.aspect, size);
+  }
+  if (StyledText.parse(id) case final t?) return styledTextExtent(t, size);
   if (framedStamp(id) case (:final frame, :final text)) {
     final w = framedTextWidth(text, size);
     return switch (frame) {
@@ -74,5 +81,63 @@ double stampFontSize(String id, double size) {
   if (stampGlyph(id) != null) return size;
   if (stampIcon(id) != null) return size * 0.7;
   if (framedStamp(id) != null) return size * 0.5;
+  if (StampImages.shared.forId(id) != null) return size;
+  if (StyledText.parse(id) != null) return size * 0.6;
   return size * 0.75;
+}
+
+/// The style of a text stamp the user made, in [font] at [size].
+TextStyle styledTextStyle(StampFont font, double size, Color color) =>
+    switch (font) {
+      StampFont.serif => TextStyle(
+        fontSize: size,
+        color: color,
+        fontWeight: FontWeight.w700,
+        fontStyle: FontStyle.italic,
+        fontFamily: 'serif',
+        height: 1.15,
+      ),
+      StampFont.sans => EncoreText.sans(
+        size: size,
+        weight: FontWeight.w700,
+        color: color,
+      ).copyWith(height: 1.15),
+      StampFont.hand => EncoreText.hand(
+        size: size * 1.2,
+        color: color,
+      ).copyWith(height: 1.15),
+    };
+
+/// Size of [t]'s text alone at font size 100, measured once per text.
+final _measured = <String, Size>{};
+
+Size _textSize(StyledText t, double size) {
+  final at100 = _measured.putIfAbsent(t.id, () {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: t.text,
+        style: styledTextStyle(t.font, 100, const Color(0xFF000000)),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final s = tp.size;
+    tp.dispose();
+    return s;
+  });
+  return at100 * (size / 100);
+}
+
+/// The ink box of text stamp [t] at font size [size], frame included.
+Size styledTextExtent(StyledText t, double size) {
+  final text = _textSize(t, size);
+  final pad = size * 0.3;
+  return switch (t.frame) {
+    TextFrame.none => text,
+    TextFrame.box ||
+    TextFrame.rounded => Size(text.width + pad * 2, text.height + pad),
+    TextFrame.circle => Size(
+      text.width * 1.15 + pad * 2,
+      text.height * 1.2 + pad * 1.5,
+    ),
+  };
 }

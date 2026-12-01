@@ -4,6 +4,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import 'stamps.dart';
 
 /// Id of the palette tab that lists stamps used lately.
 const recentTab = 'Recent';
@@ -38,25 +39,26 @@ String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
 /// or Mine after saving a stamp.
 String? stampPaletteTab;
 
-/// The stamp palette's tabs: chips that wrap onto a second row, so every
-/// tab stays in view.
+/// The stamp panel's tabs as chips: wrapping onto more rows, or in one
+/// row that scrolls sideways when [scroll].
 class StampTabs extends StatelessWidget {
   const StampTabs({
     required this.tabs,
     required this.selected,
     required this.onSelect,
+    this.scroll = false,
     super.key,
   });
+
+  final bool scroll;
 
   final List<String> tabs;
   final String selected;
   final ValueChanged<String> onSelect;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 4,
-    runSpacing: 4,
-    children: [
+  Widget build(BuildContext context) {
+    final chips = [
       for (final t in tabs)
         Tap(
           onTap: () => onSelect(t),
@@ -78,6 +80,58 @@ class StampTabs extends StatelessWidget {
             ),
           ),
         ),
-    ],
-  );
+    ];
+    if (!scroll) return Wrap(spacing: 4, runSpacing: 4, children: chips);
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(spacing: 4, children: chips),
+    );
+  }
 }
+
+/// The panel's tabs: Favourites and Recent once they have stamps, Mine,
+/// then the stamp categories.
+List<String> stampTabsFor(StampPrefs prefs) => [
+  if (prefs.favourites.isNotEmpty) favouritesTab,
+  if (prefs.recent.isNotEmpty) recentTab,
+  mineTab,
+  for (final c in stampCategories) c.name,
+];
+
+/// The tab to open first: the one open last, else Favourites, Recent or
+/// the first category, whichever has stamps.
+String firstStampTab(StampPrefs prefs) =>
+    stampPaletteTab ??
+    (prefs.favourites.isNotEmpty
+        ? favouritesTab
+        : prefs.recent.isNotEmpty
+        ? recentTab
+        : stampCategories.first.name);
+
+/// The stamps [tab] lists, or those matching [query] when it isn't blank.
+List<StampDef> stampsShown(String tab, String query, StampPrefs prefs) {
+  if (query.trim().isNotEmpty) return searchStamps(query);
+  return switch (tab) {
+    favouritesTab => [for (final id in prefs.favourites) ?stampById(id)],
+    recentTab => [for (final id in prefs.recent) ?stampById(id)],
+    mineTab => myStamps,
+    _ =>
+      stampCategories.where((c) => c.name == tab).firstOrNull?.stamps ??
+          const [],
+  };
+}
+
+/// The stamp a category's button in the rail shows.
+StampDef? stampTabIcon(String tab) => switch (tab) {
+  'Dynamics' => const GlyphStamp('dynamicForte'),
+  'Accidentals' => const GlyphStamp('accidentalFlat'),
+  'Articulation' => const GlyphStamp('articAccentAbove'),
+  'Ornaments' => const GlyphStamp('ornamentTrill'),
+  'Tempo' => const GlyphStamp('metNoteQuarterUp'),
+  'Jazz' => const GlyphStamp('brassDoitShort'),
+  'Fingering' => const GlyphStamp('fingering1'),
+  'Cues' => const IconStamp('eye', 'Eye'),
+  'Rehearsal' => const FramedStamp('A', StampFrame.box),
+  'Signs' => const GlyphStamp('segno'),
+  _ => stampCategories.where((c) => c.name == tab).firstOrNull?.stamps.first,
+};

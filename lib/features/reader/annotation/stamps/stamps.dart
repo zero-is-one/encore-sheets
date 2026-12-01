@@ -10,8 +10,10 @@ import 'stamp_prefs.dart';
 export 'custom_stamps.dart';
 export 'smufl_glyph.dart';
 export 'stamp_catalog.dart';
+export 'stamp_images.dart';
 export 'stamp_kinds.dart';
 export 'stamp_prefs.dart';
+export 'styled_text.dart';
 
 /// What search matches a stamp on: its text or SMuFL description, and
 /// its extra terms.
@@ -54,12 +56,17 @@ List<StampDef> searchStamps(String query) {
 
 /// The ink a tap with stamp [id] places at [at] (page fractions): one
 /// glyph or text item, or a saved stamp's items centred there, all in
-/// [color] on [layer].
+/// [color] on [layer], at the palette's opacity.
 List<InkItem> stampInk(String id, Offset at, Color color, int layer) {
+  final opacity = StampPrefs.shared.opacity;
   if (id.startsWith(minePrefix)) {
     return [
       for (final i in CustomStamps.shared.byId(id)?.items ?? const <InkItem>[])
-        i.moved(at).recoloured(color).onLayer(layer),
+        i
+            .moved(at)
+            .recoloured(color)
+            .onLayer(layer)
+            .withOpacity(i.opacity * opacity),
     ];
   }
   return [
@@ -68,6 +75,7 @@ List<InkItem> stampInk(String id, Offset at, Color color, int layer) {
       layer: layer,
       color: color,
       width: StampPrefs.shared.sizeFor(id),
+      opacity: opacity,
       points: [at],
       text: id,
     ),

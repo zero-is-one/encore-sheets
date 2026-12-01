@@ -10,11 +10,12 @@ import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
 import 'pen_editor.dart';
 import 'stamps/stamp_actions.dart';
-import 'stamps/stamp_palette.dart';
+import 'stamps/stamp_strip.dart';
+import 'stamps/stamps.dart';
 import 'toolbar_parts.dart';
 
 /// What opens under the annotation toolbar: the Layers popover, the pen
-/// editor, or a hint for the tool in use (Select's Ink / Printed music
+/// editor, the folded stamps strip, or a hint for the tool in use (Select's Ink / Printed music
 /// switch, the steps of placing a jump link).
 class ToolbarPanels extends StatelessWidget {
   const ToolbarPanels({required this.session, super.key});
@@ -47,12 +48,25 @@ class ToolbarPanels extends StatelessWidget {
             l10n.annotationShapesHint,
           );
         } else if (s.tool == AnnotationTool.stamps) {
+          // Open, the stamps panel docks beside or under the page
+          // (StampDockSlot); folded, it's a strip here.
           panel = switch (s.ink) {
             final ink? when s.inkSelection.isNotEmpty => ListenableBuilder(
               listenable: ink,
               builder: (context, _) => StampActions(session: s),
             ),
-            _ => StampPalette(session: s),
+            _ => ListenableBuilder(
+              listenable: Listenable.merge([
+                StampPrefs.shared,
+                CustomStamps.shared,
+              ]),
+              builder: (context, _) => StampPrefs.shared.compact
+                  ? StampStrip(
+                      session: s,
+                      onExpand: () => StampPrefs.shared.setCompact(false),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           };
         } else if (s.tool == AnnotationTool.text) {
           panel = _hint(l10n.annotationTextHint);

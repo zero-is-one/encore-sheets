@@ -4,7 +4,8 @@ import 'package:flutter/painting.dart';
 import 'stamp_kinds.dart';
 import 'stamps.dart' show stampById;
 
-/// App-wide stamp choices, saved with the preferences: the size and colour
+/// App-wide stamp choices, saved with the preferences: the size, opacity
+/// and colour
 /// new stamps get, the ones used lately (newest first) and the ones
 /// starred (in the order starred), and whether the palette is folded down
 /// to a strip.
@@ -20,6 +21,13 @@ class StampPrefs extends ChangeNotifier {
   double size = defaultSize;
   final List<String> recent = [];
   final List<String> favourites = [];
+
+  /// How opaque new stamps are, [minOpacity] to 1.
+  double opacity = 1;
+  static const minOpacity = 0.1;
+
+  /// How much the size buttons change [size].
+  static const sizeStep = 2.0;
 
   /// The colour new stamps get; null follows the pen.
   Color? color;
@@ -41,6 +49,11 @@ class StampPrefs extends ChangeNotifier {
 
   void setSize(double s) {
     size = s.clamp(minSize, maxSize);
+    notifyListeners();
+  }
+
+  void setOpacity(double o) {
+    opacity = o.clamp(minOpacity, 1);
     notifyListeners();
   }
 
@@ -79,6 +92,7 @@ class StampPrefs extends ChangeNotifier {
 
   Map<String, Object?> toJson() => {
     'size': size,
+    'opacity': opacity,
     'recent': [...recent],
     'favourites': [...favourites],
     if (color case final c?) 'color': c.toARGB32(),
@@ -90,6 +104,7 @@ class StampPrefs extends ChangeNotifier {
       minSize,
       maxSize,
     );
+    opacity = ((j['opacity'] as num?)?.toDouble() ?? 1).clamp(minOpacity, 1);
     List<String> ids(Object? l) => [
       for (final id in (l as List?) ?? const [])
         if (id is String && stampById(id) != null) id,

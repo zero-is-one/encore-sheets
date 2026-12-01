@@ -6,6 +6,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'annotation_more_row.dart';
 import 'annotation_session.dart';
+import 'stamps/stamp_maker.dart';
 import 'toolbar_panels.dart';
 import 'toolbar_parts.dart';
 
@@ -232,6 +233,7 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer> {
   @override
   void dispose() {
     _session.layersOpen = false;
+    closeStampMaker();
     super.dispose();
   }
 
