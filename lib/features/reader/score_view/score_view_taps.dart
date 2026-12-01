@@ -1,6 +1,7 @@
 part of 'score_view.dart';
 
-/// Taps on the page: zones, corners, double taps and locked taps.
+/// Gestures on the page: stylus markup, hold to annotate, the unlock
+/// ring, and taps on zones and corners (double taps, locked taps).
 extension _Taps on ScoreViewState {
   void _onTapUp(TapUpDetails d, Size size) {
     if (!widget.enabled) return;
@@ -8,15 +9,6 @@ extension _Taps on ScoreViewState {
     final isDouble =
         _lastTap != null &&
         now.difference(_lastTap!) < const Duration(milliseconds: 300);
-    if (_zoomed) {
-      // Double-tap while zoomed returns to normal size.
-      _lastTap = isDouble ? null : now;
-      if (isDouble) {
-        _zoom.value = Matrix4.identity();
-        _refresh();
-      }
-      return;
-    }
     final hit = hitZone(
       widget.prefs,
       Offset(d.localPosition.dx / size.width, d.localPosition.dy / size.height),
@@ -50,6 +42,8 @@ extension _Taps on ScoreViewState {
     if (isDouble) {
       _singleTap?.cancel();
       _lastTap = null;
+      // Zoomed in or out: a double tap goes back to the fit.
+      if (_offBase) return _resetZoom();
       widget.onDisplayOptions();
       return;
     }
@@ -57,6 +51,63 @@ extension _Taps on ScoreViewState {
     _singleTap = Timer(
       const Duration(milliseconds: 300),
       widget.onToggleControls,
+    );
+  }
+
+  Widget _gestures() {
+    return LayoutBuilder(
+      builder: (context, box) => Listener(
+        onPointerDown: (e) {
+          // Settings › Stylus › Start marking up on touch.
+          if (e.kind == PointerDeviceKind.stylus &&
+              widget.enabled &&
+              !widget.performing &&
+              StylusPrefs.shared.startOnTouch) {
+            widget.onAnnotate();
+            widget.onStylusMarkup?.call();
+            return;
+          }
+          if (_canHold) _ring.show(e.localPosition);
+          if (widget.performing) _unlock.down(e.pointer, e.localPosition);
+        },
+        onPointerMove: (e) => _ring.moved(e.localPosition),
+        onPointerUp: (e) {
+          _ring.hide();
+          _unlock.up(e.pointer);
+        },
+        onPointerCancel: (e) {
+          _ring.hide();
+          _unlock.up(e.pointer);
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) => _onTapUp(d, box.biggest),
+          onLongPress: _canHold
+              ? () {
+                  _ring.hide();
+                  widget.onAnnotate();
+                }
+              : null,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: widget.reflow != null
+                    ? _reflowView(widget.reflow!)
+                    : widget.scrollMode
+                    ? _scrollView()
+                    : _pagedView(),
+              ),
+              Positioned.fill(child: HoldRing(controller: _ring)),
+              Positioned.fill(
+                child: UnlockRing(
+                  controller: _unlock,
+                  onUnlock: () => widget.onUnlock?.call(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

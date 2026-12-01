@@ -93,6 +93,7 @@ abstract final class PrefsStore {
       for (final e in DisplayOptions.remembered.entries)
         '${e.key}': displayToJson(e.value),
     },
+    'displayDefault': displayToJson(DisplayOptions.defaults),
   };
 
   static void _apply(Map<String, Object?> j) {
@@ -177,6 +178,9 @@ abstract final class PrefsStore {
       DisplayOptions.remembered[int.parse(e.key)] = displayFromJson(
         map(e.value),
       );
+    }
+    if (j['displayDefault'] case final Map<Object?, Object?> d) {
+      DisplayOptions.defaults = displayFromJson(d.cast())..remember = false;
     }
   }
 }

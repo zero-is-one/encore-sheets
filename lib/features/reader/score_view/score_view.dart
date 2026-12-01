@@ -9,7 +9,10 @@ import '../marks/pasted_music_layer.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
 import '../settings/general_settings.dart';
+import 'half_spread.dart';
 import 'hold_ring.dart';
+import 'page_turn_math.dart';
+import 'score_layout.dart';
 import 'score_page.dart';
 import 'tap_burst.dart';
 import 'tap_zones.dart';
@@ -17,8 +20,10 @@ import 'unlock_ring.dart';
 
 part 'score_view_layouts.dart';
 part 'score_view_pieces.dart';
+part 'score_view_scroll.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
+part 'score_view_zoom.dart';
 
 /// Shows the score and turns gestures into reader actions:
 /// - tap a zone of the page (left edge, centre, right edge: see
@@ -63,6 +68,9 @@ class ScoreView extends StatefulWidget {
     this.nextPiece,
     this.onSwipedPast,
     this.still = false,
+    this.layout = const ScoreLayout(),
+    this.pageZoom,
+    this.onZoomed,
     super.key,
   });
 
@@ -76,6 +84,14 @@ class ScoreView extends StatefulWidget {
   /// Arrived by a swipe from the neighbouring piece: the page is already in
   /// place, so it shows without a turn animation.
   final bool still;
+
+  /// Fit, half-page and alternate turns.
+  final ScoreLayout layout;
+
+  /// Each page's remembered zoom (single pages only), and a call when the
+  /// zoom of [page] changes (null: back to the fit).
+  final PageZoom? Function(int page)? pageZoom;
+  final void Function(int page, PageZoom? zoom)? onZoomed;
 
   /// Markup was started by the stylus touching the page.
   final VoidCallback? onStylusMarkup;
@@ -156,6 +172,12 @@ class ScoreViewState extends State<ScoreView>
   /// Pages in the score (for timed page turns).
   int get pageCount => _pageCount;
   bool get _zoomed => _zoom.value.getMaxScaleOnAxis() > 1.01;
+
+  /// The paged view's size, once laid out (for zooms kept as fractions).
+  Size? _viewSize;
+
+  /// The zoom when a pinch or pan began.
+  Matrix4? _zoomAtStart;
   bool get _canHold =>
       widget.enabled && widget.prefs.holdToAnnotate && !widget.performing;
 
@@ -181,8 +203,9 @@ class ScoreViewState extends State<ScoreView>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.page != widget.page ||
         oldWidget.twoUp != widget.twoUp ||
-        widget.performing) {
-      _zoom.value = Matrix4.identity();
+        oldWidget.layout.fit != widget.layout.fit ||
+        oldWidget.layout.halfView != widget.layout.halfView) {
+      _applyZoom();
     }
     if (oldWidget.page != widget.page && widget.page != _dragTurnPage) {
       _dragTurnPage = null;
@@ -210,41 +233,13 @@ class ScoreViewState extends State<ScoreView>
     super.dispose();
   }
 
-  /// Next/previous step: a page in paged mode, a screenful in scroll mode.
-  void step(int dir) {
-    if (!widget.scrollMode) {
-      widget.onTurn(dir);
-      return;
-    }
-    final viewport = _scroll.position.viewportDimension;
-    final max = _scroll.position.maxScrollExtent;
-    if (dir > 0 ? _scroll.offset >= max - 1 : _scroll.offset <= 1) {
-      widget.onPastEnd(dir);
-      return;
-    }
-    final target = (_scroll.offset + dir * viewport * 0.85).clamp(0.0, max);
-    _scroll.animateTo(
-      target,
-      duration: const Duration(milliseconds: 280),
-      curve: Curves.easeOutCubic,
-    );
-  }
+  /// Next/previous step: a page in paged mode; in scroll mode the next
+  /// page top (or split line) if it's on screen, else most of a screen.
+  void step(int dir) => _step(dir);
 
   /// Automatic scrolling: moves the pages up by [fraction] of the screen.
   /// False once the end is reached (or when not in scroll mode).
-  bool scrollBy(double fraction) {
-    if (!widget.scrollMode || !_scroll.hasClients) return false;
-    final p = _scroll.position;
-    if (p.pixels >= p.maxScrollExtent - 1) return false;
-    _scroll.jumpTo(
-      (p.pixels + p.viewportDimension * fraction).clamp(0.0, p.maxScrollExtent),
-    );
-    return true;
-  }
-
-  double _pageHeight() =>
-      MediaQuery.sizeOf(context).width / ScorePage.aspectRatio + 12;
-  double _pageTop(int page) => page * _pageHeight();
+  bool scrollBy(double fraction) => _scrollBy(fraction);
 
   /// Music never flips: in a right-to-left app (Arabic, Hebrew) the score
   /// still reads left to right. The two-up Row, the page animations and
@@ -253,63 +248,6 @@ class ScoreViewState extends State<ScoreView>
   @override
   Widget build(BuildContext context) {
     return Directionality(textDirection: TextDirection.ltr, child: _gestures());
-  }
-
-  Widget _gestures() {
-    return LayoutBuilder(
-      builder: (context, box) => Listener(
-        onPointerDown: (e) {
-          // Settings › Stylus › Start marking up on touch.
-          if (e.kind == PointerDeviceKind.stylus &&
-              widget.enabled &&
-              !widget.performing &&
-              StylusPrefs.shared.startOnTouch) {
-            widget.onAnnotate();
-            widget.onStylusMarkup?.call();
-            return;
-          }
-          if (_canHold) _ring.show(e.localPosition);
-          if (widget.performing) _unlock.down(e.pointer, e.localPosition);
-        },
-        onPointerMove: (e) => _ring.moved(e.localPosition),
-        onPointerUp: (e) {
-          _ring.hide();
-          _unlock.up(e.pointer);
-        },
-        onPointerCancel: (e) {
-          _ring.hide();
-          _unlock.up(e.pointer);
-        },
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (d) => _onTapUp(d, box.biggest),
-          onLongPress: _canHold
-              ? () {
-                  _ring.hide();
-                  widget.onAnnotate();
-                }
-              : null,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: widget.reflow != null
-                    ? _reflowView(widget.reflow!)
-                    : widget.scrollMode
-                    ? _scrollView()
-                    : _pagedView(),
-              ),
-              Positioned.fill(child: HoldRing(controller: _ring)),
-              Positioned.fill(
-                child: UnlockRing(
-                  controller: _unlock,
-                  onUnlock: () => widget.onUnlock?.call(),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   void _refresh() => setState(() {});

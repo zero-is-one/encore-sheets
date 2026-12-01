@@ -14,6 +14,7 @@ void main() {
     WidgetTester tester,
     DisplayOptions o, {
     VoidCallback? onEditZones,
+    VoidCallback? onApplyAll,
   }) async {
     tester.view.physicalSize = const Size(1200, 2400);
     tester.view.devicePixelRatio = 1;
@@ -28,6 +29,7 @@ void main() {
               onChanged: () => setState(() {}),
               onClose: () {},
               onEditZones: onEditZones ?? () {},
+              onApplyAll: onApplyAll ?? () {},
             ),
           ),
         ),
@@ -85,5 +87,32 @@ void main() {
     await pumpCard(tester, DisplayOptions());
     expect(find.text('ALL SCORES'), findsNothing);
     expect(find.text('Swipe to turn'), findsNothing);
+  });
+
+  testWidgets('Half-page turns show for scrolling fits', (tester) async {
+    final o = DisplayOptions();
+    await pumpCard(tester, o);
+    expect(find.text('Half-page turns'), findsOneWidget); // Best
+    await tester.tap(find.text('Stretch'));
+    await tester.pump();
+    expect(o.fit, FitMode.stretch);
+    expect(find.text('Half-page turns'), findsNothing);
+    await tester.tap(find.text('Width'));
+    await tester.pump();
+    await tester.tap(find.text('Half-page turns'));
+    await tester.pump();
+    expect(o.halfTurns, isTrue);
+  });
+
+  testWidgets('All scores asks before applying', (tester) async {
+    var applied = false;
+    await pumpCard(tester, DisplayOptions(), onApplyAll: () => applied = true);
+    expect(find.text('This setlist'), findsNothing);
+    await tester.tap(find.text('All scores'));
+    await tester.pump();
+    expect(applied, isFalse);
+    await tester.tap(find.text('Apply'));
+    await tester.pump();
+    expect(applied, isTrue);
   });
 }

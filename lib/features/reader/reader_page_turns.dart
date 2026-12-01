@@ -10,6 +10,10 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
 
   int _page = 0;
 
+  /// Half page view, half-way through a turn: the next page's top shows
+  /// over this page's bottom.
+  bool _half = false;
+
   /// Direction of the last turn (for the page animation).
   int _direction = 0;
   String? _toast;
@@ -21,6 +25,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   Timer? _pieceTimer;
 
   ReaderPrefs get _prefs;
+
+  /// Half page view: turns change half a page at a time.
+  bool get _halfView;
 
   /// After every page turn (records audio page cues).
   void _pageTurned();
@@ -49,13 +56,40 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     );
   }
 
+  /// Two pages turned one side at a time (Page advance › Alternate sides).
+  bool get _alternate =>
+      _twoUp && GeneralSettings.shared.advance == PageAdvance.alternate;
+
+  /// The first page of the last spread of a score [count] pages long.
+  int _lastSpread(int count) {
+    final last = count - 1;
+    if (!_twoUp) return last;
+    return _alternate ? math.max(0, count - 2) : last - last % 2;
+  }
+
   void _turn(int dir, int count) {
-    // Page advance: two-up turns a whole spread unless set to single pages.
-    final step = _twoUp && GeneralSettings.shared.advance != PageAdvance.single
+    if (_halfView) {
+      final t = halfTurn(_page, half: _half, dir: dir, count: count);
+      if (t == null) return _turnPastEnd(dir);
+      setState(() {
+        _page = t.page;
+        _half = t.half;
+        _direction = dir;
+      });
+      return _pageTurned();
+    }
+    // Page advance: two-up turns a whole spread unless set to single pages
+    // or alternate sides.
+    final advance = GeneralSettings.shared.advance;
+    final step =
+        _twoUp &&
+            advance != PageAdvance.single &&
+            advance != PageAdvance.alternate
         ? 2
         : 1;
     final target = _page + dir * step;
-    if (target < 0 || target >= count) return _turnPastEnd(dir);
+    final last = _alternate ? _lastSpread(count) : count - 1;
+    if (target < 0 || target > last) return _turnPastEnd(dir);
     setState(() {
       _page = target;
       _direction = dir;

@@ -1,0 +1,61 @@
+import 'package:encore_sheets/features/reader/score_view/page_turn_math.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('scrollTurnTarget', () {
+    double? turn(double offset, int dir, {List<double> stops = const []}) =>
+        scrollTurnTarget(
+          offset: offset,
+          viewport: 600,
+          max: 3000,
+          stops: stops,
+          dir: dir,
+        );
+
+    test('goes to the next page top when it is within a screen', () {
+      expect(turn(100, 1, stops: [0, 500, 1000]), 500);
+    });
+
+    test('steps 70% of a screen when the next stop is further', () {
+      expect(turn(0, 1, stops: [0, 1000]), 420);
+    });
+
+    test('goes back to the previous stop within a screen', () {
+      expect(turn(900, -1, stops: [0, 500, 1000]), 500);
+    });
+
+    test('is null at either end', () {
+      expect(turn(3000, 1), isNull);
+      expect(turn(0, -1), isNull);
+    });
+
+    test('never passes the end', () {
+      expect(turn(2900, 1), 3000);
+    });
+  });
+
+  test('scrollStops adds split lines with half-page turns', () {
+    expect(scrollStops(count: 2, pageHeight: 100, gap: 10), [0, 110]);
+    expect(
+      scrollStops(count: 2, pageHeight: 100, gap: 10, splitOf: (_) => 0.4),
+      [0, 40, 110, 150],
+    );
+  });
+
+  test('alternate spreads keep even pages on the left', () {
+    expect(spreadPages(0, 5, alternate: true), [0, 1]);
+    expect(spreadPages(1, 5, alternate: true), [2, 1]);
+    expect(spreadPages(2, 5, alternate: true), [2, 3]);
+    expect(spreadPages(1, 5, alternate: false), [1, 2]);
+    expect(spreadPages(4, 5, alternate: false), [4]);
+  });
+
+  test('halfTurn goes through each half, then past the ends', () {
+    expect(halfTurn(0, half: false, dir: 1, count: 2), (page: 0, half: true));
+    expect(halfTurn(0, half: true, dir: 1, count: 2), (page: 1, half: false));
+    expect(halfTurn(1, half: false, dir: 1, count: 2), isNull);
+    expect(halfTurn(1, half: false, dir: -1, count: 2), (page: 0, half: true));
+    expect(halfTurn(0, half: true, dir: -1, count: 2), (page: 0, half: false));
+    expect(halfTurn(0, half: false, dir: -1, count: 2), isNull);
+  });
+}

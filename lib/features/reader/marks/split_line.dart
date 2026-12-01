@@ -7,8 +7,9 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'score_marks.dart';
 
-/// Half-page turns: a dashed amber line where this page splits (the next
-/// page's top half shows below it), with a grab tab at the right edge.
+/// Half-page turns: a dashed amber line where this page splits (a turn
+/// brings the next page's top in above it; while scrolling, a turn stops
+/// with it at the top of the screen), with a grab tab at the right edge.
 /// Drag the tab to move the split for this page (20–80%); long-press it
 /// to reset to the middle.
 class SplitLine extends StatelessWidget {

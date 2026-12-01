@@ -59,6 +59,7 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
   'paper': d.paper.name,
   'fit': d.fit.name,
   'continuous': d.continuous,
+  'halfTurns': d.halfTurns,
   'remember': d.remember,
   'reflow': d.reflow,
   'pageSeconds': d.pageSeconds,
@@ -72,6 +73,7 @@ DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   ..paper = Paper.values.asNameMap()[j['paper']] ?? Paper.white
   ..fit = FitMode.values.asNameMap()[j['fit']] ?? FitMode.best
   ..continuous = j['continuous'] as bool? ?? false
+  ..halfTurns = j['halfTurns'] as bool? ?? false
   ..remember = j['remember'] as bool? ?? true
   ..reflow = j['reflow'] as bool? ?? false
   ..pageSeconds = j['pageSeconds'] as int? ?? 12

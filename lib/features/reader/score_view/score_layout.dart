@@ -1,0 +1,73 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../reader_models.dart';
+
+/// How [ScoreView] lays pages out and turns them, beyond one page or two:
+/// the fit, half-page turns and alternate two-page turns.
+@immutable
+class ScoreLayout {
+  const ScoreLayout({
+    this.fit = FitMode.page,
+    this.halfView = false,
+    this.half = false,
+    this.alternate = false,
+    this.halfTurns = false,
+    this.splitOf,
+  });
+
+  /// How a single page (turned one at a time) fits the screen. Height and
+  /// Stretch only; Width and Best scroll, which the reader decides.
+  final FitMode fit;
+
+  /// Half page view: each turn changes half a page.
+  final bool halfView;
+
+  /// In [halfView], half-way through a turn: the next page's top shows
+  /// over this page's bottom.
+  final bool half;
+
+  /// Two pages, turned one side at a time: even pages on the left, odd on
+  /// the right.
+  final bool alternate;
+
+  /// Scrolling: turns also stop at each page's split line.
+  final bool halfTurns;
+
+  /// Each page's half-page split, as a fraction of its height.
+  final double Function(int page)? splitOf;
+
+  double split(int page) => splitOf?.call(page) ?? 0.5;
+}
+
+/// One page's remembered zoom: its scale, and its offset as fractions of
+/// the view's width and height (so it survives a resize).
+@immutable
+class PageZoom {
+  const PageZoom(this.scale, this.dx, this.dy);
+
+  /// [m] (a pan and an even scale) in a view [size] big.
+  factory PageZoom.of(Matrix4 m, Size size) {
+    final t = m.getTranslation();
+    return PageZoom(m.getMaxScaleOnAxis(), t.x / size.width, t.y / size.height);
+  }
+
+  /// From its JSON form, `[scale, dx, dy]`; null if malformed.
+  static PageZoom? fromJson(Object? j) => switch (j) {
+    [final num s, final num x, final num y] => PageZoom(
+      s.toDouble(),
+      x.toDouble(),
+      y.toDouble(),
+    ),
+    _ => null,
+  };
+
+  final double scale;
+  final double dx;
+  final double dy;
+
+  List<double> toJson() => [scale, dx, dy];
+
+  Matrix4 matrix(Size size) => Matrix4.identity()
+    ..translateByDouble(dx * size.width, dy * size.height, 0, 1)
+    ..scaleByDouble(scale, scale, 1, 1);
+}

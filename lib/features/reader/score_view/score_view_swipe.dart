@@ -12,9 +12,17 @@ extension _Swipe on ScoreViewState {
 
   /// Pages per turn, as [ScoreView.onTurn] counts them.
   int get _swipeStep =>
-      widget.twoUp && GeneralSettings.shared.advance != PageAdvance.single
+      widget.twoUp &&
+          switch (GeneralSettings.shared.advance) {
+            PageAdvance.single || PageAdvance.alternate => false,
+            _ => true,
+          }
       ? 2
       : 1;
+
+  /// Half-page and alternate turns change part of the screen, so a swipe
+  /// just turns: nothing slides in beside the page.
+  bool get _quickSwipe => widget.layout.halfView || widget.layout.alternate;
 
   bool _hasSpread(int first) => first >= 0 && first < _pageCount;
 
@@ -28,7 +36,7 @@ extension _Swipe on ScoreViewState {
 
   void _swipeUpdate(Offset delta) {
     _drag += delta;
-    if (!_canSwipe) return;
+    if (!_canSwipe || _quickSwipe) return;
     // Decide once whether this is a sideways swipe.
     if (_swipeAxis == 0 && _drag.distance > 12) {
       _swipeAxis = _drag.dx.abs() > _drag.dy.abs() ? 1 : -1;
@@ -44,6 +52,7 @@ extension _Swipe on ScoreViewState {
   }
 
   void _swipeEnd(double velocity) {
+    if (_quickSwipe) return _quickSwipeEnd();
     final dx = _swipeDx;
     _swipeAxis = 0;
     _drag = Offset.zero;
@@ -77,6 +86,15 @@ extension _Swipe on ScoreViewState {
     );
   }
 
+  void _quickSwipeEnd() {
+    final d = _drag;
+    _swipeAxis = 0;
+    _drag = Offset.zero;
+    if (_canSwipe && d.dx.abs() > 50 && d.dx.abs() > d.dy.abs()) {
+      widget.onTurn(d.dx < 0 ? 1 : -1);
+    }
+  }
+
   void _settleTo(double target, {VoidCallback? then}) {
     final motion = !GeneralSettings.shared.reduceMotion;
     final distance = (target - _swipeDx).abs() / _swipeWidth;
@@ -97,7 +115,7 @@ extension _Swipe on ScoreViewState {
   /// rendered pages when it becomes the current one.
   Widget _swipeStrip(Widget current, Widget Function(int first) spread) {
     final step = _swipeStep;
-    final peek = _canSwipe || _swipeDx != 0;
+    final peek = !_quickSwipe && (_canSwipe || _swipeDx != 0);
     Widget at(int first, double offset, Widget child) => Positioned.fill(
       key: ValueKey(first),
       child: Transform.translate(

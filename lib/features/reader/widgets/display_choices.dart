@@ -120,6 +120,12 @@ enum PageShape {
   /// A page a little larger than [fitPage].
   fitBest,
 
+  /// A page as tall as the box, running off both sides.
+  fitHeight,
+
+  /// A page stretched to fill the box.
+  fitStretch,
+
   /// Pages stacked in a strip, running off the bottom.
   scroll,
 
@@ -166,6 +172,9 @@ class PageDiagram extends StatelessWidget {
         ),
       ),
       PageShape.fitBest => page(28, 36),
+      // Wider than the box: clipped at both sides.
+      PageShape.fitHeight => OverflowBox(maxWidth: 64, child: page(64, 40)),
+      PageShape.fitStretch => page(52, 36),
       // The second page runs past the bottom edge (clipped by the Stack).
       PageShape.scroll => SizedBox(
         width: 22,

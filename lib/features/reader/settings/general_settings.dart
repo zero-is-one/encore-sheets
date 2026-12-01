@@ -39,12 +39,32 @@ enum FlipScores {
 enum PageAdvance {
   visible,
   single,
-  half;
+  half,
+  alternate;
 
   String label(AppLocalizations l10n) => switch (this) {
     visible => l10n.settingsAdvanceVisible,
     single => l10n.settingsAdvanceSingle,
     half => l10n.settingsAdvanceHalf,
+    alternate => l10n.settingsAdvanceAlternate,
+  };
+}
+
+/// Where a page that doesn't fill the screen's height sits.
+enum PageAlign {
+  top(-1),
+  centre(0),
+  bottom(1);
+
+  const PageAlign(this.y);
+
+  /// As an [Alignment] y.
+  final double y;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    top => l10n.settingsAlignTop,
+    centre => l10n.settingsAlignCentre,
+    bottom => l10n.settingsAlignBottom,
   };
 }
 
@@ -117,6 +137,10 @@ class GeneralSettings extends ChangeNotifier {
   PageTransition transition = PageTransition.slide;
   FlipScores flip = FlipScores.setlists;
   PageAdvance advance = PageAdvance.visible;
+  PageAlign align = PageAlign.centre;
+
+  /// Pinching can shrink a page below the size that fits the screen.
+  bool zoomOut = false;
   VariableWidth variableWidth = VariableWidth.medium;
   final Set<SearchField> searchIn = {...SearchField.values};
 
@@ -162,6 +186,8 @@ class GeneralSettings extends ChangeNotifier {
     transition = PageTransition.slide;
     flip = FlipScores.setlists;
     advance = PageAdvance.visible;
+    align = PageAlign.centre;
+    zoomOut = false;
     variableWidth = VariableWidth.medium;
     stage = 0;
     searchIn
@@ -178,6 +204,8 @@ class GeneralSettings extends ChangeNotifier {
     'transition': transition.name,
     'flip': flip.name,
     'advance': advance.name,
+    'align': align.name,
+    'zoomOut': zoomOut,
     'variableWidth': variableWidth.name,
     'searchIn': [for (final f in searchIn) f.name],
     'stage': stage,
@@ -201,6 +229,8 @@ class GeneralSettings extends ChangeNotifier {
     flip = pick(FlipScores.values, j['flip'], flip);
     appIcon = pick(AppIconChoice.values, j['appIcon'], appIcon);
     advance = pick(PageAdvance.values, j['advance'], advance);
+    align = pick(PageAlign.values, j['align'], align);
+    zoomOut = j['zoomOut'] as bool? ?? zoomOut;
     variableWidth = pick(
       VariableWidth.values,
       j['variableWidth'],

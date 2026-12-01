@@ -87,7 +87,8 @@ class PaperPicker extends StatelessWidget {
 }
 
 /// "Remember for this score" with a switch, at the foot of the Display
-/// card: the pin lights amber when on.
+/// card: the pin lights amber when on. Off, the card's changes become the
+/// default for every score without its own options.
 class RememberRow extends StatelessWidget {
   const RememberRow({required this.on, required this.onTap, super.key});
 
@@ -97,6 +98,36 @@ class RememberRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    return DisplaySwitchRow(
+      icon: on ? TablerIcons.pinned : TablerIcons.pin,
+      title: l10n.displayRemember,
+      hint: on ? l10n.displayRememberHint : l10n.displayRememberOffHint,
+      on: on,
+      onTap: onTap,
+    );
+  }
+}
+
+/// A row on the Display card: icon, title over a hint, and a switch. The
+/// icon lights amber when [on].
+class DisplaySwitchRow extends StatelessWidget {
+  const DisplaySwitchRow({
+    required this.icon,
+    required this.title,
+    required this.hint,
+    required this.on,
+    required this.onTap,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
     return Tap(
       onTap: onTap,
       radius: 10,
@@ -105,7 +136,7 @@ class RememberRow extends StatelessWidget {
         child: Row(
           children: [
             AppIcon(
-              on ? TablerIcons.pinned : TablerIcons.pin,
+              icon,
               size: 16,
               color: on ? EncoreColors.amber : EncoreColors.white(0.5),
             ),
@@ -115,11 +146,11 @@ class RememberRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l10n.displayRemember,
+                    title,
                     style: EncoreText.sans(size: 14, weight: FontWeight.w500),
                   ),
                   Text(
-                    l10n.displayRememberHint,
+                    hint,
                     style: EncoreText.sans(
                       size: 11.5,
                       color: EncoreColors.white(0.45),

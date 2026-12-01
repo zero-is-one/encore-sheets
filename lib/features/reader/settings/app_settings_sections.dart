@@ -43,11 +43,7 @@ extension _Sections on _AppSettingsCardState {
             l10n.settingsGestures,
             page: GesturesPage(onShowGuide: widget.onShowGuide),
           ),
-          _row(
-            TablerIcons.command,
-            l10n.settingsPageTurners,
-            page: turners,
-          ),
+          _row(TablerIcons.command, l10n.settingsPageTurners, page: turners),
           _row(
             TablerIcons.face_id,
             l10n.settingsFaceGestures,
@@ -101,6 +97,20 @@ extension _Sections on _AppSettingsCardState {
             l10n.settingsAutoHideControls,
             (p) => p.autoHide,
             (p, on) => p.autoHide = on,
+          ),
+          _choice(
+            TablerIcons.layout_align_middle,
+            l10n.settingsPageAlign,
+            PageAlign.values,
+            g.align,
+            (v) => v.label(l10n),
+            (v) => g.align = v,
+          ),
+          _toggle(
+            TablerIcons.zoom_out,
+            l10n.settingsZoomOut,
+            (g) => g.zoomOut,
+            (g, on) => g.zoomOut = on,
           ),
           _row(
             TablerIcons.palette,

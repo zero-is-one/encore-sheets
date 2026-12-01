@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import '../score_view/score_layout.dart';
 import 'score_marks.dart';
 
 List<double> _rect(Rect r) => [r.left, r.top, r.width, r.height];
@@ -70,6 +71,7 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
   'crops': {for (final e in m.crops.entries) '${e.key}': _rect(e.value)},
   'angles': {for (final e in m.angles.entries) '${e.key}': e.value},
   'splits': {for (final e in m.splits.entries) '${e.key}': e.value},
+  'zooms': {for (final e in m.zooms.entries) '${e.key}': e.value.toJson()},
 };
 
 ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
@@ -134,6 +136,9 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
   }
   for (final e in map('splits').entries) {
     m.splits[int.parse(e.key)] = (e.value! as num).toDouble();
+  }
+  for (final e in map('zooms').entries) {
+    if (PageZoom.fromJson(e.value) case final z?) m.zooms[int.parse(e.key)] = z;
   }
   return m;
 }

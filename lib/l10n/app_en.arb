@@ -294,6 +294,26 @@
   "@settingsAlwaysShowSeek": {
     "description": "Switch row in Settings › Display: keep the page seek bar visible."
   },
+  "settingsPageAlign": "Page alignment",
+  "@settingsPageAlign": {
+    "description": "Choice row in Settings › Display: where a page that is shorter than the screen sits (top, centre or bottom)."
+  },
+  "settingsAlignTop": "Top",
+  "@settingsAlignTop": {
+    "description": "Page alignment value: pages sit at the top of the screen. Keep short."
+  },
+  "settingsAlignCentre": "Centre",
+  "@settingsAlignCentre": {
+    "description": "Page alignment value: pages are centred on the screen. Keep short."
+  },
+  "settingsAlignBottom": "Bottom",
+  "@settingsAlignBottom": {
+    "description": "Page alignment value: pages sit at the bottom of the screen. Keep short."
+  },
+  "settingsZoomOut": "Zoom out past fit",
+  "@settingsZoomOut": {
+    "description": "Switch row in Settings › Display: pinching can shrink a page smaller than the size that fits the screen (useful for tightly cropped pages)."
+  },
   "settingsAutoHideControls": "Auto-hide controls on open",
   "@settingsAutoHideControls": {
     "description": "Switch row in Settings › Display: hide the reader toolbars when a score opens."
@@ -437,6 +457,10 @@
   "settingsAdvanceHalf": "Half page",
   "@settingsAdvanceHalf": {
     "description": "Page advance value: one turn moves half a page. Keep short."
+  },
+  "settingsAdvanceAlternate": "Alternate sides",
+  "@settingsAdvanceAlternate": {
+    "description": "Page advance value: in two-page view each turn changes one side, left and right in turn, so the page being read never moves. Keep short."
   },
   "settingsVariableWidthLow": "Low",
   "@settingsVariableWidthLow": {
@@ -1236,6 +1260,14 @@
   "@readerFitBest": {
     "description": "Display options, fit choice: the best of page or width for the orientation. Keep short: tile label."
   },
+  "readerFitHeight": "Height",
+  "@readerFitHeight": {
+    "description": "Display options, fit choice: the page fills the screen height (pan to see its sides). Keep short: tile label."
+  },
+  "readerFitStretch": "Stretch",
+  "@readerFitStretch": {
+    "description": "Display options, fit choice: the page is stretched to fill the whole screen, ignoring its shape. Keep short: tile label."
+  },
   "readerViewPages": "Pages",
   "@readerViewPages": {
     "description": "Display options, view choice: one page at a time. Keep short: tile label."
@@ -1642,6 +1674,10 @@
   "@displayRememberHint": {
     "description": "Small hint under 'Remember for this score' on the Display options card."
   },
+  "displayRememberOffHint": "Off: changes apply to every score without its own",
+  "@displayRememberOffHint": {
+    "description": "Small hint under \"Remember for this score\" on the Display options card while it is off: changes made on the card become the default for every score that has no settings of its own."
+  },
   "displayHintTwoUp": "Two pages side by side in landscape.",
   "@displayHintTwoUp": {
     "description": "Hint under the view choices on the Display options card when 'Two pages' is chosen."
@@ -1649,6 +1685,42 @@
   "displayHintHalfPage": "Drag the amber tab on the page to set where it splits.",
   "@displayHintHalfPage": {
     "description": "Hint under the view choices on the Display options card when 'Half page' is chosen (the page is split in two halves that turn separately)."
+  },
+  "displayHalfTurns": "Half-page turns",
+  "@displayHalfTurns": {
+    "description": "Switch row on the Display options card (scrolling views): each page turn also stops at the page split line, so a turn moves about half a page."
+  },
+  "displayHalfTurnsHint": "Turns stop at each page’s split line too",
+  "@displayHalfTurnsHint": {
+    "description": "Small hint under \"Half-page turns\" on the Display options card."
+  },
+  "displayApplyTo": "Apply to",
+  "@displayApplyTo": {
+    "description": "Label at the foot of the Display options card, before the buttons \"This setlist\" and \"All scores\" that copy these display settings to other scores."
+  },
+  "displayApplySetlist": "This setlist",
+  "@displayApplySetlist": {
+    "description": "Button on the Display options card: copy these display settings to every score in the setlist being played. Keep short."
+  },
+  "displayApplyAll": "All scores",
+  "@displayApplyAll": {
+    "description": "Button on the Display options card: use these display settings for every score in the library. Keep short."
+  },
+  "displayApplyAllAsk": "Use these for every score? Scores lose their own settings.",
+  "@displayApplyAllAsk": {
+    "description": "Question shown after tapping \"All scores\" on the Display options card, next to Cancel and Apply buttons."
+  },
+  "displayApply": "Apply",
+  "@displayApply": {
+    "description": "Button that confirms applying display settings to every score. Keep short."
+  },
+  "displayAppliedSetlist": "Applied to every score in the setlist",
+  "@displayAppliedSetlist": {
+    "description": "Reader toast after applying display settings to every score in the setlist."
+  },
+  "displayAppliedAll": "Every score now uses these settings",
+  "@displayAppliedAll": {
+    "description": "Reader toast after applying display settings to every score."
   },
   "displayEditZones": "Edit zones…",
   "@displayEditZones": {

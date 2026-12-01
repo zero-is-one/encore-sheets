@@ -1,8 +1,10 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
+import 'display_apply.dart';
 import 'display_choices.dart';
 import 'display_parts.dart';
 import 'display_tiles.dart';
@@ -20,6 +22,8 @@ class DisplayOptionsCard extends StatelessWidget {
     required this.onChanged,
     required this.onClose,
     required this.onEditZones,
+    required this.onApplyAll,
+    this.onApplySetlist,
     super.key,
   });
 
@@ -30,6 +34,11 @@ class DisplayOptionsCard extends StatelessWidget {
 
   /// Opens the reflow zone editor.
   final VoidCallback onEditZones;
+
+  /// Copy these options to every score, or to the open setlist's scores
+  /// (null outside a setlist).
+  final VoidCallback onApplyAll;
+  final VoidCallback? onApplySetlist;
 
   void _set(VoidCallback change) {
     change();
@@ -64,6 +73,8 @@ class DisplayOptionsCard extends StatelessWidget {
                   (FitMode.page, PageShape.fitPage),
                   (FitMode.width, PageShape.fitWidth),
                   (FitMode.best, PageShape.fitBest),
+                  (FitMode.height, PageShape.fitHeight),
+                  (FitMode.stretch, PageShape.fitStretch),
                 ])
                   DisplayChoice(
                     diagram: shape,
@@ -73,6 +84,19 @@ class DisplayOptionsCard extends StatelessWidget {
                   ),
               ],
             ),
+          ),
+        ],
+        // Scrolling pages can also stop at each page's split line.
+        if (o.view == ViewMode.scroll ||
+            o.view == ViewMode.pages &&
+                (o.fit == FitMode.width || o.fit == FitMode.best)) ...[
+          const SizedBox(height: 10),
+          DisplaySwitchRow(
+            icon: TablerIcons.separator_horizontal,
+            title: l10n.displayHalfTurns,
+            hint: l10n.displayHalfTurnsHint,
+            on: o.halfTurns,
+            onTap: () => _set(() => o.halfTurns = !o.halfTurns),
           ),
         ],
         gap,
@@ -90,6 +114,9 @@ class DisplayOptionsCard extends StatelessWidget {
           on: o.remember,
           onTap: () => _set(() => o.remember = !o.remember),
         ),
+        const SizedBox(height: 6),
+        ApplyRow(onAll: onApplyAll, onSetlist: onApplySetlist),
+        const SizedBox(height: 4),
       ],
     );
   }

@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../score_view/score_layout.dart';
 import 'page_analysis.dart';
 import 'score_marks_json.dart';
 
@@ -209,6 +210,9 @@ class ScoreMarks extends ChangeNotifier {
   /// Half-page split of each page, as a fraction of its height.
   final Map<int, double> splits = {};
 
+  /// Each page's zoom, where it was zoomed (single pages turned whole).
+  final Map<int, PageZoom> zooms = {};
+
   static const defaultSplit = 0.5;
   double splitOf(int page) => splits[page] ?? defaultSplit;
 
@@ -266,6 +270,10 @@ class ScoreMarks extends ChangeNotifier {
       ..clear()
       ..addAll(a);
     final s = move(splits);
+    final zm = move(zooms);
+    zooms
+      ..clear()
+      ..addAll(zm);
     zones
       ..clear()
       ..addAll(z);

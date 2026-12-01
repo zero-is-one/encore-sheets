@@ -4,7 +4,7 @@ part of 'reader_screen.dart';
 /// jump links (tap to jump, then a "Back" pill for a few seconds), on-page
 /// buttons and their editor, half-page split lines, pasted music, the
 /// crop handles, and the annotation canvas while marking up.
-mixin _PageMarks on State<ReaderScreen>, _PageTurns {
+mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   late final ScoreMarks _marks = ScoreMarks.of(widget.score.id);
   late final ScoreInk _ink = ScoreInk.of(widget.score.id);
   late final _annotation = AnnotationSession()..ink = _ink;
@@ -31,6 +31,17 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
 
   bool get _annotating;
   PracticeTools get _practice;
+
+  /// A page was zoomed (or back at the fit: [zoom] null): it shows that
+  /// way each time it comes round.
+  void _pageZoomed(int page, PageZoom? zoom) {
+    if (zoom == null) {
+      if (_marks.zooms.remove(page) == null) return;
+    } else {
+      _marks.zooms[page] = zoom;
+    }
+    _marks.changed();
+  }
 
   void _disposeMarks() {
     _backTimer?.cancel();
@@ -122,7 +133,10 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns {
         PageMarksLayer(
           marks: _marks,
           page: i,
-          halfPage: _opts.halfPage && !_annotating,
+          // The split line, where turns stop: not half-way through a turn.
+          halfPage:
+              (_halfView && !_half || _layout(_marks).halfTurns) &&
+              !_annotating,
           onJump: _jump,
           onButton: _runButton,
           editButtons: _editButtons,

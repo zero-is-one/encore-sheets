@@ -57,7 +57,24 @@ extension _Layouts on ScoreViewState {
   }
 
   /// The spread starting at page [first]: one page, or two side by side.
-  Widget _spread(int first) => _spreadOf(first, _pageCount, _scorePage);
+  /// Half-way through a half-page turn, the halves of two pages.
+  Widget _spread(int first) {
+    final l = widget.layout;
+    if (l.halfView && l.half && first + 1 < _pageCount) {
+      return Align(
+        alignment: _pageAlign,
+        child: HalfSpread(
+          top: _scorePage(first + 1),
+          bottom: _scorePage(first),
+          split: l.split(first),
+        ),
+      );
+    }
+    return _spreadOf(first, _pageCount, _scorePage);
+  }
+
+  /// Where a page shorter than the screen sits (Settings › Page alignment).
+  Alignment get _pageAlign => Alignment(0, GeneralSettings.shared.align.y);
 
   /// The spread starting at page [first] of a score [count] pages long,
   /// each page built by [page].
@@ -66,10 +83,9 @@ extension _Layouts on ScoreViewState {
     int count,
     ScorePage Function(int index, {bool shadow}) page,
   ) {
-    final pages = [
-      for (var p = first; p < first + (widget.twoUp ? 2 : 1) && p < count; p++)
-        p,
-    ];
+    final pages = widget.twoUp
+        ? spreadPages(first, count, alternate: widget.layout.alternate)
+        : [first];
     return widget.twoUp
         ? Padding(
             padding: const EdgeInsets.all(24),
@@ -81,32 +97,66 @@ extension _Layouts on ScoreViewState {
               ],
             ),
           )
-        : Center(child: page(pages.first));
+        : _single(page(pages.first));
+  }
+
+  /// One page, placed by the fit and alignment. Stretch fills the screen
+  /// whatever the page's shape.
+  Widget _single(Widget page) {
+    if (widget.layout.fit != FitMode.stretch) {
+      return Align(alignment: _pageAlign, child: page);
+    }
+    return LayoutBuilder(
+      builder: (context, box) => SizedBox.expand(
+        child: FittedBox(
+          fit: BoxFit.fill,
+          child: SizedBox(
+            width: box.maxWidth,
+            height: box.maxWidth / ScorePage.aspectRatio,
+            child: page,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _pagedView() {
-    return ColoredBox(
-      color: widget.twoUp ? EncoreColors.stage : widget.paper.color,
-      child: InteractiveViewer(
-        transformationController: _zoom,
-        maxScale: 4,
-        scaleEnabled: !widget.performing,
-        panEnabled: _zoomed,
-        onInteractionStart: (_) => _swipeStart(),
-        onInteractionUpdate: (d) {
-          if (d.pointerCount == 1 && !_zoomed) {
-            _swipeUpdate(d.focalPointDelta);
-          }
-          _refresh(); // panEnabled follows the zoom
-        },
-        onInteractionEnd: (d) => _swipeEnd(d.velocity.pixelsPerSecond.dx),
-        child: _swipeStrip(
-          widget.page == _dragTurnPage
-              ? _spread(widget.page)
-              : _turnAnimation(_spread(widget.page)),
-          _spread,
-        ),
-      ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        _laidOut(box.biggest);
+        return ColoredBox(
+          color: widget.twoUp ? EncoreColors.stage : widget.paper.color,
+          child: InteractiveViewer(
+            transformationController: _zoom,
+            minScale: _keepsZoom ? _minScale : 1,
+            maxScale: 4,
+            scaleEnabled: !widget.performing,
+            panEnabled: _zoomed && !widget.performing,
+            onInteractionStart: (_) {
+              _zoomAtStart = _zoom.value.clone();
+              _swipeStart();
+            },
+            onInteractionUpdate: (d) {
+              if (d.pointerCount == 1 && !_zoomed) {
+                _swipeUpdate(d.focalPointDelta);
+              }
+              _refresh(); // panEnabled follows the zoom
+            },
+            onInteractionEnd: (d) {
+              if (_zoomAtStart case final m? when !_near(m, _zoom.value)) {
+                _saveZoom();
+              }
+              _swipeEnd(d.velocity.pixelsPerSecond.dx);
+            },
+            child: _swipeStrip(
+              widget.page == _dragTurnPage
+                  ? _spread(widget.page)
+                  : _turnAnimation(_spread(widget.page)),
+              _spread,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -187,7 +237,8 @@ extension _Transitions on ScoreViewState {
   Widget _turnAnimation(Widget content) {
     final g = GeneralSettings.shared;
     final kind = g.reduceMotion ? PageTransition.off : g.transition;
-    if (kind == PageTransition.off) return content;
+    // Alternate turns change one side only: the other page stays still.
+    if (kind == PageTransition.off || widget.layout.alternate) return content;
     final dir = widget.direction;
     return TweenAnimationBuilder<double>(
       key: ValueKey('${widget.page}-${widget.twoUp}'),

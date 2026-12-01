@@ -109,17 +109,22 @@ abstract final class ReaderOnboarding {
   static bool gestureGuideSeen = false;
 }
 
-/// How a page fits the screen: whole page, full width, or the best of the
-/// two for the orientation (width in landscape single page).
+/// How a page fits the screen: whole page, full width, the best of the
+/// two for the orientation (width in landscape single page), full height
+/// (pan to see the sides), or stretched to fill the screen.
 enum FitMode {
   page,
   width,
-  best;
+  best,
+  height,
+  stretch;
 
   String label(AppLocalizations l10n) => switch (this) {
     page => l10n.readerFitPage,
     width => l10n.readerFitWidth,
     best => l10n.readerFitBest,
+    height => l10n.readerFitHeight,
+    stretch => l10n.readerFitStretch,
   };
 }
 
@@ -150,6 +155,11 @@ class DisplayOptions {
   Paper paper = Paper.white;
   FitMode fit = FitMode.best;
   bool continuous = false;
+
+  /// Scrolling turns stop at each page's split line too.
+  bool halfTurns = false;
+
+  /// Kept for this score; off, the score follows [defaults].
   bool remember = false;
 
   /// Performance mode: only edge taps, swipes and pedals do anything.
@@ -194,14 +204,19 @@ class DisplayOptions {
     ..paper = paper
     ..fit = fit
     ..continuous = continuous
+    ..halfTurns = halfTurns
     ..remember = remember
     ..reflow = reflow
     ..pageSeconds = pageSeconds
     ..scrollSeconds = scrollSeconds
     ..scrollNext = scrollNext;
 
-  /// Options remembered per score id, for this run of the app.
+  /// Options kept per score id, saved with the preferences.
   static final remembered = <int, DisplayOptions>{};
+
+  /// What every score without its own options uses (Display card with
+  /// "Remember for this score" off, or Apply to all scores).
+  static DisplayOptions defaults = DisplayOptions();
 }
 
 /// Where each score was left, for this run of the app.

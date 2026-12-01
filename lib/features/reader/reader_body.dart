@@ -5,7 +5,7 @@ extension _Body on _ReaderScreenState {
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
     // Turned back into this piece from the next: open on its last page.
-    if (_page < 0) _page = _twoUp ? (count - 1) - (count - 1) % 2 : count - 1;
+    if (_page < 0) _page = _lastSpread(count);
     // After a page edit the score may be shorter.
     if (_page >= count) _page = (count - 1).clamp(0, count);
     _publishPage();
@@ -51,6 +51,9 @@ extension _Body on _ReaderScreenState {
                 direction: _direction,
                 twoUp: _twoUp,
                 scrollMode: _scrollMode,
+                layout: _layout(_marks),
+                pageZoom: (p) => _marks.zooms[p],
+                onZoomed: _pageZoomed,
                 paper: _opts.paper,
                 prefs: _prefs,
                 enabled: !_annotating && !_display && !_cardOpen && !editing,

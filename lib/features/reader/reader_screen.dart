@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,8 @@ import 'practice/visible_pulse.dart';
 import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
+import 'score_view/page_turn_math.dart';
+import 'score_view/score_layout.dart';
 import 'score_view/score_view.dart';
 import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
@@ -275,6 +278,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   void _goTo(int page) => setState(() {
     _direction = page >= _page ? 1 : -1;
     _page = _twoUp ? page - page % 2 : page;
+    _half = false;
     _pop = null;
     _pageTurned();
   });
