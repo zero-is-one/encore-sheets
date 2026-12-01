@@ -103,6 +103,15 @@ extension _Body on _ReaderScreenState {
             ),
             if (_annotating) ...[
               const Positioned.fill(child: AnnotationFrame()),
+              // The ruler, over the page and under the toolbar.
+              Positioned.fill(
+                child: ListenableBuilder(
+                  listenable: _annotation,
+                  builder: (context, _) => _annotation.ruler
+                      ? RulerLayer(ruler: _annotation.rulerGuide)
+                      : const SizedBox.shrink(),
+                ),
+              ),
               Positioned.fill(
                 child: AnnotationToolbarLayer(
                   page: _page + 1,

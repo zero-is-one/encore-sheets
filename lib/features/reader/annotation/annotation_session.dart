@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
+import 'ruler/ruler_guide.dart';
 
 /// The bar's three quick colours.
 const quickColors = <Color>[
@@ -88,8 +89,11 @@ class AnnotationSession extends ChangeNotifier {
   int quickColor = 0;
   int? preset;
 
-  /// Strokes snap to straight lines.
+  /// The ruler shows over the page (the toolbar's ruler button), placed
+  /// and turned as [rulerGuide] says. Strokes started near its edges run
+  /// along them; others stop at it.
   bool ruler = false;
+  final rulerGuide = RulerGuide();
   ShapeKind shape = ShapeKind.line;
   /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
   String stamp = 'smufl:accidentalFlat';

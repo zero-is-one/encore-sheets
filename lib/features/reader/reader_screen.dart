@@ -30,6 +30,7 @@ import 'annotation/annotation_canvas.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'annotation/ink/ink_model.dart';
 import 'annotation/ink/ink_painter.dart';
+import 'annotation/ruler/ruler_layer.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/buttons_editor_panel.dart';

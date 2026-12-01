@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
+import '../ruler/ruler_guide.dart';
 import '../stamps/stamps.dart';
 import 'ink_erase.dart';
 import 'ink_model.dart';
@@ -17,7 +18,7 @@ part 'ink_canvas_select.dart';
 part 'ink_canvas_stroke.dart';
 
 /// Laid over page [page] while marking up with an ink tool: draws with the
-/// pen or highlighter (straight with the ruler), rubs out the part of a
+/// pen or highlighter (along the ruler, when it shows), rubs out the part of a
 /// stroke under the eraser (text and symbols go whole), drags out shapes,
 /// places stamps and text, and boxes ink with Select › Ink. Pressing on
 /// placed ink picks it up to drag it: any ink with Select, text and
@@ -104,13 +105,39 @@ class _InkCanvasState extends State<InkCanvas> {
 
   AnnotationTool? _active;
 
+  /// How this stroke follows the ruler, while it shows.
+  RulerLock? _lock;
+
+  /// With the ruler showing: drawing follows its edge or stops at it;
+  /// shapes too. A symbol or text placed by an edge sits on it.
+  RulerLock? _lockFor(AnnotationTool tool, Offset global) {
+    if (!_s.ruler || _s.rulerGuide.centre == null) return null;
+    final lock = RulerLock.start(_s.rulerGuide, global);
+    return switch (tool) {
+      AnnotationTool.pencil ||
+      AnnotationTool.highlighter ||
+      AnnotationTool.shapes => lock,
+      AnnotationTool.stamps || AnnotationTool.text when lock.onEdge => lock,
+      _ => null,
+    };
+  }
+
+  /// Where [e] lands on the page (fractions), after the ruler.
+  Offset _point(PointerEvent e, Size size) {
+    final lock = _lock;
+    final box = context.findRenderObject() as RenderBox?;
+    if (lock == null || box == null) return _frac(e.localPosition, size);
+    return _frac(box.globalToLocal(lock.apply(e.position)), size);
+  }
+
   void _down(PointerDownEvent e, Size size) {
     if (_pointer != null || !_accepts(e)) return;
     _pointer = e.pointer;
     _stylus = e.kind == PointerDeviceKind.stylus;
     if (_stylus) _s.onStylusDown?.call();
     _active = _toolFor(e);
-    final at = _frac(e.localPosition, size);
+    _lock = _lockFor(_active!, e.position);
+    final at = _point(e, size);
     switch (_active!) {
       case AnnotationTool.select:
         final sel = _s.inkSelection;
@@ -155,7 +182,7 @@ class _InkCanvasState extends State<InkCanvas> {
 
   void _move(PointerMoveEvent e, Size size) {
     if (e.pointer != _pointer) return;
-    final at = _frac(e.localPosition, size);
+    final at = _point(e, size);
     if (_moveFrom case final from?) {
       setState(() => _moveBy = at - from);
       return;
