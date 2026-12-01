@@ -38,6 +38,8 @@ extension _Actions on _ReaderScreenState {
         unawaited(PageEditorScreen.open(context, score: score));
       case ReaderTool.share:
         _update(() => _toolCard = ToolCard.shareScore);
+      case ReaderTool.piano:
+        PianoController.shared.show();
       case ReaderTool.cue:
         _update(() => _pop = ReaderPop.practice);
       case ReaderTool.logbook:

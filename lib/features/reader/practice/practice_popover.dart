@@ -6,7 +6,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'metronome_panel.dart';
-import 'piano_panel.dart';
 import 'practice_tools.dart';
 import 'recorder_panel.dart';
 import 'track_panel.dart';
@@ -17,7 +16,6 @@ enum PracticeTool {
   metronome(TablerIcons.metronome),
   tuner(TablerIcons.wave_sine),
   record(TablerIcons.microphone),
-  piano(TablerIcons.piano),
   track(TablerIcons.headphones);
 
   const PracticeTool(this.icon);
@@ -27,7 +25,6 @@ enum PracticeTool {
     metronome => l10n.practiceToolMetronome,
     tuner => l10n.practiceToolTuner,
     record => l10n.practiceToolRecord,
-    piano => l10n.practiceToolPiano,
     track => l10n.practiceToolTrack,
   };
 }
@@ -54,7 +51,6 @@ class _PracticePopoverState extends State<PracticePopover> {
       PracticeTool.metronome => t.metronome.running,
       PracticeTool.tuner => t.tonePlaying,
       PracticeTool.record => t.recording != null,
-      PracticeTool.piano => false,
       PracticeTool.track => t.track.playing,
     };
   }
@@ -66,7 +62,7 @@ class _PracticePopoverState extends State<PracticePopover> {
       padding: const EdgeInsets.all(12),
       child: ListenableBuilder(
         listenable: widget.tools,
-        // No IntrinsicHeight: the tuner and piano size themselves with
+        // No IntrinsicHeight: the tuner sizes itself with
         // LayoutBuilder, which can't report intrinsic sizes.
         builder: (context, _) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,7 +114,6 @@ class _PracticePopoverState extends State<PracticePopover> {
           PracticeTool.metronome => MetronomePanel(metronome: t.metronome),
           PracticeTool.tuner => TunerPanel(tools: t),
           PracticeTool.record => RecorderPanel(tools: t),
-          PracticeTool.piano => PianoPanel(tools: t),
           PracticeTool.track => TrackPanel(tools: t),
         },
       ],

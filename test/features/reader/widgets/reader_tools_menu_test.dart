@@ -42,6 +42,17 @@ void main() {
       ..locked.clear();
   });
 
+  // First, before tearDown clears the pins.
+  testWidgets('the piano starts pinned, first in the menu', (tester) async {
+    final opened = <ReaderTool>[];
+    await _pump(tester, onTool: opened.add);
+    expect(pinnedTools.value, [ReaderTool.piano]);
+    expect(find.text('Pinned'), findsOneWidget);
+    await tester.tap(find.byTooltip('Piano'));
+    await tester.tap(find.text('Piano'));
+    expect(opened, [ReaderTool.piano, ReaderTool.piano]);
+  });
+
   testWidgets('View & share rows open their tools', (tester) async {
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
@@ -67,10 +78,14 @@ void main() {
     for (final label in ['View & share', 'This score', 'Practice', 'Library']) {
       expect(find.text(label), findsOneWidget);
     }
-    for (final tool in ['Crop', 'Cue', 'Logbook', 'Backup', 'Ensemble']) {
+    for (final tool in ['Piano', 'Crop', 'Cue', 'Logbook', 'Backup']) {
       expect(find.text(tool), findsOneWidget);
     }
-    expect(find.text('Piano'), findsNothing);
+    // Piano heads the Practice group.
+    expect(
+      tester.getTopLeft(find.text('Piano')).dy,
+      lessThan(tester.getTopLeft(find.text('Cue')).dy),
+    );
   });
 
   testWidgets('search filters every tool into one flat list', (tester) async {

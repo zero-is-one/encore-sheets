@@ -19,7 +19,7 @@ export 'metronome.dart';
 typedef Take = ({String name, Duration length, String? path});
 
 /// State of the reader's practice tools ([metronome], tuner, recorder,
-/// piano, linked [track]), passing on the metronome's and track's changes.
+/// linked [track]), passing on the metronome's and track's changes.
 /// Owned by the reader, so a running metronome, recording or track keeps
 /// going while the popover is closed. With [scoreId] (a saved library),
 /// takes and the linked track are kept with that score.
@@ -102,8 +102,7 @@ class PracticeTools extends ChangeNotifier {
   /// The take playing, if any.
   Take? playingTake;
 
-  // Piano.
-  String? lastNote;
+  /// Plays page buttons' pitches.
   final _piano = Sound();
 
   void setReferencePitch(int value) {
@@ -235,9 +234,8 @@ class PracticeTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Plays piano key [note] ("C4", "F♯5").
+  /// Plays [note] ("C4", "F♯5"), for a page button's pitch.
   void playNote(String note) {
-    lastNote = note;
     final m = RegExp(r'^([A-G])(♯?)(\d)$').firstMatch(note);
     if (m != null) {
       const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
@@ -249,7 +247,6 @@ class PracticeTools extends ChangeNotifier {
         ),
       );
     }
-    notifyListeners();
   }
 
   @override

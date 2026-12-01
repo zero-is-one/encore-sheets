@@ -22,11 +22,20 @@ class Sound {
   }
 
   /// Plays [bytes] once from the start, or over and over with [loop].
-  Future<void> playBytes(Uint8List bytes, {bool loop = false}) async {
+  Future<void> playBytes(Uint8List bytes, {bool loop = false}) =>
+      playMade(Object.hashAll(bytes), () => bytes, loop: loop);
+
+  /// Plays the sound [make] generates, made once for each [key] and then
+  /// played from its file.
+  Future<void> playMade(
+    Object key,
+    Uint8List Function() make, {
+    bool loop = false,
+  }) async {
     final p = player;
     if (p == null) return;
     try {
-      await p.setFilePath(await _cached(bytes));
+      await p.setFilePath(await _cached(key, make));
       await p.setLoopMode(loop ? LoopMode.one : LoopMode.off);
       unawaited(p.play());
     } on Object catch (e) {
@@ -55,11 +64,13 @@ class Sound {
 
 /// Generated sounds are written once to the cache folder and played from
 /// there.
-final _files = <int, Future<String>>{};
+final _files = <Object, Future<String>>{};
 
 Future<String> _cached(
-  Uint8List bytes,
-) => _files.putIfAbsent(Object.hashAll(bytes), () async {
+  Object key,
+  Uint8List Function() make,
+) => _files.putIfAbsent(key, () async {
+  final bytes = make();
   final dir = await getTemporaryDirectory();
   final f = File(
     '${dir.path}${Platform.pathSeparator}encore_${DateTime.now().microsecondsSinceEpoch}.wav',

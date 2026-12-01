@@ -43,6 +43,8 @@ import 'marks/pasted_music_layer.dart';
 import 'marks/score_marks.dart';
 import 'marks/zone_editor.dart';
 import 'open_reader.dart';
+import 'practice/piano/piano_controller.dart';
+import 'practice/piano/piano_dock.dart';
 import 'practice/practice_tools.dart';
 import 'practice/visible_pulse.dart';
 import 'reader_models.dart';
