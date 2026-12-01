@@ -46,6 +46,8 @@ Set-Location $root
 . (Join-Path $PSScriptRoot 'tablet\common.ps1')
 . (Join-Path $PSScriptRoot 'tablet\checkout.ps1')
 . (Join-Path $PSScriptRoot 'tablet\slots.ps1')
+. (Join-Path $PSScriptRoot 'tablet\files.ps1')
+. (Join-Path $PSScriptRoot 'tablet\launch.ps1')
 . (Join-Path $PSScriptRoot 'tablet\watch.ps1')
 
 $ctx = New-TabletContext $root $Slot $Device

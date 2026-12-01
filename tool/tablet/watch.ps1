@@ -1,76 +1,14 @@
 # Watch mode for tool/tablet.ps1. Dot-sourced; not meant to be run directly.
 #
-# Runs `flutter run --machine` for this slot and drives it over the Flutter
-# daemon JSON protocol:
+# Runs `flutter run --machine` for this slot (or `flutter attach` to the
+# installed copy when nothing native changed, see launch.ps1) and drives it
+# over the Flutter daemon JSON protocol:
 #   - any save under lib/ or assets/ -> hot reload (~1-2s), falling back to a
 #     hot restart if the reload is rejected
 #   - a request written by `tablet.ps1` (trigger file) -> reload or restart
 #   - pubspec.yaml or android/app/src changes -> rebuild and relaunch
 # State is published to build/tablet/<slot>.status.json; output goes to
 # build/tablet/<slot>.log.
-
-function Get-WatchedFiles([string[]]$Paths) {
-  # Never `Get-ChildItem <file> -Recurse`: Windows PowerShell 5.1 then treats the
-  # name as a filter and searches the whole folder tree under it (build/ and
-  # .dart_tool/ included), which took ~5s here and stalled the watch loop.
-  foreach ($p in $Paths) {
-    if (Test-Path -LiteralPath $p -PathType Leaf) {
-      Get-Item -LiteralPath $p -ErrorAction SilentlyContinue
-    } elseif (Test-Path -LiteralPath $p -PathType Container) {
-      Get-ChildItem -LiteralPath $p -Recurse -File -ErrorAction SilentlyContinue
-    }
-  }
-}
-
-function Get-FileTimes([string[]]$Paths) {
-  # Skips lib/l10n/app_localizations*.dart: Flutter regenerates those 26 files
-  # from the .arb files during builds and hot reloads, so counting them as saves
-  # made every launch and reload trigger a second, slow 26-library reload.
-  # Edits to the .arb files still trigger a reload, which regenerates them.
-  $map = @{}
-  Get-WatchedFiles $Paths |
-    Where-Object { -not ($_.Name -like 'app_localizations*.dart' -and $_.Directory.Name -eq 'l10n') } |
-    ForEach-Object { $map[$_.FullName] = $_.LastWriteTimeUtc.Ticks }
-  return $map
-}
-
-function Update-SourceTimes($Paths) {
-  # Returns $true when anything under $Paths changed; records changed files as unapplied.
-  $w = $script:tabletWatch
-  $now = Get-FileTimes $Paths
-  $changed = $now.Count -ne $w.srcTimes.Count
-  foreach ($k in $now.Keys) {
-    if ($w.srcTimes[$k] -ne $now[$k]) { $changed = $true; [void]$w.unapplied.Add($k) }
-  }
-  $w.srcTimes = $now
-  return $changed
-}
-
-function Set-FilesTouched {
-  # Flutter decides what to recompile from file timestamps and occasionally misses
-  # an edit ("Reloaded 0 libraries"). Bumping the timestamps makes it notice.
-  $w = $script:tabletWatch
-  $stamp = [DateTime]::UtcNow
-  foreach ($f in @($w.unapplied)) {
-    if (Test-Path $f) {
-      (Get-Item $f).LastWriteTimeUtc = $stamp
-      $w.srcTimes[$f] = $stamp.Ticks
-    }
-  }
-}
-
-# Returns $null when a folder can't be read right now (e.g. Gradle is
-# writing into android/app/build); callers skip that poll.
-function Get-FilesStamp([string[]]$Paths) {
-  try {
-    $files = @(Get-WatchedFiles $Paths)
-  } catch [System.UnauthorizedAccessException] {
-    return $null
-  }
-  if ($files.Count -eq 0) { return '0' }
-  $max = ($files | ForEach-Object { $_.LastWriteTimeUtc.Ticks } | Measure-Object -Maximum).Maximum
-  return "$($files.Count)|$max"
-}
 
 function Write-WatchLog($Ctx, [string]$Text, [string]$Color = 'Gray', [switch]$Quiet) {
   $line = "$(Get-Date -Format 'HH:mm:ss') $Text"
@@ -149,9 +87,16 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
         'app.started' {
           # Only accept reload requests once the app is fully up.
           $w.appId = $m.params.appId
-          Write-WatchLog $Ctx 'App running. Watching lib/ and assets/ for changes.' 'Green'
-          Send-BuildInfo $Ctx 'launch' $true
-          Set-WatchStatus $Ctx 'ready' 'App started' $null
+          if ($w.mode -eq 'attach') {
+            # The installed copy runs the code it was built with: load the current code.
+            Write-WatchLog $Ctx 'Attached. Hot restarting to load the current code...' 'Cyan'
+            Send-Restart $Ctx $true 'attach'
+          } else {
+            Save-InstallRecord $Ctx
+            Write-WatchLog $Ctx 'App running. Watching lib/ and assets/ for changes.' 'Green'
+            Send-BuildInfo $Ctx 'launch' $true
+            Set-WatchStatus $Ctx 'ready' 'App started' $null
+          }
         }
         'app.log' { Write-WatchLog $Ctx "$($m.params.log)" }
         'daemon.logMessage' { Write-WatchLog $Ctx "[$($m.params.level)] $($m.params.message)" }
@@ -188,6 +133,7 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
       $w.reloads++
       $kind = if ($p.full) { 'Hot restart' } else { 'Hot reload' }
       Write-WatchLog $Ctx "$kind OK in ${ms}ms $detail" 'Green'
+      if ($p.request -eq 'attach') { Write-WatchLog $Ctx 'App running. Watching lib/ and assets/ for changes.' 'Green' }
       Send-BuildInfo $Ctx $(if ($p.full) { 'restart' } else { 'reload' }) $true
       Set-WatchStatus $Ctx 'ready' "$kind OK in ${ms}ms" $p.request
     } elseif (-not $p.full) {
@@ -200,36 +146,37 @@ function Receive-DaemonLine($Ctx, [string]$Line) {
   }
 }
 
-function Invoke-WatchSession($Ctx) {
-  # Returns 'relaunch' when native/dependency files change, otherwise 'exit'.
+function Invoke-WatchSession($Ctx, [bool]$ForceBuild) {
+  # Returns 'relaunch' when native/dependency files change, 'build' when
+  # attaching failed, otherwise 'exit'.
   $root = $Ctx.Root
   $srcPaths = @('lib', 'assets') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ }
   $depPaths = @('pubspec.yaml', 'android\app\src', 'android\app\build.gradle.kts') |
     ForEach-Object { Join-Path $root $_ }
-
-  $psi = New-Object System.Diagnostics.ProcessStartInfo
-  $psi.FileName = (Get-Command fvm).Source
-  $defines = (Get-DartDefineArgs $Ctx 'launch' | ForEach-Object { "`"$_`"" }) -join ' '
-  $psi.Arguments = "flutter run --machine --debug -d $($Ctx.Device) $defines"
-  $psi.WorkingDirectory = $root
-  $psi.UseShellExecute = $false
-  $psi.RedirectStandardInput = $true
-  $psi.RedirectStandardOutput = $true
-  $psi.RedirectStandardError = $true
-  $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
-  $psi.StandardErrorEncoding = [Text.Encoding]::UTF8
 
   $script:tabletWatch = @{
     proc = $null; appId = $null; nextId = 0; pending = @{}; reloads = 0
     state = 'starting'; stopped = $false; lastRequest = $null; dirty = $false
     srcTimes = @{}; unapplied = New-Object 'System.Collections.Generic.HashSet[string]'
     loaded = $null; infoCalls = @{}; infoTries = 0; infoRetryAt = $null
+    mode = 'run'; stamp = Get-NativeStamp $Ctx
   }
   $w = $script:tabletWatch
   $w.srcTimes = Get-FileTimes $srcPaths
-  Set-WatchStatus $Ctx 'starting' 'Building and launching (first build can take minutes)' $null
-  Write-WatchLog $Ctx "Starting flutter run for slot '$($Ctx.SlotId)' on $($Ctx.Device)..." 'Cyan'
-  $w.proc = [System.Diagnostics.Process]::Start($psi)
+  $url = $null
+  if (-not $ForceBuild -and (Test-CanAttach $Ctx $w.stamp)) {
+    Set-WatchStatus $Ctx 'starting' 'Attaching to the installed app' $null
+    Write-WatchLog $Ctx "Native files unchanged since slot '$($Ctx.SlotId)' was installed: attaching instead of building..." 'Cyan'
+    $url = Start-InstalledApp $Ctx
+    if ($url) { $w.mode = 'attach' }
+    else { Write-WatchLog $Ctx 'The installed app did not start. Building instead.' 'Yellow' }
+  }
+  if ($w.mode -eq 'run') {
+    Set-WatchStatus $Ctx 'starting' 'Building and launching (first build can take minutes)' $null
+    Write-WatchLog $Ctx "Starting flutter run for slot '$($Ctx.SlotId)' on $($Ctx.Device)..." 'Cyan'
+  }
+  $attachDeadline = (Get-Date).AddSeconds(180)
+  $w.proc = [System.Diagnostics.Process]::Start((New-FlutterStartInfo $Ctx $url))
   $out = $w.proc.StandardOutput.ReadLineAsync()
   $err = $w.proc.StandardError.ReadLineAsync()
   $depStamp = Get-FilesStamp $depPaths
@@ -252,6 +199,10 @@ function Invoke-WatchSession($Ctx) {
       Start-Sleep -Milliseconds 100
       if ((Get-Date) -lt $nextPoll) { continue }
       $nextPoll = (Get-Date).AddMilliseconds(400)
+      if ($w.mode -eq 'attach' -and -not $w.appId -and (Get-Date) -gt $attachDeadline) {
+        Write-WatchLog $Ctx 'Attaching is taking too long. Building instead.' 'Yellow'
+        $result = 'build'; break
+      }
 
       $newDep = Get-FilesStamp $depPaths
       if ($null -eq $newDep) { continue }
@@ -284,7 +235,11 @@ function Invoke-WatchSession($Ctx) {
     # terminating error that would stop the watcher mid-rebuild.
     if (-not $w.proc.HasExited) { cmd /c "taskkill /PID $($w.proc.Id) /T /F >nul 2>&1" }
   }
-  if ($result -eq 'exit') { Write-WatchLog $Ctx "flutter run exited (code $($w.proc.ExitCode))." 'Yellow' }
+  if ($result -eq 'exit' -and $w.mode -eq 'attach' -and -not $w.appId) {
+    Write-WatchLog $Ctx 'flutter attach exited before connecting. Building instead.' 'Yellow'
+    $result = 'build'
+  }
+  if ($result -eq 'exit') { Write-WatchLog $Ctx "flutter $($w.mode) exited (code $($w.proc.ExitCode))." 'Yellow' }
   return $result
 }
 
@@ -292,7 +247,8 @@ function Start-Watch($Ctx) {
   if (Test-WatcherAlive $Ctx) { throw "A watcher for slot '$($Ctx.SlotId)' is already running." }
   Remove-Item $Ctx.Trigger, $Ctx.Log -ErrorAction SilentlyContinue
   try {
-    while ((Invoke-WatchSession $Ctx) -eq 'relaunch') { }
+    $result = 'relaunch'
+    while ($result -ne 'exit') { $result = Invoke-WatchSession $Ctx ($result -eq 'build') }
   } finally {
     Set-WatchStatus $Ctx 'stopped' 'Watcher stopped' $null
   }

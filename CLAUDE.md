@@ -35,8 +35,10 @@ any UI change, show it on the tablet and read the screenshot to check it.**
    It keeps `flutter run` alive for this checkout. Every save under `lib/` or
    `assets/` hot-reloads on the tablet in about 1 second. If a reload is
    rejected, it falls back to a hot restart. Changes to `pubspec.yaml` or
-   `android/app` trigger a rebuild automatically. The first start takes 15s to
-   3min, depending on whether this checkout has built before.
+   `android/app` trigger a rebuild automatically. Starting takes about 30s
+   when nothing native changed since this slot's copy was installed (it
+   attaches to that copy instead of building), about 40s for a rebuild, and
+   2-3min for a checkout's first build.
 2. **After each change**, run `.\tool\tablet.ps1`. It asks the watcher to reload,
    brings this checkout's app to the front, and saves a screenshot to
    `build\tablet\<slot>.png` in about 3 seconds. Read the screenshot.
