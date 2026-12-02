@@ -34,7 +34,7 @@ extension _PieceSwitch on _ReaderScreenState {
       _marks = ScoreMarks.of(next.id);
       _ink = ScoreInk.of(next.id);
       _annotation.ink = _ink;
-      _practice = PracticeTools(scoreId: next.id);
+      _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
       // A new page view: the last one's zoom, swipe and reflow belong to
       // the last piece's pages.
       _view = GlobalKey<ScoreViewState>();

@@ -6,14 +6,18 @@ import 'package:file_selector/file_selector.dart';
 import '../../../core/storage/app_storage.dart';
 import 'practice_tools.dart';
 
-/// A score's recordings and linked track, saved in `practice/<id>.json`
-/// with the files under `audio/<id>/`.
+/// A score's recordings, linked track and metronome and tuner settings,
+/// saved in `practice/<id>.json` with the files under `audio/<id>/`.
 abstract final class PracticeStore {
   static String _doc(int id) => 'practice/$id';
 
   static void load(int id, PracticeTools t) {
     final j = AppStorage.read(_doc(id));
     if (j == null) return;
+    if (j['metronome'] case final Map<Object?, Object?> m) {
+      t.metronome.restore(m.cast());
+    }
+    if (j['tuner'] case final Map<Object?, Object?> m) t.restoreTuner(m.cast());
     for (final take in (j['takes'] as List?) ?? const []) {
       final m = (take as Map).cast<String, Object?>();
       final path = m['path'] as String?;
@@ -60,6 +64,8 @@ abstract final class PracticeStore {
     if (!AppStorage.persistent) return;
     final a = t.track;
     AppStorage.write(_doc(id), {
+      'metronome': t.metronome.toJson(),
+      'tuner': t.tunerJson(),
       'takes': [
         for (final take in t.takes)
           if (take.path case final p?)

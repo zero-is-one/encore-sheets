@@ -1,20 +1,17 @@
 import 'dart:async';
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
 import 'practice_tools.dart';
-import 'tone_controls.dart';
+import 'tone_panel.dart';
 
-/// Tuner, in two modes (switch at the top). Listen: the heard note and how
-/// many cents sharp or flat on a −50…+50 scale (a fixed reading until the
-/// microphone is wired up). Tone: a reference tone to tune against
-/// ([ToneControls]). Both use the reference pitch (A = 440 Hz by default).
+/// Tuner: listens through the microphone while shown, and shows the heard
+/// note and how many cents sharp or flat on a −50…+50 scale, against the
+/// reference pitch (A = 440 Hz by default) shared with [TonePanel].
 class TunerPanel extends StatelessWidget {
   const TunerPanel({required this.tools, super.key});
 
@@ -22,19 +19,13 @@ class TunerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final t = tools;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _ModeSwitch(tone: t.toneMode, onChanged: t.setToneMode),
-        const SizedBox(height: 14),
-        if (t.toneMode)
-          ToneControls(tools: t)
-        else
-          _Microphone(tools: t, child: _listen(l10n)),
+        _Microphone(tools: t, child: _listen(context.l10n)),
         const SizedBox(height: 16),
-        _referenceRow(l10n),
+        ReferencePitchRow(tools: t),
       ],
     );
   }
@@ -63,87 +54,6 @@ class TunerPanel extends StatelessWidget {
         const SizedBox(height: 14),
         _Scale(cents: cents),
       ],
-    );
-  }
-
-  Widget _referenceRow(AppLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          l10n.tunerReference(tools.referencePitch),
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.7)),
-        ),
-      ),
-      for (final (icon, delta) in [
-        (TablerIcons.minus, -1),
-        (TablerIcons.plus, 1),
-      ])
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 6),
-          child: RoundIconButton(
-            icon: icon,
-            size: 32,
-            background: EncoreColors.white(0.08),
-            onTap: () => tools.setReferencePitch(tools.referencePitch + delta),
-          ),
-        ),
-    ],
-  );
-}
-
-/// Listen / Tone switch at the top of the tuner.
-class _ModeSwitch extends StatelessWidget {
-  const _ModeSwitch({required this.tone, required this.onChanged});
-
-  final bool tone;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    Widget option(bool value, IconData icon, String label) {
-      final on = value == tone;
-      final color = on ? EncoreColors.ink : EncoreColors.white(0.75);
-      return Expanded(
-        child: SizedBox(
-          height: 34,
-          child: Tap(
-            onTap: () => onChanged(value),
-            radius: 8,
-            color: on ? Colors.white : Colors.transparent,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AppIcon(icon, size: 12, color: color),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: EncoreText.sans(
-                    size: 12.5,
-                    weight: FontWeight.w500,
-                    color: color,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        spacing: 3,
-        children: [
-          option(false, TablerIcons.microphone, l10n.tunerListen),
-          option(true, TablerIcons.wave_sine, l10n.tunerTone),
-        ],
-      ),
     );
   }
 }

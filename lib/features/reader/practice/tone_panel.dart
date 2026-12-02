@@ -8,10 +8,11 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'practice_tools.dart';
 
-/// The tuner's Tone mode: pick a note and octave and play it as a steady
-/// reference tone to tune against (silent until audio output is added).
-class ToneControls extends StatelessWidget {
-  const ToneControls({required this.tools, super.key});
+/// The Tone tool: pick a note and octave and play it as a steady reference
+/// tone to tune against, from the reference pitch shared with the tuner.
+/// It keeps playing while another tool is shown.
+class TonePanel extends StatelessWidget {
+  const TonePanel({required this.tools, super.key});
 
   final PracticeTools tools;
 
@@ -83,6 +84,8 @@ class ToneControls extends StatelessWidget {
           expand: true,
           onTap: t.toggleTone,
         ),
+        const SizedBox(height: 16),
+        ReferencePitchRow(tools: t),
       ],
     );
   }
@@ -110,4 +113,36 @@ class ToneControls extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "A = 440 Hz" with − / +, under both the tuner and the tone.
+class ReferencePitchRow extends StatelessWidget {
+  const ReferencePitchRow({required this.tools, super.key});
+
+  final PracticeTools tools;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(
+        child: Text(
+          context.l10n.tunerReference(tools.referencePitch),
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.7)),
+        ),
+      ),
+      for (final (icon, delta) in [
+        (TablerIcons.minus, -1),
+        (TablerIcons.plus, 1),
+      ])
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 6),
+          child: RoundIconButton(
+            icon: icon,
+            size: 32,
+            background: EncoreColors.white(0.08),
+            onTap: () => tools.setReferencePitch(tools.referencePitch + delta),
+          ),
+        ),
+    ],
+  );
 }

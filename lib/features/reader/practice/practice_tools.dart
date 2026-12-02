@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/live_tone.dart';
 import '../../../core/storage/app_storage.dart';
 import 'audio/mic.dart';
 import 'audio/pitch.dart';
@@ -22,15 +23,20 @@ typedef Take = ({String name, Duration length, String? path});
 /// linked [track]), passing on the metronome's and track's changes.
 /// Owned by the reader, so a running metronome, recording or track keeps
 /// going while the popover is closed. With [scoreId] (a saved library),
-/// takes and the linked track are kept with that score.
+/// takes, the linked track and the metronome and tuner settings are kept
+/// with that score. The reference tone starts on the tonic of [key] (the
+/// score's key signature, "B♭ major") until one is picked.
 class PracticeTools extends ChangeNotifier {
-  PracticeTools({this.scoreId})
+  PracticeTools({this.scoreId, String key = ''})
     : track = AudioTrack(sample: scoreId == null || !AppStorage.persistent) {
+    if (tonicOf(key) case final note?) toneNote = note;
     metronome.addListener(notifyListeners);
     track.addListener(notifyListeners);
     if (scoreId case final id? when AppStorage.persistent) {
       PracticeStore.load(id, this);
-      track.onSaved = () => PracticeStore.save(id, this);
+      _save = () => PracticeStore.save(id, this);
+      track.onSaved = _save;
+      metronome.onSettingsChanged = _save;
     } else {
       takes.addAll(const [
         (name: 'Take 3', length: Duration(minutes: 2, seconds: 10), path: null),
@@ -69,18 +75,53 @@ class PracticeTools extends ChangeNotifier {
   bool micDenied = false;
   final _ear = PitchListener();
 
-  /// Tuner mode: listen to the instrument, or produce a reference tone.
-  bool toneMode = false;
-
   /// Note (index into [noteNames]) and octave of the reference tone.
   int toneNote = 9;
   int toneOctave = 4;
   bool tonePlaying = false;
-  final _tone = Sound();
+  final _tone = LiveTone();
 
   static const noteNames = [
     'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
   ];
+
+  /// Index into [noteNames] of the tonic of [key] ("B♭ major", "F# minor",
+  /// "Eb", "Cm"), or null when it doesn't start with a note name.
+  static int? tonicOf(String key) {
+    // A letter right after the note (other than m for minor/major) means a
+    // word ("Dorian"), not a key.
+    final m = RegExp(
+      r'^\s*([A-Ga-g])([♯#♭b]?)(?![a-ln-zA-Z])',
+    ).firstMatch(key);
+    if (m == null) return null;
+    const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
+    final shift = switch (m[2]) {
+      '♯' || '#' => 1,
+      '♭' || 'b' => -1,
+      _ => 0,
+    };
+    return (steps[m[1]!.toUpperCase()]! + shift) % 12;
+  }
+
+  /// Tuner settings saved with a score, as JSON.
+  Map<String, Object?> tunerJson() => {
+    'reference': referencePitch,
+    'note': toneNote,
+    'octave': toneOctave,
+  };
+
+  /// Restores settings saved by [tunerJson].
+  void restoreTuner(Map<String, Object?> j) {
+    referencePitch = ((j['reference'] as int?) ?? referencePitch).clamp(
+      415,
+      466,
+    );
+    toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
+    toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
+  }
+
+  /// Saves everything with the score (none without one).
+  VoidCallback? _save;
 
   /// "A4" for the reference tone.
   String get toneName => '${noteNames[toneNote]}$toneOctave';
@@ -107,38 +148,34 @@ class PracticeTools extends ChangeNotifier {
 
   void setReferencePitch(int value) {
     referencePitch = value.clamp(415, 466);
-    if (tonePlaying) _playTone();
-    notifyListeners();
-  }
-
-  void setToneMode(bool tone) {
-    toneMode = tone;
-    if (!tone) {
-      tonePlaying = false;
-      unawaited(_tone.stop());
-    }
-    notifyListeners();
+    _toneChanged();
   }
 
   void setToneNote(int note) {
     toneNote = note;
-    if (tonePlaying) _playTone();
-    notifyListeners();
+    _toneChanged();
   }
 
   void setToneOctave(int octave) {
     toneOctave = octave.clamp(2, 6);
-    if (tonePlaying) _playTone();
+    _toneChanged();
+  }
+
+  void _toneChanged() {
+    // A playing tone glides to the new pitch without stopping.
+    _tone.frequency = toneHz;
     notifyListeners();
+    _save?.call();
   }
 
   void toggleTone() {
     tonePlaying = !tonePlaying;
-    tonePlaying ? _playTone() : unawaited(_tone.stop());
+    tonePlaying ? unawaited(_tone.play(toneHz)) : _tone.stop();
     notifyListeners();
   }
 
-  void _playTone() => unawaited(_tone.playBytes(sineLoop(toneHz), loop: true));
+  /// Opens the output and makes the tone, so Play tone sounds at once.
+  Future<void> prepareTone() => _tone.prepare();
 
   /// Turns the tuner's microphone on or off.
   Future<void> listen(bool on) async {

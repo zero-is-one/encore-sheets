@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'audio/sound.dart';
+import '../../../core/audio/audio_engine.dart';
 import 'audio/wav.dart';
 
 /// Metronome state: tempo, time signature, Start / Stop, how it keeps time
 /// ([sound] clicks and / or [flash] of the page border), tap tempo, count
 /// in (stop after N bars) and autoturn (turn the page every N beats, via
-/// [onAutoTurn]). The click is one generated bar looped by the audio
-/// player, so it keeps steady time; the beat counter follows a timer.
+/// [onAutoTurn]). The audio engine plays each beat's click on its exact
+/// sample, so the clicks keep steady time; the beat counter follows a timer
+/// started with them.
 class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
@@ -41,16 +42,104 @@ class Metronome extends ChangeNotifier {
   /// Turns the page (set by the reader).
   VoidCallback? onAutoTurn;
 
+  /// Called when a setting changes (tempo, metre, how it keeps time, count
+  /// in, autoturn), not on each beat, so the reader can save them with the
+  /// score.
+  VoidCallback? onSettingsChanged;
+
+  void _changed() {
+    notifyListeners();
+    onSettingsChanged?.call();
+  }
+
+  /// Settings saved with a score, as JSON.
+  Map<String, Object?> toJson() => {
+    'bpm': bpm,
+    'meter': beatsPerBar,
+    'sound': sound,
+    'flash': flash,
+    'countIn': countIn,
+    'countInBars': countInBars,
+    'autoturn': autoturn,
+    'beatsPerPage': beatsPerPage,
+  };
+
+  /// Restores settings saved by [toJson]; missing ones keep their default.
+  void restore(Map<String, Object?> j) {
+    bpm = ((j['bpm'] as int?) ?? bpm).clamp(minBpm, maxBpm);
+    beatsPerBar = ((j['meter'] as int?) ?? beatsPerBar).clamp(1, 16);
+    sound = j['sound'] as bool? ?? sound;
+    flash = j['flash'] as bool? ?? flash;
+    countIn = j['countIn'] as bool? ?? countIn;
+    countInBars = ((j['countInBars'] as int?) ?? countInBars).clamp(1, 16);
+    autoturn = j['autoturn'] as bool? ?? autoturn;
+    beatsPerPage = ((j['beatsPerPage'] as int?) ?? beatsPerPage).clamp(1, 999);
+    notifyListeners();
+  }
+
   Timer? _tick;
   final List<DateTime> _taps = [];
-  final _sound = Sound();
 
-  /// Starts (or restarts, after a tempo or metre change) the click.
+  /// One repeating voice per beat of the bar while the click sounds.
+  final _clicks = <SoundHandle>[];
+
+  /// Counts starts and restarts, so a slow one that's been overtaken (or
+  /// stopped) gives up.
+  int _run = 0;
+
+  /// How far ahead the first click is scheduled, so every beat of the bar
+  /// lands on its sample even if scheduling them takes a moment.
+  static const _lead = Duration(milliseconds: 40);
+
+  static Future<(AudioSource, AudioSource)?> _sources() async {
+    final e = AudioEngine.shared;
+    final accent = await e.load(
+      'click-accent',
+      () => metronomeClick(accent: true),
+    );
+    final beat = await e.load('click', metronomeClick);
+    return accent == null || beat == null ? null : (accent, beat);
+  }
+
+  /// Opens the audio output and loads the clicks, so Start sounds at once.
+  Future<void> prepare() => _sources();
+
+  /// (Re)starts the beats and the click together from beat one, once the
+  /// clicks are loaded, or stops both. Starting the beats first would run
+  /// them ahead of a click that is still loading.
   void _click() {
-    if (running && sound) {
-      unawaited(_sound.playBytes(metronomeBar(bpm, beatsPerBar), loop: true));
+    final run = ++_run;
+    _tick?.cancel();
+    _stopClicks();
+    beat = 0;
+    if (running) unawaited(_begin(run));
+  }
+
+  void _stopClicks() {
+    _clicks.forEach(AudioEngine.shared.stop);
+    _clicks.clear();
+  }
+
+  Future<void> _begin(int run) async {
+    final sources = sound ? await _sources() : null;
+    if (run != _run) return;
+    if (sources case (final accent, final click)) {
+      final e = AudioEngine.shared;
+      final beatLength = Duration(microseconds: 60e6 ~/ bpm);
+      final bar = beatLength * beatsPerBar;
+      final start = e.now + _lead;
+      for (var b = 0; b < beatsPerBar; b++) {
+        final h = e.repeat(
+          b == 0 ? accent : click,
+          at: start + beatLength * b,
+          every: bar,
+        );
+        if (h != null) _clicks.add(h);
+      }
+      // The counter starts with the first click.
+      _tick = Timer(_lead, _startTicking);
     } else {
-      unawaited(_sound.stop());
+      _startTicking();
     }
   }
 
@@ -67,34 +156,21 @@ class Metronome extends ChangeNotifier {
 
   void setBpm(int value) {
     bpm = value.clamp(minBpm, maxBpm);
-    if (running) {
-      beat = 0;
-      _startTicking();
-      _click();
-    }
-    notifyListeners();
+    if (running) _click();
+    _changed();
   }
 
   void setBeatsPerBar(int value) {
     beatsPerBar = value;
     beat = 0;
-    if (running) {
-      _startTicking();
-      _click();
-    }
-    notifyListeners();
+    if (running) _click();
+    _changed();
   }
 
   /// Starts from the first beat, or stops.
   void toggle() {
     running = !running;
-    if (running) {
-      beat = 0;
-      beatsCounted = 0;
-      _startTicking();
-    } else {
-      _tick?.cancel();
-    }
+    beatsCounted = 0;
     _click();
     notifyListeners();
   }
@@ -102,12 +178,12 @@ class Metronome extends ChangeNotifier {
   void setSound(bool on) {
     sound = on;
     _click();
-    notifyListeners();
+    _changed();
   }
 
   void setFlash(bool on) {
     flash = on;
-    notifyListeners();
+    _changed();
   }
 
   /// Tap tempo: the average gap between the last few taps (within 2 s of
@@ -129,13 +205,13 @@ class Metronome extends ChangeNotifier {
   void setCountIn({bool? on, int? bars}) {
     countIn = on ?? countIn;
     countInBars = (bars ?? countInBars).clamp(1, 16);
-    notifyListeners();
+    _changed();
   }
 
   void setAutoturn({bool? on, int? beats}) {
     autoturn = on ?? autoturn;
     beatsPerPage = (beats ?? beatsPerPage).clamp(1, 999);
-    notifyListeners();
+    _changed();
   }
 
   void _startTicking() {
@@ -157,7 +233,8 @@ class Metronome extends ChangeNotifier {
   @override
   void dispose() {
     _tick?.cancel();
-    unawaited(_sound.dispose());
+    _run++;
+    _stopClicks();
     super.dispose();
   }
 }
