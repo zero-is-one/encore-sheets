@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
@@ -68,10 +67,3 @@ Future<List<Score>> importPicked(List<XFile> files) async {
 /// Makes a new score from blank template [t].
 Future<Score> createFromTemplate(ScoreTemplate t) async => Library.shared
     .importPdf(await templatePdf(t), fileName: '${t.defaultTitle}.pdf');
-
-/// Opens the IMSLP public-domain library in the browser; download a PDF
-/// there and import it with From Files.
-Future<bool> openCatalog() => launchUrl(
-  Uri.parse('https://imslp.org/wiki/Main_Page'),
-  mode: LaunchMode.externalApplication,
-);

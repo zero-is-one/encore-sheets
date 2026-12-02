@@ -20,7 +20,7 @@ void main() {
       expect(_parse('encore://setlist/spring'), const SetlistLink('spring'));
     });
 
-    test('what Copy link copies parses back', () {
+    test('scoreLink and setlistLink parse back', () {
       final lib = Library.shared;
       final score = lib.scores.first;
       final setlist = lib.setlists.first;

@@ -1,7 +1,7 @@
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 
-/// An `encore://` link the app opens: what Share › Copy link copies
+/// An `encore://` link the app opens, as `scoreLink` and `setlistLink` make
 /// (`encore://score/<id>`, `encore://setlist/<id>`, see share_formats.dart).
 ///
 /// The id is the permanent uid synced devices share, so a link copied on

@@ -38,6 +38,8 @@ extension _Actions on _ReaderScreenState {
         unawaited(PageEditorScreen.open(context, score: score));
       case ReaderTool.share:
         _update(() => _toolCard = ToolCard.shareScore);
+      case ReaderTool.print:
+        unawaited(_print());
       case ReaderTool.piano:
         PianoController.shared.show();
       case ReaderTool.cue:
@@ -54,6 +56,16 @@ extension _Actions on _ReaderScreenState {
         _update(() => _toolCard = ToolCard.trash);
       case ReaderTool.present:
         _update(() => _toolCard = ToolCard.present);
+    }
+  }
+
+  /// Opens the system print dialog for this score, with its markings.
+  Future<void> _print() async {
+    final failed = context.l10n.shareCouldNotPrint;
+    try {
+      await printScore(widget.score);
+    } on Object {
+      if (mounted) _showToast(failed);
     }
   }
 
