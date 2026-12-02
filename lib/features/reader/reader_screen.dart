@@ -26,6 +26,7 @@ import '../present/present_page.dart';
 import '../present/presenter.dart';
 import '../setlists/setlist_editor_screen.dart';
 import '../share/share_card.dart';
+import '../share/share_export.dart';
 import '../sync/sync_card.dart';
 import '../trash/trash_card.dart';
 import 'annotation/annotation_canvas.dart';

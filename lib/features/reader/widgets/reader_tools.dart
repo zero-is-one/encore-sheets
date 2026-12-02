@@ -27,6 +27,7 @@ enum ReaderTool {
   display(TablerIcons.adjustments_horizontal, ReaderToolGroup.viewShare, null),
   present(TablerIcons.cast, ReaderToolGroup.viewShare, Restriction.connections),
   share(TablerIcons.share, ReaderToolGroup.viewShare, Restriction.importShare),
+  print(TablerIcons.printer, ReaderToolGroup.viewShare, null),
   find(TablerIcons.search, ReaderToolGroup.thisScore, null),
   links(TablerIcons.link, ReaderToolGroup.thisScore, Restriction.annotations),
   buttons(
@@ -70,6 +71,7 @@ enum ReaderTool {
     rearrange => l10n.toolsRearrange,
     crop => l10n.toolsCrop,
     share => l10n.commonShare,
+    print => l10n.toolsPrint,
     present => l10n.toolsPresent,
     piano => l10n.practiceToolPiano,
     cue => l10n.toolsCue,

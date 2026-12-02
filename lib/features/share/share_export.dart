@@ -129,10 +129,6 @@ Future<void> shareBytes(
   ),
 );
 
-/// Days an editable score's share stays openable, by [shareExpiries] index
-/// (null: never expires).
-int? expiryDays(int index) => const [null, 1, 7, 30][index];
-
 /// Builds and shares [format] for a score or a setlist; [l10n] words the
 /// text list.
 Future<void> shareFormat(
@@ -140,7 +136,6 @@ Future<void> shareFormat(
   required AppLocalizations l10n,
   Score? score,
   Setlist? setlist,
-  int expiry = 0,
 }) async {
   String safe(String name) => name.replaceAll(RegExp(r'[\\/:*?"<>|]'), '-');
   switch (format) {
@@ -156,14 +151,9 @@ Future<void> shareFormat(
         '${safe(score.title)}.pdf',
         'application/pdf',
       );
-    case ShareFormat.editable:
-      final days = expiryDays(expiry);
-      final bytes = await scorePackage(
-        score!,
-        expires: days == null ? null : DateTime.now().add(Duration(days: days)),
-      );
+    case ShareFormat.encoreFile:
       await shareBytes(
-        bytes,
+        await scorePackage(score!),
         '${safe(score.title)}.encorescore',
         'application/zip',
       );
@@ -188,10 +178,7 @@ Future<void> shareFormat(
   }
 }
 
-/// Opens the system print dialog for a score (as you see it) or a
-/// setlist (every score, clean).
-Future<void> printShared({Score? score, Setlist? setlist}) =>
-    Printing.layoutPdf(
-      name: score?.title ?? setlist!.name,
-      onLayout: (_) => score != null ? markedPdf(score) : combinedPdf(setlist!),
-    );
+/// Opens the system print dialog for a score as you see it, with its
+/// markings (the Tools menu's Print).
+Future<void> printScore(Score score) =>
+    Printing.layoutPdf(name: score.title, onLayout: (_) => markedPdf(score));

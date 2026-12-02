@@ -45,18 +45,12 @@ Future<void> _addScore(Archive a, Score s, String prefix) async {
     ..addFile(ArchiveFile('${prefix}marks.json', marks.length, marks));
 }
 
-/// An editable score: its PDF, details, ink and marks in one zip
-/// (`.encorescore`). After [expires] it can no longer be opened.
-Future<Uint8List> scorePackage(Score s, {DateTime? expires}) async {
+/// An Encore file: a score's PDF, details, ink and marks in one zip
+/// (`.encorescore`).
+Future<Uint8List> scorePackage(Score s) async {
   final a = Archive();
   await _addScore(a, s, '');
-  final info = utf8.encode(
-    jsonEncode({
-      'format': 'encorescore',
-      'version': 1,
-      'expires': expires?.toIso8601String(),
-    }),
-  );
+  final info = utf8.encode(jsonEncode({'format': 'encorescore', 'version': 1}));
   a.addFile(ArchiveFile('package.json', info.length, info));
   return Uint8List.fromList(ZipEncoder().encode(a));
 }
@@ -90,6 +84,7 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
   }
 
   final info = json('package.json');
+  // Files shared before the expiry choice was removed may still carry one.
   if (info['expires'] case final String e) {
     final at = DateTime.tryParse(e);
     if (at != null && DateTime.now().isAfter(at)) {

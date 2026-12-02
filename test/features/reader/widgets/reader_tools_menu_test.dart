@@ -73,10 +73,15 @@ void main() {
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
     expect(find.text('View & share'), findsOneWidget);
-    for (final label in ['Display', 'Present', 'Share']) {
+    for (final label in ['Display', 'Present', 'Share', 'Print']) {
       await tester.tap(find.text(label));
     }
-    expect(opened, [ReaderTool.display, ReaderTool.present, ReaderTool.share]);
+    expect(opened, [
+      ReaderTool.display,
+      ReaderTool.present,
+      ReaderTool.share,
+      ReaderTool.print,
+    ]);
   });
 
   testWidgets('Annotate has no row but a search finds it', (tester) async {

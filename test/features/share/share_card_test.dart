@@ -1,6 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/share/share_card.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,39 +22,22 @@ void main() {
     await tester.pumpWidget(_host(card));
   }
 
-  testWidgets('Copy link copies the score link and toasts', (tester) async {
-    String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      SystemChannels.platform,
-      (call) async {
-        if (call.method == 'Clipboard.setData') {
-          copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
-        }
-        return null;
-      },
-    );
-    final toasts = <String>[];
-    await pump(
-      tester,
-      ShareCard.score(
-        score: sampleScores[1],
-        onClose: () {},
-        onToast: toasts.add,
-      ),
-    );
-
-    expect(find.text('PDF with markings'), findsOneWidget);
-    expect(find.text('Text list'), findsNothing);
-
-    await tester.tap(find.text('Copy link'));
-    await tester.pump();
-    expect(copied, 'encore://score/2');
-    expect(toasts, ['Link copied']);
-  });
-
-  testWidgets('Editable score shows expiry; Share prepares the file', (
+  testWidgets('score formats, with no Copy link, Print or expiry', (
     tester,
   ) async {
+    await pump(tester, ShareCard.score(score: sampleScores[1], onClose: () {}));
+    for (final t in ['PDF with markings', 'Clean PDF', 'Encore file']) {
+      expect(find.text(t), findsOneWidget);
+    }
+    expect(find.text('Text list'), findsNothing);
+    await tester.tap(find.text('Encore file'));
+    await tester.pump();
+    expect(find.text('Copy link'), findsNothing);
+    expect(find.text('Print'), findsNothing);
+    expect(find.text('Link expires'), findsNothing);
+  });
+
+  testWidgets('Encore file: Share prepares the file', (tester) async {
     var closed = false;
     final toasts = <String>[];
     await pump(
@@ -66,10 +48,8 @@ void main() {
         onToast: toasts.add,
       ),
     );
-    expect(find.text('30 days'), findsNothing);
-    await tester.tap(find.text('Editable score'));
+    await tester.tap(find.text('Encore file'));
     await tester.pump();
-    expect(find.text('30 days'), findsOneWidget);
 
     await tester.tap(find.text('Share…'));
     await tester.pump();
