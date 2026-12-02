@@ -2,16 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/sample_data/sample_library.dart';
 import 'reader_screen.dart';
+import 'settings/general_settings.dart';
 
 /// Replaces the open reader with [score], read from [setlist] if given.
 /// [continuing] marks a move to another piece of the same setlist (a page
 /// turn past the end, or picking it from the setlist's running order): the
 /// new reader keeps the controls hidden and briefly names the piece, so
-/// nothing pops up over the music mid-performance. It also swaps in with
-/// no route animation, so a setlist reads as one score; [page] (-1: the
-/// last page), [direction] and [swiped] carry the turn into the new
-/// reader (see [ReaderScreen]); [controls] keeps the controls showing.
-/// [perform] opens it in performance mode.
+/// nothing pops up over the music mid-performance. A piece already shown
+/// beside this one ([swiped]) swaps in with no route animation, so a
+/// setlist reads as one score; [page] (-1: the last page), [direction]
+/// and [swiped] carry the turn into the new reader (see [ReaderScreen]);
+/// [controls] keeps the controls showing.
+/// [perform] opens it in performance mode. A turn into a piece that isn't
+/// already beside this one slides the new reader in from that side.
 void replaceReader(
   BuildContext context,
   Score score, {
@@ -23,6 +26,13 @@ void replaceReader(
   bool swiped = false,
   bool controls = false,
 }) {
+  final g = GeneralSettings.shared;
+  final slide =
+      continuing &&
+      direction != 0 &&
+      !swiped &&
+      !g.reduceMotion &&
+      g.transition != PageTransition.off;
   Widget reader(BuildContext _) => ReaderScreen(
     score: score,
     setlist: setlist,
@@ -30,15 +40,33 @@ void replaceReader(
     perform: perform,
     page: page,
     direction: direction,
-    swiped: swiped,
+    // Sliding in: the page arrives with the route, so no turn animation.
+    swiped: swiped || slide,
     controls: controls,
   );
   Navigator.of(context).pushReplacement(
     continuing
         ? PageRouteBuilder<void>(
             pageBuilder: (context, _, _) => reader(context),
-            transitionDuration: Duration.zero,
+            transitionDuration: slide
+                ? const Duration(milliseconds: 300)
+                : Duration.zero,
             reverseTransitionDuration: Duration.zero,
+            transitionsBuilder: (_, animation, _, child) => slide
+                ? SlideTransition(
+                    position:
+                        Tween(
+                          begin: Offset(direction.sign.toDouble(), 0),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutCubic,
+                          ),
+                        ),
+                    child: child,
+                  )
+                : child,
           )
         : MaterialPageRoute<void>(builder: reader),
   );

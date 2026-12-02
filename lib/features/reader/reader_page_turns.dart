@@ -114,7 +114,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
         ..sort((a, b) => a.title.compareTo(b.title));
       final i = all.indexWhere((s) => s.id == widget.score.id) + dir;
       if (i < 0 || i >= all.length) return _showToast(edge);
-      return replaceReader(context, all[i], continuing: true);
+      return replaceReader(context, all[i], continuing: true, direction: dir);
     }
     final i = _pieceIndex + dir;
     if (_pieceIndex < 0 || i < 0 || i >= _pieces!.scores.length) {

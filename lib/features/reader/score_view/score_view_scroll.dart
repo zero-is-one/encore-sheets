@@ -9,6 +9,7 @@ extension _Scroll on ScoreViewState {
   void _step(int dir) {
     if (!widget.scrollMode) {
       if (_stepTallPage(dir)) return;
+      if (_slidePast(dir)) return;
       return widget.onTurn(dir);
     }
     if (widget.reflow != null) {

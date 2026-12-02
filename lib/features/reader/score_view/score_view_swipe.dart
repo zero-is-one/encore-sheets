@@ -86,6 +86,22 @@ extension _Swipe on ScoreViewState {
     );
   }
 
+  /// A tap, key or pedal turn past this piece's end: the neighbouring
+  /// piece slides in as a swipe would bring it, rather than appearing at
+  /// once. False when there is nothing to slide in (or motion is off).
+  bool _slidePast(int dir) {
+    final onPast = widget.onSwipedPast;
+    final g = GeneralSettings.shared;
+    if (onPast == null || _quickSwipe || _zoomed) return false;
+    if (g.reduceMotion || g.transition == PageTransition.off) return false;
+    if (_hasSpread(widget.page + dir * _swipeStep)) return false;
+    if (_piece(dir) == null) return false;
+    // Already sliding: the piece is on its way in.
+    if (_settle.isAnimating) return true;
+    _settleTo(-dir * _swipeWidth, then: () => onPast(dir));
+    return true;
+  }
+
   void _quickSwipeEnd() {
     final d = _drag;
     _swipeAxis = 0;
