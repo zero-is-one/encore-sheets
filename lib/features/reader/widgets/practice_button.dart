@@ -10,13 +10,42 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../practice/practice_tools.dart';
 import 'toolbar_button.dart';
 
-/// The top bar's Practice button. It shows a metronome while the metronome
-/// is off. While the metronome runs it turns amber and shows the tempo
-/// ("108", with a dot that blinks on each beat), so you can see it's still
-/// going after the popover is closed. While the linked track plays (and the
-/// metronome doesn't) it shows an amber play glyph instead.
+/// How the button marks a running tool.
+enum _Mark {
+  none,
+
+  /// A dot that blinks on each beat (the metronome).
+  beat,
+
+  /// A steady dot (the tuner, the tone, the track).
+  dot,
+
+  /// The icon itself blinks (recording).
+  blink,
+}
+
+/// What the button shows: an icon, or a short reading ([text]) in its
+/// place, marked as running.
+typedef _Face = ({
+  IconData icon,
+  String? text,
+  _Mark mark,
+  Color color,
+  String tooltip,
+});
+
+/// The top bar's Practice button. It shows the practice tool picked in the
+/// popover's rail, or the running one (see [PracticeTools.shown]), lit
+/// amber while it runs:
+/// - metronome: the tempo ("108"), with a dot that blinks on each beat;
+/// - tuner: the note heard, with a dot;
+/// - tone: the tone playing ("A4"), with a dot;
+/// - recorder: a blinking red record icon while recording, a play icon
+///   while a take plays;
+/// - track: its icon, with a dot while it plays.
+/// Opening the popover goes to the tool shown.
 ///
-/// With a [label] it is a pill ("Practice"); the tempo then takes the
+/// With a [label] it is a pill ("Practice"); a reading then takes the
 /// label's place, sized so nothing beside it moves. Without one it keeps the
 /// 40×40 footprint of the other icon buttons.
 class PracticeButton extends StatelessWidget {
@@ -31,8 +60,8 @@ class PracticeButton extends StatelessWidget {
 
   final Metronome metronome;
 
-  /// The reader's practice tools, for the track's play state. Optional:
-  /// without it the button only follows the metronome.
+  /// The reader's practice tools. Optional: without them the button only
+  /// follows the metronome.
   final PracticeTools? tools;
 
   /// The practice popover is open.
@@ -47,42 +76,35 @@ class PracticeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([metronome, tools?.track]),
+      listenable: tools ?? metronome,
       builder: (context, _) {
-        final running = metronome.running;
-        final track = tools?.track;
-        final playing = !running && (track?.playing ?? false);
-        final lit = running || playing;
-        final l10n = context.l10n;
-        final glyph = AppIcon(
-          playing ? TablerIcons.player_play_filled : TablerIcons.metronome,
-          size: 16 * toolbarIconScale,
-          color: lit || active ? EncoreColors.amber : EncoreColors.white(0.85),
-        );
+        final face = _face(context.l10n);
+        // Every running face has its own colour.
+        final lit = face.color != _idle;
         final text = label;
         return Tooltip(
-          message: running
-              ? l10n.toolbarPracticeMetronome(metronome.bpm)
-              : playing
-              ? l10n.toolbarPracticePlaying(track!.name ?? '')
-              : l10n.toolbarPracticeTools,
+          message: face.tooltip,
           child: text != null
               ? ToolbarPill(
                   active: active,
                   lit: lit,
                   kind: ToolbarKind.action,
-                  onTap: onTap,
-                  leading: running ? _beat(6) : glyph,
-                  label: _label(text, running: running, lit: lit),
+                  onTap: _open,
+                  leading: face.text != null
+                      ? _mark(face.mark, 6)
+                      : _icon(face, active: active),
+                  label: _label(text, face, lit: lit),
                 )
               : SizedBox.square(
                   dimension: size,
                   child: Tap(
-                    onTap: onTap,
+                    onTap: _open,
                     radius: 8,
                     color: toolbarFill(active: active, lit: lit),
                     border: toolbarBorder(active: active),
-                    child: running ? _tempo() : Center(child: glyph),
+                    child: face.text != null
+                        ? _reading(face)
+                        : Center(child: _icon(face, active: active)),
                   ),
                 ),
         );
@@ -90,14 +112,127 @@ class PracticeButton extends StatelessWidget {
     );
   }
 
-  /// The pill's text: [text], or the tempo over it while the metronome runs.
-  Widget _label(String text, {required bool running, required bool lit}) {
+  static final _idle = EncoreColors.white(0.85);
+
+  /// Opens the popover on the tool shown (a running one over an idle
+  /// pick), or closes it.
+  void _open() {
+    if (tools case final t? when !active) t.select(t.shown);
+    onTap();
+  }
+
+  _Face _face(AppLocalizations l10n) {
+    final t = tools;
+    final m = metronome;
+    final tool = t?.shown ?? PracticeTool.metronome;
+    final running = t?.isRunning(tool) ?? m.running;
+    const amber = EncoreColors.amber;
+    if (!running) {
+      return (
+        icon: tool.icon,
+        text: null,
+        mark: _Mark.none,
+        color: _idle,
+        tooltip: l10n.toolbarPracticeTools,
+      );
+    }
+    return switch (tool) {
+      PracticeTool.metronome => (
+        icon: tool.icon,
+        text: '${m.bpm}',
+        mark: _Mark.beat,
+        color: amber,
+        tooltip: l10n.toolbarPracticeMetronome(m.bpm),
+      ),
+      PracticeTool.tuner => (
+        icon: tool.icon,
+        text: t!.heardNote,
+        mark: _Mark.dot,
+        color: amber,
+        tooltip: l10n.toolbarPracticeTuner(t.heardNote),
+      ),
+      PracticeTool.tone => (
+        icon: tool.icon,
+        text: t!.toneName,
+        mark: _Mark.dot,
+        color: amber,
+        tooltip: l10n.toolbarPracticeTone(t.toneName),
+      ),
+      PracticeTool.record => switch (t!.recording) {
+        final length? => (
+          icon: TablerIcons.player_record_filled,
+          text: null,
+          mark: _Mark.blink,
+          color: EncoreColors.rose,
+          tooltip: l10n.toolbarPracticeRecording(formatDuration(length)),
+        ),
+        null => (
+          icon: TablerIcons.player_play_filled,
+          text: null,
+          mark: _Mark.none,
+          color: amber,
+          tooltip: l10n.toolbarPracticePlaying(t.playingTake?.name ?? ''),
+        ),
+      },
+      PracticeTool.track => (
+        icon: tool.icon,
+        text: null,
+        mark: _Mark.dot,
+        color: amber,
+        tooltip: l10n.toolbarPracticePlaying(t!.track.name ?? ''),
+      ),
+    };
+  }
+
+  /// The icon, blinking or with a dot at its corner when [face] says so.
+  Widget _icon(_Face face, {required bool active}) {
+    final glyph = AppIcon(
+      face.icon,
+      size: 16 * toolbarIconScale,
+      color: active && face.color == _idle ? EncoreColors.amber : face.color,
+    );
+    return switch (face.mark) {
+      _Mark.blink => _Blink(child: glyph),
+      _Mark.dot || _Mark.beat => Stack(
+        clipBehavior: Clip.none,
+        children: [
+          glyph,
+          PositionedDirectional(top: -3, end: -4, child: _mark(face.mark, 5)),
+        ],
+      ),
+      _Mark.none => glyph,
+    };
+  }
+
+  /// The square's reading, with its mark at the top corner.
+  Widget _reading(_Face face) {
+    return Stack(
+      children: [
+        Center(
+          child: Text(
+            face.text!,
+            maxLines: 1,
+            style: EncoreText.sans(
+              size: 12,
+              weight: FontWeight.w600,
+              color: face.color,
+            ),
+          ),
+        ),
+        PositionedDirectional(top: 6, end: 6, child: _mark(face.mark, 5)),
+      ],
+    );
+  }
+
+  /// The pill's text: [text], or the reading over it while a tool runs.
+  Widget _label(String text, _Face face, {required bool lit}) {
+    final reading = face.text;
     return Stack(
       alignment: AlignmentDirectional.centerStart,
       children: [
-        // Holds the label's width while the tempo shows.
+        // Holds the label's width while the reading shows.
         Opacity(
-          opacity: running ? 0 : 1,
+          opacity: reading != null ? 0 : 1,
           child: Text(
             text,
             style: toolbarLabelStyle.copyWith(
@@ -105,37 +240,33 @@ class PracticeButton extends StatelessWidget {
             ),
           ),
         ),
-        if (running)
+        if (reading != null)
           Text(
-            '${metronome.bpm}',
+            reading,
             maxLines: 1,
             style: toolbarLabelStyle.copyWith(
               fontWeight: FontWeight.w600,
-              color: EncoreColors.amber,
+              color: face.color,
             ),
           ),
       ],
     );
   }
 
-  Widget _tempo() {
-    return Stack(
-      children: [
-        Center(
-          child: Text(
-            '${metronome.bpm}',
-            maxLines: 1,
-            style: EncoreText.sans(
-              size: 12,
-              weight: FontWeight.w600,
-              color: EncoreColors.amber,
-            ),
-          ),
-        ),
-        PositionedDirectional(top: 6, end: 6, child: _beat(5)),
-      ],
-    );
-  }
+  Widget _mark(_Mark mark, double size) => switch (mark) {
+    _Mark.beat => _beat(size),
+    _Mark.dot => _dot(size, 1),
+    _Mark.blink || _Mark.none => const SizedBox.shrink(),
+  };
+
+  Widget _dot(double size, double alpha) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: EncoreColors.amber.withValues(alpha: alpha),
+    ),
+  );
 
   /// A dot that blinks on each beat, a size bigger on the downbeat.
   Widget _beat(double size) {
@@ -147,14 +278,36 @@ class PracticeButton extends StatelessWidget {
       key: ValueKey(m.beatsCounted),
       tween: Tween(begin: 1, end: 0.25),
       duration: Duration(milliseconds: fade),
-      builder: (context, t, _) => Container(
-        width: m.beat == 0 ? size + 1 : size,
-        height: m.beat == 0 ? size + 1 : size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: EncoreColors.amber.withValues(alpha: t),
-        ),
-      ),
+      builder: (context, t, _) => _dot(m.beat == 0 ? size + 1 : size, t),
     );
   }
+}
+
+/// Fades [child] in and out, once a second (the recording light).
+class _Blink extends StatefulWidget {
+  const _Blink({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Blink> createState() => _BlinkState();
+}
+
+class _BlinkState extends State<_Blink> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 500),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: Tween<double>(begin: 1, end: 0.25).animate(_c),
+    child: widget.child,
+  );
 }

@@ -10,7 +10,7 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('shows a play glyph while the track plays', (tester) async {
+  Future<PracticeTools> pump(WidgetTester tester, {VoidCallback? onTap}) async {
     final tools = PracticeTools();
     addTearDown(tools.dispose);
     await tester.pumpWidget(
@@ -21,20 +21,48 @@ void main() {
               metronome: tools.metronome,
               tools: tools,
               active: false,
-              onTap: () {},
+              onTap: onTap ?? () {},
             ),
           ),
         ),
       ),
     );
+    return tools;
+  }
+
+  testWidgets('shows the selected tool, or the running one', (tester) async {
+    final tools = await pump(tester);
     expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
     expect(tester.getSize(find.byType(PracticeButton)), const Size(40, 40));
 
+    tools.select(PracticeTool.tone);
+    await tester.pump();
+    expect(find.byIcon(TablerIcons.wave_sine), findsOneWidget);
+
+    // The tone playing shows its note.
+    tools.toggleTone();
+    await tester.pump();
+    expect(find.text('A4'), findsOneWidget);
+
+    // Picking an idle tool keeps showing the one that runs.
+    tools.select(PracticeTool.tuner);
+    await tester.pump();
+    expect(find.text('A4'), findsOneWidget);
+
+    tools.toggleTone();
+    await tester.pump();
+    expect(find.byIcon(TablerIcons.gauge), findsOneWidget);
+  });
+
+  testWidgets('the metronome shows its tempo; the track its icon', (
+    tester,
+  ) async {
+    final tools = await pump(tester);
     tools.toggleTrack();
     await tester.pump();
-    expect(find.byIcon(TablerIcons.player_play_filled), findsOneWidget);
+    expect(find.byIcon(TablerIcons.headphones), findsOneWidget);
 
-    // The metronome's tempo chip wins while both run.
+    // The last tool started wins while both run.
     tools.metronome.toggle();
     await tester.pump();
     expect(find.text('108'), findsOneWidget);
@@ -43,5 +71,29 @@ void main() {
     tools.toggleTrack();
     await tester.pump();
     expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+  });
+
+  testWidgets('recording blinks a red record icon', (tester) async {
+    final tools = await pump(tester);
+    tools.toggleRecording();
+    await tester.pump();
+    expect(find.byIcon(TablerIcons.player_record_filled), findsOneWidget);
+    expect(find.byTooltip('Practice tools · Recording 0:00'), findsOneWidget);
+    tools.toggleRecording();
+    await tester.pump();
+    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+  });
+
+  testWidgets('a tap opens the popover on the running tool', (tester) async {
+    var taps = 0;
+    final tools = await pump(tester, onTap: () => taps++);
+    tools
+      ..toggleTone()
+      ..select(PracticeTool.record);
+    await tester.pump();
+    await tester.tap(find.byType(PracticeButton));
+    expect(taps, 1);
+    expect(tools.selected, PracticeTool.tone);
+    tools.toggleTone();
   });
 }
