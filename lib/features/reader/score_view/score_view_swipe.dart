@@ -34,11 +34,31 @@ extension _Swipe on ScoreViewState {
   /// How far a whole turn slides: a screen and the gap.
   double get _swipeSpan => _swipeWidth + _sheetGap;
 
-  void _swipeStart() {
+  /// The spread turns start from: the one showing, or the one a turn just
+  /// landed on before the reader has caught up with it.
+  int get _turnFrom => _dragTurnPage ?? widget.page;
+
+  /// A turn still sliding in lands now, wherever it is: the spread it
+  /// brings becomes the current one (a whole span over, so nothing moves
+  /// on screen), and the next turn or swipe goes on from there.
+  void _landNow() {
+    final l = _landing;
+    if (l == null) return;
+    _landing = null;
     _settle.stop();
     _afterSettle = null;
-    _settleTurns = false;
-    _queuedTurns = 0;
+    _dragTurnPage = l.target;
+    _swipeDx += l.dir * _swipeSpan;
+    widget.onTurn(l.dir);
+  }
+
+  void _swipeStart() {
+    if (_landing != null) {
+      _landNow();
+    } else {
+      _settle.stop();
+      _afterSettle = null;
+    }
     _drag = Offset(_swipeDx, 0);
     _swipeAxis = _swipeDx == 0 ? 0 : 1;
   }
@@ -54,7 +74,7 @@ extension _Swipe on ScoreViewState {
     final dx = _drag.dx;
     final dir = dx < 0 ? 1 : -1;
     final hasNext =
-        _hasSpread(widget.page + dir * _swipeStep) || _piece(dir) != null;
+        _hasSpread(_turnFrom + dir * _swipeStep) || _piece(dir) != null;
     final w = _swipeSpan;
     // Only the sliding sheets follow this ([_swipeStrip]).
     _swipeDx = (hasNext ? dx : dx * 0.3).clamp(-w, w);
@@ -74,7 +94,7 @@ extension _Swipe on ScoreViewState {
       return _settleTo(0);
     }
     final w = _swipeSpan;
-    final target = widget.page + dir * _swipeStep;
+    final target = _turnFrom + dir * _swipeStep;
     if (!_hasSpread(target)) {
       final onPast = widget.onSwipedPast;
       if (_piece(dir) != null && onPast != null) {
@@ -86,67 +106,67 @@ extension _Swipe on ScoreViewState {
       return widget.onTurn(dir);
     }
     // The neighbour is already in place: no turn animation for it.
-    _settleTo(-dir * w, then: () => _landTurn(target, dir));
-    _settleTurns = true;
+    _slideTo(target, dir);
   }
 
   /// A tap, key or pedal turn slides the next spread in as a swipe would
   /// bring it (Settings › Page transitions › Slide), and past this piece's
   /// end slides the neighbouring piece in (any transition but off). False
   /// when the caller should turn without it.
+  ///
+  /// A turn while one is still sliding in lands that one at once and
+  /// slides on from where the sheets are, so however fast the turns come
+  /// the pages keep up, and stop as soon as the turns do.
   bool _slideTurn(int dir) {
     final g = GeneralSettings.shared;
     if (_quickSwipe || g.reduceMotion || g.transition == PageTransition.off) {
       return false;
     }
     if (_settle.isAnimating) {
-      if (_settleTurns) {
-        // Turns in quick succession: each slides in after the one
-        // sliding now. The other way first takes back a queued turn,
-        // then sends the sliding page back.
-        if (dir == _slideDir) {
-          _queuedTurns = math.min(_queuedTurns + 1, 8);
-        } else if (_queuedTurns > 0) {
-          _queuedTurns--;
-        } else {
-          _settleTo(0);
-        }
+      if (_landing != null) {
+        _landNow();
+      } else if (_afterSettle != null) {
+        // A piece on its way in: let it come.
         return true;
+      } else {
+        _settle.stop(); // a swipe springing back
       }
-      // A piece on its way in: let it come.
-      if (_afterSettle != null) return true;
-      _settle.stop(); // a swipe springing back
     }
-    final target = widget.page + dir * _swipeStep;
+    final target = _turnFrom + dir * _swipeStep;
     final w = _swipeSpan;
     if (!_hasSpread(target)) {
       final onPast = widget.onSwipedPast;
-      if (_piece(dir) == null || onPast == null) return false;
+      if (_piece(dir) == null || onPast == null) {
+        // Nothing to slide in: what landed settles, then the reader
+        // turns (a toast, or the next score).
+        if (_swipeDx != 0) _settleTo(0);
+        return false;
+      }
       _settleTo(-dir * w, then: () => onPast(dir));
       return true;
     }
-    if (g.transition != PageTransition.slide) return false;
-    _settleTo(-dir * w, then: () => _landTurn(target, dir));
-    _settleTurns = true;
-    _slideDir = dir;
+    if (g.transition != PageTransition.slide) {
+      if (_swipeDx != 0) _settleTo(0);
+      return false;
+    }
+    _slideTo(target, dir);
     return true;
   }
 
+  /// Slides the spread at [target] in, from wherever the sheets are.
+  void _slideTo(int target, int dir) {
+    _settleTo(-dir * _swipeSpan, then: () => _landTurn(target, dir));
+    _landing = (target: target, dir: dir);
+  }
+
   /// The spread at [target] has slid into place: it becomes the current
-  /// one without a turn animation. A queued turn slides on from there once
-  /// the reader has moved to it.
+  /// one without a turn animation.
   void _landTurn(int target, int dir) {
+    _landing = null;
     _dragTurnPage = target;
     _swipeDx = 0;
     _settle.value = 0;
     widget.onTurn(dir);
-    if (_queuedTurns == 0) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _queuedTurns == 0) return;
-      _queuedTurns--;
-      _step(dir);
-      if (!_settleTurns) _queuedTurns = 0;
-    });
   }
 
   /// A second finger came down: a one-finger swipe that led into the
@@ -173,7 +193,7 @@ extension _Swipe on ScoreViewState {
     // A settle stopped part-way never completes: what was to follow it is
     // dropped, or replaced by the next one's.
     _afterSettle = then;
-    _settleTurns = false;
+    _landing = null;
     _settle
         .animateTo(
           target,
@@ -185,7 +205,6 @@ extension _Swipe on ScoreViewState {
         .then((_) {
           if (_afterSettle != then) return;
           _afterSettle = null;
-          _settleTurns = false;
           then?.call();
         });
   }

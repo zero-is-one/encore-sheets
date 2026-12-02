@@ -209,14 +209,14 @@ class ScoreViewState extends State<ScoreView>
   /// Whether the zoom was last built letting a page be panned.
   bool _panShown = false;
 
-  /// What follows the running settle, and whether it turns the page.
+  /// What follows the running settle.
   VoidCallback? _afterSettle;
-  bool _settleTurns = false;
 
-  /// A tap, key or pedal turn's slide: its way (+1 on, -1 back), and
-  /// further turns asked for before it landed.
-  int _slideDir = 0;
-  int _queuedTurns = 0;
+  /// The turn the running settle brings in: the spread it lands on and its
+  /// way (+1 on, -1 back). A tap, key, pedal or swipe before it lands
+  /// lands it at once ([_Swipe._landNow]) and goes on from there, so
+  /// quick turns never wait for each other.
+  ({int target, int dir})? _landing;
 
   /// The page a swipe just turned to (shown without a turn animation).
   int? _dragTurnPage;
@@ -268,8 +268,7 @@ class ScoreViewState extends State<ScoreView>
       _dragTurnPage = null;
       _settle.stop();
       _afterSettle = null;
-      _settleTurns = false;
-      _queuedTurns = 0;
+      _landing = null;
       _swipeDx = 0;
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
