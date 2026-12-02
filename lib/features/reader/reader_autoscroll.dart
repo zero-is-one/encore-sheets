@@ -125,7 +125,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _scrollTick?.cancel();
     final l = widget.setlist;
     final hasNext =
-        l != null && setlistIndex(l, widget.score) < l.scoreIds.length - 1;
+        l != null && setlistIndex(l, _current) < l.scoreIds.length - 1;
     if (!_opts.scrollNext || !hasNext) {
       _stopScroll();
       return _showToast(

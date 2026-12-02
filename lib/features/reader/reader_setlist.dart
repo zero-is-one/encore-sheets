@@ -1,17 +1,35 @@
 part of 'reader_screen.dart';
 
-/// Reading a setlist as if it were one long score. Every piece stays open
-/// ([SetlistPieces]), so turning past the last page shows the next piece
-/// at once, with no loading. Swiping pulls it in beside this one, and the
-/// seek bar runs through the whole setlist.
+/// Reading a setlist as one long strip of pages. Every piece stays open
+/// ([SetlistPieces]), and turning past a piece's last page moves this
+/// reader on to the next piece in place ([_current]): the page view, the
+/// controls and the session carry on, so it costs what any turn does.
+/// Swiping pulls the next piece in beside this one, and the seek bar runs
+/// through the whole setlist.
 mixin _SetlistPages on State<ReaderScreen> {
   late final SetlistPieces? _pieces = switch (widget.setlist) {
     final l? => SetlistPieces(l)..addListener(_piecesOpened),
     null => null,
   };
 
+  /// The piece showing: [ReaderScreen.score] until the reader moves on
+  /// through the setlist.
+  late Score _current = widget.score;
+
+  /// The page view arrived already in place (a swipe brought it in), so
+  /// it shows still.
+  late bool _still = widget.swiped;
+
+  /// Moves this reader on to setlist piece [index] (see [_openPiece]).
+  void _switchPiece(
+    int index, {
+    required int page,
+    required int direction,
+    required bool swiped,
+    required bool controls,
+  });
+
   bool get _twoUp;
-  bool get _performing;
   DisplayOptions get _opts;
 
   void _piecesOpened() {
@@ -21,7 +39,7 @@ mixin _SetlistPages on State<ReaderScreen> {
   void _disposePieces() => _pieces?.dispose();
 
   /// This score's place in the setlist (-1 outside one).
-  int get _pieceIndex => _pieces?.indexOf(widget.score) ?? -1;
+  int get _pieceIndex => _pieces?.indexOf(_current) ?? -1;
 
   /// The open piece [dir] steps from this one (+1 next, -1 previous), as
   /// the score view shows it beside this score's ends.
@@ -67,12 +85,8 @@ mixin _SetlistPages on State<ReaderScreen> {
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
-    replaceReader(
-      context,
-      pieces.scores[index],
-      setlist: widget.setlist,
-      continuing: true,
-      perform: _performing,
+    _switchPiece(
+      index,
       // Two-up spreads start on even pages.
       page: _twoUp && page > 0 ? page - page % 2 : page,
       direction: direction,

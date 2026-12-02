@@ -31,9 +31,9 @@ extension _Actions on _ReaderScreenState {
         });
       case ReaderTool.rearrange:
         // An item has no PDF of its own: rearrange the book it's in.
-        final score = widget.score.isItem
-            ? Library.shared.parentOf(widget.score) ?? widget.score
-            : widget.score;
+        final score = _current.isItem
+            ? Library.shared.parentOf(_current) ?? _current
+            : _current;
         if (score.isItem) return;
         unawaited(PageEditorScreen.open(context, score: score));
       case ReaderTool.share:
@@ -94,11 +94,16 @@ extension _Actions on _ReaderScreenState {
 
   /// A MIDI message set to open score [id] arrived (Score details › MIDI).
   void _openFromMidi(int id) {
-    if (id == widget.score.id || !mounted) return;
+    if (id == _current.id || !mounted) return;
     final score = Library.shared.tryById(id);
     if (score == null) return;
     final l = widget.setlist;
     final inSetlist = l != null && l.scoreIds.contains(id);
+    // A piece of this setlist: move on to it in place.
+    final index = _pieces?.indexOf(score) ?? -1;
+    if (inSetlist && index >= 0) {
+      return _openPiece(index, direction: index > _pieceIndex ? 1 : -1);
+    }
     replaceReader(
       context,
       score,

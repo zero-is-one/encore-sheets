@@ -99,7 +99,7 @@ extension _Body on _ReaderScreenState {
           previousPiece: _neighbour(-1),
           nextPiece: _neighbour(1),
           onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
-          still: widget.swiped,
+          still: _still,
           onPageChanged: (p) => _update(() => _page = p),
           onToggleControls: () => _update(() {
             if (_pop != null) {

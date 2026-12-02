@@ -6,7 +6,7 @@ part of 'reader_screen.dart';
 mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// The open score as the library has it now (its details may have been
   /// edited since it opened).
-  Score get _score => Library.shared.tryById(widget.score.id) ?? widget.score;
+  Score get _score => Library.shared.tryById(_current.id) ?? _current;
 
   int _page = 0;
 
@@ -112,7 +112,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       if (flip != FlipScores.library) return _showToast(edge);
       final all = [...Library.shared.visibleScores]
         ..sort((a, b) => a.title.compareTo(b.title));
-      final i = all.indexWhere((s) => s.id == widget.score.id) + dir;
+      final i = all.indexWhere((s) => s.id == _current.id) + dir;
       if (i < 0 || i >= all.length) return _showToast(edge);
       return replaceReader(context, all[i], continuing: true, direction: dir);
     }
