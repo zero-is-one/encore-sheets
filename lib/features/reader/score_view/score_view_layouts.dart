@@ -126,7 +126,7 @@ extension _Layouts on ScoreViewState {
       builder: (context, box) {
         _laidOut(box.biggest);
         return ColoredBox(
-          color: widget.twoUp ? EncoreColors.stage : widget.paper.color,
+          color: EncoreColors.stage,
           child: InteractiveViewer(
             transformationController: _zoom,
             minScale: _keepsZoom ? _minScale : 1,
