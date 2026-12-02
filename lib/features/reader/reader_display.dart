@@ -7,7 +7,7 @@ part of 'reader_screen.dart';
 /// card shows at once and is saved.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   @override
-  DisplayOptions get _opts => ScoreDisplays.of(widget.score.id);
+  DisplayOptions get _opts => ScoreDisplays.of(_current.id);
 
   /// Performance mode and auto-advance, for this reader only.
   final _session = ReaderSession();
@@ -58,7 +58,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
       onClose: () => setState(() => _display = false),
-      score: (id: widget.score.id, title: widget.score.title),
+      score: (id: _current.id, title: _current.title),
     ),
   );
 }

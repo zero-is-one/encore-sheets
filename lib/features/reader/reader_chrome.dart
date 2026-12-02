@@ -148,7 +148,7 @@ extension _Chrome on _ReaderScreenState {
             if (widget.setlist case final l?)
               PagePill(
                 lead: l10n.readerSetlistPosition(
-                  setlistIndex(l, widget.score) + 1,
+                  setlistIndex(l, _current) + 1,
                   l.scoreIds.length,
                 ),
                 label: _score.title,

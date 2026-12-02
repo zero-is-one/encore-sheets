@@ -23,10 +23,7 @@ extension _System on _ReaderScreenState {
   /// Turns that come from outside the screen: the metronome, a linked
   /// track's cues, MIDI and face gestures.
   void _listenForTurns() {
-    // Metronome autoturn: a step forward, like a pedal press.
-    _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
-    // A linked track with page cues turns the pages as it plays.
-    _practice.track.onCue = (page) => _goTo(page - 1);
+    _wirePractice();
     // MIDI: bound messages run reader actions; a score's trigger opens it.
     _midiSubs = [
       MidiHub.shared.actions.listen(_onAction),
@@ -38,6 +35,14 @@ extension _System on _ReaderScreenState {
         ),
       ),
     ];
+  }
+
+  /// The practice tools' turns (wired again for each setlist piece's).
+  void _wirePractice() {
+    // Metronome autoturn: a step forward, like a pedal press.
+    _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
+    // A linked track with page cues turns the pages as it plays.
+    _practice.track.onCue = (page) => _goTo(page - 1);
   }
 
   /// Auto-lock off keeps the screen awake while reading; Show status bar
@@ -90,7 +95,7 @@ extension _System on _ReaderScreenState {
     _practiceFrom = now;
     final l = widget.setlist;
     PracticeLog.shared.record(
-      scoreId: widget.score.id,
+      scoreId: _current.id,
       title: _score.title,
       // A reader left open for hours isn't all practice: cap each stretch.
       seconds: seconds.clamp(0, 600),
@@ -121,7 +126,30 @@ extension _System on _ReaderScreenState {
 
   /// Leading a session: tells the followers where this reader is. With a
   /// second screen connected, it follows too (Tools › Present).
+  /// Runs on every build, so it sends only when something it sends (or
+  /// who it sends to) changed, and only after the frame: a turn's frame
+  /// just shows the page.
   void _publishPage() {
+    if (_publishQueued || _publishKey == _published) return;
+    _publishQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _publishQueued = false;
+      if (!mounted) return;
+      _published = _publishKey;
+      _sendPage();
+    });
+  }
+
+  Object get _publishKey => (
+    _score.id,
+    _page,
+    _twoUp,
+    _opts.paper,
+    Ensemble.shared.role,
+    Presenter.shared.screens.length,
+  );
+
+  void _sendPage() {
     Ensemble.shared.publish((
       title: _score.title,
       scoreId: _score.id,

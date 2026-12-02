@@ -5,8 +5,9 @@ part of 'reader_screen.dart';
 /// buttons and their editor, half-page split lines, pasted music, the
 /// crop handles, and the annotation canvas while marking up.
 mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
-  late final ScoreMarks _marks = ScoreMarks.of(widget.score.id);
-  late final ScoreInk _ink = ScoreInk.of(widget.score.id);
+  /// The current piece's marks and ink (they change as a setlist moves on).
+  late ScoreMarks _marks = ScoreMarks.of(_current.id);
+  late ScoreInk _ink = ScoreInk.of(_current.id);
   late final _annotation = AnnotationSession()..ink = _ink;
 
   /// The on-page buttons editor is open; [_placing] waits for a tap.

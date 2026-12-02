@@ -89,6 +89,7 @@ part 'reader_marks.dart';
 part 'reader_page_turns.dart';
 part 'reader_reflow.dart';
 part 'reader_setlist.dart';
+part 'reader_switch.dart';
 part 'reader_system.dart';
 
 /// Full-screen score reader with auto-hiding controls.
@@ -140,8 +141,9 @@ class _ReaderScreenState extends State<ReaderScreen>
         _DisplayOptions,
         _Autoscroll,
         _PageMarks {
+  /// A new page view for each piece of a setlist ([_switchPiece]).
   @override
-  final _view = GlobalKey<ScoreViewState>();
+  var _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs.shared;
   late bool _controls =
@@ -152,9 +154,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Metronome, tuner, recorder, piano and linked track: kept here so they
   /// run on while the practice popover is closed.
   @override
-  late final _practice = PracticeTools(
-    scoreId: widget.score.id,
-    key: widget.score.keySignature,
+  late PracticeTools _practice = PracticeTools(
+    scoreId: _current.id,
+    key: _current.keySignature,
   );
   ReaderPop? _pop;
   Timer? _autoHide;
@@ -178,11 +180,13 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// The document whose reflow systems have been looked for.
   PdfDocument? _zonesFor;
 
+  /// What [_System._publishPage] last sent, and whether a send waits for
+  /// the end of the frame.
+  Object? _published;
+  bool _publishQueued = false;
+
   /// setState for the reader's part-file extensions.
   void _update(VoidCallback change) => setState(change);
-
-  @override
-  bool get _performing => _session.performing;
 
   @override
   void initState() {
@@ -191,11 +195,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     // Back where you left it, unless turning into it from a setlist.
     _page =
         widget.page ??
-        (widget.continuing ? 0 : ReaderMemory.lastPage[widget.score.id] ?? 0);
+        (widget.continuing ? 0 : ReaderMemory.lastPage[_current.id] ?? 0);
     _direction = widget.direction;
     // Following a session into this score: start where the leader is.
     final e = Ensemble.shared;
-    if (e.role == EnsembleRole.follow && e.state?.title == widget.score.title) {
+    if (e.role == EnsembleRole.follow && e.state?.title == _current.title) {
       _page = e.state!.page;
     }
     e.onLeaderMoved = _leaderMoved;
@@ -211,10 +215,10 @@ class _ReaderScreenState extends State<ReaderScreen>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Patch changes and the like, on every open (setlist moves too).
-      MidiHub.shared.scoreOpened(widget.score.id);
-      final library = Library.shared..opened(widget.score.id);
+      MidiHub.shared.scoreOpened(_current.id);
+      final library = Library.shared..opened(_current.id);
       if (widget.setlist case final l?) {
-        library.play(l.id, setlistIndex(l, widget.score) + 1);
+        library.play(l.id, setlistIndex(l, _current) + 1);
       }
       if (widget.continuing) _announceArrival();
       _logPractice(view: true);
@@ -228,7 +232,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void dispose() {
-    ReaderMemory.lastPage[widget.score.id] = _page;
+    ReaderMemory.lastPage[_current.id] = _page;
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     if (Ensemble.shared.onLeaderMoved == _leaderMoved) {
@@ -280,13 +284,51 @@ class _ReaderScreenState extends State<ReaderScreen>
   }
 
   @override
-  void _goTo(int page) => setState(() {
+  void _switchPiece(
+    int index, {
+    required int page,
+    required int direction,
+    required bool swiped,
+    required bool controls,
+  }) => _moveToPiece(
+    index,
+    page: page,
+    direction: direction,
+    swiped: swiped,
+    controls: controls,
+  );
+
+  @override
+  void _goTo(int page) {
+    final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
     _page = _twoUp ? page - page % 2 : page;
     _half = false;
     _pop = null;
+    _showTurn(full);
     _pageTurned();
-  });
+  }
+
+  @override
+  bool get _turnShowsElsewhere =>
+      _controls ||
+      _prefs.alwaysShowSeek ||
+      _pop != null ||
+      _annotating ||
+      _display ||
+      _cardOpen ||
+      _editButtons ||
+      _crop != null ||
+      _finding ||
+      _transport ||
+      _backTo != null;
+
+  @override
+  void _showTurn(bool full) {
+    if (full || _turnShowsElsewhere) return setState(() {});
+    _turnTick.value++;
+    _publishPage();
+  }
 
   void _togglePop(ReaderPop pop) =>
       setState(() => _pop = _pop == pop ? null : pop);
@@ -299,12 +341,16 @@ class _ReaderScreenState extends State<ReaderScreen>
       // that take typing (search) size themselves to what it leaves.
       resizeToAvoidBottomInset: false,
       body: ScoreDocumentBuilder(
-        score: widget.score,
-        builder: (context, document) => document == null
-            ? const Center(
+        score: _current,
+        // Moving on through a setlist, the piece is already open: no
+        // loading frame while its reference catches up.
+        builder: (context, opened) =>
+            switch (opened ?? _pieces?.documentAt(_pieceIndex)) {
+              final document? => _body(document),
+              null => const Center(
                 child: CircularProgressIndicator(color: EncoreColors.amber),
-              )
-            : _body(document),
+              ),
+            },
       ),
     );
   }

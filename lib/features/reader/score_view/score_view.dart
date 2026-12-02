@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/pdf/page_renders.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
@@ -20,6 +21,8 @@ import 'tap_burst.dart';
 import 'tap_zones.dart';
 import 'unlock_ring.dart';
 
+part 'score_view_ahead.dart';
+part 'score_view_drag.dart';
 part 'score_view_layouts.dart';
 part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
@@ -181,11 +184,30 @@ class ScoreViewState extends State<ScoreView>
 
   /// Paged swipe: how far the page is pulled sideways; [_settle] animates
   /// it on release. [_swipeAxis]: 0 undecided, 1 sideways, -1 up or down.
-  double _swipeDx = 0;
+  /// Only the sliding sheets listen to it ([_Swipe._swipeStrip]): moving
+  /// them never builds the pages again.
+  final _slide = ValueNotifier<double>(0);
+  double get _swipeDx => _slide.value;
+  set _swipeDx(double dx) => _slide.value = dx;
   late final AnimationController _settle = AnimationController.unbounded(
     vsync: this,
-  )..addListener(() => setState(() => _swipeDx = _settle.value));
+  )..addListener(() => _swipeDx = _settle.value);
   int _swipeAxis = 0;
+
+  /// The finger (or mouse button) a paged swipe follows ([_Drag]): where
+  /// it went down and last was, how fast it's going, and whether it has
+  /// moved far enough to be a swipe. [_pointerGesture]: the gesture came
+  /// from a pointer going down (not a trackpad's pan), so the zoom's
+  /// gesture callbacks leave the swipe alone.
+  int? _dragPointer;
+  Offset _dragFrom = Offset.zero;
+  Offset _dragLast = Offset.zero;
+  VelocityTracker? _dragVelocity;
+  bool _swipeEngaged = false;
+  bool _pointerGesture = false;
+
+  /// Whether the zoom was last built letting a page be panned.
+  bool _panShown = false;
 
   /// What follows the running settle, and whether it turns the page.
   VoidCallback? _afterSettle;
@@ -219,6 +241,7 @@ class ScoreViewState extends State<ScoreView>
     // Opened on a remembered page: start the scroll view there.
     _scrollPage = widget.page;
     if (widget.still) _dragTurnPage = widget.page;
+    _scheduleDrawAhead();
     if (widget.page > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.scrollMode && _scroll.hasClients) {
@@ -233,6 +256,7 @@ class ScoreViewState extends State<ScoreView>
   @override
   void didUpdateWidget(ScoreView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _scheduleDrawAhead();
     if (oldWidget.page != widget.page ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.fit != widget.layout.fit ||
@@ -263,6 +287,7 @@ class ScoreViewState extends State<ScoreView>
     _singleTap?.cancel();
     _zoom.dispose();
     _settle.dispose();
+    _slide.dispose();
     _scroll.dispose();
     _ring.dispose();
     _unlock.dispose();
