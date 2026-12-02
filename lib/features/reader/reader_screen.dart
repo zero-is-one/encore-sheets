@@ -295,13 +295,36 @@ class _ReaderScreenState extends State<ReaderScreen>
   );
 
   @override
-  void _goTo(int page) => setState(() {
+  void _goTo(int page) {
+    final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
     _page = _twoUp ? page - page % 2 : page;
     _half = false;
     _pop = null;
+    _showTurn(full);
     _pageTurned();
-  });
+  }
+
+  @override
+  bool get _turnShowsElsewhere =>
+      _controls ||
+      _prefs.alwaysShowSeek ||
+      _pop != null ||
+      _annotating ||
+      _display ||
+      _cardOpen ||
+      _editButtons ||
+      _crop != null ||
+      _finding ||
+      _transport ||
+      _backTo != null;
+
+  @override
+  void _showTurn(bool full) {
+    if (full || _turnShowsElsewhere) return setState(() {});
+    _turnTick.value++;
+    _publishPage();
+  }
 
   void _togglePop(ReaderPop pop) =>
       setState(() => _pop = _pop == pop ? null : pop);

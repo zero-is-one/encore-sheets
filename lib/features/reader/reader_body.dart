@@ -78,65 +78,74 @@ extension _Body on _ReaderScreenState {
     fit: StackFit.expand,
     children: [
       Positioned.fill(
-        child: ScoreView(
-          key: _view,
-          document: document,
-          page: _page,
-          direction: _direction,
-          twoUp: _twoUp,
-          scrollMode: _scrollMode,
-          layout: _layout(_marks),
-          pageZoom: (p) => _marks.zooms[p],
-          onZoomed: _pageZoomed,
-          paper: _opts.paper,
-          prefs: _prefs,
-          enabled: !_annotating && !_display && !_cardOpen && !editing,
-          performing: _session.performing,
-          controlsHidden: !_controls,
-          pageOverlay: (i) => _pageOverlay(i, document),
-          onTurn: (dir) => _turn(dir, count),
-          onPastEnd: _turnPastEnd,
-          previousPiece: _neighbour(-1),
-          nextPiece: _neighbour(1),
-          onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
-          still: _still,
-          onPageChanged: (p) => _update(() => _page = p),
-          onToggleControls: () => _update(() {
-            if (_pop != null) {
-              _pop = null;
-            } else if (_transport) {
-              _transport = false;
-            } else {
-              _controls = !_controls;
-            }
-          }),
-          onDisplayOptions: () => _update(() => _display = true),
-          onAnnotate: _startAnnotating,
-          onStylusMarkup: () => _byStylus = true,
-          // The page being cropped shows whole, under the handles.
-          pageCrop: (i) => _crop != null && i == _page
-              ? (rect: null, angle: _crop!.angle)
-              : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
-          onCorner: _onCorner,
-          reflow: _opts.reflow
-              ? [
-                  for (var p = 0; p < count; p++)
-                    for (final r in _marks.zonesOf(p)) (page: p, rect: r),
-                ]
-              : null,
-          reflowZoom: _opts.reflowZoom,
-          reflowScroll: _opts.reflowScroll,
-          onReflowZoom: _reflowZoomed,
-          onReflowSpeed: _reflowSpeed,
-          onReflowPlayPause: _reflowPlayPause,
-          onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
-          onUnlock: () {
-            _update(() {
-              _session.performing = false;
-              _controls = true;
-            });
-            _showToast(context.l10n.readerPerformanceOff);
-          },
+        // A turn with nothing else on screen showing the page rebuilds
+        // only this ([_showTurn]).
+        child: ListenableBuilder(
+          listenable: _turnTick,
+          builder: (context, _) => ScoreView(
+            key: _view,
+            document: document,
+            page: _page,
+            direction: _direction,
+            twoUp: _twoUp,
+            scrollMode: _scrollMode,
+            layout: _layout(_marks),
+            pageZoom: (p) => _marks.zooms[p],
+            onZoomed: _pageZoomed,
+            paper: _opts.paper,
+            prefs: _prefs,
+            enabled: !_annotating && !_display && !_cardOpen && !editing,
+            performing: _session.performing,
+            controlsHidden: !_controls,
+            pageOverlay: (i) => _pageOverlay(i, document),
+            onTurn: (dir) => _turn(dir, count),
+            onPastEnd: _turnPastEnd,
+            previousPiece: _neighbour(-1),
+            nextPiece: _neighbour(1),
+            onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
+            still: _still,
+            onPageChanged: (p) {
+              final full = _turnShowsElsewhere;
+              _page = p;
+              _showTurn(full);
+            },
+            onToggleControls: () => _update(() {
+              if (_pop != null) {
+                _pop = null;
+              } else if (_transport) {
+                _transport = false;
+              } else {
+                _controls = !_controls;
+              }
+            }),
+            onDisplayOptions: () => _update(() => _display = true),
+            onAnnotate: _startAnnotating,
+            onStylusMarkup: () => _byStylus = true,
+            // The page being cropped shows whole, under the handles.
+            pageCrop: (i) => _crop != null && i == _page
+                ? (rect: null, angle: _crop!.angle)
+                : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
+            onCorner: _onCorner,
+            reflow: _opts.reflow
+                ? [
+                    for (var p = 0; p < count; p++)
+                      for (final r in _marks.zonesOf(p)) (page: p, rect: r),
+                  ]
+                : null,
+            reflowZoom: _opts.reflowZoom,
+            reflowScroll: _opts.reflowScroll,
+            onReflowZoom: _reflowZoomed,
+            onReflowSpeed: _reflowSpeed,
+            onReflowPlayPause: _reflowPlayPause,
+            onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
+            onUnlock: () {
+              _update(() {
+                _session.performing = false;
+                _controls = true;
+              });
+              _showToast(context.l10n.readerPerformanceOff);
+            },
+          ),
         ),
       ),
       Positioned.fill(child: VisiblePulse(metronome: _practice.metronome)),

@@ -32,7 +32,21 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// After every page turn (records audio page cues).
   void _pageTurned();
 
+  /// Ticks when a turn changed the page and only the page view needs
+  /// building again ([_showTurn]).
+  final _turnTick = ValueNotifier<int>(0);
+
+  /// Something on screen besides the page view shows the page (the
+  /// controls, a popover or card, markup...): a turn rebuilds it all.
+  bool get _turnShowsElsewhere;
+
+  /// [_page] (and [_half], [_direction]) changed by a turn: rebuild the
+  /// whole reader when [full] (see [_turnShowsElsewhere], taken before
+  /// the change), else only the page view.
+  void _showTurn(bool full);
+
   void _disposeTurns() {
+    _turnTick.dispose();
     _toastTimer?.cancel();
     _pieceTimer?.cancel();
   }
@@ -71,11 +85,11 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     if (_halfView) {
       final t = halfTurn(_page, half: _half, dir: dir, count: count);
       if (t == null) return _turnPastEnd(dir);
-      setState(() {
-        _page = t.page;
-        _half = t.half;
-        _direction = dir;
-      });
+      final full = _turnShowsElsewhere;
+      _page = t.page;
+      _half = t.half;
+      _direction = dir;
+      _showTurn(full);
       return _pageTurned();
     }
     // Page advance: two-up turns a whole spread unless set to single pages
@@ -90,10 +104,10 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     final target = _page + dir * step;
     final last = _alternate ? _lastSpread(count) : count - 1;
     if (target < 0 || target > last) return _turnPastEnd(dir);
-    setState(() {
-      _page = target;
-      _direction = dir;
-    });
+    final full = _turnShowsElsewhere;
+    _page = target;
+    _direction = dir;
+    _showTurn(full);
     _pageTurned();
   }
 
