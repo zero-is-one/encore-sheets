@@ -60,6 +60,27 @@ void main() {
     expect(find.text('1.05×'), findsOneWidget);
   });
 
+  testWidgets('Tuner and Tone are separate tools', (tester) async {
+    final tools = await pump(tester);
+    await tester.tap(find.byIcon(TablerIcons.gauge));
+    await tester.pump();
+    expect(find.text('TUNER'), findsOneWidget);
+    expect(find.text('Play tone'), findsNothing);
+
+    await tester.tap(find.byIcon(TablerIcons.wave_sine));
+    await tester.pump();
+    expect(find.text('TONE'), findsOneWidget);
+    await tester.tap(find.text('Play tone'));
+    await tester.pump();
+    expect(tools.tonePlaying, isTrue);
+
+    // The tone keeps playing on another tool.
+    await tester.tap(find.byIcon(TablerIcons.metronome));
+    await tester.pump();
+    expect(tools.tonePlaying, isTrue);
+    tools.toggleTone();
+  });
+
   testWidgets('with no track it offers to link one', (tester) async {
     final tools = await pump(tester);
     tools.track.unlink();

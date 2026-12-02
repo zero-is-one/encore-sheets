@@ -25,11 +25,58 @@ void main() {
     expect(t.toneHz, closeTo(884, 0.01));
     t.setToneNote(0); // C5
     expect(t.toneHz, closeTo(525.6, 0.1));
-    t
-      ..setToneMode(true)
-      ..toggleTone()
-      ..setToneMode(false);
+    t.toggleTone();
+    expect(t.tonePlaying, isTrue);
+    t.toggleTone();
     expect(t.tonePlaying, isFalse);
+  });
+
+  test('the reference tone starts on the score key’s tonic', () {
+    expect(PracticeTools.tonicOf('B♭ major'), 10);
+    expect(PracticeTools.tonicOf('F# minor'), 6);
+    expect(PracticeTools.tonicOf('Eb'), 3);
+    expect(PracticeTools.tonicOf('C♭ major'), 11);
+    expect(PracticeTools.tonicOf(''), isNull);
+    expect(PracticeTools.tonicOf('Cm'), 0);
+    expect(PracticeTools.tonicOf('Dorian'), isNull);
+    final t = PracticeTools(key: 'D major');
+    addTearDown(t.dispose);
+    expect(t.toneName, 'D4');
+  });
+
+  test('metronome and tuner settings round-trip through JSON', () {
+    final a = PracticeTools();
+    addTearDown(a.dispose);
+    a.metronome
+      ..setBpm(72)
+      ..setBeatsPerBar(6)
+      ..setFlash(true)
+      ..setCountIn(on: true, bars: 4)
+      ..setAutoturn(on: true, beats: 32);
+    a
+      ..setReferencePitch(442)
+      ..setToneNote(2)
+      ..setToneOctave(3);
+    final b = PracticeTools();
+    addTearDown(b.dispose);
+    b.metronome.restore(a.metronome.toJson());
+    b.restoreTuner(a.tunerJson());
+    expect(b.metronome.toJson(), a.metronome.toJson());
+    expect(b.tunerJson(), a.tunerJson());
+    expect(b.toneName, 'D3');
+  });
+
+  test('metronome reports setting changes, not beats', () {
+    final m = Metronome();
+    addTearDown(m.dispose);
+    var changes = 0;
+    m.onSettingsChanged = () => changes++;
+    m
+      ..setBpm(90)
+      ..setSound(false)
+      ..toggle()
+      ..toggle();
+    expect(changes, 2);
   });
 
   test('durations read as m:ss', () {

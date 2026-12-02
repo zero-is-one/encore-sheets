@@ -32,10 +32,10 @@ void main() {
   });
 
   test('generated sounds are valid WAV files of the right length', () {
-    final bar = metronomeBar(120, 4);
-    expect(String.fromCharCodes(bar.sublist(0, 4)), 'RIFF');
-    // Four half-second beats of 16-bit samples, plus the header.
-    expect(bar.length, 44 + 4 * 22050 * 2);
+    final click = metronomeClick(accent: true);
+    expect(String.fromCharCodes(click.sublist(0, 4)), 'RIFF');
+    // 30 ms of 16-bit samples, plus the header.
+    expect(click.length, 44 + 1323 * 2);
     expect(midiHz(69), 440);
     expect(midiHz(81), closeTo(880, 0.01));
   });

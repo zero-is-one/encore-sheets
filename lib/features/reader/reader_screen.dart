@@ -152,7 +152,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// Metronome, tuner, recorder, piano and linked track: kept here so they
   /// run on while the practice popover is closed.
   @override
-  late final _practice = PracticeTools(scoreId: widget.score.id);
+  late final _practice = PracticeTools(
+    scoreId: widget.score.id,
+    key: widget.score.keySignature,
+  );
   ReaderPop? _pop;
   Timer? _autoHide;
 
