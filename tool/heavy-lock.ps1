@@ -1,5 +1,5 @@
 # The machine-wide lock for heavy jobs (full test suites, full analyze, builds).
-# Dot-sourced by tool/heavy.ps1, tool/close-branch.ps1 and the tablet watcher.
+# Dot-sourced by tool/heavy.ps1 and tool/close-branch.ps1.
 
 $script:HeavyMutexName = 'Local\EncoreSheetsHeavyJob'
 

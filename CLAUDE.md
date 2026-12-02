@@ -33,7 +33,8 @@ suite before its commit instead.
 that takes minutes through `.\tool\heavy.ps1`, for example
 `.\tool\heavy.ps1 fvm flutter test --no-pub --reporter compact`. It waits for
 a machine-wide lock, so two sessions never run one at the same time (the
-machine has 8 GB of RAM). Merges and tablet builds take the same lock.
+machine has 8 GB of RAM). Merges take the same lock. A tablet build doesn't
+take it by itself, so start one as `.\tool\heavy.ps1 .\tool\tablet.ps1`.
 
 ## Feature checklist
 
