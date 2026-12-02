@@ -3,6 +3,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/pdf/cached_page_view.dart';
 import '../reader_models.dart';
+import 'page_shadow.dart';
 
 /// One rendered PDF page on its paper, with [overlay] (ink and marks) over
 /// it. The drawing comes from [CachedPageView], painted in the paper's tone.
@@ -49,28 +50,20 @@ class ScorePage extends StatelessWidget {
       blank: paper.blank,
       reader: reader,
     );
-    return AspectRatio(
-      aspectRatio: aspectRatio,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: paper.color,
-          borderRadius: shadow ? BorderRadius.circular(3) : null,
-          boxShadow: shadow
-              ? const [
-                  BoxShadow(
-                    color: Color(0x73000000),
-                    blurRadius: 40,
-                    offset: Offset(0, 14),
-                  ),
-                ]
-              : null,
-        ),
-        child: ClipRect(
-          child: _cropped(
-            Stack(fit: StackFit.expand, children: [page, ?overlay]),
-          ),
+    final sheet = DecoratedBox(
+      decoration: BoxDecoration(
+        color: paper.color,
+        borderRadius: shadow ? BorderRadius.circular(3) : null,
+      ),
+      child: ClipRect(
+        child: _cropped(
+          Stack(fit: StackFit.expand, children: [page, ?overlay]),
         ),
       ),
+    );
+    return AspectRatio(
+      aspectRatio: aspectRatio,
+      child: shadow ? PageShadow(child: sheet) : sheet,
     );
   }
 }
