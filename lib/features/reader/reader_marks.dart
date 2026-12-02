@@ -33,13 +33,21 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   bool get _annotating;
   PracticeTools get _practice;
 
+  /// The page zooms for how the reader is held now (the window's shape on
+  /// a desktop).
+  Map<int, PageZoom> get _zoomsHere {
+    final size = MediaQuery.sizeOf(context);
+    return _marks.zoomsFor(landscape: size.width > size.height);
+  }
+
   /// A page was zoomed (or back at the fit: [zoom] null): it shows that
   /// way each time it comes round.
   void _pageZoomed(int page, PageZoom? zoom) {
+    final zooms = _zoomsHere;
     if (zoom == null) {
-      if (_marks.zooms.remove(page) == null) return;
+      if (zooms.remove(page) == null) return;
     } else {
-      _marks.zooms[page] = zoom;
+      zooms[page] = zoom;
     }
     _marks.changed();
   }

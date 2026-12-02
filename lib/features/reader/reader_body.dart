@@ -90,7 +90,7 @@ extension _Body on _ReaderScreenState {
             twoUp: _twoUp,
             scrollMode: _scrollMode,
             layout: _layout(_marks),
-            pageZoom: (p) => _marks.zooms[p],
+            pageZoom: (p) => _zoomsHere[p],
             onZoomed: _pageZoomed,
             paper: _opts.paper,
             prefs: _prefs,

@@ -199,8 +199,16 @@ class ScoreMarks extends ChangeNotifier {
   /// Half-page split of each page, as a fraction of its height.
   final Map<int, double> splits = {};
 
-  /// Each page's zoom, where it was zoomed (single pages turned whole).
+  /// Each page's zoom, where it was zoomed (single pages turned whole),
+  /// kept apart for each orientation: a page zoomed upright isn't at that
+  /// zoom sideways. [zooms] is upright (and zooms saved before there were
+  /// two), [landscapeZooms] sideways.
   final Map<int, PageZoom> zooms = {};
+  final Map<int, PageZoom> landscapeZooms = {};
+
+  /// The zooms for the view's orientation.
+  Map<int, PageZoom> zoomsFor({required bool landscape}) =>
+      landscape ? landscapeZooms : zooms;
 
   static const defaultSplit = 0.5;
   double splitOf(int page) => splits[page] ?? defaultSplit;
@@ -263,6 +271,10 @@ class ScoreMarks extends ChangeNotifier {
     zooms
       ..clear()
       ..addAll(zm);
+    final lz = move(landscapeZooms);
+    landscapeZooms
+      ..clear()
+      ..addAll(lz);
     zones
       ..clear()
       ..addAll(z);
