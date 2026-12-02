@@ -12,9 +12,11 @@ import 'audio/wav.dart';
 import 'audio_track.dart';
 import 'metronome.dart';
 import 'practice_store.dart';
+import 'practice_tool.dart';
 
 export 'audio_track.dart';
 export 'metronome.dart';
+export 'practice_tool.dart';
 
 /// A finished recording, and its file (none for the sample takes).
 typedef Take = ({String name, Duration length, String? path});
@@ -48,6 +50,42 @@ class PracticeTools extends ChangeNotifier {
 
   final int? scoreId;
   final metronome = Metronome();
+
+  /// The tool picked in the popover's rail.
+  PracticeTool selected = PracticeTool.metronome;
+
+  void select(PracticeTool tool) {
+    if (tool == selected) return;
+    selected = tool;
+    notifyListeners();
+  }
+
+  /// [tool] is running: the metronome or the track playing, the tuner
+  /// listening, the tone sounding, or a take recording or playing.
+  bool isRunning(PracticeTool tool) => switch (tool) {
+    PracticeTool.metronome => metronome.running,
+    PracticeTool.tuner => listening,
+    PracticeTool.tone => tonePlaying,
+    PracticeTool.record => recording != null || playingTake != null,
+    PracticeTool.track => track.playing,
+  };
+
+  /// Running tools, in the order they started.
+  final _running = <PracticeTool>[];
+
+  /// The tool the top bar shows and the popover opens on: the selected one
+  /// if it's running, else the last one started, else the selected one.
+  PracticeTool get shown =>
+      isRunning(selected) ? selected : (_running.lastOrNull ?? selected);
+
+  @override
+  void notifyListeners() {
+    _running.removeWhere((t) => !isRunning(t));
+    for (final t in PracticeTool.values) {
+      if (isRunning(t) && !_running.contains(t)) _running.add(t);
+    }
+    super.notifyListeners();
+  }
 
   /// The score's linked recording.
   final AudioTrack track;
@@ -177,7 +215,11 @@ class PracticeTools extends ChangeNotifier {
   /// Opens the output and makes the tone, so Play tone sounds at once.
   Future<void> prepareTone() => _tone.prepare();
 
-  /// Turns the tuner's microphone on or off.
+  /// Start tuner / Stop tuner: the microphone stays on, with the popover
+  /// closed too, until stopped.
+  void toggleTuner() => unawaited(listen(!listening));
+
+  /// Turns the tuner's microphone on (starting from no note heard) or off.
   Future<void> listen(bool on) async {
     if (on == listening) return;
     if (!on) {
@@ -186,6 +228,9 @@ class PracticeTools extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    heardNote = '–';
+    heardCents = 0;
+    heardHz = null;
     final ok = await _ear.start(_heard);
     listening = ok;
     micDenied = !ok && Sound.available;

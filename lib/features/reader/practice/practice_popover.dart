@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -14,30 +13,10 @@ import 'tone_panel.dart';
 import 'track_panel.dart';
 import 'tuner_panel.dart';
 
-/// The practice tools, in rail order.
-enum PracticeTool {
-  metronome(TablerIcons.metronome),
-  tuner(TablerIcons.gauge),
-  tone(TablerIcons.wave_sine),
-  record(TablerIcons.microphone),
-  track(TablerIcons.headphones);
-
-  const PracticeTool(this.icon);
-  final IconData icon;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    metronome => l10n.practiceToolMetronome,
-    tuner => l10n.practiceToolTuner,
-    tone => l10n.practiceToolTone,
-    record => l10n.practiceToolRecord,
-    track => l10n.practiceToolTrack,
-  };
-}
-
-/// Popover from the toolbar's metronome button. It opens on the metronome;
-/// an icon rail on the left switches tools, with an amber dot on any other
-/// tool that's running (the metronome, a reference tone, a recording, or
-/// the linked track).
+/// Popover from the toolbar's Practice button. It opens on the tool the
+/// button shows ([PracticeTools.selected]); an icon rail on the left
+/// switches tools (and the button with them), with an amber dot on any
+/// other tool that's running.
 class PracticePopover extends StatefulWidget {
   const PracticePopover({required this.tools, super.key});
 
@@ -48,26 +27,12 @@ class PracticePopover extends StatefulWidget {
 }
 
 class _PracticePopoverState extends State<PracticePopover> {
-  PracticeTool _tool = PracticeTool.metronome;
-
   @override
   void initState() {
     super.initState();
     // Get the click ready while you set the tempo, so Start sounds at once.
     unawaited(widget.tools.metronome.prepare());
     unawaited(widget.tools.prepareTone());
-  }
-
-  bool _running(PracticeTool tool) {
-    final t = widget.tools;
-    return switch (tool) {
-      PracticeTool.metronome => t.metronome.running,
-      // Listens only while shown.
-      PracticeTool.tuner => false,
-      PracticeTool.tone => t.tonePlaying,
-      PracticeTool.record => t.recording != null,
-      PracticeTool.track => t.track.playing,
-    };
   }
 
   @override
@@ -105,15 +70,16 @@ class _PracticePopoverState extends State<PracticePopover> {
       for (final tool in PracticeTool.values)
         _RailButton(
           tool: tool,
-          selected: tool == _tool,
-          running: _running(tool),
-          onTap: () => setState(() => _tool = tool),
+          selected: tool == widget.tools.selected,
+          running: widget.tools.isRunning(tool),
+          onTap: () => widget.tools.select(tool),
         ),
     ],
   );
 
   Widget _panel() {
     final t = widget.tools;
+    final tool = t.selected;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,11 +87,11 @@ class _PracticePopoverState extends State<PracticePopover> {
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
-            _tool.label(context.l10n).toUpperCase(),
+            tool.label(context.l10n).toUpperCase(),
             style: EncoreText.label(color: EncoreColors.white(0.45)),
           ),
         ),
-        switch (_tool) {
+        switch (tool) {
           PracticeTool.metronome => MetronomePanel(metronome: t.metronome),
           PracticeTool.tuner => TunerPanel(tools: t),
           PracticeTool.tone => TonePanel(tools: t),

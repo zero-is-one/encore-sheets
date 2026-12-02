@@ -1,17 +1,18 @@
-import 'dart:async';
-
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
 import 'practice_tools.dart';
 import 'tone_panel.dart';
 
-/// Tuner: listens through the microphone while shown, and shows the heard
-/// note and how many cents sharp or flat on a −50…+50 scale, against the
-/// reference pitch (A = 440 Hz by default) shared with [TonePanel].
+/// Tuner: Start tuner turns the microphone on, and it stays on with the
+/// popover closed (the top bar showing the note) until Stop tuner. Shows
+/// the heard note and how many cents sharp or flat on a −50…+50 scale,
+/// against the reference pitch (A = 440 Hz) shared with [TonePanel].
 class TunerPanel extends StatelessWidget {
   const TunerPanel({required this.tools, super.key});
 
@@ -19,11 +20,24 @@ class TunerPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final t = tools;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _Microphone(tools: t, child: _listen(context.l10n)),
+        _listen(l10n),
+        const SizedBox(height: 8),
+        _Status(tools: t),
+        const SizedBox(height: 12),
+        AmberButton(
+          icon: t.listening ? TablerIcons.player_stop : TablerIcons.microphone,
+          label: t.listening ? l10n.tunerStop : l10n.tunerStart,
+          height: 44,
+          radius: 12,
+          fontSize: 13.5,
+          expand: true,
+          onTap: t.toggleTuner,
+        ),
         const SizedBox(height: 16),
         ReferencePitchRow(tools: t),
       ],
@@ -116,53 +130,29 @@ class _Scale extends StatelessWidget {
   }
 }
 
-/// Keeps the tuner's microphone on while it's shown, and says when it
-/// can't be used.
-class _Microphone extends StatefulWidget {
-  const _Microphone({required this.tools, required this.child});
+/// What the microphone is doing: off, listening, the heard pitch in Hz, or
+/// that it can't be used.
+class _Status extends StatelessWidget {
+  const _Status({required this.tools});
 
   final PracticeTools tools;
-  final Widget child;
-
-  @override
-  State<_Microphone> createState() => _MicrophoneState();
-}
-
-class _MicrophoneState extends State<_Microphone> {
-  @override
-  void initState() {
-    super.initState();
-    unawaited(widget.tools.listen(true));
-  }
-
-  @override
-  void dispose() {
-    unawaited(widget.tools.listen(false));
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final t = widget.tools;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        widget.child,
-        const SizedBox(height: 8),
-        Text(
-          t.micDenied
-              ? l10n.tunerMicDenied
-              : t.listening
-              ? t.heardHz == null
-                    ? l10n.tunerListening
-                    : l10n.tunerHz(
-                        NumberFormat('0.0', l10n.localeName).format(t.heardHz!),
-                      )
-              : l10n.tunerMicOff,
-          style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
-        ),
-      ],
+    final t = tools;
+    return Text(
+      t.micDenied
+          ? l10n.tunerMicDenied
+          : t.listening
+          ? t.heardHz == null
+                ? l10n.tunerListening
+                : l10n.tunerHz(
+                    NumberFormat('0.0', l10n.localeName).format(t.heardHz!),
+                  )
+          : l10n.tunerMicOff,
+      textAlign: TextAlign.center,
+      style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
     );
   }
 }
