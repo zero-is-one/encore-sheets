@@ -255,7 +255,7 @@ inside the page, and give them a minimum size (for example 2% of the page).
 
 ## Project rules that apply
 
-These are from `CLAUDE.md`; read it first.
+These are from `AGENTS.md`; read it first.
 
 - Run Flutter through FVM: `fvm flutter ...`.
 - Keep files under about 300 lines.

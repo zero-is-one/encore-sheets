@@ -121,7 +121,7 @@ function Save-Leftovers([string]$Dir, [string]$Message) {
 }
 
 function Invoke-Checks([string]$Dir) {
-  # The one full test run per feature (see CLAUDE.md), behind the machine-wide
+  # The one full test run per feature (see AGENTS.md), behind the machine-wide
   # heavy-job lock so two merges never run test suites side by side.
   $lock = Enter-HeavyLock "checks for $Branch"
   Step 'Running fvm flutter analyze...'
