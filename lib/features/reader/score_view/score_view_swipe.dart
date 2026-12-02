@@ -132,13 +132,26 @@ extension _Swipe on ScoreViewState {
   Widget _swipeStrip(Widget current, Widget Function(int first) spread) {
     final step = _swipeStep;
     final peek = !_quickSwipe && (_canSwipe || _swipeDx != 0);
-    Widget at(int first, double offset, Widget child) => Positioned.fill(
-      key: ValueKey(first),
-      child: Transform.translate(
-        offset: Offset(offset, 0),
-        child: IgnorePointer(ignoring: first != widget.page, child: child),
-      ),
-    );
+    // The strip sits inside the zoom, but each spread shows at its own
+    // zoom ([_zoomFor]; a neighbouring piece at the fit's), offset on the
+    // screen: undo the current zoom, move, then apply the spread's own.
+    Widget at(int first, double offset, Widget child) {
+      final own = first == widget.page
+          ? _zoom.value
+          : _hasSpread(first)
+          ? _zoomFor(first)
+          : _baseZoom();
+      return Positioned.fill(
+        key: ValueKey(first),
+        child: Transform(
+          transform: Matrix4.inverted(_zoom.value)
+              .multiplied(Matrix4.translationValues(offset, 0, 0))
+              .multiplied(own),
+          child: IgnorePointer(ignoring: first != widget.page, child: child),
+        ),
+      );
+    }
+
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth;
@@ -146,17 +159,30 @@ extension _Swipe on ScoreViewState {
         final next = widget.page + step;
         final before = _piece(-1);
         final after = _piece(1);
-        return ClipRect(
-          child: Stack(
+        final previous = peek && _hasSpread(prev)
+            ? spread(prev)
+            : peek && before != null
+            ? _pieceSpread(before, -1)
+            : null;
+        final following = peek && _hasSpread(next)
+            ? spread(next)
+            : peek && after != null
+            ? _pieceSpread(after, 1)
+            : null;
+        // No clip here: zoomed out, it would cut the neighbours to the
+        // shrunken page. The zoom's own viewer clips to the screen.
+        return ListenableBuilder(
+          listenable: _zoom,
+          builder: (context, _) => Stack(
             children: [
-              if (peek && _hasSpread(prev))
-                at(prev, _swipeDx - w, spread(prev))
-              else if (peek && before != null)
-                at(-1, _swipeDx - w, _pieceSpread(before, -1)),
-              if (peek && _hasSpread(next))
-                at(next, _swipeDx + w, spread(next))
-              else if (peek && after != null)
-                at(_pageCount, _swipeDx + w, _pieceSpread(after, 1)),
+              if (previous != null)
+                at(_hasSpread(prev) ? prev : -1, _swipeDx - w, previous),
+              if (following != null)
+                at(
+                  _hasSpread(next) ? next : _pageCount,
+                  _swipeDx + w,
+                  following,
+                ),
               at(widget.page, _swipeDx, current),
             ],
           ),
