@@ -182,7 +182,7 @@ extension _Transitions on ScoreViewState {
     if (kind == PageTransition.off || widget.layout.alternate) return content;
     final dir = widget.direction;
     return TweenAnimationBuilder<double>(
-      key: ValueKey('${widget.page}-${widget.twoUp}'),
+      key: ValueKey((widget.document, widget.page, widget.twoUp)),
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: kind == PageTransition.curl ? 380 : 240),
       curve: const Cubic(0.2, 0.8, 0.2, 1),

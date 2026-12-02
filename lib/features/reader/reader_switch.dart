@@ -5,9 +5,10 @@ part of 'reader_screen.dart';
 /// left as closing the reader leaves it (its page remembered, its reading
 /// time logged, its practice tools closed); the next piece's marks, ink
 /// and practice tools take over, and it's announced as an opened score
-/// is. The session (Perform, auto-advance) and the controls carry on, and
-/// the page view is a new one that starts still when a swipe has already
-/// brought the page in.
+/// is. The session (Perform, auto-advance), the controls and the page view
+/// carry on: the page view takes the next piece's document as one more
+/// stretch of the same strip, still when a swipe has already brought its
+/// page in, so a swipe can run on from one piece into the next.
 extension _PieceSwitch on _ReaderScreenState {
   void _moveToPiece(
     int index, {
@@ -35,9 +36,6 @@ extension _PieceSwitch on _ReaderScreenState {
       _ink = ScoreInk.of(next.id);
       _annotation.ink = _ink;
       _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
-      // A new page view: the last one's zoom, swipe and reflow belong to
-      // the last piece's pages.
-      _view = GlobalKey<ScoreViewState>();
       _still = swiped;
       _page = page;
       _half = false;
@@ -63,6 +61,8 @@ extension _PieceSwitch on _ReaderScreenState {
     _marks.addListener(_libraryChanged);
     _wirePractice();
     if (_session.scrolling) _restartPageTimer();
+    // Named at once, so quick swipes through pieces show each in turn.
+    _announceArrival();
 
     // Arrive, as opening it would.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -72,7 +72,6 @@ extension _PieceSwitch on _ReaderScreenState {
       if (widget.setlist case final l?) {
         library.play(l.id, setlistIndex(l, next) + 1);
       }
-      _announceArrival();
       _logPractice(view: true);
     });
   }

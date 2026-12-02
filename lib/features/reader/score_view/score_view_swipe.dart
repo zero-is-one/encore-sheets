@@ -55,11 +55,14 @@ extension _Swipe on ScoreViewState {
   void _swipeStart() {
     if (_landing != null) {
       _landNow();
+    } else if (_arriving != 0) {
+      _landArrival();
     } else {
       _settle.stop();
       _afterSettle = null;
     }
     _drag = Offset(_swipeDx, 0);
+    _swipeFromDx = _swipeDx;
     _swipeAxis = _swipeDx == 0 ? 0 : 1;
   }
 
@@ -88,19 +91,29 @@ extension _Swipe on ScoreViewState {
     _drag = Offset.zero;
     if (dx == 0) return;
     if (cancelled) return _settleTo(0);
-    final dir = dx < 0 ? 1 : -1;
-    final flung = velocity.abs() > 300 && (velocity < 0) == (dx < 0);
-    if (dx.abs() < _swipeWidth * 0.25 && !(flung && dx.abs() > 20)) {
+    // The way this swipe went, not where the sheets ended up: a swipe that
+    // began on a page still sliding in ([_landNow], [_landArrival]) starts
+    // off-centre, and one flick is one page on from that page.
+    final moved = dx - _swipeFromDx;
+    final flungDir = velocity.abs() > 300 ? (velocity < 0 ? 1 : -1) : 0;
+    final int dir;
+    if (flungDir != 0 && moved.abs() > 20 && (moved < 0) == (flungDir > 0)) {
+      dir = flungDir;
+    } else if (moved.abs() >= _swipeWidth * 0.25) {
+      dir = moved < 0 ? 1 : -1;
+    } else if (dx.abs() > _swipeSpan / 2) {
+      // Let go part-way: whichever sheet shows most.
+      dir = dx < 0 ? 1 : -1;
+    } else {
       return _settleTo(0);
     }
-    final w = _swipeSpan;
     final target = _turnFrom + dir * _swipeStep;
     if (!_hasSpread(target)) {
       final onPast = widget.onSwipedPast;
       if (_piece(dir) != null && onPast != null) {
         // The neighbouring piece stays where the swipe left it until the
         // reader for it takes over.
-        return _settleTo(-dir * w, then: () => onPast(dir));
+        return _arrive(dir, onPast);
       }
       _settleTo(0);
       return widget.onTurn(dir);
@@ -125,15 +138,22 @@ extension _Swipe on ScoreViewState {
     if (_settle.isAnimating) {
       if (_landing != null) {
         _landNow();
+      } else if (_arriving != 0) {
+        // A piece on its way in lands at once, as a page does: a turn the
+        // same way carries on into it, the other way sends it back.
+        if (dir != _arriving) {
+          _settleTo(0);
+          return true;
+        }
+        _landArrival(more: 1);
+        return true;
       } else if (_afterSettle != null) {
-        // A piece on its way in: let it come.
         return true;
       } else {
         _settle.stop(); // a swipe springing back
       }
     }
     final target = _turnFrom + dir * _swipeStep;
-    final w = _swipeSpan;
     if (!_hasSpread(target)) {
       final onPast = widget.onSwipedPast;
       if (_piece(dir) == null || onPast == null) {
@@ -142,7 +162,7 @@ extension _Swipe on ScoreViewState {
         if (_swipeDx != 0) _settleTo(0);
         return false;
       }
-      _settleTo(-dir * w, then: () => onPast(dir));
+      _arrive(dir, onPast);
       return true;
     }
     if (g.transition != PageTransition.slide) {
@@ -151,6 +171,28 @@ extension _Swipe on ScoreViewState {
     }
     _slideTo(target, dir);
     return true;
+  }
+
+  /// Slides the neighbouring piece [dir] in; once it's in place the reader
+  /// moves on to it.
+  void _arrive(int dir, void Function(int dir, int more) onPast) {
+    // Its own way, not [_arriving]: a settle clears that as it ends.
+    _settleTo(-dir * _swipeSpan, then: () => _landArrival(way: dir));
+    _arriving = dir;
+  }
+
+  /// The piece sliding in lands now, wherever it is: the reader moves on
+  /// to it, its page becomes the current one (a whole span over, so
+  /// nothing moves on screen), and a swipe under the finger goes on from
+  /// there. [more] turns follow it, asked for while it slid in.
+  void _landArrival({int? way, int more = 0}) {
+    final dir = way ?? _arriving;
+    if (dir == 0) return;
+    _arriving = 0;
+    _settle.stop();
+    _afterSettle = null;
+    _swipeDx += dir * _swipeSpan;
+    widget.onSwipedPast?.call(dir, more);
   }
 
   /// Slides the spread at [target] in, from wherever the sheets are.
@@ -194,6 +236,7 @@ extension _Swipe on ScoreViewState {
     // dropped, or replaced by the next one's.
     _afterSettle = then;
     _landing = null;
+    _arriving = 0;
     _settle
         .animateTo(
           target,
@@ -205,6 +248,7 @@ extension _Swipe on ScoreViewState {
         .then((_) {
           if (_afterSettle != then) return;
           _afterSettle = null;
+          _arriving = 0;
           then?.call();
         });
   }

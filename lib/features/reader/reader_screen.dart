@@ -141,9 +141,8 @@ class _ReaderScreenState extends State<ReaderScreen>
         _DisplayOptions,
         _Autoscroll,
         _PageMarks {
-  /// A new page view for each piece of a setlist ([_switchPiece]).
   @override
-  var _view = GlobalKey<ScoreViewState>();
+  final _view = GlobalKey<ScoreViewState>();
   @override
   final _prefs = ReaderPrefs.shared;
   late bool _controls =

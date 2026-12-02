@@ -86,10 +86,12 @@ class ScoreView extends StatefulWidget {
 
   /// The setlist pieces before and after this score. Swiping past the
   /// first or last page pulls them in beside it, as more pages of the same
-  /// score, and letting go there calls [onSwipedPast] with the direction.
+  /// score, and letting go there calls [onSwipedPast] with the direction,
+  /// and how many more turns that way were asked for while it slid in
+  /// (to carry on with in that piece).
   final ScoreNeighbour? previousPiece;
   final ScoreNeighbour? nextPiece;
-  final ValueChanged<int>? onSwipedPast;
+  final void Function(int dir, int more)? onSwipedPast;
 
   /// Arrived by a swipe from the neighbouring piece: the page is already in
   /// place, so it shows without a turn animation.
@@ -169,7 +171,7 @@ class ScoreViewState extends State<ScoreView>
     with SingleTickerProviderStateMixin {
   final _zoom = TransformationController();
   final _scroll = ScrollController();
-  final _strip = GlobalKey<ReflowStripState>();
+  var _strip = GlobalKey<ReflowStripState>();
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
   final _burst = TapBurst();
@@ -187,6 +189,9 @@ class ScoreViewState extends State<ScoreView>
   /// Only the sliding sheets listen to it ([_Swipe._swipeStrip]): moving
   /// them never builds the pages again.
   final _slide = ValueNotifier<double>(0);
+  /// Where the sheets were when this swipe began.
+  double _swipeFromDx = 0;
+
   double get _swipeDx => _slide.value;
   set _swipeDx(double dx) => _slide.value = dx;
   late final AnimationController _settle = AnimationController.unbounded(
@@ -208,6 +213,9 @@ class ScoreViewState extends State<ScoreView>
 
   /// Whether the zoom was last built letting a page be panned.
   bool _panShown = false;
+
+  /// The way a neighbouring piece is sliding in (0: none is).
+  int _arriving = 0;
 
   /// What follows the running settle.
   VoidCallback? _afterSettle;
@@ -257,6 +265,9 @@ class ScoreViewState extends State<ScoreView>
   void didUpdateWidget(ScoreView oldWidget) {
     super.didUpdateWidget(oldWidget);
     _scheduleDrawAhead();
+    if (!identical(oldWidget.document, widget.document)) {
+      return _documentChanged();
+    }
     if (oldWidget.page != widget.page ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.fit != widget.layout.fit ||
@@ -269,6 +280,7 @@ class ScoreViewState extends State<ScoreView>
       _settle.stop();
       _afterSettle = null;
       _landing = null;
+      _arriving = 0;
       _swipeDx = 0;
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
@@ -279,6 +291,34 @@ class ScoreViewState extends State<ScoreView>
         curve: Curves.easeOutCubic,
       );
     }
+  }
+
+  /// The reader moved on to another setlist piece: its pages carry on the
+  /// strip. Arrived by a swipe ([ScoreView.still]), the page is already
+  /// where the swipe left it, and a swipe still under the finger goes on;
+  /// otherwise the page turns in. Its zoom, reflow and scroll position are
+  /// its own.
+  void _documentChanged() {
+    _strip = GlobalKey<ReflowStripState>();
+    _scrollPage = widget.page;
+    if (widget.still) {
+      _dragTurnPage = widget.page;
+    } else {
+      _dragTurnPage = null;
+      _settle.stop();
+      _afterSettle = null;
+      _landing = null;
+      _arriving = 0;
+      _swipeDx = 0;
+    }
+    _applyZoom();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && widget.scrollMode && _scroll.hasClients) {
+        _scroll.jumpTo(
+          _pageTop(widget.page).clamp(0, _scroll.position.maxScrollExtent),
+        );
+      }
+    });
   }
 
   @override

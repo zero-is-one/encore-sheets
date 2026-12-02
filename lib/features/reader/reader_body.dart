@@ -102,7 +102,16 @@ extension _Body on _ReaderScreenState {
             onPastEnd: _turnPastEnd,
             previousPiece: _neighbour(-1),
             nextPiece: _neighbour(1),
-            onSwipedPast: (dir) => _turnPastEnd(dir, swiped: true),
+            onSwipedPast: (dir, more) {
+              _turnPastEnd(dir, swiped: true);
+              if (more == 0) return;
+              // Turns asked for while it slid in: on into the new piece.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                for (var i = 0; i < more; i++) {
+                  _view.currentState?.step(dir);
+                }
+              });
+            },
             still: _still,
             onPageChanged: (p) {
               final full = _turnShowsElsewhere;
