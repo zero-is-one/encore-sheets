@@ -4,7 +4,7 @@ function Initialize-Tooling {
   # Make machine-level installs visible even in shells started before they existed.
   $sdk = $env:ANDROID_HOME
   if (-not $sdk) { $sdk = [Environment]::GetEnvironmentVariable('ANDROID_HOME', 'User') }
-  if (-not $sdk) { throw 'ANDROID_HOME is not set. See CLAUDE.md > Machine setup.' }
+  if (-not $sdk) { throw 'ANDROID_HOME is not set. See docs/setup.md.' }
   $env:ANDROID_HOME = $sdk
   $jdk = $env:JAVA_HOME
   if (-not $jdk) { $jdk = [Environment]::GetEnvironmentVariable('JAVA_HOME', 'User') }
@@ -12,7 +12,7 @@ function Initialize-Tooling {
   $env:Path = "$sdk\platform-tools;$env:LOCALAPPDATA\Programs\fvm;$env:Path"
   foreach ($cmd in 'adb', 'fvm') {
     if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) {
-      throw "$cmd not found. See CLAUDE.md > Machine setup."
+      throw "$cmd not found. See docs/setup.md."
     }
   }
 }
