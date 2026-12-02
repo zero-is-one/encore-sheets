@@ -14,11 +14,10 @@ import '../../practice/audio/sound.dart';
 import '../../widgets/support_card.dart';
 import '../../widgets/support_pages.dart';
 import '../settings_rows.dart';
-import 'build_info_group.dart';
 
 /// Settings › More › Advanced options: AI connections, the cache of
 /// generated sounds and page images (and Clear), sharing the device
-/// details for support, and which build this is.
+/// details for support.
 class AdvancedPage extends StatefulWidget {
   const AdvancedPage({required this.onAiConnections, super.key});
 
@@ -120,7 +119,6 @@ class _AdvancedPageState extends State<AdvancedPage> {
               ),
             ],
           ),
-          const BuildInfoGroup(),
         ],
       ),
     );

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import 'app.dart';
-import 'core/build_info/build_info.dart';
 import 'core/library/library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/storage/backup.dart';
@@ -21,8 +20,6 @@ import 'features/sync/sync_settings.dart';
 export 'features/present/present_main.dart' show presentMain;
 
 Future<void> main() async {
-  // First, so tool/tablet.ps1 can update the build badge soon after a restart.
-  registerBuildInfoExtension();
   WidgetsFlutterBinding.ensureInitialized();
   await pdfrxFlutterInitialize();
   await AppStorage.init();

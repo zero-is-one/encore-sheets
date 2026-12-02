@@ -13,15 +13,13 @@
               On a failed check or a conflict nothing is changed.
   -Mode Discard  delete the worktree and the branch, leftovers included.
               Needs -ConfirmBranch <branch name>. Can't be undone.
-  Every mode first stops the worktree's tablet watcher and, after closing,
-  uninstalls the branch's own tablet copy if it has one (not the shared app).
   -Json prints one JSON object at the end, for the session board.
 
 .EXAMPLE
   .\tool\close-branch.ps1 claude/piano-tool-722271 -Preview
   .\tool\close-branch.ps1 claude/piano-tool-722271 -Mode Park
   .\tool\close-branch.ps1 claude/annotation-stamps-e1b433 -Mode Merge
-  .\tool\close-branch.ps1 tablet-share-test-1 -Mode Discard -ConfirmBranch tablet-share-test-1
+  .\tool\close-branch.ps1 claude/old-experiment-1a2b3c -Mode Discard -ConfirmBranch claude/old-experiment-1a2b3c
 #>
 [CmdletBinding()]
 param(
@@ -87,29 +85,6 @@ function Reset-Generated([string]$Dir) {
   if (-not $files.Count) { return }
   git -C $Dir checkout -- @files 2>&1 | Out-Null
   git -C $Dir clean -fq -- @files 2>&1 | Out-Null
-}
-
-function Stop-Watcher([string]$Dir) {
-  Get-ChildItem (Join-Path $Dir 'build\tablet') -Filter '*.status.json' -ErrorAction SilentlyContinue | ForEach-Object {
-    try { $s = Get-Content $_.FullName -Raw | ConvertFrom-Json } catch { return }
-    if ($s.state -ne 'stopped' -and $s.pid -and (Get-Process -Id $s.pid -ErrorAction SilentlyContinue)) {
-      cmd /c "taskkill /PID $($s.pid) /T /F >nul 2>&1"
-      Step "Stopped its tablet watcher (pid $($s.pid))."
-    }
-  }
-}
-
-function Remove-OwnTabletCopy([string]$Name) {
-  # The branch's own copy (see tool/tablet/common.ps1 Resolve-SlotId); never the shared app.
-  $slot = ($Name.ToLower() -replace '[^a-z0-9]', '_').Trim('_')
-  if (-not $slot -or $slot -eq 'shared' -or $slot -eq 'main') { return }
-  $pkg = "com.encoresheets.encore_sheets.dev.$slot"
-  if (-not (Get-Command adb -ErrorAction SilentlyContinue)) { return }
-  $installed = @(adb shell pm list packages $pkg 2>$null) -contains "package:$pkg"
-  if ($installed) {
-    adb uninstall $pkg 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { Step "Uninstalled its own tablet copy ($pkg)." }
-  }
 }
 
 function Remove-Worktree($Wt) {
@@ -180,7 +155,6 @@ try {
   if ($Mode -eq 'Merge' -and $leftovers.Count -and -not $CommitLeftovers) {
     throw "There are $($leftovers.Count) leftover files. Commit them with -CommitLeftovers, or park the branch instead."
   }
-  if ($wt) { Stop-Watcher $wt.path }
 
   switch ($Mode) {
     'Park' {
@@ -212,7 +186,6 @@ try {
       Step "Deleted the branch $Branch and $($leftovers.Count) leftover files."
     }
   }
-  Remove-OwnTabletCopy $Branch
   $result.ok = $true
 } catch {
   $result.error = "$($_.Exception.Message)"

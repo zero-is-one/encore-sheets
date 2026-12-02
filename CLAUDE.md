@@ -53,11 +53,9 @@ Every feature, in this order:
 5. Run the pre-commit checks above, then commit each coherent piece without
    asking. Leave unrelated working-tree changes out of the commit. Pushing
    and opening PRs need the user's OK.
-6. Don't use the test tablet unless the user asks. When they do, follow
-   `docs/tablet.md`.
-7. When you're done, say so with the branch and commit. The user merges it
+6. When you're done, say so with the branch and commit. The user merges it
    from the session board, which runs the full test suite first.
-8. If your brief asks for status messages or a task-list file, keep them
+7. If your brief asks for status messages or a task-list file, keep them
    current.
 
 ## Conventions

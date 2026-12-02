@@ -236,17 +236,10 @@ inside the page, and give them a minimum size (for example 2% of the page).
   doesn't change across views.
 - **Widget test:** in Scroll mode, a centre tap pauses and a right-edge tap
   speeds up.
-- **On the tablet:** try the sample library scores and a few real-world PDFs
-  (clean engraving, a phone scan, piano, choir), in both orientations. Check:
-  - Page mode with touch and a pedal (or keys).
-  - Scroll mode with speed taps and pause.
-  - Pinch to zoom.
-  - The editor: split, resize, add, delete, reset, moving the bar, and fixes
-    surviving a close and reopen.
 
 ## Done when
 
-- At 2× on the test tablet, in both orientations, the music in Reflow is
+- At 2×, in both orientations, the music in Reflow is
   visibly twice the size it is on a page fitted to the screen's shorter side.
   It runs in one horizontal line across all pages.
 - Page mode moves half a screen per turn by touch, pedal, key and
@@ -269,6 +262,4 @@ These are from `CLAUDE.md`; read it first.
 - Use Tabler icons only (`TablerIcons`, drawn with `AppIcon`).
 - Every layout must work in tablet portrait, tablet landscape and resizable
   desktop windows. Page turns must work by touch, pedal and keyboard.
-- Show every UI change on the test tablet with `.\tool\tablet.ps1`, as
-  described in `CLAUDE.md`.
 - Tests mirror `lib/` under `test/`.

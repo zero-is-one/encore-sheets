@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds: amber icon (src/main) with the slot colour band. -->
-<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_amber" />
-    <foreground android:drawable="@drawable/ic_launcher_amber_dev_foreground" />
-    <monochrome android:drawable="@drawable/ic_launcher_mark_white" />
-</adaptive-icon>

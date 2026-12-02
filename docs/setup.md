@@ -11,5 +11,3 @@
    `.\tool\setup-android.ps1`. Keep the SDK out of `AppData`: the Claude
    desktop app's shells see a virtualized copy of it.
 4. `fvm flutter config --android-sdk C:\Android\Sdk --jdk-dir <JDK path>`
-5. On the tablet, turn on Developer options and USB debugging, plug it in, and
-   accept the prompt.
