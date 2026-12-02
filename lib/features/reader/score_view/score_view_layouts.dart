@@ -139,7 +139,9 @@ extension _Layouts on ScoreViewState {
               _swipeStart();
             },
             onInteractionUpdate: (d) {
-              if (d.pointerCount == 1 && !_zoomed) {
+              if (d.pointerCount > 1) {
+                _cancelSwipe();
+              } else if (!_zoomed) {
                 _swipeUpdate(d.focalPointDelta);
               }
               _refresh(); // panEnabled follows the zoom

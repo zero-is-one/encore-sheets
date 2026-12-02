@@ -187,6 +187,15 @@ class ScoreViewState extends State<ScoreView>
   )..addListener(() => setState(() => _swipeDx = _settle.value));
   int _swipeAxis = 0;
 
+  /// What follows the running settle, and whether it turns the page.
+  VoidCallback? _afterSettle;
+  bool _settleTurns = false;
+
+  /// A tap, key or pedal turn's slide: its way (+1 on, -1 back), and
+  /// further turns asked for before it landed.
+  int _slideDir = 0;
+  int _queuedTurns = 0;
+
   /// The page a swipe just turned to (shown without a turn animation).
   int? _dragTurnPage;
 
@@ -234,6 +243,9 @@ class ScoreViewState extends State<ScoreView>
     if (oldWidget.page != widget.page && widget.page != _dragTurnPage) {
       _dragTurnPage = null;
       _settle.stop();
+      _afterSettle = null;
+      _settleTurns = false;
+      _queuedTurns = 0;
       _swipeDx = 0;
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
