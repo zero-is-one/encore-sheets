@@ -5,143 +5,196 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../cloud/cloud_service.dart';
 import '../templates.dart';
+import 'import_menu_row.dart';
 
-/// Where a new score comes from.
-enum ImportSource { files, scan, catalog, cloud }
+/// Where a new score comes from on this device.
+enum ImportSource { files, scan }
+
+/// What the Import menu shows.
+enum _View { main, cloud, templates }
 
 /// Dropdown beside the Scores popover's Import button: every way to add
-/// scores. Templates opens a list of blank templates in place.
+/// scores. This device (files, scan) first, then connected cloud accounts
+/// and a way to connect one, then blank templates. Cloud services and
+/// templates open their lists in place.
 class ImportMenu extends StatefulWidget {
   const ImportMenu({
     required this.onSource,
     required this.onTemplate,
+    this.accounts = const [],
+    this.onAccount,
     super.key,
   });
 
   final ValueChanged<ImportSource> onSource;
   final ValueChanged<ScoreTemplate> onTemplate;
 
+  /// Connected cloud accounts, each shown as a source.
+  final List<CloudAccount> accounts;
+  final ValueChanged<CloudAccount>? onAccount;
+
   @override
   State<ImportMenu> createState() => _ImportMenuState();
 }
 
 class _ImportMenuState extends State<ImportMenu> {
-  bool _templates = false;
+  _View _view = _View.main;
+
+  void _show(_View v) => setState(() => _view = v);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedPanel(
+    width: 290,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: switch (_view) {
+        _View.main => _main(context),
+        _View.cloud => _cloud(context),
+        _View.templates => _templates(context),
+      },
+    ),
+  );
+
+  List<Widget> _main(BuildContext context) {
     final l10n = context.l10n;
-    final items = [
-      (
-        ImportSource.files,
-        TablerIcons.file_type_pdf,
-        l10n.importFromFilesTitle,
-        l10n.importFromFilesDetail,
+    final accounts = widget.accounts;
+    return [
+      ImportMenuHeading(l10n.importSectionDevice),
+      ImportMenuRow(
+        icon: TablerIcons.file_type_pdf,
+        title: l10n.importFromFilesTitle,
+        detail: l10n.importFromFilesDetail,
+        onTap: () => widget.onSource(ImportSource.files),
       ),
-      (
-        ImportSource.scan,
-        TablerIcons.camera_filled,
-        l10n.importScanTitle,
-        l10n.importScanDetail,
+      ImportMenuRow(
+        icon: TablerIcons.camera_filled,
+        title: l10n.importScanTitle,
+        detail: l10n.importScanDetail,
+        onTap: () => widget.onSource(ImportSource.scan),
       ),
-      (
-        ImportSource.catalog,
-        TablerIcons.building_bank,
-        l10n.importCatalogTitle,
-        l10n.importCatalogDetail,
+      const ImportMenuDivider(),
+      ImportMenuHeading(
+        l10n.importSectionCloud,
+        action: accounts.isEmpty
+            ? null
+            : _TextAction(l10n.importCloudManage, () => _show(_View.cloud)),
       ),
-      (
-        ImportSource.cloud,
-        TablerIcons.cloud_download,
-        l10n.importCloudTitle,
-        l10n.importCloudDetail,
+      for (final a in accounts)
+        ImportMenuRow(
+          icon: a.service.icon,
+          tint: a.service.tint,
+          title: a.service.label(l10n),
+          detail: a.name,
+          onTap: widget.onAccount == null ? null : () => widget.onAccount!(a),
+          trailing: AppIcon(
+            TablerIcons.chevron_right,
+            size: 14,
+            color: EncoreColors.white(0.55),
+            directional: true,
+          ),
+        ),
+      ImportMenuRow(
+        icon: TablerIcons.plus,
+        accent: true,
+        title: accounts.isEmpty
+            ? l10n.importCloudConnect
+            : l10n.importCloudConnectAnother,
+        detail: accounts.isEmpty ? l10n.importCloudConnectDetail : null,
+        onTap: () => _show(_View.cloud),
+      ),
+      const ImportMenuDivider(),
+      ImportMenuFooter(
+        text: l10n.importTemplatesMore,
+        onTap: () => _show(_View.templates),
       ),
     ];
-    return FrostedPanel(
-      width: 260,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: _templates
-            ? [
-                _row(
-                  TablerIcons.chevron_left,
-                  l10n.importTemplatesTitle,
-                  l10n.importTemplatesPick,
-                  () => setState(() => _templates = false),
-                  directionalIcon: true,
-                ),
-                for (final t in ScoreTemplate.values)
-                  _row(
-                    TablerIcons.file_music,
-                    t.label(l10n),
-                    t.detail(l10n),
-                    () => widget.onTemplate(t),
-                  ),
-              ]
-            : [
-                for (final (source, icon, title, sub) in items)
-                  _row(icon, title, sub, () => widget.onSource(source)),
-                _row(
-                  TablerIcons.file_text,
-                  l10n.importTemplatesTitle,
-                  l10n.importTemplatesDetail,
-                  () => setState(() => _templates = true),
-                ),
-              ],
-      ),
-    );
   }
 
-  Widget _row(
-    IconData icon,
-    String title,
-    String sub,
-    VoidCallback onTap, {
-    bool directionalIcon = false,
-  }) => Tap(
+  List<Widget> _cloud(BuildContext context) {
+    final l10n = context.l10n;
+    final connected = {for (final a in widget.accounts) a.service};
+    return [
+      _back(l10n.importSectionCloud, l10n.importCloudPick),
+      for (final s in CloudService.values)
+        ImportMenuRow(
+          icon: s.icon,
+          title: s.label(l10n),
+          trailing: _Badge(
+            connected.contains(s)
+                ? l10n.importCloudConnected
+                : l10n.importCloudComingSoon,
+          ),
+        ),
+    ];
+  }
+
+  List<Widget> _templates(BuildContext context) {
+    final l10n = context.l10n;
+    return [
+      _back(l10n.importTemplatesTitle, l10n.importTemplatesPick),
+      for (final t in ScoreTemplate.values)
+        ImportMenuRow(
+          icon: TablerIcons.file_music,
+          title: t.label(l10n),
+          detail: t.detail(l10n),
+          onTap: () => widget.onTemplate(t),
+        ),
+    ];
+  }
+
+  Widget _back(String title, String detail) => ImportMenuRow(
+    icon: TablerIcons.chevron_left,
+    directionalIcon: true,
+    title: title,
+    detail: detail,
+    onTap: () => _show(_View.main),
+  );
+}
+
+/// A small text button at the end of a heading ("Manage").
+class _TextAction extends StatelessWidget {
+  const _TextAction(this.text, this.onTap);
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tap(
     onTap: onTap,
+    radius: 8,
     child: Padding(
-      padding: const EdgeInsets.all(10),
-      child: Row(
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: EncoreColors.white(0.08),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Center(
-              child: AppIcon(
-                icon,
-                size: 14,
-                color: Colors.white,
-                directional: directionalIcon,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: EncoreText.sans(size: 13, weight: FontWeight.w500),
-                ),
-                Text(
-                  sub,
-                  style: EncoreText.sans(
-                    size: 11,
-                    color: EncoreColors.white(0.45),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: Text(
+        text,
+        style: EncoreText.sans(
+          size: 11,
+          weight: FontWeight.w500,
+          color: EncoreColors.white(0.6),
+        ),
       ),
+    ),
+  );
+}
+
+/// A pill at the end of a cloud service row ("Coming soon").
+class _Badge extends StatelessWidget {
+  const _Badge(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: EncoreColors.white(0.08),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Text(
+      text,
+      style: EncoreText.sans(size: 10, color: EncoreColors.white(0.7)),
     ),
   );
 }
