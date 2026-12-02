@@ -3171,13 +3171,9 @@
       }
     }
   },
-  "tunerListen": "Listen",
-  "@tunerListen": {
-    "description": "Tuner: mode switch segment; listens through the microphone and shows the played note. Keep short."
-  },
-  "tunerTone": "Tone",
-  "@tunerTone": {
-    "description": "Tuner: mode switch segment; plays a steady reference tone to tune against. Keep short."
+  "practiceToolTone": "Tone",
+  "@practiceToolTone": {
+    "description": "Practice tools popover (reader): name of the reference tone tool, which plays a steady note to tune against; shown in capitals as the panel heading. Keep short."
   },
   "tunerCentsInTune": "{cents} cents · in tune",
   "@tunerCentsInTune": {

@@ -41,6 +41,41 @@ class Metronome extends ChangeNotifier {
   /// Turns the page (set by the reader).
   VoidCallback? onAutoTurn;
 
+  /// Called when a setting changes (tempo, metre, how it keeps time, count
+  /// in, autoturn), not on each beat, so the reader can save them with the
+  /// score.
+  VoidCallback? onSettingsChanged;
+
+  void _changed() {
+    notifyListeners();
+    onSettingsChanged?.call();
+  }
+
+  /// Settings saved with a score, as JSON.
+  Map<String, Object?> toJson() => {
+    'bpm': bpm,
+    'meter': beatsPerBar,
+    'sound': sound,
+    'flash': flash,
+    'countIn': countIn,
+    'countInBars': countInBars,
+    'autoturn': autoturn,
+    'beatsPerPage': beatsPerPage,
+  };
+
+  /// Restores settings saved by [toJson]; missing ones keep their default.
+  void restore(Map<String, Object?> j) {
+    bpm = ((j['bpm'] as int?) ?? bpm).clamp(minBpm, maxBpm);
+    beatsPerBar = ((j['meter'] as int?) ?? beatsPerBar).clamp(1, 16);
+    sound = j['sound'] as bool? ?? sound;
+    flash = j['flash'] as bool? ?? flash;
+    countIn = j['countIn'] as bool? ?? countIn;
+    countInBars = ((j['countInBars'] as int?) ?? countInBars).clamp(1, 16);
+    autoturn = j['autoturn'] as bool? ?? autoturn;
+    beatsPerPage = ((j['beatsPerPage'] as int?) ?? beatsPerPage).clamp(1, 999);
+    notifyListeners();
+  }
+
   Timer? _tick;
   final List<DateTime> _taps = [];
   final _sound = Sound();
@@ -72,7 +107,7 @@ class Metronome extends ChangeNotifier {
       _startTicking();
       _click();
     }
-    notifyListeners();
+    _changed();
   }
 
   void setBeatsPerBar(int value) {
@@ -82,7 +117,7 @@ class Metronome extends ChangeNotifier {
       _startTicking();
       _click();
     }
-    notifyListeners();
+    _changed();
   }
 
   /// Starts from the first beat, or stops.
@@ -102,12 +137,12 @@ class Metronome extends ChangeNotifier {
   void setSound(bool on) {
     sound = on;
     _click();
-    notifyListeners();
+    _changed();
   }
 
   void setFlash(bool on) {
     flash = on;
-    notifyListeners();
+    _changed();
   }
 
   /// Tap tempo: the average gap between the last few taps (within 2 s of
@@ -129,13 +164,13 @@ class Metronome extends ChangeNotifier {
   void setCountIn({bool? on, int? bars}) {
     countIn = on ?? countIn;
     countInBars = (bars ?? countInBars).clamp(1, 16);
-    notifyListeners();
+    _changed();
   }
 
   void setAutoturn({bool? on, int? beats}) {
     autoturn = on ?? autoturn;
     beatsPerPage = (beats ?? beatsPerPage).clamp(1, 999);
-    notifyListeners();
+    _changed();
   }
 
   void _startTicking() {
