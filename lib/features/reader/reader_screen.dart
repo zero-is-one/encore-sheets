@@ -41,6 +41,7 @@ import 'marks/crop_overlay.dart';
 import 'marks/page_analysis.dart';
 import 'marks/page_marks_layer.dart';
 import 'marks/pasted_music_layer.dart';
+import 'marks/pdf_links_layer.dart';
 import 'marks/score_marks.dart';
 import 'marks/zone_editor.dart';
 import 'open_reader.dart';

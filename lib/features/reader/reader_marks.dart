@@ -49,9 +49,12 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _crop?.dispose();
   }
 
-  void _jump(JumpLink l) {
+  void _jump(JumpLink l) => _jumpTo(l.to);
+
+  /// Goes to [page] (0-based), with a Back pill for a few seconds.
+  void _jumpTo(int page) {
     final from = _page;
-    _goTo(l.to);
+    _goTo(page);
     _backTimer?.cancel();
     setState(() => _backTo = from);
     _backTimer = Timer(
@@ -87,9 +90,12 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
         if (v.isEmpty || uri == null) {
           return _showToast(context.l10n.readerNoWebAddress);
         }
-        unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
+        _openUrl(uri);
     }
   }
+
+  void _openUrl(Uri uri) =>
+      unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
 
   void _placeButton(int page, Offset at) {
     final b = PageButton(
@@ -125,6 +131,16 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
             ink: _ink,
             page: i,
             session: _annotating ? _annotation : null,
+          ),
+        // The PDF's own links; not while marking up, editing or cropping.
+        if (!_annotating && !_editButtons && _crop == null)
+          PdfLinksLayer(
+            document: document,
+            page: i,
+            onPage: (p) {
+              if (p >= 0 && p < document.pages.length) _jumpTo(p);
+            },
+            onUrl: _openUrl,
           ),
         if (_editButtons)
           IgnorePointer(
