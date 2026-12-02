@@ -60,7 +60,9 @@ function Find-Worktree([string]$Name) {
 }
 
 # Files `flutter pub get` rewrites in every checkout. Not anyone's work: never
-# counted as leftovers, never committed, dropped on close.
+# counted as leftovers, never committed, dropped on close. main no longer
+# tracks them (.gitignore), but branches cut before that still do; this keeps
+# their regenerated copies from blocking a merge.
 $script:Generated = '^(macos/Flutter/GeneratedPluginRegistrant\.swift|ios/Runner/GeneratedPluginRegistrant\.[hm]|(windows|linux)/flutter/generated_plugin)'
 
 function Assert-OwnCheckout([string]$Dir) {

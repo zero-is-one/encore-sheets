@@ -76,3 +76,11 @@ android/.kotlin/
 
 # Generated from the ARB files by gen_l10n on pub get, build and run
 /lib/l10n/app_localizations*.dart
+
+# Plugin registrants: `flutter pub get` and every build regenerate them.
+/macos/Flutter/GeneratedPluginRegistrant.swift
+/ios/Runner/GeneratedPluginRegistrant.*
+/windows/flutter/generated_plugin_registrant.*
+/windows/flutter/generated_plugins.cmake
+/linux/flutter/generated_plugin_registrant.*
+/linux/flutter/generated_plugins.cmake
