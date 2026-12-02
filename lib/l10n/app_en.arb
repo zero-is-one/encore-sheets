@@ -1709,17 +1709,6 @@
       "title": {"type": "String", "example": "Ave Maria"}
     }
   },
-  "displayDefaultsPaused": "Defaults not in use",
-  "@displayDefaultsPaused": {
-    "description": "Heading laid over the default Display options card when a score starts options of its own (with a dashed-circle icon)."
-  },
-  "displayDefaultsPausedNote": "Changes now apply to {title} only",
-  "@displayDefaultsPausedNote": {
-    "description": "Line under “Defaults not in use” on the Display options card: from now on changes affect only this score.",
-    "placeholders": {
-      "title": {"type": "String", "example": "Ave Maria"}
-    }
-  },
   "guideEyebrow": "GESTURES",
   "@guideEyebrow": {
     "description": "Small all-caps eyebrow above the title of the reader's gesture guide."

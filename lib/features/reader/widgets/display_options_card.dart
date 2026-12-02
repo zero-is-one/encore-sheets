@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,9 +17,9 @@ typedef DisplayScore = ({int id, String title});
 
 /// The Display options card. It edits the defaults ([options]); with a
 /// [score], "Override display options for this score" sets the defaults
-/// aside (a dashed circle drops on them) and brings that score's own card
-/// to the front: beside the defaults on a wide screen, stacked on them
-/// otherwise. Each row there says whether the score uses the default or
+/// aside and brings that score's own card to the front: beside the
+/// defaults on a wide screen, stacked on them otherwise. Tapping the card
+/// at the back brings it to the front to edit. Each row there says whether the score uses the default or
 /// changed it; when the last change goes back to its default, the score
 /// follows the defaults again. A score with options of its own opens
 /// straight on its own card.
@@ -48,11 +49,17 @@ class DisplayOptionsCard extends StatefulWidget {
 }
 
 class _DisplayOptionsCardState extends State<DisplayOptionsCard>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _move = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
     value: _own == null ? 0 : 1,
+  );
+
+  /// Which card of the stack is in front: 0 the score's, 1 the defaults.
+  late final _swap = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 350),
   );
 
   /// The score's own options while its card shows, kept through the
@@ -71,11 +78,13 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
   void dispose() {
     if (widget.score case final s?) ScoreDisplays.tidy(s.id);
     _move.dispose();
+    _swap.dispose();
     super.dispose();
   }
 
   void _override() {
     final s = widget.score!;
+    _swap.value = 0;
     setState(() => _shown = ScoreDisplays.start(s.id, widget.options));
     _move.forward();
     widget.onChanged();
@@ -115,7 +124,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
         Positioned.fill(
           child: LayoutBuilder(
             builder: (context, c) => AnimatedBuilder(
-              animation: _move,
+              animation: Listenable.merge([_move, _swap]),
               builder: (context, _) => _stage(c),
             ),
           ),
@@ -134,42 +143,88 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
     final slide = Curves.easeOutCubic.transform(
       const Interval(0.3, 1).transform(t),
     );
-    // Where the defaults park, and where the score's card comes from and
-    // lands, relative to the centre.
-    final total = w * _parkedScale + _gap + w;
-    final parked = side
-        ? Offset(-total / 2 + w * _parkedScale / 2, 0)
-        : const Offset(0, -90);
-    final scale = side ? _parkedScale : 0.92;
-    final landed = side ? Offset(total / 2 - w / 2, 0) : const Offset(0, 40);
+    // How far the defaults have come back to the front (0: the score's
+    // card is in front).
+    final f = Curves.easeInOutCubic.transform(_swap.value);
+    final backScale = side ? _parkedScale : 0.92;
+    final defScale = lerpDouble(backScale, 1, f)!;
+    final ownScale = lerpDouble(1, backScale, f)!;
+    // The slots, relative to the centre: side by side on a wide screen
+    // (defaults left), back above front otherwise.
+    final Offset defSlot, ownSlot;
+    if (side) {
+      final total = w * defScale + _gap + w * ownScale;
+      defSlot = Offset(-total / 2 + w * defScale / 2, 0);
+      ownSlot = Offset(total / 2 - w * ownScale / 2, 0);
+    } else {
+      const back = Offset(0, -90), front = Offset(0, 40);
+      defSlot = Offset.lerp(back, front, f)!;
+      ownSlot = Offset.lerp(front, back, f)!;
+    }
     final from = side ? Offset(c.maxWidth, 0) : Offset(0, c.maxHeight);
     final maxHeight = c.maxHeight - (side ? 32 : 170);
     final own = _shown;
-    return Stack(
-      children: [
-        Center(
-          child: Transform.translate(
-            offset: parked * slide,
-            child: Transform.scale(
-              scale: 1 - (1 - scale) * slide,
-              child: Opacity(
-                opacity: 1 - 0.2 * slide,
-                child: IgnorePointer(
-                  ignoring: t > 0,
-                  child: _defaults(w, maxHeight, pause),
-                ),
-              ),
+    final defaultsFront = _swap.value >= 0.5;
+    final settled = t == 1 && !_swap.isAnimating;
+
+    final defaults = Center(
+      child: Transform.translate(
+        offset: defSlot * slide,
+        child: Transform.scale(
+          scale: 1 - (1 - defScale) * slide,
+          child: Opacity(
+            opacity: 1 - 0.2 * slide * (1 - f),
+            child: _backable(
+              inBack: t > 0 && !defaultsFront,
+              enabled: t == 0 || (settled && defaultsFront),
+              onFront: () => _swap.forward(),
+              child: _defaults(w, maxHeight, pause * (1 - f)),
             ),
           ),
         ),
-        if (t > 0 && own != null)
-          Center(
-            child: Transform.translate(
-              offset: Offset.lerp(from, landed, slide)!,
-              child: _scoreCard(own, w, maxHeight),
+      ),
+    );
+    if (t == 0 || own == null) return Stack(children: [defaults]);
+    final scoreCard = Center(
+      child: Transform.translate(
+        offset: Offset.lerp(from, ownSlot, slide)!,
+        child: Transform.scale(
+          scale: ownScale,
+          child: Opacity(
+            opacity: 1 - 0.2 * f,
+            child: _backable(
+              inBack: defaultsFront,
+              enabled: settled && !defaultsFront,
+              onFront: () => _swap.reverse(),
+              child: _scoreCard(own, w, maxHeight, closeOpacity: 1 - f),
             ),
           ),
-      ],
+        ),
+      ),
+    );
+    return Stack(
+      children: defaultsFront ? [scoreCard, defaults] : [defaults, scoreCard],
+    );
+  }
+
+  /// A card in the stack: tapping it while [inBack] brings it to the front
+  /// ([onFront]); its own controls work only while [enabled].
+  Widget _backable({
+    required bool inBack,
+    required bool enabled,
+    required VoidCallback onFront,
+    required Widget child,
+  }) {
+    final card = IgnorePointer(ignoring: !enabled, child: child);
+    if (!inBack) return card;
+    return Semantics(
+      button: true,
+      onTap: onFront,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _move.value == 1 ? onFront : null,
+        child: MouseRegion(cursor: SystemMouseCursors.click, child: card),
+      ),
     );
   }
 
@@ -202,64 +257,57 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
     final score = widget.score;
     final own = _shown;
     final taken = _move.value > 0 && own != null;
-    return Stack(
+    return _panel(
+      width: w,
+      maxHeight: maxHeight,
       children: [
-        _panel(
-          width: w,
-          maxHeight: maxHeight,
-          children: [
-            DisplayPanelHeader(
-              eyebrow: score == null ? null : l10n.displayDefaultsEyebrow,
-              title: l10n.displayTitle,
-              onClose: widget.onClose,
-              closeOpacity: 1 - pause,
-            ),
-            const SizedBox(height: 20),
-            DisplayOptionsBody(
-              options: widget.options,
-              runsOn: widget.runsOn,
-              onChanged: widget.onChanged,
-              extras: !taken
-                  ? null
-                  : (p) => (
-                      status: own.parts.contains(p)
-                          ? DisplayChip(
-                              text: l10n.displaySetBy(score!.title),
-                              color: EncoreColors.white(0.85),
-                              background: EncoreColors.white(0.1),
-                            )
-                          : null,
-                      action: null,
-                      dimmed: own.parts.contains(p),
-                    ),
-            ),
-            if (score != null) ...[
-              const SizedBox(height: 20),
-              DisplayFootButton(
-                icon: TablerIcons.adjustments_horizontal,
-                iconColor: EncoreColors.amber,
-                label: l10n.displayOverride,
-                chevron: true,
-                onTap: _override,
-              ),
-            ],
-          ],
+        DisplayPanelHeader(
+          eyebrow: score == null ? null : l10n.displayDefaultsEyebrow,
+          title: l10n.displayTitle,
+          onClose: widget.onClose,
+          closeOpacity: 1 - pause,
         ),
-        if (pause > 0 && score != null)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: pause,
-                child: DefaultsPausedOverlay(scoreTitle: score.title),
-              ),
-            ),
+        const SizedBox(height: 20),
+        DisplayOptionsBody(
+          options: widget.options,
+          runsOn: widget.runsOn,
+          onChanged: widget.onChanged,
+          extras: !taken
+              ? null
+              : (p) => (
+                  status: own.parts.contains(p)
+                      ? DisplayChip(
+                          text: l10n.displaySetBy(score!.title),
+                          color: EncoreColors.white(0.85),
+                          background: EncoreColors.white(0.1),
+                        )
+                      : null,
+                  action: null,
+                  dimmed: own.parts.contains(p),
+                ),
+        ),
+        if (score != null) ...[
+          const SizedBox(height: 20),
+          DisplayFootButton(
+            icon: TablerIcons.adjustments_horizontal,
+            iconColor: EncoreColors.amber,
+            label: l10n.displayOverride,
+            chevron: true,
+            onTap: _override,
           ),
+        ],
       ],
     );
   }
 
-  /// The score's own card.
-  Widget _scoreCard(ScoreDisplay own, double w, double maxHeight) {
+  /// The score's own card; [closeOpacity] fades its close button out while
+  /// the defaults come to the front.
+  Widget _scoreCard(
+    ScoreDisplay own,
+    double w,
+    double maxHeight, {
+    double closeOpacity = 1,
+  }) {
     final l10n = context.l10n;
     final live = identical(own, _own);
     return IgnorePointer(
@@ -274,6 +322,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
             eyebrowColor: EncoreColors.amber,
             title: widget.score!.title,
             onClose: widget.onClose,
+            closeOpacity: closeOpacity,
           ),
           const SizedBox(height: 20),
           DisplayOptionsBody(
