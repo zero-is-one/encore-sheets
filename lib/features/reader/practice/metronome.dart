@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -80,13 +81,42 @@ class Metronome extends ChangeNotifier {
   final List<DateTime> _taps = [];
   final _sound = Sound();
 
-  /// Starts (or restarts, after a tempo or metre change) the click.
+  /// Counts starts and restarts, so a slow one that's been overtaken (or
+  /// stopped) gives up.
+  int _run = 0;
+
+  Object get _barKey => ('metronome', bpm, beatsPerBar);
+  Uint8List _bar() => metronomeBar(bpm, beatsPerBar);
+
+  /// Loads the click for the current tempo and metre, so Start sounds at
+  /// once (the first load creates the player and writes the file).
+  Future<void> prepare() async {
+    if (sound && !running) await _sound.load(_barKey, _bar, loop: true);
+  }
+
+  /// (Re)starts the beats and the click together from beat one, once the
+  /// click is loaded, or stops both. Starting the beats first would run
+  /// them ahead of a click that is still loading.
   void _click() {
-    if (running && sound) {
-      unawaited(_sound.playBytes(metronomeBar(bpm, beatsPerBar), loop: true));
+    final run = ++_run;
+    _tick?.cancel();
+    beat = 0;
+    if (!running) {
+      unawaited(_sound.stop());
+      return;
+    }
+    unawaited(_begin(run));
+  }
+
+  Future<void> _begin(int run) async {
+    if (sound) {
+      await _sound.load(_barKey, _bar, loop: true);
+      if (run != _run) return;
+      unawaited(_sound.playMade(_barKey, _bar, loop: true));
     } else {
       unawaited(_sound.stop());
     }
+    _startTicking();
   }
 
   /// Tempo marking for [bpm]. Italian musical terms, the same in every
@@ -102,34 +132,21 @@ class Metronome extends ChangeNotifier {
 
   void setBpm(int value) {
     bpm = value.clamp(minBpm, maxBpm);
-    if (running) {
-      beat = 0;
-      _startTicking();
-      _click();
-    }
+    if (running) _click();
     _changed();
   }
 
   void setBeatsPerBar(int value) {
     beatsPerBar = value;
     beat = 0;
-    if (running) {
-      _startTicking();
-      _click();
-    }
+    if (running) _click();
     _changed();
   }
 
   /// Starts from the first beat, or stops.
   void toggle() {
     running = !running;
-    if (running) {
-      beat = 0;
-      beatsCounted = 0;
-      _startTicking();
-    } else {
-      _tick?.cancel();
-    }
+    beatsCounted = 0;
     _click();
     notifyListeners();
   }

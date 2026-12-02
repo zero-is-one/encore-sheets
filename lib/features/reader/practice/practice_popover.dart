@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,6 +49,13 @@ class PracticePopover extends StatefulWidget {
 
 class _PracticePopoverState extends State<PracticePopover> {
   PracticeTool _tool = PracticeTool.metronome;
+
+  @override
+  void initState() {
+    super.initState();
+    // Get the click ready while you set the tempo, so Start sounds at once.
+    unawaited(widget.tools.metronome.prepare());
+  }
 
   bool _running(PracticeTool tool) {
     final t = widget.tools;
