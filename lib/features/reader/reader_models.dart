@@ -33,17 +33,13 @@ enum Paper {
   };
 
   /// The colour matrix of [filter]: one constant list per tone, so it can
-  /// key drawn pages.
+  /// key drawn pages. A matrix keeps transparent pixels transparent; a
+  /// multiply blend mode would paint the paper colour over everything
+  /// behind the page.
   List<double>? get matrix => switch (this) {
-    // Tint the PDF's pure white to the reader's off-white paper (#FDFCF8).
-    // A matrix keeps transparent pixels transparent; a multiply blend mode
-    // would paint the paper colour over everything behind the page.
-    Paper.white => const [
-      0.992, 0, 0, 0, 0, //
-      0, 0.988, 0, 0, 0,
-      0, 0, 0.973, 0, 0,
-      0, 0, 0, 1, 0,
-    ],
+    // The most used tone costs nothing: the page shows as the PDF draws
+    // it. (A tint to the off-white paper changed it by 1–3%, unseen.)
+    Paper.white => null,
     // Warm the page and darken the ink slightly towards brown.
     Paper.sepia => const [
       0.95, 0, 0, 0, 0, //
