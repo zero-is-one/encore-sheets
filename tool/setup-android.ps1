@@ -1,6 +1,6 @@
 # One-time Android SDK setup for this machine.
 # Prereqs (installed once per machine): Microsoft OpenJDK 17, Android
-# command-line tools at $env:ANDROID_HOME\cmdline-tools\latest. See docs/setup.md.
+# command-line tools at $env:ANDROID_HOME\cmdline-tools\latest. See OLD.md (Machine setup).
 # Accepting the SDK licenses is interactive and must be done by a person.
 
 $ErrorActionPreference = 'Stop'

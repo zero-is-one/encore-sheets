@@ -1,6 +1,50 @@
-# Handoff: Reflow as one long horizontal line
+# Old docs
 
-## Why
+The former contents of `docs/`, kept together in one file.
+
+<!-- From docs/decisions.md -->
+
+## Product decisions
+
+Decisions the user has made. Build to them and don't re-ask. Add new ones
+with their date.
+
+### 2026-11-30
+
+- **AI connections:** the app hosts an MCP server on the local network. An
+  assistant such as Claude Desktop can list scores, read setlists and propose
+  setlists. Proposals wait in the app until the user approves them, and the
+  app itself sends nothing to the cloud.
+- **Sync:** merge per score. Every score and setlist gets a permanent id
+  shared across devices. Edits to different items are all kept; when both
+  devices changed the same item, the newer one wins. Deletes sync through
+  Trash.
+- **First run:** bundle 4–6 short public-domain scores instead of just the
+  Minuet.
+- **Support › Website / Latest news:** keep the "no website yet" placeholder
+  until a site exists.
+
+<!-- From docs/setup.md -->
+
+## Machine setup (once per machine)
+
+1. JDK 17+: `winget install Microsoft.OpenJDK.17`, then set the user
+   `JAVA_HOME` to it.
+2. FVM: unzip the release from github.com/btwld/fvm into
+   `%LOCALAPPDATA%\Programs\fvm` and add that folder to PATH. Then run
+   `fvm install` in this repo.
+3. Android SDK: unzip the Android command-line tools to
+   `C:\Android\Sdk\cmdline-tools\latest`, set the user `ANDROID_HOME=C:\Android\Sdk`,
+   add `C:\Android\Sdk\platform-tools` to PATH, and run
+   `.\tool\setup-android.ps1`. Keep the SDK out of `AppData`: the Claude
+   desktop app's shells see a virtualized copy of it.
+4. `fvm flutter config --android-sdk C:\Android\Sdk --jdk-dir <JDK path>`
+
+<!-- From docs/handoff-reflow.md -->
+
+## Handoff: Reflow as one long horizontal line
+
+### Why
 
 Reflow is meant to make music bigger than the printed page allows. Today it
 doesn't. It cuts each page into its systems (lines of music) and stacks them
@@ -15,9 +59,9 @@ The line's height is no longer bound by the screen width, so the music can
 grow as large as the screen height allows. Nothing is cut inside a system, so
 no bar-line detection is needed.
 
-## What it should do
+### What it should do
 
-### The strip
+#### The strip
 
 1. Each page's zones (the detected systems, as today) are drawn one after
    another, left to right, across all pages in reading order.
@@ -35,7 +79,7 @@ no bar-line detection is needed.
 6. The page number in the seek bar follows the zone under a point one third of
    the way across the screen.
 
-### The Reflow bar
+#### The Reflow bar
 
 In Reflow, the reader's top bar is replaced by a Reflow bar with four
 controls:
@@ -50,7 +94,7 @@ controls:
 The bar shows and hides like the normal top bar. In Scroll mode it also shows
 while scrolling is paused.
 
-### Navigation
+#### Navigation
 
 There are two modes, saved globally like the other display options.
 
@@ -73,7 +117,7 @@ There are two modes, saved globally like the other display options.
 Swipes and drags move the strip by hand in both modes. In Scroll mode,
 scrolling then carries on from wherever the player let go.
 
-### The zone editor
+#### The zone editor
 
 The editor opens full screen over the page now showing, in place of today's
 small dialog.
@@ -95,14 +139,14 @@ small dialog.
    then left), saved with the score through `ScoreMarks.changed()`, and kept
    when the score is closed and reopened.
 
-### Out of scope for the first version
+#### Out of scope for the first version
 
 - Cutting systems at bar lines.
 - Repeating the clef and key signature.
 - Multi-column page layouts.
 - Vertical Reflow.
 
-## Where things are now
+### Where things are now
 
 All paths are under `lib/features/reader/`.
 
@@ -123,9 +167,9 @@ All paths are under `lib/features/reader/`.
 | Display options, one global set saved in prefs | reader_models.dart `DisplayOptions`, settings/prefs_json.dart |
 | Display options card, with Reflow's Fit and Turn by rows | widgets/display_options_card.dart, widgets/display_rows.dart |
 
-## Suggested design
+### Suggested design
 
-### 1. Data
+#### 1. Data
 
 - `DisplayOptions` gets these fields, saved in `prefs_json.dart` with
   defaults for old prefs:
@@ -137,7 +181,7 @@ All paths are under `lib/features/reader/`.
   `ScoreMarks.redetectPage(PdfDocument doc, int page)`, which leaves other
   pages alone.
 
-### 2. Layout maths (pure, unit-testable)
+#### 2. Layout maths (pure, unit-testable)
 
 Put this in a new `score_view/reflow_layout.dart`:
 
@@ -167,7 +211,7 @@ Turn and speed maths go in `page_turn_math.dart`:
 - `reflowSpeeds` is the list of speeds, and `nextSpeed(index, dir)` moves
   along it, clamped.
 
-### 3. Drawing
+#### 3. Drawing
 
 - Put the strip in a new `score_view/reflow_strip.dart`. It is a horizontal
   `ListView` (or a `CustomScrollView` with `SliverList`) of `MusicClip`s.
@@ -185,7 +229,7 @@ Turn and speed maths go in `page_turn_math.dart`:
 - Pinch to zoom on the strip writes `reflowZoom`. Keep the zone under the
   pinch's focal point steady while zooming.
 
-### 4. Reflow bar and Display options card
+#### 4. Reflow bar and Display options card
 
 - Put the Reflow bar in a new `widgets/reflow_bar.dart`. Use Tabler icons:
   `pencil` for Edit, `zoom_in` for Zoom, `file`/`player_play` for the mode
@@ -207,7 +251,7 @@ Turn and speed maths go in `page_turn_math.dart`:
   `displayFitReflow`, `displayTurnReflow` and `reflowEditZonesBody` (if the
   new editor drops the explanation).
 
-### 5. Zone editor
+#### 5. Zone editor
 
 Replace `marks/reflow_zones_card.dart` with a full-screen editor. Split it to
 stay under about 300 lines a file:
@@ -221,7 +265,7 @@ Keep the edit operations (split at a y, resize, add, delete, sort) as pure
 functions on `List<Rect>`, so they can be tested without widgets. Clamp zones
 inside the page, and give them a minimum size (for example 2% of the page).
 
-## Testing
+### Testing
 
 - **Layout:** `layoutReflow` places zones end to end with the right gaps.
   Changing the zoom scales every width. The same zoom gives the same music
@@ -237,7 +281,7 @@ inside the page, and give them a minimum size (for example 2% of the page).
 - **Widget test:** in Scroll mode, a centre tap pauses and a right-edge tap
   speeds up.
 
-## Done when
+### Done when
 
 - At 2×, in both orientations, the music in Reflow is
   visibly twice the size it is on a page fitted to the screen's shorter side.
@@ -253,7 +297,7 @@ inside the page, and give them a minimum size (for example 2% of the page).
 - A score with no detected systems still reads, using the even-guess zones.
 - `fvm flutter analyze` is clean and `fvm flutter test` passes.
 
-## Project rules that apply
+### Project rules that apply
 
 These are from `AGENTS.md`; read it first.
 
