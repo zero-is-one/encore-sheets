@@ -7,7 +7,12 @@ part of 'score_view.dart';
 /// each page's split line.
 extension _Scroll on ScoreViewState {
   void _step(int dir) {
+    if (_awaitingPiece) {
+      _queuedSteps.add(dir);
+      return;
+    }
     if (!widget.scrollMode) {
+      _interruptPointerSwipe();
       if (_stepTallPage(dir)) return;
       if (_slideTurn(dir)) return;
       return widget.onTurn(dir);
@@ -20,7 +25,7 @@ extension _Scroll on ScoreViewState {
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
     final target = scrollTurnTarget(
-      offset: p.pixels,
+      offset: _scrollTarget ?? p.pixels,
       viewport: p.viewportDimension,
       max: p.maxScrollExtent,
       stops: scrollStops(
@@ -32,13 +37,66 @@ extension _Scroll on ScoreViewState {
       dir: dir,
     );
     if (target == null) return widget.onPastEnd(dir);
-    unawaited(
-      _scroll.animateTo(
-        target,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      ),
+    _scrollTo(target);
+  }
+
+  void _restoreScrollPage() {
+    if (!mounted ||
+        _awaitingPiece ||
+        !widget.scrollMode ||
+        !_scroll.hasClients) {
+      return;
+    }
+    _scroll.jumpTo(
+      _pageTop(widget.page).clamp(0.0, _scroll.position.maxScrollExtent),
     );
+  }
+
+  void _scrollTo(double offset) {
+    final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
+    final revision = ++_scrollRevision;
+    _scrollTarget = target;
+    unawaited(
+      _scroll
+          .animateTo(
+            target,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          )
+          .whenComplete(() {
+            if (revision == _scrollRevision) _clearScrollTarget();
+          }),
+    );
+  }
+
+  void _clearScrollTarget() {
+    _scrollRevision++;
+    _scrollTarget = null;
+  }
+
+  void _scrollLaidOut(Size size) {
+    final oldSize = _scrollSize;
+    if (oldSize == size) return;
+    _scrollSize = size;
+    _scheduleDrawAhead();
+    final oldWidth = oldSize?.width;
+    if (oldWidth == null || oldWidth == size.width || !_scroll.hasClients) {
+      return;
+    }
+
+    final offset = _scrollTarget ?? _scroll.offset;
+    final oldHeight = oldWidth / ScorePage.aspectRatio + _pageGap;
+    final anchor = offset / oldHeight;
+    _clearScrollTarget();
+    final revision = _scrollRevision;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || revision != _scrollRevision || !_scroll.hasClients) {
+        return;
+      }
+      _scroll.jumpTo(
+        (anchor * _pageHeight()).clamp(0.0, _scroll.position.maxScrollExtent),
+      );
+    });
   }
 
   bool _scrollBy(double fraction) {
@@ -48,6 +106,7 @@ extension _Scroll on ScoreViewState {
     if (!widget.scrollMode || !_scroll.hasClients) return false;
     final p = _scroll.position;
     if (p.pixels >= p.maxScrollExtent - 1) return false;
+    _clearScrollTarget();
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(0.0, p.maxScrollExtent),
     );
@@ -71,6 +130,6 @@ extension _Scroll on ScoreViewState {
 
   /// A page and the gap after it.
   double _pageHeight() =>
-      MediaQuery.sizeOf(context).width / ScorePage.aspectRatio + _pageGap;
+      (_scrollSize?.width ?? 0) / ScorePage.aspectRatio + _pageGap;
   double _pageTop(int page) => page * _pageHeight();
 }

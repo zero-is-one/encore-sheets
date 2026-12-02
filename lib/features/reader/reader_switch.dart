@@ -20,7 +20,9 @@ extension _PieceSwitch on _ReaderScreenState {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
     final next = pieces.scores[index];
-    if (next.id == _current.id) return _goTo(page < 0 ? 0 : page);
+    final count = pieces.documentAt(index)?.pages.length;
+    if (index == _pieceIndex) return _goTo(page < 0 ? 0 : page);
+    _view.currentState?.preparePieceChange(keepSlide: swiped);
 
     // Leave this piece.
     ReaderMemory.lastPage[_current.id] = _page;
@@ -28,16 +30,23 @@ extension _PieceSwitch on _ReaderScreenState {
     _marks.removeListener(_libraryChanged);
     _practice.dispose();
     _backTimer?.cancel();
+    _nextPiece?.cancel();
     _crop?.dispose();
 
     _update(() {
       _current = next;
+      _pieceIndex = index;
+      _pieceRevision++;
       _marks = ScoreMarks.of(next.id);
       _ink = ScoreInk.of(next.id);
       _annotation.ink = _ink;
       _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
       _still = swiped;
-      _page = page;
+      _page = page < 0 && count != null
+          ? _lastSpread(count)
+          : _twoUp && page > 0
+          ? page - page % 2
+          : page;
       _half = false;
       _direction = direction;
       _controls = controls;
@@ -65,12 +74,13 @@ extension _PieceSwitch on _ReaderScreenState {
     _announceArrival();
 
     // Arrive, as opening it would.
+    final revision = _pieceRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _current.id != next.id) return;
+      if (!mounted || _pieceRevision != revision) return;
       MidiHub.shared.scoreOpened(next.id);
       final library = Library.shared..opened(next.id);
       if (widget.setlist case final l?) {
-        library.play(l.id, setlistIndex(l, next) + 1);
+        library.play(l.id, _pieceSlot + 1);
       }
       _logPractice(view: true);
     });

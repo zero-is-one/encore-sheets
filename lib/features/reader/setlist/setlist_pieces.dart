@@ -15,7 +15,7 @@ import '../../../core/widgets/score_document.dart';
 /// Each reader holds its own; the next reader opens before the last one
 /// closes, so the documents stay open between them.
 class SetlistPieces extends ChangeNotifier {
-  SetlistPieces(Setlist setlist) : scores = setlist.scores {
+  SetlistPieces(Setlist setlist) : entries = setlist.availableEntries {
     for (final s in scores) {
       final open = scoreDocumentRef(s).resolveListenable();
       _docs.add(open);
@@ -35,7 +35,8 @@ class SetlistPieces extends ChangeNotifier {
 
   /// The pieces in running order (scores no longer in the library left
   /// out).
-  final List<Score> scores;
+  final List<({int slot, Score score})> entries;
+  late final scores = [for (final entry in entries) entry.score];
   final _docs = <PdfDocumentListenable>[];
   bool _disposed = false;
 

@@ -97,6 +97,7 @@ class ReaderScreen extends StatefulWidget {
   const ReaderScreen({
     required this.score,
     this.setlist,
+    this.setlistSlot,
     this.continuing = false,
     this.perform = false,
     this.page,
@@ -121,6 +122,7 @@ class ReaderScreen extends StatefulWidget {
 
   /// The setlist the score was opened from, if any (it contains [score]).
   final Setlist? setlist;
+  final int? setlistSlot;
 
   /// Opened as the next step through [setlist] (see `replaceReader`): the
   /// controls stay hidden and a pill names the piece for a moment.
@@ -217,7 +219,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       MidiHub.shared.scoreOpened(_current.id);
       final library = Library.shared..opened(_current.id);
       if (widget.setlist case final l?) {
-        library.play(l.id, setlistIndex(l, _current) + 1);
+        library.play(l.id, _pieceSlot + 1);
       }
       if (widget.continuing) _announceArrival();
       _logPractice(view: true);
@@ -299,6 +301,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void _goTo(int page) {
+    _view.currentState?.cancelPageSlide();
     final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
     _page = _twoUp ? page - page % 2 : page;

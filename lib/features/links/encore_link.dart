@@ -87,16 +87,14 @@ LinkTarget resolveLink(EncoreLink link, Library library) {
       final setlist =
           library.setlists.where((l) => l.uid == id).firstOrNull ??
           library.setlistById(id);
-      final scores = setlist?.scores ?? const <Score>[];
+
       if (setlist == null) {
         return (score: null, setlist: null, missing: LinkMissing.setlist);
       }
-      if (scores.isEmpty) {
+      final entry = setlist.resumeEntry;
+      if (entry == null) {
         return (score: null, setlist: null, missing: LinkMissing.emptySetlist);
       }
-      final at = setlist.active
-          ? (setlist.position - 1).clamp(0, scores.length - 1)
-          : 0;
-      return (score: scores[at], setlist: setlist, missing: null);
+      return (score: entry.score, setlist: setlist, missing: null);
   }
 }

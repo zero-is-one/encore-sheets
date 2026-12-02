@@ -19,6 +19,7 @@ void replaceReader(
   BuildContext context,
   Score score, {
   Setlist? setlist,
+  int? setlistSlot,
   bool continuing = false,
   bool perform = false,
   int? page,
@@ -36,6 +37,7 @@ void replaceReader(
   Widget reader(BuildContext _) => ReaderScreen(
     score: score,
     setlist: setlist,
+    setlistSlot: setlistSlot,
     continuing: continuing,
     perform: perform,
     page: page,
@@ -86,14 +88,16 @@ void openSetlist(
   required Setlist? current,
   required VoidCallback onSame,
 }) {
-  final scores = setlist.scores;
-  if (scores.isEmpty) return;
+  final entry = setlist.resumeEntry;
+  if (entry == null) return;
   if (current?.id == setlist.id) {
     onSame();
     return;
   }
-  final at = setlist.active
-      ? (setlist.position - 1).clamp(0, scores.length - 1)
-      : 0;
-  replaceReader(context, scores[at], setlist: setlist);
+  replaceReader(
+    context,
+    entry.score,
+    setlist: setlist,
+    setlistSlot: entry.slot,
+  );
 }

@@ -27,22 +27,37 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   /// One page at a time drawn as wide as the screen and taller than it:
   /// Fit width on a screen wider than a page's shape (sideways). Turns
   /// step down it before going to the next page.
-  bool get _tallPage {
-    if (_twoUp || _scrollMode || _opts.fit != FitMode.width) return false;
+  bool get _tallPage => _isTallPage(_opts);
+
+  bool _isTallPage(DisplayOptions opts) {
+    if (opts.twoUp ||
+        opts.reflow ||
+        opts.continuous ||
+        opts.fit != FitMode.width) {
+      return false;
+    }
     final size = MediaQuery.sizeOf(context);
     return size.width / size.height > ScorePage.aspectRatio;
   }
 
   /// The score view's fit, half-page and alternate turns.
-  ScoreLayout _layout(ScoreMarks marks) => ScoreLayout(
-    fit: _opts.fit,
-    halfView: _halfView,
-    half: _half,
-    alternate: _alternate,
-    halfTurns: _opts.halfTurns && (_scrollMode || _tallPage) && !_opts.reflow,
-    tallPage: _tallPage,
-    splitOf: marks.splitOf,
-  );
+  ScoreLayout _layout(ScoreMarks marks) => _layoutFor(_opts, marks, _half);
+
+  @override
+  ScoreLayout _layoutFor(DisplayOptions opts, ScoreMarks marks, bool half) {
+    final tall = _isTallPage(opts);
+    final scroll = opts.reflow || opts.continuous;
+    return ScoreLayout(
+      fit: opts.fit,
+      halfView: opts.halfTurns && !opts.twoUp && !scroll && !tall,
+      half: half,
+      alternate:
+          opts.twoUp && GeneralSettings.shared.advance == PageAdvance.alternate,
+      halfTurns: opts.halfTurns && (scroll || tall) && !opts.reflow,
+      tallPage: tall,
+      splitOf: marks.splitOf,
+    );
+  }
 
   void _changedDisplay() {
     setState(() {

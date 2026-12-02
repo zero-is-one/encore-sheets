@@ -134,8 +134,8 @@ extension _Fingers on ScoreViewState {
   /// starts or stops being the only one, which turns panning off or on.
   void _countFinger(PointerEvent e, int change) {
     if (e.kind != PointerDeviceKind.touch) return;
-    final wasOne = _fingers == 1;
+    final wasPanning = _panEnabled;
     _fingers = math.max(0, _fingers + change);
-    if (wasOne != (_fingers == 1)) _refresh();
+    if (wasPanning != _panEnabled) _refresh();
   }
 }

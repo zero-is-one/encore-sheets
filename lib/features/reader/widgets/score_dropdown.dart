@@ -19,6 +19,8 @@ class ScoreDropdown extends StatefulWidget {
   const ScoreDropdown({
     required this.score,
     required this.setlist,
+    required this.setlistSlot,
+    required this.onPickPiece,
     required this.onInfo,
     required this.onDismiss,
     super.key,
@@ -26,6 +28,8 @@ class ScoreDropdown extends StatefulWidget {
 
   final Score score;
   final Setlist? setlist;
+  final int setlistSlot;
+  final ValueChanged<int> onPickPiece;
   final VoidCallback onInfo;
   final VoidCallback onDismiss;
 
@@ -56,7 +60,11 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
           Divider(height: 1, color: EncoreColors.white(0.08)),
           const SizedBox(height: 8),
           if (l != null)
-            SetlistRunningOrder(setlist: l, current: s)
+            SetlistRunningOrder(
+              setlist: l,
+              slot: widget.setlistSlot,
+              onPick: widget.onPickPiece,
+            )
           else
             ..._setlistLinks(s),
         ],

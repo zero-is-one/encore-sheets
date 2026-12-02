@@ -4,6 +4,7 @@ part of 'reader_screen.dart';
 extension _Body on _ReaderScreenState {
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
+    final revision = _pieceRevision;
     // Turned back into this piece from the next: open on its last page.
     if (_page < 0) _page = _lastSpread(count);
     // After a page edit the score may be shorter.
@@ -49,7 +50,15 @@ extension _Body on _ReaderScreenState {
                 // on desktop; the page narrows to make room.
                 child: Row(
                   children: [
-                    Expanded(child: _pageStack(document, count, safe, editing)),
+                    Expanded(
+                      child: _pageStack(
+                        document,
+                        count,
+                        revision,
+                        safe,
+                        editing,
+                      ),
+                    ),
                     if (_annotating)
                       StampDockSlot(session: _annotation, beside: true),
                   ],
@@ -69,6 +78,7 @@ extension _Body on _ReaderScreenState {
   Widget _pageStack(
     PdfDocument document,
     int count,
+    int revision,
     EdgeInsets safe,
     bool editing,
   ) => Stack(
@@ -85,6 +95,7 @@ extension _Body on _ReaderScreenState {
           builder: (context, _) => ScoreView(
             key: _view,
             document: document,
+            pieceRevision: revision,
             page: _page,
             direction: _direction,
             twoUp: _twoUp,
@@ -98,22 +109,20 @@ extension _Body on _ReaderScreenState {
             performing: _session.performing,
             controlsHidden: !_controls,
             pageOverlay: (i) => _pageOverlay(i, document),
-            onTurn: (dir) => _turn(dir, count),
-            onPastEnd: _turnPastEnd,
+            onTurn: (dir) {
+              if (revision == _pieceRevision) _turn(dir, count);
+            },
+            onPastEnd: (dir) {
+              if (revision == _pieceRevision) _turnPastEnd(dir);
+            },
             previousPiece: _neighbour(-1),
             nextPiece: _neighbour(1),
-            onSwipedPast: (dir, more) {
-              _turnPastEnd(dir, swiped: true);
-              if (more == 0) return;
-              // Turns asked for while it slid in: on into the new piece.
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                for (var i = 0; i < more; i++) {
-                  _view.currentState?.step(dir);
-                }
-              });
+            onSwipedPast: (dir) {
+              if (revision == _pieceRevision) _turnPastEnd(dir, swiped: true);
             },
             still: _still,
             onPageChanged: (p) {
+              if (revision != _pieceRevision) return;
               final full = _turnShowsElsewhere;
               _page = p;
               _showTurn(full);

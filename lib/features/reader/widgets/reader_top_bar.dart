@@ -23,6 +23,7 @@ class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
     required this.setlist,
+    this.setlistSlot = -1,
     required this.openPop,
     required this.onPop,
     required this.onAnnotate,
@@ -41,6 +42,7 @@ class ReaderTopBar extends StatelessWidget {
 
   /// The setlist the score was opened from, if any (see [ReaderTitleBlock]).
   final Setlist? setlist;
+  final int setlistSlot;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
   final VoidCallback onAnnotate;
@@ -84,6 +86,7 @@ class ReaderTopBar extends StatelessWidget {
                           child: ReaderTitleBlock(
                             score: score,
                             setlist: setlist,
+                            setlistSlot: setlistSlot,
                             openPop: openPop,
                             onPop: onPop,
                           ),

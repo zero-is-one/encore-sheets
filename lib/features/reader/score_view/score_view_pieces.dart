@@ -5,11 +5,23 @@ part of 'score_view.dart';
 class ScoreNeighbour {
   const ScoreNeighbour({
     required this.document,
+    required this.first,
+    required this.twoUp,
+    required this.continuous,
+    required this.layout,
+    required this.paper,
+    this.zoom,
     this.pageOverlay,
     this.pageCrop,
   });
 
   final PdfDocument document;
+  final int first;
+  final bool twoUp;
+  final bool continuous;
+  final ScoreLayout layout;
+  final Paper paper;
+  final PageZoom? zoom;
 
   /// Drawn over each page (0-based index), inside its bounds.
   final Widget Function(int page)? pageOverlay;
@@ -32,38 +44,38 @@ extension _Pieces on ScoreViewState {
       overlay: widget.pageOverlay?.call(index),
       crop: crop?.rect,
       angle: crop?.angle ?? 0,
-      reader: true,
     );
   }
 
   /// The piece [dir] steps past this score's ends (+1 next, -1 previous),
   /// if the reader gave one.
-  ScoreNeighbour? _piece(int dir) =>
-      dir > 0 ? widget.nextPiece : widget.previousPiece;
+  ScoreNeighbour? _piece(int dir) {
+    final piece = dir > 0 ? widget.nextPiece : widget.previousPiece;
+    return piece?.continuous == true ? null : piece;
+  }
 
   /// The neighbouring piece's spread nearest this score: the next piece's
   /// first, or the previous piece's last.
-  Widget _pieceSpread(ScoreNeighbour n, int dir) {
-    final last = n.pageCount - 1;
-    final first = dir > 0
-        ? 0
-        : widget.twoUp
-        ? last - last % 2
-        : last;
+  Widget _pieceSpread(ScoreNeighbour n) {
     ScorePage page(int index, {bool shadow = false}) {
       final crop = n.pageCrop?.call(index);
       return ScorePage(
         document: n.document,
         pageNumber: index + 1,
-        paper: widget.paper,
+        paper: n.paper,
         shadow: shadow,
         overlay: n.pageOverlay?.call(index),
         crop: crop?.rect,
         angle: crop?.angle ?? 0,
-        reader: true,
       );
     }
 
-    return _spreadOf(first, n.pageCount, page);
+    return _spreadOf(
+      n.first,
+      n.pageCount,
+      page,
+      twoUp: n.twoUp,
+      layout: n.layout,
+    );
   }
 }

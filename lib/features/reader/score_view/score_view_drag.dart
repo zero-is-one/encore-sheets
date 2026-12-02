@@ -13,8 +13,11 @@ extension _Drag on ScoreViewState {
   bool get _dragTurns => !widget.scrollMode && widget.reflow == null;
 
   void _dragDown(PointerDownEvent e) {
-    if (!_dragTurns) return;
     if (e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryButton) {
+      return;
+    }
+    if (!_dragTurns) {
+      _swipeEngaged = false;
       return;
     }
     _pointerGesture = true;
@@ -28,6 +31,7 @@ extension _Drag on ScoreViewState {
       }
       return;
     }
+    if (_fingers > 1) return;
     _swipeEngaged = false;
     _dragPointer = e.pointer;
     _dragFrom = e.position;
@@ -57,6 +61,14 @@ extension _Drag on ScoreViewState {
     final delta = e.position - _dragLast;
     _dragLast = e.position;
     _swipeUpdate(delta);
+  }
+
+  void _interruptPointerSwipe() {
+    if (_dragPointer == null || !_swipeEngaged) return;
+    _dragPointer = null;
+    _dragVelocity = null;
+    _swipeAxis = 0;
+    _drag = Offset.zero;
   }
 
   void _dragUp(PointerEvent e, {bool cancelled = false}) {

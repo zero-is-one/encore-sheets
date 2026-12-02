@@ -6,49 +6,97 @@ part of 'score_view.dart';
 /// pages of the next piece are drawn by the time this one ends.
 extension _Ahead on ScoreViewState {
   void _scheduleDrawAhead() {
+    if (_drawAheadScheduled) return;
+    _drawAheadScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _drawAheadScheduled = false;
       if (mounted) _drawAhead();
     });
   }
 
   void _drawAhead() {
     final renders = PageRenders.shared;
-    final box = renders.readerBox;
-    if (box == null || widget.reflow != null) return;
-    final shown = widget.twoUp ? 2 : 1;
+    final scroll = widget.scrollMode;
+    final size = scroll ? _scrollSize : _viewSize;
+    if (widget.reflow != null || size == null || size.isEmpty) {
+      renders.clearWindow(this);
+      return;
+    }
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final document = widget.document;
+    final count = _pageCount;
+    final twoUp = widget.twoUp && !scroll;
+    final layout = widget.layout;
+    final shown = twoUp || layout.halfView && layout.half ? 2 : 1;
     final first = widget.page;
-    final last = math.min(first + shown, _pageCount) - 1;
+    final last = math.min(first + shown, count) - 1;
+    final previous = widget.previousPiece;
+    final next = widget.nextPiece;
 
-    PageRenderKey? at(int i) {
-      final (PdfDocument, int)? place;
-      if (i >= 0 && i < _pageCount) {
-        place = (widget.document, i);
-      } else if (i >= _pageCount) {
-        final n = widget.nextPiece;
-        final j = i - _pageCount;
-        place = n != null && j < n.pageCount ? (n.document, j) : null;
-      } else {
-        final p = widget.previousPiece;
-        final j = (p?.pageCount ?? 0) + i;
-        place = p != null && j >= 0 ? (p.document, j) : null;
-      }
-      if (place == null) return null;
-      final (doc, index) = place;
+    PageRenderKey? keyFor(PdfDocument doc, int index, Size box) {
+      if (index < 0 || index >= doc.pages.length || box.isEmpty) return null;
       return (
         document: doc,
         page: index + 1,
-        width: PageRenders.widthFor(doc.pages[index], box),
+        width: PageRenders.widthFor(doc.pages[index], box * dpr),
       );
     }
 
-    final ahead = renders.ahead * shown;
-    final behind = renders.behind * shown;
-    renders.setWindow([
-      for (var i = first; i <= last; i++) ?at(i),
-      for (var d = 1; d <= math.max(ahead, behind); d++) ...[
-        if (d <= ahead) ?at(last + d),
-        if (d <= behind) ?at(first - d),
+    PageRenderKey? at(int index) {
+      if (index >= 0 && index < count) {
+        final box = _pageBox(
+          size,
+          continuous: scroll,
+          twoUp: twoUp,
+          singleInSpread: twoUp && first == count - 1 && index == first,
+          fit: layout.fit,
+        );
+        return keyFor(document, index, box);
+      }
+      final piece = index < 0 ? previous : next;
+      if (piece == null) return null;
+      return keyFor(
+        piece.document,
+        index < 0 ? piece.pageCount + index : index - count,
+        _pageBox(
+          size,
+          continuous: piece.continuous,
+          twoUp: piece.twoUp,
+          singleInSpread: piece.first == piece.pageCount - 1,
+          fit: piece.layout.fit,
+        ),
+      );
+    }
+
+    renders.setWindow(
+      this,
+      (ahead, behind) => [
+        for (var i = first; i <= last; i++) ?at(i),
+        for (var d = 1; d <= math.max(ahead, behind) * shown; d++) ...[
+          if (d <= ahead * shown) ?at(last + d),
+          if (d <= behind * shown) ?at(first - d),
+        ],
       ],
-    ]);
+    );
+  }
+
+  Size _pageBox(
+    Size size, {
+    required bool continuous,
+    required bool twoUp,
+    required bool singleInSpread,
+    required FitMode fit,
+  }) {
+    if (continuous || (!twoUp && fit == FitMode.stretch)) {
+      return Size(size.width, size.width / ScorePage.aspectRatio);
+    }
+    final height = twoUp ? size.height - 2 * _spreadPadding : size.height;
+    final width = !twoUp
+        ? size.width
+        : singleInSpread
+        ? size.width - 2 * _spreadPadding
+        : (size.width - 2 * _spreadPadding - _spreadGap) / 2;
+    final fittedWidth = math.min(width, height * ScorePage.aspectRatio);
+    return Size(fittedWidth, fittedWidth / ScorePage.aspectRatio);
   }
 }

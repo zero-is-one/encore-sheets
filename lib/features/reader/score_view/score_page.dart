@@ -16,12 +16,9 @@ class ScorePage extends StatelessWidget {
     this.overlay,
     this.crop,
     this.angle = 0,
-    this.reader = false,
+
     super.key,
   });
-
-  /// A page of the reader, whose size pages are drawn ahead at.
-  final bool reader;
 
   /// The part of the page to show (page fractions), enlarged to fill it,
   /// and a straightening turn in degrees. Ink and marks turn with it.
@@ -48,7 +45,6 @@ class ScorePage extends StatelessWidget {
       pageNumber: pageNumber,
       tone: paper.matrix,
       blank: paper.blank,
-      reader: reader,
     );
     final sheet = DecoratedBox(
       decoration: BoxDecoration(

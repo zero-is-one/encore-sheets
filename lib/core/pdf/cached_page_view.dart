@@ -13,7 +13,7 @@ class CachedPageView extends StatefulWidget {
     required this.pageNumber,
     required this.blank,
     this.tone,
-    this.reader = false,
+
     super.key,
   });
 
@@ -29,10 +29,6 @@ class CachedPageView extends StatefulWidget {
   /// GPU applies it as the page is painted: no second drawing per tone.
   final List<double>? tone;
 
-  /// A page of the reader: its box sets the size pages are drawn ahead at
-  /// ([PageRenders.readerBox]).
-  final bool reader;
-
   @override
   State<CachedPageView> createState() => _CachedPageViewState();
 }
@@ -40,39 +36,37 @@ class CachedPageView extends StatefulWidget {
 class _CachedPageViewState extends State<CachedPageView> {
   PageRenderKey? _key;
   ui.Image? _image;
-  bool _exact = false;
+  VoidCallback? _unwatch;
 
   PageRenders get _renders => PageRenders.shared;
 
   @override
-  void initState() {
-    super.initState();
-    _renders.changes.addListener(_onDrawn);
-  }
-
-  @override
   void dispose() {
-    _renders.changes.removeListener(_onDrawn);
-    if (_key case final k? when !_exact) _renders.release(k);
+    _unwatch?.call();
     _image?.dispose();
     super.dispose();
   }
 
-  /// A drawing was added: if it's of this page, show it. Drawings of other
-  /// pages leave this one alone.
-  void _onDrawn() {
-    final key = _key;
-    final added = _renders.lastAdded;
-    if (_exact || key == null || added == null) return;
-    if (added.document != key.document || added.page != key.page) return;
-    setState(() => _take(key));
+  void _watch(PageRenderKey key) {
+    _unwatch?.call();
+    final oldKey = _key;
+    _key = key;
+    final cached = _renders.take(key);
+    if (cached != null ||
+        oldKey?.document != key.document ||
+        oldKey?.page != key.page) {
+      _replaceImage(cached?.image);
+    }
+    _unwatch = cached?.exact == true
+        ? null
+        : _renders.watch(key, (image) {
+            setState(() => _replaceImage(image));
+          });
   }
 
-  void _take(PageRenderKey key) {
-    final got = _renders.take(key);
+  void _replaceImage(ui.Image? image) {
     final old = _image;
-    _image = got?.image;
-    _exact = got?.exact ?? false;
+    _image = image;
     // The old handle may still be painting this frame.
     if (old != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
@@ -92,17 +86,13 @@ class _CachedPageViewState extends State<CachedPageView> {
         final size = box.biggest;
         if (size.isEmpty || !size.isFinite) return const SizedBox.shrink();
         final pixels = size * dpr;
-        if (widget.reader) _renders.readerBox = pixels;
+
         final key = (
           document: widget.document,
           page: widget.pageNumber,
           width: PageRenders.widthFor(page, pixels),
         );
-        if (key != _key) {
-          if (_key case final k? when !_exact) _renders.release(k);
-          _key = key;
-          _take(key);
-        }
+        if (key != _key) _watch(key);
         final image = _image;
         return Center(
           child: AspectRatio(
