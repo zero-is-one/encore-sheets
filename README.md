@@ -1,17 +1,84 @@
-# encore_sheets
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-on-dark.svg">
+    <img src="assets/brand/logo.svg" alt="Encore Sheets logo" width="140">
+  </picture>
+</p>
 
-Digital sheet music reader and library manager for tablets.
+<h1 align="center">Encore Sheets</h1>
 
-## Getting Started
+<p align="center">
+  A digital sheet music reader and library manager for musicians.<br>
+  Built for tablets first: Android and iPad, plus macOS and Windows desktops.
+</p>
 
-This project is a starting point for a Flutter application.
+---
 
-A few resources to get you started if this is your first Flutter project:
+## Features
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Library:** import, organize, search and tag your scores, with setlists and
+  Trash.
+- **Import:** PDFs, images, templates, IMSLP links and Encore score or setlist
+  files. You can also scan pages with the camera, with page detection and
+  perspective correction.
+- **Reader:** page, scroll and reflow display modes. Turn pages by touch,
+  pedal, keyboard, MIDI or face gestures. Includes find-in-score, bookmarks and
+  links.
+- **Markup:** pen, highlighter, shapes, stamps, text and layers, with stylus
+  pressure and tilt and full undo.
+- **Score editing:** crop, straighten and rearrange pages. Changes are written
+  back to the PDF.
+- **Rehearsal tools:** metronome, tuner, recorder, piano, and linked audio
+  tracks with page cues. A practice logbook tracks your reading time.
+- **Perform:** setlist playback, and a clean page shown on a second screen.
+- **Ensemble:** share the current page with other players on the local
+  network, pairing by QR code.
+- **Sync and backup:** WebDAV sync, backups and daily snapshots.
+- **AI connections:** an optional local MCP server that lets an assistant read
+  your library and propose setlists. Proposals wait for your approval, and
+  nothing is sent to the cloud.
+- **Localized:** UI strings live in ARB files under `lib/l10n`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Getting started
+
+The Flutter version is pinned in [`.fvmrc`](.fvmrc), so use
+[FVM](https://fvm.app) rather than a global Flutter install:
+
+```sh
+fvm install
+fvm flutter pub get
+fvm flutter run
+```
+
+Before you open a pull request, run the checks:
+
+```sh
+fvm flutter analyze
+fvm flutter test
+```
+
+Android builds need JDK 17+ and the Android SDK. Windows builds with plugins
+need Developer Mode turned on.
+
+## Project layout
+
+```
+lib/
+  core/          shared code: storage, library model, widgets
+  features/      one folder per feature (library, reader, import, setlists,
+                 midi, ensemble, sync, ai, ...)
+  l10n/          translations (ARB)
+assets/          bundled scores, fonts, sounds and brand artwork
+test/            tests, mirroring lib/
+```
+
+Contributor and agent conventions are in [AGENTS.md](AGENTS.md).
+
+## Contributing
+
+- Every layout must work in tablet portrait, tablet landscape and resizable
+  desktop windows.
+- Every user-visible string goes in `lib/l10n`.
+- Keep files under about 500 lines. Split them before they grow past that.
+- Use only original or openly licensed code and assets. No GPL, LGPL or AGPL
+  code.
