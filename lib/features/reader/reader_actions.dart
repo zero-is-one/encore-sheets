@@ -63,7 +63,7 @@ extension _Actions on _ReaderScreenState {
   Future<void> _print() async {
     final failed = context.l10n.shareCouldNotPrint;
     try {
-      await printScore(widget.score);
+      await printScore(_current);
     } on Object {
       if (mounted) _showToast(failed);
     }
