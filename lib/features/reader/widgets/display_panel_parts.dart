@@ -6,19 +6,31 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// A row's chip on a score's own Display card: grey "Uses default" with a
-/// dashed circle, or amber "Changed" once the score sets the row itself.
+/// A row's chip on the score's side of the Display card: grey "All scores"
+/// with a dashed circle (a lock while [locked]), or amber "This score" once
+/// the score sets the row itself.
 class DisplayPartChip extends StatelessWidget {
-  const DisplayPartChip({required this.changed, super.key});
+  const DisplayPartChip({
+    required this.changed,
+    this.locked = false,
+    super.key,
+  });
 
   final bool changed;
+
+  /// The score has no options of its own, so the row can't change.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return DisplayChip(
-      icon: changed ? TablerIcons.point_filled : TablerIcons.circle_dashed,
-      text: changed ? l10n.displayChanged : l10n.displayUsesDefault,
+      icon: changed
+          ? TablerIcons.point_filled
+          : locked
+          ? TablerIcons.lock
+          : TablerIcons.circle_dashed,
+      text: changed ? l10n.displayChipThisScore : l10n.displayChipAllScores,
       color: changed ? EncoreColors.amber : EncoreColors.white(0.55),
       background: changed
           ? EncoreColors.amber.withValues(alpha: 0.16)
@@ -100,126 +112,37 @@ class UseDefaultLink extends StatelessWidget {
   }
 }
 
-/// A Display card's heading: a small [eyebrow] over the [title], and a close
-/// button that fades out with [closeOpacity] (the defaults card behind a
-/// score's own).
+/// A Display card's heading: the [title] and a close button.
 class DisplayPanelHeader extends StatelessWidget {
   const DisplayPanelHeader({
     required this.title,
     required this.onClose,
-    this.eyebrow,
-    this.eyebrowColor,
-    this.closeOpacity = 1,
     super.key,
   });
 
-  final String? eyebrow;
-  final Color? eyebrowColor;
   final String title;
   final VoidCallback onClose;
-  final double closeOpacity;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (eyebrow case final e?) ...[
-                Text(
-                  e,
-                  style: EncoreText.label(
-                    size: 11,
-                    color: eyebrowColor ?? EncoreColors.white(0.45),
-                  ),
-                ),
-                const SizedBox(height: 2),
-              ],
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.serif(size: 20),
-              ),
-            ],
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.serif(size: 20),
           ),
         ),
-        Opacity(
-          opacity: closeOpacity,
-          child: IgnorePointer(
-            ignoring: closeOpacity < 1,
-            child: RoundIconButton(
-              icon: TablerIcons.x,
-              size: 36,
-              iconSize: 14,
-              background: EncoreColors.white(0.08),
-              onTap: onClose,
-            ),
-          ),
+        RoundIconButton(
+          icon: TablerIcons.x,
+          size: 36,
+          iconSize: 14,
+          background: EncoreColors.white(0.08),
+          onTap: onClose,
         ),
       ],
-    );
-  }
-}
-
-/// The full-width button at the foot of a Display card.
-class DisplayFootButton extends StatelessWidget {
-  const DisplayFootButton({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.iconColor,
-    this.chevron = false,
-    super.key,
-  });
-
-  final IconData icon;
-  final Color? iconColor;
-  final String label;
-  final VoidCallback onTap;
-
-  /// Ends in a chevron: it leads somewhere.
-  final bool chevron;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: Tap(
-        onTap: onTap,
-        radius: 14,
-        color: EncoreColors.white(0.07),
-        border: Border.all(color: EncoreColors.white(0.1)),
-        child: SizedBox(
-          height: 52,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              spacing: 12,
-              children: [
-                AppIcon(icon, size: 16, color: iconColor ?? Colors.white),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w500),
-                  ),
-                ),
-                if (chevron)
-                  AppIcon(
-                    TablerIcons.chevron_right,
-                    size: 14,
-                    color: EncoreColors.white(0.6),
-                    directional: true,
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

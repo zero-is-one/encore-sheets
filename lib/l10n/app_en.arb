@@ -1690,37 +1690,85 @@
   "@displayFitScroll": {
     "description": "Display options, Fit line for the Scroll view: pages are as wide as the screen."
   },
-  "displayDefaultsEyebrow": "ALL SCORES",
-  "@displayDefaultsEyebrow": {
-    "description": "Small caps line above the Display options title when the card edits the defaults every score uses. Uppercase where the script has case."
+  "displayScopeAll": "All scores",
+  "@displayScopeAll": {
+    "description": "First choice of the two-way switch at the top of the Display options card: edit the defaults every score uses. Short."
   },
-  "displayOverride": "Override display options for this score",
-  "@displayOverride": {
-    "description": "Button at the foot of the Display options card: gives the open score display options of its own, starting from the defaults."
+  "displayScopeAllHint": "The default",
+  "@displayScopeAllHint": {
+    "description": "Small grey line under All scores in the Display options switch. Short."
   },
-  "displayScoreEyebrow": "THIS SCORE ONLY",
-  "@displayScoreEyebrow": {
-    "description": "Small caps line above the score’s title on a score’s own Display options card: changes there apply to this score alone. Uppercase where the script has case."
+  "displayScopeUsesAll": "Uses All scores",
+  "@displayScopeUsesAll": {
+    "description": "Small grey line under the open score’s title in the Display options switch, while that score has no display options of its own. Short."
   },
-  "displayBackToDefaults": "Go back to the default display options",
-  "@displayBackToDefaults": {
-    "description": "Button at the foot of a score’s own Display options card: drops the score’s own options so it uses the defaults again."
+  "displayScopeJustThis": "Just this score",
+  "@displayScopeJustThis": {
+    "description": "Small line under the open score’s title in the Display options switch, once that score has display options of its own. Short."
   },
-  "displayUsesDefault": "USES DEFAULT",
-  "@displayUsesDefault": {
-    "description": "Grey chip beside a row heading (View, Fit…) on a score’s own Display options card: this row still follows the default. Very short; uppercase where the script has case."
+  "displayScopeCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
+  "@displayScopeCount": {
+    "description": "Screen reader label for the amber number beside the score’s title in the Display options switch: how many rows the score sets itself.",
+    "placeholders": {
+      "count": {"type": "int", "example": "2"}
+    }
   },
-  "displayChanged": "CHANGED",
-  "@displayChanged": {
-    "description": "Amber chip beside a row heading on a score’s own Display options card: this score sets this row differently from the default. Very short; uppercase where the script has case."
+  "displayNoteAll": "Changes here reach every score that doesn’t set its own.",
+  "@displayNoteAll": {
+    "description": "Line under the Display options switch while All scores is chosen and a score is open."
+  },
+  "displayNoteUsesAll": "{title} uses All scores for everything.",
+  "@displayNoteUsesAll": {
+    "description": "Line under the Display options switch on the open score’s side, while it has no options of its own. All scores names the switch’s other choice.",
+    "placeholders": {
+      "title": {"type": "String", "example": "Ave Maria"}
+    }
+  },
+  "displayNoteOwn": "{count, plural, =0{Change any row to set it for {title} only.} =1{Follows All scores, except 1 setting of its own.} other{Follows All scores, except {count} settings of its own.}}",
+  "@displayNoteOwn": {
+    "description": "Line under the Display options switch on the open score’s side, once it has options of its own: how many rows it sets itself. All scores names the switch’s other choice.",
+    "placeholders": {
+      "count": {"type": "int", "example": "2"},
+      "title": {"type": "String", "example": "Ave Maria"}
+    }
+  },
+  "displayOwnOff": "Give {title} its own options",
+  "@displayOwnOff": {
+    "description": "Switch row on the open score’s side of the Display options card, while off: turning it on lets this score set display options of its own.",
+    "placeholders": {
+      "title": {"type": "String", "example": "Ave Maria"}
+    }
+  },
+  "displayOwnOffHint": "Starts as a copy of All scores",
+  "@displayOwnOffHint": {
+    "description": "Small line under “Give … its own options”: the score’s own options begin the same as the defaults."
+  },
+  "displayOwnOn": "{title} has its own options",
+  "@displayOwnOn": {
+    "description": "Switch row on the open score’s side of the Display options card, while on: this score sets display options of its own.",
+    "placeholders": {
+      "title": {"type": "String", "example": "Ave Maria"}
+    }
+  },
+  "displayOwnOnHint": "Turn off to go back to All scores",
+  "@displayOwnOnHint": {
+    "description": "Small line under “… has its own options”: switching it off drops the score’s own options."
+  },
+  "displayChipAllScores": "ALL SCORES",
+  "@displayChipAllScores": {
+    "description": "Grey chip beside a row heading (View, Fit…) on the open score’s side of the Display options card: this row follows the defaults. Very short; uppercase where the script has case."
+  },
+  "displayChipThisScore": "THIS SCORE",
+  "@displayChipThisScore": {
+    "description": "Amber chip beside a row heading on the open score’s side of the Display options card: this score sets the row itself. Very short; uppercase where the script has case."
   },
   "displayUseDefault": "Use default",
   "@displayUseDefault": {
-    "description": "Link at the end of a changed row’s heading on a score’s own Display options card: puts that row back to the default."
+    "description": "Link at the end of a row heading marked THIS SCORE on the Display options card: puts that row back to the default."
   },
   "displaySetBy": "SET BY {title}",
   "@displaySetBy": {
-    "description": "Chip beside a row heading on the default Display options card, set aside behind a score’s own card: that score overrides this row. Uppercase label text; the title stays as written.",
+    "description": "Chip beside a row heading on the All scores side of the Display options card: the open score sets this row itself, so this default doesn’t reach it. Uppercase label text; the title stays as written.",
     "placeholders": {
       "title": {"type": "String", "example": "Ave Maria"}
     }

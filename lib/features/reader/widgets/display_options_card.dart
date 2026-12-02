@@ -1,28 +1,27 @@
 import 'dart:math' as math;
-import 'dart:ui' show lerpDouble;
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
 import '../score_display.dart';
 import 'display_options_body.dart';
 import 'display_panel_parts.dart';
+import 'display_scope.dart';
 
-/// The score a Display card can override the defaults for.
+/// The score a Display card can give options of its own.
 typedef DisplayScore = ({int id, String title});
 
-/// The Display options card. It edits the defaults ([options]); with a
-/// [score], "Override display options for this score" sets the defaults
-/// aside and brings that score's own card to the front: beside the
-/// defaults on a wide screen, stacked on them otherwise. Tapping the card
-/// at the back brings it to the front to edit. Each row there says whether the score uses the default or
-/// changed it; when the last change goes back to its default, the score
-/// follows the defaults again. A score with options of its own opens
-/// straight on its own card.
+/// The Display options card. Without a [score] it edits the defaults
+/// ([options]). With one, a switch at the top picks between All scores (the
+/// defaults) and that score. The score's side starts locked on the
+/// defaults; "Give … its own options" unlocks it, and each row then says
+/// whether it follows All scores or the score sets it. Turning that off
+/// drops the score's own options. A score with options of its own opens on
+/// its own side; one left with nothing of its own drops them on close.
 class DisplayOptionsCard extends StatefulWidget {
   const DisplayOptionsCard({
     required this.options,
@@ -48,52 +47,37 @@ class DisplayOptionsCard extends StatefulWidget {
   State<DisplayOptionsCard> createState() => _DisplayOptionsCardState();
 }
 
-class _DisplayOptionsCardState extends State<DisplayOptionsCard>
-    with TickerProviderStateMixin {
-  late final _move = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-    value: _own == null ? 0 : 1,
-  );
-
-  /// Which card of the stack is in front: 0 the score's, 1 the defaults.
-  late final _swap = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 350),
-  );
-
-  /// The score's own options while its card shows, kept through the
-  /// animation back to the defaults.
-  late ScoreDisplay? _shown = _own;
+class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
+  /// The score's side of the switch is chosen.
+  late bool _scoreSide = _own != null;
 
   ScoreDisplay? get _own => switch (widget.score) {
     final s? => ScoreDisplays.byScore[s.id],
     null => null,
   };
 
-  static const double _gap = 40;
-  static const double _parkedScale = 0.7;
-
   @override
   void dispose() {
     if (widget.score case final s?) ScoreDisplays.tidy(s.id);
-    _move.dispose();
-    _swap.dispose();
     super.dispose();
   }
 
-  void _override() {
-    final s = widget.score!;
-    _swap.value = 0;
-    setState(() => _shown = ScoreDisplays.start(s.id, widget.options));
-    _move.forward();
-    widget.onChanged();
+  void _pickSide(bool scoreSide) {
+    // Defaults changed on the other side show on the score's rows that
+    // follow them.
+    if (scoreSide) _own?.resolve(widget.options);
+    setState(() => _scoreSide = scoreSide);
   }
 
-  void _backToDefaults() {
-    ScoreDisplays.stop(widget.score!.id);
+  void _toggleOwn() {
+    final id = widget.score!.id;
+    if (_own == null) {
+      ScoreDisplays.start(id, widget.options);
+    } else {
+      ScoreDisplays.stop(id);
+    }
+    setState(() {});
     widget.onChanged();
-    _move.reverse();
   }
 
   void _changedOwn() {
@@ -103,10 +87,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
   }
 
   void _useDefault(DisplayPart part) {
-    final own = _own;
-    if (own == null) return;
-    own.useDefault(part, widget.options);
-    if (own.parts.isEmpty) return _backToDefaults();
+    _own?.useDefault(part, widget.options);
     setState(() {});
     widget.onChanged();
   }
@@ -123,231 +104,146 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard>
         ),
         Positioned.fill(
           child: LayoutBuilder(
-            builder: (context, c) => AnimatedBuilder(
-              animation: Listenable.merge([_move, _swap]),
-              builder: (context, _) => _stage(c),
-            ),
+            builder: (context, c) => Center(child: _card(c)),
           ),
         ),
       ],
     );
   }
 
-  Widget _stage(BoxConstraints c) {
-    final w = math.min(460.0, c.maxWidth - 32);
-    final side = c.maxWidth > c.maxHeight && c.maxWidth >= 900;
-    final t = _move.value;
-    final pause = Curves.easeOut.transform(
-      const Interval(0, 0.35).transform(t),
-    );
-    final slide = Curves.easeOutCubic.transform(
-      const Interval(0.3, 1).transform(t),
-    );
-    // How far the defaults have come back to the front (0: the score's
-    // card is in front).
-    final f = Curves.easeInOutCubic.transform(_swap.value);
-    final backScale = side ? _parkedScale : 0.92;
-    final defScale = lerpDouble(backScale, 1, f)!;
-    final ownScale = lerpDouble(1, backScale, f)!;
-    // The slots, relative to the centre: side by side on a wide screen
-    // (defaults left), back above front otherwise.
-    final Offset defSlot, ownSlot;
-    if (side) {
-      final total = w * defScale + _gap + w * ownScale;
-      defSlot = Offset(-total / 2 + w * defScale / 2, 0);
-      ownSlot = Offset(total / 2 - w * ownScale / 2, 0);
-    } else {
-      const back = Offset(0, -90), front = Offset(0, 40);
-      defSlot = Offset.lerp(back, front, f)!;
-      ownSlot = Offset.lerp(front, back, f)!;
-    }
-    final from = side ? Offset(c.maxWidth, 0) : Offset(0, c.maxHeight);
-    final maxHeight = c.maxHeight - (side ? 32 : 170);
-    final own = _shown;
-    final defaultsFront = _swap.value >= 0.5;
-    final settled = t == 1 && !_swap.isAnimating;
-
-    final defaults = Center(
-      child: Transform.translate(
-        offset: defSlot * slide,
-        child: Transform.scale(
-          scale: 1 - (1 - defScale) * slide,
-          child: Opacity(
-            opacity: 1 - 0.2 * slide * (1 - f),
-            child: _backable(
-              inBack: t > 0 && !defaultsFront,
-              enabled: t == 0 || (settled && defaultsFront),
-              onFront: () => _swap.forward(),
-              child: _defaults(w, maxHeight, pause * (1 - f)),
-            ),
-          ),
-        ),
-      ),
-    );
-    if (t == 0 || own == null) return Stack(children: [defaults]);
-    final scoreCard = Center(
-      child: Transform.translate(
-        offset: Offset.lerp(from, ownSlot, slide)!,
-        child: Transform.scale(
-          scale: ownScale,
-          child: Opacity(
-            opacity: 1 - 0.2 * f,
-            child: _backable(
-              inBack: defaultsFront,
-              enabled: settled && !defaultsFront,
-              onFront: () => _swap.reverse(),
-              child: _scoreCard(own, w, maxHeight, closeOpacity: 1 - f),
-            ),
-          ),
-        ),
-      ),
-    );
-    return Stack(
-      children: defaultsFront ? [scoreCard, defaults] : [defaults, scoreCard],
-    );
-  }
-
-  /// A card in the stack: tapping it while [inBack] brings it to the front
-  /// ([onFront]); its own controls work only while [enabled].
-  Widget _backable({
-    required bool inBack,
-    required bool enabled,
-    required VoidCallback onFront,
-    required Widget child,
-  }) {
-    final card = IgnorePointer(ignoring: !enabled, child: child);
-    if (!inBack) return card;
-    return Semantics(
-      button: true,
-      onTap: onFront,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _move.value == 1 ? onFront : null,
-        child: MouseRegion(cursor: SystemMouseCursors.click, child: card),
-      ),
-    );
-  }
-
-  Widget _panel({
-    required double width,
-    required double maxHeight,
-    required List<Widget> children,
-    Color? border,
-  }) => FrostedPanel(
-    width: width,
-    radius: 24,
-    padding: const EdgeInsets.all(20),
-    borderColor: border,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: math.max(200, maxHeight)),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: children,
-        ),
-      ),
-    ),
-  );
-
-  /// The defaults' card; [pause] fades in the dashed circle and the close
-  /// button out as a score takes over.
-  Widget _defaults(double w, double maxHeight, double pause) {
-    final l10n = context.l10n;
+  Widget _card(BoxConstraints c) {
     final score = widget.score;
-    final own = _shown;
-    final taken = _move.value > 0 && own != null;
-    return _panel(
-      width: w,
-      maxHeight: maxHeight,
-      children: [
-        DisplayPanelHeader(
-          eyebrow: score == null ? null : l10n.displayDefaultsEyebrow,
-          title: l10n.displayTitle,
-          onClose: widget.onClose,
-          closeOpacity: 1 - pause,
-        ),
-        const SizedBox(height: 20),
-        DisplayOptionsBody(
-          options: widget.options,
-          runsOn: widget.runsOn,
-          onChanged: widget.onChanged,
-          extras: !taken
-              ? null
-              : (p) => (
-                  status: own.parts.contains(p)
-                      ? DisplayChip(
-                          text: l10n.displaySetBy(score!.title),
-                          color: EncoreColors.white(0.85),
-                          background: EncoreColors.white(0.1),
-                        )
-                      : null,
-                  action: null,
-                  dimmed: own.parts.contains(p),
+    final own = _own;
+    return FrostedPanel(
+      width: math.min(460.0, c.maxWidth - 32),
+      radius: 24,
+      padding: const EdgeInsets.all(20),
+      borderColor: _scoreSide && own != null
+          ? EncoreColors.amber.withValues(alpha: 0.75)
+          : null,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: math.max(200, c.maxHeight - 32)),
+        child: SingleChildScrollView(
+          child: AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                DisplayPanelHeader(
+                  title: context.l10n.displayTitle,
+                  onClose: widget.onClose,
                 ),
-        ),
-        if (score != null) ...[
-          const SizedBox(height: 20),
-          DisplayFootButton(
-            icon: TablerIcons.adjustments_horizontal,
-            iconColor: EncoreColors.amber,
-            label: l10n.displayOverride,
-            chevron: true,
-            onTap: _override,
+                const SizedBox(height: 16),
+                if (score != null) ..._scope(score, own),
+                if (score != null && _scoreSide)
+                  _scoreBody(own)
+                else
+                  _defaultsBody(score, own),
+              ],
+            ),
           ),
-        ],
-      ],
+        ),
+      ),
     );
   }
 
-  /// The score's own card; [closeOpacity] fades its close button out while
-  /// the defaults come to the front.
-  Widget _scoreCard(
-    ScoreDisplay own,
-    double w,
-    double maxHeight, {
-    double closeOpacity = 1,
-  }) {
+  /// The switch between All scores and the score, the line under it that
+  /// says what the chosen side does, and on the score's side the switch
+  /// that gives it options of its own.
+  List<Widget> _scope(DisplayScore score, ScoreDisplay? own) {
     final l10n = context.l10n;
-    final live = identical(own, _own);
-    return IgnorePointer(
-      ignoring: !live,
-      child: _panel(
-        width: w,
-        maxHeight: maxHeight,
-        border: EncoreColors.amber.withValues(alpha: 0.75),
-        children: [
-          DisplayPanelHeader(
-            eyebrow: l10n.displayScoreEyebrow,
-            eyebrowColor: EncoreColors.amber,
-            title: widget.score!.title,
-            onClose: widget.onClose,
-            closeOpacity: closeOpacity,
-          ),
-          const SizedBox(height: 20),
-          DisplayOptionsBody(
-            options: own.values,
-            runsOn: widget.runsOn,
-            onChanged: _changedOwn,
-            extras: (p) {
-              final changed = own.parts.contains(p);
-              return (
-                status: DisplayPartChip(changed: changed),
-                action: changed
-                    ? UseDefaultLink(onTap: () => _useDefault(p))
-                    : null,
-                dimmed: false,
-              );
-            },
-          ),
-          const SizedBox(height: 20),
-          DisplayFootButton(
-            icon: TablerIcons.arrow_back_up,
-            label: l10n.displayBackToDefaults,
-            onTap: _backToDefaults,
-          ),
-        ],
+    final count = own?.parts.length ?? 0;
+    final note = !_scoreSide
+        ? l10n.displayNoteAll
+        : own == null
+        ? l10n.displayNoteUsesAll(score.title)
+        : l10n.displayNoteOwn(count, score.title);
+    return [
+      DisplayScopeSwitch(
+        title: score.title,
+        scoreSide: _scoreSide,
+        own: own != null,
+        count: count,
+        onScoreSide: _pickSide,
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 8, 2, 16),
+        child: Text(
+          note,
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
+        ),
+      ),
+      if (_scoreSide) ...[
+        DisplayOwnSwitch(
+          title: score.title,
+          on: own != null,
+          onTap: _toggleOwn,
+        ),
+        const SizedBox(height: 18),
+      ],
+    ];
+  }
+
+  /// The defaults; with a score that sets rows itself, those rows say so.
+  Widget _defaultsBody(DisplayScore? score, ScoreDisplay? own) {
+    final l10n = context.l10n;
+    return DisplayOptionsBody(
+      options: widget.options,
+      runsOn: widget.runsOn,
+      onChanged: widget.onChanged,
+      extras: own == null || score == null
+          ? null
+          : (p) => (
+              status: own.parts.contains(p)
+                  ? DisplayChip(
+                      text: l10n.displaySetBy(score.title),
+                      color: EncoreColors.amber,
+                      background: EncoreColors.amber.withValues(alpha: 0.16),
+                    )
+                  : null,
+              action: null,
+              dimmed: false,
+            ),
+    );
+  }
+
+  /// The score's rows: locked on the defaults until it has options of its
+  /// own, then its own, each marked All scores or This score.
+  Widget _scoreBody(ScoreDisplay? own) {
+    if (own == null) {
+      return ExcludeSemantics(
+        child: IgnorePointer(
+          child: Opacity(
+            opacity: 0.4,
+            child: DisplayOptionsBody(
+              options: widget.options,
+              runsOn: widget.runsOn,
+              onChanged: () {},
+              extras: (_) => (
+                status: const DisplayPartChip(changed: false, locked: true),
+                action: null,
+                dimmed: false,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    return DisplayOptionsBody(
+      options: own.values,
+      runsOn: widget.runsOn,
+      onChanged: _changedOwn,
+      extras: (p) {
+        final changed = own.parts.contains(p);
+        return (
+          status: DisplayPartChip(changed: changed),
+          action: changed ? UseDefaultLink(onTap: () => _useDefault(p)) : null,
+          dimmed: false,
+        );
+      },
     );
   }
 }

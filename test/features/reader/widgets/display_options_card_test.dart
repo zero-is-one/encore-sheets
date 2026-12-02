@@ -58,25 +58,59 @@ void main() {
   ) async {
     await pumpCard(tester, DisplayOptions());
     expect(find.text('Display options'), findsOneWidget);
-    expect(find.text('Override display options for this score'), findsNothing);
+    expect(find.text('All scores'), findsNothing);
   });
 
   const score = (id: 7, title: 'Ave Maria');
 
-  Future<void> override(WidgetTester tester) async {
-    await tester.tap(find.text('Override display options for this score'));
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('overriding brings the score’s own card, every row default', (
+  /// Picks the score's side and gives it options of its own.
+  Future<void> turnOn(WidgetTester tester) async {
+    await tapText(tester, 'Ave Maria');
+    await tapText(tester, 'Give Ave Maria its own options');
+  }
+
+  testWidgets('the card opens on All scores for a score using them', (
+    tester,
+  ) async {
+    await pumpCard(tester, DisplayOptions(), score: score);
+    expect(find.text('All scores'), findsOneWidget);
+    expect(find.text('Uses All scores'), findsOneWidget);
+    expect(
+      find.text('Changes here reach every score that doesn’t set its own.'),
+      findsOneWidget,
+    );
+    expect(find.text('ALL SCORES'), findsNothing);
+  });
+
+  testWidgets('the score’s side stays locked on the defaults until on', (
     tester,
   ) async {
     final o = DisplayOptions();
     await pumpCard(tester, o, score: score);
-    await override(tester);
-    expect(find.text('THIS SCORE ONLY'), findsOneWidget);
-    expect(find.text('Ave Maria'), findsOneWidget);
-    expect(find.text('USES DEFAULT'), findsNWidgets(4));
+    await tapText(tester, 'Ave Maria');
+    expect(find.text('Ave Maria uses All scores for everything.'), findsOne);
+    expect(find.text('ALL SCORES'), findsNWidgets(4));
+    await tester.tap(find.text('Sepia').last, warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(o.paper, Paper.white);
+    expect(ScoreDisplays.byScore, isEmpty);
+  });
+
+  testWidgets('turning it on unlocks the rows, every row All scores', (
+    tester,
+  ) async {
+    await pumpCard(tester, DisplayOptions(), score: score);
+    await turnOn(tester);
+    expect(ScoreDisplays.byScore[7], isNotNull);
+    expect(find.text('Ave Maria has its own options'), findsOneWidget);
+    expect(find.text('Just this score'), findsOneWidget);
+    expect(find.text('Change any row to set it for Ave Maria only.'), findsOne);
+    expect(find.text('ALL SCORES'), findsNWidgets(4));
     expect(find.text('Use default'), findsNothing);
   });
 
@@ -85,55 +119,54 @@ void main() {
   ) async {
     final o = DisplayOptions();
     await pumpCard(tester, o, score: score);
-    await override(tester);
-    await tester.tap(find.text('Sepia').last);
-    await tester.pumpAndSettle();
+    await turnOn(tester);
+    await tapText(tester, 'Sepia');
     expect(o.paper, Paper.white);
     expect(ScoreDisplays.byScore[7]!.values.paper, Paper.sepia);
-    expect(find.text('CHANGED'), findsOneWidget);
-    expect(find.text('USES DEFAULT'), findsNWidgets(3));
-    expect(find.text('SET BY Ave Maria'), findsOneWidget);
+    expect(find.text('THIS SCORE'), findsOneWidget);
+    expect(find.text('ALL SCORES'), findsNWidgets(3));
     expect(find.text('Use default'), findsOneWidget);
+    expect(
+      find.text('Follows All scores, except 1 setting of its own.'),
+      findsOneWidget,
+    );
+    expect(find.text('1'), findsOneWidget);
+    // On All scores, the row says the score sets it, and changes go to
+    // the defaults.
+    await tapText(tester, 'All scores');
+    expect(find.text('SET BY Ave Maria'), findsOneWidget);
+    await tapText(tester, 'Night');
+    expect(o.paper, Paper.night);
+    expect(ScoreDisplays.byScore[7]!.values.paper, Paper.sepia);
   });
 
-  testWidgets('tapping the card at the back brings it to the front', (
+  testWidgets('defaults changed on All scores reach the rows that follow', (
     tester,
   ) async {
     final o = DisplayOptions();
     await pumpCard(tester, o, score: score);
-    await override(tester);
-    // The defaults sit at the back, their heading showing above the
-    // score's card: a tap there brings them forward.
-    await tester.tap(find.text('Display options'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(o.paper, Paper.white);
-    // Now in front (last in the stack), the defaults take changes.
-    await tester.tap(find.text('Sepia').last);
-    await tester.pumpAndSettle();
-    expect(o.paper, Paper.sepia);
-    expect(ScoreDisplays.byScore[7]!.values.paper, Paper.white);
-    // And a tap on the score's card brings it back.
-    await tester.tap(find.text('THIS SCORE ONLY'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Night').last);
-    await tester.pumpAndSettle();
-    expect(o.paper, Paper.sepia);
+    await turnOn(tester);
+    await tapText(tester, 'All scores');
+    await tapText(tester, 'Night');
+    await tapText(tester, 'Ave Maria');
     expect(ScoreDisplays.byScore[7]!.values.paper, Paper.night);
+    expect(find.text('THIS SCORE'), findsNothing);
   });
 
-  testWidgets('the last Use default goes back to the defaults', (tester) async {
-    final o = DisplayOptions();
-    await pumpCard(tester, o, score: score);
-    await override(tester);
-    await tester.tap(find.text('Sepia').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Use default'));
-    await tester.pumpAndSettle();
+  testWidgets('Use default keeps it on; closing with nothing drops it', (
+    tester,
+  ) async {
+    await pumpCard(tester, DisplayOptions(), score: score);
+    await turnOn(tester);
+    await tapText(tester, 'Sepia');
+    await tapText(tester, 'Use default');
+    expect(ScoreDisplays.byScore[7]!.parts, isEmpty);
+    expect(find.text('Ave Maria has its own options'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
     expect(ScoreDisplays.byScore, isEmpty);
-    expect(find.text('THIS SCORE ONLY'), findsNothing);
   });
 
-  testWidgets('a score with its own options opens on its own card', (
+  testWidgets('a score with its own options opens on its side; off drops it', (
     tester,
   ) async {
     final o = DisplayOptions();
@@ -141,12 +174,11 @@ void main() {
       ..values.twoUp = true
       ..changed(o);
     await pumpCard(tester, o, score: score, size: const Size(800, 1200));
-    expect(find.text('THIS SCORE ONLY'), findsOneWidget);
-    expect(find.text('CHANGED'), findsOneWidget);
-    await tester.tap(find.text('Go back to the default display options'));
-    await tester.pumpAndSettle();
+    expect(find.text('THIS SCORE'), findsOneWidget);
+    await tapText(tester, 'Ave Maria has its own options');
     expect(ScoreDisplays.byScore, isEmpty);
     expect(o.twoUp, isFalse);
+    expect(find.text('Ave Maria uses All scores for everything.'), findsOne);
   });
 
   testWidgets('Reflow offers zooms and Page or Scroll', (tester) async {
