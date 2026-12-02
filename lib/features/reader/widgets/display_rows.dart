@@ -8,19 +8,28 @@ import '../../../core/widgets/encore_widgets.dart';
 /// whichever of the two it shows.
 const double displayRowHeight = 40;
 
+/// Height of a Display card row's heading line, chip or no chip.
+const double displayHeadingHeight = 22;
+
 /// A labelled row on the Display card: a small caps heading with an
 /// optional [note] at its right, above [child]. The note takes one line, so
-/// the card never changes height as it comes and goes.
+/// the card never changes height as it comes and goes. On a score's own
+/// card, [status] (whether it overrides the row) follows the heading and
+/// [action] ends the line.
 class DisplayRow extends StatelessWidget {
   const DisplayRow({
     required this.label,
     required this.child,
     this.note,
+    this.status,
+    this.action,
     super.key,
   });
 
   final String label;
   final String? note;
+  final Widget? status;
+  final Widget? action;
   final Widget child;
 
   @override
@@ -28,27 +37,30 @@ class DisplayRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(label, style: EncoreText.label(size: 11)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                note ?? '',
-                textAlign: TextAlign.end,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: 11.5,
-                  color: EncoreColors.white(0.5),
+        SizedBox(
+          height: displayHeadingHeight,
+          child: Row(
+            children: [
+              Text(label, style: EncoreText.label(size: 11)),
+              if (status case final s?) ...[const SizedBox(width: 8), s],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  note ?? '',
+                  textAlign: TextAlign.end,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(
+                    size: 11.5,
+                    color: EncoreColors.white(0.5),
+                  ),
                 ),
               ),
-            ),
-          ],
+              if (action case final a?) ...[const SizedBox(width: 8), a],
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         child,
       ],
     );
@@ -77,8 +89,7 @@ class DisplaySegments extends StatelessWidget {
       child: Row(
         spacing: 6,
         children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(child: _segment(i)),
+          for (var i = 0; i < labels.length; i++) Expanded(child: _segment(i)),
         ],
       ),
     );
@@ -154,10 +165,7 @@ class DisplayInfo extends StatelessWidget {
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(
-                size: 13,
-                color: EncoreColors.white(0.65),
-              ),
+              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
             ),
           ),
           if (action case final a?)

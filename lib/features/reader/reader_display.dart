@@ -2,12 +2,12 @@ part of 'reader_screen.dart';
 
 /// Display options for [ReaderScreen] ([DisplayOptions]: the view, fit,
 /// turn by, paper) and their card, opened by double-tapping the page or
-/// from the Tools menu. One set serves every score
-/// ([DisplayOptions.shared]): a change on the card shows at once and is
-/// saved for all of them.
+/// from the Tools menu. The defaults ([DisplayOptions.shared]) serve every
+/// score that doesn't override them ([ScoreDisplays]): a change on the
+/// card shows at once and is saved.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   @override
-  DisplayOptions get _opts => DisplayOptions.shared;
+  DisplayOptions get _opts => ScoreDisplays.of(widget.score.id);
 
   /// Performance mode and auto-advance, for this reader only.
   final _session = ReaderSession();
@@ -54,10 +54,11 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
 
   Widget _displayCard() => Positioned.fill(
     child: DisplayOptionsCard(
-      options: _opts,
+      options: DisplayOptions.shared,
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
       onClose: () => setState(() => _display = false),
+      score: (id: widget.score.id, title: widget.score.title),
     ),
   );
 }

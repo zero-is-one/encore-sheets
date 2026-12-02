@@ -10,11 +10,17 @@ class DisplayViewTiles extends StatelessWidget {
   const DisplayViewTiles({
     required this.options,
     required this.onChanged,
+    this.status,
+    this.action,
     super.key,
   });
 
   final DisplayOptions options;
   final VoidCallback onChanged;
+
+  /// On a score's own card ([DisplayGroup.status], [DisplayGroup.action]).
+  final Widget? status;
+  final Widget? action;
 
   static const _shapes = {
     ViewMode.pages: PageShape.single,
@@ -29,6 +35,8 @@ class DisplayViewTiles extends StatelessWidget {
     final view = options.view;
     return DisplayGroup(
       label: l10n.displayView,
+      status: status,
+      action: action,
       child: DisplayChoices(
         children: [
           for (final m in ViewMode.values)

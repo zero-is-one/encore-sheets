@@ -3,22 +3,44 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'display_rows.dart';
 
 /// A labelled group on the Display card: a small caps heading above
 /// [child].
 class DisplayGroup extends StatelessWidget {
-  const DisplayGroup({required this.label, required this.child, super.key});
+  const DisplayGroup({
+    required this.label,
+    required this.child,
+    this.status,
+    this.action,
+    super.key,
+  });
 
   final String label;
   final Widget child;
+
+  /// On a score's own card: whether it overrides this group, after the
+  /// label, and a link at the end of the line.
+  final Widget? status;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: EncoreText.label(size: 11)),
-        const SizedBox(height: 10),
+        SizedBox(
+          height: displayHeadingHeight,
+          child: Row(
+            children: [
+              Text(label, style: EncoreText.label(size: 11)),
+              if (status case final s?) ...[const SizedBox(width: 8), s],
+              const Spacer(),
+              ?action,
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
         child,
       ],
     );
@@ -180,4 +202,3 @@ class PageDiagram extends StatelessWidget {
     );
   }
 }
-

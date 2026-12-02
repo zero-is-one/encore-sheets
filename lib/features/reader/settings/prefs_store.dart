@@ -7,6 +7,7 @@ import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
 import '../annotation/stamps/stamps.dart';
 import '../reader_models.dart';
+import '../score_display.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
 import 'prefs_json.dart';
@@ -94,6 +95,7 @@ abstract final class PrefsStore {
       for (final e in DisplayOptions.byLibrary.entries)
         e.key: displayToJson(e.value),
     },
+    'displayByScore': ScoreDisplays.toJson(),
   };
 
   static void _apply(Map<String, Object?> j) {
@@ -174,8 +176,8 @@ abstract final class PrefsStore {
     for (final e in map(j['lastPage']).entries) {
       ReaderMemory.lastPage[int.parse(e.key)] = e.value! as int;
     }
-    // Display options used to be kept per score too ('display'); now one
-    // set serves every score, so those are left behind.
+    // Display options used to be kept whole per score ('display'); those
+    // are left behind. Overrides now live in 'displayByScore'.
     if (j['displayDefault'] case final Map<Object?, Object?> d) {
       DisplayOptions.everywhere = displayFromJson(d.cast());
     }
@@ -183,6 +185,8 @@ abstract final class PrefsStore {
     for (final e in map(j['displayByLibrary']).entries) {
       DisplayOptions.byLibrary[e.key] = displayFromJson(map(e.value));
     }
+    // Scores that override some of the display options.
+    ScoreDisplays.fromJson(map(j['displayByScore']));
     // Page advance › Half page moved to the Display card's Turn by.
     if (map(j['general'])['advance'] == 'half') {
       DisplayOptions.everywhere.halfTurns = true;

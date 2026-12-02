@@ -1,5 +1,7 @@
+import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/score_display.dart';
 import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/widgets/display_options_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,14 +13,18 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
+  setUp(ScoreDisplays.byScore.clear);
+
   /// The card as the reader shows it. [tall]: a single page runs past the
-  /// screen (Fit width, sideways).
+  /// screen (Fit width, sideways). With a [score], it can override.
   Future<void> pumpCard(
     WidgetTester tester,
     DisplayOptions o, {
     bool tall = false,
+    DisplayScore? score,
+    Size size = const Size(1200, 2400),
   }) async {
-    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -30,6 +36,7 @@ void main() {
               runsOn: o.continuous || tall,
               onChanged: () => setState(() {}),
               onClose: () {},
+              score: score,
             ),
           ),
         ),
@@ -38,7 +45,7 @@ void main() {
   }
 
   double cardHeight(WidgetTester tester) =>
-      tester.getSize(find.byType(DisplayOptionsCard)).height;
+      tester.getSize(find.byType(FrostedPanel).first).height;
 
   test('every page starts with sample system zones', () {
     final zones = ScoreMarks.of(1).zonesOf(0);
@@ -46,13 +53,77 @@ void main() {
     expect(zones.first.top, lessThan(zones.last.top));
   });
 
-  testWidgets('the card is titled Display options, no per-score switch', (
+  testWidgets('without a score the card edits the defaults only', (
     tester,
   ) async {
     await pumpCard(tester, DisplayOptions());
     expect(find.text('Display options'), findsOneWidget);
-    expect(find.text('All scores'), findsNothing);
-    expect(find.text('Remember for this score'), findsNothing);
+    expect(find.text('Override display options for this score'), findsNothing);
+  });
+
+  const score = (id: 7, title: 'Ave Maria');
+
+  Future<void> override(WidgetTester tester) async {
+    await tester.tap(find.text('Override display options for this score'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('overriding brings the score’s own card, every row default', (
+    tester,
+  ) async {
+    final o = DisplayOptions();
+    await pumpCard(tester, o, score: score);
+    await override(tester);
+    expect(find.text('THIS SCORE ONLY'), findsOneWidget);
+    expect(find.text('Ave Maria'), findsOneWidget);
+    expect(find.text('Defaults not in use'), findsOneWidget);
+    expect(find.text('USES DEFAULT'), findsNWidgets(4));
+    expect(find.text('Use default'), findsNothing);
+  });
+
+  testWidgets('a change marks its row and leaves the defaults alone', (
+    tester,
+  ) async {
+    final o = DisplayOptions();
+    await pumpCard(tester, o, score: score);
+    await override(tester);
+    await tester.tap(find.text('Sepia').last);
+    await tester.pumpAndSettle();
+    expect(o.paper, Paper.white);
+    expect(ScoreDisplays.byScore[7]!.values.paper, Paper.sepia);
+    expect(find.text('CHANGED'), findsOneWidget);
+    expect(find.text('USES DEFAULT'), findsNWidgets(3));
+    expect(find.text('SET BY Ave Maria'), findsOneWidget);
+    expect(find.text('Use default'), findsOneWidget);
+  });
+
+  testWidgets('the last Use default goes back to the defaults', (tester) async {
+    final o = DisplayOptions();
+    await pumpCard(tester, o, score: score);
+    await override(tester);
+    await tester.tap(find.text('Sepia').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use default'));
+    await tester.pumpAndSettle();
+    expect(ScoreDisplays.byScore, isEmpty);
+    expect(find.text('THIS SCORE ONLY'), findsNothing);
+    expect(find.text('Defaults not in use'), findsNothing);
+  });
+
+  testWidgets('a score with its own options opens on its own card', (
+    tester,
+  ) async {
+    final o = DisplayOptions();
+    ScoreDisplays.start(7, o)
+      ..values.twoUp = true
+      ..changed(o);
+    await pumpCard(tester, o, score: score, size: const Size(800, 1200));
+    expect(find.text('THIS SCORE ONLY'), findsOneWidget);
+    expect(find.text('CHANGED'), findsOneWidget);
+    await tester.tap(find.text('Go back to the default display options'));
+    await tester.pumpAndSettle();
+    expect(ScoreDisplays.byScore, isEmpty);
+    expect(o.twoUp, isFalse);
   });
 
   testWidgets('Reflow offers zooms and Page or Scroll', (tester) async {
