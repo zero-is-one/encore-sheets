@@ -1844,6 +1844,36 @@
       }
     }
   },
+  "toolbarPracticeTuner": "Practice tools · Tuner hears {note}",
+  "@toolbarPracticeTuner": {
+    "description": "Tooltip of the reader toolbar's Practice button while the tuner listens; {note} is the note heard (a dash before any).",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "F♯"
+      }
+    }
+  },
+  "toolbarPracticeTone": "Practice tools · Playing tone {tone}",
+  "@toolbarPracticeTone": {
+    "description": "Tooltip of the reader toolbar's Practice button while the reference tone sounds; {tone} is its note and octave.",
+    "placeholders": {
+      "tone": {
+        "type": "String",
+        "example": "A4"
+      }
+    }
+  },
+  "toolbarPracticeRecording": "Practice tools · Recording {time}",
+  "@toolbarPracticeRecording": {
+    "description": "Tooltip of the reader toolbar's Practice button while a take is being recorded; {time} is how long so far.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "1:42"
+      }
+    }
+  },
   "toolbarScores": "Scores",
   "@toolbarScores": {
     "description": "Button and tooltip at the left of the reader's top bar that opens the list of scores. Keep short."
@@ -3252,6 +3282,14 @@
   "tunerListening": "Listening… play a note",
   "@tunerListening": {
     "description": "Tuner, Listen mode: shown while the microphone is on but no note is heard yet."
+  },
+  "tunerStart": "Start tuner",
+  "@tunerStart": {
+    "description": "Tuner: big button that turns the microphone on to listen for the note played. It stays on until stopped, also with the practice popover closed."
+  },
+  "tunerStop": "Stop tuner",
+  "@tunerStop": {
+    "description": "Tuner: big button that turns the tuner's microphone off."
   },
   "tunerMicOff": "Microphone off",
   "@tunerMicOff": {

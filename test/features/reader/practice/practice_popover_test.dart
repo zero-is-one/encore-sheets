@@ -65,7 +65,10 @@ void main() {
     await tester.tap(find.byIcon(TablerIcons.gauge));
     await tester.pump();
     expect(find.text('TUNER'), findsOneWidget);
+    expect(find.text('Start tuner'), findsOneWidget);
     expect(find.text('Play tone'), findsNothing);
+    // The rail picks the top bar's tool too.
+    expect(tools.selected, PracticeTool.tuner);
 
     await tester.tap(find.byIcon(TablerIcons.wave_sine));
     await tester.pump();
