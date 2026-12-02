@@ -1,15 +1,16 @@
+import '../../../../core/audio/audio_engine.dart';
 import 'piano_output.dart';
-import 'sound.dart';
 
 /// The piano's sound: MIDI-style note-on and note-off. This base class is
 /// silent (tests, web); [PianoVoices.forDevice] makes the real one.
 class PianoVoices {
   PianoVoices();
 
-  /// SoundFont piano notes played through a low-latency output, or silence
-  /// where there's no audio plugin.
-  factory PianoVoices.forDevice() =>
-      Sound.available ? SampledVoices(AudioplayersPianoOutput()) : PianoVoices();
+  /// SoundFont piano notes played through the audio engine, or silence
+  /// where there's no native audio.
+  factory PianoVoices.forDevice() => AudioEngine.available
+      ? SampledVoices(EnginePianoOutput())
+      : PianoVoices();
 
   /// The piano is showing: get the output ready to start a note at once.
   void open() {}

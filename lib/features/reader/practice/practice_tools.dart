@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/audio/live_tone.dart';
 import '../../../core/storage/app_storage.dart';
 import 'audio/mic.dart';
 import 'audio/pitch.dart';
@@ -78,7 +79,7 @@ class PracticeTools extends ChangeNotifier {
   int toneNote = 9;
   int toneOctave = 4;
   bool tonePlaying = false;
-  final _tone = Sound();
+  final _tone = LiveTone();
 
   static const noteNames = [
     'C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B', //
@@ -161,18 +162,20 @@ class PracticeTools extends ChangeNotifier {
   }
 
   void _toneChanged() {
-    if (tonePlaying) _playTone();
+    // A playing tone glides to the new pitch without stopping.
+    _tone.frequency = toneHz;
     notifyListeners();
     _save?.call();
   }
 
   void toggleTone() {
     tonePlaying = !tonePlaying;
-    tonePlaying ? _playTone() : unawaited(_tone.stop());
+    tonePlaying ? unawaited(_tone.play(toneHz)) : _tone.stop();
     notifyListeners();
   }
 
-  void _playTone() => unawaited(_tone.playBytes(sineLoop(toneHz), loop: true));
+  /// Opens the output and makes the tone, so Play tone sounds at once.
+  Future<void> prepareTone() => _tone.prepare();
 
   /// Turns the tuner's microphone on or off.
   Future<void> listen(bool on) async {

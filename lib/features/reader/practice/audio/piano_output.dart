@@ -1,10 +1,7 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
-
+import '../../../../core/audio/audio_engine.dart';
 import 'piano_sampler.dart';
 
 /// Where piano notes sound: holds one sample per key and starts it afresh
@@ -33,30 +30,25 @@ abstract class PianoOutput {
   void dispose();
 }
 
-/// Notes rendered from the SoundFont by [PianoSampler], each loaded once
-/// into an audioplayers player of its own in low-latency mode (Android's
-/// SoundPool: the sample sits decoded in memory, and a press starts it
-/// without preparing anything).
-class AudioplayersPianoOutput extends PianoOutput {
-  AudioplayersPianoOutput() {
+/// Notes rendered from the SoundFont by [PianoSampler], each held decoded
+/// in memory by the [AudioEngine]. A press starts a new voice of its
+/// note's sample, so a re-struck key rings on under the new one while it
+/// fades, and chords mix in one output.
+class EnginePianoOutput extends PianoOutput {
+  EnginePianoOutput() {
     _sampler = PianoSampler(onNote: _rendered);
   }
 
-  /// Steps in a release fade.
-  static const fadeSteps = 6;
-
   late final PianoSampler _sampler;
-  final _keys = <int, _Key>{};
-  Directory? _dir;
+  final _keys = <int, AudioSource>{};
 
-  /// Mixes with the metronome and recordings instead of taking the audio
-  /// focus from them, so a press doesn't wait for a focus request.
-  static final _context = AudioContextConfig(
-    focus: AudioContextConfigFocus.mixWithOthers,
-  ).build();
+  AudioEngine get _engine => AudioEngine.shared;
 
   @override
-  void open() => unawaited(_sampler.start());
+  void open() {
+    unawaited(_engine.start());
+    unawaited(_sampler.start());
+  }
 
   @override
   void close() {}
@@ -68,22 +60,10 @@ class AudioplayersPianoOutput extends PianoOutput {
   }
 
   Future<void> _rendered(int midi, Uint8List wav) async {
-    try {
-      final dir = _dir ??= await Directory(
-        '${(await getTemporaryDirectory()).path}/piano',
-      ).create(recursive: true);
-      final file = File('${dir.path}/$midi.wav');
-      await file.writeAsBytes(wav, flush: true);
-      final p = AudioPlayer(playerId: 'piano_$midi');
-      await p.setAudioContext(_context);
-      await p.setPlayerMode(PlayerMode.lowLatency);
-      await p.setReleaseMode(ReleaseMode.stop);
-      await p.setSource(DeviceFileSource(file.path));
-      _keys[midi] = _Key(p);
-      onReady?.call(midi);
-    } on Object catch (e) {
-      debugPrint('Piano note $midi failed to load: $e');
-    }
+    final source = await _engine.loadBytes(('piano', midi), wav);
+    if (source == null) return;
+    _keys[midi] = source;
+    onReady?.call(midi);
   }
 
   @override
@@ -91,72 +71,30 @@ class AudioplayersPianoOutput extends PianoOutput {
 
   @override
   Object? start(int midi, {double speed = 1}) {
-    final key = _keys[midi];
-    if (key == null) return null;
-    key.fade?.cancel();
-    key.fade = null;
-    final voice = ++key.voice;
-    final p = key.player;
-    // Not awaited: the calls reach the plugin in order, and waiting for
-    // each reply would only delay the sound.
-    unawaited(_quietly(p.stop()));
-    if (key.volume != 1) {
-      key.volume = 1;
-      unawaited(_quietly(p.setVolume(1)));
-    }
-    if (key.speed != speed) {
-      key.speed = speed;
-      unawaited(_quietly(p.setPlaybackRate(speed)));
-    }
-    unawaited(_quietly(p.resume()));
-    return (midi, voice);
+    final source = _keys[midi];
+    if (source == null) return null;
+    final h = _engine.play(source, speed: speed);
+    return h == null ? null : _Voice(h);
   }
 
   @override
   void release(Object voice, Duration fade) {
-    if (voice is! (int, int)) return;
-    final (midi, n) = voice;
-    final key = _keys[midi];
-    if (key == null || key.voice != n) return;
-    key.fade?.cancel();
-    var step = 0;
-    key.fade = Timer.periodic(fade ~/ fadeSteps, (t) {
-      step++;
-      if (key.voice != n) return t.cancel();
-      if (step >= fadeSteps) {
-        t.cancel();
-        key.fade = null;
-        unawaited(_quietly(key.player.stop()));
-        return;
-      }
-      key.volume = 1 - step / fadeSteps;
-      unawaited(_quietly(key.player.setVolume(key.volume)));
-    });
+    if (voice is _Voice) _engine.fadeOut(voice.handle, fade);
   }
 
   @override
   void dispose() {
     _sampler.dispose();
-    for (final k in _keys.values) {
-      k.fade?.cancel();
-      unawaited(_quietly(k.player.dispose()));
+    for (final midi in _keys.keys) {
+      unawaited(_engine.unload(('piano', midi)));
     }
     _keys.clear();
   }
 }
 
-/// A key's player and what it was last set to.
-class _Key {
-  _Key(this.player);
-
-  final AudioPlayer player;
-
-  /// Counts the starts, so a fade from an older one leaves a new one be.
-  int voice = 0;
-  double volume = 1;
-  double speed = 1;
-  Timer? fade;
+/// A sounding note (SoundHandle is an extension type, so it can't be told
+/// apart from other voices by type on its own).
+final class _Voice {
+  const _Voice(this.handle);
+  final SoundHandle handle;
 }
-
-Future<void> _quietly(Future<void> call) =>
-    call.catchError((Object e) => debugPrint('Piano: $e'));

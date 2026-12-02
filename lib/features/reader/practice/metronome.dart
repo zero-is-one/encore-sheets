@@ -1,16 +1,16 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'audio/sound.dart';
+import '../../../core/audio/audio_engine.dart';
 import 'audio/wav.dart';
 
 /// Metronome state: tempo, time signature, Start / Stop, how it keeps time
 /// ([sound] clicks and / or [flash] of the page border), tap tempo, count
 /// in (stop after N bars) and autoturn (turn the page every N beats, via
-/// [onAutoTurn]). The click is one generated bar looped by the audio
-/// player, so it keeps steady time; the beat counter follows a timer.
+/// [onAutoTurn]). The audio engine plays each beat's click on its exact
+/// sample, so the clicks keep steady time; the beat counter follows a timer
+/// started with them.
 class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
@@ -79,44 +79,68 @@ class Metronome extends ChangeNotifier {
 
   Timer? _tick;
   final List<DateTime> _taps = [];
-  final _sound = Sound();
+
+  /// One repeating voice per beat of the bar while the click sounds.
+  final _clicks = <SoundHandle>[];
 
   /// Counts starts and restarts, so a slow one that's been overtaken (or
   /// stopped) gives up.
   int _run = 0;
 
-  Object get _barKey => ('metronome', bpm, beatsPerBar);
-  Uint8List _bar() => metronomeBar(bpm, beatsPerBar);
+  /// How far ahead the first click is scheduled, so every beat of the bar
+  /// lands on its sample even if scheduling them takes a moment.
+  static const _lead = Duration(milliseconds: 40);
 
-  /// Loads the click for the current tempo and metre, so Start sounds at
-  /// once (the first load creates the player and writes the file).
-  Future<void> prepare() async {
-    if (sound && !running) await _sound.load(_barKey, _bar, loop: true);
+  static Future<(AudioSource, AudioSource)?> _sources() async {
+    final e = AudioEngine.shared;
+    final accent = await e.load(
+      'click-accent',
+      () => metronomeClick(accent: true),
+    );
+    final beat = await e.load('click', metronomeClick);
+    return accent == null || beat == null ? null : (accent, beat);
   }
 
+  /// Opens the audio output and loads the clicks, so Start sounds at once.
+  Future<void> prepare() => _sources();
+
   /// (Re)starts the beats and the click together from beat one, once the
-  /// click is loaded, or stops both. Starting the beats first would run
+  /// clicks are loaded, or stops both. Starting the beats first would run
   /// them ahead of a click that is still loading.
   void _click() {
     final run = ++_run;
     _tick?.cancel();
+    _stopClicks();
     beat = 0;
-    if (!running) {
-      unawaited(_sound.stop());
-      return;
-    }
-    unawaited(_begin(run));
+    if (running) unawaited(_begin(run));
+  }
+
+  void _stopClicks() {
+    _clicks.forEach(AudioEngine.shared.stop);
+    _clicks.clear();
   }
 
   Future<void> _begin(int run) async {
-    if (sound) {
-      await _sound.load(_barKey, _bar, loop: true);
-      if (run != _run) return;
-      unawaited(_sound.playMade(_barKey, _bar, loop: true));
+    final sources = sound ? await _sources() : null;
+    if (run != _run) return;
+    if (sources case (final accent, final click)) {
+      final e = AudioEngine.shared;
+      final beatLength = Duration(microseconds: 60e6 ~/ bpm);
+      final bar = beatLength * beatsPerBar;
+      final start = e.now + _lead;
+      for (var b = 0; b < beatsPerBar; b++) {
+        final h = e.repeat(
+          b == 0 ? accent : click,
+          at: start + beatLength * b,
+          every: bar,
+        );
+        if (h != null) _clicks.add(h);
+      }
+      // The counter starts with the first click.
+      _tick = Timer(_lead, _startTicking);
     } else {
-      unawaited(_sound.stop());
+      _startTicking();
     }
-    _startTicking();
   }
 
   /// Tempo marking for [bpm]. Italian musical terms, the same in every
@@ -209,7 +233,8 @@ class Metronome extends ChangeNotifier {
   @override
   void dispose() {
     _tick?.cancel();
-    unawaited(_sound.dispose());
+    _run++;
+    _stopClicks();
     super.dispose();
   }
 }

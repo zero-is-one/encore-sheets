@@ -55,6 +55,7 @@ class _PracticePopoverState extends State<PracticePopover> {
     super.initState();
     // Get the click ready while you set the tempo, so Start sounds at once.
     unawaited(widget.tools.metronome.prepare());
+    unawaited(widget.tools.prepareTone());
   }
 
   bool _running(PracticeTool tool) {
