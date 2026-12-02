@@ -173,6 +173,10 @@ class ScoreViewState extends State<ScoreView>
   Timer? _singleTap;
   DateTime? _lastTap;
   Offset _drag = Offset.zero;
+
+  /// Fingers on the screen. Zoomed in, one finger leaves the page where
+  /// it is: only two move (and zoom) it. A mouse or trackpad still drags.
+  int _fingers = 0;
   int _scrollPage = 0;
 
   /// Paged swipe: how far the page is pulled sideways; [_settle] animates

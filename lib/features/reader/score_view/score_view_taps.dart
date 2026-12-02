@@ -62,6 +62,7 @@ extension _Taps on ScoreViewState {
     return LayoutBuilder(
       builder: (context, box) => Listener(
         onPointerDown: (e) {
+          _countFinger(e, 1);
           // Settings › Stylus › Start marking up on touch.
           if (e.kind == PointerDeviceKind.stylus &&
               widget.enabled &&
@@ -76,10 +77,12 @@ extension _Taps on ScoreViewState {
         },
         onPointerMove: (e) => _ring.moved(e.localPosition),
         onPointerUp: (e) {
+          _countFinger(e, -1);
           _ring.hide();
           _unlock.up(e.pointer);
         },
         onPointerCancel: (e) {
+          _countFinger(e, -1);
           _ring.hide();
           _unlock.up(e.pointer);
         },
@@ -113,5 +116,16 @@ extension _Taps on ScoreViewState {
         ),
       ),
     );
+  }
+}
+
+extension _Fingers on ScoreViewState {
+  /// A finger [e] went down (+1) or up (-1): rebuild when one finger
+  /// starts or stops being the only one, which turns panning off or on.
+  void _countFinger(PointerEvent e, int change) {
+    if (e.kind != PointerDeviceKind.touch) return;
+    final wasOne = _fingers == 1;
+    _fingers = math.max(0, _fingers + change);
+    if (wasOne != (_fingers == 1)) _refresh();
   }
 }

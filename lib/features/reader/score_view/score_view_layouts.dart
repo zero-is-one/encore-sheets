@@ -132,7 +132,8 @@ extension _Layouts on ScoreViewState {
             minScale: _keepsZoom ? _minScale : 1,
             maxScale: 4,
             scaleEnabled: !widget.performing,
-            panEnabled: _zoomed && !widget.performing,
+            // One finger never moves a zoomed page: two do ([_fingers]).
+            panEnabled: _zoomed && !widget.performing && _fingers != 1,
             onInteractionStart: (_) {
               _zoomAtStart = _zoom.value.clone();
               _swipeStart();
