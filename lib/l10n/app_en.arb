@@ -294,6 +294,22 @@
   "@settingsZoomOut": {
     "description": "Switch row in Settings › Display: pinching can shrink a page smaller than the size that fits the screen (useful for tightly cropped pages)."
   },
+  "settingsPageAlign": "Page alignment",
+  "@settingsPageAlign": {
+    "description": "Row in Settings › Display; tapping cycles where a page sits when it leaves empty space above and below it (Center, Top, Bottom)."
+  },
+  "settingsAlignCenter": "Center",
+  "@settingsAlignCenter": {
+    "description": "Page alignment value: the page sits in the middle of the screen. Keep short."
+  },
+  "settingsAlignTop": "Top",
+  "@settingsAlignTop": {
+    "description": "Page alignment value: the page sits against the top of the screen. Keep short."
+  },
+  "settingsAlignBottom": "Bottom",
+  "@settingsAlignBottom": {
+    "description": "Page alignment value: the page sits against the bottom of the screen. Keep short."
+  },
   "settingsAutoHideControls": "Auto-hide controls on open",
   "@settingsAutoHideControls": {
     "description": "Switch row in Settings › Display: hide the reader toolbars when a score opens."

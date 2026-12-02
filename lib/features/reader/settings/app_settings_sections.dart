@@ -96,6 +96,14 @@ extension _Sections on _AppSettingsCardState {
             (g) => g.zoomOut,
             (g, on) => g.zoomOut = on,
           ),
+          _choice(
+            TablerIcons.layout_align_top,
+            l10n.settingsPageAlign,
+            PageAlign.values,
+            g.pageAlign,
+            (v) => v.label(l10n),
+            (v) => g.pageAlign = v,
+          ),
           _row(
             TablerIcons.palette,
             l10n.settingsTheme,

@@ -17,7 +17,8 @@ extension _Zoom on ScoreViewState {
   double get _minScale => GeneralSettings.shared.zoomOut ? 0.5 : 1;
 
   /// The zoom a page starts at: none, or for Fit Height the scale that
-  /// makes it as tall as the screen, centred across.
+  /// makes it as tall as the screen, centred across. Its top starts where
+  /// Settings › Page alignment put it.
   Matrix4 _baseZoom() {
     final size = _viewSize;
     if (size == null || !_keepsZoom) return Matrix4.identity();
@@ -27,7 +28,8 @@ extension _Zoom on ScoreViewState {
     // Already as tall as the screen (landscape): nothing to do.
     if (h >= size.height - 1) return Matrix4.identity();
     final s = size.height / h;
-    final top = (size.height - h) / 2;
+    final y = GeneralSettings.shared.pageAlign.alignment.y;
+    final top = (size.height - h) * (y + 1) / 2;
     return Matrix4.identity()
       ..translateByDouble(size.width / 2 * (1 - s), -s * top, 0, 1)
       ..scaleByDouble(s, s, 1, 1);

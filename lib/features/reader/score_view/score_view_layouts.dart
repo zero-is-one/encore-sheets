@@ -62,7 +62,7 @@ extension _Layouts on ScoreViewState {
     final l = widget.layout;
     if (l.halfView && l.half && first + 1 < _pageCount) {
       return Align(
-        alignment: Alignment.center,
+        alignment: GeneralSettings.shared.pageAlign.alignment,
         child: HalfSpread(
           top: _scorePage(first + 1),
           bottom: _scorePage(first),
@@ -88,6 +88,7 @@ extension _Layouts on ScoreViewState {
             padding: const EdgeInsets.all(24),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: GeneralSettings.shared.pageAlign.cross,
               spacing: 20,
               children: [
                 for (final p in pages) Flexible(child: page(p, shadow: true)),
@@ -97,11 +98,14 @@ extension _Layouts on ScoreViewState {
         : _single(page(pages.first));
   }
 
-  /// One page, placed by the fit and alignment. Stretch fills the screen
-  /// whatever the page's shape.
+  /// One page, placed by the fit and Settings › Page alignment. Stretch
+  /// fills the screen whatever the page's shape.
   Widget _single(Widget page) {
     if (widget.layout.fit != FitMode.stretch) {
-      return Align(alignment: Alignment.center, child: page);
+      return Align(
+        alignment: GeneralSettings.shared.pageAlign.alignment,
+        child: page,
+      );
     }
     return LayoutBuilder(
       builder: (context, box) => SizedBox.expand(
