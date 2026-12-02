@@ -4,7 +4,8 @@ part of 'score_view.dart';
 /// ring, and taps on zones and corners (double taps, locked taps).
 extension _Taps on ScoreViewState {
   void _onTapUp(TapUpDetails d, Size size) {
-    if (!widget.enabled) return;
+    // The finger moved the page: it was a swipe, however short.
+    if (!widget.enabled || _swipeEngaged) return;
     final now = DateTime.now();
     final isDouble =
         _lastTap != null &&
@@ -74,23 +75,32 @@ extension _Taps on ScoreViewState {
           }
           if (_canHold) _ring.show(e.localPosition);
           if (widget.performing) _unlock.down(e.pointer, e.localPosition);
+          _dragDown(e);
         },
-        onPointerMove: (e) => _ring.moved(e.localPosition),
+        onPointerMove: (e) {
+          _ring.moved(e.localPosition);
+          _dragMove(e);
+        },
         onPointerUp: (e) {
           _countFinger(e, -1);
           _ring.hide();
           _unlock.up(e.pointer);
+          _dragUp(e);
         },
         onPointerCancel: (e) {
           _countFinger(e, -1);
           _ring.hide();
           _unlock.up(e.pointer);
+          _dragUp(e, cancelled: true);
         },
+        // A trackpad's swipe goes through the zoom's gesture.
+        onPointerPanZoomStart: (_) => _pointerGesture = false,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTapUp: (d) => _onTapUp(d, box.biggest),
           onLongPress: _canHold
               ? () {
+                  if (_swipeEngaged) return;
                   _ring.hide();
                   widget.onAnnotate();
                 }

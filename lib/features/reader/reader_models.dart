@@ -27,31 +27,49 @@ enum Paper {
   final Color color;
 
   /// Filter applied to the rendered PDF page (null = untouched).
-  ColorFilter? get filter => switch (this) {
+  ColorFilter? get filter => switch (matrix) {
+    final m? => ColorFilter.matrix(m),
+    null => null,
+  };
+
+  /// The colour matrix of [filter]: one constant list per tone, so it can
+  /// key drawn pages.
+  List<double>? get matrix => switch (this) {
     // Tint the PDF's pure white to the reader's off-white paper (#FDFCF8).
     // A matrix keeps transparent pixels transparent; a multiply blend mode
     // would paint the paper colour over everything behind the page.
-    Paper.white => const ColorFilter.matrix([
+    Paper.white => const [
       0.992, 0, 0, 0, 0, //
       0, 0.988, 0, 0, 0,
       0, 0, 0.973, 0, 0,
       0, 0, 0, 1, 0,
-    ]),
+    ],
     // Warm the page and darken the ink slightly towards brown.
-    Paper.sepia => const ColorFilter.matrix([
+    Paper.sepia => const [
       0.95, 0, 0, 0, 0, //
       0, 0.9, 0, 0, 0,
       0, 0, 0.8, 0, 0,
       0, 0, 0, 1, 0,
-    ]),
+    ],
     // Invert so the page becomes dark with light ink.
-    Paper.night => const ColorFilter.matrix([
+    Paper.night => const [
       -0.88, 0, 0, 0, 240, //
       0, -0.88, 0, 0, 240,
       0, 0, -0.88, 0, 242,
       0, 0, 0, 1, 0,
-    ]),
+    ],
   };
+
+  /// The PDF's white after [filter]: the page before it's drawn.
+  Color get blank {
+    final m = matrix;
+    if (m == null) return Colors.white;
+    int c(int row) =>
+        (255 * (m[row * 5] + m[row * 5 + 1] + m[row * 5 + 2]) + m[row * 5 + 4])
+            .round()
+            .clamp(0, 255);
+    return Color.fromARGB(255, c(0), c(1), c(2));
+  }
 }
 
 /// Reader preferences shown in the settings card.

@@ -121,7 +121,30 @@ extension _System on _ReaderScreenState {
 
   /// Leading a session: tells the followers where this reader is. With a
   /// second screen connected, it follows too (Tools › Present).
+  /// Runs on every build, so it sends only when something it sends (or
+  /// who it sends to) changed, and only after the frame: a turn's frame
+  /// just shows the page.
   void _publishPage() {
+    if (_publishQueued || _publishKey == _published) return;
+    _publishQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _publishQueued = false;
+      if (!mounted) return;
+      _published = _publishKey;
+      _sendPage();
+    });
+  }
+
+  Object get _publishKey => (
+    _score.id,
+    _page,
+    _twoUp,
+    _opts.paper,
+    Ensemble.shared.role,
+    Presenter.shared.screens.length,
+  );
+
+  void _sendPage() {
     Ensemble.shared.publish((
       title: _score.title,
       scoreId: _score.id,

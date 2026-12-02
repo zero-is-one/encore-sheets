@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/pdf/cached_page_view.dart';
 import '../reader_models.dart';
-import 'page_images.dart';
 
 /// One rendered PDF page on its paper, with [overlay] (ink and marks) over
-/// it.
+/// it. The drawing comes from [CachedPageView], painted in the paper's tone.
 class ScorePage extends StatelessWidget {
   const ScorePage({
     required this.document,
@@ -15,13 +15,12 @@ class ScorePage extends StatelessWidget {
     this.overlay,
     this.crop,
     this.angle = 0,
-    this.keep = false,
+    this.reader = false,
     super.key,
   });
 
-  /// Keep this page's drawing for the next reader ([PageImages]): set on
-  /// the neighbouring setlist piece shown beside the last page.
-  final bool keep;
+  /// A page of the reader, whose size pages are drawn ahead at.
+  final bool reader;
 
   /// The part of the page to show (page fractions), enlarged to fill it,
   /// and a straightening turn in degrees. Ink and marks turn with it.
@@ -43,13 +42,13 @@ class ScorePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget page = PdfPageView(
+    final page = CachedPageView(
       document: document,
       pageNumber: pageNumber,
-      decorationBuilder: _drawing,
+      tone: paper.matrix,
+      blank: paper.blank,
+      reader: reader,
     );
-    final filter = paper.filter;
-    if (filter != null) page = ColorFiltered(colorFilter: filter, child: page);
     return AspectRatio(
       aspectRatio: aspectRatio,
       child: DecoratedBox(
@@ -77,33 +76,6 @@ class ScorePage extends StatelessWidget {
 }
 
 extension on ScorePage {
-  /// The page on white. Until its own drawing is ready, a kept drawing of
-  /// the same page stands in, so a page drawn moments ago in the last
-  /// reader doesn't flash blank.
-  Widget _drawing(
-    BuildContext context,
-    Size size,
-    PdfPage _,
-    RawImage? image,
-  ) {
-    final drawn = image?.image;
-    if (keep && drawn != null) PageImages.keep(document, pageNumber, drawn);
-    final kept = drawn == null ? PageImages.of(document, pageNumber) : null;
-    return Center(
-      child: AspectRatio(
-        aspectRatio: size.width / size.height,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            const ColoredBox(color: Colors.white),
-            ?image,
-            if (kept != null) RawImage(image: kept, fit: BoxFit.fill),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _cropped(Widget child) {
     final c = crop;
     if ((c == null || c == const Rect.fromLTRB(0, 0, 1, 1)) && angle == 0) {

@@ -174,6 +174,11 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// The document whose reflow systems have been looked for.
   PdfDocument? _zonesFor;
 
+  /// What [_System._publishPage] last sent, and whether a send waits for
+  /// the end of the frame.
+  Object? _published;
+  bool _publishQueued = false;
+
   /// setState for the reader's part-file extensions.
   void _update(VoidCallback change) => setState(change);
 

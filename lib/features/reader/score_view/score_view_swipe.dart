@@ -56,8 +56,8 @@ extension _Swipe on ScoreViewState {
     final hasNext =
         _hasSpread(widget.page + dir * _swipeStep) || _piece(dir) != null;
     final w = _swipeSpan;
+    // Only the sliding sheets follow this ([_swipeStrip]).
     _swipeDx = (hasNext ? dx : dx * 0.3).clamp(-w, w);
-    _refresh();
   }
 
   void _swipeEnd(double velocity) {
@@ -191,9 +191,9 @@ extension _Swipe on ScoreViewState {
   }
 
   /// [current] with the previous and next spreads beside it, offset by the
-  /// swipe, and the ones after those off screen, drawing ahead of quick
-  /// turns. Each is keyed by its first page, so the one swiped in keeps
-  /// its rendered pages when it becomes the current one.
+  /// swipe. Each is keyed by its first page, so the one swiped in keeps
+  /// its pages when it becomes the current one; pages further on are
+  /// drawn ahead by [PageRenders] ([_Ahead]).
   Widget _swipeStrip(Widget current, Widget Function(int first) spread) {
     final step = _swipeStep;
     // Built whenever the page can slide (by swipe, tap, key or pedal), so
@@ -219,9 +219,13 @@ extension _Swipe on ScoreViewState {
           child: ClipRect(
             child: Transform(
               transform: own,
-              child: IgnorePointer(
-                ignoring: first != widget.page,
-                child: child,
+              // Its own layer: a slide only moves the finished spread,
+              // never draws it again.
+              child: RepaintBoundary(
+                child: IgnorePointer(
+                  ignoring: first != widget.page,
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -234,10 +238,6 @@ extension _Swipe on ScoreViewState {
         final w = box.maxWidth + _sheetGap;
         final prev = widget.page - step;
         final next = widget.page + step;
-        final ahead = [
-          if (peek && _hasSpread(prev - step)) prev - step,
-          if (peek && _hasSpread(next + step)) next + step,
-        ];
         final before = _piece(-1);
         final after = _piece(1);
         final previous = peek && _hasSpread(prev)
@@ -250,16 +250,12 @@ extension _Swipe on ScoreViewState {
             : peek && after != null
             ? _pieceSpread(after, 1)
             : null;
+        // The spreads above are built once; a swipe or slide only moves
+        // them, frame by frame, from here.
         return ListenableBuilder(
-          listenable: _zoom,
+          listenable: Listenable.merge([_zoom, _slide]),
           builder: (context, _) => Stack(
             children: [
-              for (final first in ahead)
-                at(
-                  first,
-                  _swipeDx + (first - widget.page) / step * w,
-                  spread(first),
-                ),
               if (previous != null)
                 at(_hasSpread(prev) ? prev : -1, _swipeDx - w, previous),
               if (following != null)

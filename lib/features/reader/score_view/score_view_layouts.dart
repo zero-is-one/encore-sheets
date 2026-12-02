@@ -121,10 +121,14 @@ extension _Layouts on ScoreViewState {
     );
   }
 
+  /// One finger never moves a zoomed page: two do ([_fingers]).
+  bool get _panEnabled => _zoomed && !widget.performing && _fingers != 1;
+
   Widget _pagedView() {
     return LayoutBuilder(
       builder: (context, box) {
         _laidOut(box.biggest);
+        _panShown = _panEnabled;
         return ColoredBox(
           color: EncoreColors.stage,
           child: InteractiveViewer(
@@ -132,25 +136,28 @@ extension _Layouts on ScoreViewState {
             minScale: _keepsZoom ? _minScale : 1,
             maxScale: 4,
             scaleEnabled: !widget.performing,
-            // One finger never moves a zoomed page: two do ([_fingers]).
-            panEnabled: _zoomed && !widget.performing && _fingers != 1,
+            panEnabled: _panShown,
+            // A finger or mouse swipes through [_Drag]; only a trackpad's
+            // swipe comes this way.
             onInteractionStart: (_) {
               _zoomAtStart = _zoom.value.clone();
-              _swipeStart();
+              if (!_pointerGesture) _swipeStart();
             },
             onInteractionUpdate: (d) {
               if (d.pointerCount > 1) {
                 _cancelSwipe();
-              } else if (!_zoomed) {
+              } else if (!_zoomed && !_pointerGesture) {
                 _swipeUpdate(d.focalPointDelta);
               }
-              _refresh(); // panEnabled follows the zoom
+              // Build again only when the zoom starts or stops letting
+              // the page pan.
+              if (_panEnabled != _panShown) _refresh();
             },
             onInteractionEnd: (d) {
               if (_zoomAtStart case final m? when !_near(m, _zoom.value)) {
                 _saveZoom();
               }
-              _swipeEnd(d.velocity.pixelsPerSecond.dx);
+              if (!_pointerGesture) _swipeEnd(d.velocity.pixelsPerSecond.dx);
             },
             child: _swipeStrip(
               widget.page == _dragTurnPage

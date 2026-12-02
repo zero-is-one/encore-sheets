@@ -32,6 +32,7 @@ extension _Pieces on ScoreViewState {
       overlay: widget.pageOverlay?.call(index),
       crop: crop?.rect,
       angle: crop?.angle ?? 0,
+      reader: true,
     );
   }
 
@@ -59,8 +60,7 @@ extension _Pieces on ScoreViewState {
         overlay: n.pageOverlay?.call(index),
         crop: crop?.rect,
         angle: crop?.angle ?? 0,
-        // The next reader starts on this page: hand it the drawing.
-        keep: true,
+        reader: true,
       );
     }
 
