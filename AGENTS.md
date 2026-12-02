@@ -13,6 +13,7 @@ Flutter app: digital sheet music reader and library manager. Tablet-first
   first: move widgets into their own files, and logic into `lib/core/` or
   the feature's own subfolders.
 - Keep checks fast. After each change, run the smallest check that covers it.
+- To put a build on a device, run `tool/dev.ps1 run -d <device>` (Windows) or `tool/dev.sh run -d <device>` (macOS), never plain `fvm flutter run`; find the id with `fvm flutter devices`. It stamps the branch and commit into the corner label, and from a worktree an Android build installs as its own app named after the worktree, beside the others.
 
 
 ## Rules

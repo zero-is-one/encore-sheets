@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/build_info.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -22,9 +23,6 @@ class SupportCard extends StatelessWidget {
 
   /// Shows the gesture guide (Quick start guide).
   final VoidCallback? onShowGuide;
-
-  /// Keep in step with `version` in pubspec.yaml.
-  static const version = '1.0.0';
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +70,7 @@ class SupportCard extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context, SupportRow row) =>
-      openSupportRow(context, row, version: version, onShowGuide: onShowGuide);
+      openSupportRow(context, row, onShowGuide: onShowGuide);
 
   /// App mark, name and version, then the library summary.
   Widget _header(AppLocalizations l10n) {
@@ -115,9 +113,10 @@ class SupportCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.supportVersion('Encore Sheets', version),
+                l10n.supportVersion('Encore Sheets', BuildInfo.version),
                 style: EncoreText.serif(size: 20),
               ),
+              if (BuildInfo.dev.isNotEmpty) Text(BuildInfo.dev, style: muted),
               Text('© 2026 Encore Sheets', style: muted),
               const SizedBox(height: 14),
               Text(

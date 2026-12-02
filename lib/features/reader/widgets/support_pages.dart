@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/build_info.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart' show starterScoresCredit;
 import '../../../core/sample_data/sample_library.dart';
@@ -16,12 +17,12 @@ const _appName = 'Encore Sheets';
 
 /// Device and library details for support. Kept in English on purpose:
 /// it is diagnostic text copied or sent to the developers.
-String deviceInformation(BuildContext context, String version) {
+String deviceInformation(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
   final ratio = MediaQuery.devicePixelRatioOf(context);
   final lib = Library.shared;
   return [
-    '$_appName $version',
+    '$_appName ${BuildInfo.full}',
     'System: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
     'Device: ${Platform.localHostname}',
     'Screen: ${size.width.round()} × ${size.height.round()} pt at ${ratio}x',
@@ -93,7 +94,6 @@ String _releaseNotes(AppLocalizations l10n) => [
 Future<void> openSupportRow(
   BuildContext context,
   SupportRow row, {
-  required String version,
   VoidCallback? onShowGuide,
 }) async {
   final l10n = context.l10n;
@@ -104,10 +104,10 @@ Future<void> openSupportRow(
     case SupportRow.userGuide || SupportRow.knowledgeBase:
       await _showText(context, title, _help(l10n));
     case SupportRow.deviceInfo:
-      final info = deviceInformation(context, version);
+      final info = deviceInformation(context);
       await _showText(context, title, info, copy: info);
     case SupportRow.feedback:
-      final info = deviceInformation(context, version);
+      final info = deviceInformation(context);
       await SharePlus.instance.share(
         ShareParams(
           subject: l10n.supportFeedbackSubject(_appName),

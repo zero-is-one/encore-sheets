@@ -27,6 +27,16 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["appLabel"] = "Encore Sheets"
+
+        // A build from a git worktree (tool/dev.ps1 / tool/dev.sh pass
+        // -Pworktree=<folder>) installs as its own app beside the main
+        // one, named after the worktree, so several can be on a tablet.
+        val worktree = (project.findProperty("worktree") as String?)?.trim()
+        if (!worktree.isNullOrEmpty()) {
+            val id = worktree.lowercase().replace(Regex("[^a-z0-9]"), "_")
+            applicationIdSuffix = ".wt_$id"
+            manifestPlaceholders["appLabel"] = "$worktree · Encore"
+        }
     }
 
     buildTypes {

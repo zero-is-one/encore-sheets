@@ -11,7 +11,6 @@ import '../../../ai/ai_store.dart';
 import '../../../ai/mcp_server.dart';
 import '../../../backup/backup_actions.dart';
 import '../../practice/audio/sound.dart';
-import '../../widgets/support_card.dart';
 import '../../widgets/support_pages.dart';
 import '../settings_rows.dart';
 
@@ -113,7 +112,7 @@ class _AdvancedPageState extends State<AdvancedPage> {
                 onTap: () => SharePlus.instance.share(
                   ShareParams(
                     subject: l10n.settingsDiagnosticsSubject,
-                    text: deviceInformation(context, SupportCard.version),
+                    text: deviceInformation(context),
                   ),
                 ),
               ),
