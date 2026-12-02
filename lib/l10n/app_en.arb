@@ -2047,6 +2047,10 @@
   "@toolsPresent": {
     "description": "Tool name in the Tools menu: show the score on another display. Keep short."
   },
+  "toolsPrint": "Print",
+  "@toolsPrint": {
+    "description": "Tools menu: opens the system print dialog for the score, with its markings."
+  },
   "toolsCue": "Cue",
   "@toolsCue": {
     "description": "Tool name in the Tools menu: link a recording and cue it to pages. Keep short."
@@ -4653,13 +4657,13 @@
   "@shareFormatCleanPdfDescription": {
     "description": "Share card: one-line description under 'Clean PDF'. Keep short: one line."
   },
-  "shareFormatEditable": "Editable score",
-  "@shareFormatEditable": {
-    "description": "Share card: title of the format option that shares an Encore score file others can open and annotate."
+  "shareFormatEncoreFile": "Encore file",
+  "@shareFormatEncoreFile": {
+    "description": "Share card: format that sends the score as an Encore file (.encorescore) with its markings still editable. 'Encore' is the app name."
   },
-  "shareFormatEditableDescription": "A copy others can open and mark up in Encore",
-  "@shareFormatEditableDescription": {
-    "description": "Share card: one-line description under 'Editable score'. 'Encore' is the app name. Keep short: one line."
+  "shareFormatEncoreFileDescription": "Score with markings others can keep editing in Encore",
+  "@shareFormatEncoreFileDescription": {
+    "description": "Share card: one-line description under 'Encore file'. 'Encore' is the app name. Keep short: one line."
   },
   "shareFormatTextList": "Text list",
   "@shareFormatTextList": {
@@ -4685,19 +4689,6 @@
   "@shareFormatPackageDescription": {
     "description": "Share card (setlist): one-line description under 'Package'. 'Encore' is the app name. Keep short: one line."
   },
-  "shareExpiryNever": "Never",
-  "@shareExpiryNever": {
-    "description": "Share card, 'Link expires' segmented choice: the shared editable score never expires. Keep short: small segment."
-  },
-  "shareExpiryDays": "{days, plural, =1{1 day} other{{days} days}}",
-  "@shareExpiryDays": {
-    "description": "Share card, 'Link expires' segmented choice: the shared editable score expires after this many days (1, 7 or 30). Keep short: small segment.",
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "shareTextListLine": "{position}. {title} — {composer} ({minutes} min)",
   "@shareTextListLine": {
     "description": "One line of a setlist shared as plain text (also previewed in the Share card): position in the setlist, score title, composer, and duration in minutes.",
@@ -4717,10 +4708,6 @@
         "type": "int"
       }
     }
-  },
-  "shareLinkCopied": "Link copied",
-  "@shareLinkCopied": {
-    "description": "Toast after Copy link in the Share card put the score/setlist link on the clipboard."
   },
   "shareLockedByRestrictions": "Sharing is locked by Restrictions",
   "@shareLockedByRestrictions": {
@@ -4753,22 +4740,6 @@
   "shareShareButton": "Share…",
   "@shareShareButton": {
     "description": "Share card: main button that builds the file and opens the system share sheet."
-  },
-  "shareMoreHeading": "MORE",
-  "@shareMoreHeading": {
-    "description": "Share card: all-caps heading of the section with Copy link and Print."
-  },
-  "shareCopyLink": "Copy link",
-  "@shareCopyLink": {
-    "description": "Share card: row that copies the in-app link to the score or setlist."
-  },
-  "sharePrint": "Print",
-  "@sharePrint": {
-    "description": "Share card: row that opens the system print dialog."
-  },
-  "shareLinkExpires": "Link expires",
-  "@shareLinkExpires": {
-    "description": "Share card, Editable score: label above the choice of how long the shared copy can be opened."
   },
   "presentEyebrow": "THIS SCORE",
   "@presentEyebrow": {
@@ -5901,29 +5872,69 @@
   "@importScanDetail": {
     "description": "Import menu: small text under 'Scan with camera'."
   },
-  "importCatalogTitle": "Public-domain catalog",
-  "@importCatalogTitle": {
-    "description": "Import menu item: opens the IMSLP online library of public-domain sheet music."
+  "importSectionDevice": "This device",
+  "@importSectionDevice": {
+    "description": "Import menu: small heading over From Files and Scan with camera (ways to import from this device). Shown in capitals."
   },
-  "importCatalogDetail": "Browse IMSLP, then import",
-  "@importCatalogDetail": {
-    "description": "Import menu: small text under 'Public-domain catalog'. IMSLP is a website's name."
+  "importSectionCloud": "Cloud",
+  "@importSectionCloud": {
+    "description": "Import menu: small heading over connected cloud storage accounts (Dropbox, Google Drive…), and heading of the list of cloud services. Shown in capitals."
   },
-  "importCloudTitle": "Cloud storage",
-  "@importCloudTitle": {
-    "description": "Import menu item: import from cloud storage services."
+  "importCloudManage": "Manage",
+  "@importCloudManage": {
+    "description": "Import menu: small button beside the 'Cloud' heading that opens the list of cloud services, to connect or disconnect them."
   },
-  "importCloudDetail": "Drive, Dropbox, iCloud",
-  "@importCloudDetail": {
-    "description": "Import menu: small text under 'Cloud storage'; names of cloud services (brand names)."
+  "importCloudConnect": "Connect a cloud service",
+  "@importCloudConnect": {
+    "description": "Import menu: row that opens the list of cloud storage services to connect, shown when none is connected yet."
+  },
+  "importCloudConnectDetail": "Google Drive, Dropbox, OneDrive…",
+  "@importCloudConnectDetail": {
+    "description": "Import menu: small text under 'Connect a cloud service'; names of cloud services (brand names, keep them as they are)."
+  },
+  "importCloudConnectAnother": "Connect another service",
+  "@importCloudConnectAnother": {
+    "description": "Import menu: row that opens the list of cloud storage services, shown when at least one is already connected."
+  },
+  "importCloudPick": "Import straight from your storage",
+  "@importCloudPick": {
+    "description": "Import menu, cloud services list: small text under the 'Cloud' heading."
+  },
+  "importCloudComingSoon": "Coming soon",
+  "@importCloudComingSoon": {
+    "description": "Import menu, cloud services list: small label beside a service that can't be connected yet."
+  },
+  "importCloudConnected": "Connected",
+  "@importCloudConnected": {
+    "description": "Import menu, cloud services list: small label beside a service that is connected."
+  },
+  "importTemplatesMore": "Start from a blank template",
+  "@importTemplatesMore": {
+    "description": "Import menu: last, quiet row that opens the list of blank manuscript templates (staff paper, tab…)."
+  },
+  "cloudServiceGoogleDrive": "Google Drive",
+  "@cloudServiceGoogleDrive": {
+    "description": "Name of the Google Drive cloud storage service (brand name, keep it as it is unless the service uses a local name)."
+  },
+  "cloudServiceDropbox": "Dropbox",
+  "@cloudServiceDropbox": {
+    "description": "Name of the Dropbox cloud storage service (brand name, keep it as it is)."
+  },
+  "cloudServiceOneDrive": "OneDrive",
+  "@cloudServiceOneDrive": {
+    "description": "Name of the Microsoft OneDrive cloud storage service (brand name, keep it as it is)."
+  },
+  "cloudServiceICloudDrive": "iCloud Drive",
+  "@cloudServiceICloudDrive": {
+    "description": "Name of Apple's iCloud Drive storage service (brand name, keep it as it is unless Apple uses a local name)."
+  },
+  "cloudServiceWebDav": "WebDAV server",
+  "@cloudServiceWebDav": {
+    "description": "A WebDAV server (a self-hosted folder such as Nextcloud) as a cloud storage service. WebDAV is a technical name, keep it."
   },
   "importTemplatesTitle": "Templates",
   "@importTemplatesTitle": {
     "description": "Import menu item, and heading of its sub-list, for blank manuscript templates a new score can start from."
-  },
-  "importTemplatesDetail": "Blank staff paper, tab and more",
-  "@importTemplatesDetail": {
-    "description": "Import menu: small text under 'Templates'."
   },
   "importTemplatesPick": "Pick a blank score",
   "@importTemplatesPick": {

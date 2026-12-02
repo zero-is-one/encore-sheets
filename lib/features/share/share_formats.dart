@@ -9,7 +9,7 @@ import '../../core/sample_data/sample_library.dart';
 enum ShareFormat {
   markedPdf(TablerIcons.file_type_pdf),
   cleanPdf(TablerIcons.file),
-  editable(TablerIcons.file_pencil),
+  encoreFile(TablerIcons.file_pencil),
   textList(TablerIcons.list_numbers),
   combinedPdf(TablerIcons.files),
   package(TablerIcons.package);
@@ -21,7 +21,7 @@ enum ShareFormat {
   String title(AppLocalizations l10n) => switch (this) {
     markedPdf => l10n.shareFormatMarkedPdf,
     cleanPdf => l10n.shareFormatCleanPdf,
-    editable => l10n.shareFormatEditable,
+    encoreFile => l10n.shareFormatEncoreFile,
     textList => l10n.shareFormatTextList,
     combinedPdf => l10n.shareFormatCombinedPdf,
     package => l10n.shareFormatPackage,
@@ -30,24 +30,15 @@ enum ShareFormat {
   String description(AppLocalizations l10n) => switch (this) {
     markedPdf => l10n.shareFormatMarkedPdfDescription,
     cleanPdf => l10n.shareFormatCleanPdfDescription,
-    editable => l10n.shareFormatEditableDescription,
+    encoreFile => l10n.shareFormatEncoreFileDescription,
     textList => l10n.shareFormatTextListDescription,
     combinedPdf => l10n.shareFormatCombinedPdfDescription,
     package => l10n.shareFormatPackageDescription,
   };
 
-  static const forScore = [markedPdf, cleanPdf, editable];
+  static const forScore = [markedPdf, cleanPdf, encoreFile];
   static const forSetlist = [textList, combinedPdf, package];
 }
-
-/// How long an editable score's link stays open (by index, see
-/// `expiryDays`).
-List<String> shareExpiries(AppLocalizations l10n) => [
-  l10n.shareExpiryNever,
-  l10n.shareExpiryDays(1),
-  l10n.shareExpiryDays(7),
-  l10n.shareExpiryDays(30),
-];
 
 /// A setlist as numbered plain text, one score per line:
 /// "1. Prelude in C Major — J. S. Bach (2 min)".

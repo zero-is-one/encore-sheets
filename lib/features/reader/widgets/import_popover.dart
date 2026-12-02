@@ -32,9 +32,7 @@ class ImportPopover extends StatelessWidget {
     switch (source) {
       case ImportSource.scan:
         await ScanScreen.open(context);
-      case ImportSource.catalog:
-        await openCatalog();
-      case ImportSource.files || ImportSource.cloud:
+      case ImportSource.files:
         if (!context.mounted) return;
         return _imported(context, importFromFiles(context.l10n));
     }

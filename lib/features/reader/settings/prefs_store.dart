@@ -8,6 +8,7 @@ import '../annotation/drawing_presets.dart';
 import '../annotation/stamps/stamps.dart';
 import '../reader_models.dart';
 import '../score_display.dart';
+import '../widgets/reader_tools.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
 import 'prefs_json.dart';
@@ -16,7 +17,7 @@ export 'prefs_json.dart';
 
 /// Saving and loading every preference (`prefs.json`): reader gestures,
 /// key bindings, face gestures, restrictions, stylus, language, setting
-/// presets, general settings, drawing pens and
+/// presets, general settings, pinned tools, drawing pens and
 /// layers, the display options, and per-score reading memory (the page
 /// each score was left on).
 abstract final class PrefsStore {
@@ -37,6 +38,7 @@ abstract final class PrefsStore {
       StylusPrefs.shared,
       Profiles.shared,
       StampPrefs.shared,
+      pinnedTools,
       appLanguage,
     ]) {
       l.addListener(save);
@@ -86,6 +88,7 @@ abstract final class PrefsStore {
     ],
     'activeLayer': AnnotationSession.activeLayer,
     'stamps': StampPrefs.shared.toJson(),
+    'pinnedTools': pinnedToolsToJson(),
     'guideSeen': ReaderOnboarding.gestureGuideSeen,
     'lastPage': {
       for (final e in ReaderMemory.lastPage.entries) '${e.key}': e.value,
@@ -172,6 +175,7 @@ abstract final class PrefsStore {
       AnnotationSession.layers.length - 1,
     );
     StampPrefs.shared.fromJson(map(j['stamps']));
+    pinnedToolsFromJson(j['pinnedTools']);
     ReaderOnboarding.gestureGuideSeen = j['guideSeen'] as bool? ?? false;
     for (final e in map(j['lastPage']).entries) {
       ReaderMemory.lastPage[int.parse(e.key)] = e.value! as int;

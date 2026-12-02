@@ -27,6 +27,7 @@ enum ReaderTool {
   display(TablerIcons.adjustments_horizontal, ReaderToolGroup.viewShare, null),
   present(TablerIcons.cast, ReaderToolGroup.viewShare, Restriction.connections),
   share(TablerIcons.share, ReaderToolGroup.viewShare, Restriction.importShare),
+  print(TablerIcons.printer, ReaderToolGroup.viewShare, null),
   find(TablerIcons.search, ReaderToolGroup.thisScore, null),
   links(TablerIcons.link, ReaderToolGroup.thisScore, Restriction.annotations),
   buttons(
@@ -70,6 +71,7 @@ enum ReaderTool {
     rearrange => l10n.toolsRearrange,
     crop => l10n.toolsCrop,
     share => l10n.commonShare,
+    print => l10n.toolsPrint,
     present => l10n.toolsPresent,
     piano => l10n.practiceToolPiano,
     cue => l10n.toolsCue,
@@ -84,12 +86,23 @@ enum ReaderTool {
       restriction != null && Restrictions.shared.locks(restriction!);
 }
 
-/// Tools pinned to the top of the Tools menu (long-press a row), for this
-/// run of the app. The piano starts pinned, so it's the menu's first item.
-final pinnedTools = ValueNotifier<List<ReaderTool>>([ReaderTool.piano]);
+/// Tools pinned to the top of the Tools menu (long-press a row), in the
+/// order pinned. Saved with the preferences; none are pinned at first.
+final pinnedTools = ValueNotifier<List<ReaderTool>>([]);
 
 void togglePin(ReaderTool t) {
   final pins = [...pinnedTools.value];
   pins.contains(t) ? pins.remove(t) : pins.add(t);
   pinnedTools.value = pins;
+}
+
+/// [pinnedTools] as saved in `prefs.json`: the tools' names.
+List<String> pinnedToolsToJson() => [for (final t in pinnedTools.value) t.name];
+
+/// Sets [pinnedTools] from saved names, skipping any no longer known.
+void pinnedToolsFromJson(Object? names) {
+  final byName = ReaderTool.values.asNameMap();
+  pinnedTools.value = [
+    for (final n in (names as List?) ?? const []) ?byName[n],
+  ];
 }
