@@ -42,15 +42,31 @@ void main() {
       ..locked.clear();
   });
 
-  // First, before tearDown clears the pins.
-  testWidgets('the piano starts pinned, first in the menu', (tester) async {
+  // First, before any test pins something.
+  testWidgets('nothing is pinned at first', (tester) async {
+    await _pump(tester);
+    expect(pinnedTools.value, isEmpty);
+    expect(find.text('Pinned'), findsNothing);
+  });
+
+  testWidgets('a pinned tool opens from the Pinned row', (tester) async {
+    pinnedTools.value = [ReaderTool.piano];
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
-    expect(pinnedTools.value, [ReaderTool.piano]);
     expect(find.text('Pinned'), findsOneWidget);
     await tester.tap(find.byTooltip('Piano'));
     await tester.tap(find.text('Piano'));
     expect(opened, [ReaderTool.piano, ReaderTool.piano]);
+  });
+
+  test('pins save in order and load back, skipping unknown tools', () {
+    pinnedTools.value = [ReaderTool.crop, ReaderTool.piano];
+    final saved = pinnedToolsToJson();
+    expect(saved, ['crop', 'piano']);
+    pinnedToolsFromJson([...saved, 'gone']);
+    expect(pinnedTools.value, [ReaderTool.crop, ReaderTool.piano]);
+    pinnedToolsFromJson(null);
+    expect(pinnedTools.value, isEmpty);
   });
 
   testWidgets('View & share rows open their tools', (tester) async {

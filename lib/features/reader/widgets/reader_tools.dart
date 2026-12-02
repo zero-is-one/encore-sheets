@@ -84,12 +84,23 @@ enum ReaderTool {
       restriction != null && Restrictions.shared.locks(restriction!);
 }
 
-/// Tools pinned to the top of the Tools menu (long-press a row), for this
-/// run of the app. The piano starts pinned, so it's the menu's first item.
-final pinnedTools = ValueNotifier<List<ReaderTool>>([ReaderTool.piano]);
+/// Tools pinned to the top of the Tools menu (long-press a row), in the
+/// order pinned. Saved with the preferences; none are pinned at first.
+final pinnedTools = ValueNotifier<List<ReaderTool>>([]);
 
 void togglePin(ReaderTool t) {
   final pins = [...pinnedTools.value];
   pins.contains(t) ? pins.remove(t) : pins.add(t);
   pinnedTools.value = pins;
+}
+
+/// [pinnedTools] as saved in `prefs.json`: the tools' names.
+List<String> pinnedToolsToJson() => [for (final t in pinnedTools.value) t.name];
+
+/// Sets [pinnedTools] from saved names, skipping any no longer known.
+void pinnedToolsFromJson(Object? names) {
+  final byName = ReaderTool.values.asNameMap();
+  pinnedTools.value = [
+    for (final n in (names as List?) ?? const []) ?byName[n],
+  ];
 }
