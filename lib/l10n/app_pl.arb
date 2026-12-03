@@ -996,7 +996,6 @@
   "setlistNew": "Nowa setlista",
   "setlistSearchHint": "Szukaj setlist…",
   "setlistPlayingPosition": "Gra · {position}/{total}",
-  "setlistLivePill": "NA ŻYWO",
   "setlistRowSummary": "{count, plural, one{{count} partytura} few{{count} partytury} many{{count} partytur} other{{count} partytury}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, one{{count} partytura} few{{count} partytury} many{{count} partytur} other{{count} partytury}} · {minutes} min · {label}",
   "setlistMenuEdit": "Edytuj setlistę",

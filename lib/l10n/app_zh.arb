@@ -996,7 +996,6 @@
   "setlistNew": "新建曲目单",
   "setlistSearchHint": "搜索曲目单…",
   "setlistPlayingPosition": "播放中 · {position}/{total}",
-  "setlistLivePill": "进行中",
   "setlistRowSummary": "{count, plural, =1{1 份乐谱} other{{count} 份乐谱}} · {minutes} 分钟",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 份乐谱} other{{count} 份乐谱}} · {minutes} 分钟 · {label}",
   "setlistMenuEdit": "编辑曲目单",

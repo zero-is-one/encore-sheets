@@ -81,6 +81,8 @@ extension _PieceSwitch on _ReaderScreenState {
       final library = Library.shared..opened(next.id);
       if (widget.setlist case final l?) {
         library.play(l.id, _pieceSlot + 1);
+      } else {
+        library.closeSetlist();
       }
       _logPractice(view: true);
     });

@@ -220,6 +220,8 @@ class _ReaderScreenState extends State<ReaderScreen>
       final library = Library.shared..opened(_current.id);
       if (widget.setlist case final l?) {
         library.play(l.id, _pieceSlot + 1);
+      } else {
+        library.closeSetlist();
       }
       if (widget.continuing) _announceArrival();
       _logPractice(view: true);

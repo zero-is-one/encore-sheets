@@ -996,7 +996,6 @@
   "setlistNew": "סטליסט חדש",
   "setlistSearchHint": "חיפוש סטליסטים…",
   "setlistPlayingPosition": "מתנגן · {position}/{total}",
-  "setlistLivePill": "חי",
   "setlistRowSummary": "{count, plural, =1{יצירה אחת} two{שתי יצירות} other{{count} יצירות}} · {minutes} דק׳",
   "setlistRowSummaryWithLabel": "{count, plural, =1{יצירה אחת} two{שתי יצירות} other{{count} יצירות}} · {minutes} דק׳ · {label}",
   "setlistMenuEdit": "עריכת הסטליסט",

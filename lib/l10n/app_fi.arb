@@ -996,7 +996,6 @@
   "setlistNew": "Uusi settilista",
   "setlistSearchHint": "Hae settilistoja…",
   "setlistPlayingPosition": "Soi · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 nuotti} other{{count} nuottia}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 nuotti} other{{count} nuottia}} · {minutes} min · {label}",
   "setlistMenuEdit": "Muokkaa settilistaa",

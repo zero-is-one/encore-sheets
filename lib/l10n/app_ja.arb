@@ -996,7 +996,6 @@
   "setlistNew": "新規セットリスト",
   "setlistSearchHint": "セットリストを検索…",
   "setlistPlayingPosition": "再生中 · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{楽譜 1 件} other{楽譜 {count} 件}} · {minutes} 分",
   "setlistRowSummaryWithLabel": "{count, plural, =1{楽譜 1 件} other{楽譜 {count} 件}} · {minutes} 分 · {label}",
   "setlistMenuEdit": "セットリストを編集",

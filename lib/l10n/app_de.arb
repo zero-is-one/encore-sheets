@@ -996,7 +996,6 @@
   "setlistNew": "Neue Setlist",
   "setlistSearchHint": "Setlists suchen…",
   "setlistPlayingPosition": "Läuft · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 Partitur} other{{count} Partituren}} · {minutes} Min.",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 Partitur} other{{count} Partituren}} · {minutes} Min. · {label}",
   "setlistMenuEdit": "Setlist bearbeiten",

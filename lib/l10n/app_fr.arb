@@ -996,7 +996,6 @@
   "setlistNew": "Nouvelle setlist",
   "setlistSearchHint": "Rechercher des setlists…",
   "setlistPlayingPosition": "En cours · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 partition} other{{count} partitions}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 partition} other{{count} partitions}} · {minutes} min · {label}",
   "setlistMenuEdit": "Modifier la setlist",
