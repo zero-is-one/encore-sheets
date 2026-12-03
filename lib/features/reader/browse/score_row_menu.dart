@@ -8,26 +8,28 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// A score row's ⋯ menu in the Scores popover: favorite or unfavorite the
-/// score, or add it to a setlist (which opens the setlist picker in its
-/// place).
+/// score, add it to a setlist (which opens the setlist picker in its
+/// place), or edit its metadata (which opens the Metadata popup).
 class ScoreRowMenu extends StatelessWidget {
   const ScoreRowMenu({
     required this.score,
     required this.favorite,
     required this.onFavorite,
     required this.onAddTo,
+    required this.onEditMetadata,
     super.key,
   });
 
   static const width = 240.0;
 
   /// Rough height, for placing it above its button near the bottom.
-  static const height = 140.0;
+  static const height = 184.0;
 
   final Score score;
   final bool favorite;
   final VoidCallback onFavorite;
   final VoidCallback onAddTo;
+  final VoidCallback onEditMetadata;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +61,11 @@ class ScoreRowMenu extends StatelessWidget {
             icon: TablerIcons.playlist_add,
             label: l10n.setlistAddTo,
             onTap: onAddTo,
+          ),
+          _Item(
+            icon: TablerIcons.pencil,
+            label: l10n.browseEditMetadata,
+            onTap: onEditMetadata,
           ),
         ],
       ),

@@ -7,8 +7,9 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// App settings (Settings in the Tools menu).
   bool _appSettings = false;
 
-  /// Score details (the info button in the title dropdowns).
-  bool _details = false;
+  /// The score whose details are open: the info button in the title
+  /// dropdowns, or a Scores row's ⋯ › Edit metadata.
+  Score? _details;
 
   /// Support (Support in the Tools menu).
   bool _support = false;
@@ -30,7 +31,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
       _appSettings ||
-      _details ||
+      _details != null ||
       _support ||
       _guide ||
       _toolCard != null ||
@@ -39,7 +40,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   void _closeCards() {
     _grid = null;
     _appSettings = false;
-    _details = false;
+    _details = null;
     _support = false;
     _toolCard = null;
     _closeGuide();
@@ -67,14 +68,15 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
           }),
         ),
       ),
-    if (_details)
+    if (_details case final score?)
       Positioned.fill(
         bottom: _keyboard,
         child: ScoreDetailsCard(
-          score: _score,
-          page: _page,
-          pageCount: pageCount,
-          onClose: () => setState(() => _details = false),
+          score: score,
+          // The reader's page only means something for the open score.
+          page: score.id == _score.id ? _page : null,
+          pageCount: score.id == _score.id ? pageCount : null,
+          onClose: () => setState(() => _details = null),
         ),
       ),
     if (_support)

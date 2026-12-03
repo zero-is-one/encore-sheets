@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{La til 1 noteark} other{La til {count} noteark}}",
   "browseAddToFavorites": "Legg til i favoritter",
   "browseRemoveFromFavorites": "Fjern fra favoritter",
+  "browseEditMetadata": "Rediger metadata",
   "browseEditDetails": "Rediger detaljer",
   "browseSharingUnavailable": "Deling er ikke tilgjengelig her",
   "browseMoveToTrashQuestion": "{count, plural, =1{Flytte 1 noteark til Papirkurv?} other{Flytte {count} noteark til Papirkurv?}}",

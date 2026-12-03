@@ -38,17 +38,18 @@ enum DetailsSection {
 class ScoreDetailsCard extends StatefulWidget {
   const ScoreDetailsCard({
     required this.score,
-    required this.page,
-    required this.pageCount,
     required this.onClose,
+    this.page,
+    this.pageCount,
     super.key,
   });
 
   final Score score;
 
-  /// 0-based page open in the reader, and the document's page count.
-  final int page;
-  final int pageCount;
+  /// 0-based page open in the reader, and the document's page count; null
+  /// when [score] isn't the one open.
+  final int? page;
+  final int? pageCount;
   final VoidCallback onClose;
 
   @override

@@ -25,6 +25,7 @@ Future<void> _pump(WidgetTester tester) async {
           current: sampleScores.first,
           top: 0,
           onDismiss: () {},
+          onEditMetadata: (_) {},
         ),
       ),
     ),

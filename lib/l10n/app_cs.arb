@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, one{Přidána {count} partitura} few{Přidány {count} partitury} many{Přidáno {count} partitury} other{Přidáno {count} partitur}}",
   "browseAddToFavorites": "Přidat do oblíbených",
   "browseRemoveFromFavorites": "Odebrat z oblíbených",
+  "browseEditMetadata": "Upravit metadata",
   "browseEditDetails": "Upravit údaje",
   "browseSharingUnavailable": "Sdílení tu není k dispozici",
   "browseMoveToTrashQuestion": "{count, plural, one{Přesunout {count} partituru do Koše?} few{Přesunout {count} partitury do Koše?} many{Přesunout {count} partitury do Koše?} other{Přesunout {count} partitur do Koše?}}",
