@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, one{Dodano {count} partyturę} few{Dodano {count} partytury} many{Dodano {count} partytur} other{Dodano {count} partytury}}",
   "browseAddToFavorites": "Dodaj do ulubionych",
   "browseRemoveFromFavorites": "Usuń z ulubionych",
+  "browseEditMetadata": "Edytuj metadane",
   "browseEditDetails": "Edytuj dane",
   "browseSharingUnavailable": "Udostępnianie nie jest tu dostępne",
   "browseMoveToTrashQuestion": "{count, plural, one{Przenieść {count} partyturę do Kosza?} few{Przenieść {count} partytury do Kosza?} many{Przenieść {count} partytur do Kosza?} other{Przenieść {count} partytury do Kosza?}}",

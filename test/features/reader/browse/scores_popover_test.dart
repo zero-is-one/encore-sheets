@@ -11,7 +11,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
 
-Future<void> _pump(WidgetTester tester) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  ValueChanged<Score>? onEditMetadata,
+}) async {
   tester.view.physicalSize = const Size(1200, 700);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -22,6 +25,7 @@ Future<void> _pump(WidgetTester tester) async {
           current: sampleScores.first,
           top: 0,
           onDismiss: () {},
+          onEditMetadata: onEditMetadata ?? (_) {},
         ),
       ),
     ),
@@ -153,5 +157,16 @@ void main() {
     await tester.tap(find.text('Add to setlist'));
     await tester.pumpAndSettle();
     expect(find.text('ADD TO SETLIST'), findsOneWidget);
+  });
+
+  testWidgets('a row ⋯ Edit metadata asks for that score', (tester) async {
+    Score? edited;
+    await _pump(tester, onEditMetadata: (s) => edited = s);
+    final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
+    await tester.tap(find.byTooltip('More').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit metadata'));
+    await tester.pumpAndSettle();
+    expect(edited?.id, first.score.id);
   });
 }

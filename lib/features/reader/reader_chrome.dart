@@ -279,7 +279,11 @@ extension _Chrome on _ReaderScreenState {
         },
         onInfo: () => _update(() {
           _pop = null;
-          _details = true;
+          _details = _score;
+        }),
+        onEditMetadata: (s) => _update(() {
+          _pop = null;
+          _details = s;
         }),
         onGoTo: _goTo,
         onTool: _onTool,

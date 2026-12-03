@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 kotta hozzáadva} other{{count} kotta hozzáadva}}",
   "browseAddToFavorites": "Hozzáadás a kedvencekhez",
   "browseRemoveFromFavorites": "Eltávolítás a kedvencek közül",
+  "browseEditMetadata": "Metaadatok szerkesztése",
   "browseEditDetails": "Adatok szerkesztése",
   "browseSharingUnavailable": "A megosztás itt nem érhető el",
   "browseMoveToTrashQuestion": "{count, plural, =1{Áthelyezel 1 kottát a Kukába?} other{Áthelyezel {count} kottát a Kukába?}}",

@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 nuotti lisätty} other{{count} nuottia lisätty}}",
   "browseAddToFavorites": "Lisää suosikkeihin",
   "browseRemoveFromFavorites": "Poista suosikeista",
+  "browseEditMetadata": "Muokkaa tietoja",
   "browseEditDetails": "Muokkaa tietoja",
   "browseSharingUnavailable": "Jakaminen ei ole käytettävissä täällä",
   "browseMoveToTrashQuestion": "{count, plural, =1{Siirretäänkö 1 nuotti Roskakoriin?} other{Siirretäänkö {count} nuottia Roskakoriin?}}",

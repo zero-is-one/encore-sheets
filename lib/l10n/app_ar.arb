@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, zero{أُضيفت {count} نوتة} one{أُضيفت نوتة واحدة} two{أُضيفت نوتتان} few{أُضيفت {count} نوتات} many{أُضيفت {count} نوتة} other{أُضيفت {count} نوتة}}",
   "browseAddToFavorites": "إضافة إلى المفضلة",
   "browseRemoveFromFavorites": "إزالة من المفضلة",
+  "browseEditMetadata": "تعديل البيانات الوصفية",
   "browseEditDetails": "تعديل التفاصيل",
   "browseSharingUnavailable": "المشاركة غير متاحة هنا",
   "browseMoveToTrashQuestion": "{count, plural, zero{نقل {count} نوتة إلى سلة المهملات؟} one{نقل نوتة واحدة إلى سلة المهملات؟} two{نقل نوتتين إلى سلة المهملات؟} few{نقل {count} نوتات إلى سلة المهملات؟} many{نقل {count} نوتة إلى سلة المهملات؟} other{نقل {count} نوتة إلى سلة المهملات؟}}",
