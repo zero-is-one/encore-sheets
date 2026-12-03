@@ -4,7 +4,8 @@ Flutter app: digital sheet music reader and library manager. Tablet-first
 (Android, iPad), plus macOS and Windows desktop.
 
 ## Conventions
-- The Flutter version is pinned in .fvmrc: always run it as fvm flutter, never plain flutter. fvm flutter analyze must be clean.
+- The Flutter version is pinned in .fvmrc: always run it as fvm flutter, never plain flutter.
+- Analyze with `tool/analyze.ps1` (Windows) or `tool/analyze.sh` (macOS), never plain `fvm flutter analyze`: it queues runs so parallel agents take turns. Pass the paths you changed (`tool/analyze.ps1 lib/features/reader`) for routine checks, and analyze the whole project before committing. It must be clean.
 - Every layout must work on tablet portrait, tablet landscape, and resizable desktop windows. Page turns must work by touch, pedal, and keyboard.
 - Feature-first layout under `lib/`: `lib/features/<feature>/` (e.g. `library`,
   `reader`, `import`, `annotations`), shared code in `lib/core/`.
