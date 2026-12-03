@@ -152,6 +152,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   bool _annotating = false;
 
+  /// While annotating: when the last two-finger tap was, and whether it
+  /// undid something (a second one straight after puts it back and stops
+  /// annotating).
+  DateTime? _twoTapAt;
+  bool _twoTapUndid = false;
+
   /// Metronome, tuner, recorder, piano and linked track: kept here so they
   /// run on while the practice popover is closed.
   @override
