@@ -1726,7 +1726,10 @@
   "@displayScopeCount": {
     "description": "Screen reader label for the amber number beside the score’s title in the Display options switch: how many rows the score sets itself.",
     "placeholders": {
-      "count": {"type": "int", "example": "2"}
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
     }
   },
   "displayNoteAll": "Changes here reach every score that doesn’t set its own.",
@@ -1737,22 +1740,34 @@
   "@displayNoteUsesAll": {
     "description": "Line under the Display options switch on the open score’s side, while it has no options of its own. All scores names the switch’s other choice.",
     "placeholders": {
-      "title": {"type": "String", "example": "Ave Maria"}
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      }
     }
   },
   "displayNoteOwn": "{count, plural, =0{Change any row to set it for {title} only.} =1{Follows All scores, except 1 setting of its own.} other{Follows All scores, except {count} settings of its own.}}",
   "@displayNoteOwn": {
     "description": "Line under the Display options switch on the open score’s side, once it has options of its own: how many rows it sets itself. All scores names the switch’s other choice.",
     "placeholders": {
-      "count": {"type": "int", "example": "2"},
-      "title": {"type": "String", "example": "Ave Maria"}
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      }
     }
   },
   "displayOwnOff": "Give {title} its own options",
   "@displayOwnOff": {
     "description": "Switch row on the open score’s side of the Display options card, while off: turning it on lets this score set display options of its own.",
     "placeholders": {
-      "title": {"type": "String", "example": "Ave Maria"}
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      }
     }
   },
   "displayOwnOffHint": "Starts as a copy of All scores",
@@ -1763,7 +1778,10 @@
   "@displayOwnOn": {
     "description": "Switch row on the open score’s side of the Display options card, while on: this score sets display options of its own.",
     "placeholders": {
-      "title": {"type": "String", "example": "Ave Maria"}
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      }
     }
   },
   "displayOwnOnHint": "Turn off to go back to All scores",
@@ -1786,7 +1804,10 @@
   "@displaySetBy": {
     "description": "Chip beside a row heading on the All scores side of the Display options card: the open score sets this row itself, so this default doesn’t reach it. Uppercase label text; the title stays as written.",
     "placeholders": {
-      "title": {"type": "String", "example": "Ave Maria"}
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      }
     }
   },
   "guideEyebrow": "GESTURES",
@@ -2188,26 +2209,6 @@
       }
     }
   },
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min · opened {opened}",
-  "@scoreMenuSummaryLine": {
-    "description": "Line under the composer at the top of the reader's title dropdown: page count, approximate length in minutes, and when the score was last opened. 'opened' is a relative time already lowercased, e.g. '2h ago', 'yesterday', 'never'.",
-    "placeholders": {
-      "pages": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      },
-      "opened": {
-        "type": "String",
-        "example": "yesterday"
-      }
-    }
-  },
-  "runningOrderPrevious": "Previous",
-  "@runningOrderPrevious": {
-    "description": "Button under a setlist's running order in the reader's title dropdown: open the previous piece. Keep short."
-  },
   "runningOrderNext": "Next",
   "@runningOrderNext": {
     "description": "Button under a setlist's running order in the reader's title dropdown: open the next piece. Keep short."
@@ -2219,6 +2220,42 @@
   "runningOrderNextPiece": "Next piece",
   "@runningOrderNextPiece": {
     "description": "Screen-reader label of the Next button under a setlist's running order in the reader's title dropdown: opens the next piece of the setlist."
+  },
+  "runningOrderNextTitle": "Next: {title}",
+  "@runningOrderNextTitle": {
+    "description": "Amber button under a setlist's running order in the reader's title dropdown: opens the next piece, named after the colon. Keep 'Next' short.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Nocturne Op. 9 No. 2"
+      }
+    }
+  },
+  "runningOrderShowAll": "Show all {count}",
+  "@runningOrderShowAll": {
+    "description": "Link under the shortened running order in the reader's title dropdown: list every piece of the setlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "runningOrderShowFewer": "Show fewer",
+  "@runningOrderShowFewer": {
+    "description": "Link under the full running order in the reader's title dropdown: go back to the few pieces around the open one."
+  },
+  "runningOrderNow": "NOW",
+  "@runningOrderNow": {
+    "description": "Small all-caps tag on the open piece's row in a setlist's running order in the reader's title dropdown. Keep very short."
+  },
+  "scoreMenuPages": "{pages, plural, =1{1 page} other{{pages} pages}}",
+  "@scoreMenuPages": {
+    "description": "Page count under the composer at the top of the reader's title dropdown.",
+    "placeholders": {
+      "pages": {
+        "type": "int"
+      }
+    }
   },
   "seekBarPreviewPage": "Page {page} of {count}",
   "@seekBarPreviewPage": {

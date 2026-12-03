@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "HOZZÁADÁS SETLISTÁHOZ",
   "scoreMenuNewSetlistWithThis": "Új setlista ezzel",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 kotta} other{{count} kotta}} · {minutes} perc",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 oldal} other{{pages} oldal}} · ~{minutes} perc · megnyitva: {opened}",
-  "runningOrderPrevious": "Előző",
   "runningOrderNext": "Következő",
   "runningOrderPreviousPiece": "Előző darab",
   "runningOrderNextPiece": "Következő darab",

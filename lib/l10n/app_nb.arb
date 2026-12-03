@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "LEGG TIL I SETTLISTE",
   "scoreMenuNewSetlistWithThis": "Ny settliste med dette",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 noteark} other{{count} noteark}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 side} other{{pages} sider}} · ~{minutes} min · åpnet {opened}",
-  "runningOrderPrevious": "Forrige",
   "runningOrderNext": "Neste",
   "runningOrderPreviousPiece": "Forrige stykke",
   "runningOrderNextPiece": "Neste stykke",

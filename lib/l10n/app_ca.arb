@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "AFEGEIX AL REPERTORI",
   "scoreMenuNewSetlistWithThis": "Repertori nou amb aquesta",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 partitura} other{{count} partitures}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 pàgina} other{{pages} pàgines}} · ~{minutes} min · oberta {opened}",
-  "runningOrderPrevious": "Anterior",
   "runningOrderNext": "Següent",
   "runningOrderPreviousPiece": "Obra anterior",
   "runningOrderNextPiece": "Obra següent",

@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "세트리스트에 추가",
   "scoreMenuNewSetlistWithThis": "이 악보로 새 세트리스트",
   "scoreMenuSetlistMeta": "{count, plural, =1{악보 1개} other{악보 {count}개}} · {minutes}분",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1페이지} other{{pages}페이지}} · 약 {minutes}분 · {opened} 열어 봄",
-  "runningOrderPrevious": "이전",
   "runningOrderNext": "다음",
   "runningOrderPreviousPiece": "이전 곡",
   "runningOrderNextPiece": "다음 곡",

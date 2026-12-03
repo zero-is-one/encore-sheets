@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "FØJ TIL SETLISTE",
   "scoreMenuNewSetlistWithThis": "Ny setliste med dette",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 partitur} other{{count} partiturer}} · {minutes} min.",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 side} other{{pages} sider}} · ~{minutes} min. · åbnet {opened}",
-  "runningOrderPrevious": "Forrige",
   "runningOrderNext": "Næste",
   "runningOrderPreviousPiece": "Forrige stykke",
   "runningOrderNextPiece": "Næste stykke",

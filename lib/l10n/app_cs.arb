@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "PŘIDAT DO SETLISTU",
   "scoreMenuNewSetlistWithThis": "Nový setlist s touto partiturou",
   "scoreMenuSetlistMeta": "{count, plural, one{{count} partitura} few{{count} partitury} many{{count} partitury} other{{count} partitur}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, one{{pages} stránka} few{{pages} stránky} many{{pages} stránky} other{{pages} stránek}} · ~{minutes} min · otevřeno {opened}",
-  "runningOrderPrevious": "Předchozí",
   "runningOrderNext": "Další",
   "runningOrderPreviousPiece": "Předchozí skladba",
   "runningOrderNextPiece": "Další skladba",

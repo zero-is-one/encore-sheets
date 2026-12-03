@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "הוספה לסטליסט",
   "scoreMenuNewSetlistWithThis": "סטליסט חדש עם זה",
   "scoreMenuSetlistMeta": "{count, plural, =1{יצירה אחת} two{שתי יצירות} other{{count} יצירות}} · {minutes} דק׳",
-  "scoreMenuSummaryLine": "{pages, plural, =1{עמוד אחד} two{שני עמודים} other{{pages} עמודים}} · ~{minutes} דק׳ · נפתח: {opened}",
-  "runningOrderPrevious": "הקודמת",
   "runningOrderNext": "היצירה הבאה  ⏭",
   "runningOrderPreviousPiece": "היצירה הקודמת",
   "runningOrderNextPiece": "היצירה הבאה",

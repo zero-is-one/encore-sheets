@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/widgets/setlist_progress_bar.dart';
 import 'package:encore_sheets/features/reader/widgets/setlist_running_order.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -19,7 +20,7 @@ Future<void> _pump(
       home: Scaffold(
         body: Center(
           child: SizedBox(
-            width: 316,
+            width: 328,
             child: SetlistRunningOrder(
               setlist: setlist ?? _setlist,
               slot: position,
@@ -32,14 +33,25 @@ Future<void> _pump(
   );
 }
 
-/// Whether the Previous or Next button takes taps.
-bool _enabled(WidgetTester tester, String label) => !tester
+Finder _button(String semanticLabel) => find.byWidgetPredicate(
+  (w) => w is Semantics && w.properties.label == semanticLabel,
+);
+
+/// Whether the Previous or Next piece button takes taps.
+bool _enabled(WidgetTester tester, String semanticLabel) => !tester
     .widget<IgnorePointer>(
       find
-          .ancestor(of: find.text(label), matching: find.byType(IgnorePointer))
+          .descendant(
+            of: _button(semanticLabel),
+            matching: find.byType(IgnorePointer),
+          )
           .first,
     )
     .ignoring;
+
+Setlist _ofLength(int n) => _setlist.copyWith(
+  scoreIds: [for (var i = 0; i < n; i++) _setlist.scoreIds[i % 2]],
+);
 
 void main() {
   setUp(() {
@@ -51,16 +63,22 @@ void main() {
     tester,
   ) async {
     await _pump(tester, 0);
-    expect(_enabled(tester, 'Previous'), isFalse);
-    expect(_enabled(tester, 'Next'), isTrue);
+    expect(_enabled(tester, 'Previous piece'), isFalse);
+    expect(_enabled(tester, 'Next piece'), isTrue);
 
     await _pump(tester, _setlist.scoreIds.length - 1);
-    expect(_enabled(tester, 'Previous'), isTrue);
-    expect(_enabled(tester, 'Next'), isFalse);
+    expect(_enabled(tester, 'Previous piece'), isTrue);
+    expect(_enabled(tester, 'Next piece'), isFalse);
 
     await _pump(tester, 1);
-    expect(_enabled(tester, 'Previous'), isTrue);
-    expect(_enabled(tester, 'Next'), isTrue);
+    expect(_enabled(tester, 'Previous piece'), isTrue);
+    expect(_enabled(tester, 'Next piece'), isTrue);
+  });
+
+  testWidgets('Next names the piece it opens', (tester) async {
+    await _pump(tester, 0);
+    final next = scoreById(_setlist.scoreIds[1]).title;
+    expect(find.text('Next: $next'), findsOneWidget);
   });
 
   testWidgets('Next uses the selected occurrence of a repeated score', (
@@ -73,25 +91,57 @@ void main() {
     );
     int? picked;
     await _pump(tester, 2, setlist: repeated, onPick: (slot) => picked = slot);
-    await tester.tap(find.text('Next'));
+    await tester.tap(_button('Next piece'));
     expect(picked, 3);
   });
 
-  testWidgets('the buttons are matching 44px targets with no emoji', (
+  testWidgets('both buttons are 44px tall and level', (tester) async {
+    await _pump(tester, 1);
+    final prev = tester.getRect(_button('Previous piece'));
+    final next = tester.getRect(_button('Next piece'));
+    expect(prev.height, greaterThanOrEqualTo(44));
+    expect(prev.width, greaterThanOrEqualTo(44));
+    expect(next.height, prev.height);
+    expect(next.top, prev.top);
+    expect(next.width, greaterThan(prev.width));
+  });
+
+  testWidgets('a long setlist folds to the pieces around the open one', (
     tester,
   ) async {
-    await _pump(tester, 1);
-    Rect button(String label) => tester.getRect(
-      find
-          .ancestor(of: find.text(label), matching: find.byType(SizedBox))
-          .first,
+    await _pump(tester, 4, setlist: _ofLength(9));
+    expect(find.text('Show all 9'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+    await tester.tap(find.text('Show all 9'));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Show fewer'), findsOneWidget);
+  });
+
+  testWidgets('pills per piece, one filled bar past the limit', (
+    tester,
+  ) async {
+    await _pump(tester, 1, setlist: _ofLength(5));
+    expect(
+      find.descendant(
+        of: find.byType(SetlistProgressBar),
+        matching: find.byType(Expanded),
+      ),
+      findsNWidgets(5),
     );
-    final prev = button('Previous');
-    final next = button('Next');
-    expect(prev.height, greaterThanOrEqualTo(44));
-    expect(next.height, prev.height);
-    expect(next.width, prev.width);
-    expect(next.top, prev.top);
-    expect(find.textContaining('⏭'), findsNothing);
+    await _pump(
+      tester,
+      1,
+      setlist: _ofLength(SetlistProgressBar.maxPills + 1),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(SetlistProgressBar),
+        matching: find.byType(FractionallySizedBox),
+      ),
+      findsOneWidget,
+    );
   });
 }

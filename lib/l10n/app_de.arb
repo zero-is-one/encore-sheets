@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "ZU SETLIST HINZUFÜGEN",
   "scoreMenuNewSetlistWithThis": "Neue Setlist damit",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 Partitur} other{{count} Partituren}} · {minutes} Min.",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 Seite} other{{pages} Seiten}} · ~{minutes} Min. · geöffnet {opened}",
-  "runningOrderPrevious": "Zurück",
   "runningOrderNext": "Weiter",
   "runningOrderPreviousPiece": "Vorheriges Stück",
   "runningOrderNextPiece": "Nächstes Stück",

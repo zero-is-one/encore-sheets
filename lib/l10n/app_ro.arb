@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "ADAUGĂ ÎN SETLIST",
   "scoreMenuNewSetlistWithThis": "Setlist nou cu aceasta",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 partitură} few{{count} partituri} other{{count} de partituri}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 pagină} few{{pages} pagini} other{{pages} de pagini}} · ~{minutes} min · deschisă {opened}",
-  "runningOrderPrevious": "Anterioara",
   "runningOrderNext": "Partitura următoare  ⏭",
   "runningOrderPreviousPiece": "Piesa anterioară",
   "runningOrderNextPiece": "Piesa următoare",

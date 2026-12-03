@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "VOEG TOE AAN SETLIJST",
   "scoreMenuNewSetlistWithThis": "Nieuwe setlijst hiermee",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 partituur} other{{count} partituren}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 pagina} other{{pages} pagina’s}} · ~{minutes} min · geopend {opened}",
-  "runningOrderPrevious": "Vorige",
   "runningOrderNext": "Volgende",
   "runningOrderPreviousPiece": "Vorig stuk",
   "runningOrderNextPiece": "Volgend stuk",
