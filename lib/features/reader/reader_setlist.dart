@@ -31,6 +31,8 @@ mixin _SetlistPages on State<ReaderScreen> {
 
   bool get _twoUp;
   DisplayOptions get _opts;
+  ScoreLayout _layoutFor(DisplayOptions opts, ScoreMarks marks, bool half);
+  int _lastSpread(int count, {bool? twoUp});
 
   void _piecesOpened() {
     if (mounted) setState(() {});
@@ -38,8 +40,22 @@ mixin _SetlistPages on State<ReaderScreen> {
 
   void _disposePieces() => _pieces?.dispose();
 
-  /// This score's place in the setlist (-1 outside one).
-  int get _pieceIndex => _pieces?.indexOf(_current) ?? -1;
+  /// Index among playable entries, distinct from a score's library ID.
+  late int _pieceIndex = _initialPieceIndex();
+  int _pieceRevision = 0;
+
+  int _initialPieceIndex() {
+    final pieces = _pieces;
+    if (pieces == null) return -1;
+    final slot = widget.setlistSlot;
+    final entry = pieces.entries.indexWhere(
+      (entry) => entry.slot == slot && entry.score.id == _current.id,
+    );
+    return entry >= 0 ? entry : pieces.indexOf(_current);
+  }
+
+  int get _pieceSlot =>
+      _pieceIndex < 0 ? -1 : _pieces!.entries[_pieceIndex].slot;
 
   /// The open piece [dir] steps from this one (+1 next, -1 previous), as
   /// the score view shows it beside this score's ends.
@@ -52,10 +68,24 @@ mixin _SetlistPages on State<ReaderScreen> {
     final document = pieces.documentAt(i + dir);
     if (document == null) return null;
     final id = pieces.scores[i + dir].id;
+    final opts = ScoreDisplays.of(id);
+    if (opts.reflow || document.pages.isEmpty) return null;
     final marks = ScoreMarks.of(id);
+    final layout = _layoutFor(opts, marks, false);
+    final first = dir > 0
+        ? 0
+        : _lastSpread(document.pages.length, twoUp: opts.twoUp);
+    final size = MediaQuery.sizeOf(context);
+    final zooms = marks.zoomsFor(landscape: size.width > size.height);
     final ink = ScoreInk.of(id);
     return ScoreNeighbour(
       document: document,
+      first: first,
+      twoUp: opts.twoUp && !opts.continuous,
+      continuous: opts.continuous,
+      layout: layout,
+      paper: opts.paper,
+      zoom: zooms[first],
       pageOverlay: (p) => Stack(
         fit: StackFit.expand,
         children: [
@@ -63,7 +93,7 @@ mixin _SetlistPages on State<ReaderScreen> {
             marks: marks,
             document: document,
             page: p,
-            paper: _opts.paper.color,
+            paper: opts.paper.color,
           ),
           if (!Presenter.shared.hidesMarkings) InkLayer(ink: ink, page: p),
         ],
@@ -87,8 +117,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
     _switchPiece(
       index,
-      // Two-up spreads start on even pages.
-      page: _twoUp && page > 0 ? page - page % 2 : page,
+      page: page,
       direction: direction,
       swiped: swiped,
       controls: controls,
@@ -116,9 +145,8 @@ mixin _SetlistPages on State<ReaderScreen> {
       labelAt: (i) {
         final at = pieces.locate(i);
         final title = pieces.scores[at.piece].title;
-        final mark = ScoreMarks.of(pieces.scores[at.piece].id).bookmarkAt(
-          at.page,
-        );
+        final mark = ScoreMarks.of(pieces.scores[at.piece].id)
+            .bookmarkAt(at.page);
         return mark == null ? title : '$title · $mark';
       },
       onSeek: (i) {

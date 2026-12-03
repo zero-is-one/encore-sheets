@@ -18,6 +18,7 @@ import 'score_dropdown.dart';
 typedef ReaderPopoverContext = ({
   Score score,
   Setlist? setlist,
+  int setlistSlot,
   PdfDocument document,
   int page,
   ScoreMarks marks,
@@ -27,6 +28,7 @@ typedef ReaderPopoverContext = ({
 /// What the toolbar popovers can ask the reader to do.
 typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
+  ValueChanged<int> onPickPiece,
   VoidCallback onInfo,
   ValueChanged<int> onGoTo,
   ValueChanged<ReaderTool> onTool,
@@ -97,6 +99,8 @@ List<Widget> readerPopoverLayer({
         child: ScoreDropdown(
           score: at.score,
           setlist: at.setlist,
+          setlistSlot: at.setlistSlot,
+          onPickPiece: does.onPickPiece,
           onInfo: does.onInfo,
           onDismiss: does.onDismiss,
         ),

@@ -7,7 +7,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// A pill in the corner, such as the Back pill after a jump. With a
-/// [lead] ("3 of 5", in amber) it names a setlist piece.
+/// [lead] ("3 of 5", in amber, at the far right) it names a setlist
+/// piece.
 class PagePill extends StatelessWidget {
   const PagePill({
     required this.label,
@@ -32,22 +33,31 @@ class PagePill extends StatelessWidget {
             color: EncoreColors.ink.withValues(alpha: 0.8),
             borderRadius: BorderRadius.circular(16),
           ),
-          child: Text.rich(
-            TextSpan(
-              children: [
-                if (lead != null)
-                  TextSpan(
-                    text: '$lead  ·  ',
-                    style: EncoreText.sans(
-                      size: 12,
-                      weight: FontWeight.w500,
-                      color: EncoreColors.amber,
-                    ),
+          // The name on the left and the number always at the far right,
+          // in any language: a long name shortens rather than move it.
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.ltr,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(size: 12, weight: FontWeight.w500),
+                ),
+              ),
+              if (lead case final l?)
+                Text(
+                  '  ·  $l',
+                  maxLines: 1,
+                  style: EncoreText.sans(
+                    size: 12,
+                    weight: FontWeight.w500,
+                    color: EncoreColors.amber,
                   ),
-                TextSpan(text: label),
-              ],
-            ),
-            style: EncoreText.sans(size: 12, weight: FontWeight.w500),
+                ),
+            ],
           ),
         ),
       ),

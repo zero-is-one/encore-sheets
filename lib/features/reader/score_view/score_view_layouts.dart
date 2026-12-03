@@ -3,6 +3,9 @@ part of 'score_view.dart';
 /// The two layouts of [ScoreView] (pages scrolling vertically, for
 /// landscape single page or Continuous; one page or a two-page spread),
 /// and swipes between pages.
+const _spreadPadding = 24.0;
+const _spreadGap = 20.0;
+
 extension _Layouts on ScoreViewState {
   void _onSwipe(Offset delta) {
     if (!widget.enabled || !widget.prefs.swipe) return;
@@ -18,8 +21,24 @@ extension _Layouts on ScoreViewState {
   }
 
   Widget _scrollView() {
-    return NotificationListener<ScrollUpdateNotification>(
+    return LayoutBuilder(
+      builder: (context, box) {
+        _scrollLaidOut(box.biggest);
+        return _scrollList();
+      },
+    );
+  }
+
+  Widget _scrollList() {
+    return NotificationListener<ScrollNotification>(
       onNotification: (n) {
+        if (n.depth != 0) return false;
+        if ((n is ScrollStartNotification && n.dragDetails != null) ||
+            (n is UserScrollNotification &&
+                n.direction != ScrollDirection.idle)) {
+          _clearScrollTarget();
+        }
+        if (n is! ScrollUpdateNotification) return false;
         final viewport = n.metrics.viewportDimension;
         final p = ((n.metrics.pixels + viewport / 3) / _pageHeight())
             .floor()
@@ -70,7 +89,13 @@ extension _Layouts on ScoreViewState {
         ),
       );
     }
-    return _spreadOf(first, _pageCount, _scorePage);
+    return _spreadOf(
+      first,
+      _pageCount,
+      _scorePage,
+      twoUp: widget.twoUp,
+      layout: l,
+    );
   }
 
   /// The spread starting at page [first] of a score [count] pages long,
@@ -78,30 +103,32 @@ extension _Layouts on ScoreViewState {
   Widget _spreadOf(
     int first,
     int count,
-    ScorePage Function(int index, {bool shadow}) page,
-  ) {
-    final pages = widget.twoUp
-        ? spreadPages(first, count, alternate: widget.layout.alternate)
+    ScorePage Function(int index, {bool shadow}) page, {
+    required bool twoUp,
+    required ScoreLayout layout,
+  }) {
+    final pages = twoUp
+        ? spreadPages(first, count, alternate: layout.alternate)
         : [first];
-    return widget.twoUp
+    return twoUp
         ? Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(_spreadPadding),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: GeneralSettings.shared.pageAlign.cross,
-              spacing: 20,
+              spacing: _spreadGap,
               children: [
                 for (final p in pages) Flexible(child: page(p, shadow: true)),
               ],
             ),
           )
-        : _single(page(pages.first));
+        : _single(page(pages.first), layout.fit);
   }
 
   /// One page, placed by the fit and Settings › Page alignment. Stretch
   /// fills the screen whatever the page's shape.
-  Widget _single(Widget page) {
-    if (widget.layout.fit != FitMode.stretch) {
+  Widget _single(Widget page, FitMode fit) {
+    if (fit != FitMode.stretch) {
       return Align(
         alignment: GeneralSettings.shared.pageAlign.alignment,
         child: page,
@@ -182,7 +209,7 @@ extension _Transitions on ScoreViewState {
     if (kind == PageTransition.off || widget.layout.alternate) return content;
     final dir = widget.direction;
     return TweenAnimationBuilder<double>(
-      key: ValueKey('${widget.page}-${widget.twoUp}'),
+      key: ValueKey((widget.document, widget.page, widget.twoUp)),
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: kind == PageTransition.curl ? 380 : 240),
       curve: const Cubic(0.2, 0.8, 0.2, 1),

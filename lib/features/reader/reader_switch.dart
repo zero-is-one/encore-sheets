@@ -5,9 +5,10 @@ part of 'reader_screen.dart';
 /// left as closing the reader leaves it (its page remembered, its reading
 /// time logged, its practice tools closed); the next piece's marks, ink
 /// and practice tools take over, and it's announced as an opened score
-/// is. The session (Perform, auto-advance) and the controls carry on, and
-/// the page view is a new one that starts still when a swipe has already
-/// brought the page in.
+/// is. The session (Perform, auto-advance), the controls and the page view
+/// carry on: the page view takes the next piece's document as one more
+/// stretch of the same strip, still when a swipe has already brought its
+/// page in, so a swipe can run on from one piece into the next.
 extension _PieceSwitch on _ReaderScreenState {
   void _moveToPiece(
     int index, {
@@ -19,7 +20,9 @@ extension _PieceSwitch on _ReaderScreenState {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
     final next = pieces.scores[index];
-    if (next.id == _current.id) return _goTo(page < 0 ? 0 : page);
+    final count = pieces.documentAt(index)?.pages.length;
+    if (index == _pieceIndex) return _goTo(page < 0 ? 0 : page);
+    _view.currentState?.preparePieceChange(keepSlide: swiped);
 
     // Leave this piece.
     ReaderMemory.lastPage[_current.id] = _page;
@@ -27,19 +30,23 @@ extension _PieceSwitch on _ReaderScreenState {
     _marks.removeListener(_libraryChanged);
     _practice.dispose();
     _backTimer?.cancel();
+    _nextPiece?.cancel();
     _crop?.dispose();
 
     _update(() {
       _current = next;
+      _pieceIndex = index;
+      _pieceRevision++;
       _marks = ScoreMarks.of(next.id);
       _ink = ScoreInk.of(next.id);
       _annotation.ink = _ink;
       _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
-      // A new page view: the last one's zoom, swipe and reflow belong to
-      // the last piece's pages.
-      _view = GlobalKey<ScoreViewState>();
       _still = swiped;
-      _page = page;
+      _page = page < 0 && count != null
+          ? _lastSpread(count)
+          : _twoUp && page > 0
+          ? page - page % 2
+          : page;
       _half = false;
       _direction = direction;
       _controls = controls;
@@ -63,16 +70,18 @@ extension _PieceSwitch on _ReaderScreenState {
     _marks.addListener(_libraryChanged);
     _wirePractice();
     if (_session.scrolling) _restartPageTimer();
+    // Named at once, so quick swipes through pieces show each in turn.
+    _announceArrival();
 
     // Arrive, as opening it would.
+    final revision = _pieceRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _current.id != next.id) return;
+      if (!mounted || _pieceRevision != revision) return;
       MidiHub.shared.scoreOpened(next.id);
       final library = Library.shared..opened(next.id);
       if (widget.setlist case final l?) {
-        library.play(l.id, setlistIndex(l, next) + 1);
+        library.play(l.id, _pieceSlot + 1);
       }
-      _announceArrival();
       _logPractice(view: true);
     });
   }

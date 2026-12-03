@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -74,6 +75,7 @@ class ScoreView extends StatefulWidget {
     this.onReflowPlayPause,
     this.pageCrop,
     this.onStylusMarkup,
+    this.pieceRevision,
     this.previousPiece,
     this.nextPiece,
     this.onSwipedPast,
@@ -87,6 +89,7 @@ class ScoreView extends StatefulWidget {
   /// The setlist pieces before and after this score. Swiping past the
   /// first or last page pulls them in beside it, as more pages of the same
   /// score, and letting go there calls [onSwipedPast] with the direction.
+  final int? pieceRevision;
   final ScoreNeighbour? previousPiece;
   final ScoreNeighbour? nextPiece;
   final ValueChanged<int>? onSwipedPast;
@@ -169,7 +172,7 @@ class ScoreViewState extends State<ScoreView>
     with SingleTickerProviderStateMixin {
   final _zoom = TransformationController();
   final _scroll = ScrollController();
-  final _strip = GlobalKey<ReflowStripState>();
+  var _strip = GlobalKey<ReflowStripState>();
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
   final _burst = TapBurst();
@@ -181,17 +184,25 @@ class ScoreViewState extends State<ScoreView>
   /// it is: only two move (and zoom) it. A mouse or trackpad still drags.
   int _fingers = 0;
   int _scrollPage = 0;
+  Size? _scrollSize;
+  double? _scrollTarget;
+  int _scrollRevision = 0;
+  bool _drawAheadScheduled = false;
 
   /// Paged swipe: how far the page is pulled sideways; [_settle] animates
   /// it on release. [_swipeAxis]: 0 undecided, 1 sideways, -1 up or down.
   /// Only the sliding sheets listen to it ([_Swipe._swipeStrip]): moving
   /// them never builds the pages again.
   final _slide = ValueNotifier<double>(0);
-  double get _swipeDx => _slide.value;
-  set _swipeDx(double dx) => _slide.value = dx;
+
+  /// Where the sheets were when this swipe began.
+  double _swipeFrom = 0;
+
+  double get _swipeDx => _slide.value * _swipeSpan;
+  set _swipeDx(double dx) => _slide.value = dx / _swipeSpan;
   late final AnimationController _settle = AnimationController.unbounded(
     vsync: this,
-  )..addListener(() => _swipeDx = _settle.value);
+  )..addListener(() => _slide.value = _settle.value);
   int _swipeAxis = 0;
 
   /// The finger (or mouse button) a paged swipe follows ([_Drag]): where
@@ -209,14 +220,13 @@ class ScoreViewState extends State<ScoreView>
   /// Whether the zoom was last built letting a page be panned.
   bool _panShown = false;
 
-  /// What follows the running settle, and whether it turns the page.
-  VoidCallback? _afterSettle;
-  bool _settleTurns = false;
+  /// The running slide's destination. A null page is a setlist boundary.
+  ({int dir, int? page})? _pendingSlide;
+  int _settleRevision = 0;
 
-  /// A tap, key or pedal turn's slide: its way (+1 on, -1 back), and
-  /// further turns asked for before it landed.
-  int _slideDir = 0;
-  int _queuedTurns = 0;
+  bool _awaitingPiece = false;
+  final _queuedSteps = <int>[];
+  double? _queuedSwipeEnd;
 
   /// The page a swipe just turned to (shown without a turn animation).
   int? _dragTurnPage;
@@ -243,13 +253,7 @@ class ScoreViewState extends State<ScoreView>
     if (widget.still) _dragTurnPage = widget.page;
     _scheduleDrawAhead();
     if (widget.page > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && widget.scrollMode && _scroll.hasClients) {
-          _scroll.jumpTo(
-            _pageTop(widget.page).clamp(0, _scroll.position.maxScrollExtent),
-          );
-        }
-      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScrollPage());
     }
   }
 
@@ -257,33 +261,93 @@ class ScoreViewState extends State<ScoreView>
   void didUpdateWidget(ScoreView oldWidget) {
     super.didUpdateWidget(oldWidget);
     _scheduleDrawAhead();
+    if (oldWidget.pieceRevision != widget.pieceRevision ||
+        !identical(oldWidget.document, widget.document)) {
+      return _documentChanged();
+    }
     if (oldWidget.page != widget.page ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.fit != widget.layout.fit ||
         oldWidget.layout.tallPage != widget.layout.tallPage ||
-        oldWidget.layout.halfView != widget.layout.halfView) {
+        oldWidget.layout.halfView != widget.layout.halfView ||
+        oldWidget.scrollMode != widget.scrollMode) {
       _applyZoom();
     }
-    if (oldWidget.page != widget.page && widget.page != _dragTurnPage) {
-      _dragTurnPage = null;
-      _settle.stop();
-      _afterSettle = null;
-      _settleTurns = false;
-      _queuedTurns = 0;
-      _swipeDx = 0;
+    if ((oldWidget.page != widget.page && widget.page != _dragTurnPage) ||
+        oldWidget.twoUp != widget.twoUp ||
+        oldWidget.layout.alternate != widget.layout.alternate ||
+        oldWidget.layout.halfView != widget.layout.halfView ||
+        oldWidget.layout.fit != widget.layout.fit ||
+        oldWidget.scrollMode != widget.scrollMode ||
+        (oldWidget.reflow == null) != (widget.reflow == null)) {
+      cancelPageSlide();
     }
     if (widget.scrollMode && widget.page != _scrollPage && _scroll.hasClients) {
       _scrollPage = widget.page;
-      _scroll.animateTo(
-        _pageTop(widget.page),
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
+      _scrollTo(_pageTop(widget.page));
     }
+    if (widget.scrollMode &&
+        widget.reflow == null &&
+        (!oldWidget.scrollMode || oldWidget.reflow != null)) {
+      _scrollPage = widget.page;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScrollPage());
+    }
+    if (!widget.scrollMode || widget.reflow != null) {
+      _clearScrollTarget();
+      _scrollSize = null;
+    }
+  }
+
+  /// The reader moved on to another setlist piece: its pages carry on the
+  /// strip. Arrived by a swipe ([ScoreView.still]), the page is already
+  /// where the swipe left it, and a swipe still under the finger goes on;
+  /// otherwise the page turns in. Its zoom, reflow and scroll position are
+  /// its own.
+  void _documentChanged() {
+    _strip = GlobalKey<ReflowStripState>();
+    _clearScrollTarget();
+    _scrollSize = null;
+    _scrollPage = widget.page;
+    if (widget.still && _awaitingPiece) {
+      _dragTurnPage = widget.page;
+    } else {
+      cancelPageSlide();
+    }
+    _awaitingPiece = false;
+    _applyZoom();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _awaitingPiece) return;
+      _restoreScrollPage();
+      if (_queuedSwipeEnd case final velocity?) {
+        _queuedSwipeEnd = null;
+        _updateSwipeOffset();
+        _swipeEnd(velocity);
+      }
+      while (_queuedSteps.isNotEmpty && !_awaitingPiece) {
+        _step(_queuedSteps.removeAt(0));
+      }
+    });
+  }
+
+  void preparePieceChange({required bool keepSlide}) {
+    _awaitingPiece = true;
+    if (!keepSlide) cancelPageSlide();
+  }
+
+  void cancelPageSlide() {
+    _pendingSlide = null;
+    _settleRevision++;
+    _dragTurnPage = null;
+    _settle.stop();
+    _slide.value = 0;
+    _swipeAxis = 0;
+    _drag = Offset.zero;
+    _queuedSwipeEnd = null;
   }
 
   @override
   void dispose() {
+    PageRenders.shared.clearWindow(this);
     _singleTap?.cancel();
     _zoom.dispose();
     _settle.dispose();

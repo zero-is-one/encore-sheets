@@ -75,10 +75,15 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       _twoUp && GeneralSettings.shared.advance == PageAdvance.alternate;
 
   /// The first page of the last spread of a score [count] pages long.
-  int _lastSpread(int count) {
+  @override
+  int _lastSpread(int count, {bool? twoUp}) {
     final last = count - 1;
-    if (!_twoUp) return last;
-    return _alternate ? math.max(0, count - 2) : last - last % 2;
+    if (!(twoUp ?? _twoUp)) return last;
+    return switch (GeneralSettings.shared.advance) {
+      PageAdvance.alternate => math.max(0, count - 2),
+      PageAdvance.single => last,
+      _ => last - last % 2,
+    };
   }
 
   void _turn(int dir, int count) {

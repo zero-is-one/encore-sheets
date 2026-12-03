@@ -47,10 +47,15 @@ class DeepLinks {
     }
     final target = resolveLink(link, Library.shared);
     if (target.score case final score?) {
+      final setlistSlot = target.setlist?.resumeEntry?.slot;
       unawaited(
         state.pushAndRemoveUntil(
           MaterialPageRoute<void>(
-            builder: (_) => ReaderScreen(score: score, setlist: target.setlist),
+            builder: (_) => ReaderScreen(
+              score: score,
+              setlist: target.setlist,
+              setlistSlot: setlistSlot,
+            ),
           ),
           (_) => false,
         ),

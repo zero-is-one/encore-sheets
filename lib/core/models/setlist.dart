@@ -77,9 +77,24 @@ class Setlist {
   int get position => active ? Library.shared.activePosition : 1;
 
   /// Its scores, leaving out any no longer in the library.
-  List<Score> get scores => [
-    for (final id in scoreIds) ?Library.shared.tryById(id),
+  List<Score> get scores => [for (final entry in availableEntries) entry.score];
+
+  /// Playable entries and their original slots, including repeated scores.
+  List<({int slot, Score score})> get availableEntries => [
+    for (final (slot, id) in scoreIds.indexed)
+      if (Library.shared.tryById(id) case final score?)
+        (slot: slot, score: score),
   ];
+
+  /// Resume on the stored slot, or the closest remaining entry after it.
+  ({int slot, Score score})? get resumeEntry {
+    final entries = availableEntries;
+    if (entries.isEmpty) return null;
+    return entries.firstWhere(
+      (entry) => entry.slot >= position - 1,
+      orElse: () => entries.last,
+    );
+  }
 
   int get minutes => scores.fold(0, (sum, s) => sum + s.minutes);
 

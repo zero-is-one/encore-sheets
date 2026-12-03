@@ -21,7 +21,7 @@ typedef PageRenderKey = ({PdfDocument document, int page, int width});
 ///   to make way (it's asked for again after).
 /// - The reader names the pages around the one showing ([setWindow]),
 ///   nearest first: they're drawn ahead one at a time at low priority,
-///   kept from eviction, and work for pages no longer near is dropped or
+///   preferred during eviction, and work for pages no longer near is dropped or
 ///   cancelled. At most [_maxAhead] wait.
 /// - Drawings use at most [budgetBytes]; the least recently used go first.
 ///   When the system runs short of memory, or a drawing fails for want of
@@ -57,8 +57,11 @@ class PageRenders with WidgetsBindingObserver {
   /// Oldest first (map literals keep insertion order).
   final _images = <PageRenderKey, ui.Image>{};
 
-  /// Pages the reader wants kept (document → 1-based pages).
-  var _near = <PdfDocument, Set<int>>{};
+  /// Each reader's plan, recalculated when the memory window changes.
+  final _windowsByReader =
+      <Object, List<PageRenderKey> Function(int ahead, int behind)>{};
+  var _near = <PageRenderKey>{};
+  final _consumers = <PageRenderKey, Set<ValueChanged<ui.Image>>>{};
 
   /// Drawings ahead, nearest first, waiting their turn.
   final _ahead = <PageRenderKey>[];
@@ -67,16 +70,6 @@ class PageRenders with WidgetsBindingObserver {
   /// and at most one ahead.
   final _running =
       <PageRenderKey, ({PdfPageRenderCancellationToken token, bool ahead})>{};
-
-  /// Ticks when a drawing is added ([lastAdded]), for pages to look again.
-  final changes = ValueNotifier<int>(0);
-
-  /// The drawing [changes] last ticked for.
-  PageRenderKey? lastAdded;
-
-  /// The page box last laid out in the reader, in pixels: the size drawn
-  /// ahead at.
-  Size? readerBox;
 
   /// The width, in pixels, [page] is drawn at to fill [box] (pixels)
   /// without changing shape, in steps of 16 so near sizes share a drawing;
@@ -90,15 +83,13 @@ class PageRenders with WidgetsBindingObserver {
   }
 
   /// [key]'s drawing, if there is one: a handle the caller disposes. If
-  /// not, the largest other size of the page stands in (null if none) and
-  /// [key] is drawn now.
+  /// not, the largest other size of the page stands in (null if none).
   ({ui.Image image, bool exact})? take(PageRenderKey key) {
     final exact = _images.remove(key);
     if (exact != null) {
       _images[key] = exact; // most recently used
       return (image: exact.clone(), exact: true);
     }
-    _want(key);
     ui.Image? best;
     for (final e in _images.entries) {
       final k = e.key;
@@ -111,45 +102,63 @@ class PageRenders with WidgetsBindingObserver {
     return best == null ? null : (image: best.clone(), exact: false);
   }
 
-  /// The pages around the one showing, nearest first: drawn ahead and
-  /// kept. Replaces the last window.
-  void setWindow(List<PageRenderKey> pages) {
-    final near = <PdfDocument, Set<int>>{};
-    for (final k in pages) {
-      (near[k.document] ??= {}).add(k.page);
-    }
-    _near = near;
+  /// Streams the exact render to this consumer on completion. Each callback
+  /// owns its image handle. The returned function releases that demand.
+  VoidCallback watch(PageRenderKey key, ValueChanged<ui.Image> onImage) {
+    (_consumers[key] ??= {}).add(onImage);
+    if (!_images.containsKey(key)) _want(key);
+    return () {
+      final consumers = _consumers[key];
+      if (consumers == null) return;
+      consumers.remove(onImage);
+      if (consumers.isNotEmpty) return;
+      _consumers.remove(key);
+      if (!_near.contains(key)) _running[key]?.token.cancel();
+    };
+  }
+
+  void setWindow(
+    Object reader,
+    List<PageRenderKey> Function(int ahead, int behind) plan,
+  ) {
+    _windowsByReader[reader] = plan;
+    _refreshWindow();
+  }
+
+  void clearWindow(Object reader) {
+    if (_windowsByReader.remove(reader) != null) _refreshWindow();
+  }
+
+  void _refreshWindow() {
+    _near = {
+      for (final plan in _windowsByReader.values) ...plan(ahead, behind),
+    };
     _ahead
       ..clear()
       ..addAll(
-        pages
+        _near
             .where((k) => !_images.containsKey(k) && !_running.containsKey(k))
             .take(_maxAhead),
       );
     for (final MapEntry(:key, :value) in _running.entries) {
-      if (value.ahead && !_isNear(key)) value.token.cancel();
+      if (!_near.contains(key) && !_consumers.containsKey(key)) {
+        value.token.cancel();
+      }
     }
     _trim();
     _pumpAhead();
   }
 
-  /// A page asking for [key] has gone (or changed size): stop drawing it,
-  /// unless it's near the page showing and will be wanted again soon.
-  void release(PageRenderKey key) {
-    final r = _running[key];
-    if (r != null && !r.ahead && !_isNear(key)) r.token.cancel();
-  }
-
-  bool _isNear(PageRenderKey k) => _near[k.document]?.contains(k.page) ?? false;
-
-  /// A page on screen needs [key]: draw it now, before anything ahead.
+  /// A page on screen needs [key]: draw it at foreground priority.
   void _want(PageRenderKey key) {
-    if (_running.containsKey(key)) return;
+    if (_running[key] case final job?) {
+      if (job.ahead && !job.token.isCanceled) job.token.cancel();
+      return;
+    }
     _ahead.remove(key);
-    // A drawing ahead would hold this one up: stop it ([_finish] puts it
-    // back in line).
-    for (final r in _running.values) {
-      if (r.ahead) r.token.cancel();
+    // Pause speculative work while a page is waiting.
+    for (final MapEntry(key: other, value: job) in _running.entries) {
+      if (job.ahead && !_consumers.containsKey(other)) job.token.cancel();
     }
     unawaited(_run(key, ahead: false));
   }
@@ -197,8 +206,12 @@ class PageRenders with WidgetsBindingObserver {
       image?.dispose();
       // Stopped to let a page on screen go first: back to the front of
       // the line, if it's still near.
-      if (ahead && token.isCanceled && _isNear(key) && !_ahead.contains(key)) {
-        _ahead.insert(0, key);
+      if (token.isCanceled) {
+        if (_consumers.containsKey(key)) {
+          _want(key);
+        } else if (_near.contains(key) && !_ahead.contains(key)) {
+          _ahead.insert(0, key);
+        }
       }
     }
     _pumpAhead();
@@ -209,9 +222,11 @@ class PageRenders with WidgetsBindingObserver {
     if (old != null) _drop(old);
     _images[key] = image;
     _bytes += _sizeOf(image);
+    for (final consumer
+        in _consumers[key]?.toList() ?? const <ValueChanged<ui.Image>>[]) {
+      consumer(image.clone());
+    }
     _trim();
-    lastAdded = key;
-    changes.value++;
   }
 
   static int _sizeOf(ui.Image image) => image.width * image.height * 4;
@@ -221,22 +236,27 @@ class PageRenders with WidgetsBindingObserver {
     image.dispose();
   }
 
-  /// Least recently used first, until under budget; the window stays.
+  /// Prefer keeping the window and live consumers. Enforce the cache
+  /// budget even when it cannot fit the whole window.
   void _trim({bool all = false}) {
     if (!all && _bytes <= budgetBytes) return;
-    for (final k in _images.keys.toList()) {
+    for (final key in _images.keys.toList()) {
       if (!all && _bytes <= budgetBytes) break;
-      if (_isNear(k)) continue;
-      _drop(_images.remove(k)!);
+      if (_near.contains(key) || _consumers.containsKey(key)) continue;
+      _drop(_images.remove(key)!);
+    }
+    for (final key in _images.keys.toList()) {
+      if (_bytes <= budgetBytes) break;
+      _drop(_images.remove(key)!);
     }
   }
 
-  /// Short of memory: let go of everything outside the window, and keep
-  /// fewer pages drawn ahead from now on.
+  /// Shrink the window immediately and discard its old cache entries first.
   @override
   void didHaveMemoryPressure() {
     _squeeze = math.min(_squeeze + 1, _windows.length);
     budgetBytes = math.max(32 << 20, budgetBytes * 3 ~/ 4);
+    _refreshWindow();
     _trim(all: true);
   }
 

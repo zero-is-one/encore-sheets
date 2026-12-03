@@ -6,7 +6,6 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../open_reader.dart';
 
 /// Bottom of the reader's title dropdown in a setlist: the setlist's name
 /// and position, its pieces (played ones checked, the open one in amber;
@@ -15,24 +14,24 @@ import '../open_reader.dart';
 class SetlistRunningOrder extends StatelessWidget {
   const SetlistRunningOrder({
     required this.setlist,
-    required this.current,
+    required this.slot,
+    required this.onPick,
     super.key,
   });
 
   final Setlist setlist;
 
-  /// The score open in the reader.
-  final Score current;
+  final int slot;
+  final ValueChanged<int> onPick;
 
   @override
   Widget build(BuildContext context) {
     final l = setlist;
     final l10n = context.l10n;
-    final index = setlistIndex(l, current);
+    final entries = l.availableEntries;
+    final index = entries.indexWhere((entry) => entry.slot == slot);
     void go(int i) {
-      if (i >= 0 && i < l.scoreIds.length && i != index) {
-        replaceReader(context, l.scores[i], setlist: l, continuing: true);
-      }
+      if (i >= 0 && i < entries.length && i != index) onPick(entries[i].slot);
     }
 
     return Column(
@@ -57,7 +56,7 @@ class SetlistRunningOrder extends StatelessWidget {
                 ),
               ),
               Text(
-                l10n.scoreMenuPosition(index + 1, l.scoreIds.length),
+                l10n.scoreMenuPosition(slot + 1, l.scoreIds.length),
                 style: EncoreText.sans(
                   size: 11,
                   color: EncoreColors.white(0.45),
@@ -66,8 +65,8 @@ class SetlistRunningOrder extends StatelessWidget {
             ],
           ),
         ),
-        for (var i = 0; i < l.scores.length; i++)
-          Tap(onTap: () => go(i), radius: 12, child: _row(l, i, index)),
+        for (final (i, entry) in entries.indexed)
+          Tap(onTap: () => go(i), radius: 12, child: _row(entry, i, index)),
         const SizedBox(height: 8),
         Row(
           spacing: 8,
@@ -86,9 +85,7 @@ class SetlistRunningOrder extends StatelessWidget {
                 semanticLabel: l10n.runningOrderNextPiece,
                 icon: TablerIcons.chevron_right,
                 primary: true,
-                onTap: index < l.scoreIds.length - 1
-                    ? () => go(index + 1)
-                    : null,
+                onTap: index < entries.length - 1 ? () => go(index + 1) : null,
               ),
             ),
           ],
@@ -97,7 +94,7 @@ class SetlistRunningOrder extends StatelessWidget {
     );
   }
 
-  Widget _row(Setlist l, int i, int index) {
+  Widget _row(({int slot, Score score}) entry, int i, int index) {
     final done = i < index;
     final now = i == index;
     final color = now
@@ -118,7 +115,7 @@ class SetlistRunningOrder extends StatelessWidget {
           SizedBox(
             width: 20,
             child: Text(
-              '${i + 1}',
+              '${entry.slot + 1}',
               textAlign: TextAlign.center,
               style: EncoreText.sans(
                 size: 11,
@@ -129,7 +126,7 @@ class SetlistRunningOrder extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              l.scores[i].title,
+              entry.score.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(

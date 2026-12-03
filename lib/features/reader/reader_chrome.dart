@@ -43,6 +43,7 @@ extension _Chrome on _ReaderScreenState {
             : ReaderTopBar(
                 score: _score,
                 setlist: widget.setlist,
+                setlistSlot: _pieceSlot,
                 openPop: _pop,
                 onPop: _togglePop,
                 onAnnotate: () => _onTool(ReaderTool.annotate),
@@ -148,7 +149,7 @@ extension _Chrome on _ReaderScreenState {
             if (widget.setlist case final l?)
               PagePill(
                 lead: l10n.readerSetlistPosition(
-                  setlistIndex(l, _current) + 1,
+                  _pieceSlot + 1,
                   l.scoreIds.length,
                 ),
                 label: _score.title,
@@ -263,6 +264,7 @@ extension _Chrome on _ReaderScreenState {
       at: (
         score: _score,
         setlist: widget.setlist,
+        setlistSlot: _pieceSlot,
         document: document,
         page: _page,
         marks: _marks,
@@ -270,6 +272,11 @@ extension _Chrome on _ReaderScreenState {
       ),
       does: (
         onDismiss: close,
+        onPickPiece: (slot) {
+          final i =
+              _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;
+          _openPiece(i, direction: i > _pieceIndex ? 1 : -1);
+        },
         onInfo: () => _update(() {
           _pop = null;
           _details = true;

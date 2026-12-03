@@ -19,11 +19,13 @@ extension _Zoom on ScoreViewState {
   /// The zoom a page starts at: none, or for Fit Height the scale that
   /// makes it as tall as the screen, centred across. Its top starts where
   /// Settings › Page alignment put it.
-  Matrix4 _baseZoom() {
-    final size = _viewSize;
-    if (size == null || !_keepsZoom) return Matrix4.identity();
-    if (widget.layout.tallPage) return _widthZoom(size);
-    if (widget.layout.fit != FitMode.height) return Matrix4.identity();
+  Matrix4 _baseZoom() =>
+      _keepsZoom ? _fitZoom(widget.layout, _viewSize) : Matrix4.identity();
+
+  Matrix4 _fitZoom(ScoreLayout layout, Size? size) {
+    if (size == null || size.isEmpty) return Matrix4.identity();
+    if (layout.tallPage) return _widthZoom(size);
+    if (layout.fit != FitMode.height) return Matrix4.identity();
     final h = size.width / ScorePage.aspectRatio;
     // Already as tall as the screen (landscape): nothing to do.
     if (h >= size.height - 1) return Matrix4.identity();
@@ -78,6 +80,14 @@ extension _Zoom on ScoreViewState {
     return saved.matrix(size);
   }
 
+  Matrix4 _neighbourZoom(ScoreNeighbour? piece) {
+    final size = _viewSize;
+    if (piece == null || size == null || piece.twoUp || piece.layout.halfView) {
+      return Matrix4.identity();
+    }
+    return piece.zoom?.matrix(size) ?? _fitZoom(piece.layout, size);
+  }
+
   void _applyZoom() => _zoom.value = _zoomFor(widget.page);
 
   /// Zoomed away from where the page starts.
@@ -104,6 +114,7 @@ extension _Zoom on ScoreViewState {
   void _laidOut(Size size) {
     if (size == _viewSize) return;
     _viewSize = size;
+    _scheduleDrawAhead();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _applyZoom();
     });

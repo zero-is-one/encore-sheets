@@ -8,15 +8,23 @@ import '../../../helpers/localized_app.dart';
 
 final _setlist = sampleSetlists.first;
 
-Future<void> _pump(WidgetTester tester, int position) async {
-  final score = Library.shared.tryById(_setlist.scoreIds[position])!;
+Future<void> _pump(
+  WidgetTester tester,
+  int position, {
+  Setlist? setlist,
+  ValueChanged<int>? onPick,
+}) async {
   await tester.pumpWidget(
     LocalizedApp(
       home: Scaffold(
         body: Center(
           child: SizedBox(
             width: 316,
-            child: SetlistRunningOrder(setlist: _setlist, current: score),
+            child: SetlistRunningOrder(
+              setlist: setlist ?? _setlist,
+              slot: position,
+              onPick: onPick ?? (_) {},
+            ),
           ),
         ),
       ),
@@ -53,6 +61,20 @@ void main() {
     await _pump(tester, 1);
     expect(_enabled(tester, 'Previous'), isTrue);
     expect(_enabled(tester, 'Next'), isTrue);
+  });
+
+  testWidgets('Next uses the selected occurrence of a repeated score', (
+    tester,
+  ) async {
+    final first = _setlist.scoreIds.first;
+    final second = _setlist.scoreIds.firstWhere((id) => id != first);
+    final repeated = _setlist.copyWith(
+      scoreIds: [first, second, first, second],
+    );
+    int? picked;
+    await _pump(tester, 2, setlist: repeated, onPick: (slot) => picked = slot);
+    await tester.tap(find.text('Next'));
+    expect(picked, 3);
   });
 
   testWidgets('the buttons are matching 44px targets with no emoji', (

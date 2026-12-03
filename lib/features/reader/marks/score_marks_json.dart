@@ -73,6 +73,9 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
   'angles': {for (final e in m.angles.entries) '${e.key}': e.value},
   'splits': {for (final e in m.splits.entries) '${e.key}': e.value},
   'zooms': {for (final e in m.zooms.entries) '${e.key}': e.value.toJson()},
+  'landscapeZooms': {
+    for (final e in m.landscapeZooms.entries) '${e.key}': e.value.toJson(),
+  },
 };
 
 extension CopyMarks on ScoreMarks {
@@ -110,6 +113,9 @@ extension CopyMarks on ScoreMarks {
     zooms
       ..clear()
       ..addAll(m.zooms);
+    landscapeZooms
+      ..clear()
+      ..addAll(m.landscapeZooms);
   }
 }
 
@@ -179,6 +185,11 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
   }
   for (final e in map('zooms').entries) {
     if (PageZoom.fromJson(e.value) case final z?) m.zooms[int.parse(e.key)] = z;
+  }
+  for (final e in map('landscapeZooms').entries) {
+    if (PageZoom.fromJson(e.value) case final z?) {
+      m.landscapeZooms[int.parse(e.key)] = z;
+    }
   }
   return m;
 }

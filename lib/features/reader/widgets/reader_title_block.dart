@@ -6,7 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../open_reader.dart';
+
 import '../reader_models.dart';
 
 /// Centered title of the reader's top bar. Outside a setlist the composer
@@ -18,6 +18,7 @@ class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
     required this.setlist,
+    this.setlistSlot = -1,
     required this.openPop,
     required this.onPop,
     super.key,
@@ -25,6 +26,7 @@ class ReaderTitleBlock extends StatelessWidget {
 
   final Score score;
   final Setlist? setlist;
+  final int setlistSlot;
   final ReaderPop? openPop;
   final ValueChanged<ReaderPop> onPop;
 
@@ -71,14 +73,17 @@ class ReaderTitleBlock extends StatelessWidget {
 
   /// In a setlist: its name and position, with a chevron for the dropdown.
   Widget _eyebrow(BuildContext context, Setlist l) {
-    final index = setlistIndex(l, score);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
           child: Text(
             context.l10n
-                .toolbarSetlistEyebrow(l.name, index + 1, l.scoreIds.length)
+                .toolbarSetlistEyebrow(
+                  l.name,
+                  setlistSlot + 1,
+                  l.scoreIds.length,
+                )
                 .toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

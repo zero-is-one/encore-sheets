@@ -97,10 +97,13 @@ class _EncoreAppState extends State<EncoreApp> {
 Widget homeScreen() {
   final library = Library.shared;
   final setlist = library.activeSetlist;
-  final scores = setlist?.scores ?? const <Score>[];
-  if (setlist != null && scores.isNotEmpty) {
-    final i = (library.activePosition - 1).clamp(0, scores.length - 1);
-    return ReaderScreen(score: scores[i], setlist: setlist);
+  final entry = setlist?.resumeEntry;
+  if (entry != null) {
+    return ReaderScreen(
+      score: entry.score,
+      setlist: setlist,
+      setlistSlot: entry.slot,
+    );
   }
   final recent =
       library.visibleScores.firstOrNull ?? library.scores.firstOrNull;
