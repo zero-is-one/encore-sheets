@@ -8,17 +8,14 @@ import 'cloud_service.dart';
 /// The cloud services the system file picker ("From Files") can already
 /// open on this device, so the Import menu can say so.
 class PickerServices {
-  const PickerServices(this.services, {this.others = false});
+  const PickerServices(this.services);
 
   static const none = PickerServices({});
 
   /// Services seen in the picker, in [CloudService] order.
   final Set<CloudService> services;
 
-  /// The picker may also show apps we can't see (iPad, Mac).
-  final bool others;
-
-  bool get isEmpty => services.isEmpty && !others;
+  bool get isEmpty => services.isEmpty;
 
   /// Found once per run (the answer only changes when apps are installed).
   static Future<PickerServices> get shared => _shared ??= detect();
@@ -44,7 +41,7 @@ class PickerServices {
       if (Platform.isWindows) return windows(Platform.environment);
       // Apple lists no File Provider apps; iCloud Drive is always there.
       if (Platform.isIOS || Platform.isMacOS) {
-        return const PickerServices({CloudService.iCloudDrive}, others: true);
+        return const PickerServices({CloudService.iCloudDrive});
       }
     } on Object catch (e) {
       debugPrint('Could not list the file picker services: $e');

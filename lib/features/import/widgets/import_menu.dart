@@ -46,8 +46,8 @@ class ImportMenu extends StatefulWidget {
   /// Forget a connected account (from the cloud list).
   final ValueChanged<CloudAccount>? onDisconnect;
 
-  /// Cloud services the system file picker already opens: named under
-  /// "From Files", and offered through it in the cloud list.
+  /// Cloud services the system file picker already opens: listed under
+  /// Cloud, each opening the picker ("via Files").
   final PickerServices picker;
 
   @override
@@ -76,12 +76,18 @@ class _ImportMenuState extends State<ImportMenu> {
   List<Widget> _main(BuildContext context) {
     final l10n = context.l10n;
     final accounts = widget.accounts;
+    final connected = {for (final a in accounts) a.service};
+    final viaFiles = [
+      for (final s in CloudService.values)
+        if (_inPicker(s) && !connected.contains(s)) s,
+    ];
+    final listed = accounts.isNotEmpty || viaFiles.isNotEmpty;
     return [
       ImportMenuHeading(l10n.importSectionDevice),
       ImportMenuRow(
         icon: TablerIcons.file_type_pdf,
         title: l10n.importFromFilesTitle,
-        detail: _filesDetail(l10n),
+        detail: l10n.importFromFilesDetail,
         onTap: () => widget.onSource(ImportSource.files),
       ),
       ImportMenuRow(
@@ -111,13 +117,22 @@ class _ImportMenuState extends State<ImportMenu> {
             directional: true,
           ),
         ),
+      // Services the system file picker already opens, reached through it.
+      for (final s in viaFiles)
+        ImportMenuRow(
+          icon: s.icon,
+          tint: s.tint,
+          title: s.label(l10n),
+          onTap: () => widget.onSource(ImportSource.files),
+          trailing: _Badge(l10n.importCloudViaFiles),
+        ),
       ImportMenuRow(
         icon: TablerIcons.plus,
         accent: true,
-        title: accounts.isEmpty
-            ? l10n.importCloudConnect
-            : l10n.importCloudConnectAnother,
-        detail: accounts.isEmpty ? l10n.importCloudConnectDetail : null,
+        title: listed
+            ? l10n.importCloudConnectAnother
+            : l10n.importCloudConnect,
+        detail: listed ? null : l10n.importCloudConnectDetail,
         onTap: () => _show(_View.cloud),
       ),
       const ImportMenuDivider(),
@@ -185,20 +200,6 @@ class _ImportMenuState extends State<ImportMenu> {
   }
 
   bool _inPicker(CloudService s) => widget.picker.services.contains(s);
-
-  /// The line under "From Files": what the picker opens.
-  String _filesDetail(AppLocalizations l10n) {
-    final p = widget.picker;
-    if (p.isEmpty) return l10n.importFromFilesDetail;
-    final names = [
-      for (final s in CloudService.values)
-        if (p.services.contains(s)) s.label(l10n),
-    ].join(l10n.importFromFilesSeparator);
-    if (!p.others) return l10n.importFromFilesAlso(names);
-    return names.isEmpty
-        ? l10n.importFromFilesDetail
-        : l10n.importFromFilesAlsoOthers(names);
-  }
 
   List<Widget> _templates(BuildContext context) {
     final l10n = context.l10n;
