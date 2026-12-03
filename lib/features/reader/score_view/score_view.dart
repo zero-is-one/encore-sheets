@@ -62,7 +62,7 @@ class ScoreView extends StatefulWidget {
     required this.onToggleControls,
     required this.onAnnotate,
     this.performing = false,
-    this.controlsHidden = false,
+    this.controlsHidden,
     this.pageOverlay,
     this.onCorner,
     this.onUnlock,
@@ -142,7 +142,9 @@ class ScoreView extends StatefulWidget {
   final bool performing;
 
   /// The reader's controls are hidden (corner shortcuts only act then).
-  final bool controlsHidden;
+  /// Asked at each tap, since showing or hiding the controls doesn't build
+  /// this view again.
+  final ValueGetter<bool>? controlsHidden;
 
   /// Drawn over each page (0-based index), inside its bounds.
   final Widget Function(int page)? pageOverlay;
@@ -233,8 +235,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   bool _swipeEngaged = false;
   bool _pointerGesture = false;
 
-  /// Whether the zoom was last built letting a page be panned.
+  /// Whether the zoom was last built letting a page be panned, and a tick
+  /// that builds only the zoom again when that should change.
   bool _panShown = false;
+  final _panTick = ValueNotifier<int>(0);
 
   /// The running slide's destination. A null page is a setlist boundary.
   ({int dir, int? page})? _pendingSlide;
@@ -367,6 +371,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _zoom.dispose();
     _settle.dispose();
     _coast.dispose();
+    _panTick.dispose();
     _slide.dispose();
     _scroll.dispose();
     _ring.dispose();
@@ -393,6 +398,4 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Directionality(textDirection: TextDirection.ltr, child: _gestures());
   }
-
-  void _refresh() => setState(() {});
 }

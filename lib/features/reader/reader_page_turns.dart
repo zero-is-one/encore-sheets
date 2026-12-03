@@ -36,6 +36,17 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// building again ([_showTurn]).
   final _turnTick = ValueNotifier<int>(0);
 
+  /// Ticks when only the controls over the page changed (shown, hidden,
+  /// the autoscroll transport closed): they build again, the page and
+  /// everything else don't ([_setChrome]).
+  final _chromeTick = ValueNotifier<int>(0);
+
+  /// Changes what the controls show without building the page again.
+  void _setChrome(VoidCallback change) {
+    change();
+    _chromeTick.value++;
+  }
+
   /// Something on screen besides the page view shows the page (the
   /// controls, a popover or card, markup...): a turn rebuilds it all.
   bool get _turnShowsElsewhere;
@@ -47,6 +58,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
 
   void _disposeTurns() {
     _turnTick.dispose();
+    _chromeTick.dispose();
     _toastTimer?.cancel();
     _pieceTimer?.cancel();
   }

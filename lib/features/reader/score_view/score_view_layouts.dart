@@ -153,47 +153,62 @@ extension _Layouts on ScoreViewState {
   /// and while annotating it's the pen's ([_fingers]).
   bool get _panEnabled => _zoomed && !widget.performing && _fingers != 1;
 
+  /// The zoom was built letting the page pan or not, and that has since
+  /// changed (a finger, or the zoom itself): build the zoom again.
+  void _syncPan() {
+    if (_panEnabled != _panShown) _panTick.value++;
+  }
+
   Widget _pagedView() {
     return LayoutBuilder(
       builder: (context, box) {
         _laidOut(box.biggest);
-        _panShown = _panEnabled;
+        // Built once here; a change in whether the zoom may pan builds
+        // only the zoom again ([_panTick]), never these pages.
+        final pages = _swipeStrip(
+          widget.page == _dragTurnPage
+              ? _spread(widget.page)
+              : _turnAnimation(_spread(widget.page)),
+          _spread,
+        );
         return ColoredBox(
           color: EncoreColors.stage,
-          child: InteractiveViewer(
-            transformationController: _zoom,
-            minScale: _keepsZoom ? _minScale : 1,
-            maxScale: 4,
-            scaleEnabled: !widget.performing,
-            panEnabled: _panShown,
-            // A finger or mouse swipes through [_Drag]; only a trackpad's
-            // swipe comes this way.
-            onInteractionStart: (_) {
-              _zoomAtStart = _zoom.value.clone();
-              if (!_pointerGesture) _swipeStart();
+          child: ValueListenableBuilder<int>(
+            valueListenable: _panTick,
+            child: pages,
+            builder: (context, _, pages) {
+              _panShown = _panEnabled;
+              return InteractiveViewer(
+                transformationController: _zoom,
+                minScale: _keepsZoom ? _minScale : 1,
+                maxScale: 4,
+                scaleEnabled: !widget.performing,
+                panEnabled: _panShown,
+                // A finger or mouse swipes through [_Drag]; only a
+                // trackpad's swipe comes this way.
+                onInteractionStart: (_) {
+                  _zoomAtStart = _zoom.value.clone();
+                  if (!_pointerGesture) _swipeStart();
+                },
+                onInteractionUpdate: (d) {
+                  if (d.pointerCount > 1) {
+                    _cancelSwipe();
+                  } else if (!_zoomed && !_pointerGesture) {
+                    _swipeUpdate(d.focalPointDelta);
+                  }
+                  _syncPan();
+                },
+                onInteractionEnd: (d) {
+                  if (_zoomAtStart case final m? when !_near(m, _zoom.value)) {
+                    _saveZoom();
+                  }
+                  if (!_pointerGesture) {
+                    _swipeEnd(d.velocity.pixelsPerSecond.dx);
+                  }
+                },
+                child: pages!,
+              );
             },
-            onInteractionUpdate: (d) {
-              if (d.pointerCount > 1) {
-                _cancelSwipe();
-              } else if (!_zoomed && !_pointerGesture) {
-                _swipeUpdate(d.focalPointDelta);
-              }
-              // Build again only when the zoom starts or stops letting
-              // the page pan.
-              if (_panEnabled != _panShown) _refresh();
-            },
-            onInteractionEnd: (d) {
-              if (_zoomAtStart case final m? when !_near(m, _zoom.value)) {
-                _saveZoom();
-              }
-              if (!_pointerGesture) _swipeEnd(d.velocity.pixelsPerSecond.dx);
-            },
-            child: _swipeStrip(
-              widget.page == _dragTurnPage
-                  ? _spread(widget.page)
-                  : _turnAnimation(_spread(widget.page)),
-              _spread,
-            ),
           ),
         );
       },

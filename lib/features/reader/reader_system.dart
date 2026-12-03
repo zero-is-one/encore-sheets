@@ -15,7 +15,7 @@ extension _System on _ReaderScreenState {
           !_annotating &&
           !_display &&
           !_cardOpen) {
-        _update(() => _controls = false);
+        _setChrome(() => _controls = false);
       }
     });
   }

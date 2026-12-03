@@ -10,7 +10,8 @@ extension _Taps on ScoreViewState {
     final hit = hitZone(
       widget.prefs,
       Offset(d.localPosition.dx / size.width, d.localPosition.dy / size.height),
-      cornersActive: widget.controlsHidden && !widget.performing,
+      cornersActive:
+          (widget.controlsHidden?.call() ?? false) && !widget.performing,
     );
     if (hit.corner case final c?) return widget.onCorner?.call(c);
     // Reflow scrolling by itself: the centre pauses and resumes it.
@@ -115,12 +116,12 @@ extension _Taps on ScoreViewState {
 }
 
 extension _Fingers on ScoreViewState {
-  /// A finger [e] went down (+1) or up (-1): rebuild when one finger
-  /// starts or stops being the only one, which turns panning off or on.
+  /// A finger [e] went down (+1) or up (-1): when one finger starts or
+  /// stops being the only one, panning turns off or on, and only the zoom
+  /// builds again ([_syncPan]).
   void _countFinger(PointerEvent e, int change) {
     if (e.kind != PointerDeviceKind.touch) return;
-    final wasPanning = _panEnabled;
     _fingers = math.max(0, _fingers + change);
-    if (wasPanning != _panEnabled) _refresh();
+    _syncPan();
   }
 }

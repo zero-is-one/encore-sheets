@@ -96,7 +96,7 @@ extension _Actions on _ReaderScreenState {
   void _onAction(ReaderAction a) => switch (a) {
     ReaderAction.next => _view.currentState?.step(1),
     ReaderAction.previous => _view.currentState?.step(-1),
-    ReaderAction.controls => _update(() => _controls = !_controls),
+    ReaderAction.controls => _setChrome(() => _controls = !_controls),
     ReaderAction.markup =>
       _annotating ? _update(() => _annotating = false) : _startAnnotating(),
     ReaderAction.audio => _practice.toggleTrack(),

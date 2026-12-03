@@ -108,7 +108,7 @@ extension _Body on _ReaderScreenState {
             enabled: !_annotating && !_display && !_cardOpen && !editing,
             annotating: _annotating && !_display && !_cardOpen && !editing,
             performing: _session.performing,
-            controlsHidden: !_controls,
+            controlsHidden: () => !_controls,
             pageOverlay: (i) => _pageOverlay(i, document),
             onTurn: (dir) {
               if (revision == _pieceRevision) _turn(dir, count);
@@ -128,15 +128,18 @@ extension _Body on _ReaderScreenState {
               _page = p;
               _showTurn(full);
             },
-            onToggleControls: () => _update(() {
-              if (_pop != null) {
-                _pop = null;
-              } else if (_transport) {
-                _transport = false;
-              } else {
-                _controls = !_controls;
-              }
-            }),
+            onToggleControls: () {
+              // An open popover changes more than the controls (keys,
+              // what a turn rebuilds): closing it builds it all again.
+              if (_pop != null) return _update(() => _pop = null);
+              _setChrome(() {
+                if (_transport) {
+                  _transport = false;
+                } else {
+                  _controls = !_controls;
+                }
+              });
+            },
             onAnnotate: _startAnnotating,
             onStylusMarkup: () => _byStylus = true,
             // The page being cropped shows whole, under the handles.
@@ -191,7 +194,15 @@ extension _Body on _ReaderScreenState {
           ),
         ),
       ],
-      ..._chrome(document, count),
+      // Showing or hiding the controls builds only them ([_chromeTick]).
+      // The inner stack lets taps through wherever no control is.
+      Positioned.fill(
+        child: ListenableBuilder(
+          listenable: _chromeTick,
+          builder: (context, _) =>
+              Stack(fit: StackFit.expand, children: _chrome(document, count)),
+        ),
+      ),
       if (_display) _displayCard(),
       ..._cards(count),
     ],
