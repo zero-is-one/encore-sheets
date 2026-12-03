@@ -6,7 +6,6 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
 
 /// What a search popover layout does when something in it is picked.
 typedef SearchPicks = ({
@@ -137,26 +136,24 @@ class RecentSearchRow extends StatelessWidget {
   }
 }
 
-/// A score or setlist in a column: a [leading] picture, [title] over [sub].
+/// A score or setlist in a column: an optional [leading] picture, [title]
+/// over [sub].
 class SearchRow extends StatelessWidget {
   const SearchRow({
-    required this.leading,
     required this.title,
     required this.sub,
     required this.onTap,
+    this.leading,
     this.lit = false,
     super.key,
   });
 
-  /// A score's cover.
-  factory SearchRow.score(Score s, {required VoidCallback onTap}) => SearchRow(
-    leading: SizedBox(width: 30, child: ScoreCover(score: s, shadow: false)),
-    title: s.title,
-    sub: s.composer,
-    onTap: onTap,
-  );
+  /// A score: its title over its composer, no page preview.
+  factory SearchRow.score(Score s, {required VoidCallback onTap}) =>
+      SearchRow(title: s.title, sub: s.composer, onTap: onTap);
 
-  final Widget leading;
+  /// Picture before the texts; none for scores.
+  final Widget? leading;
   final String title;
   final String sub;
   final VoidCallback onTap;
@@ -173,8 +170,10 @@ class SearchRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Row(
           children: [
-            leading,
-            const SizedBox(width: 12),
+            if (leading case final leading?) ...[
+              leading,
+              const SizedBox(width: 12),
+            ],
             Expanded(child: _texts(title, sub, lit: lit)),
           ],
         ),
@@ -235,13 +234,13 @@ Widget _texts(String title, String sub, {bool lit = false}) => Column(
 );
 
 /// A score or setlist as a card in a sideways-scrolling row (narrow
-/// layout): [leading] beside [title] over [sub].
+/// layout): an optional [leading] beside [title] over [sub].
 class SearchCard extends StatelessWidget {
   const SearchCard({
-    required this.leading,
     required this.title,
     required this.sub,
     required this.onTap,
+    this.leading,
     this.lit = false,
     super.key,
   });
@@ -249,7 +248,8 @@ class SearchCard extends StatelessWidget {
   /// Card width.
   static const width = 176.0;
 
-  final Widget leading;
+  /// Picture before the texts; none for scores.
+  final Widget? leading;
   final String title;
   final String sub;
   final VoidCallback onTap;
@@ -268,8 +268,10 @@ class SearchCard extends StatelessWidget {
           padding: const EdgeInsets.all(9),
           child: Row(
             children: [
-              leading,
-              const SizedBox(width: 10),
+              if (leading case final leading?) ...[
+                leading,
+                const SizedBox(width: 10),
+              ],
               Expanded(child: _texts(title, sub, lit: lit)),
             ],
           ),

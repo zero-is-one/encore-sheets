@@ -224,4 +224,43 @@ void main() {
     expect(find.byIcon(TablerIcons.file_import), findsOneWidget);
     expect(find.byIcon(TablerIcons.plus), findsNothing);
   });
+
+  testWidgets('sliding across the library buttons opens each menu', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, wide);
+
+    final drag = await tester.startGesture(
+      tester.getCenter(find.text('Scores')),
+    );
+    for (final name in ['Scores', 'Setlists', 'Search', 'Import']) {
+      // Twice over each button: it only opens once.
+      final at = tester.getCenter(find.text(name));
+      await drag.moveTo(at + const Offset(20, 0));
+      await drag.moveTo(at + const Offset(21, 0));
+    }
+    await drag.up();
+    await tester.pump();
+
+    expect(opened, [
+      ReaderPop.scores,
+      ReaderPop.setlists,
+      ReaderPop.search,
+      ReaderPop.import,
+    ]);
+  });
+
+  testWidgets('sliding onto the open menu keeps it open', (tester) async {
+    final opened = await _pump(tester, wide, openPop: ReaderPop.scores);
+
+    final drag = await tester.startGesture(
+      tester.getCenter(find.text('Scores')),
+    );
+    await drag.moveBy(const Offset(30, 0));
+    await drag.moveTo(tester.getCenter(find.text('Setlists')));
+    await drag.up();
+    await tester.pump();
+
+    expect(opened, [ReaderPop.setlists]);
+  });
 }

@@ -9,6 +9,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
+import 'drag_open_group.dart';
 import 'practice_button.dart';
 import 'reader_title_block.dart';
 import 'toolbar_button.dart';
@@ -20,7 +21,8 @@ import 'toolbar_button.dart';
 ///
 /// Every button is the same soft pill. When both sides have room, all eight
 /// are named; otherwise all eight are 40×40 icons with tooltips, so the bar
-/// never mixes sizes. The button whose popover is open turns amber.
+/// never mixes sizes. The button whose popover is open turns amber. Sliding
+/// a finger across the library buttons opens each one's popover in turn.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -93,7 +95,12 @@ class ReaderTopBar extends StatelessWidget {
                       children: [
                         Expanded(
                           flex: _sideFlex,
-                          child: _side(_places(context, labels), labels),
+                          // Sliding across these opens each one's menu.
+                          child: DragOpenGroup<ReaderPop>(
+                            open: openPop,
+                            onToggle: onPop,
+                            child: _side(_places(context, labels), labels),
+                          ),
                         ),
                         // Fills its share (so the sides stay at the edges)
                         // and centers the title within it.
@@ -166,14 +173,18 @@ class ReaderTopBar extends StatelessWidget {
   /// The library: Scores, Setlists, Search and Import, all alike.
   List<Widget> _places(BuildContext context, bool labels) {
     final l10n = context.l10n;
-    Widget button(IconData icon, String name, ReaderPop pop) => ToolbarButton(
-      icon: icon,
-      tooltip: name,
-      label: labels ? name : null,
-      filled: true,
-      active: openPop == pop,
-      onTap: () => onPop(pop),
-    );
+    Widget button(IconData icon, String name, ReaderPop pop) =>
+        DragOpenTarget<ReaderPop>(
+          value: pop,
+          child: ToolbarButton(
+            icon: icon,
+            tooltip: name,
+            label: labels ? name : null,
+            filled: true,
+            active: openPop == pop,
+            onTap: () => onPop(pop),
+          ),
+        );
     return [
       button(TablerIcons.file_music, l10n.toolbarScores, ReaderPop.scores),
       button(TablerIcons.playlist, l10n.toolbarSetlists, ReaderPop.setlists),
