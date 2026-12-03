@@ -104,9 +104,7 @@ void main() {
     expect(dropped, [account]);
   });
 
-  testWidgets('names what the file picker opens, and offers it', (
-    tester,
-  ) async {
+  testWidgets('lists what the file picker opens under Cloud', (tester) async {
     final picked = <ImportSource>[];
     await _pump(
       tester,
@@ -116,28 +114,30 @@ void main() {
         CloudService.dropbox,
       }),
     );
-    expect(
-      find.text('PDF or images, also from Google Drive, Dropbox'),
-      findsOneWidget,
-    );
+    expect(find.text('PDF or images'), findsOneWidget);
+    expect(find.text('via Files'), findsNWidgets(2));
+    expect(find.text('Connect another service'), findsOneWidget);
+    await tester.tap(find.text('Google Drive'));
+    expect(picked, [ImportSource.files]);
 
-    await tester.tap(find.text('Connect a cloud service'));
+    await tester.tap(find.text('Connect another service'));
     await tester.pump();
     expect(find.text('Use From Files'), findsNWidgets(2));
     expect(find.text('Coming soon'), findsNWidgets(2));
-    await tester.tap(find.text('Google Drive'));
-    expect(picked, [ImportSource.files]);
+    await tester.tap(find.text('Dropbox'));
+    expect(picked, [ImportSource.files, ImportSource.files]);
   });
 
-  testWidgets('says other apps where the picker hides them', (tester) async {
+  testWidgets('a connected account replaces its via Files row', (tester) async {
     await _pump(
       tester,
-      picker: const PickerServices({CloudService.iCloudDrive}, others: true),
+      accounts: const [
+        CloudAccount(service: CloudService.dropbox, name: 'Band folder'),
+      ],
+      picker: const PickerServices({CloudService.dropbox}),
     );
-    expect(
-      find.text('PDF or images, also from iCloud Drive and other apps'),
-      findsOneWidget,
-    );
+    expect(find.text('Band folder'), findsOneWidget);
+    expect(find.text('via Files'), findsNothing);
   });
 
   testWidgets('opens the blank templates in place', (tester) async {

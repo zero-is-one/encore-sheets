@@ -22,7 +22,6 @@ void main() {
       CloudService.oneDrive,
       CloudService.iCloudDrive,
     ]);
-    expect(found.others, isFalse);
   });
 
   test('finds nothing without the sync apps', () {

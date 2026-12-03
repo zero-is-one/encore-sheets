@@ -5957,30 +5957,6 @@
   "@importFromFilesDetail": {
     "description": "Import menu: small text under 'From Files'."
   },
-  "importFromFilesAlso": "PDF or images, also from {services}",
-  "@importFromFilesAlso": {
-    "description": "Import menu: small text under 'From Files' when the device's file picker can also open cloud services. {services} lists their names (e.g. 'Google Drive, Dropbox'), joined with importFromFilesSeparator. One line; it is cut off if long.",
-    "placeholders": {
-      "services": {
-        "type": "String",
-        "example": "Google Drive, Dropbox"
-      }
-    }
-  },
-  "importFromFilesAlsoOthers": "PDF or images, also from {services} and other apps",
-  "@importFromFilesAlsoOthers": {
-    "description": "Import menu: small text under 'From Files' on iPad and Mac, where the file picker shows iCloud Drive and any storage apps installed (which the app can't see). {services} lists names (e.g. 'iCloud Drive').",
-    "placeholders": {
-      "services": {
-        "type": "String",
-        "example": "iCloud Drive"
-      }
-    }
-  },
-  "importFromFilesSeparator": ", ",
-  "@importFromFilesSeparator": {
-    "description": "Import menu: what goes between two cloud service names in importFromFilesAlso (a comma and a space in English). Keep any trailing space."
-  },
   "importScanTitle": "Scan with camera",
   "@importScanTitle": {
     "description": "Import menu item: photograph paper sheet music with the camera."
@@ -6020,6 +5996,10 @@
   "importCloudComingSoon": "Coming soon",
   "@importCloudComingSoon": {
     "description": "Import menu, cloud services list: small label beside a service that can't be connected yet."
+  },
+  "importCloudViaFiles": "via Files",
+  "@importCloudViaFiles": {
+    "description": "Import menu, Cloud section: small label beside a cloud service (Google Drive, Dropbox…) that the device's file picker already opens; tapping the row opens that picker. 'Files' is the 'From Files' menu item. Keep very short."
   },
   "importCloudInFiles": "Use From Files",
   "@importCloudInFiles": {
