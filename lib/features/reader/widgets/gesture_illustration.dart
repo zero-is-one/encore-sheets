@@ -6,7 +6,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Which reader gesture a [GestureIllustration] shows.
-enum GestureKind { edges, center, hold, twoFingers, threeFingers }
+enum GestureKind { edges, center, hold, twoFingers }
 
 /// A tiny score page showing where a reader gesture lands: shaded zones,
 /// touch rings and a finger, drawn from plain shapes and Tabler icons.
@@ -36,7 +36,6 @@ class GestureIllustration extends StatelessWidget {
             GestureKind.center => _center(),
             GestureKind.hold => _hold(),
             GestureKind.twoFingers => _fingers(2),
-            GestureKind.threeFingers => _fingers(3),
           },
         ],
       ),
@@ -109,13 +108,11 @@ class GestureIllustration extends StatelessWidget {
     final first = width / 2 - gap * (count - 1) / 2;
     return [
       for (var i = 0; i < count; i++) _ring(Offset(first + gap * i, tipY), 7),
-      Positioned(
+      const Positioned(
         left: width / 2 - 15,
         top: tipY - 4,
         child: AppIcon(
-          count == 2
-              ? TablerIcons.hand_two_fingers
-              : TablerIcons.hand_three_fingers,
+          TablerIcons.hand_two_fingers,
           size: 30,
           color: EncoreColors.ink,
         ),

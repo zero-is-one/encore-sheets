@@ -23,7 +23,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// The page grid (the seek bar's grid button), over these pages.
   SeekPages? _grid;
 
-  /// Gesture guide: shown on the first open, and from Settings › Gestures.
+  /// Gesture guide: shown once, the first time the app opens a score.
   bool _guide = !ReaderOnboarding.gestureGuideSeen;
 
   ScoreMarks get _marks;
@@ -62,10 +62,6 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         bottom: _keyboard,
         child: AppSettingsCard(
           onClose: () => setState(() => _appSettings = false),
-          onShowGuide: () => setState(() {
-            _appSettings = false;
-            _guide = true;
-          }),
         ),
       ),
     if (_details case final score?)
@@ -82,13 +78,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     if (_support)
       Positioned.fill(
         bottom: _keyboard,
-        child: SupportCard(
-          onClose: () => setState(() => _support = false),
-          onShowGuide: () => setState(() {
-            _support = false;
-            _guide = true;
-          }),
-        ),
+        child: SupportCard(onClose: () => setState(() => _support = false)),
       ),
     if (_toolCard case final card?)
       Positioned.fill(bottom: _keyboard, child: _toolCardFor(card)),

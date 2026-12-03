@@ -96,14 +96,12 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
-  /// A tap with [fingers] fingers at once on the page: undo (two) or redo
-  /// (three) while annotating, else what Settings › Gestures says. Two
-  /// quick two-finger taps while annotating stop it, the first tap's undo
-  /// put back.
-  void _onFingerTap(int fingers) {
+  /// A tap with two fingers at once on the page: undo while annotating,
+  /// else what Settings › Gestures says. Two quick ones while annotating
+  /// stop it, the first one's undo put back.
+  void _onTwoFingerTap() {
     if (_annotating) {
       final ink = _annotation.ink;
-      if (fingers != 2) return ink?.redo();
       final now = DateTime.now();
       final last = _twoTapAt;
       if (last != null && now.difference(last) <= _twoTapWindow) {
@@ -115,7 +113,7 @@ extension _Actions on _ReaderScreenState {
       _twoTapUndid = ink?.canUndo ?? false;
       return ink?.undo();
     }
-    switch (fingers == 2 ? _prefs.twoFingerTap : _prefs.threeFingerTap) {
+    switch (_prefs.twoFingerTap) {
       case FingerTapAction.markup:
         _startAnnotating();
       case FingerTapAction.controls:

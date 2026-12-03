@@ -8,7 +8,6 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'swipe': p.swipe,
   'holdForDisplay': p.holdForDisplay,
   'twoFingerTap': p.twoFingerTap.name,
-  'threeFingerTap': p.threeFingerTap.name,
   'left': p.left.name,
   'right': p.right.name,
   'leftEdge': p.leftEdge,
@@ -30,7 +29,6 @@ void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
         j['holdToAnnotate'] as bool? ??
         p.holdForDisplay
     ..twoFingerTap = _fingerTap(j['twoFingerTap']) ?? p.twoFingerTap
-    ..threeFingerTap = _fingerTap(j['threeFingerTap']) ?? p.threeFingerTap
     ..left = ZoneAction.values.asNameMap()[j['left']] ?? p.left
     ..right = ZoneAction.values.asNameMap()[j['right']] ?? p.right
     ..leftEdge = (j['leftEdge'] as num?)?.toDouble() ?? p.leftEdge

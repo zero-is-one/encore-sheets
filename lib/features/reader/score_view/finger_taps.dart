@@ -1,6 +1,6 @@
 import 'dart:ui' show Offset;
 
-/// Spots a tap made with two or three fingers at once: every finger lands
+/// Spots a tap made with two fingers at once: both fingers land
 /// within [gather] of the first, none moves more than [slop], and the last
 /// one lifts within [hold] of the first going down. A pinch, a pan, a
 /// two-finger hold (the unlock ring) or a slow touch is not one.
@@ -45,13 +45,12 @@ class FingerTaps {
     if (from != null && (at - from).distance > slop) _spoiled = true;
   }
 
-  /// [pointer] lifted at [time]: once it was the last one, how many
-  /// fingers tapped (2 or 3), else null.
-  int? up(int pointer, Duration time) {
-    if (_down.remove(pointer) == null) return null;
+  /// [pointer] lifted at [time]: whether, as the last one, it finished a
+  /// two-finger tap.
+  bool up(int pointer, Duration time) {
+    if (_down.remove(pointer) == null) return false;
     if (time - _first! > hold) _spoiled = true;
-    if (_down.isNotEmpty || _spoiled || _most < 2 || _most > 3) return null;
-    return _most;
+    return _down.isEmpty && !_spoiled && _most == 2;
   }
 
   /// A pen or mouse went down: with no finger on the page, the latest

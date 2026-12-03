@@ -42,11 +42,6 @@ class GestureGuide extends StatelessWidget {
         title: l10n.guideTwoFingersTitle,
         body: _fingerBody(prefs.twoFingerTap, l10n.guideUndoBody, l10n),
       ),
-      _Tile(
-        kind: GestureKind.threeFingers,
-        title: l10n.guideThreeFingersTitle,
-        body: _fingerBody(prefs.threeFingerTap, l10n.guideRedoBody, l10n),
-      ),
     ];
     return ReaderDialog(
       eyebrow: l10n.guideEyebrow,
@@ -91,7 +86,7 @@ class GestureGuide extends StatelessWidget {
 }
 
 /// What a tap with several fingers does while reading ([action]), then
-/// while marking up ([annotating]: undo or redo).
+/// while marking up ([annotating]: undo).
 String _fingerBody(
   FingerTapAction action,
   String annotating,
