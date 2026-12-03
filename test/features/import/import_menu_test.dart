@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/import/cloud/picker_services.dart';
 import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ Future<void> _pump(
   ValueChanged<CloudAccount>? onAccount,
   ValueChanged<CloudService>? onConnect,
   ValueChanged<CloudAccount>? onDisconnect,
+  PickerServices picker = PickerServices.none,
 }) => tester.pumpWidget(
   LocalizedApp(
     home: Scaffold(
@@ -26,6 +28,7 @@ Future<void> _pump(
           onAccount: onAccount,
           onConnect: onConnect,
           onDisconnect: onDisconnect,
+          picker: picker,
         ),
       ),
     ),
@@ -99,6 +102,42 @@ void main() {
     expect(find.text('CONNECTED'), findsOneWidget);
     await tester.tap(find.text('Disconnect'));
     expect(dropped, [account]);
+  });
+
+  testWidgets('lists what the file picker opens under Cloud', (tester) async {
+    final picked = <ImportSource>[];
+    await _pump(
+      tester,
+      onSource: picked.add,
+      picker: const PickerServices({
+        CloudService.googleDrive,
+        CloudService.dropbox,
+      }),
+    );
+    expect(find.text('PDF or images'), findsOneWidget);
+    expect(find.text('via Files'), findsNWidgets(2));
+    expect(find.text('Connect another service'), findsOneWidget);
+    await tester.tap(find.text('Google Drive'));
+    expect(picked, [ImportSource.files]);
+
+    await tester.tap(find.text('Connect another service'));
+    await tester.pump();
+    expect(find.text('Use From Files'), findsNWidgets(2));
+    expect(find.text('Coming soon'), findsNWidgets(2));
+    await tester.tap(find.text('Dropbox'));
+    expect(picked, [ImportSource.files, ImportSource.files]);
+  });
+
+  testWidgets('a connected account replaces its via Files row', (tester) async {
+    await _pump(
+      tester,
+      accounts: const [
+        CloudAccount(service: CloudService.dropbox, name: 'Band folder'),
+      ],
+      picker: const PickerServices({CloudService.dropbox}),
+    );
+    expect(find.text('Band folder'), findsOneWidget);
+    expect(find.text('via Files'), findsNothing);
   });
 
   testWidgets('opens the blank templates in place', (tester) async {
