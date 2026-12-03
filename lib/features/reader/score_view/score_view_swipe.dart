@@ -240,22 +240,29 @@ extension _Swipe on ScoreViewState {
     // Built whenever the page can slide (by swipe, tap, key or pedal), so
     // the page coming in is drawn before it shows.
     final peek = !_quickSwipe;
+    // The zoom a neighbouring spread shows at: its own, or its piece's.
+    Matrix4 ownZoom(int first) => _hasSpread(first)
+        ? _zoomFor(first)
+        : _neighbourZoom(_piece(first < 0 ? -1 : 1));
+
     // The strip sits inside the zoom, but each spread shows at its own
-    // zoom, offset on the
-    // screen: undo the current zoom, move, then apply the spread's own.
-    Widget at(int first, double offset, Widget child) {
-      final own = first == widget.page
-          ? _zoom.value
-          : _hasSpread(first)
-          ? _zoomFor(first)
-          : _neighbourZoom(_piece(first < 0 ? -1 : 1));
+    // zoom ([own]), offset on the screen: undo the current zoom
+    // ([undoZoom]), move, then apply the spread's own.
+    Widget at(
+      int first,
+      double offset,
+      Widget child, {
+      required Matrix4 own,
+      required Matrix4 undoZoom,
+    }) {
       // Each spread is cut to its own screen, so a zoomed page never draws
       // over the one beside it.
       return Positioned.fill(
         key: ValueKey(first),
         child: Transform(
-          transform: Matrix4.inverted(_zoom.value)
-              .multiplied(Matrix4.translationValues(offset, 0, 0)),
+          transform: undoZoom.multiplied(
+            Matrix4.translationValues(offset, 0, 0),
+          ),
           child: ClipRect(
             child: Transform(
               transform: own,
@@ -290,27 +297,52 @@ extension _Swipe on ScoreViewState {
             : peek && after != null
             ? _pieceSpread(after)
             : null;
-        // The spreads above are built once; a swipe or slide only moves
-        // them, frame by frame, from here.
+        final prevFirst = _hasSpread(prev) ? prev : -1;
+        final nextFirst = _hasSpread(next) ? next : _pageCount;
+        // The neighbours' zooms don't change while the page pans or slides:
+        // worked out once here, not every frame.
+        final prevZoom = previous == null ? null : ownZoom(prevFirst);
+        final nextZoom = following == null ? null : ownZoom(nextFirst);
+        // Only the page showing is drawn as sharp as its zoom needs; the
+        // ones beside it as they fit. Every spread is wrapped the same, so
+        // the one swiped in keeps its pages as it becomes the current one.
+        final shown = PageSharpness(notifier: _sharp, child: current);
+        final prevShown = previous == null
+            ? null
+            : PageSharpness(notifier: _fitSharpness, child: previous);
+        final nextShown = following == null
+            ? null
+            : PageSharpness(notifier: _fitSharpness, child: following);
+        // The spreads above are built once; a swipe, slide or pan only
+        // moves them, frame by frame, from here.
         return ListenableBuilder(
           listenable: Listenable.merge([_zoom, _slide]),
-          builder: (context, _) => Stack(
-            children: [
-              if (previous != null)
-                at(
-                  _hasSpread(prev) ? prev : -1,
-                  _slide.value * w - w,
-                  previous,
-                ),
-              if (following != null)
-                at(
-                  _hasSpread(next) ? next : _pageCount,
-                  _slide.value * w + w,
-                  following,
-                ),
-              at(widget.page, _slide.value * w, current),
-            ],
-          ),
+          builder: (context, _) {
+            final zoom = _zoom.value;
+            final undoZoom = Matrix4.inverted(zoom);
+            final x = _slide.value * w;
+            return Stack(
+              children: [
+                if (previous != null)
+                  at(
+                    prevFirst,
+                    x - w,
+                    prevShown!,
+                    own: prevZoom!,
+                    undoZoom: undoZoom,
+                  ),
+                if (following != null)
+                  at(
+                    nextFirst,
+                    x + w,
+                    nextShown!,
+                    own: nextZoom!,
+                    undoZoom: undoZoom,
+                  ),
+                at(widget.page, x, shown, own: zoom, undoZoom: undoZoom),
+              ],
+            );
+          },
         );
       },
     );

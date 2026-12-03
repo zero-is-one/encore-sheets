@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import 'page_renders.dart';
+import 'page_sharpness.dart';
 
 /// A PDF page drawn from [PageRenders]: fitted in its box without changing
 /// shape, on [blank] until its drawing is ready.
@@ -80,7 +81,9 @@ class _CachedPageViewState extends State<CachedPageView> {
       return const SizedBox.expand();
     }
     final page = pages[widget.pageNumber - 1];
-    final dpr = MediaQuery.devicePixelRatioOf(context);
+    // Zoomed in, drawn with more pixels so it stays crisp ([PageSharpness]).
+    final dpr =
+        MediaQuery.devicePixelRatioOf(context) * PageSharpness.of(context);
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;

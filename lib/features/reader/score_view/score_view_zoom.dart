@@ -92,7 +92,16 @@ extension _Zoom on ScoreViewState {
     // A page coasting up or down stops where the new zoom puts it.
     _coast.stop();
     _zoom.value = _zoomFor(widget.page);
+    // After this frame: a turn or resize may be mid-build now.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _settleSharpness();
+    });
   }
+
+  /// The page showing is drawn as sharp as the zoom it settled at needs
+  /// ([PageSharpness]). Not while a pinch or pan is moving it.
+  void _settleSharpness() =>
+      _sharp.value = PageSharpness.forZoom(_zoom.value.getMaxScaleOnAxis());
 
   /// Zoomed away from where the page starts.
   bool get _offBase => !_near(_zoom.value, _baseZoom());
@@ -100,6 +109,7 @@ extension _Zoom on ScoreViewState {
   /// After a pinch or pan: keep the page's zoom (none when back at the
   /// fit's).
   void _saveZoom() {
+    _settleSharpness();
     final size = _viewSize;
     final save = widget.onZoomed;
     if (!_keepsZoom || save == null || size == null) return;

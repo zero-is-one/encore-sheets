@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/pdf/page_renders.dart';
+import '../../../core/pdf/page_sharpness.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
@@ -240,6 +241,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   bool _panShown = false;
   final _panTick = ValueNotifier<int>(0);
 
+  /// How sharp the page showing is drawn ([PageSharpness]), and the fixed
+  /// 1 the pages beside it are drawn at.
+  final _sharp = ValueNotifier<double>(1);
+  final _fitSharpness = ValueNotifier<double>(1);
+
   /// The running slide's destination. A null page is a setlist boundary.
   ({int dir, int? page})? _pendingSlide;
   int _settleRevision = 0;
@@ -372,6 +378,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _settle.dispose();
     _coast.dispose();
     _panTick.dispose();
+    _sharp.dispose();
+    _fitSharpness.dispose();
     _slide.dispose();
     _scroll.dispose();
     _ring.dispose();
