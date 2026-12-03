@@ -22,6 +22,7 @@ extension _Drag on ScoreViewState {
 
   void _dragDown(PointerDownEvent e) {
     _coast.stop();
+    _fastDown(e);
     if (e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryButton) {
       return;
     }
@@ -57,6 +58,7 @@ extension _Drag on ScoreViewState {
   }
 
   void _dragMove(PointerMoveEvent e) {
+    _fastMove(e);
     if (e.pointer != _dragPointer) return;
     _dragVelocity?.addPosition(e.timeStamp, e.position);
     if (_panning) {
@@ -109,6 +111,7 @@ extension _Drag on ScoreViewState {
   }
 
   void _dragUp(PointerEvent e, {bool cancelled = false}) {
+    _fastUp(e, cancelled: cancelled);
     if (e.pointer != _dragPointer) return;
     _dragPointer = null;
     if (_panning) {
@@ -125,5 +128,48 @@ extension _Drag on ScoreViewState {
         : _dragVelocity?.getVelocity().pixelsPerSecond.dx ?? 0;
     _dragVelocity = null;
     _swipeEnd(velocity);
+  }
+}
+
+/// While annotating, or in scroll mode, a finger draws or scrolls, so a
+/// sideways swipe turns the page only when very fast ([fastSwipeTurn])
+/// and the page isn't zoomed. It's judged when the finger lifts; a second
+/// finger, a pen or a mouse never turns this way.
+extension _FastSwipe on ScoreViewState {
+  bool get _fastSwipes =>
+      widget.prefs.swipe &&
+      widget.reflow == null &&
+      (widget.annotating || (widget.scrollMode && widget.enabled));
+
+  void _fastDown(PointerDownEvent e) {
+    if (_fast != null || _fingers > 1) {
+      _fast = null;
+      return;
+    }
+    if (e.kind != PointerDeviceKind.touch || !_fastSwipes || _zoomed) return;
+    _fast = (
+      pointer: e.pointer,
+      from: e.position,
+      speed: VelocityTracker.withKind(e.kind)
+        ..addPosition(e.timeStamp, e.position),
+    );
+  }
+
+  void _fastMove(PointerMoveEvent e) {
+    if (_fast case final f? when f.pointer == e.pointer) {
+      f.speed.addPosition(e.timeStamp, e.position);
+    }
+  }
+
+  void _fastUp(PointerEvent e, {required bool cancelled}) {
+    final f = _fast;
+    if (f == null || f.pointer != e.pointer) return;
+    _fast = null;
+    if (cancelled || !_fastSwipes || _zoomed) return;
+    final dir = fastSwipeTurn(
+      e.position - f.from,
+      f.speed.getVelocity().pixelsPerSecond.dx,
+    );
+    if (dir != 0) _step(dir);
   }
 }

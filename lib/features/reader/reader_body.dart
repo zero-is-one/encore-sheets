@@ -106,6 +106,7 @@ extension _Body on _ReaderScreenState {
             paper: _opts.paper,
             prefs: _prefs,
             enabled: !_annotating && !_display && !_cardOpen && !editing,
+            annotating: _annotating && !_display && !_cardOpen && !editing,
             performing: _session.performing,
             controlsHidden: !_controls,
             pageOverlay: (i) => _pageOverlay(i, document),
