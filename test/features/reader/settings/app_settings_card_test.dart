@@ -20,11 +20,7 @@ void main() {
       LocalizedApp(
         home: Scaffold(
           body: Stack(
-            children: [
-              Positioned.fill(
-                child: AppSettingsCard(onClose: () {}, onShowGuide: () {}),
-              ),
-            ],
+            children: [Positioned.fill(child: AppSettingsCard(onClose: () {}))],
           ),
         ),
       ),

@@ -35,14 +35,9 @@ part 'app_settings_sections.dart';
 /// Restrictions). Every setting is saved ([PrefsStore]) and applies at
 /// once; the general ones live in [GeneralSettings].
 class AppSettingsCard extends StatefulWidget {
-  const AppSettingsCard({
-    required this.onClose,
-    required this.onShowGuide,
-    super.key,
-  });
+  const AppSettingsCard({required this.onClose, super.key});
 
   final VoidCallback onClose;
-  final VoidCallback onShowGuide;
 
   @override
   State<AppSettingsCard> createState() => _AppSettingsCardState();

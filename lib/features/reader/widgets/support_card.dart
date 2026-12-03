@@ -13,16 +13,13 @@ import 'support_pages.dart';
 
 /// Support popup (Support at the bottom of the Tools menu): the app and
 /// version, a summary of your library, then Support, About and Links
-/// sections: the gesture guide, help, device information, feedback (sent
+/// sections: help, device information, feedback (sent
 /// through the share sheet with the device details), privacy and release
 /// notes.
 class SupportCard extends StatelessWidget {
-  const SupportCard({required this.onClose, this.onShowGuide, super.key});
+  const SupportCard({required this.onClose, super.key});
 
   final VoidCallback onClose;
-
-  /// Shows the gesture guide (Quick start guide).
-  final VoidCallback? onShowGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +37,6 @@ class SupportCard extends StatelessWidget {
         _Group(
           onTap: (row) => _open(context, row),
           rows: const [
-            (TablerIcons.circle_number_1, SupportRow.quickStart, false),
             (TablerIcons.book, SupportRow.userGuide, false),
             (TablerIcons.bulb, SupportRow.knowledgeBase, false),
             (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
@@ -70,7 +66,7 @@ class SupportCard extends StatelessWidget {
   }
 
   Future<void> _open(BuildContext context, SupportRow row) =>
-      openSupportRow(context, row, onShowGuide: onShowGuide);
+      openSupportRow(context, row);
 
   /// App mark, name and version, then the library summary.
   Widget _header(AppLocalizations l10n) {

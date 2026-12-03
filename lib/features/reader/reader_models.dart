@@ -78,10 +78,9 @@ class ReaderPrefs {
   /// Touch and hold the page for the display options.
   bool holdForDisplay = true;
 
-  /// What a tap with two or three fingers at once does while reading.
-  /// While annotating they undo and redo instead.
+  /// What a tap with two fingers at once does while reading. While
+  /// annotating it undoes instead.
   FingerTapAction twoFingerTap = FingerTapAction.markup;
-  FingerTapAction threeFingerTap = FingerTapAction.metronome;
 
   /// What tapping the left and right edges does.
   ZoneAction left = ZoneAction.previous;

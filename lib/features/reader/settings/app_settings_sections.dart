@@ -41,7 +41,7 @@ extension _Sections on _AppSettingsCardState {
           _row(
             TablerIcons.hand_finger,
             l10n.settingsGestures,
-            page: GesturesPage(onShowGuide: widget.onShowGuide),
+            page: const GesturesPage(),
           ),
           _row(TablerIcons.command, l10n.settingsPageTurners, page: turners),
           _row(
