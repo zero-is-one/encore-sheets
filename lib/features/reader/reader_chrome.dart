@@ -44,13 +44,7 @@ extension _Chrome on _ReaderScreenState {
 
   List<Widget> _chrome(PdfDocument document, int count) {
     final safe = MediaQuery.paddingOf(context);
-    final listOpen = switch (_pop) {
-      ReaderPop.scores ||
-      ReaderPop.setlists ||
-      ReaderPop.search ||
-      ReaderPop.tools => true,
-      _ => false,
-    };
+    final listOpen = _listOpen;
     final editing = _editButtons || _crop != null;
     final showSeek =
         !_annotating &&
@@ -81,7 +75,11 @@ extension _Chrome on _ReaderScreenState {
                 tools: _practice,
               ),
       ),
-      if (_pop != null) ..._popovers(document, safe.top),
+      // Always there, so popovers opened once stay built between opens.
+      Positioned.fill(
+        key: const ValueKey('reader-popovers'),
+        child: _popovers(document, safe.top),
+      ),
       SlideInControls(
         key: const ValueKey('reader-seek-controls'),
         visible: showSeek && !_session.performing,
@@ -259,10 +257,11 @@ extension _Chrome on _ReaderScreenState {
     ];
   }
 
-  List<Widget> _popovers(PdfDocument document, double safeTop) {
-    void close() => _update(() => _pop = null);
-    return readerPopoverLayer(
-      pop: _pop!,
+  Widget _popovers(PdfDocument document, double safeTop) {
+    // Like opening one, shutting it builds only the controls.
+    void close() => _setChrome(() => _pop = null);
+    return ReaderPopoverLayer(
+      open: _pop,
       top: 62 + safeTop,
       at: (
         score: _score,

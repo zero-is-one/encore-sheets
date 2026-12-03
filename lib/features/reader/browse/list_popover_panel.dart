@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'below_header.dart';
 
 /// Frosted, scrolling panel used by the reader's Scores and Setlists
 /// popovers: a [header] above a [list] sliver, with [overlays] (menus)
@@ -62,28 +63,16 @@ class ListPopoverPanel extends StatefulWidget {
 
 class _ListPopoverPanelState extends State<ListPopoverPanel> {
   static const _headerTop = 20.0;
-  final _headerKey = GlobalKey();
 
-  /// The header's height, measured after layout: the rail starts below it.
-  double? _headerHeight;
-
-  void _measureHeader() {
-    final box = _headerKey.currentContext?.findRenderObject() as RenderBox?;
-    if (!mounted || box == null || !box.hasSize) return;
-    if (box.size.height != _headerHeight) {
-      setState(() => _headerHeight = box.size.height);
-    }
-  }
+  /// The header's height, measured as it is laid out: the rail starts
+  /// below it in the same frame.
+  final _headerHeight = HeaderHeight();
 
   @override
   Widget build(BuildContext context) {
     const pad = ListPopoverPanel.pad;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final rail = widget.rail;
-    final headerHeight = _headerHeight;
-    if (rail != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _measureHeader());
-    }
     // Rows pick their layout from the screen width; inside the panel that is
     // the panel's width.
     return MediaQuery(
@@ -112,8 +101,8 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
                         16,
                       ),
                       sliver: SliverToBoxAdapter(
-                        child: KeyedSubtree(
-                          key: _headerKey,
+                        child: ReportHeaderHeight(
+                          into: _headerHeight,
                           child: widget.header,
                         ),
                       ),
@@ -134,15 +123,17 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
                 bottom: 10,
                 child: footer,
               ),
-            if (rail != null && headerHeight != null)
+            // After the panel, so its header is laid out (and measured)
+            // first.
+            if (rail != null)
               Positioned(
                 left: size.width - widget.railWidth - 6,
                 width: widget.railWidth,
-                top: _headerTop + headerHeight + 8,
+                top: _headerTop,
                 bottom: widget.footer == null
                     ? 16
                     : ListPopoverPanel.footerSpace,
-                child: rail,
+                child: BelowHeader(from: _headerHeight, gap: 8, child: rail),
               ),
             ...widget.overlays,
           ],

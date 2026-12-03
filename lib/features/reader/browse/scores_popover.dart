@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../../library/widgets/library_picker.dart';
 import '../../share/score_package.dart';
 import '../open_reader.dart';
@@ -61,7 +62,47 @@ class ScoresPopover extends StatefulWidget {
   State<ScoresPopover> createState() => _ScoresPopoverState();
 }
 
-class _ScoresPopoverState extends State<ScoresPopover> {
+class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
+  /// The filtered list and its sections, as last worked out.
+  ({List<Score> scores, List<ScoreSection>? sections})? _list;
+
+  /// This build comes from the reader (opening, its controls) and nothing
+  /// here changed: the list is as it was.
+  bool _sameList = false;
+
+  @override
+  void didUpdateWidget(ScoresPopover old) {
+    super.didUpdateWidget(old);
+    _sameList = true;
+  }
+
+  /// Back as it was left (search, filters, scroll), but out of select
+  /// mode and with no menu or panel open.
+  @override
+  void reopened() {
+    _menu = null;
+    _selected = null;
+    _editing = false;
+    _filtersOpen = false;
+  }
+
+  ({List<Score> scores, List<ScoreSection>? sections}) _filtered() {
+    final cached = _list;
+    final same = _sameList;
+    _sameList = false;
+    if (same && cached != null) return cached;
+    final scores = filterScores(
+      filters: _view.filters,
+      query: _query,
+      sort: _view.sort,
+      from: _edits.visible(Library.shared.visibleScores),
+    );
+    return _list = (
+      scores: scores,
+      sections: scoreSections(scores, _view.sort),
+    );
+  }
+
   String _query = '';
 
   /// Filters, sort and layout: the current library's, kept per library.
@@ -153,13 +194,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
-    final scores = filterScores(
-      filters: _view.filters,
-      query: _query,
-      sort: _view.sort,
-      from: _edits.visible(Library.shared.visibleScores),
-    );
-    final sections = scoreSections(scores, _view.sort);
+    final (:scores, :sections) = _filtered();
     final indexed = sections != null && sections.isNotEmpty;
     while (_sectionKeys.length < (sections?.length ?? 0)) {
       _sectionKeys.add(GlobalKey());

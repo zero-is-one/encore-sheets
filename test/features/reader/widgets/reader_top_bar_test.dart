@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/theme/encore_colors.dart';
+import 'package:encore_sheets/core/widgets/press_tap.dart';
 import 'package:encore_sheets/features/reader/practice/metronome.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
@@ -182,7 +183,7 @@ void main() {
     final block = find.byType(ReaderTitleBlock);
 
     expect(
-      find.descendant(of: block, matching: find.byType(InkWell)),
+      find.descendant(of: block, matching: find.byType(PressTap)),
       findsOneWidget,
     );
     await tester.tap(find.textContaining('2 OF 5'));
@@ -197,7 +198,7 @@ void main() {
     final block = find.byType(ReaderTitleBlock);
 
     expect(
-      find.descendant(of: block, matching: find.byType(InkWell)),
+      find.descendant(of: block, matching: find.byType(PressTap)),
       findsOneWidget,
     );
     await tester.tap(find.text(sampleScores.first.title));
@@ -250,7 +251,22 @@ void main() {
     ]);
   });
 
-  testWidgets('sliding onto the open menu keeps it open', (tester) async {
+  testWidgets('a button acts on press, before the finger lifts', (
+    tester,
+  ) async {
+    final opened = await _pump(tester, wide);
+
+    final press = await tester.startGesture(
+      tester.getCenter(find.text('Setlists')),
+    );
+    expect(opened, [ReaderPop.setlists]);
+    await press.up();
+    expect(opened, [ReaderPop.setlists]);
+  });
+
+  testWidgets('pressing the open menu shuts it, sliding on opens the next', (
+    tester,
+  ) async {
     final opened = await _pump(tester, wide, openPop: ReaderPop.scores);
 
     final drag = await tester.startGesture(
@@ -261,6 +277,6 @@ void main() {
     await drag.up();
     await tester.pump();
 
-    expect(opened, [ReaderPop.setlists]);
+    expect(opened, [ReaderPop.scores, ReaderPop.setlists]);
   });
 }

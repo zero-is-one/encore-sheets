@@ -340,8 +340,21 @@ class _ReaderScreenState extends State<ReaderScreen>
     _publishPage();
   }
 
+  /// A list popover is open: it takes the keys for its typing, and the
+  /// seek bar makes way for it.
+  bool get _listOpen => switch (_pop) {
+    ReaderPop.scores ||
+    ReaderPop.setlists ||
+    ReaderPop.search ||
+    ReaderPop.tools => true,
+    _ => false,
+  };
+
+  /// Opens [pop] or shuts it. Only the controls build again (the keys
+  /// listen too): nothing else on screen depends on which popover is
+  /// open, and a turn checks [_turnShowsElsewhere] as it happens.
   void _togglePop(ReaderPop pop) =>
-      setState(() => _pop = _pop == pop ? null : pop);
+      _setChrome(() => _pop = _pop == pop ? null : pop);
 
   @override
   Widget build(BuildContext context) {

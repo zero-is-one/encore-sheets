@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/kept_popover.dart';
 import 'metronome_panel.dart';
 import 'practice_tools.dart';
 import 'recorder_panel.dart';
@@ -26,11 +27,18 @@ class PracticePopover extends StatefulWidget {
   State<PracticePopover> createState() => _PracticePopoverState();
 }
 
-class _PracticePopoverState extends State<PracticePopover> {
+class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
   @override
   void initState() {
     super.initState();
-    // Get the click ready while you set the tempo, so Start sounds at once.
+    _prepare();
+  }
+
+  @override
+  void reopened() => _prepare();
+
+  /// Get the click ready while you set the tempo, so Start sounds at once.
+  void _prepare() {
     unawaited(widget.tools.metronome.prepare());
     unawaited(widget.tools.prepareTone());
   }

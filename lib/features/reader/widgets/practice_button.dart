@@ -94,6 +94,7 @@ class PracticeButton extends StatelessWidget {
                   active: active,
                   lit: lit,
                   kind: filled ? ToolbarKind.place : ToolbarKind.action,
+                  instant: true,
                   onTap: _open,
                   leading: face.text != null
                       ? _mark(face.mark, 6)
@@ -102,14 +103,10 @@ class PracticeButton extends StatelessWidget {
                 )
               : SizedBox.square(
                   dimension: size,
-                  child: Tap(
+                  child: toolbarSurface(
+                    instant: true,
                     onTap: _open,
-                    radius: 8,
-                    color: toolbarFill(
-                      active: active,
-                      lit: lit,
-                      pill: filled,
-                    ),
+                    color: toolbarFill(active: active, lit: lit, pill: filled),
                     border: toolbarBorder(active: active),
                     child: face.text != null
                         ? _reading(face)

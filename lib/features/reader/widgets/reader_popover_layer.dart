@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
 import '../marks/score_marks.dart';
@@ -40,113 +41,200 @@ typedef ReaderPopoverActions = ({
   ValueChanged<String> onToast,
 });
 
-/// Stack children for the open toolbar [pop]: a tap-to-dismiss scrim below
+/// The toolbar popovers: while one is [open], a tap-to-dismiss scrim below
 /// the top bar, then the popover itself, anchored under its button.
-List<Widget> readerPopoverLayer({
-  required ReaderPop pop,
-  required ReaderPopoverContext at,
-  required ReaderPopoverActions does,
-  required double top,
-}) {
-  final panel = switch (pop) {
-    ReaderPop.scores => PositionedDirectional(
-      start: 12,
-      end: 0,
-      top: top,
-      child: ScoresPopover(
+///
+/// Every popover opened once stays built, hidden while shut (see
+/// [KeptPopover]), so opening it again, or sliding across the toolbar,
+/// shows it at once instead of building its lists from scratch.
+class ReaderPopoverLayer extends StatefulWidget {
+  const ReaderPopoverLayer({
+    required this.open,
+    required this.at,
+    required this.does,
+    required this.top,
+    super.key,
+  });
+
+  final ReaderPop? open;
+  final ReaderPopoverContext at;
+  final ReaderPopoverActions does;
+
+  /// Distance from the top of the screen to where the popovers hang.
+  final double top;
+
+  @override
+  State<ReaderPopoverLayer> createState() => _ReaderPopoverLayerState();
+}
+
+class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
+  /// How often each popover has been opened; built once it has been.
+  final _opens = <ReaderPop, int>{};
+
+  /// Each popover as last shown: given again unchanged while it is
+  /// hidden, so it isn't built again.
+  final _last = <ReaderPop, Widget>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _opened(widget.open);
+  }
+
+  @override
+  void didUpdateWidget(ReaderPopoverLayer old) {
+    super.didUpdateWidget(old);
+    if (widget.open != old.open) _opened(widget.open);
+  }
+
+  void _opened(ReaderPop? pop) {
+    if (pop != null) _opens[pop] = (_opens[pop] ?? 0) + 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final open = widget.open;
+    final top = widget.top;
+    final sideMenu = open == ReaderPop.tools;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (open != null)
+          Positioned.fill(
+            key: const ValueKey('scrim'),
+            top: sideMenu ? 0 : top,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.does.onDismiss,
+              child: sideMenu
+                  ? const ColoredBox(color: Color(0x59000000))
+                  : null,
+            ),
+          ),
+        for (final pop in ReaderPop.values)
+          if (_opens[pop] case final opens?)
+            _place(
+              pop,
+              KeptPopover(
+                shown: pop == open,
+                opens: opens,
+                child: pop == open
+                    ? (_last[pop] = _panel(pop))
+                    : _last[pop] ??= _panel(pop),
+              ),
+            ),
+      ],
+    );
+  }
+
+  /// Where [pop] hangs: most under their buttons, Search across the screen
+  /// below the bar, the tools menu down the whole side.
+  Widget _place(ReaderPop pop, Widget child) {
+    final top = widget.top;
+    final key = ValueKey(pop);
+    return switch (pop) {
+      // Both list popovers open from the bar's start edge, under the
+      // Scores and Setlists buttons (whose width depends on their labels).
+      ReaderPop.scores || ReaderPop.setlists => PositionedDirectional(
+        key: key,
+        start: 12,
+        end: 0,
+        top: top,
+        child: child,
+      ),
+      // Spans the screen below the bar (it sizes itself, and reaches down
+      // to the keyboard); taps beside it still reach the scrim.
+      ReaderPop.search => Positioned.fill(
+        key: key,
+        top: top,
+        bottom: 12,
+        child: child,
+      ),
+      ReaderPop.import => PositionedDirectional(
+        key: key,
+        start: 12,
+        top: top,
+        child: child,
+      ),
+      // The title dropdown opens under the centered title.
+      ReaderPop.info => Positioned(
+        key: key,
+        left: 0,
+        right: 0,
+        top: top,
+        child: Center(child: child),
+      ),
+      ReaderPop.bookmarks => PositionedDirectional(
+        key: key,
+        end: 96,
+        top: top,
+        child: child,
+      ),
+      ReaderPop.practice => PositionedDirectional(
+        key: key,
+        end: 54,
+        top: top,
+        child: child,
+      ),
+      // Full-height side menu over the top bar.
+      ReaderPop.tools => PositionedDirectional(
+        key: key,
+        end: 0,
+        top: 0,
+        bottom: 0,
+        child: child,
+      ),
+    };
+  }
+
+  Widget _panel(ReaderPop pop) {
+    final at = widget.at;
+    final does = widget.does;
+    final top = widget.top;
+    return switch (pop) {
+      ReaderPop.scores => ScoresPopover(
         current: at.score,
         inSetlist: at.setlist != null,
         top: top,
         onDismiss: does.onDismiss,
         onEditMetadata: does.onEditMetadata,
       ),
-    ),
-    // Both list popovers open from the bar's start edge, under the
-    // Scores and Setlists buttons (whose width depends on their labels).
-    ReaderPop.setlists => PositionedDirectional(
-      start: 12,
-      end: 0,
-      top: top,
-      child: SetlistsPopover(
+      ReaderPop.setlists => SetlistsPopover(
         setlist: at.setlist,
         top: top,
         onDismiss: does.onDismiss,
         onEdit: does.onEditSetlist,
         onShare: does.onShareSetlist,
       ),
-    ),
-    // Spans the screen below the bar (it sizes itself, and reaches down
-    // to the keyboard); taps beside it still reach the scrim.
-    ReaderPop.search => Positioned.fill(
-      top: top,
-      bottom: 12,
-      child: SearchPopover(
+      ReaderPop.search => SearchPopover(
         current: at.score,
         setlist: at.setlist,
         onDismiss: does.onDismiss,
       ),
-    ),
-    ReaderPop.import => PositionedDirectional(
-      start: 12,
-      top: top,
-      child: ImportPopover(onDismiss: does.onDismiss),
-    ),
-    // The title dropdown opens under the centered title.
-    ReaderPop.info => Positioned(
-      left: 0,
-      right: 0,
-      top: top,
-      child: Center(
-        child: ScoreDropdown(
-          score: at.score,
-          setlist: at.setlist,
-          setlistSlot: at.setlistSlot,
-          onPickPiece: does.onPickPiece,
-          onEdit: () => does.onEditMetadata(at.score),
-          onDismiss: does.onDismiss,
-        ),
+      ReaderPop.import => ImportPopover(onDismiss: does.onDismiss),
+      ReaderPop.info => ScoreDropdown(
+        score: at.score,
+        setlist: at.setlist,
+        setlistSlot: at.setlistSlot,
+        onPickPiece: does.onPickPiece,
+        onEdit: () => does.onEditMetadata(at.score),
+        onDismiss: does.onDismiss,
       ),
-    ),
-    ReaderPop.bookmarks => PositionedDirectional(
-      end: 96,
-      top: top,
-      child: BookmarksPopover(
+      ReaderPop.bookmarks => BookmarksPopover(
         marks: at.marks,
         document: at.document,
         page: at.page,
         onGoTo: does.onGoTo,
         onToast: does.onToast,
       ),
-    ),
-    ReaderPop.practice => PositionedDirectional(
-      end: 54,
-      top: top,
-      child: PracticePopover(tools: at.practice),
-    ),
-    // Full-height side menu over the top bar.
-    ReaderPop.tools => PositionedDirectional(
-      end: 0,
-      top: 0,
-      bottom: 0,
-      child: ReaderToolsMenu(
+      ReaderPop.practice => PracticePopover(tools: at.practice),
+      ReaderPop.tools => ReaderToolsMenu(
         onClose: does.onDismiss,
         onTool: does.onTool,
         onLocked: does.onLocked,
         onSettings: does.onSettings,
         onSupport: does.onSupport,
       ),
-    ),
-  };
-  final sideMenu = pop == ReaderPop.tools;
-  return [
-    Positioned.fill(
-      top: sideMenu ? 0 : top,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: does.onDismiss,
-        child: sideMenu ? const ColoredBox(color: Color(0x59000000)) : null,
-      ),
-    ),
-    panel,
-  ];
+    };
+  }
 }

@@ -3,6 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/press_tap.dart';
+
+/// A toolbar button's surface: a [PressTap] that acts on press when
+/// [instant] (the reader's top bar, whose buttons open menus), else a
+/// [Tap] that acts on release.
+Widget toolbarSurface({
+  required bool instant,
+  required VoidCallback onTap,
+  required Color color,
+  required BoxBorder border,
+  required Widget child,
+}) => instant
+    ? PressTap(onPress: onTap, color: color, border: border, child: child)
+    : Tap(onTap: onTap, radius: 8, color: color, border: border, child: child);
 
 /// What a toolbar button does, which sets how its pill looks at rest.
 enum ToolbarKind {
@@ -84,8 +98,12 @@ class ToolbarButton extends StatelessWidget {
     this.kind = ToolbarKind.place,
     this.size = 16,
     this.filled = false,
+    this.instant = false,
     super.key,
   });
+
+  /// Acts on press instead of release (see [toolbarSurface]).
+  final bool instant;
 
   final IconData icon;
   final String tooltip;
@@ -111,9 +129,9 @@ class ToolbarButton extends StatelessWidget {
         message: tooltip,
         child: SizedBox.square(
           dimension: 40,
-          child: Tap(
+          child: toolbarSurface(
+            instant: instant,
             onTap: onTap,
-            radius: 8,
             color: toolbarFill(active: active, pill: filled),
             border: toolbarBorder(active: active),
             child: Center(child: glyph),
@@ -125,6 +143,7 @@ class ToolbarButton extends StatelessWidget {
     return ToolbarPill(
       active: active,
       kind: kind,
+      instant: instant,
       onTap: onTap,
       leading: glyph,
       label: Text(
@@ -146,8 +165,12 @@ class ToolbarPill extends StatelessWidget {
     required this.onTap,
     this.lit = false,
     this.kind = ToolbarKind.place,
+    this.instant = false,
     super.key,
   });
+
+  /// Acts on press instead of release (see [toolbarSurface]).
+  final bool instant;
 
   final Widget leading;
   final Widget label;
@@ -166,9 +189,9 @@ class ToolbarPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 36,
-      child: Tap(
+      child: toolbarSurface(
+        instant: instant,
         onTap: onTap,
-        radius: 8,
         color: toolbarFill(
           active: active,
           lit: lit,

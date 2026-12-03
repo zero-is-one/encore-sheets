@@ -64,7 +64,7 @@ class ReaderTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRect(
-      child: BackdropFilter(
+      child: BackdropFilter.grouped(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           decoration: BoxDecoration(
@@ -87,9 +87,7 @@ class ReaderTopBar extends StatelessWidget {
                 child: LayoutBuilder(
                   builder: (context, box) {
                     final side =
-                        box.maxWidth *
-                        _sideFlex /
-                        (2 * _sideFlex + _titleFlex);
+                        box.maxWidth * _sideFlex / (2 * _sideFlex + _titleFlex);
                     final labels = _labelsFit(context, side);
                     return Row(
                       children: [
@@ -181,6 +179,7 @@ class ReaderTopBar extends StatelessWidget {
             tooltip: name,
             label: labels ? name : null,
             filled: true,
+            instant: true,
             active: openPop == pop,
             onTap: () => onPop(pop),
           ),
@@ -202,6 +201,7 @@ class ReaderTopBar extends StatelessWidget {
         tooltip: l10n.toolsAnnotate,
         label: labels ? l10n.toolsAnnotate : null,
         filled: true,
+        instant: true,
         onTap: onAnnotate,
       ),
       ToolbarButton(
@@ -209,6 +209,7 @@ class ReaderTopBar extends StatelessWidget {
         tooltip: l10n.toolbarBookmarks,
         label: labels ? l10n.toolbarBookmarks : null,
         filled: true,
+        instant: true,
         active: openPop == ReaderPop.bookmarks,
         onTap: () => onPop(ReaderPop.bookmarks),
       ),
@@ -225,6 +226,7 @@ class ReaderTopBar extends StatelessWidget {
         tooltip: l10n.commonMore,
         label: labels ? l10n.commonMore : null,
         filled: true,
+        instant: true,
         active: openPop == ReaderPop.tools,
         onTap: () => onPop(ReaderPop.tools),
       ),

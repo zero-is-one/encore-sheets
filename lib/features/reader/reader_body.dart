@@ -24,20 +24,19 @@ extension _Body on _ReaderScreenState {
       unawaited(_marks.detectZones(document));
     }
     final safe = MediaQuery.paddingOf(context);
-    final listOpen = switch (_pop) {
-      ReaderPop.scores ||
-      ReaderPop.setlists ||
-      ReaderPop.search ||
-      ReaderPop.tools => true,
-      _ => false,
-    };
     final editing = _editButtons || _crop != null;
-    return CallbackShortcuts(
-      bindings: readerShortcuts(
-        onAction: _onAction,
-        pageTurns: !listOpen && !_cardOpen && !_finding,
-        onFind: () => _update(() => _finding = true),
-        onEscape: _escape,
+    // Opening a popover builds only the controls ([_togglePop]): the keys,
+    // which a list popover takes for its typing, listen for that too.
+    return ListenableBuilder(
+      listenable: _chromeTick,
+      builder: (context, child) => CallbackShortcuts(
+        bindings: readerShortcuts(
+          onAction: _onAction,
+          pageTurns: !_listOpen && !_cardOpen && !_finding,
+          onFind: () => _update(() => _finding = true),
+          onEscape: _escape,
+        ),
+        child: child!,
       ),
       child: Focus(
         autofocus: true,
@@ -76,6 +75,18 @@ extension _Body on _ReaderScreenState {
   }
 
   Widget _pageStack(
+    PdfDocument document,
+    int count,
+    int revision,
+    EdgeInsets safe,
+    bool editing,
+  ) => BackdropGroup(
+    // The frosted bars and popovers over the page share one backdrop
+    // instead of each reading the screen again (BackdropFilter.grouped).
+    child: _pageLayers(document, count, revision, safe, editing),
+  );
+
+  Widget _pageLayers(
     PdfDocument document,
     int count,
     int revision,
@@ -129,9 +140,9 @@ extension _Body on _ReaderScreenState {
               _showTurn(full);
             },
             onToggleControls: () {
-              // An open popover changes more than the controls (keys,
-              // what a turn rebuilds): closing it builds it all again.
-              if (_pop != null) return _update(() => _pop = null);
+              // Shuts an open popover first; like opening it, that builds
+              // only the controls and the keys ([_togglePop]).
+              if (_pop != null) return _setChrome(() => _pop = null);
               _setChrome(() {
                 if (_transport) {
                   _transport = false;
