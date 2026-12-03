@@ -997,7 +997,6 @@
   "setlistNew": "Repertori nou",
   "setlistSearchHint": "Cerca repertoris…",
   "setlistPlayingPosition": "Tocant · {position}/{total}",
-  "setlistLivePill": "DIRECTE",
   "setlistRowSummary": "{count, plural, =1{1 partitura} other{{count} partitures}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 partitura} other{{count} partitures}} · {minutes} min · {label}",
   "setlistMenuEdit": "Edita el repertori",

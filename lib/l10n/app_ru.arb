@@ -997,7 +997,6 @@
   "setlistNew": "Новый сет-лист",
   "setlistSearchHint": "Поиск сет-листов…",
   "setlistPlayingPosition": "Играет · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, one{{count} партитура} few{{count} партитуры} many{{count} партитур} other{{count} партитуры}} · {minutes} мин",
   "setlistRowSummaryWithLabel": "{count, plural, one{{count} партитура} few{{count} партитуры} many{{count} партитур} other{{count} партитуры}} · {minutes} мин · {label}",
   "setlistMenuEdit": "Изменить сет-лист",

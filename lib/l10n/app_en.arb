@@ -5481,10 +5481,6 @@
       }
     }
   },
-  "setlistLivePill": "LIVE",
-  "@setlistLivePill": {
-    "description": "Tiny pill after the name of the setlist being played right now. Upper case, max ~5 characters."
-  },
   "setlistRowSummary": "{count, plural, =1{1 score} other{{count} scores}} · {minutes} min",
   "@setlistRowSummary": {
     "description": "Summary of a setlist row: number of scores and total playing time in minutes. Short.",

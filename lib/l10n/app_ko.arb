@@ -997,7 +997,6 @@
   "setlistNew": "새 세트리스트",
   "setlistSearchHint": "세트리스트 검색…",
   "setlistPlayingPosition": "재생 중 · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{악보 1개} other{악보 {count}개}} · {minutes}분",
   "setlistRowSummaryWithLabel": "{count, plural, =1{악보 1개} other{악보 {count}개}} · {minutes}분 · {label}",
   "setlistMenuEdit": "세트리스트 편집",

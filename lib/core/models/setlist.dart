@@ -70,7 +70,7 @@ class Setlist {
   /// When the library last changed it (null: not since sync began).
   final DateTime? updatedAt;
 
-  /// The setlist currently being played (shown as LIVE / "Continue setlist").
+  /// The setlist currently being played (open in the reader, shown as OPEN).
   bool get active => Library.shared.activeSetlistId == id;
 
   /// 1-based position of the score that is up now (active setlist only).

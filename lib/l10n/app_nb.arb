@@ -997,7 +997,6 @@
   "setlistNew": "Ny settliste",
   "setlistSearchHint": "Søk i settlister…",
   "setlistPlayingPosition": "Spilles · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 noteark} other{{count} noteark}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 noteark} other{{count} noteark}} · {minutes} min · {label}",
   "setlistMenuEdit": "Rediger settliste",

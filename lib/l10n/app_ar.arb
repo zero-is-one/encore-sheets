@@ -997,7 +997,6 @@
   "setlistNew": "قائمة عزف جديدة",
   "setlistSearchHint": "البحث في قوائم العزف…",
   "setlistPlayingPosition": "قيد العزف · {position}/{total}",
-  "setlistLivePill": "مباشر",
   "setlistRowSummary": "{count, plural, zero{{count} نوتة} one{نوتة واحدة} two{نوتتان} few{{count} نوتات} many{{count} نوتة} other{{count} نوتة}} · {minutes} د",
   "setlistRowSummaryWithLabel": "{count, plural, zero{{count} نوتة} one{نوتة واحدة} two{نوتتان} few{{count} نوتات} many{{count} نوتة} other{{count} نوتة}} · {minutes} د · {label}",
   "setlistMenuEdit": "تعديل قائمة العزف",

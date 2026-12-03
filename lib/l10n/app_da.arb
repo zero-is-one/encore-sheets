@@ -997,7 +997,6 @@
   "setlistNew": "Ny setliste",
   "setlistSearchHint": "Søg i setlister…",
   "setlistPlayingPosition": "Spiller · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 partitur} other{{count} partiturer}} · {minutes} min.",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 partitur} other{{count} partiturer}} · {minutes} min. · {label}",
   "setlistMenuEdit": "Rediger setliste",

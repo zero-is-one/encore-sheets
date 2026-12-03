@@ -997,7 +997,6 @@
   "setlistNew": "Setlist nou",
   "setlistSearchHint": "Caută setlisturi…",
   "setlistPlayingPosition": "Se cântă · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 partitură} few{{count} partituri} other{{count} de partituri}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 partitură} few{{count} partituri} other{{count} de partituri}} · {minutes} min · {label}",
   "setlistMenuEdit": "Editează setlistul",

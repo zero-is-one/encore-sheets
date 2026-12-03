@@ -997,7 +997,6 @@
   "setlistNew": "Yeni set listesi",
   "setlistSearchHint": "Set listelerinde ara…",
   "setlistPlayingPosition": "Çalıyor · {position}/{total}",
-  "setlistLivePill": "CANLI",
   "setlistRowSummary": "{count, plural, =1{1 nota} other{{count} nota}} · {minutes} dk",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 nota} other{{count} nota}} · {minutes} dk · {label}",
   "setlistMenuEdit": "Set listesini düzenle",

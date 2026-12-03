@@ -997,7 +997,6 @@
   "setlistNew": "Nuova scaletta",
   "setlistSearchHint": "Cerca scalette…",
   "setlistPlayingPosition": "In corso · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 spartito} other{{count} spartiti}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 spartito} other{{count} spartiti}} · {minutes} min · {label}",
   "setlistMenuEdit": "Modifica scaletta",

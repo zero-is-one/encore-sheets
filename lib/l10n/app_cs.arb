@@ -997,7 +997,6 @@
   "setlistNew": "Nový setlist",
   "setlistSearchHint": "Hledat setlisty…",
   "setlistPlayingPosition": "Hraje se · {position}/{total}",
-  "setlistLivePill": "ŽIVĚ",
   "setlistRowSummary": "{count, plural, one{{count} partitura} few{{count} partitury} many{{count} partitury} other{{count} partitur}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, one{{count} partitura} few{{count} partitury} many{{count} partitury} other{{count} partitur}} · {minutes} min · {label}",
   "setlistMenuEdit": "Upravit setlist",

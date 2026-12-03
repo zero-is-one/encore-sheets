@@ -997,7 +997,6 @@
   "setlistNew": "Ny setlista",
   "setlistSearchHint": "Sök setlistor…",
   "setlistPlayingPosition": "Spelas · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 notblad} other{{count} notblad}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 notblad} other{{count} notblad}} · {minutes} min · {label}",
   "setlistMenuEdit": "Redigera setlista",

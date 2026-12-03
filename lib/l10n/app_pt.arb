@@ -997,7 +997,6 @@
   "setlistNew": "Nova setlist",
   "setlistSearchHint": "Pesquisar setlists…",
   "setlistPlayingPosition": "Tocando · {position}/{total}",
-  "setlistLivePill": "AO VIVO",
   "setlistRowSummary": "{count, plural, =1{1 partitura} other{{count} partituras}} · {minutes} min",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 partitura} other{{count} partituras}} · {minutes} min · {label}",
   "setlistMenuEdit": "Editar setlist",

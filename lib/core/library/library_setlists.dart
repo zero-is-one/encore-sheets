@@ -98,4 +98,11 @@ extension LibrarySetlists on Library {
     }
     _changed();
   }
+
+  /// The reader moved on to a score outside any setlist: none is open.
+  void closeSetlist() {
+    if (activeSetlistId == null) return;
+    activeSetlistId = null;
+    _changed();
+  }
 }

@@ -997,7 +997,6 @@
   "setlistNew": "Új setlista",
   "setlistSearchHint": "Setlisták keresése…",
   "setlistPlayingPosition": "Lejátszás · {position}/{total}",
-  "setlistLivePill": "ÉLŐ",
   "setlistRowSummary": "{count, plural, =1{1 kotta} other{{count} kotta}} · {minutes} perc",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 kotta} other{{count} kotta}} · {minutes} perc · {label}",
   "setlistMenuEdit": "Setlista szerkesztése",

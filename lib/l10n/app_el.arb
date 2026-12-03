@@ -997,7 +997,6 @@
   "setlistNew": "Νέα σετλίστ",
   "setlistSearchHint": "Αναζήτηση σετλίστ…",
   "setlistPlayingPosition": "Παίζει · {position}/{total}",
-  "setlistLivePill": "LIVE",
   "setlistRowSummary": "{count, plural, =1{1 παρτιτούρα} other{{count} παρτιτούρες}} · {minutes} λεπ.",
   "setlistRowSummaryWithLabel": "{count, plural, =1{1 παρτιτούρα} other{{count} παρτιτούρες}} · {minutes} λεπ. · {label}",
   "setlistMenuEdit": "Επεξεργασία σετλίστ",
