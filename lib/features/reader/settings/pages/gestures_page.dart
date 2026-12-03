@@ -9,7 +9,8 @@ import 'zone_diagram.dart';
 
 /// Settings › Page turning › Gestures: the page's tap zones as a diagram
 /// (tap a zone to choose its action, drag the amber dividers to resize),
-/// optional corner shortcuts, and the swipe and hold gestures. Changes
+/// optional corner shortcuts, the swipe and hold gestures, and what taps
+/// with two and three fingers do. Changes
 /// apply to the reader straight away ([ReaderPrefs.shared]).
 class GesturesPage extends StatefulWidget {
   const GesturesPage({required this.onShowGuide, super.key});
@@ -91,9 +92,9 @@ class _GesturesPageState extends State<GesturesPage> {
             ),
             SettingsRow(
               icon: TablerIcons.hand_click,
-              label: l10n.settingsHoldToAnnotate,
-              toggle: p.holdToAnnotate,
-              onToggle: () => _set(() => p.holdToAnnotate = !p.holdToAnnotate),
+              label: l10n.settingsHoldForDisplay,
+              toggle: p.holdForDisplay,
+              onToggle: () => _set(() => p.holdForDisplay = !p.holdForDisplay),
             ),
             SettingsRow(
               icon: TablerIcons.help_circle,
@@ -103,8 +104,26 @@ class _GesturesPageState extends State<GesturesPage> {
             ),
           ],
         ),
-        if (p.corners)
-          SettingsNote(l10n.settingsCornersNote),
+        if (p.corners) SettingsNote(l10n.settingsCornersNote),
+        SettingsBlock(
+          title: l10n.settingsGroupTwoFingerTap,
+          child: ChoiceChips<FingerTapAction>(
+            options: FingerTapAction.values,
+            selected: p.twoFingerTap,
+            label: (a) => a.label(l10n),
+            onSelect: (a) => _set(() => p.twoFingerTap = a),
+          ),
+        ),
+        SettingsBlock(
+          title: l10n.settingsGroupThreeFingerTap,
+          child: ChoiceChips<FingerTapAction>(
+            options: FingerTapAction.values,
+            selected: p.threeFingerTap,
+            label: (a) => a.label(l10n),
+            onSelect: (a) => _set(() => p.threeFingerTap = a),
+          ),
+        ),
+        SettingsNote(l10n.settingsFingerTapsNote),
       ],
     );
   }

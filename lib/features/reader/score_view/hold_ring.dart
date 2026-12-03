@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 
-/// Where the hold-to-annotate ring is shown (null = hidden).
+/// Where the hold ring (for the display options) is shown (null = hidden).
 class HoldRingController extends ValueNotifier<Offset?> {
   HoldRingController() : super(null);
 
@@ -17,7 +17,7 @@ class HoldRingController extends ValueNotifier<Offset?> {
   void hide() => value = null;
 }
 
-/// Amber ring that grows under the finger while holding to annotate.
+/// Amber ring that grows under the finger while holding for the display options.
 class HoldRing extends StatelessWidget {
   const HoldRing({required this.controller, super.key});
 

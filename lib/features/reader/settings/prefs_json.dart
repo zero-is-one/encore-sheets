@@ -6,7 +6,9 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'autoHide': p.autoHide,
   'tapZones': p.tapZones,
   'swipe': p.swipe,
-  'holdToAnnotate': p.holdToAnnotate,
+  'holdForDisplay': p.holdForDisplay,
+  'twoFingerTap': p.twoFingerTap.name,
+  'threeFingerTap': p.threeFingerTap.name,
   'left': p.left.name,
   'right': p.right.name,
   'leftEdge': p.leftEdge,
@@ -22,7 +24,13 @@ void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
     ..autoHide = j['autoHide'] as bool? ?? p.autoHide
     ..tapZones = j['tapZones'] as bool? ?? p.tapZones
     ..swipe = j['swipe'] as bool? ?? p.swipe
-    ..holdToAnnotate = j['holdToAnnotate'] as bool? ?? p.holdToAnnotate
+    // Holding used to start markup: whoever turned that off keeps it off.
+    ..holdForDisplay =
+        j['holdForDisplay'] as bool? ??
+        j['holdToAnnotate'] as bool? ??
+        p.holdForDisplay
+    ..twoFingerTap = _fingerTap(j['twoFingerTap']) ?? p.twoFingerTap
+    ..threeFingerTap = _fingerTap(j['threeFingerTap']) ?? p.threeFingerTap
     ..left = ZoneAction.values.asNameMap()[j['left']] ?? p.left
     ..right = ZoneAction.values.asNameMap()[j['right']] ?? p.right
     ..leftEdge = (j['leftEdge'] as num?)?.toDouble() ?? p.leftEdge
@@ -31,6 +39,9 @@ void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
     ..topLeft = CornerAction.values.asNameMap()[j['topLeft']] ?? p.topLeft
     ..topRight = CornerAction.values.asNameMap()[j['topRight']] ?? p.topRight;
 }
+
+FingerTapAction? _fingerTap(Object? name) =>
+    FingerTapAction.values.asNameMap()[name];
 
 Map<String, Object?> stylusToJson(StylusPrefs s) => {
   'pressure': s.pressure,

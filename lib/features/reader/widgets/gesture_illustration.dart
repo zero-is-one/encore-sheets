@@ -2,10 +2,11 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Which reader gesture a [GestureIllustration] shows.
-enum GestureKind { edges, center, hold }
+enum GestureKind { edges, center, hold, twoFingers, threeFingers }
 
 /// A tiny score page showing where a reader gesture lands: shaded zones,
 /// touch rings and a finger, drawn from plain shapes and Tabler icons.
@@ -34,6 +35,8 @@ class GestureIllustration extends StatelessWidget {
             GestureKind.edges => _edges(),
             GestureKind.center => _center(),
             GestureKind.hold => _hold(),
+            GestureKind.twoFingers => _fingers(2),
+            GestureKind.threeFingers => _fingers(3),
           },
         ],
       ),
@@ -90,9 +93,54 @@ class GestureIllustration extends StatelessWidget {
     const Positioned(
       right: 6,
       top: 6,
-      child: AppIcon(TablerIcons.pencil, size: 14, color: EncoreColors.amber),
+      child: AppIcon(
+        TablerIcons.layout_columns,
+        size: 14,
+        color: EncoreColors.amber,
+      ),
     ),
   ];
+
+  /// [count] fingertips side by side in the middle, the hand under them,
+  /// and the count in a badge.
+  List<Widget> _fingers(int count) {
+    const gap = 12.0;
+    const tipY = height / 2 - 6;
+    final first = width / 2 - gap * (count - 1) / 2;
+    return [
+      for (var i = 0; i < count; i++) _ring(Offset(first + gap * i, tipY), 7),
+      Positioned(
+        left: width / 2 - 15,
+        top: tipY - 4,
+        child: AppIcon(
+          count == 2
+              ? TablerIcons.hand_two_fingers
+              : TablerIcons.hand_three_fingers,
+          size: 30,
+          color: EncoreColors.ink,
+        ),
+      ),
+      Positioned(
+        right: 6,
+        top: 8,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            color: EncoreColors.ink,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            '$count',
+            style: EncoreText.sans(
+              size: 10,
+              weight: FontWeight.w600,
+              color: EncoreColors.amber,
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
 
   static Widget _zone({double? left, double? right}) => Positioned(
     left: left,

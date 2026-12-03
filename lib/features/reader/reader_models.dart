@@ -74,7 +74,14 @@ class ReaderPrefs {
   bool autoHide = true;
   bool tapZones = true;
   bool swipe = true;
-  bool holdToAnnotate = true;
+
+  /// Touch and hold the page for the display options.
+  bool holdForDisplay = true;
+
+  /// What a tap with two or three fingers at once does while reading.
+  /// While annotating they undo and redo instead.
+  FingerTapAction twoFingerTap = FingerTapAction.markup;
+  FingerTapAction threeFingerTap = FingerTapAction.metronome;
 
   /// What tapping the left and right edges does.
   ZoneAction left = ZoneAction.previous;
@@ -110,6 +117,23 @@ enum ZoneAction {
     next => l10n.readerZoneNext,
     controls => l10n.readerZoneControls,
     markup => l10n.readerZoneMarkup,
+    nothing => l10n.readerZoneNothing,
+  };
+}
+
+/// What a tap with several fingers at once does while reading.
+enum FingerTapAction {
+  markup,
+  controls,
+  metronome,
+  autoscroll,
+  nothing;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    markup => l10n.readerZoneMarkup,
+    controls => l10n.readerZoneControls,
+    metronome => l10n.readerFingerMetronome,
+    autoscroll => l10n.settingsActionAutoscroll,
     nothing => l10n.readerZoneNothing,
   };
 }
@@ -245,7 +269,9 @@ class DisplayOptions {
   /// which starts as a copy of All Libraries'.
   static DisplayOptions get shared {
     final lib = Library.shared.current;
-    return lib.isEmpty ? everywhere : byLibrary.putIfAbsent(lib, everywhere.copy);
+    return lib.isEmpty
+        ? everywhere
+        : byLibrary.putIfAbsent(lib, everywhere.copy);
   }
 
   static set shared(DisplayOptions options) {

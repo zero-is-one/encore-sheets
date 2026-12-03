@@ -1,8 +1,8 @@
 part of 'reader_screen.dart';
 
 /// Display options for [ReaderScreen] ([DisplayOptions]: the view, fit,
-/// turn by, paper) and their card, opened
-/// from the Tools menu. The defaults ([DisplayOptions.shared]) serve every
+/// turn by, paper) and their card, opened by touching and holding the page
+/// or from the Tools menu. The defaults ([DisplayOptions.shared]) serve every
 /// score that doesn't override them ([ScoreDisplays]): a change on the
 /// card shows at once and is saved.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {

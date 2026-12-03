@@ -62,7 +62,7 @@ enum SupportRow {
 /// The user guide, one paragraph per topic.
 String _help(AppLocalizations l10n) => [
   l10n.helpTurningPages,
-  l10n.helpMarkingUp,
+  l10n.helpMarkingUpFingers,
   l10n.helpLibrary,
   l10n.helpPractice,
   l10n.helpSafety,

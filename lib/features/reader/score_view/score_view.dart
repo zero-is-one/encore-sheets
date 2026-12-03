@@ -12,6 +12,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
 import '../settings/app_prefs.dart';
 import '../settings/general_settings.dart';
+import 'finger_taps.dart';
 import 'half_spread.dart';
 import 'hold_ring.dart';
 import 'page_turn_math.dart';
@@ -25,6 +26,7 @@ import 'unlock_ring.dart';
 
 part 'score_view_ahead.dart';
 part 'score_view_drag.dart';
+part 'score_view_fingers.dart';
 part 'score_view_layouts.dart';
 part 'score_view_pan.dart';
 part 'score_view_pieces.dart';
@@ -40,7 +42,9 @@ part 'score_view_zoom.dart';
 ///   the top corners run their shortcut ([onCorner])
 /// - swipe to turn the page
 /// - pinch to zoom
-/// - tap and hold anywhere to annotate
+/// - tap and hold anywhere for the display options ([onHold])
+/// - tap with two or three fingers at once ([onFingerTap]); on a zoomed
+///   page two quick two-finger taps put the zoom back
 /// In [performing] mode only edge taps, swipes and keys turn pages: no
 /// zoom, no controls, no annotating. Holding two fingers still fills a
 /// ring and unlocks ([onUnlock]); tapping the centre over and over calls
@@ -62,6 +66,8 @@ class ScoreView extends StatefulWidget {
     required this.onPageChanged,
     required this.onToggleControls,
     required this.onAnnotate,
+    this.onHold,
+    this.onFingerTap,
     this.performing = false,
     this.controlsHidden,
     this.pageOverlay,
@@ -140,6 +146,14 @@ class ScoreView extends StatefulWidget {
   final ValueChanged<int> onPageChanged;
   final VoidCallback onToggleControls;
   final VoidCallback onAnnotate;
+
+  /// The page was touched and held ([ReaderPrefs.holdForDisplay]).
+  final VoidCallback? onHold;
+
+  /// A tap with two or three fingers at once (the count), while reading
+  /// or annotating. Not while performing, where a two-finger tap counts
+  /// toward [onLockedTaps].
+  final ValueChanged<int>? onFingerTap;
   final bool performing;
 
   /// The reader's controls are hidden (corner shortcuts only act then).
@@ -182,6 +196,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
   final _burst = TapBurst();
+  final _fingerTaps = FingerTaps();
+
+  /// A two-finger tap on a zoomed page, waiting to see if a second one
+  /// follows ([_MultiTaps]).
+  Timer? _twoTap;
   Offset _drag = Offset.zero;
 
   /// Fingers on the screen. One finger never moves a zoomed page through
@@ -269,7 +288,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// The zoom when a pinch or pan began.
   Matrix4? _zoomAtStart;
   bool get _canHold =>
-      widget.enabled && widget.prefs.holdToAnnotate && !widget.performing;
+      widget.enabled && widget.prefs.holdForDisplay && !widget.performing;
 
   @override
   void initState() {
@@ -384,6 +403,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _scroll.dispose();
     _ring.dispose();
     _unlock.dispose();
+    _twoTap?.cancel();
     super.dispose();
   }
 

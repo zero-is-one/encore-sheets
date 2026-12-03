@@ -1,11 +1,14 @@
 part of 'score_view.dart';
 
-/// Gestures on the page: stylus markup, hold to annotate, the unlock
-/// ring, and taps on zones and corners (locked taps).
+/// Gestures on the page: stylus markup, hold for the display options, the
+/// unlock ring, taps with several fingers ([_MultiTaps]), and taps on
+/// zones and corners (locked taps).
 extension _Taps on ScoreViewState {
   void _onTapUp(TapUpDetails d, Size size) {
     // The finger moved the page: it was a swipe, however short.
     if (!widget.enabled || _dragEngaged) return;
+    // Another finger joined it: a tap with several fingers, not this one.
+    if (d.kind == PointerDeviceKind.touch && _severalFingers) return;
     final now = DateTime.now();
     final hit = hitZone(
       widget.prefs,
@@ -50,6 +53,7 @@ extension _Taps on ScoreViewState {
       builder: (context, box) => Listener(
         onPointerDown: (e) {
           _countFinger(e, 1);
+          _fingerDown(e);
           // Settings › Stylus › Start marking up on touch.
           if (e.kind == PointerDeviceKind.stylus &&
               widget.enabled &&
@@ -59,22 +63,25 @@ extension _Taps on ScoreViewState {
             widget.onStylusMarkup?.call();
             return;
           }
-          if (_canHold) _ring.show(e.localPosition);
+          if (_canHold && !_severalFingers) _ring.show(e.localPosition);
           if (widget.performing) _unlock.down(e.pointer, e.localPosition);
           _dragDown(e);
         },
         onPointerMove: (e) {
           _ring.moved(e.localPosition);
+          _fingerMove(e);
           _dragMove(e);
         },
         onPointerUp: (e) {
           _countFinger(e, -1);
+          _fingerUp(e);
           _ring.hide();
           _unlock.up(e.pointer);
           _dragUp(e);
         },
         onPointerCancel: (e) {
           _countFinger(e, -1);
+          _fingerUp(e, cancelled: true);
           _ring.hide();
           _unlock.up(e.pointer);
           _dragUp(e, cancelled: true);
@@ -86,9 +93,9 @@ extension _Taps on ScoreViewState {
           onTapUp: (d) => _onTapUp(d, box.biggest),
           onLongPress: _canHold
               ? () {
-                  if (_dragEngaged) return;
+                  if (_dragEngaged || _severalFingers) return;
                   _ring.hide();
-                  widget.onAnnotate();
+                  widget.onHold?.call();
                 }
               : null,
           child: Stack(

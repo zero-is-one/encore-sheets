@@ -56,6 +56,10 @@ class _InkCanvasState extends State<InkCanvas> {
   int? _pointer;
   bool _stylus = false;
 
+  /// Fingers on this page, and when the touch drawing went down.
+  final Set<int> _touches = {};
+  Duration _downAt = Duration.zero;
+
   /// Select › Ink: dragging the selection moves it by this much.
   Offset? _moveFrom;
   Offset _moveBy = Offset.zero;
@@ -130,8 +134,16 @@ class _InkCanvasState extends State<InkCanvas> {
   }
 
   void _down(PointerDownEvent e, Size size) {
-    if (_pointer != null || !_accepts(e)) return;
+    if (e.kind == PointerDeviceKind.touch) _touches.add(e.pointer);
+    if (_pointer != null) {
+      // A second finger straight after the first: a tap with several
+      // fingers (undo, redo) or a pinch, not the first finger's stroke.
+      if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
+      return;
+    }
+    if (_touches.length > 1 || !_accepts(e)) return;
     _pointer = e.pointer;
+    _downAt = e.timeStamp;
     _stylus = e.kind == PointerDeviceKind.stylus;
     if (_stylus) _s.onStylusDown?.call();
     _active = _toolFor(e);
@@ -198,7 +210,31 @@ class _InkCanvasState extends State<InkCanvas> {
     });
   }
 
+  /// Fingers landing this close together are one touch.
+  static const _together = Duration(milliseconds: 250);
+
+  /// Drops what the first finger just started, as if it never touched:
+  /// its stroke, box or rubbing out. Not once it picked ink up, aimed a
+  /// stamp or began a resize.
+  void _abandon() {
+    if (_moveFrom != null ||
+        _aimDown != null ||
+        _resize != null ||
+        _grabbed != null) {
+      return;
+    }
+    if (_active == AnnotationTool.eraser && _erasing) widget.ink.undo();
+    _erasing = false;
+    _pointer = null;
+    setState(() {
+      _points.clear();
+      _pressures.clear();
+      _tilts.clear();
+    });
+  }
+
   void _up(PointerEvent e) {
+    _touches.remove(e.pointer);
     if (e.pointer != _pointer) return;
     _pointer = null;
     if (_stylus) _s.onStylusUp?.call();

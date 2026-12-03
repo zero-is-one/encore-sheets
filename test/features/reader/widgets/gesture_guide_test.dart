@@ -29,10 +29,16 @@ void main() {
     var closed = false;
     await pump(tester, _host(ReaderPrefs(), () => closed = true));
 
-    expect(find.byType(GestureIllustration), findsNWidgets(3));
+    expect(find.byType(GestureIllustration), findsNWidgets(5));
     expect(find.text('Tap the edges'), findsOneWidget);
     expect(find.text('Touch and hold'), findsOneWidget);
-    expect(find.text('Double-tap'), findsNothing);
+    expect(find.text('Open the display options.'), findsOneWidget);
+    expect(find.text('Tap with two fingers'), findsOneWidget);
+    expect(find.text('Mark up. Undo while marking up.'), findsOneWidget);
+    expect(
+      find.text('Start / stop metronome. Redo while marking up.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Got it'));
     expect(closed, isTrue);
@@ -41,11 +47,14 @@ void main() {
   testWidgets('leaves out gestures that are turned off', (tester) async {
     final prefs = ReaderPrefs()
       ..tapZones = false
-      ..holdToAnnotate = false;
+      ..holdForDisplay = false
+      ..twoFingerTap = FingerTapAction.nothing;
     await pump(tester, _host(prefs, () {}));
 
-    expect(find.byType(GestureIllustration), findsNWidgets(1));
+    expect(find.byType(GestureIllustration), findsNWidgets(3));
     expect(find.text('Tap the edges'), findsNothing);
     expect(find.text('Touch and hold'), findsNothing);
+    // Still undoes while marking up.
+    expect(find.text('Undo while marking up.'), findsOneWidget);
   });
 }

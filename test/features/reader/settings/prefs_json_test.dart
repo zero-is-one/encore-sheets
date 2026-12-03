@@ -42,6 +42,24 @@ void main() {
     expect(o.halfTurns, isTrue);
   });
 
+  test('hold and finger taps round-trip; an old hold switch carries on', () {
+    final p = ReaderPrefs()
+      ..holdForDisplay = false
+      ..twoFingerTap = FingerTapAction.controls
+      ..threeFingerTap = FingerTapAction.nothing;
+    final back = ReaderPrefs();
+    readerFromJson(back, readerToJson(p));
+    expect(back.holdForDisplay, isFalse);
+    expect(back.twoFingerTap, FingerTapAction.controls);
+    expect(back.threeFingerTap, FingerTapAction.nothing);
+
+    final old = ReaderPrefs();
+    readerFromJson(old, {'holdToAnnotate': false});
+    expect(old.holdForDisplay, isFalse);
+    expect(old.twoFingerTap, FingerTapAction.markup);
+    expect(old.threeFingerTap, FingerTapAction.metronome);
+  });
+
   test('Auto (saved as best) reads as Fit width', () {
     expect(displayFromJson({'fit': 'best'}).fit, FitMode.width);
   });

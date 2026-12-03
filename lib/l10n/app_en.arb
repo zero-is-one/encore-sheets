@@ -768,9 +768,21 @@
   "@settingsSwipeToTurn": {
     "description": "Switch in Settings › Gestures: swiping turns pages."
   },
-  "settingsHoldToAnnotate": "Hold to annotate",
-  "@settingsHoldToAnnotate": {
-    "description": "Switch in Settings › Gestures: holding a finger on the page starts markup."
+  "settingsHoldForDisplay": "Hold for display options",
+  "@settingsHoldForDisplay": {
+    "description": "Switch in Settings › Gestures: touching and holding the page opens the display options (view, fit, paper)."
+  },
+  "settingsGroupTwoFingerTap": "TWO-FINGER TAP",
+  "@settingsGroupTwoFingerTap": {
+    "description": "Group title (capitals) in Settings › Gestures, above the choices for what tapping the page with two fingers at once does."
+  },
+  "settingsGroupThreeFingerTap": "THREE-FINGER TAP",
+  "@settingsGroupThreeFingerTap": {
+    "description": "Group title (capitals) in Settings › Gestures, above the choices for what tapping the page with three fingers at once does."
+  },
+  "settingsFingerTapsNote": "While marking up, a two-finger tap undoes and a three-finger tap redoes. On a zoomed page, two quick two-finger taps fit the page again.",
+  "@settingsFingerTapsNote": {
+    "description": "Note in Settings › Gestures under the two- and three-finger tap choices."
   },
   "settingsShowGestureGuide": "Show gesture guide",
   "@settingsShowGestureGuide": {
@@ -1219,6 +1231,10 @@
   "readerZoneNothing": "Nothing",
   "@readerZoneNothing": {
     "description": "Choice for what tapping a page edge does: nothing. Keep short: chip label."
+  },
+  "readerFingerMetronome": "Start / stop metronome",
+  "@readerFingerMetronome": {
+    "description": "Choice in Settings › Gestures for what a two- or three-finger tap on the page does: start or stop the metronome. Keep short: chip label."
   },
   "readerCornerNothing": "Nothing",
   "@readerCornerNothing": {
@@ -1801,9 +1817,39 @@
   "@guideHoldTitle": {
     "description": "Gesture guide tile title: touching and holding the page. Keep short."
   },
-  "guideHoldBody": "Write on the page.",
-  "@guideHoldBody": {
-    "description": "Gesture guide tile text under 'Touch and hold': it starts annotating."
+  "guideHoldDisplayBody": "Open the display options.",
+  "@guideHoldDisplayBody": {
+    "description": "Gesture guide tile text under 'Touch and hold': it opens the display options (view, fit, paper)."
+  },
+  "guideTwoFingersTitle": "Tap with two fingers",
+  "@guideTwoFingersTitle": {
+    "description": "Gesture guide tile title: tapping the page with two fingers at once. Keep short."
+  },
+  "guideThreeFingersTitle": "Tap with three fingers",
+  "@guideThreeFingersTitle": {
+    "description": "Gesture guide tile title: tapping the page with three fingers at once. Keep short."
+  },
+  "guideFingerBody": "{action}. {annotating}",
+  "@guideFingerBody": {
+    "description": "Gesture guide tile text under 'Tap with two/three fingers': what it does while reading, then the sentence for what it does while marking up.",
+    "placeholders": {
+      "action": {
+        "type": "String",
+        "example": "Mark up"
+      },
+      "annotating": {
+        "type": "String",
+        "example": "Undo while marking up."
+      }
+    }
+  },
+  "guideUndoBody": "Undo while marking up.",
+  "@guideUndoBody": {
+    "description": "Gesture guide sentence: a two-finger tap undoes while annotating."
+  },
+  "guideRedoBody": "Redo while marking up.",
+  "@guideRedoBody": {
+    "description": "Gesture guide sentence: a three-finger tap redoes while annotating."
   },
   "guideFooter": "Pedals and arrow keys turn pages too. Find this again in Reader settings.",
   "@guideFooter": {
@@ -2330,8 +2376,8 @@
   "@helpTurningPages": {
     "description": "Support › User guide text, paragraph 1 (turning pages)."
   },
-  "helpMarkingUp": "Marking up: hold the page (or touch it with a stylus), pick a tool, and tap Done. Layers keep teacher, fingering and performance markings apart.",
-  "@helpMarkingUp": {
+  "helpMarkingUpFingers": "Marking up: tap the page with two fingers (or touch it with a stylus), pick a tool, and tap Done. While marking up, a two-finger tap undoes and a three-finger tap redoes. Layers keep teacher, fingering and performance markings apart.",
+  "@helpMarkingUpFingers": {
     "description": "Support › User guide text, paragraph 2 (annotating). 'Done' is the button that finishes annotating."
   },
   "helpLibrary": "Library: Scores lists everything; import PDFs, images or a scan from Import. Setlists play pieces in order, turning straight into the next one.",

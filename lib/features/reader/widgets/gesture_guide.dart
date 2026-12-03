@@ -31,12 +31,22 @@ class GestureGuide extends StatelessWidget {
         title: l10n.guideCenterTitle,
         body: l10n.guideCenterBody,
       ),
-      if (prefs.holdToAnnotate)
+      if (prefs.holdForDisplay)
         _Tile(
           kind: GestureKind.hold,
           title: l10n.guideHoldTitle,
-          body: l10n.guideHoldBody,
+          body: l10n.guideHoldDisplayBody,
         ),
+      _Tile(
+        kind: GestureKind.twoFingers,
+        title: l10n.guideTwoFingersTitle,
+        body: _fingerBody(prefs.twoFingerTap, l10n.guideUndoBody, l10n),
+      ),
+      _Tile(
+        kind: GestureKind.threeFingers,
+        title: l10n.guideThreeFingersTitle,
+        body: _fingerBody(prefs.threeFingerTap, l10n.guideRedoBody, l10n),
+      ),
     ];
     return ReaderDialog(
       eyebrow: l10n.guideEyebrow,
@@ -79,6 +89,16 @@ class GestureGuide extends StatelessWidget {
     );
   }
 }
+
+/// What a tap with several fingers does while reading ([action]), then
+/// while marking up ([annotating]: undo or redo).
+String _fingerBody(
+  FingerTapAction action,
+  String annotating,
+  AppLocalizations l10n,
+) => action == FingerTapAction.nothing
+    ? annotating
+    : l10n.guideFingerBody(action.label(l10n), annotating);
 
 class _Tile extends StatelessWidget {
   const _Tile({required this.kind, required this.title, required this.body});

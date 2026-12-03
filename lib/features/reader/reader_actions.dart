@@ -93,6 +93,26 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
+  /// A tap with [fingers] fingers at once on the page: undo (two) or redo
+  /// (three) while annotating, else what Settings › Gestures says.
+  void _onFingerTap(int fingers) {
+    if (_annotating) {
+      final ink = _annotation.ink;
+      return fingers == 2 ? ink?.undo() : ink?.redo();
+    }
+    switch (fingers == 2 ? _prefs.twoFingerTap : _prefs.threeFingerTap) {
+      case FingerTapAction.markup:
+        _startAnnotating();
+      case FingerTapAction.controls:
+        _onAction(ReaderAction.controls);
+      case FingerTapAction.metronome:
+        _practice.metronome.toggle();
+      case FingerTapAction.autoscroll:
+        _onAction(ReaderAction.autoscroll);
+      case FingerTapAction.nothing:
+    }
+  }
+
   void _onAction(ReaderAction a) => switch (a) {
     ReaderAction.next => _view.currentState?.step(1),
     ReaderAction.previous => _view.currentState?.step(-1),

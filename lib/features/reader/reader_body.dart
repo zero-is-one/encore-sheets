@@ -147,6 +147,8 @@ extension _Body on _ReaderScreenState {
                 ? (rect: null, angle: _crop!.angle)
                 : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
             onCorner: _onCorner,
+            onHold: () => _update(() => _display = true),
+            onFingerTap: _onFingerTap,
             reflow: _opts.reflow
                 ? [
                     for (var p = 0; p < count; p++)

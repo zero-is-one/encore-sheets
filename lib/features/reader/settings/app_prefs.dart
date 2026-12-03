@@ -220,9 +220,9 @@ class Profiles extends ChangeNotifier {
     ),
     SettingsProfile(
       'Teaching',
-      'Hold to mark up · stylus pressure · seek bar always shown',
+      'Two-finger tap to mark up · stylus pressure · seek bar always shown',
       settings: {
-        'reader': {'holdToAnnotate': true, 'alwaysShowSeek': true},
+        'reader': {'twoFingerTap': 'markup', 'alwaysShowSeek': true},
         'stylus': {'pressure': true},
       },
     ),
