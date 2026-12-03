@@ -37,6 +37,7 @@ class ScoresPopover extends StatefulWidget {
     required this.current,
     required this.top,
     required this.onDismiss,
+    required this.onEditMetadata,
     this.inSetlist = false,
     super.key,
   });
@@ -51,6 +52,10 @@ class ScoresPopover extends StatefulWidget {
   /// Distance from the top of the screen to the popover.
   final double top;
   final VoidCallback onDismiss;
+
+  /// A row's ⋯ › Edit metadata: the reader closes this popover and opens
+  /// the score's Metadata popup.
+  final ValueChanged<Score> onEditMetadata;
 
   @override
   State<ScoresPopover> createState() => _ScoresPopoverState();
@@ -258,6 +263,7 @@ class _ScoresPopoverState extends State<ScoresPopover> {
       onAddTo: (id) => setState(
         () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),
+      onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
     );
   }
 

@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{已添加 1 份乐谱} other{已添加 {count} 份乐谱}}",
   "browseAddToFavorites": "加入收藏",
   "browseRemoveFromFavorites": "取消收藏",
+  "browseEditMetadata": "编辑元数据",
   "browseEditDetails": "编辑详情",
   "browseSharingUnavailable": "此处无法分享",
   "browseMoveToTrashQuestion": "{count, plural, =1{将 1 份乐谱移到回收站？} other{将 {count} 份乐谱移到回收站？}}",

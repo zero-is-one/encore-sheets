@@ -30,6 +30,7 @@ typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<int> onPickPiece,
   VoidCallback onInfo,
+  ValueChanged<Score> onEditMetadata,
   ValueChanged<int> onGoTo,
   ValueChanged<ReaderTool> onTool,
   ValueChanged<ReaderTool> onLocked,
@@ -58,6 +59,7 @@ List<Widget> readerPopoverLayer({
         inSetlist: at.setlist != null,
         top: top,
         onDismiss: does.onDismiss,
+        onEditMetadata: does.onEditMetadata,
       ),
     ),
     // Both list popovers open from the bar's start edge, under the

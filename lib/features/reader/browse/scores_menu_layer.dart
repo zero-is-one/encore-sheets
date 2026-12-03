@@ -24,6 +24,7 @@ List<Widget> scoresMenuLayer({
   required VoidCallback onClose,
   required ValueChanged<int> onFavorite,
   required ValueChanged<int> onAddTo,
+  required ValueChanged<int> onEditMetadata,
 }) {
   final topLeft = box.globalToLocal(menu.anchor.topLeft);
   final bottomRight = box.globalToLocal(menu.anchor.bottomRight);
@@ -50,6 +51,7 @@ List<Widget> scoresMenuLayer({
               onFavorite: () => onFavorite(scoreId),
               // The setlist picker takes the menu's place.
               onAddTo: () => onAddTo(scoreId),
+              onEditMetadata: () => onEditMetadata(scoreId),
             )
           : AddToSetlistMenu(scoreIds: scoreIds, onDone: onClose),
     ),

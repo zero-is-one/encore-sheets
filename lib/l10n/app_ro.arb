@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 partitură adăugată} few{{count} partituri adăugate} other{{count} de partituri adăugate}}",
   "browseAddToFavorites": "Adaugă la favorite",
   "browseRemoveFromFavorites": "Elimină din favorite",
+  "browseEditMetadata": "Editează metadatele",
   "browseEditDetails": "Editează detaliile",
   "browseSharingUnavailable": "Partajarea nu este disponibilă aici",
   "browseMoveToTrashQuestion": "{count, plural, =1{Muți 1 partitură în Coș?} few{Muți {count} partituri în Coș?} other{Muți {count} de partituri în Coș?}}",

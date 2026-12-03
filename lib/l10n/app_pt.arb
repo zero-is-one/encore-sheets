@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 partitura adicionada} other{{count} partituras adicionadas}}",
   "browseAddToFavorites": "Adicionar aos favoritos",
   "browseRemoveFromFavorites": "Remover dos favoritos",
+  "browseEditMetadata": "Editar metadados",
   "browseEditDetails": "Editar detalhes",
   "browseSharingUnavailable": "O compartilhamento não está disponível aqui",
   "browseMoveToTrashQuestion": "{count, plural, =1{Mover 1 partitura para a Lixeira?} other{Mover {count} partituras para a Lixeira?}}",

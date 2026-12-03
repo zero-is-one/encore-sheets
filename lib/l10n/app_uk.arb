@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, one{Додано {count} партитуру} few{Додано {count} партитури} many{Додано {count} партитур} other{Додано {count} партитури}}",
   "browseAddToFavorites": "Додати в обране",
   "browseRemoveFromFavorites": "Прибрати з обраного",
+  "browseEditMetadata": "Редагувати метадані",
   "browseEditDetails": "Відомості",
   "browseSharingUnavailable": "Тут не можна поділитися",
   "browseMoveToTrashQuestion": "{count, plural, one{Перемістити {count} партитуру в кошик?} few{Перемістити {count} партитури в кошик?} many{Перемістити {count} партитур у кошик?} other{Перемістити {count} партитури в кошик?}}",

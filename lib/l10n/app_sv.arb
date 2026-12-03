@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 notblad tillagt} other{{count} notblad tillagda}}",
   "browseAddToFavorites": "Lägg till i favoriter",
   "browseRemoveFromFavorites": "Ta bort från favoriter",
+  "browseEditMetadata": "Redigera metadata",
   "browseEditDetails": "Redigera detaljer",
   "browseSharingUnavailable": "Delning är inte tillgänglig här",
   "browseMoveToTrashQuestion": "{count, plural, =1{Flytta 1 notblad till Papperskorg?} other{Flytta {count} notblad till Papperskorg?}}",
