@@ -93,3 +93,25 @@ List<int> spreadPages(int first, int count, {required bool alternate}) {
   if (half) return (page: page, half: false);
   return page > 0 ? (page: page - 1, half: true) : null;
 }
+
+/// A one-finger swipe on a zoomed page that [moved] this far and let go at
+/// [speed] (px/s across): the turn it makes, 1 next, -1 previous, 0 none
+/// (it only panned). It must go at least 40 px across, mostly across. It
+/// turns when the page already showed that side's edge as the finger went
+/// down ([atLeft], [atRight]), when flung at over 1500 px/s, or always
+/// while [performing] (the page doesn't pan then).
+int zoomedSwipeTurn({
+  required double movedX,
+  required double movedY,
+  required double speed,
+  required bool atLeft,
+  required bool atRight,
+  bool performing = false,
+}) {
+  if (movedX.abs() < 40 || movedX.abs() < movedY.abs() * 1.5) return 0;
+  // A finger going left brings the next page.
+  final dir = movedX < 0 ? 1 : -1;
+  final flung = speed.abs() > 1500 && (speed < 0) == (dir > 0);
+  final atEdge = dir > 0 ? atRight : atLeft;
+  return performing || flung || atEdge ? dir : 0;
+}

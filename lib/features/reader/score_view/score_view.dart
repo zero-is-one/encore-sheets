@@ -176,9 +176,16 @@ class ScoreViewState extends State<ScoreView>
   final _burst = TapBurst();
   Offset _drag = Offset.zero;
 
-  /// Fingers on the screen. Zoomed in, one finger leaves the page where
-  /// it is: only two move (and zoom) it. A mouse or trackpad still drags.
+  /// Fingers on the screen. While annotating or editing on a zoomed page,
+  /// one finger leaves it where it is: only two move (and zoom) it. A
+  /// mouse or trackpad still drags.
   int _fingers = 0;
+
+  /// A finger dragging a zoomed page ([_ZoomedDrag]): where it went down,
+  /// whether the page then showed its left and right edges, and how fast
+  /// it's going.
+  ({int pointer, Offset from, bool left, bool right, VelocityTracker speed})?
+  _pan;
   int _scrollPage = 0;
   Size? _scrollSize;
   double? _scrollTarget;

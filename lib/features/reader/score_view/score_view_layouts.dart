@@ -148,8 +148,12 @@ extension _Layouts on ScoreViewState {
     );
   }
 
-  /// One finger never moves a zoomed page: two do ([_fingers]).
-  bool get _panEnabled => _zoomed && !widget.performing && _fingers != 1;
+  /// One finger or two move a zoomed page, any way; a sideways swipe at
+  /// its edge turns it instead ([_ZoomedDrag]). While annotating or
+  /// editing on the page ([ScoreView.enabled] off) one finger is the
+  /// pen's or the handles', so only two move it ([_fingers]).
+  bool get _panEnabled =>
+      _zoomed && !widget.performing && (widget.enabled || _fingers != 1);
 
   Widget _pagedView() {
     return LayoutBuilder(

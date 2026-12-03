@@ -2,6 +2,7 @@ import 'package:encore_sheets/features/reader/score_view/page_turn_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  zoomedSwipeTests();
   group('scrollTurnTarget', () {
     double? turn(double offset, int dir, {List<double> stops = const []}) =>
         scrollTurnTarget(
@@ -57,5 +58,54 @@ void main() {
     expect(halfTurn(1, half: false, dir: -1, count: 2), (page: 0, half: true));
     expect(halfTurn(0, half: true, dir: -1, count: 2), (page: 0, half: false));
     expect(halfTurn(0, half: false, dir: -1, count: 2), isNull);
+  });
+}
+
+void zoomedSwipeTests() {
+  int turn(
+    double dx, {
+    double dy = 0,
+    double speed = 0,
+    bool left = false,
+    bool right = false,
+    bool performing = false,
+  }) => zoomedSwipeTurn(
+    movedX: dx,
+    movedY: dy,
+    speed: speed,
+    atLeft: left,
+    atRight: right,
+    performing: performing,
+  );
+
+  group('zoomedSwipeTurn', () {
+    test('in the middle of the page a drag only pans', () {
+      expect(turn(-200), 0);
+      expect(turn(200), 0);
+    });
+
+    test('at the edge a swipe that way turns', () {
+      expect(turn(-200, right: true), 1);
+      expect(turn(200, left: true), -1);
+      // The other way from the edge it pans.
+      expect(turn(200, right: true), 0);
+    });
+
+    test('a hard flick turns from anywhere, a slow one pans', () {
+      expect(turn(-80, speed: -2000), 1);
+      expect(turn(80, speed: 2000), -1);
+      expect(turn(-80, speed: -800), 0);
+      // Flung back the other way at the end: no turn.
+      expect(turn(-80, speed: 2000), 0);
+    });
+
+    test('up, down or short drags never turn', () {
+      expect(turn(-60, dy: 300, right: true), 0);
+      expect(turn(-20, right: true, speed: -3000), 0);
+    });
+
+    test('performing, any sideways swipe turns', () {
+      expect(turn(-200, performing: true), 1);
+    });
   });
 }

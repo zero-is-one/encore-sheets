@@ -3,7 +3,7 @@ part of 'score_view.dart';
 /// Paged swipes straight from the pointer, so the page follows a finger
 /// from its first few pixels. Left to the zoom's gesture, a swipe would
 /// only start once the finger had gone the pan slop (36 px) and then jump.
-/// The zoom still pinches and pans a zoomed page, and a trackpad's
+/// The zoom still pinches a page and pans it zoomed, and a trackpad's
 /// two-finger swipe still comes through it ([_pointerGesture] off).
 extension _Drag on ScoreViewState {
   /// How far a finger goes before it's a swipe rather than a tap.
@@ -21,6 +21,8 @@ extension _Drag on ScoreViewState {
       return;
     }
     _pointerGesture = true;
+    // A second finger: a pinch, not a swipe at the zoomed page's edge.
+    if (_fingers > 1) _pan = null;
     if (_dragPointer != null) {
       // A second finger: a pinch, so the swipe gives way.
       _dragPointer = null;
@@ -38,9 +40,11 @@ extension _Drag on ScoreViewState {
     _dragLast = e.position;
     _dragVelocity = VelocityTracker.withKind(e.kind)
       ..addPosition(e.timeStamp, e.position);
+    _panDown(e);
   }
 
   void _dragMove(PointerMoveEvent e) {
+    _panMove(e);
     if (e.pointer != _dragPointer) return;
     _dragVelocity?.addPosition(e.timeStamp, e.position);
     if (!_swipeEngaged) {
@@ -72,6 +76,7 @@ extension _Drag on ScoreViewState {
   }
 
   void _dragUp(PointerEvent e, {bool cancelled = false}) {
+    _panUp(e, cancelled: cancelled);
     if (e.pointer != _dragPointer) return;
     _dragPointer = null;
     if (!_swipeEngaged) return;
@@ -81,5 +86,54 @@ extension _Drag on ScoreViewState {
         : _dragVelocity?.getVelocity().pixelsPerSecond.dx ?? 0;
     _dragVelocity = null;
     _swipeEnd(velocity);
+  }
+}
+
+/// One finger on a zoomed page: the zoom pans it any way, and a sideways
+/// swipe turns the page when the page already showed that edge as the
+/// finger went down, or when flung hard ([zoomedSwipeTurn]). Locked for
+/// performing, the page doesn't pan and a sideways swipe always turns.
+extension _ZoomedDrag on ScoreViewState {
+  void _panDown(PointerDownEvent e) {
+    final size = _viewSize;
+    if (!_zoomed || size == null || !widget.enabled || !widget.prefs.swipe) {
+      return;
+    }
+    final m = _zoom.value;
+    final x = m.getTranslation().x;
+    final scale = m.getMaxScaleOnAxis();
+    _pan = (
+      pointer: e.pointer,
+      from: e.position,
+      left: x >= -1,
+      right: x <= size.width * (1 - scale) + 1,
+      speed: VelocityTracker.withKind(e.kind)
+        ..addPosition(e.timeStamp, e.position),
+    );
+  }
+
+  void _panMove(PointerMoveEvent e) {
+    if (_pan case final p? when p.pointer == e.pointer) {
+      p.speed.addPosition(e.timeStamp, e.position);
+    }
+  }
+
+  void _panUp(PointerEvent e, {required bool cancelled}) {
+    final p = _pan;
+    if (p == null || p.pointer != e.pointer) return;
+    _pan = null;
+    if (cancelled) return;
+    final moved = e.position - p.from;
+    final dir = zoomedSwipeTurn(
+      movedX: moved.dx,
+      movedY: moved.dy,
+      speed: p.speed.getVelocity().pixelsPerSecond.dx,
+      atLeft: p.left,
+      atRight: p.right,
+      performing: widget.performing,
+    );
+    if (dir == 0) return;
+    _interruptPointerSwipe();
+    if (!_slideTurn(dir)) widget.onTurn(dir);
   }
 }
