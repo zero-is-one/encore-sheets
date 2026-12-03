@@ -13,6 +13,8 @@ Future<void> _pump(
   ValueChanged<ImportSource>? onSource,
   ValueChanged<ScoreTemplate>? onTemplate,
   ValueChanged<CloudAccount>? onAccount,
+  ValueChanged<CloudService>? onConnect,
+  ValueChanged<CloudAccount>? onDisconnect,
 }) => tester.pumpWidget(
   LocalizedApp(
     home: Scaffold(
@@ -22,6 +24,8 @@ Future<void> _pump(
           onTemplate: onTemplate ?? (_) {},
           accounts: accounts,
           onAccount: onAccount,
+          onConnect: onConnect,
+          onDisconnect: onDisconnect,
         ),
       ),
     ),
@@ -47,28 +51,44 @@ void main() {
     expect(picked, [ImportSource.files, ImportSource.scan]);
   });
 
-  testWidgets('lists the cloud services as coming soon', (tester) async {
-    await _pump(tester);
+  testWidgets('connects WebDAV; the other services are coming soon', (
+    tester,
+  ) async {
+    final connected = <CloudService>[];
+    await _pump(tester, onConnect: connected.add);
     await tester.tap(find.text('Connect a cloud service'));
     await tester.pump();
 
     for (final name in ['Google Drive', 'Dropbox', 'OneDrive']) {
       expect(find.text(name), findsOneWidget);
     }
-    expect(find.text('Coming soon'), findsNWidgets(CloudService.values.length));
+    final soon = CloudService.values.where((s) => !s.available).length;
+    expect(find.text('Coming soon'), findsNWidgets(soon));
+
+    await tester.tap(find.text('Dropbox'));
+    await tester.tap(find.text('WebDAV server'));
+    expect(connected, [CloudService.webDav]);
 
     await tester.tap(find.text('Cloud'));
     await tester.pump();
     expect(find.text('From Files'), findsOneWidget);
   });
 
-  testWidgets('shows connected accounts as sources', (tester) async {
+  testWidgets('shows connected accounts as sources, and disconnects them', (
+    tester,
+  ) async {
     const account = CloudAccount(
-      service: CloudService.dropbox,
+      service: CloudService.webDav,
       name: 'Band folder',
     );
     final opened = <CloudAccount>[];
-    await _pump(tester, accounts: [account], onAccount: opened.add);
+    final dropped = <CloudAccount>[];
+    await _pump(
+      tester,
+      accounts: [account],
+      onAccount: opened.add,
+      onDisconnect: dropped.add,
+    );
 
     expect(find.text('Connect another service'), findsOneWidget);
     await tester.tap(find.text('Band folder'));
@@ -76,7 +96,9 @@ void main() {
 
     await tester.tap(find.text('Manage'));
     await tester.pump();
-    expect(find.text('Connected'), findsOneWidget);
+    expect(find.text('CONNECTED'), findsOneWidget);
+    await tester.tap(find.text('Disconnect'));
+    expect(dropped, [account]);
   });
 
   testWidgets('opens the blank templates in place', (tester) async {

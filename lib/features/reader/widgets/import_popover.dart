@@ -3,6 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../import/cloud/cloud_accounts.dart';
+import '../../import/cloud/cloud_service.dart';
+import '../../import/cloud/widgets/cloud_browser_dialog.dart';
+import '../../import/cloud/widgets/webdav_connect_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/scan/scan_screen.dart';
 import '../../import/widgets/import_menu.dart';
@@ -11,24 +15,37 @@ import '../settings/app_prefs.dart';
 
 /// The top bar's Import menu: every way to add scores. A single new score
 /// opens in the reader; several are named in a toast. The menu stays up
-/// while an import runs (behind the picker or scanner), then closes.
+/// while an import runs (behind the picker, scanner or cloud browser),
+/// then closes.
 class ImportPopover extends StatelessWidget {
   const ImportPopover({required this.onDismiss, super.key});
 
   final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context) => ImportMenu(
-    onSource: (s) => _import(context, s),
-    onTemplate: (t) =>
-        _imported(context, createFromTemplate(t).then((s) => [s])),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: CloudAccounts.shared,
+    builder: (context, _) => ImportMenu(
+      onSource: (s) => _import(context, s),
+      onTemplate: (t) =>
+          _imported(context, createFromTemplate(t).then((s) => [s])),
+      accounts: CloudAccounts.shared.all,
+      onAccount: (a) => _browse(context, a),
+      onConnect: (s) => _connect(context, s),
+      onDisconnect: (a) => _disconnect(context, a),
+    ),
   );
 
+  /// True (after a toast and closing) when imports are locked.
+  bool _locked(BuildContext context) {
+    if (!Restrictions.shared.locks(Restriction.importShare)) return false;
+    showAppToast(context, context.l10n.browseImportsLocked);
+    onDismiss();
+    return true;
+  }
+
   Future<void> _import(BuildContext context, ImportSource source) async {
-    if (Restrictions.shared.locks(Restriction.importShare)) {
-      showAppToast(context, context.l10n.browseImportsLocked);
-      return onDismiss();
-    }
+    if (_locked(context)) return;
     switch (source) {
       case ImportSource.scan:
         await ScanScreen.open(context);
@@ -37,6 +54,30 @@ class ImportPopover extends StatelessWidget {
         return _imported(context, importFromFiles(context.l10n));
     }
     onDismiss();
+  }
+
+  /// Connects an account of [service], then browses it.
+  Future<void> _connect(BuildContext context, CloudService service) async {
+    if (_locked(context)) return;
+    final account = switch (service) {
+      CloudService.webDav => await connectWebDav(context),
+      _ => null,
+    };
+    if (account != null && context.mounted) await _browse(context, account);
+  }
+
+  /// Picks files in [account] and imports them.
+  Future<void> _browse(BuildContext context, CloudAccount account) async {
+    if (_locked(context)) return;
+    final files = await browseCloud(context, account);
+    if (files == null || !context.mounted) return;
+    return _imported(context, importPicked(files));
+  }
+
+  Future<void> _disconnect(BuildContext context, CloudAccount account) async {
+    final message = context.l10n.importCloudDisconnected(account.name);
+    await CloudAccounts.shared.remove(account);
+    if (context.mounted) showAppToast(context, message);
   }
 
   /// Waits for [scores] to import, then opens the only one, or names how

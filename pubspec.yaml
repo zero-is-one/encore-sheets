@@ -53,6 +53,8 @@ dependencies:
   image_picker: ^1.2.4
   zxing2: ^0.2.4
   http: ^1.6.0
+  # WebDAV folder listings (PROPFIND answers) for cloud import. MIT.
+  xml: ^7.1.0
   crypto: ^3.0.8
   flutter_midi_command: ^1.4.0
   flutter_midi_command_ble: ^1.4.0

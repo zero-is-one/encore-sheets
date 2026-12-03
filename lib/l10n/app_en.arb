@@ -5982,7 +5982,21 @@
   },
   "importCloudConnected": "Connected",
   "@importCloudConnected": {
-    "description": "Import menu, cloud services list: small label beside a service that is connected."
+    "description": "Import menu, cloud services list: small heading over the cloud accounts already connected."
+  },
+  "importCloudDisconnect": "Disconnect",
+  "@importCloudDisconnect": {
+    "description": "Import menu, cloud services list: small text button beside a connected account that forgets it (and its password) on this device. Nothing on the service is deleted."
+  },
+  "importCloudDisconnected": "{name} disconnected",
+  "@importCloudDisconnected": {
+    "description": "Toast after a cloud account was disconnected. {name} is the account (e.g. 'anna@cloud.example.com').",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "anna@cloud.example.com"
+      }
+    }
   },
   "importTemplatesMore": "Start from a blank template",
   "@importTemplatesMore": {
@@ -6007,6 +6021,96 @@
   "cloudServiceWebDav": "WebDAV server",
   "@cloudServiceWebDav": {
     "description": "A WebDAV server (a self-hosted folder such as Nextcloud) as a cloud storage service. WebDAV is a technical name, keep it."
+  },
+  "cloudWebDavTitle": "Connect a WebDAV server",
+  "@cloudWebDavTitle": {
+    "description": "Title of the dialog that connects a WebDAV server (Nextcloud, a NAS…) to import scores from. WebDAV is a technical name, keep it."
+  },
+  "cloudWebDavNote": "Nextcloud, ownCloud, a NAS or any WebDAV server. Encore Sheets only reads from it. In Nextcloud, the address is under Files › Settings › WebDAV.",
+  "@cloudWebDavNote": {
+    "description": "WebDAV connect dialog: short note under the title. Nextcloud and ownCloud are product names; 'Files › Settings › WebDAV' names Nextcloud's own menus, keep the › separators."
+  },
+  "cloudFieldServer": "Server",
+  "@cloudFieldServer": {
+    "description": "WebDAV connect dialog: label of the field for the server's web address. Keep short (fits about 9 characters)."
+  },
+  "cloudFieldUser": "User",
+  "@cloudFieldUser": {
+    "description": "WebDAV connect dialog: label of the user name field. Keep short (fits about 9 characters)."
+  },
+  "cloudFieldPassword": "Password",
+  "@cloudFieldPassword": {
+    "description": "WebDAV connect dialog: label of the password field. Keep short (fits about 9 characters)."
+  },
+  "cloudFieldOptional": "Optional",
+  "@cloudFieldOptional": {
+    "description": "WebDAV connect dialog: hint inside the user and password fields, which can be left empty."
+  },
+  "cloudConnect": "Connect",
+  "@cloudConnect": {
+    "description": "WebDAV connect dialog: button that checks the server and saves the account."
+  },
+  "cloudConnecting": "Connecting…",
+  "@cloudConnecting": {
+    "description": "WebDAV connect dialog: the Connect button's text while the server is being checked."
+  },
+  "cloudErrNoServer": "Enter the server’s address.",
+  "@cloudErrNoServer": {
+    "description": "Cloud import error: Connect was pressed with the server field empty."
+  },
+  "cloudErrBadAddress": "That isn’t a web address. It should look like https://cloud.example.com/dav.",
+  "@cloudErrBadAddress": {
+    "description": "Cloud import error: the server field doesn't hold a web address. Keep the example address as it is."
+  },
+  "cloudErrBadLogin": "The server didn’t accept that user name and password.",
+  "@cloudErrBadLogin": {
+    "description": "Cloud import error: the server refused the login."
+  },
+  "cloudErrUnreachable": "Couldn’t reach the server. Check the address and your connection.",
+  "@cloudErrUnreachable": {
+    "description": "Cloud import error: no answer from the server (offline, wrong address, certificate problem)."
+  },
+  "cloudErrNotFolder": "That address answers, but it isn’t a WebDAV folder.",
+  "@cloudErrNotFolder": {
+    "description": "Cloud import error: the address is a web page, not a WebDAV folder."
+  },
+  "cloudErrStatus": "The server answered with an error ({status}).",
+  "@cloudErrStatus": {
+    "description": "Cloud import error: the server answered with an HTTP error. {status} is its code.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "404"
+      }
+    }
+  },
+  "cloudBrowseEmpty": "No PDFs, images or Encore files in this folder.",
+  "@cloudBrowseEmpty": {
+    "description": "Cloud file browser: shown when the open folder has nothing that can be imported and no sub-folders."
+  },
+  "cloudBrowseImport": "{count, plural, =0{Import} =1{Import 1 file} other{Import {count} files}}",
+  "@cloudBrowseImport": {
+    "description": "Cloud file browser: button that downloads the ticked files and adds them to the library.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "cloudBrowseDownloading": "Downloading {done} of {total}…",
+  "@cloudBrowseDownloading": {
+    "description": "Cloud file browser: progress while the ticked files download.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
   },
   "importTemplatesTitle": "Templates",
   "@importTemplatesTitle": {

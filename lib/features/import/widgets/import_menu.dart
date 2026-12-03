@@ -18,13 +18,16 @@ enum _View { main, cloud, templates }
 /// Dropdown beside the Scores popover's Import button: every way to add
 /// scores. This device (files, scan) first, then connected cloud accounts
 /// and a way to connect one, then blank templates. Cloud services and
-/// templates open their lists in place.
+/// templates open their lists in place; the cloud list also disconnects
+/// accounts.
 class ImportMenu extends StatefulWidget {
   const ImportMenu({
     required this.onSource,
     required this.onTemplate,
     this.accounts = const [],
     this.onAccount,
+    this.onConnect,
+    this.onDisconnect,
     super.key,
   });
 
@@ -34,6 +37,12 @@ class ImportMenu extends StatefulWidget {
   /// Connected cloud accounts, each shown as a source.
   final List<CloudAccount> accounts;
   final ValueChanged<CloudAccount>? onAccount;
+
+  /// Connect a new account of an [CloudService.available] service.
+  final ValueChanged<CloudService>? onConnect;
+
+  /// Forget a connected account (from the cloud list).
+  final ValueChanged<CloudAccount>? onDisconnect;
 
   @override
   State<ImportMenu> createState() => _ImportMenuState();
@@ -115,18 +124,42 @@ class _ImportMenuState extends State<ImportMenu> {
 
   List<Widget> _cloud(BuildContext context) {
     final l10n = context.l10n;
-    final connected = {for (final a in widget.accounts) a.service};
+    final accounts = widget.accounts;
+    final disconnect = widget.onDisconnect;
+    final connect = widget.onConnect;
     return [
       _back(l10n.importSectionCloud, l10n.importCloudPick),
-      for (final s in CloudService.values)
+      if (accounts.isNotEmpty) ...[
+        ImportMenuHeading(l10n.importCloudConnected),
+        for (final a in accounts)
+          ImportMenuRow(
+            icon: a.service.icon,
+            tint: a.service.tint,
+            title: a.service.label(l10n),
+            detail: a.name,
+            trailing: disconnect == null
+                ? null
+                : _TextAction(l10n.importCloudDisconnect, () => disconnect(a)),
+          ),
+        const ImportMenuDivider(),
+      ],
+      // Services that can be connected first, then the rest.
+      for (final s in [
+        ...CloudService.values.where((s) => s.available),
+        ...CloudService.values.where((s) => !s.available),
+      ])
         ImportMenuRow(
           icon: s.icon,
           title: s.label(l10n),
-          trailing: _Badge(
-            connected.contains(s)
-                ? l10n.importCloudConnected
-                : l10n.importCloudComingSoon,
-          ),
+          onTap: s.available && connect != null ? () => connect(s) : null,
+          trailing: s.available
+              ? AppIcon(
+                  TablerIcons.chevron_right,
+                  size: 14,
+                  color: EncoreColors.white(0.55),
+                  directional: true,
+                )
+              : _Badge(l10n.importCloudComingSoon),
         ),
     ];
   }

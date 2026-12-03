@@ -1,0 +1,47 @@
+import 'dart:io';
+
+import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late Directory tmp;
+  late Map<String, String> secrets;
+
+  setUp(() async {
+    tmp = await Directory.systemTemp.createTemp('cloud_accounts');
+    await AppStorage.init(dir: tmp);
+    secrets = {};
+    SecretStore.fake = secrets;
+  });
+
+  tearDown(() async {
+    AppStorage.reset();
+    SecretStore.fake = null;
+    await tmp.delete(recursive: true);
+  });
+
+  test('keeps accounts, with the password only in secure storage', () async {
+    final store = CloudAccounts.load();
+    final a = await store.add(
+      service: CloudService.webDav,
+      name: 'anna@cloud.example.com',
+      server: 'https://cloud.example.com/dav/',
+      user: 'anna',
+      secret: 'hunter2',
+    );
+
+    final again = CloudAccounts.load();
+    expect(again.all.single.name, 'anna@cloud.example.com');
+    expect(again.all.single.server, 'https://cloud.example.com/dav/');
+    expect(await again.secret(again.all.single), 'hunter2');
+    expect(secrets.values, ['hunter2']);
+
+    await again.remove(a);
+    expect(again.all, isEmpty);
+    expect(CloudAccounts.load().all, isEmpty);
+    expect(secrets, isEmpty);
+  });
+}
