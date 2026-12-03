@@ -50,7 +50,9 @@ extension _Zoom on ScoreViewState {
 
   /// A turn on a [ScoreLayout.tallPage]: down (or up) the page a screen at
   /// a time, stopping at its split line with half-page turns. False at the
-  /// page's end, where the turn goes to the next page.
+  /// page's end, where the turn goes to the next page. The page glides
+  /// there, as a turn does in Scroll mode (it jumps with Reduce motion);
+  /// a turn before it arrives goes on from where it was heading.
   bool _stepTallPage(int dir) {
     final size = _viewSize;
     if (size == null || !widget.layout.tallPage) return false;
@@ -59,17 +61,44 @@ extension _Zoom on ScoreViewState {
     final shown =
         scale * math.min(size.height, size.width / ScorePage.aspectRatio);
     final split = widget.layout.split(widget.page) * shown;
-    final t = m.getTranslation();
+    final y = m.getTranslation().y;
     final target = scrollTurnTarget(
-      offset: -t.y,
+      offset: -(_tallMove?.to ?? y),
       viewport: size.height,
       max: math.max(0, shown - size.height),
       stops: [0, if (widget.layout.halfTurns) split],
       dir: dir,
     );
     if (target == null) return false;
-    _zoom.value = m.clone()..setTranslationRaw(t.x, -target, t.z);
+    _coast.stop();
+    _stopTallStep();
+    if (GeneralSettings.shared.reduceMotion) {
+      _setTallY(-target);
+      return true;
+    }
+    _tallMove = (from: y, to: -target);
+    _tallStep.forward(from: 0);
     return true;
+  }
+
+  void _tallStepTick() {
+    final move = _tallMove;
+    if (move == null) return;
+    final v = Curves.easeOutCubic.transform(_tallStep.value);
+    _setTallY(move.from + (move.to - move.from) * v);
+    if (_tallStep.isCompleted) _tallMove = null;
+  }
+
+  /// A tall page's step stops where it is (a finger, a new zoom).
+  void _stopTallStep() {
+    _tallStep.stop();
+    _tallMove = null;
+  }
+
+  void _setTallY(double y) {
+    final m = _zoom.value;
+    final t = m.getTranslation();
+    _zoom.value = m.clone()..setTranslationRaw(t.x, y, t.z);
   }
 
   /// The zoom page [page] shows at: its own, else the fit's.
@@ -89,8 +118,10 @@ extension _Zoom on ScoreViewState {
   }
 
   void _applyZoom() {
-    // A page coasting up or down stops where the new zoom puts it.
+    // A page coasting or stepping up or down stops where the new zoom
+    // puts it.
     _coast.stop();
+    _stopTallStep();
     _zoom.value = _zoomFor(widget.page);
     _settleSharpness();
   }

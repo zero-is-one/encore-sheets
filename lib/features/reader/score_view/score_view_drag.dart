@@ -22,6 +22,7 @@ extension _Drag on ScoreViewState {
 
   void _dragDown(PointerDownEvent e) {
     _coast.stop();
+    _stopTallStep();
     _fastDown(e);
     if (e.kind == PointerDeviceKind.mouse && e.buttons != kPrimaryButton) {
       return;
