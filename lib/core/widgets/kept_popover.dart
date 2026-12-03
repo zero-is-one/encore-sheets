@@ -4,31 +4,106 @@ import 'package:material_ui/material_ui.dart';
 /// again at once. While hidden it doesn't paint, take taps or focus, run
 /// animations, or build again; [opens] counts its openings, so what should
 /// happen on each one can (see [ReopenAware]).
-class KeptPopover extends StatelessWidget {
+///
+/// Each time it shows it fades in over [KeptPopover.enter], gliding the
+/// last few pixels from [from]. Shutting is instant, so sliding across the
+/// toolbar never waits on a closing menu.
+class KeptPopover extends StatefulWidget {
   const KeptPopover({
     required this.shown,
     required this.opens,
     required this.child,
+    this.from = const Offset(0, -6),
     super.key,
   });
 
+  /// How long showing takes: short enough that it never feels slower.
+  static const enter = Duration(milliseconds: 110);
+
   final bool shown;
   final int opens;
+
+  /// Where it glides in from, in pixels from where it rests.
+  final Offset from;
 
   /// Kept identical while hidden by the caller, so it isn't built again.
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Offstage(
-    offstage: !shown,
-    child: TickerMode(
-      enabled: shown,
-      child: ExcludeFocus(
-        excluding: !shown,
-        child: _Opens(opens: opens, child: child),
-      ),
-    ),
+  State<KeptPopover> createState() => _KeptPopoverState();
+}
+
+class _KeptPopoverState extends State<KeptPopover>
+    with SingleTickerProviderStateMixin {
+  late final _enter = AnimationController(
+    vsync: this,
+    duration: KeptPopover.enter,
   );
+  late final _eased = CurvedAnimation(
+    parent: _enter,
+    curve: Curves.easeOutCubic,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.shown && !_enter.isAnimating && _enter.value == 0) _show();
+  }
+
+  @override
+  void didUpdateWidget(KeptPopover old) {
+    super.didUpdateWidget(old);
+    if (widget.shown && !old.shown) _show();
+  }
+
+  void _show() {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _enter.value = 1;
+    } else {
+      _enter.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _eased.dispose();
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = widget.shown;
+    return Offstage(
+      offstage: !shown,
+      child: TickerMode(
+        enabled: shown,
+        child: ExcludeFocus(
+          excluding: !shown,
+          child: AnimatedBuilder(
+            animation: _eased,
+            builder: (context, child) {
+              final t = _eased.value;
+              // Always the same wrappers, so the popover's state stays put;
+              // at rest (fully opaque) they add no layer.
+              return Opacity(
+                opacity: t,
+                child: Transform.translate(
+                  offset: widget.from * (1 - t),
+                  child: child,
+                ),
+              );
+            },
+            // Its own layer: opening or scrolling it doesn't repaint the
+            // page under it, nor the page it.
+            child: RepaintBoundary(
+              child: _Opens(opens: widget.opens, child: widget.child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Opens extends InheritedWidget {

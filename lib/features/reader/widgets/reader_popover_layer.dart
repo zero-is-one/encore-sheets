@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -75,10 +79,38 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
   /// hidden, so it isn't built again.
   final _last = <ReaderPop, Widget>{};
 
+  /// The popovers with long lists, built hidden ahead of their first open.
+  static const _ahead = [
+    ReaderPop.scores,
+    ReaderPop.setlists,
+    ReaderPop.search,
+  ];
+
+  Timer? _settle;
+
   @override
   void initState() {
     super.initState();
     _opened(widget.open);
+    // A moment after the reader opens, then one popover per idle gap (no
+    // animation running, so a page turn never waits on it).
+    _settle = Timer(const Duration(seconds: 1), () => _buildAhead(0));
+  }
+
+  void _buildAhead(int i) {
+    if (!mounted || i >= _ahead.length) return;
+    SchedulerBinding.instance.scheduleTask(() {
+      if (!mounted) return;
+      final pop = _ahead[i];
+      if (!_opens.containsKey(pop)) setState(() => _opens[pop] = 0);
+      SchedulerBinding.instance.addPostFrameCallback((_) => _buildAhead(i + 1));
+    }, Priority.idle);
+  }
+
+  @override
+  void dispose() {
+    _settle?.cancel();
+    super.dispose();
   }
 
   @override
@@ -103,9 +135,14 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
           Positioned.fill(
             key: const ValueKey('scrim'),
             top: sideMenu ? 0 : top,
-            child: GestureDetector(
+            // Shuts on the press, as the toolbar buttons open on it.
+            child: Listener(
               behavior: HitTestBehavior.opaque,
-              onTap: widget.does.onDismiss,
+              onPointerDown: (event) {
+                if (event.buttons & kPrimaryButton != 0) {
+                  widget.does.onDismiss();
+                }
+              },
               child: sideMenu
                   ? const ColoredBox(color: Color(0x59000000))
                   : null,
@@ -118,6 +155,16 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
               KeptPopover(
                 shown: pop == open,
                 opens: opens,
+                // The side menu glides in from its edge; the rest drop
+                // the last few pixels from their buttons.
+                from: pop == ReaderPop.tools
+                    ? Offset(
+                        Directionality.of(context) == TextDirection.rtl
+                            ? -24
+                            : 24,
+                        0,
+                      )
+                    : const Offset(0, -6),
                 child: pop == open
                     ? (_last[pop] = _panel(pop))
                     : _last[pop] ??= _panel(pop),

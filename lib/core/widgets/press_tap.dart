@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/encore_colors.dart';
 
 /// A tappable surface that acts the moment it is pressed, not when the
-/// finger lifts, and lights at once instead of growing a ripple: for
+/// finger lifts, and lights within a few milliseconds instead of growing
+/// a ripple: for
 /// toolbar buttons that open menus, where waiting for the release feels
 /// slow. Enter and Space still press it once focused, and screen readers
 /// see a button.
@@ -78,7 +79,11 @@ class _PressTapState extends State<PressTap> {
           onPointerDown: _down,
           onPointerUp: _up,
           onPointerCancel: _up,
-          child: DecoratedBox(
+          // Lights almost at once on the press, eases off a little slower.
+          child: AnimatedContainer(
+            duration: _pressed
+                ? const Duration(milliseconds: 50)
+                : const Duration(milliseconds: 90),
             decoration: BoxDecoration(
               color: _fill,
               borderRadius: BorderRadius.circular(widget.radius),

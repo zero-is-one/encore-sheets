@@ -12,6 +12,7 @@ import 'browse_models.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/setlist_filter_drawer.dart';
 import 'filters/setlist_filters.dart';
+import 'fixed_rows.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 import 'select_header_actions.dart';
@@ -188,10 +189,19 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           ListPopoverPanel.pad,
           20,
         ),
-        sliver: SliverList.separated(
-          itemCount: setlists.length,
-          separatorBuilder: (_, _) => SizedBox(height: compact ? 2 : 4),
-          itemBuilder: (_, i) => SetlistListRow(
+        sliver: fixedRows(
+          count: setlists.length,
+          gap: compact ? 2 : 4,
+          prototype: setlists.isEmpty
+              ? const SizedBox()
+              : SetlistListRow(
+                  setlist: setlists.first,
+                  compact: compact,
+                  selected: selected == null ? null : false,
+                  onTap: () {},
+                  onMenu: (_) {},
+                ),
+          row: (i) => SetlistListRow(
             setlist: setlists[i],
             compact: compact,
             selected: selected?.contains(setlists[i].id),
