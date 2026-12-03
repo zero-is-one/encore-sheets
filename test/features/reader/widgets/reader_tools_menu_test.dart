@@ -67,6 +67,19 @@ void main() {
     expect(opened, [ReaderTool.piano, ReaderTool.piano]);
   });
 
+  testWidgets('the pins stay at the top, above the search', (tester) async {
+    pinnedTools.value = [ReaderTool.piano];
+    await _pump(tester);
+    expect(
+      tester.getBottomLeft(find.text('Piano').first).dy,
+      lessThan(tester.getTopLeft(find.byType(TextField)).dy),
+    );
+    await tester.enterText(find.byType(TextField), 'crop');
+    await tester.pump();
+    expect(find.text('Pinned'), findsOneWidget);
+    expect(find.text('Piano'), findsOneWidget);
+  });
+
   test('pins save in order and load back, skipping unknown tools', () {
     pinnedTools.value = [ReaderTool.crop, ReaderTool.piano];
     final saved = pinnedToolsToJson();

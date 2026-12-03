@@ -13,13 +13,13 @@ import 'reader_tools.dart';
 
 export 'reader_tools.dart';
 
-/// Side menu from the toolbar's "…" button, in the sidebar style. A search
-/// field filters every tool. Without a search, This score's tools come
-/// first, then up to three pinned tools, each an icon over its name
-/// (long-press any row to pin or unpin it), then every other tool under
-/// its group (View &
-/// share, Practice, Library). Annotate has no row: the top bar's pen opens it, and a search
-/// still finds it. Sync status, Settings and
+/// Side menu from the toolbar's "…" button, in the sidebar style. Up to
+/// three pinned tools, each an icon over its name, stay at the top, above
+/// a search field that filters every tool (long-press any row to pin or
+/// unpin it). Without a search, This score's tools come first, then every
+/// other tool under its group (View & share, Practice, Library). Annotate
+/// has no row: the top bar's pen opens it, and a search still finds it.
+/// Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
 /// lock and call [onLocked] instead. It slides in from the right edge.
 class ReaderToolsMenu extends StatefulWidget {
@@ -87,6 +87,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             builder: (context, _) => Column(
               children: [
                 _header(l10n),
+                _pinned(l10n),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                   child: PopoverSearchField(
@@ -113,10 +114,36 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     );
   }
 
-  /// This score's tools first, then pinned tools, then each other group
-  /// of tools under its label.
-  List<Widget> _browse(AppLocalizations l10n) {
+  /// The pinned tools above the search, in three equal slots (the empty
+  /// ones left blank); nothing at all while none are pinned.
+  Widget _pinned(AppLocalizations l10n) {
     final pins = pinnedTools.value;
+    if (pins.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SidebarSectionLabel(l10n.toolsPinned),
+          Row(
+            spacing: 6,
+            children: [
+              for (var i = 0; i < maxPinnedTools; i++)
+                Expanded(
+                  child: i < pins.length
+                      ? _pin(l10n, pins[i])
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// This score's tools first, then each other group of tools under its
+  /// label.
+  List<Widget> _browse(AppLocalizations l10n) {
     List<Widget> group(ReaderToolGroup g) => [
       SidebarSectionLabel(g.label(l10n)),
       for (final t in ReaderTool.values)
@@ -124,22 +151,6 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     ];
     return [
       ...group(ReaderToolGroup.thisScore),
-      if (pins.isNotEmpty) ...[
-        const SizedBox(height: 20),
-        SidebarSectionLabel(l10n.toolsPinned),
-        // Three equal slots, the empty ones left blank.
-        Row(
-          spacing: 6,
-          children: [
-            for (var i = 0; i < maxPinnedTools; i++)
-              Expanded(
-                child: i < pins.length
-                    ? _pin(l10n, pins[i])
-                    : const SizedBox.shrink(),
-              ),
-          ],
-        ),
-      ],
       for (final g in ReaderToolGroup.values)
         if (g != ReaderToolGroup.thisScore) ...[
           const SizedBox(height: 20),
