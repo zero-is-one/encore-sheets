@@ -43,10 +43,18 @@ void main() {
   });
 
   // First, before any test pins something.
-  testWidgets('nothing is pinned at first', (tester) async {
+  testWidgets('Display, Share and Backup are pinned at first', (tester) async {
     await _pump(tester);
-    expect(pinnedTools.value, isEmpty);
-    expect(find.text('Pinned'), findsNothing);
+    expect(pinnedTools.value, [
+      ReaderTool.display,
+      ReaderTool.share,
+      ReaderTool.backup,
+    ]);
+    expect(find.text('Pinned'), findsOneWidget);
+    // Each named under its pinned icon, and again in its group.
+    for (final label in ['Display', 'Share', 'Backup']) {
+      expect(find.text(label), findsNWidgets(2));
+    }
   });
 
   testWidgets('a pinned tool opens from the Pinned row', (tester) async {
@@ -54,8 +62,8 @@ void main() {
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
     expect(find.text('Pinned'), findsOneWidget);
-    await tester.tap(find.byTooltip('Piano'));
-    await tester.tap(find.text('Piano'));
+    await tester.tap(find.text('Piano').first);
+    await tester.tap(find.text('Piano').last);
     expect(opened, [ReaderTool.piano, ReaderTool.piano]);
   });
 
@@ -65,8 +73,28 @@ void main() {
     expect(saved, ['crop', 'piano']);
     pinnedToolsFromJson([...saved, 'gone']);
     expect(pinnedTools.value, [ReaderTool.crop, ReaderTool.piano]);
+    pinnedToolsFromJson(['crop', 'piano', 'cue', 'logbook']);
+    expect(pinnedTools.value, [
+      ReaderTool.crop,
+      ReaderTool.piano,
+      ReaderTool.cue,
+    ]);
     pinnedToolsFromJson(null);
+    expect(pinnedTools.value, defaultPinnedTools);
+    pinnedToolsFromJson(<Object?>[]);
     expect(pinnedTools.value, isEmpty);
+  });
+
+  test('a fourth pin takes the place of the oldest', () {
+    pinnedTools.value = [ReaderTool.crop, ReaderTool.piano, ReaderTool.cue];
+    togglePin(ReaderTool.logbook);
+    expect(pinnedTools.value, [
+      ReaderTool.piano,
+      ReaderTool.cue,
+      ReaderTool.logbook,
+    ]);
+    togglePin(ReaderTool.cue);
+    expect(pinnedTools.value, [ReaderTool.piano, ReaderTool.logbook]);
   });
 
   testWidgets('View & share rows open their tools', (tester) async {

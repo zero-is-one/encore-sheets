@@ -1,7 +1,7 @@
 part of 'reader_screen.dart';
 
 /// Display options for [ReaderScreen] ([DisplayOptions]: the view, fit,
-/// turn by, paper) and their card, opened by double-tapping the page or
+/// turn by, paper) and their card, opened
 /// from the Tools menu. The defaults ([DisplayOptions.shared]) serve every
 /// score that doesn't override them ([ScoreDisplays]): a change on the
 /// card shows at once and is saved.

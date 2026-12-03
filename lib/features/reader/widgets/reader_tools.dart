@@ -24,7 +24,7 @@ enum ReaderToolGroup {
 /// shared-device passcode can lock it under.
 enum ReaderTool {
   annotate(TablerIcons.brush, null, Restriction.annotations),
-  display(TablerIcons.adjustments_horizontal, ReaderToolGroup.viewShare, null),
+  display(TablerIcons.layout_columns, ReaderToolGroup.viewShare, null),
   present(TablerIcons.cast, ReaderToolGroup.viewShare, Restriction.connections),
   share(TablerIcons.share, ReaderToolGroup.viewShare, Restriction.importShare),
   print(TablerIcons.printer, ReaderToolGroup.viewShare, null),
@@ -86,23 +86,43 @@ enum ReaderTool {
       restriction != null && Restrictions.shared.locks(restriction!);
 }
 
-/// Tools pinned to the top of the Tools menu (long-press a row), in the
-/// order pinned. Saved with the preferences; none are pinned at first.
-final pinnedTools = ValueNotifier<List<ReaderTool>>([]);
+/// How many tools can be pinned at once.
+const maxPinnedTools = 3;
 
+/// Pinned until the user changes them.
+const defaultPinnedTools = [
+  ReaderTool.display,
+  ReaderTool.share,
+  ReaderTool.backup,
+];
+
+/// Tools pinned to the top of the Tools menu (long-press a row), in the
+/// order pinned, at most [maxPinnedTools]. Saved with the preferences.
+final pinnedTools = ValueNotifier<List<ReaderTool>>(defaultPinnedTools);
+
+/// Pins [t], or unpins it if pinned. With every slot taken, the tool
+/// pinned longest ago makes way.
 void togglePin(ReaderTool t) {
   final pins = [...pinnedTools.value];
-  pins.contains(t) ? pins.remove(t) : pins.add(t);
+  if (!pins.remove(t)) {
+    pins.add(t);
+    if (pins.length > maxPinnedTools) pins.removeAt(0);
+  }
   pinnedTools.value = pins;
 }
 
 /// [pinnedTools] as saved in `prefs.json`: the tools' names.
 List<String> pinnedToolsToJson() => [for (final t in pinnedTools.value) t.name];
 
-/// Sets [pinnedTools] from saved names, skipping any no longer known.
+/// Sets [pinnedTools] from saved names, skipping any no longer known;
+/// nothing saved yet pins [defaultPinnedTools].
 void pinnedToolsFromJson(Object? names) {
+  if (names is! List) {
+    pinnedTools.value = defaultPinnedTools;
+    return;
+  }
   final byName = ReaderTool.values.asNameMap();
-  pinnedTools.value = [
-    for (final n in (names as List?) ?? const []) ?byName[n],
-  ];
+  pinnedTools.value = [for (final n in names) ?byName[n]]
+      .take(maxPinnedTools)
+      .toList();
 }

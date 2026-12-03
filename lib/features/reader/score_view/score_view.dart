@@ -36,7 +36,7 @@ part 'score_view_zoom.dart';
 ///   [ReaderPrefs]) for its action, by default previous / show or hide
 ///   controls / next; with corner shortcuts on and the controls hidden,
 ///   the top corners run their shortcut ([onCorner])
-/// - swipe to turn the page; double-tap the centre for display options
+/// - swipe to turn the page
 /// - pinch to zoom
 /// - tap and hold anywhere to annotate
 /// In [performing] mode only edge taps, swipes and keys turn pages: no
@@ -59,7 +59,6 @@ class ScoreView extends StatefulWidget {
     required this.onPastEnd,
     required this.onPageChanged,
     required this.onToggleControls,
-    required this.onDisplayOptions,
     required this.onAnnotate,
     this.performing = false,
     this.controlsHidden = false,
@@ -132,10 +131,7 @@ class ScoreView extends StatefulWidget {
   /// paged mode [onTurn] gets those turns and checks the bounds itself.
   final ValueChanged<int> onPastEnd;
   final ValueChanged<int> onPageChanged;
-  /// Shows or hides the controls at once and returns how to undo that,
-  /// for when the tap turns out to be the first of a double tap.
-  final VoidCallback Function() onToggleControls;
-  final VoidCallback onDisplayOptions;
+  final VoidCallback onToggleControls;
   final VoidCallback onAnnotate;
   final bool performing;
 
@@ -178,8 +174,6 @@ class ScoreViewState extends State<ScoreView>
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
   final _burst = TapBurst();
-  VoidCallback? _undoTap;
-  DateTime? _lastTap;
   Offset _drag = Offset.zero;
 
   /// Fingers on the screen. Zoomed in, one finger leaves the page where

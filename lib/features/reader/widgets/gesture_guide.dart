@@ -31,11 +31,6 @@ class GestureGuide extends StatelessWidget {
         title: l10n.guideCenterTitle,
         body: l10n.guideCenterBody,
       ),
-      _Tile(
-        kind: GestureKind.doubleTap,
-        title: l10n.guideDoubleTapTitle,
-        body: l10n.guideDoubleTapBody,
-      ),
       if (prefs.holdToAnnotate)
         _Tile(
           kind: GestureKind.hold,

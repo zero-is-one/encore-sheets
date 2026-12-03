@@ -366,8 +366,6 @@
   "guideEdgesBody": "向后或向前翻页。",
   "guideCenterTitle": "点按中间",
   "guideCenterBody": "显示或隐藏控件。",
-  "guideDoubleTapTitle": "双击",
-  "guideDoubleTapBody": "纸张和版式。",
   "guideHoldTitle": "按住",
   "guideHoldBody": "在页面上书写。",
   "guideFooter": "踏板和方向键也可以翻页。可在阅读设置中再次找到本指南。",

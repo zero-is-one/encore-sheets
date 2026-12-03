@@ -1797,14 +1797,6 @@
   "@guideCenterBody": {
     "description": "Gesture guide tile text under 'Tap the middle'."
   },
-  "guideDoubleTapTitle": "Double-tap",
-  "@guideDoubleTapTitle": {
-    "description": "Gesture guide tile title: double-tapping the page. Keep short."
-  },
-  "guideDoubleTapBody": "Paper and layout.",
-  "@guideDoubleTapBody": {
-    "description": "Gesture guide tile text under 'Double-tap': it opens the paper and layout (display) options."
-  },
   "guideHoldTitle": "Touch and hold",
   "@guideHoldTitle": {
     "description": "Gesture guide tile title: touching and holding the page. Keep short."

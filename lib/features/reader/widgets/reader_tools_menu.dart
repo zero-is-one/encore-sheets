@@ -15,8 +15,9 @@ export 'reader_tools.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. A search
 /// field filters every tool. Without a search, This score's tools come
-/// first, then pinned tools as a row of icon buttons (long-press any row
-/// to pin or unpin it), then every other tool under its group (View &
+/// first, then up to three pinned tools, each an icon over its name
+/// (long-press any row to pin or unpin it), then every other tool under
+/// its group (View &
 /// share, Practice, Library). Annotate has no row: the top bar's pen opens it, and a search
 /// still finds it. Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
@@ -126,10 +127,17 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
       if (pins.isNotEmpty) ...[
         const SizedBox(height: 20),
         SidebarSectionLabel(l10n.toolsPinned),
-        Wrap(
+        // Three equal slots, the empty ones left blank.
+        Row(
           spacing: 6,
-          runSpacing: 6,
-          children: [for (final t in pins) _pin(l10n, t)],
+          children: [
+            for (var i = 0; i < maxPinnedTools; i++)
+              Expanded(
+                child: i < pins.length
+                    ? _pin(l10n, pins[i])
+                    : const SizedBox.shrink(),
+              ),
+          ],
         ),
       ],
       for (final g in ReaderToolGroup.values)
@@ -189,22 +197,33 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         : null,
   );
 
-  /// A pinned tool: an icon button; long-press unpins it.
-  Widget _pin(AppLocalizations l10n, ReaderTool t) => Tooltip(
-    message: t.label(l10n),
-    child: SizedBox.square(
-      dimension: 44,
-      child: Tap(
-        onTap: () => _open(t),
-        onLongPress: () => togglePin(t),
-        radius: 10,
-        color: EncoreColors.white(0.07),
-        child: Center(
-          child: AppIcon(
-            t.locked ? TablerIcons.lock : t.icon,
-            size: 16,
-            color: Colors.white,
-          ),
+  /// A pinned tool: its icon with its name under it; long-press unpins it.
+  Widget _pin(AppLocalizations l10n, ReaderTool t) => SizedBox(
+    height: 60,
+    child: Tap(
+      onTap: () => _open(t),
+      onLongPress: () => togglePin(t),
+      radius: 10,
+      color: EncoreColors.white(0.07),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon(
+              t.locked ? TablerIcons.lock : t.icon,
+              size: 18,
+              color: Colors.white,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              t.label(l10n),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.8)),
+            ),
+          ],
         ),
       ),
     ),

@@ -366,8 +366,6 @@
   "guideEdgesBody": "前後のページへめくります。",
   "guideCenterTitle": "中央をタップ",
   "guideCenterBody": "操作部を表示/非表示にします。",
-  "guideDoubleTapTitle": "ダブルタップ",
-  "guideDoubleTapBody": "用紙とレイアウト。",
   "guideHoldTitle": "長押し",
   "guideHoldBody": "ページに書き込みます。",
   "guideFooter": "ペダルや矢印キーでもページをめくれます。このガイドはリーダー設定からもう一度見られます。",

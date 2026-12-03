@@ -366,8 +366,6 @@
   "guideEdgesBody": "앞이나 뒤로 넘겨요.",
   "guideCenterTitle": "가운데 탭",
   "guideCenterBody": "컨트롤을 보이거나 숨겨요.",
-  "guideDoubleTapTitle": "두 번 탭",
-  "guideDoubleTapBody": "용지와 레이아웃.",
   "guideHoldTitle": "길게 누르기",
   "guideHoldBody": "페이지에 필기해요.",
   "guideFooter": "페달과 화살표 키로도 페이지를 넘길 수 있어요. 이 안내는 리더 설정에서 다시 볼 수 있어요.",

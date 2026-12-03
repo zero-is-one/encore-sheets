@@ -29,9 +29,10 @@ void main() {
     var closed = false;
     await pump(tester, _host(ReaderPrefs(), () => closed = true));
 
-    expect(find.byType(GestureIllustration), findsNWidgets(4));
+    expect(find.byType(GestureIllustration), findsNWidgets(3));
     expect(find.text('Tap the edges'), findsOneWidget);
     expect(find.text('Touch and hold'), findsOneWidget);
+    expect(find.text('Double-tap'), findsNothing);
 
     await tester.tap(find.text('Got it'));
     expect(closed, isTrue);
@@ -43,7 +44,7 @@ void main() {
       ..holdToAnnotate = false;
     await pump(tester, _host(prefs, () {}));
 
-    expect(find.byType(GestureIllustration), findsNWidgets(2));
+    expect(find.byType(GestureIllustration), findsNWidgets(1));
     expect(find.text('Tap the edges'), findsNothing);
     expect(find.text('Touch and hold'), findsNothing);
   });

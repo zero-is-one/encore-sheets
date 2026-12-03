@@ -1,15 +1,12 @@
 part of 'score_view.dart';
 
 /// Gestures on the page: stylus markup, hold to annotate, the unlock
-/// ring, and taps on zones and corners (double taps, locked taps).
+/// ring, and taps on zones and corners (locked taps).
 extension _Taps on ScoreViewState {
   void _onTapUp(TapUpDetails d, Size size) {
     // The finger moved the page: it was a swipe, however short.
     if (!widget.enabled || _swipeEngaged) return;
     final now = DateTime.now();
-    final isDouble =
-        _lastTap != null &&
-        now.difference(_lastTap!) < const Duration(milliseconds: 300);
     final hit = hitZone(
       widget.prefs,
       Offset(d.localPosition.dx / size.width, d.localPosition.dy / size.height),
@@ -44,18 +41,7 @@ extension _Taps on ScoreViewState {
         break;
     }
     if (widget.performing) return;
-    if (isDouble) {
-      // The first tap already showed or hid the controls: put them back.
-      _undoTap?.call();
-      _undoTap = null;
-      _lastTap = null;
-      // Zoomed or not, a double tap opens the display options.
-      widget.onDisplayOptions();
-      return;
-    }
-    // Toggle at once rather than wait out the double-tap window.
-    _lastTap = now;
-    _undoTap = widget.onToggleControls();
+    widget.onToggleControls();
   }
 
   Widget _gestures() {

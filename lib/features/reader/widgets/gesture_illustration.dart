@@ -2,11 +2,10 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Which reader gesture a [GestureIllustration] shows.
-enum GestureKind { edges, center, doubleTap, hold }
+enum GestureKind { edges, center, hold }
 
 /// A tiny score page showing where a reader gesture lands: shaded zones,
 /// touch rings and a finger, drawn from plain shapes and Tabler icons.
@@ -34,7 +33,6 @@ class GestureIllustration extends StatelessWidget {
           ...switch (kind) {
             GestureKind.edges => _edges(),
             GestureKind.center => _center(),
-            GestureKind.doubleTap => _doubleTap(),
             GestureKind.hold => _hold(),
           },
         ],
@@ -72,31 +70,6 @@ class GestureIllustration extends StatelessWidget {
     ),
     _ring(const Offset(width / 2, height / 2), 18),
     _finger(const Offset(width / 2, height / 2)),
-  ];
-
-  List<Widget> _doubleTap() => [
-    _ring(const Offset(width / 2, height / 2), 14),
-    _ring(const Offset(width / 2, height / 2), 26, opacity: 0.45),
-    _finger(const Offset(width / 2, height / 2)),
-    Positioned(
-      right: 6,
-      top: 8,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-        decoration: BoxDecoration(
-          color: EncoreColors.ink,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Text(
-          '2×',
-          style: EncoreText.sans(
-            size: 10,
-            weight: FontWeight.w600,
-            color: EncoreColors.amber,
-          ),
-        ),
-      ),
-    ),
   ];
 
   List<Widget> _hold() => [
