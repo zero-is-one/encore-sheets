@@ -1,5 +1,4 @@
-import 'package:flutter/gestures.dart'
-    show Drag, ImmediateMultiDragGestureRecognizer;
+import 'package:flutter/gestures.dart' show Drag;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +8,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../widgets/reader_segmented.dart';
+import 'grab_drag_recognizer.dart';
 
 /// The crop box being edited (page fractions) and its straightening angle.
 class CropDraft extends ChangeNotifier {
@@ -66,11 +66,11 @@ class CropHandles extends StatelessWidget {
               child: RawGestureDetector(
                 behavior: HitTestBehavior.opaque,
                 gestures: {
-                  ImmediateMultiDragGestureRecognizer:
+                  GrabDragGestureRecognizer:
                       GestureRecognizerFactoryWithHandlers<
-                        ImmediateMultiDragGestureRecognizer
+                        GrabDragGestureRecognizer
                       >(
-                        ImmediateMultiDragGestureRecognizer.new,
+                        GrabDragGestureRecognizer.new,
                         (g) =>
                             g.onStart = (finger) =>
                                 _CornerDrag(context, draft, corner, finger),
@@ -140,6 +140,10 @@ class _CornerDrag implements Drag {
   final Alignment corner;
   late final Offset _grab;
 
+  /// The first update gives where the finger started plus how far it has
+  /// moved since; later ones give where it is.
+  bool _started = false;
+
   RenderBox? get _box => overlay.findRenderObject() as RenderBox?;
 
   Offset _local(Offset global) => _box?.globalToLocal(global) ?? global;
@@ -158,7 +162,9 @@ class _CornerDrag implements Drag {
   void update(DragUpdateDetails d) {
     final s = _box?.size;
     if (s == null || s.isEmpty) return;
-    final p = _local(d.globalPosition) + _grab;
+    final finger = _started ? d.globalPosition : d.globalPosition + d.delta;
+    _started = true;
+    final p = _local(finger) + _grab;
     final x = p.dx / s.width, y = p.dy / s.height;
     const min = CropHandles.minSide;
     draft.update(() {

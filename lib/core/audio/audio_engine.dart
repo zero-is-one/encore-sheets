@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
-export 'package:flutter_soloud/flutter_soloud.dart' show AudioSource, SoundHandle;
+export 'package:flutter_soloud/flutter_soloud.dart'
+    show AudioSource, SoundHandle;
 
 /// The app's mixer for short sounds made in the app (metronome clicks,
 /// piano notes): one low-latency output that plays many sounds at once,
@@ -30,7 +31,11 @@ class AudioEngine {
 
   /// Opens the output once; later calls wait for the first. False when
   /// there is no audio (tests) or the device couldn't be opened.
-  Future<bool> start() => _starting ??= _start();
+  ///
+  /// With no audio nothing is cached: a future kept from one test's fake
+  /// clock never completes in the next test.
+  Future<bool> start() =>
+      available ? _starting ??= _start() : Future.value(false);
 
   Future<bool> _start() async {
     if (!available) return false;
@@ -46,16 +51,17 @@ class AudioEngine {
 
   /// Loads the sound [make] generates (WAV bytes), once for each [key],
   /// held decoded in memory. Null when there is no audio.
-  Future<AudioSource?> load(Object key, Uint8List Function() make) =>
-      _sources.putIfAbsent(key, () async {
-        if (!await start()) return null;
-        try {
-          return await _s.loadMem('$key', make());
-        } on Object catch (e) {
-          debugPrint('Sound $key failed to load: $e');
-          return null;
-        }
-      });
+  Future<AudioSource?> load(Object key, Uint8List Function() make) => !available
+      ? Future.value()
+      : _sources.putIfAbsent(key, () async {
+          if (!await start()) return null;
+          try {
+            return await _s.loadMem('$key', make());
+          } on Object catch (e) {
+            debugPrint('Sound $key failed to load: $e');
+            return null;
+          }
+        });
 
   /// Like [load] for bytes made already (a rendered piano note).
   Future<AudioSource?> loadBytes(Object key, Uint8List bytes) =>

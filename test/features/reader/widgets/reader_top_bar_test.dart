@@ -17,6 +17,7 @@ Future<List<ReaderPop>> _pump(
   double width, {
   Metronome? metronome,
   Setlist? setlist,
+  int setlistSlot = -1,
   Score? score,
   ReaderPop? openPop,
 }) async {
@@ -32,6 +33,7 @@ Future<List<ReaderPop>> _pump(
           child: ReaderTopBar(
             score: score ?? sampleScores.first,
             setlist: setlist,
+            setlistSlot: setlistSlot,
             openPop: openPop,
             onPop: opened.add,
             onAnnotate: () {},
@@ -104,7 +106,13 @@ void main() {
     Library.shared = Library.sample();
     final setlist = sampleSetlists.first;
     final score = Library.shared.tryById(setlist.scoreIds[1])!;
-    final opened = await _pump(tester, 1200, setlist: setlist, score: score);
+    final opened = await _pump(
+      tester,
+      1200,
+      setlist: setlist,
+      setlistSlot: 1,
+      score: score,
+    );
     final block = find.byType(ReaderTitleBlock);
 
     expect(
