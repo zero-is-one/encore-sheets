@@ -6,8 +6,8 @@ import '../settings/app_prefs.dart';
 
 /// A group of tools in the reader's Tools menu, in menu order.
 enum ReaderToolGroup {
-  viewShare,
   thisScore,
+  viewShare,
   practice,
   library;
 

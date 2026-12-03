@@ -14,10 +14,10 @@ import 'reader_tools.dart';
 export 'reader_tools.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. A search
-/// field filters every tool. Without a search, pinned tools sit as a row
-/// of icon buttons at the top (long-press any row to pin or unpin it),
-/// then every tool under its group (View & share, This score, Practice,
-/// Library). Annotate has no row: the top bar's pen opens it, and a search
+/// field filters every tool. Without a search, This score's tools come
+/// first, then pinned tools as a row of icon buttons (long-press any row
+/// to pin or unpin it), then every other tool under its group (View &
+/// share, Practice, Library). Annotate has no row: the top bar's pen opens it, and a search
 /// still finds it. Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
 /// lock and call [onLocked] instead. It slides in from the right edge.
@@ -112,25 +112,31 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     );
   }
 
-  /// Pinned tools, then each group of tools under its label.
+  /// This score's tools first, then pinned tools, then each other group
+  /// of tools under its label.
   List<Widget> _browse(AppLocalizations l10n) {
     final pins = pinnedTools.value;
+    List<Widget> group(ReaderToolGroup g) => [
+      SidebarSectionLabel(g.label(l10n)),
+      for (final t in ReaderTool.values)
+        if (t.group == g) _row(l10n, t),
+    ];
     return [
+      ...group(ReaderToolGroup.thisScore),
       if (pins.isNotEmpty) ...[
+        const SizedBox(height: 20),
         SidebarSectionLabel(l10n.toolsPinned),
         Wrap(
           spacing: 6,
           runSpacing: 6,
           children: [for (final t in pins) _pin(l10n, t)],
         ),
-        const SizedBox(height: 16),
       ],
-      for (final (i, group) in ReaderToolGroup.values.indexed) ...[
-        if (i > 0) const SizedBox(height: 20),
-        SidebarSectionLabel(group.label(l10n)),
-        for (final t in ReaderTool.values)
-          if (t.group == group) _row(l10n, t),
-      ],
+      for (final g in ReaderToolGroup.values)
+        if (g != ReaderToolGroup.thisScore) ...[
+          const SizedBox(height: 20),
+          ...group(g),
+        ],
       const SizedBox(height: 12),
       Text(
         l10n.toolsPinHint,
