@@ -63,4 +63,32 @@ void main() {
     expect(log, ['reopened', 'build']);
     expect(find.byType(_Probe), findsOneWidget);
   });
+
+  testWidgets('fades in when shown, keeping its state at rest', (tester) async {
+    final log = <String>[];
+    Future<void> show({required bool shown}) => tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: KeptPopover(shown: shown, opens: 1, child: _Probe(log)),
+      ),
+    );
+    double opacity() => tester
+        .widget<Opacity>(
+          find.ancestor(
+            of: find.byType(_Probe),
+            matching: find.byType(Opacity),
+          ),
+        )
+        .opacity;
+
+    await show(shown: true);
+    expect(opacity(), 0);
+    await tester.pump(KeptPopover.enter ~/ 2);
+    expect(opacity(), inExclusiveRange(0, 1));
+    await tester.pump(KeptPopover.enter);
+    expect(opacity(), 1);
+
+    // Never made again: the fade doesn't change what wraps it.
+    expect(log.where((e) => e == 'init'), hasLength(1));
+  });
 }

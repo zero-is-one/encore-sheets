@@ -4,6 +4,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import 'browse_models.dart';
+import 'fixed_rows.dart';
 import 'score_list_row.dart';
 import 'score_sections.dart';
 
@@ -82,10 +83,23 @@ class ScoreList extends StatelessWidget {
 
   Widget _rows(List<Score> scores) {
     final compact = layout == ListLayout.compact;
-    return SliverList.separated(
-      itemCount: scores.length,
-      separatorBuilder: (_, _) => SizedBox(height: compact ? 2 : 4),
-      itemBuilder: (_, i) {
+    final selected = this.selected;
+    return fixedRows(
+      count: scores.length,
+      gap: compact ? 2 : 4,
+      // Marked open and favorite: the fullest a row gets.
+      prototype: scores.isEmpty
+          ? const SizedBox()
+          : ScoreListRow(
+              score: scores.first,
+              compact: compact,
+              favorite: true,
+              open: true,
+              selected: selected == null ? null : false,
+              onTap: () {},
+              onMenu: (_) {},
+            ),
+      row: (i) {
         final s = scores[i];
         return ScoreListRow(
           score: s,
