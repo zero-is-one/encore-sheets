@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/press_tap.dart';
 
 import '../reader_models.dart';
 
@@ -35,11 +36,11 @@ class ReaderTitleBlock extends StatelessWidget {
     final l = setlist;
     // One target with one highlight shape, so the eyebrow and the title
     // never draw separate, overlapping ink.
+    // Opens on press, like the toolbar buttons beside it.
     return Semantics(
       button: true,
-      child: Tap(
-        onTap: () => onPop(ReaderPop.info),
-        radius: 8,
+      child: PressTap(
+        onPress: () => onPop(ReaderPop.info),
         color: openPop == ReaderPop.info
             ? EncoreColors.white(0.06)
             : Colors.transparent,

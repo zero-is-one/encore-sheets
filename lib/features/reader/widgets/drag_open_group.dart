@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A row of menu buttons you can slide across: press one and drag (finger,
 /// pen or held mouse button) and each [DragOpenTarget] the pointer passes
-/// over opens its menu, the way a desktop menu bar does. A plain tap is
-/// left to the buttons themselves.
+/// over opens its menu, the way a desktop menu bar does. The press itself
+/// is left to the buttons, which act on it.
 class DragOpenGroup<T> extends StatefulWidget {
   const DragOpenGroup({
     required this.open,
@@ -40,7 +40,8 @@ class _DragOpenGroupState<T> extends State<DragOpenGroup<T>> {
     _pointer = event.pointer;
     _down = event.position;
     _dragging = false;
-    _opened = null;
+    // The pressed button has already opened (or shut) its own menu.
+    _opened = _targetAt(event.position);
   }
 
   void _onMove(PointerMoveEvent event) {

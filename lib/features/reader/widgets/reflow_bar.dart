@@ -66,7 +66,7 @@ class _ReflowBarState extends State<ReflowBar> {
   Widget _bar(BuildContext context) {
     final l10n = context.l10n;
     return ClipRect(
-      child: BackdropFilter(
+      child: BackdropFilter.grouped(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           decoration: BoxDecoration(

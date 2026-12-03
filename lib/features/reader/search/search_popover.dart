@@ -8,6 +8,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../open_reader.dart';
 import 'library_search.dart';
 import 'recent_searches.dart';
@@ -53,7 +54,7 @@ class SearchPopover extends StatefulWidget {
   State<SearchPopover> createState() => _SearchPopoverState();
 }
 
-class _SearchPopoverState extends State<SearchPopover> {
+class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   final _field = TextEditingController();
   final _focus = FocusNode();
   final _recent = RecentSearches.shared;
@@ -71,6 +72,20 @@ class _SearchPopoverState extends State<SearchPopover> {
     // focus, and the reader keeps focus for its keys and pedals.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
+    });
+  }
+
+  /// Back with the last search, all selected so typing replaces it.
+  @override
+  void reopened() {
+    // After this frame: the field can only take focus once shown.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _focus.requestFocus();
+      _field.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _field.text.length,
+      );
     });
   }
 

@@ -224,7 +224,7 @@ class _SeekBarState extends State<SeekBar> {
   Widget _bar(String label) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
-      child: BackdropFilter(
+      child: BackdropFilter.grouped(
         filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(
           height: 48,

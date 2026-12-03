@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/widgets/kept_popover.dart';
 import '../../library/widgets/library_picker.dart';
 import '../open_reader.dart';
 import 'browse_header.dart';
@@ -48,7 +49,16 @@ class SetlistsPopover extends StatefulWidget {
   State<SetlistsPopover> createState() => _SetlistsPopoverState();
 }
 
-class _SetlistsPopoverState extends State<SetlistsPopover> {
+class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
+  /// Back as it was left (search, filters, scroll), but out of select
+  /// mode and with no menu or drawer open.
+  @override
+  void reopened() {
+    _menu = null;
+    _selected = null;
+    _filtersOpen = false;
+  }
+
   @override
   void initState() {
     super.initState();
