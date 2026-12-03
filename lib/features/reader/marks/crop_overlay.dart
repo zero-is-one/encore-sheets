@@ -1,3 +1,5 @@
+import 'package:flutter/gestures.dart'
+    show Drag, ImmediateMultiDragGestureRecognizer;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
@@ -24,11 +26,21 @@ class CropDraft extends ChangeNotifier {
 }
 
 /// Crop handles over the page: the area outside the box is dimmed, and
-/// each corner handle drags its corner.
+/// each corner handle drags its corner. A handle takes the finger as soon
+/// as it touches (before the page's zoom can), and its corner stays under
+/// the finger, at the spot it was grabbed, for the whole drag. Two fingers
+/// can drag two corners at once.
 class CropHandles extends StatelessWidget {
   const CropHandles({required this.draft, super.key});
 
   final CropDraft draft;
+
+  /// The dot, and the larger square around it that takes a touch.
+  static const dot = 32.0;
+  static const touch = 48.0;
+
+  /// The smallest the box gets, as a fraction of the page.
+  static const minSide = 0.2;
 
   @override
   Widget build(BuildContext context) {
@@ -47,29 +59,32 @@ class CropHandles extends StatelessWidget {
           Widget handle(Alignment corner) {
             final at = corner.withinRect(px);
             return Positioned(
-              left: at.dx - 16,
-              top: at.dy - 16,
-              child: GestureDetector(
-                onPanUpdate: (d) => draft.update(() {
-                  final dx = d.delta.dx / s.width;
-                  final dy = d.delta.dy / s.height;
-                  var l = r.left, t = r.top, rr = r.right, b = r.bottom;
-                  corner.x < 0 ? l += dx : rr += dx;
-                  corner.y < 0 ? t += dy : b += dy;
-                  draft.rect = Rect.fromLTRB(
-                    l.clamp(0, rr - 0.2),
-                    t.clamp(0, b - 0.2),
-                    rr.clamp(l + 0.2, 1),
-                    b.clamp(t + 0.2, 1),
-                  );
-                }),
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: EncoreColors.amber,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3),
+              left: at.dx - touch / 2,
+              top: at.dy - touch / 2,
+              width: touch,
+              height: touch,
+              child: RawGestureDetector(
+                behavior: HitTestBehavior.opaque,
+                gestures: {
+                  ImmediateMultiDragGestureRecognizer:
+                      GestureRecognizerFactoryWithHandlers<
+                        ImmediateMultiDragGestureRecognizer
+                      >(
+                        ImmediateMultiDragGestureRecognizer.new,
+                        (g) =>
+                            g.onStart = (finger) =>
+                                _CornerDrag(context, draft, corner, finger),
+                      ),
+                },
+                child: Center(
+                  child: Container(
+                    width: dot,
+                    height: dot,
+                    decoration: BoxDecoration(
+                      color: EncoreColors.amber,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                    ),
                   ),
                 ),
               ),
@@ -108,6 +123,60 @@ class CropHandles extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One finger dragging one corner of the crop box. The corner goes where
+/// the finger is (less where on the dot it was grabbed), worked out from
+/// the finger's position each time, so no movement is lost.
+class _CornerDrag implements Drag {
+  _CornerDrag(this.overlay, this.draft, this.corner, Offset finger) {
+    final at = corner.withinRect(_px(draft.rect));
+    _grab = at - _local(finger);
+  }
+
+  /// The handles' layout, whose box is the page.
+  final BuildContext overlay;
+  final CropDraft draft;
+  final Alignment corner;
+  late final Offset _grab;
+
+  RenderBox? get _box => overlay.findRenderObject() as RenderBox?;
+
+  Offset _local(Offset global) => _box?.globalToLocal(global) ?? global;
+
+  Rect _px(Rect r) {
+    final s = _box?.size ?? Size.zero;
+    return Rect.fromLTRB(
+      r.left * s.width,
+      r.top * s.height,
+      r.right * s.width,
+      r.bottom * s.height,
+    );
+  }
+
+  @override
+  void update(DragUpdateDetails d) {
+    final s = _box?.size;
+    if (s == null || s.isEmpty) return;
+    final p = _local(d.globalPosition) + _grab;
+    final x = p.dx / s.width, y = p.dy / s.height;
+    const min = CropHandles.minSide;
+    draft.update(() {
+      final r = draft.rect;
+      draft.rect = Rect.fromLTRB(
+        corner.x < 0 ? x.clamp(0, r.right - min) : r.left,
+        corner.y < 0 ? y.clamp(0, r.bottom - min) : r.top,
+        corner.x > 0 ? x.clamp(r.left + min, 1) : r.right,
+        corner.y > 0 ? y.clamp(r.top + min, 1) : r.bottom,
+      );
+    });
+  }
+
+  @override
+  void end(DragEndDetails details) {}
+
+  @override
+  void cancel() {}
 }
 
 class _Dim extends CustomPainter {
