@@ -264,15 +264,6 @@ class _InkCanvasState extends State<InkCanvas> {
     });
   }
 
-  /// The second tap of a one-finger double tap: undo what the two taps
-  /// drew, and stop annotating.
-  void _doubleTapped(PointerEvent e) {
-    final mark = _s.doubleTap.up(e);
-    if (mark == null) return;
-    if (widget.ink.checkpoint() > mark) widget.ink.revertTo(mark);
-    _s.onDoubleTap?.call();
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -283,7 +274,6 @@ class _InkCanvasState extends State<InkCanvas> {
         return Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) {
-            _s.doubleTap.down(e, widget.ink.checkpoint());
             if (selecting && _s.copiedInk != null) {
               _paste(_frac(e.localPosition, size));
               _s.update(() => _s.copiedInk = null);
@@ -291,22 +281,9 @@ class _InkCanvasState extends State<InkCanvas> {
             }
             _down(e, size);
           },
-          onPointerMove: (e) {
-            // Resizing, moving or dragging picked-up ink isn't a tap,
-            // however little it moved.
-            final handling =
-                _resize != null || _moveFrom != null || _grabbed != null;
-            _s.doubleTap.move(e, spoil: handling);
-            _move(e, size);
-          },
-          onPointerUp: (e) {
-            _up(e);
-            _doubleTapped(e);
-          },
-          onPointerCancel: (e) {
-            _up(e);
-            _doubleTapped(e);
-          },
+          onPointerMove: (e) => _move(e, size),
+          onPointerUp: _up,
+          onPointerCancel: _up,
           child: Stack(
             fit: StackFit.expand,
             children: [

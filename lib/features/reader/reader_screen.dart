@@ -206,8 +206,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     e.onLeaderMoved = _leaderMoved;
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
-      ..onStylusUp = _stylusLifted
-      ..onDoubleTap = (() => _update(() => _annotating = false));
+      ..onStylusUp = _stylusLifted;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
     Library.shared.addListener(_libraryChanged);

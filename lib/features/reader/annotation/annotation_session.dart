@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
-import 'ink/touch_double_tap.dart';
 import 'ruler/ruler_guide.dart';
 
 /// The bar's three quick colours.
@@ -93,11 +92,6 @@ class AnnotationSession extends ChangeNotifier {
   VoidCallback? onStylusDown;
   VoidCallback? onStylusUp;
 
-  /// A quick double tap with one finger on the page (the reader stops
-  /// annotating), after what the taps drew is undone; [doubleTap] spots it.
-  VoidCallback? onDoubleTap;
-  final doubleTap = TouchDoubleTap();
-
   /// The pen: a quick colour (index), or a saved pen when [preset] is set.
   int quickColor = 0;
   int? preset;
@@ -108,7 +102,6 @@ class AnnotationSession extends ChangeNotifier {
   bool ruler = false;
   final rulerGuide = RulerGuide();
   ShapeKind shape = ShapeKind.line;
-
   /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
   String stamp = 'smufl:accidentalFlat';
 
