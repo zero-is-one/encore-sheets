@@ -132,7 +132,9 @@ class ScoreView extends StatefulWidget {
   /// paged mode [onTurn] gets those turns and checks the bounds itself.
   final ValueChanged<int> onPastEnd;
   final ValueChanged<int> onPageChanged;
-  final VoidCallback onToggleControls;
+  /// Shows or hides the controls at once and returns how to undo that,
+  /// for when the tap turns out to be the first of a double tap.
+  final VoidCallback Function() onToggleControls;
   final VoidCallback onDisplayOptions;
   final VoidCallback onAnnotate;
   final bool performing;
@@ -176,7 +178,7 @@ class ScoreViewState extends State<ScoreView>
   final _ring = HoldRingController();
   final _unlock = UnlockRingController();
   final _burst = TapBurst();
-  Timer? _singleTap;
+  VoidCallback? _undoTap;
   DateTime? _lastTap;
   Offset _drag = Offset.zero;
 
@@ -348,7 +350,6 @@ class ScoreViewState extends State<ScoreView>
   @override
   void dispose() {
     PageRenders.shared.clearWindow(this);
-    _singleTap?.cancel();
     _zoom.dispose();
     _settle.dispose();
     _slide.dispose();

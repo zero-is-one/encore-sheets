@@ -20,6 +20,9 @@ class SlideInControls extends StatelessWidget {
   final double? bottom;
   final double horizontal;
 
+  /// Short, so the controls answer a tap on the page at once.
+  static const _duration = Duration(milliseconds: 150);
+
   @override
   Widget build(BuildContext context) {
     return Positioned(
@@ -31,11 +34,11 @@ class SlideInControls extends StatelessWidget {
         ignoring: !visible,
         child: AnimatedSlide(
           offset: visible ? Offset.zero : from,
-          duration: const Duration(milliseconds: 300),
+          duration: _duration,
           curve: Curves.easeOut,
           child: AnimatedOpacity(
             opacity: visible ? 1 : 0,
-            duration: const Duration(milliseconds: 300),
+            duration: _duration,
             child: child,
           ),
         ),

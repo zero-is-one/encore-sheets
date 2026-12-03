@@ -45,18 +45,18 @@ extension _Taps on ScoreViewState {
     }
     if (widget.performing) return;
     if (isDouble) {
-      _singleTap?.cancel();
+      // The first tap already showed or hid the controls: put them back.
+      _undoTap?.call();
+      _undoTap = null;
       _lastTap = null;
       // Zoomed in or out: a double tap goes back to the fit.
       if (_offBase) return _resetZoom();
       widget.onDisplayOptions();
       return;
     }
+    // Toggle at once rather than wait out the double-tap window.
     _lastTap = now;
-    _singleTap = Timer(
-      const Duration(milliseconds: 300),
-      widget.onToggleControls,
-    );
+    _undoTap = widget.onToggleControls();
   }
 
   Widget _gestures() {

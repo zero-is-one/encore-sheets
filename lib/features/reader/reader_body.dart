@@ -127,15 +127,23 @@ extension _Body on _ReaderScreenState {
               _page = p;
               _showTurn(full);
             },
-            onToggleControls: () => _update(() {
-              if (_pop != null) {
-                _pop = null;
-              } else if (_transport) {
-                _transport = false;
-              } else {
-                _controls = !_controls;
-              }
-            }),
+            onToggleControls: () {
+              final (pop, transport, controls) = (_pop, _transport, _controls);
+              _update(() {
+                if (_pop != null) {
+                  _pop = null;
+                } else if (_transport) {
+                  _transport = false;
+                } else {
+                  _controls = !_controls;
+                }
+              });
+              return () => _update(() {
+                _pop = pop;
+                _transport = transport;
+                _controls = controls;
+              });
+            },
             onDisplayOptions: () => _update(() => _display = true),
             onAnnotate: _startAnnotating,
             onStylusMarkup: () => _byStylus = true,
