@@ -202,7 +202,7 @@ class ScoreViewState extends State<ScoreView>
   set _swipeDx(double dx) => _slide.value = dx / _swipeSpan;
   late final AnimationController _settle = AnimationController.unbounded(
     vsync: this,
-  )..addListener(() => _swipeDx = _settle.value);
+  )..addListener(() => _slide.value = _settle.value);
   int _swipeAxis = 0;
 
   /// The finger (or mouse button) a paged swipe follows ([_Drag]): where
