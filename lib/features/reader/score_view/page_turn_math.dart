@@ -140,3 +140,24 @@ int zoomedFlingTurn(double moved, double velocity) {
   }
   return moved < 0 ? 1 : -1;
 }
+
+/// While annotating, or scrolling pages, a sideways swipe turns only when
+/// this fast (logical px/s), so drawing and scrolling don't turn pages by
+/// accident.
+const fastSwipeSpeed = 5000.0;
+
+/// The turn a swipe that [moved] this far and was let go at [velocity]
+/// (px/s across) makes while annotating or scrolling: 1 next (finger went
+/// left), -1 previous, 0 none. It must be at least [fastSwipeSpeed] that
+/// way, [zoomedFlingDistance] across, and [zoomedSwipeRatio] times as far
+/// across as up or down.
+int fastSwipeTurn(Offset moved, double velocity) {
+  if (moved.dx.abs() < zoomedFlingDistance ||
+      moved.dx.abs() <= moved.dy.abs() * zoomedSwipeRatio) {
+    return 0;
+  }
+  if (velocity.abs() < fastSwipeSpeed || (velocity < 0) != (moved.dx < 0)) {
+    return 0;
+  }
+  return moved.dx < 0 ? 1 : -1;
+}

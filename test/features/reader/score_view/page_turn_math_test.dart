@@ -127,4 +127,19 @@ void zoomedDragTests() {
       DragAxis.sideways,
     );
   });
+
+  group('fastSwipeTurn', () {
+    test('only a very fast, clearly sideways swipe turns', () {
+      expect(fastSwipeTurn(const Offset(-200, 10), -6000), 1);
+      expect(fastSwipeTurn(const Offset(200, -10), 6000), -1);
+    });
+
+    test('an ordinary swipe or stroke does not', () {
+      expect(fastSwipeTurn(const Offset(-200, 10), -3000), 0);
+      // Too short, too diagonal, or let go moving back.
+      expect(fastSwipeTurn(const Offset(-80, 0), -8000), 0);
+      expect(fastSwipeTurn(const Offset(-200, 150), -8000), 0);
+      expect(fastSwipeTurn(const Offset(-200, 0), 8000), 0);
+    });
+  });
 }

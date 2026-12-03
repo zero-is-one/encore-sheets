@@ -80,6 +80,7 @@ class ScoreView extends StatefulWidget {
     this.nextPiece,
     this.onSwipedPast,
     this.still = false,
+    this.annotating = false,
     this.layout = const ScoreLayout(),
     this.pageZoom,
     this.onZoomed,
@@ -97,6 +98,10 @@ class ScoreView extends StatefulWidget {
   /// Arrived by a swipe from the neighbouring piece: the page is already in
   /// place, so it shows without a turn animation.
   final bool still;
+
+  /// Annotating on the page (with nothing open over it): only a very fast
+  /// sideways swipe turns ([fastSwipeTurn]), as in scroll mode.
+  final bool annotating;
 
   /// Fit, half-page and alternate turns.
   final ScoreLayout layout;
@@ -221,6 +226,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   Offset _dragFromLocal = Offset.zero;
   Offset _dragLast = Offset.zero;
   VelocityTracker? _dragVelocity;
+
+  /// A finger watched for a very fast swipe while annotating or scrolling
+  /// ([_FastSwipe]): where it went down and how fast it's going.
+  ({int pointer, Offset from, VelocityTracker speed})? _fast;
   bool _swipeEngaged = false;
   bool _pointerGesture = false;
 
