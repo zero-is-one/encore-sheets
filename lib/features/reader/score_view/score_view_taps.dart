@@ -49,8 +49,7 @@ extension _Taps on ScoreViewState {
       _undoTap?.call();
       _undoTap = null;
       _lastTap = null;
-      // Zoomed in or out: a double tap goes back to the fit.
-      if (_offBase) return _resetZoom();
+      // Zoomed or not, a double tap opens the display options.
       widget.onDisplayOptions();
       return;
     }

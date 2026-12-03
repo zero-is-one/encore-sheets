@@ -102,13 +102,6 @@ extension _Zoom on ScoreViewState {
     save(widget.page, _offBase ? PageZoom.of(_zoom.value, size) : null);
   }
 
-  /// Double-tap while zoomed: back to the fit, and forget the page's zoom.
-  void _resetZoom() {
-    _zoom.value = _baseZoom();
-    _saveZoom();
-    _refresh();
-  }
-
   /// The paged view was laid out at [size]: on the first layout and after
   /// a resize or rotation, show the page at its zoom for the new size.
   void _laidOut(Size size) {

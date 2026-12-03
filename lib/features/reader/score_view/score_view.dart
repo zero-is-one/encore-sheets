@@ -37,7 +37,7 @@ part 'score_view_zoom.dart';
 ///   controls / next; with corner shortcuts on and the controls hidden,
 ///   the top corners run their shortcut ([onCorner])
 /// - swipe to turn the page; double-tap the centre for display options
-/// - pinch to zoom; double-tap while zoomed to reset
+/// - pinch to zoom
 /// - tap and hold anywhere to annotate
 /// In [performing] mode only edge taps, swipes and keys turn pages: no
 /// zoom, no controls, no annotating. Holding two fingers still fills a
