@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/import/cloud/picker_services.dart';
 import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,7 @@ Future<void> _pump(
   ValueChanged<CloudAccount>? onAccount,
   ValueChanged<CloudService>? onConnect,
   ValueChanged<CloudAccount>? onDisconnect,
+  PickerServices picker = PickerServices.none,
 }) => tester.pumpWidget(
   LocalizedApp(
     home: Scaffold(
@@ -26,6 +28,7 @@ Future<void> _pump(
           onAccount: onAccount,
           onConnect: onConnect,
           onDisconnect: onDisconnect,
+          picker: picker,
         ),
       ),
     ),
@@ -99,6 +102,42 @@ void main() {
     expect(find.text('CONNECTED'), findsOneWidget);
     await tester.tap(find.text('Disconnect'));
     expect(dropped, [account]);
+  });
+
+  testWidgets('names what the file picker opens, and offers it', (
+    tester,
+  ) async {
+    final picked = <ImportSource>[];
+    await _pump(
+      tester,
+      onSource: picked.add,
+      picker: const PickerServices({
+        CloudService.googleDrive,
+        CloudService.dropbox,
+      }),
+    );
+    expect(
+      find.text('PDF or images, also from Google Drive, Dropbox'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Connect a cloud service'));
+    await tester.pump();
+    expect(find.text('Use From Files'), findsNWidgets(2));
+    expect(find.text('Coming soon'), findsNWidgets(2));
+    await tester.tap(find.text('Google Drive'));
+    expect(picked, [ImportSource.files]);
+  });
+
+  testWidgets('says other apps where the picker hides them', (tester) async {
+    await _pump(
+      tester,
+      picker: const PickerServices({CloudService.iCloudDrive}, others: true),
+    );
+    expect(
+      find.text('PDF or images, also from iCloud Drive and other apps'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('opens the blank templates in place', (tester) async {

@@ -5,6 +5,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_service.dart';
+import '../../import/cloud/picker_services.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/cloud/widgets/webdav_connect_dialog.dart';
 import '../../import/import_actions.dart';
@@ -23,17 +24,23 @@ class ImportPopover extends StatelessWidget {
   final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: CloudAccounts.shared,
-    builder: (context, _) => ImportMenu(
-      onSource: (s) => _import(context, s),
-      onTemplate: (t) =>
-          _imported(context, createFromTemplate(t).then((s) => [s])),
-      accounts: CloudAccounts.shared.all,
-      onAccount: (a) => _browse(context, a),
-      onConnect: (s) => _connect(context, s),
-      onDisconnect: (a) => _disconnect(context, a),
+  Widget build(BuildContext context) => FutureBuilder<PickerServices>(
+    future: PickerServices.shared,
+    builder: (context, picker) => ListenableBuilder(
+      listenable: CloudAccounts.shared,
+      builder: (context, _) => _menu(context, picker.data),
     ),
+  );
+
+  Widget _menu(BuildContext context, PickerServices? picker) => ImportMenu(
+    picker: picker ?? PickerServices.none,
+    onSource: (s) => _import(context, s),
+    onTemplate: (t) =>
+        _imported(context, createFromTemplate(t).then((s) => [s])),
+    accounts: CloudAccounts.shared.all,
+    onAccount: (a) => _browse(context, a),
+    onConnect: (s) => _connect(context, s),
+    onDisconnect: (a) => _disconnect(context, a),
   );
 
   /// True (after a toast and closing) when imports are locked.

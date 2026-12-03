@@ -6,6 +6,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/cloud_service.dart';
+import '../cloud/picker_services.dart';
 import '../templates.dart';
 import 'import_menu_row.dart';
 
@@ -28,6 +29,7 @@ class ImportMenu extends StatefulWidget {
     this.onAccount,
     this.onConnect,
     this.onDisconnect,
+    this.picker = PickerServices.none,
     super.key,
   });
 
@@ -43,6 +45,10 @@ class ImportMenu extends StatefulWidget {
 
   /// Forget a connected account (from the cloud list).
   final ValueChanged<CloudAccount>? onDisconnect;
+
+  /// Cloud services the system file picker already opens: named under
+  /// "From Files", and offered through it in the cloud list.
+  final PickerServices picker;
 
   @override
   State<ImportMenu> createState() => _ImportMenuState();
@@ -75,7 +81,7 @@ class _ImportMenuState extends State<ImportMenu> {
       ImportMenuRow(
         icon: TablerIcons.file_type_pdf,
         title: l10n.importFromFilesTitle,
-        detail: l10n.importFromFilesDetail,
+        detail: _filesDetail(l10n),
         onTap: () => widget.onSource(ImportSource.files),
       ),
       ImportMenuRow(
@@ -143,25 +149,55 @@ class _ImportMenuState extends State<ImportMenu> {
           ),
         const ImportMenuDivider(),
       ],
-      // Services that can be connected first, then the rest.
+      // Services that can be connected first, then those the file picker
+      // already opens, then the rest.
       for (final s in [
         ...CloudService.values.where((s) => s.available),
-        ...CloudService.values.where((s) => !s.available),
+        ...CloudService.values.where((s) => !s.available && _inPicker(s)),
+        ...CloudService.values.where((s) => !s.available && !_inPicker(s)),
       ])
-        ImportMenuRow(
-          icon: s.icon,
-          title: s.label(l10n),
-          onTap: s.available && connect != null ? () => connect(s) : null,
-          trailing: s.available
-              ? AppIcon(
-                  TablerIcons.chevron_right,
-                  size: 14,
-                  color: EncoreColors.white(0.55),
-                  directional: true,
-                )
-              : _Badge(l10n.importCloudComingSoon),
-        ),
+        if (s.available)
+          ImportMenuRow(
+            icon: s.icon,
+            title: s.label(l10n),
+            onTap: connect == null ? null : () => connect(s),
+            trailing: AppIcon(
+              TablerIcons.chevron_right,
+              size: 14,
+              color: EncoreColors.white(0.55),
+              directional: true,
+            ),
+          )
+        else if (_inPicker(s))
+          ImportMenuRow(
+            icon: s.icon,
+            title: s.label(l10n),
+            onTap: () => widget.onSource(ImportSource.files),
+            trailing: _Badge(l10n.importCloudInFiles),
+          )
+        else
+          ImportMenuRow(
+            icon: s.icon,
+            title: s.label(l10n),
+            trailing: _Badge(l10n.importCloudComingSoon),
+          ),
     ];
+  }
+
+  bool _inPicker(CloudService s) => widget.picker.services.contains(s);
+
+  /// The line under "From Files": what the picker opens.
+  String _filesDetail(AppLocalizations l10n) {
+    final p = widget.picker;
+    if (p.isEmpty) return l10n.importFromFilesDetail;
+    final names = [
+      for (final s in CloudService.values)
+        if (p.services.contains(s)) s.label(l10n),
+    ].join(l10n.importFromFilesSeparator);
+    if (!p.others) return l10n.importFromFilesAlso(names);
+    return names.isEmpty
+        ? l10n.importFromFilesDetail
+        : l10n.importFromFilesAlsoOthers(names);
   }
 
   List<Widget> _templates(BuildContext context) {

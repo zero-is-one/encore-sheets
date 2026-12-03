@@ -105,5 +105,9 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- Apps offering files to the picker, named under "From Files". -->
+        <intent>
+            <action android:name="android.content.action.DOCUMENTS_PROVIDER"/>
+        </intent>
     </queries>
 </manifest>

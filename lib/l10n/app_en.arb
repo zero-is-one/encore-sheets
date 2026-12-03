@@ -5957,6 +5957,30 @@
   "@importFromFilesDetail": {
     "description": "Import menu: small text under 'From Files'."
   },
+  "importFromFilesAlso": "PDF or images, also from {services}",
+  "@importFromFilesAlso": {
+    "description": "Import menu: small text under 'From Files' when the device's file picker can also open cloud services. {services} lists their names (e.g. 'Google Drive, Dropbox'), joined with importFromFilesSeparator. One line; it is cut off if long.",
+    "placeholders": {
+      "services": {
+        "type": "String",
+        "example": "Google Drive, Dropbox"
+      }
+    }
+  },
+  "importFromFilesAlsoOthers": "PDF or images, also from {services} and other apps",
+  "@importFromFilesAlsoOthers": {
+    "description": "Import menu: small text under 'From Files' on iPad and Mac, where the file picker shows iCloud Drive and any storage apps installed (which the app can't see). {services} lists names (e.g. 'iCloud Drive').",
+    "placeholders": {
+      "services": {
+        "type": "String",
+        "example": "iCloud Drive"
+      }
+    }
+  },
+  "importFromFilesSeparator": ", ",
+  "@importFromFilesSeparator": {
+    "description": "Import menu: what goes between two cloud service names in importFromFilesAlso (a comma and a space in English). Keep any trailing space."
+  },
   "importScanTitle": "Scan with camera",
   "@importScanTitle": {
     "description": "Import menu item: photograph paper sheet music with the camera."
@@ -5996,6 +6020,10 @@
   "importCloudComingSoon": "Coming soon",
   "@importCloudComingSoon": {
     "description": "Import menu, cloud services list: small label beside a service that can't be connected yet."
+  },
+  "importCloudInFiles": "Use From Files",
+  "@importCloudInFiles": {
+    "description": "Import menu, cloud services list: small label beside a service that can't be connected yet but already shows in the device's file picker; tapping the row opens that picker. 'From Files' is the menu item's name (importFromFilesTitle)."
   },
   "importCloudConnected": "Connected",
   "@importCloudConnected": {
