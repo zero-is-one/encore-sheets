@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{נוספה יצירה אחת} two{נוספו שתי יצירות} other{נוספו {count} יצירות}}",
   "browseAddToFavorites": "הוספה למועדפים",
   "browseRemoveFromFavorites": "הסרה מהמועדפים",
+  "browseEditMetadata": "עריכת מטא־נתונים",
   "browseEditDetails": "עריכת פרטים",
   "browseSharingUnavailable": "שיתוף לא זמין כאן",
   "browseMoveToTrashQuestion": "{count, plural, =1{להעביר יצירה אחת לאשפה?} two{להעביר שתי יצירות לאשפה?} other{להעביר {count} יצירות לאשפה?}}",

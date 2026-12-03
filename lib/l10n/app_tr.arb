@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 nota eklendi} other{{count} nota eklendi}}",
   "browseAddToFavorites": "Favorilere ekle",
   "browseRemoveFromFavorites": "Favorilerden kaldır",
+  "browseEditMetadata": "Üst verileri düzenle",
   "browseEditDetails": "Ayrıntıları düzenle",
   "browseSharingUnavailable": "Paylaşım burada kullanılamıyor",
   "browseMoveToTrashQuestion": "{count, plural, =1{1 nota Çöp kutusuna taşınsın mı?} other{{count} nota Çöp kutusuna taşınsın mı?}}",

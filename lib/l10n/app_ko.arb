@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{악보 1개를 추가했어요} other{악보 {count}개를 추가했어요}}",
   "browseAddToFavorites": "즐겨찾기에 추가",
   "browseRemoveFromFavorites": "즐겨찾기에서 제거",
+  "browseEditMetadata": "메타데이터 편집",
   "browseEditDetails": "세부 정보 편집",
   "browseSharingUnavailable": "여기서는 공유할 수 없어요",
   "browseMoveToTrashQuestion": "{count, plural, =1{악보 1개를 휴지통으로 옮길까요?} other{악보 {count}개를 휴지통으로 옮길까요?}}",

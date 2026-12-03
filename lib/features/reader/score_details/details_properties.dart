@@ -17,14 +17,16 @@ import 'saved_field.dart';
 class DetailsProperties extends StatefulWidget {
   const DetailsProperties({
     required this.score,
-    required this.page,
-    required this.pageCount,
+    this.page,
+    this.pageCount,
     super.key,
   });
 
   final Score score;
-  final int page;
-  final int pageCount;
+
+  /// The reader's 0-based page and page count, when [score] is open.
+  final int? page;
+  final int? pageCount;
 
   @override
   State<DetailsProperties> createState() => _DetailsPropertiesState();
@@ -87,10 +89,11 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
                     l10n.detailsOpened(s.lastOpened(l10n).toLowerCase()),
                     style: muted,
                   ),
-                  Text(
-                    l10n.detailsPageOf(widget.page + 1, widget.pageCount),
-                    style: muted,
-                  ),
+                  if ((widget.page, widget.pageCount) case (
+                    final page?,
+                    final count?,
+                  ))
+                    Text(l10n.detailsPageOf(page + 1, count), style: muted),
                 ],
               ),
             ),

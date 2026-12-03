@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{楽譜を 1 件追加しました} other{楽譜を {count} 件追加しました}}",
   "browseAddToFavorites": "お気に入りに追加",
   "browseRemoveFromFavorites": "お気に入りから削除",
+  "browseEditMetadata": "メタデータを編集",
   "browseEditDetails": "詳細を編集",
   "browseSharingUnavailable": "ここでは共有を利用できません",
   "browseMoveToTrashQuestion": "{count, plural, =1{楽譜 1 件をゴミ箱に移動しますか？} other{楽譜 {count} 件をゴミ箱に移動しますか？}}",

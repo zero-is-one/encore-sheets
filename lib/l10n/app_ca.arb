@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{S’ha afegit 1 partitura} other{S’han afegit {count} partitures}}",
   "browseAddToFavorites": "Afegeix als preferits",
   "browseRemoveFromFavorites": "Treu dels preferits",
+  "browseEditMetadata": "Edita les metadades",
   "browseEditDetails": "Edita detalls",
   "browseSharingUnavailable": "Aquí no es pot compartir",
   "browseMoveToTrashQuestion": "{count, plural, =1{Vols moure 1 partitura a la Paperera?} other{Vols moure {count} partitures a la Paperera?}}",

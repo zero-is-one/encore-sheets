@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 spartito aggiunto} other{{count} spartiti aggiunti}}",
   "browseAddToFavorites": "Aggiungi ai preferiti",
   "browseRemoveFromFavorites": "Rimuovi dai preferiti",
+  "browseEditMetadata": "Modifica metadati",
   "browseEditDetails": "Modifica dettagli",
   "browseSharingUnavailable": "La condivisione non è disponibile qui",
   "browseMoveToTrashQuestion": "{count, plural, =1{Spostare 1 spartito nel Cestino?} other{Spostare {count} spartiti nel Cestino?}}",

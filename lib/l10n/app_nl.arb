@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 partituur toegevoegd} other{{count} partituren toegevoegd}}",
   "browseAddToFavorites": "Voeg toe aan favorieten",
   "browseRemoveFromFavorites": "Verwijder uit favorieten",
+  "browseEditMetadata": "Metadata bewerken",
   "browseEditDetails": "Bewerk gegevens",
   "browseSharingUnavailable": "Delen is hier niet beschikbaar",
   "browseMoveToTrashQuestion": "{count, plural, =1{1 partituur naar de Prullenmand verplaatsen?} other{{count} partituren naar de Prullenmand verplaatsen?}}",

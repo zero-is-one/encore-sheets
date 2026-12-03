@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{1 partition ajoutée} other{{count} partitions ajoutées}}",
   "browseAddToFavorites": "Ajouter aux favoris",
   "browseRemoveFromFavorites": "Retirer des favoris",
+  "browseEditMetadata": "Modifier les métadonnées",
   "browseEditDetails": "Détails",
   "browseSharingUnavailable": "Le partage n’est pas disponible ici",
   "browseMoveToTrashQuestion": "{count, plural, =1{Mettre 1 partition à la Corbeille ?} other{Mettre {count} partitions à la Corbeille ?}}",

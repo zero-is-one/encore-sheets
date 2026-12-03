@@ -5374,6 +5374,10 @@
   "@browseRemoveFromFavorites": {
     "description": "Item of a score row's ⋯ menu in the Scores popover: unmarks the favorite score."
   },
+  "browseEditMetadata": "Edit metadata",
+  "@browseEditMetadata": {
+    "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
+  },
   "browseEditDetails": "Edit details",
   "@browseEditDetails": {
     "description": "Action in the bar at the bottom of the Scores popover while scores are selected: edits composer, era, tags etc. of all of them. Keep short: one of four buttons in a row."

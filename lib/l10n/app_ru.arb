@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, one{Добавлена {count} партитура} few{Добавлено {count} партитуры} many{Добавлено {count} партитур} other{Добавлено {count} партитуры}}",
   "browseAddToFavorites": "В избранное",
   "browseRemoveFromFavorites": "Убрать из избранного",
+  "browseEditMetadata": "Изменить сведения",
   "browseEditDetails": "Сведения",
   "browseSharingUnavailable": "Здесь отправка недоступна",
   "browseMoveToTrashQuestion": "{count, plural, one{Переместить {count} партитуру в корзину?} few{Переместить {count} партитуры в корзину?} many{Переместить {count} партитур в корзину?} other{Переместить {count} партитуры в корзину?}}",

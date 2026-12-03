@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{Προστέθηκε 1 παρτιτούρα} other{Προστέθηκαν {count} παρτιτούρες}}",
   "browseAddToFavorites": "Προσθήκη στα αγαπημένα",
   "browseRemoveFromFavorites": "Αφαίρεση από τα αγαπημένα",
+  "browseEditMetadata": "Επεξεργασία μεταδεδομένων",
   "browseEditDetails": "Στοιχεία",
   "browseSharingUnavailable": "Η κοινοποίηση δεν είναι διαθέσιμη εδώ",
   "browseMoveToTrashQuestion": "{count, plural, =1{Μεταφορά 1 παρτιτούρας στον Κάδο;} other{Μεταφορά {count} παρτιτουρών στον Κάδο;}}",

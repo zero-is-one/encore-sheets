@@ -977,6 +977,7 @@
   "browseScoresAdded": "{count, plural, =1{Tilføjede 1 partitur} other{Tilføjede {count} partiturer}}",
   "browseAddToFavorites": "Føj til favoritter",
   "browseRemoveFromFavorites": "Fjern fra favoritter",
+  "browseEditMetadata": "Rediger metadata",
   "browseEditDetails": "Rediger detaljer",
   "browseSharingUnavailable": "Deling er ikke tilgængelig her",
   "browseMoveToTrashQuestion": "{count, plural, =1{Flyt 1 partitur til Papirkurv?} other{Flyt {count} partiturer til Papirkurv?}}",
