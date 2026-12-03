@@ -50,6 +50,7 @@ extension _Drag on ScoreViewState {
     _panning = false;
     _dragPointer = e.pointer;
     _dragFrom = e.position;
+    _dragFromLocal = e.localPosition;
     _dragLast = e.position;
     _dragVelocity = VelocityTracker.withKind(e.kind)
       ..addPosition(e.timeStamp, e.position);
@@ -65,7 +66,12 @@ extension _Drag on ScoreViewState {
     }
     if (!_swipeEngaged) {
       final moved = e.position - _dragFrom;
-      final axis = dragAxis(moved, slop: _dragSlop);
+      // Zoomed, only a clearly sideways drag swipes; the rest pans.
+      final axis = dragAxis(
+        moved,
+        slop: _dragSlop,
+        ratio: _zoomed ? zoomedSwipeRatio : 1,
+      );
       if (axis == DragAxis.undecided) return;
       // A mouse pans a zoomed page through the zoom, any way.
       final mouse = e.kind == PointerDeviceKind.mouse;

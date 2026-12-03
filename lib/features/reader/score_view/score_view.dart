@@ -216,6 +216,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// gesture callbacks leave the swipe alone.
   int? _dragPointer;
   Offset _dragFrom = Offset.zero;
+
+  /// Where the drag went down on the page itself, for its tap zone.
+  Offset _dragFromLocal = Offset.zero;
   Offset _dragLast = Offset.zero;
   VelocityTracker? _dragVelocity;
   bool _swipeEngaged = false;

@@ -118,8 +118,14 @@ extension _Swipe on ScoreViewState {
     // off-centre, and one flick is one page on from that page.
     final moved = dx - _swipeFrom * _swipeSpan;
     final flungDir = velocity.abs() > 300 ? (velocity < 0 ? 1 : -1) : 0;
+    // Zoomed in, a quick swipe a little way across is enough.
+    final zoomedDir = _zoomed ? zoomedFlingTurn(moved, velocity) : 0;
     final int dir;
-    if (flungDir != 0 && moved.abs() > 20 && (moved < 0) == (flungDir > 0)) {
+    if (zoomedDir != 0) {
+      dir = zoomedDir;
+    } else if (flungDir != 0 &&
+        moved.abs() > 20 &&
+        (moved < 0) == (flungDir > 0)) {
       dir = flungDir;
     } else if (moved.abs() >= _swipeWidth * 0.25) {
       dir = moved < 0 ? 1 : -1;

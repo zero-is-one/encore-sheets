@@ -100,4 +100,31 @@ void zoomedDragTests() {
       expect(clampPanY(-30, viewport: 1000, scale: 1), 0);
     });
   });
+
+  group('zoomedFlingTurn', () {
+    test('a quick swipe far enough across turns', () {
+      expect(zoomedFlingTurn(-140, -200), 1);
+      expect(zoomedFlingTurn(140, 200), -1);
+    });
+
+    test('too short or too slow falls back to the usual rules', () {
+      expect(zoomedFlingTurn(-100, -2000), 0);
+      expect(zoomedFlingTurn(-200, -100), 0);
+    });
+
+    test('let go moving back the other way: no turn', () {
+      expect(zoomedFlingTurn(-200, 300), 0);
+    });
+  });
+
+  test('zoomed in, a drag must be twice as far across to swipe', () {
+    expect(
+      dragAxis(const Offset(15, 10), ratio: zoomedSwipeRatio),
+      DragAxis.vertical,
+    );
+    expect(
+      dragAxis(const Offset(25, 10), ratio: zoomedSwipeRatio),
+      DragAxis.sideways,
+    );
+  });
 }

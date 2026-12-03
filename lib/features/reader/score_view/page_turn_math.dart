@@ -117,3 +117,26 @@ DragAxis dragAxis(Offset moved, {double slop = 8, double ratio = 1}) {
 /// its bottom no higher than the screen's bottom.
 double clampPanY(double y, {required double viewport, required double scale}) =>
     y.clamp(math.min(0, viewport * (1 - scale)), 0).toDouble();
+
+/// Zoomed in, a one-finger drag swipes only when this many times as far
+/// across as up or down ([dragAxis]); anything else pans.
+const zoomedSwipeRatio = 2.0;
+
+/// Zoomed in, a swipe let go after going at least this far across
+/// (logical px, so it scales with the screen), at [zoomedFlingSpeed] or
+/// faster, turns the page.
+const zoomedFlingDistance = 130.0;
+
+/// See [zoomedFlingDistance] (logical px/s).
+const zoomedFlingSpeed = 125.0;
+
+/// The turn a swipe on a zoomed page makes when let go having [moved]
+/// this far across at [velocity] (px/s): 1 next (finger went left), -1
+/// previous, 0 none (it falls back to the usual swipe rules).
+int zoomedFlingTurn(double moved, double velocity) {
+  if (moved.abs() < zoomedFlingDistance) return 0;
+  if (velocity.abs() < zoomedFlingSpeed || (velocity < 0) != (moved < 0)) {
+    return 0;
+  }
+  return moved < 0 ? 1 : -1;
+}
