@@ -39,15 +39,39 @@ extension _VerticalPan on ScoreViewState {
     if (size == null) return false;
     final m = _zoom.value;
     final t = m.getTranslation();
+    final paper = _paperVerticalBounds(size);
     final held = clampPanY(
       y,
       viewport: size.height,
       scale: m.getMaxScaleOnAxis(),
+      paperTop: paper.top,
+      paperHeight: paper.height,
+      currentY: t.y,
     );
     if ((held - t.y).abs() > 0.01) {
       _zoom.value = m.clone()..setTranslationRaw(t.x, held, t.z);
     }
     return (held - y).abs() < 0.5;
+  }
+
+  ({double top, double height}) _paperVerticalBounds(Size size) {
+    if (!widget.twoUp &&
+        !(widget.layout.halfView && widget.layout.half) &&
+        widget.layout.fit == FitMode.stretch) {
+      return (top: 0, height: size.height);
+    }
+    final padding = widget.twoUp ? _spreadPadding : 0.0;
+    final height = _pageBox(
+      size,
+      continuous: false,
+      twoUp: widget.twoUp,
+      singleInSpread: widget.page + 1 >= _pageCount,
+      fit: FitMode.page,
+    ).height;
+    final alignment = GeneralSettings.shared.pageAlign.alignment.y;
+    final top =
+        padding + (size.height - 2 * padding - height) * (alignment + 1) / 2;
+    return (top: top, height: height);
   }
 
   /// Let go at [speed] (px/s down): coast on and slow to a stop, or stop
@@ -57,11 +81,19 @@ extension _VerticalPan on ScoreViewState {
       return _saveZoom();
     }
     final start = _zoom.value.getTranslation().y;
+    final page = widget.page;
+    final document = widget.document;
+    final piece = widget.pieceRevision;
     _coast.value = start;
     _coast
         .animateWith(ClampingScrollSimulation(position: start, velocity: speed))
         .whenCompleteOrCancel(() {
-          if (mounted) _saveZoom();
+          if (mounted &&
+              widget.page == page &&
+              identical(widget.document, document) &&
+              widget.pieceRevision == piece) {
+            _saveZoom();
+          }
         });
   }
 

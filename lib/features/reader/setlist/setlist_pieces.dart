@@ -24,11 +24,14 @@ class SetlistPieces extends ChangeNotifier {
       // rest behind the visible page, for seek previews and the previous
       // piece's last page.
       unawaited(
-        open.load().then(
-          (_) => Pdfrx.runAsBackgroundWork(
+        open.load().then((_) async {
+          if (_disposed) return;
+          final before = open.document?.pages.length;
+          await Pdfrx.runAsBackgroundWork(
             () async => open.document?.loadPagesProgressively<void>(),
-          ),
-        ),
+          );
+          if (!_disposed && open.document?.pages.length != before) _loaded();
+        }),
       );
     }
   }
@@ -39,9 +42,12 @@ class SetlistPieces extends ChangeNotifier {
   late final scores = [for (final entry in entries) entry.score];
   final _docs = <PdfDocumentListenable>[];
   bool _disposed = false;
+  List<int>? _pageStarts;
 
   void _loaded() {
-    if (!_disposed) notifyListeners();
+    if (_disposed) return;
+    _pageStarts = null;
+    notifyListeners();
   }
 
   /// Position of [score] in the running order (-1 if it isn't there).
@@ -57,28 +63,36 @@ class SetlistPieces extends ChangeNotifier {
   /// Pages in piece [i] (0 until it's open).
   int pagesIn(int i) => documentAt(i)?.pages.length ?? 0;
 
-  /// The setlist-wide index of piece [piece]'s first page.
-  int startOf(int piece) {
-    var start = 0;
-    for (var i = 0; i < piece && i < scores.length; i++) {
-      start += pagesIn(i);
-    }
-    return start;
+  List<int> get _starts => _pageStarts ??= _buildPageStarts();
+
+  List<int> _buildPageStarts() {
+    var total = 0;
+    return [0, for (var i = 0; i < scores.length; i++) total += pagesIn(i)];
   }
 
+  /// The setlist-wide index of piece [piece]'s first page.
+  int startOf(int piece) => _starts[piece.clamp(0, scores.length)];
+
   /// Pages in the whole setlist.
-  int get pageCount => startOf(scores.length);
+  int get pageCount => _starts.last;
 
   /// The piece, and the page in it, of setlist-wide page [page].
   ({int piece, int page}) locate(int page) {
-    var rest = page;
-    for (var i = 0; i < scores.length; i++) {
-      final n = pagesIn(i);
-      if (rest < n) return (piece: i, page: rest);
-      rest -= n;
+    final starts = _starts;
+    var low = 0;
+    var high = scores.length - 1;
+    if (page >= starts.last) {
+      return (piece: high, page: (pagesIn(high) - 1).clamp(0, 1 << 30));
     }
-    final last = scores.length - 1;
-    return (piece: last, page: (pagesIn(last) - 1).clamp(0, 1 << 30));
+    while (low < high) {
+      final mid = (low + high) ~/ 2;
+      if (page < starts[mid + 1]) {
+        high = mid;
+      } else {
+        low = mid + 1;
+      }
+    }
+    return (piece: low, page: page - starts[low]);
   }
 
   @override

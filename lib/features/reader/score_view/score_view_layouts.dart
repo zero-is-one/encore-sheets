@@ -7,17 +7,10 @@ const _spreadPadding = 24.0;
 const _spreadGap = 20.0;
 
 extension _Layouts on ScoreViewState {
-  void _onSwipe(Offset delta) {
+  void _onDesktopScrollSwipe(DragEndDetails details) {
     if (!widget.enabled || !widget.prefs.swipe) return;
-    if (delta.dx.abs() > 50 && delta.dx.abs() > delta.dy.abs()) {
-      final dir = delta.dx < 0 ? 1 : -1;
-      if (widget.scrollMode) {
-        final target = (_scrollPage + dir).clamp(0, _pageCount - 1);
-        widget.onPageChanged(target);
-      } else {
-        widget.onTurn(dir);
-      }
-    }
+    final speed = details.primaryVelocity ?? 0;
+    if (speed.abs() > 500) _step(speed < 0 ? 1 : -1);
   }
 
   Widget _scrollView() {
@@ -50,9 +43,12 @@ extension _Layouts on ScoreViewState {
         return false;
       },
       child: GestureDetector(
-        // Fling velocity (px/s) scaled into the same threshold as drag distance.
-        onHorizontalDragEnd: (d) =>
-            _onSwipe(Offset((d.primaryVelocity ?? 0) / 10, 0)),
+        // Touch flings are owned by the score's pointer listener.
+        supportedDevices: const {
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+        },
+        onHorizontalDragEnd: _onDesktopScrollSwipe,
         child: ColoredBox(
           color: EncoreColors.stage,
           child: ListView.separated(

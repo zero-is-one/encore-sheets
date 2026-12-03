@@ -14,7 +14,6 @@ class CachedPageView extends StatefulWidget {
     required this.pageNumber,
     required this.blank,
     this.tone,
-
     super.key,
   });
 
@@ -38,6 +37,7 @@ class _CachedPageViewState extends State<CachedPageView> {
   PageRenderKey? _key;
   ui.Image? _image;
   VoidCallback? _unwatch;
+  ValueChanged<PageRenderDemand>? _prioritize;
 
   PageRenders get _renders => PageRenders.shared;
 
@@ -48,21 +48,29 @@ class _CachedPageViewState extends State<CachedPageView> {
     super.dispose();
   }
 
-  void _watch(PageRenderKey key) {
+  void _watch(PageRenderKey key, PageRenderDemand demand) {
     _unwatch?.call();
+    _unwatch = null;
+    _prioritize = null;
     final oldKey = _key;
     _key = key;
+    final samePage =
+        oldKey?.document == key.document && oldKey?.page == key.page;
+    final currentWidth = samePage ? (_image?.width ?? 0) : 0;
+    if (currentWidth >= key.width) return;
+
     final cached = _renders.take(key);
-    if (cached != null ||
-        oldKey?.document != key.document ||
-        oldKey?.page != key.page) {
+    if (!samePage || (cached?.image.width ?? 0) > currentWidth) {
       _replaceImage(cached?.image);
+    } else {
+      cached?.image.dispose();
     }
-    _unwatch = cached?.exact == true
-        ? null
-        : _renders.watch(key, (image) {
-            setState(() => _replaceImage(image));
-          });
+    if (cached?.sufficient == true) return;
+    final watch = _renders.watch(key, demand, (image) {
+      setState(() => _replaceImage(image));
+    });
+    _unwatch = watch.release;
+    _prioritize = watch.prioritize;
   }
 
   void _replaceImage(ui.Image? image) {
@@ -84,6 +92,7 @@ class _CachedPageViewState extends State<CachedPageView> {
     // Zoomed in, drawn with more pixels so it stays crisp ([PageSharpness]).
     final dpr =
         MediaQuery.devicePixelRatioOf(context) * PageSharpness.of(context);
+    final demand = PageSharpness.demandOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
@@ -95,7 +104,11 @@ class _CachedPageViewState extends State<CachedPageView> {
           page: widget.pageNumber,
           width: PageRenders.widthFor(page, pixels),
         );
-        if (key != _key) _watch(key);
+        if (key != _key) {
+          _watch(key, demand);
+        } else {
+          _prioritize?.call(demand);
+        }
         final image = _image;
         return Center(
           child: AspectRatio(

@@ -10,15 +10,16 @@ import 'package:pdfrx/pdfrx.dart';
 /// is painted ([CachedPageView]), so a drawing serves every tone.
 typedef PageRenderKey = ({PdfDocument document, int page, int width});
 
+enum PageRenderDemand { visible, incoming, nearby }
+
 /// Finished page drawings, shared by every page on screen, so turning or
 /// sliding to a page shows an image already drawn rather than drawing the
 /// PDF then.
 ///
 /// - Pages on screen ask for their drawing ([take]) and get it at once if
 ///   it's there; otherwise the nearest size of it stands in while it draws.
-///   Their drawings go to pdfrx straight away at high priority, ahead of
-///   anything drawn ahead, and a drawing ahead that's running is stopped
-///   to make way (it's asked for again after).
+///   Visible sheets go first, then the incoming sheet, then speculation.
+///   Useful work already drawing can finish.
 /// - The reader names the pages around the one showing ([setWindow]),
 ///   nearest first: they're drawn ahead one at a time at low priority,
 ///   preferred during eviction, and work for pages no longer near is dropped or
@@ -61,15 +62,16 @@ class PageRenders with WidgetsBindingObserver {
   final _windowsByReader =
       <Object, List<PageRenderKey> Function(int ahead, int behind)>{};
   var _near = <PageRenderKey>{};
-  final _consumers = <PageRenderKey, Set<ValueChanged<ui.Image>>>{};
+  final _consumers =
+      <PageRenderKey, Map<ValueChanged<ui.Image>, PageRenderDemand>>{};
+  final _pending = <PageRenderKey>{};
+  bool _pumpScheduled = false;
 
   /// Drawings ahead, nearest first, waiting their turn.
   final _ahead = <PageRenderKey>[];
 
-  /// Drawings asked of pdfrx and not back yet: those for pages on screen,
-  /// and at most one ahead.
-  final _running =
-      <PageRenderKey, ({PdfPageRenderCancellationToken token, bool ahead})>{};
+  /// One render in flight keeps the queue responsive to changes in demand.
+  ({PageRenderKey key, PdfPageRenderCancellationToken token})? _running;
 
   /// The width, in pixels, [page] is drawn at to fill [box] (pixels)
   /// without changing shape, in steps of 16 so near sizes share a drawing;
@@ -82,39 +84,68 @@ class PageRenders with WidgetsBindingObserver {
     return math.max(16, (page.width * scale / 16).round() * 16);
   }
 
-  /// [key]'s drawing, if there is one: a handle the caller disposes. If
-  /// not, the largest other size of the page stands in (null if none).
-  ({ui.Image image, bool exact})? take(PageRenderKey key) {
-    final exact = _images.remove(key);
-    if (exact != null) {
-      _images[key] = exact; // most recently used
-      return (image: exact.clone(), exact: true);
-    }
-    ui.Image? best;
-    for (final e in _images.entries) {
-      final k = e.key;
-      if (k.document == key.document &&
-          k.page == key.page &&
-          (best == null || e.value.width > best.width)) {
-        best = e.value;
+  /// Use the smallest cached drawing with enough pixels. A smaller
+  /// drawing can stand in while the requested size renders.
+  ({ui.Image image, bool sufficient})? take(PageRenderKey key) {
+    PageRenderKey? best = _images.containsKey(key) ? key : null;
+    if (best == null) {
+      for (final candidate in _images.keys) {
+        if (candidate.document != key.document || candidate.page != key.page) {
+          continue;
+        }
+        final previous = best;
+        if (previous == null ||
+            (previous.width < key.width && candidate.width > previous.width) ||
+            (candidate.width >= key.width &&
+                candidate.width < previous.width)) {
+          best = candidate;
+        }
       }
     }
-    return best == null ? null : (image: best.clone(), exact: false);
+    if (best == null) return null;
+    final image = _images.remove(best)!;
+    _images[best] = image;
+    return (image: image.clone(), sufficient: best.width >= key.width);
   }
 
-  /// Streams the exact render to this consumer on completion. Each callback
-  /// owns its image handle. The returned function releases that demand.
-  VoidCallback watch(PageRenderKey key, ValueChanged<ui.Image> onImage) {
-    (_consumers[key] ??= {}).add(onImage);
-    if (!_images.containsKey(key)) _want(key);
-    return () {
-      final consumers = _consumers[key];
-      if (consumers == null) return;
-      consumers.remove(onImage);
-      if (consumers.isNotEmpty) return;
-      _consumers.remove(key);
-      if (!_near.contains(key)) _running[key]?.token.cancel();
-    };
+  bool _hasEnoughPixels(PageRenderKey key) =>
+      _images.containsKey(key) ||
+      _images.keys.any(
+        (other) =>
+            other.document == key.document &&
+            other.page == key.page &&
+            other.width >= key.width,
+      );
+
+  /// Subscribe to the completed render. The consumer owns its image and
+  /// can change the request's priority without restarting it.
+  ({VoidCallback release, ValueChanged<PageRenderDemand> prioritize}) watch(
+    PageRenderKey key,
+    PageRenderDemand demand,
+    ValueChanged<ui.Image> onImage,
+  ) {
+    final consumers = _consumers[key] ??= {};
+    consumers[onImage] = demand;
+    final job = _running;
+    if (!_images.containsKey(key) &&
+        (job == null || job.key != key || job.token.isCanceled)) {
+      _pending.add(key);
+      _schedulePump();
+    }
+    return (
+      release: () {
+        consumers.remove(onImage);
+        if (consumers.isNotEmpty || !identical(_consumers[key], consumers)) {
+          return;
+        }
+        _consumers.remove(key);
+        _pending.remove(key);
+        _cancelObsolete();
+      },
+      prioritize: (demand) {
+        if (consumers.containsKey(onImage)) consumers[onImage] = demand;
+      },
+    );
   }
 
   void setWindow(
@@ -137,58 +168,69 @@ class PageRenders with WidgetsBindingObserver {
       ..clear()
       ..addAll(
         _near
-            .where((k) => !_images.containsKey(k) && !_running.containsKey(k))
+            .where((k) => !_hasEnoughPixels(k) && _running?.key != k)
             .take(_maxAhead),
       );
-    for (final MapEntry(:key, :value) in _running.entries) {
-      if (!_near.contains(key) && !_consumers.containsKey(key)) {
-        value.token.cancel();
-      }
-    }
+    _cancelObsolete();
     _trim();
-    _pumpAhead();
+    _schedulePump();
   }
 
-  /// A page on screen needs [key]: draw it at foreground priority.
-  void _want(PageRenderKey key) {
-    if (_running[key] case final job?) {
-      if (job.ahead && !job.token.isCanceled) job.token.cancel();
-      return;
-    }
-    _ahead.remove(key);
-    // Pause speculative work while a page is waiting.
-    for (final MapEntry(key: other, value: job) in _running.entries) {
-      if (job.ahead && !_consumers.containsKey(other)) job.token.cancel();
-    }
-    unawaited(_run(key, ahead: false));
-  }
-
-  /// Starts the nearest drawing ahead, if nothing is being drawn.
-  void _pumpAhead() {
-    while (_running.isEmpty && _ahead.isNotEmpty) {
-      final key = _ahead.removeAt(0);
-      if (_images.containsKey(key)) continue;
-      unawaited(_run(key, ahead: true));
+  void _cancelObsolete() {
+    if (_running case final job?
+        when !_near.contains(job.key) && !_consumers.containsKey(job.key)) {
+      job.token.cancel();
     }
   }
 
-  Future<void> _run(PageRenderKey key, {required bool ahead}) async {
+  // Collect the spreads' requests from this frame before picking a job.
+  void _schedulePump() {
+    if (_pumpScheduled || _running != null) return;
+    _pumpScheduled = true;
+    scheduleMicrotask(() {
+      _pumpScheduled = false;
+      _pump();
+    });
+  }
+
+  void _pump() {
+    PageRenderKey? next;
+    var rank = PageRenderDemand.nearby;
+    _pending.removeWhere(_images.containsKey);
+    for (final key in _pending) {
+      for (final demand in _consumers[key]!.values) {
+        if (next == null || demand.index < rank.index) {
+          next = key;
+          rank = demand;
+        }
+      }
+      if (rank == PageRenderDemand.visible) break;
+    }
+    _ahead.removeWhere(_hasEnoughPixels);
+    next ??= _ahead.firstOrNull;
+    if (next == null) return;
+    _pending.remove(next);
+    _ahead.remove(next);
+    unawaited(_run(next, rank));
+  }
+
+  Future<void> _run(PageRenderKey key, PageRenderDemand rank) async {
     final PdfPage page;
     final PdfPageRenderCancellationToken token;
     try {
       page = key.document.pages[key.page - 1];
       token = page.createCancellationToken();
     } catch (_) {
-      return _pumpAhead(); // the document has closed
+      return _schedulePump(); // the document has closed
     }
-    _running[key] = (token: token, ahead: ahead);
+    _running = (key: key, token: token);
     ui.Image? image;
     try {
       image = await page.renderForDisplay(
         fullWidth: key.width.toDouble(),
         fullHeight: key.width * page.height / page.width,
         cancellationToken: token,
-        priority: ahead
+        priority: rank == PageRenderDemand.nearby
             ? PdfPageRenderPriority.low
             : PdfPageRenderPriority.high,
       );
@@ -199,7 +241,7 @@ class PageRenders with WidgetsBindingObserver {
       debugPrint('Page ${key.page} not drawn: $e');
       didHaveMemoryPressure();
     }
-    _running.remove(key);
+    _running = null;
     if (image != null && !token.isCanceled) {
       _add(key, image);
     } else {
@@ -208,13 +250,13 @@ class PageRenders with WidgetsBindingObserver {
       // the line, if it's still near.
       if (token.isCanceled) {
         if (_consumers.containsKey(key)) {
-          _want(key);
+          _pending.add(key);
         } else if (_near.contains(key) && !_ahead.contains(key)) {
           _ahead.insert(0, key);
         }
       }
     }
-    _pumpAhead();
+    _schedulePump();
   }
 
   void _add(PageRenderKey key, ui.Image image) {
@@ -223,7 +265,7 @@ class PageRenders with WidgetsBindingObserver {
     _images[key] = image;
     _bytes += _sizeOf(image);
     for (final consumer
-        in _consumers[key]?.toList() ?? const <ValueChanged<ui.Image>>[]) {
+        in _consumers[key]?.keys.toList() ?? const <ValueChanged<ui.Image>>[]) {
       consumer(image.clone());
     }
     _trim();

@@ -133,18 +133,18 @@ extension _Swipe on ScoreViewState {
       // Let go part-way: whichever sheet shows most.
       dir = dx < 0 ? 1 : -1;
     } else {
-      return _settleTo(0);
+      return _settleTo(0, releaseVelocity: velocity);
     }
     final target = _turnFrom + dir * _swipeStep;
     if (!_hasSpread(target)) {
       if (_piece(dir) != null && widget.onSwipedPast != null) {
-        return _slideTo(null, dir);
+        return _slideTo(null, dir, releaseVelocity: velocity);
       }
       _settleTo(0);
       return widget.onTurn(dir);
     }
     // The neighbour is already in place: no turn animation for it.
-    _slideTo(target, dir);
+    _slideTo(target, dir, releaseVelocity: velocity);
   }
 
   /// A tap, key or pedal turn slides the next spread in as a swipe would
@@ -160,7 +160,7 @@ extension _Swipe on ScoreViewState {
     if (_pendingSlide case final turn?) {
       if (turn.page == null) {
         if (dir != turn.dir) {
-          _settleTo(0);
+          _settleTo(0, button: true);
         } else {
           _landSlide();
           if (_awaitingPiece) _queuedSteps.add(dir);
@@ -181,19 +181,28 @@ extension _Swipe on ScoreViewState {
         if (_swipeDx != 0) _settleTo(0);
         return false;
       }
-      _slideTo(null, dir);
+      _slideTo(null, dir, button: true);
       return true;
     }
     if (g.transition != PageTransition.slide) {
       if (_swipeDx != 0) _settleTo(0);
       return false;
     }
-    _slideTo(target, dir);
+    _slideTo(target, dir, button: true);
     return true;
   }
 
-  void _slideTo(int? page, int dir) =>
-      _settleTo(-dir.toDouble(), turn: (dir: dir, page: page));
+  void _slideTo(
+    int? page,
+    int dir, {
+    bool button = false,
+    double releaseVelocity = 0,
+  }) => _settleTo(
+    -dir.toDouble(),
+    turn: (dir: dir, page: page),
+    button: button,
+    releaseVelocity: releaseVelocity,
+  );
 
   /// A second finger came down: a one-finger swipe that led into the
   /// pinch springs back, and the rest of the gesture doesn't swipe.
@@ -212,20 +221,25 @@ extension _Swipe on ScoreViewState {
     }
   }
 
-  void _settleTo(double target, {({int dir, int? page})? turn}) {
-    final motion = !GeneralSettings.shared.reduceMotion;
-    final distance = (target - _slide.value).abs();
+  void _settleTo(
+    double target, {
+    ({int dir, int? page})? turn,
+    bool button = false,
+    double releaseVelocity = 0,
+  }) {
+    final delta = target - _slide.value;
+    final duration = GeneralSettings.shared.reduceMotion
+        ? Duration.zero
+        : slideSettleDuration(
+            distance: delta.abs(),
+            button: button,
+            speedTowardTarget: releaseVelocity * delta.sign / _swipeSpan,
+          );
     final revision = ++_settleRevision;
     _settle.value = _slide.value;
     _pendingSlide = turn;
     _settle
-        .animateTo(
-          target,
-          duration: Duration(
-            milliseconds: motion ? (90 + 140 * distance).round() : 0,
-          ),
-          curve: Curves.easeOutCubic,
-        )
+        .animateTo(target, duration: duration, curve: Curves.easeOutCubic)
         .then((_) {
           if (mounted && _settleRevision == revision) _landSlide();
         });
@@ -307,12 +321,18 @@ extension _Swipe on ScoreViewState {
         // ones beside it as they fit. Every spread is wrapped the same, so
         // the one swiped in keeps its pages as it becomes the current one.
         final shown = PageSharpness(notifier: _sharp, child: current);
-        final prevShown = previous == null
+        PageSharpness? preview(Widget? child, PageRenderDemand demand) =>
+            child == null
             ? null
-            : PageSharpness(notifier: _fitSharpness, child: previous);
-        final nextShown = following == null
-            ? null
-            : PageSharpness(notifier: _fitSharpness, child: following);
+            : PageSharpness(
+                notifier: _fitSharpness,
+                demand: demand,
+                child: child,
+              );
+        final prevShown = preview(previous, PageRenderDemand.nearby);
+        final nextShown = preview(following, PageRenderDemand.nearby);
+        final incomingPrev = preview(previous, PageRenderDemand.incoming);
+        final incomingNext = preview(following, PageRenderDemand.incoming);
         // The spreads above are built once; a swipe, slide or pan only
         // moves them, frame by frame, from here.
         return ListenableBuilder(
@@ -321,13 +341,14 @@ extension _Swipe on ScoreViewState {
             final zoom = _zoom.value;
             final undoZoom = Matrix4.inverted(zoom);
             final x = _slide.value * w;
+            final direction = _pendingSlide?.dir ?? -x.sign.toInt();
             return Stack(
               children: [
                 if (previous != null)
                   at(
                     prevFirst,
                     x - w,
-                    prevShown!,
+                    (direction < 0 ? incomingPrev : prevShown)!,
                     own: prevZoom!,
                     undoZoom: undoZoom,
                   ),
@@ -335,7 +356,7 @@ extension _Swipe on ScoreViewState {
                   at(
                     nextFirst,
                     x + w,
-                    nextShown!,
+                    (direction > 0 ? incomingNext : nextShown)!,
                     own: nextZoom!,
                     undoZoom: undoZoom,
                   ),

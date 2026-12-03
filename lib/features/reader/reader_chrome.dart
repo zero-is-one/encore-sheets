@@ -4,6 +4,44 @@ part of 'reader_screen.dart';
 /// bar, corner pills, toast, the Back pill after a jump, the face-gesture
 /// dot, and the bars of the on-page editors (buttons, crop, link pager).
 extension _Chrome on _ReaderScreenState {
+  Widget _seekControls(PdfDocument document) {
+    final setlistSeek = _setlistSeek(_page);
+    final seek =
+        setlistSeek ??
+        SeekPages.score(
+          document: document,
+          page: _page,
+          onSeek: _goTo,
+          bookmarkAt: _marks.bookmarkAt,
+        );
+    return Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: SeekBar(
+                pages: seek,
+                twoUp: _twoUp && setlistSeek == null,
+                paper: _opts.paper,
+                onScrubbing: (on) => _scrubbing = on,
+                onGrid: () => _update(() => _grid = seek),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          AutoscrollButton(
+            paged: _autoTurns,
+            running: _session.scrolling,
+            open: _transport,
+            onTap: () => _update(() => _transport = !_transport),
+          ),
+        ],
+      ),
+    );
+  }
+
   List<Widget> _chrome(PdfDocument document, int count) {
     final safe = MediaQuery.paddingOf(context);
     final listOpen = switch (_pop) {
@@ -20,15 +58,7 @@ extension _Chrome on _ReaderScreenState {
         !listOpen &&
         (_controls || _prefs.alwaysShowSeek);
     final l10n = context.l10n;
-    final setlistSeek = _setlistSeek(_page);
-    final seek =
-        setlistSeek ??
-        SeekPages.score(
-          document: document,
-          page: _page,
-          onSeek: _goTo,
-          bookmarkAt: _marks.bookmarkAt,
-        );
+
     return [
       SlideInControls(
         visible:
@@ -53,39 +83,12 @@ extension _Chrome on _ReaderScreenState {
       ),
       if (_pop != null) ..._popovers(document, safe.top),
       SlideInControls(
+        key: const ValueKey('reader-seek-controls'),
         visible: showSeek && !_session.performing,
         from: const Offset(0, 1),
         bottom: 16 + safe.bottom,
         horizontal: 12,
-        child: Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                // Pages run left to right in every language.
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: SeekBar(
-                    pages: seek,
-                    // Through a whole setlist, spreads start afresh in each
-                    // piece, so it seeks single pages.
-                    twoUp: _twoUp && setlistSeek == null,
-                    paper: _opts.paper,
-                    onScrubbing: (on) => _scrubbing = on,
-                    onGrid: () => _update(() => _grid = seek),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              AutoscrollButton(
-                paged: _autoTurns,
-                running: _session.scrolling,
-                open: _transport,
-                onTap: () => _update(() => _transport = !_transport),
-              ),
-            ],
-          ),
-        ),
+        builder: (_) => _seekControls(document),
       ),
       // Built only while open, sized to itself in the corner.
       if (showSeek && _transport && !_session.performing)

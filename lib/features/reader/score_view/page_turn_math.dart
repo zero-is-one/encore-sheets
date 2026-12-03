@@ -57,19 +57,47 @@ const reflowSpeeds = <double>[60, 45, 34, 26, 20, 15, 11, 8, 6];
 int nextSpeed(int index, int dir) =>
     (index + dir).clamp(0, reflowSpeeds.length - 1);
 
-/// Scroll stops for pages [pageHeight] tall (each followed by [gap]): every
-/// page top, and with [splitOf] each page's split line too.
-List<double> scrollStops({
+/// The nearest scroll stops are on the current or immediately adjacent
+/// pages. Build only those stops, even for a very long score.
+List<double> nearbyScrollStops({
+  required double offset,
   required int count,
   required double pageHeight,
   required double gap,
   double Function(int page)? splitOf,
-}) => [
-  for (var p = 0; p < count; p++) ...[
-    p * (pageHeight + gap),
-    if (splitOf != null) p * (pageHeight + gap) + splitOf(p) * pageHeight,
-  ],
-];
+}) {
+  final stride = pageHeight + gap;
+  if (count <= 0 || stride <= 0) return const [];
+  final page = (offset / stride).floor().clamp(0, count - 1);
+  final first = math.max(0, page - 1);
+  final last = math.min(count - 1, page + 1);
+  return [
+    for (var p = first; p <= last; p++) ...[
+      p * stride,
+      if (splitOf != null) p * stride + splitOf(p) * pageHeight,
+    ],
+  ];
+}
+
+/// Short predictable button turns; a touch release can shorten the settle
+/// when the finger was already moving towards its destination.
+Duration slideSettleDuration({
+  required double distance,
+  required bool button,
+  double speedTowardTarget = 0,
+}) {
+  if (distance == 0) return Duration.zero;
+  final milliseconds = button
+      ? (75 + 75 * distance).round().clamp(75, 160)
+      : (80 + 105 * distance).round().clamp(80, 190);
+  final duration = speedTowardTarget > 0
+      ? math.min(
+          milliseconds,
+          math.max(70, (1000 * distance / speedTowardTarget).round()),
+        )
+      : milliseconds;
+  return Duration(milliseconds: duration);
+}
 
 /// The pages of a two-page spread, left to right. [first] is the lower
 /// page shown. With [alternate] turns one side changes at a time, so even
@@ -105,18 +133,31 @@ enum DragAxis { undecided, sideways, vertical }
 /// [ratio]), else vertical. The caller keeps the first answer that isn't
 /// undecided until the finger lifts.
 DragAxis dragAxis(Offset moved, {double slop = 8, double ratio = 1}) {
-  if (moved.distance < slop) return DragAxis.undecided;
-  return moved.dx.abs() > moved.dy.abs() * ratio
-      ? DragAxis.sideways
-      : DragAxis.vertical;
+  final x = moved.dx.abs();
+  final y = moved.dy.abs();
+  final distance = moved.distanceSquared;
+  if (distance < slop * slop) return DragAxis.undecided;
+  if (x > y * ratio) return DragAxis.sideways;
+  if (ratio > 1 && y < x * ratio && distance < 9 * slop * slop) {
+    return DragAxis.undecided;
+  }
+  return DragAxis.vertical;
 }
 
-/// Where a zoomed page panned up or down to [y] stops: the zoom's
-/// translation, held so the page (the [viewport]'s height at [scale])
-/// still covers the screen, its top no lower than the screen's top and
-/// its bottom no higher than the screen's bottom.
-double clampPanY(double y, {required double viewport, required double scale}) =>
-    y.clamp(math.min(0, viewport * (1 - scale)), 0).toDouble();
+/// Clamp the zoom translation using the paper's untransformed bounds.
+/// When the paper fits, keep its current position within the viewport.
+double clampPanY(
+  double y, {
+  required double viewport,
+  required double scale,
+  required double paperTop,
+  required double paperHeight,
+  required double currentY,
+}) {
+  final top = -paperTop * scale;
+  final bottom = viewport - (paperTop + paperHeight) * scale;
+  return bottom <= top ? y.clamp(bottom, top) : currentY.clamp(top, bottom);
+}
 
 /// Zoomed in, a one-finger drag swipes only when this many times as far
 /// across as up or down ([dragAxis]); anything else pans.

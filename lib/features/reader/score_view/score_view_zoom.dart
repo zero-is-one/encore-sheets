@@ -92,10 +92,7 @@ extension _Zoom on ScoreViewState {
     // A page coasting up or down stops where the new zoom puts it.
     _coast.stop();
     _zoom.value = _zoomFor(widget.page);
-    // After this frame: a turn or resize may be mid-build now.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _settleSharpness();
-    });
+    _settleSharpness();
   }
 
   /// The page showing is drawn as sharp as the zoom it settled at needs

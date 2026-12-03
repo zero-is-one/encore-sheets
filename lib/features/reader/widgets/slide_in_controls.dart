@@ -2,44 +2,59 @@ import 'package:material_ui/material_ui.dart';
 
 /// Positions a control bar in the reader's stack and slides/fades it in from
 /// [from] when [visible].
-class SlideInControls extends StatelessWidget {
+class SlideInControls extends StatefulWidget {
   const SlideInControls({
     required this.visible,
     required this.from,
-    required this.child,
+    this.child,
+    this.builder,
     this.top,
     this.bottom,
     this.horizontal = 0,
     super.key,
-  });
+  }) : assert((child == null) != (builder == null));
 
   final bool visible;
   final Offset from;
-  final Widget child;
+  final Widget? child;
+  final WidgetBuilder? builder;
   final double? top;
   final double? bottom;
   final double horizontal;
+
+  @override
+  State<SlideInControls> createState() => _SlideInControlsState();
+}
+
+class _SlideInControlsState extends State<SlideInControls> {
+  Widget? _builtChild;
 
   /// Short, so the controls answer a tap on the page at once.
   static const _duration = Duration(milliseconds: 150);
 
   @override
   Widget build(BuildContext context) {
+    if (widget.visible) _builtChild = widget.builder?.call(context);
     return Positioned(
-      top: top,
-      bottom: bottom,
-      left: horizontal,
-      right: horizontal,
+      top: widget.top,
+      bottom: widget.bottom,
+      left: widget.horizontal,
+      right: widget.horizontal,
       child: IgnorePointer(
-        ignoring: !visible,
+        ignoring: !widget.visible,
         child: AnimatedSlide(
-          offset: visible ? Offset.zero : from,
+          offset: widget.visible ? Offset.zero : widget.from,
           duration: _duration,
           curve: Curves.easeOut,
           child: AnimatedOpacity(
-            opacity: visible ? 1 : 0,
+            opacity: widget.visible ? 1 : 0,
             duration: _duration,
-            child: child,
+            onEnd: () {
+              if (!widget.visible && _builtChild != null) {
+                setState(() => _builtChild = null);
+              }
+            },
+            child: widget.child ?? _builtChild ?? const SizedBox.shrink(),
           ),
         ),
       ),

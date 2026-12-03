@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'page_renders.dart';
+
 /// How much sharper than its size on screen the pages under it are drawn
 /// ([CachedPageView]): a zoomed page is enlarged after it's drawn, so at
 /// twice the zoom it needs twice the pixels to stay crisp. Pages with none
@@ -12,8 +14,19 @@ class PageSharpness extends InheritedNotifier<ValueNotifier<double>> {
   const PageSharpness({
     required ValueNotifier<double> super.notifier,
     required super.child,
+    this.demand = PageRenderDemand.visible,
     super.key,
   });
+
+  final PageRenderDemand demand;
+
+  @override
+  bool updateShouldNotify(PageSharpness oldWidget) =>
+      oldWidget.demand != demand || super.updateShouldNotify(oldWidget);
+
+  static PageRenderDemand demandOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PageSharpness>()?.demand ??
+      PageRenderDemand.visible;
 
   /// The sharpness for [context]'s pages (1 when none is set), and builds
   /// them again when it changes.

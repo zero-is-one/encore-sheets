@@ -24,11 +24,13 @@ extension _Scroll on ScoreViewState {
     }
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
+    final offset = _scrollTarget ?? p.pixels;
     final target = scrollTurnTarget(
-      offset: _scrollTarget ?? p.pixels,
+      offset: offset,
       viewport: p.viewportDimension,
       max: p.maxScrollExtent,
-      stops: scrollStops(
+      stops: nearbyScrollStops(
+        offset: offset,
         count: _pageCount,
         pageHeight: _pageHeight() - _pageGap,
         gap: _pageGap,
@@ -37,7 +39,7 @@ extension _Scroll on ScoreViewState {
       dir: dir,
     );
     if (target == null) return widget.onPastEnd(dir);
-    _scrollTo(target);
+    _scrollTo(target, duration: const Duration(milliseconds: 190));
   }
 
   void _restoreScrollPage() {
@@ -52,17 +54,29 @@ extension _Scroll on ScoreViewState {
     );
   }
 
-  void _scrollTo(double offset) {
+  void _scrollTo(
+    double offset, {
+    Duration duration = const Duration(milliseconds: 280),
+  }) {
     final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
     final revision = ++_scrollRevision;
     _scrollTarget = target;
+    if (GeneralSettings.shared.reduceMotion) {
+      // A seek can call this during didUpdateWidget. Publish the jump
+      // after layout so its scroll notification can update the reader.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || revision != _scrollRevision || !_scroll.hasClients) {
+          return;
+        }
+        _clearScrollTarget();
+        _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+      return;
+    }
     unawaited(
       _scroll
-          .animateTo(
-            target,
-            duration: const Duration(milliseconds: 280),
-            curve: Curves.easeOutCubic,
-          )
+          .animateTo(target, duration: duration, curve: Curves.easeOutCubic)
           .whenComplete(() {
             if (revision == _scrollRevision) _clearScrollTarget();
           }),

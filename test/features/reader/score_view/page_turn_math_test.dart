@@ -35,12 +35,37 @@ void main() {
     });
   });
 
-  test('scrollStops adds split lines with half-page turns', () {
-    expect(scrollStops(count: 2, pageHeight: 100, gap: 10), [0, 110]);
+  test('scroll stops include only nearby pages and their split lines', () {
+    expect(nearbyScrollStops(offset: 0, count: 2, pageHeight: 100, gap: 10), [
+      0,
+      110,
+    ]);
+    final visited = <int>[];
     expect(
-      scrollStops(count: 2, pageHeight: 100, gap: 10, splitOf: (_) => 0.4),
-      [0, 40, 110, 150],
+      nearbyScrollStops(
+        offset: 5560,
+        count: 500,
+        pageHeight: 100,
+        gap: 10,
+        splitOf: (page) {
+          visited.add(page);
+          return 0.4;
+        },
+      ),
+      [5390, 5430, 5500, 5540, 5610, 5650],
     );
+    expect(visited, [49, 50, 51]);
+  });
+
+  test('rapid button turns are capped and a forward flick settles faster', () {
+    expect(slideSettleDuration(distance: 2, button: true).inMilliseconds, 160);
+    final released = slideSettleDuration(distance: 0.7, button: false);
+    final flung = slideSettleDuration(
+      distance: 0.7,
+      button: false,
+      speedTowardTarget: 8,
+    );
+    expect(flung, lessThan(released));
   });
 
   test('alternate spreads keep even pages on the left', () {
@@ -77,27 +102,50 @@ void zoomedDragTests() {
       expect(dragAxis(const Offset(10, -10)), DragAxis.vertical);
     });
 
-    test('a ratio asks for a clearer sideways drag', () {
-      expect(dragAxis(const Offset(15, 10), ratio: 2), DragAxis.vertical);
-      expect(dragAxis(const Offset(25, 10), ratio: 2), DragAxis.sideways);
-    });
+    test(
+      'a zoomed diagonal stays undecided until its direction is clearer',
+      () {
+        expect(dragAxis(const Offset(9, 5), ratio: 2), DragAxis.undecided);
+        expect(dragAxis(const Offset(15, 10), ratio: 2), DragAxis.undecided);
+        expect(dragAxis(const Offset(25, 10), ratio: 2), DragAxis.sideways);
+        expect(dragAxis(const Offset(12, 25), ratio: 2), DragAxis.vertical);
+        expect(dragAxis(const Offset(24, 14), ratio: 2), DragAxis.vertical);
+      },
+    );
   });
 
   group('clampPanY', () {
-    // A 1000 px tall screen zoomed to twice: the page is 2000 px tall.
-    double clamp(double y) => clampPanY(y, viewport: 1000, scale: 2);
+    // A 900 px sheet with a 50 px margin, zoomed to twice its size.
+    double clamp(double y) => clampPanY(
+      y,
+      viewport: 1000,
+      scale: 2,
+      paperTop: 50,
+      paperHeight: 900,
+      currentY: -400,
+    );
 
     test('pans freely between the page top and bottom', () {
       expect(clamp(-400), -400);
     });
 
     test('stops at the page top and bottom', () {
-      expect(clamp(50), 0);
-      expect(clamp(-1500), -1000);
+      expect(clamp(50), -100);
+      expect(clamp(-1500), -900);
     });
 
     test('a page no taller than the screen stays put', () {
-      expect(clampPanY(-30, viewport: 1000, scale: 1), 0);
+      expect(
+        clampPanY(
+          -120,
+          viewport: 1000,
+          scale: 1.1,
+          paperTop: 75,
+          paperHeight: 850,
+          currentY: -50,
+        ),
+        -50,
+      );
     });
   });
 
@@ -115,17 +163,6 @@ void zoomedDragTests() {
     test('let go moving back the other way: no turn', () {
       expect(zoomedFlingTurn(-200, 300), 0);
     });
-  });
-
-  test('zoomed in, a drag must be twice as far across to swipe', () {
-    expect(
-      dragAxis(const Offset(15, 10), ratio: zoomedSwipeRatio),
-      DragAxis.vertical,
-    );
-    expect(
-      dragAxis(const Offset(25, 10), ratio: zoomedSwipeRatio),
-      DragAxis.sideways,
-    );
   });
 
   group('fastSwipeTurn', () {

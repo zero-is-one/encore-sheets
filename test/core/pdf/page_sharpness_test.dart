@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/pdf/page_renders.dart';
 import 'package:encore_sheets/core/pdf/page_sharpness.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,35 @@ void main() {
     test('never past the last step', () {
       expect(PageSharpness.forZoom(6), 4);
     });
+  });
+
+  testWidgets('promoting a spread notifies the same page child', (
+    tester,
+  ) async {
+    final sharp = ValueNotifier<double>(1);
+    addTearDown(sharp.dispose);
+    final seen = <PageRenderDemand>[];
+    final probe = Builder(
+      builder: (context) {
+        seen.add(PageSharpness.demandOf(context));
+        return const SizedBox();
+      },
+    );
+    await tester.pumpWidget(
+      PageSharpness(
+        notifier: sharp,
+        demand: PageRenderDemand.nearby,
+        child: probe,
+      ),
+    );
+    await tester.pumpWidget(
+      PageSharpness(
+        notifier: sharp,
+        demand: PageRenderDemand.incoming,
+        child: probe,
+      ),
+    );
+    expect(seen, [PageRenderDemand.nearby, PageRenderDemand.incoming]);
   });
 
   testWidgets('pages read the sharpness above them, 1 with none', (
