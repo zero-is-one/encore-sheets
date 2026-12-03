@@ -83,6 +83,7 @@ class ToolbarButton extends StatelessWidget {
     this.active = false,
     this.kind = ToolbarKind.place,
     this.size = 16,
+    this.filled = false,
     super.key,
   });
 
@@ -95,6 +96,10 @@ class ToolbarButton extends StatelessWidget {
   /// How its pill looks at rest; see [ToolbarKind].
   final ToolbarKind kind;
   final double size;
+
+  /// Keeps the soft pill fill on the bare 40×40 icon too, so it matches the
+  /// labeled pills it stands in for (the reader's top bar).
+  final bool filled;
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +114,7 @@ class ToolbarButton extends StatelessWidget {
           child: Tap(
             onTap: onTap,
             radius: 8,
-            color: toolbarFill(active: active),
+            color: toolbarFill(active: active, pill: filled),
             border: toolbarBorder(active: active),
             child: Center(child: glyph),
           ),

@@ -55,6 +55,7 @@ class PracticeButton extends StatelessWidget {
     required this.onTap,
     this.tools,
     this.label,
+    this.filled = false,
     super.key,
   });
 
@@ -70,6 +71,10 @@ class PracticeButton extends StatelessWidget {
 
   /// Shown on a pill when the bar has room.
   final String? label;
+
+  /// Wears the soft fill of a place pill, labeled or not, to match the
+  /// buttons beside it (see [ToolbarButton.filled]).
+  final bool filled;
 
   static const size = 40.0;
 
@@ -88,7 +93,7 @@ class PracticeButton extends StatelessWidget {
               ? ToolbarPill(
                   active: active,
                   lit: lit,
-                  kind: ToolbarKind.action,
+                  kind: filled ? ToolbarKind.place : ToolbarKind.action,
                   onTap: _open,
                   leading: face.text != null
                       ? _mark(face.mark, 6)
@@ -100,7 +105,11 @@ class PracticeButton extends StatelessWidget {
                   child: Tap(
                     onTap: _open,
                     radius: 8,
-                    color: toolbarFill(active: active, lit: lit),
+                    color: toolbarFill(
+                      active: active,
+                      lit: lit,
+                      pill: filled,
+                    ),
                     border: toolbarBorder(active: active),
                     child: face.text != null
                         ? _reading(face)

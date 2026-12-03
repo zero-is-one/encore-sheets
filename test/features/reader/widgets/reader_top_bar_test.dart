@@ -49,20 +49,28 @@ Future<List<ReaderPop>> _pump(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  testWidgets('names Scores and Setlists on a tablet-wide bar', (tester) async {
-    // The test font is far wider than Inter: labels that fit a 1280px
-    // tablet bar in the app need about 1430px here.
-    final opened = await _pump(tester, 1440);
+  // The test font is far wider than Inter: all eight names, which fit a
+  // wide desktop bar in the app, need about 1730px here.
+  const wide = 1800.0;
 
-    await tester.tap(find.text('Scores'));
-    await tester.tap(find.text('Setlists'));
-    await tester.tap(find.byTooltip('Search'));
-    await tester.tap(find.byTooltip('Import'));
+  testWidgets('names every button on a wide bar', (tester) async {
+    final opened = await _pump(tester, wide);
+
+    for (final name in ['Scores', 'Setlists', 'Search', 'Import']) {
+      await tester.tap(find.text(name));
+    }
+    await tester.tap(find.text('Bookmarks'));
+    await tester.tap(find.text('Practice'));
+    await tester.tap(find.text('More'));
+    expect(find.text('Annotate'), findsOneWidget);
     expect(opened, [
       ReaderPop.scores,
       ReaderPop.setlists,
       ReaderPop.search,
       ReaderPop.import,
+      ReaderPop.bookmarks,
+      ReaderPop.practice,
+      ReaderPop.tools,
     ]);
   });
 
@@ -75,6 +83,46 @@ void main() {
     expect(find.text('Annotate'), findsNothing);
     expect(find.byTooltip('Annotate'), findsOneWidget);
     expect(find.byTooltip('Practice tools'), findsOneWidget);
+  });
+
+  testWidgets('names both sides or neither', (tester) async {
+    // Wide enough for the library's names but not the score's.
+    await _pump(tester, 1650);
+
+    expect(find.text('Scores'), findsNothing);
+    expect(find.text('Annotate'), findsNothing);
+    expect(find.byTooltip('Scores'), findsOneWidget);
+  });
+
+  testWidgets('every icon button is the same size', (tester) async {
+    await _pump(tester, 640);
+    const names = [
+      'Scores',
+      'Setlists',
+      'Search',
+      'Import',
+      'Annotate',
+      'Bookmarks',
+      'Practice tools',
+      'More',
+    ];
+
+    for (final name in names) {
+      expect(tester.getSize(find.byTooltip(name)), const Size(40, 40));
+    }
+    expect(find.byType(ToolbarDivider), findsNothing);
+  });
+
+  testWidgets('every named pill is the same height', (tester) async {
+    await _pump(tester, wide);
+    final pills = find.byType(ToolbarPill);
+
+    expect(pills, findsNWidgets(8));
+    final heights = [
+      for (final p in tester.widgetList(pills))
+        tester.getSize(find.byWidget(p)).height,
+    ];
+    expect(heights.toSet(), {36});
   });
 
   testWidgets('a running metronome shows its tempo without moving buttons', (
@@ -98,6 +146,24 @@ void main() {
     metronome.toggle();
     await tester.pump();
     expect(find.text('108'), findsNothing);
+  });
+
+  testWidgets('a running tempo takes Practice\'s name without moving', (
+    tester,
+  ) async {
+    final metronome = Metronome();
+    addTearDown(metronome.dispose);
+    await _pump(tester, wide, metronome: metronome);
+
+    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
+    Rect more() => tester.getRect(find.text('More'));
+    final before = [tester.getRect(find.text('Annotate')), more()];
+    metronome.toggle();
+    await tester.pump();
+    expect(find.text('108'), findsOneWidget);
+    expect([tester.getRect(find.text('Annotate')), more()], before);
+    metronome.toggle();
+    await tester.pump();
   });
 
   testWidgets('the setlist eyebrow and title are one tap target', (
@@ -138,30 +204,6 @@ void main() {
     expect(opened, [ReaderPop.info]);
   });
 
-  testWidgets('names Annotate and Practice on a wide bar', (tester) async {
-    final metronome = Metronome();
-    addTearDown(metronome.dispose);
-    final opened = await _pump(tester, 1800, metronome: metronome);
-
-    await tester.tap(find.text('Practice'));
-    expect(opened, [ReaderPop.practice]);
-    expect(find.text('Annotate'), findsOneWidget);
-    expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
-    // Bookmarks and the tools menu stay icons.
-    expect(find.byTooltip('Bookmarks'), findsOneWidget);
-    expect(find.byTooltip('More'), findsOneWidget);
-
-    // The tempo takes the label's place without moving anything.
-    Rect more() => tester.getRect(find.byTooltip('More'));
-    final before = [tester.getRect(find.text('Annotate')), more()];
-    metronome.toggle();
-    await tester.pump();
-    expect(find.text('108'), findsOneWidget);
-    expect([tester.getRect(find.text('Annotate')), more()], before);
-    metronome.toggle();
-    await tester.pump();
-  });
-
   testWidgets('the open popover\'s button turns amber', (tester) async {
     await _pump(tester, 640, openPop: ReaderPop.bookmarks);
 
@@ -174,31 +216,12 @@ void main() {
     expect(icon.color, EncoreColors.amber);
   });
 
-  testWidgets('a divider splits places from an icon-only Import', (
-    tester,
-  ) async {
-    await _pump(tester, 640);
-    Rect at(String tooltip) => tester.getRect(find.byTooltip(tooltip));
-    final dividers = tester
-        .widgetList(find.byType(ToolbarDivider))
-        .map((d) => tester.getRect(find.byWidget(d)).center.dx)
-        .toList();
-
-    expect(dividers, hasLength(1));
-    expect(
-      dividers[0],
-      inExclusiveRange(at('Setlists').right, at('Import').left),
-    );
-  });
-
-  testWidgets('names Import as a bare action on a wide bar', (tester) async {
-    final opened = await _pump(tester, 1800);
+  testWidgets('Import looks like the other library buttons', (tester) async {
+    final opened = await _pump(tester, wide);
 
     await tester.tap(find.text('Import'));
     expect(opened, [ReaderPop.import]);
-    expect(find.byIcon(TablerIcons.plus), findsOneWidget);
-    expect(find.byIcon(TablerIcons.square_rounded_plus_filled), findsNothing);
-    // The named "+ Import" needs no divider.
-    expect(find.byType(ToolbarDivider), findsNothing);
+    expect(find.byIcon(TablerIcons.file_import), findsOneWidget);
+    expect(find.byIcon(TablerIcons.plus), findsNothing);
   });
 }
