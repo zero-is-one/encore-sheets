@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "ΠΡΟΣΘΗΚΗ ΣΕ ΣΕΤΛΙΣΤ",
   "scoreMenuNewSetlistWithThis": "Νέα σετλίστ με την επιλογή",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 παρτιτούρα} other{{count} παρτιτούρες}} · {minutes} λεπ.",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 σελίδα} other{{pages} σελίδες}} · ~{minutes} λεπ. · ανοίχτηκε {opened}",
-  "runningOrderPrevious": "Προηγούμενο",
   "runningOrderNext": "Επόμενο  ⏭",
   "runningOrderPreviousPiece": "Προηγούμενο κομμάτι",
   "runningOrderNextPiece": "Επόμενο κομμάτι",

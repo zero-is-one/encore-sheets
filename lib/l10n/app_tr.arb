@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "SET LİSTESİNE EKLE",
   "scoreMenuNewSetlistWithThis": "Bununla yeni set listesi",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 nota} other{{count} nota}} · {minutes} dk",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 sayfa} other{{pages} sayfa}} · ~{minutes} dk · açılma: {opened}",
-  "runningOrderPrevious": "Önceki",
   "runningOrderNext": "Sonraki nota  ⏭",
   "runningOrderPreviousPiece": "Önceki parça",
   "runningOrderNextPiece": "Sonraki parça",

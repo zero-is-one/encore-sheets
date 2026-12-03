@@ -29,7 +29,6 @@ typedef ReaderPopoverContext = ({
 typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<int> onPickPiece,
-  VoidCallback onInfo,
   ValueChanged<Score> onEditMetadata,
   ValueChanged<int> onGoTo,
   ValueChanged<ReaderTool> onTool,
@@ -103,7 +102,7 @@ List<Widget> readerPopoverLayer({
           setlist: at.setlist,
           setlistSlot: at.setlistSlot,
           onPickPiece: does.onPickPiece,
-          onInfo: does.onInfo,
+          onEdit: () => does.onEditMetadata(at.score),
           onDismiss: does.onDismiss,
         ),
       ),

@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "LISÄÄ SETTILISTAAN",
   "scoreMenuNewSetlistWithThis": "Uusi settilista tällä",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 nuotti} other{{count} nuottia}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 sivu} other{{pages} sivua}} · ~{minutes} min · avattu: {opened}",
-  "runningOrderPrevious": "Edellinen",
   "runningOrderNext": "Seuraava",
   "runningOrderPreviousPiece": "Edellinen kappale",
   "runningOrderNextPiece": "Seuraava kappale",

@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "セットリストに追加",
   "scoreMenuNewSetlistWithThis": "これで新しいセットリストを作成",
   "scoreMenuSetlistMeta": "{count, plural, =1{楽譜 1 件} other{楽譜 {count} 件}} · {minutes} 分",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 ページ} other{{pages} ページ}} · 約 {minutes} 分 · 最終表示 {opened}",
-  "runningOrderPrevious": "前へ",
   "runningOrderNext": "次へ",
   "runningOrderPreviousPiece": "前の曲",
   "runningOrderNextPiece": "次の曲",

@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "LÄGG TILL I SETLISTA",
   "scoreMenuNewSetlistWithThis": "Ny setlista med detta",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 notblad} other{{count} notblad}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 sida} other{{pages} sidor}} · ~{minutes} min · öppnad {opened}",
-  "runningOrderPrevious": "Föregående",
   "runningOrderNext": "Nästa",
   "runningOrderPreviousPiece": "Föregående stycke",
   "runningOrderNextPiece": "Nästa stycke",

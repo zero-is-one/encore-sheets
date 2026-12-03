@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "ДОБАВИТЬ В СЕТ-ЛИСТ",
   "scoreMenuNewSetlistWithThis": "Новый сет-лист с ней",
   "scoreMenuSetlistMeta": "{count, plural, one{{count} партитура} few{{count} партитуры} many{{count} партитур} other{{count} партитуры}} · {minutes} мин",
-  "scoreMenuSummaryLine": "{pages, plural, one{{pages} страница} few{{pages} страницы} many{{pages} страниц} other{{pages} страницы}} · ~{minutes} мин · открыта: {opened}",
-  "runningOrderPrevious": "Предыдущая",
   "runningOrderNext": "Следующая  ⏭",
   "runningOrderPreviousPiece": "Предыдущая пьеса",
   "runningOrderNextPiece": "Следующая пьеса",

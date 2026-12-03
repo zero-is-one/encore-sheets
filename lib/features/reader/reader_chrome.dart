@@ -280,10 +280,6 @@ extension _Chrome on _ReaderScreenState {
               _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;
           _openPiece(i, direction: i > _pieceIndex ? 1 : -1);
         },
-        onInfo: () => _update(() {
-          _pop = null;
-          _details = _score;
-        }),
         onEditMetadata: (s) => _update(() {
           _pop = null;
           _details = s;

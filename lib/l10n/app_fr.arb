@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "AJOUTER À UNE SETLIST",
   "scoreMenuNewSetlistWithThis": "Nouvelle setlist avec celle-ci",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 partition} other{{count} partitions}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min · ouverte {opened}",
-  "runningOrderPrevious": "Précédente",
   "runningOrderNext": "Suivante",
   "runningOrderPreviousPiece": "Morceau précédent",
   "runningOrderNextPiece": "Morceau suivant",

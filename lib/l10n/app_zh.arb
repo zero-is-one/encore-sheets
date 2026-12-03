@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "添加到曲目单",
   "scoreMenuNewSetlistWithThis": "用它新建曲目单",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 份乐谱} other{{count} 份乐谱}} · {minutes} 分钟",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 页} other{{pages} 页}} · 约 {minutes} 分钟 · 打开于{opened}",
-  "runningOrderPrevious": "上一首",
   "runningOrderNext": "下一首",
   "runningOrderPreviousPiece": "上一首",
   "runningOrderNextPiece": "下一首",

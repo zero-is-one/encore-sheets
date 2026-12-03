@@ -424,8 +424,6 @@
   "scoreMenuAddToSetlistHeading": "AGGIUNGI A SCALETTA",
   "scoreMenuNewSetlistWithThis": "Nuova scaletta con questo",
   "scoreMenuSetlistMeta": "{count, plural, =1{1 spartito} other{{count} spartiti}} · {minutes} min",
-  "scoreMenuSummaryLine": "{pages, plural, =1{1 pagina} other{{pages} pagine}} · ~{minutes} min · aperto {opened}",
-  "runningOrderPrevious": "Precedente",
   "runningOrderNext": "Spartito successivo  ⏭",
   "runningOrderPreviousPiece": "Brano precedente",
   "runningOrderNextPiece": "Brano successivo",

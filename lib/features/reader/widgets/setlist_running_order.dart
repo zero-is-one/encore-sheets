@@ -6,12 +6,14 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'setlist_progress_bar.dart';
 
 /// Bottom of the reader's title dropdown in a setlist: the setlist's name
-/// and position, its pieces (played ones checked, the open one in amber;
-/// tapping another opens it), and Previous / Next (each dimmed and inert at
-/// its end of the setlist).
-class SetlistRunningOrder extends StatelessWidget {
+/// and position, a progress bar, the pieces around the open one (played
+/// ones checked, the open one in amber; tapping another opens it; "Show
+/// all" lists the rest), and Previous / Next, where Next names the piece it
+/// opens (each dimmed and inert at its end of the setlist).
+class SetlistRunningOrder extends StatefulWidget {
   const SetlistRunningOrder({
     required this.setlist,
     required this.slot,
@@ -24,68 +26,116 @@ class SetlistRunningOrder extends StatelessWidget {
   final int slot;
   final ValueChanged<int> onPick;
 
+  /// Rows shown before "Show all": the piece before the open one and the
+  /// ones after it.
+  static const window = 4;
+
+  @override
+  State<SetlistRunningOrder> createState() => _SetlistRunningOrderState();
+}
+
+class _SetlistRunningOrderState extends State<SetlistRunningOrder> {
+  bool _all = false;
+
   @override
   Widget build(BuildContext context) {
-    final l = setlist;
+    final l = widget.setlist;
     final l10n = context.l10n;
     final entries = l.availableEntries;
-    final index = entries.indexWhere((entry) => entry.slot == slot);
+    final index = entries.indexWhere((entry) => entry.slot == widget.slot);
     void go(int i) {
-      if (i >= 0 && i < entries.length && i != index) onPick(entries[i].slot);
+      if (i >= 0 && i < entries.length && i != index) {
+        widget.onPick(entries[i].slot);
+      }
     }
+
+    const window = SetlistRunningOrder.window;
+    // Folding only pays when it hides more than the toggle row costs.
+    final folds = entries.length > window + 1;
+    final start = !folds || _all
+        ? 0
+        : (index - 1).clamp(0, entries.length - window);
+    final end = !folds || _all ? entries.length : start + window;
+    final rows = [
+      for (var i = start; i < end; i++)
+        Tap(
+          onTap: () => go(i),
+          radius: 10,
+          child: _row(entries[i], i, index),
+        ),
+    ];
+    final hasNext = index < entries.length - 1;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-          child: Row(
-            children: [
-              const AppIcon(
-                TablerIcons.playlist,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.name.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: EncoreText.label(color: EncoreColors.amber),
+              ),
+            ),
+            Text(
+              l10n.scoreMenuPosition(widget.slot + 1, l.scoreIds.length),
+              style: EncoreText.sans(
                 size: 11,
-                color: EncoreColors.amber,
+                color: EncoreColors.white(0.6),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l.name.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.label(color: EncoreColors.amber),
-                ),
-              ),
-              Text(
-                l10n.scoreMenuPosition(slot + 1, l.scoreIds.length),
-                style: EncoreText.sans(
-                  size: 11,
-                  color: EncoreColors.white(0.45),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-        for (final (i, entry) in entries.indexed)
-          Tap(onTap: () => go(i), radius: 12, child: _row(entry, i, index)),
         const SizedBox(height: 8),
+        SetlistProgressBar(count: entries.length, index: index),
+        const SizedBox(height: 12),
+        if (_all && entries.length > 8)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 320),
+            child: SingleChildScrollView(child: Column(children: rows)),
+          )
+        else
+          ...rows,
+        if (folds)
+          SizedBox(
+            height: 36,
+            child: Tap(
+              onTap: () => setState(() => _all = !_all),
+              radius: 10,
+              child: Center(
+                child: Text(
+                  _all
+                      ? l10n.runningOrderShowFewer
+                      : l10n.runningOrderShowAll(entries.length),
+                  style: EncoreText.sans(
+                    size: 12,
+                    color: EncoreColors.white(0.6),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        const SizedBox(height: 10),
         Row(
           spacing: 8,
           children: [
-            Expanded(
-              child: _StepButton(
-                label: l10n.runningOrderPrevious,
-                semanticLabel: l10n.runningOrderPreviousPiece,
-                icon: TablerIcons.chevron_left,
-                onTap: index > 0 ? () => go(index - 1) : null,
-              ),
+            _StepButton(
+              semanticLabel: l10n.runningOrderPreviousPiece,
+              icon: TablerIcons.chevron_left,
+              onTap: index > 0 ? () => go(index - 1) : null,
             ),
             Expanded(
               child: _StepButton(
-                label: l10n.runningOrderNext,
+                label: hasNext
+                    ? l10n.runningOrderNextTitle(entries[index + 1].score.title)
+                    : l10n.runningOrderNext,
                 semanticLabel: l10n.runningOrderNextPiece,
                 icon: TablerIcons.chevron_right,
                 primary: true,
-                onTap: index < entries.length - 1 ? () => go(index + 1) : null,
+                onTap: hasNext ? () => go(index + 1) : null,
               ),
             ),
           ],
@@ -100,15 +150,16 @@ class SetlistRunningOrder extends StatelessWidget {
     final color = now
         ? EncoreColors.amber
         : done
-        ? EncoreColors.white(0.55)
+        ? EncoreColors.white(0.6)
         : Colors.white;
     return Container(
-      padding: const EdgeInsets.all(8),
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: now
-            ? EncoreColors.amber.withValues(alpha: 0.15)
+            ? EncoreColors.amber.withValues(alpha: 0.14)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
@@ -116,14 +167,13 @@ class SetlistRunningOrder extends StatelessWidget {
             width: 20,
             child: Text(
               '${entry.slot + 1}',
-              textAlign: TextAlign.center,
               style: EncoreText.sans(
                 size: 11,
-                color: now ? color : EncoreColors.white(0.45),
+                color: now || done ? color : EncoreColors.white(0.55),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               entry.score.title,
@@ -131,13 +181,21 @@ class SetlistRunningOrder extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
                 size: 13,
-                weight: now ? FontWeight.w500 : FontWeight.w400,
+                weight: now ? FontWeight.w600 : FontWeight.w400,
                 color: color,
               ),
             ),
           ),
           if (done) AppIcon(TablerIcons.check, size: 11, color: color),
-          if (now) AppIcon(TablerIcons.volume, size: 11, color: color),
+          if (now)
+            Text(
+              context.l10n.runningOrderNow,
+              style: EncoreText.sans(
+                size: 10.5,
+                weight: FontWeight.w600,
+                color: color,
+              ),
+            ),
         ],
       ),
     );
@@ -145,18 +203,19 @@ class SetlistRunningOrder extends StatelessWidget {
 }
 
 /// Previous or Next piece: 44px tall, the chevron on the side it moves
-/// toward. [primary] (Next) is amber; Previous is a soft white. Without
-/// [onTap] (at that end of the setlist) it's dimmed and ignores taps.
+/// toward. [primary] (Next) is amber and carries a [label]; Previous is a
+/// square soft-white chevron. Without [onTap] (at that end of the setlist)
+/// it's dimmed and ignores taps.
 class _StepButton extends StatelessWidget {
   const _StepButton({
-    required this.label,
     required this.semanticLabel,
     required this.icon,
     required this.onTap,
+    this.label,
     this.primary = false,
   });
 
-  final String label;
+  final String? label;
 
   /// What a screen reader says, e.g. "Next piece".
   final String semanticLabel;
@@ -168,17 +227,8 @@ class _StepButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onTap != null;
     final fg = primary ? EncoreColors.ink : Colors.white;
-    final glyph = AppIcon(icon, size: 14, color: fg);
-    final text = Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: EncoreText.sans(
-        size: 13,
-        weight: primary ? FontWeight.w600 : FontWeight.w500,
-        color: fg,
-      ),
-    );
+    final glyph = AppIcon(icon, size: 15, color: fg);
+    final text = label;
     return Semantics(
       button: true,
       enabled: enabled,
@@ -190,20 +240,35 @@ class _StepButton extends StatelessWidget {
           opacity: enabled ? 1 : 0.35,
           child: SizedBox(
             height: 44,
+            width: text == null ? 44 : null,
             child: Tap(
               onTap: onTap,
               radius: 12,
-              color: primary ? EncoreColors.amber : EncoreColors.white(0.07),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  spacing: 6,
-                  children: primary
-                      ? [Flexible(child: text), glyph]
-                      : [glyph, Flexible(child: text)],
-                ),
-              ),
+              color: primary ? EncoreColors.amber : EncoreColors.white(0.08),
+              child: text == null
+                  ? Center(child: glyph)
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: 6,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              text,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: EncoreText.sans(
+                                size: 13,
+                                weight: FontWeight.w600,
+                                color: fg,
+                              ),
+                            ),
+                          ),
+                          glyph,
+                        ],
+                      ),
+                    ),
             ),
           ),
         ),
