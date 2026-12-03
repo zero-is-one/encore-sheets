@@ -148,12 +148,10 @@ extension _Layouts on ScoreViewState {
     );
   }
 
-  /// One finger or two move a zoomed page, any way; a sideways swipe at
-  /// its edge turns it instead ([_ZoomedDrag]). While annotating or
-  /// editing on the page ([ScoreView.enabled] off) one finger is the
-  /// pen's or the handles', so only two move it ([_fingers]).
-  bool get _panEnabled =>
-      _zoomed && !widget.performing && (widget.enabled || _fingers != 1);
+  /// The zoom pans a zoomed page for two fingers or a mouse, any way. One
+  /// finger swipes sideways or pans up and down ([_Drag], [_VerticalPan]),
+  /// and while annotating it's the pen's ([_fingers]).
+  bool get _panEnabled => _zoomed && !widget.performing && _fingers != 1;
 
   Widget _pagedView() {
     return LayoutBuilder(

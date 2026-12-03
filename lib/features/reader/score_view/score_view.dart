@@ -25,6 +25,7 @@ import 'unlock_ring.dart';
 part 'score_view_ahead.dart';
 part 'score_view_drag.dart';
 part 'score_view_layouts.dart';
+part 'score_view_pan.dart';
 part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
 part 'score_view_swipe.dart';
@@ -166,8 +167,7 @@ class ScoreView extends StatefulWidget {
   State<ScoreView> createState() => ScoreViewState();
 }
 
-class ScoreViewState extends State<ScoreView>
-    with SingleTickerProviderStateMixin {
+class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   final _zoom = TransformationController();
   final _scroll = ScrollController();
   var _strip = GlobalKey<ReflowStripState>();
@@ -176,16 +176,17 @@ class ScoreViewState extends State<ScoreView>
   final _burst = TapBurst();
   Offset _drag = Offset.zero;
 
-  /// Fingers on the screen. While annotating or editing on a zoomed page,
-  /// one finger leaves it where it is: only two move (and zoom) it. A
-  /// mouse or trackpad still drags.
+  /// Fingers on the screen. One finger never moves a zoomed page through
+  /// the zoom: up or down it pans it ([_VerticalPan]), sideways it turns.
+  /// Two move (and zoom) it any way. A mouse or trackpad still drags.
   int _fingers = 0;
 
-  /// A finger dragging a zoomed page ([_ZoomedDrag]): where it went down,
-  /// whether the page then showed its left and right edges, and how fast
-  /// it's going.
-  ({int pointer, Offset from, bool left, bool right, VelocityTracker speed})?
-  _pan;
+  /// This drag is panning a zoomed page up or down ([_VerticalPan]), and
+  /// [_coast] carries it on after the finger lifts.
+  bool _panning = false;
+  late final AnimationController _coast = AnimationController.unbounded(
+    vsync: this,
+  )..addListener(_coastTick);
   int _scrollPage = 0;
   Size? _scrollSize;
   double? _scrollTarget;
@@ -353,6 +354,7 @@ class ScoreViewState extends State<ScoreView>
     PageRenders.shared.clearWindow(this);
     _zoom.dispose();
     _settle.dispose();
+    _coast.dispose();
     _slide.dispose();
     _scroll.dispose();
     _ring.dispose();

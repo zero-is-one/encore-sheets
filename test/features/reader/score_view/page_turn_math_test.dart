@@ -2,7 +2,7 @@ import 'package:encore_sheets/features/reader/score_view/page_turn_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  zoomedSwipeTests();
+  zoomedDragTests();
   group('scrollTurnTarget', () {
     double? turn(double offset, int dir, {List<double> stops = const []}) =>
         scrollTurnTarget(
@@ -61,51 +61,43 @@ void main() {
   });
 }
 
-void zoomedSwipeTests() {
-  int turn(
-    double dx, {
-    double dy = 0,
-    double speed = 0,
-    bool left = false,
-    bool right = false,
-    bool performing = false,
-  }) => zoomedSwipeTurn(
-    movedX: dx,
-    movedY: dy,
-    speed: speed,
-    atLeft: left,
-    atRight: right,
-    performing: performing,
-  );
-
-  group('zoomedSwipeTurn', () {
-    test('in the middle of the page a drag only pans', () {
-      expect(turn(-200), 0);
-      expect(turn(200), 0);
+void zoomedDragTests() {
+  group('dragAxis', () {
+    test('undecided until the finger has gone the slop', () {
+      expect(dragAxis(const Offset(5, 5)), DragAxis.undecided);
     });
 
-    test('at the edge a swipe that way turns', () {
-      expect(turn(-200, right: true), 1);
-      expect(turn(200, left: true), -1);
-      // The other way from the edge it pans.
-      expect(turn(200, right: true), 0);
+    test('more across than up or down is sideways', () {
+      expect(dragAxis(const Offset(-12, 4)), DragAxis.sideways);
+      expect(dragAxis(const Offset(12, -11)), DragAxis.sideways);
     });
 
-    test('a hard flick turns from anywhere, a slow one pans', () {
-      expect(turn(-80, speed: -2000), 1);
-      expect(turn(80, speed: 2000), -1);
-      expect(turn(-80, speed: -800), 0);
-      // Flung back the other way at the end: no turn.
-      expect(turn(-80, speed: 2000), 0);
+    test('up, down or an even diagonal is vertical', () {
+      expect(dragAxis(const Offset(2, 12)), DragAxis.vertical);
+      expect(dragAxis(const Offset(10, -10)), DragAxis.vertical);
     });
 
-    test('up, down or short drags never turn', () {
-      expect(turn(-60, dy: 300, right: true), 0);
-      expect(turn(-20, right: true, speed: -3000), 0);
+    test('a ratio asks for a clearer sideways drag', () {
+      expect(dragAxis(const Offset(15, 10), ratio: 2), DragAxis.vertical);
+      expect(dragAxis(const Offset(25, 10), ratio: 2), DragAxis.sideways);
+    });
+  });
+
+  group('clampPanY', () {
+    // A 1000 px tall screen zoomed to twice: the page is 2000 px tall.
+    double clamp(double y) => clampPanY(y, viewport: 1000, scale: 2);
+
+    test('pans freely between the page top and bottom', () {
+      expect(clamp(-400), -400);
     });
 
-    test('performing, any sideways swipe turns', () {
-      expect(turn(-200, performing: true), 1);
+    test('stops at the page top and bottom', () {
+      expect(clamp(50), 0);
+      expect(clamp(-1500), -1000);
+    });
+
+    test('a page no taller than the screen stays put', () {
+      expect(clampPanY(-30, viewport: 1000, scale: 1), 0);
     });
   });
 }

@@ -8,7 +8,8 @@ part of 'score_view.dart';
 /// letting go hands the turn to [ScoreView.onTurn] (a toast, or the next
 /// score in the library).
 extension _Swipe on ScoreViewState {
-  bool get _canSwipe => widget.enabled && widget.prefs.swipe && !_zoomed;
+  /// Zoomed or not: a zoomed page slides as a whole sheet.
+  bool get _canSwipe => widget.enabled && widget.prefs.swipe;
 
   /// Pages per turn, as [ScoreView.onTurn] counts them.
   int get _swipeStep =>

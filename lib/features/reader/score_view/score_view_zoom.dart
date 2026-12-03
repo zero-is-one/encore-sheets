@@ -88,7 +88,11 @@ extension _Zoom on ScoreViewState {
     return piece.zoom?.matrix(size) ?? _fitZoom(piece.layout, size);
   }
 
-  void _applyZoom() => _zoom.value = _zoomFor(widget.page);
+  void _applyZoom() {
+    // A page coasting up or down stops where the new zoom puts it.
+    _coast.stop();
+    _zoom.value = _zoomFor(widget.page);
+  }
 
   /// Zoomed away from where the page starts.
   bool get _offBase => !_near(_zoom.value, _baseZoom());

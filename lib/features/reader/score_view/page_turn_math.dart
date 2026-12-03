@@ -2,6 +2,9 @@
 /// be tested on its own.
 library;
 
+import 'dart:math' as math;
+import 'dart:ui' show Offset;
+
 /// The share of the screen a scroll turn moves when the next stop is
 /// further than one screen away. The rest (30%) stays on screen, so no
 /// music is skipped.
@@ -94,24 +97,23 @@ List<int> spreadPages(int first, int count, {required bool alternate}) {
   return page > 0 ? (page: page - 1, half: true) : null;
 }
 
-/// A one-finger swipe on a zoomed page that [moved] this far and let go at
-/// [speed] (px/s across): the turn it makes, 1 next, -1 previous, 0 none
-/// (it only panned). It must go at least 40 px across, mostly across. It
-/// turns when the page already showed that side's edge as the finger went
-/// down ([atLeft], [atRight]), when flung at over 1500 px/s, or always
-/// while [performing] (the page doesn't pan then).
-int zoomedSwipeTurn({
-  required double movedX,
-  required double movedY,
-  required double speed,
-  required bool atLeft,
-  required bool atRight,
-  bool performing = false,
-}) {
-  if (movedX.abs() < 40 || movedX.abs() < movedY.abs() * 1.5) return 0;
-  // A finger going left brings the next page.
-  final dir = movedX < 0 ? 1 : -1;
-  final flung = speed.abs() > 1500 && (speed < 0) == (dir > 0);
-  final atEdge = dir > 0 ? atRight : atLeft;
-  return performing || flung || atEdge ? dir : 0;
+/// Which way a one-finger drag on a page goes.
+enum DragAxis { undecided, sideways, vertical }
+
+/// The way a drag that has [moved] this far goes: undecided until it's
+/// [slop] away, then sideways when more across than up or down (by
+/// [ratio]), else vertical. The caller keeps the first answer that isn't
+/// undecided until the finger lifts.
+DragAxis dragAxis(Offset moved, {double slop = 8, double ratio = 1}) {
+  if (moved.distance < slop) return DragAxis.undecided;
+  return moved.dx.abs() > moved.dy.abs() * ratio
+      ? DragAxis.sideways
+      : DragAxis.vertical;
 }
+
+/// Where a zoomed page panned up or down to [y] stops: the zoom's
+/// translation, held so the page (the [viewport]'s height at [scale])
+/// still covers the screen, its top no lower than the screen's top and
+/// its bottom no higher than the screen's bottom.
+double clampPanY(double y, {required double viewport, required double scale}) =>
+    y.clamp(math.min(0, viewport * (1 - scale)), 0).toDouble();

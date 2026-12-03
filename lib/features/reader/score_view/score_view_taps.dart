@@ -5,7 +5,7 @@ part of 'score_view.dart';
 extension _Taps on ScoreViewState {
   void _onTapUp(TapUpDetails d, Size size) {
     // The finger moved the page: it was a swipe, however short.
-    if (!widget.enabled || _swipeEngaged) return;
+    if (!widget.enabled || _dragEngaged) return;
     final now = DateTime.now();
     final hit = hitZone(
       widget.prefs,
@@ -85,7 +85,7 @@ extension _Taps on ScoreViewState {
           onTapUp: (d) => _onTapUp(d, box.biggest),
           onLongPress: _canHold
               ? () {
-                  if (_swipeEngaged) return;
+                  if (_dragEngaged) return;
                   _ring.hide();
                   widget.onAnnotate();
                 }

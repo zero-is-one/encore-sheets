@@ -1,0 +1,61 @@
+part of 'score_view.dart';
+
+/// One finger up or down on a zoomed page pans it up or down, stopping at
+/// its top and bottom, and coasts on when let go. Sideways it swipes
+/// instead ([_Drag]); to see a zoomed page's sides, two fingers pan it
+/// through the zoom. Not while performing (the page stays put) or while
+/// annotating or editing on it, where one finger is the pen's.
+extension _VerticalPan on ScoreViewState {
+  bool _canPanVertically({required bool mouse}) =>
+      _zoomed &&
+      !mouse &&
+      widget.enabled &&
+      !widget.performing &&
+      _fingers <= 1 &&
+      _viewSize != null;
+
+  /// Moves the page [dy] down (up if negative), within its bounds.
+  void _panBy(double dy) {
+    if (dy == 0) return;
+    _setPanY(_zoom.value.getTranslation().y + dy);
+  }
+
+  /// Puts the page's top [y] from where it starts, within its bounds.
+  /// False when the bounds held it back.
+  bool _setPanY(double y) {
+    final size = _viewSize;
+    if (size == null) return false;
+    final m = _zoom.value;
+    final t = m.getTranslation();
+    final held = clampPanY(
+      y,
+      viewport: size.height,
+      scale: m.getMaxScaleOnAxis(),
+    );
+    if ((held - t.y).abs() > 0.01) {
+      _zoom.value = m.clone()..setTranslationRaw(t.x, held, t.z);
+    }
+    return (held - y).abs() < 0.5;
+  }
+
+  /// Let go at [speed] (px/s down): coast on and slow to a stop, or stop
+  /// at the page's top or bottom. The page keeps the zoom it ends at.
+  void _coastFrom(double speed) {
+    if (speed.abs() < 50 || GeneralSettings.shared.reduceMotion) {
+      return _saveZoom();
+    }
+    final start = _zoom.value.getTranslation().y;
+    _coast.value = start;
+    _coast
+        .animateWith(ClampingScrollSimulation(position: start, velocity: speed))
+        .whenCompleteOrCancel(() {
+          if (mounted) _saveZoom();
+        });
+  }
+
+  /// Each frame of the coast; it ends at the page's top or bottom.
+  void _coastTick() {
+    if (!_coast.isAnimating) return;
+    if (!_setPanY(_coast.value)) _coast.stop();
+  }
+}
