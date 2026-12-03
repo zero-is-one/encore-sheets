@@ -43,7 +43,7 @@ part 'score_view_zoom.dart';
 /// - swipe to turn the page
 /// - pinch to zoom
 /// - tap and hold anywhere for the display options ([onHold])
-/// - tap with two or three fingers at once ([onFingerTap]); on a zoomed
+/// - tap with two fingers at once ([onTwoFingerTap]); on a zoomed
 ///   page two quick two-finger taps put the zoom back
 /// In [performing] mode only edge taps, swipes and keys turn pages: no
 /// zoom, no controls, no annotating. Holding two fingers still fills a
@@ -67,7 +67,7 @@ class ScoreView extends StatefulWidget {
     required this.onToggleControls,
     required this.onAnnotate,
     this.onHold,
-    this.onFingerTap,
+    this.onTwoFingerTap,
     this.performing = false,
     this.controlsHidden,
     this.pageOverlay,
@@ -150,10 +150,10 @@ class ScoreView extends StatefulWidget {
   /// The page was touched and held ([ReaderPrefs.holdForDisplay]).
   final VoidCallback? onHold;
 
-  /// A tap with two or three fingers at once (the count), while reading
+  /// A tap with two fingers at once, while reading
   /// or annotating. Not while performing, where a two-finger tap counts
   /// toward [onLockedTaps].
-  final ValueChanged<int>? onFingerTap;
+  final VoidCallback? onTwoFingerTap;
   final bool performing;
 
   /// The reader's controls are hidden (corner shortcuts only act then).

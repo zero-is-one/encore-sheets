@@ -5,7 +5,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
 import 'library_search.dart';
 import 'search_parts.dart';
 
@@ -57,10 +56,6 @@ class SearchCards extends StatelessWidget {
           _row(height: _rowHeight, [
             for (final s in found.scores)
               SearchCard(
-                leading: SizedBox(
-                  width: 32,
-                  child: ScoreCover(score: s, shadow: false),
-                ),
                 title: s.title,
                 sub: s.composer,
                 onTap: () => picks.onScore(s),

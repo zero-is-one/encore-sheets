@@ -35,7 +35,6 @@ String deviceInformation(BuildContext context) {
 
 /// The rows of the Support popup.
 enum SupportRow {
-  quickStart,
   userGuide,
   knowledgeBase,
   deviceInfo,
@@ -47,7 +46,6 @@ enum SupportRow {
 
   /// The row's label, also the title of the page it opens.
   String label(AppLocalizations l10n) => switch (this) {
-    quickStart => l10n.supportQuickStart,
     userGuide => l10n.supportUserGuide,
     knowledgeBase => l10n.supportKnowledgeBase,
     deviceInfo => l10n.supportDeviceInfo,
@@ -91,16 +89,10 @@ String _releaseNotes(AppLocalizations l10n) => [
 ].join('\n');
 
 /// Opens Support [row].
-Future<void> openSupportRow(
-  BuildContext context,
-  SupportRow row, {
-  VoidCallback? onShowGuide,
-}) async {
+Future<void> openSupportRow(BuildContext context, SupportRow row) async {
   final l10n = context.l10n;
   final title = row.label(l10n);
   switch (row) {
-    case SupportRow.quickStart:
-      onShowGuide?.call();
     case SupportRow.userGuide || SupportRow.knowledgeBase:
       await _showText(context, title, _help(l10n));
     case SupportRow.deviceInfo:

@@ -9,14 +9,11 @@ import 'zone_diagram.dart';
 
 /// Settings › Page turning › Gestures: the page's tap zones as a diagram
 /// (tap a zone to choose its action, drag the amber dividers to resize),
-/// optional corner shortcuts, the swipe and hold gestures, and what taps
-/// with two and three fingers do. Changes
-/// apply to the reader straight away ([ReaderPrefs.shared]).
+/// optional corner shortcuts, the swipe and hold gestures, and what a tap
+/// with two fingers does. Changes apply to the reader straight away
+/// ([ReaderPrefs.shared]).
 class GesturesPage extends StatefulWidget {
-  const GesturesPage({required this.onShowGuide, super.key});
-
-  /// Opens the reader's gesture guide.
-  final VoidCallback onShowGuide;
+  const GesturesPage({super.key});
 
   @override
   State<GesturesPage> createState() => _GesturesPageState();
@@ -96,12 +93,6 @@ class _GesturesPageState extends State<GesturesPage> {
               toggle: p.holdForDisplay,
               onToggle: () => _set(() => p.holdForDisplay = !p.holdForDisplay),
             ),
-            SettingsRow(
-              icon: TablerIcons.help_circle,
-              label: l10n.settingsShowGestureGuide,
-              opens: true,
-              onTap: widget.onShowGuide,
-            ),
           ],
         ),
         if (p.corners) SettingsNote(l10n.settingsCornersNote),
@@ -112,15 +103,6 @@ class _GesturesPageState extends State<GesturesPage> {
             selected: p.twoFingerTap,
             label: (a) => a.label(l10n),
             onSelect: (a) => _set(() => p.twoFingerTap = a),
-          ),
-        ),
-        SettingsBlock(
-          title: l10n.settingsGroupThreeFingerTap,
-          child: ChoiceChips<FingerTapAction>(
-            options: FingerTapAction.values,
-            selected: p.threeFingerTap,
-            label: (a) => a.label(l10n),
-            onSelect: (a) => _set(() => p.threeFingerTap = a),
           ),
         ),
         SettingsNote(l10n.settingsFingerTapsNote),
