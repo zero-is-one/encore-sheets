@@ -214,6 +214,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   late final AnimationController _coast = AnimationController.unbounded(
     vsync: this,
   )..addListener(_coastTick);
+
+  /// A turn moving a tall page up or down ([_Zoom._stepTallPage]): from
+  /// and to which translation, as [_tallStep] runs.
+  ({double from, double to})? _tallMove;
+  late final AnimationController _tallStep = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 220),
+  )..addListener(_tallStepTick);
   int _scrollPage = 0;
   Size? _scrollSize;
   double? _scrollTarget;
@@ -396,6 +404,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _zoom.dispose();
     _settle.dispose();
     _coast.dispose();
+    _tallStep.dispose();
     _panTick.dispose();
     _sharp.dispose();
     _fitSharpness.dispose();
