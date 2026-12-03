@@ -3,9 +3,6 @@ part of 'reader_screen.dart';
 /// What the reader does for Tools menu items, key and pedal actions,
 /// corner shortcuts, Escape and the setlist editor's result.
 extension _Actions on _ReaderScreenState {
-  /// Two-finger taps this close together are a double tap.
-  static const _twoTapWindow = Duration(milliseconds: 350);
-
   void _onTool(ReaderTool t) {
     final l10n = context.l10n;
     if (t.locked) return _showToast(l10n.readerToolLocked(t.label(l10n)));
@@ -96,23 +93,10 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
-  /// A tap with two fingers at once on the page: undo while annotating,
-  /// else what Settings › Gestures says. Two quick ones while annotating
-  /// stop it, the first one's undo put back.
+  /// A tap with two fingers at once on the page: while annotating it
+  /// finishes, like Done; else what Settings › Gestures says.
   void _onTwoFingerTap() {
-    if (_annotating) {
-      final ink = _annotation.ink;
-      final now = DateTime.now();
-      final last = _twoTapAt;
-      if (last != null && now.difference(last) <= _twoTapWindow) {
-        _twoTapAt = null;
-        if (_twoTapUndid) ink?.redo();
-        return _update(() => _annotating = false);
-      }
-      _twoTapAt = now;
-      _twoTapUndid = ink?.canUndo ?? false;
-      return ink?.undo();
-    }
+    if (_annotating) return _update(() => _annotating = false);
     switch (_prefs.twoFingerTap) {
       case FingerTapAction.markup:
         _startAnnotating();

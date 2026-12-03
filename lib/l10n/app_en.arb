@@ -776,7 +776,7 @@
   "@settingsGroupTwoFingerTap": {
     "description": "Group title (capitals) in Settings › Gestures, above the choices for what tapping the page with two fingers at once does."
   },
-  "settingsFingerTapsNote": "While marking up, a two-finger tap undoes, and two quick two-finger taps finish. On a zoomed page, two quick two-finger taps fit the page again.",
+  "settingsFingerTapsNote": "While marking up, a two-finger tap finishes, like Done. On a zoomed page, two quick two-finger taps fit the page again.",
   "@settingsFingerTapsNote": {
     "description": "Note in Settings › Gestures under the two-finger tap choices."
   },
@@ -1852,9 +1852,9 @@
       }
     }
   },
-  "guideUndoBody": "Undo while marking up.",
-  "@guideUndoBody": {
-    "description": "Gesture guide sentence: a two-finger tap undoes while annotating."
+  "guideFinishBody": "Finish while marking up.",
+  "@guideFinishBody": {
+    "description": "Gesture guide sentence: a two-finger tap while annotating finishes it."
   },
   "guideFooter": "Pedals and arrow keys turn pages too.",
   "@guideFooter": {
@@ -2393,7 +2393,7 @@
   "@helpTurningPages": {
     "description": "Support › User guide text, paragraph 1 (turning pages)."
   },
-  "helpMarkingUpFingers": "Marking up: tap the page with two fingers (or touch it with a stylus), pick a tool, and tap Done. While marking up, a two-finger tap undoes, and two quick ones finish. Layers keep teacher, fingering and performance markings apart.",
+  "helpMarkingUpFingers": "Marking up: tap the page with two fingers (or touch it with a stylus), pick a tool, then tap Done or tap with two fingers again to finish. Layers keep teacher, fingering and performance markings apart.",
   "@helpMarkingUpFingers": {
     "description": "Support › User guide text, paragraph 2 (annotating). 'Done' is the button that finishes annotating."
   },

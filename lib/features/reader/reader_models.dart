@@ -79,7 +79,7 @@ class ReaderPrefs {
   bool holdForDisplay = true;
 
   /// What a tap with two fingers at once does while reading. While
-  /// annotating it undoes instead.
+  /// annotating it finishes instead.
   FingerTapAction twoFingerTap = FingerTapAction.markup;
 
   /// What tapping the left and right edges does.

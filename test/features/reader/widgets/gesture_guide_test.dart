@@ -35,7 +35,7 @@ void main() {
     expect(find.text('Open the display options.'), findsOneWidget);
     expect(find.text('Tap with two fingers'), findsOneWidget);
     expect(find.text('Tap with three fingers'), findsNothing);
-    expect(find.text('Mark up. Undo while marking up.'), findsOneWidget);
+    expect(find.text('Mark up. Finish while marking up.'), findsOneWidget);
 
     await tester.tap(find.text('Got it'));
     expect(closed, isTrue);
@@ -51,7 +51,7 @@ void main() {
     expect(find.byType(GestureIllustration), findsNWidgets(2));
     expect(find.text('Tap the edges'), findsNothing);
     expect(find.text('Touch and hold'), findsNothing);
-    // Still undoes while marking up.
-    expect(find.text('Undo while marking up.'), findsOneWidget);
+    // Still finishes marking up.
+    expect(find.text('Finish while marking up.'), findsOneWidget);
   });
 }
