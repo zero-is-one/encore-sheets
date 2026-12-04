@@ -52,8 +52,31 @@ extension _Swipe on ScoreViewState {
       widget.onTurn(turn.dir);
     } else {
       widget.onSwipedPast?.call(turn.dir);
-      if (!_awaitingPiece) _slide.value = 0;
+      if (!_awaitingPiece) {
+        // No piece came in: nothing to turn on from.
+        _slide.value = 0;
+        _queuedSteps.clear();
+      }
     }
+  }
+
+  /// Turns kept while a slide into the neighbouring piece finishes: taps
+  /// beyond these are dropped, so the pages never run on long after the
+  /// tapping stops.
+  static const _maxQueuedPieceTurns = 2;
+
+  /// The rest of a slide into the neighbouring piece, quicker: another
+  /// turn is waiting on it.
+  void _hurrySlide(({int dir, int? page}) turn) {
+    final target = -turn.dir.toDouble();
+    final left = (target - _slide.value).abs();
+    if (left == 0) return;
+    _settleTo(
+      target,
+      turn: turn,
+      button: true,
+      duration: Duration(milliseconds: (120 * left).round().clamp(40, 120)),
+    );
   }
 
   void _swipeStart() {
@@ -162,12 +185,15 @@ extension _Swipe on ScoreViewState {
     if (_pendingSlide case final turn?) {
       if (turn.page == null) {
         if (dir != turn.dir) {
+          _queuedSteps.clear();
           _settleTo(0, button: true);
         } else {
-          // The next piece arrives where it has slid to, and this turn
-          // slides on from there once it has: no jump, no pause.
-          _landSlide(carry: true);
-          if (_awaitingPiece) _queuedSteps.add(dir);
+          // Opening the next piece builds the whole reader: done half-way
+          // through the slide, the sheets stall there. So the slide lands
+          // first (sped up), the piece arrives, and this turn slides on
+          // from it ([_documentChanged] plays the queued turns).
+          if (_queuedSteps.length < _maxQueuedPieceTurns) _queuedSteps.add(dir);
+          _hurrySlide(turn);
         }
         return true;
       }
@@ -230,15 +256,17 @@ extension _Swipe on ScoreViewState {
     ({int dir, int? page})? turn,
     bool button = false,
     double releaseVelocity = 0,
+    Duration? duration,
   }) {
     final delta = target - _slide.value;
-    final duration = GeneralSettings.shared.reduceMotion
+    duration = GeneralSettings.shared.reduceMotion
         ? Duration.zero
-        : slideSettleDuration(
-            distance: delta.abs(),
-            button: button,
-            speedTowardTarget: releaseVelocity * delta.sign / _swipeSpan,
-          );
+        : duration ??
+              slideSettleDuration(
+                distance: delta.abs(),
+                button: button,
+                speedTowardTarget: releaseVelocity * delta.sign / _swipeSpan,
+              );
     final revision = ++_settleRevision;
     _settle.value = _slide.value;
     _pendingSlide = turn;

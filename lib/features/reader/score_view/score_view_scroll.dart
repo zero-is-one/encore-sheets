@@ -13,7 +13,12 @@ extension _Scroll on ScoreViewState {
     }
     if (!widget.scrollMode) {
       _interruptPointerSwipe();
-      if (_stepTallPage(dir)) return;
+      if (_stepTallPage(dir)) {
+        // The turn stayed on this page: a sheet left off centre by the
+        // swipe it interrupted goes back.
+        if (_swipeDx != 0 && !_settle.isAnimating) _settleTo(0);
+        return;
+      }
       if (_slideTurn(dir)) return;
       return widget.onTurn(dir);
     }

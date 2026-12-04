@@ -311,7 +311,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
       widget.enabled && widget.prefs.holdForDisplay && !widget.performing;
 
   /// The sheets are off centre: a swipe or a slide is under way.
-  void _slideMoved() => pageSliding.value = _slide.value != 0;
+  void _slideMoved() => setPageSliding(this, _slide.value != 0);
 
   @override
   void initState() {
@@ -380,7 +380,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     if (widget.still && _awaitingPiece) {
       _dragTurnPage = widget.page;
     } else {
-      cancelPageSlide();
+      // The turns that waited for this piece play once it's built (below).
+      cancelPageSlide(keepQueued: true);
     }
     _awaitingPiece = false;
     _applyZoom();
@@ -403,7 +404,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     if (!keepSlide) cancelPageSlide();
   }
 
-  void cancelPageSlide() {
+  /// Stops any slide and puts the sheets back in the middle. Turns waiting
+  /// for a piece to arrive go too, unless [keepQueued]: else one could
+  /// fire on some later piece change.
+  void cancelPageSlide({bool keepQueued = false}) {
     _pendingSlide = null;
     _settleRevision++;
     _dragTurnPage = null;
@@ -412,6 +416,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _swipeAxis = 0;
     _drag = Offset.zero;
     _queuedSwipeEnd = null;
+    if (!keepQueued) _queuedSteps.clear();
   }
 
   @override
@@ -425,7 +430,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _sharp.dispose();
     _fitSharpness.dispose();
     _slide.removeListener(_slideMoved);
-    pageSliding.value = false;
+    setPageSliding(this, false);
     _slide.dispose();
     _scroll.dispose();
     _ring.dispose();
