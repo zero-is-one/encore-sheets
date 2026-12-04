@@ -1,0 +1,256 @@
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/library/library.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import '../../reader/settings/settings_rows.dart';
+import '../cloud/widgets/cloud_dialog.dart';
+import '../import_options.dart';
+import '../job/import_naming.dart';
+import '../job/import_units.dart';
+import 'import_group_fields.dart';
+import 'import_title_field.dart';
+
+/// Asks how to import [files], starting from the options used last time
+/// and [groups] (by default, the setlist being played). Returns the
+/// choices (the lasting ones saved), or null if cancelled.
+Future<ImportOptions?> askImportOptions(
+  BuildContext context,
+  List<XFile> files, {
+  ImportGroups? groups,
+  Library? library,
+}) async {
+  final lib = library ?? Library.shared;
+  final active = lib.activeSetlist;
+  final options = await showCloudDialog<ImportOptions>(
+    context,
+    maxWidth: 480,
+    maxHeight: 720,
+    child: ImportOptionsForm(
+      files: files,
+      initial: ImportOptions.saved.copyWith(
+        groups:
+            groups ?? ImportGroups(setlists: [if (active != null) active.id]),
+      ),
+      library: lib,
+    ),
+  );
+  options?.save();
+  return options;
+}
+
+/// The Import Settings dialog's content, in order: naming, the title (one
+/// score only), the PDF's own title, pages, files already in the library,
+/// the groups the new scores join, and what happens afterwards (one score
+/// only). Options that can't apply to [files] are left out.
+class ImportOptionsForm extends StatefulWidget {
+  const ImportOptionsForm({
+    required this.files,
+    required this.initial,
+    required this.library,
+    super.key,
+  });
+
+  final List<XFile> files;
+  final ImportOptions initial;
+  final Library library;
+
+  @override
+  State<ImportOptionsForm> createState() => _ImportOptionsFormState();
+}
+
+class _ImportOptionsFormState extends State<ImportOptionsForm> {
+  late ImportOptions _o = widget.initial.copyWith(title: '');
+  final _title = TextEditingController();
+
+  /// The title was typed (not just filled in from the file name).
+  bool _titleEdited = false;
+
+  late final _kinds = {for (final f in widget.files) ImportKind.of(f.name)};
+  late final _images = widget.files
+      .where((f) => ImportKind.of(f.name) == ImportKind.image)
+      .length;
+
+  bool get _hasPdf => _kinds.contains(ImportKind.pdf);
+
+  /// The one score the import makes, if it makes one (so it can be titled
+  /// and opened).
+  ImportUnit? get _single =>
+      switch (importUnits(widget.files, joinImages: _o.joinImages)) {
+        [final u] when u.kind != ImportKind.package => u,
+        _ => null,
+      };
+
+  @override
+  void initState() {
+    super.initState();
+    _fillTitle();
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    super.dispose();
+  }
+
+  /// Puts the file name's title in the field, unless one was typed.
+  void _fillTitle() {
+    if (_titleEdited) return;
+    if (_single case final u?) {
+      _title.text = nameFromFile(u.fileName, _o.naming).title;
+    }
+  }
+
+  void _set(ImportOptions o) => setState(() {
+    _o = o;
+    _fillTitle();
+  });
+
+  T _next<T>(List<T> values, T v) =>
+      values[(values.indexOf(v) + 1) % values.length];
+
+  void _import() =>
+      Navigator.of(context)
+          .pop(_o.copyWith(title: _titleEdited ? _title.text.trim() : ''));
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final single = _single;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CloudDialogTitle(l10n.importOptionsTitle),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SettingsGroup(
+                  title: l10n.importOptionsSectionTitles,
+                  rows: [
+                    SettingsRow(
+                      icon: TablerIcons.forms,
+                      label: l10n.importOptionsNaming,
+                      value: _o.naming.label(l10n),
+                      onCycle: () => _set(
+                        _o.copyWith(naming: _next(TitleRule.values, _o.naming)),
+                      ),
+                    ),
+                    if (single != null)
+                      ImportTitleField(
+                        controller: _title,
+                        onChanged: (_) => _titleEdited = true,
+                      ),
+                    if (_hasPdf)
+                      SettingsRow(
+                        icon: TablerIcons.file_info,
+                        label: l10n.importOptionsPdfTitle,
+                        toggle: _o.pdfTitle,
+                        onToggle: () =>
+                            _set(_o.copyWith(pdfTitle: !_o.pdfTitle)),
+                      ),
+                  ],
+                ),
+                SettingsGroup(
+                  title: l10n.importOptionsSectionPages,
+                  rows: [
+                    if (_images > 1)
+                      SettingsRow(
+                        icon: TablerIcons.photo_plus,
+                        label: l10n.importOptionsJoinImages,
+                        toggle: _o.joinImages,
+                        onToggle: () =>
+                            _set(_o.copyWith(joinImages: !_o.joinImages)),
+                      ),
+                    SettingsRow(
+                      icon: TablerIcons.crop,
+                      label: l10n.importOptionsAutoCrop,
+                      toggle: _o.autoCrop,
+                      onToggle: () => _set(_o.copyWith(autoCrop: !_o.autoCrop)),
+                    ),
+                    if (_hasPdf)
+                      SettingsRow(
+                        icon: TablerIcons.bookmarks,
+                        label: l10n.importOptionsOutline,
+                        toggle: _o.outlineBookmarks,
+                        onToggle: () => _set(
+                          _o.copyWith(outlineBookmarks: !_o.outlineBookmarks),
+                        ),
+                      ),
+                    SettingsRow(
+                      icon: TablerIcons.copy,
+                      label: l10n.importOptionsDuplicates,
+                      value: _o.duplicates.label(l10n),
+                      onCycle: () => _set(
+                        _o.copyWith(
+                          duplicates: _next(
+                            DuplicateRule.values,
+                            _o.duplicates,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SettingsGroup(
+                  title: l10n.importOptionsSectionAddTo,
+                  rows: importGroupFields(
+                    l10n,
+                    widget.library,
+                    _o.groups,
+                    (g) => _set(_o.copyWith(groups: g)),
+                  ),
+                ),
+                if (single != null)
+                  SettingsGroup(
+                    title: l10n.importOptionsAfter,
+                    rows: [
+                      SettingsRow(
+                        icon: TablerIcons.player_play,
+                        label: l10n.importOptionsAfterLabel,
+                        value: _o.after.label(l10n),
+                        onCycle: () => _set(
+                          _o.copyWith(
+                            after: _next(AfterImport.values, _o.after),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          spacing: 8,
+          children: [
+            SoftButton(
+              label: l10n.commonCancel,
+              height: 38,
+              radius: 10,
+              fontSize: 13,
+              horizontal: 14,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+            AmberButton(
+              label: l10n.importOptionsImport(widget.files.length),
+              icon: TablerIcons.file_import,
+              height: 38,
+              radius: 10,
+              fontSize: 13,
+              horizontal: 14,
+              onTap: _import,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

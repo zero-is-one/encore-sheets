@@ -1,0 +1,168 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/features/import/import_options.dart';
+import 'package:encore_sheets/features/import/job/chordpro.dart';
+import 'package:encore_sheets/features/import/job/import_fingerprints.dart';
+import 'package:encore_sheets/features/import/job/import_naming.dart';
+import 'package:encore_sheets/features/import/job/import_units.dart';
+import 'package:encore_sheets/features/import/job/pdf_title.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+XFile _file(String name, [String body = 'x']) => XFile.fromData(
+  Uint8List.fromList(utf8.encode(body)),
+  name: name,
+  path: name,
+);
+
+void main() {
+  group('importUnits', () {
+    test('joins numbered images in number order', () {
+      final units = importUnits([
+        _file('song_2.jpg'),
+        _file('intro.pdf'),
+        _file('song_10.jpg'),
+        _file('song_1.jpg'),
+        _file('cover.png'),
+      ], joinImages: true);
+      expect(
+        [for (final u in units) u.name],
+        ['song', 'intro.pdf', 'cover.png'],
+      );
+      expect(
+        [for (final f in units.first.files) f.name],
+        ['song_1.jpg', 'song_2.jpg', 'song_10.jpg'],
+      );
+      expect(units.first.fileName, 'song.jpg');
+    });
+
+    test('keeps every image apart when joining is off', () {
+      final units = importUnits([
+        _file('song_1.jpg'),
+        _file('song_2.jpg'),
+      ], joinImages: false);
+      expect(units, hasLength(2));
+    });
+
+    test('a lone numbered image stays as it is', () {
+      final units = importUnits([_file('page 3.png')], joinImages: true);
+      expect(units.single.name, 'page 3.png');
+      expect(units.single.joined, isFalse);
+    });
+
+    test('kinds come from the extension', () {
+      expect(ImportKind.of('a.PDF'), ImportKind.pdf);
+      expect(ImportKind.of('scan.tiff'), ImportKind.image);
+      expect(ImportKind.of('song.cho'), ImportKind.chordPro);
+      expect(ImportKind.of('notes.txt'), ImportKind.text);
+      expect(ImportKind.of('take.mp3'), ImportKind.audio);
+      expect(ImportKind.of('x.docx'), ImportKind.unsupported);
+    });
+  });
+
+  group('nameFromFile', () {
+    test('smart tidies, splits and capitalises', () {
+      expect(
+        nameFromFile('clair_de_lune - claude debussy.pdf', TitleRule.smart),
+        (title: 'Clair De Lune', composer: 'Claude Debussy'),
+      );
+    });
+
+    test('exact keeps the name as it is', () {
+      expect(nameFromFile('clair_de_lune - debussy.pdf', TitleRule.exact), (
+        title: 'clair_de_lune - debussy',
+        composer: '',
+      ));
+    });
+  });
+
+  group('pdfTitle', () {
+    test('reads the information dictionary the trailer names', () {
+      const pdf =
+          '%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n'
+          '4 0 obj << /Title (Bookmark one) >> endobj\n'
+          '7 0 obj << /Producer (x) /Title (Moonlight \\(Op. 27\\)) >> endobj\n'
+          'trailer << /Root 1 0 R /Info 7 0 R >>\n%%EOF';
+      expect(
+        pdfTitle(Uint8List.fromList(latin1.encode(pdf))),
+        'Moonlight (Op. 27)',
+      );
+    });
+
+    test('decodes UTF-16 hex strings', () {
+      const pdf =
+          '%PDF-1.4\n3 0 obj << /Title <FEFF00C90074007500640065> >> endobj\n'
+          'trailer << /Info 3 0 R >>';
+      expect(pdfTitle(Uint8List.fromList(latin1.encode(pdf))), 'Étude');
+    });
+
+    test('reads a title the pdf package saved', () async {
+      final doc = pw.Document(title: 'Gymnopédie No. 1')
+        ..addPage(pw.Page(build: (_) => pw.Text('x')));
+      expect(pdfTitle(await doc.save()), 'Gymnopédie No. 1');
+    });
+
+    test('null without one', () {
+      expect(pdfTitle(Uint8List.fromList(latin1.encode('%PDF-1.4\n'))), isNull);
+    });
+  });
+
+  group('parseSongSheet', () {
+    test('reads directives and lines chords up over the lyrics', () {
+      final sheet = parseSongSheet(
+        '{title: Amazing Grace}\n{artist: John Newton}\n'
+        '# a comment\n[G]Amazing [C]grace\n{soc}\n[D]How sweet\n{eoc}\n',
+      );
+      expect(sheet.title, 'Amazing Grace');
+      expect(sheet.composer, 'John Newton');
+      final first = sheet.lines.first as LyricLine;
+      expect(first.chords, 'G       C');
+      expect(first.lyrics, 'Amazing grace');
+      expect((sheet.lines.last as LyricLine).chorus, isTrue);
+    });
+
+    test('plain text keeps brackets and still reads a title line', () {
+      final sheet = parseSongSheet(
+        '{title: Notes}\n[Verse]\nla la',
+        chords: false,
+      );
+      expect(sheet.title, 'Notes');
+      expect((sheet.lines.first as LyricLine).lyrics, '[Verse]');
+    });
+
+    test('prints to a PDF', () async {
+      final pdf = await songSheetPdf(parseSongSheet('[C]Hi ☃'));
+      expect(latin1.decode(pdf.sublist(0, 5)), '%PDF-');
+    });
+  });
+
+  test('fingerprints tell file sets apart by content and order', () {
+    final a = utf8.encode('a');
+    final b = utf8.encode('b');
+    expect(
+      ImportFingerprints.of([a]),
+      ImportFingerprints.of([utf8.encode('a')]),
+    );
+    expect(ImportFingerprints.of([a, b]), isNot(ImportFingerprints.of([b, a])));
+  });
+
+  test('options remember the lasting choices only', () {
+    const o = ImportOptions(
+      title: 'One off',
+      naming: TitleRule.exact,
+      autoCrop: true,
+      duplicates: DuplicateRule.addAgain,
+      after: AfterImport.details,
+      groups: ImportGroups(tags: ['Jazz']),
+    );
+    final back = ImportOptions.fromJson(o.toJson());
+    expect(back.naming, TitleRule.exact);
+    expect(back.autoCrop, isTrue);
+    expect(back.duplicates, DuplicateRule.addAgain);
+    expect(back.after, AfterImport.details);
+    expect(back.title, '');
+    expect(back.groups.tags, isEmpty);
+  });
+}

@@ -9,6 +9,7 @@ import '../../import/cloud/picker_services.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/cloud/widgets/webdav_connect_dialog.dart';
 import '../../import/import_actions.dart';
+import '../../import/import_options.dart';
 import '../../import/scan/scan_screen.dart';
 import '../../import/widgets/import_menu.dart';
 import '../open_reader.dart';
@@ -35,8 +36,10 @@ class ImportPopover extends StatelessWidget {
   Widget _menu(BuildContext context, PickerServices? picker) => ImportMenu(
     picker: picker ?? PickerServices.none,
     onSource: (s) => _import(context, s),
-    onTemplate: (t) =>
-        _imported(context, createFromTemplate(t).then((s) => [s])),
+    onTemplate: (t) => _imported(
+      context,
+      createFromTemplate(t).then((s) => (scores: [s], after: AfterImport.open)),
+    ),
     accounts: CloudAccounts.shared.all,
     onAccount: (a) => _browse(context, a),
     onConnect: (s) => _connect(context, s),
@@ -58,7 +61,7 @@ class ImportPopover extends StatelessWidget {
         await ScanScreen.open(context);
       case ImportSource.files:
         if (!context.mounted) return;
-        return _imported(context, importFromFiles(context.l10n));
+        return _imported(context, importFromFiles(context));
     }
     onDismiss();
   }
@@ -78,7 +81,7 @@ class ImportPopover extends StatelessWidget {
     if (_locked(context)) return;
     final files = await browseCloud(context, account);
     if (files == null || !context.mounted) return;
-    return _imported(context, importPicked(files));
+    return _imported(context, importFiles(context, files));
   }
 
   Future<void> _disconnect(BuildContext context, CloudAccount account) async {
@@ -87,15 +90,16 @@ class ImportPopover extends StatelessWidget {
     if (context.mounted) showAppToast(context, message);
   }
 
-  /// Waits for [scores] to import, then opens the only one, or names how
-  /// many were added.
+  /// Waits for [imported] scores, then opens the only one (on its details
+  /// when asked; not when asked to stay), or names how many were added.
   Future<void> _imported(
     BuildContext context,
-    Future<List<Score>> scores,
+    Future<Imported> imported,
   ) async {
     final List<Score> added;
+    final AfterImport after;
     try {
-      added = await scores;
+      (scores: added, :after) = await imported;
     } on Object catch (e) {
       if (context.mounted) {
         showAppToast(context, context.l10n.libraryImportFailed('$e'));
@@ -103,7 +107,13 @@ class ImportPopover extends StatelessWidget {
       return onDismiss();
     }
     if (!context.mounted) return;
-    if (added.length == 1) return replaceReader(context, added.first);
+    if (added.length == 1 && after != AfterImport.stay) {
+      return replaceReader(
+        context,
+        added.first,
+        details: after == AfterImport.details,
+      );
+    }
     if (added.isNotEmpty) {
       showAppToast(context, context.l10n.browseScoresAdded(added.length));
     }

@@ -1,12 +1,21 @@
-import 'dart:typed_data';
-
 import 'package:file_selector/file_selector.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/sample_data/sample_library.dart';
-import '../share/score_package.dart';
+import 'import_options.dart';
+import 'job/import_job.dart';
+import 'job/import_units.dart';
 import 'templates.dart';
+import 'widgets/import_options_dialog.dart';
+import 'widgets/import_run_dialog.dart';
+
+/// The scores an import added, and what to do next: [AfterImport.stay]
+/// unless it added exactly one.
+typedef Imported = ({List<Score> scores, AfterImport after});
+
+const _none = (scores: <Score>[], after: AfterImport.stay);
 
 const _pdf = XTypeGroup(
   label: 'PDF',
@@ -24,44 +33,68 @@ XTypeGroup _packages(AppLocalizations l10n) => XTypeGroup(
 
 XTypeGroup _images(AppLocalizations l10n) => XTypeGroup(
   label: l10n.importFileTypeImages,
-  extensions: const ['jpg', 'jpeg', 'png'],
-  mimeTypes: const ['image/jpeg', 'image/png'],
-  uniformTypeIdentifiers: const ['public.jpeg', 'public.png'],
+  extensions: ImportKind.imageExtensions.toList(),
+  mimeTypes: const [
+    'image/jpeg',
+    'image/png',
+    'image/tiff',
+    'image/gif',
+    'image/bmp',
+    'image/webp',
+  ],
+  uniformTypeIdentifiers: const [
+    'public.jpeg',
+    'public.png',
+    'public.tiff',
+    'com.compuserve.gif',
+    'com.microsoft.bmp',
+    'org.webmproject.webp',
+  ],
 );
 
-/// Asks for PDFs or images and imports them: each PDF becomes a score, and
-/// the images picked together become one score, a page each. Returns the
-/// new scores (empty when cancelled). [l10n] names the file types in the
-/// picker.
-Future<List<Score>> importFromFiles(AppLocalizations l10n) async {
+XTypeGroup _songSheets(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importFileTypeSongSheets,
+  extensions: ['txt', ...ImportKind.chordProExtensions],
+  mimeTypes: const ['text/plain', 'application/octet-stream'],
+  uniformTypeIdentifiers: const ['public.plain-text', 'public.data'],
+);
+
+/// Asks for files (PDFs, images, song sheets, Encore packages), then
+/// imports them as [importFiles] does. Nothing when cancelled.
+Future<Imported> importFromFiles(BuildContext context) async {
+  final l10n = context.l10n;
   final files = await openFiles(
-    acceptedTypeGroups: [_pdf, _images(l10n), _packages(l10n)],
+    acceptedTypeGroups: [
+      _pdf,
+      _images(l10n),
+      _songSheets(l10n),
+      _packages(l10n),
+    ],
   );
-  return importPicked(files);
+  if (files.isEmpty || !context.mounted) return _none;
+  return importFiles(context, files);
 }
 
-/// Imports already-picked [files] (also used for drag and drop).
-Future<List<Score>> importPicked(List<XFile> files) async {
-  final library = Library.shared;
-  final added = <Score>[];
-  final images = <Uint8List>[];
-  String? imageName;
-  for (final f in files) {
-    final name = f.name;
-    final lower = name.toLowerCase();
-    if (lower.endsWith('.encorescore') || lower.endsWith('.encoresetlist')) {
-      added.addAll(await importPackage(await f.readAsBytes()));
-    } else if (lower.endsWith('.pdf')) {
-      added.add(await library.importPdf(await f.readAsBytes(), fileName: name));
-    } else if (RegExp(r'\.(jpe?g|png)$').hasMatch(lower)) {
-      images.add(await f.readAsBytes());
-      imageName ??= scoreNameFromFile(name).title;
-    }
-  }
-  if (images.isNotEmpty) {
-    added.add(await library.importImages(images, title: imageName ?? 'Images'));
-  }
-  return added;
+/// Imports already-picked [files] (also from drag and drop and the cloud
+/// browser): asks for the Import Settings, then imports them one by one
+/// with a progress dialog that ends with the results. Encore packages
+/// alone skip the settings (none of them apply).
+Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
+  if (files.isEmpty) return _none;
+  final packagesOnly = files.every(
+    (f) => ImportKind.of(f.name) == ImportKind.package,
+  );
+  final options = packagesOnly
+      ? const ImportOptions()
+      : await askImportOptions(context, files);
+  if (options == null || !context.mounted) return _none;
+  final units = importUnits(files, joinImages: options.joinImages);
+  final report = await runImportDialog(context, ImportJob(units, options));
+  final added = report.added;
+  return (
+    scores: added,
+    after: added.length == 1 ? options.after : AfterImport.stay,
+  );
 }
 
 /// Makes a new score from blank template [t].

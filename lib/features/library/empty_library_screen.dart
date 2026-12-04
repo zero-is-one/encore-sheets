@@ -2,13 +2,13 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/encore_mark.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../import/import_actions.dart';
+import '../import/import_options.dart';
 import '../import/scan/scan_screen.dart';
 import '../import/templates.dart';
 import '../reader/open_reader.dart';
@@ -18,11 +18,16 @@ import '../reader/open_reader.dart';
 class EmptyLibraryScreen extends StatelessWidget {
   const EmptyLibraryScreen({super.key});
 
-  Future<void> _then(BuildContext context, Future<List<Score>> added) async {
+  Future<void> _then(BuildContext context, Future<Imported> added) async {
     try {
-      final scores = await added;
+      // Even "Stay here" opens the first score: there's nothing to stay on.
+      final (:scores, :after) = await added;
       if (scores.isNotEmpty && context.mounted) {
-        replaceReader(context, scores.first);
+        replaceReader(
+          context,
+          scores.first,
+          details: after == AfterImport.details,
+        );
       }
     } on Object catch (e) {
       if (context.mounted) {
@@ -74,7 +79,7 @@ class EmptyLibraryScreen extends StatelessWidget {
               button(
                 TablerIcons.file_type_pdf,
                 l10n.libraryImportFiles,
-                () => _then(context, importFromFiles(context.l10n)),
+                () => _then(context, importFromFiles(context)),
               ),
               button(
                 TablerIcons.camera,
@@ -86,7 +91,8 @@ class EmptyLibraryScreen extends StatelessWidget {
                 l10n.libraryBlankStaff,
                 () => _then(
                   context,
-                  createFromTemplate(ScoreTemplate.staff).then((s) => [s]),
+                  createFromTemplate(ScoreTemplate.staff)
+                      .then((s) => (scores: [s], after: AfterImport.open)),
                 ),
               ),
             ],

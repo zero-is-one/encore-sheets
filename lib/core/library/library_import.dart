@@ -12,15 +12,21 @@ import 'library.dart';
 /// Adding scores to the library from files.
 extension LibraryImport on Library {
   /// Copies the PDF [bytes] into the library as a new score named after
-  /// [fileName] ("Clair de lune - Debussy.pdf" → title and composer).
-  /// Returns the new score.
+  /// [fileName] ("Clair de lune - Debussy.pdf" → title and composer), or
+  /// [title] and [composer] when given. [pages] saves counting them again;
+  /// [tags] and [libraries] go on the score as they are. Returns the new
+  /// score as the library keeps it (with its uid).
   Future<Score> importPdf(
     Uint8List bytes, {
     required String fileName,
     String? title,
+    String? composer,
+    int? pages,
+    List<String> tags = const [],
+    List<String> libraries = const [],
   }) async {
     final id = nextScoreId;
-    final pages = await _countPages(bytes);
+    pages ??= await _countPages(bytes);
     final file = 'scores/$id.pdf';
     if (AppStorage.persistent) {
       final f = AppStorage.file(file);
@@ -31,13 +37,15 @@ extension LibraryImport on Library {
     final score = Score(
       id: id,
       title: title ?? named.title,
-      composer: named.composer,
+      composer: composer ?? named.composer,
       pages: pages,
+      tags: tags,
+      libraries: libraries,
       addedAt: DateTime.now(),
       file: AppStorage.persistent ? file : null,
     );
     add(score);
-    return score;
+    return byId(id);
   }
 
   /// Imports a PDF file from disk.

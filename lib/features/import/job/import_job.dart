@@ -1,0 +1,149 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/library/library.dart';
+import '../../../core/library/library_import.dart';
+import '../../../core/models/score.dart';
+import '../../reader/marks/bookmark_import.dart';
+import '../../reader/marks/score_marks.dart';
+import '../../share/score_package.dart';
+import '../import_options.dart';
+import 'import_fingerprints.dart';
+import 'import_naming.dart';
+import 'import_readers.dart';
+import 'import_report.dart';
+import 'import_units.dart';
+
+/// Where an import is: unit [index] (0-based) of [total], called [name].
+typedef ImportProgress = ({int index, int total, String name});
+
+/// Imports [units] into [library] with [options], one at a time, reporting
+/// [progress]. [cancel] stops it after the unit being read (that one isn't
+/// added). A unit that fails doesn't stop the rest.
+class ImportJob {
+  ImportJob(this.units, this.options, {Library? library})
+    : library = library ?? Library.shared,
+      progress = ValueNotifier((
+        index: 0,
+        total: units.length,
+        name: units.isEmpty ? '' : units.first.name,
+      ));
+
+  final List<ImportUnit> units;
+  final ImportOptions options;
+  final Library library;
+  final ValueNotifier<ImportProgress> progress;
+
+  bool _cancelled = false;
+  bool get cancelled => _cancelled;
+
+  void cancel() => _cancelled = true;
+
+  Future<ImportReport> run() async {
+    final fingerprints = ImportFingerprints(library);
+    final outcomes = <ImportOutcome>[];
+    for (final (i, unit) in units.indexed) {
+      if (_cancelled) break;
+      progress.value = (index: i, total: units.length, name: unit.name);
+      final ImportOutcome outcome;
+      try {
+        outcome = unit.kind == ImportKind.package
+            ? ImportOutcome(
+                unit.name,
+                scores: await importPackage(
+                  await unit.files.single.readAsBytes(),
+                ),
+              )
+            : await _import(unit, fingerprints);
+      } on ImportFailure catch (e) {
+        outcomes.add(
+          ImportOutcome(unit.name, problem: e.problem, detail: e.detail),
+        );
+        continue;
+      } on Object catch (e) {
+        debugPrint('Import of ${unit.name} failed: $e');
+        outcomes.add(
+          ImportOutcome(unit.name, problem: ImportProblem.failed, detail: '$e'),
+        );
+        continue;
+      }
+      if (_cancelled && outcome.scores.isEmpty && outcome.added) break;
+      outcomes.add(outcome);
+    }
+    final added = [for (final o in outcomes) ...o.scores.map((s) => s.id)];
+    if (added.isNotEmpty) {
+      for (final id in options.groups.setlists) {
+        if (library.setlistById(id) != null) library.addToSetlist(id, added);
+      }
+    }
+    return ImportReport(outcomes, total: units.length, cancelled: _cancelled);
+  }
+
+  /// Reads, checks and adds one unit. An empty outcome that's [added]
+  /// means it was cancelled part way.
+  Future<ImportOutcome> _import(
+    ImportUnit unit,
+    ImportFingerprints fingerprints,
+  ) async {
+    final read = await readUnit(unit, pdfTitles: options.pdfTitle);
+    if (options.duplicates == DuplicateRule.skip &&
+        fingerprints.find(
+              read.fingerprint,
+              pdf: read.original ? read.pdf : null,
+            ) !=
+            null) {
+      throw const ImportFailure(ImportProblem.duplicate);
+    }
+    final facts = await inspectPdf(
+      read.pdf,
+      outline: options.outlineBookmarks && read.original,
+      crops: options.autoCrop,
+      cancelled: () => _cancelled,
+    );
+    if (_cancelled) return ImportOutcome(unit.name);
+    final named = nameFromFile(unit.fileName, options.naming);
+    final typed = units.length == 1 ? options.title.trim() : '';
+    final g = options.groups;
+    var score = await library.importPdf(
+      read.pdf,
+      fileName: unit.fileName,
+      title: typed.isNotEmpty
+          ? typed
+          : read.title.isNotEmpty
+          ? read.title
+          : named.title,
+      composer: g.composers.isNotEmpty
+          ? g.composers.join(', ')
+          : read.composer.isNotEmpty
+          ? read.composer
+          : named.composer,
+      pages: facts.pages,
+      tags: g.tags,
+      libraries: g.libraries
+          .where((uid) => library.libraryByUid(uid) != null)
+          .toList(),
+    );
+    if (g.genres.isNotEmpty || g.labels.isNotEmpty || g.key.isNotEmpty) {
+      library.update(
+        score.copyWith(
+          era: g.genres.join(', '),
+          labels: g.labels,
+          keySignature: g.key,
+        ),
+      );
+      score = library.byId(score.id);
+    }
+    fingerprints.remember(read.fingerprint, score);
+    _addMarks(score, facts);
+    return ImportOutcome(unit.name, scores: [score]);
+  }
+
+  /// Saves the crops and outline bookmarks [facts] found.
+  void _addMarks(Score score, PdfFacts facts) {
+    final bookmarks = bookmarksFromOutline(facts.outline, facts.pages);
+    if (facts.crops.isEmpty && bookmarks.isEmpty) return;
+    final marks = ScoreMarks.of(score.id);
+    marks.crops.addAll(facts.crops);
+    marks.bookmarks.addAll(bookmarks);
+    marks.changed();
+  }
+}

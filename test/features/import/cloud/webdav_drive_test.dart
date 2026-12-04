@@ -33,7 +33,7 @@ const _listing = '''<?xml version="1.0"?>
     <d:status>HTTP/1.1 200 OK</d:status></d:propstat>
   </d:response>
   <d:response>
-    <d:href>/dav/Scores/notes.txt</d:href>
+    <d:href>/dav/Scores/notes.docx</d:href>
     <d:propstat><d:prop><d:resourcetype/></d:prop>
     <d:status>HTTP/1.1 200 OK</d:status></d:propstat>
   </d:response>

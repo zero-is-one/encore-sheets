@@ -104,10 +104,15 @@ class ReaderScreen extends StatefulWidget {
     this.direction = 0,
     this.swiped = false,
     this.controls = false,
+    this.details = false,
     super.key,
   });
 
   final Score score;
+
+  /// Open with the score's details showing (just imported, with "Edit
+  /// details afterwards" on).
+  final bool details;
 
   /// Open with the controls showing, even when [continuing] (a seek from
   /// the previous piece's seek bar).
@@ -193,6 +198,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   void initState() {
     super.initState();
     if (widget.perform) _session.performing = true;
+    if (widget.details) _details = widget.score;
     // Back where you left it, unless turning into it from a setlist.
     _page =
         widget.page ??

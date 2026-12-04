@@ -13,8 +13,9 @@ import 'settings/general_settings.dart';
 /// setlist reads as one score; [page] (-1: the last page), [direction]
 /// and [swiped] carry the turn into the new reader (see [ReaderScreen]);
 /// [controls] keeps the controls showing.
-/// [perform] opens it in performance mode. A turn into a piece that isn't
-/// already beside this one slides the new reader in from that side.
+/// [perform] opens it in performance mode, and [details] with its details
+/// showing. A turn into a piece that isn't already beside this one slides
+/// the new reader in from that side.
 void replaceReader(
   BuildContext context,
   Score score, {
@@ -26,6 +27,7 @@ void replaceReader(
   int direction = 0,
   bool swiped = false,
   bool controls = false,
+  bool details = false,
 }) {
   final g = GeneralSettings.shared;
   final slide =
@@ -45,6 +47,7 @@ void replaceReader(
     // Sliding in: the page arrives with the route, so no turn animation.
     swiped: swiped || slide,
     controls: controls,
+    details: details,
   );
   Navigator.of(context).pushReplacement(
     continuing

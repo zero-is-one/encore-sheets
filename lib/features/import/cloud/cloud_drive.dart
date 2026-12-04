@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../../core/l10n/l10n.dart';
+import '../job/import_units.dart';
 import 'cloud_accounts.dart';
 import 'cloud_service.dart';
 import 'webdav_drive.dart';
@@ -22,13 +23,10 @@ class CloudEntry {
   final int? size;
   final DateTime? modified;
 
-  /// A file the importer reads: a PDF, an image or an Encore package.
+  /// A file the importer reads: a PDF, an image, a song sheet or an Encore
+  /// package.
   bool get importable =>
-      !folder &&
-      RegExp(
-        r'\.(pdf|jpe?g|png|encorescore|encoresetlist)$',
-        caseSensitive: false,
-      ).hasMatch(name);
+      !folder && ImportKind.importable.contains(extensionOf(name));
 }
 
 /// Browses one cloud account: list a folder, download a file.

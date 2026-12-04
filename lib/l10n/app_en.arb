@@ -6137,6 +6137,197 @@
       }
     }
   },
+  "importOptionsTitle": "Import settings",
+  "@importOptionsTitle": {
+    "description": "Title of the Import Settings dialog, shown after picking files and before they are imported."
+  },
+  "importOptionsTitleField": "Title",
+  "@importOptionsTitleField": {
+    "description": "Import Settings dialog: label of the field holding the new score's title (only shown when the import makes one score). It starts with the title the file name gives."
+  },
+  "importOptionsClearTitle": "Clear title",
+  "@importOptionsClearTitle": {
+    "description": "Import Settings dialog: tooltip of the button that empties the Title field."
+  },
+  "importOptionsSectionTitles": "Titles",
+  "@importOptionsSectionTitles": {
+    "description": "Import Settings dialog: heading of the options for how scores are named."
+  },
+  "importOptionsNaming": "Titles from file names",
+  "@importOptionsNaming": {
+    "description": "Import Settings dialog: row whose value (tap to change) is how a title is made from the file name: importOptionsNamingSmart or importOptionsNamingExact."
+  },
+  "importOptionsNamingSmart": "Smart",
+  "@importOptionsNamingSmart": {
+    "description": "Import Settings dialog, naming choice: the file name tidied (underscores as spaces, each word capitalised), and 'Title - Composer' split into the title and the composer. Keep short."
+  },
+  "importOptionsNamingExact": "Exact",
+  "@importOptionsNamingExact": {
+    "description": "Import Settings dialog, naming choice: the file name without its extension, unchanged. Keep short."
+  },
+  "importOptionsPdfTitle": "Use the PDF’s own title",
+  "@importOptionsPdfTitle": {
+    "description": "Import Settings dialog, switch: when a PDF has a title stored in its document properties, use it instead of the file name."
+  },
+  "importOptionsSectionPages": "Pages",
+  "@importOptionsSectionPages": {
+    "description": "Import Settings dialog: heading of the options about the imported pages and files already in the library."
+  },
+  "importOptionsJoinImages": "Join numbered images",
+  "@importOptionsJoinImages": {
+    "description": "Import Settings dialog, switch: images whose names differ only by a number (song_1.jpg, song_2.jpg) become one score, a page each."
+  },
+  "importOptionsAutoCrop": "Trim page margins automatically",
+  "@importOptionsAutoCrop": {
+    "description": "Import Settings dialog, switch: crop each page to the printed music, leaving out empty margins."
+  },
+  "importOptionsOutline": "Bookmarks from the PDF’s contents",
+  "@importOptionsOutline": {
+    "description": "Import Settings dialog, switch: turn the PDF's table of contents (outline) into bookmarks."
+  },
+  "importOptionsDuplicates": "Already in the library",
+  "@importOptionsDuplicates": {
+    "description": "Import Settings dialog: row whose value (tap to change) says what happens to a file that was imported before: importOptionsDuplicatesSkip or importOptionsDuplicatesAgain."
+  },
+  "importOptionsDuplicatesSkip": "Skip it",
+  "@importOptionsDuplicatesSkip": {
+    "description": "Import Settings dialog, choice for a file already in the library: don't import it."
+  },
+  "importOptionsDuplicatesAgain": "Add again",
+  "@importOptionsDuplicatesAgain": {
+    "description": "Import Settings dialog, choice for a file already in the library: add it again as a new score."
+  },
+  "importOptionsSectionAddTo": "Add the new scores to",
+  "@importOptionsSectionAddTo": {
+    "description": "Import Settings dialog: heading of the setlists, libraries and details (composer, tags…) the new scores get."
+  },
+  "importOptionsSetlists": "Setlists",
+  "@importOptionsSetlists": {
+    "description": "Import Settings dialog, under 'Add the new scores to': label of the field for picking setlists."
+  },
+  "importOptionsLibraries": "Libraries",
+  "@importOptionsLibraries": {
+    "description": "Import Settings dialog, under 'Add the new scores to': label of the field for picking libraries (shown when there are several)."
+  },
+  "importOptionsValuesHint": "Type to add",
+  "@importOptionsValuesHint": {
+    "description": "Import Settings dialog: hint inside an empty field (composers, tags…) where values are typed or picked from suggestions."
+  },
+  "importOptionsPickHint": "Type to find",
+  "@importOptionsPickHint": {
+    "description": "Import Settings dialog: hint inside an empty field where existing setlists or libraries are found by typing."
+  },
+  "importOptionsRemoveValue": "Remove {value}",
+  "@importOptionsRemoveValue": {
+    "description": "Import Settings dialog: tooltip of the × on a picked value (a tag, setlist…).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Jazz"
+      }
+    }
+  },
+  "importOptionsAfter": "Afterwards",
+  "@importOptionsAfter": {
+    "description": "Import Settings dialog: heading of the section (only shown when one score is imported) that says what happens once it's imported."
+  },
+  "importOptionsAfterLabel": "After importing",
+  "@importOptionsAfterLabel": {
+    "description": "Import Settings dialog: label of the row under 'Afterwards' whose value (tap to change) says what happens once the score is imported: importOptionsAfterOpen, importOptionsAfterDetails or importOptionsAfterStay."
+  },
+  "importOptionsAfterOpen": "Open the score",
+  "@importOptionsAfterOpen": {
+    "description": "Import Settings dialog, choice after importing: open the new score in the reader."
+  },
+  "importOptionsAfterDetails": "Edit its details",
+  "@importOptionsAfterDetails": {
+    "description": "Import Settings dialog, choice after importing: open the new score with its details (title, composer, tags…) showing."
+  },
+  "importOptionsAfterStay": "Stay here",
+  "@importOptionsAfterStay": {
+    "description": "Import Settings dialog, choice after importing: don't open the new score."
+  },
+  "importOptionsImport": "{count, plural, =1{Import 1 file} other{Import {count} files}}",
+  "@importOptionsImport": {
+    "description": "Import Settings dialog: button that starts importing, with how many files were picked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressTitle": "Importing {index} of {total}",
+  "@importProgressTitle": {
+    "description": "Import progress dialog title while files are imported one by one.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "importProgressStopping": "Stopping…",
+  "@importProgressStopping": {
+    "description": "Import progress dialog: shown after Cancel, while the file being read finishes."
+  },
+  "importResultsTitle": "Imported {added} of {total}",
+  "@importResultsTitle": {
+    "description": "Import results dialog title: how many of the picked files became scores.",
+    "placeholders": {
+      "added": {
+        "type": "int",
+        "example": "4"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "importResultsCancelled": "Stopped before the rest were imported.",
+  "@importResultsCancelled": {
+    "description": "Import results dialog: note when the import was cancelled part way."
+  },
+  "importResultsAllAdded": "Every file was added.",
+  "@importResultsAllAdded": {
+    "description": "Import results dialog: shown when no file failed or was skipped."
+  },
+  "importProblemEmpty": "The file is empty",
+  "@importProblemEmpty": {
+    "description": "Import results: why a file wasn't imported."
+  },
+  "importProblemUnsupported": "Scores can’t be made from this kind of file",
+  "@importProblemUnsupported": {
+    "description": "Import results: why a file wasn't imported (its type isn't supported)."
+  },
+  "importProblemAudio": "Audio files can’t become scores",
+  "@importProblemAudio": {
+    "description": "Import results: why an audio file (MP3, WAV…) wasn't imported."
+  },
+  "importProblemPassword": "The PDF is password protected. Remove the password, then import it again.",
+  "@importProblemPassword": {
+    "description": "Import results: why a password-protected PDF wasn't imported, and what to do."
+  },
+  "importProblemUnreadable": "The file couldn’t be read",
+  "@importProblemUnreadable": {
+    "description": "Import results: why a damaged or wrongly named file wasn't imported."
+  },
+  "importProblemDuplicate": "Already in the library",
+  "@importProblemDuplicate": {
+    "description": "Import results: why a file was skipped (it was imported before)."
+  },
+  "importProblemFailed": "Something went wrong",
+  "@importProblemFailed": {
+    "description": "Import results: a file failed for an unexpected reason; the technical error follows."
+  },
+  "importFileTypeSongSheets": "Song sheets",
+  "@importFileTypeSongSheets": {
+    "description": "Name of a file type group in the system file picker: ChordPro and plain text song sheets."
+  },
   "importTemplatesTitle": "Templates",
   "@importTemplatesTitle": {
     "description": "Import menu item, and heading of its sub-list, for blank manuscript templates a new score can start from."
