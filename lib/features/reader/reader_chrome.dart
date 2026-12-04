@@ -2,7 +2,7 @@ part of 'reader_screen.dart';
 
 /// The controls over the score in [ReaderScreen]: top bar, popovers, seek
 /// bar, corner pills, toast, the Back pill after a jump, the face-gesture
-/// dot, and the on-page editors' panels and bars (Action Buttons, crop).
+/// dot, and the on-page editors' panels and bars (Links & Buttons, crop).
 extension _Chrome on _ReaderScreenState {
   Widget _seekControls(PdfDocument document) {
     final setlistSeek = _setlistSeek(_page);
@@ -213,7 +213,7 @@ extension _Chrome on _ReaderScreenState {
     ];
   }
 
-  /// The Action Buttons panel: down the side of a wide screen, across the
+  /// The Links & Buttons panel: down the side of a wide screen, across the
   /// bottom half of a narrow (portrait) one. It stops above the keyboard
   /// while a field is being typed in.
   Widget _actionButtonsPanel(
