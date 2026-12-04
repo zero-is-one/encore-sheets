@@ -86,8 +86,8 @@ enum ReaderTool {
       restriction != null && Restrictions.shared.locks(restriction!);
 }
 
-/// How many tools can be pinned at once.
-const maxPinnedTools = 3;
+/// How many pinned tools sit side by side; more wrap onto new rows.
+const pinnedToolsPerRow = 3;
 
 /// Pinned until the user changes them.
 const defaultPinnedTools = [
@@ -97,16 +97,14 @@ const defaultPinnedTools = [
 ];
 
 /// Tools pinned to the top of the Tools menu (long-press a row), in the
-/// order pinned, at most [maxPinnedTools]. Saved with the preferences.
+/// order pinned, any number of them. Saved with the preferences.
 final pinnedTools = ValueNotifier<List<ReaderTool>>(defaultPinnedTools);
 
-/// Pins [t], or unpins it if pinned. With every slot taken, the tool
-/// pinned longest ago makes way.
+/// Pins [t] after the others, or unpins it if pinned.
 void togglePin(ReaderTool t) {
   final pins = [...pinnedTools.value];
   if (!pins.remove(t)) {
     pins.add(t);
-    if (pins.length > maxPinnedTools) pins.removeAt(0);
   }
   pinnedTools.value = pins;
 }
@@ -122,7 +120,5 @@ void pinnedToolsFromJson(Object? names) {
     return;
   }
   final byName = ReaderTool.values.asNameMap();
-  pinnedTools.value = [for (final n in names) ?byName[n]]
-      .take(maxPinnedTools)
-      .toList();
+  pinnedTools.value = [for (final n in names) ?byName[n]].toList();
 }

@@ -1248,14 +1248,6 @@
   "@readerFitWidth": {
     "description": "Display options, fit choice: the page is as wide as the screen; sideways it runs past the bottom and turns move down it first. Keep short: segment label."
   },
-  "readerFitHeight": "Height",
-  "@readerFitHeight": {
-    "description": "Display options, fit choice: the page fills the screen height (pan to see its sides). Keep short: tile label."
-  },
-  "readerFitStretch": "Stretch",
-  "@readerFitStretch": {
-    "description": "Display options, fit choice: the page is stretched to fill the whole screen, ignoring its shape. Keep short: tile label."
-  },
   "readerViewPages": "Pages",
   "@readerViewPages": {
     "description": "Display options, view choice: one page at a time. Keep short: tile label."
@@ -2057,10 +2049,6 @@
   "toolsSearchHint": "Find a tool",
   "@toolsSearchHint": {
     "description": "Placeholder of the search field at the top of the reader's Tools menu."
-  },
-  "toolsPinned": "Pinned",
-  "@toolsPinned": {
-    "description": "Section label in the Tools menu above the tools the user pinned to the top."
   },
   "toolsPinHint": "Hold a tool to pin it to the top.",
   "@toolsPinHint": {
