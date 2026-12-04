@@ -74,7 +74,11 @@ List<ScoreSection>? scoreSections(List<Score> scores, ScoreSort sort) {
     case ScoreSort.composer:
       labelOf = (s) => s.composer;
       letterOf = (s) => indexLetter(s.composerSurname);
-    case ScoreSort.pages:
+    case ScoreSort.added ||
+        ScoreSort.edited ||
+        ScoreSort.rating ||
+        ScoreSort.difficulty ||
+        ScoreSort.key:
       return null;
   }
   final sections = <ScoreSection>[];

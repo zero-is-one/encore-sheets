@@ -11,6 +11,7 @@ import '../../share/score_package.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
 import 'batch_edit_panel.dart';
+import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
 import 'filters/filter_drawer.dart';
@@ -28,8 +29,8 @@ import 'select_header_actions.dart';
 
 part 'scores_popover_actions.dart';
 
-/// All scores (search, sort, filter chips and the score list, full
-/// or compact) in a popover under the toolbar's Scores button. Opening a
+/// All scores (search, sort, filter chips and the score list) in a
+/// popover under the toolbar's Scores button. Opening a
 /// score replaces the reader with that score. Select mode adds checkboxes
 /// and a bar of batch actions (edit details, add to setlist, share,
 /// delete), saved to the library.
@@ -105,7 +106,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
 
   String _query = '';
 
-  /// Filters, sort and layout: the current library's, kept per library.
+  /// Filters and sort: the current library's, kept per library.
   ScoreBrowse get _view => ScoreBrowse.of(Library.shared.current);
   bool _filtersOpen = false;
   Set<int> get _favorites => {
@@ -217,10 +218,10 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
             ? l10n.browseScoresTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? scores.length : null,
-        sort: _view.sort,
-        layout: _view.layout,
-        onSort: (s) => setState(() => _view.sort = s),
-        onLayout: (l) => setState(() => _view.layout = l),
+        sort: SortChoice.scores(
+          _view.sort,
+          (s) => setState(() => _view.sort = s),
+        ).menu(),
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
@@ -240,7 +241,6 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       ),
       list: ScoreList(
         scores: scores,
-        layout: _view.layout,
         padding: ListPopoverPanel.pad,
         sections: sections,
         sectionKeys: _sectionKeys,

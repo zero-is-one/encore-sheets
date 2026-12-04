@@ -5699,29 +5699,49 @@
   "@browseSortComposer": {
     "description": "Sort option of the Scores popover: by composer surname. Shown in a chip-sized dropdown."
   },
-  "browseSortPages": "Page count",
-  "@browseSortPages": {
-    "description": "Sort option of the Scores popover: longest scores (most pages) first. Shown in a chip-sized dropdown."
+  "browseSortAdded": "Recently added",
+  "@browseSortAdded": {
+    "description": "Sort option of the Scores and Setlists popovers: newest added first. Shown in a chip-sized dropdown."
   },
-  "browseViewTooltip": "Sort and layout",
-  "@browseViewTooltip": {
-    "description": "Tooltip of the small dropdown in the Scores and Setlists popovers' heading that sets the sort order and how rows are shown."
+  "browseSortEdited": "Recently edited",
+  "@browseSortEdited": {
+    "description": "Sort option of the Scores and Setlists popovers: most recently changed first. Shown in a chip-sized dropdown."
+  },
+  "browseSortRating": "Rating",
+  "@browseSortRating": {
+    "description": "Sort option of the Scores popover: most stars first, unrated last. Shown in a chip-sized dropdown."
+  },
+  "browseSortDifficulty": "Difficulty",
+  "@browseSortDifficulty": {
+    "description": "Sort option of the Scores popover: easiest first, unset last. Shown in a chip-sized dropdown."
+  },
+  "browseSortKey": "Key",
+  "@browseSortKey": {
+    "description": "Sort option of the Scores popover: by musical key (key signature), C to B. Shown in a chip-sized dropdown."
+  },
+  "browseSortName": "Name",
+  "@browseSortName": {
+    "description": "Sort option of the Setlists popover: alphabetical by setlist name. Shown in a chip-sized dropdown."
+  },
+  "browseSortPlayed": "Recently played",
+  "@browseSortPlayed": {
+    "description": "Sort option of the Setlists popover: most recently played first, never played last. Shown in a chip-sized dropdown."
+  },
+  "browseSortFolder": "Folder",
+  "@browseSortFolder": {
+    "description": "Sort option of the Setlists popover: grouped by folder name, setlists without a folder last. Shown in a chip-sized dropdown."
+  },
+  "browseSortAscending": "Ascending",
+  "@browseSortAscending": {
+    "description": "Tooltip of the order button beside the Setlists popover's sort dropdown, while the order is ascending (A to Z, oldest first). Tapping it flips the order."
+  },
+  "browseSortDescending": "Descending",
+  "@browseSortDescending": {
+    "description": "Tooltip of the order button beside the Setlists popover's sort dropdown, while the order is descending (Z to A, newest first). Tapping it flips the order."
   },
   "browseSortBy": "Sort by",
   "@browseSortBy": {
-    "description": "Section heading in the Scores popover's sort-and-layout dropdown, above the sort orders."
-  },
-  "browseLayoutHeading": "Layout",
-  "@browseLayoutHeading": {
-    "description": "Section heading in the Scores and Setlists popovers' sort-and-layout dropdown, above the two layouts (cover tiles, compact)."
-  },
-  "browseLayoutCompact": "Compact",
-  "@browseLayoutCompact": {
-    "description": "Layout choice in the Scores and Setlists popovers' dropdown: one line per item, no cover thumbnails."
-  },
-  "browseLayoutCovers": "Cover tiles",
-  "@browseLayoutCovers": {
-    "description": "Layout choice in the Scores and Setlists popovers' dropdown: a row per item with its cover thumbnail."
+    "description": "Heading of the Scores and Setlists popovers' sort dropdown, above the sort orders, and the dropdown's tooltip."
   },
   "browsePagesShort": "{pages} pp",
   "@browsePagesShort": {
@@ -5883,22 +5903,6 @@
       },
       "minutes": {
         "type": "int"
-      }
-    }
-  },
-  "setlistRowSummaryWithLabel": "{count, plural, =1{1 score} other{{count} scores}} · {minutes} min · {label}",
-  "@setlistRowSummaryWithLabel": {
-    "description": "Summary of a setlist row: number of scores, total playing time in minutes, then the setlist's own short label typed by the user.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      },
-      "label": {
-        "type": "String",
-        "example": "Apr 12"
       }
     }
   },

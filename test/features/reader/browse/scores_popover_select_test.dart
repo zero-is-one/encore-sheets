@@ -100,16 +100,15 @@ void main() {
     expect(find.byTooltip('Search'), findsNothing);
   });
 
-  testWidgets('the dropdown switches between compact and cover tiles', (
+  testWidgets('rows have no covers, and the dropdown only sorts', (
     tester,
   ) async {
     await _pump(tester);
-    // Compact by default: no covers.
     expect(find.byType(ScoreCover), findsNothing);
-    await _tap(tester, find.byTooltip('Sort and layout'));
-    expect(find.text('LAYOUT'), findsOneWidget);
-    await _tap(tester, find.text('Cover tiles'));
-    expect(find.byType(ScoreCover), findsWidgets);
+    await _tap(tester, find.byTooltip('Sort by'));
+    expect(find.text('SORT BY'), findsOneWidget);
+    expect(find.text('LAYOUT'), findsNothing);
+    expect(find.text('Cover tiles'), findsNothing);
   });
 
   testWidgets('selecting two rows shows the count and the bar', (tester) async {
