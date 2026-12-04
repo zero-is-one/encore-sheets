@@ -109,6 +109,19 @@ void togglePin(ReaderTool t) {
   pinnedTools.value = pins;
 }
 
+/// [pins] with [t] moved to [index] (clamped), the others keeping their
+/// order. [pins] itself is left as it was.
+List<ReaderTool> movedPin(List<ReaderTool> pins, ReaderTool t, int index) {
+  final out = [...pins]..remove(t);
+  return out..insert(index.clamp(0, out.length), t);
+}
+
+/// Moves pinned [t] to [index] among the pins.
+void movePin(ReaderTool t, int index) {
+  if (!pinnedTools.value.contains(t)) return;
+  pinnedTools.value = movedPin(pinnedTools.value, t, index);
+}
+
 /// [pinnedTools] as saved in `prefs.json`: the tools' names.
 List<String> pinnedToolsToJson() => [for (final t in pinnedTools.value) t.name];
 
