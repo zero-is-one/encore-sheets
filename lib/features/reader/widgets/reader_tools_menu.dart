@@ -9,15 +9,18 @@ import '../../../core/widgets/sidebar_parts.dart';
 import '../../present/presenter.dart';
 import '../browse/popover_controls.dart';
 import '../settings/app_prefs.dart';
+import 'pinned_tools_grid.dart';
 import 'reader_tools.dart';
 
 export 'reader_tools.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. Pinned
-/// tools, each an icon over its name in rows of three, stay at the top, above
-/// a search field that filters every tool (long-press any row to pin or
-/// unpin it, or tap a row's amber pin to unpin it). Without a search, This score's tools come first, then every
-/// other tool under its group (View & share, Practice, Library). Annotate
+/// tools stay at the top in a [PinnedToolsGrid] (hold one to drag it to a
+/// new place, or onto the trash that covers the search meanwhile to unpin
+/// it), above a search field that filters every tool. Long-press any row
+/// to pin or unpin it, or tap a row's amber pin to unpin it. Without a
+/// search, This score's tools come first, then every other tool under
+/// its group (View & share, Practice, Library). Annotate
 /// has no row: the top bar's pen opens it, and a search still finds it.
 /// Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
@@ -46,6 +49,9 @@ class ReaderToolsMenu extends StatefulWidget {
 
 class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   String _query = '';
+
+  /// A pinned tool is being dragged: the trash shows over the search.
+  bool _dragging = false;
 
   void _open(ReaderTool t) =>
       t.locked ? widget.onLocked?.call(t) : widget.onTool(t);
@@ -87,12 +93,27 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             builder: (context, _) => Column(
               children: [
                 _header(l10n),
-                _pinned(l10n),
+                if (pinnedTools.value.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: PinnedToolsGrid(
+                      pins: pinnedTools.value,
+                      onOpen: _open,
+                      onDragging: (on) => setState(() => _dragging = on),
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                  child: PopoverSearchField(
-                    hint: l10n.toolsSearchHint,
-                    onSearch: (q) => setState(() => _query = q),
+                  // The trash covers the search while a pin is dragged;
+                  // the search stays underneath so its text is kept.
+                  child: Stack(
+                    children: [
+                      PopoverSearchField(
+                        hint: l10n.toolsSearchHint,
+                        onSearch: (q) => setState(() => _query = q),
+                      ),
+                      if (_dragging) const Positioned.fill(child: PinTrash()),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -113,42 +134,6 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
       ),
     );
   }
-
-  /// The pinned tools above the search, in rows of three equal slots (the
-  /// last row's empty ones left blank); nothing at all while none are
-  /// pinned. Past three rows the pins scroll, so the tool list keeps room.
-  Widget _pinned(AppLocalizations l10n) {
-    final pins = pinnedTools.value;
-    if (pins.isEmpty) return const SizedBox.shrink();
-    const gap = 6.0;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: _pinHeight * 3 + gap * 2),
-        child: SingleChildScrollView(
-          child: Column(
-            spacing: gap,
-            children: [
-              for (var r = 0; r < pins.length; r += pinnedToolsPerRow)
-                Row(
-                  spacing: gap,
-                  children: [
-                    for (var i = r; i < r + pinnedToolsPerRow; i++)
-                      Expanded(
-                        child: i < pins.length
-                            ? _pin(l10n, pins[i])
-                            : const SizedBox.shrink(),
-                      ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  static const _pinHeight = 60.0;
 
   /// This score's tools first, then each other group of tools under its
   /// label.
@@ -226,38 +211,6 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             ),
           )
         : null,
-  );
-
-  /// A pinned tool: its icon with its name under it; long-press unpins it.
-  Widget _pin(AppLocalizations l10n, ReaderTool t) => SizedBox(
-    height: _pinHeight,
-    child: Tap(
-      onTap: () => _open(t),
-      onLongPress: () => togglePin(t),
-      radius: 10,
-      color: EncoreColors.white(0.07),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AppIcon(
-              t.locked ? TablerIcons.lock : t.icon,
-              size: 18,
-              color: Colors.white,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              t.label(l10n),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.8)),
-            ),
-          ],
-        ),
-      ),
-    ),
   );
 
   /// "Tools" title, a lock while Restrictions are on, and the close button.

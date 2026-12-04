@@ -2,9 +2,8 @@ part of 'score_view.dart';
 
 /// Zoom in the paged view. A single page keeps the zoom it was left at
 /// ([ScoreView.pageZoom]), so it looks the same each time it comes round.
-/// Fit Height starts zoomed until the page fills the screen's height; pan
-/// to see its sides. A [ScoreLayout.tallPage] starts zoomed until it fills
-/// the width, at its top.
+/// A [ScoreLayout.tallPage] starts zoomed until it fills the width, at its
+/// top.
 extension _Zoom on ScoreViewState {
   /// Zoom is kept per page only for single pages turned whole.
   bool get _keepsZoom =>
@@ -16,25 +15,16 @@ extension _Zoom on ScoreViewState {
   /// Smallest pinch: below the fit only with Settings › Zoom out past fit.
   double get _minScale => GeneralSettings.shared.zoomOut ? 0.5 : 1;
 
-  /// The zoom a page starts at: none, or for Fit Height the scale that
-  /// makes it as tall as the screen, centred across. Its top starts where
-  /// Settings › Page alignment put it.
+  /// The zoom a page starts at: none, or for a [ScoreLayout.tallPage] as
+  /// wide as the screen, at its top.
   Matrix4 _baseZoom() =>
       _keepsZoom ? _fitZoom(widget.layout, _viewSize) : Matrix4.identity();
 
   Matrix4 _fitZoom(ScoreLayout layout, Size? size) {
-    if (size == null || size.isEmpty) return Matrix4.identity();
-    if (layout.tallPage) return _widthZoom(size);
-    if (layout.fit != FitMode.height) return Matrix4.identity();
-    final h = size.width / ScorePage.aspectRatio;
-    // Already as tall as the screen (landscape): nothing to do.
-    if (h >= size.height - 1) return Matrix4.identity();
-    final s = size.height / h;
-    final y = GeneralSettings.shared.pageAlign.alignment.y;
-    final top = (size.height - h) * (y + 1) / 2;
-    return Matrix4.identity()
-      ..translateByDouble(size.width / 2 * (1 - s), -s * top, 0, 1)
-      ..scaleByDouble(s, s, 1, 1);
+    if (size == null || size.isEmpty || !layout.tallPage) {
+      return Matrix4.identity();
+    }
+    return _widthZoom(size);
   }
 
   /// A page as wide as [size], its top at the top of the screen.

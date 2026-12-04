@@ -1288,14 +1288,6 @@
   "@readerFitWidth": {
     "description": "Display options, fit choice: the page is as wide as the screen; sideways it runs past the bottom and turns move down it first. Keep short: segment label."
   },
-  "readerFitHeight": "Height",
-  "@readerFitHeight": {
-    "description": "Display options, fit choice: the page fills the screen height (pan to see its sides). Keep short: tile label."
-  },
-  "readerFitStretch": "Stretch",
-  "@readerFitStretch": {
-    "description": "Display options, fit choice: the page is stretched to fill the whole screen, ignoring its shape. Keep short: tile label."
-  },
   "readerViewPages": "Pages",
   "@readerViewPages": {
     "description": "Display options, view choice: one page at a time. Keep short: tile label."
@@ -2098,9 +2090,21 @@
   "@toolsSearchHint": {
     "description": "Placeholder of the search field at the top of the reader's Tools menu."
   },
-  "toolsPinHint": "Hold a tool to pin it to the top.",
+  "toolsPinHint": "Hold a tool to pin it. Hold a pin to move it.",
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."
+  },
+  "toolsUnpin": "Unpin",
+  "@toolsUnpin": {
+    "description": "Label on the trash area that appears in the Tools menu while a pinned tool is dragged; dropping the tool there unpins it."
+  },
+  "toolsPinMoveLeft": "Move left",
+  "@toolsPinMoveLeft": {
+    "description": "Screen-reader action on a pinned tool in the Tools menu: moves it one place to the left."
+  },
+  "toolsPinMoveRight": "Move right",
+  "@toolsPinMoveRight": {
+    "description": "Screen-reader action on a pinned tool in the Tools menu: moves it one place to the right."
   },
   "toolsNoMatch": "No tools match \"{query}\"",
   "@toolsNoMatch": {

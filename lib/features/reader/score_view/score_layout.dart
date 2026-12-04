@@ -16,12 +16,12 @@ class ScoreLayout {
     this.splitOf,
   });
 
-  /// How a single page (turned one at a time) fits the screen. Width and
-  /// Auto come through [tallPage] when the page runs past the screen.
+  /// How a single page (turned one at a time) fits the screen. Fit width
+  /// comes through [tallPage] when the page runs past the screen.
   final FitMode fit;
 
-  /// A single page drawn as wide as the screen and taller than it (Width,
-  /// or Auto in landscape): it starts at its top, and a turn first moves
+  /// A single page drawn as wide as the screen and taller than it (Fit
+  /// width on a wide screen): it starts at its top, and a turn first moves
   /// down the rest of it.
   final bool tallPage;
 

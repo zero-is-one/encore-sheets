@@ -156,21 +156,15 @@ abstract final class ReaderOnboarding {
   static bool gestureGuideSeen = false;
 }
 
-/// How a page fits the screen: the whole page (Fit screen), full width
-/// (Fit width), full height (pan to see the sides), or stretched to fill
-/// the screen. The Display card offers the first two; Height and Stretch
-/// have no button for now.
+/// How a page fits the screen: the whole page (Fit screen) or full width
+/// (Fit width).
 enum FitMode {
   page,
-  width,
-  height,
-  stretch;
+  width;
 
   String label(AppLocalizations l10n) => switch (this) {
     page => l10n.readerFitPage,
     width => l10n.readerFitWidth,
-    height => l10n.readerFitHeight,
-    stretch => l10n.readerFitStretch,
   };
 }
 
