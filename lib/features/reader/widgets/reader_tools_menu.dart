@@ -13,10 +13,10 @@ import 'reader_tools.dart';
 
 export 'reader_tools.dart';
 
-/// Side menu from the toolbar's "…" button, in the sidebar style. Up to
-/// three pinned tools, each an icon over its name, stay at the top, above
+/// Side menu from the toolbar's "…" button, in the sidebar style. Pinned
+/// tools, each an icon over its name in rows of three, stay at the top, above
 /// a search field that filters every tool (long-press any row to pin or
-/// unpin it). Without a search, This score's tools come first, then every
+/// unpin it, or tap a row's amber pin to unpin it). Without a search, This score's tools come first, then every
 /// other tool under its group (View & share, Practice, Library). Annotate
 /// has no row: the top bar's pen opens it, and a search still finds it.
 /// Sync status, Settings and
@@ -114,32 +114,41 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     );
   }
 
-  /// The pinned tools above the search, in three equal slots (the empty
-  /// ones left blank); nothing at all while none are pinned.
+  /// The pinned tools above the search, in rows of three equal slots (the
+  /// last row's empty ones left blank); nothing at all while none are
+  /// pinned. Past three rows the pins scroll, so the tool list keeps room.
   Widget _pinned(AppLocalizations l10n) {
     final pins = pinnedTools.value;
     if (pins.isEmpty) return const SizedBox.shrink();
+    const gap = 6.0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SidebarSectionLabel(l10n.toolsPinned),
-          Row(
-            spacing: 6,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: _pinHeight * 3 + gap * 2),
+        child: SingleChildScrollView(
+          child: Column(
+            spacing: gap,
             children: [
-              for (var i = 0; i < maxPinnedTools; i++)
-                Expanded(
-                  child: i < pins.length
-                      ? _pin(l10n, pins[i])
-                      : const SizedBox.shrink(),
+              for (var r = 0; r < pins.length; r += pinnedToolsPerRow)
+                Row(
+                  spacing: gap,
+                  children: [
+                    for (var i = r; i < r + pinnedToolsPerRow; i++)
+                      Expanded(
+                        child: i < pins.length
+                            ? _pin(l10n, pins[i])
+                            : const SizedBox.shrink(),
+                      ),
+                  ],
                 ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
+
+  static const _pinHeight = 60.0;
 
   /// This score's tools first, then each other group of tools under its
   /// label.
@@ -204,13 +213,25 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             ),
           )
         : pinnedTools.value.contains(t)
-        ? const AppIcon(TablerIcons.pin, size: 12, color: EncoreColors.amber)
+        ? GestureDetector(
+            // Tapping the pin unpins the tool; the rest of the row opens it.
+            behavior: HitTestBehavior.opaque,
+            onTap: () => togglePin(t),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: AppIcon(
+                TablerIcons.pin,
+                size: 12,
+                color: EncoreColors.amber,
+              ),
+            ),
+          )
         : null,
   );
 
   /// A pinned tool: its icon with its name under it; long-press unpins it.
   Widget _pin(AppLocalizations l10n, ReaderTool t) => SizedBox(
-    height: 60,
+    height: _pinHeight,
     child: Tap(
       onTap: () => _open(t),
       onLongPress: () => togglePin(t),

@@ -396,7 +396,6 @@
   "toolsTitle": "Værktøjer",
   "toolsRestrictionsOn": "Begrænsninger er slået til",
   "toolsSearchHint": "Find et værktøj",
-  "toolsPinned": "Fastgjort",
   "toolsPinHint": "Hold et værktøj nede for at fastgøre det øverst.",
   "toolsNoMatch": "Ingen værktøjer matcher »{query}«",
   "toolsGroupThisScore": "Dette partitur",

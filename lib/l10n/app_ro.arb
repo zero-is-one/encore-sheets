@@ -396,7 +396,6 @@
   "toolsTitle": "Instrumente",
   "toolsRestrictionsOn": "Restricțiile sunt active",
   "toolsSearchHint": "Găsește un instrument",
-  "toolsPinned": "Fixate",
   "toolsPinHint": "Ține apăsat pe un instrument ca să-l fixezi sus.",
   "toolsNoMatch": "Niciun instrument nu corespunde cu „{query}”",
   "toolsGroupThisScore": "Această partitură",

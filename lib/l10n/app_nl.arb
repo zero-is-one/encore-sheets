@@ -396,7 +396,6 @@
   "toolsTitle": "Gereedschap",
   "toolsRestrictionsOn": "Beperkingen staan aan",
   "toolsSearchHint": "Zoek gereedschap",
-  "toolsPinned": "Vastgezet",
   "toolsPinHint": "Houd gereedschap vast om het bovenaan vast te zetten.",
   "toolsNoMatch": "Geen gereedschap komt overeen met “{query}”",
   "toolsGroupThisScore": "Deze partituur",

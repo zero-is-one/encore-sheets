@@ -396,7 +396,6 @@
   "toolsTitle": "Ferramentas",
   "toolsRestrictionsOn": "Restrições ativadas",
   "toolsSearchHint": "Encontrar uma ferramenta",
-  "toolsPinned": "Fixadas",
   "toolsPinHint": "Mantenha uma ferramenta pressionada para fixá-la no topo.",
   "toolsNoMatch": "Nenhuma ferramenta corresponde a “{query}”",
   "toolsGroupThisScore": "Esta partitura",

@@ -396,7 +396,6 @@
   "toolsTitle": "الأدوات",
   "toolsRestrictionsOn": "القيود مفعّلة",
   "toolsSearchHint": "البحث عن أداة",
-  "toolsPinned": "مثبّتة",
   "toolsPinHint": "اضغط مطولًا على أداة لتثبيتها في الأعلى.",
   "toolsNoMatch": "لا توجد أدوات تطابق «{query}»",
   "toolsGroupThisScore": "هذه النوتة",

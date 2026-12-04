@@ -396,7 +396,6 @@
   "toolsTitle": "Инструменты",
   "toolsRestrictionsOn": "Ограничения включены",
   "toolsSearchHint": "Найти инструмент",
-  "toolsPinned": "Закреплённые",
   "toolsPinHint": "Удерживайте инструмент, чтобы закрепить его сверху.",
   "toolsNoMatch": "Нет инструментов по запросу «{query}»",
   "toolsGroupThisScore": "Эта партитура",

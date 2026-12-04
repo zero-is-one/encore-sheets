@@ -396,7 +396,6 @@
   "toolsTitle": "Verktyg",
   "toolsRestrictionsOn": "Begränsningar är på",
   "toolsSearchHint": "Hitta ett verktyg",
-  "toolsPinned": "Fästa",
   "toolsPinHint": "Håll på ett verktyg för att fästa det överst.",
   "toolsNoMatch": "Inga verktyg matchar ”{query}”",
   "toolsGroupThisScore": "Det här notbladet",

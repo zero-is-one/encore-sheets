@@ -396,7 +396,6 @@
   "toolsTitle": "ツール",
   "toolsRestrictionsOn": "制限がオンです",
   "toolsSearchHint": "ツールを検索",
-  "toolsPinned": "固定",
   "toolsPinHint": "ツールを長押しすると上部に固定できます。",
   "toolsNoMatch": "「{query}」に一致するツールはありません",
   "toolsGroupThisScore": "この楽譜",

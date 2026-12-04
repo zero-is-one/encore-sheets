@@ -2058,10 +2058,6 @@
   "@toolsSearchHint": {
     "description": "Placeholder of the search field at the top of the reader's Tools menu."
   },
-  "toolsPinned": "Pinned",
-  "@toolsPinned": {
-    "description": "Section label in the Tools menu above the tools the user pinned to the top."
-  },
   "toolsPinHint": "Hold a tool to pin it to the top.",
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."

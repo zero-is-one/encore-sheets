@@ -396,7 +396,6 @@
   "toolsTitle": "Outils",
   "toolsRestrictionsOn": "Restrictions activées",
   "toolsSearchHint": "Chercher un outil",
-  "toolsPinned": "Épinglés",
   "toolsPinHint": "Maintenez un outil pour l’épingler en haut.",
   "toolsNoMatch": "Aucun outil ne correspond à « {query} »",
   "toolsGroupThisScore": "Cette partition",

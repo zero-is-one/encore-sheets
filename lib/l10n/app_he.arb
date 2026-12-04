@@ -396,7 +396,6 @@
   "toolsTitle": "כלים",
   "toolsRestrictionsOn": "הגבלות פעילות",
   "toolsSearchHint": "חיפוש כלי",
-  "toolsPinned": "מוצמדים",
   "toolsPinHint": "לחיצה ארוכה על כלי מצמידה אותו למעלה.",
   "toolsNoMatch": "אין כלים שתואמים ל־״{query}״",
   "toolsGroupThisScore": "היצירה הזו",

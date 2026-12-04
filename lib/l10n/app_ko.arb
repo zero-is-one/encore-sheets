@@ -396,7 +396,6 @@
   "toolsTitle": "도구",
   "toolsRestrictionsOn": "제한이 켜져 있어요",
   "toolsSearchHint": "도구 찾기",
-  "toolsPinned": "고정됨",
   "toolsPinHint": "도구를 길게 누르면 맨 위에 고정돼요.",
   "toolsNoMatch": "“{query}”와(과) 일치하는 도구가 없어요",
   "toolsGroupThisScore": "이 악보",

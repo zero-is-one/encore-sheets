@@ -396,7 +396,6 @@
   "toolsTitle": "Eines",
   "toolsRestrictionsOn": "Les restriccions estan activades",
   "toolsSearchHint": "Cerca una eina",
-  "toolsPinned": "Fixades",
   "toolsPinHint": "Mantén premuda una eina per fixar-la a dalt.",
   "toolsNoMatch": "Cap eina coincideix amb «{query}»",
   "toolsGroupThisScore": "Aquesta partitura",

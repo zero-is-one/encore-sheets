@@ -396,7 +396,6 @@
   "toolsTitle": "Araçlar",
   "toolsRestrictionsOn": "Kısıtlamalar açık",
   "toolsSearchHint": "Araç bul",
-  "toolsPinned": "Sabitlenenler",
   "toolsPinHint": "Bir aracı en üste sabitlemek için basılı tutun.",
   "toolsNoMatch": "“{query}” ile eşleşen araç yok",
   "toolsGroupThisScore": "Bu nota",

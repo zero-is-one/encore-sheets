@@ -396,7 +396,6 @@
   "toolsTitle": "工具",
   "toolsRestrictionsOn": "访问限制已开启",
   "toolsSearchHint": "查找工具",
-  "toolsPinned": "已置顶",
   "toolsPinHint": "按住工具可将其置顶。",
   "toolsNoMatch": "没有与“{query}”匹配的工具",
   "toolsGroupThisScore": "此乐谱",

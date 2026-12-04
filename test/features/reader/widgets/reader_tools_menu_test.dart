@@ -1,5 +1,7 @@
+import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +52,7 @@ void main() {
       ReaderTool.share,
       ReaderTool.backup,
     ]);
-    expect(find.text('Pinned'), findsOneWidget);
+    expect(find.text('Pinned'), findsNothing);
     // Each named under its pinned icon, and again in its group.
     for (final label in ['Display', 'Share', 'Backup']) {
       expect(find.text(label), findsNWidgets(2));
@@ -61,7 +63,6 @@ void main() {
     pinnedTools.value = [ReaderTool.piano];
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
-    expect(find.text('Pinned'), findsOneWidget);
     await tester.tap(find.text('Piano').first);
     await tester.tap(find.text('Piano').last);
     expect(opened, [ReaderTool.piano, ReaderTool.piano]);
@@ -76,7 +77,6 @@ void main() {
     );
     await tester.enterText(find.byType(TextField), 'crop');
     await tester.pump();
-    expect(find.text('Pinned'), findsOneWidget);
     expect(find.text('Piano'), findsOneWidget);
   });
 
@@ -91,6 +91,7 @@ void main() {
       ReaderTool.crop,
       ReaderTool.piano,
       ReaderTool.cue,
+      ReaderTool.logbook,
     ]);
     pinnedToolsFromJson(null);
     expect(pinnedTools.value, defaultPinnedTools);
@@ -98,16 +99,38 @@ void main() {
     expect(pinnedTools.value, isEmpty);
   });
 
-  test('a fourth pin takes the place of the oldest', () {
+  test('a fourth pin joins the others', () {
     pinnedTools.value = [ReaderTool.crop, ReaderTool.piano, ReaderTool.cue];
     togglePin(ReaderTool.logbook);
     expect(pinnedTools.value, [
+      ReaderTool.crop,
       ReaderTool.piano,
       ReaderTool.cue,
       ReaderTool.logbook,
     ]);
     togglePin(ReaderTool.cue);
-    expect(pinnedTools.value, [ReaderTool.piano, ReaderTool.logbook]);
+    expect(pinnedTools.value, [
+      ReaderTool.crop,
+      ReaderTool.piano,
+      ReaderTool.logbook,
+    ]);
+  });
+
+  testWidgets('a fourth pin starts a second row', (tester) async {
+    pinnedTools.value = [
+      ReaderTool.crop,
+      ReaderTool.piano,
+      ReaderTool.cue,
+      ReaderTool.logbook,
+    ];
+    await _pump(tester);
+    // The first match of each label is its pinned tile.
+    final crop = tester.getTopLeft(find.text('Crop').first);
+    final cue = tester.getTopLeft(find.text('Cue').first);
+    final logbook = tester.getTopLeft(find.text('Logbook').first);
+    expect(cue.dy, crop.dy);
+    expect(logbook.dy, greaterThan(crop.dy));
+    expect(logbook.dx, lessThan(cue.dx));
   });
 
   testWidgets('View & share rows open their tools', (tester) async {
@@ -165,11 +188,30 @@ void main() {
 
   testWidgets('holding a tool pins it to the top', (tester) async {
     await _pump(tester);
-    expect(find.text('Pinned'), findsNothing);
+    expect(find.text('Crop'), findsOneWidget);
     await tester.longPress(find.text('Crop'));
     await tester.pumpAndSettle();
-    expect(find.text('Pinned'), findsOneWidget);
+    // Now under its pinned icon too, with no section title above it.
+    expect(find.text('Crop'), findsNWidgets(2));
+    expect(find.text('Pinned'), findsNothing);
     expect(pinnedTools.value, [ReaderTool.crop]);
+  });
+
+  testWidgets('tapping a row\'s pin unpins it without opening it', (
+    tester,
+  ) async {
+    pinnedTools.value = [ReaderTool.crop];
+    final opened = <ReaderTool>[];
+    await _pump(tester, onTool: opened.add);
+    final pin = find.byWidgetPredicate(
+      (w) => w is AppIcon && w.icon == TablerIcons.pin,
+    );
+    expect(pin, findsOneWidget);
+    await tester.tap(pin);
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, isEmpty);
+    expect(opened, isEmpty);
+    expect(find.text('Crop'), findsOneWidget);
   });
 
   testWidgets('locked tools call onLocked instead', (tester) async {

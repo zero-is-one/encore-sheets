@@ -396,7 +396,6 @@
   "toolsTitle": "Työkalut",
   "toolsRestrictionsOn": "Rajoitukset ovat päällä",
   "toolsSearchHint": "Etsi työkalu",
-  "toolsPinned": "Kiinnitetyt",
   "toolsPinHint": "Kiinnitä työkalu ylös painamalla sitä pitkään.",
   "toolsNoMatch": "Hakua ”{query}” vastaavia työkaluja ei ole",
   "toolsGroupThisScore": "Tämä nuotti",

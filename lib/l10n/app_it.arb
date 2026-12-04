@@ -396,7 +396,6 @@
   "toolsTitle": "Strumenti",
   "toolsRestrictionsOn": "Restrizioni attive",
   "toolsSearchHint": "Trova uno strumento",
-  "toolsPinned": "Fissati",
   "toolsPinHint": "Tieni premuto uno strumento per fissarlo in alto.",
   "toolsNoMatch": "Nessuno strumento corrisponde a «{query}»",
   "toolsGroupThisScore": "Questo spartito",

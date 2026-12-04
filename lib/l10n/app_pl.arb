@@ -396,7 +396,6 @@
   "toolsTitle": "Narzędzia",
   "toolsRestrictionsOn": "Ograniczenia są włączone",
   "toolsSearchHint": "Znajdź narzędzie",
-  "toolsPinned": "Przypięte",
   "toolsPinHint": "Przytrzymaj narzędzie, żeby przypiąć je na górze.",
   "toolsNoMatch": "Żadne narzędzie nie pasuje do „{query}”",
   "toolsGroupThisScore": "Ta partytura",

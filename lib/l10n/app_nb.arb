@@ -396,7 +396,6 @@
   "toolsTitle": "Verktøy",
   "toolsRestrictionsOn": "Begrensninger er på",
   "toolsSearchHint": "Finn et verktøy",
-  "toolsPinned": "Festet",
   "toolsPinHint": "Hold på et verktøy for å feste det øverst.",
   "toolsNoMatch": "Ingen verktøy samsvarer med «{query}»",
   "toolsGroupThisScore": "Dette notearket",
