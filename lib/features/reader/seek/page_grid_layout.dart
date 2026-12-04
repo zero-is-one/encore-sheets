@@ -13,7 +13,7 @@ class PageGridLayout {
   }) : columns = math.max(2, (width + spacing) ~/ (minCell + spacing)),
        sections = sections.isEmpty ? [(start: 0, title: '')] : sections {
     final cell = (width - (columns - 1) * spacing) / columns;
-    rowHeight = cell / pageAspect + labelHeight;
+    rowHeight = cell / cellAspect + labelHeight;
   }
 
   /// Narrowest a thumbnail gets.
@@ -26,8 +26,8 @@ class PageGridLayout {
   /// A setlist piece's title above its pages.
   static const headerHeight = 40.0;
 
-  /// US Letter, as the reader draws pages.
-  static const pageAspect = 8.5 / 11;
+  /// Every cell's shape, US Letter: each page fits inside at its own.
+  static const cellAspect = 8.5 / 11;
 
   final int count;
   final int columns;

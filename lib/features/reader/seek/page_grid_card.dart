@@ -2,6 +2,8 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/pdf/measured_pages.dart';
+import '../../../core/pdf/page_shape.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -187,7 +189,8 @@ class _PageGridCardState extends State<PageGridCard> {
   }
 }
 
-/// One thumbnail and its page number; the current page is outlined.
+/// One thumbnail, at its page's shape, and its page number; the
+/// current page is outlined.
 class _PageTile extends StatelessWidget {
   const _PageTile({
     required this.pages,
@@ -215,20 +218,31 @@ class _PageTile extends StatelessWidget {
       child: Column(
         children: [
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                  color: current ? EncoreColors.amber : EncoreColors.white(0.1),
-                  width: current ? 3 : 1,
-                ),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(3),
-                child: ScorePage(
-                  document: shown.document,
-                  pageNumber: shown.page + 1,
-                  paper: paper,
+            // The cell is Letter-shaped; the page fits inside at its own.
+            child: MeasuredPages(
+              document: shown.document,
+              builder: (context) => Center(
+                child: AspectRatio(
+                  aspectRatio: pageAspect(shown.document, shown.page),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(
+                        color: current
+                            ? EncoreColors.amber
+                            : EncoreColors.white(0.1),
+                        width: current ? 3 : 1,
+                      ),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: ScorePage(
+                        document: shown.document,
+                        pageNumber: shown.page + 1,
+                        paper: paper,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

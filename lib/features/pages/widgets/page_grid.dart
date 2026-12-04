@@ -22,6 +22,7 @@ class PageGrid extends StatefulWidget {
     required this.model,
     required this.thumb,
     required this.onInsert,
+    this.aspectOf,
     this.bottomInset = 0,
     super.key,
   });
@@ -29,6 +30,9 @@ class PageGrid extends StatefulWidget {
   final PageEditorModel model;
   final PageThumbBuilder thumb;
   final VoidCallback onInsert;
+
+  /// Each source page's shape, for its thumbnail.
+  final PageAspectOf? aspectOf;
 
   /// Room left under the last row (for the floating action bar).
   final double bottomInset;
@@ -63,7 +67,7 @@ class _PageGridState extends State<PageGrid> {
         );
         final w = (inner - _gap * (cols - 1)) / cols;
         // Tile padding (6 + 2.5 border each side) around a portrait page.
-        final h = (w - 17) / pageAspect + 17 + pageTileLabelHeight;
+        final h = (w - 17) / pageTileAspect + 17 + pageTileLabelHeight;
         // Pages are the music's order: left to right in every language.
         return Directionality(
           textDirection: TextDirection.ltr,
@@ -97,6 +101,7 @@ class _PageGridState extends State<PageGrid> {
         position: i + 1,
         selected: widget.model.isSelected(entry.id),
         thumb: widget.thumb,
+        aspectOf: widget.aspectOf,
         width: w,
         barLeft: at == i,
         barRight: at == i + 1 && ((i + 1) % cols == 0 || i == pages.length - 1),
