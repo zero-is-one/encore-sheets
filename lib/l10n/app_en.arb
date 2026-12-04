@@ -2172,10 +2172,6 @@
   "@toolsPrint": {
     "description": "Tools menu: opens the system print dialog for the score, with its markings."
   },
-  "toolsCue": "Cue",
-  "@toolsCue": {
-    "description": "Tool name in the Tools menu: link a recording and cue it to pages. Keep short."
-  },
   "toolsLogbook": "Logbook",
   "@toolsLogbook": {
     "description": "Tool name in the Tools menu: the practice log. Keep short."

@@ -58,35 +58,35 @@ void main() {
     () => pinnedTools.value = [
       ReaderTool.crop,
       ReaderTool.piano,
-      ReaderTool.cue,
+      ReaderTool.print,
       ReaderTool.logbook,
     ],
   );
   tearDown(() => pinnedTools.value = []);
 
   test('movedPin moves one tool and keeps the rest in order', () {
-    const pins = [ReaderTool.crop, ReaderTool.piano, ReaderTool.cue];
+    const pins = [ReaderTool.crop, ReaderTool.piano, ReaderTool.print];
     expect(movedPin(pins, ReaderTool.crop, 2), [
       ReaderTool.piano,
-      ReaderTool.cue,
+      ReaderTool.print,
       ReaderTool.crop,
     ]);
-    expect(movedPin(pins, ReaderTool.cue, 0), [
-      ReaderTool.cue,
+    expect(movedPin(pins, ReaderTool.print, 0), [
+      ReaderTool.print,
       ReaderTool.crop,
       ReaderTool.piano,
     ]);
-    expect(movedPin(pins, ReaderTool.cue, 9).last, ReaderTool.cue);
+    expect(movedPin(pins, ReaderTool.print, 9).last, ReaderTool.print);
   });
 
   testWidgets('dragging a pin onto another takes its place', (tester) async {
     await _pump(tester);
-    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Cue')));
+    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Print')));
     await g.up();
     await tester.pumpAndSettle();
     expect(pinnedTools.value, [
       ReaderTool.piano,
-      ReaderTool.cue,
+      ReaderTool.print,
       ReaderTool.crop,
       ReaderTool.logbook,
     ]);
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(pinnedTools.value, [
       ReaderTool.crop,
-      ReaderTool.cue,
+      ReaderTool.print,
       ReaderTool.logbook,
     ]);
     expect(find.text('Unpin'), findsNothing);
@@ -125,8 +125,8 @@ void main() {
   testWidgets('dropping a pin anywhere else puts it back', (tester) async {
     await _pump(tester);
     final before = [...pinnedTools.value];
-    // Over Cue first (the order changes on screen), then out to the list.
-    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Cue')));
+    // Over Print first (the order changes on screen), then out to the list.
+    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Print')));
     await g.moveTo(tester.getCenter(find.text('Practice')));
     await tester.pumpAndSettle();
     await g.up();
@@ -137,8 +137,8 @@ void main() {
   testWidgets('a tap on a pin still opens it', (tester) async {
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
-    await tester.tap(_tile('Cue'));
-    expect(opened, [ReaderTool.cue]);
+    await tester.tap(_tile('Print'));
+    expect(opened, [ReaderTool.print]);
     expect(pinnedTools.value.length, 4);
   });
 

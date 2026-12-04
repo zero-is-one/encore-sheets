@@ -41,7 +41,6 @@ enum ReaderTool {
   ),
   crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
   piano(TablerIcons.piano, ReaderToolGroup.practice, null),
-  cue(TablerIcons.player_play, ReaderToolGroup.practice, null),
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
   ensemble(
     TablerIcons.users,
@@ -72,7 +71,6 @@ enum ReaderTool {
     print => l10n.toolsPrint,
     present => l10n.toolsPresent,
     piano => l10n.practiceToolPiano,
-    cue => l10n.toolsCue,
     logbook => l10n.toolsLogbook,
     ensemble => l10n.toolsEnsemble,
     backup => l10n.toolsBackup,
