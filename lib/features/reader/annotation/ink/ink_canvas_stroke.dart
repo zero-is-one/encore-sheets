@@ -58,7 +58,9 @@ extension _Stroke on _InkCanvasState {
     final kept = <InkItem>[];
     var changed = false;
     for (final i in items) {
-      final left = layerVisible(i.layer) ? eraseFrom(i, at, reach) : [i];
+      final left = layerVisible(i.layer)
+          ? eraseFrom(i, at, reach, _aspect)
+          : [i];
       if (left.length != 1 || !identical(left.first, i)) changed = true;
       kept.addAll(left);
     }

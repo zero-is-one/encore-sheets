@@ -29,11 +29,8 @@ extension _Scroll on ScoreViewState {
       offset: offset,
       viewport: p.viewportDimension,
       max: p.maxScrollExtent,
-      stops: nearbyScrollStops(
-        offset: offset,
-        count: _pageCount,
-        pageHeight: _pageHeight() - _pageGap,
-        gap: _pageGap,
+      stops: _pages.nearbyStops(
+        offset,
         splitOf: widget.layout.halfTurns ? widget.layout.split : null,
       ),
       dir: dir,
@@ -99,8 +96,7 @@ extension _Scroll on ScoreViewState {
     }
 
     final offset = _scrollTarget ?? _scroll.offset;
-    final oldHeight = oldWidth / ScorePage.aspectRatio + _pageGap;
-    final anchor = offset / oldHeight;
+    final anchor = _pagesAt(oldWidth).anchorAt(offset);
     _clearScrollTarget();
     final revision = _scrollRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -108,7 +104,7 @@ extension _Scroll on ScoreViewState {
         return;
       }
       _scroll.jumpTo(
-        (anchor * _pageHeight()).clamp(0.0, _scroll.position.maxScrollExtent),
+        _pages.yOf(anchor).clamp(0.0, _scroll.position.maxScrollExtent),
       );
     });
   }
@@ -142,8 +138,23 @@ extension _Scroll on ScoreViewState {
   /// Space between pages in the scrolling list.
   static const _pageGap = 12.0;
 
-  /// A page and the gap after it.
-  double _pageHeight() =>
-      (_scrollSize?.width ?? 0) / ScorePage.aspectRatio + _pageGap;
-  double _pageTop(int page) => page * _pageHeight();
+  /// Where each page sits in the list, each at its own shape.
+  ScrollPages get _pages {
+    final width = _scrollSize?.width ?? 0;
+    final c = _scrollPagesCache;
+    if (c != null && identical(c.widget, widget) && c.pages.width == width) {
+      return c.pages;
+    }
+    final pages = _pagesAt(width);
+    _scrollPagesCache = (widget: widget, pages: pages);
+    return pages;
+  }
+
+  ScrollPages _pagesAt(double width) => ScrollPages(
+    width: width,
+    aspects: [for (var i = 0; i < _pageCount; i++) _scorePage(i).aspect],
+    gap: _pageGap,
+  );
+
+  double _pageTop(int page) => _pages.topOf(page);
 }

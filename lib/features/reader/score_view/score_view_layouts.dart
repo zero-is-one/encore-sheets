@@ -33,9 +33,7 @@ extension _Layouts on ScoreViewState {
         }
         if (n is! ScrollUpdateNotification) return false;
         final viewport = n.metrics.viewportDimension;
-        final p = ((n.metrics.pixels + viewport / 3) / _pageHeight())
-            .floor()
-            .clamp(0, _pageCount - 1);
+        final p = _pages.pageAt(n.metrics.pixels + viewport / 3);
         if (p != _scrollPage) {
           _scrollPage = p;
           widget.onPageChanged(p);
@@ -109,13 +107,10 @@ extension _Layouts on ScoreViewState {
     return twoUp
         ? Padding(
             padding: const EdgeInsets.all(_spreadPadding),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: GeneralSettings.shared.pageAlign.cross,
-              spacing: _spreadGap,
-              children: [
-                for (final p in pages) Flexible(child: page(p, shadow: true)),
-              ],
+            child: SpreadRow(
+              pages: [for (final p in pages) page(p, shadow: true)],
+              gap: _spreadGap,
+              alignment: GeneralSettings.shared.pageAlign.alignment,
             ),
           )
         : Align(

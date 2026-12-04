@@ -25,11 +25,36 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   bool get _scrollMode => _opts.reflow || _opts.continuous;
 
   /// One page at a time drawn as wide as the screen and taller than it:
-  /// Fit width on a screen wider than a page's shape (sideways). Turns
+  /// Fit width on a screen wider than the page's shape (sideways). Turns
   /// step down it before going to the next page.
-  bool get _tallPage => _isTallPage(_opts);
+  bool get _tallPage => _isTallPage(_opts, _currentAspect);
 
-  bool _isTallPage(DisplayOptions opts) {
+  /// The open score's document, as last shown ([_Body._body]).
+  PdfDocument? _shownDocument;
+
+  /// The page showing's width over height as it shows (cropped; whole
+  /// while its crop is being edited).
+  double get _currentAspect =>
+      _aspectOf(_shownDocument, _marks, _page, cropped: !_editingCrop);
+
+  bool get _editingCrop;
+  ScoreMarks get _marks;
+
+  /// Page [page]'s width over height as it shows in [document].
+  @override
+  double _aspectOf(
+    PdfDocument? document,
+    ScoreMarks marks,
+    int page, {
+    bool cropped = true,
+  }) => document == null
+      ? letterAspect
+      : shownAspect(
+          pageAspect(document, page),
+          cropped ? marks.crops[page] : null,
+        );
+
+  bool _isTallPage(DisplayOptions opts, double aspect) {
     if (opts.twoUp ||
         opts.reflow ||
         opts.continuous ||
@@ -37,15 +62,21 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       return false;
     }
     final size = MediaQuery.sizeOf(context);
-    return size.width / size.height > ScorePage.aspectRatio;
+    return size.height > 0 && size.width / size.height > aspect;
   }
 
   /// The score view's fit, half-page and alternate turns.
-  ScoreLayout _layout(ScoreMarks marks) => _layoutFor(_opts, marks, _half);
+  ScoreLayout _layout(ScoreMarks marks) =>
+      _layoutFor(_opts, marks, _half, aspect: _currentAspect);
 
   @override
-  ScoreLayout _layoutFor(DisplayOptions opts, ScoreMarks marks, bool half) {
-    final tall = _isTallPage(opts);
+  ScoreLayout _layoutFor(
+    DisplayOptions opts,
+    ScoreMarks marks,
+    bool half, {
+    required double aspect,
+  }) {
+    final tall = _isTallPage(opts, aspect);
     final scroll = opts.reflow || opts.continuous;
     return ScoreLayout(
       fit: opts.fit,

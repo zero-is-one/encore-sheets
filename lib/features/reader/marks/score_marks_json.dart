@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import '../../../core/pdf/page_shape.dart';
 import '../score_view/score_layout.dart';
 import 'score_marks.dart';
 
@@ -21,6 +22,7 @@ Offset _toOffset(Object? o) {
 }
 
 Map<String, Object?> marksToJson(ScoreMarks m) => {
+  if (!m.sheetSpace) pageSpaceKey: pageSpaceValue,
   'bookmarks': [
     for (final b in m.bookmarks)
       {
@@ -124,7 +126,8 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
     for (final e in (j[key] as List?) ?? const []) (e as Map).cast(),
   ];
   Map<String, Object?> map(String key) => ((j[key] as Map?) ?? const {}).cast();
-  final m = ScoreMarks.empty(id);
+  final m = ScoreMarks.empty(id)
+    ..sheetSpace = j[pageSpaceKey] != pageSpaceValue;
   m.bookmarks.addAll([
     for (final b in list('bookmarks'))
       Bookmark(

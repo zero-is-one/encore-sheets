@@ -5,24 +5,24 @@ void main() {
   // One design point across and down a page (800 × 1035).
   const px = 1 / 800;
   const py = 1 / 1035;
+  ({Offset at, List<SnapGuide> guides}) snap(Offset at, List<Offset> others) =>
+      snapStamp(at, others, aspect: 800 / 1035);
 
   test('a stamp near a neighbour in its row sits level with it', () {
-    final s = snapStamp(const Offset(0.6, 0.5 + 6 * py), const [
-      Offset(0.3, 0.5),
-    ]);
+    final s = snap(const Offset(0.6, 0.5 + 6 * py), const [Offset(0.3, 0.5)]);
     expect(s.at, const Offset(0.6, 0.5));
     expect(s.guides, [(from: const Offset(0.3, 0.5), to: s.at)]);
   });
 
   test('too high, too far along, or alone: it stays put', () {
     const at = Offset(0.6, 0.5);
-    expect(snapStamp(at, [at.translate(0, 14 * py)]).at, at);
-    expect(snapStamp(at, [at.translate(-400 * px, 2 * py)]).at, at);
-    expect(snapStamp(at, const []).guides, isEmpty);
+    expect(snap(at, [at.translate(0, 14 * py)]).at, at);
+    expect(snap(at, [at.translate(-400 * px, 2 * py)]).at, at);
+    expect(snap(at, const []).guides, isEmpty);
   });
 
   test('the nearest row wins', () {
-    final s = snapStamp(const Offset(0.5, 0.5), [
+    final s = snap(const Offset(0.5, 0.5), [
       const Offset(0.2, 0.5 + 8 * py),
       const Offset(0.8, 0.5 - 3 * py),
     ]);
@@ -30,7 +30,7 @@ void main() {
   });
 
   test('a stamp just off one above or below lines up under it', () {
-    final s = snapStamp(const Offset(0.5 + 5 * px, 0.5), [
+    final s = snap(const Offset(0.5 + 5 * px, 0.5), [
       const Offset(0.5, 0.5 - 60 * py),
     ]);
     expect(s.at.dx, 0.5);
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('it can line up in both directions at once', () {
-    final s = snapStamp(const Offset(0.5 + 3 * px, 0.5 + 3 * py), [
+    final s = snap(const Offset(0.5 + 3 * px, 0.5 + 3 * py), [
       const Offset(0.2, 0.5),
       const Offset(0.5, 0.4),
     ]);

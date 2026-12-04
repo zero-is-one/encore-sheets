@@ -30,7 +30,10 @@ class StampActions extends StatelessWidget {
     final items = ink.on(page);
     final sel = s.inkSelection;
 
-    void scale(double f) => ink.setPage(page, scaleChosen(items, sel, f));
+    void scale(double f) => ink.setPage(
+      page,
+      scaleChosen(items, sel, f, aspect: ink.aspectOn(page)),
+    );
 
     void duplicate() {
       final (all, copies) = duplicateChosen(items, sel, const Offset(.03, .02));

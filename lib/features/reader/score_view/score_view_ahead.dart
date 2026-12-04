@@ -46,6 +46,7 @@ extension _Ahead on ScoreViewState {
       if (index >= 0 && index < count) {
         final box = _pageBox(
           size,
+          _scorePage(index).aspect,
           continuous: scroll,
           twoUp: twoUp,
           singleInSpread: twoUp && first == count - 1 && index == first,
@@ -54,11 +55,13 @@ extension _Ahead on ScoreViewState {
       }
       final piece = index < 0 ? previous : next;
       if (piece == null) return null;
+      final i = index < 0 ? piece.pageCount + index : index - count;
       return keyFor(
         piece.document,
-        index < 0 ? piece.pageCount + index : index - count,
+        i,
         _pageBox(
           size,
+          piece.aspectOf(i),
           continuous: piece.continuous,
           twoUp: piece.twoUp,
           singleInSpread: piece.first == piece.pageCount - 1,
@@ -78,22 +81,24 @@ extension _Ahead on ScoreViewState {
     );
   }
 
+  /// The box a page of [aspect] (width over height) shows in. In a spread
+  /// its partner is taken to be the same shape: near enough for how
+  /// sharply to draw it.
   Size _pageBox(
-    Size size, {
+    Size size,
+    double aspect, {
     required bool continuous,
     required bool twoUp,
     required bool singleInSpread,
   }) {
-    if (continuous) {
-      return Size(size.width, size.width / ScorePage.aspectRatio);
-    }
+    if (continuous) return Size(size.width, size.width / aspect);
     final height = twoUp ? size.height - 2 * _spreadPadding : size.height;
     final width = !twoUp
         ? size.width
         : singleInSpread
         ? size.width - 2 * _spreadPadding
         : (size.width - 2 * _spreadPadding - _spreadGap) / 2;
-    final fittedWidth = math.min(width, height * ScorePage.aspectRatio);
-    return Size(fittedWidth, fittedWidth / ScorePage.aspectRatio);
+    final fittedWidth = math.max(0.0, math.min(width, height * aspect));
+    return Size(fittedWidth, fittedWidth / aspect);
   }
 }

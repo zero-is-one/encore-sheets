@@ -14,7 +14,8 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
-import '../reader/score_view/score_page.dart';
+import '../reader/marks/page_space.dart';
+import '../reader/marks/score_marks.dart';
 import 'score_package.dart';
 import 'share_formats.dart';
 
@@ -23,6 +24,8 @@ import 'share_formats.dart';
 Future<Uint8List> markedPdf(Score s) async {
   final doc = await openScoreDocument(s);
   final ink = ScoreInk.of(s.id);
+  // Ink saved the old way is put on the pages first.
+  await toPageSpace(doc, ink, ScoreMarks.of(s.id));
   final out = pw.Document(title: s.title, author: s.composer);
   try {
     for (final (i, page) in doc.pages.indexed) {
@@ -41,9 +44,7 @@ Future<Uint8List> markedPdf(Score s) async {
   return out.save();
 }
 
-/// Page [i] at about 150 dpi, with the ink of the reader's page box drawn
-/// over it in the same place (the box is US Letter, the page centred in
-/// it).
+/// Page [i] at about 150 dpi, with its ink drawn over it.
 Future<Uint8List> _pageWithInk(PdfPage page, ScoreInk ink, int i) async {
   const scale = 150 / 72;
   final w = (page.width * scale).round();
@@ -63,23 +64,7 @@ Future<Uint8List> _pageWithInk(PdfPage page, ScoreInk ink, int i) async {
       if (layerVisible(it.layer)) it,
   ];
   if (items.isNotEmpty) {
-    // The reader's page box: Letter-shaped, the page fitted inside it.
-    const box = ScorePage.aspectRatio;
-    final pageRatio = w / h;
-    final Size boxSize;
-    final Offset origin;
-    if (pageRatio > box) {
-      boxSize = Size(w.toDouble(), w / box);
-      origin = Offset(0, -(boxSize.height - h) / 2);
-    } else {
-      boxSize = Size(h * box, h.toDouble());
-      origin = Offset(-(boxSize.width - w) / 2, 0);
-    }
-    canvas
-      ..save()
-      ..translate(origin.dx, origin.dy);
-    InkPainter(items: items).paint(canvas, boxSize);
-    canvas.restore();
+    InkPainter(items: items).paint(canvas, Size(w.toDouble(), h.toDouble()));
   }
   final picture = rec.endRecording();
   final out = await picture.toImage(w, h);

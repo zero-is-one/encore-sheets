@@ -57,28 +57,6 @@ const reflowSpeeds = <double>[60, 45, 34, 26, 20, 15, 11, 8, 6];
 int nextSpeed(int index, int dir) =>
     (index + dir).clamp(0, reflowSpeeds.length - 1);
 
-/// The nearest scroll stops are on the current or immediately adjacent
-/// pages. Build only those stops, even for a very long score.
-List<double> nearbyScrollStops({
-  required double offset,
-  required int count,
-  required double pageHeight,
-  required double gap,
-  double Function(int page)? splitOf,
-}) {
-  final stride = pageHeight + gap;
-  if (count <= 0 || stride <= 0) return const [];
-  final page = (offset / stride).floor().clamp(0, count - 1);
-  final first = math.max(0, page - 1);
-  final last = math.min(count - 1, page + 1);
-  return [
-    for (var p = first; p <= last; p++) ...[
-      p * stride,
-      if (splitOf != null) p * stride + splitOf(p) * pageHeight,
-    ],
-  ];
-}
-
 /// Short predictable button turns; a touch release can shorten the settle
 /// when the finger was already moving towards its destination.
 Duration slideSettleDuration({

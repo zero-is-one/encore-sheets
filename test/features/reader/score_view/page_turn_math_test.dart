@@ -35,28 +35,6 @@ void main() {
     });
   });
 
-  test('scroll stops include only nearby pages and their split lines', () {
-    expect(nearbyScrollStops(offset: 0, count: 2, pageHeight: 100, gap: 10), [
-      0,
-      110,
-    ]);
-    final visited = <int>[];
-    expect(
-      nearbyScrollStops(
-        offset: 5560,
-        count: 500,
-        pageHeight: 100,
-        gap: 10,
-        splitOf: (page) {
-          visited.add(page);
-          return 0.4;
-        },
-      ),
-      [5390, 5430, 5500, 5540, 5610, 5650],
-    );
-    expect(visited, [49, 50, 51]);
-  });
-
   test('rapid button turns are capped and a forward flick settles faster', () {
     expect(slideSettleDuration(distance: 2, button: true).inMilliseconds, 160);
     final released = slideSettleDuration(distance: 0.7, button: false);

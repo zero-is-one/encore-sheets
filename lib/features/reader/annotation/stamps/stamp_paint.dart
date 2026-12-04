@@ -58,7 +58,8 @@ class _InkFitPainter extends CustomPainter {
   final List<InkItem> items;
   final Color color;
 
-  /// A page's height for its width (pages are taken as 800 × 1035).
+  /// A page's height for its width: saved stamps are kept on a
+  /// Letter-shaped page (800 × 1035).
   static const _aspect = 1035 / 800;
 
   @override

@@ -15,13 +15,14 @@ class ReflowLayout {
     required this.extents,
     required this.width,
     required this.band,
-    required this.pageSize,
+    required this.pageSizes,
   });
 
   final List<ReflowZone> zones;
 
-  /// A whole page's size at this zoom (zones are drawn cut out of it).
-  final Size pageSize;
+  /// Each zone's whole page's size at this zoom (zones are drawn cut out
+  /// of it): pages of other shapes are as wide, and as tall as each needs.
+  final List<Size> pageSizes;
 
   /// Each zone's left edge.
   final List<double> lefts;
@@ -83,25 +84,27 @@ class ReflowLayout {
 }
 
 /// Lays out [zones] at [zoom] on a screen whose shorter side is [shortSide]:
-/// a page shows `zoom * shortSide` wide, [aspect] (width / height) giving
-/// its height, and each zone is its share of that.
+/// a page shows `zoom * shortSide` wide, its [aspectOf] (width / height,
+/// 0-based page) giving its height, and each zone is its share of that.
 ReflowLayout layoutReflow({
   required List<ReflowZone> zones,
   required double zoom,
   required double shortSide,
-  required double aspect,
+  required double Function(int page) aspectOf,
   double zoneGap = 24,
   double pageGap = 48,
 }) {
   final pw = zoom * shortSide;
-  final ph = pw / aspect;
   final lefts = <double>[];
   final sizes = <Size>[];
+  final pageSizes = <Size>[];
   final extents = <double>[];
   var x = 0.0;
   var band = 0.0;
   for (final (i, z) in zones.indexed) {
+    final ph = pw / aspectOf(z.page);
     final size = Size(z.rect.width * pw, z.rect.height * ph);
+    pageSizes.add(Size(pw, ph));
     final last = i == zones.length - 1;
     final gap = last
         ? 0.0
@@ -121,6 +124,6 @@ ReflowLayout layoutReflow({
     extents: extents,
     width: x,
     band: band,
-    pageSize: Size(pw, ph),
+    pageSizes: pageSizes,
   );
 }

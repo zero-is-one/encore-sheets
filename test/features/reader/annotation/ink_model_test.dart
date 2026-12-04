@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/pdf/page_shape.dart';
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
@@ -82,8 +83,8 @@ void main() {
 
   test('the eraser touches a stroke near its line, not far away', () {
     final s = _stroke(0.1);
-    expect(inkTouches(s, const Offset(0.15, 0.15), 0.01), isTrue);
-    expect(inkTouches(s, const Offset(0.6, 0.6), 0.01), isFalse);
+    expect(inkTouches(s, const Offset(0.15, 0.15), 0.01, letterAspect), isTrue);
+    expect(inkTouches(s, const Offset(0.6, 0.6), 0.01, letterAspect), isFalse);
   });
 
   test('shapes', () {

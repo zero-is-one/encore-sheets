@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/pdf/page_shape.dart';
 import '../ink/ink_model.dart';
+import '../ink/ink_page_space.dart';
 import 'custom_stamps.dart';
 import 'smufl_glyphs.g.dart';
 import 'stamp_catalog.dart';
@@ -56,12 +58,20 @@ List<StampDef> searchStamps(String query) {
 
 /// The ink a tap with stamp [id] places at [at] (page fractions): one
 /// glyph or text item, or a saved stamp's items centred there, all in
-/// [color] on [layer], at the palette's opacity.
-List<InkItem> stampInk(String id, Offset at, Color color, int layer) {
+/// [color] on [layer], at the palette's opacity, on a page of [aspect]
+/// (width over height).
+List<InkItem> stampInk(
+  String id,
+  Offset at,
+  Color color,
+  int layer, {
+  double aspect = letterAspect,
+}) {
   final opacity = StampPrefs.shared.opacity;
   if (id.startsWith(minePrefix)) {
+    final saved = CustomStamps.shared.byId(id)?.items ?? const <InkItem>[];
     return [
-      for (final i in CustomStamps.shared.byId(id)?.items ?? const <InkItem>[])
+      for (final i in inkFromLetter(saved, aspect))
         i
             .moved(at)
             .recoloured(color)

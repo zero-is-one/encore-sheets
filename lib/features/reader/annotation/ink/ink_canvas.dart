@@ -64,6 +64,10 @@ class _InkCanvasState extends State<InkCanvas> {
   Offset? _moveFrom;
   Offset _moveBy = Offset.zero;
 
+  /// The page's width over height, for how far down it text and stamps
+  /// reach.
+  double get _aspect => widget.ink.aspectOn(widget.page);
+
   /// The item picked up by pressing on it (see `_grab`), while held.
   int? _grabbed;
 

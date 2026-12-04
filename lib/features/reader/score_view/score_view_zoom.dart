@@ -17,20 +17,22 @@ extension _Zoom on ScoreViewState {
 
   /// The zoom a page starts at: none, or for a [ScoreLayout.tallPage] as
   /// wide as the screen, at its top.
-  Matrix4 _baseZoom() =>
-      _keepsZoom ? _fitZoom(widget.layout, _viewSize) : Matrix4.identity();
+  Matrix4 _baseZoom() => _keepsZoom
+      ? _fitZoom(widget.layout, _viewSize, _scorePage(widget.page).aspect)
+      : Matrix4.identity();
 
-  Matrix4 _fitZoom(ScoreLayout layout, Size? size) {
+  /// The fit's zoom for a page of [aspect] (width over height) in [size].
+  Matrix4 _fitZoom(ScoreLayout layout, Size? size, double aspect) {
     if (size == null || size.isEmpty || !layout.tallPage) {
       return Matrix4.identity();
     }
-    return _widthZoom(size);
+    return _widthZoom(size, aspect);
   }
 
   /// A page as wide as [size], its top at the top of the screen.
-  Matrix4 _widthZoom(Size size) {
-    final w = size.height * ScorePage.aspectRatio;
-    // Already as wide as the screen (upright): nothing to do.
+  Matrix4 _widthZoom(Size size, double aspect) {
+    final w = size.height * aspect;
+    // Already as wide as the screen: nothing to do.
     if (w >= size.width - 1) return Matrix4.identity();
     final s = size.width / w;
     return Matrix4.identity()
@@ -45,18 +47,19 @@ extension _Zoom on ScoreViewState {
   /// a turn before it arrives goes on from where it was heading.
   bool _stepTallPage(int dir) {
     final size = _viewSize;
-    if (size == null || !widget.layout.tallPage) return false;
+    final l = widget.layout;
+    if (size == null || !l.tallPage) return false;
     final m = _zoom.value;
     final scale = m.getMaxScaleOnAxis();
-    final shown =
-        scale * math.min(size.height, size.width / ScorePage.aspectRatio);
-    final split = widget.layout.split(widget.page) * shown;
+    final aspect = _scorePage(widget.page).aspect;
+    final shown = scale * math.min(size.height, size.width / aspect);
+    final split = l.split(widget.page) * shown;
     final y = m.getTranslation().y;
     final target = scrollTurnTarget(
       offset: -(_tallMove?.to ?? y),
       viewport: size.height,
       max: math.max(0, shown - size.height),
-      stops: [0, if (widget.layout.halfTurns) split],
+      stops: [0, if (l.halfTurns) split],
       dir: dir,
     );
     if (target == null) return false;
@@ -104,7 +107,8 @@ extension _Zoom on ScoreViewState {
     if (piece == null || size == null || piece.twoUp || piece.layout.halfView) {
       return Matrix4.identity();
     }
-    return piece.zoom?.matrix(size) ?? _fitZoom(piece.layout, size);
+    return piece.zoom?.matrix(size) ??
+        _fitZoom(piece.layout, size, piece.aspectOf(piece.first));
   }
 
   void _applyZoom() {

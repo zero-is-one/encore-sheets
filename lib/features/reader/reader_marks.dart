@@ -6,6 +6,7 @@ part of 'reader_screen.dart';
 /// crop handles, and the annotation canvas while marking up.
 mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// The current piece's marks and ink (they change as a setlist moves on).
+  @override
   late ScoreMarks _marks = ScoreMarks.of(_current.id);
   late ScoreInk _ink = ScoreInk.of(_current.id);
   late final _annotation = AnnotationSession()..ink = _ink;
@@ -17,6 +18,17 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   /// Crop mode: handles over the current page.
   CropDraft? _crop;
+
+  @override
+  bool get _editingCrop => _crop != null;
+
+  /// A score just opened: converts ink and marks saved the old way to its
+  /// pages ([toPageSpace], which measures them), then shows them, and lays
+  /// the pages out again at their measured shapes.
+  Future<void> _openedDocument(PdfDocument document) async {
+    await toPageSpace(document, _ink, _marks);
+    if (mounted) setState(() {});
+  }
 
   /// Find in score is open, and the match last stepped to.
   bool _finding = false;
@@ -123,6 +135,8 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   /// Everything drawn over page [i] (0-based).
   Widget _pageOverlay(int i, PdfDocument document) {
+    // Saved the old way: shown once converted to the page ([toPageSpace]).
+    if (_marks.sheetSpace || _ink.sheetSpace) return const SizedBox.expand();
     final current = i == _page || (_twoUp && i == _page + 1);
     return Stack(
       fit: StackFit.expand,
