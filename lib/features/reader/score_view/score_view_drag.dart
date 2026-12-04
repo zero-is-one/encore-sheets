@@ -13,6 +13,10 @@ extension _Drag on ScoreViewState {
   /// How far a finger goes before it's a swipe rather than a tap.
   static const _dragSlop = 8.0;
 
+  /// A finger that slid no further than this and didn't flick the page on
+  /// was still a tap: on an edge it turns ([_sloppyEdgeTap]).
+  static const _tapForgiveness = 24.0;
+
   /// Swipes turn pages here: the paged view, not scrolling or reflow.
   bool get _dragTurns => !widget.scrollMode && widget.reflow == null;
 
@@ -110,7 +114,9 @@ extension _Drag on ScoreViewState {
     _drag = Offset.zero;
   }
 
-  void _dragUp(PointerEvent e, {bool cancelled = false}) {
+  /// [size]: the view the touch was in, for its tap zones (none when the
+  /// pointer was cancelled).
+  void _dragUp(PointerEvent e, {bool cancelled = false, Size? size}) {
     _fastUp(e, cancelled: cancelled);
     if (e.pointer != _dragPointer) return;
     _dragPointer = null;
@@ -127,7 +133,32 @@ extension _Drag on ScoreViewState {
         ? 0.0
         : _dragVelocity?.getVelocity().pixelsPerSecond.dx ?? 0;
     _dragVelocity = null;
+    if (size != null && _sloppyEdgeTap(e, velocity, size)) return;
     _swipeEnd(velocity);
+  }
+
+  /// A tap on an edge whose finger slid a little on the way: too far for
+  /// a tap, too little for a swipe that turns. The sheets spring back and
+  /// the edge turns the page, as a clean tap would. False (and nothing
+  /// done) for anything else, which ends as a swipe.
+  bool _sloppyEdgeTap(PointerEvent e, double velocity, Size size) {
+    if (e.kind != PointerDeviceKind.touch ||
+        _swipeAxis != 1 ||
+        _awaitingPiece ||
+        _severalFingers ||
+        !widget.enabled) {
+      return false;
+    }
+    if ((e.position - _dragFrom).distance > _tapForgiveness) return false;
+    // A short flick that turns the page keeps its own way.
+    if (!_quickSwipe && _swipeTurnDir(velocity) != 0) return false;
+    final dir = _turnAt(e.localPosition, size);
+    if (dir == 0) return false;
+    _swipeAxis = 0;
+    _drag = Offset.zero;
+    if (_swipeDx != 0) _settleTo(0);
+    step(dir);
+    return true;
   }
 }
 

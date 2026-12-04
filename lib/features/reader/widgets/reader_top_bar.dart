@@ -9,6 +9,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
+import '../score_view/page_motion.dart';
 import 'drag_open_group.dart';
 import 'practice_button.dart';
 import 'reader_title_block.dart';
@@ -64,8 +65,14 @@ class ReaderTopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRect(
-      child: BackdropFilter.grouped(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: pageSliding,
+        // No blur while the page slides under the bar ([pageSliding]).
+        builder: (context, sliding, bar) => BackdropFilter.grouped(
+          enabled: !sliding,
+          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: bar,
+        ),
         child: Container(
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.9),

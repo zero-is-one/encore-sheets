@@ -110,31 +110,11 @@ extension _Swipe on ScoreViewState {
       return _quickSwipeEnd();
     }
     final dx = _swipeDx;
+    final dir = _swipeTurnDir(velocity);
     _swipeAxis = 0;
     _drag = Offset.zero;
     if (dx == 0) return;
-    // The way this swipe went, not where the sheets ended up: a swipe that
-    // began on a page still sliding in ([_landSlide]) starts
-    // off-centre, and one flick is one page on from that page.
-    final moved = dx - _swipeFrom * _swipeSpan;
-    final flungDir = velocity.abs() > 300 ? (velocity < 0 ? 1 : -1) : 0;
-    // Zoomed in, a quick swipe a little way across is enough.
-    final zoomedDir = _zoomed ? zoomedFlingTurn(moved, velocity) : 0;
-    final int dir;
-    if (zoomedDir != 0) {
-      dir = zoomedDir;
-    } else if (flungDir != 0 &&
-        moved.abs() > 20 &&
-        (moved < 0) == (flungDir > 0)) {
-      dir = flungDir;
-    } else if (moved.abs() >= _swipeWidth * 0.25) {
-      dir = moved < 0 ? 1 : -1;
-    } else if (dx.abs() > _swipeSpan / 2) {
-      // Let go part-way: whichever sheet shows most.
-      dir = dx < 0 ? 1 : -1;
-    } else {
-      return _settleTo(0, releaseVelocity: velocity);
-    }
+    if (dir == 0) return _settleTo(0, releaseVelocity: velocity);
     final target = _turnFrom + dir * _swipeStep;
     if (!_hasSpread(target)) {
       if (_piece(dir) != null && widget.onSwipedPast != null) {
@@ -145,6 +125,28 @@ extension _Swipe on ScoreViewState {
     }
     // The neighbour is already in place: no turn animation for it.
     _slideTo(target, dir, releaseVelocity: velocity);
+  }
+
+  /// The turn a sideways swipe let go at [velocity] makes: 1 on, -1 back,
+  /// 0 when the sheets spring back.
+  int _swipeTurnDir(double velocity) {
+    final dx = _swipeDx;
+    if (dx == 0) return 0;
+    // The way this swipe went, not where the sheets ended up: a swipe that
+    // began on a page still sliding in ([_landSlide]) starts
+    // off-centre, and one flick is one page on from that page.
+    final moved = dx - _swipeFrom * _swipeSpan;
+    final flungDir = velocity.abs() > 300 ? (velocity < 0 ? 1 : -1) : 0;
+    // Zoomed in, a quick swipe a little way across is enough.
+    final zoomedDir = _zoomed ? zoomedFlingTurn(moved, velocity) : 0;
+    if (zoomedDir != 0) return zoomedDir;
+    if (flungDir != 0 && moved.abs() > 20 && (moved < 0) == (flungDir > 0)) {
+      return flungDir;
+    }
+    if (moved.abs() >= _swipeWidth * 0.25) return moved < 0 ? 1 : -1;
+    // Let go part-way: whichever sheet shows most.
+    if (dx.abs() > _swipeSpan / 2) return dx < 0 ? 1 : -1;
+    return 0;
   }
 
   /// A tap, key or pedal turn slides the next spread in as a swipe would
@@ -240,11 +242,13 @@ extension _Swipe on ScoreViewState {
     final revision = ++_settleRevision;
     _settle.value = _slide.value;
     _pendingSlide = turn;
-    _settle
-        .animateTo(target, duration: duration, curve: Curves.easeOutCubic)
-        .then((_) {
-          if (mounted && _settleRevision == revision) _landSlide();
-        });
+    // Even motion over the whole slide, easing off at the end: a steeper
+    // curve does most of the move in the first frames and reads as a jump.
+    _settle.animateTo(target, duration: duration, curve: Curves.easeOut).then((
+      _,
+    ) {
+      if (mounted && _settleRevision == revision) _landSlide();
+    });
   }
 
   /// [current] with the previous and next spreads beside it, offset by the
