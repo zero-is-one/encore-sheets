@@ -5,11 +5,13 @@ import 'filters/score_filters.dart';
 import 'score_sort.dart';
 
 /// The library's scores narrowed by [filters] and the search [query], in
-/// [sort] order. [from] replaces the library (e.g. with in-memory edits
-/// applied); [now] is for the time-based filters.
+/// [sort] order (flipped unless [ascending], see [sortScores]). [from]
+/// replaces the library (e.g. with in-memory edits applied); [now] is for
+/// the time-based filters.
 List<Score> filterScores({
   required String query,
   required ScoreSort sort,
+  bool ascending = true,
   ScoreFilters filters = ScoreFilters.none,
   List<Score>? from,
   DateTime? now,
@@ -23,7 +25,7 @@ List<Score> filterScores({
   if (q.isNotEmpty) {
     list = list.where((s) => searchText(s).contains(q)).toList();
   }
-  sortScores(list, sort);
+  sortScores(list, sort, ascending: ascending);
   return list;
 }
 

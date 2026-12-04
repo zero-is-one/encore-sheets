@@ -5799,11 +5799,11 @@
   },
   "browseSortAscending": "Ascending",
   "@browseSortAscending": {
-    "description": "Tooltip of the order button beside the Setlists popover's sort dropdown, while the order is ascending (A to Z, oldest first). Tapping it flips the order."
+    "description": "Tooltip of the order button beside the Scores and Setlists popovers' sort dropdown, while the order is ascending (A to Z, oldest first, fewest stars, easiest). Tapping it flips the order."
   },
   "browseSortDescending": "Descending",
   "@browseSortDescending": {
-    "description": "Tooltip of the order button beside the Setlists popover's sort dropdown, while the order is descending (Z to A, newest first). Tapping it flips the order."
+    "description": "Tooltip of the order button beside the Scores and Setlists popovers' sort dropdown, while the order is descending (Z to A, newest first, most stars, hardest). Tapping it flips the order."
   },
   "browseSortBy": "Sort by",
   "@browseSortBy": {

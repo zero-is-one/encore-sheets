@@ -28,16 +28,22 @@ class SortChoice<T extends Object> {
   final bool ascending;
   final ValueChanged<bool>? onAscending;
 
-  /// The Scores popover's.
-  static SortChoice<ScoreSort> scores(
-    ScoreSort current,
-    ValueChanged<ScoreSort> onSort,
-  ) => SortChoice(
-    options: ScoreSort.values,
-    current: current,
-    label: (s, l10n) => s.label(l10n),
-    onSort: onSort,
-  );
+  /// The Scores popover's, with its order button.
+  static SortChoice<ScoreSort> scores(ScoreBrowse view, VoidCallback changed) =>
+      SortChoice(
+        options: ScoreSort.values,
+        current: view.sort,
+        label: (s, l10n) => s.label(l10n),
+        onSort: (s) {
+          view.sortBy(s);
+          changed();
+        },
+        ascending: view.ascending,
+        onAscending: (a) {
+          view.ascending = a;
+          changed();
+        },
+      );
 
   /// The Setlists popover's, with its order button.
   static SortChoice<SetlistSort> setlists(

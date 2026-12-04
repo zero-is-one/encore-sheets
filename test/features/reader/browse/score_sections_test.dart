@@ -62,5 +62,11 @@ void main() {
     expect(sectionForLetter(sections, 'B'), 1);
     expect(sectionForLetter(sections, 'M'), 2);
     expect(sectionForLetter(sections, 'Z'), 2);
+
+    // Z to A: the first section at or before the letter.
+    final down = sections.reversed.toList();
+    expect(sectionForLetter(down, 'Z', ascending: false), 0);
+    expect(sectionForLetter(down, 'D', ascending: false), 1);
+    expect(sectionForLetter(down, '#', ascending: false), 2);
   });
 }

@@ -4,9 +4,11 @@ import 'package:encore_sheets/features/reader/browse/score_sort.dart';
 import 'package:encore_sheets/features/reader/browse/setlist_sort.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-List<String> _scores(List<Score> list, ScoreSort sort) {
+/// [list]'s titles in [sort] order, in its starting direction unless
+/// [ascending] is given.
+List<String> _scores(List<Score> list, ScoreSort sort, {bool? ascending}) {
   final sorted = [...list];
-  sortScores(sorted, sort);
+  sortScores(sorted, sort, ascending: ascending ?? sort.startsAscending);
   return [for (final s in sorted) s.title];
 }
 
@@ -50,10 +52,21 @@ void main() {
         Score(id: 1, title: 'Old', addedAt: at(1)),
         const Score(id: 2, title: 'None'),
         Score(id: 3, title: 'New', addedAt: at(5), updatedAt: at(0)),
+        const Score(id: 4, title: 'Also none'),
       ];
-      expect(_scores(list, ScoreSort.added), ['New', 'Old', 'None']);
+      expect(_scores(list, ScoreSort.added), [
+        'New',
+        'Old',
+        'Also none',
+        'None',
+      ]);
       // Edited falls back to added when a score was never changed.
-      expect(_scores(list, ScoreSort.edited), ['Old', 'New', 'None']);
+      expect(_scores(list, ScoreSort.edited), [
+        'Old',
+        'New',
+        'Also none',
+        'None',
+      ]);
     });
 
     test('rating: most stars first; difficulty: easiest first; unset last', () {
@@ -83,6 +96,37 @@ void main() {
         'Odd',
         'None',
       ]);
+    });
+
+    test('descending flips the order; missing values stay last', () {
+      final list = [
+        const Score(id: 1, title: 'Alpha', rating: 2, keySignature: 'D'),
+        const Score(id: 2, title: 'Unset'),
+        const Score(id: 3, title: 'Bravo', rating: 4, keySignature: 'G'),
+      ];
+      expect(_scores(list, ScoreSort.title, ascending: false), [
+        'Unset',
+        'Bravo',
+        'Alpha',
+      ]);
+      expect(_scores(list, ScoreSort.rating, ascending: true), [
+        'Alpha',
+        'Bravo',
+        'Unset',
+      ]);
+      expect(_scores(list, ScoreSort.key, ascending: false), [
+        'Bravo',
+        'Alpha',
+        'Unset',
+      ]);
+    });
+
+    test('picking a sort starts it in its own direction', () {
+      final view = ScoreBrowse()..ascending = false;
+      view.sortBy(ScoreSort.title);
+      expect(view.ascending, isTrue);
+      view.sortBy(ScoreSort.added);
+      expect(view.ascending, isFalse);
     });
 
     test('keyRank reads flats, sharps and minor spellings', () {

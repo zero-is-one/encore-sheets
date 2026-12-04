@@ -96,11 +96,17 @@ List<ScoreSection>? scoreSections(List<Score> scores, ScoreSort sort) {
 }
 
 /// The section to jump to for rail [letter]: its first section, else the
-/// first one after it, else the last.
-int sectionForLetter(List<ScoreSection> sections, String letter) {
+/// first one after it in list order, else the last. With [ascending]
+/// false the list (and rail) run Z to A.
+int sectionForLetter(
+  List<ScoreSection> sections,
+  String letter, {
+  bool ascending = true,
+}) {
   final target = indexLetters.indexOf(letter);
-  final i = sections.indexWhere(
-    (s) => indexLetters.indexOf(s.letter) >= target,
-  );
+  final i = sections.indexWhere((s) {
+    final at = indexLetters.indexOf(s.letter);
+    return ascending ? at >= target : at <= target;
+  });
   return i == -1 ? sections.length - 1 : i;
 }

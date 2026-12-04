@@ -21,6 +21,10 @@ enum ScoreSort {
     difficulty => l10n.browseSortDifficulty,
     key => l10n.browseSortKey,
   };
+
+  /// The direction picking this sort starts in: A to Z, easiest first and
+  /// C to B; dates newest first and ratings most stars first.
+  bool get startsAscending => !{added, edited, rating}.contains(this);
 }
 
 /// Sort order of the Setlists popover; [SetlistBrowse.ascending] flips it.
@@ -50,6 +54,15 @@ enum SetlistSort {
 class ScoreBrowse {
   ScoreFilters filters = ScoreFilters.none;
   ScoreSort sort = ScoreSort.title;
+
+  /// See [sortScores]: false flips [sort].
+  bool ascending = true;
+
+  /// Picks [s], starting in its own direction.
+  void sortBy(ScoreSort s) {
+    sort = s;
+    ascending = s.startsAscending;
+  }
 
   /// By library uid, for each [Library] (a new or restored one starts
   /// afresh).

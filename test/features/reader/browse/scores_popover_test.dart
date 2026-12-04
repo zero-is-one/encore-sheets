@@ -46,7 +46,12 @@ Future<void> _sortBy(WidgetTester tester, String label) async {
 /// Taps the rail where [letter] sits.
 Future<void> _tapRail(WidgetTester tester, String letter) async {
   final rail = tester.getRect(find.byType(ScoreIndexRail));
-  final i = indexLetters.indexOf(letter);
+  final reversed = tester
+      .widget<ScoreIndexRail>(find.byType(ScoreIndexRail))
+      .reversed;
+  final i = (reversed ? indexLetters.reversed.toList() : indexLetters).indexOf(
+    letter,
+  );
   await tester.tapAt(
     Offset(
       rail.center.dx,
@@ -95,6 +100,22 @@ void main() {
 
     await _tapRail(tester, 'G');
     expect(tester.getTopLeft(_header('G')).dy, closeTo(0, 2));
+  });
+
+  testWidgets('the order button flips the list and its rail', (tester) async {
+    await _pump(tester);
+    double top(String label) => tester.getTopLeft(_header(label)).dy;
+    expect(top('A'), lessThan(top('G')));
+
+    await tester.tap(find.byTooltip('Ascending'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Descending'), findsOneWidget);
+    final rail = tester.widget<ScoreIndexRail>(find.byType(ScoreIndexRail));
+    expect(rail.reversed, isTrue);
+    // A is now at the end: its letter, at the rail's bottom, scrolls there.
+    await _tapRail(tester, 'A');
+    expect(top('A'), inInclusiveRange(0, 700));
+    expect(top('A'), greaterThan(0));
   });
 
   testWidgets('composer sort heads sections with composers', (tester) async {

@@ -97,6 +97,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       filters: _view.filters,
       query: _query,
       sort: _view.sort,
+      ascending: _view.ascending,
       from: _edits.visible(Library.shared.visibleScores),
     );
     return _list = (
@@ -209,7 +210,10 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       rail: indexed
           ? ScoreIndexRail(
               available: {for (final s in sections) s.letter},
-              onLetter: (l) => _jumpToSection(sectionForLetter(sections, l)),
+              reversed: !_view.ascending,
+              onLetter: (l) => _jumpToSection(
+                sectionForLetter(sections, l, ascending: _view.ascending),
+              ),
             )
           : null,
       header: BrowseHeader(
@@ -219,10 +223,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
             ? l10n.browseScoresTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? scores.length : null,
-        sort: SortChoice.scores(
-          _view.sort,
-          (s) => setState(() => _view.sort = s),
-        ).menu(),
+        sort: SortChoice.scores(_view, () => setState(() {})).menu(),
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
