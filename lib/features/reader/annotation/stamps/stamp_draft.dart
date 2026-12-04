@@ -55,8 +55,8 @@ class StampDraft extends ChangeNotifier {
     MakerMode.picture => picture != null && !preparing,
   };
 
-  /// The strokes as ink, in page fractions (pages are taken as
-  /// 800 × 1035, as `InkItem.bounds` does).
+  /// The strokes as ink, in fractions of a Letter-shaped page (800 ×
+  /// 1035), the frame saved stamps are kept in (`InkItem.bounds`).
   List<InkItem> get drawnInk {
     final k = drawPadWidth / pad.width;
     return [

@@ -6,14 +6,14 @@ import 'package:material_ui/material_ui.dart';
 final _en = lookupAppLocalizations(const Locale('en'));
 
 void main() {
-  test('searching "links" or "buttons" finds Action Buttons', () {
+  test('searching "links" or "buttons" finds Links & Buttons', () {
     expect(toolMatches(ReaderTool.actionButtons, 'links', _en), isTrue);
     expect(toolMatches(ReaderTool.actionButtons, 'Button', _en), isTrue);
     expect(toolMatches(ReaderTool.actionButtons, 'action', _en), isTrue);
     expect(toolMatches(ReaderTool.crop, 'links', _en), isFalse);
   });
 
-  test('Links and Buttons pinned before the merge pin Action Buttons', () {
+  test('Links and Buttons pinned before the merge pin Links & Buttons', () {
     pinnedToolsFromJson(['links', 'piano', 'buttons']);
     expect(pinnedTools.value, [ReaderTool.actionButtons, ReaderTool.piano]);
   });

@@ -1,17 +1,18 @@
 part of 'reader_screen.dart';
 
 /// The state behind what's drawn on the pages of [ReaderScreen]: the
-/// current piece's marks and ink, the Action Buttons panel's editor, where
+/// current piece's marks and ink, the Links & Buttons panel's editor, where
 /// a performance is in the score's links, crop and Find, and the Back pill
 /// after a jump. What's drawn, and what jumps and buttons do, is in
 /// `reader_action_buttons.dart`.
 mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// The current piece's marks and ink (they change as a setlist moves on).
+  @override
   late ScoreMarks _marks = ScoreMarks.of(_current.id);
   late ScoreInk _ink = ScoreInk.of(_current.id);
   late final _annotation = AnnotationSession()..ink = _ink;
 
-  /// The Action Buttons panel is open (Tools › Action Buttons).
+  /// The Links & Buttons panel is open (Tools › Links & Buttons).
   ActionButtonsEditor? _editor;
 
   /// Where "next link" stands in this piece's links (pedals and keys).
@@ -26,6 +27,17 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   /// Crop mode: handles over the current page.
   CropDraft? _crop;
+
+  @override
+  bool get _editingCrop => _crop != null;
+
+  /// A score just opened: converts ink and marks saved the old way to its
+  /// pages ([toPageSpace], which measures them), then shows them, and lays
+  /// the pages out again at their measured shapes.
+  Future<void> _openedDocument(PdfDocument document) async {
+    await toPageSpace(document, _ink, _marks);
+    if (mounted) setState(() {});
+  }
 
   /// Find in score is open, and the match last stepped to.
   bool _finding = false;
@@ -65,7 +77,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _crop?.dispose();
   }
 
-  /// Closes the Action Buttons panel.
+  /// Closes the Links & Buttons panel.
   void _closeEditor() {
     _editor?.dispose();
     _editor = null;

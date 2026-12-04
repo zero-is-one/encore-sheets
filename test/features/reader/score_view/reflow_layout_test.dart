@@ -15,7 +15,7 @@ void main() {
     zones: zones,
     zoom: zoom,
     shortSide: shortSide,
-    aspect: 1,
+    aspectOf: (_) => 1,
     zoneGap: 20,
     pageGap: 50,
   );
@@ -66,7 +66,7 @@ void main() {
         zones: const [],
         zoom: 2,
         shortSide: 800,
-        aspect: 1,
+        aspectOf: (_) => 1,
       );
       expect(l.isEmpty, isTrue);
       expect(l.width, 0);

@@ -6,9 +6,10 @@ import 'ink_shapes.dart';
 /// What's left of [item] after the eraser passes at [at] with radius
 /// [reach] (page fractions), like a real eraser. A stroke loses only the
 /// part under the eraser, and may split in two. Text and symbols go whole.
-/// Untouched, it comes back as it was (the same object).
-List<InkItem> eraseFrom(InkItem item, Offset at, double reach) {
-  if (!inkTouches(item, at, reach)) return [item];
+/// Untouched, it comes back as it was (the same object). [aspect] is the
+/// page's width over height.
+List<InkItem> eraseFrom(InkItem item, Offset at, double reach, double aspect) {
+  if (!inkTouches(item, at, reach, aspect)) return [item];
   if (!item.isStroke) return const [];
   // Gaps between points are filled in finely enough that a pass over the
   // middle of a long straight line cuts it there.

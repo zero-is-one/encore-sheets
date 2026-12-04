@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_tabs.dart';
@@ -26,7 +27,12 @@ Future<void> saveAsStamp(
     hint: context.l10n.annotationSaveAsStampHint,
   );
   if (name == null || name.trim().isEmpty) return;
-  final made = CustomStamps.shared.add(name.trim(), ink);
+  final page = s.inkPage;
+  final made = CustomStamps.shared.add(
+    name.trim(),
+    ink,
+    aspect: page == null ? letterAspect : s.ink?.aspectOn(page) ?? letterAspect,
+  );
   StampPrefs.shared.used(made.id);
   stampPaletteTab = mineTab;
   s

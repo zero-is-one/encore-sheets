@@ -2,11 +2,11 @@ part of 'reader_screen.dart';
 
 /// Links and on-page buttons in [ReaderScreen]: everything drawn over a
 /// page (pasted music, ink, the PDF's own links, link circles, buttons,
-/// the Action Buttons panel's taps and drops, crop, Find and markup),
+/// the Links & Buttons panel's taps and drops, crop, Find and markup),
 /// following a link, the pedal and key actions that step through links
 /// and buttons, and the panel's own calls.
 extension _ActionButtons on _ReaderScreenState {
-  /// Opens the Action Buttons panel, with [select] (a [JumpLink] or a
+  /// Opens the Links & Buttons panel, with [select] (a [JumpLink] or a
   /// [PageButton]) chosen in it.
   void _openActionButtons({Object? select}) {
     if (Restrictions.shared.locks(Restriction.annotations)) {
@@ -147,6 +147,8 @@ extension _ActionButtons on _ReaderScreenState {
 
   /// Everything drawn over page [i] (0-based).
   Widget _pageOverlay(int i, PdfDocument document) {
+    // Saved the old way: shown once converted to the page ([toPageSpace]).
+    if (_marks.sheetSpace || _ink.sheetSpace) return const SizedBox.expand();
     final current = i == _page || (_twoUp && i == _page + 1);
     final e = _editor;
     return Stack(

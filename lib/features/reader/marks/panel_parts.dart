@@ -5,7 +5,7 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'action_buttons_editor.dart';
 
-/// A small uppercase heading inside the Action Buttons panel.
+/// A small uppercase heading inside the Links & Buttons panel.
 class PanelLabel extends StatelessWidget {
   const PanelLabel(this.text, {super.key});
 

@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 /// stamp's, in page fractions.
 typedef SnapGuide = ({Offset from, Offset to});
 
-/// Design points on a page (800 × 1035, portrait), for distances.
+/// Design points across a page, for distances (down it, as many as its
+/// shape gives).
 const _pageW = 800.0;
-const _pageH = 1035.0;
 
 /// How close, in points, a stamp's middle must come to a neighbour's
 /// height to sit level with it, and how far apart along the line they may
@@ -22,18 +22,21 @@ const columnReach = 140.0;
 /// Where a stamp whose middle is at [at] (page fractions) lands among
 /// [others] (the middles of the page's other stamps and text): level with
 /// the nearest one in its row, and lined up with the nearest one above or
-/// below, when it comes close; and the guides to draw for that.
+/// below, when it comes close; and the guides to draw for that. [aspect]
+/// is the page's width over height.
 ({Offset at, List<SnapGuide> guides}) snapStamp(
   Offset at,
-  Iterable<Offset> others,
-) {
+  Iterable<Offset> others, {
+  required double aspect,
+}) {
+  final pageH = _pageW / aspect;
   Offset? row;
   Offset? column;
   var rowBest = double.infinity;
   var columnBest = double.infinity;
   for (final o in others) {
     final dx = (o.dx - at.dx).abs() * _pageW;
-    final dy = (o.dy - at.dy).abs() * _pageH;
+    final dy = (o.dy - at.dy).abs() * pageH;
     if (dy <= rowSnap && dx <= rowReach && dx > 0.5) {
       final score = dy * 4 + dx / 10;
       if (score < rowBest) {

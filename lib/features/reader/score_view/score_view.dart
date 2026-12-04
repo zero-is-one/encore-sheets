@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/pdf/page_renders.dart';
+import '../../../core/pdf/page_shape.dart';
 import '../../../core/pdf/page_sharpness.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../reader_models.dart';
@@ -21,6 +22,8 @@ import 'reflow_layout.dart';
 import 'reflow_strip.dart';
 import 'score_layout.dart';
 import 'score_page.dart';
+import 'scroll_pages.dart';
+import 'spread_row.dart';
 import 'tap_burst.dart';
 import 'tap_zones.dart';
 import 'unlock_ring.dart';
@@ -225,6 +228,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   )..addListener(_tallStepTick);
   int _scrollPage = 0;
   Size? _scrollSize;
+
+  /// Where the pages sit in the scrolling list, for the widget it was
+  /// worked out for ([_Scroll._pages]).
+  ({ScoreView widget, ScrollPages pages})? _scrollPagesCache;
   double? _scrollTarget;
   int _scrollRevision = 0;
   bool _drawAheadScheduled = false;

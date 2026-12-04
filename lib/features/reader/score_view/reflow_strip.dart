@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/pdf/page_shape.dart';
 import '../marks/pasted_music_layer.dart';
 import 'page_turn_math.dart';
 import 'reflow_layout.dart';
-import 'score_page.dart';
 
 /// Reflow: the zones (systems) of every page end to end in one horizontal
 /// line, all at [zoom] ([layoutReflow]). Drag to move along it, pinch to
@@ -146,7 +146,7 @@ class ReflowStripState extends State<ReflowStrip> {
       zones: widget.zones,
       zoom: widget.zoom,
       shortSide: side,
-      aspect: ScorePage.aspectRatio,
+      aspectOf: (p) => pageAspect(widget.document, p),
     );
     final anchor = _anchor;
     if (!had || anchor == null) return;
@@ -246,9 +246,8 @@ class ReflowStripState extends State<ReflowStrip> {
             : const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: _pad),
         itemCount: l.zones.length,
-        itemExtentBuilder: (i, _) => i < l.extents.length
-            ? math.max(l.extents[i], 1)
-            : null,
+        itemExtentBuilder: (i, _) =>
+            i < l.extents.length ? math.max(l.extents[i], 1) : null,
         itemBuilder: (_, i) {
           final z = l.zones[i];
           return Align(
@@ -259,7 +258,7 @@ class ReflowStripState extends State<ReflowStrip> {
                 document: widget.document,
                 page: z.page,
                 rect: z.rect,
-                pageSize: l.pageSize,
+                pageSize: l.pageSizes[i],
                 paper: widget.paper,
                 outlined: false,
               ),

@@ -10,7 +10,7 @@ extension _Select on _InkCanvasState {
       _s.inkPage = widget.page;
       _s.inkSelection = {
         for (final (n, i) in items.indexed)
-          if (layerVisible(i.layer) && box.overlaps(i.bounds)) n,
+          if (layerVisible(i.layer) && box.overlaps(i.boundsOn(_aspect))) n,
       };
     });
   }
@@ -20,7 +20,7 @@ extension _Select on _InkCanvasState {
     Rect? r;
     for (final n in _s.inkSelection) {
       if (n >= items.length) continue;
-      final b = items[n].bounds;
+      final b = items[n].boundsOn(_aspect);
       r = r == null ? b : r.expandToInclude(b);
     }
     return r ?? Rect.zero;
@@ -53,7 +53,7 @@ extension _Select on _InkCanvasState {
     for (var n = items.length - 1; n >= 0; n--) {
       final i = items[n];
       if (!layerVisible(i.layer) || (i.isStroke && !strokes)) continue;
-      if (!inkTouches(i, at, 0.012)) continue;
+      if (!inkTouches(i, at, 0.012, _aspect)) continue;
       _s.update(() {
         _s.inkPage = widget.page;
         _s.inkSelection = {n};
@@ -111,9 +111,9 @@ extension _Select on _InkCanvasState {
   void _paste(Offset at) {
     final copied = _s.copiedInk;
     if (copied == null || copied.isEmpty) return;
-    var r = copied.first.bounds;
+    var r = copied.first.boundsOn(_aspect);
     for (final i in copied) {
-      r = r.expandToInclude(i.bounds);
+      r = r.expandToInclude(i.boundsOn(_aspect));
     }
     final by = at - r.topLeft;
     widget.ink.setPage(widget.page, [

@@ -21,8 +21,8 @@ class ScoreLayout {
   final FitMode fit;
 
   /// A single page drawn as wide as the screen and taller than it (Fit
-  /// width on a wide screen): it starts at its top, and a turn first moves
-  /// down the rest of it.
+  /// width on a screen wider than the page's shape): it starts at its
+  /// top, and a turn first moves down the rest of it.
   final bool tallPage;
 
   /// Half page view: each turn changes half a page.

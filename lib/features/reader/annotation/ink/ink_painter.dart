@@ -75,7 +75,9 @@ class InkPainter extends CustomPainter {
     final k = size.width / 800;
     for (final (n, i) in items.indexed) {
       paintItem(canvas, size, i, k, amount);
-      if (selected.contains(n)) _box(canvas, size, i.bounds);
+      if (selected.contains(n)) {
+        _box(canvas, size, i.boundsOn(size.width / size.height));
+      }
     }
     if (extra case final e?) paintItem(canvas, size, e, k, amount);
   }

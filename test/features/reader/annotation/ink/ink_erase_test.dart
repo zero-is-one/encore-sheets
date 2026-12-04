@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:encore_sheets/core/pdf/page_shape.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_erase.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,7 +19,7 @@ void main() {
 
   test('a stroke the eraser misses comes back untouched', () {
     final i = _line(const [Offset(0.1, 0.1), Offset(0.3, 0.1)]);
-    final left = eraseFrom(i, const Offset(0.2, 0.5), reach);
+    final left = eraseFrom(i, const Offset(0.2, 0.5), reach, letterAspect);
     expect(left, hasLength(1));
     expect(identical(left.single, i), isTrue);
   });
@@ -26,7 +27,7 @@ void main() {
   test('erasing the middle of a line splits it in two', () {
     // Two points only: the cut must still land in the middle.
     final i = _line(const [Offset(0.1, 0.1), Offset(0.5, 0.1)]);
-    final left = eraseFrom(i, const Offset(0.3, 0.1), reach);
+    final left = eraseFrom(i, const Offset(0.3, 0.1), reach, letterAspect);
     expect(left, hasLength(2));
     final (a, b) = (left[0], left[1]);
     expect(a.points.first, const Offset(0.1, 0.1));
@@ -40,7 +41,7 @@ void main() {
 
   test('erasing an end shortens the stroke', () {
     final i = _line(const [Offset(0.1, 0.1), Offset(0.5, 0.1)]);
-    final left = eraseFrom(i, const Offset(0.5, 0.1), reach);
+    final left = eraseFrom(i, const Offset(0.5, 0.1), reach, letterAspect);
     expect(left, hasLength(1));
     expect(left.single.points.first, const Offset(0.1, 0.1));
     expect(left.single.points.last.dx, lessThan(0.5 - reach));
@@ -55,7 +56,7 @@ void main() {
       points: [Offset(0.1, 0.1), Offset(0.5, 0.1)],
       pressures: [0, 1],
     );
-    final left = eraseFrom(i, const Offset(0.3, 0.1), reach);
+    final left = eraseFrom(i, const Offset(0.3, 0.1), reach, letterAspect);
     for (final piece in left) {
       expect(piece.pressures, hasLength(piece.points.length));
     }
@@ -64,6 +65,6 @@ void main() {
 
   test('text and symbols go whole', () {
     final t = _line(const [Offset(0.2, 0.2)], kind: InkKind.text);
-    expect(eraseFrom(t, const Offset(0.2, 0.2), reach), isEmpty);
+    expect(eraseFrom(t, const Offset(0.2, 0.2), reach, letterAspect), isEmpty);
   });
 }

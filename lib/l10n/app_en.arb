@@ -2140,13 +2140,13 @@
   "@toolsFind": {
     "description": "Tool name in the Tools menu: search the score's text."
   },
-  "toolsActionButtons": "Action Buttons",
+  "toolsActionButtons": "Links & Buttons",
   "@toolsActionButtons": {
     "description": "Tool name in the Tools menu and title of its panel: the score’s links (jumps for repeats and codas) and on-page buttons. Keep short."
   },
-  "toolsActionButtonsSearchWords": "links buttons jumps repeats coda",
+  "toolsActionButtonsSearchWords": "links buttons jumps repeats coda actions",
   "@toolsActionButtonsSearchWords": {
-    "description": "Extra words a Tools menu search matches for Action Buttons, separated by spaces. Not shown."
+    "description": "Extra words a Tools menu search matches for Links & Buttons, separated by spaces. Not shown."
   },
   "toolsRearrange": "Rearrange",
   "@toolsRearrange": {
@@ -3047,23 +3047,23 @@
   },
   "marksTabLinks": "Links",
   "@marksTabLinks": {
-    "description": "Tab of the Action Buttons panel: the score’s jumps for repeats and codas."
+    "description": "Tab of the Links & Buttons panel: the score’s jumps for repeats and codas."
   },
   "marksTabButtons": "Buttons",
   "@marksTabButtons": {
-    "description": "Tab of the Action Buttons panel: the score’s on-page buttons."
+    "description": "Tab of the Links & Buttons panel: the score’s on-page buttons."
   },
   "marksPlaceLinkStart": "Tap where the link starts: the D.S., D.C. or coda sign.",
   "@marksPlaceLinkStart": {
-    "description": "Hint in the Action Buttons panel while placing a link."
+    "description": "Hint in the Links & Buttons panel while placing a link."
   },
   "marksPlaceLinkLanding": "Now turn to where it jumps and tap where it lands.",
   "@marksPlaceLinkLanding": {
-    "description": "Hint in the Action Buttons panel once a link’s start is placed; the pager below turns pages."
+    "description": "Hint in the Links & Buttons panel once a link’s start is placed; the pager below turns pages."
   },
   "marksPlaceButton": "Tap the page where “{action}” goes.",
   "@marksPlaceButton": {
-    "description": "Hint in the Action Buttons panel while placing a button.",
+    "description": "Hint in the Links & Buttons panel while placing a button.",
     "placeholders": {
       "action": {
         "type": "String"
@@ -3072,7 +3072,7 @@
   },
   "marksNewLink": "NEW LINK",
   "@marksNewLink": {
-    "description": "Heading over the link tiles in the Action Buttons panel."
+    "description": "Heading over the link tiles in the Links & Buttons panel."
   },
   "marksLinkTileRepeat": "Repeat back",
   "@marksLinkTileRepeat": {
@@ -3242,7 +3242,7 @@
   },
   "marksNewButton": "NEW BUTTON",
   "@marksNewButton": {
-    "description": "Heading over the button tiles in the Action Buttons panel."
+    "description": "Heading over the button tiles in the Links & Buttons panel."
   },
   "marksButtonsOnPage": "BUTTONS ON PAGE {page}",
   "@marksButtonsOnPage": {

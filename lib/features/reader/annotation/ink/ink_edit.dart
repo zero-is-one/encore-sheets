@@ -8,13 +8,13 @@ import 'ink_model.dart';
 const minInkSize = 8.0;
 const maxInkSize = 240.0;
 
-/// Union of the bounds of [items] at the indexes in [chosen], or null if
-/// none of them are there.
-Rect? chosenBounds(List<InkItem> items, Set<int> chosen) {
+/// Union of the bounds of [items] at the indexes in [chosen] on a page of
+/// [aspect] (width over height), or null if none of them are there.
+Rect? chosenBounds(List<InkItem> items, Set<int> chosen, double aspect) {
   Rect? r;
   for (final n in chosen) {
     if (n < 0 || n >= items.length) continue;
-    final b = items[n].bounds;
+    final b = items[n].boundsOn(aspect);
     r = r == null ? b : r.expandToInclude(b);
   }
   return r;
@@ -37,14 +37,16 @@ double clampScale(List<InkItem> items, Set<int> chosen, double factor) {
 }
 
 /// [items] with the chosen ones grown by [factor] (limited by
-/// [clampScale]) around the middle of their bounds.
+/// [clampScale]) around [about], or the middle of their bounds on a page
+/// of [aspect].
 List<InkItem> scaleChosen(
   List<InkItem> items,
   Set<int> chosen,
   double factor, {
+  required double aspect,
   Offset? about,
 }) {
-  final c = about ?? chosenBounds(items, chosen)?.center;
+  final c = about ?? chosenBounds(items, chosen, aspect)?.center;
   if (c == null) return items;
   final f = clampScale(items, chosen, factor);
   return [

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/pdf/page_shape.dart';
 import '../../../core/theme/encore_colors.dart';
 import 'score_marks.dart';
 
@@ -39,21 +40,28 @@ class PastedMusicLayer extends StatelessWidget {
                     child: IgnorePointer(child: ColoredBox(color: paper)),
                   ),
                 for (final p in pastes)
-                  Positioned(
-                    left: p.at.dx * size.width,
-                    top: p.at.dy * size.height,
-                    width: p.rect.width * size.width,
-                    height: p.rect.height * size.height,
-                    child: IgnorePointer(
-                      child: MusicClip(
-                        document: document,
-                        page: p.from,
-                        rect: p.rect,
-                        pageSize: size,
-                        paper: paper,
+                  // At this page's scale: its source page as wide, as tall
+                  // as that page's own shape needs.
+                  if (Size(
+                        size.width,
+                        size.width / pageAspect(document, p.from),
+                      )
+                      case final from)
+                    Positioned(
+                      left: p.at.dx * size.width,
+                      top: p.at.dy * size.height,
+                      width: p.rect.width * from.width,
+                      height: p.rect.height * from.height,
+                      child: IgnorePointer(
+                        child: MusicClip(
+                          document: document,
+                          page: p.from,
+                          rect: p.rect,
+                          pageSize: from,
+                          paper: paper,
+                        ),
                       ),
                     ),
-                  ),
               ],
             );
           },

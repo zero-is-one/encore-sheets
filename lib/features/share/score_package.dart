@@ -8,6 +8,7 @@ import '../../core/library/library.dart';
 import '../../core/library/library_import.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
+import '../../core/pdf/page_shape.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_json.dart';
@@ -36,7 +37,7 @@ Future<Uint8List> scorePdfBytes(Score s) async {
 Future<void> _addScore(Archive a, Score s, String prefix) async {
   final pdf = await scorePdfBytes(s);
   final meta = utf8.encode(jsonEncode(s.toJson()));
-  final ink = utf8.encode(jsonEncode(inkToJson(ScoreInk.of(s.id).pages)));
+  final ink = utf8.encode(jsonEncode(ScoreInk.of(s.id).toJson()));
   final marks = utf8.encode(jsonEncode(marksToJson(ScoreMarks.of(s.id))));
   a
     ..addFile(ArchiveFile('${prefix}score.json', meta.length, meta))
@@ -123,7 +124,11 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
     Library.shared.update(full);
     idMap[meta.id] = full.id;
     final ink = ScoreInk.of(full.id);
-    inkFromJson(ink.pages, json('${p}ink.json'));
+    final inkJson = json('${p}ink.json');
+    inkFromJson(ink.pages, inkJson);
+    // From an older copy of the app: converted when the score opens.
+    ink.sheetSpace =
+        inkJson.isNotEmpty && inkJson[pageSpaceKey] != pageSpaceValue;
     ink.setPage(0, ink.on(0)); // saves, and marks the score annotated
     final marks = json('${p}marks.json');
     if (marks.isNotEmpty && AppStorage.persistent) {

@@ -12,7 +12,7 @@ import 'link_details.dart';
 import 'link_navigation.dart';
 import 'links_tab.dart';
 
-/// The Action Buttons panel (Tools › Action Buttons): Links and Buttons
+/// The Links & Buttons panel (Tools › Links & Buttons): Links and Buttons
 /// tabs, each with tiles to place one (tap a tile then the page, or drag
 /// it there) and the score's list; the selected link or button's settings
 /// below; Undo, Discard changes and Done. While a link waits for where it
