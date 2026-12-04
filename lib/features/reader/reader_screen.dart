@@ -17,6 +17,8 @@ import '../../core/widgets/encore_widgets.dart';
 import '../../core/widgets/score_document.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
+import '../ensemble/ensemble_peer.dart';
+import '../ensemble/ensemble_protocol.dart';
 import '../ensemble/ensemble_session.dart';
 import '../face/face_gestures.dart';
 import '../face/face_turner.dart';
@@ -93,6 +95,7 @@ part 'reader_button_run.dart';
 part 'reader_cards.dart';
 part 'reader_chrome.dart';
 part 'reader_display.dart';
+part 'reader_ensemble.dart';
 part 'reader_marks.dart';
 part 'reader_page_turns.dart';
 part 'reader_reflow.dart';
@@ -210,12 +213,7 @@ class _ReaderScreenState extends State<ReaderScreen>
         widget.page ??
         (widget.continuing ? 0 : ReaderMemory.lastPage[_current.id] ?? 0);
     _direction = widget.direction;
-    // Following a session into this score: start where the leader is.
-    final e = Ensemble.shared;
-    if (e.role == EnsembleRole.follow && e.state?.title == _current.title) {
-      _page = e.state!.page;
-    }
-    e.onLeaderMoved = _leaderMoved;
+    _joinEnsemble();
     _annotation
       ..onStylusDown = (() => _stylusReturn?.cancel())
       ..onStylusUp = _stylusLifted;
@@ -250,9 +248,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     ReaderMemory.lastPage[_current.id] = _page;
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
-    if (Ensemble.shared.onLeaderMoved == _leaderMoved) {
-      Ensemble.shared.onLeaderMoved = null;
-    }
+    _leaveEnsemble();
     Library.shared.removeListener(_libraryChanged);
     _marks.removeListener(_libraryChanged);
     Presenter.shared.removeListener(_libraryChanged);

@@ -85,9 +85,7 @@ class _BackupCardState extends State<BackupCard> {
       );
       final saved = await saveBackup(zip);
       if (saved) {
-        _toast(
-          l10n.backupCreated(formatBytes(zip.length, l10n.localeName)),
-        );
+        _toast(l10n.backupCreated(formatBytes(zip.length, l10n.localeName)));
       }
     } on Object catch (e) {
       _toast(l10n.backupFailed('$e'));

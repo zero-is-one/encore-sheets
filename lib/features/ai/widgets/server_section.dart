@@ -57,18 +57,13 @@ class ServerSection extends StatelessWidget {
         ],
         if (server.error case final e?) ...[
           const SizedBox(height: 6),
-          Text(
-            switch (e) {
-              AiServerError.noNetwork => l10n.aiServerNoNetwork,
-              AiServerError.portInUse => l10n.aiServerPortInUse(
-                '${server.port}',
-              ),
-              AiServerError.startFailed => l10n.aiServerStartFailed(
-                server.errorDetail,
-              ),
-            },
-            style: muted.copyWith(color: EncoreColors.rose),
-          ),
+          Text(switch (e) {
+            AiServerError.noNetwork => l10n.aiServerNoNetwork,
+            AiServerError.portInUse => l10n.aiServerPortInUse('${server.port}'),
+            AiServerError.startFailed => l10n.aiServerStartFailed(
+              server.errorDetail,
+            ),
+          }, style: muted.copyWith(color: EncoreColors.rose)),
         ],
         if (server.running)
           SettingsBlock(
@@ -85,9 +80,7 @@ class ServerSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(l10n.aiCodeHelp, style: muted),
-                      ),
+                      Expanded(child: Text(l10n.aiCodeHelp, style: muted)),
                     ],
                   )
                 : SoftButton(

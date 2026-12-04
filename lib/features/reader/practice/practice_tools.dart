@@ -128,9 +128,7 @@ class PracticeTools extends ChangeNotifier {
   static int? tonicOf(String key) {
     // A letter right after the note (other than m for minor/major) means a
     // word ("Dorian"), not a key.
-    final m = RegExp(
-      r'^\s*([A-Ga-g])([♯#♭b]?)(?![a-ln-zA-Z])',
-    ).firstMatch(key);
+    final m = RegExp(r'^\s*([A-Ga-g])([♯#♭b]?)(?![a-ln-zA-Z])').firstMatch(key);
     if (m == null) return null;
     const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
     final shift = switch (m[2]) {

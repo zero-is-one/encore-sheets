@@ -1,0 +1,82 @@
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/features/ensemble/ensemble_protocol.dart';
+import 'package:encore_sheets/features/ensemble/ensemble_session.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Waits (in real time) until [done] holds.
+Future<void> until(bool Function() done) async {
+  final end = DateTime.now().add(const Duration(seconds: 5));
+  while (!done()) {
+    if (DateTime.now().isAfter(end)) fail('Timed out');
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+}
+
+void main() {
+  late Ensemble leader;
+  late Ensemble follower;
+
+  setUp(() async {
+    leader = Ensemble.separate();
+    follower = Ensemble.separate();
+    await leader.lead();
+    final joined = await follower.join(leader.code!);
+    expect(joined, isTrue);
+    await until(() => leader.peers.length == 1);
+  });
+
+  tearDown(() async {
+    await follower.leave();
+    await leader.leave();
+  });
+
+  test('the follower hears where the leader is and its commands', () async {
+    final moved = <EnsembleState>[];
+    final commands = <(RemoteCommand, int?)>[];
+    follower
+      ..onLeaderMoved = moved.add
+      ..onCommand = ((c, p) => commands.add((c, p)));
+    leader
+      ..publish((title: 'Prelude', uid: 'u1', page: 2))
+      ..command(RemoteCommand.next)
+      ..command(RemoteCommand.page, page: 7);
+    await until(() => commands.length == 2);
+    expect(moved.single, (title: 'Prelude', uid: 'u1', page: 2));
+    expect(commands, [(RemoteCommand.next, null), (RemoteCommand.page, 7)]);
+  });
+
+  test('the leader sees how each follower is held and its page', () async {
+    follower.report(
+      const PeerStatus(name: '', portrait: true, page: 4, pages: 10),
+    );
+    await until(() => leader.peers.single.status.pages == 10);
+    final s = leader.peers.single.status;
+    expect((s.portrait, s.page), (true, 4));
+  });
+
+  test('the remote lists the scores every follower has', () async {
+    expect(leader.sharedLibrary, isNull);
+    leader.askLibraries();
+    await until(() => leader.sharedLibrary != null);
+    final titles = {for (final s in Library.shared.visibleScores) s.title};
+    expect(leader.sharedLibrary!.map((e) => e.title).toSet(), titles);
+  });
+
+  test('a spread follower turns the leader and asks for copies', () async {
+    final turns = <int>[];
+    final wanted = <String>[];
+    leader
+      ..onFollowerTurn = turns.add
+      ..onCopyWanted = ((_, title) => wanted.add(title))
+      ..publish((title: 'Nowhere here', uid: 'zz', page: 0));
+    await until(() => follower.state != null);
+    expect(follower.leaderScore, isNull);
+    follower
+      ..turnSpread(-1)
+      ..askForCopy();
+    await until(() => wanted.isNotEmpty);
+    expect(turns, [-1]);
+    expect(wanted, ['Nowhere here']);
+    expect(leader.peers.single.wants?.title, 'Nowhere here');
+  });
+}

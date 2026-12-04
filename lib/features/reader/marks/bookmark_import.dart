@@ -11,13 +11,14 @@ List<Bookmark> bookmarksFromOutline(
   int pageCount,
 ) {
   // By page, keeping the outline's order on a page (sort isn't stable).
-  final kept = [
-    for (final (i, e) in entries.indexed)
-      if (e.page >= 0 && e.page < pageCount) (i: i, e: e),
-  ]..sort((a, b) {
-      final byPage = a.e.page.compareTo(b.e.page);
-      return byPage != 0 ? byPage : a.i.compareTo(b.i);
-    });
+  final kept =
+      [
+        for (final (i, e) in entries.indexed)
+          if (e.page >= 0 && e.page < pageCount) (i: i, e: e),
+      ]..sort((a, b) {
+        final byPage = a.e.page.compareTo(b.e.page);
+        return byPage != 0 ? byPage : a.i.compareTo(b.i);
+      });
   final sorted = [for (final k in kept) k.e];
   return [
     for (final (i, e) in sorted.indexed)
@@ -100,9 +101,8 @@ List<IndexRow> parseSongbookIndex(String text, int pageCount) {
   final out = <IndexRow>[];
   for (final row in rows.skip(named ? 1 : 0)) {
     final title = at(row, col.title);
-    final pages = RegExp(
-      r'(\d+)\s*(?:[-–]\s*(\d+))?',
-    ).firstMatch(at(row, col.pages));
+    final pages = RegExp(r'(\d+)\s*(?:[-–]\s*(\d+))?')
+        .firstMatch(at(row, col.pages));
     if (title.isEmpty || pages == null) continue;
     final start = int.parse(pages[1]!) - 1;
     final last =

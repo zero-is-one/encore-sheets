@@ -1,0 +1,202 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/l10n/l10n.dart';
+import '../../core/theme/encore_colors.dart';
+import '../../core/theme/encore_theme.dart';
+import '../../core/widgets/encore_widgets.dart';
+import 'ensemble_peer.dart';
+import 'ensemble_protocol.dart';
+import 'ensemble_session.dart';
+
+/// Two-device spread, on the follower: the page beside the leader's, as
+/// the leader draws it (markings included), filling the screen. A tap on
+/// either side or a swipe turns both devices (the arrow keys and pedals
+/// too); a tap on a link or button runs it on the leader. It closes when
+/// the spread or the session ends.
+class MirrorScreen extends StatefulWidget {
+  const MirrorScreen({super.key});
+
+  static Future<void> open(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => const MirrorScreen(),
+    ),
+  );
+
+  @override
+  State<MirrorScreen> createState() => _MirrorScreenState();
+}
+
+class _MirrorScreenState extends State<MirrorScreen> {
+  final _e = Ensemble.shared;
+
+  @override
+  void initState() {
+    super.initState();
+    _e.addListener(_check);
+  }
+
+  @override
+  void dispose() {
+    _e.removeListener(_check);
+    super.dispose();
+  }
+
+  /// The spread or the session ended: back to where it was.
+  void _check() {
+    if (!mounted) return;
+    if (_e.role != EnsembleRole.follow || !_e.spread) {
+      Navigator.of(context).maybePop();
+    }
+  }
+
+  void _tap(Offset local, Rect page, MirrorFrame f) {
+    final at = Offset(
+      (local.dx - page.left) / page.width,
+      (local.dy - page.top) / page.height,
+    );
+    final hit = hitMark([for (final m in f.marks) m.at], at, f.aspect);
+    if (hit != null) return _e.tapSpread(f.page, at);
+    final w = context.size?.width ?? 1;
+    _e.turnSpread(local.dx < w / 3 ? -1 : 1);
+  }
+
+  KeyEventResult _key(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    final dir = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight ||
+      LogicalKeyboardKey.arrowDown ||
+      LogicalKeyboardKey.pageDown ||
+      LogicalKeyboardKey.space => 1,
+      LogicalKeyboardKey.arrowLeft ||
+      LogicalKeyboardKey.arrowUp ||
+      LogicalKeyboardKey.pageUp => -1,
+      _ => 0,
+    };
+    if (dir == 0) return KeyEventResult.ignored;
+    _e.turnSpread(dir);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _key,
+      child: Scaffold(
+        backgroundColor: EncoreColors.stage,
+        body: ListenableBuilder(
+          listenable: _e,
+          builder: (context, _) => Stack(
+            children: [
+              Positioned.fill(child: _page(context.l10n)),
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 8,
+                right: 8,
+                child: RoundIconButton(
+                  icon: TablerIcons.x,
+                  size: 36,
+                  iconSize: 16,
+                  onTap: () => Navigator.of(context).maybePop(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _page(AppLocalizations l10n) {
+    final f = _e.mirror;
+    if (f == null) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: (d) => _e.turnSpread(
+          d.localPosition.dx < (context.size?.width ?? 1) / 3 ? -1 : 1,
+        ),
+        child: Center(
+          child: Text(
+            _e.state == null
+                ? l10n.ensembleMirrorWaiting
+                : l10n.ensembleMirrorNoPage,
+            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.55)),
+          ),
+        ),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        final fitW = size.height * f.aspect <= size.width;
+        final w = fitW ? size.height * f.aspect : size.width;
+        final h = fitW ? size.height : size.width / f.aspect;
+        final page = Rect.fromLTWH(
+          (size.width - w) / 2,
+          (size.height - h) / 2,
+          w,
+          h,
+        );
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: (d) => _tap(d.localPosition, page, f),
+          onHorizontalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (v.abs() > 200) _e.turnSpread(v < 0 ? 1 : -1);
+          },
+          child: Stack(
+            children: [
+              Positioned.fromRect(
+                rect: page,
+                child: Image.memory(
+                  f.png,
+                  gaplessPlayback: true,
+                  fit: BoxFit.fill,
+                ),
+              ),
+              for (final m in f.marks) _mark(m, page),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// A link (circle) or button (pill) where the leader's page has it.
+  Widget _mark(MirrorMark m, Rect page) {
+    final centre = Offset(
+      page.left + m.at.dx * page.width,
+      page.top + m.at.dy * page.height,
+    );
+    const h = 30.0;
+    final w = m.button ? 30.0 + m.label.length * 7 : h;
+    return Positioned(
+      left: centre.dx - w / 2,
+      top: centre.dy - h / 2,
+      width: w,
+      height: h,
+      child: IgnorePointer(
+        child: Container(
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: m.color.withValues(alpha: 0.85),
+            borderRadius: BorderRadius.circular(h / 2),
+          ),
+          child: Text(
+            m.label,
+            maxLines: 1,
+            style: EncoreText.sans(
+              size: 12,
+              weight: FontWeight.w700,
+              color: Colors.black,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

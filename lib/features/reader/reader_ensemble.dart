@@ -1,0 +1,202 @@
+part of 'reader_screen.dart';
+
+/// The reader in an Ensemble session: leading (telling the followers
+/// where it is, drawing the other half of the spread, turning when a
+/// spread follower turns or taps a link there) and following (going where
+/// the leader goes, the remote control's commands, and telling the leader
+/// where this device is and how it's held).
+extension _EnsembleReader on _ReaderScreenState {
+  void _joinEnsemble() {
+    final e = Ensemble.shared
+      ..onLeaderMoved = _leaderMoved
+      ..onCommand = _remoteCommand
+      ..onFollowerTurn = _followerTurned
+      ..onFollowerTap = _followerTapped
+      ..onCopyWanted = _copyWanted
+      ..drawPage = _drawForSpread;
+    // Following into this score: start where the leader is.
+    final st = e.state;
+    if (e.role == EnsembleRole.follow &&
+        st != null &&
+        sameScore(st.uid, st.title, _current.uid, _current.title)) {
+      _page = st.page;
+    }
+    _ink.addListener(_inkChanged);
+  }
+
+  void _leaveEnsemble() {
+    final e = Ensemble.shared;
+    if (e.onLeaderMoved == _leaderMoved) {
+      e
+        ..onLeaderMoved = null
+        ..onCommand = null
+        ..onFollowerTurn = null
+        ..onFollowerTap = null
+        ..onCopyWanted = null
+        ..drawPage = null;
+    }
+    _ink.removeListener(_inkChanged);
+  }
+
+  /// The ink changed: spread followers get the pages drawn again.
+  void _inkChanged() {
+    if (Ensemble.shared.role == EnsembleRole.lead) {
+      Ensemble.shared.redrawMirrors();
+    }
+  }
+
+  /// Following a session: the leader turned a page or changed score.
+  void _leaderMoved(EnsembleState st) {
+    final e = Ensemble.shared;
+    if (!mounted) return;
+    if (!sameScore(st.uid, st.title, _score.uid, _score.title)) {
+      if (!e.followsScores) return;
+      final match = e.leaderScore;
+      if (match == null) {
+        return _showToast(context.l10n.readerLeaderOn(st.title));
+      }
+      return replaceReader(context, match, continuing: true);
+    }
+    if (!e.followsPages) return;
+    final target = st.page.clamp(0, _pageCount - 1);
+    if (target != _page) _goTo(target);
+  }
+
+  /// Following: a remote control button.
+  void _remoteCommand(RemoteCommand c, int? page) {
+    if (!mounted) return;
+    switch (c) {
+      case RemoteCommand.next:
+        _onAction(ReaderAction.next);
+      case RemoteCommand.previous:
+        _onAction(ReaderAction.previous);
+      case RemoteCommand.page:
+        if (page != null) _goTo(page.clamp(0, _pageCount - 1));
+      case RemoteCommand.up || RemoteCommand.down:
+        final dir = c == RemoteCommand.down ? 1 : -1;
+        // Upright with half-page turns on: half a page; else the page's
+        // top or bottom.
+        if (_halfView && _portrait) return _view.currentState?.step(dir);
+        _view.currentState?.showPoint(_page, dir > 0 ? 1 : 0);
+    }
+  }
+
+  bool get _portrait {
+    final size = MediaQuery.sizeOf(context);
+    return size.height > size.width;
+  }
+
+  /// Leading: a spread follower turned its page.
+  void _followerTurned(int dir) {
+    if (mounted) _onAction(dir > 0 ? ReaderAction.next : ReaderAction.previous);
+  }
+
+  /// Leading: a spread follower tapped [at] on page [page], where it shows
+  /// a link or button.
+  void _followerTapped(int page, Offset at) {
+    if (!mounted) return;
+    final aspect = _aspectOf(_shownDocument, _marks, page, cropped: false);
+    final links = [
+      for (final l in _marks.links)
+        if (l.from == page) l,
+    ];
+    final buttons = [
+      for (final b in _marks.buttons)
+        if (b.page == page) b,
+    ];
+    final hit = hitMark(
+      [for (final l in links) l.at, for (final b in buttons) b.at],
+      at,
+      aspect,
+    );
+    if (hit == null) return;
+    if (hit < links.length) return _jump(links[hit]);
+    _runButton(buttons[hit - links.length]);
+  }
+
+  void _copyWanted(String device, String title) {
+    if (mounted) _showToast(context.l10n.ensembleCopyWanted(device, title));
+  }
+
+  /// Leading: page [page] for a spread follower, with its ink, links and
+  /// buttons. Null past the score's ends.
+  Future<MirrorFrame?> _drawForSpread(int page) async {
+    final doc = _shownDocument;
+    if (doc == null || page < 0 || page >= doc.pages.length) return null;
+    final png = await pageWithInk(doc.pages[page], _ink, page, dpi: 110);
+    final p = doc.pages[page];
+    return MirrorFrame(
+      page: page,
+      png: png,
+      aspect: p.width / p.height,
+      marks: [
+        for (final l in _marks.links)
+          if (l.from == page)
+            MirrorMark(at: l.at, label: l.label, color: l.color, button: false),
+        for (final b in _marks.buttons)
+          if (b.page == page)
+            MirrorMark(at: b.at, label: b.label, color: b.color, button: true),
+      ],
+    );
+  }
+
+  /// Leading a session: tells the followers where this reader is; following
+  /// one, tells the leader. With a second screen connected, it follows too
+  /// (Tools › Present). Runs on every build, so it sends only when
+  /// something it sends (or who it sends to) changed, and only after the
+  /// frame: a turn's frame just shows the page.
+  void _publishPage() {
+    if (_publishQueued || _publishKey == _published) return;
+    _publishQueued = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _publishQueued = false;
+      if (!mounted) return;
+      _published = _publishKey;
+      _sendPage();
+    });
+  }
+
+  Object get _publishKey => (
+    _score.id,
+    _page,
+    _twoUp,
+    _opts.paper,
+    _portrait,
+    _halfView,
+    Ensemble.shared.role,
+    Presenter.shared.screens.length,
+  );
+
+  void _sendPage() {
+    final e = Ensemble.shared;
+    if (e.role == EnsembleRole.lead) {
+      e.publish((title: _score.title, uid: _score.uid, page: _page));
+    } else if (e.role == EnsembleRole.follow) {
+      e.report(
+        PeerStatus(
+          name: '',
+          portrait: _portrait,
+          title: _score.title,
+          uid: _score.uid,
+          page: _page,
+          pages: _pageCount,
+          halfTurns: _halfView,
+        ),
+      );
+    }
+    if (Presenter.shared.screens.isNotEmpty) {
+      final path = Library.pathOf(_score);
+      Presenter.shared.show(
+        PresentPage(
+          // The second screen opens the whole PDF: an item's pages start
+          // part-way through its parent's.
+          page: _page + (_score.isItem ? _score.from : 0),
+          path: path,
+          asset: path == null ? Library.assetOf(_score) : null,
+          twoUp: _twoUp,
+          paper: _opts.paper,
+        ),
+      );
+    }
+  }
+}

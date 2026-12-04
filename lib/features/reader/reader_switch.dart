@@ -38,7 +38,8 @@ extension _PieceSwitch on _ReaderScreenState {
       _pieceIndex = index;
       _pieceRevision++;
       _marks = ScoreMarks.of(next.id);
-      _ink = ScoreInk.of(next.id);
+      _ink.removeListener(_inkChanged);
+      _ink = ScoreInk.of(next.id)..addListener(_inkChanged);
       _annotation.ink = _ink;
       _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
       _still = swiped;

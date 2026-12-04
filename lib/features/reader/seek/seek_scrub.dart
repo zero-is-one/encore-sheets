@@ -83,10 +83,7 @@ class SeekScrub {
     if (short || _magnified || page == null) return false;
     _magnified = true;
     _edgeStart = null;
-    _start = (page - _slot(x, width).clamp(0, window - 1)).clamp(
-      0,
-      _lastStart,
-    );
+    _start = (page - _slot(x, width).clamp(0, window - 1)).clamp(0, _lastStart);
     return true;
   }
 

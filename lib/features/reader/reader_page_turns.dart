@@ -110,12 +110,14 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       return _pageTurned();
     }
     // Page advance: two-up turns a whole spread unless set to single pages
-    // or alternate sides.
+    // or alternate sides. With another device showing the facing page
+    // (Ensemble spread), two pages at a time, like a book.
     final advance = GeneralSettings.shared.advance;
     final step =
-        _twoUp &&
-            advance != PageAdvance.single &&
-            advance != PageAdvance.alternate
+        (_twoUp &&
+                advance != PageAdvance.single &&
+                advance != PageAdvance.alternate) ||
+            Ensemble.shared.leadsSpread
         ? 2
         : 1;
     final target = _page + dir * step;

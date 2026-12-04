@@ -29,7 +29,7 @@ Future<Uint8List> markedPdf(Score s) async {
   final out = pw.Document(title: s.title, author: s.composer);
   try {
     for (final (i, page) in doc.pages.indexed) {
-      final png = await _pageWithInk(page, ink, i);
+      final png = await pageWithInk(page, ink, i);
       out.addPage(
         pw.Page(
           pageFormat: pw_pdf.PdfPageFormat(page.width, page.height),
@@ -44,9 +44,15 @@ Future<Uint8List> markedPdf(Score s) async {
   return out.save();
 }
 
-/// Page [i] at about 150 dpi, with its ink drawn over it.
-Future<Uint8List> _pageWithInk(PdfPage page, ScoreInk ink, int i) async {
-  const scale = 150 / 72;
+/// Page [i] at about [dpi] (150 unless set), with its visible ink drawn
+/// over it, as a PNG.
+Future<Uint8List> pageWithInk(
+  PdfPage page,
+  ScoreInk ink,
+  int i, {
+  double dpi = 150,
+}) async {
+  final scale = dpi / 72;
   final w = (page.width * scale).round();
   final h = (page.height * scale).round();
   final img = await page.render(

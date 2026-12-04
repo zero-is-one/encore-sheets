@@ -41,11 +41,7 @@ Future<Score> extractPages(
     title: title,
   );
   Library.shared.update(
-    made.copyWith(
-      composer: score.composer,
-      era: score.era,
-      tags: score.tags,
-    ),
+    made.copyWith(composer: score.composer, era: score.era, tags: score.tags),
   );
   return made;
 }

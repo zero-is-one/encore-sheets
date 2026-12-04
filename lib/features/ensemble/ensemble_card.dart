@@ -7,11 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
+import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/app_prefs.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import '../reader/widgets/reader_segmented.dart';
 import '../share/widgets/text_segmented.dart';
+import 'ensemble_peer.dart';
 import 'ensemble_session.dart';
+import 'mirror_screen.dart';
+import 'remote/remote_screen.dart';
 import 'widgets/join_panel.dart';
 import 'widgets/lead_panel.dart';
 import 'widgets/qr_pattern.dart';
@@ -75,6 +79,34 @@ class _EnsembleCardState extends State<EnsembleCard> {
     await _join(code);
   }
 
+  void _remote() {
+    if (_locked) return _toast(context.l10n.ensembleLockedByRestrictions);
+    widget.onClose();
+    unawaited(RemoteScreen.open(context));
+  }
+
+  Future<void> _sendCopy(EnsemblePeer p) async {
+    final l10n = context.l10n;
+    if (await _e.sendCopy(p)) _toast(l10n.ensembleCopySent);
+  }
+
+  void _askForCopy() {
+    _e.askForCopy();
+    _toast(context.l10n.ensembleCopyAsked);
+  }
+
+  void _toggleSpread() {
+    _e
+      ..spread = !_e.spread
+      ..reportSpread();
+    if (_e.spread && _e.role == EnsembleRole.follow) _showSpread();
+  }
+
+  void _showSpread() {
+    widget.onClose();
+    unawaited(MirrorScreen.open(context));
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -84,7 +116,8 @@ class _EnsembleCardState extends State<EnsembleCard> {
   }
 
   Widget _card(AppLocalizations l10n) {
-    final page = _e.state?.page;
+    final following = _e.role == EnsembleRole.follow;
+    final missing = following && _e.state != null && _e.leaderScore == null;
     return ReaderDialog(
       eyebrow: l10n.ensembleEyebrow,
       title: l10n.ensembleTitle,
@@ -119,13 +152,29 @@ class _EnsembleCardState extends State<EnsembleCard> {
             code: _e.code ?? '····',
             live: _e.role == EnsembleRole.lead,
             followers: _e.peers,
-            page: page == null ? null : page + 1,
             onStart: () => unawaited(_run(_e.lead)),
+            onRemote: _remote,
+            onSendCopy: (p) => unawaited(_sendCopy(p)),
             onEnd: () {
               unawaited(_e.leave());
               _toast(l10n.ensembleSessionEnded);
             },
           ),
+        if (_joining && missing) ...[
+          const SizedBox(height: 12),
+          Text(
+            l10n.ensembleNoCopyHere(_e.state!.title),
+            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+          ),
+          const SizedBox(height: 8),
+          SoftButton(
+            label: l10n.ensembleAskForCopy,
+            icon: TablerIcons.file_download,
+            height: 40,
+            radius: 12,
+            onTap: _askForCopy,
+          ),
+        ],
         _label(
           _joining
               ? l10n.ensembleFollowHeading
@@ -152,7 +201,17 @@ class _EnsembleCardState extends State<EnsembleCard> {
                     ? l10n.ensembleSpreadShowsRight
                     : l10n.ensembleSpreadShowsLeft,
                 value: _e.spread,
-                onToggle: () => _e.update(() => _e.spread = !_e.spread),
+                onToggle: _toggleSpread,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                child: Text(
+                  l10n.ensembleSpreadHint,
+                  style: EncoreText.sans(
+                    size: 12,
+                    color: EncoreColors.white(0.45),
+                  ),
+                ),
               ),
               if (_e.spread)
                 Padding(
@@ -160,7 +219,20 @@ class _EnsembleCardState extends State<EnsembleCard> {
                   child: TextSegmented(
                     options: [l10n.ensembleLeftPage, l10n.ensembleRightPage],
                     selected: _e.rightPage ? 1 : 0,
-                    onSelect: (i) => _e.update(() => _e.rightPage = i == 1),
+                    onSelect: (i) => _e
+                      ..rightPage = i == 1
+                      ..reportSpread(),
+                  ),
+                ),
+              if (_e.spread && following)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: SoftButton(
+                    label: l10n.ensembleShowSpread,
+                    icon: TablerIcons.book_2,
+                    height: 40,
+                    radius: 12,
+                    onTap: _showSpread,
                   ),
                 ),
             ],

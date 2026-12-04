@@ -112,7 +112,9 @@ class PianoSampler {
 
 void _work((SendPort, TransferableTypedData) args) {
   final (out, bytes) = args;
-  final synth = pianoSynth(ByteData.sublistView(bytes.materialize().asUint8List()));
+  final synth = pianoSynth(
+    ByteData.sublistView(bytes.materialize().asUint8List()),
+  );
   final inbox = ReceivePort();
   out.send(inbox.sendPort);
   inbox.listen((m) {
@@ -133,8 +135,5 @@ List<int> pianoWarmOrder(int low, int high, {int margin = 12}) {
   final around = [
     for (var d = 1; d <= margin; d++) ...[low - d, high + d],
   ];
-  return [
-    ...inView,
-    ...around,
-  ].where((m) => m >= 21 && m <= 108).toList();
+  return [...inView, ...around].where((m) => m >= 21 && m <= 108).toList();
 }

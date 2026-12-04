@@ -46,12 +46,7 @@ class ToolbarButton extends StatelessWidget {
                   label!,
                   style: EncoreText.serif(size: 22, height: 1, color: fg),
                 )
-              : AppIcon(
-                  icon!,
-                  size: 16,
-                  color: fg,
-                  directional: directional,
-                ),
+              : AppIcon(icon!, size: 16, color: fg, directional: directional),
         ),
       ),
     );

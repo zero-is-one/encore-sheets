@@ -117,8 +117,6 @@ String? nearbyStatus(AppLocalizations l10n, NearbySync n) {
       final r? => l10n.syncNearbySyncedWithReport(peer, r.summary(l10n)),
       null => l10n.syncNearbySyncedWith(peer),
     },
-    NearbyPhase.failed => l10n.syncFailed(
-      syncErrorText(l10n, n.failure ?? ''),
-    ),
+    NearbyPhase.failed => l10n.syncFailed(syncErrorText(l10n, n.failure ?? '')),
   };
 }

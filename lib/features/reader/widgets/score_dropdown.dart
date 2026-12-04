@@ -95,7 +95,8 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
               setlistIndex(l, s) + 1,
               l.scoreIds.length,
             ),
-            onTap: () => replaceReader(context, s, setlist: l, continuing: true),
+            onTap: () =>
+                replaceReader(context, s, setlist: l, continuing: true),
           ),
         const SizedBox(height: 10),
       ],

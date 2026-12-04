@@ -5436,6 +5436,196 @@
       }
     }
   },
+  "ensembleRemoteControl": "Remote control",
+  "@ensembleRemoteControl": {
+    "description": "Ensemble card (leading): button that opens the remote control screen."
+  },
+  "ensembleRemoteControlHint": "Turn pages and choose scores for every follower from this device",
+  "@ensembleRemoteControlHint": {
+    "description": "Ensemble card: line under the Remote control button."
+  },
+  "ensembleRemoteTitle": "Remote control",
+  "@ensembleRemoteTitle": {
+    "description": "Title of the Ensemble remote control screen."
+  },
+  "ensembleRemoteNoFollowers": "No devices yet: join session {code} from Tools › Ensemble on each one",
+  "@ensembleRemoteNoFollowers": {
+    "description": "Remote control screen, while no device follows. {code} is the 4-character session code.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "K7QM"
+      }
+    }
+  },
+  "ensembleRemoteNext": "Next page",
+  "@ensembleRemoteNext": {
+    "description": "Remote control: tooltip of the right arrow."
+  },
+  "ensembleRemotePrevious": "Previous page",
+  "@ensembleRemotePrevious": {
+    "description": "Remote control: tooltip of the left arrow."
+  },
+  "ensembleRemoteUp": "Half page back, or to the top of the page",
+  "@ensembleRemoteUp": {
+    "description": "Remote control: tooltip of the up arrow. Devices held upright with half-page turns on turn half a page; others move to the top of the page."
+  },
+  "ensembleRemoteDown": "Half page on, or to the bottom of the page",
+  "@ensembleRemoteDown": {
+    "description": "Remote control: tooltip of the down arrow (see the up arrow)."
+  },
+  "ensembleRemoteGoToPage": "Go to page",
+  "@ensembleRemoteGoToPage": {
+    "description": "Remote control: button and dialog title for typing a page number."
+  },
+  "ensembleRemoteGo": "Go",
+  "@ensembleRemoteGo": {
+    "description": "Remote control: button in the Go to page dialog that sends every device to the page."
+  },
+  "ensembleRemotePageHint": "Page number",
+  "@ensembleRemotePageHint": {
+    "description": "Remote control: hint in the Go to page field."
+  },
+  "ensembleRemoteScores": "Scores",
+  "@ensembleRemoteScores": {
+    "description": "Remote control: button that lists the scores every connected device has."
+  },
+  "ensembleRemoteScoresTitle": "Scores on every device",
+  "@ensembleRemoteScoresTitle": {
+    "description": "Remote control: title of the list of scores all connected devices have."
+  },
+  "ensembleRemoteScoresWaiting": "Asking each device for its scores…",
+  "@ensembleRemoteScoresWaiting": {
+    "description": "Remote control score list, while devices answer."
+  },
+  "ensembleRemoteScoresNone": "No score is on every connected device",
+  "@ensembleRemoteScoresNone": {
+    "description": "Remote control score list when the devices have nothing in common."
+  },
+  "ensembleRemoteSearchHint": "Search titles, composers, tags",
+  "@ensembleRemoteSearchHint": {
+    "description": "Remote control score list: hint in the search field."
+  },
+  "ensembleFacetTitle": "Title",
+  "@ensembleFacetTitle": {
+    "description": "Remote control score list: browse by title."
+  },
+  "ensembleFacetComposer": "Composer",
+  "@ensembleFacetComposer": {
+    "description": "Remote control score list: browse by composer."
+  },
+  "ensembleFacetGenre": "Genre",
+  "@ensembleFacetGenre": {
+    "description": "Remote control score list: browse by genre."
+  },
+  "ensembleFacetTag": "Tag",
+  "@ensembleFacetTag": {
+    "description": "Remote control score list: browse by tag."
+  },
+  "ensembleFacetLabel": "Label",
+  "@ensembleFacetLabel": {
+    "description": "Remote control score list: browse by label."
+  },
+  "ensembleRemoteWatchHint": "Tap a device to see its screen",
+  "@ensembleRemoteWatchHint": {
+    "description": "Remote control: hint above the row of connected devices."
+  },
+  "ensembleRemoteWaitingScreen": "Waiting for {device}’s screen…",
+  "@ensembleRemoteWaitingScreen": {
+    "description": "Remote control, after tapping a device to watch it, until its screen arrives.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Stage iPad"
+      }
+    }
+  },
+  "ensembleDevicePortrait": "{device}, held upright",
+  "@ensembleDevicePortrait": {
+    "description": "Screen reader label of a connected device held in portrait.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Stage iPad"
+      }
+    }
+  },
+  "ensembleDeviceLandscape": "{device}, held sideways",
+  "@ensembleDeviceLandscape": {
+    "description": "Screen reader label of a connected device held in landscape.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Stage iPad"
+      }
+    }
+  },
+  "ensembleWantsCopy": "Asks for {title}",
+  "@ensembleWantsCopy": {
+    "description": "Ensemble card (leading): under a follower that has no copy of the score being led.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "ensembleSendCopy": "Send copy",
+  "@ensembleSendCopy": {
+    "description": "Ensemble card (leading): sends the score, with its markings, to a follower that asked."
+  },
+  "ensembleCopySent": "Copy sent",
+  "@ensembleCopySent": {
+    "description": "Toast after a score copy goes to a follower."
+  },
+  "ensembleCopyWanted": "{device} asks for a copy of {title}: send it from Tools › Ensemble",
+  "@ensembleCopyWanted": {
+    "description": "Toast on the leader when a follower lacks the score.",
+    "placeholders": {
+      "device": {
+        "type": "String",
+        "example": "Stage iPad"
+      },
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "ensembleNoCopyHere": "The leader is on {title}, which isn’t in this library",
+  "@ensembleNoCopyHere": {
+    "description": "Ensemble card (following) when the leader’s score is missing here.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "ensembleAskForCopy": "Ask for a copy",
+  "@ensembleAskForCopy": {
+    "description": "Ensemble card (following): asks the leader to send the missing score."
+  },
+  "ensembleCopyAsked": "Asked the leader for a copy",
+  "@ensembleCopyAsked": {
+    "description": "Toast after asking the leader for a score copy."
+  },
+  "ensembleShowSpread": "Show the page",
+  "@ensembleShowSpread": {
+    "description": "Ensemble card (following, spread on): opens the full-screen page the leader sends."
+  },
+  "ensembleSpreadHint": "The leader sends this page with its markings. Tap or swipe either screen to turn both.",
+  "@ensembleSpreadHint": {
+    "description": "Ensemble card: line under the two-device spread switch."
+  },
+  "ensembleMirrorWaiting": "Waiting for the leader’s page…",
+  "@ensembleMirrorWaiting": {
+    "description": "Spread screen until the first page arrives."
+  },
+  "ensembleMirrorNoPage": "No page on this side",
+  "@ensembleMirrorNoPage": {
+    "description": "Spread screen when the leader is on the first or last page and this side has none."
+  },
   "ensembleEndSession": "End session",
   "@ensembleEndSession": {
     "description": "Ensemble card (leading): button that ends the session."

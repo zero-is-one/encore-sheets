@@ -6,24 +6,27 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/settings_rows.dart';
+import '../ensemble_peer.dart';
 import 'qr_pattern.dart';
 
-/// Leading a session: the code and a QR to scan, who's following, and End
-/// session. When [live] is false, a Start session button instead.
+/// Leading a session: the code and a QR to scan, who's following (each
+/// with its page, or the score it asks for: [onSendCopy]), and End
+/// session. When [live] is false, Start session and Remote control.
 class LeadPanel extends StatelessWidget {
   const LeadPanel({
     required this.code,
     required this.live,
     required this.onStart,
     required this.onEnd,
+    required this.onRemote,
+    required this.onSendCopy,
     this.followers = const [],
-    this.page,
     super.key,
   });
 
-  /// Devices following, and the page shown (1-based).
-  final List<String> followers;
-  final int? page;
+  final List<EnsemblePeer> followers;
+  final VoidCallback onRemote;
+  final ValueChanged<EnsemblePeer> onSendCopy;
 
   final String code;
   final bool live;
@@ -52,6 +55,20 @@ class LeadPanel extends StatelessWidget {
               fontSize: 14,
               expand: true,
               onTap: onStart,
+            ),
+            const SizedBox(height: 10),
+            SoftButton(
+              label: l10n.ensembleRemoteControl,
+              icon: TablerIcons.device_remote,
+              height: 44,
+              radius: 12,
+              onTap: onRemote,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.ensembleRemoteControlHint,
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
             ),
           ],
         ),
@@ -112,12 +129,24 @@ class LeadPanel extends StatelessWidget {
                 icon: TablerIcons.wifi,
                 label: l10n.ensembleWaitingForFollowers,
               ),
-            for (final name in followers)
-              SettingsRow(
-                icon: TablerIcons.device_tablet,
-                label: name,
-                value: page == null ? null : l10n.ensembleFollowerPage(page!),
-              ),
+            for (final p in followers)
+              if (p.wants case final want?)
+                SettingsRow(
+                  icon: TablerIcons.file_download,
+                  label: '${p.name} · ${l10n.ensembleWantsCopy(want.title)}',
+                  action: p.sending ? '…' : l10n.ensembleSendCopy,
+                  onTap: p.sending ? null : () => onSendCopy(p),
+                )
+              else
+                SettingsRow(
+                  icon: p.status.portrait
+                      ? TablerIcons.device_tablet
+                      : TablerIcons.device_ipad_horizontal,
+                  label: p.name,
+                  value: p.status.pages == 0
+                      ? null
+                      : l10n.ensembleFollowerPage(p.status.page + 1),
+                ),
           ],
         ),
         const SizedBox(height: 14),

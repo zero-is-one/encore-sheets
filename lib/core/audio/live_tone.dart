@@ -44,9 +44,11 @@ class LiveTone {
   set frequency(double hz) {
     _hz = hz;
     if (_handle == null) return;
-    unawaited(_oscillator().then((s) {
-      if (s != null) _engine.setFrequency(s, _hz);
-    }));
+    unawaited(
+      _oscillator().then((s) {
+        if (s != null) _engine.setFrequency(s, _hz);
+      }),
+    );
   }
 
   void stop() {

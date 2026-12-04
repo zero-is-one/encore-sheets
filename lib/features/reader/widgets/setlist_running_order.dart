@@ -58,11 +58,7 @@ class _SetlistRunningOrderState extends State<SetlistRunningOrder> {
     final end = !folds || _all ? entries.length : start + window;
     final rows = [
       for (var i = start; i < end; i++)
-        Tap(
-          onTap: () => go(i),
-          radius: 10,
-          child: _row(entries[i], i, index),
-        ),
+        Tap(onTap: () => go(i), radius: 10, child: _row(entries[i], i, index)),
     ];
     final hasNext = index < entries.length - 1;
 
@@ -82,10 +78,7 @@ class _SetlistRunningOrderState extends State<SetlistRunningOrder> {
             ),
             Text(
               l10n.scoreMenuPosition(widget.slot + 1, l.scoreIds.length),
-              style: EncoreText.sans(
-                size: 11,
-                color: EncoreColors.white(0.6),
-              ),
+              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.6)),
             ),
           ],
         ),

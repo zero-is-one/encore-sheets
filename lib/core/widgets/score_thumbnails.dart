@@ -47,8 +47,7 @@ abstract final class ScoreThumbnails {
   }
 
   /// Already drawn, for a cover to show at once (no flash on rebuild).
-  static Uint8List? ready(Score score) =>
-      enabled ? _ready[_key(score)] : null;
+  static Uint8List? ready(Score score) => enabled ? _ready[_key(score)] : null;
   static final _ready = <String, Uint8List>{};
 
   static Future<Uint8List?> _load(Score score) async {
@@ -92,9 +91,7 @@ abstract final class ScoreThumbnails {
           );
           if (image == null) return null;
           try {
-            final data = await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
+            final data = await image.toByteData(format: ui.ImageByteFormat.png);
             return data?.buffer.asUint8List();
           } finally {
             image.dispose();

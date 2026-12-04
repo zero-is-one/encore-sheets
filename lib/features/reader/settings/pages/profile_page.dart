@@ -68,7 +68,9 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
         SettingsBlock(
-          title: p == null ? l10n.settingsGroupWillSave : l10n.settingsGroupSets,
+          title: p == null
+              ? l10n.settingsGroupWillSave
+              : l10n.settingsGroupSets,
           child: Text(
             p?.summary ?? l10n.settingsPresetWillSaveSummary,
             style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.7)),
