@@ -5,11 +5,13 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/device_name.dart';
 import '../../core/net/lan_beacon.dart';
 
-/// What the leader shares: the score it's on (title and id) and the
-/// 0-based page.
-typedef EnsembleState = ({String title, int scoreId, int page});
+/// What the leader shares: the score it's on and the 0-based page. The
+/// score's [uid] is the same on every synced device; its title is for
+/// devices without that score (and leaders from before uids were sent).
+typedef EnsembleState = ({String title, String uid, int scoreId, int page});
 
 enum EnsembleRole { none, lead, follow }
 
@@ -47,6 +49,9 @@ class Ensemble extends ChangeNotifier {
   ServerSocket? _server;
   LanBeacon? _beacon;
   final List<Socket> _followers = [];
+
+  /// Leading: each follower's name, once its hello arrives.
+  final Map<Socket, String> _names = {};
   Socket? _leader;
 
   bool get followsPages => followMode != 1;
@@ -62,14 +67,6 @@ class Ensemble extends ChangeNotifier {
     final r = Random.secure();
     return [for (var i = 0; i < 4; i++) letters[r.nextInt(letters.length)]]
         .join();
-  }
-
-  static String get _deviceName {
-    try {
-      return Platform.localHostname;
-    } on Object {
-      return 'Device';
-    }
   }
 
   /// Starts leading under a new code.
@@ -99,8 +96,15 @@ class Ensemble extends ChangeNotifier {
           (line) {
             final m = jsonDecode(line) as Map;
             if (m['t'] == 'hello') {
-              peers.add(m['name'] as String? ?? 'Device');
-              notifyListeners();
+              _names[s] = m['name'] as String? ?? 'Device';
+              _listPeers();
+              try {
+                s.write(
+                  '${jsonEncode({'t': 'welcome', 'name': DeviceName.current})}\n',
+                );
+              } on Object {
+                return _dropFollower(s);
+              }
               if (state case final st?) _send(s, st);
             }
           },
@@ -110,10 +114,17 @@ class Ensemble extends ChangeNotifier {
   }
 
   void _dropFollower(Socket s) {
-    final i = _followers.indexOf(s);
-    if (i < 0) return;
-    _followers.removeAt(i);
-    if (i < peers.length) peers.removeAt(i);
+    if (!_followers.remove(s)) return;
+    _names.remove(s);
+    _listPeers();
+  }
+
+  /// Leading: [peers] from the followers that said hello, in the order
+  /// they joined.
+  void _listPeers() {
+    peers
+      ..clear()
+      ..addAll([for (final f in _followers) ?_names[f]]);
     notifyListeners();
   }
 
@@ -138,7 +149,7 @@ class Ensemble extends ChangeNotifier {
       timeout: const Duration(seconds: 5),
     );
     _leader = s;
-    s.write('${jsonEncode({'t': 'hello', 'name': _deviceName})}\n');
+    s.write('${jsonEncode({'t': 'hello', 'name': DeviceName.current})}\n');
     s
         .cast<List<int>>()
         .transform(utf8.decoder)
@@ -159,9 +170,17 @@ class Ensemble extends ChangeNotifier {
 
   void _heard(String line) {
     final m = jsonDecode(line) as Map;
+    if (m['t'] == 'welcome') {
+      // The leader's name, in place of its address.
+      peers
+        ..clear()
+        ..add(m['name'] as String? ?? 'Device');
+      return notifyListeners();
+    }
     if (m['t'] != 'state') return;
     final st = (
       title: m['title'] as String? ?? '',
+      uid: m['uid'] as String? ?? '',
       scoreId: m['id'] as int? ?? 0,
       page: m['page'] as int? ?? 0,
     );
@@ -193,7 +212,7 @@ class Ensemble extends ChangeNotifier {
   void _send(Socket s, EnsembleState st) {
     try {
       s.write(
-        '${jsonEncode({'t': 'state', 'title': st.title, 'id': st.scoreId, 'page': st.page})}\n',
+        '${jsonEncode({'t': 'state', 'title': st.title, 'uid': st.uid, 'id': st.scoreId, 'page': st.page})}\n',
       );
     } on Object {
       _dropFollower(s);
@@ -206,6 +225,7 @@ class Ensemble extends ChangeNotifier {
       s.destroy();
     }
     _followers.clear();
+    _names.clear();
     await _server?.close();
     _server = null;
     _beacon?.close();

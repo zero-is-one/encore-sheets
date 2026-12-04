@@ -1,3 +1,6 @@
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:intl/date_symbol_data_local.dart' show dateTimeSymbolMap;
 import 'package:intl/intl.dart';
 
 import '../../core/l10n/l10n.dart';
@@ -19,13 +22,33 @@ String formatMonth(AppLocalizations l10n, DateTime d) =>
 String formatShortMonth(AppLocalizations l10n, DateTime d) =>
     DateFormat.MMM(l10n.localeName).format(d);
 
-/// First day of the [term] that contains [day].
-DateTime termStart(GoalTerm term, DateTime day) => switch (term) {
-  GoalTerm.day => DateTime(day.year, day.month, day.day),
-  GoalTerm.week => DateTime(day.year, day.month, day.day - (day.weekday - 1)),
-  GoalTerm.month => DateTime(day.year, day.month),
-  GoalTerm.allTime => DateTime(1970),
-};
+/// The day weeks start on where the player is, as a [DateTime.weekday]:
+/// Sunday in the US, Monday in most of Europe. Read from the device's
+/// region, since the app's language alone can't tell (English is shown
+/// in both).
+int localFirstWeekday() {
+  final locale = PlatformDispatcher.instance.locale;
+  final symbols = dateTimeSymbolMap();
+  final s =
+      symbols['${locale.languageCode}_${locale.countryCode}'] ??
+      symbols[locale.languageCode];
+  // intl counts from Monday = 0.
+  return (s?.FIRSTDAYOFWEEK ?? 0) + 1;
+}
+
+/// First day of the [term] that contains [day]. Weeks start on
+/// [firstWeekday], by default the device's ([localFirstWeekday]).
+DateTime termStart(GoalTerm term, DateTime day, {int? firstWeekday}) =>
+    switch (term) {
+      GoalTerm.day => DateTime(day.year, day.month, day.day),
+      GoalTerm.week => DateTime(
+        day.year,
+        day.month,
+        day.day - (day.weekday - (firstWeekday ?? localFirstWeekday())) % 7,
+      ),
+      GoalTerm.month => DateTime(day.year, day.month),
+      GoalTerm.allTime => DateTime(1970),
+    };
 
 /// First day of the term after the one starting on [start].
 DateTime nextTerm(GoalTerm term, DateTime start) => switch (term) {
@@ -48,10 +71,14 @@ typedef GoalResult = ({DateTime start, int amount});
 
 /// [goal]'s results for each term the logs cover, oldest first; the last
 /// is the current term. All-time goals have a single result.
-List<GoalResult> goalHistory(Goal goal, List<DayLog> logs) {
+List<GoalResult> goalHistory(
+  Goal goal,
+  List<DayLog> logs, {
+  int? firstWeekday,
+}) {
   if (logs.isEmpty) return const [];
   final last = logs.last.date;
-  var start = termStart(goal.term, logs.first.date);
+  var start = termStart(goal.term, logs.first.date, firstWeekday: firstWeekday);
   final out = <GoalResult>[];
   while (!start.isAfter(last)) {
     final end = nextTerm(goal.term, start);
@@ -82,15 +109,17 @@ typedef ReportRow = ({String label, int minutes, int views});
 List<ReportRow> reportRows(
   AppLocalizations l10n,
   ReportTemplate report,
-  List<DayLog> logs,
-) {
+  List<DayLog> logs, {
+  int? firstWeekday,
+}) {
+  final week = firstWeekday ?? localFirstWeekday();
   final term = switch (report.period) {
     ReportPeriod.day => GoalTerm.day,
     ReportPeriod.week => GoalTerm.week,
     ReportPeriod.month => GoalTerm.month,
   };
   final today = logs.isEmpty ? DateTime.now() : logs.last.date;
-  var start = termStart(term, today);
+  var start = termStart(term, today, firstWeekday: week);
   final rows = <ReportRow>[];
   for (var i = 0; i < report.span; i++) {
     final end = nextTerm(term, start);
@@ -112,7 +141,11 @@ List<ReportRow> reportRows(
       minutes: minutes,
       views: views,
     ));
-    start = termStart(term, start.subtract(const Duration(days: 1)));
+    start = termStart(
+      term,
+      start.subtract(const Duration(days: 1)),
+      firstWeekday: week,
+    );
   }
   return rows;
 }

@@ -177,7 +177,8 @@ extension _Layouts on ScoreViewState {
                     _swipeEnd(d.velocity.pixelsPerSecond.dx);
                   }
                 },
-                child: pages!,
+                // The wheel scrolls and turns; Ctrl or Cmd with it zooms.
+                child: Listener(onPointerSignal: _wheel, child: pages),
               );
             },
           ),

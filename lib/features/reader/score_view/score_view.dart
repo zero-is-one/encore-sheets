@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -38,6 +39,7 @@ part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
+part 'score_view_wheel.dart';
 part 'score_view_zoom.dart';
 
 /// Shows the score and turns gestures into reader actions:
@@ -207,6 +209,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// follows ([_MultiTaps]).
   Timer? _twoTap;
   Offset _drag = Offset.zero;
+
+  /// The mouse wheel's last turn and last move of a page ([_Wheel]).
+  DateTime _wheelTurned = DateTime(0);
+  DateTime _wheelMoved = DateTime(0);
 
   /// Fingers on the screen. One finger never moves a zoomed page through
   /// the zoom: up or down it pans it ([_VerticalPan]), sideways it turns.

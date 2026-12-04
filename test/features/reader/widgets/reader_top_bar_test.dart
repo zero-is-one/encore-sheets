@@ -138,15 +138,15 @@ void main() {
     metronome.toggle();
     await tester.pump();
 
-    expect(find.text('108'), findsOneWidget);
-    expect(find.byTooltip('Practice tools · 108 BPM'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
+    expect(find.byTooltip('Practice tools · 120 BPM'), findsOneWidget);
     expect([at('Annotate'), at('Bookmarks'), at('More')], before);
-    await tester.tap(find.text('108'));
+    await tester.tap(find.text('120'));
     expect(opened, [ReaderPop.practice]);
 
     metronome.toggle();
     await tester.pump();
-    expect(find.text('108'), findsNothing);
+    expect(find.text('120'), findsNothing);
   });
 
   testWidgets('a running tempo takes Practice\'s name without moving', (
@@ -161,7 +161,7 @@ void main() {
     final before = [tester.getRect(find.text('Annotate')), more()];
     metronome.toggle();
     await tester.pump();
-    expect(find.text('108'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
     expect([tester.getRect(find.text('Annotate')), more()], before);
     metronome.toggle();
     await tester.pump();

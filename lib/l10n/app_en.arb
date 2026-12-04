@@ -52,6 +52,20 @@
   "@commonBack": {
     "description": "Button or tooltip that goes back to the previous page. Keep short."
   },
+  "scorePdfMissingTitle": "The PDF of “{title}” is missing",
+  "@scorePdfMissingTitle": {
+    "description": "Heading shown instead of a score whose PDF file is no longer in the app's library folder.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfMissingBody": "Its file is no longer in the library folder. Restore a backup that has it, or import the PDF again.",
+  "@scorePdfMissingBody": {
+    "description": "Explanation under the missing-PDF heading: what happened and how to fix it."
+  },
   "commonOk": "OK",
   "@commonOk": {
     "description": "Button that acknowledges a message. Keep short."

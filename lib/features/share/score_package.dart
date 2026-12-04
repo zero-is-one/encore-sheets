@@ -19,6 +19,7 @@ import '../reader/marks/score_marks_json.dart';
 /// The PDF bytes of [s] as stored (no markings). An item's hold only its
 /// own pages.
 Future<Uint8List> scorePdfBytes(Score s) async {
+  if (Library.isMissing(s)) throw MissingPdfException(s);
   if (s.isItem) {
     final doc = await openScoreDocument(s);
     try {

@@ -5,6 +5,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'app.dart';
 import 'core/build_info.dart';
+import 'core/device_name.dart';
 import 'core/library/library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/storage/backup.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
   await pdfrxFlutterInitialize();
   await AppStorage.init();
   await BuildInfo.load();
+  unawaited(DeviceName.load());
   await Library.load();
   PrefsStore.load();
   registerBravuraLicense();

@@ -65,7 +65,7 @@ void main() {
     // The last tool started wins while both run.
     tools.metronome.toggle();
     await tester.pump();
-    expect(find.text('108'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
 
     tools.metronome.toggle();
     tools.toggleTrack();
