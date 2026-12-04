@@ -16,7 +16,7 @@ import 'toolbar_parts.dart';
 
 /// What opens under the annotation toolbar: the Layers popover, the pen
 /// editor, the folded stamps strip, or a hint for the tool in use (Select's Ink / Printed music
-/// switch, the steps of placing a jump link).
+/// switch).
 class ToolbarPanels extends StatelessWidget {
   const ToolbarPanels({required this.session, super.key});
 
@@ -99,12 +99,6 @@ class ToolbarPanels extends StatelessWidget {
                 }),
               ),
             ),
-          );
-        } else if (s.tool == AnnotationTool.link) {
-          panel = _hint(
-            s.linkStart == null
-                ? l10n.annotationLinkStartHint
-                : l10n.annotationLinkLandHint,
           );
         } else {
           panel = null;

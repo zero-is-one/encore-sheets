@@ -8,7 +8,7 @@ import 'drawing_presets.dart';
 import 'toolbar_parts.dart';
 
 /// The annotation toolbar's second row: stamps, shapes, text, selection,
-/// jump links, ruler, saved pens with + (hold a pen to edit it), clear
+/// ruler, saved pens with + (hold a pen to edit it), clear
 /// page, layers and discard.
 class AnnotationMoreRow extends StatelessWidget {
   const AnnotationMoreRow({
@@ -74,7 +74,6 @@ class AnnotationMoreRow extends StatelessWidget {
             TablerIcons.marquee_2,
             l10n.annotationToolSelect,
           ),
-          _tool(AnnotationTool.link, TablerIcons.link, l10n.annotationToolLink),
           ToolbarButton(
             icon: TablerIcons.ruler_2,
             tooltip: l10n.annotationRuler,

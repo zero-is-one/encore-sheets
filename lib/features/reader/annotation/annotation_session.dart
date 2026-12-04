@@ -32,7 +32,7 @@ enum ShapeKind {
 }
 
 /// Drawing tools. The first three are always on the bar; the rest live in
-/// the More row. [link] places a repeat / coda jump.
+/// the More row.
 enum AnnotationTool {
   pencil,
   highlighter,
@@ -41,7 +41,6 @@ enum AnnotationTool {
   shapes,
   text,
   select,
-  link,
 }
 
 /// A named layer of markings (Teacher, Fingering, Performance…).
@@ -60,9 +59,9 @@ class AnnotationLayer {
 typedef PageRect = ({int page, Rect rect});
 
 /// The state of one annotation session in the reader: the tool, what the
-/// More-row panels show, and work in progress on the page (a jump link's
-/// start, a selection box, copied printed music or ink), and the pen. Pens
-/// and layers are app-wide and saved with the preferences.
+/// More-row panels show, and work in progress on the page (a
+/// selection box, copied printed music or ink), and the pen. Pens and
+/// layers are app-wide and saved with the preferences.
 class AnnotationSession extends ChangeNotifier {
   AnnotationTool tool = AnnotationTool.pencil;
 
@@ -74,9 +73,6 @@ class AnnotationSession extends ChangeNotifier {
 
   /// The saved pen being edited (index into [presets]); -1 for a new one.
   int? editingPen;
-
-  /// A jump link waiting for its destination: where it starts.
-  ({int page, Offset at})? linkStart;
 
   /// The box drawn with Select, and the printed music copied from it.
   PageRect? selection;
@@ -102,6 +98,7 @@ class AnnotationSession extends ChangeNotifier {
   bool ruler = false;
   final rulerGuide = RulerGuide();
   ShapeKind shape = ShapeKind.line;
+
   /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
   String stamp = 'smufl:accidentalFlat';
 
@@ -156,7 +153,6 @@ class AnnotationSession extends ChangeNotifier {
 
   void choose(AnnotationTool t) => update(() {
     tool = t;
-    if (t != AnnotationTool.link) linkStart = null;
     if (t != AnnotationTool.select) {
       selection = null;
       inkSelection = {};

@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -37,8 +39,11 @@ import 'annotation/ruler/ruler_layer.dart';
 import 'annotation/stamps/stamp_dock_slot.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
-import 'marks/buttons_editor_panel.dart';
+import 'marks/action_buttons_editor.dart';
+import 'marks/action_buttons_panel.dart';
 import 'marks/crop_overlay.dart';
+import 'marks/link_details.dart';
+import 'marks/link_navigation.dart';
 import 'marks/page_analysis.dart';
 import 'marks/page_marks_layer.dart';
 import 'marks/pasted_music_layer.dart';
@@ -79,9 +84,11 @@ import 'widgets/seek_bar.dart';
 import 'widgets/slide_in_controls.dart';
 import 'widgets/support_card.dart';
 
+part 'reader_action_buttons.dart';
 part 'reader_actions.dart';
 part 'reader_autoscroll.dart';
 part 'reader_body.dart';
+part 'reader_button_run.dart';
 part 'reader_cards.dart';
 part 'reader_chrome.dart';
 part 'reader_display.dart';
@@ -154,12 +161,10 @@ class _ReaderScreenState extends State<ReaderScreen>
   final _prefs = ReaderPrefs.shared;
   late bool _controls =
       widget.controls || (!widget.continuing && !widget.perform);
-  @override
   bool _annotating = false;
 
   /// Metronome, tuner, recorder, piano and linked track: kept here so they
   /// run on while the practice popover is closed.
-  @override
   late PracticeTools _practice = PracticeTools(
     scoreId: _current.id,
     key: _current.keySignature,
@@ -288,6 +293,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void _pageTurned() {
+    _buttonCursor = -1;
     _practice.addCue(_page + 1);
     _publishPage();
   }
@@ -327,7 +333,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       _annotating ||
       _display ||
       _cardOpen ||
-      _editButtons ||
+      _editor != null ||
       _crop != null ||
       _finding ||
       _transport ||

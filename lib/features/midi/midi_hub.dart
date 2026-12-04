@@ -222,6 +222,25 @@ class MidiHub extends ChangeNotifier {
     return targets.length;
   }
 
+  /// Sends [messages], in order, to every connected device (an on-page
+  /// button). Returns how many devices got them.
+  int sendAll(List<MidiMessage> messages) {
+    final b = _backend;
+    if (messages.isEmpty || b == null) return 0;
+    if (Restrictions.shared.locks(Restriction.connections)) return 0;
+    final targets = connected.toList();
+    for (final d in targets) {
+      for (final m in messages) {
+        try {
+          b.send(m.data, d.id);
+        } on Object {
+          // A device that dropped: the rest still get theirs.
+        }
+      }
+    }
+    return targets.length;
+  }
+
   /// Saves and repaints after a change.
   void changed() {
     save();

@@ -24,7 +24,7 @@ extension _Body on _ReaderScreenState {
       unawaited(_marks.detectZones(document));
     }
     final safe = MediaQuery.paddingOf(context);
-    final editing = _editButtons || _crop != null;
+    final editing = _editor != null || _crop != null;
     // Opening a popover builds only the controls ([_togglePop]): the keys,
     // which a list popover takes for its typing, listen for that too.
     return ListenableBuilder(

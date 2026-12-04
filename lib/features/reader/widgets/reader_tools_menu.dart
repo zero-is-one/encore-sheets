@@ -176,9 +176,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
 
   /// Every tool whose name contains the search, in one flat list.
   List<Widget> _results(AppLocalizations l10n) {
-    final q = _query.toLowerCase();
     final matches = ReaderTool.values
-        .where((t) => t.label(l10n).toLowerCase().contains(q))
+        .where((t) => toolMatches(t, _query, l10n))
         .toList();
     if (matches.isEmpty) {
       return [
