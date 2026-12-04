@@ -162,7 +162,9 @@ extension _Swipe on ScoreViewState {
         if (dir != turn.dir) {
           _settleTo(0, button: true);
         } else {
-          _landSlide();
+          // The next piece arrives where it has slid to, and this turn
+          // slides on from there once it has: no jump, no pause.
+          _landSlide(carry: true);
           if (_awaitingPiece) _queuedSteps.add(dir);
         }
         return true;
@@ -246,9 +248,11 @@ extension _Swipe on ScoreViewState {
   }
 
   /// [current] with the previous and next spreads beside it, offset by the
-  /// swipe. Each is keyed by its first page, so the one swiped in keeps
-  /// its pages when it becomes the current one; pages further on are
-  /// drawn ahead by [PageRenders] ([_Ahead]).
+  /// swipe. Each is keyed by its document and first page, so the one
+  /// swiped in keeps its pages when it becomes the current one, also when
+  /// it's the next setlist piece's (it never shows blank paper while
+  /// drawn again); pages further on are drawn ahead by [PageRenders]
+  /// ([_Ahead]).
   Widget _swipeStrip(Widget current, Widget Function(int first) spread) {
     final step = _swipeStep;
     // Built whenever the page can slide (by swipe, tap, key or pedal), so
@@ -263,6 +267,7 @@ extension _Swipe on ScoreViewState {
     // zoom ([own]), offset on the screen: undo the current zoom
     // ([undoZoom]), move, then apply the spread's own.
     Widget at(
+      (PdfDocument, int) key,
       int first,
       double offset,
       Widget child, {
@@ -272,7 +277,7 @@ extension _Swipe on ScoreViewState {
       // Each spread is cut to its own screen, so a zoomed page never draws
       // over the one beside it.
       return Positioned.fill(
-        key: ValueKey(first),
+        key: ValueKey(key),
         child: Transform(
           transform: undoZoom.multiplied(
             Matrix4.translationValues(offset, 0, 0),
@@ -313,6 +318,13 @@ extension _Swipe on ScoreViewState {
             : null;
         final prevFirst = _hasSpread(prev) ? prev : -1;
         final nextFirst = _hasSpread(next) ? next : _pageCount;
+        final here = widget.document;
+        final prevKey = _hasSpread(prev) || before == null
+            ? (here, prev)
+            : (before.document, before.first);
+        final nextKey = _hasSpread(next) || after == null
+            ? (here, next)
+            : (after.document, after.first);
         // The neighbours' zooms don't change while the page pans or slides:
         // worked out once here, not every frame.
         final prevZoom = previous == null ? null : ownZoom(prevFirst);
@@ -346,6 +358,7 @@ extension _Swipe on ScoreViewState {
               children: [
                 if (previous != null)
                   at(
+                    prevKey,
                     prevFirst,
                     x - w,
                     (direction < 0 ? incomingPrev : prevShown)!,
@@ -354,13 +367,21 @@ extension _Swipe on ScoreViewState {
                   ),
                 if (following != null)
                   at(
+                    nextKey,
                     nextFirst,
                     x + w,
                     (direction > 0 ? incomingNext : nextShown)!,
                     own: nextZoom!,
                     undoZoom: undoZoom,
                   ),
-                at(widget.page, x, shown, own: zoom, undoZoom: undoZoom),
+                at(
+                  (here, widget.page),
+                  widget.page,
+                  x,
+                  shown,
+                  own: zoom,
+                  undoZoom: undoZoom,
+                ),
               ],
             );
           },
