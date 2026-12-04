@@ -1,51 +1,13 @@
 import '../../../core/sample_data/sample_library.dart';
 import 'browse_models.dart';
+import 'index_collation.dart';
 
-/// The index rail's letters, in list order: `#` (digits and symbols), then
-/// A–Z.
-final indexLetters = [
-  '#',
-  for (var c = 0x41; c <= 0x5A; c++) String.fromCharCode(c),
-];
+export 'index_collation.dart'
+    show compareIndexed, indexLetter, letterOrder, railLetters, sortKey;
 
-const _accents = {
-  'a': 'àáâãäåā',
-  'c': 'çč',
-  'e': 'èéêëē',
-  'i': 'ìíîïī',
-  'n': 'ñ',
-  'o': 'òóôõöøō',
-  's': 'š',
-  'u': 'ùúûüū',
-  'y': 'ýÿ',
-  'z': 'ž',
-};
-
-final _fold = {
-  for (final e in _accents.entries)
-    for (final ch in e.value.split('')) ch: e.key,
-};
-
-/// [text] lowercased with common accents removed, for sorting.
-String sortKey(String text) =>
-    text.trimLeft().toLowerCase().split('').map((c) => _fold[c] ?? c).join();
-
-/// The index letter [text] files under: its first letter (accents
-/// ignored), or `#` when it starts with anything else.
-String indexLetter(String text) {
-  final key = sortKey(text);
-  if (key.isEmpty) return '#';
-  final c = key.codeUnitAt(0);
-  return c >= 0x61 && c <= 0x7A ? String.fromCharCode(c - 0x20) : '#';
-}
-
-/// Index order: by [indexLetter] (so `#` comes first), then by [sortKey].
-int compareIndexed(String a, String b) {
-  final byLetter = indexLetters
-      .indexOf(indexLetter(a))
-      .compareTo(indexLetters.indexOf(indexLetter(b)));
-  return byLetter != 0 ? byLetter : sortKey(a).compareTo(sortKey(b));
-}
+/// The index rail's letters with no scores in other scripts: `#`, the
+/// app language's alphabet, then A–Z ([railLetters]).
+List<String> get indexLetters => railLetters(const []);
 
 /// A run of scores under one sticky header: a letter (title sort) or a
 /// composer (composer sort), filed under rail [letter].
@@ -103,9 +65,9 @@ int sectionForLetter(
   String letter, {
   bool ascending = true,
 }) {
-  final target = indexLetters.indexOf(letter);
+  final target = letterOrder(letter);
   final i = sections.indexWhere((s) {
-    final at = indexLetters.indexOf(s.letter);
+    final at = letterOrder(s.letter);
     return ascending ? at >= target : at <= target;
   });
   return i == -1 ? sections.length - 1 : i;

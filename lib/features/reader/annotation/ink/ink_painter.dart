@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/encore_theme.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_paint.dart';
 import '../stamps/stamps.dart' show StampImages;
 
 import 'ink_model.dart';
+import 'ink_text_metrics.dart';
 import 'ink_tilt.dart';
 
 /// Draws the ink of one page on its visible layers, plus [extra] (the
@@ -117,13 +117,7 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
         paintStamp(canvas, at(i.points.first), i.text, i.width * k, color);
         return;
       }
-      final tp = TextPainter(
-        text: TextSpan(
-          text: i.text,
-          style: EncoreText.hand(size: i.width * k, color: color),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
+      final tp = inkTextPainter(i.text, i.width * k, color);
       tp.paint(canvas, at(i.points.first));
       tp.dispose();
     case InkKind.pen || InkKind.highlighter:

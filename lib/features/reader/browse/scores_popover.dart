@@ -209,6 +209,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       railWidth: ScoreIndexRail.width,
       rail: indexed
           ? ScoreIndexRail(
+              letters: railLetters([for (final s in sections) s.letter]),
               available: {for (final s in sections) s.letter},
               reversed: !_view.ascending,
               onLetter: (l) => _jumpToSection(

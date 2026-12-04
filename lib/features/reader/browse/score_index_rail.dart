@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import 'score_sections.dart';
 
-/// A–Z index along the score list's right edge. Tap a letter or drag along
+/// Letter index along the score list's right edge: [letters], from `#`
+/// and A–Z to the alphabets of other scripts in the list. Tap a letter or drag along
 /// the rail to jump: [onLetter] fires each time the letter under the
 /// finger changes, and a bubble beside the finger shows it. Letters in
 /// [available] are lit; the rest are dimmed but still jump (to the next
@@ -13,6 +13,7 @@ import 'score_sections.dart';
 /// it shows some with dots between, and dragging still reaches them all.
 class ScoreIndexRail extends StatefulWidget {
   const ScoreIndexRail({
+    required this.letters,
     required this.available,
     required this.onLetter,
     this.reversed = false,
@@ -27,6 +28,9 @@ class ScoreIndexRail extends StatefulWidget {
   /// Shortest height per shown letter before letters fold into dots.
   static const letterHeight = 15.0;
 
+  /// Top to bottom with the list ascending ([railLetters]).
+  final List<String> letters;
+
   final Set<String> available;
   final ValueChanged<String> onLetter;
 
@@ -40,7 +44,7 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
 
   /// The rail's letters, top to bottom.
   List<String> get _all =>
-      widget.reversed ? indexLetters.reversed.toList() : indexLetters;
+      widget.reversed ? widget.letters.reversed.toList() : widget.letters;
 
   void _pick(double dy, double height) {
     final all = _all;

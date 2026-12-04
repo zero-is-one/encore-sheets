@@ -8,6 +8,7 @@ import '../../../../core/storage/app_storage.dart';
 import '../stamps/stamps.dart';
 import 'ink_json.dart';
 import 'ink_page_space.dart';
+import 'ink_text_metrics.dart';
 
 /// What an ink item is.
 enum InkKind { pen, highlighter, text, stamp }
@@ -70,9 +71,9 @@ class InkItem {
           height: e.height / 800 * aspect,
         ).inflate(2 / 800);
       }
-      final w = (text.length.clamp(1, 40)) * width / 800 * 0.6;
-      final h = width / 800 * 1.3 * aspect;
-      return Rect.fromLTWH(p.dx, p.dy, w, h);
+      // Text: measured in its face, so it fits in any script.
+      final s = inkTextSize(text, width);
+      return Rect.fromLTWH(p.dx, p.dy, s.width / 800, s.height / 800 * aspect);
     }
     var r = Rect.fromPoints(points.first, points.first);
     for (final p in points) {
