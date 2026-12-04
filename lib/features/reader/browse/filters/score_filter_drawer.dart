@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/models/score.dart';
 import '../score_sections.dart';
+import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
 import 'score_filters.dart';
@@ -103,6 +104,13 @@ List<Widget> scoreFilterSections({
         ),
       ),
     ),
+    CreatedFilterSection(
+      value: f.created,
+      added: [for (final s in scores) s.addedAt],
+      onChange: (c) => onChange(
+        c == null ? f.copyWith(clearCreated: true) : f.copyWith(created: c),
+      ),
+    ),
     FilterSection(
       title: l10n.browseFilterStatus,
       child: FilterChoices(
@@ -160,6 +168,13 @@ List<ActiveFilter> scoreActiveFilters({
       (
         label: lengthBandLabel(l10n, b),
         onRemove: () => onChange(f.copyWith(clearLength: true)),
+      ),
+    if (f.created case final c?)
+      (
+        label: l10n.browseFilterCreatedChip(
+          createdFilterLabel(l10n, c, DateTime.now()),
+        ),
+        onRemove: () => onChange(f.copyWith(clearCreated: true)),
       ),
     for (final s in ScoreStatus.values)
       if (f.status.contains(s))

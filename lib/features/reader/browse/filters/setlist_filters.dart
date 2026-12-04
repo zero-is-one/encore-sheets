@@ -1,4 +1,5 @@
 import '../../../../core/models/setlist.dart';
+import 'created_filter.dart';
 import 'score_filters.dart';
 
 /// When a setlist was last played, for the Last played filter.
@@ -13,6 +14,7 @@ class SetlistFilters {
     this.length,
     this.emptySlots = false,
     this.perform = false,
+    this.created,
   });
 
   static const none = SetlistFilters();
@@ -29,12 +31,16 @@ class SetlistFilters {
   /// Only setlists that open in performance mode.
   final bool perform;
 
+  /// When the setlist was made.
+  final CreatedFilter? created;
+
   bool get isEmpty =>
       folders.isEmpty &&
       played.isEmpty &&
       length == null &&
       !emptySlots &&
-      !perform;
+      !perform &&
+      created == null;
 
   bool matches(Setlist l, {required DateTime now}) {
     if (folders.isNotEmpty && !folders.contains(l.folder)) return false;
@@ -44,6 +50,9 @@ class SetlistFilters {
     if (length case final band? when !band.contains(l.minutes)) return false;
     if (emptySlots && l.placeholders.isEmpty) return false;
     if (perform && !l.perform) return false;
+    if (created case final c? when !c.matches(l.addedAt, now: now)) {
+      return false;
+    }
     return true;
   }
 
@@ -65,11 +74,14 @@ class SetlistFilters {
     bool clearLength = false,
     bool? emptySlots,
     bool? perform,
+    CreatedFilter? created,
+    bool clearCreated = false,
   }) => SetlistFilters(
     folders: folders ?? this.folders,
     played: played ?? this.played,
     length: clearLength ? null : length ?? this.length,
     emptySlots: emptySlots ?? this.emptySlots,
     perform: perform ?? this.perform,
+    created: clearCreated ? null : created ?? this.created,
   );
 }
