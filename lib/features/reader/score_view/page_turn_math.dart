@@ -57,8 +57,11 @@ const reflowSpeeds = <double>[60, 45, 34, 26, 20, 15, 11, 8, 6];
 int nextSpeed(int index, int dir) =>
     (index + dir).clamp(0, reflowSpeeds.length - 1);
 
-/// Short predictable button turns; a touch release can shorten the settle
-/// when the finger was already moving towards its destination.
+/// Predictable button turns, long enough that each frame moves the page a
+/// little (a very short slide jumps, and a dropped frame shows); a touch
+/// release can shorten the settle when the finger was already moving
+/// towards its destination. Rapid turns don't queue up: each one lands the
+/// slide before it (the score view's slide turns).
 Duration slideSettleDuration({
   required double distance,
   required bool button,
@@ -66,12 +69,12 @@ Duration slideSettleDuration({
 }) {
   if (distance == 0) return Duration.zero;
   final milliseconds = button
-      ? (75 + 75 * distance).round().clamp(75, 160)
-      : (80 + 105 * distance).round().clamp(80, 190);
+      ? (220 + 80 * distance).round().clamp(220, 300)
+      : (180 + 140 * distance).round().clamp(180, 320);
   final duration = speedTowardTarget > 0
       ? math.min(
           milliseconds,
-          math.max(70, (1000 * distance / speedTowardTarget).round()),
+          math.max(140, (1000 * distance / speedTowardTarget).round()),
         )
       : milliseconds;
   return Duration(milliseconds: duration);

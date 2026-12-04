@@ -18,6 +18,7 @@ import '../settings/general_settings.dart';
 import 'finger_taps.dart';
 import 'half_spread.dart';
 import 'hold_ring.dart';
+import 'page_motion.dart';
 import 'page_turn_math.dart';
 import 'reflow_layout.dart';
 import 'reflow_strip.dart';
@@ -309,9 +310,13 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   bool get _canHold =>
       widget.enabled && widget.prefs.holdForDisplay && !widget.performing;
 
+  /// The sheets are off centre: a swipe or a slide is under way.
+  void _slideMoved() => pageSliding.value = _slide.value != 0;
+
   @override
   void initState() {
     super.initState();
+    _slide.addListener(_slideMoved);
     // Opened on a remembered page: start the scroll view there.
     _scrollPage = widget.page;
     if (widget.still) _dragTurnPage = widget.page;
@@ -419,6 +424,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _panTick.dispose();
     _sharp.dispose();
     _fitSharpness.dispose();
+    _slide.removeListener(_slideMoved);
+    pageSliding.value = false;
     _slide.dispose();
     _scroll.dispose();
     _ring.dispose();

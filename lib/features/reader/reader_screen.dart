@@ -321,29 +321,43 @@ class _ReaderScreenState extends State<ReaderScreen>
     _direction = page >= _page ? 1 : -1;
     _page = _twoUp ? page - page % 2 : page;
     _half = false;
-    _pop = null;
+    if (_pop != null) {
+      // The popover that went here shuts: the controls build again.
+      _pop = null;
+      _chromeTick.value++;
+    }
     _showTurn(full);
     _pageTurned();
   }
 
+  /// The controls, seek bar, popovers, transport and back pill show the
+  /// page too, but they build on their own ([_chromeTick]), so they don't
+  /// count here.
   @override
   bool get _turnShowsElsewhere =>
-      _controls ||
-      _prefs.alwaysShowSeek ||
-      _pop != null ||
       _annotating ||
       _display ||
       _cardOpen ||
       _editor != null ||
       _crop != null ||
-      _finding ||
+      _finding;
+
+  /// The controls layer shows the page (or the turn changed it).
+  bool get _chromeShowsPage =>
+      _controls ||
+      _prefs.alwaysShowSeek ||
+      _pop != null ||
       _transport ||
       _backTo != null;
 
+  /// A turn builds only the page view, plus the controls when they show
+  /// the page: building the whole reader at the end of every slide makes
+  /// the last frame of the turn stutter.
   @override
   void _showTurn(bool full) {
     if (full || _turnShowsElsewhere) return setState(() {});
     _turnTick.value++;
+    if (_chromeShowsPage) _chromeTick.value++;
     _publishPage();
   }
 
