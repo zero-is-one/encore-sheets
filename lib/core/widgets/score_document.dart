@@ -3,10 +3,12 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../library/library.dart';
 import '../models/score.dart';
+import 'missing_pdf_notice.dart';
 
 /// Opens [score]'s PDF and builds with it. The document is null while it
 /// loads, which it doesn't when something already holds it open (as the
-/// reader does for a setlist's other pieces).
+/// reader does for a setlist's other pieces). A PDF that's missing from
+/// the library folder shows [MissingPdfNotice] instead.
 class ScoreDocumentBuilder extends StatelessWidget {
   const ScoreDocumentBuilder({
     required this.score,
@@ -18,10 +20,23 @@ class ScoreDocumentBuilder extends StatelessWidget {
   final PdfDocumentViewBuilderFunction builder;
 
   @override
-  Widget build(BuildContext context) => PdfDocumentViewBuilder(
-    documentRef: scoreDocumentRef(score),
-    builder: builder,
-  );
+  Widget build(BuildContext context) => Library.isMissing(score)
+      ? MissingPdfNotice(score: score)
+      : PdfDocumentViewBuilder(
+          documentRef: scoreDocumentRef(score),
+          builder: builder,
+        );
+}
+
+/// [score]'s PDF belongs in the library folder and isn't there
+/// ([Library.isMissing]).
+class MissingPdfException implements Exception {
+  const MissingPdfException(this.score);
+
+  final Score score;
+
+  @override
+  String toString() => 'The PDF of "${score.title}" is missing';
 }
 
 /// The shared reference to [score]'s PDF (its file in the library folder,
@@ -32,6 +47,13 @@ class ScoreDocumentBuilder extends StatelessWidget {
 /// An item opens its parent's PDF holding only its own pages, so to the
 /// reader it is a score like any other.
 PdfDocumentRef scoreDocumentRef(Score score) {
+  if (Library.isMissing(score)) {
+    // Fails to open, rather than showing other music in its place.
+    return PdfDocumentRefByLoader(
+      (_) => throw MissingPdfException(score),
+      key: PdfDocumentRefKey('missing:${score.id}'),
+    );
+  }
   final path = Library.pathOf(score);
   if (score.isItem) {
     final parent = Library.shared.parentOf(score);
@@ -56,6 +78,7 @@ PdfDocumentRef scoreDocumentRef(Score score) {
 /// Opens [score]'s PDF for work outside a widget (export, search, page
 /// edits): an item's holds only its pages. Dispose the document when done.
 Future<PdfDocument> openScoreDocument(Score score) async {
+  if (Library.isMissing(score)) throw MissingPdfException(score);
   final path = Library.pathOf(score);
   final doc = path == null
       ? await PdfDocument.openAsset(Library.assetOf(score))

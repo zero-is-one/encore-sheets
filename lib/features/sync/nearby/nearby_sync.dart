@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/device_name.dart';
 import '../../../core/library/library.dart';
 import '../../../core/net/lan_beacon.dart';
 import '../../share/score_package.dart';
@@ -65,14 +66,6 @@ class NearbySync extends ChangeNotifier {
   Timer? _expiry;
 
   bool get hosting => code != null;
-
-  static String get _deviceName {
-    try {
-      return Platform.localHostname;
-    } on Object {
-      return 'Device';
-    }
-  }
 
   void _set({
     NearbyPhase? phase,
@@ -136,7 +129,7 @@ class NearbySync extends ChangeNotifier {
         return;
       }
       final name = hello['name'] as String?;
-      ch.send({'t': 'welcome', 'name': _deviceName});
+      ch.send({'t': 'welcome', 'name': DeviceName.current});
       _set(phase: NearbyPhase.syncing, peer: name, syncing: true);
       await serveLibrary(ch, until: 'swap');
       final report = await runSync(ChannelPeer(ch));
@@ -180,7 +173,7 @@ class NearbySync extends ChangeNotifier {
       );
       final ch = JsonChannel(socket);
       try {
-        ch.send({'t': 'hello', 'code': c, 'name': _deviceName});
+        ch.send({'t': 'hello', 'code': c, 'name': DeviceName.current});
         final w = await ch.next(timeout: const Duration(seconds: 10));
         if (w['t'] != 'welcome') {
           throw SyncError(

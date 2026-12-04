@@ -99,4 +99,12 @@ void main() {
       ..addCue(7);
     expect(t.track.cues.single.page, 7);
   });
+
+  test('a new take is numbered past the highest, not the count', () {
+    Take take(String name) => (name: name, length: Duration.zero, path: null);
+    expect(nextTakeName(const []), 'Take 1');
+    // Take 1 deleted from Takes 1 to 3.
+    expect(nextTakeName([take('Take 3'), take('Take 2')]), 'Take 4');
+    expect(nextTakeName([take('Warm-up')]), 'Take 1');
+  });
 }

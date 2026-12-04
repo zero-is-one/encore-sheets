@@ -8,7 +8,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'practice_tools.dart';
 
 /// Recorder: a big record / stop button with the running time, then the
-/// takes, newest first. Nothing is captured yet; it only times takes.
+/// takes, newest first: tap one to play it.
 class RecorderPanel extends StatelessWidget {
   const RecorderPanel({required this.tools, super.key});
 
@@ -74,52 +74,58 @@ class RecorderPanel extends StatelessWidget {
               style: EncoreText.sans(size: 11.5, color: EncoreColors.amber),
             ),
           ),
-        for (final take in t.takes.take(6))
-          SizedBox(
-            height: 40,
-            child: Tap(
-              onTap: () => t.playTake(take),
-              radius: 8,
-              child: Row(
-                children: [
-                  AppIcon(
-                    t.playingTake == take
-                        ? TablerIcons.player_stop
-                        : TablerIcons.player_play,
-                    size: 12,
-                    color: take.path == null
-                        ? EncoreColors.white(0.25)
-                        : EncoreColors.white(0.7),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(take.name, style: EncoreText.sans(size: 13)),
-                  ),
-                  Text(
-                    formatDuration(take.length),
-                    style: EncoreText.sans(
-                      size: 12,
-                      color: EncoreColors.white(0.45),
-                    ),
-                  ),
-                  if (take.path != null)
-                    Tap(
-                      onTap: () => t.deleteTake(take),
-                      radius: 8,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: AppIcon(
-                          TablerIcons.trash,
-                          size: 12,
-                          color: EncoreColors.white(0.4),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+        // Every take, six rows tall and scrolling past that.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 6 * _rowHeight),
+          child: ListView(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            children: [for (final take in t.takes) _takeRow(t, take)],
           ),
+        ),
       ],
     );
   }
+
+  static const _rowHeight = 40.0;
+
+  Widget _takeRow(PracticeTools t, Take take) => SizedBox(
+    height: _rowHeight,
+    child: Tap(
+      onTap: () => t.playTake(take),
+      radius: 8,
+      child: Row(
+        children: [
+          AppIcon(
+            t.playingTake == take
+                ? TablerIcons.player_stop
+                : TablerIcons.player_play,
+            size: 12,
+            color: take.path == null
+                ? EncoreColors.white(0.25)
+                : EncoreColors.white(0.7),
+          ),
+          const SizedBox(width: 12),
+          Expanded(child: Text(take.name, style: EncoreText.sans(size: 13))),
+          Text(
+            formatDuration(take.length),
+            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+          ),
+          if (take.path != null)
+            Tap(
+              onTap: () => t.deleteTake(take),
+              radius: 8,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: AppIcon(
+                  TablerIcons.trash,
+                  size: 12,
+                  color: EncoreColors.white(0.4),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }

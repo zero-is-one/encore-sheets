@@ -4,6 +4,10 @@ import '../../core/storage/app_storage.dart';
 import 'logbook_models.dart';
 import 'logbook_sample_data.dart';
 
+/// How many days the Analytics tab charts. Goals and reports see every
+/// day logged.
+const logbookChartDays = 90;
+
 /// Seconds and opens of one score or setlist on one day.
 class _Tally {
   _Tally(this.title, {this.seconds = 0, this.views = 0});
@@ -83,15 +87,32 @@ class PracticeLog extends ChangeNotifier {
     changed();
   }
 
-  /// The last [days] days, oldest first, ending today.
-  List<DayLog> days({int days = logbookDays}) {
+  /// The last [days] days, oldest first, ending today: by default every
+  /// day since the first one logged (at least [logbookChartDays]).
+  List<DayLog> days({int? days}) {
     if (_sample) return sampleDayLogs;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
+    final count = days ?? _daysSinceFirst(today);
     return [
-      for (var i = days - 1; i >= 0; i--)
-        _dayLog(today.subtract(Duration(days: i))),
+      for (var i = count - 1; i >= 0; i--)
+        // Calendar days, so a clock change never skips or repeats one.
+        _dayLog(DateTime(today.year, today.month, today.day - i)),
     ];
+  }
+
+  int _daysSinceFirst(DateTime today) {
+    var first = today;
+    for (final k in _days.keys) {
+      final d = DateTime.tryParse(k);
+      if (d != null && d.isBefore(first)) first = d;
+    }
+    final since = DateTime.utc(
+      today.year,
+      today.month,
+      today.day,
+    ).difference(DateTime.utc(first.year, first.month, first.day)).inDays;
+    return since + 1 < logbookChartDays ? logbookChartDays : since + 1;
   }
 
   DayLog _dayLog(DateTime date) {

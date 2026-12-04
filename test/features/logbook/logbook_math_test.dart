@@ -33,8 +33,21 @@ void main() {
   test('terms start on the day, the Monday and the 1st', () {
     final thu = DateTime(2025, 11, 13);
     expect(termStart(GoalTerm.day, thu), DateTime(2025, 11, 13));
-    expect(termStart(GoalTerm.week, thu), DateTime(2025, 11, 10));
+    expect(
+      termStart(GoalTerm.week, thu, firstWeekday: DateTime.monday),
+      DateTime(2025, 11, 10),
+    );
     expect(termStart(GoalTerm.month, thu), DateTime(2025, 11));
+  });
+
+  test('weeks can start on Sunday', () {
+    final thu = DateTime(2025, 11, 13);
+    final sun = DateTime(2025, 11, 16);
+    expect(
+      termStart(GoalTerm.week, thu, firstWeekday: DateTime.sunday),
+      DateTime(2025, 11, 9),
+    );
+    expect(termStart(GoalTerm.week, sun, firstWeekday: DateTime.sunday), sun);
   });
 
   test('a weekly goal has one result per week, newest last', () {
@@ -43,7 +56,7 @@ void main() {
       measure: LogbookMeasure.time,
       term: GoalTerm.week,
     );
-    final h = goalHistory(goal, _logs);
+    final h = goalHistory(goal, _logs, firstWeekday: DateTime.monday);
     expect(h.map((r) => r.amount), [70, 90]);
     expect(goalFraction(goal, h.last.amount), 1);
   });
@@ -77,7 +90,12 @@ void main() {
       period: ReportPeriod.week,
       span: 3,
     );
-    final rows = reportRows(_l10n, report, _logs);
+    final rows = reportRows(
+      _l10n,
+      report,
+      _logs,
+      firstWeekday: DateTime.monday,
+    );
     expect(rows.map((r) => r.minutes), [90, 70, 0]);
     expect(rows.first.label, 'Week of Nov 10');
   });

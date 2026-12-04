@@ -258,6 +258,17 @@ class Library extends ChangeNotifier {
     return file.existsSync() ? file.path : null;
   }
 
+  /// [s]'s PDF belongs in the library folder but isn't there (deleted,
+  /// or an item whose parent left the library): it can't be shown,
+  /// shared or synced. Never for a bundled asset, or without storage.
+  static bool isMissing(Score s) {
+    if (!AppStorage.persistent) return false;
+    final f = _fileOf(s);
+    if (f == null) return s.isItem;
+    if (f.startsWith('asset:')) return false;
+    return !AppStorage.file(f).existsSync();
+  }
+
   static final _revisions = <int, int>{};
 
   /// Bumped each time score [id]'s PDF is rewritten (page edits), so open
@@ -265,7 +276,9 @@ class Library extends ChangeNotifier {
   static int revisionOf(int id) => _revisions[id] ?? 0;
   static void bumpRevision(int id) => _revisions[id] = revisionOf(id) + 1;
 
-  /// Asset name of [s]'s PDF (when it isn't a file).
+  /// Asset name of [s]'s PDF when it isn't a file: its own, else the
+  /// bundled test score (the sample library's, which has no files). A
+  /// file that should be there and isn't is [isMissing], not this.
   static String assetOf(Score s) {
     final f = _fileOf(s);
     return f != null && f.startsWith('asset:')

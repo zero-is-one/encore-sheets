@@ -21,6 +21,18 @@ export 'practice_tool.dart';
 /// A finished recording, and its file (none for the sample takes).
 typedef Take = ({String name, Duration length, String? path});
 
+/// The name for a new take: one past the highest "Take N" among [takes],
+/// so deleting an earlier take never repeats a name.
+String nextTakeName(List<Take> takes) {
+  var highest = 0;
+  for (final t in takes) {
+    final n = RegExp(r'^Take (\d+)$').firstMatch(t.name)?.group(1);
+    final i = n == null ? null : int.tryParse(n);
+    if (i != null && i > highest) highest = i;
+  }
+  return 'Take ${highest + 1}';
+}
+
 /// State of the reader's practice tools ([metronome], tuner, recorder,
 /// linked [track]), passing on the metronome's and track's changes.
 /// Owned by the reader, so a running metronome, recording or track keeps
@@ -128,9 +140,7 @@ class PracticeTools extends ChangeNotifier {
   static int? tonicOf(String key) {
     // A letter right after the note (other than m for minor/major) means a
     // word ("Dorian"), not a key.
-    final m = RegExp(
-      r'^\s*([A-Ga-g])([♯#♭b]?)(?![a-ln-zA-Z])',
-    ).firstMatch(key);
+    final m = RegExp(r'^\s*([A-Ga-g])([♯#♭b]?)(?![a-ln-zA-Z])').firstMatch(key);
     if (m == null) return null;
     const steps = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11};
     final shift = switch (m[2]) {
@@ -250,11 +260,7 @@ class PracticeTools extends ChangeNotifier {
     if (recording case final length?) {
       _clock?.cancel();
       final path = _recordingTo;
-      takes.insert(0, (
-        name: 'Take ${takes.length + 1}',
-        length: length,
-        path: path,
-      ));
+      takes.insert(0, (name: nextTakeName(takes), length: length, path: path));
       recording = null;
       _recordingTo = null;
       unawaited(

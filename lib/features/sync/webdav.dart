@@ -1,8 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+
+import '../../core/device_name.dart';
 
 import 'legacy_remote.dart';
 import 'library_merge.dart';
@@ -187,7 +188,7 @@ class WebDav extends SyncPeer {
     final body = utf8.encode(
       jsonEncode({
         ...m.toJson(),
-        'device': Platform.localHostname,
+        'device': DeviceName.current,
         'at': DateTime.now().toUtc().toIso8601String(),
       }),
     );

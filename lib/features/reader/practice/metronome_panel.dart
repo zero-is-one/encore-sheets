@@ -16,7 +16,17 @@ class MetronomePanel extends StatelessWidget {
 
   final Metronome metronome;
 
-  static const _meters = [(2, '2/4'), (3, '3/4'), (4, '4/4'), (6, '6/8')];
+  /// The metres offered, by beats in a bar (what's saved).
+  static const _meters = [
+    (2, '2/4'),
+    (3, '3/4'),
+    (4, '4/4'),
+    (5, '5/4'),
+    (6, '6/8'),
+    (7, '7/8'),
+    (9, '9/8'),
+    (12, '12/8'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -76,15 +86,24 @@ class MetronomePanel extends StatelessWidget {
           ),
         ),
         Row(
-          spacing: 4,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
           children: [
-            for (final (beats, label) in _meters)
-              _Chip(
-                label: label,
-                on: beats == m.beatsPerBar,
-                onTap: () => m.setBeatsPerBar(beats),
+            // The metres wrap onto a second line in a narrow panel.
+            Expanded(
+              child: Wrap(
+                spacing: 4,
+                runSpacing: 4,
+                children: [
+                  for (final (beats, label) in _meters)
+                    _Chip(
+                      label: label,
+                      on: beats == m.beatsPerBar,
+                      onTap: () => m.setBeatsPerBar(beats),
+                    ),
+                ],
               ),
-            const Spacer(),
+            ),
             SoftButton(
               icon: TablerIcons.hand_finger,
               label: l10n.metronomeTapTempo,
@@ -97,9 +116,10 @@ class MetronomePanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Wrap(
+          alignment: WrapAlignment.center,
           spacing: 10,
+          runSpacing: 8,
           children: [
             for (var i = 0; i < m.beatsPerBar; i++)
               Container(

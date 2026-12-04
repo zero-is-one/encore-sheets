@@ -22,7 +22,7 @@ void main() {
     expect(a.toneName, 'F4');
     a.metronome
       ..setBpm(66)
-      ..setBeatsPerBar(4);
+      ..setBeatsPerBar(3);
     a
       ..setReferencePitch(443)
       ..setToneNote(9);
@@ -32,7 +32,7 @@ void main() {
     final b = PracticeTools(scoreId: 7, key: 'F major');
     addTearDown(b.dispose);
     expect(b.metronome.bpm, 66);
-    expect(b.metronome.beatsPerBar, 4);
+    expect(b.metronome.beatsPerBar, 3);
     expect(b.referencePitch, 443);
     // The saved tone wins over the key's tonic.
     expect(b.toneName, 'A4');
@@ -40,6 +40,6 @@ void main() {
     // Another score keeps its own.
     final c = PracticeTools(scoreId: 8);
     addTearDown(c.dispose);
-    expect(c.metronome.bpm, 108);
+    expect(c.metronome.bpm, 120);
   });
 }

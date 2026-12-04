@@ -109,11 +109,19 @@ extension _System on _ReaderScreenState {
   void _leaderMoved(EnsembleState st) {
     final e = Ensemble.shared;
     if (!mounted) return;
-    if (st.title != _score.title) {
+    // The leader's score here: by uid (the same on synced devices, and
+    // telling apart two scores of one title); else by title, this one
+    // first (a library that isn't synced, or a leader that sends no uid).
+    final scores = Library.shared.scores;
+    final match =
+        (st.uid.isEmpty
+            ? null
+            : scores.where((s) => s.uid == st.uid).firstOrNull) ??
+        (st.title == _score.title
+            ? _score
+            : scores.where((s) => s.title == st.title).firstOrNull);
+    if (match?.id != _score.id) {
       if (!e.followsScores) return;
-      final match = Library.shared.scores
-          .where((s) => s.title == st.title)
-          .firstOrNull;
       if (match == null) {
         return _showToast(context.l10n.readerLeaderOn(st.title));
       }
@@ -152,10 +160,11 @@ extension _System on _ReaderScreenState {
   void _sendPage() {
     Ensemble.shared.publish((
       title: _score.title,
+      uid: _score.uid,
       scoreId: _score.id,
       page: _page,
     ));
-    if (Presenter.shared.screens.isNotEmpty) {
+    if (Presenter.shared.screens.isNotEmpty && !Library.isMissing(_score)) {
       final path = Library.pathOf(_score);
       Presenter.shared.show(
         PresentPage(
