@@ -10,7 +10,15 @@ enum ReaderAction {
   controls,
   markup,
   audio,
-  autoscroll;
+  autoscroll,
+  metronome,
+  jumpOrTurn,
+  nextLink,
+  previousLink,
+  nextButton,
+  previousButton,
+  scoreStart,
+  scoreEnd;
 
   String label(AppLocalizations l10n) => switch (this) {
     next => l10n.settingsActionNext,
@@ -19,6 +27,14 @@ enum ReaderAction {
     markup => l10n.settingsActionMarkup,
     audio => l10n.settingsActionAudio,
     autoscroll => l10n.settingsActionAutoscroll,
+    metronome => l10n.settingsActionMetronome,
+    jumpOrTurn => l10n.settingsActionJumpOrTurn,
+    nextLink => l10n.settingsActionNextLink,
+    previousLink => l10n.settingsActionPreviousLink,
+    nextButton => l10n.settingsActionNextButton,
+    previousButton => l10n.settingsActionPreviousButton,
+    scoreStart => l10n.settingsActionScoreStart,
+    scoreEnd => l10n.settingsActionScoreEnd,
   };
 }
 
@@ -43,6 +59,7 @@ class InputBindings extends ChangeNotifier {
     ReaderAction.markup: [],
     ReaderAction.audio: [],
     ReaderAction.autoscroll: [],
+    for (final a in ReaderAction.values.skip(6)) a: [],
   };
 
   /// Binds [key] to [action], taking it away from any other action.

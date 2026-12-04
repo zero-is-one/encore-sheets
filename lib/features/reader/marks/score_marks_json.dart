@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import '../../../core/midi/midi_message.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../score_view/score_layout.dart';
 import 'score_marks.dart';
@@ -42,6 +43,8 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
         'at': _offset(l.at),
         'to': l.to,
         'landing': _offset(l.landing),
+        'color': l.color.toARGB32(),
+        'size': ?l.size,
       },
   ],
   'buttons': [
@@ -53,6 +56,8 @@ Map<String, Object?> marksToJson(ScoreMarks m) => {
         'action': b.action.name,
         'color': b.color.toARGB32(),
         'value': b.value,
+        'size': b.size.name,
+        if (b.midi.isNotEmpty) 'midi': [for (final x in b.midi) x.toJson()],
       },
   ],
   'pastes': [
@@ -140,13 +145,18 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
       ),
   ]);
   m.links.addAll([
-    for (final l in list('links'))
+    for (final (i, l) in list('links').indexed)
       JumpLink(
         label: l['label'] as String? ?? '',
         from: l['from'] as int? ?? 0,
         at: _toOffset(l['at']),
         to: l['to'] as int? ?? 0,
         landing: _toOffset(l['landing']),
+        color: switch (l['color']) {
+          final int c => Color(c),
+          _ => nextLinkColor(i),
+        },
+        size: (l['size'] as num?)?.toDouble(),
       ),
   ]);
   m.buttons.addAll([
@@ -159,6 +169,11 @@ ScoreMarks marksFromJson(int id, Map<String, Object?> j) {
             ButtonAction.values.asNameMap()[b['action']] ?? ButtonAction.page,
         color: Color(b['color'] as int? ?? 0xFF38BDF8),
         value: b['value'] as String? ?? '',
+        size: ButtonSize.values.asNameMap()[b['size']] ?? ButtonSize.medium,
+        midi: [
+          for (final x in (b['midi'] as List?) ?? const [])
+            if (x is Map) MidiMessage.fromJson(x.cast()),
+        ],
       ),
   ]);
   m.pastes.addAll([

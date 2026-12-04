@@ -394,6 +394,38 @@
   "@settingsActionAutoscroll": {
     "description": "Reader action a key, pedal or MIDI message can be bound to: toggles automatic scrolling. Width ~130px."
   },
+  "settingsActionMetronome": "Start / stop the metronome",
+  "@settingsActionMetronome": {
+    "description": "Reader action a key, pedal or MIDI message can be bound to (Settings › Page turners, MIDI)."
+  },
+  "settingsActionJumpOrTurn": "Follow a link, or turn the page",
+  "@settingsActionJumpOrTurn": {
+    "description": "Bindable reader action: follows a link whose start is on screen; with none there, turns the page."
+  },
+  "settingsActionNextLink": "Next link, or turn the page",
+  "@settingsActionNextLink": {
+    "description": "Bindable reader action: follows the score’s links in their list order; turns the page when the next link doesn’t start on screen."
+  },
+  "settingsActionPreviousLink": "Back along the last link, or turn back",
+  "@settingsActionPreviousLink": {
+    "description": "Bindable reader action: goes from the last link’s landing back to where it started; otherwise turns back a page."
+  },
+  "settingsActionNextButton": "Next on-page button",
+  "@settingsActionNextButton": {
+    "description": "Bindable reader action: runs the next on-page button on the pages showing."
+  },
+  "settingsActionPreviousButton": "Previous on-page button",
+  "@settingsActionPreviousButton": {
+    "description": "Bindable reader action: runs the previous on-page button on the pages showing."
+  },
+  "settingsActionScoreStart": "Go to the first page",
+  "@settingsActionScoreStart": {
+    "description": "Bindable reader action: goes to the score’s first page."
+  },
+  "settingsActionScoreEnd": "Go to the last page",
+  "@settingsActionScoreEnd": {
+    "description": "Bindable reader action: goes to the score’s last page."
+  },
   "settingsFaceModeHead": "Head turn",
   "@settingsFaceModeHead": {
     "description": "Face gesture choice chip: turn the head to turn pages. Keep short."
@@ -1178,9 +1210,17 @@
   "@readerNoWebAddress": {
     "description": "Reader toast when an on-page website button has no address."
   },
-  "readerButtonDefaultLabel": "Button",
-  "@readerButtonDefaultLabel": {
-    "description": "Default name of a new on-page button (one placed on the score that starts the metronome, plays a note or opens a website); shown on the button until the user renames it. Keep short."
+  "readerFirstLinkReached": "Back at the first link",
+  "@readerFirstLinkReached": {
+    "description": "Toast when a pedal goes back along the first of the score’s links."
+  },
+  "readerLastLinkReached": "That was the last link: the pedal turns pages now",
+  "@readerLastLinkReached": {
+    "description": "Toast after a pedal follows the last of the score’s links in order."
+  },
+  "readerNoButtonsHere": "No buttons on this page",
+  "@readerNoButtonsHere": {
+    "description": "Toast when a pedal looks for an on-page button and there is none on the pages showing."
   },
   "readerLastPage": "Last page",
   "@readerLastPage": {
@@ -2050,9 +2090,21 @@
   "@toolsSearchHint": {
     "description": "Placeholder of the search field at the top of the reader's Tools menu."
   },
-  "toolsPinHint": "Hold a tool to pin it to the top.",
+  "toolsPinHint": "Hold a tool to pin it. Hold a pin to move it.",
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."
+  },
+  "toolsUnpin": "Unpin",
+  "@toolsUnpin": {
+    "description": "Label on the trash area that appears in the Tools menu while a pinned tool is dragged; dropping the tool there unpins it."
+  },
+  "toolsPinMoveLeft": "Move left",
+  "@toolsPinMoveLeft": {
+    "description": "Screen-reader action on a pinned tool in the Tools menu: moves it one place to the left."
+  },
+  "toolsPinMoveRight": "Move right",
+  "@toolsPinMoveRight": {
+    "description": "Screen-reader action on a pinned tool in the Tools menu: moves it one place to the right."
   },
   "toolsNoMatch": "No tools match \"{query}\"",
   "@toolsNoMatch": {
@@ -2088,13 +2140,13 @@
   "@toolsFind": {
     "description": "Tool name in the Tools menu: search the score's text."
   },
-  "toolsLinks": "Links",
-  "@toolsLinks": {
-    "description": "Tool name in the Tools menu: jump links between places in the score (repeats, codas). Keep short."
+  "toolsActionButtons": "Action Buttons",
+  "@toolsActionButtons": {
+    "description": "Tool name in the Tools menu and title of its panel: the score’s links (jumps for repeats and codas) and on-page buttons. Keep short."
   },
-  "toolsButtons": "Buttons",
-  "@toolsButtons": {
-    "description": "Tool name in the Tools menu: tap buttons placed on the page (e.g. play a recording). Keep short."
+  "toolsActionButtonsSearchWords": "links buttons jumps repeats coda",
+  "@toolsActionButtonsSearchWords": {
+    "description": "Extra words a Tools menu search matches for Action Buttons, separated by spaces. Not shown."
   },
   "toolsRearrange": "Rearrange",
   "@toolsRearrange": {
@@ -2453,24 +2505,6 @@
       }
     }
   },
-  "annotationLinkAdded": "Link added: p.{from} → p.{to}",
-  "@annotationLinkAdded": {
-    "description": "Short confirmation toast after the user places a repeat/coda jump link on the score. 'p.' abbreviates 'page'.",
-    "placeholders": {
-      "from": {
-        "type": "int",
-        "example": "4"
-      },
-      "to": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "annotationLinkDefaultLabel": "Jump",
-  "@annotationLinkDefaultLabel": {
-    "description": "Default name of a new repeat/coda jump link placed on the score; shown on the link's chip on the page (e.g. 'Jump → p.3'). Keep short."
-  },
   "annotationPastedMusic": "Pasted music from p.{page}",
   "@annotationPastedMusic": {
     "description": "Short confirmation toast after pasting a region of printed music copied from another page. 'p.' abbreviates 'page'.",
@@ -2516,10 +2550,6 @@
   "annotationToolSelect": "Select",
   "@annotationToolSelect": {
     "description": "Tooltip of the selection tool in the markup toolbar: draws a box to select ink or printed music."
-  },
-  "annotationToolLink": "Link (repeat / coda)",
-  "@annotationToolLink": {
-    "description": "Tooltip of the jump-link tool in the markup toolbar: links a repeat or coda sign to the place it jumps to."
   },
   "annotationRuler": "Ruler",
   "@annotationRuler": {
@@ -2600,14 +2630,6 @@
   "annotationSelectPrinted": "Printed music",
   "@annotationSelectPrinted": {
     "description": "Segment of a two-way switch in the Select tool's panel: select the printed notes of the score itself (to copy or cut them). Pairs with 'Ink'. Keep short."
-  },
-  "annotationLinkStartHint": "Tap the D.S., D.C. or coda sign to start a jump.",
-  "@annotationLinkStartHint": {
-    "description": "Hint under the markup toolbar for the jump-link tool, first step. D.S. (dal segno), D.C. (da capo) and coda are standard musical terms; keep them as musicians in your language write them."
-  },
-  "annotationLinkLandHint": "Now turn to where it jumps (arrow keys or ‹ › on the pill) and tap where to land.",
-  "@annotationLinkLandHint": {
-    "description": "Hint under the markup toolbar for the jump-link tool, second step. '‹ ›' are the previous/next page arrows on the reader's page pill; keep them as they are."
   },
   "annotationTextDialogTitle": "Add text",
   "@annotationTextDialogTitle": {
@@ -2911,38 +2933,6 @@
   "@layersImportInvalid": {
     "description": "Note in the Layers popover when the chosen file could not be read as a layer file."
   },
-  "marksJumpChip": "{label} → p.{page}",
-  "@marksJumpChip": {
-    "description": "Small chip drawn on the score where a repeat/coda jump link starts; tapping it jumps. 'p.' abbreviates 'page'.",
-    "placeholders": {
-      "label": {
-        "type": "String",
-        "example": "D.C. al Fine"
-      },
-      "page": {
-        "type": "int",
-        "example": "1"
-      }
-    }
-  },
-  "marksButtonsTitle": "Buttons · page {page}",
-  "@marksButtonsTitle": {
-    "description": "Title of the side panel for editing tappable buttons placed on a score page.",
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "marksButtonsPlaceHint": "Tap the page where the button goes.",
-  "@marksButtonsPlaceHint": {
-    "description": "Hint in the on-page buttons editor after tapping Add button."
-  },
-  "marksButtonsAdd": "Add button",
-  "@marksButtonsAdd": {
-    "description": "Button in the on-page buttons editor: adds a tappable button to the score page."
-  },
   "marksButtonLabel": "LABEL",
   "@marksButtonLabel": {
     "description": "Small all-caps section heading in the on-page buttons editor: the text shown on the button."
@@ -2990,6 +2980,358 @@
   "marksActionWebsite": "Open a website",
   "@marksActionWebsite": {
     "description": "Action of an on-page button: opens a saved web address."
+  },
+  "marksActionAudioPause": "Pause the track",
+  "@marksActionAudioPause": {
+    "description": "On-page button action: pauses the score’s linked audio track."
+  },
+  "marksActionAudioResume": "Resume the track",
+  "@marksActionAudioResume": {
+    "description": "On-page button action: carries on playing the linked audio track."
+  },
+  "marksActionAudioFrom": "Play the track from…",
+  "@marksActionAudioFrom": {
+    "description": "On-page button action: plays the linked audio track from a set time."
+  },
+  "marksActionAudioPlayer": "Show / hide the player",
+  "@marksActionAudioPlayer": {
+    "description": "On-page button action: opens or closes the audio player popover."
+  },
+  "marksActionAutoscroll": "Start / stop autoscroll",
+  "@marksActionAutoscroll": {
+    "description": "On-page button action: starts or stops automatic scrolling or page turns."
+  },
+  "marksActionScoreStart": "First page",
+  "@marksActionScoreStart": {
+    "description": "On-page button action: goes to the score’s first page."
+  },
+  "marksActionScoreEnd": "Last page",
+  "@marksActionScoreEnd": {
+    "description": "On-page button action: goes to the score’s last page."
+  },
+  "marksActionHalfForward": "Half a page on",
+  "@marksActionHalfForward": {
+    "description": "On-page button action: moves on half a page."
+  },
+  "marksActionHalfBack": "Half a page back",
+  "@marksActionHalfBack": {
+    "description": "On-page button action: moves back half a page."
+  },
+  "marksActionOpenScore": "Open a score",
+  "@marksActionOpenScore": {
+    "description": "On-page button action: opens another score at a set page (jumping to it if it’s in the setlist)."
+  },
+  "marksActionDetails": "Score details",
+  "@marksActionDetails": {
+    "description": "On-page button action: shows this score’s details card."
+  },
+  "marksActionMidi": "Send MIDI",
+  "@marksActionMidi": {
+    "description": "On-page button action: sends a list of MIDI messages to the connected devices."
+  },
+  "marksActionFile": "Open a file",
+  "@marksActionFile": {
+    "description": "On-page button action: opens a file (a PDF, a recording…) in the app that handles it."
+  },
+  "marksSizeSmall": "Small",
+  "@marksSizeSmall": {
+    "description": "Size of an on-page button."
+  },
+  "marksSizeMedium": "Medium",
+  "@marksSizeMedium": {
+    "description": "Size of an on-page button."
+  },
+  "marksSizeLarge": "Large",
+  "@marksSizeLarge": {
+    "description": "Size of an on-page button."
+  },
+  "marksTabLinks": "Links",
+  "@marksTabLinks": {
+    "description": "Tab of the Action Buttons panel: the score’s jumps for repeats and codas."
+  },
+  "marksTabButtons": "Buttons",
+  "@marksTabButtons": {
+    "description": "Tab of the Action Buttons panel: the score’s on-page buttons."
+  },
+  "marksPlaceLinkStart": "Tap where the link starts: the D.S., D.C. or coda sign.",
+  "@marksPlaceLinkStart": {
+    "description": "Hint in the Action Buttons panel while placing a link."
+  },
+  "marksPlaceLinkLanding": "Now turn to where it jumps and tap where it lands.",
+  "@marksPlaceLinkLanding": {
+    "description": "Hint in the Action Buttons panel once a link’s start is placed; the pager below turns pages."
+  },
+  "marksPlaceButton": "Tap the page where “{action}” goes.",
+  "@marksPlaceButton": {
+    "description": "Hint in the Action Buttons panel while placing a button.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "marksNewLink": "NEW LINK",
+  "@marksNewLink": {
+    "description": "Heading over the link tiles in the Action Buttons panel."
+  },
+  "marksLinkTileRepeat": "Repeat back",
+  "@marksLinkTileRepeat": {
+    "description": "Link tile: a jump back for a repeat."
+  },
+  "marksLinkTileSign": "D.S. / D.C.",
+  "@marksLinkTileSign": {
+    "description": "Link tile: a jump back to the sign or the top. Musical terms; keep as is in most languages."
+  },
+  "marksLinkTileCoda": "To Coda",
+  "@marksLinkTileCoda": {
+    "description": "Link tile: a jump on to the coda."
+  },
+  "marksLinkTileAnywhere": "Any place",
+  "@marksLinkTileAnywhere": {
+    "description": "Link tile: a jump to any page and spot."
+  },
+  "marksLinkNameRepeat": "Repeat",
+  "@marksLinkNameRepeat": {
+    "description": "First name of a link made from the Repeat back tile."
+  },
+  "marksLinkNameSign": "D.S. al Coda",
+  "@marksLinkNameSign": {
+    "description": "First name of a link made from the D.S. / D.C. tile. Musical term."
+  },
+  "marksLinkNameCoda": "To Coda",
+  "@marksLinkNameCoda": {
+    "description": "First name of a link made from the To Coda tile."
+  },
+  "marksLinkNameAnywhere": "Jump",
+  "@marksLinkNameAnywhere": {
+    "description": "First name of a link made from the Any place tile."
+  },
+  "marksLinksInScore": "LINKS IN THIS SCORE",
+  "@marksLinksInScore": {
+    "description": "Heading over the list of the score’s links (drag to reorder)."
+  },
+  "marksNoLinks": "No links yet. Pick a tile, then tap the page.",
+  "@marksNoLinks": {
+    "description": "Shown when the score has no links."
+  },
+  "marksLinkNext": "NEXT",
+  "@marksLinkNext": {
+    "description": "Badge on the link a pedal’s “next link” takes. Keep very short."
+  },
+  "marksLinkRoute": "p.{from} → p.{to}",
+  "@marksLinkRoute": {
+    "description": "A link in the list: the page it starts on and the page it lands on. ‘p.’ abbreviates page.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "marksLinkRouteLong": "Starts on page {from}, lands on page {to}",
+  "@marksLinkRouteLong": {
+    "description": "The selected link’s pages.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "marksPedalNext": "THE PEDAL’S NEXT LINK",
+  "@marksPedalNext": {
+    "description": "Heading over the numbers picking which link “next link” takes first."
+  },
+  "marksIgnoreLinks": "Ignore links this time (pedals just turn)",
+  "@marksIgnoreLinks": {
+    "description": "Switch: link pedal actions just turn pages until the score changes."
+  },
+  "marksLinkLook": "HOW LINKS LOOK",
+  "@marksLinkLook": {
+    "description": "Heading of the link appearance settings (all scores)."
+  },
+  "marksLinkOutline": "Outline",
+  "@marksLinkOutline": {
+    "description": "Switch: link circles have an outline."
+  },
+  "marksLinkNumbers": "Numbers",
+  "@marksLinkNumbers": {
+    "description": "Switch: link circles show their number."
+  },
+  "marksLinkFill": "Fill",
+  "@marksLinkFill": {
+    "description": "Slider: how solid link circles are."
+  },
+  "marksLinkDefaultSize": "Default size",
+  "@marksLinkDefaultSize": {
+    "description": "Slider: the size new and unsized links are drawn at."
+  },
+  "marksSelectedLink": "LINK {number}",
+  "@marksSelectedLink": {
+    "description": "Heading over the selected link’s settings.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "marksLinkNameHint": "Name",
+  "@marksLinkNameHint": {
+    "description": "Hint in the link name field."
+  },
+  "marksLinkReplace": "Place again",
+  "@marksLinkReplace": {
+    "description": "Button: tap the link’s start and landing again."
+  },
+  "marksLinkReaim": "Where it lands",
+  "@marksLinkReaim": {
+    "description": "Button: choose where the link lands again, keeping its start."
+  },
+  "marksLinkSize": "SIZE",
+  "@marksLinkSize": {
+    "description": "Heading over the selected link’s size."
+  },
+  "marksLinkSizeDefault": "Make this the default",
+  "@marksLinkSizeDefault": {
+    "description": "Button: new and unsized links use this size."
+  },
+  "marksLinkSizeApply": "Give this size to every link in:",
+  "@marksLinkSizeApply": {
+    "description": "Above the choice of which links get the size."
+  },
+  "marksSizeScopeScore": "This score",
+  "@marksSizeScopeScore": {
+    "description": "Which links get a size: this score’s."
+  },
+  "marksSizeScopeSetlist": "This setlist",
+  "@marksSizeScopeSetlist": {
+    "description": "Which links get a size: every score in the setlist."
+  },
+  "marksSizeScopeAll": "All scores",
+  "@marksSizeScopeAll": {
+    "description": "Which links get a size: every score."
+  },
+  "marksSizeApplied": "{count, plural, =0{No links to resize} =1{1 link resized} other{{count} links resized}}",
+  "@marksSizeApplied": {
+    "description": "Toast after giving a size to many links.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marksLinkDelete": "Delete link",
+  "@marksLinkDelete": {
+    "description": "Button deleting the selected link."
+  },
+  "marksLinkPlaced": "Link added: page {from} → page {to}",
+  "@marksLinkPlaced": {
+    "description": "Toast after placing a link.",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "marksNewButton": "NEW BUTTON",
+  "@marksNewButton": {
+    "description": "Heading over the button tiles in the Action Buttons panel."
+  },
+  "marksButtonsOnPage": "BUTTONS ON PAGE {page}",
+  "@marksButtonsOnPage": {
+    "description": "Heading over the list of the page’s buttons.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "marksNoButtons": "None here. Pick a tile, then tap the page.",
+  "@marksNoButtons": {
+    "description": "Shown when the page has no buttons."
+  },
+  "marksButtonSetting": "SETTING",
+  "@marksButtonSetting": {
+    "description": "Heading over the field for what the selected action needs (a tempo, a page, a web address…)."
+  },
+  "marksButtonSize": "SIZE",
+  "@marksButtonSize": {
+    "description": "Heading over the selected button’s size."
+  },
+  "marksValueBpmHint": "Beats per minute, e.g. 96",
+  "@marksValueBpmHint": {
+    "description": "Hint in a tempo button’s setting."
+  },
+  "marksValueNoteHint": "A note, e.g. A4 or F#3",
+  "@marksValueNoteHint": {
+    "description": "Hint in a pitch button’s setting."
+  },
+  "marksValuePageHint": "Page number",
+  "@marksValuePageHint": {
+    "description": "Hint in a page number field."
+  },
+  "marksValueUrlHint": "Web address",
+  "@marksValueUrlHint": {
+    "description": "Hint in a website button’s setting."
+  },
+  "marksValueTimeHint": "Start time, e.g. 1:05",
+  "@marksValueTimeHint": {
+    "description": "Hint in a “play the track from” button’s setting."
+  },
+  "marksValueFileHint": "File path",
+  "@marksValueFileHint": {
+    "description": "Hint in an “open a file” button’s setting."
+  },
+  "marksValueChooseFile": "Choose a file…",
+  "@marksValueChooseFile": {
+    "description": "Button picking the file an “open a file” button opens."
+  },
+  "marksValueNoScore": "No score chosen",
+  "@marksValueNoScore": {
+    "description": "An “open a score” button with no score set yet."
+  },
+  "marksValueFindScore": "Find a score by title",
+  "@marksValueFindScore": {
+    "description": "Hint in the score search of an “open a score” button."
+  },
+  "marksMidiNoDevice": "No MIDI device connected",
+  "@marksMidiNoDevice": {
+    "description": "Shown when a MIDI button has no device to send to."
+  },
+  "marksMidiLearn": "Learn",
+  "@marksMidiLearn": {
+    "description": "Button: the next message a connected device sends is added."
+  },
+  "marksMidiNothingToSend": "This button has no MIDI messages yet",
+  "@marksMidiNothingToSend": {
+    "description": "Toast when a MIDI button has nothing to send."
+  },
+  "marksNoTrack": "No audio track linked to this score",
+  "@marksNoTrack": {
+    "description": "Toast when a track button runs with no track linked."
+  },
+  "marksNoPageSet": "This button has no page number yet",
+  "@marksNoPageSet": {
+    "description": "Toast when a go to page button has no page set."
+  },
+  "marksNoScoreSet": "This button has no score chosen yet",
+  "@marksNoScoreSet": {
+    "description": "Toast when an open score button has no score set."
+  },
+  "marksNoFileSet": "This button has no file chosen yet",
+  "@marksNoFileSet": {
+    "description": "Toast when an open file button has no file set."
+  },
+  "marksFileCouldNotOpen": "Couldn’t open that file",
+  "@marksFileCouldNotOpen": {
+    "description": "Toast when the file an on-page button names can’t be opened."
   },
   "marksSplitNextPageBelow": "next page starts below",
   "@marksSplitNextPageBelow": {

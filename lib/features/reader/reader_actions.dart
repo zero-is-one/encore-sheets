@@ -13,15 +13,10 @@ extension _Actions on _ReaderScreenState {
         _startAnnotating();
       case ReaderTool.find:
         _update(() => _finding = true);
-      case ReaderTool.links:
-        _startAnnotating(AnnotationTool.link);
       case ReaderTool.display:
         _update(() => _display = true);
-      case ReaderTool.buttons:
-        _update(() {
-          _editButtons = true;
-          _controls = false;
-        });
+      case ReaderTool.actionButtons:
+        _openActionButtons();
       case ReaderTool.crop:
         _update(() {
           _crop = CropDraft()
@@ -120,6 +115,14 @@ extension _Actions on _ReaderScreenState {
     // Reflow's Scroll mode: the same pause and resume as a centre tap.
     ReaderAction.autoscroll =>
       _reflowScrolls ? _reflowPlayPause() : _toggleScroll(),
+    ReaderAction.metronome => _practice.metronome.toggle(),
+    ReaderAction.jumpOrTurn ||
+    ReaderAction.nextLink ||
+    ReaderAction.previousLink => _linkAction(a),
+    ReaderAction.nextButton => _buttonStep(1),
+    ReaderAction.previousButton => _buttonStep(-1),
+    ReaderAction.scoreStart => _goTo(0),
+    ReaderAction.scoreEnd => _goTo(_lastSpread(_pageCount)),
   };
 
   /// A MIDI message set to open score [id] arrived (Score details › MIDI).
@@ -157,7 +160,7 @@ extension _Actions on _ReaderScreenState {
     _hit = null;
     _annotating = false;
     _display = false;
-    _editButtons = false;
+    _closeEditor();
     _crop = null;
     _session.performing = false;
     _closeCards();

@@ -1,20 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
-import '../../../core/l10n/l10n.dart';
+import '../../../core/midi/midi_message.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../score_view/score_layout.dart';
 import 'bookmark.dart';
 import 'bookmark_items.dart';
+import 'button_action.dart';
 import 'page_analysis.dart';
 import 'score_marks_json.dart';
 
 export 'bookmark.dart';
+export 'button_action.dart';
 
-/// A repeat or coda jump: tapping its marker on page [from] at [at] (page
-/// fractions) jumps to page [to], landing at [landing].
+/// A repeat or coda jump: tapping its start marker on page [from] at [at]
+/// (page fractions) jumps to page [to], with [landing] near the top of
+/// the screen. Drawn as a numbered circle in [color] at both ends; [size]
+/// is its radius on screen (null: the app's default, [LinkLook.size]).
+/// The score's list order is the order "next link" follows.
 class JumpLink {
   JumpLink({
     required this.label,
@@ -22,6 +27,8 @@ class JumpLink {
     required this.at,
     required this.to,
     this.landing = const Offset(0.08, 0.1),
+    this.color = EncoreColors.amber,
+    this.size,
   });
 
   String label;
@@ -29,29 +36,8 @@ class JumpLink {
   Offset at;
   int to;
   Offset landing;
-}
-
-/// What an on-page button does when tapped while reading.
-enum ButtonAction {
-  nextPiece,
-  previousPiece,
-  metronome,
-  tempo,
-  pitch,
-  audio,
-  page,
-  website;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    nextPiece => l10n.marksActionNextPiece,
-    previousPiece => l10n.marksActionPreviousPiece,
-    metronome => l10n.marksActionMetronome,
-    tempo => l10n.marksActionTempo,
-    pitch => l10n.marksActionPitch,
-    audio => l10n.marksActionAudio,
-    page => l10n.marksActionPage,
-    website => l10n.marksActionWebsite,
-  };
+  Color color;
+  double? size;
 }
 
 /// A tappable button placed on a page.
@@ -63,16 +49,23 @@ class PageButton {
     required this.action,
     this.color = EncoreColors.sky,
     this.value = '',
-  });
+    this.size = ButtonSize.medium,
+    List<MidiMessage>? midi,
+  }) : midi = midi ?? [];
 
   int page;
   Offset at;
   String label;
   ButtonAction action;
   Color color;
+  ButtonSize size;
 
-  /// The action's setting: a tempo, a pitch, a page number or a web address.
+  /// The action's setting (see [ButtonAction.value]): a tempo, a note, a
+  /// page number, a web address, a file path, a start time or a score.
   String value;
+
+  /// The messages [ButtonAction.midi] sends, in order.
+  final List<MidiMessage> midi;
 }
 
 /// A region of printed music ([rect] on page [from], in page fractions)
@@ -90,6 +83,25 @@ class PastedMusic {
   int page;
   Offset at;
 }
+
+/// Link colours, taken in turn as links are added ([nextLinkColor]).
+const linkColors = [
+  Color(0xFFF5B841),
+  Color(0xFF38BDF8),
+  Color(0xFF34D399),
+  Color(0xFFFB7185),
+  Color(0xFFA78BFA),
+  Color(0xFFF97316),
+  Color(0xFF22D3EE),
+  Color(0xFFA3E635),
+  Color(0xFFF472B6),
+  Color(0xFF818CF8),
+  Color(0xFFFACC15),
+  Color(0xFF2DD4BF),
+];
+
+/// The colour for a score's next link, after the [count] it has.
+Color nextLinkColor(int count) => linkColors[count % linkColors.length];
 
 /// Colours offered for bookmarks and buttons.
 const markColors = [
@@ -253,6 +265,13 @@ class ScoreMarks extends ChangeNotifier {
     buttons.removeWhere((b) => to[b.page] == null);
     for (final b in buttons) {
       b.page = to[b.page]!;
+      // A "Go to page" button follows its page too (it stays put if the
+      // page went).
+      if (b.action == ButtonAction.page) {
+        if (int.tryParse(b.value.trim()) case final n? when n > 0) {
+          if (to[n - 1] case final p?) b.value = '${p + 1}';
+        }
+      }
     }
     pastes.clear();
     final keptCuts = [
@@ -291,6 +310,10 @@ class ScoreMarks extends ChangeNotifier {
       ..addAll(s);
     changed();
   }
+
+  /// A mark is being dragged: repaints without saving yet (call
+  /// [changed] when it lets go).
+  void moving() => notifyListeners();
 
   /// Call after changing any mark: saves, brings the library's items in
   /// line with the bookmarks, and notifies.

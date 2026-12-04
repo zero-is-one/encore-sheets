@@ -180,3 +180,9 @@ int fastSwipeTurn(Offset moved, double velocity) {
   }
   return moved.dx < 0 ? 1 : -1;
 }
+
+/// How far down a page [pageHeight] tall to scroll so a point [fy] of the
+/// way down it sits [margin] below the top of the screen (a jump's
+/// landing). Never above the page's top.
+double landingOffset(double fy, double pageHeight, {double margin = 24}) =>
+    math.max<double>(0, fy.clamp(0.0, 1.0) * pageHeight - margin);

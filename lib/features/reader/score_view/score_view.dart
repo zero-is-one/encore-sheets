@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
@@ -258,9 +259,6 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// gesture callbacks leave the swipe alone.
   int? _dragPointer;
   Offset _dragFrom = Offset.zero;
-
-  /// Where the drag went down on the page itself, for its tap zone.
-  Offset _dragFromLocal = Offset.zero;
   Offset _dragLast = Offset.zero;
   VelocityTracker? _dragVelocity;
 
@@ -433,6 +431,18 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// Reflow's timed turn: half a screen on. False at the end.
   bool turnReflow() => _strip.currentState?.step(1) ?? false;
+
+  /// The paged view's zoom (page markers keep their size on screen by it).
+  ValueListenable<Matrix4> get zoom => _zoom;
+
+  /// After a jump to [page]: brings the point [fy] of the way down it near
+  /// the top of the screen, once the page shows. Scrolling pages scroll
+  /// there and a tall page moves down to it; other views show the whole
+  /// page already.
+  void showPoint(int page, double fy) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showPoint(page, fy);
+      });
 
   /// Music never flips: in a right-to-left app (Arabic, Hebrew) the score
   /// still reads left to right. The two-up Row, the page animations and

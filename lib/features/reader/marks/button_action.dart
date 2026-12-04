@@ -1,0 +1,110 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+
+/// What an action's setting ([PageButton.value]) holds, so the editor
+/// shows the right field.
+enum ActionValue { none, bpm, note, page, url, file, time, score, midi }
+
+/// What an on-page button does when tapped while reading. Saved by
+/// [name], so values are only ever added.
+enum ButtonAction {
+  metronome(TablerIcons.metronome),
+  tempo(TablerIcons.metronome, ActionValue.bpm),
+  pitch(TablerIcons.music, ActionValue.note),
+  audio(TablerIcons.player_play),
+  audioPause(TablerIcons.player_pause),
+  audioResume(TablerIcons.player_play),
+  audioFrom(TablerIcons.player_skip_forward, ActionValue.time),
+  audioPlayer(TablerIcons.headphones),
+  autoscroll(TablerIcons.arrow_autofit_down),
+  page(TablerIcons.file, ActionValue.page),
+  scoreStart(TablerIcons.chevrons_up),
+  scoreEnd(TablerIcons.chevrons_down),
+  halfForward(TablerIcons.arrow_bar_down),
+  halfBack(TablerIcons.arrow_bar_up),
+  nextPiece(TablerIcons.player_track_next),
+  previousPiece(TablerIcons.player_track_prev),
+  openScore(TablerIcons.music_share, ActionValue.score),
+  details(TablerIcons.info_circle),
+  midi(TablerIcons.piano, ActionValue.midi),
+  website(TablerIcons.world, ActionValue.url),
+  file(TablerIcons.file_symlink, ActionValue.file);
+
+  const ButtonAction(this.icon, [this.value = ActionValue.none]);
+
+  final IconData icon;
+
+  /// The setting this action needs.
+  final ActionValue value;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    metronome => l10n.marksActionMetronome,
+    tempo => l10n.marksActionTempo,
+    pitch => l10n.marksActionPitch,
+    audio => l10n.marksActionAudio,
+    audioPause => l10n.marksActionAudioPause,
+    audioResume => l10n.marksActionAudioResume,
+    audioFrom => l10n.marksActionAudioFrom,
+    audioPlayer => l10n.marksActionAudioPlayer,
+    autoscroll => l10n.marksActionAutoscroll,
+    page => l10n.marksActionPage,
+    scoreStart => l10n.marksActionScoreStart,
+    scoreEnd => l10n.marksActionScoreEnd,
+    halfForward => l10n.marksActionHalfForward,
+    halfBack => l10n.marksActionHalfBack,
+    nextPiece => l10n.marksActionNextPiece,
+    previousPiece => l10n.marksActionPreviousPiece,
+    openScore => l10n.marksActionOpenScore,
+    details => l10n.marksActionDetails,
+    midi => l10n.marksActionMidi,
+    website => l10n.marksActionWebsite,
+    file => l10n.marksActionFile,
+  };
+}
+
+/// How big an on-page button is drawn.
+enum ButtonSize {
+  small(0.8),
+  medium(1),
+  large(1.3);
+
+  const ButtonSize(this.scale);
+  final double scale;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    small => l10n.marksSizeSmall,
+    medium => l10n.marksSizeMedium,
+    large => l10n.marksSizeLarge,
+  };
+}
+
+/// "1:05" or "65" as a duration (null when it reads as neither).
+Duration? parseClock(String text) {
+  final t = text.trim();
+  if (t.isEmpty) return null;
+  final parts = t.split(':');
+  if (parts.length > 3) return null;
+  var seconds = 0;
+  for (final p in parts) {
+    final n = int.tryParse(p);
+    if (n == null || n < 0) return null;
+    seconds = seconds * 60 + n;
+  }
+  return Duration(seconds: seconds);
+}
+
+/// An "open score" setting: the score's id and the 0-based page.
+typedef ScoreAt = ({int id, int page});
+
+/// Reads [ButtonAction.openScore]'s setting, "id:page" (page 1-based).
+ScoreAt? parseScoreAt(String value) {
+  final parts = value.split(':');
+  final id = int.tryParse(parts.first);
+  if (id == null) return null;
+  final page = parts.length > 1 ? int.tryParse(parts[1]) ?? 1 : 1;
+  return (id: id, page: (page - 1).clamp(0, 99999));
+}
+
+String formatScoreAt(int id, int page) => '$id:${page + 1}';

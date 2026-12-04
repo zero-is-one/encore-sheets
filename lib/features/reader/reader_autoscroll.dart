@@ -76,6 +76,18 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     setState(() => _session.scrolling = false);
   }
 
+  /// A jump: automatic scrolling holds while the page moves there, then
+  /// carries on from the landing.
+  void _pauseScrollBriefly() {
+    if (!_session.scrolling) return;
+    _scrollTick?.cancel();
+    _scrollTick = Timer(const Duration(milliseconds: 900), () {
+      if (!mounted || !_session.scrolling) return;
+      _restartPageTimer();
+      _scrollTick = Timer.periodic(_tick, (_) => _advance());
+    });
+  }
+
   void _advance() {
     final dt = _tick.inMilliseconds / 1000;
     if (_opts.reflow && !_opts.reflowScroll) {

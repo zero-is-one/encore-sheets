@@ -2,7 +2,7 @@ part of 'reader_screen.dart';
 
 /// The controls over the score in [ReaderScreen]: top bar, popovers, seek
 /// bar, corner pills, toast, the Back pill after a jump, the face-gesture
-/// dot, and the bars of the on-page editors (buttons, crop, link pager).
+/// dot, and the on-page editors' panels and bars (Action Buttons, crop).
 extension _Chrome on _ReaderScreenState {
   Widget _seekControls(PdfDocument document) {
     final setlistSeek = _setlistSeek(_page);
@@ -45,7 +45,7 @@ extension _Chrome on _ReaderScreenState {
   List<Widget> _chrome(PdfDocument document, int count) {
     final safe = MediaQuery.paddingOf(context);
     final listOpen = _listOpen;
-    final editing = _editButtons || _crop != null;
+    final editing = _editor != null || _crop != null;
     final showSeek =
         !_annotating &&
         !editing &&
@@ -174,51 +174,7 @@ extension _Chrome on _ReaderScreenState {
             },
           ),
         ),
-      if (_annotating)
-        // Always Positioned: a bare zero-size child would shrink the
-        // reader's Stack to nothing and blank the screen.
-        Positioned(
-          bottom: 16 + safe.bottom,
-          left: 0,
-          right: 0,
-          child: ListenableBuilder(
-            listenable: _annotation,
-            builder: (context, _) => _annotation.linkStart == null
-                ? const SizedBox.shrink()
-                : Center(
-                    child: PagerPill(
-                      label: l10n.readerPagerLabel(_page + 1, count),
-                      onStep: (d) => _view.currentState?.step(d),
-                    ),
-                  ),
-          ),
-        ),
-      if (_editButtons)
-        PositionedDirectional(
-          end: 16,
-          top: 16 + safe.top,
-          // Stops above the keyboard while its label is being typed.
-          bottom: 16 + safe.bottom + MediaQuery.viewInsetsOf(context).bottom,
-          child: Align(
-            alignment: AlignmentDirectional.topEnd,
-            child: ListenableBuilder(
-              listenable: _marks,
-              builder: (context, _) => ButtonsEditorPanel(
-                marks: _marks,
-                page: _page,
-                placing: _placing,
-                selected: _selectedButton,
-                onPlacing: (v) => _update(() => _placing = v),
-                onSelect: (b) => _update(() => _selectedButton = b),
-                onDone: () => _update(() {
-                  _editButtons = false;
-                  _placing = false;
-                  _selectedButton = null;
-                }),
-              ),
-            ),
-          ),
-        ),
+      if (_editor case final e?) _actionButtonsPanel(e, count, safe),
       if (_crop case final c?)
         Positioned(
           left: 12,
@@ -255,6 +211,44 @@ extension _Chrome on _ReaderScreenState {
           child: ReaderToast(message: _toast!),
         ),
     ];
+  }
+
+  /// The Action Buttons panel: down the side of a wide screen, across the
+  /// bottom half of a narrow (portrait) one. It stops above the keyboard
+  /// while a field is being typed in.
+  Widget _actionButtonsPanel(
+    ActionButtonsEditor e,
+    int count,
+    EdgeInsets safe,
+  ) {
+    final size = MediaQuery.sizeOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final panel = ActionButtonsPanel(
+      editor: e,
+      page: _page,
+      pageCount: count,
+      run: _linkRun,
+      inSetlist: widget.setlist != null,
+      onStep: (d) => _view.currentState?.step(d),
+      onApplySize: _applyLinkSize,
+      onDone: () => _update(_closeEditor),
+    );
+    if (size.width >= 720) {
+      return PositionedDirectional(
+        end: 16,
+        top: 16 + safe.top,
+        bottom: 16 + safe.bottom + keyboard,
+        width: 360,
+        child: Align(alignment: AlignmentDirectional.topEnd, child: panel),
+      );
+    }
+    return Positioned(
+      left: 8 + safe.left,
+      right: 8 + safe.right,
+      bottom: 8 + math.max(safe.bottom, keyboard),
+      height: math.min(size.height * 0.5, size.height - keyboard - 24),
+      child: panel,
+    );
   }
 
   Widget _popovers(PdfDocument document, double safeTop) {

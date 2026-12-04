@@ -39,6 +39,27 @@ extension _Scroll on ScoreViewState {
     _scrollTo(target, duration: const Duration(milliseconds: 190));
   }
 
+  void _showPoint(int page, double fy) {
+    if (widget.scrollMode) {
+      if (widget.reflow != null || !_scroll.hasClients) return;
+      if (page < 0 || page >= _pages.count) return;
+      _scrollPage = page;
+      _scrollTo(_pageTop(page) + landingOffset(fy, _pages.heights[page]));
+      return;
+    }
+    final size = _viewSize;
+    if (size == null || !widget.layout.tallPage || widget.page != page) return;
+    final shown =
+        _zoom.value.getMaxScaleOnAxis() *
+        math.min(size.height, size.width / _scorePage(page).aspect);
+    final y = landingOffset(
+      fy,
+      shown,
+    ).clamp(0.0, math.max(0.0, shown - size.height)).toDouble();
+    _stopTallStep();
+    _setTallY(-y);
+  }
+
   void _restoreScrollPage() {
     if (!mounted ||
         _awaitingPiece ||

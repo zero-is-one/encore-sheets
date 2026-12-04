@@ -115,45 +115,6 @@ class FaceDot extends StatelessWidget {
   );
 }
 
-/// "‹ p. 2 / 4 ›" pill for turning pages while placing a jump link. Pages
-/// run left to right in every language, so it never mirrors.
-class PagerPill extends StatelessWidget {
-  const PagerPill({required this.label, required this.onStep, super.key});
-
-  final String label;
-  final ValueChanged<int> onStep;
-
-  @override
-  Widget build(BuildContext context) => FrostedPanel(
-    radius: 24,
-    padding: const EdgeInsets.all(4),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      textDirection: TextDirection.ltr,
-      children: [
-        RoundIconButton(
-          icon: TablerIcons.chevron_left,
-          size: 40,
-          iconSize: 14,
-          background: Colors.transparent,
-          onTap: () => onStep(-1),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Text(label, style: EncoreText.sans(size: 13)),
-        ),
-        RoundIconButton(
-          icon: TablerIcons.chevron_right,
-          size: 40,
-          iconSize: 14,
-          background: Colors.transparent,
-          onTap: () => onStep(1),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Small cast mark by the page pill while the score is presented on
 /// another display.
 class PresentingChip extends StatelessWidget {

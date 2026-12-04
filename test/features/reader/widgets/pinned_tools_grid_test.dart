@@ -1,0 +1,161 @@
+import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/localized_app.dart';
+
+Future<void> _pump(
+  WidgetTester tester, {
+  ValueChanged<ReaderTool>? onTool,
+}) async {
+  tester.view.physicalSize = const Size(1200, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.centerRight,
+          child: ReaderToolsMenu(
+            onClose: () {},
+            onTool: onTool ?? (_) {},
+            onSettings: () {},
+            onSupport: () {},
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The pinned tile named [label] (its first match: the pins come first).
+Finder _tile(String label) => find.text(label).first;
+
+/// Holds [label]'s tile until it lifts, then drags it to [to].
+Future<TestGesture> _pickUp(
+  WidgetTester tester,
+  String label,
+  Offset to,
+) async {
+  final g = await tester.startGesture(tester.getCenter(_tile(label)));
+  await tester.pump(const Duration(milliseconds: 400));
+  // Small steps, so each target the pin passes over sees it.
+  final from = tester.getCenter(_tile(label));
+  for (var i = 1; i <= 8; i++) {
+    await g.moveTo(Offset.lerp(from, to, i / 8)!);
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await tester.pumpAndSettle();
+  return g;
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(
+    () => pinnedTools.value = [
+      ReaderTool.crop,
+      ReaderTool.piano,
+      ReaderTool.cue,
+      ReaderTool.logbook,
+    ],
+  );
+  tearDown(() => pinnedTools.value = []);
+
+  test('movedPin moves one tool and keeps the rest in order', () {
+    const pins = [ReaderTool.crop, ReaderTool.piano, ReaderTool.cue];
+    expect(movedPin(pins, ReaderTool.crop, 2), [
+      ReaderTool.piano,
+      ReaderTool.cue,
+      ReaderTool.crop,
+    ]);
+    expect(movedPin(pins, ReaderTool.cue, 0), [
+      ReaderTool.cue,
+      ReaderTool.crop,
+      ReaderTool.piano,
+    ]);
+    expect(movedPin(pins, ReaderTool.cue, 9).last, ReaderTool.cue);
+  });
+
+  testWidgets('dragging a pin onto another takes its place', (tester) async {
+    await _pump(tester);
+    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Cue')));
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, [
+      ReaderTool.piano,
+      ReaderTool.cue,
+      ReaderTool.crop,
+      ReaderTool.logbook,
+    ]);
+  });
+
+  testWidgets('a pin can move to another row', (tester) async {
+    await _pump(tester);
+    final g = await _pickUp(
+      tester,
+      'Logbook',
+      tester.getCenter(_tile('Crop')),
+    );
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value.first, ReaderTool.logbook);
+  });
+
+  testWidgets('the trash shows while dragging and unpins on drop', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.text('Unpin'), findsNothing);
+    final search = tester.getCenter(find.byType(TextField));
+    final g = await _pickUp(tester, 'Piano', search);
+    expect(find.text('Unpin'), findsOneWidget);
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, [
+      ReaderTool.crop,
+      ReaderTool.cue,
+      ReaderTool.logbook,
+    ]);
+    expect(find.text('Unpin'), findsNothing);
+  });
+
+  testWidgets('dropping a pin anywhere else puts it back', (tester) async {
+    await _pump(tester);
+    final before = [...pinnedTools.value];
+    // Over Cue first (the order changes on screen), then out to the list.
+    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Cue')));
+    await g.moveTo(tester.getCenter(find.text('Practice')));
+    await tester.pumpAndSettle();
+    await g.up();
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value, before);
+  });
+
+  testWidgets('a tap on a pin still opens it', (tester) async {
+    final opened = <ReaderTool>[];
+    await _pump(tester, onTool: opened.add);
+    await tester.tap(_tile('Cue'));
+    expect(opened, [ReaderTool.cue]);
+    expect(pinnedTools.value.length, 4);
+  });
+
+  testWidgets('Alt+arrows move a focused pin', (tester) async {
+    await _pump(tester);
+    // Focus Piano's tile, then move it left and back right.
+    Focus.of(tester.element(_tile('Piano'))).requestFocus();
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value.take(2), [ReaderTool.piano, ReaderTool.crop]);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+    await tester.pumpAndSettle();
+    expect(pinnedTools.value.take(2), [ReaderTool.crop, ReaderTool.piano]);
+  });
+}

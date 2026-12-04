@@ -6,24 +6,17 @@ part of 'score_view.dart';
 /// through the zoom. Not while performing (the page stays put) or while
 /// annotating or editing on it, where one finger is the pen's.
 extension _VerticalPan on ScoreViewState {
-  /// Not from the left or right tap zone either: the edges stay for tap
-  /// turns.
+  /// From anywhere on the page, the left and right tap zones too: a tap
+  /// there still turns, as a pan only starts once the finger has moved.
   bool _canPanVertically({required bool mouse}) {
     final size = _viewSize;
-    if (!_zoomed ||
-        mouse ||
-        !widget.enabled ||
-        widget.performing ||
-        _fingers > 1 ||
-        size == null ||
-        size.isEmpty) {
-      return false;
-    }
-    final at = Offset(
-      _dragFromLocal.dx / size.width,
-      _dragFromLocal.dy / size.height,
-    );
-    return hitZone(widget.prefs, at).edge == 0;
+    return _zoomed &&
+        !mouse &&
+        widget.enabled &&
+        !widget.performing &&
+        _fingers <= 1 &&
+        size != null &&
+        !size.isEmpty;
   }
 
   /// Moves the page [dy] down (up if negative), within its bounds.

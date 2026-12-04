@@ -29,9 +29,8 @@ enum ReaderTool {
   share(TablerIcons.share, ReaderToolGroup.viewShare, Restriction.importShare),
   print(TablerIcons.printer, ReaderToolGroup.viewShare, null),
   find(TablerIcons.search, ReaderToolGroup.thisScore, null),
-  links(TablerIcons.link, ReaderToolGroup.thisScore, Restriction.annotations),
-  buttons(
-    TablerIcons.hand_finger,
+  actionButtons(
+    TablerIcons.link,
     ReaderToolGroup.thisScore,
     Restriction.annotations,
   ),
@@ -66,8 +65,7 @@ enum ReaderTool {
     annotate => l10n.toolsAnnotate,
     display => l10n.toolsDisplay,
     find => l10n.toolsFind,
-    links => l10n.toolsLinks,
-    buttons => l10n.toolsButtons,
+    actionButtons => l10n.toolsActionButtons,
     rearrange => l10n.toolsRearrange,
     crop => l10n.toolsCrop,
     share => l10n.commonShare,
@@ -109,6 +107,19 @@ void togglePin(ReaderTool t) {
   pinnedTools.value = pins;
 }
 
+/// [pins] with [t] moved to [index] (clamped), the others keeping their
+/// order. [pins] itself is left as it was.
+List<ReaderTool> movedPin(List<ReaderTool> pins, ReaderTool t, int index) {
+  final out = [...pins]..remove(t);
+  return out..insert(index.clamp(0, out.length), t);
+}
+
+/// Moves pinned [t] to [index] among the pins.
+void movePin(ReaderTool t, int index) {
+  if (!pinnedTools.value.contains(t)) return;
+  pinnedTools.value = movedPin(pinnedTools.value, t, index);
+}
+
 /// [pinnedTools] as saved in `prefs.json`: the tools' names.
 List<String> pinnedToolsToJson() => [for (final t in pinnedTools.value) t.name];
 
@@ -119,6 +130,23 @@ void pinnedToolsFromJson(Object? names) {
     pinnedTools.value = defaultPinnedTools;
     return;
   }
-  final byName = ReaderTool.values.asNameMap();
-  pinnedTools.value = [for (final n in names) ?byName[n]].toList();
+  final byName = {
+    ...ReaderTool.values.asNameMap(),
+    // Links and Buttons became one tool.
+    'links': ReaderTool.actionButtons,
+    'buttons': ReaderTool.actionButtons,
+  };
+  pinnedTools.value = <ReaderTool>{for (final n in names) ?byName[n]}.toList();
+}
+
+/// A Tools menu search finds [t] by its name or its extra search words
+/// (Action Buttons answers to "links" and "buttons").
+bool toolMatches(ReaderTool t, String query, AppLocalizations l10n) {
+  final q = query.toLowerCase();
+  if (t.label(l10n).toLowerCase().contains(q)) return true;
+  return switch (t) {
+    ReaderTool.actionButtons =>
+      l10n.toolsActionButtonsSearchWords.toLowerCase().contains(q),
+    _ => false,
+  };
 }

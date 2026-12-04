@@ -57,9 +57,9 @@ extension _PieceSwitch on _ReaderScreenState {
       _toolCard = null;
       _grid = null;
       _crop = null;
-      _editButtons = false;
-      _placing = false;
-      _selectedButton = null;
+      _closeEditor();
+      _linkRun.reset();
+      _buttonCursor = -1;
       _finding = false;
       _hit = null;
       _text = null;

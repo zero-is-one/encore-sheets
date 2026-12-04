@@ -52,7 +52,6 @@ extension _Drag on ScoreViewState {
     _panning = false;
     _dragPointer = e.pointer;
     _dragFrom = e.position;
-    _dragFromLocal = e.localPosition;
     _dragLast = e.position;
     _dragVelocity = VelocityTracker.withKind(e.kind)
       ..addPosition(e.timeStamp, e.position);
