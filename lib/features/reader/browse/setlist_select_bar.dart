@@ -7,8 +7,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// Action bar pinned to the bottom of the Setlists popover while setlists
-/// are selected: Duplicate and Delete. Delete asks first, in the bar.
-class SetlistSelectBar extends StatefulWidget {
+/// are selected: Duplicate and Delete (at once, with an Undo toast).
+class SetlistSelectBar extends StatelessWidget {
   const SetlistSelectBar({
     required this.count,
     required this.onDuplicate,
@@ -19,16 +19,7 @@ class SetlistSelectBar extends StatefulWidget {
   /// How many setlists are selected.
   final int count;
   final VoidCallback onDuplicate;
-
-  /// The delete was confirmed.
   final VoidCallback onDelete;
-
-  @override
-  State<SetlistSelectBar> createState() => _SetlistSelectBarState();
-}
-
-class _SetlistSelectBarState extends State<SetlistSelectBar> {
-  bool _confirming = false;
 
   @override
   Widget build(BuildContext context) {
@@ -39,35 +30,33 @@ class _SetlistSelectBarState extends State<SetlistSelectBar> {
       borderColor: EncoreColors.white(0.14),
       child: SizedBox(
         height: 44,
-        child: _confirming ? _confirm(l10n) : _actions(l10n),
+        child: Row(
+          children: [
+            Expanded(
+              child: _action(
+                TablerIcons.copy,
+                l10n.commonDuplicate,
+                Colors.white,
+                onDuplicate,
+              ),
+            ),
+            Expanded(
+              child: _action(
+                TablerIcons.trash,
+                l10n.commonDelete,
+                EncoreColors.rose,
+                onDelete,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _actions(AppLocalizations l10n) => Row(
-    children: [
-      Expanded(
-        child: _action(
-          TablerIcons.copy,
-          l10n.commonDuplicate,
-          Colors.white,
-          widget.onDuplicate,
-        ),
-      ),
-      Expanded(
-        child: _action(
-          TablerIcons.trash,
-          l10n.commonDelete,
-          EncoreColors.rose,
-          () => setState(() => _confirming = true),
-        ),
-      ),
-    ],
-  );
-
   Widget _action(IconData icon, String label, Color fg, VoidCallback onTap) =>
       Tap(
-        onTap: widget.count == 0 ? null : onTap,
+        onTap: count == 0 ? null : onTap,
         radius: 10,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -85,50 +74,4 @@ class _SetlistSelectBarState extends State<SetlistSelectBar> {
           ],
         ),
       );
-
-  Widget _confirm(AppLocalizations l10n) => Row(
-    spacing: 8,
-    children: [
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          l10n.setlistsDeleteQuestion(widget.count),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
-        ),
-      ),
-      SoftButton(
-        label: l10n.commonCancel,
-        height: 40,
-        radius: 10,
-        fontSize: 13,
-        onTap: () => setState(() => _confirming = false),
-      ),
-      SizedBox(
-        height: 40,
-        child: Tap(
-          radius: 10,
-          color: EncoreColors.rose,
-          onTap: () {
-            setState(() => _confirming = false);
-            widget.onDelete();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: Text(
-                l10n.commonDelete,
-                style: EncoreText.sans(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
 }

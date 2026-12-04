@@ -124,22 +124,24 @@ void main() {
     expect(find.text('1 selected'), findsOneWidget);
   });
 
-  testWidgets('delete asks first, then moves the scores to Trash', (
-    tester,
-  ) async {
+  testWidgets('delete moves the scores to Trash at once, and Undo brings '
+      'them back', (tester) async {
     await _pump(tester);
     await _selectTwo(tester);
     await _tap(tester, find.text('Delete'));
-    expect(find.text('Move 2 scores to Trash?'), findsOneWidget);
-    expect(_row(_first), findsOneWidget);
-
-    await _tap(tester, find.text('Move to Trash'));
     expect(Trash.shared.contains(1), isTrue);
     expect(_row(_first), findsNothing);
     expect(_row(_second), findsNothing);
     // Back out of select mode.
     expect(find.byTooltip('Select'), findsOneWidget);
     expect(find.byType(SelectCheck), findsNothing);
+
+    expect(find.text('Moved 2 scores to Trash'), findsOneWidget);
+    await _tap(tester, find.text('Undo'));
+    expect(Trash.shared.contains(1), isFalse);
+    expect(_row(_first), findsOneWidget);
+    expect(_row(_second), findsOneWidget);
+    expect(find.text('Moved 2 scores to Trash'), findsNothing);
   });
 
   testWidgets('edit details appends a tag and sets the composer on both', (

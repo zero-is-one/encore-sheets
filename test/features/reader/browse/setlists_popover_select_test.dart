@@ -30,9 +30,8 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => Library.shared = Library.sample());
 
-  testWidgets('long-press selects a setlist; Delete asks, then deletes', (
-    tester,
-  ) async {
+  testWidgets('long-press selects a setlist; Delete deletes, Undo brings '
+      'them back', (tester) async {
     final lib = Library.shared;
     final [first, second, ...] = lib.visibleSetlists;
     final count = lib.setlists.length;
@@ -46,11 +45,15 @@ void main() {
     expect(find.text('2 selected'), findsOneWidget);
 
     await _tap(tester, find.text('Delete'));
-    expect(find.text('Delete 2 setlists?'), findsOneWidget);
-    await _tap(tester, find.text('Delete').last);
     expect(lib.setlists.length, count - 2);
     expect(lib.setlistById(first.id), isNull);
     expect(find.byType(SelectCheck), findsNothing);
+
+    expect(find.text('Deleted 2 setlists'), findsOneWidget);
+    await _tap(tester, find.text('Undo'));
+    expect(lib.setlists.length, count);
+    expect(find.text(first.name), findsOneWidget);
+    expect(find.text(second.name), findsOneWidget);
   });
 
   testWidgets('the Select icon starts select mode; Cancel leaves it', (

@@ -179,6 +179,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Bow'), findsNothing);
     expect(CustomStamps.shared.items, isEmpty);
+
+    // The toast's Undo brings it back.
+    expect(find.text('Stamp deleted'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(CustomStamps.shared.items, [made]);
+    expect(find.byTooltip('Bow'), findsOneWidget);
   });
 
   testWidgets('the header star favourites the chosen stamp', (tester) async {

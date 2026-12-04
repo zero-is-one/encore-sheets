@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/confirm_dialog.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
 import 'passcode_pad.dart';
@@ -129,12 +130,21 @@ class _RestrictionsPageState extends State<RestrictionsPage> {
                 icon: TablerIcons.lock_open,
                 label: l10n.settingsRemovePasscode,
                 action: l10n.settingsPasscodeRemoveAction,
-                onTap: () => setState(
-                  () => _r.update(() {
-                    _r.passcode = null;
-                    _r.locked.clear();
-                  }),
-                ),
+                onTap: () async {
+                  final ok = await confirmDestructive(
+                    context,
+                    title: l10n.settingsRemovePasscodeTitle,
+                    body: l10n.settingsRemovePasscodeBody,
+                    action: l10n.settingsPasscodeRemoveAction,
+                  );
+                  if (!ok || !mounted) return;
+                  setState(
+                    () => _r.update(() {
+                      _r.passcode = null;
+                      _r.locked.clear();
+                    }),
+                  );
+                },
               ),
             ],
           ),

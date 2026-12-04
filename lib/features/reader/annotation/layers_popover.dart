@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
@@ -58,15 +59,33 @@ class _LayersPopoverState extends State<LayersPopover> {
       case _LayerAction.share:
         if (widget.ink case final ink?) unawaited(shareLayer(ink, l));
       case _LayerAction.delete:
-        if (_layers.length > 1) {
-          final active = _layers[AnnotationSession.activeLayer];
-          _layers.remove(l);
-          AnnotationSession.activeLayer = identical(active, l)
-              ? 0
-              : _layers.indexOf(active);
-        }
+        if (_layers.length > 1) _delete(l);
     }
   });
+
+  /// Removes [l] at once, with an Undo toast that puts it back in its
+  /// place (its ink stays on the pages until then).
+  void _delete(AnnotationLayer l) {
+    final at = _layers.indexOf(l);
+    final active = _layers[AnnotationSession.activeLayer];
+    _layers.remove(l);
+    AnnotationSession.activeLayer = identical(active, l)
+        ? 0
+        : _layers.indexOf(active);
+    final layers = _layers;
+    final ink = widget.ink;
+    showUndoToast(context, context.l10n.layersDeleted(l.name), () {
+      if (layers.contains(l)) return;
+      final now = layers[AnnotationSession.activeLayer];
+      layers.insert(at.clamp(0, layers.length), l);
+      AnnotationSession.activeLayer = layers.indexOf(
+        identical(active, l) ? l : now,
+      );
+      PrefsStore.save();
+      ink?.touch();
+      if (mounted) super.setState(() {});
+    });
+  }
 
   /// Every change here (visibility, names, the active layer) is saved and
   /// redraws the pages.

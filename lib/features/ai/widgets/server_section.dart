@@ -9,6 +9,7 @@ import '../../../core/models/relative_time.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/pages/settings_controls.dart';
 import '../../reader/settings/settings_rows.dart';
@@ -57,18 +58,13 @@ class ServerSection extends StatelessWidget {
         ],
         if (server.error case final e?) ...[
           const SizedBox(height: 6),
-          Text(
-            switch (e) {
-              AiServerError.noNetwork => l10n.aiServerNoNetwork,
-              AiServerError.portInUse => l10n.aiServerPortInUse(
-                '${server.port}',
-              ),
-              AiServerError.startFailed => l10n.aiServerStartFailed(
-                server.errorDetail,
-              ),
-            },
-            style: muted.copyWith(color: EncoreColors.rose),
-          ),
+          Text(switch (e) {
+            AiServerError.noNetwork => l10n.aiServerNoNetwork,
+            AiServerError.portInUse => l10n.aiServerPortInUse('${server.port}'),
+            AiServerError.startFailed => l10n.aiServerStartFailed(
+              server.errorDetail,
+            ),
+          }, style: muted.copyWith(color: EncoreColors.rose)),
         ],
         if (server.running)
           SettingsBlock(
@@ -85,9 +81,7 @@ class ServerSection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(l10n.aiCodeHelp, style: muted),
-                      ),
+                      Expanded(child: Text(l10n.aiCodeHelp, style: muted)),
                     ],
                   )
                 : SoftButton(
@@ -115,7 +109,15 @@ class ServerSection extends StatelessWidget {
                   ),
                 },
                 action: l10n.aiRevoke,
-                onTap: () => store.revoke(a),
+                onTap: () async {
+                  final ok = await confirmDestructive(
+                    context,
+                    title: l10n.aiRevokeTitle(a.name),
+                    body: l10n.aiRevokeBody,
+                    action: l10n.aiRevoke,
+                  );
+                  if (ok) store.revoke(a);
+                },
               ),
             if (store.assistants.isEmpty)
               SettingsRow(

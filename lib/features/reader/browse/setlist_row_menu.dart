@@ -79,24 +79,17 @@ class SetlistRowMenu extends StatelessWidget {
   }
 }
 
-/// "Delete setlist", which turns into "Tap again to delete" first.
-class _DeleteItem extends StatefulWidget {
+/// "Delete setlist" (at once; the popover shows an Undo toast).
+class _DeleteItem extends StatelessWidget {
   const _DeleteItem({required this.onDelete});
 
   final VoidCallback onDelete;
 
   @override
-  State<_DeleteItem> createState() => _DeleteItemState();
-}
-
-class _DeleteItemState extends State<_DeleteItem> {
-  bool _armed = false;
-
-  @override
   Widget build(BuildContext context) => SizedBox(
     height: 44,
     child: Tap(
-      onTap: _armed ? widget.onDelete : () => setState(() => _armed = true),
+      onTap: onDelete,
       radius: 10,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -109,9 +102,7 @@ class _DeleteItemState extends State<_DeleteItem> {
               color: EncoreColors.rose,
             ),
             Text(
-              _armed
-                  ? context.l10n.setlistMenuDeleteConfirm
-                  : context.l10n.setlistMenuDelete,
+              context.l10n.setlistMenuDelete,
               style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
             ),
           ],

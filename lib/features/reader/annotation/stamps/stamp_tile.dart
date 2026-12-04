@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../ink/ink_text_dialog.dart';
 import 'stamp_paint.dart';
@@ -125,8 +126,17 @@ class StampTile extends StatelessWidget {
       case _StampAction.favourite:
         prefs.toggleFavourite(id);
       case _StampAction.delete:
-        CustomStamps.shared.remove(id);
+        final stamps = CustomStamps.shared;
+        final mine = stamps.byId(id);
+        final at = mine == null ? -1 : stamps.items.indexOf(mine);
+        final favourite = prefs.isFavourite(id);
+        stamps.remove(id);
         prefs.forget(id);
+        if (mine == null) return;
+        showUndoToast(context, l10n.annotationStampDeleted, () {
+          stamps.restore(mine, at);
+          if (favourite && !prefs.isFavourite(id)) prefs.toggleFavourite(id);
+        });
       case _StampAction.rename:
         final name = await askInkText(
           context,

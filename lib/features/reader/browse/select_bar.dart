@@ -10,8 +10,8 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
 
 /// Action bar pinned to the bottom of the Scores popover while scores are
-/// selected: Edit details, Add to setlist, Share and Delete. Delete asks
-/// first, in the bar itself; Share sends the scores' PDFs.
+/// selected: Edit details, Add to setlist, Share and Delete. Delete moves
+/// them to the Trash at once, with an Undo toast; Share sends the PDFs.
 class SelectBar extends StatefulWidget {
   const SelectBar({
     required this.count,
@@ -32,7 +32,7 @@ class SelectBar extends StatefulWidget {
   /// Gets the Add to setlist button's screen rect, to anchor the picker.
   final ValueChanged<Rect> onAddTo;
 
-  /// The delete was confirmed.
+  /// Delete was tapped.
   final VoidCallback onDelete;
 
   @override
@@ -40,7 +40,6 @@ class SelectBar extends StatefulWidget {
 }
 
 class _SelectBarState extends State<SelectBar> {
-  bool _confirming = false;
   String? _toast;
   Timer? _toastTimer;
 
@@ -63,7 +62,6 @@ class _SelectBarState extends State<SelectBar> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final toast = _toast;
-    final n = widget.count;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -80,10 +78,7 @@ class _SelectBarState extends State<SelectBar> {
           radius: 14,
           padding: const EdgeInsets.all(6),
           borderColor: EncoreColors.white(0.14),
-          child: SizedBox(
-            height: 44,
-            child: _confirming ? _confirm(l10n, n) : _actions(l10n),
-          ),
+          child: SizedBox(height: 44, child: _actions(l10n)),
         ),
       ],
     );
@@ -121,53 +116,7 @@ class _SelectBarState extends State<SelectBar> {
           icon: TablerIcons.trash,
           label: l10n.commonDelete,
           color: EncoreColors.rose,
-          onTap: () => setState(() => _confirming = true),
-        ),
-      ),
-    ],
-  );
-
-  Widget _confirm(AppLocalizations l10n, int n) => Row(
-    spacing: 8,
-    children: [
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          l10n.browseMoveToTrashQuestion(n),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
-        ),
-      ),
-      SoftButton(
-        label: l10n.commonCancel,
-        height: 40,
-        radius: 10,
-        fontSize: 13,
-        onTap: () => setState(() => _confirming = false),
-      ),
-      SizedBox(
-        height: 40,
-        child: Tap(
-          radius: 10,
-          color: EncoreColors.rose,
-          onTap: () {
-            setState(() => _confirming = false);
-            widget.onDelete();
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Center(
-              child: Text(
-                l10n.browseMoveToTrash,
-                style: EncoreText.sans(
-                  size: 13,
-                  weight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
+          onTap: widget.onDelete,
         ),
       ),
     ],

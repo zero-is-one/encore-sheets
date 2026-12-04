@@ -57,6 +57,38 @@ extension LibrarySetlists on Library {
     _changed();
   }
 
+  /// Deletes the setlists [ids] and returns what [restoreSetlists] needs
+  /// to put them back.
+  DeletedSetlists deleteSetlists(Iterable<String> ids) {
+    final active = activeSetlistId;
+    final gone = [
+      for (final (i, l) in _setlists.indexed)
+        if (ids.contains(l.id)) (i, l),
+    ];
+    for (final (_, l) in gone) {
+      deleteSetlist(l.id);
+    }
+    return (setlists: gone, active: active);
+  }
+
+  /// Puts back setlists removed by [deleteSetlists] (undo), each at its old
+  /// place. It's an edit, so it wins over the deletion on other devices.
+  void restoreSetlists(DeletedSetlists deleted) {
+    final now = DateTime.now();
+    _setlists = [..._setlists];
+    for (final (i, l) in deleted.setlists) {
+      if (setlistById(l.id) != null) continue;
+      _goneSetlists.remove(l.uid);
+      final back = l.copyWith(updatedAt: now);
+      _setlists.insert(i.clamp(0, _setlists.length), back);
+    }
+    final active = deleted.active;
+    if (activeSetlistId == null && active != null) {
+      if (setlistById(active) != null) activeSetlistId = active;
+    }
+    _changed();
+  }
+
   Setlist duplicateSetlist(Setlist l) =>
       saveSetlist(l.copyWith(id: 'new', name: '${l.name} copy'));
 

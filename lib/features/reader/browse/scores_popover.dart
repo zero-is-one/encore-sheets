@@ -14,6 +14,7 @@ import 'batch_edit_panel.dart';
 import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
+import 'delete_with_undo.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/score_filter_drawer.dart';
 import 'filters/score_filters.dart';
@@ -267,7 +268,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
                 ),
               ),
               onDelete: () => setState(() {
-                _edits.delete(selected);
+                trashScoresWithUndo(context, selected);
                 _selected = null;
               }),
               onShare: () => _shareSelected(selected),
