@@ -49,7 +49,6 @@ extension _Ahead on ScoreViewState {
           continuous: scroll,
           twoUp: twoUp,
           singleInSpread: twoUp && first == count - 1 && index == first,
-          fit: layout.fit,
         );
         return keyFor(document, index, box);
       }
@@ -63,7 +62,6 @@ extension _Ahead on ScoreViewState {
           continuous: piece.continuous,
           twoUp: piece.twoUp,
           singleInSpread: piece.first == piece.pageCount - 1,
-          fit: piece.layout.fit,
         ),
       );
     }
@@ -85,9 +83,8 @@ extension _Ahead on ScoreViewState {
     required bool continuous,
     required bool twoUp,
     required bool singleInSpread,
-    required FitMode fit,
   }) {
-    if (continuous || (!twoUp && fit == FitMode.stretch)) {
+    if (continuous) {
       return Size(size.width, size.width / ScorePage.aspectRatio);
     }
     final height = twoUp ? size.height - 2 * _spreadPadding : size.height;

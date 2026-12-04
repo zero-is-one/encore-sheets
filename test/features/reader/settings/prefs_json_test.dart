@@ -60,4 +60,9 @@ void main() {
   test('Auto (saved as best) reads as Fit width', () {
     expect(displayFromJson({'fit': 'best'}).fit, FitMode.width);
   });
+
+  test('Height and Stretch, since removed, read as Fit width', () {
+    expect(displayFromJson({'fit': 'height'}).fit, FitMode.width);
+    expect(displayFromJson({'fit': 'stretch'}).fit, FitMode.width);
+  });
 }

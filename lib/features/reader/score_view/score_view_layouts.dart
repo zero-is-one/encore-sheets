@@ -118,30 +118,10 @@ extension _Layouts on ScoreViewState {
               ],
             ),
           )
-        : _single(page(pages.first), layout.fit);
-  }
-
-  /// One page, placed by the fit and Settings › Page alignment. Stretch
-  /// fills the screen whatever the page's shape.
-  Widget _single(Widget page, FitMode fit) {
-    if (fit != FitMode.stretch) {
-      return Align(
-        alignment: GeneralSettings.shared.pageAlign.alignment,
-        child: page,
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, box) => SizedBox.expand(
-        child: FittedBox(
-          fit: BoxFit.fill,
-          child: SizedBox(
-            width: box.maxWidth,
-            height: box.maxWidth / ScorePage.aspectRatio,
-            child: page,
-          ),
-        ),
-      ),
-    );
+        : Align(
+            alignment: GeneralSettings.shared.pageAlign.alignment,
+            child: page(pages.first),
+          );
   }
 
   /// The zoom pans a zoomed page for two fingers or a mouse, any way. One

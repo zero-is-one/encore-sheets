@@ -55,18 +55,12 @@ extension _VerticalPan on ScoreViewState {
   }
 
   ({double top, double height}) _paperVerticalBounds(Size size) {
-    if (!widget.twoUp &&
-        !(widget.layout.halfView && widget.layout.half) &&
-        widget.layout.fit == FitMode.stretch) {
-      return (top: 0, height: size.height);
-    }
     final padding = widget.twoUp ? _spreadPadding : 0.0;
     final height = _pageBox(
       size,
       continuous: false,
       twoUp: widget.twoUp,
       singleInSpread: widget.page + 1 >= _pageCount,
-      fit: FitMode.page,
     ).height;
     final alignment = GeneralSettings.shared.pageAlign.alignment.y;
     final top =
