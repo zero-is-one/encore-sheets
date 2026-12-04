@@ -19,6 +19,10 @@ part 'library_trash.dart';
 /// A score in the Trash and when it was deleted.
 typedef TrashedScore = ({Score score, DateTime deletedAt});
 
+/// Setlists just deleted, each with its old index, and the setlist that
+/// was playing then (see [LibrarySetlists.restoreSetlists]).
+typedef DeletedSetlists = ({List<(int, Setlist)> setlists, String? active});
+
 /// The library: every score, setlist and trashed score, which setlist is
 /// being played and which score is open. Saved to `library.json` whenever
 /// it changes (in memory only when storage isn't initialised, as in tests,

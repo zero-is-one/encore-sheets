@@ -967,6 +967,16 @@
   "@settingsDeletePreset": {
     "description": "Button that deletes a setting preset."
   },
+  "settingsPresetDeleted": "Deleted “{name}”",
+  "@settingsPresetDeleted": {
+    "description": "Toast after deleting a setting preset, next to an Undo button that brings it back. {name} is the preset.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Concert"
+      }
+    }
+  },
   "settingsPresetNote": "Applying a preset changes those settings at once. Your current settings aren't kept unless you save them as a preset first.",
   "@settingsPresetNote": {
     "description": "Note at the bottom of a setting preset page."
@@ -1022,6 +1032,14 @@
   "settingsPasscodeRemoveAction": "Remove",
   "@settingsPasscodeRemoveAction": {
     "description": "Action on the Remove passcode and restrictions row. Keep short."
+  },
+  "settingsRemovePasscodeTitle": "Remove the passcode?",
+  "@settingsRemovePasscodeTitle": {
+    "description": "Title of the dialog that asks before removing the Restrictions passcode."
+  },
+  "settingsRemovePasscodeBody": "Every locked tool unlocks, and anyone can change these settings.",
+  "@settingsRemovePasscodeBody": {
+    "description": "Body of the dialog that asks before removing the Restrictions passcode: what removing it does."
   },
   "settingsRestrictionsNote": "Locked tools show a lock in the Tools menu and ask for nothing: a teacher unlocks them here.",
   "@settingsRestrictionsNote": {
@@ -2059,6 +2077,10 @@
   "@toolbarBookmarksImportCsv": {
     "description": "Button in the bookmarks popover that reads a songbook index (a CSV file of titles and page numbers) and makes each row a piece of its own in the library."
   },
+  "toolbarBookmarkDeleted": "Bookmark deleted",
+  "@toolbarBookmarkDeleted": {
+    "description": "Toast after deleting a bookmark, next to an Undo button that brings it back."
+  },
   "toolbarBookmarksCsvEmpty": "No bookmarks found in that file",
   "@toolbarBookmarksCsvEmpty": {
     "description": "Toast after 'Import from CSV…' when the chosen file has no rows with a title and a page in this PDF."
@@ -2677,6 +2699,10 @@
   "@annotationStampSize": {
     "description": "Stamps palette: label of the slider that sets how big new stamps are. Keep short."
   },
+  "annotationStampDeleted": "Stamp deleted",
+  "@annotationStampDeleted": {
+    "description": "Toast after deleting one of the user’s own stamps, next to an Undo button that brings it back."
+  },
   "annotationStampTabRecent": "Recent",
   "@annotationStampTabRecent": {
     "description": "Stamps palette tab: stamps used lately. Keep short."
@@ -2897,6 +2923,10 @@
   "@penOpacity": {
     "description": "Label of the opacity (see-through) slider in the pen editor. Max ~10 characters (narrow column)."
   },
+  "penDeleted": "Pen deleted",
+  "@penDeleted": {
+    "description": "Toast after deleting a pen from the markup toolbar, next to an Undo button that brings it back."
+  },
   "layersTooltip": "Layers (page {page}, {layer})",
   "@layersTooltip": {
     "description": "Tooltip of the Layers button in the markup toolbar. A layer is a separately shown/hidden set of markup.",
@@ -2906,6 +2936,16 @@
         "example": "3"
       },
       "layer": {
+        "type": "String",
+        "example": "Teacher"
+      }
+    }
+  },
+  "layersDeleted": "Deleted layer “{name}”",
+  "@layersDeleted": {
+    "description": "Toast after deleting a markup layer, next to an Undo button that brings it back. {name} is the layer.",
+    "placeholders": {
+      "name": {
         "type": "String",
         "example": "Teacher"
       }
@@ -3485,6 +3525,10 @@
   "reflowAddZone": "Add zone",
   "@reflowAddZone": {
     "description": "Tooltip of the + button on the Reflow zone editor’s bottom bar: adds a new zone (box around a line of music) on this page."
+  },
+  "reflowZoneDeleted": "Zone deleted",
+  "@reflowZoneDeleted": {
+    "description": "Toast after deleting a Reflow zone (a system on the page), next to an Undo button that brings it back."
   },
   "reflowMoveBar": "Move this bar",
   "@reflowMoveBar": {
@@ -4094,6 +4138,10 @@
   "@logbookGoalAbout": {
     "description": "Logbook goal and report editors: field label; picks which score or setlist it is about. Max ~12 characters."
   },
+  "logbookGoalDeleted": "Goal deleted",
+  "@logbookGoalDeleted": {
+    "description": "Toast after deleting a practice goal in Logbook, next to an Undo button that brings it back."
+  },
   "logbookGoalMeasure": "Measure",
   "@logbookGoalMeasure": {
     "description": "Logbook goal editor: field label; time or views. Max ~12 characters."
@@ -4109,6 +4157,10 @@
   "logbookReportsIntro": "Share your practice as a PDF with a teacher or colleague.",
   "@logbookReportsIntro": {
     "description": "Logbook Reports tab: explanation above the list of reports."
+  },
+  "logbookReportDeleted": "Report deleted",
+  "@logbookReportDeleted": {
+    "description": "Toast after deleting a report template in Logbook, next to an Undo button that brings it back."
   },
   "logbookNewReport": "New report",
   "@logbookNewReport": {
@@ -4449,6 +4501,20 @@
   "aiRevoke": "Revoke",
   "@aiRevoke": {
     "description": "AI connections: action on a paired assistant's row that disconnects it. Keep short."
+  },
+  "aiRevokeTitle": "Revoke {name}?",
+  "@aiRevokeTitle": {
+    "description": "Title of the dialog that asks before revoking a paired AI assistant. {name} is the assistant.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiRevokeBody": "It stops working with Encore at once. To use it again, pair it again.",
+  "@aiRevokeBody": {
+    "description": "Body of the dialog that asks before revoking a paired AI assistant."
   },
   "aiNoAssistants": "None connected",
   "@aiNoAssistants": {
@@ -5779,18 +5845,15 @@
   "@browseSharingUnavailable": {
     "description": "Short message above the select bar when sharing can't be used on this screen."
   },
-  "browseMoveToTrashQuestion": "{count, plural, =1{Move 1 score to Trash?} other{Move {count} scores to Trash?}}",
-  "@browseMoveToTrashQuestion": {
-    "description": "Confirmation in the select bar after tapping Delete with scores selected. Deleted scores go to the Trash and can be recovered. One line.",
+  "browseMovedToTrash": "{count, plural, =1{Moved 1 score to Trash} other{Moved {count} scores to Trash}}",
+  "@browseMovedToTrash": {
+    "description": "Toast after tapping Delete with scores selected, next to an Undo button. The scores went to the Trash, where they can also be recovered later. Short, one line.",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "example": "2"
       }
     }
-  },
-  "browseMoveToTrash": "Move to Trash",
-  "@browseMoveToTrash": {
-    "description": "Red button that confirms moving the selected scores to the Trash. Keep short."
   },
   "browseBatchEditTitle": "{count, plural, =1{Edit 1 score} other{Edit {count} scores}}",
   "@browseBatchEditTitle": {
@@ -5845,12 +5908,13 @@
   "@setlistsTitle": {
     "description": "Heading of the Setlists popover in the reader. A setlist is an ordered list of scores to play at a concert or rehearsal. The number of setlists follows it."
   },
-  "setlistsDeleteQuestion": "{count, plural, =1{Delete 1 setlist?} other{Delete {count} setlists?}}",
-  "@setlistsDeleteQuestion": {
-    "description": "Question in the Setlists popover's select bar after tapping Delete, before the selected setlists are deleted. Their scores stay.",
+  "setlistsDeleted": "{count, plural, =1{Deleted 1 setlist} other{Deleted {count} setlists}}",
+  "@setlistsDeleted": {
+    "description": "Toast after deleting setlists, next to an Undo button that brings them back. Their scores stay in the library. Short, one line.",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "example": "2"
       }
     }
   },
@@ -5912,11 +5976,7 @@
   },
   "setlistMenuDelete": "Delete setlist",
   "@setlistMenuDelete": {
-    "description": "Red item of a setlist row's ⋯ menu: deletes the setlist (asks again first)."
-  },
-  "setlistMenuDeleteConfirm": "Tap again to delete",
-  "@setlistMenuDeleteConfirm": {
-    "description": "The Delete setlist menu item after the first tap: a second tap deletes the setlist."
+    "description": "Red item of a setlist row's ⋯ menu: deletes the setlist at once (a toast offers Undo)."
   },
   "setlistAddTo": "Add to setlist",
   "@setlistAddTo": {
@@ -6350,6 +6410,20 @@
   "importCloudDisconnect": "Disconnect",
   "@importCloudDisconnect": {
     "description": "Import menu, cloud services list: small text button beside a connected account that forgets it (and its password) on this device. Nothing on the service is deleted."
+  },
+  "importCloudDisconnectTitle": "Disconnect {name}?",
+  "@importCloudDisconnectTitle": {
+    "description": "Title of the dialog that asks before disconnecting a cloud account. {name} is the account.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "anna@cloud.example.com"
+      }
+    }
+  },
+  "importCloudDisconnectBody": "Encore forgets this account and its password on this device. Nothing on the service is deleted.",
+  "@importCloudDisconnectBody": {
+    "description": "Body of the dialog that asks before disconnecting a cloud account."
   },
   "importCloudDisconnected": "{name} disconnected",
   "@importCloudDisconnected": {

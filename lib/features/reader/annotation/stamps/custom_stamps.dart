@@ -103,6 +103,13 @@ class CustomStamps extends ChangeNotifier {
     _changed();
   }
 
+  /// Puts back [s], removed by [remove], at [index] (undo).
+  void restore(CustomStamp s, int index) {
+    if (byId(s.id) != null) return;
+    items.insert(index.clamp(0, items.length), s);
+    _changed();
+  }
+
   void _changed() {
     AppStorage.write(_file, toJson());
     notifyListeners();

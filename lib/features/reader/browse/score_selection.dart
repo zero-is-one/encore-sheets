@@ -40,9 +40,6 @@ class ScoreEdits {
       if (!_library.isTrashed(s.id)) of(s),
   ];
 
-  /// Moves [ids] to the Trash (Tools › Trash recovers them).
-  void delete(Iterable<int> ids) => _library.trashScores(ids);
-
   /// Applies [edit] to each of [ids].
   void apply(Iterable<int> ids, BatchEdit edit) {
     _library.updateAll([

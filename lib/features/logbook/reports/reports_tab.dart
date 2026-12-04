@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_models.dart';
 import '../practice_log.dart';
@@ -42,10 +43,20 @@ class _ReportsTabState extends State<ReportsTab> {
           ? ReportEditor(
               report: _reports[index],
               onChanged: (r) => setState(() => _reports[index] = r),
-              onDelete: () => setState(() {
-                _reports.removeAt(index);
-                _open = null;
-              }),
+              onDelete: () {
+                final reports = _reports;
+                final report = reports[index];
+                setState(() {
+                  reports.removeAt(index);
+                  _open = null;
+                });
+                showUndoToast(context, context.l10n.logbookReportDeleted, () {
+                  if (reports.contains(report)) return;
+                  reports.insert(index.clamp(0, reports.length), report);
+                  PracticeLog.shared.changed();
+                  if (mounted) super.setState(() {});
+                });
+              },
               onBack: back,
             )
           : ReportView(

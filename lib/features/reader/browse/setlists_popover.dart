@@ -9,6 +9,7 @@ import '../../library/widgets/library_picker.dart';
 import '../open_reader.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
+import 'delete_with_undo.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/setlist_filter_drawer.dart';
 import 'filters/setlist_filters.dart';
@@ -106,9 +107,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   }
 
   void _deleteSelected() {
-    for (final id in _selected ?? const <String>{}) {
-      Library.shared.deleteSetlist(id);
-    }
+    deleteSetlistsWithUndo(context, _selected ?? const <String>{});
     _setSelecting(false);
   }
 
@@ -271,7 +270,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           },
           onDelete: () {
             close();
-            Library.shared.deleteSetlist(menu.setlist.id);
+            deleteSetlistsWithUndo(context, [menu.setlist.id]);
           },
         ),
       ),
