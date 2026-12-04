@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/pdf/page_shape.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -195,12 +196,11 @@ class _ZoneEditorState extends State<ZoneEditor> {
   Widget _pageView(PdfDocument doc) {
     return LayoutBuilder(
       builder: (context, box) {
-        // The whole page, as large as fits.
+        // The whole page, at its own shape, as large as fits.
+        final aspect = pageAspect(doc, _page);
         var w = box.maxWidth;
-        if (w / ScorePage.aspectRatio > box.maxHeight) {
-          w = box.maxHeight * ScorePage.aspectRatio;
-        }
-        final size = Size(w, w / ScorePage.aspectRatio);
+        if (w / aspect > box.maxHeight) w = box.maxHeight * aspect;
+        final size = Size(w, w / aspect);
         return SizedBox.fromSize(
           size: size,
           child: Stack(

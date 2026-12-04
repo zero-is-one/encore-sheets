@@ -3,9 +3,11 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/library/library.dart';
+import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../stamps/stamps.dart';
 import 'ink_json.dart';
+import 'ink_page_space.dart';
 
 /// What an ink item is.
 enum InkKind { pen, highlighter, text, stamp }
@@ -48,24 +50,28 @@ class InkItem {
 
   bool get isStroke => kind == InkKind.pen || kind == InkKind.highlighter;
 
-  /// Rough bounds in page fractions.
-  Rect get bounds {
+  /// Rough bounds in fractions of a Letter-shaped page: the frame saved
+  /// stamps are kept in ([boundsOn] for a page of another shape).
+  Rect get bounds => boundsOn(letterAspect);
+
+  /// Rough bounds in page fractions on a page of [aspect] (width over
+  /// height). Sizes are in points on a page 800 wide, so how far down the
+  /// page a glyph or text reaches depends on the page's shape.
+  Rect boundsOn(double aspect) {
     if (points.isEmpty) return Rect.zero;
     if (!isStroke) {
       final p = points.first;
       // A glyph, cue or framed stamp: its ink box, centred on its point.
-      // Fractions down the page assume a portrait page (800 × 1035), as
-      // below.
       final e = kind == InkKind.stamp ? stampExtent(text, width) : null;
       if (e != null) {
         return Rect.fromCenter(
           center: p,
           width: e.width / 800,
-          height: e.height / 800 * (800 / 1035),
+          height: e.height / 800 * aspect,
         ).inflate(2 / 800);
       }
       final w = (text.length.clamp(1, 40)) * width / 800 * 0.6;
-      final h = width / 800 * 1.3 * (800 / 1035);
+      final h = width / 800 * 1.3 * aspect;
       return Rect.fromLTWH(p.dx, p.dy, w, h);
     }
     var r = Rect.fromPoints(points.first, points.first);
@@ -125,6 +131,21 @@ class InkItem {
     text: text,
   );
 
+  /// With each point put through [point] and its line width or font size
+  /// multiplied by [widthBy].
+  InkItem mapped(Offset Function(Offset p) point, {double widthBy = 1}) =>
+      InkItem(
+        kind: kind,
+        layer: layer,
+        color: color,
+        width: width * widthBy,
+        opacity: opacity,
+        points: [for (final p in points) point(p)],
+        pressures: pressures,
+        tilts: tilts,
+        text: text,
+      );
+
   InkItem moved(Offset by) => InkItem(
     kind: kind,
     layer: layer,
@@ -148,7 +169,10 @@ class ScoreInk extends ChangeNotifier {
   static ScoreInk of(int id) => _all.putIfAbsent(id, () {
     final ink = ScoreInk._(id);
     final json = AppStorage.read('ink/$id');
-    if (json != null) inkFromJson(ink.pages, json);
+    if (json != null) {
+      inkFromJson(ink.pages, json);
+      ink.sheetSpace = json[pageSpaceKey] != pageSpaceValue;
+    }
     return ink;
   });
 
@@ -156,6 +180,18 @@ class ScoreInk extends ChangeNotifier {
   static void clearCache() => _all.clear();
 
   final int id;
+
+  /// Positions saved as fractions of the old Letter-shaped page box, not
+  /// of the page: ink saved before pages had their own shapes, until
+  /// `toPageSpace` converts it.
+  bool sheetSpace = false;
+
+  /// Each page's width over height (0-based), once the score is open:
+  /// for converting a layer file saved before pages had their own shapes.
+  double Function(int page)? aspectOf;
+
+  /// Page [page]'s width over height (0-based); Letter until known.
+  double aspectOn(int page) => aspectOf?.call(page) ?? letterAspect;
 
   /// Items on each 0-based page, oldest first.
   final Map<int, List<InkItem>> pages = {};
@@ -237,10 +273,12 @@ class ScoreInk extends ChangeNotifier {
     }
   }
 
-  /// Layer [layer]'s ink, for sharing as a `.encorelayer` file.
+  /// Layer [layer]'s ink, for sharing as a `.encorelayer` file. Version 2
+  /// holds page fractions; version 1, fractions of the old Letter-shaped
+  /// page box.
   Map<String, Object?> exportLayer(int layer, String name) => {
     'format': 'encorelayer',
-    'version': 1,
+    'version': 2,
     'name': name,
     'pages': inkToJson({
       for (final e in pages.entries)
@@ -253,12 +291,34 @@ class ScoreInk extends ChangeNotifier {
 
   /// Adds a shared layer's ink (see [exportLayer]) onto layer [layer].
   void importLayer(Map<String, Object?> json, int layer) {
-    final read = <int, List<InkItem>>{};
+    var read = <int, List<InkItem>>{};
     inkFromJson(read, ((json['pages'] as Map?) ?? const {}).cast());
+    final aspect = aspectOf;
+    if (((json['version'] as num?) ?? 1) < 2 && aspect != null) {
+      read = inkToPageSpace(read, aspect);
+    }
     for (final e in read.entries) {
       setPage(e.key, [...on(e.key), for (final i in e.value) i.onLayer(layer)]);
     }
   }
+
+  /// Every page's ink replaced by [converted] (page fractions), saved,
+  /// with no undo back past it.
+  void replaceAll(Map<int, List<InkItem>> converted) {
+    pages
+      ..clear()
+      ..addAll(converted);
+    sheetSpace = false;
+    _undo.clear();
+    _redo.clear();
+    _save();
+  }
+
+  /// As saved: the items, and whether they're in page fractions.
+  Map<String, Object?> toJson() => {
+    ...inkToJson(pages),
+    if (!sheetSpace) pageSpaceKey: pageSpaceValue,
+  };
 
   /// Moves page indexes after a page edit: [order] lists, for each new
   /// page, the old page it came from (null for an inserted page).
@@ -279,7 +339,7 @@ class ScoreInk extends ChangeNotifier {
   }
 
   void _save() {
-    AppStorage.write('ink/$id', inkToJson(pages));
+    AppStorage.write('ink/$id', toJson());
     // The library marks scores with ink.
     final s = Library.shared.tryById(id);
     if (s != null && s.annotated == isEmpty) {

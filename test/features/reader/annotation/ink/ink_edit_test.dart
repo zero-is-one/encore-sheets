@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:encore_sheets/core/pdf/page_shape.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_edit.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +21,7 @@ void main() {
       _stamp(const Offset(0.6, 0.5), 30),
       _stamp(const Offset(0.1, 0.1), 30),
     ];
-    final out = scaleChosen(items, {0, 1}, 2);
+    final out = scaleChosen(items, {0, 1}, 2, aspect: letterAspect);
     expect(out[0].width, 60);
     expect(out[0].points.single.dx, closeTo(0.3, 1e-9));
     expect(out[1].points.single.dx, closeTo(0.7, 1e-9));
@@ -29,8 +30,14 @@ void main() {
 
   test('scaling stops at the smallest and largest size', () {
     final items = [_stamp(const Offset(0.5, 0.5), 40)];
-    expect(scaleChosen(items, {0}, 100).single.width, maxInkSize);
-    expect(scaleChosen(items, {0}, 0.01).single.width, minInkSize);
+    expect(
+      scaleChosen(items, {0}, 100, aspect: letterAspect).single.width,
+      maxInkSize,
+    );
+    expect(
+      scaleChosen(items, {0}, 0.01, aspect: letterAspect).single.width,
+      minInkSize,
+    );
     expect(clampScale(items, {0}, 1.5), 1.5);
   });
 
@@ -56,6 +63,6 @@ void main() {
     expect(all, hasLength(3));
     expect(copies, {2});
     expect(all[2].points.single.dx, closeTo(0.7, 1e-9));
-    expect(chosenBounds(all, {9}), isNull);
+    expect(chosenBounds(all, {9}, letterAspect), isNull);
   });
 }

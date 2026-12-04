@@ -30,6 +30,10 @@ class ScoreNeighbour {
   final ({Rect? rect, double angle}) Function(int page)? pageCrop;
 
   int get pageCount => document.pages.length;
+
+  /// Page [i]'s (0-based) width over height as it shows, cropped.
+  double aspectOf(int i) =>
+      shownAspect(pageAspect(document, i), pageCrop?.call(i).rect);
 }
 
 /// Pages of this score and of the neighbouring pieces.

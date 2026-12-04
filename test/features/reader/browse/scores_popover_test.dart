@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/browse_models.dart';
+import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
 import 'package:encore_sheets/features/reader/browse/score_list.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
@@ -135,6 +136,38 @@ void main() {
     await tester.tap(find.text('Baroque'));
     await tester.pumpAndSettle();
     expect(find.text('Clear all'), findsNothing);
+  });
+
+  testWidgets('the Created filter offers recent days and a calendar', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    final custom = find.text('Custom range…');
+    await tester.scrollUntilVisible(
+      custom,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(FilterDrawer),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(custom);
+    await tester.pumpAndSettle();
+    expect(find.text('Created between'), findsOneWidget);
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Created between'), findsNothing);
+
+    // The sample scores record no date added, so none were added lately.
+    await tester.tap(find.text('Last 7 days'));
+    await tester.pumpAndSettle();
+    expect(find.text('No matching scores'), findsOneWidget);
   });
 
   testWidgets('a row ⋯ toggles favorite and opens add to setlist', (

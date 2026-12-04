@@ -1,4 +1,5 @@
 import '../../../../core/models/score.dart';
+import 'created_filter.dart';
 
 /// Yes/no filters on a score's state.
 enum ScoreStatus { favorite, annotated, notPlayedRecently, neverOpened }
@@ -49,6 +50,7 @@ class ScoreFilters {
     this.minRating = 0,
     this.length,
     this.status = const {},
+    this.created,
   });
 
   static const none = ScoreFilters();
@@ -68,6 +70,9 @@ class ScoreFilters {
   final LengthBand? length;
   final Set<ScoreStatus> status;
 
+  /// When the score was added to the library.
+  final CreatedFilter? created;
+
   bool get isEmpty =>
       genres.isEmpty &&
       composers.isEmpty &&
@@ -75,7 +80,8 @@ class ScoreFilters {
       difficulties.isEmpty &&
       minRating == 0 &&
       length == null &&
-      status.isEmpty;
+      status.isEmpty &&
+      created == null;
 
   bool matches(Score s, {required DateTime now}) {
     if (genres.isNotEmpty && !genres.contains(s.era)) return false;
@@ -90,6 +96,9 @@ class ScoreFilters {
     }
     if (s.rating < minRating) return false;
     if (length case final band? when !band.contains(s.minutes)) return false;
+    if (created case final c? when !c.matches(s.addedAt, now: now)) {
+      return false;
+    }
     for (final st in status) {
       final ok = switch (st) {
         ScoreStatus.favorite => s.favorite,
@@ -112,6 +121,8 @@ class ScoreFilters {
     LengthBand? length,
     bool clearLength = false,
     Set<ScoreStatus>? status,
+    CreatedFilter? created,
+    bool clearCreated = false,
   }) => ScoreFilters(
     genres: genres ?? this.genres,
     composers: composers ?? this.composers,
@@ -120,6 +131,7 @@ class ScoreFilters {
     minRating: minRating ?? this.minRating,
     length: clearLength ? null : length ?? this.length,
     status: status ?? this.status,
+    created: clearCreated ? null : created ?? this.created,
   );
 }
 

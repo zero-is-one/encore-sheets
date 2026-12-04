@@ -113,7 +113,7 @@ List<FindHit> findInScore(
               page: e.key,
               source: FindSource.annotation,
               snippet: i.text,
-              at: i.bounds,
+              at: i.boundsOn(ink.aspectOn(e.key)),
             ),
     for (final b in marks.bookmarks)
       if (b.title.toLowerCase().contains(q))

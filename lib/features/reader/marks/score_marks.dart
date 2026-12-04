@@ -157,6 +157,11 @@ class ScoreMarks extends ChangeNotifier {
   /// Forgets loaded marks (after a restore).
   static void clearCache() => _all.clear();
 
+  /// Positions saved as fractions of the old Letter-shaped page box, not
+  /// of the page: marks saved before pages had their own shapes, until
+  /// `toPageSpace` converts them.
+  bool sheetSpace = false;
+
   final int id;
   final List<Bookmark> bookmarks = [];
   final List<JumpLink> links = [];

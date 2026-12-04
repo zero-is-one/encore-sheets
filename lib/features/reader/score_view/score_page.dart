@@ -2,11 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/pdf/cached_page_view.dart';
+import '../../../core/pdf/page_shape.dart';
 import '../reader_models.dart';
 import 'page_shadow.dart';
 
-/// One rendered PDF page on its paper, with [overlay] (ink and marks) over
-/// it. The drawing comes from [CachedPageView], painted in the paper's tone.
+/// One rendered PDF page at its own shape, with [overlay] (ink and marks)
+/// over it. The drawing comes from [CachedPageView], painted in the
+/// paper's tone. Cropped, it takes the shape of the part it shows.
 class ScorePage extends StatelessWidget {
   const ScorePage({
     required this.document,
@@ -20,8 +22,9 @@ class ScorePage extends StatelessWidget {
     super.key,
   });
 
-  /// The part of the page to show (page fractions), enlarged to fill it,
-  /// and a straightening turn in degrees. Ink and marks turn with it.
+  /// The part of the page to show (page fractions), enlarged to fill the
+  /// page's box, and a straightening turn in degrees. Ink and marks turn
+  /// with it.
   final Rect? crop;
   final double angle;
 
@@ -32,11 +35,12 @@ class ScorePage extends StatelessWidget {
   final Paper paper;
   final bool shadow;
 
-  /// Drawn over the page, in its bounds (marks such as links and buttons).
+  /// Drawn over the page, in its bounds (marks such as links and buttons),
+  /// which are the whole page's even when it's cropped.
   final Widget? overlay;
 
-  /// US Letter.
-  static const double aspectRatio = 8.5 / 11;
+  /// The page's width over height as it shows: the crop's shape.
+  double get aspect => shownAspect(pageAspect(document, pageNumber - 1), crop);
 
   @override
   Widget build(BuildContext context) {
@@ -58,35 +62,39 @@ class ScorePage extends StatelessWidget {
       ),
     );
     return AspectRatio(
-      aspectRatio: aspectRatio,
+      aspectRatio: aspect,
       child: shadow ? PageShadow(child: sheet) : sheet,
     );
   }
 }
 
 extension on ScorePage {
+  /// [child] (the whole page) laid out large enough that the crop fills
+  /// the box, the crop's middle at the box's, turned by [angle].
   Widget _cropped(Widget child) {
-    final c = crop;
-    if ((c == null || c == const Rect.fromLTRB(0, 0, 1, 1)) && angle == 0) {
-      return child;
-    }
+    final c = cropBox(crop);
+    if (c == const Rect.fromLTRB(0, 0, 1, 1) && angle == 0) return child;
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
-        final r = c ?? const Rect.fromLTRB(0, 0, 1, 1);
-        // Enlarge the crop box evenly until it meets the page's edges.
-        final scale =
-            1 / (r.width > r.height ? r.width : r.height).clamp(0.05, 1.0);
-        final centre = Offset(
-          r.center.dx * size.width,
-          r.center.dy * size.height,
-        );
+        final whole = Size(size.width / c.width, size.height / c.height);
         final m = Matrix4.identity()
           ..translateByDouble(size.width / 2, size.height / 2, 0, 1)
-          ..scaleByDouble(scale, scale, 1, 1)
           ..rotateZ(angle * 3.1415926535 / 180)
-          ..translateByDouble(-centre.dx, -centre.dy, 0, 1);
-        return Transform(transform: m, child: child);
+          ..translateByDouble(
+            -c.center.dx * whole.width,
+            -c.center.dy * whole.height,
+            0,
+            1,
+          );
+        return OverflowBox(
+          alignment: Alignment.topLeft,
+          minWidth: whole.width,
+          maxWidth: whole.width,
+          minHeight: whole.height,
+          maxHeight: whole.height,
+          child: Transform(transform: m, child: child),
+        );
       },
     );
   }

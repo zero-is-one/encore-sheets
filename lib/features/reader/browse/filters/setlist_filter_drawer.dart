@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/models/setlist.dart';
 import '../score_sections.dart';
+import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
 import 'score_filter_drawer.dart';
@@ -75,6 +76,13 @@ List<Widget> setlistFilterSections({
         ),
       ),
     ),
+    CreatedFilterSection(
+      value: f.created,
+      added: [for (final l in setlists) l.addedAt],
+      onChange: (c) => onChange(
+        c == null ? f.copyWith(clearCreated: true) : f.copyWith(created: c),
+      ),
+    ),
     FilterSection(
       title: l10n.setlistFilterOptions,
       child: FilterChoices(
@@ -117,6 +125,13 @@ List<ActiveFilter> setlistActiveFilters({
       (
         label: lengthBandLabel(l10n, b),
         onRemove: () => onChange(f.copyWith(clearLength: true)),
+      ),
+    if (f.created case final c?)
+      (
+        label: l10n.browseFilterCreatedChip(
+          createdFilterLabel(l10n, c, DateTime.now()),
+        ),
+        onRemove: () => onChange(f.copyWith(clearCreated: true)),
       ),
     if (f.emptySlots)
       (

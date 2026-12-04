@@ -6871,6 +6871,52 @@
   "@browseFilterStatus": {
     "description": "Section of the Filters panel: yes/no filters such as favorite, annotated, never opened. Short heading."
   },
+  "browseFilterCreated": "Created",
+  "@browseFilterCreated": {
+    "description": "Section of the Scores and Setlists Filters panels: when the score was added to the library, or the setlist was made. Short heading."
+  },
+  "browseFilterLastDays": "{days, plural, =1{Last day} other{Last {days} days}}",
+  "@browseFilterLastDays": {
+    "description": "Created filter chip: added within this many days of now. Keep short.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "browseFilterCustomRange": "Custom range…",
+  "@browseFilterCustomRange": {
+    "description": "Created filter chip: opens a calendar to pick the first and last day of a date range. Keep short."
+  },
+  "browseFilterDateRange": "{from} – {to}",
+  "@browseFilterDateRange": {
+    "description": "A date range picked for the Created filter, first day to last day (both included).",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "Mar 3"
+      },
+      "to": {
+        "type": "String",
+        "example": "Apr 12"
+      }
+    }
+  },
+  "browseFilterCreatedChip": "Created: {when}",
+  "@browseFilterCreatedChip": {
+    "description": "Removable chip above the list while the Created filter is on. {when} is a choice such as 'Last 7 days' or a date range.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Last 7 days"
+      }
+    }
+  },
+  "browseFilterCreatedBetween": "Created between",
+  "@browseFilterCreatedBetween": {
+    "description": "Heading of the calendar that picks a date range for the Created filter."
+  },
   "browseFilterTags": "Tags & labels",
   "@browseFilterTags": {
     "description": "Section of the Filters panel: the scores' tags and labels. Short heading."

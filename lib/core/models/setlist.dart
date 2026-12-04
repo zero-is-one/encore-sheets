@@ -20,6 +20,7 @@ class Setlist {
         (index: (p as Map)['index'] as int, note: p['note'] as String? ?? ''),
     ],
     playedAt: DateTime.tryParse(j['playedAt'] as String? ?? ''),
+    addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
     uid: j['uid'] as String? ?? '',
     updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
   );
@@ -36,6 +37,7 @@ class Setlist {
     this.playOrder = 'manual',
     this.placeholders = const [],
     this.playedAt,
+    this.addedAt,
     this.uid = '',
     this.updatedAt,
   });
@@ -62,6 +64,9 @@ class Setlist {
   /// Empty slots, by their index in the running order.
   final List<SetlistPlaceholder> placeholders;
   final DateTime? playedAt;
+
+  /// When it was made (null: made before setlists recorded it).
+  final DateTime? addedAt;
 
   /// Permanent id shared by every device the library syncs to. Empty
   /// until the library assigns one.
@@ -110,6 +115,7 @@ class Setlist {
     String? playOrder,
     List<SetlistPlaceholder>? placeholders,
     DateTime? playedAt,
+    DateTime? addedAt,
     String? uid,
     DateTime? updatedAt,
   }) => Setlist(
@@ -124,6 +130,7 @@ class Setlist {
     playOrder: playOrder ?? this.playOrder,
     placeholders: placeholders ?? this.placeholders,
     playedAt: playedAt ?? this.playedAt,
+    addedAt: addedAt ?? this.addedAt,
     uid: uid ?? this.uid,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -142,6 +149,8 @@ class Setlist {
       for (final p in placeholders) {'index': p.index, 'note': p.note},
     ],
     'playedAt': playedAt?.toIso8601String(),
+    // Left out when unknown, so older setlists sync unchanged.
+    if (addedAt != null) 'addedAt': addedAt!.toIso8601String(),
     'uid': uid,
     'updatedAt': updatedAt?.toIso8601String(),
   };

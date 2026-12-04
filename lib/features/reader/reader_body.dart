@@ -10,6 +10,10 @@ extension _Body on _ReaderScreenState {
     // After a page edit the score may be shorter.
     if (_page >= count) _page = (count - 1).clamp(0, count);
     _publishPage();
+    if (!identical(_shownDocument, document)) {
+      _shownDocument = document;
+      unawaited(_openedDocument(document));
+    }
     if (_finding && !_textRead) {
       _textRead = true;
       unawaited(
@@ -155,9 +159,12 @@ extension _Body on _ReaderScreenState {
               },
               onAnnotate: _startAnnotating,
               onStylusMarkup: () => _byStylus = true,
-              // The page being cropped shows whole, under the handles.
+              // The page being cropped shows whole, under the handles; and
+              // every page until its crops are converted ([toPageSpace]).
               pageCrop: (i) => _crop != null && i == _page
                   ? (rect: null, angle: _crop!.angle)
+                  : _marks.sheetSpace
+                  ? (rect: null, angle: 0)
                   : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
               onCorner: _onCorner,
               onHold: () => _update(() => _display = true),

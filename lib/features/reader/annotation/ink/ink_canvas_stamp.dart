@@ -24,7 +24,7 @@ extension _Stamp on _InkCanvasState {
   List<Offset> _snapTargets(Set<int> skip) => [
     for (final (n, i) in widget.ink.on(widget.page).indexed)
       if (!skip.contains(n) && !i.isStroke && layerVisible(i.layer))
-        i.bounds.center,
+        i.boundsOn(_aspect).center,
   ];
 
   /// The Stamps tool's press: grip, selection, a placed stamp (picked up
@@ -63,15 +63,20 @@ extension _Stamp on _InkCanvasState {
     final ink = _stampItems(raw);
     if (ink.isEmpty) return;
     final mid = inkBounds(ink).center;
-    final snap = snapStamp(mid, _snapTargets(const {}));
+    final snap = snapStamp(mid, _snapTargets(const {}), aspect: _aspect);
     _set(() {
       _aim = raw + (snap.at - mid);
       _guides = snap.guides;
     });
   }
 
-  List<InkItem> _stampItems(Offset at) =>
-      stampInk(_s.stamp, at, _stampColor, AnnotationSession.activeLayerId);
+  List<InkItem> _stampItems(Offset at) => stampInk(
+    _s.stamp,
+    at,
+    _stampColor,
+    AnnotationSession.activeLayerId,
+    aspect: _aspect,
+  );
 
   /// The finger lifts: the stamp lands where it was aimed (not when the
   /// touch was cancelled).
@@ -104,7 +109,7 @@ extension _Stamp on _InkCanvasState {
       return by;
     }
     final mid = inkBounds(chosen).center + by;
-    final snap = snapStamp(mid, _snapTargets(sel));
+    final snap = snapStamp(mid, _snapTargets(sel), aspect: _aspect);
     _guides = snap.guides;
     return by + (snap.at - mid);
   }
@@ -138,7 +143,13 @@ extension _Stamp on _InkCanvasState {
     final f = (local - c).distance / r.from;
     widget.ink.setPage(
       widget.page,
-      scaleChosen(r.before, _s.inkSelection, f, about: r.centre),
+      scaleChosen(
+        r.before,
+        _s.inkSelection,
+        f,
+        aspect: _aspect,
+        about: r.centre,
+      ),
       join: r.started,
     );
     if (!r.started) {

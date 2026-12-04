@@ -147,6 +147,8 @@ extension _ActionButtons on _ReaderScreenState {
 
   /// Everything drawn over page [i] (0-based).
   Widget _pageOverlay(int i, PdfDocument document) {
+    // Saved the old way: shown once converted to the page ([toPageSpace]).
+    if (_marks.sheetSpace || _ink.sheetSpace) return const SizedBox.expand();
     final current = i == _page || (_twoUp && i == _page + 1);
     final e = _editor;
     return Stack(

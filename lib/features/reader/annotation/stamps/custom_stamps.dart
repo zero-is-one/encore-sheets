@@ -2,14 +2,16 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../ink/ink_json.dart';
 import '../ink/ink_model.dart';
+import '../ink/ink_page_space.dart';
 import 'stamp_catalog.dart';
 import 'stamp_images.dart';
 
-/// A stamp saved from the user's own ink: [items] in page fractions,
-/// centred on (0, 0).
+/// A stamp saved from the user's own ink: [items] in fractions of a
+/// Letter-shaped page, centred on (0, 0).
 class CustomStamp {
   CustomStamp(this.id, this.name, this.items);
 
@@ -52,11 +54,17 @@ class CustomStamps extends ChangeNotifier {
 
   CustomStamp? byId(String id) => items.where((s) => s.id == id).firstOrNull;
 
-  /// Saves [ink] (from any page) as a new stamp called [name].
-  CustomStamp add(String name, List<InkItem> ink) {
-    final mid = inkBounds(ink).center;
+  /// Saves [ink] (from a page of [aspect], width over height) as a new
+  /// stamp called [name], kept on a Letter-shaped page.
+  CustomStamp add(
+    String name,
+    List<InkItem> ink, {
+    double aspect = letterAspect,
+  }) {
+    final letter = inkToLetter(ink, aspect);
+    final mid = inkBounds(letter).center;
     final s = CustomStamp('$minePrefix${_next++}', name, [
-      for (final i in ink) i.moved(-mid).onLayer(0),
+      for (final i in letter) i.moved(-mid).onLayer(0),
     ]);
     items.add(s);
     _changed();

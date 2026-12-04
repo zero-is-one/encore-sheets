@@ -27,11 +27,14 @@ extension LibrarySetlists on Library {
         : fresh
         ? _home
         : setlistById(l.id)?.library ?? '';
+    // Made now when new (a duplicate too); an edit keeps the saved date.
+    final now = DateTime.now();
     final saved = l.copyWith(
       id: id,
       uid: uid,
       library: library,
-      updatedAt: DateTime.now(),
+      updatedAt: now,
+      addedAt: fresh ? now : l.addedAt ?? setlistById(l.id)?.addedAt,
     );
     final i = _setlists.indexWhere((x) => x.id == saved.id);
     _setlists = [..._setlists];
