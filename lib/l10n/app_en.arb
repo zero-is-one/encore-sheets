@@ -1131,6 +1131,22 @@
   "@readerEndScrolling": {
     "description": "Reader toast when automatic scrolling reaches the end of the score and stops."
   },
+  "readerScoreEnd": "End of score",
+  "@readerScoreEnd": {
+    "description": "Reader toast when trying to turn past the score’s last page and nothing comes after it (not in a setlist, or flipping between scores is off). Keep short."
+  },
+  "readerScoreStart": "Start of score",
+  "@readerScoreStart": {
+    "description": "Reader toast when trying to turn back before the score’s first page and nothing comes before it. Keep short."
+  },
+  "readerSetlistEnd": "End of setlist",
+  "@readerSetlistEnd": {
+    "description": "Reader toast when trying to turn past the last page of the setlist’s last piece. Keep short."
+  },
+  "readerSetlistStart": "Start of setlist",
+  "@readerSetlistStart": {
+    "description": "Reader toast when trying to turn back before the first page of the setlist’s first piece. Keep short."
+  },
   "readerNextPieceIn": "Next piece in {seconds} s",
   "@readerNextPieceIn": {
     "description": "Reader toast at the end of a score in a setlist: the next piece opens after a few seconds. 's' is the abbreviation for seconds.",
@@ -1221,14 +1237,6 @@
   "readerNoButtonsHere": "No buttons on this page",
   "@readerNoButtonsHere": {
     "description": "Toast when a pedal looks for an on-page button and there is none on the pages showing."
-  },
-  "readerLastPage": "Last page",
-  "@readerLastPage": {
-    "description": "Reader toast when trying to turn past the last page."
-  },
-  "readerFirstPage": "First page",
-  "@readerFirstPage": {
-    "description": "Reader toast when trying to turn back before the first page."
   },
   "readerAnnotationsLocked": "Annotations are locked by Restrictions",
   "@readerAnnotationsLocked": {

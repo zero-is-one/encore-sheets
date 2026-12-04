@@ -134,7 +134,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// piece on its last page. [swiped]: the swipe already brought it in.
   void _turnPastEnd(int dir, {bool swiped = false}) {
     final l10n = context.l10n;
-    final edge = dir > 0 ? l10n.readerLastPage : l10n.readerFirstPage;
+    final edge = dir > 0 ? l10n.readerScoreEnd : l10n.readerScoreStart;
     final flip = GeneralSettings.shared.flip;
     if (flip == FlipScores.off) return _showToast(edge);
     final l = widget.setlist;
@@ -147,9 +147,13 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       if (i < 0 || i >= all.length) return _showToast(edge);
       return replaceReader(context, all[i], continuing: true, direction: dir);
     }
+    if (_pieceIndex < 0) return _showToast(edge);
     final i = _pieceIndex + dir;
-    if (_pieceIndex < 0 || i < 0 || i >= _pieces!.scores.length) {
-      return _showToast(edge);
+    if (i < 0 || i >= _pieces!.scores.length) {
+      // The setlist itself has run out, not only this score.
+      return _showToast(
+        dir > 0 ? l10n.readerSetlistEnd : l10n.readerSetlistStart,
+      );
     }
     _openPiece(i, page: dir > 0 ? 0 : -1, direction: dir, swiped: swiped);
   }
