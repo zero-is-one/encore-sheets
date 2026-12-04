@@ -19,7 +19,7 @@ typedef MarkFlash = ({Object? mark, int tick});
 /// [onButton]) and, with [halfPage], the half-page split line. Circles keep
 /// their size on screen whatever the [zoom].
 ///
-/// With an [editor] (the Action Buttons panel is open), tapping a mark
+/// With an [editor] (the Links & Buttons panel is open), tapping a mark
 /// selects it and dragging moves it (a link's start or landing). Without
 /// one, holding a mark asks to edit it ([onHold]).
 class PageMarksLayer extends StatelessWidget {

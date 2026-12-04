@@ -83,7 +83,7 @@ void main() {
     expect(m.buttons.single.page, 1);
   });
 
-  group('the Action Buttons editor', () {
+  group('the Links & Buttons editor', () {
     test('a link: tap its start, then where it lands', () {
       final m = ScoreMarks.empty(1);
       final e = ActionButtonsEditor(m)..startLink('To Coda');

@@ -4,7 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
 
-/// The two tabs of the Action Buttons panel.
+/// The two tabs of the Links & Buttons panel.
 enum ActionTab { links, buttons }
 
 /// Ready-made links offered as tiles: what each is called at first.
@@ -59,7 +59,7 @@ class ButtonTileDrop extends TileDrop {
   final ButtonAction action;
 }
 
-/// The Action Buttons panel's state (opened from Tools): the tab, what a
+/// The Links & Buttons panel's state (opened from Tools): the tab, what a
 /// tap on the page places, the selected link or button, and undo for
 /// everything changed since it opened. Links and buttons live in [marks].
 class ActionButtonsEditor extends ChangeNotifier {

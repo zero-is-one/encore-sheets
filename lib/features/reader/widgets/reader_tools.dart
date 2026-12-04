@@ -140,7 +140,7 @@ void pinnedToolsFromJson(Object? names) {
 }
 
 /// A Tools menu search finds [t] by its name or its extra search words
-/// (Action Buttons answers to "links" and "buttons").
+/// (Links & Buttons answers to "links" and "buttons").
 bool toolMatches(ReaderTool t, String query, AppLocalizations l10n) {
   final q = query.toLowerCase();
   if (t.label(l10n).toLowerCase().contains(q)) return true;
