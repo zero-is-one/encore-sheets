@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'drawing_presets.dart';
 
@@ -182,7 +184,14 @@ class _PenEditorState extends State<PenEditor> {
                   radius: 10,
                   fontSize: 12.5,
                   onTap: () {
-                    _presets.removeAt(widget.index);
+                    final presets = _presets;
+                    final at = widget.index;
+                    final pen = presets.removeAt(at);
+                    showUndoToast(context, l10n.penDeleted, () {
+                      if (presets.contains(pen)) return;
+                      presets.insert(at.clamp(0, presets.length), pen);
+                      PrefsStore.save();
+                    });
                     widget.onDone();
                   },
                 ),

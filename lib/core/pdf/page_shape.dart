@@ -41,11 +41,16 @@ bool pagesMeasured(PdfDocument document) =>
     document.pages.every((p) => p.isLoaded);
 
 /// Measures every page of [document] (pdfrx opens a PDF knowing only its
-/// first page's size, guessing the rest). Safe to call more than once.
-Future<void> measurePages(PdfDocument document) async {
-  if (pagesMeasured(document)) return;
-  await document.loadPagesProgressively<void>();
+/// first page's size, guessing the rest). Safe to call more than once:
+/// calls while it runs share one measuring.
+Future<void> measurePages(PdfDocument document) {
+  if (pagesMeasured(document)) return Future.value();
+  return _measuring[document] ??= document
+      .loadPagesProgressively<void>()
+      .whenComplete(() => _measuring[document] = null);
 }
+
+final _measuring = Expando<Future<void>>();
 
 /// Saved ink and marks with this entry hold positions as fractions of the
 /// page. Without it they're fractions of the Letter-shaped box every page

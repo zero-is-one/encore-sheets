@@ -7,16 +7,28 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../page_editor_model.dart';
 
-/// US Letter, portrait.
-const pageAspect = 8.5 / 11;
+/// The shape of every cell in the editor's grid: US Letter, portrait.
+/// Each page fits inside at its own shape.
+const pageTileAspect = 8.5 / 11;
 
-/// A page on paper, turned by its rotation. Pages inserted from elsewhere
+/// Source page [pageNumber]'s (1-based) width over height.
+typedef PageAspectOf = double Function(int pageNumber);
+
+/// A page on paper at its own shape, turned by its rotation. Pages inserted from elsewhere
 /// show their source ("Für Elise p.1") instead of a rendering.
 class PageThumb extends StatelessWidget {
-  const PageThumb({required this.entry, required this.thumb, super.key});
+  const PageThumb({
+    required this.entry,
+    required this.thumb,
+    this.aspectOf,
+    super.key,
+  });
 
   final PageEntry entry;
   final PageThumbBuilder thumb;
+
+  /// Each page's own shape; Letter without it, and for inserted pages.
+  final PageAspectOf? aspectOf;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +37,9 @@ class PageThumb extends StatelessWidget {
       child: RotatedBox(
         quarterTurns: entry.quarterTurns,
         child: AspectRatio(
-          aspectRatio: pageAspect,
+          aspectRatio: label == null
+              ? aspectOf?.call(entry.sourcePage) ?? pageTileAspect
+              : pageTileAspect,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: EncoreColors.paperWhite,

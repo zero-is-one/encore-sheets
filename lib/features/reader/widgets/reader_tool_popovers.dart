@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../marks/bookmark_editor.dart';
 import '../marks/bookmark_import.dart';
@@ -130,9 +131,18 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                 setState(() => _editing = null);
               },
               onDelete: () {
-                _marks.bookmarks.remove(editing);
-                _marks.changed();
+                final marks = _marks;
+                final at = marks.bookmarks.indexOf(editing);
                 setState(() => _editing = null);
+                if (at < 0) return;
+                marks.bookmarks.removeAt(at);
+                marks.changed();
+                showUndoToast(context, l10n.toolbarBookmarkDeleted, () {
+                  final to = at.clamp(0, marks.bookmarks.length);
+                  marks.bookmarks.insert(to, editing);
+                  marks.changed();
+                  if (mounted) setState(() {});
+                });
               },
             )
           : _list(l10n),

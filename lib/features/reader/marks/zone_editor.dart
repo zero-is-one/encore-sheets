@@ -8,6 +8,7 @@ import '../../../core/pdf/page_shape.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/score_document.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
@@ -70,6 +71,22 @@ class _ZoneEditorState extends State<ZoneEditor> {
       _splitY = null;
     });
     widget.marks.changed();
+  }
+
+  /// Deletes zone [i] at once, with an Undo toast that puts this page's
+  /// zones back as they were.
+  void _delete(int i) {
+    final zones = _zones;
+    final before = [...zones];
+    final marks = widget.marks;
+    _save([...zones]..removeAt(i));
+    showUndoToast(context, context.l10n.reflowZoneDeleted, () {
+      zones
+        ..clear()
+        ..addAll(before);
+      marks.changed();
+      if (mounted) setState(() => _selected = null);
+    });
   }
 
   void _tapZone(int i) => setState(() {
@@ -258,7 +275,7 @@ class _ZoneEditorState extends State<ZoneEditor> {
               ? setState(() => _splitY = null)
               : _save(parts, keep: parts[i]);
         },
-        onDelete: () => _save([..._zones]..removeAt(i)),
+        onDelete: () => _delete(i),
       ),
     );
   }

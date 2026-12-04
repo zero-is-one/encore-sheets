@@ -15,8 +15,12 @@ class ScoreIndexRail extends StatefulWidget {
   const ScoreIndexRail({
     required this.available,
     required this.onLetter,
+    this.reversed = false,
     super.key,
   });
+
+  /// Z to A (then #), for a list in descending order.
+  final bool reversed;
 
   static const width = 24.0;
 
@@ -34,12 +38,14 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
   String? _active;
   double _y = 0;
 
+  /// The rail's letters, top to bottom.
+  List<String> get _all =>
+      widget.reversed ? indexLetters.reversed.toList() : indexLetters;
+
   void _pick(double dy, double height) {
-    final i = (dy / height * indexLetters.length).floor().clamp(
-      0,
-      indexLetters.length - 1,
-    );
-    final letter = indexLetters[i];
+    final all = _all;
+    final i = (dy / height * all.length).floor().clamp(0, all.length - 1);
+    final letter = all[i];
     setState(() => _y = dy.clamp(0, height));
     if (letter == _active) return;
     setState(() => _active = letter);
@@ -50,8 +56,8 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
   void _release() => setState(() => _active = null);
 
   /// The letters to draw for [height], with null for a dot.
-  static List<String?> _shown(double height) {
-    final all = indexLetters;
+  List<String?> _shown(double height) {
+    final all = _all;
     if (height / all.length >= ScoreIndexRail.letterHeight) return all;
     var slots = (height / ScoreIndexRail.letterHeight).floor().clamp(3, 99);
     if (slots.isEven) slots--;

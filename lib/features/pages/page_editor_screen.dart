@@ -3,6 +3,8 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/models/score.dart';
+import '../../core/pdf/measured_pages.dart';
+import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/score_document.dart';
 import 'page_editor_actions.dart';
@@ -12,6 +14,7 @@ import 'widgets/insert_pages_menu.dart';
 import 'widgets/page_action_bar.dart';
 import 'widgets/page_editor_header.dart';
 import 'widgets/page_grid.dart';
+import 'widgets/page_thumb.dart';
 
 /// Full-screen grid of a score's pages: drag to reorder; select to rotate,
 /// duplicate, delete or extract; insert pages from another score or a
@@ -59,13 +62,17 @@ class PageEditorScreen extends StatelessWidget {
                         color: EncoreColors.amber,
                       ),
                     )
-                  : PageEditorBody(
-                      score: score,
-                      pageCount: document.pages.length,
-                      thumb: (context, page) => PdfPageView(
-                        document: document,
-                        pageNumber: page,
-                        decoration: const BoxDecoration(color: Colors.white),
+                  : MeasuredPages(
+                      document: document,
+                      builder: (context) => PageEditorBody(
+                        score: score,
+                        pageCount: document.pages.length,
+                        aspectOf: (page) => pageAspect(document, page - 1),
+                        thumb: (context, page) => PdfPageView(
+                          document: document,
+                          pageNumber: page,
+                          decoration: const BoxDecoration(color: Colors.white),
+                        ),
                       ),
                     ),
             ),
@@ -80,6 +87,7 @@ class PageEditorBody extends StatefulWidget {
     required this.score,
     required this.pageCount,
     required this.thumb,
+    this.aspectOf,
     this.writes = true,
     super.key,
   });
@@ -87,6 +95,9 @@ class PageEditorBody extends StatefulWidget {
   final Score score;
   final int pageCount;
   final PageThumbBuilder thumb;
+
+  /// Each source page's shape, for its thumbnail (Letter without it).
+  final PageAspectOf? aspectOf;
 
   /// Done and Extract write PDFs (off with a test [thumb], which has no
   /// PDF behind it).
@@ -184,6 +195,7 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     child: PageGrid(
                       model: _model,
                       thumb: widget.thumb,
+                      aspectOf: widget.aspectOf,
                       bottomInset: count > 0 ? 72 : 0,
                       onInsert: () => setState(() => _insertOpen = true),
                     ),

@@ -20,6 +20,7 @@ class PageTile extends StatelessWidget {
     required this.selected,
     required this.thumb,
     required this.width,
+    this.aspectOf,
     required this.onTap,
     required this.onHover,
     required this.onDrop,
@@ -35,6 +36,7 @@ class PageTile extends StatelessWidget {
   final int position;
   final bool selected;
   final PageThumbBuilder thumb;
+  final PageAspectOf? aspectOf;
 
   /// Tile width, for the drag feedback.
   final double width;
@@ -103,7 +105,7 @@ class PageTile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              PageThumb(entry: entry, thumb: thumb),
+              PageThumb(entry: entry, thumb: thumb, aspectOf: aspectOf),
               if (selected) const Positioned(top: 4, right: 4, child: _Check()),
             ],
           ),
@@ -132,12 +134,12 @@ class PageTile extends StatelessWidget {
       translation: const Offset(-0.5, -0.5),
       child: SizedBox(
         width: w,
-        height: w / pageAspect,
+        height: w / pageTileAspect,
         child: Material(
           color: Colors.transparent,
           child: Transform.rotate(
             angle: 0.04,
-            child: PageThumb(entry: entry, thumb: thumb),
+            child: PageThumb(entry: entry, thumb: thumb, aspectOf: aspectOf),
           ),
         ),
       ),

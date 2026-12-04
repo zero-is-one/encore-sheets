@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_service.dart';
 import '../../import/cloud/picker_services.dart';
@@ -85,7 +86,15 @@ class ImportPopover extends StatelessWidget {
   }
 
   Future<void> _disconnect(BuildContext context, CloudAccount account) async {
-    final message = context.l10n.importCloudDisconnected(account.name);
+    final l10n = context.l10n;
+    final message = l10n.importCloudDisconnected(account.name);
+    final ok = await confirmDestructive(
+      context,
+      title: l10n.importCloudDisconnectTitle(account.name),
+      body: l10n.importCloudDisconnectBody,
+      action: l10n.importCloudDisconnect,
+    );
+    if (!ok) return;
     await CloudAccounts.shared.remove(account);
     if (context.mounted) showAppToast(context, message);
   }

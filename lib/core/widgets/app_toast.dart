@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/l10n.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 
 OverlayEntry? _entry;
 Timer? _timer;
+
+/// How long an undo toast stays: long enough to reach it on a tablet.
+const undoToastDuration = Duration(seconds: 7);
 
 /// Shows a short message near the bottom of the screen for a moment, over
 /// whatever is open (one at a time). Ignores touches.
@@ -16,7 +20,35 @@ void showAppToast(BuildContext context, String message) {
 }
 
 /// [showAppToast] in [overlay], for callers above the app's navigator.
-void showAppToastIn(OverlayState overlay, String message) {
+void showAppToastIn(OverlayState overlay, String message) => _show(
+  overlay,
+  const Duration(milliseconds: 2200),
+  IgnorePointer(child: _Pill(message: message)),
+);
+
+/// Shows [message] ("Bookmark deleted") with an Undo button, for a delete
+/// that happened at once. Tapping Undo calls [onUndo] and hides the toast;
+/// the next toast, or the timeout, makes the delete final.
+void showUndoToast(BuildContext context, String message, VoidCallback onUndo) {
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  if (overlay == null) return;
+  final label = context.l10n.commonUndo;
+  late final OverlayEntry entry;
+  entry = _show(
+    overlay,
+    undoToastDuration,
+    _Pill(
+      message: message,
+      action: label,
+      onAction: () {
+        _hide(entry);
+        onUndo();
+      },
+    ),
+  );
+}
+
+OverlayEntry _show(OverlayState overlay, Duration duration, Widget pill) {
   _timer?.cancel();
   _entry?.remove();
   final entry = OverlayEntry(
@@ -24,31 +56,75 @@ void showAppToastIn(OverlayState overlay, String message) {
       left: 24,
       right: 24,
       bottom: 96 + MediaQuery.paddingOf(context).bottom,
-      child: IgnorePointer(
-        child: Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-            decoration: BoxDecoration(
-              color: EncoreColors.ink.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: EncoreColors.white(0.1)),
-            ),
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12.5, weight: FontWeight.w500),
-            ),
-          ),
-        ),
-      ),
+      child: Center(child: pill),
     ),
   );
   _entry = entry;
   overlay.insert(entry);
-  _timer = Timer(const Duration(milliseconds: 2200), () {
-    if (_entry == entry) {
-      entry.remove();
-      _entry = null;
-    }
-  });
+  _timer = Timer(duration, () => _hide(entry));
+  return entry;
+}
+
+void _hide(OverlayEntry entry) {
+  if (_entry != entry) return;
+  _timer?.cancel();
+  entry.remove();
+  _entry = null;
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({required this.message, this.action, this.onAction});
+
+  final String message;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      message,
+      textAlign: TextAlign.center,
+      style: EncoreText.sans(size: 12.5, weight: FontWeight.w500),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          16,
+          action == null ? 9 : 4,
+          action == null ? 16 : 6,
+          action == null ? 9 : 4,
+        ),
+        decoration: BoxDecoration(
+          color: EncoreColors.ink.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: EncoreColors.white(0.1)),
+        ),
+        child: action == null
+            ? text
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(child: text),
+                  const SizedBox(width: 8),
+                  TextButton(
+                    onPressed: onAction,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(56, 40),
+                      foregroundColor: EncoreColors.amber,
+                    ),
+                    child: Text(
+                      action!,
+                      style: EncoreText.sans(
+                        size: 13,
+                        weight: FontWeight.w600,
+                        color: EncoreColors.amber,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
 }

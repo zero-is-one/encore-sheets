@@ -67,7 +67,12 @@ void main() {
     AiStore.shared.addAssistant('Claude');
     await tester.pump();
     await tester.tap(find.text('Revoke'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+    // It asks first.
+    expect(find.text('Revoke Claude?'), findsOneWidget);
+    expect(AiStore.shared.assistants, hasLength(1));
+    await tester.tap(find.text('Revoke').last);
+    await tester.pumpAndSettle();
     expect(AiStore.shared.assistants, isEmpty);
 
     // Back goes to Advanced options, not the category.

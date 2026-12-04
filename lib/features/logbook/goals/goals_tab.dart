@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../logbook_math.dart';
 import '../logbook_models.dart';
@@ -44,10 +45,20 @@ class _GoalsTabState extends State<GoalsTab> {
         goal: _goals[open],
         logs: widget.logs,
         onChanged: (g) => setState(() => _goals[open] = g),
-        onDelete: () => setState(() {
-          _goals.removeAt(open);
-          _open = null;
-        }),
+        onDelete: () {
+          final goals = _goals;
+          final goal = goals[open];
+          setState(() {
+            goals.removeAt(open);
+            _open = null;
+          });
+          showUndoToast(context, context.l10n.logbookGoalDeleted, () {
+            if (goals.contains(goal)) return;
+            goals.insert(open.clamp(0, goals.length), goal);
+            PracticeLog.shared.changed();
+            if (mounted) super.setState(() {});
+          });
+        },
         onBack: () => setState(() => _open = null),
       );
     }

@@ -1,5 +1,4 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
-import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
 import 'package:encore_sheets/features/reader/browse/score_list.dart';
@@ -15,8 +14,9 @@ import '../../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<Score>? onEditMetadata,
+  double height = 700,
 }) async {
-  tester.view.physicalSize = const Size(1200, 700);
+  tester.view.physicalSize = Size(1200, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -37,7 +37,7 @@ Future<void> _pump(
 /// Picks sort [label] from the sort menu, whose tooltip names the current
 /// sort (Title A–Z, the default).
 Future<void> _sortBy(WidgetTester tester, String label) async {
-  await tester.tap(find.byTooltip('Sort and layout'));
+  await tester.tap(find.byTooltip('Sort by'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -46,7 +46,12 @@ Future<void> _sortBy(WidgetTester tester, String label) async {
 /// Taps the rail where [letter] sits.
 Future<void> _tapRail(WidgetTester tester, String letter) async {
   final rail = tester.getRect(find.byType(ScoreIndexRail));
-  final i = indexLetters.indexOf(letter);
+  final reversed = tester
+      .widget<ScoreIndexRail>(find.byType(ScoreIndexRail))
+      .reversed;
+  final i = (reversed ? indexLetters.reversed.toList() : indexLetters).indexOf(
+    letter,
+  );
   await tester.tapAt(
     Offset(
       rail.center.dx,
@@ -72,15 +77,17 @@ void main() {
     await _pump(tester);
     expect(find.byType(ScoreIndexRail), findsOneWidget);
     expect(find.byType(ScoreSectionHeader), findsWidgets);
-    await tester.tap(find.byTooltip('Sort and layout'));
+    await tester.tap(find.byTooltip('Sort by'));
     await tester.pumpAndSettle();
     expect(find.text('Composer'), findsWidgets);
     expect(find.text('Recently opened'), findsNothing);
+    expect(find.text('Page count'), findsNothing);
+    expect(find.text('LAYOUT'), findsNothing);
   });
 
-  testWidgets('no rail or headers in page-count order', (tester) async {
+  testWidgets('no rail or headers in rating order', (tester) async {
     await _pump(tester);
-    await _sortBy(tester, 'Page count');
+    await _sortBy(tester, 'Rating');
     expect(find.byType(ScoreIndexRail), findsNothing);
     expect(find.byType(ScoreSectionHeader), findsNothing);
   });
@@ -95,10 +102,25 @@ void main() {
     expect(tester.getTopLeft(_header('G')).dy, closeTo(0, 2));
   });
 
-  testWidgets('composer sort heads sections with composers', (tester) async {
-    // Cover tiles: tall enough to scroll Debussy to the top.
-    ScoreBrowse.of('').layout = ListLayout.list;
+  testWidgets('the order button flips the list and its rail', (tester) async {
     await _pump(tester);
+    double top(String label) => tester.getTopLeft(_header(label)).dy;
+    expect(top('A'), lessThan(top('G')));
+
+    await tester.tap(find.byTooltip('Ascending'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Descending'), findsOneWidget);
+    final rail = tester.widget<ScoreIndexRail>(find.byType(ScoreIndexRail));
+    expect(rail.reversed, isTrue);
+    // A is now at the end: its letter, at the rail's bottom, scrolls there.
+    await _tapRail(tester, 'A');
+    expect(top('A'), inInclusiveRange(0, 700));
+    expect(top('A'), greaterThan(0));
+  });
+
+  testWidgets('composer sort heads sections with composers', (tester) async {
+    // Short enough to scroll Debussy to the top.
+    await _pump(tester, height: 400);
     await _sortBy(tester, 'Composer');
     expect(_header('J. S. Bach'), findsOneWidget);
 

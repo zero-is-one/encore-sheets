@@ -203,7 +203,9 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      if (_toast != null)
+      if (_toast != null && _edgeToast)
+        Positioned.fill(child: ReaderToast(message: _toast!, large: true))
+      else if (_toast != null)
         Positioned(
           top: 70 + safe.top,
           left: 0,
