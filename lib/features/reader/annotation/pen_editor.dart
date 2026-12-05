@@ -10,6 +10,8 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'drawing_presets.dart';
+import 'rail/option_parts.dart';
+import 'rail/tool_settings.dart';
 
 /// Small editor for a saved pen (hold a pen in Pencil's options, or tap +):
 /// name, colour, width and opacity with a live stroke preview; Save keeps
@@ -157,13 +159,12 @@ class _PenEditorState extends State<PenEditor> {
             ],
           ),
           const SizedBox(height: 8),
-          _slider(
-            l10n.penWidth,
-            p.width,
-            0.5,
-            10,
-            NumberFormat('0.0', l10n.localeName).format(p.width),
-            (v) => setState(() => p.width = v),
+          OptionSlider(
+            label: l10n.penWidth,
+            value: p.width,
+            min: ToolSettings.penSizes.min,
+            max: ToolSettings.penSizes.max,
+            onChanged: (v) => setState(() => p.width = v),
           ),
           _slider(
             l10n.penOpacity,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
+import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 
 /// The bar's three quick colours.
@@ -15,9 +16,9 @@ const quickColors = <Color>[
 /// What the Shapes tool draws.
 enum ShapeKind {
   line,
-  arrow,
   rectangle,
   ellipse,
+  arrow,
   crescendo,
   diminuendo;
 
@@ -96,8 +97,8 @@ class AnnotationSession extends ChangeNotifier {
   VoidCallback? onStylusDown;
   VoidCallback? onStylusUp;
 
-  /// The pen: a quick colour (index), or a saved pen when [preset] is set.
-  int quickColor = 0;
+  /// The saved pen last chosen (index into [presets]), until the pen's
+  /// colour, size or opacity is changed.
   int? preset;
 
   /// The ruler shows over the page (Ruler in the rail's More menu), placed
@@ -116,23 +117,31 @@ class AnnotationSession extends ChangeNotifier {
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
 
-  /// Colour, width and opacity new pen strokes get.
+  /// Colour, width and opacity new pen strokes get (the Pencil's options).
   ({Color color, double width, double opacity}) get pen {
-    final p = preset;
-    if (p != null && p < presets.length) {
-      final n = presets[p];
-      return (color: n.color, width: n.width, opacity: n.opacity);
-    }
-    return (color: quickColors[quickColor], width: 2, opacity: 1);
+    final t = ToolSettings.shared;
+    return (color: t.penColor, width: t.penSize, opacity: t.penOpacity);
   }
 
-  /// The highlighter: the pen's colour (yellow for black), wide and see-
-  /// through.
+  /// The highlighter: its own colour and size, see-through.
   ({Color color, double width, double opacity}) get marker {
-    final c = preset == null && quickColor == 0
-        ? const Color(0xFFFACC15)
-        : pen.color;
-    return (color: c, width: 14, opacity: 0.4);
+    final t = ToolSettings.shared;
+    return (color: t.markerColor, width: t.markerSize, opacity: 0.4);
+  }
+
+  /// Loads saved pen [i] into the pen.
+  void usePreset(int i) {
+    final p = presets[i];
+    ToolSettings.shared.set(() {
+      ToolSettings.shared
+        ..penColor = p.color
+        ..penSize = p.width.clamp(
+          ToolSettings.penSizes.min,
+          ToolSettings.penSizes.max,
+        )
+        ..penOpacity = p.opacity;
+    });
+    update(() => preset = i);
   }
 
   /// Saved pens, shared by every reader.

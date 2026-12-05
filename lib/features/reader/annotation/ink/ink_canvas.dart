@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
+import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';
 import '../stamps/stamp_snap.dart';
 import '../stamps/stamps.dart';
@@ -170,13 +171,18 @@ class _InkCanvasState extends State<InkCanvas> {
         return;
       case AnnotationTool.text:
         if (_grab(at)) return;
-        _pointer = null;
-        _addText(at);
-        return;
+      // A tap places text there; with Auto-size off a drag sets its box.
       case AnnotationTool.eraser:
-        // A new drag: a new undo step, and the first touch rubs out too.
-        _erasing = false;
-        _erase(at);
+        switch (ToolSettings.shared.erase) {
+          case EraseMode.drag:
+            // A new drag: a new undo step, and the first touch rubs out.
+            _erasing = false;
+            _erase(at);
+          case EraseMode.tap:
+            _eraseTap(at);
+          case EraseMode.box:
+            break;
+        }
       default:
     }
     setState(() {
@@ -204,7 +210,8 @@ class _InkCanvasState extends State<InkCanvas> {
       setState(() => _moveBy = _snapMove(at - from));
       return;
     }
-    if (_active == AnnotationTool.eraser) {
+    if (_active == AnnotationTool.eraser &&
+        ToolSettings.shared.erase == EraseMode.drag) {
       _erase(at);
       return;
     }
@@ -258,6 +265,10 @@ class _InkCanvasState extends State<InkCanvas> {
     final item = _current();
     if (_active == AnnotationTool.select) {
       _selectBox();
+    } else if (_active == AnnotationTool.eraser) {
+      if (ToolSettings.shared.erase == EraseMode.box) _eraseBox();
+    } else if (_active == AnnotationTool.text) {
+      if (e is! PointerCancelEvent) _textUp();
     } else if (item != null) {
       widget.ink.add(widget.page, item);
     }
@@ -313,7 +324,7 @@ class _InkCanvasState extends State<InkCanvas> {
                   extra: _active == AnnotationTool.select ? null : _current(),
                 ),
               ),
-              if (selecting && _points.length > 1 && _moveFrom == null)
+              if (_boxing && _points.length > 1 && _moveFrom == null)
                 CustomPaint(
                   painter: SelectionBoxPainter(
                     Rect.fromPoints(_points.first, _points.last),

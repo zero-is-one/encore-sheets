@@ -8,7 +8,10 @@ import '../../../../core/storage/app_storage.dart';
 import '../stamps/stamps.dart';
 import 'ink_json.dart';
 import 'ink_page_space.dart';
+import 'ink_style.dart';
 import 'ink_text_metrics.dart';
+
+export 'ink_style.dart';
 
 /// What an ink item is.
 enum InkKind { pen, highlighter, text, stamp }
@@ -29,6 +32,7 @@ class InkItem {
     this.pressures = const [],
     this.tilts = const [],
     this.text = '',
+    this.style = InkStyle.plain,
   });
 
   final InkKind kind;
@@ -48,6 +52,9 @@ class InkItem {
   /// a stylus and Settings › Stylus › Tilt on; shades pen strokes.
   final List<double> tilts;
   final String text;
+
+  /// Dashes, a highlighted box, or text's face and frame.
+  final InkStyle style;
 
   bool get isStroke => kind == InkKind.pen || kind == InkKind.highlighter;
 
@@ -72,9 +79,10 @@ class InkItem {
         ).inflate(2 / 800);
       }
       // Text: measured in its face, so it fits in any script.
-      final s = inkTextSize(text, width);
+      final s = inkTextSize(text, width, style);
       return Rect.fromLTWH(p.dx, p.dy, s.width / 800, s.height / 800 * aspect);
     }
+    if (style.box) return Rect.fromPoints(points.first, points.last);
     var r = Rect.fromPoints(points.first, points.first);
     for (final p in points) {
       r = r.expandToInclude(Rect.fromPoints(p, p));
@@ -92,6 +100,7 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
+    style: style,
   );
 
   InkItem recoloured(Color c) => InkItem(
@@ -104,6 +113,7 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
+    style: style,
   );
 
   InkItem withOpacity(double o) => InkItem(
@@ -116,6 +126,7 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
+    style: style,
   );
 
   /// Grown by [factor] around [about] (page fractions): its points spread
@@ -130,6 +141,7 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
+    style: style,
   );
 
   /// With each point put through [point] and its line width or font size
@@ -145,6 +157,7 @@ class InkItem {
         pressures: pressures,
         tilts: tilts,
         text: text,
+        style: style,
       );
 
   InkItem moved(Offset by) => InkItem(
@@ -157,6 +170,7 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
+    style: style,
   );
 }
 

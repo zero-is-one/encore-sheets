@@ -103,6 +103,7 @@ extension _Select on _InkCanvasState {
             opacity: i.opacity,
             points: i.points,
             text: t,
+            style: i.style,
           ),
     ]);
   }

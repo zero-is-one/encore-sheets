@@ -11,6 +11,8 @@ import 'layers_popover.dart';
 import 'pen_editor.dart';
 import 'rail/more_menu.dart';
 import 'rail/pen_options.dart';
+import 'rail/text_options.dart';
+import 'rail/tool_settings.dart';
 import 'stamps/stamp_actions.dart';
 import 'stamps/stamp_strip.dart';
 import 'stamps/stamps.dart';
@@ -30,7 +32,7 @@ class ToolbarPanels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: session,
+      listenable: Listenable.merge([session, ToolSettings.shared]),
       builder: (context, _) =>
           _panel(context.l10n, session) ?? const SizedBox.shrink(),
     );
@@ -62,18 +64,14 @@ class ToolbarPanels extends StatelessWidget {
     }
     if (!s.optionsOpen) return null;
     return switch (s.tool) {
-      AnnotationTool.pencil ||
-      AnnotationTool.highlighter => PenOptions(session: s),
-      AnnotationTool.text => PenOptions(
-        session: s,
-        hint: l10n.annotationTextHint,
+      AnnotationTool.pencil => PenOptions(session: s),
+      AnnotationTool.highlighter => HighlighterOptions(
+        settings: ToolSettings.shared,
       ),
-      AnnotationTool.eraser => FrostedPanel(
-        padding: const EdgeInsets.all(8),
-        child: ToolbarPill(
-          label: l10n.annotationClearPage,
-          onTap: () => s.ink?.setPage(page - 1, const []),
-        ),
+      AnnotationTool.text => TextOptions(settings: ToolSettings.shared),
+      AnnotationTool.eraser => EraserOptions(
+        settings: ToolSettings.shared,
+        onClearPage: () => s.ink?.setPage(page - 1, const []),
       ),
       AnnotationTool.shapes => _choices(
         [for (final k in ShapeKind.values) k.label(l10n)],

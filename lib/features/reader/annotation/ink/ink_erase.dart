@@ -10,7 +10,7 @@ import 'ink_shapes.dart';
 /// page's width over height.
 List<InkItem> eraseFrom(InkItem item, Offset at, double reach, double aspect) {
   if (!inkTouches(item, at, reach, aspect)) return [item];
-  if (!item.isStroke) return const [];
+  if (!item.isStroke || item.style.box) return const [];
   // Gaps between points are filled in finely enough that a pass over the
   // middle of a long straight line cuts it there.
   final dense = _densify(item, reach / 2);
@@ -88,4 +88,5 @@ InkItem _with(
   pressures: pressures,
   tilts: tilts,
   text: item.text,
+  style: item.style,
 );

@@ -7,6 +7,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
+import 'tool_settings.dart';
 
 /// The annotation rail: a vertical bar floating at one edge of the page.
 /// From the top: the grip (drag to move, tap to switch sides), the tools
@@ -102,7 +103,8 @@ class RailToolButton extends StatelessWidget {
       onTap: () => session.tapTool(tool),
     );
     final ink = switch (tool) {
-      AnnotationTool.pencil || AnnotationTool.text => session.pen.color,
+      AnnotationTool.pencil => session.pen.color,
+      AnnotationTool.text => ToolSettings.shared.textColor,
       AnnotationTool.highlighter => session.marker.color,
       _ => null,
     };

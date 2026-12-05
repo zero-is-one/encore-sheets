@@ -2658,11 +2658,11 @@
   "@annotationShapeArrow": {
     "description": "Choice in the Shapes panel of the markup toolbar: an arrow. Keep short."
   },
-  "annotationShapeBox": "Box",
+  "annotationShapeBox": "Rectangle",
   "@annotationShapeBox": {
     "description": "Choice in the Shapes panel of the markup toolbar: a rectangle. Keep short."
   },
-  "annotationShapeCircle": "Circle",
+  "annotationShapeCircle": "Ellipse",
   "@annotationShapeCircle": {
     "description": "Choice in the Shapes panel of the markup toolbar: an ellipse/circle. Keep short."
   },
@@ -2681,6 +2681,114 @@
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {
     "description": "Hint under the markup toolbar while the text tool is chosen."
+  },
+  "annotationOptionColour": "Colour",
+  "@annotationOptionColour": {
+    "description": "Label over the colour choices in an annotation tool's options."
+  },
+  "annotationOptionSize": "Size",
+  "@annotationOptionSize": {
+    "description": "Label of the size slider in an annotation tool's options (pen, highlighter, text)."
+  },
+  "annotationOptionOpacity": "Opacity",
+  "@annotationOptionOpacity": {
+    "description": "Label of the pen's opacity slider in its options."
+  },
+  "annotationSmoothing": "Smoothing",
+  "@annotationSmoothing": {
+    "description": "Label over the pen's smoothing choices: how much it evens out a stroke's wobble."
+  },
+  "annotationSmoothingOff": "Off",
+  "@annotationSmoothingOff": {
+    "description": "Pen smoothing choice: strokes are kept exactly as drawn."
+  },
+  "annotationSmoothingLow": "Low",
+  "@annotationSmoothingLow": {
+    "description": "Pen smoothing choice: a little smoothing."
+  },
+  "annotationSmoothingMedium": "Medium",
+  "@annotationSmoothingMedium": {
+    "description": "Pen smoothing choice: moderate smoothing."
+  },
+  "annotationSmoothingHigh": "High",
+  "@annotationSmoothingHigh": {
+    "description": "Pen smoothing choice: strong smoothing."
+  },
+  "annotationPressure": "Pressure",
+  "@annotationPressure": {
+    "description": "Toggle in the pen's options: a stylus's pressure varies the line's width."
+  },
+  "annotationDashed": "Dashed",
+  "@annotationDashed": {
+    "description": "Toggle in the pen's options: draws dashed lines (shapes too)."
+  },
+  "annotationHighlightFreeform": "Freeform",
+  "@annotationHighlightFreeform": {
+    "description": "Highlighter choice: highlights wherever you drag."
+  },
+  "annotationHighlightRectangle": "Rectangle",
+  "@annotationHighlightRectangle": {
+    "description": "Highlighter choice: dragging highlights a rectangle."
+  },
+  "annotationHighlightLine": "Line",
+  "@annotationHighlightLine": {
+    "description": "Highlighter choice: dragging highlights a straight line."
+  },
+  "annotationTextFont": "Font",
+  "@annotationTextFont": {
+    "description": "Label over the font choices in the text tool's options."
+  },
+  "annotationTextBold": "Bold",
+  "@annotationTextBold": {
+    "description": "Toggle in the text tool's options: bold text."
+  },
+  "annotationTextItalic": "Italic",
+  "@annotationTextItalic": {
+    "description": "Toggle in the text tool's options: italic text."
+  },
+  "annotationTextFill": "Fill",
+  "@annotationTextFill": {
+    "description": "Label over the background colour choices for text in the text tool's options."
+  },
+  "annotationTextBorder": "Border",
+  "@annotationTextBorder": {
+    "description": "Toggle in the text tool's options: a frame around the text."
+  },
+  "annotationTextLineSpacing": "Line spacing",
+  "@annotationTextLineSpacing": {
+    "description": "Label of the line spacing slider in the text tool's options."
+  },
+  "annotationTextAutoSize": "Auto-size",
+  "@annotationTextAutoSize": {
+    "description": "Toggle in the text tool's options: on, the text box fits the text; off, you drag a box the text wraps in."
+  },
+  "annotationTextBoxHint": "Drag a box for the text to wrap in, or tap for a standard width.",
+  "@annotationTextBoxHint": {
+    "description": "Hint in the text tool's options when Auto-size is off."
+  },
+  "annotationEraseDrag": "Drag across",
+  "@annotationEraseDrag": {
+    "description": "Eraser choice: rubs out whatever it's dragged across."
+  },
+  "annotationEraseBox": "Draw a box",
+  "@annotationEraseBox": {
+    "description": "Eraser choice: removes everything a dragged box touches."
+  },
+  "annotationEraseTap": "Tap",
+  "@annotationEraseTap": {
+    "description": "Eraser choice: removes the marking you tap."
+  },
+  "annotationEraseDragHint": "Rubs out what it passes over.",
+  "@annotationEraseDragHint": {
+    "description": "Hint in the eraser's options for Drag across."
+  },
+  "annotationEraseBoxHint": "Drag a box: everything it touches goes.",
+  "@annotationEraseBoxHint": {
+    "description": "Hint in the eraser's options for Draw a box."
+  },
+  "annotationEraseTapHint": "Tap a marking to remove it.",
+  "@annotationEraseTapHint": {
+    "description": "Hint in the eraser's options for Tap."
   },
   "annotationSelectPrintedCopied": "Copied. Turn to any page and tap where to paste.",
   "@annotationSelectPrintedCopied": {

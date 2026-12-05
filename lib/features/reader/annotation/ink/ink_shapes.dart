@@ -82,7 +82,9 @@ class SelectionBoxPainter extends CustomPainter {
 /// Whether [i] passes within [reach] of [at] (page fractions) on a page of
 /// [aspect] (width over height).
 bool inkTouches(InkItem i, Offset at, double reach, double aspect) {
-  if (!i.isStroke) return i.boundsOn(aspect).inflate(reach).contains(at);
+  if (!i.isStroke || i.style.box) {
+    return i.boundsOn(aspect).inflate(reach).contains(at);
+  }
   final pts = i.points;
   for (var n = 0; n < pts.length; n++) {
     final a = pts[n];

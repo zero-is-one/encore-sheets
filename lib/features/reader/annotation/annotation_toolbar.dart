@@ -11,6 +11,7 @@ import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'rail/annotation_rail.dart';
 import 'rail/rail_prefs.dart';
+import 'rail/tool_settings.dart';
 import 'stamps/stamp_maker.dart';
 import 'toolbar_panels.dart';
 import 'toolbar_parts.dart';
@@ -106,7 +107,12 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_session, ?_session.ink, RailPrefs.shared]),
+      listenable: Listenable.merge([
+        _session,
+        ?_session.ink,
+        RailPrefs.shared,
+        ToolSettings.shared,
+      ]),
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           if (_area != box.biggest) {

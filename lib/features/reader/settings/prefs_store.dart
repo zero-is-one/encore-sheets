@@ -6,6 +6,7 @@ import '../../../core/storage/app_storage.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
 import '../annotation/rail/rail_prefs.dart';
+import '../annotation/rail/tool_settings.dart';
 import '../annotation/stamps/stamps.dart';
 import '../marks/link_look.dart';
 import '../reader_models.dart';
@@ -40,6 +41,7 @@ abstract final class PrefsStore {
       StylusPrefs.shared,
       Profiles.shared,
       StampPrefs.shared,
+      ToolSettings.shared,
       LinkLook.shared,
       pinnedTools,
       appLanguage,
@@ -92,6 +94,7 @@ abstract final class PrefsStore {
     'activeLayer': AnnotationSession.activeLayer,
     'stamps': StampPrefs.shared.toJson(),
     'annotationRail': RailPrefs.shared.toJson(),
+    'annotationTools': ToolSettings.shared.toJson(),
     'linkLook': LinkLook.shared.toJson(),
     'pinnedTools': pinnedToolsToJson(),
     'guideSeen': ReaderOnboarding.gestureGuideSeen,
@@ -181,6 +184,7 @@ abstract final class PrefsStore {
     );
     StampPrefs.shared.fromJson(map(j['stamps']));
     RailPrefs.shared.fromJson(map(j['annotationRail']));
+    ToolSettings.shared.fromJson(map(j['annotationTools']));
     LinkLook.shared.fromJson(map(j['linkLook']));
     pinnedToolsFromJson(j['pinnedTools']);
     ReaderOnboarding.gestureGuideSeen = j['guideSeen'] as bool? ?? false;
