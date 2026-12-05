@@ -3,7 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'encore_colors.dart';
 
-/// Typography helpers: Inter for UI text, Fraunces for display/serif text,
+/// Typography helpers: Work Sans for UI text, EB Garamond for display/serif
+/// text (both bundled under assets/fonts, so they work offline),
 /// Caveat for handwritten annotations.
 abstract final class EncoreText {
   static TextStyle sans({
@@ -12,7 +13,7 @@ abstract final class EncoreText {
     Color? color,
     double? height,
     double? letterSpacing,
-  }) => GoogleFonts.inter(
+  }) => GoogleFonts.workSans(
     fontSize: size,
     fontWeight: weight,
     color: color,
@@ -27,7 +28,7 @@ abstract final class EncoreText {
     double? height,
     FontStyle? style,
     double? letterSpacing,
-  }) => GoogleFonts.fraunces(
+  }) => GoogleFonts.ebGaramond(
     fontSize: size,
     fontWeight: weight,
     color: color,
@@ -61,5 +62,7 @@ ThemeData buildEncoreTheme() {
       surface: EncoreColors.ink,
     ),
   );
-  return base.copyWith(textTheme: GoogleFonts.interTextTheme(base.textTheme));
+  return base.copyWith(
+    textTheme: GoogleFonts.workSansTextTheme(base.textTheme),
+  );
 }

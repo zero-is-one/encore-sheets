@@ -9,6 +9,7 @@ import 'core/device_name.dart';
 import 'core/library/library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/storage/backup.dart';
+import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
 import 'features/midi/midi_hub.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
   await Library.load();
   PrefsStore.load();
   registerBravuraLicense();
+  registerFontLicenses();
   // Full screen, over the clock and battery, unless Show status bar is on.
   GeneralSettings.shared.applySystemBars();
   // The assistant (MCP) server, if the user turned it on.

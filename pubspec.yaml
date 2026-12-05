@@ -111,6 +111,10 @@ flutter:
     - assets/test_scores/
     - assets/scores/
     - assets/fonts/bravura/OFL.txt
+    # EB Garamond and Work Sans (SIL OFL 1.1), the app's serif and sans:
+    # google_fonts finds these by file name instead of downloading them.
+    - assets/fonts/ebgaramond/
+    - assets/fonts/worksans/
     # The piano tool's SoundFont: FreePats Upright Piano KW (small,
     # 2019-07-03), CC0. See assets/sounds/piano-README.txt.
     - assets/sounds/piano.sf2

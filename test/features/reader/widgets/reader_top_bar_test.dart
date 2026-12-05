@@ -50,9 +50,9 @@ Future<List<ReaderPop>> _pump(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  // The test font is far wider than Inter: all eight names, which fit a
-  // wide desktop bar in the app, need about 1730px here.
-  const wide = 1800.0;
+  // In Work Sans, the left side's four names fit from about 1160px and the
+  // right side's from about 1260px.
+  const wide = 1300.0;
 
   testWidgets('names every button on a wide bar', (tester) async {
     final opened = await _pump(tester, wide);
@@ -88,7 +88,7 @@ void main() {
 
   testWidgets('names both sides or neither', (tester) async {
     // Wide enough for the library's names but not the score's.
-    await _pump(tester, 1650);
+    await _pump(tester, 1200);
 
     expect(find.text('Scores'), findsNothing);
     expect(find.text('Annotate'), findsNothing);
