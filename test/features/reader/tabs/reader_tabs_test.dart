@@ -62,4 +62,14 @@ void main() {
     expect(tabs.close(0), isFalse, reason: 'the last tab stays');
     expect(tabs.tabs, hasLength(1));
   });
+
+  test('a blank tab stays blank on its search, fills once something opens', () {
+    tabs.showing(a);
+    final blank = tabs.add(a, blank: true);
+    tabs.showing(a, keepBlank: true);
+    expect(blank.blank, isTrue);
+    tabs.showing(b);
+    expect(blank.blank, isFalse);
+    expect(blank.scoreId, b.id);
+  });
 }

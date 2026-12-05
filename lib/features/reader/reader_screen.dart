@@ -250,6 +250,8 @@ class _ReaderScreenState extends State<ReaderScreen>
         setlist: widget.setlist,
         slot: widget.setlist == null ? null : widget.setlistSlot,
         page: _page,
+        // Opened on a popover (a blank tab's search): nothing picked yet.
+        keepBlank: widget.pop != null,
       );
       // Patch changes and the like, on every open (setlist moves too).
       MidiHub.shared.scoreOpened(_current.id);

@@ -56,8 +56,10 @@ class ReaderTabBar extends StatelessWidget {
                           width: width,
                           child: _Tab(
                             key: ObjectKey(t),
-                            title: t.score?.title ?? '',
-                            inSetlist: t.setlistId != null,
+                            title: t.blank
+                                ? l10n.tabsNew
+                                : t.score?.title ?? '',
+                            inSetlist: !t.blank && t.setlistId != null,
                             active: i == tabs.active,
                             closable: list.length > 1,
                             closeLabel: l10n.tabsClose,

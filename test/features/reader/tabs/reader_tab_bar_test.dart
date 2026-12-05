@@ -45,6 +45,26 @@ void main() {
     expect(find.text(sampleScores[2].title), findsOneWidget);
   });
 
+  testWidgets('a blank tab is named New tab', (tester) async {
+    final tabs = ReaderTabs()
+      ..showing(sampleScores[0])
+      ..add(sampleScores[0], blank: true);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: ReaderTabBar(
+            tabs: tabs,
+            onSelect: (_) {},
+            onClose: (_) {},
+            onAdd: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('New tab'), findsOneWidget);
+    expect(find.text(sampleScores[0].title), findsOneWidget);
+  });
+
   testWidgets('the title dropdown offers New tab', (tester) async {
     var opened = 0;
     await tester.pumpWidget(

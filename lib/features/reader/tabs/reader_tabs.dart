@@ -7,7 +7,13 @@ import '../reader_models.dart';
 /// One reader tab: a score (read from a setlist, if [setlistId]) and the
 /// page it was left on.
 class ReaderTab {
-  ReaderTab({required this.scoreId, this.setlistId, this.slot, this.page});
+  ReaderTab({
+    required this.scoreId,
+    this.setlistId,
+    this.slot,
+    this.page,
+    this.blank = false,
+  });
 
   int scoreId;
   String? setlistId;
@@ -15,6 +21,10 @@ class ReaderTab {
 
   /// 0-based page last shown in this tab (null: where the score was left).
   int? page;
+
+  /// Opened with the tab bar's +, and nothing picked in it yet: it is named
+  /// "New tab" and shows the search panel.
+  bool blank;
 
   Score? get score => Library.shared.tryById(scoreId);
   Setlist? get setlist => switch (setlistId) {
@@ -43,7 +53,15 @@ class ReaderTabs extends ChangeNotifier {
 
   /// The reader now shows [score] (from [setlist], at [slot], on [page]):
   /// the current tab follows it. Returns that tab.
-  ReaderTab showing(Score score, {Setlist? setlist, int? slot, int? page}) {
+  /// A [blank] tab stays blank while [keepBlank] (its reader opened on the
+  /// search panel); anything opened in it after that fills it.
+  ReaderTab showing(
+    Score score, {
+    Setlist? setlist,
+    int? slot,
+    int? page,
+    bool keepBlank = false,
+  }) {
     final tab = current;
     if (tab == null) {
       final first = ReaderTab(
@@ -63,18 +81,27 @@ class ReaderTabs extends ChangeNotifier {
       ..setlistId = setlist?.id
       ..slot = slot
       ..page = page ?? (changed ? null : tab.page);
-    if (changed) notifyListeners();
+    final filled = tab.blank && !keepBlank;
+    if (filled) tab.blank = false;
+    if (changed || filled) notifyListeners();
     return tab;
   }
 
   /// Adds a tab for [score] just after the current one and makes it
   /// current.
-  ReaderTab add(Score score, {Setlist? setlist, int? slot, int? page}) {
+  ReaderTab add(
+    Score score, {
+    Setlist? setlist,
+    int? slot,
+    int? page,
+    bool blank = false,
+  }) {
     final tab = ReaderTab(
       scoreId: score.id,
       setlistId: setlist?.id,
       slot: slot,
       page: page,
+      blank: blank,
     );
     _active = tabs.isEmpty ? 0 : _active + 1;
     tabs.insert(_active, tab);
@@ -137,12 +164,14 @@ void showTab(BuildContext context, ReaderTab tab, {ReaderPop? pop}) {
     page: tab.page,
     controls: true,
     instant: true,
-    pop: pop,
+    // A blank tab opens on the search panel, to pick what goes in it.
+    pop: pop ?? (tab.blank ? ReaderPop.search : null),
   );
 }
 
 /// Opens [score] (from [setlist] at [slot], on [page]) in a new tab and
-/// shows it, with [pop] open.
+/// shows it, with [pop] open; a [blank] one is named "New tab" and opens
+/// on the search panel until something is picked in it.
 void openInNewTab(
   BuildContext context,
   Score score, {
@@ -150,12 +179,14 @@ void openInNewTab(
   int? slot,
   int? page,
   ReaderPop? pop,
+  bool blank = false,
 }) {
   final tab = ReaderTabs.shared.add(
     score,
     setlist: setlist,
     slot: slot,
     page: page,
+    blank: blank,
   );
   showTab(context, tab, pop: pop);
 }

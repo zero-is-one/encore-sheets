@@ -49,8 +49,8 @@ extension _TabActions on _ReaderScreenState {
     if (tabs.close(index)) showTab(context, tabs.current!);
   }
 
-  /// The tab bar's +: a new tab on this score, with the Scores list open
-  /// to pick what goes in it.
+  /// The tab bar's +: a blank tab, named "New tab", with the search panel
+  /// open below it to pick what goes in it (this score shows meanwhile).
   void _addTab() {
     _keepTabPage();
     openInNewTab(
@@ -59,7 +59,7 @@ extension _TabActions on _ReaderScreenState {
       setlist: widget.setlist,
       slot: widget.setlist == null ? null : _pieceSlot,
       page: _page,
-      pop: ReaderPop.scores,
+      blank: true,
     );
   }
 
