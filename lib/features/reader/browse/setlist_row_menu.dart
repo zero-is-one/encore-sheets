@@ -17,6 +17,8 @@ class SetlistRowMenu extends StatelessWidget {
     required this.onShare,
     required this.onDuplicate,
     required this.onDelete,
+    this.onNewTab,
+    this.onSelect,
     super.key,
   });
 
@@ -29,6 +31,12 @@ class SetlistRowMenu extends StatelessWidget {
 
   /// Deletes the setlist (the menu asks first).
   final VoidCallback onDelete;
+
+  /// Opens the setlist in a new reader tab (no item without it).
+  final VoidCallback? onNewTab;
+
+  /// Starts select mode with this setlist selected.
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +73,11 @@ class SetlistRowMenu extends StatelessWidget {
               style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
             ),
           ),
+          if (onNewTab case final open?)
+            item(TablerIcons.browser_plus, l10n.tabsNew, open),
           item(TablerIcons.pencil, l10n.setlistMenuEdit, onEdit),
+          if (onSelect case final select?)
+            item(TablerIcons.checkbox, l10n.browseSelect, select),
           item(TablerIcons.share, l10n.setlistMenuShare, onShare),
           item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
           _DeleteItem(onDelete: onDelete),

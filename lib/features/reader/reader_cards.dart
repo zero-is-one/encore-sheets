@@ -28,6 +28,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
 
   ScoreMarks get _marks;
 
+  /// Opens [score] in a new tab (on the reader's page, if it is the open
+  /// score).
+  void _openInTab(Score score);
+
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
       _appSettings ||
@@ -73,6 +77,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
           page: score.id == _score.id ? _page : null,
           pageCount: score.id == _score.id ? pageCount : null,
           onClose: () => setState(() => _details = null),
+          onNewTab: () {
+            setState(() => _details = null);
+            _openInTab(score);
+          },
         ),
       ),
     if (_support)

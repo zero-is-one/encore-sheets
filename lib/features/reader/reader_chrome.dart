@@ -73,6 +73,7 @@ extension _Chrome on _ReaderScreenState {
                 onAnnotate: () => _onTool(ReaderTool.annotate),
                 metronome: _practice.metronome,
                 tools: _practice,
+                above: _tabBar(),
               ),
       ),
       // Always there, so popovers opened once stay built between opens.
@@ -186,7 +187,7 @@ extension _Chrome on _ReaderScreenState {
         ),
       if (_finding)
         Positioned(
-          top: (_controls ? 62 : 16) + safe.top,
+          top: (_controls ? 62 + _tabsHeight : 16) + safe.top,
           left: 12,
           right: 12,
           child: Center(
@@ -258,7 +259,7 @@ extension _Chrome on _ReaderScreenState {
     void close() => _setChrome(() => _pop = null);
     return ReaderPopoverLayer(
       open: _pop,
-      top: 62 + safeTop,
+      top: 62 + safeTop + _tabsHeight,
       at: (
         score: _score,
         setlist: widget.setlist,
@@ -301,6 +302,14 @@ extension _Chrome on _ReaderScreenState {
           _toolCard = ToolCard.shareSetlist;
         }),
         onToast: _showToast,
+        onNewTab: (s) {
+          close();
+          _newTab(s);
+        },
+        onNewSetlistTab: (l) {
+          close();
+          _newSetlistTab(l);
+        },
       ),
     );
   }

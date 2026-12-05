@@ -41,6 +41,7 @@ class ScoresPopover extends StatefulWidget {
     required this.top,
     required this.onDismiss,
     required this.onEditMetadata,
+    this.onNewTab,
     this.inSetlist = false,
     super.key,
   });
@@ -59,6 +60,11 @@ class ScoresPopover extends StatefulWidget {
   /// A row's ⋯ › Edit metadata: the reader closes this popover and opens
   /// the score's Metadata popup.
   final ValueChanged<Score> onEditMetadata;
+
+  /// A row's menu › New tab: the reader opens the score in a new tab.
+  /// Given, holding a row opens its menu (New tab, Select); without it,
+  /// holding starts select mode.
+  final ValueChanged<Score>? onNewTab;
 
   @override
   State<ScoresPopover> createState() => _ScoresPopoverState();
@@ -252,7 +258,13 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         openId: widget.inSetlist ? null : widget.current.id,
         selected: selected,
         onOpen: _open,
-        onLongPress: selected == null ? (s) => _setSelecting(true, s) : null,
+        onLongPress: selected != null
+            ? null
+            : widget.onNewTab == null
+            ? (s, _) => _setSelecting(true, s)
+            : (s, r) => setState(
+                () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
+              ),
         onMenu: (s, r) => setState(
           () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
         ),
@@ -302,6 +314,11 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),
       onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
+      onNewTab: switch (widget.onNewTab) {
+        final open? => (id) => open(scoreById(id)),
+        null => null,
+      },
+      onSelect: (id) => _setSelecting(true, scoreById(id)),
     );
   }
 

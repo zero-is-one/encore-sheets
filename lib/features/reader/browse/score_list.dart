@@ -41,8 +41,8 @@ class ScoreList extends StatelessWidget {
   final Set<int>? selected;
   final ValueChanged<Score> onOpen;
 
-  /// A row was long-pressed (starts select mode).
-  final ValueChanged<Score>? onLongPress;
+  /// A row was long-pressed, anchored to the row (opens its menu).
+  final void Function(Score score, Rect anchor)? onLongPress;
 
   /// A row's ⋯ button was tapped (see [ScoreListRow.onMenu]).
   final void Function(Score score, Rect anchor) onMenu;
@@ -103,7 +103,7 @@ class ScoreList extends StatelessWidget {
           selected: selected?.contains(s.id),
           onTap: () => onOpen(s),
           onLongPress: switch (onLongPress) {
-            final long? => () => long(s),
+            final long? => (r) => long(s, r),
             null => null,
           },
           onMenu: (r) => onMenu(s, r),

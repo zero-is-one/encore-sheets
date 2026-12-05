@@ -24,8 +24,8 @@ class SetlistListRow extends StatelessWidget {
   final Setlist setlist;
   final VoidCallback onTap;
 
-  /// Long-pressing the row (starts select mode).
-  final VoidCallback? onLongPress;
+  /// Long-pressing the row, anchored to the row.
+  final ValueChanged<Rect>? onLongPress;
 
   /// In select mode, whether the row is selected: the row leads with a
   /// checkbox and drops its ⋯ button. Null outside select mode.
@@ -41,7 +41,10 @@ class SetlistListRow extends StatelessWidget {
     final selected = this.selected;
     return Tap(
       onTap: onTap,
-      onLongPress: onLongPress,
+      onLongPress: switch (onLongPress) {
+        final long? => () => long(rectOf(context)),
+        null => null,
+      },
       radius: 10,
       color: (selected ?? setlist.active)
           ? EncoreColors.amber.withValues(alpha: 0.08)

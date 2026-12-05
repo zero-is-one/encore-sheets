@@ -304,6 +304,22 @@
   "@settingsAlwaysShowSeek": {
     "description": "Switch row in Settings › Display: keep the page seek bar visible."
   },
+  "settingsAlwaysShowTabs": "Always show tab bar",
+  "@settingsAlwaysShowTabs": {
+    "description": "Switch row in Settings › Display: show the reader's tab bar even when only one tab is open (it is hidden then by default)."
+  },
+  "tabsNew": "New tab",
+  "@tabsNew": {
+    "description": "Reader tabs, like a web browser's: opens a score (or setlist) in a new tab. Shown in the title dropdown, a list row's long-press menu, the score details' properties menu, and as the tooltip of the tab bar's + button."
+  },
+  "tabsClose": "Close tab",
+  "@tabsClose": {
+    "description": "Tooltip of the × on a tab in the reader's tab bar."
+  },
+  "detailsPropertiesMenu": "Score actions",
+  "@detailsPropertiesMenu": {
+    "description": "Tooltip of the menu button (a circled down chevron) beside the close button of the score details panel. Its items act on the score, e.g. New tab."
+  },
   "settingsZoomOut": "Zoom out past fit",
   "@settingsZoomOut": {
     "description": "Switch row in Settings › Display: pinching can shrink a page smaller than the size that fits the screen (useful for tightly cropped pages)."
