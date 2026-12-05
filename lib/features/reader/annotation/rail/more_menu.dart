@@ -1,0 +1,246 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/encore_widgets.dart';
+import '../../settings/prefs_store.dart';
+import '../annotation_session.dart';
+import '../toolbar_parts.dart';
+import 'rail_prefs.dart';
+
+/// The rail's More menu: the tools left off the rail, then Ruler, Layers,
+/// Clear page and Customize toolbar.
+class MoreMenu extends StatelessWidget {
+  const MoreMenu({required this.session, required this.page, super.key});
+
+  final AnnotationSession session;
+
+  /// 1-based page being annotated.
+  final int page;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final s = session;
+    final off = [
+      for (final t in AnnotationTool.values)
+        if (!RailPrefs.shared.shows(t)) t,
+    ];
+    final layer = AnnotationSession.layers.isEmpty
+        ? ''
+        : AnnotationSession
+              .layers[AnnotationSession.activeLayer.clamp(
+                0,
+                AnnotationSession.layers.length - 1,
+              )]
+              .name;
+    return FrostedPanel(
+      width: 240,
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final t in off)
+            MenuRow(
+              icon: t.icon,
+              glyph: t.icon == null ? '♭' : null,
+              label: t.label(l10n),
+              selected: s.tool == t,
+              onTap: () {
+                s.closePopovers();
+                s.choose(t);
+              },
+            ),
+          if (off.isNotEmpty) const MenuDivider(),
+          MenuRow(
+            icon: TablerIcons.ruler_2,
+            label: l10n.annotationRuler,
+            trailing: s.ruler ? l10n.commonOn : l10n.commonOff,
+            onTap: () => s.update(() => s.ruler = !s.ruler),
+          ),
+          MenuRow(
+            icon: TablerIcons.stack_2,
+            label: l10n.annotationLayers,
+            trailing: layer,
+            onTap: () => s.update(() {
+              s.closePopovers();
+              s.layersOpen = true;
+            }),
+          ),
+          MenuRow(
+            icon: TablerIcons.trash,
+            label: l10n.annotationClearPage,
+            onTap: () {
+              s.ink?.setPage(page - 1, const []);
+              s.update(s.closePopovers);
+            },
+          ),
+          const MenuDivider(),
+          MenuRow(
+            icon: TablerIcons.adjustments_horizontal,
+            label: l10n.annotationCustomize,
+            onTap: () => s.update(() {
+              s.closePopovers();
+              s.customizing = true;
+            }),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Customize toolbar: tick the tools the rail carries. Ticked off, a tool
+/// moves to More; the last one can't be taken off.
+class CustomizeRail extends StatelessWidget {
+  const CustomizeRail({required this.session, super.key});
+
+  final AnnotationSession session;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final prefs = RailPrefs.shared;
+    return FrostedPanel(
+      width: 260,
+      padding: const EdgeInsets.all(6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
+            child: Text(
+              l10n.annotationCustomize,
+              style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
+            child: Text(
+              l10n.annotationCustomizeHint,
+              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            ),
+          ),
+          for (final t in AnnotationTool.values)
+            MenuRow(
+              icon: t.icon,
+              glyph: t.icon == null ? '♭' : null,
+              label: t.label(l10n),
+              check: prefs.shows(t),
+              onTap: () {
+                prefs.toggle(t);
+                PrefsStore.save();
+              },
+            ),
+          const SizedBox(height: 6),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: ToolbarPill(
+              label: l10n.commonDone,
+              primary: true,
+              onTap: () => session.update(() => session.customizing = false),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A row in a rail menu: an icon (or [glyph]), a label, and on the end a
+/// note ([trailing]) or a tick box ([check]).
+class MenuRow extends StatelessWidget {
+  const MenuRow({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.glyph,
+    this.trailing,
+    this.check,
+    this.selected = false,
+    super.key,
+  });
+
+  final IconData? icon;
+  final String? glyph;
+  final String label;
+  final String? trailing;
+  final bool? check;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? EncoreColors.amber : Colors.white;
+    return SizedBox(
+      height: 44,
+      child: Tap(
+        onTap: onTap,
+        radius: 10,
+        color: selected
+            ? EncoreColors.amber.withValues(alpha: 0.16)
+            : Colors.transparent,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 22,
+                child: Center(
+                  child: glyph != null
+                      ? Text(
+                          glyph!,
+                          style: EncoreText.serif(
+                            size: 20,
+                            height: 1,
+                            color: fg,
+                          ),
+                        )
+                      : AppIcon(icon!, size: 16, color: fg),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(size: 14, color: fg),
+                ),
+              ),
+              if (trailing case final t?)
+                Text(
+                  t,
+                  style: EncoreText.sans(
+                    size: 12,
+                    color: EncoreColors.white(0.55),
+                  ),
+                ),
+              if (check case final c?)
+                AppIcon(
+                  c ? TablerIcons.square_check : TablerIcons.square,
+                  size: 18,
+                  color: c ? EncoreColors.amber : EncoreColors.white(0.45),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thin rule between groups in a rail menu.
+class MenuDivider extends StatelessWidget {
+  const MenuDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 1,
+    margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    color: EncoreColors.white(0.08),
+  );
+}

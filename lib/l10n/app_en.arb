@@ -2609,11 +2609,46 @@
   },
   "annotationMore": "More",
   "@annotationMore": {
-    "description": "Pill button in the markup toolbar that expands a second row of tools. Pairs with 'Less'. Keep short."
+    "description": "Tooltip of the three-dots button on the markup rail: opens a menu of more tools and settings. Keep short."
   },
-  "annotationLess": "Less",
-  "@annotationLess": {
-    "description": "Pill button in the markup toolbar that collapses the second row of tools again. Pairs with 'More'. Keep short."
+  "annotationLayers": "Layers",
+  "@annotationLayers": {
+    "description": "Item in the markup rail's More menu that opens the list of markup layers (Teacher, Fingering…)."
+  },
+  "annotationFinish": "Finish annotating",
+  "@annotationFinish": {
+    "description": "Tooltip of the × on the chip at the top of the screen while marking up a score: leaves markup mode (the markup is already saved)."
+  },
+  "annotationStatus": "Annotating · p. {page} · {layer}",
+  "@annotationStatus": {
+    "description": "Chip at the top of the screen while marking up a score: the page being marked up and the layer new markup goes on.",
+    "placeholders": {
+      "page": {"type": "int", "example": "3"},
+      "layer": {"type": "String", "example": "Teacher"}
+    }
+  },
+  "annotationRailGrip": "Drag to move · tap to switch sides",
+  "@annotationRailGrip": {
+    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar at the screen edge): drag it to move the rail, tap it to move the rail to the other edge."
+  },
+  "annotationToolOptions": "{tool} · tap again for options",
+  "@annotationToolOptions": {
+    "description": "Tooltip of the tool in use on the markup rail: tapping it again shows its options (colours, saved pens, stamps…).",
+    "placeholders": {
+      "tool": {"type": "String", "example": "Pencil"}
+    }
+  },
+  "annotationSavedPens": "Saved pens · hold one to edit",
+  "@annotationSavedPens": {
+    "description": "Label over the saved pens in the Pencil / Highlighter options of the markup rail. Holding a pen opens its editor."
+  },
+  "annotationCustomize": "Customize toolbar",
+  "@annotationCustomize": {
+    "description": "Item in the markup rail's More menu, and the title of the list it opens: choose which tools sit on the rail."
+  },
+  "annotationCustomizeHint": "Tools you leave off stay in More.",
+  "@annotationCustomizeHint": {
+    "description": "Note under 'Customize toolbar': tools not ticked are still in the rail's More menu."
   },
   "annotationShapeLine": "Line",
   "@annotationShapeLine": {

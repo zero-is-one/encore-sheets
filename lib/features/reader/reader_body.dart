@@ -124,6 +124,7 @@ extension _Body on _ReaderScreenState {
               prefs: _prefs,
               enabled: !_annotating && !_display && !_cardOpen && !editing,
               annotating: _annotating && !_display && !_cardOpen && !editing,
+              canvasZoom: _annotating,
               performing: _session.performing,
               controlsHidden: () => !_controls,
               pageOverlay: (i) => _pageOverlay(i, document),

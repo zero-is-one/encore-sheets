@@ -11,7 +11,7 @@ import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'drawing_presets.dart';
 
-/// Small editor for a saved pen (hold a pen in the More row, or tap +):
+/// Small editor for a saved pen (hold a pen in Pencil's options, or tap +):
 /// name, colour, width and opacity with a live stroke preview; Save keeps
 /// it, Delete removes it. [index] -1 makes a new pen.
 class PenEditor extends StatefulWidget {

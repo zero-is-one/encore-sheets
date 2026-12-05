@@ -24,7 +24,7 @@ Future<AnnotationSession> pumpStamps(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final s = AnnotationSession()..tool = AnnotationTool.stamps;
+  final s = AnnotationSession()..choose(AnnotationTool.stamps);
   await tester.pumpWidget(
     LocalizedApp(
       home: Scaffold(
@@ -35,7 +35,7 @@ Future<AnnotationSession> pumpStamps(
                 Expanded(
                   child: Align(
                     alignment: Alignment.topCenter,
-                    child: ToolbarPanels(session: s),
+                    child: ToolbarPanels(session: s, page: 1),
                   ),
                 ),
                 StampDockSlot(session: s, beside: true),

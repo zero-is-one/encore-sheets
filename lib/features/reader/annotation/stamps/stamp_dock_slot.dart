@@ -10,9 +10,12 @@ import 'stamps.dart';
 bool stampDockBeside(Size size) =>
     size.width >= 840 && size.width > size.height;
 
-/// The stamps panel is open: the Stamps tool, not folded to a strip.
+/// The stamps panel is open: the Stamps tool with its options showing
+/// (tap Stamps on the rail again to hide them), not folded to a strip.
 bool stampDockOpen(AnnotationSession s) =>
-    s.tool == AnnotationTool.stamps && !StampPrefs.shared.compact;
+    s.tool == AnnotationTool.stamps &&
+    s.optionsOpen &&
+    !StampPrefs.shared.compact;
 
 /// Where the reader puts the stamps panel while annotating: beside the
 /// page ([beside], in a row with it, so the page narrows and nothing is

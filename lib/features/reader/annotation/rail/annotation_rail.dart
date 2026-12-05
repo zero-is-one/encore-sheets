@@ -1,0 +1,191 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/widgets/encore_widgets.dart';
+import '../annotation_session.dart';
+import '../toolbar_parts.dart';
+import 'rail_prefs.dart';
+
+/// The annotation rail: a vertical bar floating at one edge of the page.
+/// From the top: the grip (drag to move, tap to switch sides), the tools
+/// chosen in Customize toolbar, then undo, redo and More. Tapping the
+/// chosen tool again shows its options ([AnnotationSession.tapTool]).
+class AnnotationRail extends StatelessWidget {
+  const AnnotationRail({
+    required this.session,
+    required this.onGripTap,
+    this.onDragStart,
+    this.onDragUpdate,
+    this.onDragEnd,
+    super.key,
+  });
+
+  final AnnotationSession session;
+  final VoidCallback onGripTap;
+  final GestureDragStartCallback? onDragStart;
+  final GestureDragUpdateCallback? onDragUpdate;
+  final GestureDragEndCallback? onDragEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final s = session;
+    return FrostedPanel(
+      radius: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            RailGrip(
+              tooltip: l10n.annotationRailGrip,
+              onTap: onGripTap,
+              onDragStart: onDragStart,
+              onDragUpdate: onDragUpdate,
+              onDragEnd: onDragEnd,
+            ),
+            for (final t in RailPrefs.shared.tools)
+              RailToolButton(session: s, tool: t),
+            const RailDivider(),
+            ToolbarButton(
+              icon: TablerIcons.arrow_back_up,
+              directional: true,
+              tooltip: l10n.commonUndo,
+              onTap: () => s.ink?.undo(),
+            ),
+            ToolbarButton(
+              icon: TablerIcons.arrow_forward_up,
+              directional: true,
+              tooltip: l10n.commonRedo,
+              onTap: () => s.ink?.redo(),
+            ),
+            ToolbarButton(
+              icon: TablerIcons.dots,
+              tooltip: l10n.annotationMore,
+              selected: s.moreOpen || s.customizing,
+              onTap: () => s.update(() {
+                final open = s.moreOpen || s.customizing;
+                s.closePopovers();
+                s.optionsOpen = false;
+                s.moreOpen = !open;
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A tool on the rail. The chosen one is lit, with a dot in the ink colour
+/// for tools that draw in it, and its tooltip says a second tap opens its
+/// options.
+class RailToolButton extends StatelessWidget {
+  const RailToolButton({required this.session, required this.tool, super.key});
+
+  final AnnotationSession session;
+  final AnnotationTool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final chosen = session.tool == tool;
+    final name = tool.label(l10n);
+    final button = ToolbarButton(
+      icon: tool.icon,
+      // Stamps: a flat sign, as on the stamps panel.
+      label: tool.icon == null ? '♭' : null,
+      tooltip: chosen ? l10n.annotationToolOptions(name) : name,
+      selected: chosen,
+      onTap: () => session.tapTool(tool),
+    );
+    final ink = switch (tool) {
+      AnnotationTool.pencil || AnnotationTool.text => session.pen.color,
+      AnnotationTool.highlighter => session.marker.color,
+      _ => null,
+    };
+    if (!chosen || ink == null) return button;
+    return Stack(
+      children: [
+        button,
+        Positioned(
+          right: 5,
+          bottom: 5,
+          child: IgnorePointer(
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ink,
+                border: Border.all(color: Colors.white, width: 1),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The rail's handle: drag it to move the rail (up and down, or across to
+/// the other edge); tap it to send the rail to the other edge.
+class RailGrip extends StatelessWidget {
+  const RailGrip({
+    required this.onTap,
+    required this.tooltip,
+    this.onDragStart,
+    this.onDragUpdate,
+    this.onDragEnd,
+    super.key,
+  });
+
+  final VoidCallback onTap;
+  final String tooltip;
+  final GestureDragStartCallback? onDragStart;
+  final GestureDragUpdateCallback? onDragUpdate;
+  final GestureDragEndCallback? onDragEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.grab,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          onPanStart: onDragStart,
+          onPanUpdate: onDragUpdate,
+          onPanEnd: onDragEnd,
+          child: SizedBox(
+            width: 40,
+            height: 32,
+            child: Center(
+              child: AppIcon(
+                TablerIcons.grip_horizontal,
+                size: 16,
+                color: EncoreColors.white(0.45),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Thin horizontal rule between rail groups.
+class RailDivider extends StatelessWidget {
+  const RailDivider({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 26,
+    height: 1,
+    margin: const EdgeInsets.symmetric(vertical: 6),
+    color: EncoreColors.white(0.1),
+  );
+}

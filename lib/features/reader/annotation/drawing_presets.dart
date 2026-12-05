@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 
-/// A saved pen in the annotation toolbar: name, colour, width and opacity.
+/// A saved pen (Pencil's options on the annotation rail): name, colour,
+/// width and opacity.
 class NamedPreset {
   NamedPreset(this.name, this.color, this.width, this.opacity);
 
