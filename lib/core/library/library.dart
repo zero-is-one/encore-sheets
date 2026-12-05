@@ -120,6 +120,10 @@ class Library extends ChangeNotifier {
   /// Id of the score open in the reader.
   int? openId;
 
+  /// Inside [batch]: how deep, and whether anything inside it changed.
+  int _batchDepth = 0;
+  bool _batchChanged = false;
+
   /// Scores, most recently opened first.
   List<Score> get scores => List.unmodifiable(_scores);
   List<Setlist> get setlists => List.unmodifiable(_setlists);
@@ -208,8 +212,27 @@ class Library extends ChangeNotifier {
   // ── Saving ────────────────────────────────────────────────────────────
 
   void _changed() {
+    if (_batchDepth > 0) {
+      _batchChanged = true;
+      return;
+    }
     AppStorage.write('library', toJson());
     notifyListeners();
+  }
+
+  /// Runs [changes] (several updates at once) with one save and one
+  /// rebuild of everything listening, at the end, instead of one each.
+  void batch(VoidCallback changes) {
+    _batchDepth++;
+    try {
+      changes();
+    } finally {
+      _batchDepth--;
+      if (_batchDepth == 0 && _batchChanged) {
+        _batchChanged = false;
+        _changed();
+      }
+    }
   }
 
   /// Rebuilds listeners after an outside change (e.g. ink on a score).
