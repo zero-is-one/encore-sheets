@@ -17,19 +17,27 @@ class ScoreRowMenu extends StatelessWidget {
     required this.onFavorite,
     required this.onAddTo,
     required this.onEditMetadata,
+    this.onNewTab,
+    this.onSelect,
     super.key,
   });
 
   static const width = 240.0;
 
   /// Rough height, for placing it above its button near the bottom.
-  static const height = 184.0;
+  static const height = 272.0;
 
   final Score score;
   final bool favorite;
   final VoidCallback onFavorite;
   final VoidCallback onAddTo;
   final VoidCallback onEditMetadata;
+
+  /// Opens the score in a new reader tab (no item without it).
+  final VoidCallback? onNewTab;
+
+  /// Starts select mode with this score selected (from a long press).
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +75,18 @@ class ScoreRowMenu extends StatelessWidget {
             label: l10n.browseEditMetadata,
             onTap: onEditMetadata,
           ),
+          if (onNewTab case final open?)
+            _Item(
+              icon: TablerIcons.browser_plus,
+              label: l10n.tabsNew,
+              onTap: open,
+            ),
+          if (onSelect case final select?)
+            _Item(
+              icon: TablerIcons.checkbox,
+              label: l10n.browseSelect,
+              onTap: select,
+            ),
         ],
       ),
     );

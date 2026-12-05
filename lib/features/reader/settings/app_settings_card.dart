@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../backup/widgets/inline_confirm.dart';
 import '../reader_models.dart';
+import '../tabs/reader_tabs.dart';
 import '../widgets/reader_dialogs.dart';
 import 'app_icon/app_icon_choice.dart';
 import 'app_prefs.dart';

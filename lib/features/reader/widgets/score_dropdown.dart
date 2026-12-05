@@ -22,6 +22,7 @@ class ScoreDropdown extends StatefulWidget {
     required this.setlistSlot,
     required this.onPickPiece,
     required this.onEdit,
+    required this.onNewTab,
     required this.onDismiss,
     super.key,
   });
@@ -31,6 +32,9 @@ class ScoreDropdown extends StatefulWidget {
   final int setlistSlot;
   final ValueChanged<int> onPickPiece;
   final VoidCallback onEdit;
+
+  /// Opens this score, on this page, in a new tab.
+  final VoidCallback onNewTab;
   final VoidCallback onDismiss;
 
   @override
@@ -65,6 +69,8 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
             )
           else
             ..._setlistLinks(s),
+          const SizedBox(height: 6),
+          _NewTabRow(onTap: widget.onNewTab),
         ],
       ),
     );
@@ -95,7 +101,8 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
               setlistIndex(l, s) + 1,
               l.scoreIds.length,
             ),
-            onTap: () => replaceReader(context, s, setlist: l, continuing: true),
+            onTap: () =>
+                replaceReader(context, s, setlist: l, continuing: true),
           ),
         const SizedBox(height: 10),
       ],
@@ -175,6 +182,43 @@ class _SetlistLink extends StatelessWidget {
               size: 10,
               color: EncoreColors.white(0.4),
               directional: true,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// "New tab": the open score, on this page, in a tab of its own.
+class _NewTabRow extends StatelessWidget {
+  const _NewTabRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 44,
+    child: Tap(
+      onTap: onTap,
+      radius: 10,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          spacing: 12,
+          children: [
+            AppIcon(
+              TablerIcons.browser_plus,
+              size: 14,
+              color: EncoreColors.white(0.8),
+            ),
+            Expanded(
+              child: Text(
+                context.l10n.tabsNew,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: EncoreText.sans(size: 13.5),
+              ),
             ),
           ],
         ),

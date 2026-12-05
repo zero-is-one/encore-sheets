@@ -34,10 +34,14 @@ class ReaderTopBar extends StatelessWidget {
     required this.onAnnotate,
     required this.metronome,
     this.tools,
+    this.above,
     super.key,
   });
 
   final Score score;
+
+  /// Shown above the buttons, inside the bar (the tab bar).
+  final Widget? above;
 
   /// Drives the Practice button's tempo while it runs.
   final Metronome metronome;
@@ -87,56 +91,66 @@ class ReaderTopBar extends StatelessWidget {
           ),
           child: SafeArea(
             bottom: false,
-            child: SizedBox(
-              height: 56,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: _padding),
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final side =
-                        box.maxWidth * _sideFlex / (2 * _sideFlex + _titleFlex);
-                    final labels = _labelsFit(context, side);
-                    return Row(
-                      children: [
-                        Expanded(
-                          flex: _sideFlex,
-                          // Sliding across these opens each one's menu.
-                          child: DragOpenGroup<ReaderPop>(
-                            open: openPop,
-                            onToggle: onPop,
-                            child: _side(_places(context, labels), labels),
-                          ),
-                        ),
-                        // Fills its share (so the sides stay at the edges)
-                        // and centers the title within it.
-                        Expanded(
-                          flex: _titleFlex,
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 420),
-                              child: ReaderTitleBlock(
-                                score: score,
-                                setlist: setlist,
-                                setlistSlot: setlistSlot,
-                                openPop: openPop,
-                                onPop: onPop,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ?above,
+                SizedBox(
+                  height: 56,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: _padding),
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final side =
+                            box.maxWidth *
+                            _sideFlex /
+                            (2 * _sideFlex + _titleFlex);
+                        final labels = _labelsFit(context, side);
+                        return Row(
+                          children: [
+                            Expanded(
+                              flex: _sideFlex,
+                              // Sliding across these opens each one's menu.
+                              child: DragOpenGroup<ReaderPop>(
+                                open: openPop,
+                                onToggle: onPop,
+                                child: _side(_places(context, labels), labels),
                               ),
                             ),
-                          ),
-                        ),
-                        Expanded(
-                          flex: _sideFlex,
-                          child: _side(
-                            _tools(context, labels),
-                            labels,
-                            end: true,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                            // Fills its share (so the sides stay at the edges)
+                            // and centers the title within it.
+                            Expanded(
+                              flex: _titleFlex,
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 420,
+                                  ),
+                                  child: ReaderTitleBlock(
+                                    score: score,
+                                    setlist: setlist,
+                                    setlistSlot: setlistSlot,
+                                    openPop: openPop,
+                                    onPop: onPop,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: _sideFlex,
+                              child: _side(
+                                _tools(context, labels),
+                                labels,
+                                end: true,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

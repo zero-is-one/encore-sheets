@@ -35,6 +35,7 @@ class SetlistsPopover extends StatefulWidget {
     required this.onDismiss,
     this.onEdit,
     this.onShare,
+    this.onNewTab,
     super.key,
   });
 
@@ -44,6 +45,11 @@ class SetlistsPopover extends StatefulWidget {
   /// Opens the setlist editor on a setlist, or on a new one (null).
   final ValueChanged<Setlist?>? onEdit;
   final ValueChanged<Setlist>? onShare;
+
+  /// A row's menu › New tab: the reader opens the setlist in a new tab.
+  /// Given, holding a row opens its menu; without it, holding starts
+  /// select mode.
+  final ValueChanged<Setlist>? onNewTab;
 
   /// Distance from the top of the screen to the popover.
   final double top;
@@ -207,9 +213,12 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
             setlist: setlists[i],
             selected: selected?.contains(setlists[i].id),
             onTap: () => _tap(setlists[i]),
-            onLongPress: selected == null
-                ? () => _setSelecting(true, setlists[i])
-                : null,
+            onLongPress: selected != null
+                ? null
+                : widget.onNewTab == null
+                ? (_) => _setSelecting(true, setlists[i])
+                : (r) =>
+                      setState(() => _menu = (anchor: r, setlist: setlists[i])),
             onMenu: (r) =>
                 setState(() => _menu = (anchor: r, setlist: setlists[i])),
           ),
@@ -274,6 +283,14 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
             close();
             deleteSetlistsWithUndo(context, [menu.setlist.id]);
           },
+          onNewTab: switch (widget.onNewTab) {
+            final open? => () {
+              close();
+              open(menu.setlist);
+            },
+            null => null,
+          },
+          onSelect: () => _setSelecting(true, menu.setlist),
         ),
       ),
     ];

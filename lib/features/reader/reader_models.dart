@@ -71,6 +71,9 @@ enum Paper {
 /// Reader preferences shown in the settings card.
 class ReaderPrefs {
   bool alwaysShowSeek = false;
+
+  /// The tab bar shows even with only one tab open.
+  bool alwaysShowTabs = false;
   bool autoHide = true;
   bool tapZones = true;
   bool swipe = true;

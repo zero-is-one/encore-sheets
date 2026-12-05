@@ -85,6 +85,15 @@ extension _Sections on _AppSettingsCardState {
             (p, on) => p.alwaysShowSeek = on,
           ),
           _pref(
+            TablerIcons.layout_navbar,
+            l10n.settingsAlwaysShowTabs,
+            (p) => p.alwaysShowTabs,
+            (p, on) {
+              p.alwaysShowTabs = on;
+              ReaderTabs.shared.prefsChanged();
+            },
+          ),
+          _pref(
             TablerIcons.eye_off,
             l10n.settingsAutoHideControls,
             (p) => p.autoHide,

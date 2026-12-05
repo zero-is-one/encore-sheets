@@ -68,6 +68,12 @@ extension _PieceSwitch on _ReaderScreenState {
       _zonesFor = null;
     });
     _marks.addListener(_libraryChanged);
+    _tab = ReaderTabs.shared.showing(
+      next,
+      setlist: widget.setlist,
+      slot: _pieceSlot,
+      page: _page,
+    );
     _wirePractice();
     if (_session.scrolling) _restartPageTimer();
     // Named at once, so quick swipes through pieces show each in turn.

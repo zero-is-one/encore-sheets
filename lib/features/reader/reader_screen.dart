@@ -72,6 +72,8 @@ import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
 import 'settings/prefs_store.dart';
+import 'tabs/reader_tab_bar.dart';
+import 'tabs/reader_tabs.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
 import 'widgets/display_options_card.dart';
@@ -100,6 +102,7 @@ part 'reader_reflow.dart';
 part 'reader_setlist.dart';
 part 'reader_switch.dart';
 part 'reader_system.dart';
+part 'reader_tab_actions.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
@@ -114,10 +117,15 @@ class ReaderScreen extends StatefulWidget {
     this.swiped = false,
     this.controls = false,
     this.details = false,
+    this.pop,
     super.key,
   });
 
   final Score score;
+
+  /// Open with this toolbar popover open (a new tab from the tab bar's +
+  /// opens on the Scores list).
+  final ReaderPop? pop;
 
   /// Open with the score's details showing (just imported, with "Edit
   /// details afterwards" on).
@@ -198,6 +206,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   Object? _published;
   bool _publishQueued = false;
 
+  /// The tab showing this reader (set after the first frame).
+  ReaderTab? _tab;
+
+  /// Whether the tab bar showed when the tabs last changed.
+  bool _tabBarWas = ReaderTabs.shared.barShown;
+
   /// setState for the reader's part-file extensions.
   void _update(VoidCallback change) => setState(change);
 
@@ -206,6 +220,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     super.initState();
     if (widget.perform) _session.performing = true;
     if (widget.details) _details = widget.score;
+    _pop = widget.pop;
     // Back where you left it, unless turning into it from a setlist.
     _page =
         widget.page ??
@@ -225,9 +240,17 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.addListener(_libraryChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
+    ReaderTabs.shared.addListener(_tabsChanged);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // After the first frame: the reader this one replaces still listens.
+      _tab = ReaderTabs.shared.showing(
+        widget.score,
+        setlist: widget.setlist,
+        slot: widget.setlist == null ? null : widget.setlistSlot,
+        page: _page,
+      );
       // Patch changes and the like, on every open (setlist moves too).
       MidiHub.shared.scoreOpened(_current.id);
       final library = Library.shared..opened(_current.id);
@@ -249,6 +272,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void dispose() {
     ReaderMemory.lastPage[_current.id] = _page;
+    _keepTabPage();
+    ReaderTabs.shared.removeListener(_tabsChanged);
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     if (Ensemble.shared.onLeaderMoved == _leaderMoved) {
@@ -286,6 +311,9 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   bool get _twoUp => _opts.twoUp;
+
+  @override
+  void _openInTab(Score score) => _newTab(score);
 
   /// Opens the Reflow zone editor.
   void _editZones() => setState(() {

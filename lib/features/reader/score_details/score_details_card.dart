@@ -11,6 +11,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
+import 'details_properties_menu.dart';
 import 'details_sections.dart';
 
 /// Sections in the score details sidebar.
@@ -39,6 +40,7 @@ class ScoreDetailsCard extends StatefulWidget {
   const ScoreDetailsCard({
     required this.score,
     required this.onClose,
+    this.onNewTab,
     this.page,
     this.pageCount,
     super.key,
@@ -51,6 +53,10 @@ class ScoreDetailsCard extends StatefulWidget {
   final int? page;
   final int? pageCount;
   final VoidCallback onClose;
+
+  /// The properties menu's New tab: the score in a new reader tab. Without
+  /// it there is no properties menu.
+  final VoidCallback? onNewTab;
 
   @override
   State<ScoreDetailsCard> createState() => _ScoreDetailsCardState();
@@ -147,6 +153,10 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                 style: EncoreText.serif(size: 28, height: 1.1),
               ),
             ),
+            if (widget.onNewTab case final open?) ...[
+              DetailsPropertiesMenu(onNewTab: open),
+              const SizedBox(width: 8),
+            ],
             RoundIconButton(
               icon: TablerIcons.x,
               size: 36,
