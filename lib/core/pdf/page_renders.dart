@@ -122,16 +122,33 @@ class PageRenders with WidgetsBindingObserver {
   ({VoidCallback release, ValueChanged<PageRenderDemand> prioritize}) watch(
     PageRenderKey key,
     PageRenderDemand demand,
-    ValueChanged<ui.Image> onImage,
-  ) {
+    ValueChanged<ui.Image> onImage, {
+    bool hasPreview = false,
+  }) {
     final consumers = _consumers[key] ??= {};
-    consumers[onImage] = demand;
+    void updateDemand(PageRenderDemand priority) {
+      consumers[onImage] = priority;
+      final job = _running;
+      if (hasPreview ||
+          priority != PageRenderDemand.visible ||
+          job == null ||
+          job.key == key ||
+          !_pending.contains(key)) {
+        return;
+      }
+      if (!(_consumers[job.key]?.containsValue(PageRenderDemand.visible) ??
+          false)) {
+        job.token.cancel();
+      }
+    }
+
     final job = _running;
     if (!_images.containsKey(key) &&
         (job == null || job.key != key || job.token.isCanceled)) {
       _pending.add(key);
       _schedulePump();
     }
+    updateDemand(demand);
     return (
       release: () {
         consumers.remove(onImage);
@@ -143,7 +160,7 @@ class PageRenders with WidgetsBindingObserver {
         _cancelObsolete();
       },
       prioritize: (demand) {
-        if (consumers.containsKey(onImage)) consumers[onImage] = demand;
+        if (consumers.containsKey(onImage)) updateDemand(demand);
       },
     );
   }

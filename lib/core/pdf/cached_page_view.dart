@@ -68,7 +68,7 @@ class _CachedPageViewState extends State<CachedPageView> {
     if (cached?.sufficient == true) return;
     final watch = _renders.watch(key, demand, (image) {
       setState(() => _replaceImage(image));
-    });
+    }, hasPreview: _image != null);
     _unwatch = watch.release;
     _prioritize = watch.prioritize;
   }

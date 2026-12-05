@@ -77,7 +77,7 @@ extension on ScorePage {
     return LayoutBuilder(
       builder: (context, box) {
         final size = box.biggest;
-        final whole = Size(size.width / c.width, size.height / c.height);
+        final whole = wholePageSize(size, c);
         final m = Matrix4.identity()
           ..translateByDouble(size.width / 2, size.height / 2, 0, 1)
           ..rotateZ(angle * 3.1415926535 / 180)

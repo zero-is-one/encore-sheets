@@ -44,27 +44,33 @@ extension _Ahead on ScoreViewState {
 
     PageRenderKey? at(int index) {
       if (index >= 0 && index < count) {
+        final crop = widget.pageCrop?.call(index).rect;
         final box = _pageBox(
           size,
-          _scorePage(index).aspect,
+          shownAspect(pageAspect(document, index), crop),
           continuous: scroll,
           twoUp: twoUp,
           singleInSpread: twoUp && first == count - 1 && index == first,
         );
-        return keyFor(document, index, box);
+        return keyFor(document, index, wholePageSize(box, crop));
       }
       final piece = index < 0 ? previous : next;
       if (piece == null) return null;
       final i = index < 0 ? piece.pageCount + index : index - count;
+      if (i < 0 || i >= piece.pageCount) return null;
+      final crop = piece.pageCrop?.call(i).rect;
       return keyFor(
         piece.document,
         i,
-        _pageBox(
-          size,
-          piece.aspectOf(i),
-          continuous: piece.continuous,
-          twoUp: piece.twoUp,
-          singleInSpread: piece.first == piece.pageCount - 1,
+        wholePageSize(
+          _pageBox(
+            size,
+            shownAspect(pageAspect(piece.document, i), crop),
+            continuous: piece.continuous,
+            twoUp: piece.twoUp,
+            singleInSpread: piece.first == piece.pageCount - 1,
+          ),
+          crop,
         ),
       );
     }

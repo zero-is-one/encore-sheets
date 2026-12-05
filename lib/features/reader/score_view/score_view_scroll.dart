@@ -171,17 +171,32 @@ extension _Scroll on ScoreViewState {
   ScrollPages get _pages {
     final width = _scrollSize?.width ?? 0;
     final c = _scrollPagesCache;
-    if (c != null && identical(c.widget, widget) && c.pages.width == width) {
+    final revision = widget.geometryRevision ?? widget.pageCrop;
+    if (c != null &&
+        identical(c.document, widget.document) &&
+        c.revision == revision &&
+        c.pages.width == width &&
+        c.pages.count == _pageCount) {
       return c.pages;
     }
     final pages = _pagesAt(width);
-    _scrollPagesCache = (widget: widget, pages: pages);
+    _scrollPagesCache = (
+      document: widget.document,
+      revision: revision,
+      pages: pages,
+    );
     return pages;
   }
 
   ScrollPages _pagesAt(double width) => ScrollPages(
     width: width,
-    aspects: [for (var i = 0; i < _pageCount; i++) _scorePage(i).aspect],
+    aspects: [
+      for (var i = 0; i < _pageCount; i++)
+        shownAspect(
+          pageAspect(widget.document, i),
+          widget.pageCrop?.call(i).rect,
+        ),
+    ],
     gap: _pageGap,
   );
 

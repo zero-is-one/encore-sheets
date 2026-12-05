@@ -162,6 +162,12 @@ extension _Body on _ReaderScreenState {
               onStylusMarkup: () => _byStylus = true,
               // The page being cropped shows whole, under the handles; and
               // every page until its crops are converted ([toPageSpace]).
+              geometryRevision: (
+                _measurementRevision,
+                _marks,
+                _marks.revision,
+                _crop == null ? null : _page,
+              ),
               pageCrop: (i) => _crop != null && i == _page
                   ? (rect: null, angle: _crop!.angle)
                   : _marks.sheetSpace

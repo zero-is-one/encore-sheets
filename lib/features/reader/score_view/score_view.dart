@@ -88,6 +88,7 @@ class ScoreView extends StatefulWidget {
     this.onReflowSpeed,
     this.onReflowPlayPause,
     this.pageCrop,
+    this.geometryRevision,
     this.onStylusMarkup,
     this.pieceRevision,
     this.previousPiece,
@@ -136,6 +137,9 @@ class ScoreView extends StatefulWidget {
 
   /// Each page's crop and straightening (0-based page), if any.
   final ({Rect? rect, double angle}) Function(int page)? pageCrop;
+
+  /// Changes when page measurements or crop geometry change.
+  final Object? geometryRevision;
 
   final PdfDocument document;
 
@@ -244,7 +248,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// Where the pages sit in the scrolling list, for the widget it was
   /// worked out for ([_Scroll._pages]).
-  ({ScoreView widget, ScrollPages pages})? _scrollPagesCache;
+  ({PdfDocument document, Object? revision, ScrollPages pages})?
+  _scrollPagesCache;
   double? _scrollTarget;
   int _scrollRevision = 0;
   bool _drawAheadScheduled = false;

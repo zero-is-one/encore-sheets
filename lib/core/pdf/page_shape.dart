@@ -29,6 +29,12 @@ Rect cropBox(Rect? crop) {
   return Rect.fromLTRB(l, t, r, b);
 }
 
+/// Full sheet dimensions needed to fill the displayed crop.
+Size wholePageSize(Size shown, Rect? crop) {
+  final c = cropBox(crop);
+  return Size(shown.width / c.width, shown.height / c.height);
+}
+
 /// The shape the page shows at: a page [aspect] (width over height)
 /// cropped to [crop] (page fractions) shows as the crop's own shape.
 double shownAspect(double aspect, Rect? crop) {
