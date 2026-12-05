@@ -401,8 +401,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         _updateSwipeOffset();
         _swipeEnd(velocity);
       }
-      while (_queuedSteps.isNotEmpty && !_awaitingPiece) {
-        _step(_queuedSteps.removeAt(0));
+      // Only the turns that waited for this piece, each once: one that
+      // starts a slide into yet another piece makes the next wait again
+      // (it goes back on the list), and playing the list until it's empty
+      // would then never end.
+      final waiting = [..._queuedSteps];
+      _queuedSteps.clear();
+      for (final dir in waiting) {
+        _step(dir);
       }
     });
   }

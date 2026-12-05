@@ -8,7 +8,10 @@ part of 'score_view.dart';
 extension _Scroll on ScoreViewState {
   void _step(int dir) {
     if (_awaitingPiece) {
-      _queuedSteps.add(dir);
+      // Kept to a couple, so the pages stop soon after the tapping does.
+      if (_queuedSteps.length < _Swipe._maxQueuedPieceTurns) {
+        _queuedSteps.add(dir);
+      }
       return;
     }
     if (!widget.scrollMode) {
