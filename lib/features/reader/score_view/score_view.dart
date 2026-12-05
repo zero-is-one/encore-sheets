@@ -95,6 +95,7 @@ class ScoreView extends StatefulWidget {
     this.onSwipedPast,
     this.still = false,
     this.annotating = false,
+    this.canvasZoom = false,
     this.layout = const ScoreLayout(),
     this.pageZoom,
     this.onZoomed,
@@ -116,6 +117,11 @@ class ScoreView extends StatefulWidget {
   /// Annotating on the page (with nothing open over it): only a very fast
   /// sideways swipe turns ([fastSwipeTurn]), as in scroll mode.
   final bool annotating;
+
+  /// In annotate mode the page is a canvas: two fingers (or Ctrl and the
+  /// wheel) zoom it well below its fit and pan it anywhere, and nothing is
+  /// remembered. When it ends, the page goes back to the zoom it had.
+  final bool canvasZoom;
 
   /// Fit, half-page and alternate turns.
   final ScoreLayout layout;
@@ -339,9 +345,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         oldWidget.layout.fit != widget.layout.fit ||
         oldWidget.layout.tallPage != widget.layout.tallPage ||
         oldWidget.layout.halfView != widget.layout.halfView ||
-        oldWidget.scrollMode != widget.scrollMode) {
+        oldWidget.scrollMode != widget.scrollMode ||
+        (oldWidget.canvasZoom && !widget.canvasZoom)) {
       _applyZoom();
     }
+    if (oldWidget.canvasZoom != widget.canvasZoom) _syncPan();
     if ((oldWidget.page != widget.page && widget.page != _dragTurnPage) ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.alternate != widget.layout.alternate ||

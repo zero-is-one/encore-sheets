@@ -31,8 +31,8 @@ enum ShapeKind {
   };
 }
 
-/// Drawing tools. The first three are always on the bar; the rest live in
-/// the More row.
+/// Drawing tools. Which sit on the rail is the user's choice
+/// (`RailPrefs.tools`); the rest are in the More menu.
 enum AnnotationTool {
   pencil,
   highlighter,
@@ -59,7 +59,7 @@ class AnnotationLayer {
 typedef PageRect = ({int page, Rect rect});
 
 /// The state of one annotation session in the reader: the tool, what the
-/// More-row panels show, and work in progress on the page (a
+/// rail's panels show, and work in progress on the page (a
 /// selection box, copied printed music or ink), and the pen. Pens and
 /// layers are app-wide and saved with the preferences.
 class AnnotationSession extends ChangeNotifier {
@@ -68,8 +68,16 @@ class AnnotationSession extends ChangeNotifier {
   /// Select picks printed music instead of ink.
   bool printed = false;
 
-  /// The Layers popover is open under the bar.
+  /// The Layers popover is open beside the rail.
   bool layersOpen = false;
+
+  /// The chosen tool's options are showing beside the rail (tap the
+  /// chosen tool again to show or hide them).
+  bool optionsOpen = false;
+
+  /// The More menu, or the Customize toolbar list it leads to, is open.
+  bool moreOpen = false;
+  bool customizing = false;
 
   /// The saved pen being edited (index into [presets]); -1 for a new one.
   int? editingPen;
@@ -92,7 +100,7 @@ class AnnotationSession extends ChangeNotifier {
   int quickColor = 0;
   int? preset;
 
-  /// The ruler shows over the page (the toolbar's ruler button), placed
+  /// The ruler shows over the page (Ruler in the rail's More menu), placed
   /// and turned as [rulerGuide] says. Strokes started near its edges run
   /// along them; others stop at it.
   bool ruler = false;
@@ -152,10 +160,32 @@ class AnnotationSession extends ChangeNotifier {
   }
 
   void choose(AnnotationTool t) => update(() {
+    // Stamps, Shapes and Select are picked from their options, so those
+    // show straight away.
+    optionsOpen =
+        t == AnnotationTool.stamps ||
+        t == AnnotationTool.shapes ||
+        t == AnnotationTool.select;
     tool = t;
     if (t != AnnotationTool.select) {
       selection = null;
       inkSelection = {};
     }
   });
+
+  /// A tool on the rail was tapped: a new tool is chosen; the chosen one
+  /// shows or hides its options. Either way other popovers close.
+  void tapTool(AnnotationTool t) {
+    closePopovers();
+    if (t != tool) return choose(t);
+    update(() => optionsOpen = !optionsOpen);
+  }
+
+  /// Closes the More menu, Customize toolbar, Layers and the pen editor.
+  void closePopovers() {
+    moreOpen = false;
+    customizing = false;
+    layersOpen = false;
+    editingPen = null;
+  }
 }
