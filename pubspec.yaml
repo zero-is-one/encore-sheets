@@ -109,7 +109,6 @@ flutter:
 
   assets:
     - assets/test_scores/
-    - assets/scores/
     - assets/fonts/bravura/OFL.txt
     # EB Garamond and Work Sans (SIL OFL 1.1), the app's serif and sans:
     # google_fonts finds these by file name instead of downloading them.

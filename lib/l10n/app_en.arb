@@ -2559,16 +2559,6 @@
   "@releaseNotesBackup": {
     "description": "Support › Release notes, version 1.0.0, list item 7."
   },
-  "releaseNotesStarter": "A new library starts with six short pieces and a setlist to try. {credit}",
-  "@releaseNotesStarter": {
-    "description": "Support › Release notes, version 1.0.0, list item 8. 'credit' is the credit line for the starter pieces' engravings.",
-    "placeholders": {
-      "credit": {
-        "type": "String",
-        "example": "Engravings from the Mutopia Project (mutopiaproject.org), public domain."
-      }
-    }
-  },
   "annotationPastedMusic": "Pasted music from p.{page}",
   "@annotationPastedMusic": {
     "description": "Short confirmation toast after pasting a region of printed music copied from another page. 'p.' abbreviates 'page'.",
@@ -6328,25 +6318,9 @@
       }
     }
   },
-  "libraryEmptyTitle": "Your library is empty",
-  "@libraryEmptyTitle": {
-    "description": "Title of the screen shown when the library has no scores yet."
-  },
-  "libraryEmptyBody": "Add a score to start reading.",
-  "@libraryEmptyBody": {
-    "description": "Line under the title of the empty-library screen."
-  },
-  "libraryImportFiles": "Import PDFs or images",
-  "@libraryImportFiles": {
-    "description": "Button on the empty-library screen: import score files. Max ~28 characters."
-  },
-  "libraryScanCamera": "Scan with camera",
-  "@libraryScanCamera": {
-    "description": "Button on the empty-library screen: scan paper sheet music with the camera. Max ~28 characters."
-  },
-  "libraryBlankStaff": "Blank staff paper",
-  "@libraryBlankStaff": {
-    "description": "Button on the empty-library screen: start a new score from blank music staff paper. Max ~28 characters."
+  "libraryStartHint": "Start by importing a score",
+  "@libraryStartHint": {
+    "description": "Handwritten-style note in the empty reader on first launch, beside an arrow pointing at the Import button. Keep it short (max ~30 characters)."
   },
   "libraryImportFailed": "Import failed: {error}",
   "@libraryImportFailed": {

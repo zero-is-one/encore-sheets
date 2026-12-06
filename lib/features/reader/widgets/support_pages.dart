@@ -7,7 +7,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/build_info.dart';
 import '../../../core/device_name.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/library/library.dart' show starterScoresCredit;
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -84,7 +83,6 @@ String _releaseNotes(AppLocalizations l10n) => [
     l10n.releaseNotesPractice,
     l10n.releaseNotesLogbook,
     l10n.releaseNotesBackup,
-    l10n.releaseNotesStarter(starterScoresCredit),
   ])
     '• $item',
 ].join('\n');

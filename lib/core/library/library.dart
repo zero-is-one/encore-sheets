@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/item_uid.dart';
@@ -12,7 +11,6 @@ part 'library_items.dart';
 part 'library_json.dart';
 part 'library_libraries.dart';
 part 'library_setlists.dart';
-part 'library_starter.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
 
@@ -240,9 +238,8 @@ class Library extends ChangeNotifier {
 
   Map<String, Object?> toJson() => _libraryToJson(this);
 
-  /// Loads the saved library into [shared], or starts a new one holding
-  /// the bundled test score, the starter pieces and a starter setlist on
-  /// first run. A saved library never gets the starter set added.
+  /// Loads the saved library into [shared], or starts a new, empty one on
+  /// first run (the reader then points at Import).
   static Future<void> load() async {
     final json = AppStorage.read('library');
     if (json != null) {
@@ -251,23 +248,8 @@ class Library extends ChangeNotifier {
       if (json['version'] != 2) shared._changed();
       return;
     }
-    shared = Library._(
-      scores: [await _bundledScore(), ...await _starterScores()],
-      setlists: const [starterSetlist],
-    );
+    shared = Library._(scores: const [], setlists: const []);
     shared._changed();
-  }
-
-  /// The bundled test score, copied into the library folder.
-  static Future<Score> _bundledScore() async {
-    final file = await _copyAsset(sample.testScoreAsset, 1);
-    return sample.sampleScores.first.copyWith(
-      file: file,
-      favorite: false,
-      annotated: false,
-      openedAt: DateTime.now(),
-      uid: bundledScoreUid,
-    );
   }
 
   /// Absolute path of [s]'s PDF (its parent's for an item), or null for an

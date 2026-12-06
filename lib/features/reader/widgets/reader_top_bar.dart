@@ -24,6 +24,9 @@ import 'toolbar_button.dart';
 /// are named; otherwise all eight are 40×40 icons with tooltips, so the bar
 /// never mixes sizes. The button whose popover is open turns amber. Sliding
 /// a finger across the library buttons opens each one's popover in turn.
+///
+/// With no [score] (an empty library) the title is left out and every
+/// button but Import is dimmed and does nothing.
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.score,
@@ -35,10 +38,14 @@ class ReaderTopBar extends StatelessWidget {
     required this.metronome,
     this.tools,
     this.above,
+    this.importKey,
     super.key,
   });
 
-  final Score score;
+  final Score? score;
+
+  /// Given to the Import button, so the empty reader can point at it.
+  final Key? importKey;
 
   /// Shown above the buttons, inside the bar (the tab bar).
   final Widget? above;
@@ -126,13 +133,16 @@ class ReaderTopBar extends StatelessWidget {
                                   constraints: const BoxConstraints(
                                     maxWidth: 420,
                                   ),
-                                  child: ReaderTitleBlock(
-                                    score: score,
-                                    setlist: setlist,
-                                    setlistSlot: setlistSlot,
-                                    openPop: openPop,
-                                    onPop: onPop,
-                                  ),
+                                  child: switch (score) {
+                                    final score? => ReaderTitleBlock(
+                                      score: score,
+                                      setlist: setlist,
+                                      setlistSlot: setlistSlot,
+                                      openPop: openPop,
+                                      onPop: onPop,
+                                    ),
+                                    null => const SizedBox.shrink(),
+                                  },
                                 ),
                               ),
                             ),
@@ -183,6 +193,11 @@ class ReaderTopBar extends StatelessWidget {
     return side >= widest;
   }
 
+  /// [button] as it shows without a score: dimmed and inert.
+  Widget _needsScore(Widget button) => score == null
+      ? IgnorePointer(child: Opacity(opacity: 0.3, child: button))
+      : button;
+
   Widget _side(List<Widget> buttons, bool labels, {bool end = false}) => Row(
     mainAxisAlignment: end ? MainAxisAlignment.end : MainAxisAlignment.start,
     spacing: labels ? _pillGap : _iconGap,
@@ -206,17 +221,27 @@ class ReaderTopBar extends StatelessWidget {
           ),
         );
     return [
-      button(TablerIcons.file_music, l10n.toolbarScores, ReaderPop.scores),
-      button(TablerIcons.playlist, l10n.toolbarSetlists, ReaderPop.setlists),
-      button(TablerIcons.search, l10n.commonSearch, ReaderPop.search),
-      button(TablerIcons.file_import, l10n.browseImport, ReaderPop.import),
+      for (final b in [
+        button(TablerIcons.file_music, l10n.toolbarScores, ReaderPop.scores),
+        button(TablerIcons.playlist, l10n.toolbarSetlists, ReaderPop.setlists),
+        button(TablerIcons.search, l10n.commonSearch, ReaderPop.search),
+      ])
+        _needsScore(b),
+      KeyedSubtree(
+        key: importKey,
+        child: button(
+          TablerIcons.file_import,
+          l10n.browseImport,
+          ReaderPop.import,
+        ),
+      ),
     ];
   }
 
   /// This score: Annotate, Bookmarks, Practice and the tools menu.
   List<Widget> _tools(BuildContext context, bool labels) {
     final l10n = context.l10n;
-    return [
+    final buttons = [
       ToolbarButton(
         icon: TablerIcons.brush,
         tooltip: l10n.toolsAnnotate,
@@ -252,5 +277,6 @@ class ReaderTopBar extends StatelessWidget {
         onTap: () => onPop(ReaderPop.tools),
       ),
     ];
+    return [for (final b in buttons) _needsScore(b)];
   }
 }
