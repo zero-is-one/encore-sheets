@@ -37,7 +37,7 @@ import 'annotation/annotation_toolbar.dart';
 import 'annotation/ink/ink_model.dart';
 import 'annotation/ink/ink_painter.dart';
 import 'annotation/ruler/ruler_layer.dart';
-import 'annotation/stamps/stamp_dock_slot.dart';
+import 'annotation/stamps/stamp_maker.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';

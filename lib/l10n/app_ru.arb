@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Меньше",
   "annotationStampBigger": "Больше",
   "annotationStampChosenHint": "Перетащите, чтобы переместить, или потяните за круглый угол, чтобы изменить размер.",
-  "annotationStampShowAll": "Показать все штампы",
-  "annotationStampShowLess": "Показать меньше штампов",
   "annotationStampRenameTitle": "Переименовать штамп",
   "annotationStampNameHint": "Название штампа",
   "penHoldToEdit": "{name} · удерживайте, чтобы изменить",

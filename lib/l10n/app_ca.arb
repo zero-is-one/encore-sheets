@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Més petit",
   "annotationStampBigger": "Més gran",
   "annotationStampChosenHint": "Arrossega’l per moure’l, o arrossega la cantonada rodona per canviar-ne la mida.",
-  "annotationStampShowAll": "Mostra tots els segells",
-  "annotationStampShowLess": "Mostra menys segells",
   "annotationStampRenameTitle": "Canvia el nom del segell",
   "annotationStampNameHint": "Nom del segell",
   "penHoldToEdit": "{name} · mantén premut per editar",

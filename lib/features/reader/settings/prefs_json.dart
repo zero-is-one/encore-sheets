@@ -51,6 +51,7 @@ Map<String, Object?> stylusToJson(StylusPrefs s) => {
   'returnDelay': s.returnDelay,
   'button': s.button,
   'fingerDraws': s.fingerDraws,
+  'leftHanded': s.leftHanded,
 };
 
 void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
@@ -61,7 +62,8 @@ void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
     ..returnOnLift = j['returnOnLift'] as bool? ?? s.returnOnLift
     ..returnDelay = j['returnDelay'] as int? ?? s.returnDelay
     ..button = j['button'] as String? ?? s.button
-    ..fingerDraws = j['fingerDraws'] as bool? ?? s.fingerDraws;
+    ..fingerDraws = j['fingerDraws'] as bool? ?? s.fingerDraws
+    ..leftHanded = j['leftHanded'] as bool? ?? s.leftHanded;
 }
 
 Map<String, Object?> displayToJson(DisplayOptions d) => {

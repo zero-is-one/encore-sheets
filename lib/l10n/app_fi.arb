@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Pienempi",
   "annotationStampBigger": "Suurempi",
   "annotationStampChosenHint": "Siirrä vetämällä tai muuta kokoa vetämällä pyöreää kulmaa.",
-  "annotationStampShowAll": "Näytä kaikki leimat",
-  "annotationStampShowLess": "Näytä vähemmän leimoja",
   "annotationStampRenameTitle": "Nimeä leima uudelleen",
   "annotationStampNameHint": "Leiman nimi",
   "penHoldToEdit": "{name} · muokkaa painamalla pitkään",

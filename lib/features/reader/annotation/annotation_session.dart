@@ -108,6 +108,10 @@ class AnnotationSession extends ChangeNotifier {
   final rulerGuide = RulerGuide();
   ShapeKind shape = ShapeKind.line;
 
+  /// How far down the screen the reader's controls reach while marking
+  /// up (global logical pixels): the stamp magnifier stays below them.
+  double topInset = 0;
+
   /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
   String stamp = 'smufl:accidentalFlat';
 

@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/stamp_loupe.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -93,8 +94,10 @@ void main() {
     expect(StampPrefs.shared.recent, ['smufl:dynamicMF']);
   });
 
-  testWidgets('a finger slid lifts the stamp above it', (tester) async {
+  testWidgets('a finger slid lifts a big stamp above it', (tester) async {
     final r = await _pump(tester);
+    _s.stamp = 'poco a poco';
+    StampPrefs.shared.setSize(StampPrefs.maxSize);
     await _stroke(tester, r.center, [
       r.center + const Offset(15, 0),
       r.center + const Offset(30, 0),
@@ -102,6 +105,90 @@ void main() {
     final at = _ink.on(0).single.points.single;
     expect(at.dx, closeTo(0.5 + 30 / _w, 1e-6));
     expect(at.dy, closeTo(0.5 - 56 / _h, 1e-6));
+  });
+
+  testWidgets('a finger aiming a small stamp gets the magnifier, no lift', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    final id = _pointer++;
+    await tester.sendEventToBinding(
+      PointerDownEvent(pointer: id, position: r.center),
+    );
+    await tester.pump();
+    expect(find.byType(StampLoupe), findsOneWidget);
+    await tester.sendEventToBinding(
+      PointerMoveEvent(pointer: id, position: r.center + const Offset(30, 0)),
+    );
+    await tester.pump();
+    // It follows the finger.
+    final loupe = tester.widget<StampLoupe>(find.byType(StampLoupe));
+    expect(loupe.spot.dx, closeTo(r.center.dx + 30, 0.5));
+    await tester.sendEventToBinding(
+      PointerUpEvent(pointer: id, position: r.center + const Offset(30, 0)),
+    );
+    await tester.pump();
+    expect(find.byType(StampLoupe), findsNothing);
+    // Placed right under the fingertip, where the tail pointed.
+    final at = _ink.on(0).single.points.single;
+    expect(at.dy, closeTo(0.5, 1e-6));
+  });
+
+  testWidgets('a second finger hides the magnifier and places nothing', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    final a = _pointer++;
+    final b = _pointer++;
+    await tester.sendEventToBinding(
+      PointerDownEvent(pointer: a, position: r.center),
+    );
+    await tester.pump();
+    expect(find.byType(StampLoupe), findsOneWidget);
+    await tester.sendEventToBinding(
+      PointerDownEvent(pointer: b, position: r.center + const Offset(60, 0)),
+    );
+    await tester.pump();
+    expect(find.byType(StampLoupe), findsNothing);
+    for (final p in [a, b]) {
+      await tester.sendEventToBinding(
+        PointerUpEvent(pointer: p, position: r.center),
+      );
+    }
+    await tester.pump();
+    expect(_ink.on(0), isEmpty);
+  });
+
+  testWidgets('no magnifier for a mouse or a big stamp', (tester) async {
+    final r = await _pump(tester);
+    final id = _pointer++;
+    await tester.sendEventToBinding(
+      PointerDownEvent(
+        pointer: id,
+        position: r.center,
+        kind: PointerDeviceKind.mouse,
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(StampLoupe), findsNothing);
+    await tester.sendEventToBinding(
+      PointerUpEvent(
+        pointer: id,
+        position: r.center,
+        kind: PointerDeviceKind.mouse,
+      ),
+    );
+    _s.stamp = 'poco a poco';
+    StampPrefs.shared.setSize(StampPrefs.maxSize);
+    final t = _pointer++;
+    await tester.sendEventToBinding(
+      PointerDownEvent(pointer: t, position: r.center),
+    );
+    await tester.pump();
+    expect(find.byType(StampLoupe), findsNothing);
+    await tester.sendEventToBinding(
+      PointerUpEvent(pointer: t, position: r.center),
+    );
   });
 
   testWidgets('a stylus places right under its tip', (tester) async {

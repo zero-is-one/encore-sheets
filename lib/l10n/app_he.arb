@@ -518,8 +518,6 @@
   "annotationStampSmaller": "קטן יותר",
   "annotationStampBigger": "גדול יותר",
   "annotationStampChosenHint": "גררו כדי להזיז, או גררו את הפינה העגולה כדי לשנות גודל.",
-  "annotationStampShowAll": "הצגת כל החותמות",
-  "annotationStampShowLess": "הצגת פחות חותמות",
   "annotationStampRenameTitle": "שינוי שם החותמת",
   "annotationStampNameHint": "שם החותמת",
   "penHoldToEdit": "{name} · לחיצה ארוכה לעריכה",

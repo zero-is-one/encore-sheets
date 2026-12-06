@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Plus petit",
   "annotationStampBigger": "Plus grand",
   "annotationStampChosenHint": "Faites-le glisser pour le déplacer, ou tirez le coin rond pour le redimensionner.",
-  "annotationStampShowAll": "Afficher tous les tampons",
-  "annotationStampShowLess": "Afficher moins de tampons",
   "annotationStampRenameTitle": "Renommer le tampon",
   "annotationStampNameHint": "Nom du tampon",
   "penHoldToEdit": "{name} · maintenir pour modifier",

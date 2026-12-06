@@ -518,8 +518,6 @@
   "annotationStampSmaller": "缩小",
   "annotationStampBigger": "放大",
   "annotationStampChosenHint": "拖动可移动，拖动圆角可调整大小。",
-  "annotationStampShowAll": "显示全部印章",
-  "annotationStampShowLess": "显示较少印章",
   "annotationStampRenameTitle": "重命名印章",
   "annotationStampNameHint": "印章名称",
   "penHoldToEdit": "{name} · 按住以编辑",

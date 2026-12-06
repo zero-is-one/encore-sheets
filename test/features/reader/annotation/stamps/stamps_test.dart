@@ -126,7 +126,7 @@ void main() {
     expect(ids('volta'), contains('ending:2.'));
   });
 
-  test('stamp prefs keep favourites, colour and the folded palette', () {
+  test('stamp prefs keep favourites, colour and the open tray', () {
     final p = StampPrefs.shared
       ..fromJson(const {})
       ..toggleFavourite('smufl:coda')
@@ -134,15 +134,14 @@ void main() {
       ..used('rit.')
       ..used('smufl:coda')
       ..setColor(const Color(0xFFDC2626))
-      ..setCompact(true);
+      ..setTrayOpen(true);
     expect(p.favourites, ['smufl:coda', 'icon:eyeglass']);
-    expect(p.quick, ['smufl:coda', 'icon:eyeglass', 'rit.']);
 
     final json = p.toJson();
     p.fromJson(const {});
     expect(p.favourites, isEmpty);
     expect(p.color, isNull);
-    expect(p.compact, isFalse);
+    expect(p.trayOpen, isFalse);
     p.fromJson(const {
       'favourites': ['smufl:coda', 'gone', 3],
     });
@@ -150,7 +149,7 @@ void main() {
     p.fromJson(json);
     expect(p.favourites, ['smufl:coda', 'icon:eyeglass']);
     expect(p.color, const Color(0xFFDC2626));
-    expect(p.compact, isTrue);
+    expect(p.trayOpen, isTrue);
 
     p
       ..toggleFavourite('smufl:coda')

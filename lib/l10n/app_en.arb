@@ -1132,6 +1132,10 @@
   "@settingsStylusFingerDraws": {
     "description": "Switch in Settings › Stylus: fingers draw as well as the stylus."
   },
+  "settingsStylusLeftHanded": "Left-handed",
+  "@settingsStylusLeftHanded": {
+    "description": "Switch in Settings › Stylus: the user writes with the left hand, so the magnifier shown while placing a stamp opens to the right of the finger, where the hand doesn't cover it."
+  },
   "settingsStylusNote": "With tilt on, lay the stylus over to shade with the pen: the line gets wider and lighter. Not every stylus reports tilt. With \"Finger draws\" off, fingers scroll and turn pages while you mark up with the stylus.",
   "@settingsStylusNote": {
     "description": "Note at the bottom of Settings › Stylus. \"Finger draws\" refers to the Finger draws too switch."
@@ -2948,13 +2952,49 @@
   "@annotationStampChosenHint": {
     "description": "Hint under the actions for a stamp tapped on the page."
   },
-  "annotationStampShowAll": "Show all stamps",
-  "@annotationStampShowAll": {
-    "description": "Tooltip: opens the whole stamps palette from its one-row strip."
+  "annotationStampSettings": "Size, opacity and colour",
+  "@annotationStampSettings": {
+    "description": "Tooltip of the sliders button on the stamps card: shows or hides the tray with the size, opacity and colour new stamps get."
   },
-  "annotationStampShowLess": "Show fewer stamps",
-  "@annotationStampShowLess": {
-    "description": "Tooltip: folds the stamps palette down to one row of favourite and recent stamps."
+  "annotationStudioPen": "Pen",
+  "@annotationStudioPen": {
+    "description": "Stamp maker, Draw: tooltip of the tool that draws on the drawing area."
+  },
+  "annotationStudioErase": "Eraser",
+  "@annotationStudioErase": {
+    "description": "Stamp maker, Draw: tooltip of the tool that rubs out lines on the drawing area."
+  },
+  "annotationStudioPick": "Pick colour",
+  "@annotationStudioPick": {
+    "description": "Stamp maker, Draw: tooltip of the eyedropper. Tapping a line takes its colour, transparency and width for the pen."
+  },
+  "annotationStudioRevert": "Revert",
+  "@annotationStudioRevert": {
+    "description": "Stamp maker: tooltip of the button that puts everything back to how the maker opened."
+  },
+  "annotationStudioPreview": "Preview",
+  "@annotationStudioPreview": {
+    "description": "Stamp maker: label of the row showing the stamp small, medium and large on staff lines. Keep short."
+  },
+  "annotationStudioHue": "Hue",
+  "@annotationStudioHue": {
+    "description": "Stamp maker, Draw: label of the bar that picks the pen's hue. Keep short."
+  },
+  "annotationStudioTone": "Saturation and brightness",
+  "@annotationStudioTone": {
+    "description": "Stamp maker, Draw: accessibility label of the square where dragging across sets saturation and up sets brightness."
+  },
+  "annotationStudioTransparency": "Transparency",
+  "@annotationStudioTransparency": {
+    "description": "Stamp maker, Draw: label of the bar that sets how see-through the pen draws. Keep short."
+  },
+  "annotationStudioPenColour": "Pen colour",
+  "@annotationStudioPenColour": {
+    "description": "Stamp maker, Draw: accessibility label of the swatch showing the colour the pen draws in."
+  },
+  "annotationStudioName": "Name",
+  "@annotationStudioName": {
+    "description": "Stamp maker: label in front of the stamp's name field. Keep short."
   },
   "annotationStampRenameTitle": "Rename stamp",
   "@annotationStampRenameTitle": {
@@ -2970,7 +3010,7 @@
   },
   "annotationStampColourHint": "Placed in the stamp colour",
   "@annotationStampColourHint": {
-    "description": "Stamp maker, Draw and Picture tabs: the stamp takes the colour chosen in the stamps panel when placed, not the colour shown here."
+    "description": "Stamp maker, Picture tab: with Ink only, the stamp takes the colour chosen on the stamps card when placed, not the colour shown here."
   },
   "annotationStampNew": "New stamp",
   "@annotationStampNew": {

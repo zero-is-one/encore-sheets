@@ -14,8 +14,7 @@ import 'rail/pen_options.dart';
 import 'rail/text_options.dart';
 import 'rail/tool_settings.dart';
 import 'stamps/stamp_actions.dart';
-import 'stamps/stamp_strip.dart';
-import 'stamps/stamps.dart';
+import 'stamps/stamp_card.dart';
 import 'toolbar_parts.dart';
 
 /// What opens beside the annotation rail: the Layers popover, the pen
@@ -79,17 +78,7 @@ class ToolbarPanels extends StatelessWidget {
         (i) => s.update(() => s.shape = ShapeKind.values[i]),
         l10n.annotationShapesHint,
       ),
-      // Open, the stamps panel docks beside or under the page
-      // (StampDockSlot); folded, it's a strip here.
-      AnnotationTool.stamps => ListenableBuilder(
-        listenable: Listenable.merge([StampPrefs.shared, CustomStamps.shared]),
-        builder: (context, _) => StampPrefs.shared.compact
-            ? StampStrip(
-                session: s,
-                onExpand: () => StampPrefs.shared.setCompact(false),
-              )
-            : const SizedBox.shrink(),
-      ),
+      AnnotationTool.stamps => StampCard(session: s),
       AnnotationTool.select => _select(l10n, s),
     };
   }

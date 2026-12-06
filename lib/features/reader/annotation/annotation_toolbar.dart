@@ -106,6 +106,8 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer> {
 
   @override
   Widget build(BuildContext context) {
+    // The status chip's foot: the stamp magnifier stays below it.
+    _session.topInset = widget.topInset + _chipSpace;
     return ListenableBuilder(
       listenable: Listenable.merge([
         _session,

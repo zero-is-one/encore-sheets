@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Kleiner",
   "annotationStampBigger": "Größer",
   "annotationStampChosenHint": "Zum Verschieben ziehen, zum Ändern der Größe die runde Ecke ziehen.",
-  "annotationStampShowAll": "Alle Stempel zeigen",
-  "annotationStampShowLess": "Weniger Stempel zeigen",
   "annotationStampRenameTitle": "Stempel umbenennen",
   "annotationStampNameHint": "Name des Stempels",
   "penHoldToEdit": "{name} · halten zum Bearbeiten",

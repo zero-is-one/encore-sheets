@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Menor",
   "annotationStampBigger": "Maior",
   "annotationStampChosenHint": "Arraste para mover, ou arraste o canto redondo para redimensionar.",
-  "annotationStampShowAll": "Mostrar todos os carimbos",
-  "annotationStampShowLess": "Mostrar menos carimbos",
   "annotationStampRenameTitle": "Renomear carimbo",
   "annotationStampNameHint": "Nome do carimbo",
   "penHoldToEdit": "{name} · mantenha pressionado para editar",

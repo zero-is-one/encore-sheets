@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Mai mic",
   "annotationStampBigger": "Mai mare",
   "annotationStampChosenHint": "Trage pentru a-l muta sau trage colțul rotund pentru a-l redimensiona.",
-  "annotationStampShowAll": "Arată toate ștampilele",
-  "annotationStampShowLess": "Arată mai puține ștampile",
   "annotationStampRenameTitle": "Redenumește ștampila",
   "annotationStampNameHint": "Numele ștampilei",
   "penHoldToEdit": "{name} · ține apăsat pentru editare",

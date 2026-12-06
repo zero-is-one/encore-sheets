@@ -518,8 +518,6 @@
   "annotationStampSmaller": "작게",
   "annotationStampBigger": "크게",
   "annotationStampChosenHint": "드래그해 옮기거나 둥근 모서리를 드래그해 크기를 바꾸세요.",
-  "annotationStampShowAll": "모든 스탬프 보기",
-  "annotationStampShowLess": "스탬프 적게 보기",
   "annotationStampRenameTitle": "스탬프 이름 변경",
   "annotationStampNameHint": "스탬프 이름",
   "penHoldToEdit": "{name} · 길게 눌러 편집",

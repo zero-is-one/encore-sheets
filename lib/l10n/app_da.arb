@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Mindre",
   "annotationStampBigger": "Større",
   "annotationStampChosenHint": "Træk for at flytte den, eller træk i det runde hjørne for at ændre størrelsen.",
-  "annotationStampShowAll": "Vis alle stempler",
-  "annotationStampShowLess": "Vis færre stempler",
   "annotationStampRenameTitle": "Omdøb stempel",
   "annotationStampNameHint": "Stemplets navn",
   "penHoldToEdit": "{name} · hold for at redigere",

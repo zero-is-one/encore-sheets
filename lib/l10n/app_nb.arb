@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Mindre",
   "annotationStampBigger": "Større",
   "annotationStampChosenHint": "Dra for å flytte, eller dra det runde hjørnet for å endre størrelsen.",
-  "annotationStampShowAll": "Vis alle stempler",
-  "annotationStampShowLess": "Vis færre stempler",
   "annotationStampRenameTitle": "Gi stempelet nytt navn",
   "annotationStampNameHint": "Navn på stempel",
   "penHoldToEdit": "{name} · hold for å redigere",

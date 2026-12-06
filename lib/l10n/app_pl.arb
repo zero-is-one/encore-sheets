@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Mniejszy",
   "annotationStampBigger": "Większy",
   "annotationStampChosenHint": "Przeciągnij, aby przenieść, lub przeciągnij okrągły róg, aby zmienić rozmiar.",
-  "annotationStampShowAll": "Pokaż wszystkie stemple",
-  "annotationStampShowLess": "Pokaż mniej stempli",
   "annotationStampRenameTitle": "Zmień nazwę stempla",
   "annotationStampNameHint": "Nazwa stempla",
   "penHoldToEdit": "{name} · przytrzymaj, by edytować",

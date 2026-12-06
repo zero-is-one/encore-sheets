@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Menší",
   "annotationStampBigger": "Větší",
   "annotationStampChosenHint": "Přetažením ho přesunete, tažením kulatého rohu změníte velikost.",
-  "annotationStampShowAll": "Zobrazit všechna razítka",
-  "annotationStampShowLess": "Zobrazit méně razítek",
   "annotationStampRenameTitle": "Přejmenovat razítko",
   "annotationStampNameHint": "Název razítka",
   "penHoldToEdit": "{name} · podrž pro úpravu",

@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Mindre",
   "annotationStampBigger": "Större",
   "annotationStampChosenHint": "Dra för att flytta, eller dra i det runda hörnet för att ändra storlek.",
-  "annotationStampShowAll": "Visa alla stämplar",
-  "annotationStampShowLess": "Visa färre stämplar",
   "annotationStampRenameTitle": "Byt namn på stämpel",
   "annotationStampNameHint": "Stämpelns namn",
   "penHoldToEdit": "{name} · håll för att redigera",

@@ -7,8 +7,8 @@ import 'stamps.dart' show stampById;
 /// App-wide stamp choices, saved with the preferences: the size, opacity
 /// and colour
 /// new stamps get, the ones used lately (newest first) and the ones
-/// starred (in the order starred), and whether the palette is folded down
-/// to a strip.
+/// starred (in the order starred), and whether the stamps card shows its
+/// settings tray.
 class StampPrefs extends ChangeNotifier {
   StampPrefs._();
   static final shared = StampPrefs._();
@@ -32,20 +32,11 @@ class StampPrefs extends ChangeNotifier {
   /// The colour new stamps get; null follows the pen.
   Color? color;
 
-  /// The palette shows only a strip of favourite and recent stamps.
-  bool compact = false;
+  /// The stamps card shows its tray: size, opacity, colour, New stamp.
+  bool trayOpen = false;
 
   /// Font size of a newly placed stamp [id] (see `stampFontSize`).
   double sizeFor(String id) => stampFontSize(id, size);
-
-  /// Favourites, then recent stamps, without repeats: the strip's stamps.
-  List<String> get quick {
-    final seen = <String>{};
-    return [
-      for (final id in [...favourites, ...recent])
-        if (seen.add(id)) id,
-    ];
-  }
 
   void setSize(double s) {
     size = s.clamp(minSize, maxSize);
@@ -62,8 +53,8 @@ class StampPrefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCompact(bool c) {
-    compact = c;
+  void setTrayOpen(bool open) {
+    trayOpen = open;
     notifyListeners();
   }
 
@@ -96,7 +87,7 @@ class StampPrefs extends ChangeNotifier {
     'recent': [...recent],
     'favourites': [...favourites],
     if (color case final c?) 'color': c.toARGB32(),
-    'compact': compact,
+    'tray': trayOpen,
   };
 
   void fromJson(Map<String, Object?> j) {
@@ -119,7 +110,7 @@ class StampPrefs extends ChangeNotifier {
       final int c => Color(c),
       _ => null,
     };
-    compact = j['compact'] == true;
+    trayOpen = j['tray'] == true;
     notifyListeners();
   }
 }

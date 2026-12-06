@@ -17,6 +17,7 @@ import 'ink_painter.dart';
 import 'ink_shapes.dart';
 import 'ink_text_dialog.dart';
 import 'ink_tilt.dart';
+import 'stamp_loupe.dart';
 
 part 'ink_canvas_select.dart';
 part 'ink_canvas_stamp.dart';
@@ -85,6 +86,19 @@ class _InkCanvasState extends State<InkCanvas> {
   /// Snap guides to draw while placing or moving stamps.
   List<SnapGuide> _guides = const [];
 
+  /// The stamp magnifier: on for this aim (a finger, a small stamp), the
+  /// landing point it shows (global) and the page's rectangle (global).
+  bool _loupeOn = false;
+  final _loupe = ValueNotifier<Offset?>(null);
+  final _loupePortal = OverlayPortalController();
+  Rect _pageRect = Rect.zero;
+
+  @override
+  void dispose() {
+    _loupe.dispose();
+    super.dispose();
+  }
+
   /// The selection's grip is being dragged: the selection's middle (page
   /// fractions), the grip's first distance from it (pixels), the page's
   /// ink before, and whether a step was made yet.
@@ -141,6 +155,13 @@ class _InkCanvasState extends State<InkCanvas> {
   void _down(PointerDownEvent e, Size size) {
     if (e.kind == PointerDeviceKind.touch) _touches.add(e.pointer);
     if (_pointer != null) {
+      // A second finger while a finger aims a stamp: a pinch or a tap
+      // with two fingers, not a stamp.
+      if (_aimDown != null && _aimTouch && e.kind == PointerDeviceKind.touch) {
+        _pointer = null;
+        _endAim(place: false);
+        return;
+      }
       // A second finger straight after the first: a tap with several
       // fingers (undo, redo) or a pinch, not the first finger's stroke.
       if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
@@ -286,7 +307,7 @@ class _InkCanvasState extends State<InkCanvas> {
         final size = box.biggest;
         final selecting = _s.tool == AnnotationTool.select;
         final selected = _s.inkPage == widget.page ? _s.inkSelection : <int>{};
-        return Listener(
+        final listener = Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) {
             if (selecting && _s.copiedInk != null) {
@@ -333,6 +354,11 @@ class _InkCanvasState extends State<InkCanvas> {
               ..._stampLayers(),
             ],
           ),
+        );
+        return OverlayPortal(
+          controller: _loupePortal,
+          overlayChildBuilder: _loupeLayer,
+          child: listener,
         );
       },
     );

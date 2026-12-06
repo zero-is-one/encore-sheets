@@ -9,19 +9,66 @@ import 'styled_text.dart';
 /// What the stamp maker makes a stamp from.
 enum MakerMode { text, draw, picture }
 
+/// What a press on the drawing area does.
+enum PadTool { pen, eraser, picker }
+
 /// How wide the drawing area is on the page, in design points (a page is
 /// 800 wide): what's drawn across the whole area is this wide when placed.
 const drawPadWidth = 200.0;
 
-/// Line width of drawn stamps, in design points.
+/// Line width new drawings start with, in design points.
 const drawLineWidth = 3.0;
 
-/// A stamp being made in the stamp maker: typed text with its font,
-/// frame and size, strokes drawn on the drawing area, or a picture.
-class StampDraft extends ChangeNotifier {
-  StampDraft({this.text = ''});
+/// The widths the pen can be given, in design points.
+const drawLineWidths = (min: 1.0, max: 12.0);
 
-  MakerMode mode = MakerMode.text;
+/// The pen's colour to start with. A drawing all in it follows the stamp
+/// colour when placed; one with other colours keeps them.
+const drawInk = Color(0xFF111111);
+
+/// One line drawn on the drawing area: its points (the area's pixels),
+/// colour (its alpha is the line's transparency) and width (design
+/// points).
+class PadStroke {
+  PadStroke(this.points, this.color, this.width);
+
+  final List<Offset> points;
+  final Color color;
+  final double width;
+
+  PadStroke copy() => PadStroke([...points], color, width);
+
+  /// The line passes within [reach] pixels of [p], given the drawing
+  /// area is [k] pixels per design point.
+  bool near(Offset p, double reach, double k) {
+    final r = reach + width * k / 2;
+    for (var i = 0; i < points.length; i++) {
+      final a = points[i];
+      final b = i + 1 < points.length ? points[i + 1] : a;
+      if (_toSegment(p, a, b) <= r) return true;
+    }
+    return false;
+  }
+
+  static double _toSegment(Offset p, Offset a, Offset b) {
+    final ab = b - a;
+    final len = ab.distanceSquared;
+    if (len == 0) return (p - a).distance;
+    final t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len).clamp(0.0, 1.0);
+    return (p - (a + ab * t)).distance;
+  }
+}
+
+/// A stamp being made in the stamp maker: typed text with its font,
+/// frame and size, lines drawn on the drawing area, or a picture.
+class StampDraft extends ChangeNotifier {
+  StampDraft({this.text = ''})
+    : _openText = text,
+      mode = text.isEmpty ? MakerMode.draw : MakerMode.text;
+
+  final String _openText;
+
+  MakerMode mode;
   String text;
   StampFont font = StampFont.serif;
   TextFrame frame = TextFrame.none;
@@ -29,9 +76,22 @@ class StampDraft extends ChangeNotifier {
   /// Font size of the text stamp, in design points.
   double textSize = 32;
 
-  /// Strokes drawn on the drawing area, in its pixels, and its size.
-  final List<List<Offset>> strokes = [];
+  /// Lines drawn on the drawing area, and the area's size in pixels.
+  final List<PadStroke> strokes = [];
   Size pad = const Size(280, 160);
+
+  /// The drawing area's tool, and the pen's colour, transparency (as
+  /// alpha) and width in design points.
+  PadTool padTool = PadTool.pen;
+  HSVColor pen = HSVColor.fromColor(drawInk);
+  double penAlpha = 1;
+  double penWidth = drawLineWidth;
+
+  Color get penColor => pen.withAlpha(penAlpha).toColor();
+
+  /// Earlier and undone states of [strokes], for Undo and Redo.
+  final List<List<PadStroke>> _past = [];
+  final List<List<PadStroke>> _future = [];
 
   /// The picture as chosen, and as it will be saved.
   Uint8List? source;
@@ -51,24 +111,129 @@ class StampDraft extends ChangeNotifier {
 
   bool get canSave => switch (mode) {
     MakerMode.text => text.trim().isNotEmpty,
-    MakerMode.draw => strokes.any((s) => s.isNotEmpty),
+    MakerMode.draw => strokes.any((s) => s.points.isNotEmpty),
     MakerMode.picture => picture != null && !preparing,
   };
 
-  /// The strokes as ink, in fractions of a Letter-shaped page (800 ×
+  bool get canUndo => _past.isNotEmpty;
+  bool get canRedo => _future.isNotEmpty;
+
+  /// Pixels of the drawing area per design point.
+  double get padScale => pad.width / drawPadWidth;
+
+  /// Some line is in a colour other than [drawInk] (or see-through), so
+  /// the stamp keeps its colours when placed.
+  bool get keepsColours =>
+      strokes.any((s) => s.color.toARGB32() != drawInk.toARGB32());
+
+  List<PadStroke> _copy() => [for (final s in strokes) s.copy()];
+
+  /// Before a change to [strokes]: one undo step.
+  void _remember() {
+    _past.add(_copy());
+    _future.clear();
+  }
+
+  void startStroke(Offset p) => set(() {
+    _remember();
+    strokes.add(PadStroke([p], penColor, penWidth));
+  });
+
+  void extendStroke(Offset p) {
+    if (strokes.isEmpty) return;
+    set(() => strokes.last.points.add(p));
+  }
+
+  /// An eraser drag starts: one undo step for all it rubs out.
+  void startErase(Offset p) {
+    _remember();
+    eraseAt(p);
+  }
+
+  /// Removes the lines the eraser touches at [p].
+  void eraseAt(Offset p) {
+    final before = strokes.length;
+    strokes.removeWhere((s) => s.near(p, 10, padScale));
+    if (strokes.length != before) notifyListeners();
+  }
+
+  /// The pen takes the colour, transparency and width of the line at [p]
+  /// (the top one), and the pen is chosen again.
+  void pickAt(Offset p) => set(() {
+    for (final s in strokes.reversed) {
+      if (!s.near(p, 12, padScale)) continue;
+      pen = HSVColor.fromColor(s.color.withAlpha(255));
+      penAlpha = s.color.a;
+      penWidth = s.width;
+      break;
+    }
+    padTool = PadTool.pen;
+  });
+
+  void clearDrawing() {
+    if (strokes.isEmpty) return;
+    set(() {
+      _remember();
+      strokes.clear();
+    });
+  }
+
+  void undo() {
+    if (_past.isEmpty) return;
+    set(() {
+      _future.add(_copy());
+      strokes
+        ..clear()
+        ..addAll(_past.removeLast());
+    });
+  }
+
+  void redo() {
+    if (_future.isEmpty) return;
+    set(() {
+      _past.add(_copy());
+      strokes
+        ..clear()
+        ..addAll(_future.removeLast());
+    });
+  }
+
+  /// Back to how the maker opened: the text it opened with, nothing
+  /// drawn or chosen, the pen as it starts.
+  void revert() => set(() {
+    text = _openText;
+    mode = _openText.isEmpty ? MakerMode.draw : MakerMode.text;
+    font = StampFont.serif;
+    frame = TextFrame.none;
+    textSize = 32;
+    strokes.clear();
+    _past.clear();
+    _future.clear();
+    padTool = PadTool.pen;
+    pen = HSVColor.fromColor(drawInk);
+    penAlpha = 1;
+    penWidth = drawLineWidth;
+    source = null;
+    picture = null;
+    inkOnly = true;
+    name = '';
+  });
+
+  /// The lines as ink, in fractions of a Letter-shaped page (800 ×
   /// 1035), the frame saved stamps are kept in (`InkItem.bounds`).
   List<InkItem> get drawnInk {
     final k = drawPadWidth / pad.width;
     return [
       for (final s in strokes)
-        if (s.isNotEmpty)
+        if (s.points.isNotEmpty)
           InkItem(
             kind: InkKind.pen,
             layer: 0,
-            color: const Color(0xFF000000),
-            width: drawLineWidth,
+            color: s.color.withAlpha(255),
+            opacity: s.color.a,
+            width: s.width,
             points: [
-              for (final p in s) Offset(p.dx * k / 800, p.dy * k / 1035),
+              for (final p in s.points) Offset(p.dx * k / 800, p.dy * k / 1035),
             ],
           ),
     ];
@@ -95,7 +260,11 @@ class StampDraft extends ChangeNotifier {
           ),
         ]);
       case MakerMode.draw:
-        return stamps.add(typed.isEmpty ? drawingName : typed, drawnInk);
+        return stamps.add(
+          typed.isEmpty ? drawingName : typed,
+          drawnInk,
+          keepColours: keepsColours,
+        );
       case MakerMode.picture:
         final p = picture!;
         return stamps.addImage(
@@ -108,6 +277,5 @@ class StampDraft extends ChangeNotifier {
   }
 }
 
-/// The stamp maker's draft while it's open in the stamps panel; null when
-/// the panel shows the palette.
+/// The stamp maker's draft while it's open; null when it's closed.
 final stampMaker = ValueNotifier<StampDraft?>(null);

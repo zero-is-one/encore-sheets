@@ -13,11 +13,14 @@ import 'stamp_images.dart';
 /// A stamp saved from the user's own ink: [items] in fractions of a
 /// Letter-shaped page, centred on (0, 0).
 class CustomStamp {
-  CustomStamp(this.id, this.name, this.items);
+  CustomStamp(this.id, this.name, this.items, {this.keepColours = false});
 
   final String id;
   String name;
   final List<InkItem> items;
+
+  /// Placed in its own colours, not the stamp colour (drawn in colour).
+  final bool keepColours;
 
   MyStamp get def => MyStamp(id, name);
 
@@ -55,17 +58,19 @@ class CustomStamps extends ChangeNotifier {
   CustomStamp? byId(String id) => items.where((s) => s.id == id).firstOrNull;
 
   /// Saves [ink] (from a page of [aspect], width over height) as a new
-  /// stamp called [name], kept on a Letter-shaped page.
+  /// stamp called [name], kept on a Letter-shaped page. With
+  /// [keepColours] it's placed in its own colours.
   CustomStamp add(
     String name,
     List<InkItem> ink, {
     double aspect = letterAspect,
+    bool keepColours = false,
   }) {
     final letter = inkToLetter(ink, aspect);
     final mid = inkBounds(letter).center;
     final s = CustomStamp('$minePrefix${_next++}', name, [
       for (final i in letter) i.moved(-mid).onLayer(0),
-    ]);
+    ], keepColours: keepColours);
     items.add(s);
     _changed();
     return s;
@@ -123,6 +128,7 @@ class CustomStamps extends ChangeNotifier {
         {
           'id': s.id,
           'name': s.name,
+          if (s.keepColours) 'keep': true,
           'ink': inkToJson({0: s.items}),
         },
     ],
@@ -139,7 +145,14 @@ class CustomStamps extends ChangeNotifier {
       inkFromJson(read, ((m['ink'] as Map?) ?? const {}).cast());
       final ink = read[0] ?? const [];
       if (m['id'] case final String id when ink.isNotEmpty) {
-        items.add(CustomStamp(id, m['name'] as String? ?? 'Stamp', ink));
+        items.add(
+          CustomStamp(
+            id,
+            m['name'] as String? ?? 'Stamp',
+            ink,
+            keepColours: m['keep'] == true,
+          ),
+        );
       }
     }
     _next = j['next'] as int? ?? items.length + 1;

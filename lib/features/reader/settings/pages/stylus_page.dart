@@ -85,6 +85,12 @@ class StylusPage extends StatelessWidget {
                 toggle: s.fingerDraws,
                 onToggle: () => s.update(() => s.fingerDraws = !s.fingerDraws),
               ),
+              SettingsRow(
+                icon: TablerIcons.hand_stop,
+                label: l10n.settingsStylusLeftHanded,
+                toggle: s.leftHanded,
+                onToggle: () => s.update(() => s.leftHanded = !s.leftHanded),
+              ),
             ],
           ),
           SettingsNote(l10n.settingsStylusNote),

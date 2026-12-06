@@ -189,6 +189,10 @@ class StylusPrefs extends ChangeNotifier {
       };
   bool fingerDraws = false;
 
+  /// Writes with the left hand: the stamp magnifier opens to the right of
+  /// the finger, where the hand doesn't cover it.
+  bool leftHanded = false;
+
   void update(VoidCallback change) {
     change();
     notifyListeners();

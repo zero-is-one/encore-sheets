@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Kisebb",
   "annotationStampBigger": "Nagyobb",
   "annotationStampChosenHint": "Húzd az áthelyezéshez, vagy húzd a kerek sarkot az átméretezéshez.",
-  "annotationStampShowAll": "Összes bélyegző",
-  "annotationStampShowLess": "Kevesebb bélyegző",
   "annotationStampRenameTitle": "Bélyegző átnevezése",
   "annotationStampNameHint": "Bélyegző neve",
   "penHoldToEdit": "{name} · tartsd lenyomva a szerkesztéshez",

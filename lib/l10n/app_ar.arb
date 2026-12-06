@@ -518,8 +518,6 @@
   "annotationStampSmaller": "أصغر",
   "annotationStampBigger": "أكبر",
   "annotationStampChosenHint": "اسحبه لنقله، أو اسحب الزاوية الدائرية لتغيير حجمه.",
-  "annotationStampShowAll": "عرض كل الأختام",
-  "annotationStampShowLess": "عرض أختام أقل",
   "annotationStampRenameTitle": "إعادة تسمية الختم",
   "annotationStampNameHint": "اسم الختم",
   "penHoldToEdit": "{name} · اضغط مطولًا للتعديل",

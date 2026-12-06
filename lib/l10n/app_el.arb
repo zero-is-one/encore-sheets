@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Μικρότερο",
   "annotationStampBigger": "Μεγαλύτερο",
   "annotationStampChosenHint": "Σύρετε για μετακίνηση ή σύρετε τη στρογγυλή γωνία για αλλαγή μεγέθους.",
-  "annotationStampShowAll": "Όλες οι σφραγίδες",
-  "annotationStampShowLess": "Λιγότερες σφραγίδες",
   "annotationStampRenameTitle": "Μετονομασία σφραγίδας",
   "annotationStampNameHint": "Όνομα σφραγίδας",
   "penHoldToEdit": "{name} · κρατήστε για επεξεργασία",

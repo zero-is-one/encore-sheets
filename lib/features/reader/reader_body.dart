@@ -49,23 +49,7 @@ extension _Body on _ReaderScreenState {
           builder: (context, box) => Column(
             children: [
               Expanded(
-                // The stamps panel docks beside the page in landscape and
-                // on desktop; the page narrows to make room.
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _pageStack(
-                        document,
-                        count,
-                        revision,
-                        safe,
-                        editing,
-                      ),
-                    ),
-                    if (_annotating)
-                      StampDockSlot(session: _annotation, beside: true),
-                  ],
-                ),
+                child: _pageStack(document, count, revision, safe, editing),
               ),
               PianoDock(
                 piano: PianoController.shared,
@@ -211,10 +195,6 @@ extension _Body on _ReaderScreenState {
                 : const SizedBox.shrink(),
           ),
         ),
-        // In portrait the stamps panel opens over the bottom of the page.
-        Positioned.fill(
-          child: StampDockSlot(session: _annotation, beside: false),
-        ),
         Positioned.fill(
           child: AnnotationToolbarLayer(
             page: _page + 1,
@@ -223,6 +203,8 @@ extension _Body on _ReaderScreenState {
             onDone: () => _update(() => _annotating = false),
           ),
         ),
+        // New stamp: the stamp maker, over everything while it's open.
+        Positioned.fill(child: StampStudioLayer(session: _annotation)),
       ],
       // Showing or hiding the controls builds only them ([_chromeTick]).
       // The inner stack lets taps through wherever no control is.

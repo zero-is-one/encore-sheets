@@ -1,21 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/encore_colors.dart';
-import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/widgets/encore_widgets.dart';
 import 'stamps.dart';
 
-/// Id of the palette tab that lists stamps used lately.
+/// Id of the stamps card's section that lists stamps used lately.
 const recentTab = 'Recent';
 
-/// Id of the palette tab with the stamps the user starred.
+/// Id of the section with the stamps the user starred.
 const favouritesTab = 'Favourites';
 
-/// Id of the palette tab with the user's own stamps.
+/// Id of the section with the user's own stamps.
 const mineTab = 'Mine';
 
-/// A palette tab's name in the app's language. [tab] is [favouritesTab],
+/// A section's name in the app's language. [tab] is [favouritesTab],
 /// [recentTab], [mineTab] or a stamp category's name (English ids, kept
 /// as they are).
 String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
@@ -35,78 +30,18 @@ String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
   _ => tab,
 };
 
-/// The palette tab to open: the one open last (kept while the app runs),
-/// or Mine after saving a stamp.
+/// A section for the stamps card to scroll to when it next shows (Mine,
+/// after saving a stamp); it clears once used.
 String? stampPaletteTab;
 
-/// The stamp panel's tabs as chips: wrapping onto more rows, or in one
-/// row that scrolls sideways when [scroll].
-class StampTabs extends StatelessWidget {
-  const StampTabs({
-    required this.tabs,
-    required this.selected,
-    required this.onSelect,
-    this.scroll = false,
-    super.key,
-  });
-
-  final bool scroll;
-
-  final List<String> tabs;
-  final String selected;
-  final ValueChanged<String> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final chips = [
-      for (final t in tabs)
-        Tap(
-          onTap: () => onSelect(t),
-          radius: 15,
-          color: t == selected ? EncoreColors.amber : EncoreColors.white(0.07),
-          child: Container(
-            height: 30,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            alignment: Alignment.center,
-            child: Text(
-              stampTabLabel(context.l10n, t),
-              style: EncoreText.sans(
-                size: 12.5,
-                weight: FontWeight.w600,
-                color: t == selected
-                    ? EncoreColors.ink
-                    : EncoreColors.white(0.75),
-              ),
-            ),
-          ),
-        ),
-    ];
-    if (!scroll) return Wrap(spacing: 4, runSpacing: 4, children: chips);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(spacing: 4, children: chips),
-    );
-  }
-}
-
-/// The panel's tabs: Favourites and Recent once they have stamps, Mine,
-/// then the stamp categories.
+/// The card's sections: Favourites and Recent once they have stamps,
+/// Mine, then the stamp categories.
 List<String> stampTabsFor(StampPrefs prefs) => [
   if (prefs.favourites.isNotEmpty) favouritesTab,
   if (prefs.recent.isNotEmpty) recentTab,
   mineTab,
   for (final c in stampCategories) c.name,
 ];
-
-/// The tab to open first: the one open last, else Favourites, Recent or
-/// the first category, whichever has stamps.
-String firstStampTab(StampPrefs prefs) =>
-    stampPaletteTab ??
-    (prefs.favourites.isNotEmpty
-        ? favouritesTab
-        : prefs.recent.isNotEmpty
-        ? recentTab
-        : stampCategories.first.name);
 
 /// The stamps [tab] lists, or those matching [query] when it isn't blank.
 List<StampDef> stampsShown(String tab, String query, StampPrefs prefs) {
@@ -121,7 +56,7 @@ List<StampDef> stampsShown(String tab, String query, StampPrefs prefs) {
   };
 }
 
-/// The stamp a category's button in the rail shows.
+/// The stamp a category's button in the card's index shows.
 StampDef? stampTabIcon(String tab) => switch (tab) {
   'Dynamics' => const GlyphStamp('dynamicForte'),
   'Accidentals' => const GlyphStamp('accidentalFlat'),

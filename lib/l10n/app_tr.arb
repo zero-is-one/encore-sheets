@@ -518,8 +518,6 @@
   "annotationStampSmaller": "Küçült",
   "annotationStampBigger": "Büyüt",
   "annotationStampChosenHint": "Taşımak için sürükleyin veya boyutlandırmak için yuvarlak köşeyi sürükleyin.",
-  "annotationStampShowAll": "Tüm damgaları göster",
-  "annotationStampShowLess": "Daha az damga göster",
   "annotationStampRenameTitle": "Damgayı yeniden adlandır",
   "annotationStampNameHint": "Damga adı",
   "penHoldToEdit": "{name} · düzenlemek için basılı tutun",
