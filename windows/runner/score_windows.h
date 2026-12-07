@@ -1,0 +1,64 @@
+#ifndef RUNNER_SCORE_WINDOWS_H_
+#define RUNNER_SCORE_WINDOWS_H_
+
+#include <flutter/dart_project.h>
+#include <flutter/encodable_value.h>
+#include <flutter/method_channel.h>
+
+#include <memory>
+#include <string>
+
+#include "flutter_window.h"
+
+// The app's main window: also answers "encore/score_windows" (score
+// details > New window), opening each score in a ScoreWindow.
+class MainWindow : public FlutterWindow {
+ public:
+  explicit MainWindow(const flutter::DartProject& project);
+  ~MainWindow() override;
+
+ protected:
+  void ConfigureEngine(flutter::FlutterEngine* engine) override;
+  void OnDestroy() override;
+
+ private:
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
+};
+
+// One score window: its own Flutter engine, run from `scoreWindowMain` with
+// the score's uid and page. The engine reads the library itself and saves
+// nothing. It tells the window the score showing ("encore/score_window":
+// `state`) for its title. Closing the window shuts the engine down, which
+// closes its PDFs.
+class ScoreWindow : public FlutterWindow {
+ public:
+  explicit ScoreWindow(const flutter::DartProject& project);
+  ~ScoreWindow() override;
+
+ protected:
+  void ConfigureEngine(flutter::FlutterEngine* engine) override;
+  void OnDestroy() override;
+
+  // Closing asks the engine to let go of its PDFs first (`release`), and
+  // closes once it has, or after a few seconds whatever happens.
+  LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
+                         LPARAM const lparam) noexcept override;
+
+ private:
+  std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>> channel_;
+  bool releasing_ = false;
+};
+
+namespace score_windows {
+
+// Opens score |uid| on 0-based |page| ("" for where it was left) in a new
+// window titled |title|. False if no window opened.
+bool Open(const std::string& uid, const std::string& title,
+          const std::string& page);
+
+// Closes every score window (the app is quitting).
+void CloseAll();
+
+}  // namespace score_windows
+
+#endif  // RUNNER_SCORE_WINDOWS_H_

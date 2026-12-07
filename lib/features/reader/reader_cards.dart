@@ -28,8 +28,9 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// The page grid (the seek bar's grid button), over these pages.
   SeekPages? _grid;
 
-  /// Gesture guide: shown once, the first time the app opens a score.
-  bool _guide = !ReaderOnboarding.gestureGuideSeen;
+  /// Gesture guide: shown once, the first time the app opens a score (in
+  /// the main app: a score window couldn't save that it was seen).
+  bool _guide = !ReaderOnboarding.gestureGuideSeen && !WindowMode.scoreWindow;
 
   ScoreMarks get _marks;
 
@@ -67,15 +68,26 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   double get _keyboard => MediaQuery.viewInsetsOf(context).bottom;
 
   /// Stack children for the open card, if any.
+  /// Score details › New window: [score] in a window of its own, on the
+  /// reader's page if it is the open score. The reader stays as it is.
+  Future<void> _openInWindow(Score score) async {
+    final failed = context.l10n.scoreWindowFailed;
+    final page = score.id == _score.id ? _page : null;
+    final opened = await ScoreWindows.shared.open(score, page: page);
+    if (!opened && mounted) _showToast(failed);
+  }
+
+  /// Stack children for the open card, if any. A score window has no
+  /// settings or metadata: it doesn't edit.
   List<Widget> _cards(int pageCount) => [
-    if (_appSettings)
+    if (_appSettings && !WindowMode.scoreWindow)
       Positioned.fill(
         bottom: _keyboard,
         child: AppSettingsCard(
           onClose: () => setState(() => _appSettings = false),
         ),
       ),
-    if (_details case final score?)
+    if (_details case final score? when !WindowMode.scoreWindow)
       Positioned.fill(
         bottom: _keyboard,
         child: ScoreDetailsCard(
@@ -88,6 +100,12 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
             setState(() => _details = null);
             _openInTab(score);
           },
+          onNewWindow: ScoreWindows.shared.canOpen(score)
+              ? () {
+                  setState(() => _details = null);
+                  unawaited(_openInWindow(score));
+                }
+              : null,
           onPreview: () => setState(() => _preview = score),
         ),
       ),

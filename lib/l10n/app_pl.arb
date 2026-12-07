@@ -848,8 +848,6 @@
   "faceLastNext": "Ostatnio: dalej",
   "faceLastPrevious": "Ostatnio: wstecz",
   "faceLevelSemantics": "Gest {level}%, przewraca przy {trigger}%",
-  "coreSidebarSynced": "Zsynchronizowano · {time}",
-  "coreSidebarStorageUsed": "Użyto {used} GB z {total} GB",
   "coreSidebarSettings": "Ustawienia",
   "coreSidebarSupport": "Wsparcie",
   "coreOpenPill": "OTWARTA",

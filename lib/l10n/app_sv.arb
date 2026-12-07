@@ -848,8 +848,6 @@
   "faceLastNext": "Senast: nästa",
   "faceLastPrevious": "Senast: föregående",
   "faceLevelSemantics": "Gest {level} %, vänder vid {trigger} %",
-  "coreSidebarSynced": "Synkad · {time}",
-  "coreSidebarStorageUsed": "{used} GB av {total} GB används",
   "coreSidebarSettings": "Inställningar",
   "coreSidebarSupport": "Support",
   "coreOpenPill": "ÖPPEN",

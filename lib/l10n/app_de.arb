@@ -848,8 +848,6 @@
   "faceLastNext": "Zuletzt: weiter",
   "faceLastPrevious": "Zuletzt: zurück",
   "faceLevelSemantics": "Geste {level} %, blättert bei {trigger} %",
-  "coreSidebarSynced": "Synchronisiert · {time}",
-  "coreSidebarStorageUsed": "{used} GB von {total} GB belegt",
   "coreSidebarSettings": "Einstellungen",
   "coreSidebarSupport": "Support",
   "coreOpenPill": "OFFEN",

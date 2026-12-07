@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,14 +10,14 @@ import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
 import 'tool_settings.dart';
 
-/// The annotation rail: a vertical bar floating at one edge of the page.
-/// From the top: the grip (drag to move, tap to switch sides), the tools
-/// chosen in Customize toolbar, then undo, redo and More. Tapping the
+/// The annotation rail: a vertical bar floating over the page. From the
+/// top: the grip (drag to move, double-tap to snap to the nearest edge),
+/// the tools chosen in Customize toolbar, then undo, redo and More. Tapping the
 /// chosen tool again shows its options ([AnnotationSession.tapTool]).
 class AnnotationRail extends StatelessWidget {
   const AnnotationRail({
     required this.session,
-    required this.onGripTap,
+    required this.onGripDoubleTap,
     this.onDragStart,
     this.onDragUpdate,
     this.onDragEnd,
@@ -24,7 +25,7 @@ class AnnotationRail extends StatelessWidget {
   });
 
   final AnnotationSession session;
-  final VoidCallback onGripTap;
+  final VoidCallback onGripDoubleTap;
   final GestureDragStartCallback? onDragStart;
   final GestureDragUpdateCallback? onDragUpdate;
   final GestureDragEndCallback? onDragEnd;
@@ -42,7 +43,7 @@ class AnnotationRail extends StatelessWidget {
           children: [
             RailGrip(
               tooltip: l10n.annotationRailGrip,
-              onTap: onGripTap,
+              onDoubleTap: onGripDoubleTap,
               onDragStart: onDragStart,
               onDragUpdate: onDragUpdate,
               onDragEnd: onDragEnd,
@@ -132,11 +133,11 @@ class RailToolButton extends StatelessWidget {
   }
 }
 
-/// The rail's handle: drag it to move the rail (up and down, or across to
-/// the other edge); tap it to send the rail to the other edge.
+/// The rail's handle: drag it to move the rail anywhere; double-tap it to
+/// slide the rail to the nearest edge.
 class RailGrip extends StatelessWidget {
   const RailGrip({
-    required this.onTap,
+    required this.onDoubleTap,
     required this.tooltip,
     this.onDragStart,
     this.onDragUpdate,
@@ -144,7 +145,7 @@ class RailGrip extends StatelessWidget {
     super.key,
   });
 
-  final VoidCallback onTap;
+  final VoidCallback onDoubleTap;
   final String tooltip;
   final GestureDragStartCallback? onDragStart;
   final GestureDragUpdateCallback? onDragUpdate;
@@ -158,7 +159,9 @@ class RailGrip extends StatelessWidget {
         cursor: SystemMouseCursors.grab,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: onTap,
+          onDoubleTap: onDoubleTap,
+          // Counted from the press, so the rail keeps under the finger.
+          dragStartBehavior: DragStartBehavior.down,
           onPanStart: onDragStart,
           onPanUpdate: onDragUpdate,
           onPanEnd: onDragEnd,

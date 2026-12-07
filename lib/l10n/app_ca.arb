@@ -848,8 +848,6 @@
   "faceLastNext": "Últim: següent",
   "faceLastPrevious": "Últim: anterior",
   "faceLevelSemantics": "Gest {level}%, passa al {trigger}%",
-  "coreSidebarSynced": "Sincronitzat · {time}",
-  "coreSidebarStorageUsed": "{used} GB de {total} GB utilitzats",
   "coreSidebarSettings": "Configuració",
   "coreSidebarSupport": "Assistència",
   "coreOpenPill": "OBERTA",

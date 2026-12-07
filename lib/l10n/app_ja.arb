@@ -848,8 +848,6 @@
   "faceLastNext": "前回：次へ",
   "faceLastPrevious": "前回：前へ",
   "faceLevelSemantics": "ジェスチャー {level}%、{trigger}% でめくり",
-  "coreSidebarSynced": "同期済み · {time}",
-  "coreSidebarStorageUsed": "{total} GB 中 {used} GB 使用",
   "coreSidebarSettings": "設定",
   "coreSidebarSupport": "サポート",
   "coreOpenPill": "表示中",

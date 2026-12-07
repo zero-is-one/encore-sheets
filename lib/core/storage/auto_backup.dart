@@ -48,6 +48,9 @@ class AutoBackup extends ChangeNotifier {
   /// Whether backups (manual and automatic) hold the app settings.
   bool get settings => _settings;
 
+  /// When the last automatic backup was made; null before the first.
+  DateTime? get lastAutomatic => _lastAutomatic;
+
   /// An automatic backup is being made now.
   bool get running => _running;
 

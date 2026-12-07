@@ -38,6 +38,7 @@ class ScoreDetailsCard extends StatefulWidget {
     required this.score,
     required this.onClose,
     this.onNewTab,
+    this.onNewWindow,
     this.onPreview,
     this.page,
     this.pageCount,
@@ -55,6 +56,10 @@ class ScoreDetailsCard extends StatefulWidget {
   /// New tab, at the end of the tabs row: the score in a new reader tab.
   /// Without it there is no New tab button.
   final VoidCallback? onNewTab;
+
+  /// New window, beside New tab: the score in a window of its own. Without
+  /// it (no score windows on this platform) there is no New window button.
+  final VoidCallback? onNewWindow;
 
   /// The eye button over the header's cover: a look through the score's
   /// pages. Without it the cover is just a picture.
@@ -106,6 +111,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       section: _section,
                       onSection: (s) => setState(() => _section = s),
                       onNewTab: widget.onNewTab,
+                      onNewWindow: widget.onNewWindow,
                     ),
                     Expanded(child: _pane()),
                   ],

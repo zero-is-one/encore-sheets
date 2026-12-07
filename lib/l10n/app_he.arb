@@ -848,8 +848,6 @@
   "faceLastNext": "אחרון: הבא",
   "faceLastPrevious": "אחרון: הקודם",
   "faceLevelSemantics": "מחווה {level}%, דפדוף ב־{trigger}%",
-  "coreSidebarSynced": "סונכרן · {time}",
-  "coreSidebarStorageUsed": "בשימוש {used} GB מתוך {total} GB",
   "coreSidebarSettings": "הגדרות",
   "coreSidebarSupport": "תמיכה",
   "coreOpenPill": "פתוח",

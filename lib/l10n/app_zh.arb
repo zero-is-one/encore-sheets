@@ -848,8 +848,6 @@
   "faceLastNext": "上次：下一页",
   "faceLastPrevious": "上次：上一页",
   "faceLevelSemantics": "手势强度 {level}%，达到 {trigger}% 时翻页",
-  "coreSidebarSynced": "已同步 · {time}",
-  "coreSidebarStorageUsed": "已使用 {used} GB / {total} GB",
   "coreSidebarSettings": "设置",
   "coreSidebarSupport": "支持",
   "coreOpenPill": "已打开",

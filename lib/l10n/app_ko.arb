@@ -848,8 +848,6 @@
   "faceLastNext": "마지막: 다음",
   "faceLastPrevious": "마지막: 이전",
   "faceLevelSemantics": "제스처 {level}%, {trigger}%에서 넘김",
-  "coreSidebarSynced": "동기화됨 · {time}",
-  "coreSidebarStorageUsed": "{total}GB 중 {used}GB 사용",
   "coreSidebarSettings": "설정",
   "coreSidebarSupport": "지원",
   "coreOpenPill": "열림",

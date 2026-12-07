@@ -848,8 +848,6 @@
   "faceLastNext": "Viimeksi: seuraava",
   "faceLastPrevious": "Viimeksi: edellinen",
   "faceLevelSemantics": "Ele {level} %, kääntö {trigger} %:ssa",
-  "coreSidebarSynced": "Synkronoitu · {time}",
-  "coreSidebarStorageUsed": "{used} Gt / {total} Gt käytetty",
   "coreSidebarSettings": "Asetukset",
   "coreSidebarSupport": "Tuki",
   "coreOpenPill": "AUKI",

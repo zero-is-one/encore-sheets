@@ -25,6 +25,7 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
+  ConfigureEngine(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -38,6 +39,8 @@ bool FlutterWindow::OnCreate() {
 
   return true;
 }
+
+void FlutterWindow::ConfigureEngine(flutter::FlutterEngine* engine) {}
 
 void FlutterWindow::OnDestroy() {
   if (flutter_controller_) {

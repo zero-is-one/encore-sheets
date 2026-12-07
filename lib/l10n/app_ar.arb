@@ -848,8 +848,6 @@
   "faceLastNext": "الأخيرة: التالية",
   "faceLastPrevious": "الأخيرة: السابقة",
   "faceLevelSemantics": "الإيماءة {level}%، القلب عند {trigger}%",
-  "coreSidebarSynced": "تمت المزامنة · {time}",
-  "coreSidebarStorageUsed": "مُستخدَم {used} GB من {total} GB",
   "coreSidebarSettings": "الإعدادات",
   "coreSidebarSupport": "الدعم",
   "coreOpenPill": "مفتوحة",

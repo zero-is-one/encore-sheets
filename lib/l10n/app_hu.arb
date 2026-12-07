@@ -848,8 +848,6 @@
   "faceLastNext": "Utolsó: következő",
   "faceLastPrevious": "Utolsó: előző",
   "faceLevelSemantics": "Gesztus {level}%, lapozás {trigger}%-nál",
-  "coreSidebarSynced": "Szinkronizálva · {time}",
-  "coreSidebarStorageUsed": "{used} GB / {total} GB foglalt",
   "coreSidebarSettings": "Beállítások",
   "coreSidebarSupport": "Támogatás",
   "coreOpenPill": "NYITVA",

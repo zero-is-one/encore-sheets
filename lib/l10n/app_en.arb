@@ -312,6 +312,56 @@
   "@tabsNew": {
     "description": "Reader tabs, like a web browser's: opens a score (or setlist) in a new tab. Shown in the title dropdown, a list row's long-press menu, the score details' properties menu, and as the tooltip of the tab bar's + button."
   },
+  "scoreWindowOpen": "New window",
+  "@scoreWindowOpen": {
+    "description": "Button beside New tab at the end of the score details' tabs row: opens the score in a window of its own (a second reader beside the main app), on the page showing."
+  },
+  "scoreWindowFailed": "Could not open another score window.",
+  "@scoreWindowFailed": {
+    "description": "Brief message in the reader when New window could not open a window."
+  },
+  "scoreWindowUnavailable": "Score unavailable",
+  "@scoreWindowUnavailable": {
+    "description": "Heading in a score window when the score it was opened with cannot be shown."
+  },
+  "scoreWindowGone": "This score is no longer in the library.",
+  "@scoreWindowGone": {
+    "description": "Under 'Score unavailable' in a score window: the score was deleted or erased."
+  },
+  "scoreWindowMissing": "This score’s PDF is missing from the library folder.",
+  "@scoreWindowMissing": {
+    "description": "Under 'Score unavailable' in a score window: the score's PDF file is gone."
+  },
+  "scoreWindowUnreadable": "This score’s PDF can’t be opened.",
+  "@scoreWindowUnreadable": {
+    "description": "Under 'Score unavailable' in a score window: the PDF file is damaged or not a PDF."
+  },
+  "scoreWindowNoPages": "This score’s PDF has no pages.",
+  "@scoreWindowNoPages": {
+    "description": "Under 'Score unavailable' in a score window: the PDF opened but holds no pages."
+  },
+  "scoreWindowEmpty": "Choose a score for this window",
+  "@scoreWindowEmpty": {
+    "description": "Heading of a score window opened without a score, above the list of scores to pick from."
+  },
+  "scoreWindowEmptyLibrary": "The library has no scores yet. Import scores in the main window.",
+  "@scoreWindowEmptyLibrary": {
+    "description": "In a score window's score list when the library is empty (score windows cannot import)."
+  },
+  "scoreWindowSearch": "Search scores",
+  "@scoreWindowSearch": {
+    "description": "Hint in the search field over a score window's list of scores."
+  },
+  "scoreWindowNoMatch": "No scores match “{query}”",
+  "@scoreWindowNoMatch": {
+    "description": "In a score window's score list when nothing matches the search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "Bach"
+      }
+    }
+  },
   "tabsClose": "Close tab",
   "@tabsClose": {
     "description": "Tooltip of the × on a tab in the reader's tab bar."
@@ -2655,9 +2705,9 @@
       }
     }
   },
-  "annotationRailGrip": "Drag to move · tap to switch sides",
+  "annotationRailGrip": "Drag to move · double-tap to snap to an edge",
   "@annotationRailGrip": {
-    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar at the screen edge): drag it to move the rail, tap it to move the rail to the other edge."
+    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar floating over the page): drag it to move the rail anywhere, double-tap it to slide the rail to the nearest screen edge."
   },
   "annotationToolOptions": "{tool} · tap again for options",
   "@annotationToolOptions": {
@@ -6094,9 +6144,9 @@
       }
     }
   },
-  "coreSidebarSynced": "Synced · {time}",
-  "@coreSidebarSynced": {
-    "description": "Tools menu footer: sync status with when the last sync happened (a relative time).",
+  "coreSidebarBackedUp": "Backed up · {time}",
+  "@coreSidebarBackedUp": {
+    "description": "Tools menu footer, shown only while automatic backups are on: when the last automatic backup was made (a relative time). Tapping it opens Backup.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -6104,19 +6154,17 @@
       }
     }
   },
-  "coreSidebarStorageUsed": "{used} GB of {total} GB used",
-  "@coreSidebarStorageUsed": {
-    "description": "Tools menu footer: cloud storage used, under a progress bar.",
-    "placeholders": {
-      "used": {
-        "type": "double",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "double",
-        "format": "decimalPattern"
-      }
-    }
+  "coreSidebarBackingUp": "Backing up…",
+  "@coreSidebarBackingUp": {
+    "description": "Tools menu footer: an automatic backup is being made now."
+  },
+  "coreSidebarBackupFailed": "Backup failed · Tap to fix",
+  "@coreSidebarBackupFailed": {
+    "description": "Tools menu footer: the last automatic backup failed. Tapping it opens Backup, which shows why."
+  },
+  "coreSidebarNoBackupYet": "No backup yet",
+  "@coreSidebarNoBackupYet": {
+    "description": "Tools menu footer: automatic backups are on but none has been made yet."
   },
   "coreSidebarSettings": "Settings",
   "@coreSidebarSettings": {

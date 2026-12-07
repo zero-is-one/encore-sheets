@@ -100,13 +100,15 @@ class DetailsHeader extends StatelessWidget {
 /// The sections as tabs under the header, the chosen one amber and
 /// underlined. Setlists shows how many hold the score; MIDI a dot when
 /// the score has MIDI set up. The tabs scroll sideways when the card is
-/// narrow; [onNewTab], when given, is a New tab button at the far end.
+/// narrow; [onNewTab] and [onNewWindow], when given, are New tab and New
+/// window buttons at the far end.
 class DetailsTabs extends StatelessWidget {
   const DetailsTabs({
     required this.score,
     required this.section,
     required this.onSection,
     this.onNewTab,
+    this.onNewWindow,
     super.key,
   });
 
@@ -114,6 +116,7 @@ class DetailsTabs extends StatelessWidget {
   final DetailsSection section;
   final ValueChanged<DetailsSection> onSection;
   final VoidCallback? onNewTab;
+  final VoidCallback? onNewWindow;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -151,8 +154,9 @@ class DetailsTabs extends StatelessWidget {
                         DetailsSection.setlists when setlists > 0 => _count(
                           setlists,
                         ),
-                        DetailsSection.libraries when libraries > 0 =>
-                          _count(libraries),
+                        DetailsSection.libraries when libraries > 0 => _count(
+                          libraries,
+                        ),
                         DetailsSection.midi when midi => const _Dot(),
                         _ => null,
                       },
@@ -161,10 +165,27 @@ class DetailsTabs extends StatelessWidget {
               ),
             ),
           ),
-          if (onNewTab case final open?)
+          if (onNewTab != null || onNewWindow != null)
             Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 20, 6),
-              child: _NewTabButton(onTap: open),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  if (onNewTab case final open?)
+                    _EndButton(
+                      icon: TablerIcons.browser_plus,
+                      label: context.l10n.tabsNew,
+                      onTap: open,
+                    ),
+                  if (onNewWindow case final open?)
+                    _EndButton(
+                      icon: TablerIcons.app_window,
+                      label: context.l10n.scoreWindowOpen,
+                      onTap: open,
+                    ),
+                ],
+              ),
             ),
         ],
       ),
@@ -284,11 +305,16 @@ class _PreviewCover extends StatelessWidget {
   );
 }
 
-/// Outlined pill at the end of the tabs row: opens the score in a new
-/// reader tab.
-class _NewTabButton extends StatelessWidget {
-  const _NewTabButton({required this.onTap});
+/// Outlined pill at the end of the tabs row: New tab, or New window.
+class _EndButton extends StatelessWidget {
+  const _EndButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
   @override
@@ -303,13 +329,9 @@ class _NewTabButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          AppIcon(
-            TablerIcons.browser_plus,
-            size: 15,
-            color: EncoreColors.white(0.8),
-          ),
+          AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
           Text(
-            context.l10n.tabsNew,
+            label,
             style: EncoreText.sans(size: 13, color: EncoreColors.white(0.85)),
           ),
         ],

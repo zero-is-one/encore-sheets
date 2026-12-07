@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/window_mode.dart';
 import '../../library/widgets/library_options.dart';
 
 /// A setlist row's ⋯ menu in the Setlists popover: edit it in the setlist
@@ -75,16 +76,21 @@ class SetlistRowMenu extends StatelessWidget {
           ),
           if (onNewTab case final open?)
             item(TablerIcons.browser_plus, l10n.tabsNew, open),
-          item(TablerIcons.pencil, l10n.setlistMenuEdit, onEdit),
-          if (onSelect case final select?)
-            item(TablerIcons.checkbox, l10n.browseSelect, select),
-          item(TablerIcons.share, l10n.setlistMenuShare, onShare),
-          item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
-          _DeleteItem(onDelete: onDelete),
-          ListenableBuilder(
-            listenable: Library.shared,
-            builder: (_, _) => SetlistLibraryOptions(setlist: setlist),
-          ),
+          // A score window only reads the library: New tab and Share.
+          if (WindowMode.scoreWindow)
+            item(TablerIcons.share, l10n.setlistMenuShare, onShare)
+          else ...[
+            item(TablerIcons.pencil, l10n.setlistMenuEdit, onEdit),
+            if (onSelect case final select?)
+              item(TablerIcons.checkbox, l10n.browseSelect, select),
+            item(TablerIcons.share, l10n.setlistMenuShare, onShare),
+            item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
+            _DeleteItem(onDelete: onDelete),
+            ListenableBuilder(
+              listenable: Library.shared,
+              builder: (_, _) => SetlistLibraryOptions(setlist: setlist),
+            ),
+          ],
         ],
       ),
     );

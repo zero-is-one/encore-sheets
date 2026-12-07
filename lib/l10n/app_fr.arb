@@ -848,8 +848,6 @@
   "faceLastNext": "Dernier : suivante",
   "faceLastPrevious": "Dernier : précédente",
   "faceLevelSemantics": "Geste {level} %, tourne à {trigger} %",
-  "coreSidebarSynced": "Synchronisé · {time}",
-  "coreSidebarStorageUsed": "{used} Go sur {total} Go utilisés",
   "coreSidebarSettings": "Réglages",
   "coreSidebarSupport": "Assistance",
   "coreOpenPill": "OUVERTE",
