@@ -4,6 +4,7 @@ import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/pen_rack.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
 import 'package:flutter/gestures.dart';
@@ -45,6 +46,18 @@ Future<List<InkItem>> _drag(
 }
 
 void main() {
+  test('the rail nib grows with the stroke, not one to one', () {
+    double nib(double w, PenEnd end) =>
+        PenSilhouette.nibWeight(NamedPreset('p', Colors.black, w, 1, end: end));
+    expect(nib(1, PenEnd.round), 0);
+    expect(nib(100, PenEnd.round), 1);
+    expect(nib(2, PenEnd.round), lessThan(nib(2.5, PenEnd.round)));
+    // Ten times the width is far less than ten times the nib.
+    expect(nib(100, PenEnd.round), lessThan(nib(10, PenEnd.round) * 3));
+    // A flat pen's range runs larger.
+    expect(nib(14, PenEnd.flat), lessThan(nib(14, PenEnd.round)));
+  });
+
   setUp(() {
     Library.shared = Library.sample();
     ScoreInk.clearCache();

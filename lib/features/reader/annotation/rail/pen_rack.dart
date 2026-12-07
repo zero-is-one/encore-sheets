@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -6,6 +8,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
 import 'rail_prefs.dart';
+import 'tool_settings.dart';
 
 /// The rail's saved pens, each drawn side-on with its nib and band in its
 /// ink: a pointed nib for round ends, a chisel for flat. The pen in hand
@@ -108,6 +111,15 @@ class PenSilhouette extends StatelessWidget {
 
   static const size = Size(34, 10);
 
+  /// How broad [pen]'s nib is drawn, 0 to 1: its width placed on a log
+  /// scale across its kind's size range, so the nib grows with the stroke
+  /// without following it one to one.
+  static double nibWeight(NamedPreset pen) {
+    final r = pen.flat ? ToolSettings.markerSizes : ToolSettings.penSizes;
+    final w = pen.width.clamp(r.min, r.max);
+    return (math.log(w / r.min) / math.log(r.max / r.min)).clamp(0.0, 1.0);
+  }
+
   @override
   Widget build(BuildContext context) {
     final drawn = CustomPaint(
@@ -115,6 +127,7 @@ class PenSilhouette extends StatelessWidget {
       painter: PenSilhouettePainter(
         ink: pen.color,
         flat: pen.flat,
+        weight: nibWeight(pen),
         body: lit ? const Color(0xFFE4E1D9) : const Color(0xFFB8B5AE),
         pointsLeft: pointsLeft,
       ),
@@ -128,19 +141,22 @@ class PenSilhouette extends StatelessWidget {
 }
 
 /// Paints the pen on a 36 × 10 grid scaled to the box, pointing right
-/// (mirrored when [pointsLeft]). The ink parts get a pale edge so dark ink
-/// shows on the dark rail.
+/// (mirrored when [pointsLeft]). The nib is broader as [weight] goes from
+/// 0 to 1. The ink parts get a pale edge so dark ink shows on the dark
+/// rail.
 class PenSilhouettePainter extends CustomPainter {
   const PenSilhouettePainter({
     required this.ink,
     required this.flat,
     required this.body,
+    this.weight = 0.3,
     this.pointsLeft = false,
   });
 
   final Color ink;
   final bool flat;
   final Color body;
+  final double weight;
   final bool pointsLeft;
 
   @override
@@ -164,18 +180,23 @@ class PenSilhouettePainter extends CustomPainter {
       canvas
         ..drawRect(const Rect.fromLTWH(0, 0.5, 18, 9), fill)
         ..drawRect(const Rect.fromLTWH(18.5, 1.5, 4, 7), fill);
+      // The chisel's cut face, from a narrow edge to nearly the collar.
+      final face = 1.8 + 5.2 * weight;
       inked(
         Path()
           ..moveTo(23, 1.5)
           ..lineTo(30, 1.5)
-          ..lineTo(34, 3.5)
+          ..lineTo(34, 8.5 - face)
           ..lineTo(34, 8.5)
           ..lineTo(23, 8.5)
           ..close(),
       );
       inked(Path()..addRect(const Rect.fromLTWH(3, 0.5, 2.6, 9)));
     } else {
-      // Rounded barrel, grip and cone, a fine pointed nib.
+      // Rounded barrel, grip and cone, a pointed nib: half as tall at its
+      // root as [h], and [tip] at its point.
+      final h = 0.75 + 1.05 * weight;
+      final tip = 0.25 + 0.65 * weight;
       canvas
         ..drawRRect(
           RRect.fromRectAndRadius(
@@ -188,18 +209,18 @@ class PenSilhouettePainter extends CustomPainter {
         ..drawPath(
           Path()
             ..moveTo(25, 2.5)
-            ..lineTo(31, 4.2)
-            ..lineTo(31, 5.8)
+            ..lineTo(31, 5 - h)
+            ..lineTo(31, 5 + h)
             ..lineTo(25, 7.5)
             ..close(),
           fill,
         );
       inked(
         Path()
-          ..moveTo(31, 4.1)
-          ..lineTo(35.5, 4.6)
-          ..lineTo(35.5, 5.4)
-          ..lineTo(31, 5.9)
+          ..moveTo(31, 5 - h)
+          ..lineTo(35.5, 5 - tip)
+          ..lineTo(35.5, 5 + tip)
+          ..lineTo(31, 5 + h)
           ..close(),
       );
       inked(Path()..addRect(const Rect.fromLTWH(3, 1.5, 2.6, 7)));
@@ -212,6 +233,7 @@ class PenSilhouettePainter extends CustomPainter {
       old.ink != ink ||
       old.flat != flat ||
       old.body != body ||
+      old.weight != weight ||
       old.pointsLeft != pointsLeft;
 }
 
