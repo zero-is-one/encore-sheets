@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,10 +17,11 @@ import '../reader_models.dart';
 import '../score_view/score_page.dart';
 import 'page_scrubber.dart';
 
-/// A look through a score without opening it: one page at a time, large,
-/// over a dark backdrop, with a [PageScrubber] under it. Scrub, tap the
-/// page's left or right side, or use the arrow keys to move through it;
-/// Esc, ✕ or the backdrop closes it.
+/// A look through a score without opening it: a card over the dimmed
+/// reader, one page at a time, with a [PageScrubber] between a previous
+/// and a next arrow under it. Scrub, tap an arrow or the page's left or
+/// right side, or use the arrow keys to move through it; Esc, ✕ or the
+/// backdrop closes it.
 class ScorePreviewCard extends StatefulWidget {
   const ScorePreviewCard({
     required this.score,
@@ -74,39 +77,52 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
   }
 
   @override
-  Widget build(BuildContext context) => Focus(
-    autofocus: true,
-    onKeyEvent: _key,
-    child: Semantics(
-      label: context.l10n.browsePreview,
-      container: true,
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    // A card over the reader, like Score details, so the screen behind
+    // stays in view: never the whole window.
+    final width = math.min(size.width - 32, 760.0);
+    final height = math.min(size.height - 64, 820.0);
+    return Focus(
+      autofocus: true,
+      onKeyEvent: _key,
       child: Stack(
         children: [
           Positioned.fill(
             child: GestureDetector(
               onTap: widget.onClose,
-              child: const ColoredBox(color: Color(0xD9000000)),
+              child: const ColoredBox(color: Color(0x80000000)),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: ScoreDocumentBuilder(
-                score: widget.score,
-                builder: (context, doc) => doc == null
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: EncoreColors.amber,
-                        ),
-                      )
-                    : _content(doc),
+          Center(
+            child: SizedBox(
+              width: width,
+              height: height,
+              child: Semantics(
+                label: context.l10n.browsePreview,
+                container: true,
+                child: FrostedPanel(
+                  radius: 24,
+                  opacity: 0.97,
+                  padding: const EdgeInsets.fromLTRB(22, 18, 22, 10),
+                  child: ScoreDocumentBuilder(
+                    score: widget.score,
+                    builder: (context, doc) => doc == null
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                              color: EncoreColors.amber,
+                            ),
+                          )
+                        : _content(doc),
+                  ),
+                ),
               ),
             ),
           ),
         ],
       ),
-    ),
-  );
+    );
+  }
 
   Widget _content(PdfDocument doc) {
     _count = doc.pages.length;
@@ -121,14 +137,44 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
               ? const SizedBox.shrink()
               : MeasuredPages(document: doc, builder: (_) => _sheet(doc)),
         ),
-        const SizedBox(height: 8),
-        if (_count > 1)
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: PageScrubber(page: _page, count: _count, onPage: _go),
-            ),
-          ),
+        const SizedBox(height: 6),
+        if (_count > 1) _scrubRow(),
+      ],
+    );
+  }
+
+  /// The scrub bar between a previous and a next arrow, each one page.
+  Widget _scrubRow() {
+    final l10n = context.l10n;
+    Widget arrow(IconData icon, String tip, int to, bool can) => Tooltip(
+      message: tip,
+      child: RoundIconButton(
+        icon: icon,
+        size: 40,
+        iconSize: 16,
+        background: EncoreColors.white(can ? 0.1 : 0.04),
+        foreground: can ? Colors.white : EncoreColors.white(0.3),
+        onTap: can ? () => _go(to) : null,
+      ),
+    );
+    return Row(
+      spacing: 12,
+      children: [
+        arrow(
+          TablerIcons.chevron_left,
+          l10n.settingsActionPrevious,
+          _page - 1,
+          _page > 0,
+        ),
+        Expanded(
+          child: PageScrubber(page: _page, count: _count, onPage: _go),
+        ),
+        arrow(
+          TablerIcons.chevron_right,
+          l10n.settingsActionNext,
+          _page + 1,
+          _page < _count - 1,
+        ),
       ],
     );
   }
