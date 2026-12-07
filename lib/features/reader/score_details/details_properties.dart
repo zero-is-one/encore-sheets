@@ -7,13 +7,15 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../marks/bookmark_items.dart';
 import 'details_chips.dart';
+import 'details_key_field.dart';
 import 'details_property_parts.dart';
 import 'saved_field.dart';
 
 /// Properties pane of the score details: quick-fact tiles (rating,
-/// difficulty, time, key), the text fields in two columns (one when
-/// narrow), then tags and labels as chips. Each is saved to the library
-/// as it is edited. The file facts sit in the card's header.
+/// difficulty, duration, key), title and reference in two columns (one
+/// when narrow), then composers, genres and tags as chips. Each is saved
+/// to the library as it is edited. The file facts sit in the card's
+/// header.
 class DetailsProperties extends StatefulWidget {
   const DetailsProperties({required this.score, super.key});
 
@@ -92,7 +94,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
               ),
             ),
             DetailsTile(
-              label: l10n.detailsFieldTime,
+              label: l10n.detailsFieldDuration,
               child: SavedField(
                 initial: formatLength(s.lengthSeconds),
                 size: 17,
@@ -105,10 +107,9 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
             ),
             DetailsTile(
               label: l10n.detailsFieldKey,
-              child: SavedField(
-                initial: s.keySignature,
-                size: 17,
-                onSave: (v) => _save((s) => s.copyWith(keySignature: v.trim())),
+              child: DetailsKeyField(
+                value: s.keySignature,
+                onChanged: (v) => _save((s) => s.copyWith(keySignature: v)),
               ),
             ),
           ],
@@ -125,16 +126,6 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
               ),
             ),
             _text(
-              l10n.detailsFieldComposers,
-              s.composer,
-              (v) => _save((s) => s.copyWith(composer: v.trim())),
-            ),
-            _text(
-              l10n.detailsFieldGenres,
-              s.era,
-              (v) => _save((s) => s.copyWith(era: v.trim())),
-            ),
-            _text(
               l10n.detailsFieldReference,
               s.subtitle,
               (v) => _save((s) => s.copyWith(subtitle: v.trim())),
@@ -146,17 +137,22 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
           gap: 16,
           children: [
             DetailsChips(
-              label: l10n.detailsFieldTags,
-              values: s.tags,
-              onChanged: (v) => _save((s) => s.copyWith(tags: v)),
+              label: l10n.detailsFieldComposers,
+              values: s.composers,
+              onChanged: (v) =>
+                  _save((s) => s.copyWith(composer: v.join(', '))),
             ),
             DetailsChips(
-              label: l10n.detailsFieldLabels,
-              values: s.labels,
-              accent: true,
-              onChanged: (v) => _save((s) => s.copyWith(labels: v)),
+              label: l10n.detailsFieldGenres,
+              values: s.genres,
+              onChanged: (v) => _save((s) => s.copyWith(era: v.join(', '))),
             ),
           ],
+        ),
+        DetailsChips(
+          label: l10n.detailsFieldTags,
+          values: s.tags,
+          onChanged: (v) => _save((s) => s.copyWith(tags: v)),
         ),
       ],
     );

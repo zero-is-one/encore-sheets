@@ -93,7 +93,7 @@ List<Widget> scoreFilterSections({
       ),
     ),
     FilterSection(
-      title: l10n.browseFilterLength,
+      title: l10n.browseFilterDuration,
       child: FilterChoices(
         options: [
           for (final b in scoreLengthBands) (b, lengthBandLabel(l10n, b)),

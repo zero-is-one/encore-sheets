@@ -8,19 +8,17 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/score_cover.dart';
 import '../../midi/midi_hub.dart';
-import 'details_properties_menu.dart';
 import 'score_details_card.dart';
 
 /// Top of the score details: a small cover, the title, one line of facts
-/// (composer, pages, the open page, when it was last opened), then the
-/// properties menu and close. Follows library edits to the score.
+/// (composers, pages, the open page, when it was last opened), then
+/// close. Follows library edits to the score.
 class DetailsHeader extends StatelessWidget {
   const DetailsHeader({
     required this.score,
     required this.onClose,
     this.page,
     this.pageCount,
-    this.onNewTab,
     super.key,
   });
 
@@ -28,7 +26,6 @@ class DetailsHeader extends StatelessWidget {
   final int? page;
   final int? pageCount;
   final VoidCallback onClose;
-  final VoidCallback? onNewTab;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -40,7 +37,7 @@ class DetailsHeader extends StatelessWidget {
     final s = Library.shared.tryById(score.id) ?? score;
     final l10n = context.l10n;
     final facts = [
-      if (s.composer.trim().isNotEmpty) s.composer.trim(),
+      if (s.composers.isNotEmpty) s.composers.join(', '),
       l10n.detailsFileSummary(s.pages, s.minutes),
       if ((page, pageCount) case (final p?, final c?))
         l10n.detailsPageOf(p + 1, c),
@@ -76,10 +73,6 @@ class DetailsHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          if (onNewTab case final open?) ...[
-            DetailsPropertiesMenu(onNewTab: open),
-            const SizedBox(width: 8),
-          ],
           RoundIconButton(
             icon: TablerIcons.x,
             size: 36,
@@ -95,18 +88,21 @@ class DetailsHeader extends StatelessWidget {
 
 /// The sections as tabs under the header, the chosen one amber and
 /// underlined. Setlists shows how many hold the score; MIDI a dot when
-/// the score has MIDI set up. Scrolls sideways when the card is narrow.
+/// the score has MIDI set up. The tabs scroll sideways when the card is
+/// narrow; [onNewTab], when given, is a New tab button at the far end.
 class DetailsTabs extends StatelessWidget {
   const DetailsTabs({
     required this.score,
     required this.section,
     required this.onSection,
+    this.onNewTab,
     super.key,
   });
 
   final Score score;
   final DetailsSection section;
   final ValueChanged<DetailsSection> onSection;
+  final VoidCallback? onNewTab;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -123,24 +119,37 @@ class DetailsTabs extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: EncoreColors.white(0.08))),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 0),
-        child: Row(
-          children: [
-            for (final s in DetailsSection.values)
-              _Tab(
-                label: s.label(context.l10n),
-                on: s == section,
-                onTap: () => onSection(s),
-                badge: switch (s) {
-                  DetailsSection.setlists when setlists > 0 => _count(setlists),
-                  DetailsSection.midi when midi => const _Dot(),
-                  _ => null,
-                },
+      child: Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
+              child: Row(
+                children: [
+                  for (final s in DetailsSection.values)
+                    _Tab(
+                      label: s.label(context.l10n),
+                      on: s == section,
+                      onTap: () => onSection(s),
+                      badge: switch (s) {
+                        DetailsSection.setlists when setlists > 0 => _count(
+                          setlists,
+                        ),
+                        DetailsSection.midi when midi => const _Dot(),
+                        _ => null,
+                      },
+                    ),
+                ],
               ),
-          ],
-        ),
+            ),
+          ),
+          if (onNewTab case final open?)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 20, 6),
+              child: _NewTabButton(onTap: open),
+            ),
+        ],
       ),
     );
   }
@@ -209,6 +218,40 @@ class _Tab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Outlined pill at the end of the tabs row: opens the score in a new
+/// reader tab.
+class _NewTabButton extends StatelessWidget {
+  const _NewTabButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tap(
+    onTap: onTap,
+    radius: 16,
+    border: Border.all(color: EncoreColors.white(0.2)),
+    child: Container(
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          AppIcon(
+            TablerIcons.browser_plus,
+            size: 15,
+            color: EncoreColors.white(0.8),
+          ),
+          Text(
+            context.l10n.tabsNew,
+            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.85)),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _Dot extends StatelessWidget {

@@ -11,11 +11,18 @@ class SavedField extends StatefulWidget {
     required this.initial,
     required this.onSave,
     this.size = 13.5,
+    this.autofocus = false,
+    this.onEnd,
     super.key,
   });
 
   final String initial;
   final ValueChanged<String> onSave;
+  final bool autofocus;
+
+  /// Called after each edit ends (Enter, or leaving the field), saved or
+  /// not.
+  final VoidCallback? onEnd;
 
   /// Text size; the hint matches it.
   final double size;
@@ -46,6 +53,7 @@ class _SavedFieldState extends State<SavedField> {
 
   void _commit() {
     if (_text.text != widget.initial) widget.onSave(_text.text);
+    widget.onEnd?.call();
   }
 
   @override
@@ -64,6 +72,7 @@ class _SavedFieldState extends State<SavedField> {
   Widget build(BuildContext context) => TextField(
     controller: _text,
     focusNode: _focus,
+    autofocus: widget.autofocus,
     onSubmitted: (_) => _commit(),
     cursorColor: EncoreColors.amber,
     style: EncoreText.sans(size: widget.size, color: EncoreColors.white(0.85)),

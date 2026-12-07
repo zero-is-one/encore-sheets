@@ -65,7 +65,7 @@ List<Widget> setlistFilterSections({
       ),
     ),
     FilterSection(
-      title: l10n.browseFilterLength,
+      title: l10n.browseFilterDuration,
       child: FilterChoices(
         options: [
           for (final b in setlistLengthBands) (b, lengthBandLabel(l10n, b)),
