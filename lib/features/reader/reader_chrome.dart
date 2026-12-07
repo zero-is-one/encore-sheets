@@ -175,7 +175,37 @@ extension _Chrome on _ReaderScreenState {
             },
           ),
         ),
-      if (_editor case final e?) _actionButtonsPanel(e, count, safe),
+      // While a tap places a link or button the panel folds into a bar at
+      // the top, out of the page's way, and comes back once it's placed.
+      if (_editor case final e?)
+        Positioned.fill(
+          child: ListenableBuilder(
+            listenable: e,
+            builder: (context, _) => Stack(
+              children: [
+                if (e.placing == Placing.nothing)
+                  _actionButtonsPanel(e, count, safe)
+                else
+                  Positioned(
+                    top: 16 + safe.top,
+                    left: 12 + safe.left,
+                    right: 12 + safe.right,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 600),
+                        child: PlacingBar(
+                          editor: e,
+                          page: _page,
+                          pageCount: count,
+                          onStep: (d) => _view.currentState?.step(d),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       if (_crop case final c?)
         Positioned(
           left: 12,
