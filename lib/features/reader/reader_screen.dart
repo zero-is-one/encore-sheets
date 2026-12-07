@@ -15,6 +15,7 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../../core/widgets/score_document.dart';
+import '../ai/widgets/ai_connections_page.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_session.dart';

@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/encore_colors.dart';
-import '../../../../core/theme/encore_theme.dart';
-import '../../../ai/mcp_server.dart';
-import '../../../ai/widgets/connect_howto.dart';
-import '../../../ai/widgets/proposals_section.dart';
-import '../../../ai/widgets/server_section.dart';
-import 'settings_controls.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../reader/settings/pages/settings_controls.dart';
+import '../../reader/widgets/reader_dialogs.dart';
+import '../mcp_server.dart';
+import 'connect_howto.dart';
+import 'proposals_section.dart';
+import 'server_section.dart';
 
-/// Settings › More › Advanced options › AI connections: setlists waiting
+/// Tools › AI connections: setlists waiting
 /// for approval, the assistant (MCP) server this device runs on the local
 /// network, connection codes, paired assistants, and how to connect
 /// Claude Desktop.
@@ -37,4 +38,19 @@ class AiConnectionsPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tools › AI connections: [AiConnectionsPage] in its own panel.
+class AiConnectionsCard extends StatelessWidget {
+  const AiConnectionsCard({required this.onClose, super.key});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => ReaderDialog(
+    title: context.l10n.settingsAiConnections,
+    width: 520,
+    onClose: onClose,
+    children: const [AiConnectionsPage(), SizedBox(height: 8)],
+  );
 }

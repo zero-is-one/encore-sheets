@@ -214,7 +214,7 @@ abstract final class McpTools {
       'status': p.status.name,
       'message':
           'Waiting for approval: the user approves or discards it in '
-          'Encore Sheets (Settings › Advanced options › AI connections).',
+          'Encore Sheets (Tools › AI connections).',
     };
   }
 

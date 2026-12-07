@@ -256,9 +256,9 @@
   "@settingsSectionPresets": {
     "description": "Settings category in the sidebar: saved named sets of settings (Concert, Practice…). Keep short: sidebar ~16 characters."
   },
-  "settingsSectionMore": "More",
-  "@settingsSectionMore": {
-    "description": "Settings category in the sidebar holding the remaining settings (Accessibility, App icon, Advanced, Restrictions). Keep short."
+  "settingsSectionStorage": "Storage",
+  "@settingsSectionStorage": {
+    "description": "Settings category in the sidebar holding the cache and Share diagnostics. Keep short."
   },
   "settingsAutoLock": "Auto-lock",
   "@settingsAutoLock": {
@@ -370,31 +370,27 @@
   },
   "settingsAccessibility": "Accessibility",
   "@settingsAccessibility": {
-    "description": "Row in Settings › More that opens larger text and reduce motion settings; also that page's title."
+    "description": "Settings category in the sidebar: larger text and reduce motion settings; also that page's title."
   },
   "settingsAppIcon": "App icon",
   "@settingsAppIcon": {
-    "description": "Row in Settings › More that opens the home-screen icon picker; also that page's title."
-  },
-  "settingsAdvanced": "Advanced options",
-  "@settingsAdvanced": {
-    "description": "Row in Settings › More that opens AI connections, cache and diagnostics; also that page's title."
+    "description": "Settings category in the sidebar: the home-screen icon picker; also that page's title."
   },
   "settingsAiConnections": "AI connections",
   "@settingsAiConnections": {
-    "description": "Row in Settings › More › Advanced options that opens AI assistant (MCP server) settings; also that page's title."
+    "description": "Tools menu entry that opens the AI assistant (MCP server) panel; also that panel's title."
   },
   "settingsRestrictions": "Restrictions",
   "@settingsRestrictions": {
-    "description": "Row in Settings › More that opens passcode locks for shared tablets; also that page's title."
+    "description": "Settings category in the sidebar: passcode locks for shared tablets; also that page's title."
   },
   "settingsResetConfirm": "Reset every setting to how it was on first run? Scores, setlists and markings stay.",
   "@settingsResetConfirm": {
-    "description": "Inline confirmation in Settings › More after tapping Reset."
+    "description": "Inline confirmation in Settings › General after tapping Reset."
   },
   "settingsResetAction": "Reset…",
   "@settingsResetAction": {
-    "description": "Amber action text at the end of the Reset row in Settings › More; asks for confirmation. Keep short."
+    "description": "Amber action text at the end of the Reset row in Settings › General; asks for confirmation. Keep short."
   },
   "settingsActionNext": "Next page",
   "@settingsActionNext": {
@@ -558,7 +554,7 @@
   },
   "settingsAppIconDefault": "Default",
   "@settingsAppIconDefault": {
-    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › More › App icon. Keep short."
+    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › App icon. Keep short."
   },
   "settingsAppIconLight": "Light",
   "@settingsAppIconLight": {
@@ -606,10 +602,6 @@
       }
     }
   },
-  "settingsGroupConnections": "CONNECTIONS",
-  "@settingsGroupConnections": {
-    "description": "Group title (capitals) in Settings › More › Advanced options."
-  },
   "settingsAiPendingCount": "{count, plural, other{{count} to approve}}",
   "@settingsAiPendingCount": {
     "description": "Value on the AI connections row: number of setlists proposed by an AI assistant waiting for approval. Keep short.",
@@ -628,17 +620,13 @@
       }
     }
   },
-  "settingsGroupStorage": "STORAGE",
-  "@settingsGroupStorage": {
-    "description": "Group title (capitals) in Settings › More › Advanced options."
-  },
   "settingsCache": "Cache",
   "@settingsCache": {
-    "description": "Row in Advanced options: size of generated sounds and page images, with a Clear action."
+    "description": "Row in Settings › Storage: size of generated sounds and page images, with a Clear action."
   },
   "settingsShareDiagnostics": "Share diagnostics",
   "@settingsShareDiagnostics": {
-    "description": "Row in Advanced options: share device details for support."
+    "description": "Row in Settings › Storage: share device details for support."
   },
   "settingsDiagnosticsSubject": "Encore Sheets diagnostics",
   "@settingsDiagnosticsSubject": {
@@ -694,11 +682,11 @@
   },
   "settingsAppIconUnsupported": "App icon choice is on tablets.",
   "@settingsAppIconUnsupported": {
-    "description": "Note in Settings › More › App icon on desktop, where the icon cannot be changed."
+    "description": "Note in Settings › App icon on desktop, where the icon cannot be changed."
   },
   "settingsAppIconAndroidNote": "On Android the new icon appears on the home screen once you close Encore from recent apps.",
   "@settingsAppIconAndroidNote": {
-    "description": "Note under the icon choices in Settings › More › App icon. 'Encore' is the app name."
+    "description": "Note under the icon choices in Settings › App icon. 'Encore' is the app name."
   },
   "settingsAppIconSemantics": "{name} icon",
   "@settingsAppIconSemantics": {
@@ -4964,7 +4952,7 @@
   },
   "aiConnectTitle": "CONNECT CLAUDE DESKTOP",
   "@aiConnectTitle": {
-    "description": "Section header (all caps) in Settings › Advanced options › AI connections, above instructions for connecting the Claude Desktop app."
+    "description": "Section header (all caps) in Tools › AI connections, above instructions for connecting the Claude Desktop app."
   },
   "aiConnectSteps": "On a computer on the same Wi-Fi, open Claude Desktop › Settings › Developer › Edit Config, add this to claude_desktop_config.json and restart Claude (needs Node.js). A browser page opens: enter a connection code from above.",
   "@aiConnectSteps": {
@@ -5069,9 +5057,9 @@
       }
     }
   },
-  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Settings › Advanced options › AI connections.",
+  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Tools › AI connections.",
   "@aiProposalArrived": {
-    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Settings › Advanced options › AI connections' is the path to the page in this app: use the same names as those pages.",
+    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Tools › AI connections' is the path to the page in this app: use the same names as those pages.",
     "placeholders": {
       "assistant": {
         "type": "String",
