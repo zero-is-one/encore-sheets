@@ -45,6 +45,7 @@ typedef ReaderPopoverActions = ({
   ValueChanged<Setlist> onShareSetlist,
   ValueChanged<String> onToast,
   ValueChanged<Score> onNewTab,
+  void Function(Score score, int? page)? onNewWindow,
   ValueChanged<Setlist> onNewSetlistTab,
 });
 
@@ -250,6 +251,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onEditMetadata: does.onEditMetadata,
         onPreview: does.onPreview,
         onNewTab: does.onNewTab,
+        onNewWindow: does.onNewWindow,
       ),
       ReaderPop.setlists => SetlistsPopover(
         setlist: at.setlist,

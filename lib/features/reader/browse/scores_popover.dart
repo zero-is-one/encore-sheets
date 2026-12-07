@@ -43,6 +43,7 @@ class ScoresPopover extends StatefulWidget {
     required this.onEditMetadata,
     this.onPreview,
     this.onNewTab,
+    this.onNewWindow,
     this.inSetlist = false,
     super.key,
   });
@@ -70,6 +71,11 @@ class ScoresPopover extends StatefulWidget {
   /// Given, holding a row opens its menu (New tab, Select); without it,
   /// holding starts select mode.
   final ValueChanged<Score>? onNewTab;
+
+  /// A row's menu › New window: the reader opens the score in a window of
+  /// its own, on a 0-based page (null: where it was left). No item without
+  /// it.
+  final void Function(Score score, int? page)? onNewWindow;
 
   @override
   State<ScoresPopover> createState() => _ScoresPopoverState();
@@ -319,12 +325,18 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),
       onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
+      // The wide menu's Open, on the page its preview shows.
+      onOpen: (id, page) => replaceReader(context, scoreById(id), page: page),
       onPreview: switch (widget.onPreview) {
         final preview? => (id) => preview(scoreById(id)),
         null => null,
       },
       onNewTab: switch (widget.onNewTab) {
         final open? => (id) => open(scoreById(id)),
+        null => null,
+      },
+      onNewWindow: switch (widget.onNewWindow) {
+        final open? => (id, page) => open(scoreById(id), page),
         null => null,
       },
       onSelect: (id) => _setSelecting(true, scoreById(id)),

@@ -310,6 +310,18 @@ extension _Chrome on _ReaderScreenState {
           close();
           _newTab(s);
         },
+        // A Scores row's menu › New window, where this platform has score
+        // windows. A score whose PDF is missing can't open in one.
+        onNewWindow: WindowMode.scoreWindow || !ScoreWindows.shared.supported
+            ? null
+            : (s, page) {
+                if (!ScoreWindows.shared.canOpen(s)) {
+                  _showToast(context.l10n.scoreWindowFailed);
+                  return;
+                }
+                close();
+                unawaited(_openInWindow(s, page: page));
+              },
         onNewSetlistTab: (l) {
           close();
           _newSetlistTab(l);
