@@ -316,10 +316,6 @@
   "@tabsClose": {
     "description": "Tooltip of the × on a tab in the reader's tab bar."
   },
-  "detailsPropertiesMenu": "Score actions",
-  "@detailsPropertiesMenu": {
-    "description": "Tooltip of the menu button (a circled down chevron) beside the close button of the score details panel. Its items act on the score, e.g. New tab."
-  },
   "settingsZoomOut": "Zoom out past fit",
   "@settingsZoomOut": {
     "description": "Switch row in Settings › Display: pinching can shrink a page smaller than the size that fits the screen (useful for tightly cropped pages)."
@@ -1438,10 +1434,6 @@
   "@detailsSectionSetlists": {
     "description": "Score details sidebar item and pane title: which setlists contain the score."
   },
-  "detailsSectionAudio": "Audio",
-  "@detailsSectionAudio": {
-    "description": "Score details sidebar item and pane title: recordings linked to the score."
-  },
   "detailsFileSummary": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min",
   "@detailsFileSummary": {
     "description": "Score details › Properties, beside the cover: number of pages and approximate playing time in minutes.",
@@ -1508,13 +1500,49 @@
   "@detailsFieldDifficulty": {
     "description": "Score details › Properties, field label: difficulty (1 to 3 dots). Max ~12 characters."
   },
-  "detailsFieldTime": "Time",
-  "@detailsFieldTime": {
-    "description": "Score details › Properties, field label: the piece's length (minutes:seconds). Max ~12 characters."
+  "detailsFieldDuration": "Duration",
+  "@detailsFieldDuration": {
+    "description": "Score details › Properties, field label: how long the piece takes to play (minutes:seconds). Max ~12 characters."
   },
   "detailsFieldKey": "Key",
   "@detailsFieldKey": {
     "description": "Score details › Properties, field label: the music's key signature (e.g. D minor). Max ~12 characters."
+  },
+  "detailsKeyMajor": "{note} major",
+  "@detailsKeyMajor": {
+    "description": "Score details › Properties › Key: a major key, as picked and saved, e.g. 'B♭ major'. {note} is a note name (C, F♯, B♭).",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "B♭"
+      }
+    }
+  },
+  "detailsKeyMinor": "{note} minor",
+  "@detailsKeyMinor": {
+    "description": "Score details › Properties › Key: a minor key, as picked and saved, e.g. 'F♯ minor'. {note} is a note name (C, F♯, B♭).",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "F♯"
+      }
+    }
+  },
+  "detailsKeysMajor": "Major",
+  "@detailsKeysMajor": {
+    "description": "Score details › Properties › Key picker: heading over the major keys. Short."
+  },
+  "detailsKeysMinor": "Minor",
+  "@detailsKeysMinor": {
+    "description": "Score details › Properties › Key picker: heading over the minor keys. Short."
+  },
+  "detailsKeyNone": "No key",
+  "@detailsKeyNone": {
+    "description": "Score details › Properties › Key picker: button that clears the key. Short."
+  },
+  "detailsKeyOther": "Other…",
+  "@detailsKeyOther": {
+    "description": "Score details › Properties › Key picker: button to type a key that is not in the list (e.g. Dorian, atonal). Short."
   },
   "detailsFieldEmpty": "Add",
   "@detailsFieldEmpty": {
@@ -1556,14 +1584,6 @@
         "example": "Sat 14 Dec"
       }
     }
-  },
-  "detailsNoRecordings": "No recordings linked",
-  "@detailsNoRecordings": {
-    "description": "Score details › Audio, title shown when no recording is linked to the score."
-  },
-  "detailsNoRecordingsBody": "Link a recording or backing track to play along with this score.",
-  "@detailsNoRecordingsBody": {
-    "description": "Score details › Audio, text under 'No recordings linked'."
   },
   "detailsMidiOutput": "Output",
   "@detailsMidiOutput": {
@@ -7233,8 +7253,8 @@
   "@browseFilterGenre": {
     "description": "Section of the Filters panel: the scores' genre or era (Baroque, Jazz). Short heading."
   },
-  "browseFilterLength": "Length",
-  "@browseFilterLength": {
+  "browseFilterDuration": "Duration",
+  "@browseFilterDuration": {
     "description": "Section of the Filters panel: how long the score (or setlist) takes to play. Short heading."
   },
   "browseFilterStatus": "Status",

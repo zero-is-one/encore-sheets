@@ -156,11 +156,11 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
     final textSize = painter.size;
     painter.dispose();
 
-    // Beside the button (away from the edge), well below the bar.
-    final below = ((size.height - barBottom) * 0.3).clamp(120.0, 240.0);
+    // Beside the button (away from the edge), a short way below the bar.
+    final below = ((size.height - barBottom) * 0.1).clamp(72.0, 96.0);
     final half = textSize.width / 2;
     final towards = rtl ? -1.0 : 1.0;
-    final cx = (target.center.dx + towards * (half + 100))
+    final cx = (target.center.dx + towards * (half + 80))
         .clamp(half + 24, math.max(half + 24, size.width - half - 24))
         .toDouble();
     final box = Rect.fromCenter(

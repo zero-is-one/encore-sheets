@@ -1,5 +1,6 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/score_details/details_chips.dart';
+import 'package:encore_sheets/features/reader/score_details/details_key_field.dart';
 import 'package:encore_sheets/features/reader/score_details/score_details_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,7 +11,11 @@ import '../../../helpers/localized_app.dart';
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  Future<Score> pump(WidgetTester tester, Size size) async {
+  Future<Score> pump(
+    WidgetTester tester,
+    Size size, {
+    VoidCallback? onNewTab,
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -23,6 +28,7 @@ void main() {
             page: 2,
             pageCount: score.pages,
             onClose: () {},
+            onNewTab: onNewTab ?? () {},
           ),
         ),
       ),
@@ -41,13 +47,92 @@ void main() {
       final score = await pump(tester, size);
       expect(find.text(score.title), findsWidgets);
       expect(find.textContaining('Page 3 of'), findsOneWidget);
-      for (final tab in ['Setlists', 'Audio', 'MIDI', 'Properties']) {
+      expect(find.text('Audio'), findsNothing);
+      expect(find.text('Labels'), findsNothing);
+      expect(find.text('DURATION'), findsOneWidget);
+      expect(find.text('New tab'), findsOneWidget);
+      for (final tab in ['Setlists', 'MIDI', 'Properties']) {
         await tester.tap(find.text(tab).first);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
+      await tester.tap(find.byType(DetailsKeyField));
+      await tester.pumpAndSettle();
+      expect(find.text('No key'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('New tab is a button at the end of the tabs row', (tester) async {
+    var opened = 0;
+    await pump(tester, const Size(1280, 800), onNewTab: () => opened++);
+    final button = tester.getCenter(find.text('New tab'));
+    expect(button.dx, greaterThan(tester.getCenter(find.text('MIDI')).dx));
+    await tester.tap(find.text('New tab'));
+    expect(opened, 1);
+  });
+
+  testWidgets('composers are chips: a second one is added, then taken out', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(1280, 800));
+    final first = score.composers.first;
+    final composers = find.byWidgetPredicate(
+      (w) => w is DetailsChips && w.label == 'Composers',
+    );
+    await tester.tap(
+      find.descendant(of: composers, matching: find.text('Add')),
+    );
+    await tester.pump();
+    await tester.enterText(
+      find.descendant(of: composers, matching: find.byType(TextField)),
+      'Anna Magdalena Bach',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(Library.shared.tryById(score.id)!.composers, [
+      first,
+      'Anna Magdalena Bach',
+    ]);
+
+    final chip = find.ancestor(
+      of: find.text('Anna Magdalena Bach'),
+      matching: find.byType(Row),
+    );
+    await tester.tap(
+      find.descendant(of: chip.first, matching: find.byType(InkWell)),
+    );
+    await tester.pump();
+    expect(Library.shared.tryById(score.id)!.composers, [first]);
+  });
+
+  testWidgets('a key is picked from the list, or typed with Other…', (
+    tester,
+  ) async {
+    final score = await pump(tester, const Size(1280, 800));
+    await tester.tap(find.byType(DetailsKeyField));
+    await tester.pumpAndSettle();
+    // The minor row's F♯ is the second F♯ (majors first).
+    await tester.tap(find.text('F♯').last);
+    await tester.pumpAndSettle();
+    expect(Library.shared.tryById(score.id)!.keySignature, 'F♯ minor');
+
+    await tester.tap(find.byType(DetailsKeyField));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Other…'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(DetailsKeyField),
+        matching: find.byType(TextField),
+      ),
+      'D Dorian',
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(Library.shared.tryById(score.id)!.keySignature, 'D Dorian');
+    expect(find.text('D Dorian'), findsOneWidget);
+  });
 
   testWidgets('a tag typed into Add is saved, and its ✕ takes it out', (
     tester,

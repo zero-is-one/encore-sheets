@@ -7,9 +7,9 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'details_property_parts.dart';
 
-/// A list field (tags, labels) as chips: tap a chip's ✕ to take it out,
-/// Add to type new ones (commas split them), saved on Enter or leaving
-/// the field. [accent] tints the chips amber.
+/// A list field (composers, genres, tags) as chips: tap a chip's ✕ to
+/// take it out, Add to type new ones (commas split them), saved on Enter
+/// or leaving the field. [accent] tints the chips amber.
 class DetailsChips extends StatefulWidget {
   const DetailsChips({
     required this.label,
