@@ -256,9 +256,9 @@
   "@settingsSectionPresets": {
     "description": "Settings category in the sidebar: saved named sets of settings (Concert, Practice…). Keep short: sidebar ~16 characters."
   },
-  "settingsSectionMore": "More",
-  "@settingsSectionMore": {
-    "description": "Settings category in the sidebar holding the remaining settings (Accessibility, App icon, Advanced, Restrictions). Keep short."
+  "settingsSectionStorage": "Storage",
+  "@settingsSectionStorage": {
+    "description": "Settings category in the sidebar holding the cache and Share diagnostics. Keep short."
   },
   "settingsAutoLock": "Auto-lock",
   "@settingsAutoLock": {
@@ -420,31 +420,27 @@
   },
   "settingsAccessibility": "Accessibility",
   "@settingsAccessibility": {
-    "description": "Row in Settings › More that opens larger text and reduce motion settings; also that page's title."
+    "description": "Settings category in the sidebar: larger text and reduce motion settings; also that page's title."
   },
   "settingsAppIcon": "App icon",
   "@settingsAppIcon": {
-    "description": "Row in Settings › More that opens the home-screen icon picker; also that page's title."
-  },
-  "settingsAdvanced": "Advanced options",
-  "@settingsAdvanced": {
-    "description": "Row in Settings › More that opens AI connections, cache and diagnostics; also that page's title."
+    "description": "Row in Settings › General that opens the home-screen icon picker; also that page's title."
   },
   "settingsAiConnections": "AI connections",
   "@settingsAiConnections": {
-    "description": "Row in Settings › More › Advanced options that opens AI assistant (MCP server) settings; also that page's title."
+    "description": "Tools menu entry that opens the AI assistant (MCP server) panel; also that panel's title."
   },
   "settingsRestrictions": "Restrictions",
   "@settingsRestrictions": {
-    "description": "Row in Settings › More that opens passcode locks for shared tablets; also that page's title."
+    "description": "Settings category in the sidebar: passcode locks for shared tablets; also that page's title."
   },
   "settingsResetConfirm": "Reset every setting to how it was on first run? Scores, setlists and markings stay.",
   "@settingsResetConfirm": {
-    "description": "Inline confirmation in Settings › More after tapping Reset."
+    "description": "Inline confirmation in Settings › General after tapping Reset."
   },
   "settingsResetAction": "Reset…",
   "@settingsResetAction": {
-    "description": "Amber action text at the end of the Reset row in Settings › More; asks for confirmation. Keep short."
+    "description": "Amber action text at the end of the Reset row in Settings › General; asks for confirmation. Keep short."
   },
   "settingsActionNext": "Next page",
   "@settingsActionNext": {
@@ -608,7 +604,7 @@
   },
   "settingsAppIconDefault": "Default",
   "@settingsAppIconDefault": {
-    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › More › App icon. Keep short."
+    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › General › App icon. Keep short."
   },
   "settingsAppIconLight": "Light",
   "@settingsAppIconLight": {
@@ -656,10 +652,6 @@
       }
     }
   },
-  "settingsGroupConnections": "CONNECTIONS",
-  "@settingsGroupConnections": {
-    "description": "Group title (capitals) in Settings › More › Advanced options."
-  },
   "settingsAiPendingCount": "{count, plural, other{{count} to approve}}",
   "@settingsAiPendingCount": {
     "description": "Value on the AI connections row: number of setlists proposed by an AI assistant waiting for approval. Keep short.",
@@ -678,17 +670,13 @@
       }
     }
   },
-  "settingsGroupStorage": "STORAGE",
-  "@settingsGroupStorage": {
-    "description": "Group title (capitals) in Settings › More › Advanced options."
-  },
   "settingsCache": "Cache",
   "@settingsCache": {
-    "description": "Row in Advanced options: size of generated sounds and page images, with a Clear action."
+    "description": "Row in Settings › Storage: size of generated sounds and page images, with a Clear action."
   },
   "settingsShareDiagnostics": "Share diagnostics",
   "@settingsShareDiagnostics": {
-    "description": "Row in Advanced options: share device details for support."
+    "description": "Row in Settings › Storage: share device details for support."
   },
   "settingsDiagnosticsSubject": "Encore Sheets diagnostics",
   "@settingsDiagnosticsSubject": {
@@ -744,11 +732,11 @@
   },
   "settingsAppIconUnsupported": "App icon choice is on tablets.",
   "@settingsAppIconUnsupported": {
-    "description": "Note in Settings › More › App icon on desktop, where the icon cannot be changed."
+    "description": "Note in Settings › General › App icon on desktop, where the icon cannot be changed."
   },
   "settingsAppIconAndroidNote": "On Android the new icon appears on the home screen once you close Encore from recent apps.",
   "@settingsAppIconAndroidNote": {
-    "description": "Note under the icon choices in Settings › More › App icon. 'Encore' is the app name."
+    "description": "Note under the icon choices in Settings › General › App icon. 'Encore' is the app name."
   },
   "settingsAppIconSemantics": "{name} icon",
   "@settingsAppIconSemantics": {
@@ -1483,6 +1471,10 @@
   "detailsSectionSetlists": "Setlists",
   "@detailsSectionSetlists": {
     "description": "Score details sidebar item and pane title: which setlists contain the score."
+  },
+  "detailsSectionLibraries": "Libraries",
+  "@detailsSectionLibraries": {
+    "description": "Score details tab and pane: which libraries the score is in."
   },
   "detailsFileSummary": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min",
   "@detailsFileSummary": {
@@ -2713,9 +2705,9 @@
       }
     }
   },
-  "annotationRailGrip": "Drag to move · tap to switch sides",
+  "annotationRailGrip": "Drag to move · double-tap to snap to an edge",
   "@annotationRailGrip": {
-    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar at the screen edge): drag it to move the rail, tap it to move the rail to the other edge."
+    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar floating over the page): drag it to move the rail anywhere, double-tap it to slide the rail to the nearest screen edge."
   },
   "annotationToolOptions": "{tool} · tap again for options",
   "@annotationToolOptions": {
@@ -5014,7 +5006,7 @@
   },
   "aiConnectTitle": "CONNECT CLAUDE DESKTOP",
   "@aiConnectTitle": {
-    "description": "Section header (all caps) in Settings › Advanced options › AI connections, above instructions for connecting the Claude Desktop app."
+    "description": "Section header (all caps) in Tools › AI connections, above instructions for connecting the Claude Desktop app."
   },
   "aiConnectSteps": "On a computer on the same Wi-Fi, open Claude Desktop › Settings › Developer › Edit Config, add this to claude_desktop_config.json and restart Claude (needs Node.js). A browser page opens: enter a connection code from above.",
   "@aiConnectSteps": {
@@ -5119,9 +5111,9 @@
       }
     }
   },
-  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Settings › Advanced options › AI connections.",
+  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Tools › AI connections.",
   "@aiProposalArrived": {
-    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Settings › Advanced options › AI connections' is the path to the page in this app: use the same names as those pages.",
+    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Tools › AI connections' is the path to the page in this app: use the same names as those pages.",
     "placeholders": {
       "assistant": {
         "type": "String",
@@ -6070,9 +6062,9 @@
       }
     }
   },
-  "coreSidebarSynced": "Synced · {time}",
-  "@coreSidebarSynced": {
-    "description": "Tools menu footer: sync status with when the last sync happened (a relative time).",
+  "coreSidebarBackedUp": "Backed up · {time}",
+  "@coreSidebarBackedUp": {
+    "description": "Tools menu footer, shown only while automatic backups are on: when the last automatic backup was made (a relative time). Tapping it opens Backup.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -6080,19 +6072,17 @@
       }
     }
   },
-  "coreSidebarStorageUsed": "{used} GB of {total} GB used",
-  "@coreSidebarStorageUsed": {
-    "description": "Tools menu footer: cloud storage used, under a progress bar.",
-    "placeholders": {
-      "used": {
-        "type": "double",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "double",
-        "format": "decimalPattern"
-      }
-    }
+  "coreSidebarBackingUp": "Backing up…",
+  "@coreSidebarBackingUp": {
+    "description": "Tools menu footer: an automatic backup is being made now."
+  },
+  "coreSidebarBackupFailed": "Backup failed · Tap to fix",
+  "@coreSidebarBackupFailed": {
+    "description": "Tools menu footer: the last automatic backup failed. Tapping it opens Backup, which shows why."
+  },
+  "coreSidebarNoBackupYet": "No backup yet",
+  "@coreSidebarNoBackupYet": {
+    "description": "Tools menu footer: automatic backups are on but none has been made yet."
   },
   "coreSidebarSettings": "Settings",
   "@coreSidebarSettings": {
@@ -6234,6 +6224,10 @@
   "browseEditMetadata": "Edit metadata",
   "@browseEditMetadata": {
     "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
+  },
+  "browsePreview": "Preview",
+  "@browsePreview": {
+    "description": "Item of a score row’s ⋯ menu in the Scores popover, and the button over the cover in Score details: opens a large look through the score’s pages, scrubbing from page to page, without opening it. Also the preview’s name for screen readers."
   },
   "browseEditDetails": "Edit details",
   "@browseEditDetails": {
@@ -6495,7 +6489,11 @@
   },
   "libraryStartHint": "Start by importing a score",
   "@libraryStartHint": {
-    "description": "Handwritten-style note in the empty reader on first launch, beside an arrow pointing at the Import button. Keep it short (max ~30 characters)."
+    "description": "Title of the card under the spotlit Import button in the empty reader on first launch. Keep it short (max ~30 characters)."
+  },
+  "libraryStartBody": "Add a PDF or image, scan a page with your camera, or start on blank staff paper.",
+  "@libraryStartBody": {
+    "description": "Line under libraryStartHint on the first-launch card: the ways the Import button adds a score."
   },
   "libraryImportFailed": "Import failed: {error}",
   "@libraryImportFailed": {
@@ -7325,9 +7323,23 @@
       }
     }
   },
-  "browseFilterCustomRange": "Custom range…",
-  "@browseFilterCustomRange": {
-    "description": "Created filter chip: opens a calendar to pick the first and last day of a date range. Keep short."
+  "browseFilterDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@browseFilterDays": {
+    "description": "Segment of the Created filter: added within this many days of now. Several share one narrow row, so keep very short.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "browseFilterRange": "Range…",
+  "@browseFilterRange": {
+    "description": "Last segment of the Length and Created filters: picks a custom range (minutes on a slider, or days on a calendar). Keep very short."
+  },
+  "browseFilterAny": "Any",
+  "@browseFilterAny": {
+    "description": "Shown in a filter row (such as Composer) while none of its values is chosen, so it doesn't narrow the list."
   },
   "browseFilterDateRange": "{from} – {to}",
   "@browseFilterDateRange": {
@@ -7397,6 +7409,40 @@
       }
     }
   },
+  "browseFilterUpToShort": "≤ {minutes} min",
+  "@browseFilterUpToShort": {
+    "description": "Segment of the Length filter: lasts at most this many minutes. Several share one narrow row, so keep very short; 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "browseFilterOverShort": "> {minutes} min",
+  "@browseFilterOverShort": {
+    "description": "Segment of the Length filter: lasts longer than this many minutes. Keep very short; 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "browseFilterMinutesBetween": "{from}–{to} min",
+  "@browseFilterMinutesBetween": {
+    "description": "A custom Length range picked on a slider, both ends included, shown above the slider and as a removable chip. 'min' abbreviates minutes.",
+    "placeholders": {
+      "from": {
+        "type": "int",
+        "example": "4"
+      },
+      "to": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "browseFilterClearAll": "Clear all",
   "@browseFilterClearAll": {
     "description": "Button after the active filter chips: removes every filter. Keep short."
@@ -7410,20 +7456,6 @@
         "example": "12"
       }
     }
-  },
-  "browseFilterMore": "+{count} more",
-  "@browseFilterMore": {
-    "description": "Chip at the end of a shortened list of filter options: shows the rest.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "browseFilterFewer": "Show fewer",
-  "@browseFilterFewer": {
-    "description": "Chip at the end of an expanded list of filter options: shortens it again. Keep short."
   },
   "setlistFilterShow": "{count, plural, =0{No matching setlists} =1{Show 1 setlist} other{Show {count} setlists}}",
   "@setlistFilterShow": {

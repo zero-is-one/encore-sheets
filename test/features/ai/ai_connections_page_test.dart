@@ -1,13 +1,13 @@
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
 import 'package:encore_sheets/features/ai/mcp_server.dart';
-import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
+import 'package:encore_sheets/features/ai/widgets/ai_connections_page.dart';
 import 'package:encore_sheets/features/reader/settings/settings_rows.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../helpers/localized_app.dart';
+import '../../helpers/localized_app.dart';
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -26,17 +26,11 @@ void main() {
       LocalizedApp(
         home: Scaffold(
           body: Stack(
-            children: [Positioned.fill(child: AppSettingsCard(onClose: () {}))],
+            children: [Positioned.fill(child: AiConnectionsCard(onClose: () {}))],
           ),
         ),
       ),
     );
-    await tester.tap(find.text('More'));
-    await tester.pump();
-    await tester.tap(find.text('Advanced options'));
-    await tester.pump();
-    await tester.tap(find.text('AI connections'));
-    await tester.pump();
   }
 
   testWidgets('turning the server on shows its address and a code', (
@@ -74,11 +68,6 @@ void main() {
     await tester.tap(find.text('Revoke').last);
     await tester.pumpAndSettle();
     expect(AiStore.shared.assistants, isEmpty);
-
-    // Back goes to Advanced options, not the category.
-    await tester.tap(find.text('Advanced options'));
-    await tester.pump();
-    expect(find.text('Cache'), findsOneWidget);
   });
 
   testWidgets('a pending proposal can be approved or discarded', (

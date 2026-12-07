@@ -51,7 +51,8 @@ enum ReaderTool {
   ),
   backup(TablerIcons.history, ReaderToolGroup.library, null),
   trash(TablerIcons.trash, ReaderToolGroup.library, null),
-  sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections);
+  sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections),
+  ai(TablerIcons.sparkles, ReaderToolGroup.library, Restriction.connections);
 
   const ReaderTool(this.icon, this.group, this.restriction);
   final IconData icon;
@@ -79,6 +80,7 @@ enum ReaderTool {
     backup => l10n.toolsBackup,
     trash => l10n.toolsTrash,
     sync => l10n.toolsSync,
+    ai => l10n.settingsAiConnections,
   };
 
   bool get locked =>

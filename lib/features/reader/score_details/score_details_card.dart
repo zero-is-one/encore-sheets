@@ -15,6 +15,7 @@ import 'details_sections.dart';
 enum DetailsSection {
   properties(TablerIcons.info_circle),
   setlists(TablerIcons.playlist),
+  libraries(TablerIcons.books),
   midi(TablerIcons.adjustments_horizontal);
 
   const DetailsSection(this.icon);
@@ -23,6 +24,7 @@ enum DetailsSection {
   String label(AppLocalizations l10n) => switch (this) {
     properties => l10n.detailsSectionProperties,
     setlists => l10n.detailsSectionSetlists,
+    libraries => l10n.detailsSectionLibraries,
     // A brand name: the same in every language.
     midi => 'MIDI',
   };
@@ -37,6 +39,7 @@ class ScoreDetailsCard extends StatefulWidget {
     required this.onClose,
     this.onNewTab,
     this.onNewWindow,
+    this.onPreview,
     this.page,
     this.pageCount,
     super.key,
@@ -57,6 +60,10 @@ class ScoreDetailsCard extends StatefulWidget {
   /// New window, beside New tab: the score in a window of its own. Without
   /// it (no score windows on this platform) there is no New window button.
   final VoidCallback? onNewWindow;
+
+  /// The eye button over the header's cover: a look through the score's
+  /// pages. Without it the cover is just a picture.
+  final VoidCallback? onPreview;
 
   @override
   State<ScoreDetailsCard> createState() => _ScoreDetailsCardState();
@@ -97,6 +104,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       page: widget.page,
                       pageCount: widget.pageCount,
                       onClose: widget.onClose,
+                      onPreview: widget.onPreview,
                     ),
                     DetailsTabs(
                       score: widget.score,
@@ -116,15 +124,31 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     );
   }
 
-  Widget _pane() => SingleChildScrollView(
-    padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
-    child: switch (_section) {
-      DetailsSection.properties => DetailsProperties(
-        key: ValueKey(widget.score.id),
-        score: widget.score,
-      ),
-      DetailsSection.setlists => DetailsSetlists(score: widget.score),
-      DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
-    },
+  Widget _pane() => ListenableBuilder(
+    listenable: Library.shared,
+    builder: (context, _) => SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
+      child: _sectionPane(),
+    ),
   );
+
+  Widget _sectionPane() => switch (detailsShown(_section)) {
+    DetailsSection.properties => DetailsProperties(
+      key: ValueKey(widget.score.id),
+      score: widget.score,
+    ),
+    DetailsSection.setlists => DetailsSetlists(score: widget.score),
+    DetailsSection.libraries => DetailsLibraries(score: widget.score),
+    DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
+  };
 }
+
+/// Whether [section]'s tab shows: Libraries only while there is more than
+/// one library.
+bool detailsHasTab(DetailsSection section) =>
+    section != DetailsSection.libraries || !Library.shared.hasOneLibrary;
+
+/// The section shown for [section]: Properties when its tab has gone (the
+/// libraries dropped to one while it was open).
+DetailsSection detailsShown(DetailsSection section) =>
+    detailsHasTab(section) ? section : DetailsSection.properties;

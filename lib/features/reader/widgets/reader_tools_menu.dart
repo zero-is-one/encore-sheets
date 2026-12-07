@@ -129,13 +129,13 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                     children: _query.isEmpty ? _browse(l10n) : _results(l10n),
                   ),
                 ),
-                // Sync and Settings belong to the main app, not a score
+                // Backup and Settings belong to the main app, not a score
                 // window.
                 if (!WindowMode.scoreWindow)
                   SidebarFooter(
                     onSettings: widget.onSettings,
                     onSupport: widget.onSupport,
-                    onSync: () => _open(ReaderTool.sync),
+                    onBackup: () => _open(ReaderTool.backup),
                   ),
               ],
             ),

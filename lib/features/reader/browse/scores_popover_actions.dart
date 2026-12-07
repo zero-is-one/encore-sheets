@@ -14,6 +14,11 @@ extension _Actions on _ScoresPopoverState {
         filters: _view.filters,
         onChange: _setFilters,
       ),
+      active: scoreActiveFilters(
+        l10n: l10n,
+        filters: _view.filters,
+        onChange: _setFilters,
+      ),
       showLabel: l10n.browseFilterShowScores(matching),
       onReset: _view.filters.isEmpty
           ? null

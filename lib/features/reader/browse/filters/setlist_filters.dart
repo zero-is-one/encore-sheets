@@ -23,7 +23,7 @@ class SetlistFilters {
   final Set<SetlistPlayed> played;
 
   /// The setlist's total length.
-  final LengthBand? length;
+  final LengthFilter? length;
 
   /// Only setlists with a slot still waiting for a score.
   final bool emptySlots;
@@ -70,7 +70,7 @@ class SetlistFilters {
   SetlistFilters copyWith({
     Set<String>? folders,
     Set<SetlistPlayed>? played,
-    LengthBand? length,
+    LengthFilter? length,
     bool clearLength = false,
     bool? emptySlots,
     bool? perform,

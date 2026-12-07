@@ -32,6 +32,15 @@ extension _Sections on _AppSettingsCardState {
           ),
           _row(TablerIcons.devices, l10n.settingsDevices, page: turners),
           _row(TablerIcons.plug_connected, 'MIDI', page: const MidiPage()),
+          _row(
+            TablerIcons.square,
+            l10n.settingsAppIcon,
+            value: AppIconSwitcher.instance.supported
+                ? g.appIcon.label(l10n)
+                : null,
+            page: const AppIconPage(),
+          ),
+          ..._resetRows(),
         ],
       ),
       SettingsSection(
@@ -169,36 +178,27 @@ extension _Sections on _AppSettingsCardState {
         ],
       ),
       SettingsSection(
-        icon: TablerIcons.dots,
-        title: l10n.settingsSectionMore,
-        rows: [
-          _row(
-            TablerIcons.accessible,
-            l10n.settingsAccessibility,
-            page: const AccessibilityPage(),
-          ),
-          _row(
-            TablerIcons.square,
-            l10n.settingsAppIcon,
-            value: AppIconSwitcher.instance.supported
-                ? g.appIcon.label(l10n)
-                : null,
-            page: const AppIconPage(),
-          ),
-          _row(
-            TablerIcons.adjustments_cog,
-            l10n.settingsAdvanced,
-            page: AdvancedPage(
-              onAiConnections: () =>
-                  _push(l10n.settingsAiConnections, const AiConnectionsPage()),
-            ),
-          ),
-          _row(
-            TablerIcons.shield_lock,
-            l10n.settingsRestrictions,
-            value: Restrictions.shared.any ? l10n.commonOn : l10n.commonOff,
-            page: const RestrictionsPage(),
-          ),
+        icon: TablerIcons.accessible,
+        title: l10n.settingsAccessibility,
+        body: const AccessibilityPage(),
+      ),
+      SettingsSection(
+        icon: TablerIcons.shield_lock,
+        title: l10n.settingsRestrictions,
+        body: const RestrictionsPage(),
+      ),
+      SettingsSection(
+        icon: TablerIcons.database,
+        title: l10n.settingsSectionStorage,
+        rows: const [CacheRow(), DiagnosticsRow()],
+      ),
+    ];
+  }
+
+  /// Reset, at the end of General: asks first.
+  List<Widget> _resetRows() {
+    final l10n = context.l10n;
+    return [
           if (_confirmReset)
             InlineConfirm(
               message: l10n.settingsResetConfirm,
@@ -214,8 +214,6 @@ extension _Sections on _AppSettingsCardState {
               action: l10n.settingsResetAction,
               onTap: () => _set(() => _confirmReset = true),
             ),
-        ],
-      ),
     ];
   }
 }

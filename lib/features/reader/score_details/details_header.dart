@@ -10,7 +10,8 @@ import '../../../core/widgets/score_cover.dart';
 import '../../midi/midi_hub.dart';
 import 'score_details_card.dart';
 
-/// Top of the score details: a small cover, the title, one line of facts
+/// Top of the score details: a small cover (with a preview button over
+/// it, given [onPreview]), the title, one line of facts
 /// (composers, pages, the open page, when it was last opened), then
 /// close. Follows library edits to the score.
 class DetailsHeader extends StatelessWidget {
@@ -19,6 +20,7 @@ class DetailsHeader extends StatelessWidget {
     required this.onClose,
     this.page,
     this.pageCount,
+    this.onPreview,
     super.key,
   });
 
@@ -26,6 +28,9 @@ class DetailsHeader extends StatelessWidget {
   final int? page;
   final int? pageCount;
   final VoidCallback onClose;
+
+  /// Preview, from the button over the cover (no button without it).
+  final VoidCallback? onPreview;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -47,7 +52,13 @@ class DetailsHeader extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(28, 20, 16, 0),
       child: Row(
         children: [
-          SizedBox(width: 46, child: ScoreCover(score: s, shadow: false)),
+          SizedBox(
+            width: 46,
+            child: switch (onPreview) {
+              final preview? => _PreviewCover(score: s, onTap: preview),
+              null => ScoreCover(score: s, shadow: false),
+            },
+          ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
@@ -117,6 +128,10 @@ class DetailsTabs extends StatelessWidget {
     final setlists = Library.shared.visibleSetlists
         .where((l) => l.scoreIds.contains(score.id))
         .length;
+    final libraries =
+        (Library.shared.tryById(score.id)?.libraries ?? score.libraries)
+            .where((uid) => Library.shared.libraries.any((l) => l.uid == uid))
+            .length;
     final midi = MidiHub.shared.scores[score.id]?.isEmpty == false;
     return Container(
       decoration: BoxDecoration(
@@ -130,14 +145,17 @@ class DetailsTabs extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
               child: Row(
                 children: [
-                  for (final s in DetailsSection.values)
+                  for (final s in DetailsSection.values.where(detailsHasTab))
                     _Tab(
                       label: s.label(context.l10n),
-                      on: s == section,
+                      on: s == detailsShown(section),
                       onTap: () => onSection(s),
                       badge: switch (s) {
                         DetailsSection.setlists when setlists > 0 => _count(
                           setlists,
+                        ),
+                        DetailsSection.libraries when libraries > 0 => _count(
+                          libraries,
                         ),
                         DetailsSection.midi when midi => const _Dot(),
                         _ => null,
@@ -238,6 +256,53 @@ class _Tab extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The cover with a round eye button over it; tapping either opens the
+/// preview.
+class _PreviewCover extends StatelessWidget {
+  const _PreviewCover({required this.score, required this.onTap});
+
+  final Score score;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: context.l10n.browsePreview,
+    child: Semantics(
+      button: true,
+      label: context.l10n.browsePreview,
+      excludeSemantics: true,
+      child: GestureDetector(
+        onTap: onTap,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              ScoreCover(score: score, shadow: false),
+              Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(
+                  color: const Color(0xB3000000),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: EncoreColors.white(0.3)),
+                ),
+                child: const Center(
+                  child: AppIcon(
+                    TablerIcons.eye,
+                    size: 14,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Outlined pill at the end of the tabs row: New tab, or New window.
