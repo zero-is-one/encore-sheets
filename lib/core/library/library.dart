@@ -254,6 +254,34 @@ class Library extends ChangeNotifier {
     }
   }
 
+  /// Takes [fresh]'s scores, setlists and libraries in place, keeping
+  /// which score is open, and rebuilds listeners without saving: a score
+  /// window picking up what the main app saved.
+  void adopt(Library fresh) {
+    _scores = fresh._scores;
+    _setlists = fresh._setlists;
+    _libraries = fresh._libraries;
+    _current = fresh._current;
+    _trash
+      ..clear()
+      ..addAll(fresh._trash);
+    for (final (mine, theirs) in [
+      (_goneScores, fresh._goneScores),
+      (_goneSetlists, fresh._goneSetlists),
+      (_goneLibraries, fresh._goneLibraries),
+    ]) {
+      mine
+        ..clear()
+        ..addAll(theirs);
+    }
+    _recents
+      ..clear()
+      ..addAll(fresh._recents);
+    activeSetlistId = fresh.activeSetlistId;
+    activePosition = fresh.activePosition;
+    notifyListeners();
+  }
+
   /// Rebuilds listeners after an outside change (e.g. ink on a score).
   void touch() => _changed();
 

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/window_mode.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import '../score_view/page_motion.dart';
@@ -227,14 +228,16 @@ class ReaderTopBar extends StatelessWidget {
         button(TablerIcons.search, l10n.commonSearch, ReaderPop.search),
       ])
         _needsScore(b),
-      KeyedSubtree(
-        key: importKey,
-        child: button(
-          TablerIcons.music_plus,
-          l10n.browseImport,
-          ReaderPop.import,
+      // A score window doesn't import: that's the main app's.
+      if (!WindowMode.scoreWindow)
+        KeyedSubtree(
+          key: importKey,
+          child: button(
+            TablerIcons.music_plus,
+            l10n.browseImport,
+            ReaderPop.import,
+          ),
         ),
-      ),
     ];
   }
 
@@ -242,14 +245,16 @@ class ReaderTopBar extends StatelessWidget {
   List<Widget> _tools(BuildContext context, bool labels) {
     final l10n = context.l10n;
     final buttons = [
-      ToolbarButton(
-        icon: TablerIcons.brush,
-        tooltip: l10n.toolsAnnotate,
-        label: labels ? l10n.toolsAnnotate : null,
-        filled: true,
-        instant: true,
-        onTap: onAnnotate,
-      ),
+      // A score window shows the markings but doesn't edit them.
+      if (!WindowMode.scoreWindow)
+        ToolbarButton(
+          icon: TablerIcons.brush,
+          tooltip: l10n.toolsAnnotate,
+          label: labels ? l10n.toolsAnnotate : null,
+          filled: true,
+          instant: true,
+          onTap: onAnnotate,
+        ),
       ToolbarButton(
         icon: TablerIcons.bookmark,
         tooltip: l10n.toolbarBookmarks,

@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/window_mode.dart';
 import '../settings/app_prefs.dart';
 
 /// A group of tools in the reader's Tools menu, in menu order.
@@ -82,6 +83,14 @@ enum ReaderTool {
 
   bool get locked =>
       restriction != null && Restrictions.shared.locks(restriction!);
+
+  /// Offered here: a score window (which only reads the library) leaves out
+  /// the tools that edit the score or the library, and those that run
+  /// beside the main app (Present, Ensemble, the Logbook).
+  bool get available =>
+      !WindowMode.scoreWindow || _inScoreWindows.contains(this);
+
+  static const _inScoreWindows = {display, find, share, print, piano, cue};
 }
 
 /// How many pinned tools sit side by side; more wrap onto new rows.

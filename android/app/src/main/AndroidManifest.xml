@@ -69,6 +69,26 @@
                 <data android:scheme="${googleRedirectScheme}" android:path="/oauth2redirect" />
             </intent-filter>
         </activity>
+        <!-- A score window (score details › New window), opened by the app
+             only: a task of its own per window (new document, multiple
+             tasks), resizable for split screen and freeform windows, and
+             gone from recents once closed. -->
+        <activity
+            android:name=".ScoreWindowActivity"
+            android:exported="false"
+            android:documentLaunchMode="always"
+            android:autoRemoveFromRecents="true"
+            android:resizeableActivity="true"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+        </activity>
         <!-- Launcher entries, one per app icon (Settings › More › App icon).
              Exactly one is enabled; flutter_dynamic_icon_plus switches them
              when the app leaves recents. -->

@@ -24,6 +24,10 @@ abstract final class AppStorage {
 
   static bool get persistent => _root != null;
 
+  /// Saves and deletes are dropped: a score window (`WindowMode`) only
+  /// reads what the main app saves.
+  static bool readOnly = false;
+
   /// Opens (and creates) the app's library folder, or [dir] if given.
   static Future<void> init({Directory? dir}) async {
     final base = dir ?? await getApplicationSupportDirectory();
@@ -44,6 +48,7 @@ abstract final class AppStorage {
     _queue.clear();
     beforeFlush.clear();
     _root = null;
+    readOnly = false;
   }
 
   /// [relative] ("scores/3.pdf") inside the library folder.
@@ -74,7 +79,7 @@ abstract final class AppStorage {
   /// Saves document [name] shortly (writes within half a second collapse
   /// into one).
   static void write(String name, Map<String, Object?> json) {
-    if (_root == null) return;
+    if (_root == null || readOnly) return;
     if (!name.startsWith('sync')) _revision++;
     for (final w in onWrite) {
       w(name, () => read(name), json);
@@ -180,6 +185,7 @@ abstract final class AppStorage {
 
   /// Deletes document [name].
   static void remove(String name) {
+    if (readOnly) return;
     _pending.remove(name)?.cancel();
     _latest.remove(name);
     _saving.remove(name);

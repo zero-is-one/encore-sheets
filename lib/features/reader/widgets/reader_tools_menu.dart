@@ -6,6 +6,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
+import '../../../core/window_mode.dart';
 import '../../present/presenter.dart';
 import '../browse/popover_controls.dart';
 import '../settings/app_prefs.dart';
@@ -56,6 +57,12 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   void _open(ReaderTool t) =>
       t.locked ? widget.onLocked?.call(t) : widget.onTool(t);
 
+  /// The pinned tools offered here ([ReaderTool.available]).
+  List<ReaderTool> get _pins => [
+    for (final t in pinnedTools.value)
+      if (t.available) t,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -93,11 +100,11 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             builder: (context, _) => Column(
               children: [
                 _header(l10n),
-                if (pinnedTools.value.isNotEmpty)
+                if (_pins.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
                     child: PinnedToolsGrid(
-                      pins: pinnedTools.value,
+                      pins: _pins,
                       onOpen: _open,
                       onDragging: (on) => setState(() => _dragging = on),
                     ),
@@ -122,11 +129,14 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                     children: _query.isEmpty ? _browse(l10n) : _results(l10n),
                   ),
                 ),
-                SidebarFooter(
-                  onSettings: widget.onSettings,
-                  onSupport: widget.onSupport,
-                  onSync: () => _open(ReaderTool.sync),
-                ),
+                // Sync and Settings belong to the main app, not a score
+                // window.
+                if (!WindowMode.scoreWindow)
+                  SidebarFooter(
+                    onSettings: widget.onSettings,
+                    onSupport: widget.onSupport,
+                    onSync: () => _open(ReaderTool.sync),
+                  ),
               ],
             ),
           ),
@@ -141,12 +151,14 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     List<Widget> group(ReaderToolGroup g) => [
       SidebarSectionLabel(g.label(l10n)),
       for (final t in ReaderTool.values)
-        if (t.group == g) _row(l10n, t),
+        if (t.group == g && t.available) _row(l10n, t),
     ];
+    bool offered(ReaderToolGroup g) =>
+        ReaderTool.values.any((t) => t.group == g && t.available);
     return [
       ...group(ReaderToolGroup.thisScore),
       for (final g in ReaderToolGroup.values)
-        if (g != ReaderToolGroup.thisScore) ...[
+        if (g != ReaderToolGroup.thisScore && offered(g)) ...[
           const SizedBox(height: 20),
           ...group(g),
         ],
@@ -162,7 +174,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
   /// Every tool whose name contains the search, in one flat list.
   List<Widget> _results(AppLocalizations l10n) {
     final matches = ReaderTool.values
-        .where((t) => toolMatches(t, _query, l10n))
+        .where((t) => t.available && toolMatches(t, _query, l10n))
         .toList();
     if (matches.isEmpty) {
       return [

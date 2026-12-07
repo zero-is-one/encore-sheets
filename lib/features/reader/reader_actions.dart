@@ -5,6 +5,7 @@ part of 'reader_screen.dart';
 extension _Actions on _ReaderScreenState {
   void _onTool(ReaderTool t) {
     final l10n = context.l10n;
+    if (!t.available) return;
     if (t.locked) return _showToast(l10n.readerToolLocked(t.label(l10n)));
     _lastTool = t;
     _update(() => _pop = null);
@@ -66,6 +67,8 @@ extension _Actions on _ReaderScreenState {
   }
 
   Future<void> _editSetlist(Setlist? l) async {
+    // A score window doesn't edit the library.
+    if (WindowMode.scoreWindow) return;
     final result = await SetlistEditorScreen.open(context, setlist: l);
     if (result == null || !mounted) return;
     switch (result.action) {

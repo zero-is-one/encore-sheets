@@ -22,6 +22,11 @@ class FlutterWindow : public Win32Window {
   LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
                          LPARAM const lparam) noexcept override;
 
+  // Called once the engine runs and its plugins are registered, for the
+  // window's own channels. The main window opens score windows from here
+  // (score_windows.h).
+  virtual void ConfigureEngine(flutter::FlutterEngine* engine);
+
  private:
   // The project to run.
   flutter::DartProject project_;

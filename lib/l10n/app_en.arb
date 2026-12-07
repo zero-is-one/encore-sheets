@@ -312,6 +312,56 @@
   "@tabsNew": {
     "description": "Reader tabs, like a web browser's: opens a score (or setlist) in a new tab. Shown in the title dropdown, a list row's long-press menu, the score details' properties menu, and as the tooltip of the tab bar's + button."
   },
+  "scoreWindowOpen": "New window",
+  "@scoreWindowOpen": {
+    "description": "Button beside New tab at the end of the score details' tabs row: opens the score in a window of its own (a second reader beside the main app), on the page showing."
+  },
+  "scoreWindowFailed": "Could not open another score window.",
+  "@scoreWindowFailed": {
+    "description": "Brief message in the reader when New window could not open a window."
+  },
+  "scoreWindowUnavailable": "Score unavailable",
+  "@scoreWindowUnavailable": {
+    "description": "Heading in a score window when the score it was opened with cannot be shown."
+  },
+  "scoreWindowGone": "This score is no longer in the library.",
+  "@scoreWindowGone": {
+    "description": "Under 'Score unavailable' in a score window: the score was deleted or erased."
+  },
+  "scoreWindowMissing": "This score’s PDF is missing from the library folder.",
+  "@scoreWindowMissing": {
+    "description": "Under 'Score unavailable' in a score window: the score's PDF file is gone."
+  },
+  "scoreWindowUnreadable": "This score’s PDF can’t be opened.",
+  "@scoreWindowUnreadable": {
+    "description": "Under 'Score unavailable' in a score window: the PDF file is damaged or not a PDF."
+  },
+  "scoreWindowNoPages": "This score’s PDF has no pages.",
+  "@scoreWindowNoPages": {
+    "description": "Under 'Score unavailable' in a score window: the PDF opened but holds no pages."
+  },
+  "scoreWindowEmpty": "Choose a score for this window",
+  "@scoreWindowEmpty": {
+    "description": "Heading of a score window opened without a score, above the list of scores to pick from."
+  },
+  "scoreWindowEmptyLibrary": "The library has no scores yet. Import scores in the main window.",
+  "@scoreWindowEmptyLibrary": {
+    "description": "In a score window's score list when the library is empty (score windows cannot import)."
+  },
+  "scoreWindowSearch": "Search scores",
+  "@scoreWindowSearch": {
+    "description": "Hint in the search field over a score window's list of scores."
+  },
+  "scoreWindowNoMatch": "No scores match “{query}”",
+  "@scoreWindowNoMatch": {
+    "description": "In a score window's score list when nothing matches the search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "Bach"
+      }
+    }
+  },
   "tabsClose": "Close tab",
   "@tabsClose": {
     "description": "Tooltip of the × on a tab in the reader's tab bar."

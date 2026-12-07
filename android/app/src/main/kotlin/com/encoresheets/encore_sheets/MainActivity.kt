@@ -16,6 +16,8 @@ class MainActivity : FlutterActivity() {
         present?.dispose()
         present = PresentHost(this, flutterEngine.dartExecutor.binaryMessenger)
         DocumentProviders.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        // Score details › New window.
+        ScoreWindowActivity.register(this, flutterEngine.dartExecutor.binaryMessenger)
         bluetooth?.dispose()
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
     }

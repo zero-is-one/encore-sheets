@@ -72,6 +72,8 @@ extension _System on _ReaderScreenState {
   }
 
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
+    // A score window shows the markings but doesn't edit them.
+    if (WindowMode.scoreWindow) return;
     if (Restrictions.shared.locks(Restriction.annotations)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }
@@ -150,6 +152,8 @@ extension _System on _ReaderScreenState {
 
   Object get _publishKey => (
     _score.id,
+    // A rename retitles a score window.
+    _score.title,
     _page,
     _twoUp,
     _opts.paper,
@@ -158,6 +162,7 @@ extension _System on _ReaderScreenState {
   );
 
   void _sendPage() {
+    WindowMode.onPage?.call(_score, _page);
     Ensemble.shared.publish((
       title: _score.title,
       uid: _score.uid,

@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/window_mode.dart';
 
 /// A score row's ⋯ menu in the Scores popover: favorite or unfavorite the
 /// score, add it to a setlist (which opens the setlist picker in its
@@ -57,31 +58,34 @@ class ScoreRowMenu extends StatelessWidget {
               style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
             ),
           ),
-          _Item(
-            icon: favorite ? TablerIcons.heart_off : TablerIcons.heart,
-            color: EncoreColors.rose,
-            label: favorite
-                ? l10n.browseRemoveFromFavorites
-                : l10n.browseAddToFavorites,
-            onTap: onFavorite,
-          ),
-          _Item(
-            icon: TablerIcons.playlist_add,
-            label: l10n.setlistAddTo,
-            onTap: onAddTo,
-          ),
-          _Item(
-            icon: TablerIcons.pencil,
-            label: l10n.browseEditMetadata,
-            onTap: onEditMetadata,
-          ),
+          // A score window only reads the library: New tab alone.
+          if (!WindowMode.scoreWindow) ...[
+            _Item(
+              icon: favorite ? TablerIcons.heart_off : TablerIcons.heart,
+              color: EncoreColors.rose,
+              label: favorite
+                  ? l10n.browseRemoveFromFavorites
+                  : l10n.browseAddToFavorites,
+              onTap: onFavorite,
+            ),
+            _Item(
+              icon: TablerIcons.playlist_add,
+              label: l10n.setlistAddTo,
+              onTap: onAddTo,
+            ),
+            _Item(
+              icon: TablerIcons.pencil,
+              label: l10n.browseEditMetadata,
+              onTap: onEditMetadata,
+            ),
+          ],
           if (onNewTab case final open?)
             _Item(
               icon: TablerIcons.browser_plus,
               label: l10n.tabsNew,
               onTap: open,
             ),
-          if (onSelect case final select?)
+          if (onSelect case final select? when !WindowMode.scoreWindow)
             _Item(
               icon: TablerIcons.checkbox,
               label: l10n.browseSelect,
