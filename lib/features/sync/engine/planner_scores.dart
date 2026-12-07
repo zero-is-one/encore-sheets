@@ -48,6 +48,8 @@ extension on Planner {
     );
   }
 
+  static String _keyOf(SectionValue? v) => v == null || v.isEmpty ? '' : v.key;
+
   /// Settles each compared part of a score both sides have.
   Future<void> _both(SideScore a, SideScore b) async {
     if (options.rule == MergeRule.onlyNew) return;
@@ -58,10 +60,12 @@ extension on Planner {
       if (section == ScoreSection.document && a.isItem != b.isItem) continue;
       final va = _view(section, a.sections[section]);
       final vb = _view(section, b.sections[section]);
-      if ((va?.key ?? '') == (vb?.key ?? '')) continue;
+      // A part one side lacks counts as empty.
+      if (_keyOf(va) == _keyOf(vb)) continue;
       final winner = await _decide(
         MergeQuestion(
           kind: QuestionKind.section,
+          uid: a.uid,
           title: a.title,
           section: section,
           here: va,
@@ -97,7 +101,13 @@ extension on Planner {
             ),
           );
       for (final lane in parts.keys.map(laneOf).toSet()) {
-        _log(SyncEventKind.updating, name: title, side: side, lane: lane);
+        _log(
+          SyncEventKind.updating,
+          name: title,
+          uid: a.uid,
+          side: side,
+          lane: lane,
+        );
       }
     }
   }
@@ -131,6 +141,7 @@ extension on Planner {
       final pick = await _decide(
         MergeQuestion(
           kind: deleted ? QuestionKind.deleted : QuestionKind.onlyOne,
+          uid: x.uid,
           title: x.title,
           here: side == SyncSide.here ? x : null,
           there: side == SyncSide.there ? x : null,
@@ -183,12 +194,12 @@ extension on Planner {
             isNew: true,
           ),
         );
-    _log(SyncEventKind.adding, name: x.title, side: side);
+    _log(SyncEventKind.adding, name: x.title, uid: x.uid, side: side);
   }
 
   void _trash(SyncSide side, SideScore x, DateTime at) {
     plan.of(side).ops.add(TrashScore(uid: x.uid, title: x.title, at: at));
-    _log(SyncEventKind.trashing, name: x.title, side: side);
+    _log(SyncEventKind.trashing, name: x.title, uid: x.uid, side: side);
   }
 
   /// Items bring their parent along; a parent items still use isn't

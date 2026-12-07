@@ -221,13 +221,17 @@ class _MergeDialogState extends State<MergeDialog> {
         CloudDialogTitle(_title(l10n)),
         const SizedBox(height: 12),
         Expanded(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              column(SyncSide.here),
-              const SizedBox(width: 12),
-              column(SyncSide.there),
-            ],
+          // Side by side, or one above the other on narrow screens.
+          child: LayoutBuilder(
+            builder: (context, c) => Flex(
+              direction: c.maxWidth < 560 ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                column(SyncSide.here),
+                const SizedBox(width: 12, height: 10),
+                column(SyncSide.there),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 10),

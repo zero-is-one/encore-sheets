@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
 
@@ -29,7 +30,7 @@ class BackupError implements Exception {
 /// A backup file (or one of this device's snapshots) as the other side of
 /// a sync: read-only, so only this device changes. The zip is read as a
 /// stream: its entries are listed first, and a file is unpacked only when
-/// it's needed.
+/// it's needed. Reading it happens in a background isolate.
 class BackupPeer extends SyncPeer {
   BackupPeer(this.file, {required this.label});
 
@@ -39,7 +40,7 @@ class BackupPeer extends SyncPeer {
   final String label;
 
   InputFileStream? _input;
-  Map<String, ArchiveFile> _entries = const {};
+  Map<String, ArchiveFile>? _entries;
 
   /// Entry names by the hash of their content.
   final Map<String, String> _byHash = {};
@@ -56,102 +57,39 @@ class BackupPeer extends SyncPeer {
   @override
   Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async {
     await close();
+    // This device's fingerprints of its scores' PDFs: a backup file of the
+    // same size counts as the same file, without unpacking it.
+    final prints = Fingerprints.load();
+    final twins = <String, FileRef>{
+      for (final s in Library.shared.scores)
+        if (s.file case final f? when !f.startsWith('asset:'))
+          s.uid: ?prints.cached(f),
+    };
+    final path = file.path;
+    final r = await Isolate.run(() => _readBackup(path, twins));
+    for (final name in r.skipped) {
+      log(SyncEvent(SyncEventKind.skipped, name: name));
+    }
+    _byHash
+      ..clear()
+      ..addAll(r.byHash);
+    progress(1, 1);
+    return r.snapshot;
+  }
+
+  Map<String, ArchiveFile> _open() {
+    if (_entries case final e?) return e;
     final input = InputFileStream(file.path);
     _input = input;
-    final Archive archive;
-    try {
-      archive = ZipDecoder().decodeStream(input);
-    } on Object {
-      throw const BackupError(BackupProblem.notBackup);
-    }
-    _entries = {
-      for (final f in archive.files)
-        if (f.isFile) f.name.replaceAll(r'\', '/'): f,
-    };
-    if (!_entries.containsKey('backup.json')) {
-      throw const BackupError(BackupProblem.notBackup);
-    }
-    final libJson = _doc('library', log);
-    if (libJson == null) throw const BackupError(BackupProblem.noScores);
-    final lib = Library.fromJson(libJson);
-    if (lib.scores.isEmpty) throw const BackupError(BackupProblem.noScores);
-    final docs = _ZipDocs(this, log);
-    // The backup's own custom stamps name its annotations' stamps.
-    final reader = SectionReader(
-      docs,
-      (rel) => _fingerprint(rel, lib),
-      StampMapper(doc: docs.read('stamps') ?? const {}),
-    );
-    return snapshotOf(lib, reader, onScore: progress);
-  }
-
-  /// Document [name] from the backup; null when missing or damaged (a
-  /// damaged one is logged and skipped).
-  Map<String, Object?>? _doc(String name, SyncLog log) {
-    final f = _entries['$name.json'];
-    if (f == null) return null;
-    try {
-      return (jsonDecode(utf8.decode(f.readBytes() ?? const [])) as Map).cast();
-    } on Object {
-      log(SyncEvent(SyncEventKind.skipped, name: '$name.json'));
-      return null;
-    }
-  }
-
-  /// The fingerprint of backup file [rel]. A score this device has with a
-  /// file of the same size counts as the same file (no unpacking).
-  Future<FileRef?> _fingerprint(String rel, Library lib) async {
-    final f = _entries[rel];
-    if (f == null) return null;
-    final ext = rel.contains('.') ? rel.split('.').last.toLowerCase() : '';
-    final local = _localTwin(rel, lib);
-    if (local != null && local.size == f.size) {
-      _byHash[local.hash] = rel;
-      return local;
-    }
-    final tmp = File(
-      '${file.parent.path}${Platform.pathSeparator}.encore-hash.tmp',
-    );
-    try {
-      _write(f, tmp);
-      final hash = await hashFile(tmp);
-      _byHash[hash] = rel;
-      return FileRef(hash: hash, size: f.size, ext: ext);
-    } on Object {
-      return null;
-    } finally {
-      if (tmp.existsSync()) tmp.deleteSync();
-    }
-  }
-
-  /// This device's fingerprint of the file the same score uses here.
-  FileRef? _localTwin(String rel, Library backup) {
-    final id = int.tryParse(RegExp(r'\d+').firstMatch(rel)?.group(0) ?? '');
-    final uid = id == null ? null : backup.tryById(id)?.uid;
-    final here = uid == null ? null : Library.shared.scoreByUid(uid);
-    final file = here?.file;
-    if (file == null || file.startsWith('asset:')) return null;
-    final known = _localPrints ??= Fingerprints.load();
-    return known.cached(file);
-  }
-
-  Fingerprints? _localPrints;
-
-  void _write(ArchiveFile f, File to) {
-    final out = OutputFileStream(to.path);
-    try {
-      f.writeContent(out, freeMemory: true);
-    } finally {
-      out.closeSync();
-    }
+    return _entries = _entriesOf(ZipDecoder().decodeStream(input));
   }
 
   @override
   Future<void> fetch(FileRef ref, File dest) async {
     final name = _byHash[ref.hash];
-    final f = name == null ? null : _entries[name];
+    final f = name == null ? null : _open()[name];
     if (f == null) throw FileSystemException('Not in the backup', ref.hash);
-    _write(f, dest);
+    _unpack(f, dest);
   }
 
   @override
@@ -166,15 +104,104 @@ class BackupPeer extends SyncPeer {
   Future<void> close() async {
     await _input?.close();
     _input = null;
+    _entries = null;
   }
 }
 
-class _ZipDocs implements DocSource {
-  _ZipDocs(this.peer, this.log);
+Map<String, ArchiveFile> _entriesOf(Archive a) => {
+  for (final f in a.files)
+    if (f.isFile) f.name.replaceAll(r'\', '/'): f,
+};
 
-  final BackupPeer peer;
-  final SyncLog log;
+void _unpack(ArchiveFile f, File to) {
+  final out = OutputFileStream(to.path);
+  try {
+    f.writeContent(out, freeMemory: true);
+  } finally {
+    out.closeSync();
+  }
+}
+
+typedef _BackupRead = ({
+  Snapshot snapshot,
+  Map<String, String> byHash,
+  List<String> skipped,
+});
+
+/// Runs in a background isolate: the backup at [path] as a snapshot.
+/// [twins] are this device's PDF fingerprints by score uid.
+Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
+  final input = InputFileStream(path);
+  try {
+    final Map<String, ArchiveFile> entries;
+    try {
+      entries = _entriesOf(ZipDecoder().decodeStream(input));
+    } on Object {
+      throw const BackupError(BackupProblem.notBackup);
+    }
+    if (!entries.containsKey('backup.json')) {
+      throw const BackupError(BackupProblem.notBackup);
+    }
+    final docs = _ZipDocs(entries);
+    final libJson = docs.read('library');
+    if (libJson == null) throw const BackupError(BackupProblem.noScores);
+    final lib = Library.fromJson(libJson);
+    if (lib.scores.isEmpty) throw const BackupError(BackupProblem.noScores);
+    final byHash = <String, String>{};
+    final tmp = File('$path.encore-hash.tmp');
+    Future<FileRef?> fingerprint(String rel) async {
+      final f = entries[rel];
+      if (f == null) return null;
+      final ext = rel.contains('.') ? rel.split('.').last.toLowerCase() : '';
+      final id = int.tryParse(RegExp(r'\d+').firstMatch(rel)?.group(0) ?? '');
+      final uid = id == null ? null : lib.tryById(id)?.uid;
+      final twin = uid == null ? null : twins[uid];
+      if (twin != null && twin.size == f.size && rel.startsWith('scores/')) {
+        byHash[twin.hash] = rel;
+        return twin;
+      }
+      try {
+        _unpack(f, tmp);
+        final hash = await hashFile(tmp);
+        byHash[hash] = rel;
+        return FileRef(hash: hash, size: f.size, ext: ext);
+      } on Object {
+        docs.skipped.add(rel);
+        return null;
+      } finally {
+        if (tmp.existsSync()) tmp.deleteSync();
+      }
+    }
+
+    // The backup's own custom stamps name its annotations' stamps.
+    final reader = SectionReader(
+      docs,
+      fingerprint,
+      StampMapper(doc: docs.read('stamps') ?? const {}),
+    );
+    final snap = await snapshotOf(lib, reader);
+    return (snapshot: snap, byHash: byHash, skipped: docs.skipped);
+  } finally {
+    await input.close();
+  }
+}
+
+/// A backup's documents; a damaged one is skipped (and listed).
+class _ZipDocs implements DocSource {
+  _ZipDocs(this.entries);
+
+  final Map<String, ArchiveFile> entries;
+  final List<String> skipped = [];
 
   @override
-  Map<String, Object?>? read(String name) => peer._doc(name, log);
+  Map<String, Object?>? read(String name) {
+    final f = entries['$name.json'];
+    if (f == null) return null;
+    try {
+      return (jsonDecode(utf8.decode(f.readBytes() ?? const [])) as Map).cast();
+    } on Object {
+      skipped.add('$name.json');
+      return null;
+    }
+  }
 }

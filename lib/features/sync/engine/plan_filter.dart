@@ -1,0 +1,97 @@
+import '../../../core/models/score_section.dart';
+import '../model/snapshot.dart';
+import '../model/sync_event.dart';
+import '../model/sync_plan.dart';
+import 'planner.dart' show stampIdsIn;
+
+/// A change the user left out: what [side] would get in [lane] for the
+/// score, setlist or library [uid].
+typedef LeftOut = ({SyncSide side, Lane lane, String uid});
+
+/// [plan] without the changes in [out]. A score left out of "New scores"
+/// takes the items made from it along; files and stamps nothing uses any
+/// more are dropped.
+SyncPlan withoutLeftOut(SyncPlan plan, Set<LeftOut> out) {
+  if (out.isEmpty) return plan;
+  final result = SyncPlan()..unanswered = plan.unanswered;
+  bool left(SyncSide side, Lane lane, String uid) =>
+      out.contains((side: side, lane: lane, uid: uid));
+  for (final side in SyncSide.values) {
+    final from = plan.of(side);
+    final to = result.of(side);
+    final droppedNew = <String>{};
+    for (final op in from.ops) {
+      if (op is PutScore &&
+          op.isNew &&
+          left(side, Lane.newScores, op.score.uid)) {
+        droppedNew.add(op.score.uid);
+      }
+    }
+    for (final op in from.ops) {
+      switch (op) {
+        case PutScore(isNew: true, :final score):
+          if (droppedNew.contains(score.uid) ||
+              droppedNew.contains(score.parent)) {
+            continue;
+          }
+          to.ops.add(op);
+        case PutScore(:final score):
+          final parts = {
+            for (final e in score.sections.entries)
+              if (!left(side, laneOf(e.key), score.uid)) e.key: e.value,
+          };
+          if (parts.isEmpty) continue;
+          to.ops.add(
+            parts.length == score.sections.length
+                ? op
+                : PutScore(score.copyWith(sections: parts), isNew: false),
+          );
+        case TrashScore(:final uid):
+          if (!left(side, Lane.trash, uid)) to.ops.add(op);
+        case PutGroup(group: SideGroup(:final uid)) || DeleteGroup(:final uid):
+          if (!left(side, Lane.groups, uid)) to.ops.add(op);
+        case ReUid():
+          to.ops.add(op);
+      }
+    }
+    final used = <String>{};
+    final stamps = <String>{};
+    for (final op in to.ops) {
+      if (op is! PutScore) continue;
+      used.addAll([?op.score.pdf?.hash, ?op.score.audio?.hash]);
+      stamps.addAll(
+        stampIdsIn(op.score.sections[ScoreSection.annotations]?.data),
+      );
+    }
+    to.files.addAll({
+      for (final e in from.files.entries)
+        if (used.contains(e.key)) e.key: e.value,
+    });
+    to.stamps.addAll({
+      for (final e in from.stamps.entries)
+        if (stamps.contains(e.key)) e.key: e.value,
+    });
+  }
+  for (final e in plan.log) {
+    final lane = _laneOf(e);
+    final side = e.side;
+    if (lane != null &&
+        side != null &&
+        e.uid.isNotEmpty &&
+        left(side, lane, e.uid)) {
+      continue;
+    }
+    result.log.add(e);
+  }
+  return result;
+}
+
+Lane? _laneOf(SyncEvent e) => switch (e.kind) {
+  SyncEventKind.adding => Lane.newScores,
+  SyncEventKind.updating => e.lane,
+  SyncEventKind.trashing => Lane.trash,
+  SyncEventKind.addingGroup ||
+  SyncEventKind.updatingGroup ||
+  SyncEventKind.deletingGroup => Lane.groups,
+  _ => null,
+};

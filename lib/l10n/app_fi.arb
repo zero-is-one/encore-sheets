@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Uudet nuotit",
   "syncLaneTrash": "Roskakoriin",
-  "syncLanesHint": "Jokainen kaista on yksi muutostyyppi. Napauta kaistan nimeä, niin se jätetään pois tästä synkronoinnista.",
+  "syncLanesHint": "Jokainen kaista on yksi muutostyyppi. Napauta kaistan nimeä, niin se jätetään pois; napauta siirtyviä kohteita nähdäksesi jokaisen nuotin ja jättääksesi yksittäisiä pois.",
   "syncLogAdding": "Lisätään {title} ({side})",
   "syncLogAddingGroup": "Lisätään {name} ({side})",
   "syncLogApplying": "Tehdään muutokset ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "Nuotilla {title} ({side}) on sama PDF kuin näillä. Valitse se, joka on sama kappale.",
   "syncWhichNone": "Ei mikään näistä",
   "syncWhichTitle": "Mikä nuotti tämä on?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Selvä",
+  "syncLaneShow": "Näytä nuotit",
+  "syncLeftOutCount": "{count, plural, =1{1 jätetty pois} other{{count} jätetty pois}}",
+  "syncLaneTo": "Kohde: {side} ({count})",
+  "syncLaneSearch": "Hae",
+  "syncLaneShown": "{count, plural, =0{Ei osumia} =1{1 näytetään} other{{count} näytetään}}",
+  "syncLaneIncludeAll": "Ota kaikki mukaan",
+  "syncLaneLeaveAllOut": "Jätä kaikki pois",
+  "syncLaneNothing": "Tähän suuntaan ei siirry mitään",
+  "syncLaneAnswerAll": "Vastaa kaikkiin samalla tavalla tai yksi kerrallaan alla:"
 }

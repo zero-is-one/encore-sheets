@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Új kották",
   "syncLaneTrash": "A Kukába",
-  "syncLanesHint": "Minden sáv egyfajta változás. Koppints egy sáv nevére, hogy kihagyd ebből a szinkronizálásból.",
+  "syncLanesHint": "Minden sáv egyfajta változás. Koppints egy sáv nevére, hogy kihagyd; koppints arra, ami átkerül, hogy lásd az összes kottát, és egyenként is kihagyhasd őket.",
   "syncLogAdding": "Hozzáadás: {title} ({side})",
   "syncLogAddingGroup": "Hozzáadás: {name} ({side})",
   "syncLogApplying": "A változások végrehajtása ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "A(z) {title} ({side}) PDF-je ugyanaz, mint ezeké. Válaszd ki, melyik ugyanaz a darab.",
   "syncWhichNone": "Egyik sem",
   "syncWhichTitle": "Melyik kotta ez?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Értem",
+  "syncLaneShow": "Kották megjelenítése",
+  "syncLeftOutCount": "{count, plural, =1{1 kihagyva} other{{count} kihagyva}}",
+  "syncLaneTo": "Ide: {side} ({count})",
+  "syncLaneSearch": "Keresés",
+  "syncLaneShown": "{count, plural, =0{Nincs találat} =1{1 látható} other{{count} látható}}",
+  "syncLaneIncludeAll": "Összes belevétele",
+  "syncLaneLeaveAllOut": "Összes kihagyása",
+  "syncLaneNothing": "Ebben az irányban semmi sem kerül át",
+  "syncLaneAnswerAll": "Válaszolj mindegyikre ugyanúgy, vagy egyenként lent:"
 }

@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nuovi spartiti",
   "syncLaneTrash": "Nel Cestino",
-  "syncLanesHint": "Ogni corsia è un tipo di modifica. Tocca il nome di una corsia per escluderla da questa sincronizzazione.",
+  "syncLanesHint": "Ogni corsia è un tipo di modifica. Tocca il nome di una corsia per escluderla; tocca ciò che passa per vedere ogni spartito ed escluderne alcuni.",
   "syncLogAdding": "Aggiunta di {title} su {side}",
   "syncLogAddingGroup": "Aggiunta di {name} su {side}",
   "syncLogApplying": "Applicazione delle modifiche su {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} su {side} ha lo stesso PDF di questi. Scegli quello che è lo stesso brano.",
   "syncWhichNone": "Nessuno di questi",
   "syncWhichTitle": "Quale spartito è questo?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Ho capito",
+  "syncLaneShow": "Mostra gli spartiti",
+  "syncLeftOutCount": "{count, plural, =1{1 escluso} other{{count} esclusi}}",
+  "syncLaneTo": "Verso {side} ({count})",
+  "syncLaneSearch": "Cerca",
+  "syncLaneShown": "{count, plural, =0{Nessun risultato} =1{1 mostrato} other{{count} mostrati}}",
+  "syncLaneIncludeAll": "Includi tutto",
+  "syncLaneLeaveAllOut": "Escludi tutto",
+  "syncLaneNothing": "Niente passa in questa direzione",
+  "syncLaneAnswerAll": "Rispondi a tutte allo stesso modo, o una per una qui sotto:"
 }

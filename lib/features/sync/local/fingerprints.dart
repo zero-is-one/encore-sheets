@@ -12,8 +12,11 @@ import '../model/snapshot.dart';
 class Fingerprints {
   Fingerprints._(this._known);
 
-  factory Fingerprints.load() {
-    final j = AppStorage.read(_doc) ?? const {};
+  factory Fingerprints.load() =>
+      Fingerprints.fromJson(AppStorage.read(_doc) ?? const {});
+
+  /// As [toJson] wrote them (handed between isolates).
+  factory Fingerprints.fromJson(Map<String, Object?> j) {
     return Fingerprints._({
       for (final e in j.entries)
         if (e.value case final Map<Object?, Object?> v)
@@ -28,6 +31,11 @@ class Fingerprints {
   static const _doc = 'sync_files';
 
   final Map<String, ({int size, int modified, String hash})> _known;
+
+  Map<String, Object?> toJson() => {
+    for (final e in _known.entries)
+      e.key: {'s': e.value.size, 'm': e.value.modified, 'h': e.value.hash},
+  };
 
   /// The fingerprint of library file [relative] ("scores/3.pdf"), or null
   /// when it's missing.

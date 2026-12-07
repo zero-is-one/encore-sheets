@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nye partiturer",
   "syncLaneTrash": "Til Papirkurven",
-  "syncLanesHint": "Hver bane er én slags ændring. Tryk på en banes navn for at udelade den fra denne synkronisering.",
+  "syncLanesHint": "Hver bane er én slags ændring. Tryk på en banes navn for at udelade den; tryk på det, der overføres, for at se hvert partitur og udelade enkelte.",
   "syncLogAdding": "Tilføjer {title} på {side}",
   "syncLogAddingGroup": "Tilføjer {name} på {side}",
   "syncLogApplying": "Foretager ændringerne på {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} på {side} har samme PDF som disse. Vælg det, der er det samme stykke.",
   "syncWhichNone": "Ingen af disse",
   "syncWhichTitle": "Hvilket partitur er dette?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Forstået",
+  "syncLaneShow": "Vis partiturerne",
+  "syncLeftOutCount": "{count, plural, =1{1 udeladt} other{{count} udeladt}}",
+  "syncLaneTo": "Til {side} ({count})",
+  "syncLaneSearch": "Søg",
+  "syncLaneShown": "{count, plural, =0{Intet passer} =1{1 vist} other{{count} vist}}",
+  "syncLaneIncludeAll": "Medtag alle",
+  "syncLaneLeaveAllOut": "Udelad alle",
+  "syncLaneNothing": "Intet overføres denne vej",
+  "syncLaneAnswerAll": "Besvar dem alle på samme måde, eller én ad gangen nedenfor:"
 }

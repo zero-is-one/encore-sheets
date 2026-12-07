@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Новые партитуры",
   "syncLaneTrash": "В корзину",
-  "syncLanesHint": "Каждая дорожка — один вид изменений. Нажмите на название дорожки, чтобы исключить её из этой синхронизации.",
+  "syncLanesHint": "Каждая дорожка — один вид изменений. Нажмите на название дорожки, чтобы исключить её; нажмите на то, что переходит, чтобы увидеть все партитуры и исключить отдельные.",
   "syncLogAdding": "Добавление: {title} ({side})",
   "syncLogAddingGroup": "Добавление: {name} ({side})",
   "syncLogApplying": "Внесение изменений ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} ({side}) имеет тот же PDF, что и эти. Выберите ту, что является тем же произведением.",
   "syncWhichNone": "Ни одна из них",
   "syncWhichTitle": "Какая это партитура?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Понятно",
+  "syncLaneShow": "Показать партитуры",
+  "syncLeftOutCount": "{count, plural, =1{Исключено: 1} few{Исключено: {count}} many{Исключено: {count}} other{Исключено: {count}}}",
+  "syncLaneTo": "На {side} ({count})",
+  "syncLaneSearch": "Поиск",
+  "syncLaneShown": "{count, plural, =0{Ничего не найдено} =1{Показано: 1} few{Показано: {count}} many{Показано: {count}} other{Показано: {count}}}",
+  "syncLaneIncludeAll": "Включить все",
+  "syncLaneLeaveAllOut": "Исключить все",
+  "syncLaneNothing": "В эту сторону ничего не переходит",
+  "syncLaneAnswerAll": "Ответьте на все одинаково или по одному ниже:"
 }

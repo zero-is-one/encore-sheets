@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nye noteark",
   "syncLaneTrash": "Til Papirkurv",
-  "syncLanesHint": "Hvert felt er én type endring. Trykk på navnet til et felt for å utelate det fra denne synkroniseringen.",
+  "syncLanesHint": "Hvert felt er én type endring. Trykk på navnet til et felt for å utelate det; trykk på det som overføres, for å se hvert noteark og utelate enkelte.",
   "syncLogAdding": "Legger til {title} på {side}",
   "syncLogAddingGroup": "Legger til {name} på {side}",
   "syncLogApplying": "Gjør endringene på {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} på {side} har samme PDF som disse. Velg det som er det samme stykket.",
   "syncWhichNone": "Ingen av disse",
   "syncWhichTitle": "Hvilket noteark er dette?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Skjønner",
+  "syncLaneShow": "Vis notearkene",
+  "syncLeftOutCount": "{count, plural, =1{1 utelatt} other{{count} utelatt}}",
+  "syncLaneTo": "Til {side} ({count})",
+  "syncLaneSearch": "Søk",
+  "syncLaneShown": "{count, plural, =0{Ingen treff} =1{1 vises} other{{count} vises}}",
+  "syncLaneIncludeAll": "Ta med alle",
+  "syncLaneLeaveAllOut": "Utelat alle",
+  "syncLaneNothing": "Ingenting overføres denne veien",
+  "syncLaneAnswerAll": "Svar likt på alle, eller ett og ett nedenfor:"
 }

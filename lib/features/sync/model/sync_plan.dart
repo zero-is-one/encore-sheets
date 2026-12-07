@@ -23,6 +23,9 @@ enum Lane {
   trash,
 }
 
+/// One score, setlist or library in a lane.
+typedef LaneItem = ({String uid, String title});
+
 /// Setlists and libraries.
 enum GroupKind { setlist, library }
 
@@ -186,23 +189,23 @@ class SidePlan {
   /// library touched.
   int get changes => ops.where((o) => o is! ReUid).length;
 
-  /// The names in each lane, for the sync screen.
-  Map<Lane, List<String>> get lanes {
-    final out = {for (final l in Lane.values) l: <String>[]};
+  /// What's in each lane, for the sync screen.
+  Map<Lane, List<LaneItem>> get lanes {
+    final out = {for (final l in Lane.values) l: <LaneItem>[]};
     for (final op in ops) {
       switch (op) {
         case PutScore(isNew: true, :final score):
-          out[Lane.newScores]!.add(score.title);
+          out[Lane.newScores]!.add((uid: score.uid, title: score.title));
         case PutScore(:final score):
           for (final s in score.sections.keys.map(laneOf).toSet()) {
-            out[s]!.add(score.title);
+            out[s]!.add((uid: score.uid, title: score.title));
           }
-        case TrashScore(:final title):
-          out[Lane.trash]!.add(title);
+        case TrashScore(:final uid, :final title):
+          out[Lane.trash]!.add((uid: uid, title: title));
         case PutGroup(:final group):
-          out[Lane.groups]!.add(group.name);
-        case DeleteGroup(:final name):
-          out[Lane.groups]!.add(name);
+          out[Lane.groups]!.add((uid: group.uid, title: group.name));
+        case DeleteGroup(:final uid, :final name):
+          out[Lane.groups]!.add((uid: uid, title: name));
         case ReUid():
           break;
       }

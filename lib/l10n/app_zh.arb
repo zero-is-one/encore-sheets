@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "新乐谱",
   "syncLaneTrash": "移到回收站",
-  "syncLanesHint": "每条通道代表一类更改。点按通道名称，可将其排除在本次同步之外。",
+  "syncLanesHint": "每条通道代表一类更改。点按通道名称可将整条通道排除；点按要同步的内容可查看每份乐谱，并单独排除其中几份。",
   "syncLogAdding": "正在{side}上添加 {title}",
   "syncLogAddingGroup": "正在{side}上添加 {name}",
   "syncLogApplying": "正在{side}上执行更改",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{side}上的 {title} 与这些乐谱的 PDF 相同。请选出同一首曲目的那份。",
   "syncWhichNone": "都不是",
   "syncWhichTitle": "这是哪份乐谱？",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "知道了",
+  "syncLaneShow": "显示乐谱",
+  "syncLeftOutCount": "{count, plural, =1{已排除 1 项} other{已排除 {count} 项}}",
+  "syncLaneTo": "发往{side}（{count}）",
+  "syncLaneSearch": "搜索",
+  "syncLaneShown": "{count, plural, =0{没有匹配项} =1{显示 1 项} other{显示 {count} 项}}",
+  "syncLaneIncludeAll": "全部包含",
+  "syncLaneLeaveAllOut": "全部排除",
+  "syncLaneNothing": "这个方向没有要同步的内容",
+  "syncLaneAnswerAll": "全部以同样方式回答，或在下方逐一回答："
 }

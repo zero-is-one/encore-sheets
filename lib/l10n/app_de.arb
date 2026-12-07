@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Neue Partituren",
   "syncLaneTrash": "In den Papierkorb",
-  "syncLanesHint": "Jede Spur steht für eine Art von Änderung. Tippe auf den Namen einer Spur, um sie bei diesem Sync auszulassen.",
+  "syncLanesHint": "Jede Spur steht für eine Art von Änderung. Tippe auf den Namen einer Spur, um sie auszulassen; tippe auf das, was hinübergeht, um jede Partitur zu sehen und einzelne auszulassen.",
   "syncLogAdding": "Füge {title} hinzu ({side})",
   "syncLogAddingGroup": "Füge {name} hinzu ({side})",
   "syncLogApplying": "Übernehme die Änderungen ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} ({side}) hat dasselbe PDF wie diese. Wähle die Partitur, die dasselbe Stück ist.",
   "syncWhichNone": "Keine davon",
   "syncWhichTitle": "Welche Partitur ist das?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Verstanden",
+  "syncLaneShow": "Partituren anzeigen",
+  "syncLeftOutCount": "{count, plural, =1{1 ausgelassen} other{{count} ausgelassen}}",
+  "syncLaneTo": "Nach {side} ({count})",
+  "syncLaneSearch": "Suchen",
+  "syncLaneShown": "{count, plural, =0{Keine Treffer} =1{1 angezeigt} other{{count} angezeigt}}",
+  "syncLaneIncludeAll": "Alle einbeziehen",
+  "syncLaneLeaveAllOut": "Alle auslassen",
+  "syncLaneNothing": "In diese Richtung geht nichts hinüber",
+  "syncLaneAnswerAll": "Beantworte alle auf dieselbe Weise oder einzeln unten:"
 }

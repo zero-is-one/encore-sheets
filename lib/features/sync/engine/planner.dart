@@ -61,9 +61,12 @@ class Planner {
   void _log(
     SyncEventKind kind, {
     String name = '',
+    String uid = '',
     SyncSide? side,
     Lane? lane,
-  }) => plan.log.add(SyncEvent(kind, name: name, side: side, lane: lane));
+  }) => plan.log.add(
+    SyncEvent(kind, name: name, uid: uid, side: side, lane: lane),
+  );
 
   /// Which side wins a difference ([q]), by the merge rule; null to leave
   /// both as they are.

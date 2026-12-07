@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Partituras nuevas",
   "syncLaneTrash": "A la Papelera",
-  "syncLanesHint": "Cada carril es un tipo de cambio. Toca el nombre de un carril para dejarlo fuera de esta sincronización.",
+  "syncLanesHint": "Cada carril es un tipo de cambio. Toca el nombre de un carril para dejarlo fuera; toca lo que cruza para ver cada partitura y dejar fuera algunas.",
   "syncLogAdding": "Añadiendo {title} en {side}",
   "syncLogAddingGroup": "Añadiendo {name} en {side}",
   "syncLogApplying": "Aplicando los cambios en {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} en {side} tiene el mismo PDF que estas. Elige la que sea la misma obra.",
   "syncWhichNone": "Ninguna de estas",
   "syncWhichTitle": "¿Qué partitura es esta?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Entendido",
+  "syncLaneShow": "Mostrar las partituras",
+  "syncLeftOutCount": "{count, plural, =1{1 fuera} other{{count} fuera}}",
+  "syncLaneTo": "A {side} ({count})",
+  "syncLaneSearch": "Buscar",
+  "syncLaneShown": "{count, plural, =0{No hay coincidencias} =1{1 mostrada} other{{count} mostradas}}",
+  "syncLaneIncludeAll": "Incluir todo",
+  "syncLaneLeaveAllOut": "Dejar todo fuera",
+  "syncLaneNothing": "No cruza nada en esta dirección",
+  "syncLaneAnswerAll": "Responde a todas de la misma forma, o una por una abajo:"
 }
