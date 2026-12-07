@@ -78,15 +78,7 @@ abstract final class PrefsStore {
         {'name': p.name, 'summary': p.summary, 'settings': p.settings},
     ],
     'activeProfile': Profiles.shared.active?.name,
-    'pens': [
-      for (final p in AnnotationSession.presets)
-        {
-          'name': p.name,
-          'color': p.color.toARGB32(),
-          'width': p.width,
-          'opacity': p.opacity,
-        },
-    ],
+    'pens': [for (final p in AnnotationSession.presets) p.toJson()],
     'layers': [
       for (final l in AnnotationSession.layers)
         {'id': l.id, 'name': l.name, 'visible': l.visible},
@@ -153,17 +145,12 @@ abstract final class PrefsStore {
           .where((p) => p.name == active)
           .firstOrNull;
     }
-    if (j['pens'] case final List<Object?> pens) {
+    if (j['pens'] case final List<Object?> pens when pens.isNotEmpty) {
       AnnotationSession.presets
         ..clear()
         ..addAll([
           for (final p in pens.cast<Map<Object?, Object?>>())
-            NamedPreset(
-              p['name']! as String,
-              Color(p['color']! as int),
-              (p['width']! as num).toDouble(),
-              (p['opacity']! as num).toDouble(),
-            ),
+            NamedPreset.fromJson(p),
         ]);
     }
     if (j['layers'] case final List<Object?> layers) {

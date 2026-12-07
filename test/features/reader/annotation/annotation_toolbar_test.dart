@@ -1,7 +1,9 @@
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
+import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/annotation_rail.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +37,13 @@ double _railX(WidgetTester tester) =>
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
-  setUp(() => RailPrefs.shared.fromJson(const {}));
+  setUp(() {
+    RailPrefs.shared.fromJson(const {});
+    ToolSettings.shared.fromJson(const {});
+    AnnotationSession.presets
+      ..clear()
+      ..addAll(startingPresets());
+  });
 
   testWidgets('the rail carries the simple tools; the rest are in More', (
     tester,
@@ -55,25 +63,51 @@ void main() {
     expect(find.text('Discard changes'), findsNothing);
   });
 
-  testWidgets('tapping the chosen tool shows and hides its options', (
+  testWidgets('tapping the pen in hand shows and hides its options', (
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('Pens'), findsNothing);
+    // The starting pens, each on the rail.
+    for (final name in ['Red pen', 'Highlighter', 'Blue pen']) {
+      expect(find.byTooltip(name), findsOneWidget, reason: name);
+    }
+    expect(find.text('Stroke ends'), findsNothing);
 
-    await tester.tap(find.byTooltip('Pencil · tap again for options'));
+    await tester.tap(find.byTooltip('Black pen · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Pens'), findsOneWidget);
+    expect(find.text('Stroke ends'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Pencil · tap again for options'));
+    await tester.tap(find.byTooltip('Black pen · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Pens'), findsNothing);
+    expect(find.text('Stroke ends'), findsNothing);
 
-    // Another tool is chosen with one tap, its options closed.
+    // Another pen is picked up with one tap, its options closed.
     await tester.tap(find.byTooltip('Highlighter'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Highlighter · tap again for options'), findsOne);
-    expect(find.text('Pens'), findsNothing);
+    expect(AnnotationSession.presets[AnnotationSession.penIndex].flat, isTrue);
+    expect(find.text('Stroke ends'), findsNothing);
+  });
+
+  testWidgets('+ adds a pen, and its options delete it with undo', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('New pen'));
+    await tester.pumpAndSettle();
+    expect(AnnotationSession.presets, hasLength(5));
+    expect(AnnotationSession.penIndex, 4);
+    expect(find.text('Stroke ends'), findsOneWidget);
+    expect(find.byTooltip('New pen · tap again for options'), findsOne);
+
+    await tester.tap(find.text('Delete pen'));
+    await tester.pumpAndSettle();
+    expect(AnnotationSession.presets, hasLength(4));
+    expect(find.text('Pen deleted'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(AnnotationSession.presets, hasLength(5));
+    expect(AnnotationSession.presets.last.name, 'New pen');
   });
 
   testWidgets('Customize toolbar puts a tool on the rail', (tester) async {

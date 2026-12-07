@@ -13,7 +13,6 @@ class RailPrefs extends ChangeNotifier {
 
   static const defaultTools = [
     AnnotationTool.pencil,
-    AnnotationTool.highlighter,
     AnnotationTool.eraser,
     AnnotationTool.stamps,
     AnnotationTool.text,
@@ -82,7 +81,6 @@ extension AnnotationToolLook on AnnotationTool {
   /// Null for Stamps, which shows a flat sign instead.
   IconData? get icon => switch (this) {
     AnnotationTool.pencil => TablerIcons.pencil,
-    AnnotationTool.highlighter => TablerIcons.highlight,
     AnnotationTool.eraser => TablerIcons.eraser,
     AnnotationTool.stamps => null,
     AnnotationTool.shapes => TablerIcons.vector_spline,
@@ -91,8 +89,7 @@ extension AnnotationToolLook on AnnotationTool {
   };
 
   String label(AppLocalizations l10n) => switch (this) {
-    AnnotationTool.pencil => l10n.annotationToolPencil,
-    AnnotationTool.highlighter => l10n.annotationToolHighlighter,
+    AnnotationTool.pencil => l10n.annotationToolPens,
     AnnotationTool.eraser => l10n.annotationToolEraser,
     AnnotationTool.stamps => l10n.annotationToolStamps,
     AnnotationTool.shapes => l10n.annotationToolShapes,

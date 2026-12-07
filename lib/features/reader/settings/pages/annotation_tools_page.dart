@@ -8,6 +8,8 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../annotation/annotation_session.dart';
 import '../../annotation/drawing_presets.dart';
+import '../../annotation/rail/pen_rack.dart';
+import '../../annotation/rail/tool_settings.dart';
 import '../prefs_store.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
@@ -48,15 +50,7 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
                   child: Row(
                     spacing: 12,
                     children: [
-                      SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: PresetSwatch(
-                          preset: p,
-                          selected: false,
-                          onTap: () {},
-                        ),
-                      ),
+                      PenSilhouette(pen: p),
                       Expanded(
                         child: Text(p.name, style: EncoreText.sans(size: 14)),
                       ),
@@ -73,7 +67,9 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
                         background: Colors.transparent,
                         onTap: pens.length <= 1
                             ? null
-                            : () => _change(() => pens.removeAt(i)),
+                            : () => _change(
+                                () => AnnotationSession.removePen(i),
+                              ),
                       ),
                     ],
                   ),
@@ -103,11 +99,12 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
           label: l10n.settingsRestorePens,
           height: 40,
           radius: 12,
-          onTap: () => _change(
-            () => pens
+          onTap: () => _change(() {
+            pens
               ..clear()
-              ..addAll(startingPresets()),
-          ),
+              ..addAll(startingPresets());
+            ToolSettings.shared.set(() => ToolSettings.shared.pen = 0);
+          }),
         ),
         SettingsNote(l10n.settingsAnnotationToolsNote),
       ],

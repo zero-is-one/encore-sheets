@@ -7,11 +7,11 @@ extension _Stroke on _InkCanvasState {
     if (_points.isEmpty) return null;
     final tool = _active;
     final layer = AnnotationSession.activeLayerId;
-    final pen = _s.pen;
+    final pen = _strokePen ?? _s.pen;
     final t = ToolSettings.shared;
     switch (tool) {
-      case AnnotationTool.highlighter:
-        final m = _s.marker;
+      // A flat-ended pen highlights: see-through, under the music.
+      case AnnotationTool.pencil when pen.flat:
         final shape = t.markerShape;
         if (shape != HighlightShape.freeform && _points.length < 2) {
           return null;
@@ -19,9 +19,9 @@ extension _Stroke on _InkCanvasState {
         return InkItem(
           kind: InkKind.highlighter,
           layer: layer,
-          color: m.color,
-          width: m.width,
-          opacity: m.opacity,
+          color: pen.color,
+          width: pen.width,
+          opacity: pen.opacity,
           points: shape == HighlightShape.freeform
               ? [..._points]
               : [_points.first, _points.last],
@@ -185,7 +185,10 @@ extension _Stroke on _InkCanvasState {
 
   /// The tool for this touch: an inverted stylus (its eraser end) erases,
   /// and the side button does what Settings › Stylus says.
+  /// The Highlighter button draws with the first flat-ended saved pen
+  /// (the pen in hand when there is none); it sets [_strokePen].
   AnnotationTool _toolFor(PointerEvent e) {
+    _strokePen = null;
     if (e.kind == PointerDeviceKind.invertedStylus) {
       return AnnotationTool.eraser;
     }
@@ -194,7 +197,10 @@ extension _Stroke on _InkCanvasState {
         case 'Eraser':
           return AnnotationTool.eraser;
         case 'Highlighter':
-          return AnnotationTool.highlighter;
+          _strokePen = AnnotationSession.presets
+              .where((p) => p.flat)
+              .firstOrNull;
+          return AnnotationTool.pencil;
         case 'Undo':
           widget.ink.undo();
       }

@@ -2639,14 +2639,6 @@
   "@annotationSelectionCut": {
     "description": "Small pill button under a selection box on the score while annotating: removes the selected ink or printed music and keeps it for pasting. Keep short."
   },
-  "annotationToolPencil": "Pencil",
-  "@annotationToolPencil": {
-    "description": "Tooltip of the pencil tool in the markup (annotation) toolbar."
-  },
-  "annotationToolHighlighter": "Highlighter",
-  "@annotationToolHighlighter": {
-    "description": "Tooltip of the highlighter tool in the markup (annotation) toolbar."
-  },
   "annotationToolEraser": "Eraser",
   "@annotationToolEraser": {
     "description": "Tooltip of the eraser tool in the markup (annotation) toolbar."
@@ -2718,10 +2710,6 @@
         "example": "Pencil"
       }
     }
-  },
-  "annotationPens": "Pens",
-  "@annotationPens": {
-    "description": "Label over the saved pens in the Pencil options of the markup rail. Tapping one uses it; holding it opens its editor."
   },
   "annotationStroke": "Stroke",
   "@annotationStroke": {
@@ -3271,57 +3259,37 @@
       }
     }
   },
-  "penHoldToEdit": "{name} · hold to edit",
-  "@penHoldToEdit": {
-    "description": "Tooltip of a saved pen swatch in the markup toolbar. The name is the user's pen name; holding (long-pressing) the swatch opens the pen editor.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Red pen"
-      }
-    }
-  },
   "penNew": "New pen",
   "@penNew": {
     "description": "Tooltip of the + button after the saved pens in the markup toolbar: creates a new saved pen."
   },
-  "penUnsaved": "Unsaved pen",
-  "@penUnsaved": {
-    "description": "Name shown at the top of the Pencil options when the pen has been changed by hand and matches no saved pen."
-  },
-  "penSummary": "{size} pt · {opacity}",
-  "@penSummary": {
-    "description": "Under the pen's name at the top of the Pencil options: its size in points and its opacity (already formatted as a percentage).",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "2"
-      },
-      "opacity": {
-        "type": "String",
-        "example": "100%"
-      }
-    }
-  },
-  "penEdit": "Edit pen",
-  "@penEdit": {
-    "description": "Tooltip of the pencil button at the top of the Pencil options: opens the editor for the saved pen in use."
-  },
-  "penSaveAs": "Save as a new pen",
-  "@penSaveAs": {
-    "description": "Tooltip of the save button at the top of the Pencil options when the pen was changed by hand: opens the pen editor to save it as a new saved pen."
-  },
-  "penWidth": "Width",
-  "@penWidth": {
-    "description": "Label of the stroke width slider in the pen editor. Max ~10 characters (narrow column)."
-  },
-  "penOpacity": "Opacity",
-  "@penOpacity": {
-    "description": "Label of the opacity (see-through) slider in the pen editor. Max ~10 characters (narrow column)."
-  },
   "penDeleted": "Pen deleted",
   "@penDeleted": {
     "description": "Toast after deleting a pen from the markup toolbar, next to an Undo button that brings it back."
+  },
+  "annotationToolPens": "Pens",
+  "@annotationToolPens": {
+    "description": "Name of the saved pens on the markup (annotation) toolbar, in Customize toolbar and the More menu. Each saved pen draws in its own color, width and stroke ends."
+  },
+  "penEnds": "Stroke ends",
+  "@penEnds": {
+    "description": "Label above the choice of how a saved pen's strokes end (Round or Flat), in the pen's options in the markup toolbar."
+  },
+  "penEndRound": "Round",
+  "@penEndRound": {
+    "description": "Stroke ends choice in a saved pen's options: strokes end rounded and draw like a pen."
+  },
+  "penEndFlat": "Flat",
+  "@penEndFlat": {
+    "description": "Stroke ends choice in a saved pen's options: strokes end cut square and draw like a see-through highlighter."
+  },
+  "penDelete": "Delete pen",
+  "@penDelete": {
+    "description": "Button in a saved pen's options in the markup toolbar: removes the pen from the toolbar (an Undo toast follows)."
+  },
+  "penName": "Pen name",
+  "@penName": {
+    "description": "Hint in the empty name field of a saved pen's options in the markup toolbar."
   },
   "layersTooltip": "Layers (page {page}, {layer})",
   "@layersTooltip": {

@@ -1,7 +1,9 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/color_parts.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
+import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
@@ -39,6 +41,9 @@ void main() {
     ScoreInk.clearCache();
     InkCanvas.stylusSeen = false;
     ToolSettings.shared.fromJson(const {});
+    AnnotationSession.presets
+      ..clear()
+      ..addAll(startingPresets());
   });
 
   test('hex text reads and writes colors', () {
@@ -75,18 +80,22 @@ void main() {
     final teal = ColorGrid.colors[8 * 3 + 4];
     await tester.tap(find.bySemanticsLabel('#${hexOf(teal)}'));
     await tester.pump();
-    expect(ToolSettings.shared.penColor, teal);
-    // Picking by hand leaves the saved pen.
-    expect(s.preset, isNull);
-    expect(find.text('Unsaved pen'), findsOneWidget);
+    // The pen in hand takes it.
+    expect(s.pen.color, teal);
 
     await tester.tap(find.byTooltip('Keep this color'));
     await tester.pump();
     expect(ToolSettings.shared.myColors, [teal]);
 
-    await tester.enterText(find.byType(TextField), '7C3AED');
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ColorPickerPanel),
+        matching: find.byType(TextField),
+      ),
+      '7C3AED',
+    );
     await tester.pump();
-    expect(ToolSettings.shared.penColor, const Color(0xFF7C3AED));
+    expect(s.pen.color, const Color(0xFF7C3AED));
 
     await tester.tap(find.text('Sliders'));
     await tester.pump();

@@ -23,7 +23,7 @@ enum Smoothing {
   };
 }
 
-/// What a highlighter drag makes.
+/// What a drag makes with a flat-ended pen.
 enum HighlightShape {
   freeform,
   rectangle,
@@ -68,7 +68,7 @@ enum PickerView {
   };
 }
 
-/// The pen, highlighter, text and eraser settings chosen in each tool's
+/// The pen, text and eraser settings chosen in each tool's
 /// options on the annotation rail, shared by every reader and saved with
 /// the preferences. Sizes are in points on a page 800 wide.
 class ToolSettings extends ChangeNotifier {
@@ -80,20 +80,20 @@ class ToolSettings extends ChangeNotifier {
   static const textSizes = (min: 1.0, max: 350.0);
   static const lineSpacings = (min: 0.5, max: 3.0);
 
-  Color penColor = const Color(0xFF111111);
-  double penSize = 2;
-  double penOpacity = 1;
+  /// The saved pen in hand (index into `AnnotationSession.presets`; read
+  /// it through `AnnotationSession.penIndex`, which keeps it in range).
+  int pen = 0;
   Smoothing smoothing = Smoothing.low;
 
   /// A stylus's pressure varies the pen's width.
   bool pressure = true;
   bool dashed = false;
 
-  /// Shapes have their own color; they take the pen's size and opacity.
+  /// Shapes have their own color; they take the size and opacity of a
+  /// round-ended pen in hand.
   Color shapeColor = const Color(0xFFDC2626);
 
-  Color markerColor = const Color(0xFFFACC15);
-  double markerSize = 14;
+  /// What a drag with a flat-ended pen makes.
   HighlightShape markerShape = HighlightShape.freeform;
 
   Color textColor = const Color(0xFF111111);
@@ -153,15 +153,11 @@ class ToolSettings extends ChangeNotifier {
   );
 
   Map<String, Object?> toJson() => {
-    'penColor': penColor.toARGB32(),
-    'penSize': penSize,
-    'penOpacity': penOpacity,
+    'pen': pen,
     'smoothing': smoothing.name,
     'pressure': pressure,
     'dashed': dashed,
     'shapeColor': shapeColor.toARGB32(),
-    'markerColor': markerColor.toARGB32(),
-    'markerSize': markerSize,
     'markerShape': markerShape.name,
     'textColor': textColor.toARGB32(),
     'font': font,
@@ -182,15 +178,11 @@ class ToolSettings extends ChangeNotifier {
     Color color(String k, Color or) => j[k] is int ? Color(j[k]! as int) : or;
     double size(String k, double or, ({double min, double max}) r) =>
         ((j[k] as num?)?.toDouble() ?? or).clamp(r.min, r.max);
-    penColor = color('penColor', d.penColor);
-    penSize = size('penSize', d.penSize, penSizes);
-    penOpacity = size('penOpacity', d.penOpacity, (min: 0.1, max: 1));
+    pen = (j['pen'] as num?)?.toInt() ?? d.pen;
     smoothing = Smoothing.values.asNameMap()[j['smoothing']] ?? d.smoothing;
     pressure = j['pressure'] as bool? ?? d.pressure;
     dashed = j['dashed'] as bool? ?? d.dashed;
     shapeColor = color('shapeColor', d.shapeColor);
-    markerColor = color('markerColor', d.markerColor);
-    markerSize = size('markerSize', d.markerSize, markerSizes);
     markerShape =
         HighlightShape.values.asNameMap()[j['markerShape']] ?? d.markerShape;
     textColor = color('textColor', d.textColor);
