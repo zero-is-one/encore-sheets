@@ -282,6 +282,7 @@
   "detailsTitle": "Metadane",
   "detailsSectionProperties": "Właściwości",
   "detailsSectionSetlists": "Setlisty",
+  "detailsSectionLibraries": "Biblioteki",
   "detailsFileSummary": "{pages, plural, one{{pages} strona} few{{pages} strony} many{{pages} stron} other{{pages} strony}} · ~{minutes} min",
   "detailsOpened": "Otwarto: {when}",
   "detailsPageOf": "Strona {page} z {count}",

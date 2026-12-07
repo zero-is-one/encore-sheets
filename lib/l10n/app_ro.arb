@@ -282,6 +282,7 @@
   "detailsTitle": "Metadate",
   "detailsSectionProperties": "Proprietăți",
   "detailsSectionSetlists": "Setlisturi",
+  "detailsSectionLibraries": "Biblioteci",
   "detailsFileSummary": "{pages, plural, =1{1 pagină} few{{pages} pagini} other{{pages} de pagini}} · ~{minutes} min",
   "detailsOpened": "Deschisă {when}",
   "detailsPageOf": "Pagina {page} din {count}",

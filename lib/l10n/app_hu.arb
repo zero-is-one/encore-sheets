@@ -282,6 +282,7 @@
   "detailsTitle": "Metaadatok",
   "detailsSectionProperties": "Tulajdonságok",
   "detailsSectionSetlists": "Setlisták",
+  "detailsSectionLibraries": "Könyvtárak",
   "detailsFileSummary": "{pages, plural, =1{1 oldal} other{{pages} oldal}} · ~{minutes} perc",
   "detailsOpened": "Megnyitva: {when}",
   "detailsPageOf": "{page}. oldal / {count}",

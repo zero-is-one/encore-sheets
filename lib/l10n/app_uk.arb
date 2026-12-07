@@ -282,6 +282,7 @@
   "detailsTitle": "Метадані",
   "detailsSectionProperties": "Властивості",
   "detailsSectionSetlists": "Сет-листи",
+  "detailsSectionLibraries": "Бібліотеки",
   "detailsFileSummary": "{pages, plural, one{{pages} сторінка} few{{pages} сторінки} many{{pages} сторінок} other{{pages} сторінки}} · ~{minutes} хв",
   "detailsOpened": "Відкрито: {when}",
   "detailsPageOf": "Сторінка {page} з {count}",

@@ -282,6 +282,7 @@
   "detailsTitle": "Métadonnées",
   "detailsSectionProperties": "Propriétés",
   "detailsSectionSetlists": "Setlists",
+  "detailsSectionLibraries": "Bibliothèques",
   "detailsFileSummary": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min",
   "detailsOpened": "Ouverte {when}",
   "detailsPageOf": "Page {page} sur {count}",

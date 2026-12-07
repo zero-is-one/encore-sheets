@@ -282,6 +282,7 @@
   "detailsTitle": "Üst veriler",
   "detailsSectionProperties": "Özellikler",
   "detailsSectionSetlists": "Set listeleri",
+  "detailsSectionLibraries": "Kütüphaneler",
   "detailsFileSummary": "{pages, plural, =1{1 sayfa} other{{pages} sayfa}} · ~{minutes} dk",
   "detailsOpened": "Açılma: {when}",
   "detailsPageOf": "Sayfa {page} / {count}",

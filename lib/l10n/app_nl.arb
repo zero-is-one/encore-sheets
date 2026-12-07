@@ -282,6 +282,7 @@
   "detailsTitle": "Metadata",
   "detailsSectionProperties": "Eigenschappen",
   "detailsSectionSetlists": "Setlijsten",
+  "detailsSectionLibraries": "Bibliotheken",
   "detailsFileSummary": "{pages, plural, =1{1 pagina} other{{pages} pagina’s}} · ~{minutes} min",
   "detailsOpened": "Geopend {when}",
   "detailsPageOf": "Pagina {page} van {count}",

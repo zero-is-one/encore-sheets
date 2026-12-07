@@ -125,6 +125,10 @@ class DetailsTabs extends StatelessWidget {
     final setlists = Library.shared.visibleSetlists
         .where((l) => l.scoreIds.contains(score.id))
         .length;
+    final libraries =
+        (Library.shared.tryById(score.id)?.libraries ?? score.libraries)
+            .where((uid) => Library.shared.libraries.any((l) => l.uid == uid))
+            .length;
     final midi = MidiHub.shared.scores[score.id]?.isEmpty == false;
     return Container(
       decoration: BoxDecoration(
@@ -138,15 +142,17 @@ class DetailsTabs extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 0),
               child: Row(
                 children: [
-                  for (final s in DetailsSection.values)
+                  for (final s in DetailsSection.values.where(detailsHasTab))
                     _Tab(
                       label: s.label(context.l10n),
-                      on: s == section,
+                      on: s == detailsShown(section),
                       onTap: () => onSection(s),
                       badge: switch (s) {
                         DetailsSection.setlists when setlists > 0 => _count(
                           setlists,
                         ),
+                        DetailsSection.libraries when libraries > 0 =>
+                          _count(libraries),
                         DetailsSection.midi when midi => const _Dot(),
                         _ => null,
                       },

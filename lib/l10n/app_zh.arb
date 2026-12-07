@@ -282,6 +282,7 @@
   "detailsTitle": "元数据",
   "detailsSectionProperties": "属性",
   "detailsSectionSetlists": "曲目单",
+  "detailsSectionLibraries": "乐库",
   "detailsFileSummary": "{pages, plural, =1{1 页} other{{pages} 页}} · 约 {minutes} 分钟",
   "detailsOpened": "打开于{when}",
   "detailsPageOf": "第 {page} 页，共 {count} 页",

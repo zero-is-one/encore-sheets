@@ -282,6 +282,7 @@
   "detailsTitle": "メタデータ",
   "detailsSectionProperties": "プロパティ",
   "detailsSectionSetlists": "セットリスト",
+  "detailsSectionLibraries": "ライブラリ",
   "detailsFileSummary": "{pages, plural, =1{1 ページ} other{{pages} ページ}} · 約 {minutes} 分",
   "detailsOpened": "{when}に開いた",
   "detailsPageOf": "{page}/{count} ページ",

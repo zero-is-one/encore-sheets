@@ -282,6 +282,7 @@
   "detailsTitle": "메타데이터",
   "detailsSectionProperties": "속성",
   "detailsSectionSetlists": "세트리스트",
+  "detailsSectionLibraries": "라이브러리",
   "detailsFileSummary": "{pages, plural, =1{1페이지} other{{pages}페이지}} · 약 {minutes}분",
   "detailsOpened": "{when} 열어 봄",
   "detailsPageOf": "{count}페이지 중 {page}페이지",

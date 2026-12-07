@@ -1422,6 +1422,10 @@
   "@detailsSectionSetlists": {
     "description": "Score details sidebar item and pane title: which setlists contain the score."
   },
+  "detailsSectionLibraries": "Libraries",
+  "@detailsSectionLibraries": {
+    "description": "Score details tab and pane: which libraries the score is in."
+  },
   "detailsFileSummary": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min",
   "@detailsFileSummary": {
     "description": "Score details › Properties, beside the cover: number of pages and approximate playing time in minutes.",

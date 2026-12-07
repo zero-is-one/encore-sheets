@@ -282,6 +282,7 @@
   "detailsTitle": "מטא־נתונים",
   "detailsSectionProperties": "מאפיינים",
   "detailsSectionSetlists": "סטליסטים",
+  "detailsSectionLibraries": "ספריות",
   "detailsFileSummary": "{pages, plural, =1{עמוד אחד} two{שני עמודים} other{{pages} עמודים}} · ~{minutes} דק׳",
   "detailsOpened": "נפתח: {when}",
   "detailsPageOf": "עמוד {page} מתוך {count}",

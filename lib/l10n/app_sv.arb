@@ -282,6 +282,7 @@
   "detailsTitle": "Metadata",
   "detailsSectionProperties": "Egenskaper",
   "detailsSectionSetlists": "Setlistor",
+  "detailsSectionLibraries": "Bibliotek",
   "detailsFileSummary": "{pages, plural, =1{1 sida} other{{pages} sidor}} · ~{minutes} min",
   "detailsOpened": "Öppnad {when}",
   "detailsPageOf": "Sida {page} av {count}",

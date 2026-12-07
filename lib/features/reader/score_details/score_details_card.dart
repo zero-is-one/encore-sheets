@@ -15,6 +15,7 @@ import 'details_sections.dart';
 enum DetailsSection {
   properties(TablerIcons.info_circle),
   setlists(TablerIcons.playlist),
+  libraries(TablerIcons.books),
   midi(TablerIcons.adjustments_horizontal);
 
   const DetailsSection(this.icon);
@@ -23,6 +24,7 @@ enum DetailsSection {
   String label(AppLocalizations l10n) => switch (this) {
     properties => l10n.detailsSectionProperties,
     setlists => l10n.detailsSectionSetlists,
+    libraries => l10n.detailsSectionLibraries,
     // A brand name: the same in every language.
     midi => 'MIDI',
   };
@@ -116,15 +118,31 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     );
   }
 
-  Widget _pane() => SingleChildScrollView(
-    padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
-    child: switch (_section) {
-      DetailsSection.properties => DetailsProperties(
-        key: ValueKey(widget.score.id),
-        score: widget.score,
-      ),
-      DetailsSection.setlists => DetailsSetlists(score: widget.score),
-      DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
-    },
+  Widget _pane() => ListenableBuilder(
+    listenable: Library.shared,
+    builder: (context, _) => SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
+      child: _sectionPane(),
+    ),
   );
+
+  Widget _sectionPane() => switch (detailsShown(_section)) {
+    DetailsSection.properties => DetailsProperties(
+      key: ValueKey(widget.score.id),
+      score: widget.score,
+    ),
+    DetailsSection.setlists => DetailsSetlists(score: widget.score),
+    DetailsSection.libraries => DetailsLibraries(score: widget.score),
+    DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
+  };
 }
+
+/// Whether [section]'s tab shows: Libraries only while there is more than
+/// one library.
+bool detailsHasTab(DetailsSection section) =>
+    section != DetailsSection.libraries || !Library.shared.hasOneLibrary;
+
+/// The section shown for [section]: Properties when its tab has gone (the
+/// libraries dropped to one while it was open).
+DetailsSection detailsShown(DetailsSection section) =>
+    detailsHasTab(section) ? section : DetailsSection.properties;

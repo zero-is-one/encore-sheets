@@ -282,6 +282,7 @@
   "detailsTitle": "البيانات الوصفية",
   "detailsSectionProperties": "الخصائص",
   "detailsSectionSetlists": "قوائم العزف",
+  "detailsSectionLibraries": "المكتبات",
   "detailsFileSummary": "{pages, plural, zero{{pages} صفحة} one{صفحة واحدة} two{صفحتان} few{{pages} صفحات} many{{pages} صفحة} other{{pages} صفحة}} · ~{minutes} د",
   "detailsOpened": "فُتحت: {when}",
   "detailsPageOf": "الصفحة {page} من {count}",

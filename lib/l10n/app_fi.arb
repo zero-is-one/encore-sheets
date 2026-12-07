@@ -282,6 +282,7 @@
   "detailsTitle": "Tiedot",
   "detailsSectionProperties": "Ominaisuudet",
   "detailsSectionSetlists": "Settilistat",
+  "detailsSectionLibraries": "Kirjastot",
   "detailsFileSummary": "{pages, plural, =1{1 sivu} other{{pages} sivua}} · ~{minutes} min",
   "detailsOpened": "Avattu: {when}",
   "detailsPageOf": "Sivu {page}/{count}",

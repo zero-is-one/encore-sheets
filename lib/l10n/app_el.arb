@@ -282,6 +282,7 @@
   "detailsTitle": "Μεταδεδομένα",
   "detailsSectionProperties": "Ιδιότητες",
   "detailsSectionSetlists": "Σετλίστ",
+  "detailsSectionLibraries": "Βιβλιοθήκες",
   "detailsFileSummary": "{pages, plural, =1{1 σελίδα} other{{pages} σελίδες}} · ~{minutes} λεπ.",
   "detailsOpened": "Ανοίχτηκε {when}",
   "detailsPageOf": "Σελίδα {page} από {count}",

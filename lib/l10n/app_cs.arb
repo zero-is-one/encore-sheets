@@ -282,6 +282,7 @@
   "detailsTitle": "Metadata",
   "detailsSectionProperties": "Vlastnosti",
   "detailsSectionSetlists": "Setlisty",
+  "detailsSectionLibraries": "Knihovny",
   "detailsFileSummary": "{pages, plural, one{{pages} stránka} few{{pages} stránky} many{{pages} stránky} other{{pages} stránek}} · ~{minutes} min",
   "detailsOpened": "Otevřeno: {when}",
   "detailsPageOf": "Stránka {page} z {count}",

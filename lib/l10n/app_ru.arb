@@ -282,6 +282,7 @@
   "detailsTitle": "Сведения",
   "detailsSectionProperties": "Свойства",
   "detailsSectionSetlists": "Сет-листы",
+  "detailsSectionLibraries": "Библиотеки",
   "detailsFileSummary": "{pages, plural, one{{pages} страница} few{{pages} страницы} many{{pages} страниц} other{{pages} страницы}} · ~{minutes} мин",
   "detailsOpened": "Открыта: {when}",
   "detailsPageOf": "Страница {page} из {count}",

@@ -282,6 +282,7 @@
   "detailsTitle": "Metadati",
   "detailsSectionProperties": "Proprietà",
   "detailsSectionSetlists": "Scalette",
+  "detailsSectionLibraries": "Librerie",
   "detailsFileSummary": "{pages, plural, =1{1 pagina} other{{pages} pagine}} · ~{minutes} min",
   "detailsOpened": "Aperto {when}",
   "detailsPageOf": "Pagina {page} di {count}",

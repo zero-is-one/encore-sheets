@@ -282,6 +282,7 @@
   "detailsTitle": "Metadados",
   "detailsSectionProperties": "Propriedades",
   "detailsSectionSetlists": "Setlists",
+  "detailsSectionLibraries": "Bibliotecas",
   "detailsFileSummary": "{pages, plural, =1{1 página} other{{pages} páginas}} · ~{minutes} min",
   "detailsOpened": "Aberta {when}",
   "detailsPageOf": "Página {page} de {count}",
