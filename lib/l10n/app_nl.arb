@@ -1003,8 +1003,6 @@
   "browseFilterOver": "Meer dan {minutes} min",
   "browseFilterClearAll": "Alles wissen",
   "browseFilterShowScores": "{count, plural, =0{Geen partituren} =1{Toon 1 partituur} other{Toon {count} partituren}}",
-  "browseFilterMore": "+{count} meer",
-  "browseFilterFewer": "Minder tonen",
   "setlistFilterShow": "{count, plural, =0{Geen setlists} =1{Toon 1 setlist} other{Toon {count} setlists}}",
   "setlistFilterFolder": "Map",
   "setlistFilterNoFolder": "Geen map",

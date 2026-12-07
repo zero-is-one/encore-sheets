@@ -1003,8 +1003,6 @@
   "browseFilterOver": "{minutes}분 초과",
   "browseFilterClearAll": "모두 지우기",
   "browseFilterShowScores": "{count, plural, =0{일치하는 악보 없음} other{악보 {count}개 보기}}",
-  "browseFilterMore": "{count}개 더",
-  "browseFilterFewer": "간단히 보기",
   "setlistFilterShow": "{count, plural, =0{일치하는 세트리스트 없음} other{세트리스트 {count}개 보기}}",
   "setlistFilterFolder": "폴더",
   "setlistFilterNoFolder": "폴더 없음",

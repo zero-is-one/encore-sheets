@@ -122,7 +122,7 @@ class ActiveFilterBar extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         children: [
           for (final f in filters) ...[
-            _ActiveChip(filter: f),
+            ActiveFilterChip(filter: f),
             const SizedBox(width: 8),
           ],
           Tap(
@@ -149,8 +149,9 @@ class ActiveFilterBar extends StatelessWidget {
   }
 }
 
-class _ActiveChip extends StatelessWidget {
-  const _ActiveChip({required this.filter});
+/// One filter that is on, in amber; a tap removes it.
+class ActiveFilterChip extends StatelessWidget {
+  const ActiveFilterChip({required this.filter, super.key});
 
   final ActiveFilter filter;
 

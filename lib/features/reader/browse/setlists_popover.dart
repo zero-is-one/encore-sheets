@@ -242,6 +242,11 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
               filters: _filters,
               onChange: _setFilters,
             ),
+            active: setlistActiveFilters(
+              l10n: l10n,
+              filters: _filters,
+              onChange: _setFilters,
+            ),
             showLabel: l10n.setlistFilterShow(setlists.length),
             onReset: _filters.isEmpty
                 ? null

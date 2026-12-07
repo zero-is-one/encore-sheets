@@ -1003,8 +1003,6 @@
   "browseFilterOver": "Más de {minutes} min",
   "browseFilterClearAll": "Quitar todo",
   "browseFilterShowScores": "{count, plural, =0{Ninguna partitura} =1{Mostrar 1 partitura} other{Mostrar {count} partituras}}",
-  "browseFilterMore": "+{count} más",
-  "browseFilterFewer": "Mostrar menos",
   "setlistFilterShow": "{count, plural, =0{Ningún setlist} =1{Mostrar 1 setlist} other{Mostrar {count} setlists}}",
   "setlistFilterFolder": "Carpeta",
   "setlistFilterNoFolder": "Sin carpeta",

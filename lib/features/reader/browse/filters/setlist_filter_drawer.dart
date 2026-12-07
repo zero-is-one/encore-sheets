@@ -6,6 +6,7 @@ import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
+import 'length_filter_section.dart';
 import 'score_filter_drawer.dart';
 import 'score_filters.dart';
 import 'setlist_filters.dart';
@@ -19,13 +20,6 @@ String setlistPlayedLabel(AppLocalizations l10n, SetlistPlayed p) =>
 
 String _folderLabel(AppLocalizations l10n, String folder) =>
     folder.isEmpty ? l10n.setlistFilterNoFolder : folder;
-
-/// Setlists run longer than scores, so their Length bands differ.
-const setlistLengthBands = [
-  LengthBand.upTo30,
-  LengthBand.upTo60,
-  LengthBand.over60,
-];
 
 /// The Setlists Filters panel's sections, offering the folders found in
 /// [setlists] (all of them).
@@ -42,6 +36,7 @@ List<Widget> setlistFilterSections({
       if (a.isEmpty != b.isEmpty) return a.isEmpty ? 1 : -1;
       return compareIndexed(a, b);
     });
+  final longest = setlists.fold(0, (m, l) => l.minutes > m ? l.minutes : m);
   return [
     // Only worth offering once setlists are filed in more than one place.
     if (folders.length > 1)
@@ -50,6 +45,7 @@ List<Widget> setlistFilterSections({
         child: FilterChoices(
           options: [for (final d in folders) (d, _folderLabel(l10n, d))],
           selected: f.folders,
+          counts: valueCounts(setlists, (l) => [l.folder]),
           onToggle: (d) => onChange(f.copyWith(folders: toggled(f.folders, d))),
         ),
       ),
@@ -64,16 +60,12 @@ List<Widget> setlistFilterSections({
         onToggle: (p) => onChange(f.copyWith(played: toggled(f.played, p))),
       ),
     ),
-    FilterSection(
-      title: l10n.browseFilterDuration,
-      child: FilterChoices(
-        options: [
-          for (final b in setlistLengthBands) (b, lengthBandLabel(l10n, b)),
-        ],
-        selected: {?f.length},
-        onToggle: (b) => onChange(
-          f.length == b ? f.copyWith(clearLength: true) : f.copyWith(length: b),
-        ),
+    LengthFilterSection(
+      value: f.length,
+      bands: setlistLengthBands,
+      longest: longest < 90 ? 90 : longest,
+      onChange: (l) => onChange(
+        l == null ? f.copyWith(clearLength: true) : f.copyWith(length: l),
       ),
     ),
     CreatedFilterSection(
@@ -123,7 +115,7 @@ List<ActiveFilter> setlistActiveFilters({
       ),
     if (f.length case final b?)
       (
-        label: lengthBandLabel(l10n, b),
+        label: lengthFilterLabel(l10n, b),
         onRemove: () => onChange(f.copyWith(clearLength: true)),
       ),
     if (f.created case final c?)

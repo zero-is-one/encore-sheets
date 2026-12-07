@@ -6,13 +6,21 @@ import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
+import 'length_filter_section.dart';
 import 'score_filters.dart';
 
-String lengthBandLabel(AppLocalizations l10n, LengthBand b) {
-  final max = b.maxMinutes;
-  return max != null
-      ? l10n.browseFilterUpTo(max)
-      : l10n.browseFilterOver(b.minMinutes);
+/// How many of [items] have each value [of] gives.
+Map<String, int> valueCounts<E>(
+  Iterable<E> items,
+  Iterable<String> Function(E) of,
+) {
+  final counts = <String, int>{};
+  for (final e in items) {
+    for (final v in of(e).toSet()) {
+      counts[v] = (counts[v] ?? 0) + 1;
+    }
+  }
+  return counts;
 }
 
 String scoreStatusLabel(AppLocalizations l10n, ScoreStatus s) => switch (s) {
@@ -48,6 +56,7 @@ List<Widget> scoreFilterSections({
   }.toList()..sort(compareIndexed);
 
   List<(String, String)> plain(List<String> xs) => [for (final x in xs) (x, x)];
+  final longest = scores.fold(0, (m, s) => s.minutes > m ? s.minutes : m);
 
   return [
     if (genres.isNotEmpty)
@@ -56,6 +65,7 @@ List<Widget> scoreFilterSections({
         child: FilterChoices(
           options: plain(genres),
           selected: f.genres,
+          counts: valueCounts(scores, (s) => [s.era]),
           onToggle: (g) => onChange(f.copyWith(genres: toggled(f.genres, g))),
         ),
       ),
@@ -65,7 +75,7 @@ List<Widget> scoreFilterSections({
         child: FilterChoices(
           options: plain(composers),
           selected: f.composers,
-          collapsedCount: 6,
+          counts: valueCounts(scores, (s) => [s.composer]),
           onToggle: (c) =>
               onChange(f.copyWith(composers: toggled(f.composers, c))),
         ),
@@ -92,16 +102,12 @@ List<Widget> scoreFilterSections({
             onChange(f.copyWith(minRating: f.minRating == r ? 0 : r)),
       ),
     ),
-    FilterSection(
-      title: l10n.browseFilterDuration,
-      child: FilterChoices(
-        options: [
-          for (final b in scoreLengthBands) (b, lengthBandLabel(l10n, b)),
-        ],
-        selected: {?f.length},
-        onToggle: (b) => onChange(
-          f.length == b ? f.copyWith(clearLength: true) : f.copyWith(length: b),
-        ),
+    LengthFilterSection(
+      value: f.length,
+      bands: scoreLengthBands,
+      longest: longest < 15 ? 15 : longest,
+      onChange: (l) => onChange(
+        l == null ? f.copyWith(clearLength: true) : f.copyWith(length: l),
       ),
     ),
     CreatedFilterSection(
@@ -127,6 +133,7 @@ List<Widget> scoreFilterSections({
         child: FilterChoices(
           options: plain(tags),
           selected: f.tags,
+          counts: valueCounts(scores, (s) => [...s.tags, ...s.labels]),
           onToggle: (t) => onChange(f.copyWith(tags: toggled(f.tags, t))),
         ),
       ),
@@ -166,7 +173,7 @@ List<ActiveFilter> scoreActiveFilters({
       ),
     if (f.length case final b?)
       (
-        label: lengthBandLabel(l10n, b),
+        label: lengthFilterLabel(l10n, b),
         onRemove: () => onChange(f.copyWith(clearLength: true)),
       ),
     if (f.created case final c?)

@@ -1003,8 +1003,6 @@
   "browseFilterOver": "Över {minutes} min",
   "browseFilterClearAll": "Rensa alla",
   "browseFilterShowScores": "{count, plural, =0{Inga notblad} =1{Visa 1 notblad} other{Visa {count} notblad}}",
-  "browseFilterMore": "+{count} till",
-  "browseFilterFewer": "Visa färre",
   "setlistFilterShow": "{count, plural, =0{Inga låtlistor} =1{Visa 1 låtlista} other{Visa {count} låtlistor}}",
   "setlistFilterFolder": "Mapp",
   "setlistFilterNoFolder": "Ingen mapp",

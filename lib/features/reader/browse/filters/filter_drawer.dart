@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import 'filter_header_controls.dart';
 
 /// The Filters panel of the Scores and Setlists popovers, as overlays for
 /// a popover panel [panel] in size: a dimmed backdrop over the list (a tap
@@ -18,6 +19,7 @@ List<Widget> filterDrawerLayer({
   required List<Widget> sections,
   required String showLabel,
   required VoidCallback onClose,
+  List<ActiveFilter> active = const [],
   VoidCallback? onReset,
 }) {
   final width = math.min(360.0, panel.width - 48);
@@ -46,6 +48,7 @@ List<Widget> filterDrawerLayer({
       child: FilterDrawer(
         sections: sections,
         showLabel: showLabel,
+        active: active,
         onClose: onClose,
         onReset: onReset,
       ),
@@ -58,6 +61,7 @@ class FilterDrawer extends StatelessWidget {
     required this.sections,
     required this.showLabel,
     required this.onClose,
+    this.active = const [],
     this.onReset,
     super.key,
   });
@@ -65,6 +69,9 @@ class FilterDrawer extends StatelessWidget {
   final List<Widget> sections;
   final String showLabel;
   final VoidCallback onClose;
+
+  /// The filters that are on, as removable chips under the title.
+  final List<ActiveFilter> active;
 
   /// Clears every filter; null (nothing to clear) dims the button.
   final VoidCallback? onReset;
@@ -83,20 +90,44 @@ class FilterDrawer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 14, 10),
+            padding: const EdgeInsets.fromLTRB(16, 8, 6, 4),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     l10n.browseFilters,
-                    style: EncoreText.serif(size: 20),
+                    style: EncoreText.serif(size: 18),
+                  ),
+                ),
+                Opacity(
+                  opacity: onReset == null ? 0.4 : 1,
+                  child: SizedBox(
+                    height: 44,
+                    child: Tap(
+                      onTap: onReset,
+                      radius: 10,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Text(
+                            l10n.commonReset,
+                            style: EncoreText.sans(
+                              size: 12.5,
+                              weight: FontWeight.w500,
+                              color: EncoreColors.white(0.75),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
                 Tooltip(
                   message: l10n.commonClose,
                   child: SizedBox(
-                    width: 40,
-                    height: 40,
+                    width: 44,
+                    height: 44,
                     child: Tap(
                       onTap: onClose,
                       radius: 10,
@@ -113,41 +144,42 @@ class FilterDrawer extends StatelessWidget {
               ],
             ),
           ),
+          if (active.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final f in active)
+                    SizedBox(height: 30, child: ActiveFilterChip(filter: f)),
+                ],
+              ),
+            ),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-              itemCount: sections.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 22),
-              itemBuilder: (_, i) => sections[i],
+            child: DecoratedBox(
+              decoration: BoxDecoration(border: Border(top: hairline)),
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                itemCount: sections.length,
+                separatorBuilder: (_, _) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Divider(height: 1, color: EncoreColors.white(0.06)),
+                ),
+                itemBuilder: (_, i) => sections[i],
+              ),
             ),
           ),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             decoration: BoxDecoration(border: Border(top: hairline)),
-            child: Row(
-              spacing: 10,
-              children: [
-                Opacity(
-                  opacity: onReset == null ? 0.4 : 1,
-                  child: SoftButton(
-                    label: l10n.commonReset,
-                    height: 44,
-                    radius: 12,
-                    fontSize: 13,
-                    onTap: onReset,
-                  ),
-                ),
-                Expanded(
-                  child: AmberButton(
-                    label: showLabel,
-                    height: 44,
-                    radius: 12,
-                    fontSize: 13,
-                    expand: true,
-                    onTap: onClose,
-                  ),
-                ),
-              ],
+            child: AmberButton(
+              label: showLabel,
+              height: 44,
+              radius: 12,
+              fontSize: 13,
+              expand: true,
+              onTap: onClose,
             ),
           ),
         ],

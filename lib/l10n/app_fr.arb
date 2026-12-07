@@ -1003,8 +1003,6 @@
   "browseFilterOver": "Plus de {minutes} min",
   "browseFilterClearAll": "Tout effacer",
   "browseFilterShowScores": "{count, plural, =0{Aucune partition} =1{Afficher 1 partition} other{Afficher {count} partitions}}",
-  "browseFilterMore": "+{count} de plus",
-  "browseFilterFewer": "Afficher moins",
   "setlistFilterShow": "{count, plural, =0{Aucune setlist} =1{Afficher 1 setlist} other{Afficher {count} setlists}}",
   "setlistFilterFolder": "Dossier",
   "setlistFilterNoFolder": "Sans dossier",

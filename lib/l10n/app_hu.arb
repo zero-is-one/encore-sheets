@@ -1003,8 +1003,6 @@
   "browseFilterOver": "Több mint {minutes} perc",
   "browseFilterClearAll": "Összes törlése",
   "browseFilterShowScores": "{count, plural, =0{Nincs találat} =1{1 kotta mutatása} other{{count} kotta mutatása}}",
-  "browseFilterMore": "+{count} további",
-  "browseFilterFewer": "Kevesebb",
   "setlistFilterShow": "{count, plural, =0{Nincs találat} =1{1 lista mutatása} other{{count} lista mutatása}}",
   "setlistFilterFolder": "Mappa",
   "setlistFilterNoFolder": "Nincs mappa",

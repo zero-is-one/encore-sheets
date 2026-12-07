@@ -1003,8 +1003,6 @@
   "browseFilterOver": "Yli {minutes} min",
   "browseFilterClearAll": "Poista kaikki",
   "browseFilterShowScores": "{count, plural, =0{Ei nuotteja} =1{Näytä 1 nuotti} other{Näytä {count} nuottia}}",
-  "browseFilterMore": "+{count} lisää",
-  "browseFilterFewer": "Näytä vähemmän",
   "setlistFilterShow": "{count, plural, =0{Ei settilistoja} =1{Näytä 1 settilista} other{Näytä {count} settilistaa}}",
   "setlistFilterFolder": "Kansio",
   "setlistFilterNoFolder": "Ei kansiota",

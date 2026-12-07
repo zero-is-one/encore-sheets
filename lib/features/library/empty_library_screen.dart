@@ -1,24 +1,21 @@
-import 'dart:math' as math;
-
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
-import '../../core/theme/encore_theme.dart';
 import '../reader/open_reader.dart';
 import '../reader/practice/metronome.dart';
 import '../reader/reader_models.dart';
 import '../reader/settings/general_settings.dart';
 import '../reader/widgets/import_popover.dart';
 import '../reader/widgets/reader_top_bar.dart';
-import 'widgets/guide_arrow.dart';
+import 'widgets/spotlight.dart';
 
 /// The reader with nothing in it, shown while the library has no scores
-/// (first launch): the top bar with no title and only Import working, and
-/// an arrow from a short note to the Import button. Once a score
-/// is added the reader opens on it.
+/// (first launch): the top bar with no title and only Import working, the
+/// rest of the screen dimmed around Import, and a card under it saying to
+/// start there. Once a score is added the reader opens on it.
 class EmptyLibraryScreen extends StatefulWidget {
   const EmptyLibraryScreen({super.key});
 
@@ -36,10 +33,10 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
   /// The Import button, in the screen's coordinates, once laid out.
   Rect? _target;
 
-  /// Draws the arrow on, after a short pause.
+  /// Fades the spotlight in, after a short pause.
   late final _draw = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1300),
+    duration: const Duration(milliseconds: 500),
   );
 
   @override
@@ -98,11 +95,6 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
         key: _stack,
         fit: StackFit.expand,
         children: [
-          if (_target case final target?)
-            LayoutBuilder(
-              builder: (context, box) =>
-                  _hint(context, box.biggest, barBottom, target),
-            ),
           Positioned(
             left: 0,
             right: 0,
@@ -117,6 +109,13 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
               importKey: _import,
             ),
           ),
+          // Over the bar, but it lets every touch through to Import.
+          if (_target case final target? when !_importOpen)
+            IgnorePointer(
+              child: LayoutBuilder(
+                builder: (context, box) => _spotlight(box.biggest, target),
+              ),
+            ),
           if (_importOpen) ...[
             Positioned.fill(
               top: barBottom,
@@ -138,81 +137,37 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
     );
   }
 
-  /// The note below and beside the Import button, and the arrow up to it.
-  Widget _hint(BuildContext context, Size size, double barBottom, Rect target) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final style = EncoreText.serif(
-      size: 27,
-      weight: FontWeight.w500,
-      color: EncoreColors.white(0.82),
-    );
-    final text = context.l10n.libraryStartHint;
-    final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      maxLines: 2,
-    )..layout(maxWidth: math.min(size.width - 48, 360));
-    final textSize = painter.size;
-    painter.dispose();
-
-    // Beside the button (away from the edge), a short way below the bar.
-    final below = ((size.height - barBottom) * 0.1).clamp(72.0, 96.0);
-    final half = textSize.width / 2;
-    final towards = rtl ? -1.0 : 1.0;
-    final cx = (target.center.dx + towards * (half + 80))
-        .clamp(half + 24, math.max(half + 24, size.width - half - 24))
+  /// The dim with Import cut out, and the card hanging under it.
+  Widget _spotlight(Size size, Rect target) {
+    final l10n = context.l10n;
+    const width = SpotlightCard.width;
+    final left = (target.center.dx - width / 2)
+        .clamp(12.0, (size.width - width - 12).clamp(12.0, double.infinity))
         .toDouble();
-    final box = Rect.fromCenter(
-      center: Offset(cx, barBottom + below),
-      width: textSize.width,
-      height: textSize.height,
-    );
-
-    // From the note's near side if there's room beside it, else its top.
-    final tip = Offset(target.center.dx, target.bottom + 10);
-    final side = rtl ? box.right + 14 : box.left - 14;
-    final roomBeside = (side - tip.dx) * towards >= 40;
-    final from = roomBeside
-        ? Offset(side, box.center.dy)
-        : Offset(box.center.dx, box.top - 10);
-
     return AnimatedBuilder(
       animation: _draw,
-      builder: (context, _) {
-        final t = Curves.easeInOut.transform(_draw.value);
+      builder: (context, card) {
+        final t = Curves.easeOut.transform(_draw.value);
         return Stack(
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: GuideArrowPainter(
-                  from: from,
-                  to: tip,
-                  color: EncoreColors.amber.withValues(alpha: 0.9),
-                  bend: roomBeside ? ArrowBend.side : ArrowBend.up,
-                  progress: t,
-                ),
+                painter: SpotlightPainter(hole: target.inflate(6), opacity: t),
               ),
             ),
-            Positioned.fromRect(
-              rect: box.inflate(4),
-              child: Opacity(
-                opacity: Curves.easeOut.transform(
-                  (_draw.value * 2.5).clamp(0, 1),
-                ),
-                child: Center(
-                  child: Text(
-                    text,
-                    style: style,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                  ),
-                ),
-              ),
+            Positioned(
+              left: left,
+              top: target.bottom + 6 + SpotlightCard.pointer + 4 - 8 * (1 - t),
+              child: Opacity(opacity: t, child: card),
             ),
           ],
         );
       },
+      child: SpotlightCard(
+        title: l10n.libraryStartHint,
+        body: l10n.libraryStartBody,
+        pointAt: target.center.dx - left,
+      ),
     );
   }
 }

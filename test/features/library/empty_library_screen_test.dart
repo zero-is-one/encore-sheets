@@ -4,7 +4,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:encore_sheets/features/library/empty_library_screen.dart';
-import 'package:encore_sheets/features/library/widgets/guide_arrow.dart';
+import 'package:encore_sheets/features/library/widgets/spotlight.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -51,23 +51,31 @@ void main() {
     ('tablet landscape', const Size(1180, 820)),
     ('small window', const Size(560, 640)),
   ]) {
-    testWidgets('$name: no title, a note and an arrow to Import', (
+    testWidgets('$name: no title, Import spotlit with a card under it', (
       tester,
     ) async {
       await pump(tester, size);
       expect(find.byType(ReaderTitleBlock), findsNothing);
-      expect(find.text('Start by importing a score'), findsOneWidget);
-      final arrow = tester
+      expect(find.text('Start by importing a score'), findsOneWidget);
+      final spot = tester
           .widgetList<CustomPaint>(find.byType(CustomPaint))
           .map((p) => p.painter)
-          .whereType<GuideArrowPainter>()
+          .whereType<SpotlightPainter>()
           .single;
-      expect(arrow.progress, 1);
-      // The tip sits just under the Import button.
+      expect(spot.opacity, 1);
+      // The cut-out is round the Import button, and the card hangs below
+      // it, on screen, its pointer under the button's middle.
       final import = tester.getRect(find.byTooltip('Import'));
-      expect(arrow.to.dx, closeTo(import.center.dx, 1));
-      expect(arrow.to.dy, greaterThan(import.bottom));
-      expect(arrow.to.dy, lessThan(import.bottom + 20));
+      expect(spot.hole.contains(import.topLeft), isTrue);
+      expect(spot.hole.contains(import.bottomRight), isTrue);
+      final card = tester.getRect(find.byType(SpotlightCard));
+      expect(card.top, greaterThan(import.bottom));
+      expect(card.left, greaterThanOrEqualTo(12));
+      expect(card.right, lessThanOrEqualTo(size.width - 12));
+      final pointAt = tester
+          .widget<SpotlightCard>(find.byType(SpotlightCard))
+          .pointAt;
+      expect(card.left + pointAt, closeTo(import.center.dx, 1));
       expect(tester.takeException(), isNull);
     });
   }
@@ -77,5 +85,6 @@ void main() {
     await tester.tap(find.byTooltip('Import'));
     await tester.pump();
     expect(find.byType(ImportMenu), findsOneWidget);
+    expect(find.byType(SpotlightCard), findsNothing);
   });
 }

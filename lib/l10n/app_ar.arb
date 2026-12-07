@@ -1003,8 +1003,6 @@
   "browseFilterOver": "أكثر من {minutes} د",
   "browseFilterClearAll": "مسح الكل",
   "browseFilterShowScores": "{count, plural, =0{لا توجد نوتات مطابقة} one{عرض نوتة واحدة} two{عرض نوتتين} few{عرض {count} نوتات} many{عرض {count} نوتة} other{عرض {count} نوتة}}",
-  "browseFilterMore": "+{count} أخرى",
-  "browseFilterFewer": "عرض أقل",
   "setlistFilterShow": "{count, plural, =0{لا توجد قوائم مطابقة} one{عرض قائمة واحدة} two{عرض قائمتين} few{عرض {count} قوائم} many{عرض {count} قائمة} other{عرض {count} قائمة}}",
   "setlistFilterFolder": "المجلد",
   "setlistFilterNoFolder": "بلا مجلد",

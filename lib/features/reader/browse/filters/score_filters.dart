@@ -1,39 +1,11 @@
 import '../../../../core/models/score.dart';
 import 'created_filter.dart';
+import 'length_filter.dart';
+
+export 'length_filter.dart';
 
 /// Yes/no filters on a score's state.
 enum ScoreStatus { favorite, annotated, notPlayedRecently, neverOpened }
-
-/// Performance length bands of the Length filter.
-enum LengthBand {
-  upTo3(0, 3),
-  upTo5(0, 5),
-  upTo10(0, 10),
-  over10(10, null),
-  upTo30(0, 30),
-  upTo60(0, 60),
-  over60(60, null);
-
-  const LengthBand(this.minMinutes, this.maxMinutes);
-
-  /// Longer than this many minutes (0: no lower bound).
-  final int minMinutes;
-
-  /// At most this many minutes (null: no upper bound).
-  final int? maxMinutes;
-
-  bool contains(int minutes) =>
-      (minMinutes == 0 || minutes > minMinutes) &&
-      (maxMinutes == null || minutes <= maxMinutes!);
-}
-
-/// The Length bands offered for scores (setlists run longer).
-const scoreLengthBands = [
-  LengthBand.upTo3,
-  LengthBand.upTo5,
-  LengthBand.upTo10,
-  LengthBand.over10,
-];
 
 /// How long since a score was opened before Not played recently matches it.
 const notPlayedFor = Duration(days: 30);
@@ -67,7 +39,7 @@ class ScoreFilters {
 
   /// At least this many stars (0: any).
   final int minRating;
-  final LengthBand? length;
+  final LengthFilter? length;
   final Set<ScoreStatus> status;
 
   /// When the score was added to the library.
@@ -118,7 +90,7 @@ class ScoreFilters {
     Set<String>? tags,
     Set<int>? difficulties,
     int? minRating,
-    LengthBand? length,
+    LengthFilter? length,
     bool clearLength = false,
     Set<ScoreStatus>? status,
     CreatedFilter? created,

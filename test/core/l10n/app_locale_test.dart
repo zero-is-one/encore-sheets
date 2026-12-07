@@ -7,10 +7,7 @@ import '../../helpers/localized_app.dart';
 void main() {
   test('every language in Settings has its own strings', () {
     final codes = AppLocalizations.supportedLocales.map((l) => l.languageCode);
-    expect(
-      appLanguages.map((l) => l.code).toSet(),
-      codes.toSet(),
-    );
+    expect(appLanguages.map((l) => l.code).toSet(), codes.toSet());
     final en = lookupAppLocalizations(const Locale('en'));
     for (final l in appLanguages.where((l) => l.code != 'en')) {
       final t = lookupAppLocalizations(l.locale);
