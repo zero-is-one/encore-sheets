@@ -2655,9 +2655,9 @@
       }
     }
   },
-  "annotationRailGrip": "Drag to move · tap to switch sides",
+  "annotationRailGrip": "Drag to move · double-tap to snap to an edge",
   "@annotationRailGrip": {
-    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar at the screen edge): drag it to move the rail, tap it to move the rail to the other edge."
+    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar floating over the page): drag it to move the rail anywhere, double-tap it to slide the rail to the nearest screen edge."
   },
   "annotationToolOptions": "{tool} · tap again for options",
   "@annotationToolOptions": {
