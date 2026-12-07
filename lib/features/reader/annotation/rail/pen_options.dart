@@ -10,15 +10,16 @@ import '../annotation_session.dart';
 import '../color/color_picker.dart';
 import '../drawing_presets.dart';
 import 'option_parts.dart';
+import 'option_tiles.dart';
 import 'pen_option_parts.dart';
 import 'rail_prefs.dart';
 import 'tool_settings.dart';
 
 /// The options of the saved pen in hand (tap it again on the rail): its
-/// name beside a sample stroke, how its strokes end (round like a pen, or
-/// flat like a highlighter, which also picks what a drag makes), color,
-/// size and opacity, the Stroke section for round pens, then Delete and
-/// Done. Changes apply to the saved pen as they are made. The last color
+/// name with a quiet Delete beside it, a sample stroke, how its strokes
+/// end (round like a pen, or flat like a highlighter, which also picks
+/// what a drag makes), each choice a tile drawing its mark, then color,
+/// size and opacity, the Stroke section for round pens, and Done. Changes apply to the saved pen as they are made. The last color
 /// swatch opens the color picker beside the options, on the side away from
 /// the rail (under them in a narrow window).
 class PenOptions extends StatelessWidget {
@@ -46,25 +47,57 @@ class PenOptions extends StatelessWidget {
             Expanded(
               child: _PenName(key: ObjectKey(p), pen: p),
             ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: 76,
-              height: 34,
-              child: CustomPaint(
-                painter: PenSamplePainter(
-                  color: p.color,
-                  width: p.width,
-                  opacity: p.opacity,
-                  dashed: !p.flat && t.dashed,
-                  flat: p.flat,
+            if (AnnotationSession.presets.length > 1)
+              Tooltip(
+                message: l10n.penDelete,
+                child: Semantics(
+                  button: true,
+                  label: l10n.penDelete,
+                  excludeSemantics: true,
+                  child: Tap(
+                    radius: 8,
+                    onTap: () => _delete(context),
+                    child: SizedBox.square(
+                      dimension: 32,
+                      child: Center(
+                        child: AppIcon(
+                          TablerIcons.trash,
+                          size: 17,
+                          color: EncoreColors.white(0.42),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 40,
+          width: double.infinity,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: EncoreColors.paperWhite,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: CustomPaint(
+              painter: PenSamplePainter(
+                color: p.color,
+                width: p.width,
+                opacity: p.opacity,
+                dashed: !p.flat && t.dashed,
+                flat: p.flat,
+              ),
+            ),
+          ),
+        ),
         OptionLabel(l10n.penEnds),
-        OptionChoices(
-          labels: [for (final e in PenEnd.values) e.label(l10n)],
+        OptionTiles(
+          tiles: [
+            (glyph: TileGlyph.roundEnds, label: PenEnd.round.label(l10n)),
+            (glyph: TileGlyph.flatEnds, label: PenEnd.flat.label(l10n)),
+          ],
           selected: p.end.index,
           onSelect: (i) => change(() {
             p.end = PenEnd.values[i];
@@ -73,9 +106,19 @@ class PenOptions extends StatelessWidget {
           }),
         ),
         if (p.flat) ...[
-          const SizedBox(height: 8),
-          OptionChoices(
-            labels: [for (final m in HighlightShape.values) m.label(l10n)],
+          OptionLabel(l10n.penDragDraws),
+          OptionTiles(
+            tiles: [
+              for (final m in HighlightShape.values)
+                (
+                  glyph: switch (m) {
+                    HighlightShape.freeform => TileGlyph.freehand,
+                    HighlightShape.rectangle => TileGlyph.box,
+                    HighlightShape.line => TileGlyph.straight,
+                  },
+                  label: m.label(l10n),
+                ),
+            ],
             selected: t.markerShape.index,
             onSelect: (i) =>
                 change(() => t.markerShape = HighlightShape.values[i]),
@@ -118,15 +161,6 @@ class PenOptions extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            if (AnnotationSession.presets.length > 1)
-              SoftButton(
-                icon: TablerIcons.trash,
-                label: l10n.penDelete,
-                height: 36,
-                radius: 10,
-                fontSize: 12.5,
-                onTap: () => _delete(context),
-              ),
             const Spacer(),
             AmberButton(
               label: l10n.commonDone,

@@ -2887,15 +2887,15 @@
   "@annotationDashed": {
     "description": "Toggle in the pen's options: draws dashed lines (shapes too)."
   },
-  "annotationHighlightFreeform": "Freeform",
+  "annotationHighlightFreeform": "Freehand",
   "@annotationHighlightFreeform": {
     "description": "Highlighter choice: highlights wherever you drag."
   },
-  "annotationHighlightRectangle": "Rectangle",
+  "annotationHighlightRectangle": "Box",
   "@annotationHighlightRectangle": {
     "description": "Highlighter choice: dragging highlights a rectangle."
   },
-  "annotationHighlightLine": "Line",
+  "annotationHighlightLine": "Straight",
   "@annotationHighlightLine": {
     "description": "Highlighter choice: dragging highlights a straight line."
   },
@@ -3270,6 +3270,10 @@
   "annotationToolPens": "Pens",
   "@annotationToolPens": {
     "description": "Name of the saved pens on the markup (annotation) toolbar, in Customize toolbar and the More menu. Each saved pen draws in its own color, width and stroke ends."
+  },
+  "penDragDraws": "A drag draws",
+  "@penDragDraws": {
+    "description": "Label above the choice of what dragging a flat-ended (highlighter) saved pen makes: Freehand, Box or Straight, in the pen's options in the markup toolbar."
   },
   "penEnds": "Stroke ends",
   "@penEnds": {
