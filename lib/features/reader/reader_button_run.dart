@@ -31,7 +31,7 @@ extension _RunButtons on _ReaderScreenState {
         track.seek(parseClock(b.value) ?? Duration.zero);
         if (!track.playing) track.play();
       case ButtonAction.audioPlayer:
-        _practice.select(PracticeTool.track);
+        _practice.select(PracticeTool.audio);
         _update(
           () => _pop = _pop == ReaderPop.practice ? null : ReaderPop.practice,
         );

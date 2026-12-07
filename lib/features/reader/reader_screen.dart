@@ -324,6 +324,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   });
 
   @override
+  bool get _audioHoldsScore => _practice.holdsScore;
+
+  @override
   void _pageTurned() {
     _buttonCursor = -1;
     _practice.addCue(_page + 1);

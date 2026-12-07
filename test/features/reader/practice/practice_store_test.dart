@@ -42,4 +42,68 @@ void main() {
     addTearDown(c.dispose);
     expect(c.metronome.bpm, 120);
   });
+
+  test('audio settings are kept with the score', () async {
+    final a = PracticeTools(scoreId: 3);
+    a.track
+      ..setSpeed(0.5)
+      ..setPitch(-2)
+      ..setCents(15)
+      ..setVolume(0.6)
+      ..setStayOnScore(true)
+      ..setTurnPages(false)
+      ..setLoopOn(false);
+    await AppStorage.flush();
+    a.dispose();
+
+    final b = PracticeTools(scoreId: 3);
+    addTearDown(b.dispose);
+    final t = b.track;
+    expect((t.speed, t.pitch, t.cents), (0.5, -2, 15));
+    expect(t.volume, 0.6);
+    expect(t.stayOnScore, isTrue);
+    expect(t.turnPages, isFalse);
+    expect(t.loopOn, isFalse);
+  });
+
+  test('a linked track from before the library joins it', () async {
+    final f = AppStorage.file('audio/4/track.mp3')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([0]);
+    AppStorage.write('practice/4', {
+      'track': {
+        'path': 'audio/4/track.mp3',
+        'name': 'Accompaniment',
+        'ms': 60000,
+        'speed': 0.8,
+        'pitch': 1,
+        'cues': [
+          {'page': 2, 'ms': 30000},
+        ],
+      },
+    });
+    final t = PracticeTools(scoreId: 4);
+    addTearDown(t.dispose);
+    final lib = AudioLibrary.shared;
+    final item = lib.byFile('audio/4/track.mp3')!;
+    expect(item.name, 'Accompaniment');
+    expect(item.scores, {4});
+    expect(t.audio.sources.single.libraryId, item.id);
+    expect(t.track.speed, 0.8);
+    expect(t.audio.cuesFor('lib:${item.id}').single.page, 2);
+    expect(f.existsSync(), isTrue);
+
+    // Saving writes it back as the score's track, the shape sync carries.
+    t.track.setPitch(3);
+    await AppStorage.flush();
+    final saved = AppStorage.read('practice/4')!['track']! as Map;
+    expect(saved['path'], 'audio/4/track.mp3');
+    expect(saved['pitch'], 3);
+
+    // On another score too, once added there.
+    t.audio.useWith(t.audio.current!, {9});
+    final other = PracticeTools(scoreId: 9);
+    addTearDown(other.dispose);
+    expect(other.audio.sources.single.name, 'Accompaniment');
+  });
 }

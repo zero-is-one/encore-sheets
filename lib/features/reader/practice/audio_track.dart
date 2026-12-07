@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +8,16 @@ import 'audio/sound.dart';
 
 part 'audio_track_cues.dart';
 
-/// Where a page starts in the linked track.
+/// Where a page starts in the audio.
 typedef PageCue = ({int page, Duration at});
 
-/// The score's linked recording: transport, speed, pitch, an A–B loop and
-/// page cues (where each page starts, recorded by turning pages while it
-/// plays, then followed: playing past a cue turns to its page). With a
-/// file linked ([path]) it plays through the audio player; otherwise (the
-/// sample, and in tests) the play head moves on a timer.
+/// The Audio tool's player: whichever track or take is loaded ([load]),
+/// with transport, speed, pitch (semitones and cents), volume, an A–B
+/// loop that can be switched off without losing its points, and page cues
+/// (where each page starts: learnt from the page turns made while it
+/// plays, then followed, so playing past a cue turns to its page). With a
+/// file ([path]) it plays through the audio player; otherwise (the sample,
+/// sample takes, and in tests) the play head moves on a timer.
 class AudioTrack extends ChangeNotifier {
   AudioTrack({
     this.tick = const Duration(milliseconds: 100),
@@ -27,11 +30,14 @@ class AudioTrack extends ChangeNotifier {
   /// How often [position] advances while playing.
   final Duration tick;
 
-  static const minSpeed = 0.5;
-  static const maxSpeed = 1.5;
+  static const minSpeed = 0.25;
+  static const maxSpeed = 2.0;
   static const speedStep = 0.05;
-  static const minPitch = -6;
-  static const maxPitch = 6;
+  static const minPitch = -12;
+  static const maxPitch = 12;
+  static const minCents = -50;
+  static const maxCents = 50;
+  static const centsStep = 5;
   static const skipBy = Duration(seconds: 10);
 
   static const sampleName = 'Gould 1981';
@@ -42,39 +48,50 @@ class AudioTrack extends ChangeNotifier {
     (page: 3, at: Duration(minutes: 1, seconds: 31)),
   ];
 
-  /// The linked recording's name, or null when none is linked.
+  /// What's loaded, or null when nothing is.
   String? name;
 
-  /// The linked file, when it's a real recording.
+  /// The loaded file, when it's a real recording.
   String? path;
   Duration length;
 
   bool playing = false;
   Duration position = Duration.zero;
 
-  /// Playback rate, [minSpeed]–[maxSpeed].
+  /// Playback rate, [minSpeed]–[maxSpeed]. It never changes the pitch.
   double speed = 1;
 
   /// Transposition in semitones, [minPitch]–[maxPitch].
   int pitch = 0;
 
-  /// A–B loop: once both are set, playing past [loopB] jumps back to
-  /// [loopA].
+  /// Fine tuning in cents, [minCents]–[maxCents].
+  int cents = 0;
+
+  /// Volume of the audio alone, 0–1.
+  double volume = 1;
+
+  /// A–B loop: while [loopOn] and both are set, playing past [loopB] jumps
+  /// back to [loopA]. Switching it off keeps the points.
   Duration? loopA;
   Duration? loopB;
+  bool loopOn = true;
 
   /// Keep playing when another score opens.
   bool keepPlayingAcrossScores = false;
 
-  /// Page turns are being recorded as cues ([addCue]).
-  bool recordingCues = false;
+  /// While playing, page turns past the score's ends are held back so the
+  /// score (or setlist piece) stays put.
+  bool stayOnScore = false;
+
+  /// Learn page turns made while playing as [cues], and follow them.
+  bool turnPages = true;
   final List<PageCue> cues = [];
 
   /// Turns to a cue's page (1-based) as playing reaches it (set by the
   /// reader).
   ValueChanged<int>? onCue;
 
-  /// Called after the link, cues or settings change, to save them.
+  /// Called after the settings or cues change, to save them.
   VoidCallback? onSaved;
 
   Timer? _timer;
@@ -83,62 +100,55 @@ class AudioTrack extends ChangeNotifier {
   StreamSubscription<PlayerState>? _states;
 
   bool get linked => name != null;
-  bool get looping => loopA != null && loopB != null;
+  bool get hasLoopPoints => loopA != null && loopB != null;
+  bool get looping => loopOn && hasLoopPoints;
   AudioPlayer? get _player => path == null ? null : _sound.player;
 
-  /// Links the sample recording.
-  void link() {
-    name = sampleName;
-    path = null;
-    length = sampleLength;
-    position = Duration.zero;
-    cues
-      ..clear()
-      ..addAll(sampleCues);
-    _changed();
-  }
+  /// Speed, pitch or cents are away from normal.
+  bool get adjusted => speed != 1 || pitch != 0 || cents != 0;
 
-  /// Links the audio file at [file], named [title]. False if it can't be
-  /// played.
-  Future<bool> linkFile(String file, String title) async {
+  /// Loads the sample recording.
+  void link() => unawaited(
+    load(title: sampleName, length: sampleLength, cues: sampleCues),
+  );
+
+  /// Loads [title] (the audio file at [file], or a timed stand-in without
+  /// one) with its [cues], keeping the speed, pitch, volume and other
+  /// settings. False if the file can't be played.
+  Future<bool> load({
+    String? file,
+    required String title,
+    required Duration length,
+    List<PageCue> cues = const [],
+  }) async {
     pause();
+    unawaited(_sound.stop());
     path = file;
-    final p = _player;
-    Duration? d;
-    if (p != null) {
-      try {
-        d = await p.setFilePath(file);
-      } on Object {
-        path = null;
-        return false;
-      }
-      _listen(p);
-    }
     name = title;
-    length = d ?? Duration.zero;
+    this.length = length;
     position = Duration.zero;
     loopA = loopB = null;
-    cues.clear();
-    _changed();
-    return true;
-  }
-
-  /// Restores a saved link without resetting its cues.
-  Future<void> restore(String file, String title, Duration len) async {
-    path = file;
-    name = title;
-    length = len;
+    this.cues
+      ..clear()
+      ..addAll(cues);
+    notifyListeners();
     final p = _player;
-    if (p == null) return;
+    if (p == null) return true;
     try {
-      final d = await p.setFilePath(file);
-      if (d != null) length = d;
+      final d = await p.setFilePath(file!);
+      if (d != null) this.length = d;
       await p.setSpeed(speed);
+      await p.setVolume(volume);
+      _applyPitch();
       _listen(p);
     } on Object {
-      // The file is gone: keep the link so it can be replaced.
+      // The file is gone or unplayable: keep it listed so it can go.
+      path = null;
+      notifyListeners();
+      return false;
     }
     notifyListeners();
+    return true;
   }
 
   void _listen(AudioPlayer p) {
@@ -154,16 +164,16 @@ class AudioTrack extends ChangeNotifier {
     });
   }
 
+  /// Unloads whatever is loaded.
   void unlink() {
     pause();
     name = null;
     path = null;
     position = Duration.zero;
     loopA = loopB = null;
-    recordingCues = false;
     cues.clear();
     unawaited(_sound.stop());
-    _changed();
+    notifyListeners();
   }
 
   void toggle() => playing ? pause() : play();
@@ -219,7 +229,7 @@ class AudioTrack extends ChangeNotifier {
 
   /// Turns to the page of a cue passed between [from] and [to].
   void _followCues(Duration from, Duration to) {
-    if (recordingCues || to <= from) return;
+    if (!turnPages || to <= from) return;
     for (final c in cues) {
       if (c.at > from && c.at <= to) onCue?.call(c.page);
     }
@@ -233,6 +243,9 @@ class AudioTrack extends ChangeNotifier {
 
   void skip(Duration delta) => seek(position + delta);
 
+  /// Back to the loop's start while looping, else to the beginning.
+  void skipBack() => seek(looping ? loopA! : Duration.zero);
+
   void setSpeed(double value) {
     // Round to the step so repeated taps don't drift.
     final steps = (value / speedStep).round();
@@ -243,21 +256,42 @@ class AudioTrack extends ChangeNotifier {
 
   void setPitch(int value) {
     pitch = value.clamp(minPitch, maxPitch);
-    // Pitch shifting is up to the platform's player (Android and Apple).
-    final p = _player;
-    if (p != null) {
-      p.setPitch(_semitones(pitch)).catchError((Object _) {});
-    }
+    _applyPitch();
     _changed();
   }
 
-  static double _semitones(int st) {
-    var f = 1.0;
-    for (var i = 0; i < st.abs(); i++) {
-      f *= st > 0 ? 1.0594630943592953 : 1 / 1.0594630943592953;
-    }
-    return f;
+  void setCents(int value) {
+    cents = value.clamp(minCents, maxCents);
+    _applyPitch();
+    _changed();
   }
+
+  /// Speed, pitch and cents back to normal.
+  void resetAdjustments() {
+    speed = 1;
+    pitch = 0;
+    cents = 0;
+    unawaited(_player?.setSpeed(speed));
+    _applyPitch();
+    _changed();
+  }
+
+  void setVolume(double value) {
+    volume = value.clamp(0, 1);
+    unawaited(_player?.setVolume(volume));
+    _changed();
+  }
+
+  /// Pitch shifting is up to the platform's player (Android and Apple).
+  void _applyPitch() {
+    final p = _player;
+    if (p == null) return;
+    p.setPitch(pitchFactor(pitch, cents)).catchError((Object _) {});
+  }
+
+  /// The frequency ratio for [semitones] plus [cents].
+  static double pitchFactor(int semitones, int cents) =>
+      math.pow(2, (semitones + cents / 100) / 12).toDouble();
 
   void _notify() => notifyListeners();
 

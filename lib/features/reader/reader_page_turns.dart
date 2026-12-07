@@ -32,8 +32,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// Half page view: turns change half a page at a time.
   bool get _halfView;
 
-  /// After every page turn (records audio page cues).
+  /// After every page turn (teaches the audio its page turns).
   void _pageTurned();
+
+  /// Audio is playing with "Stay on this score": turns past the score's
+  /// ends are held back.
+  bool get _audioHoldsScore;
 
   /// Ticks when a turn changed the page and only the page view needs
   /// building again ([_showTurn]).
@@ -141,6 +145,10 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   void _turnPastEnd(int dir, {bool swiped = false}) {
     final l10n = context.l10n;
     final edge = dir > 0 ? l10n.readerScoreEnd : l10n.readerScoreStart;
+    // Audio playing with "Stay on this score": no moving on.
+    if (_audioHoldsScore) {
+      return _showToast(l10n.audioStayingOnScore, edge: true);
+    }
     final flip = GeneralSettings.shared.flip;
     if (flip == FlipScores.off) return _showToast(edge, edge: true);
     final l = widget.setlist;

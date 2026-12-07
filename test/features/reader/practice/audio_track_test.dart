@@ -27,17 +27,37 @@ void main() {
     expect(t.playing, isFalse);
   });
 
-  test('speed and pitch are clamped and stepped', () {
+  test('speed, semitones and cents are clamped and stepped', () {
     final t = track()..setSpeed(0.1);
-    expect(t.speed, 0.5);
+    expect(t.speed, 0.25);
     t.setSpeed(t.speed + AudioTrack.speedStep);
-    expect(t.speed, closeTo(0.55, 1e-9));
+    expect(t.speed, closeTo(0.3, 1e-9));
     t.setSpeed(9);
-    expect(t.speed, 1.5);
-    t.setPitch(-10);
-    expect(t.pitch, -6);
-    t.setPitch(7);
-    expect(t.pitch, 6);
+    expect(t.speed, 2);
+    t.setPitch(-20);
+    expect(t.pitch, -12);
+    t.setPitch(13);
+    expect(t.pitch, 12);
+    t.setCents(80);
+    expect(t.cents, 50);
+    expect(t.adjusted, isTrue);
+    t.resetAdjustments();
+    expect((t.speed, t.pitch, t.cents), (1.0, 0, 0));
+    expect(t.adjusted, isFalse);
+  });
+
+  test('semitones and cents make one pitch ratio', () {
+    expect(AudioTrack.pitchFactor(0, 0), 1);
+    expect(AudioTrack.pitchFactor(12, 0), closeTo(2, 1e-9));
+    expect(AudioTrack.pitchFactor(1, 0), AudioTrack.pitchFactor(0, 100));
+    expect(AudioTrack.pitchFactor(-2, -50), lessThan(1));
+  });
+
+  test('volume stays between silent and full', () {
+    final t = track()..setVolume(1.4);
+    expect(t.volume, 1);
+    t.setVolume(-1);
+    expect(t.volume, 0);
   });
 
   test('skip and seek stay within the track', () {
@@ -65,19 +85,56 @@ void main() {
     expect(t.looping, isFalse);
   });
 
-  test('page cues are recorded only while recording', () {
-    final t = track()..addCue(4);
-    expect(t.cues, hasLength(3));
+  test('switching the loop off keeps its points; skip back follows it', () {
+    final t = track()
+      ..setLoopStart(const Duration(seconds: 12))
+      ..setLoopEnd(const Duration(seconds: 82))
+      ..seek(const Duration(seconds: 50))
+      ..skipBack();
+    expect(t.position, const Duration(seconds: 12));
     t
-      ..seek(const Duration(seconds: 5))
-      ..toggleRecordingCues(page: 1)
+      ..setLoopOn(false)
+      ..seek(const Duration(seconds: 50));
+    expect(t.looping, isFalse);
+    expect(t.hasLoopPoints, isTrue);
+    t.skipBack();
+    expect(t.position, Duration.zero);
+    // The end can't go before the start.
+    t
+      ..setLoopOn(true)
+      ..setLoopEnd(const Duration(seconds: 5));
+    expect(t.loopB, const Duration(seconds: 82));
+  });
+
+  test('page turns are learnt while playing, once per page', () {
+    final t = track()..clearCues();
+    t.addCue(2); // Not playing: ignored.
+    expect(t.cues, isEmpty);
+    t
+      ..play()
       ..seek(const Duration(seconds: 40))
       ..addCue(2)
       ..seek(const Duration(seconds: 50))
-      ..addCue(2); // Re-recording a page replaces its cue.
-    expect(t.cues.map((c) => (c.page, c.at.inSeconds)), [(1, 5), (2, 50)]);
-    t.toggleRecordingCues();
-    expect(t.recordingCues, isFalse);
+      ..addCue(2) // Already learnt: kept.
+      ..addCue(3);
+    expect(t.cues.map((c) => (c.page, c.at.inSeconds)), [(2, 40), (3, 50)]);
+    t.setTurnPages(false);
+    t.addCue(4);
+    expect(t.cues, hasLength(2));
+    t.pause();
+  });
+
+  test('following cues turns pages only with Turn pages on', () {
+    final t = track();
+    final turned = <int>[];
+    t
+      ..onCue = turned.add
+      ..advance(const Duration(seconds: 50));
+    expect(turned, [2]);
+    t
+      ..setTurnPages(false)
+      ..advance(const Duration(seconds: 45));
+    expect(turned, [2]);
   });
 
   test('unlinking clears the track; linking brings the sample back', () {

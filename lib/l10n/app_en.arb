@@ -3770,6 +3770,448 @@
   "@practiceToolTrack": {
     "description": "Practice tools popover (reader): name of the tool that plays a linked recording or backing track, shown in capitals as the panel heading. Keep short."
   },
+  "practiceToolAudio": "Audio",
+  "@practiceToolAudio": {
+    "description": "Practice tools popover (reader): name of the Audio tool, which plays the score's tracks and your recorded takes, records new takes and adds tracks. Shown in capitals as the panel heading. Keep short."
+  },
+  "audioOnThisScore": "On this score",
+  "@audioOnThisScore": {
+    "description": "Audio tool (reader practice tools): small capitals heading over the list of tracks and takes on the open score."
+  },
+  "audioNothingYet": "Nothing here yet. Record a take, or add a track to play along with.",
+  "@audioNothingYet": {
+    "description": "Audio tool: shown in place of the player when the score has no tracks or takes."
+  },
+  "audioRecordTake": "Record a take",
+  "@audioRecordTake": {
+    "description": "Audio tool: button that starts recording a new take with the microphone. Sits beside 'Add a track'."
+  },
+  "audioRecordingStop": "{time} · Stop",
+  "@audioRecordingStop": {
+    "description": "Audio tool: the record button while recording, with the time recorded so far; tapping it stops.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:07"
+      }
+    }
+  },
+  "audioAddTrack": "Add a track",
+  "@audioAddTrack": {
+    "description": "Audio tool: button that opens a pop-out to add an audio file (from Files or the audio library) to this score. Sits beside 'Record a take'; also the pop-out's title."
+  },
+  "audioKindTrack": "Track",
+  "@audioKindTrack": {
+    "description": "Audio tool: small label above the playing item's name when it's a track (an audio file added to the score)."
+  },
+  "audioKindTake": "Your take",
+  "@audioKindTake": {
+    "description": "Audio tool: small label above the playing item's name when it's a take recorded in the app."
+  },
+  "audioSourcePosition": "{kind} · {index} of {count}",
+  "@audioSourcePosition": {
+    "description": "Audio tool: label above the playing item's name, with its kind and its place in the score's list.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "Track"
+      },
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "audioPrevious": "Previous track or take",
+  "@audioPrevious": {
+    "description": "Audio tool: tooltip of the arrow that loads the previous item in the score's list."
+  },
+  "audioNext": "Next track or take",
+  "@audioNext": {
+    "description": "Audio tool: tooltip of the arrow that loads the next item in the score's list."
+  },
+  "audioBackToLoopStart": "Back to the loop start",
+  "@audioBackToLoopStart": {
+    "description": "Audio tool: tooltip of the skip-back button while the loop is on."
+  },
+  "audioBackToStart": "Back to the beginning",
+  "@audioBackToStart": {
+    "description": "Audio tool: tooltip of the skip-back button while the loop is off."
+  },
+  "audioBack10": "Back 10 seconds",
+  "@audioBack10": {
+    "description": "Audio tool: tooltip of the button that jumps back 10 seconds."
+  },
+  "audioForward10": "Forward 10 seconds",
+  "@audioForward10": {
+    "description": "Audio tool: tooltip of the button that jumps forward 10 seconds."
+  },
+  "audioPlayPause": "Play or pause",
+  "@audioPlayPause": {
+    "description": "Audio tool: tooltip of the big play/pause button."
+  },
+  "audioLoopToggle": "Loop on or off",
+  "@audioLoopToggle": {
+    "description": "Audio tool: tooltip of the button that switches the A–B loop on or off (its points are kept)."
+  },
+  "audioRemaining": "−{time}",
+  "@audioRemaining": {
+    "description": "Audio tool: time left to play, under the end of the progress bar.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2:36"
+      }
+    }
+  },
+  "audioPitchSpeed": "Pitch and speed",
+  "@audioPitchSpeed": {
+    "description": "Audio tool: button (and its pop-out's title) for semitones, cents and playback speed."
+  },
+  "audioPitchSpeedValue": "{speed}% · {semitones}",
+  "@audioPitchSpeedValue": {
+    "description": "Audio tool: the Pitch and speed button's current setting, e.g. '75% · ±0'.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "75"
+      },
+      "semitones": {
+        "type": "String",
+        "example": "±0"
+      }
+    }
+  },
+  "audioLoop": "Loop",
+  "@audioLoop": {
+    "description": "Audio tool: button (and its pop-out's title) for the A–B loop that repeats part of the audio."
+  },
+  "audioLoopRange": "{start} – {end}",
+  "@audioLoopRange": {
+    "description": "Audio tool: the loop's start and end times.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "0:12"
+      },
+      "end": {
+        "type": "String",
+        "example": "1:22"
+      }
+    }
+  },
+  "audioLoopNotSet": "Not set",
+  "@audioLoopNotSet": {
+    "description": "Audio tool: the Loop button's value before a start and end are set."
+  },
+  "audioVolume": "Volume",
+  "@audioVolume": {
+    "description": "Audio tool: button (and its pop-out's title) for the audio's volume."
+  },
+  "audioPercent": "{value}%",
+  "@audioPercent": {
+    "description": "Audio tool: a percentage (volume or speed).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "75"
+      }
+    }
+  },
+  "audioWhilePlaying": "While playing",
+  "@audioWhilePlaying": {
+    "description": "Audio tool: button (and its pop-out's title) for what happens while audio plays: staying on the score, turning pages, playing on across scores."
+  },
+  "audioWhilePlayingCount": "{count, plural, =0{All off} =1{1 on} other{{count} on}}",
+  "@audioWhilePlayingCount": {
+    "description": "Audio tool: the While playing button's value, how many of its switches are on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioMoreFor": "More for {name}",
+  "@audioMoreFor": {
+    "description": "Audio tool: tooltip of the ⋯ button on a track or take row, which opens its menu.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Take 3"
+      }
+    }
+  },
+  "audioSemitones": "Semitones",
+  "@audioSemitones": {
+    "description": "Pitch and speed pop-out: row that shifts the pitch in half-steps."
+  },
+  "audioSemitonesHint": "Half-steps, up to 12 each way. Two make a whole step.",
+  "@audioSemitonesHint": {
+    "description": "Pitch and speed pop-out: explanation under Semitones."
+  },
+  "audioCents": "Cents",
+  "@audioCents": {
+    "description": "Pitch and speed pop-out: row that fine-tunes the pitch in cents (hundredths of a semitone)."
+  },
+  "audioCentsHint": "Fine tuning, up to 50 each way. 100 cents make a semitone.",
+  "@audioCentsHint": {
+    "description": "Pitch and speed pop-out: explanation under Cents."
+  },
+  "audioSpeed": "Speed",
+  "@audioSpeed": {
+    "description": "Pitch and speed pop-out: row that sets the playback speed."
+  },
+  "audioSpeedHint": "25% to 200%. Speed never changes the pitch.",
+  "@audioSpeedHint": {
+    "description": "Pitch and speed pop-out: explanation under Speed."
+  },
+  "audioLower": "Lower {setting}",
+  "@audioLower": {
+    "description": "Pitch and speed pop-out: tooltip of a row's minus button.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Speed"
+      }
+    }
+  },
+  "audioRaise": "Raise {setting}",
+  "@audioRaise": {
+    "description": "Pitch and speed pop-out: tooltip of a row's plus button.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Speed"
+      }
+    }
+  },
+  "audioSpeedHalf": "½×",
+  "@audioSpeedHalf": {
+    "description": "Pitch and speed pop-out: preset button for half speed."
+  },
+  "audioSpeedThreeQuarters": "¾×",
+  "@audioSpeedThreeQuarters": {
+    "description": "Pitch and speed pop-out: preset button for three-quarter speed."
+  },
+  "audioSpeedNormal": "1×",
+  "@audioSpeedNormal": {
+    "description": "Pitch and speed pop-out: preset button for normal speed."
+  },
+  "audioSpeedDouble": "2×",
+  "@audioSpeedDouble": {
+    "description": "Pitch and speed pop-out: preset button for double speed."
+  },
+  "audioLoopRepeat": "Repeat between start and end",
+  "@audioLoopRepeat": {
+    "description": "Loop pop-out: switch that turns the loop on."
+  },
+  "audioLoopRepeatDetail": "Turning it off keeps the points for later",
+  "@audioLoopRepeatDetail": {
+    "description": "Loop pop-out: detail under the loop switch."
+  },
+  "audioLoopStart": "Start",
+  "@audioLoopStart": {
+    "description": "Loop pop-out: label of the loop's start time."
+  },
+  "audioLoopEnd": "End",
+  "@audioLoopEnd": {
+    "description": "Loop pop-out: label of the loop's end time."
+  },
+  "audioEarlier": "−1s",
+  "@audioEarlier": {
+    "description": "Loop pop-out: button that moves a loop point one second earlier. Keep very short."
+  },
+  "audioLater": "+1s",
+  "@audioLater": {
+    "description": "Loop pop-out: button that moves a loop point one second later. Keep very short."
+  },
+  "audioEarlierLabel": "{point} 1 second earlier",
+  "@audioEarlierLabel": {
+    "description": "Loop pop-out: tooltip of the −1s button.",
+    "placeholders": {
+      "point": {
+        "type": "String",
+        "example": "Start"
+      }
+    }
+  },
+  "audioLaterLabel": "{point} 1 second later",
+  "@audioLaterLabel": {
+    "description": "Loop pop-out: tooltip of the +1s button.",
+    "placeholders": {
+      "point": {
+        "type": "String",
+        "example": "Start"
+      }
+    }
+  },
+  "audioSetToNow": "Set to {time}",
+  "@audioSetToNow": {
+    "description": "Loop pop-out: button that puts a loop point where playback is now.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:42"
+      }
+    }
+  },
+  "audioLoopHintOn": "Skip back jumps to the loop start.",
+  "@audioLoopHintOn": {
+    "description": "Loop pop-out: note while the loop is on."
+  },
+  "audioLoopHintOff": "The loop is off: skip back jumps to the beginning.",
+  "@audioLoopHintOff": {
+    "description": "Loop pop-out: note while the loop is off."
+  },
+  "audioLoopClear": "Clear start and end",
+  "@audioLoopClear": {
+    "description": "Loop pop-out: button that forgets the loop's points."
+  },
+  "audioVolumeDetail": "Only this audio. The device's volume buttons set the overall level.",
+  "@audioVolumeDetail": {
+    "description": "Volume pop-out: note under the slider."
+  },
+  "audioQuieter": "Quieter",
+  "@audioQuieter": {
+    "description": "Volume pop-out: tooltip of the button that lowers the volume."
+  },
+  "audioLouder": "Louder",
+  "@audioLouder": {
+    "description": "Volume pop-out: tooltip of the button that raises the volume."
+  },
+  "audioStayOnScore": "Stay on this score",
+  "@audioStayOnScore": {
+    "description": "While playing pop-out: switch that stops page turns from leaving the score while audio plays."
+  },
+  "audioStayOnScoreDetail": "While audio plays, swipes and pedals turn pages but won’t move to another score or setlist piece.",
+  "@audioStayOnScoreDetail": {
+    "description": "While playing pop-out: detail under Stay on this score."
+  },
+  "audioTurnPages": "Turn pages with the audio",
+  "@audioTurnPages": {
+    "description": "While playing pop-out: switch that learns page turns made while audio plays and then turns pages at those times."
+  },
+  "audioTurnPagesDetail": "Learns when you turn pages as you play along, then turns them for you.",
+  "@audioTurnPagesDetail": {
+    "description": "While playing pop-out: detail under Turn pages with the audio."
+  },
+  "audioTurnsLearnt": "{count, plural, =0{Play along and turn pages to teach it} =1{1 page turn learnt} other{{count} page turns learnt}}",
+  "@audioTurnsLearnt": {
+    "description": "While playing pop-out: how many page turns have been learnt for the audio playing.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "audioClearTurns": "Clear turns",
+  "@audioClearTurns": {
+    "description": "While playing pop-out: button that forgets the learnt page turns."
+  },
+  "audioStayingOnScore": "Audio is playing: staying on this score",
+  "@audioStayingOnScore": {
+    "description": "Reader toast when a page turn past the score's end is held back because audio is playing with 'Stay on this score' on."
+  },
+  "audioChooseFiles": "Choose from Files…",
+  "@audioChooseFiles": {
+    "description": "Add a track pop-out: button that opens the system file picker for audio files."
+  },
+  "audioChooseFilesDetail": "MP3, M4A, WAV, AIFF. Kept in your audio library too.",
+  "@audioChooseFilesDetail": {
+    "description": "Add a track pop-out: detail under Choose from Files."
+  },
+  "audioFromLibrary": "From your audio library",
+  "@audioFromLibrary": {
+    "description": "Add a track pop-out: small capitals heading over the tracks and saved takes from every score."
+  },
+  "audioSearch": "Search tracks and takes",
+  "@audioSearch": {
+    "description": "Add a track pop-out: hint in the search field over the audio library."
+  },
+  "audioLibraryEmpty": "Tracks you add to any score show up here.",
+  "@audioLibraryEmpty": {
+    "description": "Add a track pop-out: shown when the audio library has nothing that isn't on this score already."
+  },
+  "audioOnScores": "{count, plural, =0{On no scores} =1{On 1 score} other{On {count} scores}}",
+  "@audioOnScores": {
+    "description": "Add a track pop-out: how many scores a library track is on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioAddCount": "{count, plural, =0{Pick a track to add} =1{Add 1 track} other{Add {count} tracks}}",
+  "@audioAddCount": {
+    "description": "Add a track pop-out: button that adds the ticked library tracks to this score.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioSaveToLibrary": "Save to audio library",
+  "@audioSaveToLibrary": {
+    "description": "Track or take menu: saves a take to the audio library so other scores can use it."
+  },
+  "audioSaveToLibraryDetail": "Right now only this score has it",
+  "@audioSaveToLibraryDetail": {
+    "description": "Track or take menu: detail under Save to audio library."
+  },
+  "audioInLibrary": "In your audio library",
+  "@audioInLibrary": {
+    "description": "Track or take menu: shown (with a tick) for something already in the audio library."
+  },
+  "audioInLibraryDetail": "Any score can use it",
+  "@audioInLibraryDetail": {
+    "description": "Track or take menu: detail under In your audio library."
+  },
+  "audioUseWithOthers": "Use with other scores…",
+  "@audioUseWithOthers": {
+    "description": "Track or take menu: opens a list of scores to put this track on as well."
+  },
+  "audioUseWithTitle": "Use with other scores",
+  "@audioUseWithTitle": {
+    "description": "Track or take menu: title over the list of scores to put this track on as well."
+  },
+  "audioUseWithNote": "Saves it to your library first, so every score shares one copy.",
+  "@audioUseWithNote": {
+    "description": "Track or take menu, Use with other scores: note under the list of scores."
+  },
+  "audioShareFile": "Share audio file…",
+  "@audioShareFile": {
+    "description": "Track or take menu: shares the audio file with another app."
+  },
+  "audioRemoveFromScore": "Remove from this score",
+  "@audioRemoveFromScore": {
+    "description": "Track or take menu: takes the track or take off this score."
+  },
+  "audioRemoveKeeps": "It stays in your library",
+  "@audioRemoveKeeps": {
+    "description": "Track or take menu: detail under Remove from this score for a track in the library."
+  },
+  "audioRemoveDeletes": "Deletes the take for good",
+  "@audioRemoveDeletes": {
+    "description": "Track or take menu: detail under Remove from this score for a take only this score has."
+  },
+  "audioThisScore": "{title} (this score)",
+  "@audioThisScore": {
+    "description": "Track or take menu, Use with other scores: the open score in the list.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Gymnopédie No. 1"
+      }
+    }
+  },
   "pianoSustain": "Sustain pedal",
   "@pianoSustain": {
     "description": "Piano tool (reader): tooltip of the toolbar button that holds or releases the sustain (damper) pedal, so notes keep ringing after the keys are let go."

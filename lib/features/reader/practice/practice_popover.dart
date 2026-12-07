@@ -7,11 +7,10 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
+import 'audio_tool/audio_panel.dart';
 import 'metronome_panel.dart';
 import 'practice_tools.dart';
-import 'recorder_panel.dart';
 import 'tone_panel.dart';
-import 'track_panel.dart';
 import 'tuner_panel.dart';
 
 /// Popover from the toolbar's Practice button. It opens on the tool the
@@ -103,8 +102,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
           PracticeTool.metronome => MetronomePanel(metronome: t.metronome),
           PracticeTool.tuner => TunerPanel(tools: t),
           PracticeTool.tone => TonePanel(tools: t),
-          PracticeTool.record => RecorderPanel(tools: t),
-          PracticeTool.track => TrackPanel(tools: t),
+          PracticeTool.audio => AudioPanel(tools: t),
         },
       ],
     );

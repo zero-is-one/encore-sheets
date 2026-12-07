@@ -75,11 +75,11 @@ void main() {
 
   testWidgets('recording blinks a red record icon', (tester) async {
     final tools = await pump(tester);
-    tools.toggleRecording();
+    tools.audio.toggleRecording();
     await tester.pump();
     expect(find.byIcon(TablerIcons.player_record_filled), findsOneWidget);
     expect(find.byTooltip('Practice tools · Recording 0:00'), findsOneWidget);
-    tools.toggleRecording();
+    tools.audio.toggleRecording();
     await tester.pump();
     expect(find.byIcon(TablerIcons.metronome), findsOneWidget);
   });
@@ -89,7 +89,7 @@ void main() {
     final tools = await pump(tester, onTap: () => taps++);
     tools
       ..toggleTone()
-      ..select(PracticeTool.record);
+      ..select(PracticeTool.audio);
     await tester.pump();
     await tester.tap(find.byType(PracticeButton));
     expect(taps, 1);
