@@ -107,10 +107,7 @@ class CreatedFilterSection extends StatelessWidget {
               onTap: () => _pickRange(context),
               radius: 8,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 4,
-                  vertical: 8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 6,

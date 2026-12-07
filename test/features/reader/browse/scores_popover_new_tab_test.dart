@@ -30,12 +30,13 @@ void main() {
 
     final target = sampleScores[1];
     await tester.longPress(find.text(target.title).first);
-    await tester.pumpAndSettle();
+    // The wide menu's page is still loading: no settling.
+    await tester.pump();
     expect(find.text('New tab'), findsOneWidget);
     expect(find.text('Select'), findsWidgets);
 
     await tester.tap(find.text('New tab'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     expect(opened?.id, target.id);
   });
 }

@@ -68,11 +68,12 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   double get _keyboard => MediaQuery.viewInsetsOf(context).bottom;
 
   /// Stack children for the open card, if any.
-  /// Score details › New window: [score] in a window of its own, on the
-  /// reader's page if it is the open score. The reader stays as it is.
-  Future<void> _openInWindow(Score score) async {
+  /// Score details or a Scores row's menu › New window: [score] in a window
+  /// of its own, on [page] if given, else on the reader's page if it is the
+  /// open score. The reader stays as it is.
+  Future<void> _openInWindow(Score score, {int? page}) async {
     final failed = context.l10n.scoreWindowFailed;
-    final page = score.id == _score.id ? _page : null;
+    page ??= score.id == _score.id ? _page : null;
     final opened = await ScoreWindows.shared.open(score, page: page);
     if (!opened && mounted) _showToast(failed);
   }

@@ -205,24 +205,7 @@ extension _ActionButtons on _ReaderScreenState {
             listenable: e,
             builder: (context, _) => e.placing == Placing.nothing
                 ? const SizedBox.shrink()
-                : LayoutBuilder(
-                    builder: (context, box) => GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTapUp: (d) => _tapPage(
-                        i,
-                        Offset(
-                          (d.localPosition.dx / box.maxWidth).clamp(
-                            0.02,
-                            0.98,
-                          ),
-                          (d.localPosition.dy / box.maxHeight).clamp(
-                            0.02,
-                            0.98,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                : PlacingTapCatcher(onPlace: (at) => _tapPage(i, at)),
           ),
         if (_crop case final c? when current) CropHandles(draft: c),
         if (_hit case final h? when h.page == i) FindOutline(hit: h),

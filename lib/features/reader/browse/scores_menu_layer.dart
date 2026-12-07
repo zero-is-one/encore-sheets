@@ -13,8 +13,10 @@ typedef ScoresMenu = ({Rect anchor, List<int> scoreIds, bool actions});
 
 /// The Scores popover's open [menu] over a tap-to-close scrim, for the
 /// panel's overlays: right-aligned under (or, near the bottom, above) its
-/// button, inside the panel ([width] × [height]). [box] is the popover's
-/// render box, the overlays' frame.
+/// button. [box] is the popover's render box, the overlays' frame; it
+/// reaches the screen's right edge. A row's menu is the wide one, with the
+/// score's pages ([onOpen] given), where that fits in [box] and [height];
+/// else the narrow one, inside the panel ([width]).
 List<Widget> scoresMenuLayer({
   required ScoresMenu menu,
   required RenderBox box,
@@ -25,16 +27,34 @@ List<Widget> scoresMenuLayer({
   required ValueChanged<int> onFavorite,
   required ValueChanged<int> onAddTo,
   required ValueChanged<int> onEditMetadata,
+  void Function(int id, int page)? onOpen,
   ValueChanged<int>? onPreview,
   ValueChanged<int>? onNewTab,
+  void Function(int id, int? page)? onNewWindow,
   ValueChanged<int>? onSelect,
 }) {
   final topLeft = box.globalToLocal(menu.anchor.topLeft);
   final bottomRight = box.globalToLocal(menu.anchor.bottomRight);
   final scoreIds = menu.scoreIds;
-  final menuWidth = menu.actions ? ScoreRowMenu.width : 280.0;
-  final menuHeight = menu.actions ? ScoreRowMenu.height : 330.0;
+  final room = box.size.width;
+  final wide =
+      menu.actions &&
+      onOpen != null &&
+      room >= ScoreRowMenu.wideWidth + 16 &&
+      height >= ScoreRowMenu.wideHeight + 16;
+  final menuWidth = wide
+      ? ScoreRowMenu.wideWidth
+      : menu.actions
+      ? ScoreRowMenu.width
+      : 280.0;
+  final menuHeight = wide
+      ? ScoreRowMenu.wideHeight
+      : menu.actions
+      ? ScoreRowMenu.height
+      : 330.0;
   final below = bottomRight.dy + 8 + menuHeight <= height;
+  // The wide menu may reach past the panel, toward the screen's edge.
+  final across = wide ? room : width;
   final scoreId = scoreIds.first;
   return [
     Positioned.fill(
@@ -43,10 +63,15 @@ List<Widget> scoresMenuLayer({
     Positioned(
       left: (bottomRight.dx - menuWidth).clamp(
         8,
-        math.max(8, width - menuWidth - 8),
+        math.max(8, across - menuWidth - 8),
       ),
-      top: below ? bottomRight.dy + 8 : null,
-      bottom: below ? null : height - topLeft.dy + 8,
+      top: below
+          ? bottomRight.dy + 8
+          // The wide one is never pushed off the top.
+          : wide
+          ? math.max(8, topLeft.dy - 8 - menuHeight)
+          : null,
+      bottom: below || wide ? null : height - topLeft.dy + 8,
       child: menu.actions
           ? ScoreRowMenu(
               score: scoreById(scoreId),
@@ -55,12 +80,21 @@ List<Widget> scoresMenuLayer({
               // The setlist picker takes the menu's place.
               onAddTo: () => onAddTo(scoreId),
               onEditMetadata: () => onEditMetadata(scoreId),
+              wide: wide,
+              onOpen: switch (onOpen) {
+                final open? => (page) => open(scoreId, page),
+                null => null,
+              },
               onPreview: switch (onPreview) {
                 final preview? => () => preview(scoreId),
                 null => null,
               },
               onNewTab: switch (onNewTab) {
                 final open? => () => open(scoreId),
+                null => null,
+              },
+              onNewWindow: switch (onNewWindow) {
+                final open? => (page) => open(scoreId, page),
                 null => null,
               },
               onSelect: switch (onSelect) {

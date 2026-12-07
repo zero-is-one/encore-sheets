@@ -1,8 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
+import 'package:encore_sheets/features/reader/browse/menu_page_preview.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
 import 'package:encore_sheets/features/reader/browse/score_list.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
+import 'package:encore_sheets/features/reader/browse/score_row_menu.dart';
 import 'package:encore_sheets/features/reader/browse/score_sections.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,9 +16,11 @@ import '../../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<Score>? onEditMetadata,
+  void Function(Score score, int? page)? onNewWindow,
+  double width = 1200,
   double height = 700,
 }) async {
-  tester.view.physicalSize = Size(1200, height);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -27,6 +31,7 @@ Future<void> _pump(
           top: 0,
           onDismiss: () {},
           onEditMetadata: onEditMetadata ?? (_) {},
+          onNewWindow: onNewWindow,
         ),
       ),
     ),
@@ -264,7 +269,8 @@ void main() {
   testWidgets('a row ⋯ toggles favorite and opens add to setlist', (
     tester,
   ) async {
-    await _pump(tester);
+    // Narrow: the plain menu, with no pages loading in it.
+    await _pump(tester, width: 520);
     // The first row by title, Arabesque No. 1, isn't a favorite.
     Future<void> openMenu() async {
       await tester.tap(find.byTooltip('More').first);
@@ -285,7 +291,7 @@ void main() {
 
   testWidgets('a row ⋯ Edit metadata asks for that score', (tester) async {
     Score? edited;
-    await _pump(tester, onEditMetadata: (s) => edited = s);
+    await _pump(tester, width: 520, onEditMetadata: (s) => edited = s);
     final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
     await tester.tap(find.byTooltip('More').first);
     await tester.pumpAndSettle();
@@ -293,4 +299,44 @@ void main() {
     await tester.pumpAndSettle();
     expect(edited?.id, first.score.id);
   });
+
+  testWidgets('with room, a row menu is wide: its pages, Open and New window', (
+    tester,
+  ) async {
+    (Score, int?)? opened;
+    await _pump(tester, onNewWindow: (s, page) => opened = (s, page));
+    final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
+    await tester.tap(find.byTooltip('More').first);
+    // The page is still loading: no settling.
+    await tester.pump();
+    expect(find.byType(MenuPagePreview), findsOneWidget);
+    expect(find.text('Open on page 1'), findsOneWidget);
+    expect(find.text('Preview'), findsNothing);
+    final menu = tester.getRect(find.byType(ScoreRowMenu));
+    expect(menu.width, ScoreRowMenu.wideWidth);
+    expect(const Offset(0, 0) & const Size(1200, 700), _contains(menu));
+    await tester.tap(find.text('New window'));
+    expect(opened?.$1.id, first.score.id);
+    expect(opened?.$2, 0);
+  });
+
+  testWidgets('without room, a row menu is the narrow list', (tester) async {
+    await _pump(tester, width: 520);
+    await tester.tap(find.byTooltip('More').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuPagePreview), findsNothing);
+    expect(find.text('Open on page 1'), findsNothing);
+    expect(tester.getRect(find.byType(ScoreRowMenu)).width, ScoreRowMenu.width);
+    // No score windows given: no New window.
+    expect(find.text('New window'), findsNothing);
+  });
 }
+
+Matcher _contains(Rect inner) => predicate<Rect>(
+  (outer) =>
+      outer.left <= inner.left &&
+      outer.top <= inner.top &&
+      outer.right >= inner.right &&
+      outer.bottom >= inner.bottom,
+  'contains $inner',
+);
