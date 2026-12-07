@@ -230,7 +230,7 @@ class ReaderTopBar extends StatelessWidget {
       KeyedSubtree(
         key: importKey,
         child: button(
-          TablerIcons.file_import,
+          TablerIcons.music_plus,
           l10n.browseImport,
           ReaderPop.import,
         ),
