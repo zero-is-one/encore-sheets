@@ -6387,7 +6387,11 @@
   },
   "libraryStartHint": "Start by importing a score",
   "@libraryStartHint": {
-    "description": "Handwritten-style note in the empty reader on first launch, beside an arrow pointing at the Import button. Keep it short (max ~30 characters)."
+    "description": "Title of the card under the spotlit Import button in the empty reader on first launch. Keep it short (max ~30 characters)."
+  },
+  "libraryStartBody": "Add a PDF or image, scan a page with your camera, or start on blank staff paper.",
+  "@libraryStartBody": {
+    "description": "Line under libraryStartHint on the first-launch card: the ways the Import button adds a score."
   },
   "libraryImportFailed": "Import failed: {error}",
   "@libraryImportFailed": {
