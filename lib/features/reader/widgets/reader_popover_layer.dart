@@ -35,6 +35,7 @@ typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<int> onPickPiece,
   ValueChanged<Score> onEditMetadata,
+  ValueChanged<Score> onPreview,
   ValueChanged<int> onGoTo,
   ValueChanged<ReaderTool> onTool,
   ValueChanged<ReaderTool> onLocked,
@@ -247,6 +248,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         onDismiss: does.onDismiss,
         onEditMetadata: does.onEditMetadata,
+        onPreview: does.onPreview,
         onNewTab: does.onNewTab,
       ),
       ReaderPop.setlists => SetlistsPopover(

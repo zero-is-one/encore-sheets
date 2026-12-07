@@ -62,6 +62,7 @@ import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_display.dart';
+import 'score_preview/score_preview_card.dart';
 import 'score_view/page_motion.dart';
 import 'score_view/page_turn_math.dart';
 import 'score_view/score_layout.dart';
