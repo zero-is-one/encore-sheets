@@ -14,8 +14,9 @@ import '../reader_models.dart';
 import '../score_view/score_page.dart';
 
 /// A score's pages inside a row's menu, one at a time: arrows over the
-/// page's sides (or a sideways swipe) step through it, "Page 2 of 3"
-/// under it, and a tap on the page opens the score there ([onOpen]).
+/// page's sides (or a sideways swipe) step through it, "Page 2 of 3" sits
+/// on it near the bottom, and a tap on the page opens the score there
+/// ([onOpen]). The page rests on the bottom edge of its space.
 class MenuPagePreview extends StatefulWidget {
   const MenuPagePreview({
     required this.score,
@@ -63,22 +64,21 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
     _count = doc.pages.length;
     if (_count == 0) return const SizedBox.shrink();
     final page = widget.page.clamp(0, _count - 1);
-    return Column(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: MeasuredPages(
-            document: doc,
-            builder: (_) => _sheet(doc, page),
-          ),
-        ),
-        Text(
-          context.l10n.detailsPageOf(page + 1, _count),
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
-        ),
-      ],
-    );
+    return MeasuredPages(document: doc, builder: (_) => _sheet(doc, page));
   }
+
+  /// "Page 2 of 3", on the page near its bottom edge.
+  Widget _pageOf(int page) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: EncoreColors.ink.withValues(alpha: 0.72),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      context.l10n.detailsPageOf(page + 1, _count),
+      style: EncoreText.sans(size: 11.5, color: Colors.white),
+    ),
+  );
 
   Widget _sheet(PdfDocument doc, int page) {
     final l10n = context.l10n;
@@ -93,7 +93,9 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
         onTap: can ? () => _go(to) : null,
       ),
     );
-    return Center(
+    // On the bottom edge, level with the menu's Open button.
+    return Align(
+      alignment: Alignment.bottomCenter,
       child: AspectRatio(
         aspectRatio: pageAspect(doc, page),
         child: Stack(
@@ -114,6 +116,13 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
                   paper: widget.paper,
                   shadow: true,
                 ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: IgnorePointer(child: _pageOf(page)),
               ),
             ),
             if (_count > 1) ...[

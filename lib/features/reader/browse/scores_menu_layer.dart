@@ -11,6 +11,10 @@ import 'score_row_menu.dart';
 /// setlist" for [scoreIds].
 typedef ScoresMenu = ({Rect anchor, List<int> scoreIds, bool actions});
 
+/// How far right of its button the wide menu's right edge goes (still
+/// kept on screen).
+const _wideShift = 120.0;
+
 /// The Scores popover's open [menu] over a tap-to-close scrim, for the
 /// panel's overlays: right-aligned under (or, near the bottom, above) its
 /// button. [box] is the popover's render box, the overlays' frame; it
@@ -55,16 +59,16 @@ List<Widget> scoresMenuLayer({
   final below = bottomRight.dy + 8 + menuHeight <= height;
   // The wide menu may reach past the panel, toward the screen's edge.
   final across = wide ? room : width;
+  // The wide one sits further right than its button, out over the space
+  // beside the panel, so less of the list is covered.
+  final right = bottomRight.dx + (wide ? _wideShift : 0);
   final scoreId = scoreIds.first;
   return [
     Positioned.fill(
       child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onClose),
     ),
     Positioned(
-      left: (bottomRight.dx - menuWidth).clamp(
-        8,
-        math.max(8, across - menuWidth - 8),
-      ),
+      left: (right - menuWidth).clamp(8, math.max(8, across - menuWidth - 8)),
       top: below
           ? bottomRight.dy + 8
           // The wide one is never pushed off the top.

@@ -118,7 +118,7 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
             ..._items(preview: false),
             const Spacer(),
             _OpenButton(
-              label: context.l10n.browseOpenOnPage(_page + 1),
+              label: context.l10n.browseOpenScore,
               onTap: () => open(_page),
             ),
           ],

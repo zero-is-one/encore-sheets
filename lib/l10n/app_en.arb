@@ -6319,15 +6319,9 @@
   "@browseEditMetadata": {
     "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
   },
-  "browseOpenOnPage": "Open on page {page}",
-  "@browseOpenOnPage": {
-    "description": "Amber button at the bottom of a Scores row's menu, beside a preview of the score's pages: opens the score on the page the preview shows. Keep short.",
-    "placeholders": {
-      "page": {
-        "type": "int",
-        "example": "2"
-      }
-    }
+  "browseOpenScore": "Open",
+  "@browseOpenScore": {
+    "description": "Amber button at the bottom of a Scores row's menu, beside a preview of the score's pages: opens the score on the page the preview shows. Keep short."
   },
   "browsePreview": "Preview",
   "@browsePreview": {
