@@ -113,6 +113,22 @@ extension _Stroke on _InkCanvasState {
     }
   }
 
+  /// Pick from page (the color picker): hands [pick] the color of the top
+  /// shown ink under [at], then goes back to drawing. A tap on bare paper
+  /// keeps waiting.
+  void _pickColor(Offset at, ValueChanged<Color> pick) {
+    final items = widget.ink.on(widget.page);
+    for (var n = items.length - 1; n >= 0; n--) {
+      final i = items[n];
+      if (!layerVisible(i.layer) || !inkTouches(i, at, 0.015, _aspect)) {
+        continue;
+      }
+      pick(i.color);
+      _s.update(() => _s.onPickColor = null);
+      return;
+    }
+  }
+
   /// The eraser's box: every shown item it touches goes, whole.
   void _eraseBox() {
     if (_points.length < 2) return;

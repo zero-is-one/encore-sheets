@@ -59,21 +59,21 @@ void main() {
     tester,
   ) async {
     await _pump(tester);
-    expect(find.text('Saved pens · hold one to edit'), findsNothing);
+    expect(find.text('Pens'), findsNothing);
 
     await tester.tap(find.byTooltip('Pencil · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved pens · hold one to edit'), findsOneWidget);
+    expect(find.text('Pens'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Pencil · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Saved pens · hold one to edit'), findsNothing);
+    expect(find.text('Pens'), findsNothing);
 
     // Another tool is chosen with one tap, its options closed.
     await tester.tap(find.byTooltip('Highlighter'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Highlighter · tap again for options'), findsOne);
-    expect(find.text('Saved pens · hold one to edit'), findsNothing);
+    expect(find.text('Pens'), findsNothing);
   });
 
   testWidgets('Customize toolbar puts a tool on the rail', (tester) async {

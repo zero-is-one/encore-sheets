@@ -72,7 +72,9 @@ void main() {
       ..font = 'Lora'
       ..textFill = const Color(0xFFFEF3C7)
       ..autoSize = false
-      ..erase = EraseMode.tap;
+      ..erase = EraseMode.tap
+      ..myColors = [const Color(0xFF0E7490), const Color(0xFF7C3AED)]
+      ..pickerView = PickerView.sliders;
     final back = ToolSettings()..fromJson(t.toJson());
     expect(back.toJson(), t.toJson());
     back.fromJson(const {'penSize': 500, 'markerSize': 500, 'textSize': 0});
@@ -152,10 +154,16 @@ void main() {
     }
 
     await open(AnnotationTool.pencil);
-    for (final l in ['Size', 'Opacity', 'Colour', 'Smoothing', 'High']) {
+    for (final l in ['Size', 'Opacity', 'Color', 'Pens', 'Stroke']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
-    expect(find.text('Pressure'), findsOneWidget);
+    // Smoothing, pressure and dashes fold out of Stroke.
+    expect(find.text('Smoothing'), findsNothing);
+    await tester.tap(find.text('Stroke'));
+    await tester.pump();
+    for (final l in ['Smoothing', 'High', 'Pressure']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
     await tester.tap(find.text('Dashed'));
     expect(ToolSettings.shared.dashed, isTrue);
 

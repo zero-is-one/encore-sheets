@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../drawing_presets.dart';
 import '../ink/ink_style.dart';
 import '../ink/ink_text_metrics.dart';
-import '../pen_editor.dart';
 import 'option_parts.dart';
 import 'tool_settings.dart';
 
-/// The Text tool's options: colour, ten fonts, bold and italic, size
+/// The Text tool's options: color, ten fonts, bold and italic, size
 /// 1–350, fill, border, line spacing and auto-size.
 class TextOptions extends StatelessWidget {
   const TextOptions({required this.settings, super.key});
@@ -30,9 +30,9 @@ class TextOptions extends StatelessWidget {
     final t = settings;
     return OptionsPanel(
       children: [
-        OptionLabel(l10n.annotationOptionColour),
+        OptionLabel(l10n.annotationOptionColor),
         OptionColors(
-          colors: PenEditor.colors,
+          colors: penColors,
           selected: t.textColor,
           onPick: (c) => t.set(() => t.textColor = c ?? t.textColor),
         ),

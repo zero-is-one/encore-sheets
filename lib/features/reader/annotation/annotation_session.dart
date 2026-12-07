@@ -6,7 +6,7 @@ import 'ink/ink_model.dart';
 import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 
-/// The bar's three quick colours.
+/// The bar's three quick colors.
 const quickColors = <Color>[
   Color(0xFF111111),
   Color(0xFFDC2626),
@@ -83,6 +83,16 @@ class AnnotationSession extends ChangeNotifier {
   /// The saved pen being edited (index into [presets]); -1 for a new one.
   int? editingPen;
 
+  /// The color picker shows beside the pen's options.
+  bool colorPickerOpen = false;
+
+  /// The pen's Stroke section (smoothing, pressure, dashes) is unfolded.
+  bool strokeOpen = false;
+
+  /// While set, a tap on the page takes the color of the ink under it and
+  /// hands it here instead of drawing (the color picker's Pick from page).
+  ValueChanged<Color>? onPickColor;
+
   /// The box drawn with Select, and the printed music copied from it.
   PageRect? selection;
   PageRect? copied;
@@ -98,7 +108,7 @@ class AnnotationSession extends ChangeNotifier {
   VoidCallback? onStylusUp;
 
   /// The saved pen last chosen (index into [presets]), until the pen's
-  /// colour, size or opacity is changed.
+  /// color, size or opacity is changed.
   int? preset;
 
   /// The ruler shows over the page (Ruler in the rail's More menu), placed
@@ -121,13 +131,13 @@ class AnnotationSession extends ChangeNotifier {
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
 
-  /// Colour, width and opacity new pen strokes get (the Pencil's options).
+  /// Color, width and opacity new pen strokes get (the Pencil's options).
   ({Color color, double width, double opacity}) get pen {
     final t = ToolSettings.shared;
     return (color: t.penColor, width: t.penSize, opacity: t.penOpacity);
   }
 
-  /// The highlighter: its own colour and size, see-through.
+  /// The highlighter: its own color and size, see-through.
   ({Color color, double width, double opacity}) get marker {
     final t = ToolSettings.shared;
     return (color: t.markerColor, width: t.markerSize, opacity: 0.4);
@@ -173,6 +183,8 @@ class AnnotationSession extends ChangeNotifier {
   }
 
   void choose(AnnotationTool t) => update(() {
+    colorPickerOpen = false;
+    onPickColor = null;
     // Stamps, Shapes and Select are picked from their options, so those
     // show straight away.
     optionsOpen =
@@ -194,11 +206,14 @@ class AnnotationSession extends ChangeNotifier {
     update(() => optionsOpen = !optionsOpen);
   }
 
-  /// Closes the More menu, Customize toolbar, Layers and the pen editor.
+  /// Closes the More menu, Customize toolbar, Layers, the pen editor and
+  /// the color picker.
   void closePopovers() {
     moreOpen = false;
     customizing = false;
     layersOpen = false;
     editingPen = null;
+    colorPickerOpen = false;
+    onPickColor = null;
   }
 }

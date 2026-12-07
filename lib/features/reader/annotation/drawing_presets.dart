@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 
-/// A saved pen (Pencil's options on the annotation rail): name, colour,
+/// A saved pen (Pencil's options on the annotation rail): name, color,
 /// width and opacity.
 class NamedPreset {
   NamedPreset(this.name, this.color, this.width, this.opacity);
@@ -87,3 +87,16 @@ class _StrokePainter extends CustomPainter {
   @override
   bool shouldRepaint(_StrokePainter old) => true;
 }
+
+/// The pen's ready colors (Pencil's options, the pen editor and the Text
+/// tool); any other comes from the color picker.
+const penColors = [
+  Color(0xFF111111),
+  Color(0xFF9CA3AF),
+  Color(0xFFDC2626),
+  Color(0xFF2563EB),
+  Color(0xFF6D5BD0),
+  Color(0xFF14B8A6),
+  Color(0xFFFACC15),
+  Color(0xFFF472B6),
+];

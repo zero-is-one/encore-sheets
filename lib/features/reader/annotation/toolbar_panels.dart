@@ -9,6 +9,7 @@ import 'annotation_session.dart';
 import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
 import 'pen_editor.dart';
+import 'rail/highlighter_eraser_options.dart';
 import 'rail/more_menu.dart';
 import 'rail/pen_options.dart';
 import 'rail/text_options.dart';
@@ -46,6 +47,7 @@ class ToolbarPanels extends StatelessWidget {
     }
     if (s.editingPen case final i?) {
       return PenEditor(
+        session: s,
         index: i,
         onDone: () => s.update(() => s.editingPen = null),
       );

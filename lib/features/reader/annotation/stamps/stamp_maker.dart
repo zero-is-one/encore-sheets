@@ -11,7 +11,7 @@ import '../annotation_session.dart';
 import 'stamp_draft.dart';
 import 'stamp_maker_picture.dart';
 import 'stamp_maker_text.dart';
-import 'stamp_studio_colour.dart';
+import 'stamp_studio_color.dart';
 import 'stamp_studio_pad.dart';
 import 'stamp_studio_preview.dart';
 import 'stamp_tabs.dart';
@@ -214,7 +214,7 @@ class StampStudio extends StatelessWidget {
               ),
             ),
             StudioPreview(draft: d),
-            StudioColour(draft: d),
+            StudioColor(draft: d),
           ],
           MakerMode.text => [
             StampTextEditor(draft: d),

@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/color_parts.dart';
 import '../toolbar_parts.dart';
 import 'stamp_draft.dart';
-import 'stamp_studio_colour.dart';
 
 /// The stamp maker's drawing area: a see-through checkerboard to draw the
 /// stamp on with a finger, stylus or mouse. What a press does follows

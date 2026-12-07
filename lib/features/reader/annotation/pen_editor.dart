@@ -1,5 +1,4 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -9,29 +8,27 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
+import 'color/color_picker.dart';
 import 'drawing_presets.dart';
 import 'rail/option_parts.dart';
+import 'rail/pen_option_parts.dart';
 import 'rail/tool_settings.dart';
 
 /// Small editor for a saved pen (hold a pen in Pencil's options, or tap +):
-/// name, colour, width and opacity with a live stroke preview; Save keeps
-/// it, Delete removes it. [index] -1 makes a new pen.
+/// name, color (the last swatch unfolds the color picker), width and
+/// opacity with a live stroke preview; Save keeps it, Delete removes it.
+/// [index] -1 makes a new pen, starting from the pen as it draws now.
 class PenEditor extends StatefulWidget {
-  const PenEditor({required this.index, required this.onDone, super.key});
+  const PenEditor({
+    required this.session,
+    required this.index,
+    required this.onDone,
+    super.key,
+  });
 
+  final AnnotationSession session;
   final int index;
   final VoidCallback onDone;
-
-  static const colors = [
-    Color(0xFF111111),
-    Color(0xFF9CA3AF),
-    Color(0xFFDC2626),
-    Color(0xFF2563EB),
-    Color(0xFF6D5BD0),
-    Color(0xFF14B8A6),
-    Color(0xFFFACC15),
-    Color(0xFFF472B6),
-  ];
 
   @override
   State<PenEditor> createState() => _PenEditorState();
@@ -42,9 +39,17 @@ class _PenEditorState extends State<PenEditor> {
 
   // 'New pen' and 'Pen' are saved, user-renamable names: kept in English.
   late final _pen = widget.index < 0
-      ? NamedPreset('New pen', PenEditor.colors.first, 2, 1)
+      ? _fromPen()
       : _copy(_presets[widget.index]);
   late final _name = TextEditingController(text: _pen.name);
+
+  /// The color picker is unfolded.
+  bool _picking = false;
+
+  static NamedPreset _fromPen() {
+    final t = ToolSettings.shared;
+    return NamedPreset('New pen', t.penColor, t.penSize, t.penOpacity);
+  }
 
   static NamedPreset _copy(NamedPreset p) =>
       NamedPreset(p.name, p.color, p.width, p.opacity);
@@ -52,6 +57,7 @@ class _PenEditorState extends State<PenEditor> {
   @override
   void dispose() {
     _name.dispose();
+    widget.session.onPickColor = null;
     super.dispose();
   }
 
@@ -65,43 +71,18 @@ class _PenEditorState extends State<PenEditor> {
     widget.onDone();
   }
 
-  Widget _slider(
-    String label,
-    double value,
-    double min,
-    double max,
-    String shown,
-    ValueChanged<double> onChanged,
-  ) => Row(
-    children: [
-      SizedBox(
-        width: 64,
-        child: Text(
-          label,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
-        ),
-      ),
-      Expanded(
-        child: SliderTheme(
-          data: SliderThemeData(
-            activeTrackColor: EncoreColors.amber,
-            thumbColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
-            overlayShape: SliderComponentShape.noOverlay,
-          ),
-          child: Slider(value: value, min: min, max: max, onChanged: onChanged),
-        ),
-      ),
-      SizedBox(
-        width: 44,
-        child: Text(
-          shown,
-          textAlign: TextAlign.end,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
-        ),
-      ),
-    ],
-  );
+  void _delete() {
+    final l10n = context.l10n;
+    final presets = _presets;
+    final at = widget.index;
+    final pen = presets.removeAt(at);
+    showUndoToast(context, l10n.penDeleted, () {
+      if (presets.contains(pen)) return;
+      presets.insert(at.clamp(0, presets.length), pen);
+      PrefsStore.save();
+    });
+    widget.onDone();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -129,35 +110,42 @@ class _PenEditorState extends State<PenEditor> {
               SizedBox(
                 width: 64,
                 height: 36,
-                child: CustomPaint(painter: _Stroke(p)),
+                child: CustomPaint(
+                  painter: PenSamplePainter(
+                    color: p.color,
+                    width: p.width,
+                    opacity: p.opacity,
+                  ),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final c in PenEditor.colors)
-                GestureDetector(
-                  onTap: () => setState(() => p.color = c),
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      color: c,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: c == p.color
-                            ? Colors.white
-                            : EncoreColors.white(0.2),
-                        width: c == p.color ? 2.5 : 1,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+          OptionColors(
+            colors: penColors,
+            selected: p.color,
+            onPick: (c) => setState(() => p.color = c ?? p.color),
+            custom: l10n.colorPickerOpen,
+            customOpen: _picking,
+            onCustom: () => setState(() {
+              _picking = !_picking;
+              widget.session.onPickColor = null;
+            }),
           ),
+          if (_picking)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: EncoreColors.white(0.05),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ColorPicker(
+                color: p.color,
+                session: widget.session,
+                onChanged: (c) => setState(() => p.color = c),
+              ),
+            ),
           const SizedBox(height: 8),
           OptionSlider(
             label: l10n.penWidth,
@@ -166,13 +154,15 @@ class _PenEditorState extends State<PenEditor> {
             max: ToolSettings.penSizes.max,
             onChanged: (v) => setState(() => p.width = v),
           ),
-          _slider(
-            l10n.penOpacity,
-            p.opacity,
-            0.1,
-            1,
-            NumberFormat.percentPattern(l10n.localeName).format(p.opacity),
-            (v) => setState(() => p.opacity = v),
+          OptionSlider(
+            label: l10n.penOpacity,
+            value: p.opacity,
+            min: 0.1,
+            max: 1,
+            step: 0.05,
+            percent: true,
+            curved: false,
+            onChanged: (v) => setState(() => p.opacity = v),
           ),
           const SizedBox(height: 10),
           Row(
@@ -184,17 +174,7 @@ class _PenEditorState extends State<PenEditor> {
                   height: 36,
                   radius: 10,
                   fontSize: 12.5,
-                  onTap: () {
-                    final presets = _presets;
-                    final at = widget.index;
-                    final pen = presets.removeAt(at);
-                    showUndoToast(context, l10n.penDeleted, () {
-                      if (presets.contains(pen)) return;
-                      presets.insert(at.clamp(0, presets.length), pen);
-                      PrefsStore.save();
-                    });
-                    widget.onDone();
-                  },
+                  onTap: _delete,
                 ),
               const Spacer(),
               SoftButton(
@@ -218,35 +198,4 @@ class _PenEditorState extends State<PenEditor> {
       ),
     );
   }
-}
-
-class _Stroke extends CustomPainter {
-  const _Stroke(this.pen);
-
-  final NamedPreset pen;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(4, size.height * 0.7)
-      ..cubicTo(
-        size.width * 0.35,
-        0,
-        size.width * 0.6,
-        size.height,
-        size.width - 4,
-        size.height * 0.3,
-      );
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = pen.color.withValues(alpha: pen.opacity)
-        ..strokeWidth = pen.width
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Stroke old) => true;
 }

@@ -168,6 +168,10 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_touches.length > 1 || !_accepts(e)) return;
+    if (_s.onPickColor case final pick?) {
+      _pickColor(_frac(e.localPosition, size), pick);
+      return;
+    }
     _pointer = e.pointer;
     _downAt = e.timeStamp;
     _stylus = e.kind == PointerDeviceKind.stylus;

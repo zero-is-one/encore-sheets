@@ -138,14 +138,17 @@ class OptionChoices extends StatelessWidget {
   );
 }
 
-/// A row of colour swatches; with [none], a first swatch for no colour
-/// (null).
+/// A row of color swatches; with [none], a first swatch for no color
+/// (null); with [onCustom], a last one that opens the color picker.
 class OptionColors extends StatelessWidget {
   const OptionColors({
     required this.colors,
     required this.selected,
     required this.onPick,
     this.none,
+    this.onCustom,
+    this.custom,
+    this.customOpen = false,
     super.key,
   });
 
@@ -153,8 +156,14 @@ class OptionColors extends StatelessWidget {
   final Color? selected;
   final ValueChanged<Color?> onPick;
 
-  /// The no-colour swatch's tooltip, when it's offered.
+  /// The no-color swatch's tooltip, when it's offered.
   final String? none;
+
+  /// Opens or closes the color picker; [custom] is its swatch's tooltip,
+  /// and [customOpen] says the picker is showing.
+  final VoidCallback? onCustom;
+  final String? custom;
+  final bool customOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -194,7 +203,107 @@ class OptionColors extends StatelessWidget {
       children: [
         if (none case final n?) Tooltip(message: n, child: dot(null)),
         for (final c in colors) dot(c),
+        if (onCustom case final open?)
+          _CustomSwatch(
+            label: custom ?? '',
+            open: customOpen,
+            // A color picked outside the row shows in this swatch.
+            color: selected != null && !colors.any((c) => c == selected)
+                ? selected
+                : null,
+            onTap: open,
+          ),
       ],
+    );
+  }
+}
+
+/// The last swatch of [OptionColors]: a rainbow with a + that opens the
+/// color picker, or the picked [color] when it isn't one of the row's.
+/// Ringed amber while the picker is [open].
+class _CustomSwatch extends StatelessWidget {
+  const _CustomSwatch({
+    required this.label,
+    required this.open,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool open;
+  final Color? color;
+  final VoidCallback onTap;
+
+  static const _rainbow = SweepGradient(
+    colors: [
+      Color(0xFFFF3B3B),
+      Color(0xFFFFD23B),
+      Color(0xFF4BE36B),
+      Color(0xFF3BD6FF),
+      Color(0xFF4B6BFF),
+      Color(0xFFD23BFF),
+      Color(0xFFFF3B3B),
+    ],
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color;
+    final ring = open
+        ? EncoreColors.amber
+        : c != null
+        ? Colors.white
+        : Colors.transparent;
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        button: true,
+        expanded: open,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox.square(
+            dimension: 32,
+            child: Center(
+              child: Container(
+                width: 26,
+                height: 26,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: ring, width: 2),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: c,
+                    gradient: c == null ? _rainbow : null,
+                  ),
+                  child: c == null
+                      ? Center(
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: EncoreColors.ink,
+                            ),
+                            child: const AppIcon(
+                              TablerIcons.plus,
+                              size: 9,
+                              color: Colors.white,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

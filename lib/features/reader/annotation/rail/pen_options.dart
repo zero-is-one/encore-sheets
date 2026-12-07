@@ -4,19 +4,29 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
+import '../color/color_picker.dart';
 import '../drawing_presets.dart';
-import '../pen_editor.dart';
 import '../toolbar_parts.dart';
 import 'option_parts.dart';
+import 'pen_option_parts.dart';
+import 'rail_prefs.dart';
 import 'tool_settings.dart';
 
-/// The Pencil's options: colour, the saved pens (hold one to edit it; +
-/// makes a new one), size 1–100, opacity, smoothing, pressure and dashes.
-/// Shapes are drawn with this pen too.
+/// The Pencil's options: the pen as it draws (its name, and a button to
+/// edit or save it), the saved pens (tap one to use it, hold it to edit
+/// it, + makes a new one), color, size 1–100 and opacity, and a Stroke
+/// section that folds out smoothing, pressure and dashes. The last color
+/// swatch opens the color picker beside the options, on the side away from
+/// the rail (under them in a narrow window). Shapes are drawn with this
+/// pen too.
 class PenOptions extends StatelessWidget {
   const PenOptions({required this.session, super.key});
 
   final AnnotationSession session;
+
+  /// The options' width, and the gap before the picker.
+  static const _width = 324.0;
+  static const _gap = 10.0;
 
   @override
   Widget build(BuildContext context) {
@@ -29,15 +39,10 @@ class PenOptions extends StatelessWidget {
       s.update(() => s.preset = null);
     }
 
-    return OptionsPanel(
+    final options = OptionsPanel(
       children: [
-        OptionLabel(l10n.annotationOptionColour),
-        OptionColors(
-          colors: PenEditor.colors,
-          selected: t.penColor,
-          onPick: (c) => change(() => t.penColor = c ?? t.penColor),
-        ),
-        OptionLabel(l10n.annotationSavedPens),
+        PenHeader(session: s),
+        OptionLabel(l10n.annotationPens),
         Wrap(
           spacing: 4,
           runSpacing: 4,
@@ -61,6 +66,18 @@ class PenOptions extends StatelessWidget {
             ),
           ],
         ),
+        OptionLabel(l10n.annotationOptionColor),
+        OptionColors(
+          colors: penColors,
+          selected: t.penColor,
+          onPick: (c) => change(() => t.penColor = c ?? t.penColor),
+          custom: l10n.colorPickerOpen,
+          customOpen: s.colorPickerOpen,
+          onCustom: () => s.update(() {
+            s.colorPickerOpen = !s.colorPickerOpen;
+            s.onPickColor = null;
+          }),
+        ),
         const SizedBox(height: 6),
         OptionSlider(
           label: l10n.annotationOptionSize,
@@ -79,113 +96,41 @@ class PenOptions extends StatelessWidget {
           curved: false,
           onChanged: (v) => change(() => t.penOpacity = v),
         ),
-        OptionLabel(l10n.annotationSmoothing),
-        OptionChoices(
-          labels: [for (final m in Smoothing.values) m.label(l10n)],
-          selected: t.smoothing.index,
-          onSelect: (i) => t.set(() => t.smoothing = Smoothing.values[i]),
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            OptionChip(
-              label: l10n.annotationPressure,
-              on: t.pressure,
-              onTap: () => t.set(() => t.pressure = !t.pressure),
-            ),
-            OptionChip(
-              label: l10n.annotationDashed,
-              on: t.dashed,
-              onTap: () => t.set(() => t.dashed = !t.dashed),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// The Highlighter's options: colour, what a drag makes (freeform, a
-/// rectangle or a straight line) and size 1–200.
-class HighlighterOptions extends StatelessWidget {
-  const HighlighterOptions({required this.settings, super.key});
-
-  final ToolSettings settings;
-
-  static const colors = [
-    Color(0xFFFACC15),
-    Color(0xFF4ADE80),
-    Color(0xFFF472B6),
-    Color(0xFF60A5FA),
-    Color(0xFFFB923C),
-    Color(0xFFC084FC),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = settings;
-    return OptionsPanel(
-      children: [
-        OptionLabel(l10n.annotationOptionColour),
-        OptionColors(
-          colors: colors,
-          selected: t.markerColor,
-          onPick: (c) => t.set(() => t.markerColor = c ?? t.markerColor),
-        ),
         const SizedBox(height: 8),
-        OptionChoices(
-          labels: [for (final m in HighlightShape.values) m.label(l10n)],
-          selected: t.markerShape.index,
-          onSelect: (i) =>
-              t.set(() => t.markerShape = HighlightShape.values[i]),
-        ),
-        const SizedBox(height: 6),
-        OptionSlider(
-          label: l10n.annotationOptionSize,
-          value: t.markerSize,
-          min: ToolSettings.markerSizes.min,
-          max: ToolSettings.markerSizes.max,
-          onChanged: (v) => t.set(() => t.markerSize = v),
-        ),
+        StrokeSection(session: s),
       ],
     );
-  }
-}
+    if (!s.colorPickerOpen) return options;
 
-/// The Eraser's options: drag across, draw a box or tap, and Clear page.
-class EraserOptions extends StatelessWidget {
-  const EraserOptions({
-    required this.settings,
-    required this.onClearPage,
-    super.key,
-  });
-
-  final ToolSettings settings;
-
-  final VoidCallback onClearPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = settings;
-    return OptionsPanel(
-      children: [
-        OptionChoices(
-          labels: [for (final m in EraseMode.values) m.label(l10n)],
-          selected: t.erase.index,
-          onSelect: (i) => t.set(() => t.erase = EraseMode.values[i]),
-        ),
-        OptionHint(switch (t.erase) {
-          EraseMode.drag => l10n.annotationEraseDragHint,
-          EraseMode.box => l10n.annotationEraseBoxHint,
-          EraseMode.tap => l10n.annotationEraseTapHint,
-        }),
-        const SizedBox(height: 10),
-        ToolbarPill(label: l10n.annotationClearPage, onTap: onClearPage),
-      ],
+    final picker = ColorPickerPanel(
+      color: t.penColor,
+      onChanged: (c) => change(() => t.penColor = c),
+      session: s,
+    );
+    final right = RailPrefs.shared.right;
+    return LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth < _width + _gap + 280) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: right
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
+            children: [
+              options,
+              const SizedBox(height: _gap),
+              picker,
+            ],
+          );
+        }
+        const gap = SizedBox(width: _gap);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          textDirection: TextDirection.ltr,
+          children: right ? [picker, gap, options] : [options, gap, picker],
+        );
+      },
     );
   }
 }

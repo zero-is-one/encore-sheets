@@ -54,6 +54,20 @@ enum EraseMode {
   };
 }
 
+/// The color picker's views: a grid of ready colors, a hue and tone
+/// spectrum, or red, green and blue sliders.
+enum PickerView {
+  grid,
+  spectrum,
+  sliders;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    grid => l10n.colorPickerGrid,
+    spectrum => l10n.colorPickerSpectrum,
+    sliders => l10n.colorPickerSliders,
+  };
+}
+
 /// The pen, highlighter, text and eraser settings chosen in each tool's
 /// options on the annotation rail, shared by every reader and saved with
 /// the preferences. Sizes are in points on a page 800 wide.
@@ -95,6 +109,29 @@ class ToolSettings extends ChangeNotifier {
 
   EraseMode erase = EraseMode.drag;
 
+  /// Colors kept in the color picker's My colors, newest first.
+  List<Color> myColors = [];
+  static const myColorsMax = 18;
+
+  /// The color picker's view last shown.
+  PickerView pickerView = PickerView.grid;
+
+  /// Puts [c] first in My colors (moving it if it's there already).
+  void keepColor(Color c) => set(() {
+    myColors = [
+      c,
+      for (final m in myColors)
+        if (m.toARGB32() != c.toARGB32()) m,
+    ].take(myColorsMax).toList();
+  });
+
+  void forgetColor(Color c) => set(
+    () => myColors = [
+      for (final m in myColors)
+        if (m.toARGB32() != c.toARGB32()) m,
+    ],
+  );
+
   /// Makes [change] and tells listeners.
   void set(VoidCallback change) {
     change();
@@ -132,6 +169,8 @@ class ToolSettings extends ChangeNotifier {
     'lineSpacing': lineSpacing,
     'autoSize': autoSize,
     'erase': erase.name,
+    'myColors': [for (final c in myColors) c.toARGB32()],
+    'pickerView': pickerView.name,
   };
 
   void fromJson(Map<String, Object?> j) {
@@ -159,6 +198,12 @@ class ToolSettings extends ChangeNotifier {
     lineSpacing = size('lineSpacing', d.lineSpacing, lineSpacings);
     autoSize = j['autoSize'] as bool? ?? d.autoSize;
     erase = EraseMode.values.asNameMap()[j['erase']] ?? d.erase;
+    myColors = [
+      if (j['myColors'] case final List<Object?> l)
+        for (final v in l.take(myColorsMax))
+          if (v is int) Color(v),
+    ];
+    pickerView = PickerView.values.asNameMap()[j['pickerView']] ?? d.pickerView;
     notifyListeners();
   }
 }

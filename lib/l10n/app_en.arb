@@ -2669,9 +2669,13 @@
       }
     }
   },
-  "annotationSavedPens": "Saved pens · hold one to edit",
-  "@annotationSavedPens": {
-    "description": "Label over the saved pens in the Pencil / Highlighter options of the markup rail. Holding a pen opens its editor."
+  "annotationPens": "Pens",
+  "@annotationPens": {
+    "description": "Label over the saved pens in the Pencil options of the markup rail. Tapping one uses it; holding it opens its editor."
+  },
+  "annotationStroke": "Stroke",
+  "@annotationStroke": {
+    "description": "Row in the Pencil options that folds out the stroke settings (smoothing, pressure, dashed). Keep short."
   },
   "annotationCustomize": "Customize toolbar",
   "@annotationCustomize": {
@@ -2713,9 +2717,61 @@
   "@annotationTextHint": {
     "description": "Hint under the markup toolbar while the text tool is chosen."
   },
-  "annotationOptionColour": "Colour",
-  "@annotationOptionColour": {
-    "description": "Label over the colour choices in an annotation tool's options."
+  "annotationOptionColor": "Color",
+  "@annotationOptionColor": {
+    "description": "Label over the color choices in an annotation tool's options; also the color picker's title."
+  },
+  "colorPickerOpen": "More colors",
+  "@colorPickerOpen": {
+    "description": "Tooltip of the last (rainbow) color swatch in the pen's options and pen editor: opens or closes the color picker."
+  },
+  "colorPickerGrid": "Grid",
+  "@colorPickerGrid": {
+    "description": "Color picker view: a grid of ready-made colors. Keep short (one of three segments in a ~250px row)."
+  },
+  "colorPickerSpectrum": "Spectrum",
+  "@colorPickerSpectrum": {
+    "description": "Color picker view: a saturation/brightness square with a hue bar. Keep short (one of three segments)."
+  },
+  "colorPickerSliders": "Sliders",
+  "@colorPickerSliders": {
+    "description": "Color picker view: red, green and blue sliders. Keep short (one of three segments)."
+  },
+  "colorPickerRed": "Red",
+  "@colorPickerRed": {
+    "description": "Label of the red channel slider in the color picker's Sliders view. Max ~6 characters."
+  },
+  "colorPickerGreen": "Green",
+  "@colorPickerGreen": {
+    "description": "Label of the green channel slider in the color picker's Sliders view. Max ~6 characters."
+  },
+  "colorPickerBlue": "Blue",
+  "@colorPickerBlue": {
+    "description": "Label of the blue channel slider in the color picker's Sliders view. Max ~6 characters."
+  },
+  "colorPickerMine": "My colors",
+  "@colorPickerMine": {
+    "description": "Label over the colors the user has kept in the color picker."
+  },
+  "colorPickerKeep": "Keep this color",
+  "@colorPickerKeep": {
+    "description": "Tooltip of the + after My colors in the color picker: adds the current color to My colors."
+  },
+  "colorPickerHoldToRemove": "Hold to remove",
+  "@colorPickerHoldToRemove": {
+    "description": "Tooltip of a kept color in the color picker's My colors: tap uses it, holding (long-press) removes it."
+  },
+  "colorPickerHex": "Hex",
+  "@colorPickerHex": {
+    "description": "Placeholder in the color picker's field for a six-digit hex color code (after a # sign)."
+  },
+  "colorPickerFromPage": "Pick from page",
+  "@colorPickerFromPage": {
+    "description": "Tooltip of the eyedropper button in the color picker: the next tap on the page takes the color of the markings there."
+  },
+  "colorPickerFromPageHint": "Tap a marking on the page to take its color.",
+  "@colorPickerFromPageHint": {
+    "description": "Hint in the color picker while Pick from page is on."
   },
   "annotationOptionSize": "Size",
   "@annotationOptionSize": {
@@ -3138,6 +3194,32 @@
   "penNew": "New pen",
   "@penNew": {
     "description": "Tooltip of the + button after the saved pens in the markup toolbar: creates a new saved pen."
+  },
+  "penUnsaved": "Unsaved pen",
+  "@penUnsaved": {
+    "description": "Name shown at the top of the Pencil options when the pen has been changed by hand and matches no saved pen."
+  },
+  "penSummary": "{size} pt · {opacity}",
+  "@penSummary": {
+    "description": "Under the pen's name at the top of the Pencil options: its size in points and its opacity (already formatted as a percentage).",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "2"
+      },
+      "opacity": {
+        "type": "String",
+        "example": "100%"
+      }
+    }
+  },
+  "penEdit": "Edit pen",
+  "@penEdit": {
+    "description": "Tooltip of the pencil button at the top of the Pencil options: opens the editor for the saved pen in use."
+  },
+  "penSaveAs": "Save as a new pen",
+  "@penSaveAs": {
+    "description": "Tooltip of the save button at the top of the Pencil options when the pen was changed by hand: opens the pen editor to save it as a new saved pen."
   },
   "penWidth": "Width",
   "@penWidth": {
