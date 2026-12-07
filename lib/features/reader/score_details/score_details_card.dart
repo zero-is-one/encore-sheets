@@ -5,16 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/sidebar_parts.dart';
+import 'details_header.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
-import 'details_properties_menu.dart';
 import 'details_sections.dart';
 
-/// Sections in the score details sidebar.
+/// Sections of the score details, as tabs under its header.
 enum DetailsSection {
   properties(TablerIcons.info_circle),
   setlists(TablerIcons.playlist),
@@ -34,8 +31,8 @@ enum DetailsSection {
 }
 
 /// Score details popup (from the info button in the title dropdowns): a
-/// sidebar of sections ("Metadata" + the score's title) and the chosen
-/// section's pane, over a dimmed backdrop.
+/// header (cover, title, facts), the sections as tabs, and the chosen
+/// section's pane across the full width, over a dimmed backdrop.
 class ScoreDetailsCard extends StatefulWidget {
   const ScoreDetailsCard({
     required this.score,
@@ -82,16 +79,31 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           child: SizedBox(
             width: width,
             height: height,
-            child: FrostedPanel(
-              radius: 24,
-              padding: EdgeInsets.zero,
-              opacity: 0.97,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _sidebar(width < 640 ? 168 : 210),
-                  Expanded(child: _pane()),
-                ],
+            child: Semantics(
+              label: context.l10n.detailsTitle,
+              container: true,
+              child: FrostedPanel(
+                radius: 24,
+                padding: EdgeInsets.zero,
+                opacity: 0.97,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DetailsHeader(
+                      score: widget.score,
+                      page: widget.page,
+                      pageCount: widget.pageCount,
+                      onClose: widget.onClose,
+                      onNewTab: widget.onNewTab,
+                    ),
+                    DetailsTabs(
+                      score: widget.score,
+                      section: _section,
+                      onSection: (s) => setState(() => _section = s),
+                    ),
+                    Expanded(child: _pane()),
+                  ],
+                ),
               ),
             ),
           ),
@@ -100,93 +112,20 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     );
   }
 
-  Widget _sidebar(double width) => Container(
-    width: width,
-    padding: const EdgeInsets.fromLTRB(10, 20, 10, 12),
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.03),
-      border: BorderDirectional(
-        end: BorderSide(color: EncoreColors.white(0.08)),
+  Widget _pane() => SingleChildScrollView(
+    padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
+    child: switch (_section) {
+      DetailsSection.properties => DetailsProperties(
+        key: ValueKey(widget.score.id),
+        score: widget.score,
       ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            context.l10n.detailsTitle,
-            style: EncoreText.serif(size: 20),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 2, 12, 16),
-          child: Text(
-            widget.score.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
-          ),
-        ),
-        for (final s in DetailsSection.values)
-          SidebarNavItem(
-            icon: s.icon,
-            label: s.label(context.l10n),
-            count: '',
-            active: _section == s,
-            onTap: () => setState(() => _section = s),
-          ),
-      ],
-    ),
-  );
-
-  Widget _pane() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(28, 16, 16, 0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                _section.label(context.l10n),
-                style: EncoreText.serif(size: 28, height: 1.1),
-              ),
-            ),
-            if (widget.onNewTab case final open?) ...[
-              DetailsPropertiesMenu(onNewTab: open),
-              const SizedBox(width: 8),
-            ],
-            RoundIconButton(
-              icon: TablerIcons.x,
-              size: 36,
-              iconSize: 14,
-              background: EncoreColors.white(0.08),
-              onTap: widget.onClose,
-            ),
-          ],
-        ),
+      DetailsSection.setlists => DetailsSetlists(score: widget.score),
+      DetailsSection.audio => DetailsEmpty(
+        icon: TablerIcons.volume,
+        title: context.l10n.detailsNoRecordings,
+        body: context.l10n.detailsNoRecordingsBody,
       ),
-      Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(28, 20, 24, 24),
-          child: switch (_section) {
-            DetailsSection.properties => DetailsProperties(
-              key: ValueKey(widget.score.id),
-              score: widget.score,
-              page: widget.page,
-              pageCount: widget.pageCount,
-            ),
-            DetailsSection.setlists => DetailsSetlists(score: widget.score),
-            DetailsSection.audio => DetailsEmpty(
-              icon: TablerIcons.volume,
-              title: context.l10n.detailsNoRecordings,
-              body: context.l10n.detailsNoRecordingsBody,
-            ),
-            DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
-          },
-        ),
-      ),
-    ],
+      DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
+    },
   );
 }

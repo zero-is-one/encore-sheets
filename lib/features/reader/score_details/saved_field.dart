@@ -7,10 +7,18 @@ import '../../../core/theme/encore_theme.dart';
 /// A one-line text field saved when editing ends (Enter, or leaving it),
 /// only if the text changed.
 class SavedField extends StatefulWidget {
-  const SavedField({required this.initial, required this.onSave, super.key});
+  const SavedField({
+    required this.initial,
+    required this.onSave,
+    this.size = 13.5,
+    super.key,
+  });
 
   final String initial;
   final ValueChanged<String> onSave;
+
+  /// Text size; the hint matches it.
+  final double size;
 
   @override
   State<SavedField> createState() => _SavedFieldState();
@@ -58,10 +66,13 @@ class _SavedFieldState extends State<SavedField> {
     focusNode: _focus,
     onSubmitted: (_) => _commit(),
     cursorColor: EncoreColors.amber,
-    style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.8)),
+    style: EncoreText.sans(size: widget.size, color: EncoreColors.white(0.85)),
     decoration: InputDecoration.collapsed(
       hintText: context.l10n.detailsFieldEmpty,
-      hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.25)),
+      hintStyle: EncoreText.sans(
+        size: widget.size,
+        color: EncoreColors.white(0.25),
+      ),
     ),
   );
 }
