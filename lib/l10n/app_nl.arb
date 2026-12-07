@@ -848,8 +848,6 @@
   "faceLastNext": "Laatste: volgende",
   "faceLastPrevious": "Laatste: vorige",
   "faceLevelSemantics": "Gebaar {level}%, slaat om bij {trigger}%",
-  "coreSidebarSynced": "Gesynchroniseerd · {time}",
-  "coreSidebarStorageUsed": "{used} GB van {total} GB gebruikt",
   "coreSidebarSettings": "Instellingen",
   "coreSidebarSupport": "Ondersteuning",
   "coreOpenPill": "OPEN",

@@ -6012,9 +6012,9 @@
       }
     }
   },
-  "coreSidebarSynced": "Synced · {time}",
-  "@coreSidebarSynced": {
-    "description": "Tools menu footer: sync status with when the last sync happened (a relative time).",
+  "coreSidebarBackedUp": "Backed up · {time}",
+  "@coreSidebarBackedUp": {
+    "description": "Tools menu footer, shown only while automatic backups are on: when the last automatic backup was made (a relative time). Tapping it opens Backup.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -6022,19 +6022,17 @@
       }
     }
   },
-  "coreSidebarStorageUsed": "{used} GB of {total} GB used",
-  "@coreSidebarStorageUsed": {
-    "description": "Tools menu footer: cloud storage used, under a progress bar.",
-    "placeholders": {
-      "used": {
-        "type": "double",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "double",
-        "format": "decimalPattern"
-      }
-    }
+  "coreSidebarBackingUp": "Backing up…",
+  "@coreSidebarBackingUp": {
+    "description": "Tools menu footer: an automatic backup is being made now."
+  },
+  "coreSidebarBackupFailed": "Backup failed · Tap to fix",
+  "@coreSidebarBackupFailed": {
+    "description": "Tools menu footer: the last automatic backup failed. Tapping it opens Backup, which shows why."
+  },
+  "coreSidebarNoBackupYet": "No backup yet",
+  "@coreSidebarNoBackupYet": {
+    "description": "Tools menu footer: automatic backups are on but none has been made yet."
   },
   "coreSidebarSettings": "Settings",
   "@coreSidebarSettings": {

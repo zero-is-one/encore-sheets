@@ -848,8 +848,6 @@
   "faceLastNext": "Naposledy: další",
   "faceLastPrevious": "Naposledy: předchozí",
   "faceLevelSemantics": "Gesto {level} %, otočí při {trigger} %",
-  "coreSidebarSynced": "Synchronizováno · {time}",
-  "coreSidebarStorageUsed": "Využito {used} GB z {total} GB",
   "coreSidebarSettings": "Nastavení",
   "coreSidebarSupport": "Podpora",
   "coreOpenPill": "OTEVŘ.",

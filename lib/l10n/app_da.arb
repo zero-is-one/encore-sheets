@@ -848,8 +848,6 @@
   "faceLastNext": "Sidst: næste",
   "faceLastPrevious": "Sidst: forrige",
   "faceLevelSemantics": "Bevægelse {level} %, bladrer ved {trigger} %",
-  "coreSidebarSynced": "Synkroniseret · {time}",
-  "coreSidebarStorageUsed": "{used} GB af {total} GB brugt",
   "coreSidebarSettings": "Indstillinger",
   "coreSidebarSupport": "Support",
   "coreOpenPill": "ÅBEN",

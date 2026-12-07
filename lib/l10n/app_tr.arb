@@ -848,8 +848,6 @@
   "faceLastNext": "Son: sonraki",
   "faceLastPrevious": "Son: önceki",
   "faceLevelSemantics": "Hareket %{level}, çevirme eşiği %{trigger}",
-  "coreSidebarSynced": "Eşitlendi · {time}",
-  "coreSidebarStorageUsed": "{used} GB / {total} GB kullanılıyor",
   "coreSidebarSettings": "Ayarlar",
   "coreSidebarSupport": "Destek",
   "coreOpenPill": "AÇIK",

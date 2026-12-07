@@ -848,8 +848,6 @@
   "faceLastNext": "Τελευταία: επόμενη",
   "faceLastPrevious": "Τελευταία: προηγούμενη",
   "faceLevelSemantics": "Χειρονομία {level}%, γύρισμα στο {trigger}%",
-  "coreSidebarSynced": "Συγχρονίστηκε · {time}",
-  "coreSidebarStorageUsed": "{used} GB από {total} GB σε χρήση",
   "coreSidebarSettings": "Ρυθμίσεις",
   "coreSidebarSupport": "Υποστήριξη",
   "coreOpenPill": "ΑΝΟΙΧΤΗ",

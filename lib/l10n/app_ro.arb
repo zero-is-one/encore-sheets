@@ -848,8 +848,6 @@
   "faceLastNext": "Ultimul: înainte",
   "faceLastPrevious": "Ultimul: înapoi",
   "faceLevelSemantics": "Gest {level}%, întoarce la {trigger}%",
-  "coreSidebarSynced": "Sincronizat · {time}",
-  "coreSidebarStorageUsed": "{used} GB din {total} GB folosiți",
   "coreSidebarSettings": "Setări",
   "coreSidebarSupport": "Asistență",
   "coreOpenPill": "DESCHIS",

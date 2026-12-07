@@ -125,7 +125,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                 SidebarFooter(
                   onSettings: widget.onSettings,
                   onSupport: widget.onSupport,
-                  onSync: () => _open(ReaderTool.sync),
+                  onBackup: () => _open(ReaderTool.backup),
                 ),
               ],
             ),

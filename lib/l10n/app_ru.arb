@@ -848,8 +848,6 @@
   "faceLastNext": "Последний: дальше",
   "faceLastPrevious": "Последний: назад",
   "faceLevelSemantics": "Жест {level}%, перелистывание при {trigger}%",
-  "coreSidebarSynced": "Синхронизировано · {time}",
-  "coreSidebarStorageUsed": "Занято {used} ГБ из {total} ГБ",
   "coreSidebarSettings": "Настройки",
   "coreSidebarSupport": "Поддержка",
   "coreOpenPill": "ОТКР.",
