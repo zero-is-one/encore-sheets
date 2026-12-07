@@ -11,7 +11,6 @@ import 'app_prefs.dart';
 import 'general_settings.dart';
 import 'pages/annotation_tools_page.dart';
 import 'pages/app_icon_page.dart';
-import 'pages/face_gestures_page.dart';
 import 'pages/general_pages.dart';
 import 'pages/gestures_page.dart';
 import 'pages/language_page.dart';
@@ -31,7 +30,7 @@ part 'app_settings_sections.dart';
 /// (General, Page turning, Display, Annotation, Setting presets,
 /// Accessibility, Restrictions, Storage)
 /// beside the chosen one's rows. Some rows open a page in place of the rows
-/// (Gestures, Page turners and shortcuts, Face gestures, Language, Stylus, a
+/// (Gestures, Page turners and shortcuts, Language, Stylus, a
 /// preset). Every setting is saved ([PrefsStore]) and applies at
 /// once; the general ones live in [GeneralSettings].
 class AppSettingsCard extends StatefulWidget {
@@ -135,7 +134,6 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         Restrictions.shared,
-        FaceTurns.shared,
         appLanguage,
         Profiles.shared,
         GeneralSettings.shared,
