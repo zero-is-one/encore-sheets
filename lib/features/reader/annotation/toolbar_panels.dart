@@ -12,11 +12,11 @@ import 'pen_editor.dart';
 import 'rail/highlighter_eraser_options.dart';
 import 'rail/more_menu.dart';
 import 'rail/pen_options.dart';
+import 'rail/shape_options.dart';
 import 'rail/text_options.dart';
 import 'rail/tool_settings.dart';
 import 'stamps/stamp_actions.dart';
 import 'stamps/stamp_card.dart';
-import 'toolbar_parts.dart';
 
 /// What opens beside the annotation rail: the Layers popover, the pen
 /// editor, Customize toolbar, the More menu, or the chosen tool's options
@@ -74,12 +74,7 @@ class ToolbarPanels extends StatelessWidget {
         settings: ToolSettings.shared,
         onClearPage: () => s.ink?.setPage(page - 1, const []),
       ),
-      AnnotationTool.shapes => _choices(
-        [for (final k in ShapeKind.values) k.label(l10n)],
-        ShapeKind.values.indexOf(s.shape),
-        (i) => s.update(() => s.shape = ShapeKind.values[i]),
-        l10n.annotationShapesHint,
-      ),
+      AnnotationTool.shapes => ShapeOptions(session: s),
       AnnotationTool.stamps => StampCard(session: s),
       AnnotationTool.select => _select(l10n, s),
     };
@@ -111,31 +106,6 @@ class ToolbarPanels extends StatelessWidget {
           s.printed = i == 1;
           s.selection = null;
         }),
-      ),
-    ),
-  );
-
-  /// A row of choices (shapes) with a hint under it.
-  Widget _choices(
-    List<String> labels,
-    int selected,
-    ValueChanged<int> onSelect,
-    String hint,
-  ) => _hint(
-    hint,
-    top: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          for (final (i, l) in labels.indexed)
-            ToolbarPill(
-              label: l,
-              primary: i == selected,
-              onTap: () => onSelect(i),
-            ),
-        ],
       ),
     ),
   );

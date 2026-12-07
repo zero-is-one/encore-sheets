@@ -477,7 +477,6 @@
   "annotationShapeCircle": "원",
   "annotationShapeCrescendo": "cresc.",
   "annotationShapeDiminuendo": "dim.",
-  "annotationShapesHint": "페이지에서 끌어서 그리세요.",
   "annotationTextHint": "텍스트를 넣을 곳을 탭하세요.",
   "annotationSelectPrintedCopied": "복사했어요. 아무 페이지로 가서 붙여 넣을 곳을 탭하세요.",
   "annotationSelectPrintedHint": "인쇄된 악보 위에 상자를 그려 복사하세요.",

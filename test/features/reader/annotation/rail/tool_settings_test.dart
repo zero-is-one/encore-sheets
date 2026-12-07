@@ -69,6 +69,7 @@ void main() {
       ..smoothing = Smoothing.high
       ..dashed = true
       ..markerShape = HighlightShape.rectangle
+      ..shapeColor = const Color(0xFF15803D)
       ..font = 'Lora'
       ..textFill = const Color(0xFFFEF3C7)
       ..autoSize = false
@@ -188,9 +189,37 @@ void main() {
     }
 
     await open(AnnotationTool.shapes);
-    for (final l in ['Line', 'Rectangle', 'Ellipse', 'Arrow']) {
+    for (final l in ['Lines', 'Outlines', 'Music', 'Color', 'Slur', 'Volta']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
+    // Shapes take the pen's size: no size of their own.
+    expect(find.text('Size'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Slur'));
+    await tester.pump();
+    expect(s.shape, ShapeKind.slur);
+    // The chosen shape's name heads the options, over its tile's.
+    expect(find.text('Slur'), findsNWidgets(2));
+  });
+
+  testWidgets('shapes draw in their own color at the pen size', (
+    tester,
+  ) async {
+    ToolSettings.shared
+      ..penColor = const Color(0xFF111111)
+      ..penSize = 6
+      ..dashed = true
+      ..shapeColor = const Color(0xFF2563EB);
+    final item = (await _drag(tester, AnnotationTool.shapes)).single;
+    expect(item.color, const Color(0xFF2563EB));
+    expect(item.width, 6);
+    // The pen's dashes stay with the pen.
+    expect(item.style.dashed, isFalse);
+    expect(item.points, [
+      for (final p in [const Offset(0.2, 0.2), const Offset(0.6, 0.4)])
+        isA<Offset>()
+            .having((o) => o.dx, 'dx', closeTo(p.dx, 0.01))
+            .having((o) => o.dy, 'dy', closeTo(p.dy, 0.01)),
+    ]);
   });
 
   testWidgets('the eraser removes by box or by tap', (tester) async {

@@ -477,7 +477,6 @@
   "annotationShapeCircle": "Ympyrä",
   "annotationShapeCrescendo": "Cresc.",
   "annotationShapeDiminuendo": "Dim.",
-  "annotationShapesHint": "Piirrä vetämällä sivulla.",
   "annotationTextHint": "Napauta kohtaa, johon teksti tulee.",
   "annotationSelectPrintedCopied": "Kopioitu. Siirry mille tahansa sivulle ja napauta liitettävää kohtaa.",
   "annotationSelectPrintedHint": "Kopioi painettu musiikki piirtämällä laatikko sen ympärille.",

@@ -477,7 +477,6 @@
   "annotationShapeCircle": "円",
   "annotationShapeCrescendo": "cresc.",
   "annotationShapeDiminuendo": "dim.",
-  "annotationShapesHint": "ページ上をドラッグして描きます。",
   "annotationTextHint": "テキストを置く場所をタップします。",
   "annotationSelectPrintedCopied": "コピーしました。任意のページを開き、貼り付ける場所をタップします。",
   "annotationSelectPrintedHint": "印刷された楽譜を四角で囲んでコピーします。",

@@ -2759,9 +2759,49 @@
   "@annotationShapeDiminuendo": {
     "description": "Choice in the Shapes panel of the markup toolbar: a diminuendo hairpin (closing wedge). Abbreviation of 'diminuendo'; use the usual abbreviation musicians use in your language. Keep short."
   },
-  "annotationShapesHint": "Drag on the page to draw it.",
-  "@annotationShapesHint": {
-    "description": "Hint under the shape choices in the markup toolbar. 'it' is the chosen shape."
+  "annotationShapeTwoWay": "Two-way",
+  "@annotationShapeTwoWay": {
+    "description": "Choice in the Shapes options of the markup toolbar: a line with an arrowhead at both ends. Keep short (fits a small tile)."
+  },
+  "annotationShapeDashed": "Dashed",
+  "@annotationShapeDashed": {
+    "description": "Choice in the Shapes options of the markup toolbar: a dashed straight line. Keep short (fits a small tile)."
+  },
+  "annotationShapeRounded": "Rounded",
+  "@annotationShapeRounded": {
+    "description": "Choice in the Shapes options of the markup toolbar: a rectangle with rounded corners. Keep short (fits a small tile)."
+  },
+  "annotationShapeTick": "Tick",
+  "@annotationShapeTick": {
+    "description": "Choice in the Shapes options of the markup toolbar: a tick (check mark). Keep short (fits a small tile)."
+  },
+  "annotationShapeSlur": "Slur",
+  "@annotationShapeSlur": {
+    "description": "Choice in the Shapes options of the markup toolbar: a slur, the curved line joining notes in music. Use the musicians' word. Keep short (fits a small tile)."
+  },
+  "annotationShapeBracket": "Bracket",
+  "@annotationShapeBracket": {
+    "description": "Choice in the Shapes options of the markup toolbar: a square bracket marking a passage. Keep short (fits a small tile)."
+  },
+  "annotationShapeVolta": "Volta",
+  "@annotationShapeVolta": {
+    "description": "Choice in the Shapes options of the markup toolbar: a volta (first/second ending) bracket over the staff. Use the musicians' word. Keep short (fits a small tile)."
+  },
+  "annotationShapesLines": "Lines",
+  "@annotationShapesLines": {
+    "description": "Heading over the line shapes (line, arrow…) in the Shapes options of the markup toolbar."
+  },
+  "annotationShapesOutlines": "Outlines",
+  "@annotationShapesOutlines": {
+    "description": "Heading over the closed shapes (rectangle, ellipse…) in the Shapes options of the markup toolbar."
+  },
+  "annotationShapesMusic": "Music",
+  "@annotationShapesMusic": {
+    "description": "Heading over the music marks (crescendo, slur, bracket…) in the Shapes options of the markup toolbar."
+  },
+  "annotationShapesPenSizeHint": "Drag on the page to draw it. Shapes are drawn at the pen's size.",
+  "@annotationShapesPenSizeHint": {
+    "description": "Hint at the foot of the Shapes options in the markup toolbar. 'it' is the chosen shape; 'the pen' is the Pencil tool, whose size shapes use."
   },
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {

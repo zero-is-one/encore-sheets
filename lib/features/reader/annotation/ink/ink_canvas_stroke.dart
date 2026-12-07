@@ -53,14 +53,18 @@ extension _Stroke on _InkCanvasState {
         );
       case AnnotationTool.shapes:
         if (_points.length < 2) return null;
+        final ink = _s.shapePen;
         return InkItem(
           kind: InkKind.pen,
           layer: layer,
-          color: pen.color,
-          width: pen.width,
-          opacity: pen.opacity,
+          color: ink.color,
+          width: ink.width,
+          opacity: ink.opacity,
           points: shapePoints(_s.shape, _points.first, _points.last),
-          style: t.dashed ? const InkStyle(dashed: true) : InkStyle.plain,
+          // Dashes are a shape of their own, not the pen's setting.
+          style: _s.shape == ShapeKind.dashed
+              ? const InkStyle(dashed: true)
+              : InkStyle.plain,
         );
       default:
         return null;

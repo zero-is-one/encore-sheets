@@ -106,6 +106,7 @@ class RailToolButton extends StatelessWidget {
     final ink = switch (tool) {
       AnnotationTool.pencil => session.pen.color,
       AnnotationTool.text => ToolSettings.shared.textColor,
+      AnnotationTool.shapes => ToolSettings.shared.shapeColor,
       AnnotationTool.highlighter => session.marker.color,
       _ => null,
     };

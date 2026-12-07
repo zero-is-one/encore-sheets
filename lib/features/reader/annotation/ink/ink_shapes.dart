@@ -5,27 +5,83 @@ import 'package:material_ui/material_ui.dart';
 import '../annotation_session.dart';
 import 'ink_model.dart';
 
+/// The two wings of an arrowhead at [tip], pointing away from [from].
+(Offset, Offset) _wings(Offset from, Offset tip) {
+  final d = tip - from;
+  final len = d.distance;
+  final u = d / len;
+  final head = math.min(0.025, len / 3);
+  Offset wing(double angle) {
+    final c = math.cos(angle);
+    final s = math.sin(angle);
+    return tip - Offset(u.dx * c - u.dy * s, u.dx * s + u.dy * c) * head;
+  }
+
+  return (wing(0.5), wing(-0.5));
+}
+
 /// The outline of [shape] dragged from [a] to [b], as one stroke's points
-/// (page fractions). Hairpins open towards [b] (crescendo) or close.
+/// (page fractions). Hairpins open towards [b] (crescendo) or close. A
+/// slur dragged left to right arches up, right to left it hangs down.
 List<Offset> shapePoints(ShapeKind shape, Offset a, Offset b) {
+  final box = Rect.fromPoints(a, b);
   switch (shape) {
-    case ShapeKind.line:
+    case ShapeKind.line || ShapeKind.dashed:
       return [a, b];
     case ShapeKind.arrow:
-      final d = b - a;
-      final len = d.distance;
-      if (len == 0) return [a, b];
-      final u = d / len;
-      final head = math.min(0.025, len / 3);
-      Offset wing(double angle) {
-        final c = math.cos(angle);
-        final s = math.sin(angle);
-        return b - Offset(u.dx * c - u.dy * s, u.dx * s + u.dy * c) * head;
-      }
-
-      return [a, b, wing(0.5), b, wing(-0.5)];
+      if (a == b) return [a, b];
+      final (w1, w2) = _wings(a, b);
+      return [a, b, w1, b, w2];
+    case ShapeKind.twoWay:
+      if (a == b) return [a, b];
+      final (a1, a2) = _wings(b, a);
+      final (b1, b2) = _wings(a, b);
+      return [a1, a, a2, a, b, b1, b, b2];
     case ShapeKind.rectangle:
       return [a, Offset(b.dx, a.dy), b, Offset(a.dx, b.dy), a];
+    case ShapeKind.rounded:
+      final r = math.min(0.015, math.min(box.width, box.height) / 2);
+      Iterable<Offset> corner(Offset c, double from) sync* {
+        for (var i = 0; i <= 6; i++) {
+          final t = from + i / 6 * math.pi / 2;
+          yield c + Offset(math.cos(t), math.sin(t)) * r;
+        }
+      }
+
+      final pts = [
+        ...corner(Offset(box.right - r, box.bottom - r), 0),
+        ...corner(Offset(box.left + r, box.bottom - r), math.pi / 2),
+        ...corner(Offset(box.left + r, box.top + r), math.pi),
+        ...corner(Offset(box.right - r, box.top + r), math.pi * 1.5),
+      ];
+      return [...pts, pts.first];
+    case ShapeKind.tick:
+      return [
+        Offset(box.left, box.top + box.height * 0.55),
+        Offset(box.left + box.width * 0.35, box.bottom),
+        box.topRight,
+      ];
+    case ShapeKind.slur:
+      final d = b - a;
+      // Square to the drag, arching by a fifth of its length.
+      final lift = Offset(d.dy, -d.dx) * 0.4;
+      final control = (a + b) / 2 + lift;
+      Offset at(double t) =>
+          a * ((1 - t) * (1 - t)) + control * (2 * t * (1 - t)) + b * (t * t);
+      return [for (var i = 0; i <= 32; i++) at(i / 32)];
+    case ShapeKind.bracket:
+      // Opens away from where the drag started.
+      final arm = math.max(box.width, 0.006);
+      final back = a.dx;
+      final tip = a.dx <= b.dx ? back + arm : back - arm;
+      return [
+        Offset(tip, box.top),
+        Offset(back, box.top),
+        Offset(back, box.bottom),
+        Offset(tip, box.bottom),
+      ];
+    case ShapeKind.volta:
+      return [box.bottomLeft, box.topLeft, box.topRight];
     case ShapeKind.ellipse:
       final c = (a + b) / 2;
       final rx = (b.dx - a.dx).abs() / 2;

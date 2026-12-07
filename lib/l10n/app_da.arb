@@ -477,7 +477,6 @@
   "annotationShapeCircle": "Cirkel",
   "annotationShapeCrescendo": "cresc.",
   "annotationShapeDiminuendo": "dim.",
-  "annotationShapesHint": "Træk på siden for at tegne.",
   "annotationTextHint": "Tryk, hvor teksten skal stå.",
   "annotationSelectPrintedCopied": "Kopieret. Gå til en side, og tryk, hvor der skal indsættes.",
   "annotationSelectPrintedHint": "Tegn en ramme over de trykte noder for at kopiere dem.",

@@ -89,6 +89,9 @@ class ToolSettings extends ChangeNotifier {
   bool pressure = true;
   bool dashed = false;
 
+  /// Shapes have their own color; they take the pen's size and opacity.
+  Color shapeColor = const Color(0xFFDC2626);
+
   Color markerColor = const Color(0xFFFACC15);
   double markerSize = 14;
   HighlightShape markerShape = HighlightShape.freeform;
@@ -156,6 +159,7 @@ class ToolSettings extends ChangeNotifier {
     'smoothing': smoothing.name,
     'pressure': pressure,
     'dashed': dashed,
+    'shapeColor': shapeColor.toARGB32(),
     'markerColor': markerColor.toARGB32(),
     'markerSize': markerSize,
     'markerShape': markerShape.name,
@@ -184,6 +188,7 @@ class ToolSettings extends ChangeNotifier {
     smoothing = Smoothing.values.asNameMap()[j['smoothing']] ?? d.smoothing;
     pressure = j['pressure'] as bool? ?? d.pressure;
     dashed = j['dashed'] as bool? ?? d.dashed;
+    shapeColor = color('shapeColor', d.shapeColor);
     markerColor = color('markerColor', d.markerColor);
     markerSize = size('markerSize', d.markerSize, markerSizes);
     markerShape =
