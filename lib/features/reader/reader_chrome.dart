@@ -280,6 +280,10 @@ extension _Chrome on _ReaderScreenState {
           _pop = null;
           _details = s;
         }),
+        onPreview: (s) => _update(() {
+          _pop = null;
+          _preview = s;
+        }),
         onGoTo: _goTo,
         onTool: _onTool,
         onLocked: (t) =>

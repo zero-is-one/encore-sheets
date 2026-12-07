@@ -11,6 +11,11 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// dropdowns, or a Scores row's ⋯ › Edit metadata.
   Score? _details;
 
+  /// The score being previewed: the eye over the Metadata cover, or a
+  /// Scores row's ⋯ › Preview. Over the Metadata popup when opened from
+  /// it, so closing goes back there.
+  Score? _preview;
+
   /// Support (Support in the Tools menu).
   bool _support = false;
 
@@ -36,6 +41,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   bool get _cardOpen =>
       _appSettings ||
       _details != null ||
+      _preview != null ||
       _support ||
       _guide ||
       _toolCard != null ||
@@ -45,6 +51,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     _grid = null;
     _appSettings = false;
     _details = null;
+    _preview = null;
     _support = false;
     _toolCard = null;
     _closeGuide();
@@ -81,6 +88,18 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
             setState(() => _details = null);
             _openInTab(score);
           },
+          onPreview: () => setState(() => _preview = score),
+        ),
+      ),
+    if (_preview case final score?)
+      Positioned.fill(
+        child: ScorePreviewCard(
+          key: ValueKey(score.id),
+          score: score,
+          paper: _opts.paper,
+          // The open score starts on the reader's page.
+          page: score.id == _score.id ? _page : 0,
+          onClose: () => setState(() => _preview = null),
         ),
       ),
     if (_support)

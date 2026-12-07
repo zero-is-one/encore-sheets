@@ -9,7 +9,8 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// A score row's ⋯ menu in the Scores popover: favorite or unfavorite the
 /// score, add it to a setlist (which opens the setlist picker in its
-/// place), or edit its metadata (which opens the Metadata popup).
+/// place), preview its pages, or edit its metadata (which opens the
+/// Metadata popup).
 class ScoreRowMenu extends StatelessWidget {
   const ScoreRowMenu({
     required this.score,
@@ -17,6 +18,7 @@ class ScoreRowMenu extends StatelessWidget {
     required this.onFavorite,
     required this.onAddTo,
     required this.onEditMetadata,
+    this.onPreview,
     this.onNewTab,
     this.onSelect,
     super.key,
@@ -25,13 +27,16 @@ class ScoreRowMenu extends StatelessWidget {
   static const width = 240.0;
 
   /// Rough height, for placing it above its button near the bottom.
-  static const height = 272.0;
+  static const height = 316.0;
 
   final Score score;
   final bool favorite;
   final VoidCallback onFavorite;
   final VoidCallback onAddTo;
   final VoidCallback onEditMetadata;
+
+  /// A look through the score's pages (no item without it).
+  final VoidCallback? onPreview;
 
   /// Opens the score in a new reader tab (no item without it).
   final VoidCallback? onNewTab;
@@ -70,6 +75,12 @@ class ScoreRowMenu extends StatelessWidget {
             label: l10n.setlistAddTo,
             onTap: onAddTo,
           ),
+          if (onPreview case final preview?)
+            _Item(
+              icon: TablerIcons.eye,
+              label: l10n.browsePreview,
+              onTap: preview,
+            ),
           _Item(
             icon: TablerIcons.pencil,
             label: l10n.browseEditMetadata,

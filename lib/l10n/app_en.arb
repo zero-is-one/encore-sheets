@@ -6185,6 +6185,10 @@
   "@browseEditMetadata": {
     "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
   },
+  "browsePreview": "Preview",
+  "@browsePreview": {
+    "description": "Item of a score row’s ⋯ menu in the Scores popover, and the button over the cover in Score details: opens a large look through the score’s pages, scrubbing from page to page, without opening it. Also the preview’s name for screen readers."
+  },
   "browseEditDetails": "Edit details",
   "@browseEditDetails": {
     "description": "Action in the bar at the bottom of the Scores popover while scores are selected: edits composer, era, tags etc. of all of them. Keep short: one of four buttons in a row."

@@ -36,6 +36,7 @@ class ScoreDetailsCard extends StatefulWidget {
     required this.score,
     required this.onClose,
     this.onNewTab,
+    this.onPreview,
     this.page,
     this.pageCount,
     super.key,
@@ -52,6 +53,10 @@ class ScoreDetailsCard extends StatefulWidget {
   /// New tab, at the end of the tabs row: the score in a new reader tab.
   /// Without it there is no New tab button.
   final VoidCallback? onNewTab;
+
+  /// The eye button over the header's cover: a look through the score's
+  /// pages. Without it the cover is just a picture.
+  final VoidCallback? onPreview;
 
   @override
   State<ScoreDetailsCard> createState() => _ScoreDetailsCardState();
@@ -92,6 +97,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       page: widget.page,
                       pageCount: widget.pageCount,
                       onClose: widget.onClose,
+                      onPreview: widget.onPreview,
                     ),
                     DetailsTabs(
                       score: widget.score,

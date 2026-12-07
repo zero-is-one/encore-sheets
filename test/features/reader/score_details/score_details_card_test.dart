@@ -15,6 +15,7 @@ void main() {
     WidgetTester tester,
     Size size, {
     VoidCallback? onNewTab,
+    VoidCallback? onPreview,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -29,6 +30,7 @@ void main() {
             pageCount: score.pages,
             onClose: () {},
             onNewTab: onNewTab ?? () {},
+            onPreview: onPreview ?? () {},
           ),
         ),
       ),
@@ -36,6 +38,13 @@ void main() {
     await tester.pumpAndSettle();
     return score;
   }
+
+  testWidgets('the eye over the cover opens the preview', (tester) async {
+    var previews = 0;
+    await pump(tester, const Size(1280, 800), onPreview: () => previews++);
+    await tester.tap(find.byTooltip('Preview'));
+    expect(previews, 1);
+  });
 
   for (final (name, size) in [
     ('desktop', const Size(1280, 800)),
