@@ -2633,8 +2633,14 @@
   "@annotationStatus": {
     "description": "Chip at the top of the screen while marking up a score: the page being marked up and the layer new markup goes on.",
     "placeholders": {
-      "page": {"type": "int", "example": "3"},
-      "layer": {"type": "String", "example": "Teacher"}
+      "page": {
+        "type": "int",
+        "example": "3"
+      },
+      "layer": {
+        "type": "String",
+        "example": "Teacher"
+      }
     }
   },
   "annotationRailGrip": "Drag to move · tap to switch sides",
@@ -2645,7 +2651,10 @@
   "@annotationToolOptions": {
     "description": "Tooltip of the tool in use on the markup rail: tapping it again shows its options (colours, saved pens, stamps…).",
     "placeholders": {
-      "tool": {"type": "String", "example": "Pencil"}
+      "tool": {
+        "type": "String",
+        "example": "Pencil"
+      }
     }
   },
   "annotationSavedPens": "Saved pens · hold one to edit",
@@ -4727,417 +4736,13 @@
   "@aiAddressCopied": {
     "description": "Toast after the server address was copied to the clipboard."
   },
-  "syncLibraryEyebrow": "LIBRARY",
-  "@syncLibraryEyebrow": {
-    "description": "Small all-caps label above the Sync dialog's title."
-  },
   "syncTitle": "Sync",
   "@syncTitle": {
     "description": "Title of the Sync dialog (keeping the library the same on several devices)."
   },
-  "syncMethodNearby": "Nearby device",
-  "@syncMethodNearby": {
-    "description": "Sync dialog: name of the sync method that syncs straight with another device on the same Wi-Fi."
-  },
-  "syncMethodWebDav": "WebDAV folder",
-  "@syncMethodWebDav": {
-    "description": "Sync dialog: name of the sync method that uses a folder on a WebDAV server."
-  },
-  "syncMethodICloud": "iCloud Drive",
-  "@syncMethodICloud": {
-    "description": "Sync dialog: name of the iCloud Drive sync method (Apple's product name)."
-  },
-  "syncMethodNearbyInfo": "Straight to another device on the same Wi-Fi",
-  "@syncMethodNearbyInfo": {
-    "description": "Sync dialog: one-line description under 'Nearby device'. Keep short: one line."
-  },
-  "syncMethodWebDavInfo": "Your own server or Nextcloud folder",
-  "@syncMethodWebDavInfo": {
-    "description": "Sync dialog: one-line description under 'WebDAV folder'. Nextcloud is a product name. Keep short: one line."
-  },
-  "syncMethodICloudInfo": "Not available yet",
-  "@syncMethodICloudInfo": {
-    "description": "Sync dialog: one-line description under 'iCloud Drive'. Keep short."
-  },
-  "syncNotSynced": "Not synced yet",
-  "@syncNotSynced": {
-    "description": "Sync dialog: status when this device has never synced."
-  },
-  "syncSyncedAt": "Synced · {time}",
-  "@syncSyncedAt": {
-    "description": "Sync dialog: status with when this device last synced. time is a lowercased relative time.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2h ago"
-      }
-    }
-  },
-  "syncSyncing": "Syncing…",
-  "@syncSyncing": {
-    "description": "Sync dialog: status while a sync runs."
-  },
-  "syncUsingMethod": "Using {method}",
-  "@syncUsingMethod": {
-    "description": "Sync dialog: line under the status naming the chosen sync method.",
-    "placeholders": {
-      "method": {
-        "type": "String",
-        "example": "Nearby device"
-      }
-    }
-  },
-  "syncNow": "Sync now",
-  "@syncNow": {
-    "description": "Sync dialog: button that syncs right away. Keep short."
-  },
-  "syncMethodHeader": "METHOD",
-  "@syncMethodHeader": {
-    "description": "Sync dialog: all-caps label above the list of sync methods."
-  },
-  "syncActive": "Active",
-  "@syncActive": {
-    "description": "Sync dialog: small badge on the chosen sync method's card. Max ~10 characters."
-  },
-  "syncWhatSyncs": "WHAT SYNCS",
-  "@syncWhatSyncs": {
-    "description": "Sync dialog: all-caps header of the section with what is synced."
-  },
-  "syncScorePdfs": "Score PDFs to the folder",
-  "@syncScorePdfs": {
-    "description": "Sync dialog: switch that also sends the scores' PDF files to the sync folder."
-  },
-  "syncWhatSyncsNote": "Score details, setlists, bookmarks and links sync, and a score deleted on one device goes to the Trash on the other. Ink, recordings, MIDI, the Logbook and reader settings stay on each device. Without score PDFs, new scores don't reach other devices through the folder.",
-  "@syncWhatSyncsNote": {
-    "description": "Sync dialog: small print at the bottom explaining what syncs. 'Trash' and 'Logbook' are names of places in the app."
-  },
   "syncLocked": "Connections are locked by Restrictions",
   "@syncLocked": {
     "description": "Sync dialog: toast when the app's Restrictions forbid network connections."
-  },
-  "syncCodeFailed": "Could not show a code: {error}",
-  "@syncCodeFailed": {
-    "description": "Sync dialog, Nearby device: toast when this device could not start waiting for another device.",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "example": "Address already in use"
-      }
-    }
-  },
-  "syncICloudUnavailable": "iCloud Drive sync isn't available yet: use Nearby device or a WebDAV folder",
-  "@syncICloudUnavailable": {
-    "description": "Sync dialog: toast when tapping Sync now with iCloud Drive chosen. Use the same names as syncMethodNearby and syncMethodWebDav."
-  },
-  "syncTypeCodeThere": "Type the code on the other device to sync",
-  "@syncTypeCodeThere": {
-    "description": "Sync dialog, Nearby device: toast when tapping Sync now while this device shows a code."
-  },
-  "syncNeedCode": "Type the code shown on the other device, or show a code here",
-  "@syncNeedCode": {
-    "description": "Sync dialog, Nearby device: toast when tapping Sync now without a 6-digit code typed."
-  },
-  "syncFailed": "Sync failed: {error}",
-  "@syncFailed": {
-    "description": "Sync dialog: toast or status line when a sync failed.",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "example": "The server answered 500"
-      }
-    }
-  },
-  "syncUpToDate": "Already up to date",
-  "@syncUpToDate": {
-    "description": "Result of a sync that changed nothing."
-  },
-  "syncReportReceived": "{count, plural, =1{1 item updated here} other{{count} items updated here}}",
-  "@syncReportReceived": {
-    "description": "Part of a sync result: how many scores/setlists changed on this device. Used in syncReportSynced.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncReportSent": "{count} sent",
-  "@syncReportSent": {
-    "description": "Part of a sync result: how many scores/setlists were sent to the sync folder. Used in syncReportSynced.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncReportBoth": "{received}, {sent}",
-  "@syncReportBoth": {
-    "description": "Part of a sync result joining syncReportReceived and syncReportSent.",
-    "placeholders": {
-      "received": {
-        "type": "String",
-        "example": "3 items updated here"
-      },
-      "sent": {
-        "type": "String",
-        "example": "2 sent"
-      }
-    }
-  },
-  "syncReportSynced": "Synced · {details}",
-  "@syncReportSynced": {
-    "description": "Result of a sync that changed something.",
-    "placeholders": {
-      "details": {
-        "type": "String",
-        "example": "3 items updated here, 2 sent"
-      }
-    }
-  },
-  "syncReportWithNote": "{summary}. {note}",
-  "@syncReportWithNote": {
-    "description": "Result of a sync followed by an extra note (syncNoteLegacy...).",
-    "placeholders": {
-      "summary": {
-        "type": "String",
-        "example": "Synced · 2 sent"
-      },
-      "note": {
-        "type": "String",
-        "example": "The folder's older sync was brought up to date"
-      }
-    }
-  },
-  "syncNoteLegacyMigrated": "The folder's older sync was brought up to date",
-  "@syncNoteLegacyMigrated": {
-    "description": "Note after a sync: the WebDAV folder had been synced by an older app version and was converted. No final period (one is added)."
-  },
-  "syncNoteLegacyUnreadable": "The folder's older sync couldn't be read, so it started afresh (the old files are left as they were)",
-  "@syncNoteLegacyUnreadable": {
-    "description": "Note after a sync: the WebDAV folder's old-format sync could not be read. No final period (one is added)."
-  },
-  "syncConnected": "Connected",
-  "@syncConnected": {
-    "description": "Toast after Test connection succeeded."
-  },
-  "syncConnectedFolderCreated": "Connected · folder created",
-  "@syncConnectedFolderCreated": {
-    "description": "Toast after Test connection succeeded and the sync folder was made on the server."
-  },
-  "syncErrNoServer": "Enter the server address",
-  "@syncErrNoServer": {
-    "description": "Sync error: the WebDAV server field is empty."
-  },
-  "syncErrBadLogin": "The server refused the user name or password",
-  "@syncErrBadLogin": {
-    "description": "Sync error: the WebDAV server answered 401."
-  },
-  "syncErrFolderNotMade": "Could not make the folder ({status})",
-  "@syncErrFolderNotMade": {
-    "description": "Sync error: the WebDAV folder could not be created. status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "403"
-      }
-    }
-  },
-  "syncErrServerAnswered": "The server answered {status}",
-  "@syncErrServerAnswered": {
-    "description": "Sync error: the WebDAV server answered with an error. status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "500"
-      }
-    }
-  },
-  "syncErrReadFailed": "Reading {name} failed ({status})",
-  "@syncErrReadFailed": {
-    "description": "Sync error: downloading a file from the WebDAV folder failed. status is an HTTP status code.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "encore-manifest.json"
-      },
-      "status": {
-        "type": "String",
-        "example": "500"
-      }
-    }
-  },
-  "syncErrUploadFailed": "Uploading {name} failed ({status})",
-  "@syncErrUploadFailed": {
-    "description": "Sync error: uploading a file to the WebDAV folder failed. status is an HTTP status code.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "encore-manifest.json"
-      },
-      "status": {
-        "type": "String",
-        "example": "507"
-      }
-    }
-  },
-  "syncErrPdfFolderNotMade": "Could not make the PDF folder ({status})",
-  "@syncErrPdfFolderNotMade": {
-    "description": "Sync error: the folder for PDFs inside the WebDAV folder could not be created. status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "403"
-      }
-    }
-  },
-  "syncErrNewerVersion": "The folder was synced by a newer version of Encore: update the app on this device",
-  "@syncErrNewerVersion": {
-    "description": "Sync error: the WebDAV folder uses a newer format than this app understands. 'Encore' is the app's name."
-  },
-  "syncErrMissingPdf": "The folder is missing a PDF ({uid})",
-  "@syncErrMissingPdf": {
-    "description": "Sync error: a score's PDF is not in the WebDAV folder. uid is an internal identifier.",
-    "placeholders": {
-      "uid": {
-        "type": "String",
-        "example": "s8f2k1"
-      }
-    }
-  },
-  "syncErrBadCode": "Type the 6-digit code from the other device",
-  "@syncErrBadCode": {
-    "description": "Sync error, Nearby device: the typed code is not 6 digits."
-  },
-  "syncErrNoDevice": "No device on this network is showing that code",
-  "@syncErrNoDevice": {
-    "description": "Sync error, Nearby device: no device answered for the typed code."
-  },
-  "syncErrPeerBusy": "The other device is busy syncing",
-  "@syncErrPeerBusy": {
-    "description": "Sync error, Nearby device: the other device is already syncing with someone."
-  },
-  "syncErrPeerRefused": "The other device refused the code",
-  "@syncErrPeerRefused": {
-    "description": "Sync error, Nearby device: the other device did not accept the code."
-  },
-  "syncErrPeerNoPdf": "The other device has no PDF for a score ({uid})",
-  "@syncErrPeerNoPdf": {
-    "description": "Sync error, Nearby device: the other device could not send a score's PDF. uid is an internal identifier.",
-    "placeholders": {
-      "uid": {
-        "type": "String",
-        "example": "s8f2k1"
-      }
-    }
-  },
-  "syncErrPeerLeft": "The other device left",
-  "@syncErrPeerLeft": {
-    "description": "Sync error, Nearby device: the connection to the other device ended."
-  },
-  "syncNearbyShowing": "Type this code on the other device",
-  "@syncNearbyShowing": {
-    "description": "Sync dialog, Nearby device: status under the code this device shows."
-  },
-  "syncNearbyLooking": "Looking for the other device…",
-  "@syncNearbyLooking": {
-    "description": "Sync dialog, Nearby device: status while searching the network for the device showing the code."
-  },
-  "syncNearbySyncingWith": "Syncing with {name}…",
-  "@syncNearbySyncingWith": {
-    "description": "Sync dialog, Nearby device: status while syncing. name is the other device's name, or syncNearbyOtherDevice.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      }
-    }
-  },
-  "syncNearbySyncedWith": "Synced with {name}",
-  "@syncNearbySyncedWith": {
-    "description": "Sync dialog, Nearby device: status after a sync. name is the other device's name, or syncNearbyOtherDevice.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      }
-    }
-  },
-  "syncNearbySyncedWithReport": "Synced with {name} · {summary}",
-  "@syncNearbySyncedWithReport": {
-    "description": "Sync dialog, Nearby device: status after the other device synced with this one, with the result.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      },
-      "summary": {
-        "type": "String",
-        "example": "Synced · 3 items updated here"
-      }
-    }
-  },
-  "syncNearbyOtherDevice": "the other device",
-  "@syncNearbyOtherDevice": {
-    "description": "Stand-in for the other device's name when it sent none, used inside syncNearbySyncingWith / syncNearbySyncedWith."
-  },
-  "syncNearbyCodeLabel": "CODE",
-  "@syncNearbyCodeLabel": {
-    "description": "Sync dialog, Nearby device: all-caps label above the 6-digit code this device shows."
-  },
-  "syncNearbyHowTo": "Open Sync on both devices, on the same Wi-Fi. Show a code on one and type it on the other: each keeps the newer version of every score and setlist.",
-  "@syncNearbyHowTo": {
-    "description": "Sync dialog, Nearby device: how-to note."
-  },
-  "syncFieldCode": "Code",
-  "@syncFieldCode": {
-    "description": "Sync dialog, Nearby device: label of the field for the other device's code. Max ~9 characters (narrow label column)."
-  },
-  "syncCodeHint": "6 digits",
-  "@syncCodeHint": {
-    "description": "Sync dialog, Nearby device: placeholder in the code field."
-  },
-  "syncJoinButton": "Sync",
-  "@syncJoinButton": {
-    "description": "Sync dialog, Nearby device: small button next to the code field that syncs with that device. Keep short."
-  },
-  "syncStopShowing": "Stop showing the code",
-  "@syncStopShowing": {
-    "description": "Sync dialog, Nearby device: button that stops showing this device's code."
-  },
-  "syncShowCode": "Show a code instead",
-  "@syncShowCode": {
-    "description": "Sync dialog, Nearby device: button that shows a code here for the other device to type."
-  },
-  "syncFieldServer": "Server",
-  "@syncFieldServer": {
-    "description": "Sync dialog, WebDAV folder: label of the server address field. Max ~9 characters (narrow label column)."
-  },
-  "syncFieldFolder": "Folder",
-  "@syncFieldFolder": {
-    "description": "Sync dialog, WebDAV folder: label of the folder path field. Max ~9 characters (narrow label column)."
-  },
-  "syncFieldUser": "User",
-  "@syncFieldUser": {
-    "description": "Sync dialog, WebDAV folder: label of the user name field. Max ~9 characters (narrow label column)."
-  },
-  "syncFieldPassword": "Password",
-  "@syncFieldPassword": {
-    "description": "Sync dialog, WebDAV folder: label of the password field. Max ~9 characters (narrow label column)."
-  },
-  "syncOptional": "Optional",
-  "@syncOptional": {
-    "description": "Sync dialog, WebDAV folder: placeholder in the user name field."
-  },
-  "syncPasswordHint": "Optional (an app password is best)",
-  "@syncPasswordHint": {
-    "description": "Sync dialog, WebDAV folder: placeholder in the password field (an app password is a separate password a server makes for one app)."
-  },
-  "syncTestConnection": "Test connection",
-  "@syncTestConnection": {
-    "description": "Sync dialog, WebDAV folder: button that checks the server answers."
-  },
-  "syncICloudNote": "Syncing through iCloud Drive isn't available yet. Use Nearby device or a WebDAV folder (Nextcloud, a NAS…) to keep devices in step.",
-  "@syncICloudNote": {
-    "description": "Sync dialog: note shown when the iCloud Drive method is chosen. Use the same names as syncMethodNearby and syncMethodWebDav."
   },
   "backupLibraryEyebrow": "LIBRARY",
   "@backupLibraryEyebrow": {
@@ -7363,6 +6968,1148 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "dropboxConnectTitle": "Connect Dropbox",
+  "@dropboxConnectTitle": {
+    "description": "Title of the small dialog shown while the user signs in to Dropbox (brand name, keep it) in the web browser."
+  },
+  "dropboxWaiting": "Sign in to Dropbox in your browser, then come back here.",
+  "@dropboxWaiting": {
+    "description": "Connect Dropbox dialog: shown beside a spinner while the browser's Dropbox sign-in page is open."
+  },
+  "dropboxErrSignIn": "Couldn’t finish connecting to Dropbox. Check your connection and try again.",
+  "@dropboxErrSignIn": {
+    "description": "Connect Dropbox dialog: shown when signing in worked but Encore Sheets couldn't then reach the Dropbox account."
+  },
+  "onedriveConnectTitle": "Connect OneDrive",
+  "@onedriveConnectTitle": {
+    "description": "Title of the dialog shown while the user signs in to Microsoft OneDrive in the browser. OneDrive is a brand name, keep it."
+  },
+  "onedriveWaiting": "Sign in to your Microsoft account in the browser window that opened, then come back here.",
+  "@onedriveWaiting": {
+    "description": "Connect OneDrive dialog: shown beside a spinner while the browser's Microsoft sign-in page is open."
+  },
+  "onedriveErrSignIn": "Couldn’t finish connecting to OneDrive. Check your connection and try again.",
+  "@onedriveErrSignIn": {
+    "description": "Connect OneDrive dialog: shown when signing in worked but Encore Sheets couldn't then reach the OneDrive account."
+  },
+  "googleDriveConnectTitle": "Connect Google Drive",
+  "@googleDriveConnectTitle": {
+    "description": "Title of the small dialog shown while the user signs in to Google Drive in the browser."
+  },
+  "googleDriveConnectWaiting": "Sign in to Google in your browser, then come back here.",
+  "@googleDriveConnectWaiting": {
+    "description": "Connect Google Drive dialog: shown beside a spinner while the browser sign-in is open."
+  },
+  "googleDriveConnectNote": "Encore Sheets only sees the files and folders it makes in your Drive, nothing else.",
+  "@googleDriveConnectNote": {
+    "description": "Connect Google Drive dialog: explains the app's limited access to the user's Google Drive."
+  },
+  "googleDriveConnectFailed": "Couldn’t sign in to Google Drive. Try again, or cancel.",
+  "@googleDriveConnectFailed": {
+    "description": "Connect Google Drive dialog: shown when the browser sign-in failed, timed out or was refused."
+  },
+  "syncModeDevice": "Another device",
+  "@syncModeDevice": {
+    "description": "Sync screen: mode tab for syncing directly with another device on the same network."
+  },
+  "syncModeCloud": "Cloud folder",
+  "@syncModeCloud": {
+    "description": "Sync screen: mode tab for syncing through a folder on a cloud service."
+  },
+  "syncModeBackup": "Backup or snapshot",
+  "@syncModeBackup": {
+    "description": "Sync screen: mode tab for updating this device from a backup file or a local snapshot."
+  },
+  "syncThisDevice": "this device",
+  "@syncThisDevice": {
+    "description": "Sync screen: how log lines and dialogs name this device (lower case, used inside sentences)."
+  },
+  "syncWhatCrosses": "What crosses over",
+  "@syncWhatCrosses": {
+    "description": "Sync screen: heading above the lanes that show which changes go to which side."
+  },
+  "syncSyncingTitle": "Syncing",
+  "@syncSyncingTitle": {
+    "description": "Sync screen: heading while a sync runs or after it ended."
+  },
+  "syncLanesHint": "Each lane is one kind of change. Tap a lane’s name to leave it out of this sync.",
+  "@syncLanesHint": {
+    "description": "Sync screen: hint under the heading explaining the lanes."
+  },
+  "syncReadingBoth": "Reading both libraries…",
+  "@syncReadingBoth": {
+    "description": "Sync screen: shown while both sides’ libraries are read before the preview appears."
+  },
+  "syncReadingShort": "Reading…",
+  "@syncReadingShort": {
+    "description": "Sync screen: the Sync button’s label while libraries are still being read."
+  },
+  "syncNothingToSync": "Up to date",
+  "@syncNothingToSync": {
+    "description": "Sync screen: the Sync button’s label when there is nothing to change."
+  },
+  "syncChangesButton": "{count, plural, =1{Sync 1 change} other{Sync {count} changes}}",
+  "@syncChangesButton": {
+    "description": "Sync screen: the button that starts the sync, with how many changes it makes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "syncWaitingAnswers": "{count, plural, =1{1 needs your decision} other{{count} need your decision}}",
+  "@syncWaitingAnswers": {
+    "description": "Sync screen: how many differences will be asked about during the sync (the \"Ask me\" rules).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncOptionsButton": "Options",
+  "@syncOptionsButton": {
+    "description": "Sync screen: button opening every sync option."
+  },
+  "syncOptionsTitle": "Sync options",
+  "@syncOptionsTitle": {
+    "description": "Title of the dialog with every sync option."
+  },
+  "syncWhenBothChanged": "When both changed",
+  "@syncWhenBothChanged": {
+    "description": "Sync screen and options: label of the choice of how differences are settled."
+  },
+  "syncShoreCounts": "{scores, plural, =1{1 score} other{{scores} scores}} · {setlists, plural, =1{1 setlist} other{{setlists} setlists}}",
+  "@syncShoreCounts": {
+    "description": "Sync screen: under a side’s name, how many scores and setlists it has.",
+    "placeholders": {
+      "scores": {
+        "type": "int",
+        "example": "412"
+      },
+      "setlists": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "syncShoreGets": "{count, plural, =0{No changes} =1{Gets 1 change} other{Gets {count} changes}}",
+  "@syncShoreGets": {
+    "description": "Sync screen: under a side’s name, how many changes this side gets.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "26"
+      }
+    }
+  },
+  "syncOverall": "Overall",
+  "@syncOverall": {
+    "description": "Sync screen: label of the progress bar."
+  },
+  "syncStatusHeader": "STATUS · TOUCH AND HOLD TO COPY",
+  "@syncStatusHeader": {
+    "description": "Sync screen: small caps label above the status log; touching and holding the log copies it."
+  },
+  "syncOnlyDifferences": "Show only differences",
+  "@syncOnlyDifferences": {
+    "description": "Sync screen and options: checkbox hiding the \"Comparing …\" lines of the status log."
+  },
+  "syncLogCopied": "Status log copied",
+  "@syncLogCopied": {
+    "description": "Toast after the status log was copied."
+  },
+  "syncAgain": "Sync again",
+  "@syncAgain": {
+    "description": "Sync screen: button after a sync ended, to compare again."
+  },
+  "syncDoneSummary": "Done · {here} changed here, {there} on the other side",
+  "@syncDoneSummary": {
+    "description": "Sync screen: summary after a successful sync.",
+    "placeholders": {
+      "here": {
+        "type": "int",
+        "example": "23"
+      },
+      "there": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "syncCancelTitle": "Stop the sync?",
+  "@syncCancelTitle": {
+    "description": "Dialog title when closing or cancelling a running sync."
+  },
+  "syncCancelBody": "Some scores may be left partly updated. You can sync again to finish.",
+  "@syncCancelBody": {
+    "description": "Dialog body when cancelling a running sync."
+  },
+  "syncKeepSyncing": "Keep syncing",
+  "@syncKeepSyncing": {
+    "description": "Button in the stop-sync dialog that keeps the sync running."
+  },
+  "syncStopSync": "Stop",
+  "@syncStopSync": {
+    "description": "Button in the stop-sync dialog that stops the sync."
+  },
+  "syncLaneNew": "New scores",
+  "@syncLaneNew": {
+    "description": "Sync screen lane: scores only one side has, added to the other."
+  },
+  "syncLaneDetails": "Details",
+  "@syncLaneDetails": {
+    "description": "Sync screen lane: score details (title, composer, rating…), bookmarks, links, buttons, crops and practice settings."
+  },
+  "syncLaneAnnotations": "Annotations",
+  "@syncLaneAnnotations": {
+    "description": "Sync screen lane: ink, text and stamps on the pages."
+  },
+  "syncLaneMidi": "MIDI",
+  "@syncLaneMidi": {
+    "description": "Sync screen lane: MIDI each score sends when it opens."
+  },
+  "syncLaneAudio": "Audio",
+  "@syncLaneAudio": {
+    "description": "Sync screen lane: each score’s linked audio track."
+  },
+  "syncLaneGroups": "Setlists and libraries",
+  "@syncLaneGroups": {
+    "description": "Sync screen lane: setlists, libraries, and which libraries each score is in."
+  },
+  "syncLaneDisplay": "Display",
+  "@syncLaneDisplay": {
+    "description": "Sync screen lane: display options a score has of its own."
+  },
+  "syncLaneTrash": "To the Trash",
+  "@syncLaneTrash": {
+    "description": "Sync screen lane: scores moved to the Trash because they were deleted on the other side."
+  },
+  "syncPartDocument": "PDF",
+  "@syncPartDocument": {
+    "description": "Merge dialog: the part of a score that is its PDF file."
+  },
+  "syncPartLibraries": "Libraries",
+  "@syncPartLibraries": {
+    "description": "Merge dialog: the part of a score saying which libraries it is in."
+  },
+  "syncRuleNewest": "Newest change wins",
+  "@syncRuleNewest": {
+    "description": "Merge rule: the side changed most recently wins."
+  },
+  "syncRuleAsk": "Ask me",
+  "@syncRuleAsk": {
+    "description": "Merge rule: a dialog asks about each difference."
+  },
+  "syncRuleOnlyNew": "Only add new scores and setlists",
+  "@syncRuleOnlyNew": {
+    "description": "Merge rule: only items missing on one side are added; nothing else changes."
+  },
+  "syncRuleOnlyNewAsk": "Add new, ask about the rest",
+  "@syncRuleOnlyNewAsk": {
+    "description": "Merge rule: new items are added; a dialog asks about every other difference."
+  },
+  "syncRuleAlwaysThis": "Always use this device",
+  "@syncRuleAlwaysThis": {
+    "description": "Merge rule: this device’s version always wins."
+  },
+  "syncRuleAlwaysOtherDevice": "Always use the other device",
+  "@syncRuleAlwaysOtherDevice": {
+    "description": "Merge rule (device sync): the other device’s version always wins."
+  },
+  "syncRuleAlwaysFolder": "Always use the folder",
+  "@syncRuleAlwaysFolder": {
+    "description": "Merge rule (cloud sync): the folder’s version always wins."
+  },
+  "syncRuleAlwaysBackup": "Always use the backup",
+  "@syncRuleAlwaysBackup": {
+    "description": "Merge rule (backup sync): the backup’s version always wins."
+  },
+  "syncDirToThis": "Update this device",
+  "@syncDirToThis": {
+    "description": "Sync direction: only this device changes."
+  },
+  "syncDirTwoWay": "Both ways",
+  "@syncDirTwoWay": {
+    "description": "Sync direction: both sides may change."
+  },
+  "syncDirToOther": "Update the other device",
+  "@syncDirToOther": {
+    "description": "Sync direction (device sync): only the other device changes."
+  },
+  "syncDirToFolder": "Update the folder",
+  "@syncDirToFolder": {
+    "description": "Sync direction (cloud sync): only the cloud folder changes."
+  },
+  "syncAudioIgnore": "Leave audio alone",
+  "@syncAudioIgnore": {
+    "description": "Audio option: linked tracks are not compared or changed."
+  },
+  "syncAudioNoTransfer": "Sync settings, not the files",
+  "@syncAudioNoTransfer": {
+    "description": "Audio option: track settings sync but the audio files are not sent (each device keeps the same files)."
+  },
+  "syncAudioTransfer": "Sync settings and files",
+  "@syncAudioTransfer": {
+    "description": "Audio option: track settings and audio files sync."
+  },
+  "syncOptDirection": "DIRECTION",
+  "@syncOptDirection": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptWhat": "WHAT SYNCS",
+  "@syncOptWhat": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptAudio": "AUDIO TRACKS",
+  "@syncOptAudio": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptFolder": "CLOUD FOLDER",
+  "@syncOptFolder": {
+    "description": "Sync options: small caps section label for cloud-only options."
+  },
+  "syncOptWhileSyncing": "WHILE SYNCING",
+  "@syncOptWhileSyncing": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptAddNew": "Add new scores",
+  "@syncOptAddNew": {
+    "description": "Sync option: add scores that only one side has."
+  },
+  "syncOptDelete": "Delete scores",
+  "@syncOptDelete": {
+    "description": "Sync option: scores deleted on one side go to the Trash on the other (and in one-way syncs, scores the source lacks)."
+  },
+  "syncOptDeleteNote": "They go to the Trash, so they can be brought back.",
+  "@syncOptDeleteNote": {
+    "description": "Sync option note under Delete scores."
+  },
+  "syncOptDetails": "Score details",
+  "@syncOptDetails": {
+    "description": "Sync option: details, bookmarks, links, buttons, crops and practice settings."
+  },
+  "syncOptAnnotations": "Annotations",
+  "@syncOptAnnotations": {
+    "description": "Sync option: ink, text and stamps."
+  },
+  "syncOptMidi": "MIDI commands",
+  "@syncOptMidi": {
+    "description": "Sync option: MIDI each score sends when it opens, and its trigger."
+  },
+  "syncOptGroups": "Setlists and libraries",
+  "@syncOptGroups": {
+    "description": "Sync option."
+  },
+  "syncOptNotes": "Notes",
+  "@syncOptNotes": {
+    "description": "Sync option: setlist notes and empty-slot notes."
+  },
+  "syncOptDisplay": "Display options of each score",
+  "@syncOptDisplay": {
+    "description": "Sync option: display options a score has of its own (each device’s defaults never change)."
+  },
+  "syncOptDisplayNote": "Each device keeps its own defaults.",
+  "@syncOptDisplayNote": {
+    "description": "Sync option note under display options."
+  },
+  "syncOptCheckChanged": "Check for files replaced in the folder",
+  "@syncOptCheckChanged": {
+    "description": "Cloud sync option: notice files the user replaced by hand in the folder."
+  },
+  "syncOptCheckChangedNote": "Slower: reads each file’s version on the service.",
+  "@syncOptCheckChangedNote": {
+    "description": "Note under the option above."
+  },
+  "syncOptSearchNew": "Make scores from new files in the folder",
+  "@syncOptSearchNew": {
+    "description": "Cloud sync option: import files the user put into the folder by hand. Two-way only."
+  },
+  "syncOptSearchNewNote": "Slow. PDFs, images and song sheets found in the folder are imported.",
+  "@syncOptSearchNewNote": {
+    "description": "Note under the option above."
+  },
+  "syncOptKeepScreenOn": "Keep the screen on",
+  "@syncOptKeepScreenOn": {
+    "description": "Sync option: some devices drop Wi-Fi when the screen turns off."
+  },
+  "syncLogStarted": "Syncing with {name}",
+  "@syncLogStarted": {
+    "description": "Status log line at the start.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncLogReading": "Reading the library on {side}",
+  "@syncLogReading": {
+    "description": "Status log line. side is \"this device\" or the other side’s name.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogComparing": "Comparing {title}",
+  "@syncLogComparing": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "syncLogAdding": "Adding {title} on {side}",
+  "@syncLogAdding": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogUpdating": "Updating {part} of {title} on {side}",
+  "@syncLogUpdating": {
+    "description": "Status log line; part is a lane name in lower case.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "annotations"
+      },
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogTrashing": "Moving {title} to the Trash on {side}",
+  "@syncLogTrashing": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Danny Boy"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogAddingGroup": "Adding {name} on {side}",
+  "@syncLogAddingGroup": {
+    "description": "Status log line for a setlist or library.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring concert"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogUpdatingGroup": "Updating {name} on {side}",
+  "@syncLogUpdatingGroup": {
+    "description": "Status log line for a setlist or library.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring concert"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogDeletingGroup": "Deleting {name} on {side}",
+  "@syncLogDeletingGroup": {
+    "description": "Status log line for a setlist or library.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Old setlist"
+      },
+      "side": {
+        "type": "String",
+        "example": "the folder"
+      }
+    }
+  },
+  "syncLogKeptParent": "Kept {title}: pieces made from it still use it",
+  "@syncLogKeptParent": {
+    "description": "Status log line: a score wasn’t deleted because items (pieces cut from its PDF) still use it.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Real Book"
+      }
+    }
+  },
+  "syncLogMatched": "Found that {title} is the same piece on both sides",
+  "@syncLogMatched": {
+    "description": "Status log line: two scores with different ids were matched by their identical PDF.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "syncLogNoPdf": "Skipped {title}: its PDF isn’t in the backup",
+  "@syncLogNoPdf": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Libertango"
+      }
+    }
+  },
+  "syncLogReceiving": "Receiving file {index} of {count}",
+  "@syncLogReceiving": {
+    "description": "Status log line.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "syncLogSending": "Sending file {index} of {count}: {name}",
+  "@syncLogSending": {
+    "description": "Status log line.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "name": {
+        "type": "String",
+        "example": "Ave Maria (3f2a91c0).pdf"
+      }
+    }
+  },
+  "syncLogRetrying": "Another device changed the folder meanwhile: merging again",
+  "@syncLogRetrying": {
+    "description": "Status log line."
+  },
+  "syncLogApplying": "Making the changes on {side}",
+  "@syncLogApplying": {
+    "description": "Status log line.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogImported": "Made a score from {name}, found in the folder",
+  "@syncLogImported": {
+    "description": "Status log line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "New song.pdf"
+      }
+    }
+  },
+  "syncLogSkipped": "Skipped {name}: it couldn’t be read",
+  "@syncLogSkipped": {
+    "description": "Status log line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "marks/3.json"
+      }
+    }
+  },
+  "syncLogFinished": "Sync completed successfully",
+  "@syncLogFinished": {
+    "description": "Status log line at the end."
+  },
+  "syncLogFailed": "Sync failed: {reason}",
+  "@syncLogFailed": {
+    "description": "Status log line.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "The connection was lost"
+      }
+    }
+  },
+  "syncLogCancelled": "Sync stopped",
+  "@syncLogCancelled": {
+    "description": "Status log line."
+  },
+  "syncWarnTitle": "Before syncing",
+  "@syncWarnTitle": {
+    "description": "Title of a warning to confirm before a sync goes on."
+  },
+  "syncWarnEmpty": "{side} will be cleared: the other side has no scores, so its scores go to the Trash.",
+  "@syncWarnEmpty": {
+    "description": "Warning before syncing an empty library over a full one.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncWarnMassDelete": "{count, plural, =1{1 score goes to the Trash on {side}.} other{{count} scores go to the Trash on {side}.}}",
+  "@syncWarnMassDelete": {
+    "description": "Warning before many deletions.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncWarnClock": "This device’s clock and {name}’s are {minutes} min apart, so \"Newest change wins\" may pick the wrong side. Check both clocks, or continue.",
+  "@syncWarnClock": {
+    "description": "Warning when the two devices’ clocks disagree.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "14"
+      },
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncWarnNewFolder": "There’s no library in this folder yet. Upload this device’s library to it?",
+  "@syncWarnNewFolder": {
+    "description": "Warning before the first sync with an empty cloud folder."
+  },
+  "syncContinue": "Continue",
+  "@syncContinue": {
+    "description": "Button confirming a warning."
+  },
+  "syncMergeEyebrow": "BOTH SIDES DIFFER",
+  "@syncMergeEyebrow": {
+    "description": "Merge dialog: small caps label above the title."
+  },
+  "syncMergeSectionTitle": "{title} · {part}",
+  "@syncMergeSectionTitle": {
+    "description": "Merge dialog title for a part of a score.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      },
+      "part": {
+        "type": "String",
+        "example": "annotations"
+      }
+    }
+  },
+  "syncMergeSetlistTitle": "Setlist {name}",
+  "@syncMergeSetlistTitle": {
+    "description": "Merge dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring concert"
+      }
+    }
+  },
+  "syncMergeLibraryTitle": "Library {name}",
+  "@syncMergeLibraryTitle": {
+    "description": "Merge dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Quartet"
+      }
+    }
+  },
+  "syncMergeEdited": "Changed {when}",
+  "@syncMergeEdited": {
+    "description": "Merge dialog: when this side’s version last changed.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "4 Dec 2026 19:42"
+      }
+    }
+  },
+  "syncMergeDeletedOn": "Deleted {when}",
+  "@syncMergeDeletedOn": {
+    "description": "Merge dialog: when this side deleted it.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "4 Dec 2026 19:42"
+      }
+    }
+  },
+  "syncMergeHas": "Has it",
+  "@syncMergeHas": {
+    "description": "Merge dialog: this side has the score or group."
+  },
+  "syncMergeDoesntHave": "Doesn’t have it",
+  "@syncMergeDoesntHave": {
+    "description": "Merge dialog: this side doesn’t have the score or group."
+  },
+  "syncMergeEmpty": "(none)",
+  "@syncMergeEmpty": {
+    "description": "Merge dialog: this side’s part is empty (no ink, no MIDI…)."
+  },
+  "syncMergePages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@syncMergePages": {
+    "description": "Merge dialog / which-score dialog: a score’s page count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "syncMergeInk": "{items, plural, =1{1 mark} other{{items} marks}} on {pages, plural, =1{1 page} other{{pages} pages}}",
+  "@syncMergeInk": {
+    "description": "Merge dialog: how much ink a side has.",
+    "placeholders": {
+      "items": {
+        "type": "int",
+        "example": "41"
+      },
+      "pages": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncMergeNote": "The side you pick replaces the other’s version. Skip leaves both as they are.",
+  "@syncMergeNote": {
+    "description": "Merge dialog: explanation above the buttons."
+  },
+  "syncMergeApplyAll": "Use this answer for every remaining difference",
+  "@syncMergeApplyAll": {
+    "description": "Merge dialog checkbox."
+  },
+  "syncMergeUseThis": "Use this device",
+  "@syncMergeUseThis": {
+    "description": "Merge dialog button."
+  },
+  "syncMergeUseOther": "Use {name}",
+  "@syncMergeUseOther": {
+    "description": "Merge dialog button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncMergeSkip": "Skip",
+  "@syncMergeSkip": {
+    "description": "Merge dialog button: leave both as they are."
+  },
+  "syncWhichTitle": "Which score is this?",
+  "@syncWhichTitle": {
+    "description": "Dialog title when several scores could be the same piece."
+  },
+  "syncWhichBody": "{title} on {side} has the same PDF as these. Pick the one that’s the same piece.",
+  "@syncWhichBody": {
+    "description": "Which-score dialog body.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncWhichNone": "None of these",
+  "@syncWhichNone": {
+    "description": "Which-score dialog button: none is the same piece."
+  },
+  "syncRoleHost": "Host",
+  "@syncRoleHost": {
+    "description": "Device sync: this device hosts (runs the sync and owns the options)."
+  },
+  "syncRoleJoin": "Join",
+  "@syncRoleJoin": {
+    "description": "Device sync: this device joins a host."
+  },
+  "syncWifi": "Wi-Fi",
+  "@syncWifi": {
+    "description": "Device sync: connect over Wi-Fi."
+  },
+  "syncBluetooth": "Bluetooth",
+  "@syncBluetooth": {
+    "description": "Device sync: connect over Bluetooth (Android)."
+  },
+  "syncHostTitle": "Host a sync",
+  "@syncHostTitle": {
+    "description": "Device sync, host: card title."
+  },
+  "syncHostIntro": "The other device joins this one. This device does the work and its options count.",
+  "@syncHostIntro": {
+    "description": "Device sync, host: explanation."
+  },
+  "syncStartHosting": "Start hosting",
+  "@syncStartHosting": {
+    "description": "Device sync, host: button."
+  },
+  "syncStopHosting": "Stop hosting",
+  "@syncStopHosting": {
+    "description": "Device sync, host: button."
+  },
+  "syncHostingAs": "Hosting as {name}",
+  "@syncHostingAs": {
+    "description": "Device sync, host: status line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncWaitingForDevice": "Waiting for a device… On the other device, open Sync, choose Join and pick this one.",
+  "@syncWaitingForDevice": {
+    "description": "Device sync, host: waiting explanation."
+  },
+  "syncHostAddress": "Address for Connect by IP: {address}",
+  "@syncHostAddress": {
+    "description": "Device sync, host: this device’s addresses.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "192.168.1.24:47323"
+      }
+    }
+  },
+  "syncVisibleToOthers": "Visible to others nearby",
+  "@syncVisibleToOthers": {
+    "description": "Device sync, host over Bluetooth: discoverable."
+  },
+  "syncNotVisible": "Not visible: devices that paired before can still connect",
+  "@syncNotVisible": {
+    "description": "Device sync, host over Bluetooth: not discoverable."
+  },
+  "syncWantsToConnect": "{name} wants to sync",
+  "@syncWantsToConnect": {
+    "description": "Device sync, host: a device asks to connect.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncCheckCode": "Check the same code shows on both screens, then accept.",
+  "@syncCheckCode": {
+    "description": "Device sync: pairing explanation on the host."
+  },
+  "syncRefuse": "Refuse",
+  "@syncRefuse": {
+    "description": "Device sync, host: refuse the device."
+  },
+  "syncAccept": "Accept",
+  "@syncAccept": {
+    "description": "Device sync, host: accept the device."
+  },
+  "syncJoinTitle": "Join a device",
+  "@syncJoinTitle": {
+    "description": "Device sync, join: card title."
+  },
+  "syncJoinIntro": "Pick the device that hosts the sync. On it, open Sync and choose Host.",
+  "@syncJoinIntro": {
+    "description": "Device sync, join: explanation."
+  },
+  "syncSearching": "Looking for devices nearby…",
+  "@syncSearching": {
+    "description": "Device sync, join: searching."
+  },
+  "syncConnect": "Connect",
+  "@syncConnect": {
+    "description": "Device sync, join: connect button."
+  },
+  "syncConnectByIp": "Connect by IP address",
+  "@syncConnectByIp": {
+    "description": "Device sync, join: connect by typing the host’s address."
+  },
+  "syncAddressLabel": "Host’s address",
+  "@syncAddressLabel": {
+    "description": "Device sync: label of the address field."
+  },
+  "syncConnecting": "Connecting…",
+  "@syncConnecting": {
+    "description": "Device sync, join: connecting."
+  },
+  "syncPairingWith": "Pairing with {name}",
+  "@syncPairingWith": {
+    "description": "Device sync, join: title while waiting for the host to accept.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncPairingHint": "Check that {name} shows the same code and accepts.",
+  "@syncPairingHint": {
+    "description": "Device sync, join: explanation under the code.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncFollowing": "Syncing with {name}",
+  "@syncFollowing": {
+    "description": "Device sync, join: title while the host syncs.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncDoneWith": "Synced with {name}",
+  "@syncDoneWith": {
+    "description": "Device sync, join: title after the sync.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncHostAsking": "{name} is asking its owner about {title}.",
+  "@syncHostAsking": {
+    "description": "Device sync, join: shown while a merge dialog is open on the host.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      },
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "syncFailedTitle": "Couldn’t sync",
+  "@syncFailedTitle": {
+    "description": "Title when a sync or connection failed."
+  },
+  "syncBack": "Back",
+  "@syncBack": {
+    "description": "Button going back a step."
+  },
+  "syncCloudTitle": "Sync with a cloud folder",
+  "@syncCloudTitle": {
+    "description": "Cloud sync: card title before a folder is chosen."
+  },
+  "syncCloudIntro": "Every device that syncs with the same folder gets the same library.",
+  "@syncCloudIntro": {
+    "description": "Cloud sync: explanation."
+  },
+  "syncFolderAdvice": "Use a new, empty folder, and don’t change files in it by hand (replacing a score’s file is fine with \"Check for files replaced\").",
+  "@syncFolderAdvice": {
+    "description": "Cloud sync: advice shown when choosing a folder."
+  },
+  "syncChooseFolder": "Choose a folder",
+  "@syncChooseFolder": {
+    "description": "Cloud sync: button."
+  },
+  "syncChangeFolder": "Change folder",
+  "@syncChangeFolder": {
+    "description": "Cloud sync: button."
+  },
+  "syncChooseService": "Choose an account",
+  "@syncChooseService": {
+    "description": "Cloud sync: title of the account picker."
+  },
+  "syncConnectService": "Connect {service}",
+  "@syncConnectService": {
+    "description": "Cloud sync: connect a new account of a service.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Dropbox"
+      }
+    }
+  },
+  "syncNewFolder": "New folder",
+  "@syncNewFolder": {
+    "description": "Cloud sync folder picker: make a new folder here."
+  },
+  "syncUseFolder": "Use",
+  "@syncUseFolder": {
+    "description": "Cloud sync folder picker: confirm a new folder’s name."
+  },
+  "syncUseThisFolder": "Use this folder",
+  "@syncUseThisFolder": {
+    "description": "Cloud sync folder picker: choose the open folder."
+  },
+  "syncFolderLabel": "{service} · {path}",
+  "@syncFolderLabel": {
+    "description": "Cloud sync: the chosen folder.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Dropbox"
+      },
+      "path": {
+        "type": "String",
+        "example": "/Quartet"
+      }
+    }
+  },
+  "syncBackupTitle": "Update from a backup",
+  "@syncBackupTitle": {
+    "description": "Backup sync: card title."
+  },
+  "syncBackupIntro": "Brings scores, setlists and changes from a backup into this device, with the options you choose. The backup itself never changes.",
+  "@syncBackupIntro": {
+    "description": "Backup sync: explanation."
+  },
+  "syncChooseBackup": "Choose a backup file",
+  "@syncChooseBackup": {
+    "description": "Backup sync: button."
+  },
+  "syncSnapshotsHeader": "OR ONE OF THIS DEVICE’S SNAPSHOTS",
+  "@syncSnapshotsHeader": {
+    "description": "Backup sync: small caps label above the snapshot list."
+  },
+  "syncSnapshotLine": "{when} · {scores, plural, =1{1 score} other{{scores} scores}}",
+  "@syncSnapshotLine": {
+    "description": "Backup sync: a snapshot’s details.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Yesterday"
+      },
+      "scores": {
+        "type": "int",
+        "example": "412"
+      }
+    }
+  },
+  "syncSnapshotName": "Snapshot · {when}",
+  "@syncSnapshotName": {
+    "description": "Backup sync: what the screen calls a snapshot chosen as the source.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Yesterday"
+      }
+    }
+  },
+  "syncOtherSource": "Choose another",
+  "@syncOtherSource": {
+    "description": "Backup sync: go back to choosing the source."
+  },
+  "syncErrLost": "The connection was lost.",
+  "@syncErrLost": {
+    "description": "Sync error."
+  },
+  "syncErrRefused": "The other device refused.",
+  "@syncErrRefused": {
+    "description": "Sync error."
+  },
+  "syncErrBusy": "The other device is busy with another sync.",
+  "@syncErrBusy": {
+    "description": "Sync error."
+  },
+  "syncErrVersion": "The two apps sync differently. Update the app on both devices.",
+  "@syncErrVersion": {
+    "description": "Sync error: incompatible app versions."
+  },
+  "syncErrUnreachable": "Couldn’t reach it. Check the network.",
+  "@syncErrUnreachable": {
+    "description": "Sync error."
+  },
+  "syncErrAuth": "Sign-in expired. Connect the account again.",
+  "@syncErrAuth": {
+    "description": "Sync error."
+  },
+  "syncErrFull": "The cloud account is out of space.",
+  "@syncErrFull": {
+    "description": "Sync error."
+  },
+  "syncErrFolderMissing": "The sync folder isn’t there any more.",
+  "@syncErrFolderMissing": {
+    "description": "Sync error."
+  },
+  "syncErrMakeFolder": "The sync folder couldn’t be made.",
+  "@syncErrMakeFolder": {
+    "description": "Sync error."
+  },
+  "syncErrStatus": "The service answered with an error ({status}).",
+  "@syncErrStatus": {
+    "description": "Sync error.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "503"
+      }
+    }
+  },
+  "syncErrNotSyncFolder": "That folder has other files in it. Choose an empty folder or one used for sync.",
+  "@syncErrNotSyncFolder": {
+    "description": "Sync error."
+  },
+  "syncErrNotBackup": "That file isn’t an Encore Sheets backup.",
+  "@syncErrNotBackup": {
+    "description": "Sync error."
+  },
+  "syncErrBackupEmpty": "That backup has no scores.",
+  "@syncErrBackupEmpty": {
+    "description": "Sync error."
+  },
+  "syncErrConflict": "Another device kept changing the folder. Try again in a moment.",
+  "@syncErrConflict": {
+    "description": "Sync error."
+  },
+  "syncErrOther": "Something went wrong: {detail}",
+  "@syncErrOther": {
+    "description": "Sync error with details.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "disk full"
       }
     }
   }

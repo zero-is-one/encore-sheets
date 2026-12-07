@@ -74,6 +74,7 @@ dependencies:
   # settings below). Takes and the linked track stay on just_audio.
   flutter_soloud: 5.4.3
   device_info_plus: ^13.3.0
+  bonsoir: ^7.1.5
 
 dev_dependencies:
   flutter_test:

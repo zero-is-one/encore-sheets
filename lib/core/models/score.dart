@@ -1,6 +1,7 @@
 import '../l10n/l10n.dart';
 import '../library/library.dart';
 import 'relative_time.dart';
+import 'score_section.dart';
 
 /// One score in the library: its metadata and where its PDF lives.
 class Score {
@@ -28,6 +29,11 @@ class Score {
     parent: j['parent'] as String? ?? '',
     from: j['from'] as int? ?? 0,
     to: j['to'] as int? ?? 0,
+    edited: {
+      for (final e in ((j['edited'] as Map?) ?? const {}).entries)
+        ?ScoreSection.values.asNameMap()[e.key]:
+            DateTime.tryParse(e.value as String? ?? '') ?? DateTime.utc(1970),
+    },
   );
 
   const Score({
@@ -54,6 +60,7 @@ class Score {
     this.parent = '',
     this.from = 0,
     this.to = 0,
+    this.edited = const {},
   });
 
   final int id;
@@ -108,6 +115,24 @@ class Score {
   final int from;
   final int to;
 
+  /// When each part last changed here (see [ScoreSection]). Scores saved
+  /// before parts were dated get every part set to [updatedAt] when the
+  /// library loads them.
+  final Map<ScoreSection, DateTime> edited;
+
+  /// When [section] last changed: its own time, else [updatedAt], else
+  /// [addedAt].
+  DateTime editedAt(ScoreSection section) =>
+      edited[section] ?? updatedAt ?? addedAt ?? DateTime.utc(1970);
+
+  /// The latest of [editedAt] over every part.
+  DateTime get lastEdited =>
+      ScoreSection.values.map(editedAt).reduce((a, b) => a.isAfter(b) ? a : b);
+
+  /// [edited] with [sections] set to [at].
+  Score stamped(Iterable<ScoreSection> sections, DateTime at) =>
+      copyWith(edited: {...edited, for (final s in sections) s: at});
+
   /// A piece inside another score's PDF (see [parent]).
   bool get isItem => parent.isNotEmpty;
 
@@ -160,6 +185,7 @@ class Score {
     String? parent,
     int? from,
     int? to,
+    Map<ScoreSection, DateTime>? edited,
   }) => Score(
     id: id,
     title: title ?? this.title,
@@ -184,6 +210,7 @@ class Score {
     parent: parent ?? this.parent,
     from: from ?? this.from,
     to: to ?? this.to,
+    edited: edited ?? this.edited,
   );
 
   Map<String, Object?> toJson() => {
@@ -208,6 +235,10 @@ class Score {
     'uid': uid,
     'updatedAt': updatedAt?.toIso8601String(),
     if (isItem) ...{'parent': parent, 'from': from, 'to': to},
+    if (edited.isNotEmpty)
+      'edited': {
+        for (final e in edited.entries) e.key.name: e.value.toIso8601String(),
+      },
   };
 }
 

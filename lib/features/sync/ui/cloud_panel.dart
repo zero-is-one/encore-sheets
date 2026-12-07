@@ -1,0 +1,179 @@
+import 'dart:async';
+
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_widgets.dart';
+import '../../import/cloud/cloud_accounts.dart';
+import '../../import/cloud/cloud_service.dart';
+import '../cloud/cloud_peer.dart';
+import '../cloud/sync_drive.dart';
+import '../cloud/sync_drives.dart';
+import '../model/sync_options.dart';
+import '../run/sync_session.dart';
+import 'device_parts.dart';
+import 'folder_chooser.dart';
+import 'shores_view.dart';
+import 'sync_prefs.dart';
+import 'sync_prompter.dart';
+import 'sync_texts.dart';
+
+/// Sync with a cloud folder: the folder chosen for this library (or a
+/// button to choose one), then the two shores with the folder on the
+/// right.
+class CloudPanel extends StatefulWidget {
+  const CloudPanel({required this.prefs, super.key});
+
+  final SyncPrefs prefs;
+
+  @override
+  State<CloudPanel> createState() => _CloudPanelState();
+}
+
+class _CloudPanelState extends State<CloudPanel> {
+  Future<(SyncSession, SyncDrive)>? _session;
+  String _key = '';
+
+  CloudAccount? _account(FolderChoice f) =>
+      CloudAccounts.shared.all.where((a) => a.id == f.account).firstOrNull;
+
+  Future<(SyncSession, SyncDrive)> _open(FolderChoice f, CloudAccount a) async {
+    final drive = await openSyncDrive(a, path: f.path, id: f.id);
+    if (!mounted) throw StateError('closed');
+    final peer = CloudPeer(
+      drive,
+      id: 'cloud-${a.id}-${f.path}',
+      name: folderLabel(context.l10n, a, f),
+      options: () => SyncRules.effective(
+        widget.prefs.options(SyncMode.cloud),
+        SyncMode.cloud,
+      ),
+    );
+    return (SyncSession(peer, widget.prefs.options(SyncMode.cloud)), drive);
+  }
+
+  Future<void> _choose() async {
+    final f = await chooseSyncFolder(context);
+    if (f == null) return;
+    widget.prefs.folder = f;
+    setState(() => _session = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final f = widget.prefs.folder;
+    final a = f == null ? null : _account(f);
+    if (f == null || a == null) return _empty(l10n);
+    final key = '${a.id}|${f.path}|${f.id}';
+    if (key != _key || _session == null) {
+      _key = key;
+      _session = _open(f, a);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+          child: SyncBox(
+            padding: 14,
+            child: Row(
+              children: [
+                Icon(a.service.icon, color: a.service.tint, size: 26),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    folderLabel(l10n, a, f),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(size: 16, weight: FontWeight.w600),
+                  ),
+                ),
+                SoftButton(
+                  label: l10n.syncChangeFolder,
+                  icon: TablerIcons.folder,
+                  height: 44,
+                  onTap: () => unawaited(_choose()),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: FutureBuilder<(SyncSession, SyncDrive)>(
+            future: _session,
+            builder: (context, snap) {
+              if (snap.hasError) {
+                return Center(
+                  child: Text(
+                    l10n.syncError(snap.error!),
+                    style: EncoreText.sans(size: 14, color: EncoreColors.rose),
+                  ),
+                );
+              }
+              final s = snap.data;
+              if (s == null) {
+                return const Center(
+                  child: CircularProgressIndicator(color: EncoreColors.amber),
+                );
+              }
+              return ShoresView(
+                key: ValueKey(key),
+                session: s.$1,
+                mode: SyncMode.cloud,
+                prefs: widget.prefs,
+                seesAllFiles: s.$2.seesAllFiles,
+                otherIcon: TablerIcons.cloud,
+                prompter: () => DialogPrompter(context, other: s.$1.peer.name),
+                onAgain: () => setState(() => _session = null),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _empty(AppLocalizations l10n) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 560),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: SyncBox(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.syncCloudTitle, style: EncoreText.serif(size: 24)),
+              const SizedBox(height: 8),
+              Text(
+                l10n.syncCloudIntro,
+                style: EncoreText.sans(
+                  size: 14,
+                  color: EncoreColors.white(0.7),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n.syncFolderAdvice,
+                style: EncoreText.sans(
+                  size: 13,
+                  color: EncoreColors.white(0.55),
+                ),
+              ),
+              const SizedBox(height: 18),
+              AmberButton(
+                label: l10n.syncChooseFolder,
+                icon: TablerIcons.folder,
+                height: 52,
+                onTap: () => unawaited(_choose()),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

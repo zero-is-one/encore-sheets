@@ -1,0 +1,155 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/models/score_section.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_folder.dart';
+import 'package:encore_sheets/features/sync/cloud/cloud_peer.dart';
+import 'package:encore_sheets/features/sync/cloud/sync_drive.dart';
+import 'package:encore_sheets/features/sync/local/fingerprints.dart';
+import 'package:encore_sheets/features/sync/model/snapshot.dart';
+import 'package:encore_sheets/features/sync/model/sync_event.dart';
+import 'package:encore_sheets/features/sync/model/sync_plan.dart';
+import 'package:encore_sheets/features/sync/run/sync_peer.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// A folder in memory; revs count up with each write.
+class FakeDrive extends SyncDrive {
+  final files = <String, ({Uint8List bytes, String rev})>{};
+  int _rev = 0;
+
+  @override
+  Future<bool> prepare() async => false;
+
+  @override
+  Future<List<DriveItem>> listAll() async => [
+    for (final e in files.entries)
+      DriveItem(path: e.key, size: e.value.bytes.length, rev: e.value.rev),
+  ];
+
+  @override
+  Future<DriveItem?> stat(String path) async => files[path] == null
+      ? null
+      : DriveItem(
+          path: path,
+          size: files[path]!.bytes.length,
+          rev: files[path]!.rev,
+        );
+
+  @override
+  Future<({Uint8List bytes, String rev})?> read(String path) async =>
+      files[path];
+
+  @override
+  Future<void> download(String path, File dest) =>
+      dest.writeAsBytes(files[path]!.bytes);
+
+  @override
+  Future<String> write(String path, Uint8List bytes, {String? ifRev}) async {
+    final now = files[path];
+    if (ifRev != null && (now?.rev ?? '') != ifRev) throw DriveConflict(path);
+    final rev = 'r${++_rev}';
+    files[path] = (bytes: bytes, rev: rev);
+    return rev;
+  }
+
+  @override
+  Future<String> upload(String path, File source) async =>
+      write(path, await source.readAsBytes());
+
+  @override
+  Future<void> delete(String path) async => files.remove(path);
+
+  @override
+  Future<void> move(String from, String to) async {
+    files[to] = files.remove(from)!;
+  }
+}
+
+void main() {
+  late Directory tmp;
+  late File pdfFile;
+  late String hash;
+
+  setUp(() async {
+    tmp = Directory.systemTemp.createTempSync('encore-cloud-');
+    pdfFile = File('${tmp.path}/a.pdf')..writeAsBytesSync([1, 2, 3, 4, 5]);
+    hash = await hashFile(pdfFile);
+  });
+
+  tearDown(() => tmp.deleteSync(recursive: true));
+
+  SidePlan addPlan() => SidePlan()
+    ..ops.add(
+      PutScore(
+        SideScore(
+          uid: '3f2a91c0-aaaa-bbbb-cccc-000000000000',
+          title: 'Clair de Lune',
+          sections: {
+            ScoreSection.document: SectionValue(
+              at: DateTime.utc(2026),
+              data: {
+                'pages': 1,
+                'pdf': FileRef(hash: hash, size: 5).toJson(),
+              },
+            ),
+          },
+        ),
+        isNew: true,
+      ),
+    );
+
+  void noLog(SyncEvent _) {}
+
+  test('a new folder gets the library and the named files', () async {
+    final drive = FakeDrive();
+    final peer = CloudPeer(drive, id: 'f', name: 'Folder');
+    final snap = await peer.snapshot(noLog, (_, _) {});
+    expect(snap.isEmpty, isTrue);
+    expect(peer.isNew, isTrue);
+    await peer.apply(
+      addPlan(),
+      (h) => h == hash ? pdfFile : null,
+      noLog,
+      (_, _) {},
+    );
+    expect(drive.files.keys, contains('scores/Clair de Lune (3f2a91c0).pdf'));
+    expect(drive.files.keys, contains(CloudFolder.library));
+
+    // Another device reads it back and can fetch the file.
+    final other = CloudPeer(drive, id: 'f', name: 'Folder');
+    final back = await other.snapshot(noLog, (_, _) {});
+    expect(back.scores.values.single.title, 'Clair de Lune');
+    final dest = File('${tmp.path}/got.pdf');
+    await other.fetch(FileRef(hash: hash, size: 5), dest);
+    expect(dest.readAsBytesSync(), [1, 2, 3, 4, 5]);
+  });
+
+  test('a folder another device wrote meanwhile is a conflict', () async {
+    final drive = FakeDrive();
+    final a = CloudPeer(drive, id: 'f', name: 'Folder');
+    await a.snapshot(noLog, (_, _) {});
+    final b = CloudPeer(drive, id: 'f', name: 'Folder');
+    await b.snapshot(noLog, (_, _) {});
+    await b.apply(SidePlan(), (_) => null, noLog, (_, _) {});
+    expect(
+      a.apply(addPlan(), (h) => pdfFile, noLog, (_, _) {}),
+      throwsA(isA<SyncConflict>()),
+    );
+  });
+
+  test('a folder with other files is refused', () async {
+    final drive = FakeDrive()
+      ..files['holiday.jpg'] = (bytes: Uint8List(3), rev: 'x');
+    expect(
+      CloudPeer(drive, id: 'f', name: 'F').snapshot(noLog, (_, _) {}),
+      throwsA(isA<FolderError>()),
+    );
+  });
+
+  test('names are safe and short', () {
+    expect(
+      CloudFolder.pathFor('scores', 'A/B: "C"?', 'abcdef12-0000', 'pdf'),
+      'scores/A B C (abcdef12).pdf',
+    );
+  });
+}

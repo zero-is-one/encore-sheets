@@ -71,21 +71,35 @@ extension LibrarySync on Library {
     if (activeSetlistId == l.id) activeSetlistId = null;
   }
 
-  /// Sets updatedAt to [at] on the scores and setlists with these uids
-  /// (edits found by sync, such as changed marks).
-  void markEdited(Iterable<String> uids, DateTime at) {
-    final set = uids.toSet();
-    if (set.isEmpty) return;
+  /// Score [from] takes uid [to] (the same piece the other side knows by
+  /// that uid). Items made from it follow.
+  void renameScoreUid(String from, String to) {
+    if (from == to) return;
     _scores = [
       for (final s in _scores)
-        set.contains(s.uid) ? s.copyWith(updatedAt: at) : s,
+        if (s.uid == from)
+          s.copyWith(uid: to)
+        else if (s.parent == from)
+          s.copyWith(parent: to)
+        else
+          s,
     ];
-    _setlists = [
-      for (final l in _setlists)
-        set.contains(l.uid) ? l.copyWith(updatedAt: at) : l,
-    ];
+    final t = _trash.indexWhere((x) => x.score.uid == from);
+    if (t >= 0) {
+      _trash[t] = (
+        score: _trash[t].score.copyWith(uid: to),
+        deletedAt: _trash[t].deletedAt,
+      );
+    }
   }
 
-  /// Saves and notifies after sync changed the library.
-  void syncApplied() => _changed();
+  /// Every live score's uid → local id.
+  Map<String, int> get idsByUid => {for (final s in _scores) s.uid: s.id};
+
+  /// Saves and notifies after sync changed the library, filling setlist
+  /// slots whose scores have arrived.
+  void syncApplied() {
+    fillWaitingSlots();
+    _changed();
+  }
 }

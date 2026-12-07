@@ -1,5 +1,6 @@
 package com.encoresheets.encore_sheets
 
+import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 
@@ -7,16 +8,39 @@ class MainActivity : FlutterActivity() {
     /** Tools › Present on a second screen (HDMI, USB-C, Cast). */
     private var present: PresentHost? = null
 
+    /** Library sync over Bluetooth. */
+    private var bluetooth: BluetoothSync? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
         present = PresentHost(this, flutterEngine.dartExecutor.binaryMessenger)
         DocumentProviders.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+        bluetooth?.dispose()
+        bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        if (bluetooth?.onRequestPermissionsResult(requestCode, grantResults) == true) return
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+    }
+
+    @Deprecated("Still how a FlutterActivity hears results.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (bluetooth?.onActivityResult(requestCode, resultCode) == true) return
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onDestroy() {
         present?.dispose()
         present = null
+        bluetooth?.dispose()
+        bluetooth = null
         super.onDestroy()
     }
 }

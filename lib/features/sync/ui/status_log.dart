@@ -1,0 +1,196 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../model/sync_event.dart';
+import 'sync_texts.dart';
+
+/// Progress ("Overall", held below 100% until done) and the time-stamped
+/// status log, newest at the bottom, following as lines arrive. Touch and
+/// hold copies it. "Show only differences" hides the comparing lines.
+class StatusLog extends StatefulWidget {
+  const StatusLog({
+    required this.events,
+    required this.progress,
+    required this.other,
+    required this.onlyDifferences,
+    required this.onOnlyDifferences,
+    this.failure,
+    super.key,
+  });
+
+  final List<SyncEvent> events;
+  final double progress;
+
+  /// The other side's name.
+  final String other;
+  final bool onlyDifferences;
+  final ValueChanged<bool> onOnlyDifferences;
+
+  /// Why the sync failed, worded in place of the raw failure line.
+  final Object? failure;
+
+  @override
+  State<StatusLog> createState() => _StatusLogState();
+}
+
+class _StatusLogState extends State<StatusLog> {
+  final _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(StatusLog old) {
+    super.didUpdateWidget(old);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scroll.hasClients) {
+        _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  String _line(BuildContext context, SyncEvent e) {
+    final l10n = context.l10n;
+    final t = TimeOfDay.fromDateTime(e.at);
+    final time =
+        '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:'
+        '${e.at.second.toString().padLeft(2, '0')}';
+    final text = e.kind == SyncEventKind.failed && widget.failure != null
+        ? l10n.syncLogFailed(l10n.syncError(widget.failure!))
+        : l10n.eventText(e, widget.other);
+    return '$time  $text';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final shown = [
+      for (final e in widget.events)
+        if (!widget.onlyDifferences || e.isDifference) e,
+    ];
+    final pct = (widget.progress * 100).floor();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(
+              l10n.syncOverall,
+              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+            ),
+            const Spacer(),
+            Text(
+              '$pct%',
+              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: widget.progress,
+            minHeight: 8,
+            backgroundColor: EncoreColors.white(0.12),
+            color: widget.progress >= 1
+                ? EncoreColors.emerald
+                : EncoreColors.amber,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            decoration: BoxDecoration(
+              color: EncoreColors.ink,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: EncoreColors.white(0.08)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        l10n.syncStatusHeader,
+                        style: EncoreText.label(color: EncoreColors.white(0.6)),
+                      ),
+                    ),
+                    Checkbox(
+                      value: widget.onlyDifferences,
+                      activeColor: EncoreColors.amber,
+                      onChanged: (v) => widget.onOnlyDifferences(v ?? false),
+                    ),
+                    Flexible(
+                      child: Text(
+                        l10n.syncOnlyDifferences,
+                        overflow: TextOverflow.ellipsis,
+                        style: EncoreText.sans(
+                          size: 13,
+                          color: EncoreColors.white(0.7),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: GestureDetector(
+                    onLongPress: () {
+                      Clipboard.setData(
+                        ClipboardData(
+                          text: [for (final e in shown) _line(context, e)]
+                              .join('\n'),
+                        ),
+                      );
+                      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                        SnackBar(content: Text(l10n.syncLogCopied)),
+                      );
+                    },
+                    child: ListView.builder(
+                      controller: _scroll,
+                      itemCount: shown.length,
+                      itemBuilder: (context, i) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Text(
+                          _line(context, shown[i]),
+                          style: TextStyle(
+                            fontFamily: 'monospace',
+                            fontSize: 12.5,
+                            height: 1.4,
+                            color: _color(shown[i].kind),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static Color _color(SyncEventKind k) => switch (k) {
+    SyncEventKind.adding ||
+    SyncEventKind.addingGroup ||
+    SyncEventKind.finished ||
+    SyncEventKind.imported => EncoreColors.emerald,
+    SyncEventKind.trashing ||
+    SyncEventKind.deletingGroup ||
+    SyncEventKind.failed => EncoreColors.rose,
+    SyncEventKind.receiving || SyncEventKind.sending => const Color(0xFF7DD3FC),
+    SyncEventKind.retrying ||
+    SyncEventKind.keptParent ||
+    SyncEventKind.noPdf => EncoreColors.amber,
+    _ => EncoreColors.white(0.78),
+  };
+}

@@ -1,0 +1,110 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+/// A file or folder in a sync folder. [path] is relative to the folder
+/// ("scores/Clair de Lune (3f2a91c0).pdf"), with `/` between names.
+class DriveItem {
+  const DriveItem({
+    required this.path,
+    this.size = 0,
+    this.modified,
+    this.rev = '',
+    this.folder = false,
+  });
+
+  final String path;
+  final int size;
+  final DateTime? modified;
+
+  /// The service's version tag for the file (an ETag or revision): it
+  /// changes whenever the file does.
+  final String rev;
+  final bool folder;
+
+  String get name => path.split('/').last;
+}
+
+/// What a write found when the file wasn't as expected: another device
+/// changed it since it was read.
+class DriveConflict implements Exception {
+  const DriveConflict(this.path);
+
+  final String path;
+
+  @override
+  String toString() => 'DriveConflict: $path';
+}
+
+/// Why a cloud folder request failed.
+enum DriveProblem {
+  /// Not signed in, or the sign-in expired and couldn't be renewed.
+  auth,
+
+  /// The service is out of space.
+  full,
+
+  /// The folder isn't there any more.
+  missingFolder,
+
+  /// The folder couldn't be made.
+  cantMakeFolder,
+
+  /// The service can't be reached.
+  unreachable,
+
+  /// The service answered with an error ([DriveError.status]).
+  status,
+}
+
+class DriveError implements Exception {
+  const DriveError(this.problem, {this.status, this.detail = ''});
+
+  final DriveProblem problem;
+  final int? status;
+  final String detail;
+
+  @override
+  String toString() =>
+      'DriveError: ${problem.name}${status == null ? '' : ' ($status)'}'
+      '${detail.isEmpty ? '' : ' $detail'}';
+}
+
+/// One folder on a cloud service, read and written by sync. Every path is
+/// relative to that folder; folders on the way are made as needed.
+/// Implementations retry a failed request a few times before throwing a
+/// [DriveError].
+abstract class SyncDrive {
+  /// Whether the service shows sync files it didn't write itself (Google
+  /// Drive's limited access doesn't): "Check for changed files" and
+  /// "Search for new files" need it.
+  bool get seesAllFiles => true;
+
+  /// Makes the folder if it isn't there. True when it was made.
+  Future<bool> prepare();
+
+  /// Every file under the folder (not folders), at any depth.
+  Future<List<DriveItem>> listAll();
+
+  /// The file at [path], or null if there's none.
+  Future<DriveItem?> stat(String path);
+
+  /// The file at [path] and its rev, or null if there's none.
+  Future<({Uint8List bytes, String rev})?> read(String path);
+
+  /// Writes [path] into [dest] (streamed).
+  Future<void> download(String path, File dest);
+
+  /// Writes [bytes] to [path]. With [ifRev] the write only happens if the
+  /// file is still at that rev ('' : only if there's no file yet);
+  /// otherwise it throws [DriveConflict]. Returns the new rev.
+  Future<String> write(String path, Uint8List bytes, {String? ifRev});
+
+  /// Uploads [source] to [path] (streamed where the service allows),
+  /// replacing any file there. Returns the new rev.
+  Future<String> upload(String path, File source);
+
+  Future<void> delete(String path);
+
+  /// Renames or moves [from] to [to].
+  Future<void> move(String from, String to);
+}

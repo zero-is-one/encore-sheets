@@ -47,7 +47,12 @@ extension LibraryTrash on Library {
           x,
     ];
     _trash.removeWhere(back.contains);
-    _scores = [..._scores, for (final x in back) Library._edited(x.score)];
+    final now = DateTime.now();
+    _scores = [
+      ..._scores,
+      for (final x in back)
+        Library._edited(x.score).stamped([ScoreSection.details], now),
+    ];
     _changed();
   }
 
