@@ -310,10 +310,13 @@ void main() {
     // The page is still loading: no settling.
     await tester.pump();
     expect(find.byType(MenuPagePreview), findsOneWidget);
-    expect(find.text('Open on page 1'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
     expect(find.text('Preview'), findsNothing);
     final menu = tester.getRect(find.byType(ScoreRowMenu));
     expect(menu.width, ScoreRowMenu.wideWidth);
+    // Further right than its button, out past the panel.
+    final more = tester.getRect(find.byTooltip('More').first);
+    expect(menu.right, greaterThan(more.right));
     expect(const Offset(0, 0) & const Size(1200, 700), _contains(menu));
     await tester.tap(find.text('New window'));
     expect(opened?.$1.id, first.score.id);
@@ -325,7 +328,7 @@ void main() {
     await tester.tap(find.byTooltip('More').first);
     await tester.pumpAndSettle();
     expect(find.byType(MenuPagePreview), findsNothing);
-    expect(find.text('Open on page 1'), findsNothing);
+    expect(find.text('Open'), findsNothing);
     expect(tester.getRect(find.byType(ScoreRowMenu)).width, ScoreRowMenu.width);
     // No score windows given: no New window.
     expect(find.text('New window'), findsNothing);
