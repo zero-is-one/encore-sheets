@@ -194,7 +194,7 @@ void main() {
     await tester.pump();
     expect(AnnotationSession.presets.first.end, PenEnd.flat);
     expect(find.text('Stroke'), findsNothing);
-    for (final l in ['Freeform', 'Rectangle', 'Line', 'Size']) {
+    for (final l in ['A drag draws', 'Freehand', 'Box', 'Straight', 'Size']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
 

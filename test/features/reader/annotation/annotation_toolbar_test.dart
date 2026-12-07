@@ -100,7 +100,7 @@ void main() {
     expect(find.text('Stroke ends'), findsOneWidget);
     expect(find.byTooltip('New pen · tap again for options'), findsOne);
 
-    await tester.tap(find.text('Delete pen'));
+    await tester.tap(find.byTooltip('Delete pen'));
     await tester.pumpAndSettle();
     expect(AnnotationSession.presets, hasLength(4));
     expect(find.text('Pen deleted'), findsOneWidget);
