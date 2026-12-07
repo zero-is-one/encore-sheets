@@ -2943,7 +2943,7 @@
   "@annotationEraseTap": {
     "description": "Eraser choice: removes the marking you tap."
   },
-  "annotationEraseDragHint": "Rubs out what it passes over.",
+  "annotationEraseDragHint": "Erases out what it passes over.",
   "@annotationEraseDragHint": {
     "description": "Hint in the eraser's options for Drag across."
   },
@@ -2954,6 +2954,34 @@
   "annotationEraseTapHint": "Tap a marking to remove it.",
   "@annotationEraseTapHint": {
     "description": "Hint in the eraser's options for Tap."
+  },
+  "annotationEraseModes": "What it takes",
+  "@annotationEraseModes": {
+    "description": "Label over the eraser's three ways of erasing (Drag across, Draw a box, Tap) in its options."
+  },
+  "annotationEraserSize": "Size",
+  "@annotationEraserSize": {
+    "description": "Label over the eraser's size dots in its options: how wide it rubs."
+  },
+  "annotationEraserSizeSmall": "Small",
+  "@annotationEraserSizeSmall": {
+    "description": "Eraser size, read aloud for its smallest dot."
+  },
+  "annotationEraserSizeMedium": "Medium",
+  "@annotationEraserSizeMedium": {
+    "description": "Eraser size, read aloud for its second dot."
+  },
+  "annotationEraserSizeLarge": "Large",
+  "@annotationEraserSizeLarge": {
+    "description": "Eraser size, read aloud for its third dot."
+  },
+  "annotationEraserSizeExtraLarge": "Extra large",
+  "@annotationEraserSizeExtraLarge": {
+    "description": "Eraser size, read aloud for its largest dot."
+  },
+  "annotationClearPageUndo": "Undo brings it back.",
+  "@annotationClearPageUndo": {
+    "description": "Small note under Clear page in the eraser's options: Undo restores the cleared markup."
   },
   "annotationSelectPrintedCopied": "Copied. Turn to any page and tap where to paste.",
   "@annotationSelectPrintedCopied": {
