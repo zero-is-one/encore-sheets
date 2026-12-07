@@ -13,11 +13,11 @@ import '../reader/reader_models.dart';
 import '../reader/settings/general_settings.dart';
 import '../reader/widgets/import_popover.dart';
 import '../reader/widgets/reader_top_bar.dart';
-import 'widgets/sketch_arrow.dart';
+import 'widgets/guide_arrow.dart';
 
 /// The reader with nothing in it, shown while the library has no scores
 /// (first launch): the top bar with no title and only Import working, and
-/// a hand-drawn arrow from a short note to the Import button. Once a score
+/// an arrow from a short note to the Import button. Once a score
 /// is added the reader opens on it.
 class EmptyLibraryScreen extends StatefulWidget {
   const EmptyLibraryScreen({super.key});
@@ -185,7 +185,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: SketchArrowPainter(
+                painter: GuideArrowPainter(
                   from: from,
                   to: tip,
                   color: EncoreColors.amber.withValues(alpha: 0.9),
@@ -200,15 +200,12 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
                 opacity: Curves.easeOut.transform(
                   (_draw.value * 2.5).clamp(0, 1),
                 ),
-                child: Transform.rotate(
-                  angle: -0.035 * towards,
-                  child: Center(
-                    child: Text(
-                      text,
-                      style: style,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                    ),
+                child: Center(
+                  child: Text(
+                    text,
+                    style: style,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
                   ),
                 ),
               ),

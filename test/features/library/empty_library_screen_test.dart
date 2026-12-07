@@ -4,7 +4,7 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:encore_sheets/features/library/empty_library_screen.dart';
-import 'package:encore_sheets/features/library/widgets/sketch_arrow.dart';
+import 'package:encore_sheets/features/library/widgets/guide_arrow.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_title_block.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +60,7 @@ void main() {
       final arrow = tester
           .widgetList<CustomPaint>(find.byType(CustomPaint))
           .map((p) => p.painter)
-          .whereType<SketchArrowPainter>()
+          .whereType<GuideArrowPainter>()
           .single;
       expect(arrow.progress, 1);
       // The tip sits just under the Import button.

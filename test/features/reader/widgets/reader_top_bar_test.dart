@@ -222,7 +222,7 @@ void main() {
 
     await tester.tap(find.text('Import'));
     expect(opened, [ReaderPop.import]);
-    expect(find.byIcon(TablerIcons.file_import), findsOneWidget);
+    expect(find.byIcon(TablerIcons.music_plus), findsOneWidget);
     expect(find.byIcon(TablerIcons.plus), findsNothing);
   });
 
