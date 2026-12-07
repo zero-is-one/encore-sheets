@@ -77,6 +77,7 @@ import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
+import 'settings/pages/face_gestures_page.dart';
 import 'settings/prefs_store.dart';
 import 'tabs/reader_tab_bar.dart';
 import 'tabs/reader_tabs.dart';

@@ -42,7 +42,7 @@ enum ReaderTool {
   ),
   crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
   piano(TablerIcons.piano, ReaderToolGroup.practice, null),
-  cue(TablerIcons.player_play, ReaderToolGroup.practice, null),
+  faceGestures(TablerIcons.face_id, ReaderToolGroup.practice, null),
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
   ensemble(
     TablerIcons.users,
@@ -74,7 +74,7 @@ enum ReaderTool {
     print => l10n.toolsPrint,
     present => l10n.toolsPresent,
     piano => l10n.practiceToolPiano,
-    cue => l10n.toolsCue,
+    faceGestures => l10n.settingsFaceGestures,
     logbook => l10n.toolsLogbook,
     ensemble => l10n.toolsEnsemble,
     backup => l10n.toolsBackup,
@@ -92,7 +92,7 @@ enum ReaderTool {
   bool get available =>
       !WindowMode.scoreWindow || _inScoreWindows.contains(this);
 
-  static const _inScoreWindows = {display, find, share, print, piano, cue};
+  static const _inScoreWindows = {display, find, share, print, piano};
 }
 
 /// How many pinned tools sit side by side; more wrap onto new rows.

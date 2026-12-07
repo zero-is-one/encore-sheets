@@ -53,12 +53,6 @@ extension _Sections on _AppSettingsCardState {
             page: const GesturesPage(),
           ),
           _row(TablerIcons.command, l10n.settingsPageTurners, page: turners),
-          _row(
-            TablerIcons.face_id,
-            l10n.settingsFaceGestures,
-            value: FaceTurns.shared.on ? l10n.commonOn : l10n.commonOff,
-            page: const FaceGesturesPage(),
-          ),
           _choice(
             TablerIcons.files,
             l10n.settingsPageTransitions,

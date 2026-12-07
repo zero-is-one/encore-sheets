@@ -38,9 +38,8 @@ extension _Actions on _ReaderScreenState {
         unawaited(_print());
       case ReaderTool.piano:
         PianoController.shared.show();
-      case ReaderTool.cue:
-        _practice.select(PracticeTool.audio);
-        _update(() => _pop = ReaderPop.practice);
+      case ReaderTool.faceGestures:
+        _update(() => _toolCard = ToolCard.faceGestures);
       case ReaderTool.logbook:
         unawaited(LogbookScreen.open(context));
       case ReaderTool.ensemble:

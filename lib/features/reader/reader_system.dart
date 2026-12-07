@@ -28,7 +28,7 @@ extension _System on _ReaderScreenState {
     _midiSubs = [
       MidiHub.shared.actions.listen(_onAction),
       MidiHub.shared.scoreRequests.listen(_openFromMidi),
-      // Face gestures (Settings › Page turning): the camera runs while open.
+      // Face gestures (Tools › Face gestures): the camera runs while open.
       (FaceTurner.shared..attach()).steps.listen(
         (s) => _onAction(
           s == FaceStep.next ? ReaderAction.next : ReaderAction.previous,
