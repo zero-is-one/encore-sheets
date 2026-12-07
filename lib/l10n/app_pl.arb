@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nowe partytury",
   "syncLaneTrash": "Do Kosza",
-  "syncLanesHint": "Każdy tor to jeden rodzaj zmian. Stuknij nazwę toru, aby pominąć go w tej synchronizacji.",
+  "syncLanesHint": "Każdy tor to jeden rodzaj zmian. Stuknij nazwę toru, aby go pominąć; stuknij to, co przechodzi, aby zobaczyć każdą partyturę i pominąć pojedyncze.",
   "syncLogAdding": "Dodawanie: {title} ({side})",
   "syncLogAddingGroup": "Dodawanie: {name} ({side})",
   "syncLogApplying": "Wprowadzanie zmian ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} ({side}) ma ten sam plik PDF co te. Wybierz tę, która jest tym samym utworem.",
   "syncWhichNone": "Żadna z nich",
   "syncWhichTitle": "Która to partytura?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Rozumiem",
+  "syncLaneShow": "Pokaż partytury",
+  "syncLeftOutCount": "{count, plural, =1{Pominięto 1} few{Pominięto {count}} many{Pominięto {count}} other{Pominięto {count}}}",
+  "syncLaneTo": "Do: {side} ({count})",
+  "syncLaneSearch": "Szukaj",
+  "syncLaneShown": "{count, plural, =0{Brak wyników} =1{Pokazano 1} few{Pokazano {count}} many{Pokazano {count}} other{Pokazano {count}}}",
+  "syncLaneIncludeAll": "Uwzględnij wszystkie",
+  "syncLaneLeaveAllOut": "Pomiń wszystkie",
+  "syncLaneNothing": "Nic nie przechodzi w tę stronę",
+  "syncLaneAnswerAll": "Odpowiedz na wszystkie tak samo albo po kolei poniżej:"
 }

@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "新しい楽譜",
   "syncLaneTrash": "ゴミ箱へ",
-  "syncLanesHint": "各レーンは 1 種類の変更です。レーン名をタップすると、今回の同期から除外できます。",
+  "syncLanesHint": "各レーンは 1 種類の変更です。レーン名をタップするとレーンごと除外できます。移動する項目をタップすると、楽譜を 1 つずつ確認して個別に除外できます。",
   "syncLogAdding": "{side}に {title} を追加中",
   "syncLogAddingGroup": "{side}に {name} を追加中",
   "syncLogApplying": "{side}で変更を適用中",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{side}の {title} は、これらと同じ PDF です。同じ曲を選んでください。",
   "syncWhichNone": "どれでもない",
   "syncWhichTitle": "どの楽譜ですか？",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "OK",
+  "syncLaneShow": "楽譜を表示",
+  "syncLeftOutCount": "{count, plural, =1{1 件を除外} other{{count} 件を除外}}",
+  "syncLaneTo": "{side}へ（{count}）",
+  "syncLaneSearch": "検索",
+  "syncLaneShown": "{count, plural, =0{一致する項目はありません} =1{1 件を表示} other{{count} 件を表示}}",
+  "syncLaneIncludeAll": "すべて含める",
+  "syncLaneLeaveAllOut": "すべて除外",
+  "syncLaneNothing": "この方向に移動するものはありません",
+  "syncLaneAnswerAll": "すべて同じように回答するか、下で 1 つずつ回答してください："
 }

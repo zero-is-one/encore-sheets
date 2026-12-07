@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "نوتات جديدة",
   "syncLaneTrash": "إلى سلة المهملات",
-  "syncLanesHint": "كل مسار نوع واحد من التغييرات. انقر اسم المسار لاستبعاده من هذه المزامنة.",
+  "syncLanesHint": "كل مسار نوع واحد من التغييرات. انقر اسم المسار لاستبعاده؛ وانقر ما يعبر لترى كل نوتة وتستبعد نوتات بعينها.",
   "syncLogAdding": "إضافة {title} على {side}",
   "syncLogAddingGroup": "إضافة {name} على {side}",
   "syncLogApplying": "تنفيذ التغييرات على {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} على {side} لها ملف PDF نفسه الذي لهذه. اختر النوتة التي هي القطعة نفسها.",
   "syncWhichNone": "لا شيء منها",
   "syncWhichTitle": "أي نوتة هذه؟",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "حسنًا",
+  "syncLaneShow": "عرض النوتات",
+  "syncLeftOutCount": "{count, plural, =0{لا شيء مستبعد} =1{1 مستبعد} two{{count} مستبعدان} few{{count} مستبعدة} many{{count} مستبعدًا} other{{count} مستبعد}}",
+  "syncLaneTo": "إلى {side} ({count})",
+  "syncLaneSearch": "بحث",
+  "syncLaneShown": "{count, plural, =0{لا شيء مطابق} =1{عنصر واحد معروض} two{عنصران معروضان} few{{count} عناصر معروضة} many{{count} عنصرًا معروضًا} other{{count} عنصر معروض}}",
+  "syncLaneIncludeAll": "تضمين الكل",
+  "syncLaneLeaveAllOut": "استبعاد الكل",
+  "syncLaneNothing": "لا شيء يعبر في هذا الاتجاه",
+  "syncLaneAnswerAll": "أجب عنها كلها بالطريقة نفسها، أو واحدًا تلو الآخر أدناه:"
 }

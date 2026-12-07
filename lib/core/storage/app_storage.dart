@@ -75,6 +75,7 @@ abstract final class AppStorage {
   /// into one).
   static void write(String name, Map<String, Object?> json) {
     if (_root == null) return;
+    if (!name.startsWith('sync')) _revision++;
     for (final w in onWrite) {
       w(name, () => read(name), json);
     }
@@ -85,6 +86,12 @@ abstract final class AppStorage {
       () => unawaited(_flush(name)),
     );
   }
+
+  static int _revision = 0;
+
+  /// Goes up with each document written (except sync's own), so a reader
+  /// can tell whether anything changed since it read.
+  static int get revision => _revision;
 
   /// Told of each [write] before it's taken: the document's name, a way to
   /// read its version until now (null if none), and the new one. (Sync

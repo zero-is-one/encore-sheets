@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "יצירות חדשות",
   "syncLaneTrash": "לאשפה",
-  "syncLanesHint": "כל מסלול הוא סוג אחד של שינוי. הקשה על שם מסלול משמיטה אותו מהסנכרון הזה.",
+  "syncLanesHint": "כל מסלול הוא סוג אחד של שינוי. הקשה על שם מסלול משמיטה אותו; הקשה על מה שעובר מציגה כל יצירה ומאפשרת להשמיט יצירות בודדות.",
   "syncLogAdding": "{side}: מוסיף את {title}",
   "syncLogAddingGroup": "{side}: מוסיף את {name}",
   "syncLogApplying": "{side}: מבצע את השינויים",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{side}: ל־{title} יש אותו PDF כמו לאלה. יש לבחור את זו שהיא אותה יצירה.",
   "syncWhichNone": "אף אחת מאלה",
   "syncWhichTitle": "איזו יצירה זו?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "הבנתי",
+  "syncLaneShow": "הצגת היצירות",
+  "syncLeftOutCount": "{count, plural, =1{פריט אחד הושמט} two{{count} הושמטו} other{{count} הושמטו}}",
+  "syncLaneTo": "אל {side} ({count})",
+  "syncLaneSearch": "חיפוש",
+  "syncLaneShown": "{count, plural, =0{אין התאמות} =1{מוצג פריט אחד} two{מוצגים {count}} other{מוצגים {count}}}",
+  "syncLaneIncludeAll": "לכלול הכול",
+  "syncLaneLeaveAllOut": "להשמיט הכול",
+  "syncLaneNothing": "שום דבר לא עובר בכיוון הזה",
+  "syncLaneAnswerAll": "אפשר לענות על כולן באותה דרך, או אחת אחת למטה:"
 }

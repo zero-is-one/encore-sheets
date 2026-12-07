@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Partituri noi",
   "syncLaneTrash": "În Coș",
-  "syncLanesHint": "Fiecare bandă e un tip de modificare. Atinge numele unei benzi ca s-o lași în afara acestei sincronizări.",
+  "syncLanesHint": "Fiecare bandă e un tip de modificare. Atinge numele unei benzi ca s-o lași în afară; atinge ce trece ca să vezi fiecare partitură și să lași în afară doar unele.",
   "syncLogAdding": "Se adaugă {title} ({side})",
   "syncLogAddingGroup": "Se adaugă {name} ({side})",
   "syncLogApplying": "Se fac modificările ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} ({side}) are același PDF ca acestea. Alege-o pe cea care e aceeași piesă.",
   "syncWhichNone": "Niciuna dintre ele",
   "syncWhichTitle": "Ce partitură e aceasta?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Am înțeles",
+  "syncLaneShow": "Arată partiturile",
+  "syncLeftOutCount": "{count, plural, =1{1 lăsată în afară} few{{count} lăsate în afară} other{{count} lăsate în afară}}",
+  "syncLaneTo": "Spre {side} ({count})",
+  "syncLaneSearch": "Caută",
+  "syncLaneShown": "{count, plural, =0{Nimic nu se potrivește} =1{1 afișată} few{{count} afișate} other{{count} afișate}}",
+  "syncLaneIncludeAll": "Include tot",
+  "syncLaneLeaveAllOut": "Lasă tot în afară",
+  "syncLaneNothing": "Nimic nu trece în această direcție",
+  "syncLaneAnswerAll": "Răspunde la toate la fel sau, mai jos, pe rând:"
 }

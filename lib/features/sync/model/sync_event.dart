@@ -62,6 +62,7 @@ class SyncEvent {
   SyncEvent(
     this.kind, {
     this.name = '',
+    this.uid = '',
     this.side,
     this.lane,
     this.index = 0,
@@ -71,6 +72,9 @@ class SyncEvent {
 
   final SyncEventKind kind;
   final String name;
+
+  /// The score, setlist or library it concerns ('' : none).
+  final String uid;
   final SyncSide? side;
   final Lane? lane;
   final int index;

@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nouvelles partitions",
   "syncLaneTrash": "Vers la Corbeille",
-  "syncLanesHint": "Chaque ligne correspond à un type de modification. Touchez le nom d’une ligne pour l’exclure de cette synchro.",
+  "syncLanesHint": "Chaque ligne correspond à un type de modification. Touchez le nom d’une ligne pour l’exclure ; touchez ce qui passe pour voir chaque partition et en exclure certaines.",
   "syncLogAdding": "Ajout de {title} sur {side}",
   "syncLogAddingGroup": "Ajout de {name} sur {side}",
   "syncLogApplying": "Application des modifications sur {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} sur {side} a le même PDF que celles-ci. Choisissez celle qui est le même morceau.",
   "syncWhichNone": "Aucune",
   "syncWhichTitle": "De quelle partition s’agit-il ?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Compris",
+  "syncLaneShow": "Afficher les partitions",
+  "syncLeftOutCount": "{count, plural, =1{1 exclue} other{{count} exclues}}",
+  "syncLaneTo": "Vers {side} ({count})",
+  "syncLaneSearch": "Rechercher",
+  "syncLaneShown": "{count, plural, =0{Aucun résultat} =1{1 affichée} other{{count} affichées}}",
+  "syncLaneIncludeAll": "Tout inclure",
+  "syncLaneLeaveAllOut": "Tout exclure",
+  "syncLaneNothing": "Rien ne passe dans ce sens",
+  "syncLaneAnswerAll": "Répondez à toutes de la même façon, ou une par une ci-dessous :"
 }

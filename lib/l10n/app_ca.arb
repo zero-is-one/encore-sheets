@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Partitures noves",
   "syncLaneTrash": "A la Paperera",
-  "syncLanesHint": "Cada carril és un tipus de canvi. Toca el nom d’un carril per deixar-lo fora d’aquesta sincronització.",
+  "syncLanesHint": "Cada carril és un tipus de canvi. Toca el nom d’un carril per deixar-lo fora; toca el que creua per veure cada partitura i deixar-ne fora algunes.",
   "syncLogAdding": "S’està afegint {title} a {side}",
   "syncLogAddingGroup": "S’està afegint {name} a {side}",
   "syncLogApplying": "S’estan aplicant els canvis a {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} a {side} té el mateix PDF que aquestes. Tria la que sigui la mateixa peça.",
   "syncWhichNone": "Cap d’aquestes",
   "syncWhichTitle": "Quina partitura és aquesta?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Entesos",
+  "syncLaneShow": "Mostra les partitures",
+  "syncLeftOutCount": "{count, plural, =1{1 fora} other{{count} fora}}",
+  "syncLaneTo": "Cap a {side} ({count})",
+  "syncLaneSearch": "Cerca",
+  "syncLaneShown": "{count, plural, =0{Cap coincidència} =1{1 mostrada} other{{count} mostrades}}",
+  "syncLaneIncludeAll": "Inclou-ho tot",
+  "syncLaneLeaveAllOut": "Deixa-ho tot fora",
+  "syncLaneNothing": "No creua res en aquesta direcció",
+  "syncLaneAnswerAll": "Respon-les totes de la mateixa manera, o una per una a sota:"
 }

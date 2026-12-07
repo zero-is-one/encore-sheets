@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'frames.dart';
@@ -130,13 +131,13 @@ class DeviceConnection {
   }
 
   /// Sends message [m] (no reply expected).
-  void send(Map<String, Object?> m) {
-    final bytes = utf8.encode(jsonEncode(m));
-    if (bytes.length > 64 * 1024) {
-      _write(Frame(FrameType.gzJson, Uint8List.fromList(gzip.encode(bytes))));
-    } else {
-      _write(Frame(FrameType.json, bytes));
-    }
+  void send(Map<String, Object?> m) => _write(_encode(m));
+
+  /// Sends [m], encoded in a background isolate: requests and replies,
+  /// which may carry a whole library.
+  Future<void> _sendInBackground(Map<String, Object?> m) async {
+    final f = await Isolate.run(() => _encode(m));
+    if (_error == null) _write(f);
   }
 
   /// Sends [m] and waits for the other device's reply. Throws a
@@ -149,7 +150,7 @@ class DeviceConnection {
     final id = _nextId++;
     final c = Completer<Map<String, Object?>>();
     _replies[id] = c;
-    send({...m, 'rq': id});
+    await _sendInBackground({...m, 'rq': id});
     final r = await (timeout == null ? c.future : c.future.timeout(timeout));
     if (r['t'] == 'error') {
       throw DeviceError(DeviceProblem.failed, r['message'] as String? ?? '');
@@ -189,6 +190,15 @@ class DeviceConnection {
     switch (f.type) {
       case FrameType.json:
         _message(utf8.decode(f.payload));
+      case FrameType.gzJson when f.payload.length > 256 * 1024:
+        // A whole library: unpacked and read off the screen's isolate.
+        final p = f.payload;
+        unawaited(
+          Isolate.run(() => _decode(p)).then(
+            _dispatch,
+            onError: (Object e) => _fail(FormatException('Bad message: $e')),
+          ),
+        );
       case FrameType.gzJson:
         _message(utf8.decode(gzip.decode(f.payload)));
       case FrameType.chunk:
@@ -205,6 +215,10 @@ class DeviceConnection {
       _fail(FormatException('Bad message: $e'));
       return;
     }
+    _dispatch(m);
+  }
+
+  void _dispatch(Map<String, Object?> m) {
     if (m['re'] case final int id) {
       _replies.remove(id)?.complete(m);
       return;
@@ -224,7 +238,7 @@ class DeviceConnection {
       }
       final handler = onRequest;
       final r = handler == null ? null : await handler(m);
-      send({...?r, 're': id});
+      await _sendInBackground({...?r, 're': id});
     } on Object catch (e) {
       send({'re': id, 't': 'error', 'message': '$e'});
     }
@@ -293,3 +307,15 @@ class _Incoming {
 
   Future<void> drain() => sink.flush();
 }
+
+/// [m] as a frame: JSON, gzipped when large.
+Frame _encode(Map<String, Object?> m) {
+  final bytes = utf8.encode(jsonEncode(m));
+  return bytes.length > 64 * 1024
+      ? Frame(FrameType.gzJson, Uint8List.fromList(gzip.encode(bytes)))
+      : Frame(FrameType.json, bytes);
+}
+
+/// A gzipped JSON message.
+Map<String, Object?> _decode(Uint8List payload) =>
+    (jsonDecode(utf8.decode(gzip.decode(payload))) as Map).cast();

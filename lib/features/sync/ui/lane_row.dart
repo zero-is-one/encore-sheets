@@ -52,7 +52,8 @@ Color laneColor(Lane lane) => switch (lane) {
 
 /// One kind of change between the two shores: what crosses to this device
 /// (left), the lane's name and switch (middle), what crosses to the other
-/// side (right). Narrow screens stack the name above the two flows.
+/// side (right). Tapping either flow opens the lane's list. Under about
+/// 560 px wide the name sits above the two flows.
 class LaneRow extends StatelessWidget {
   const LaneRow({
     required this.lane,
@@ -61,7 +62,9 @@ class LaneRow extends StatelessWidget {
     required this.toHere,
     required this.toThere,
     required this.onToggle,
-    required this.narrow,
+    required this.onOpen,
+    this.asks = 0,
+    this.leftOut = 0,
     super.key,
   });
 
@@ -69,14 +72,26 @@ class LaneRow extends StatelessWidget {
   final bool on;
   final bool switchable;
 
-  /// Names crossing to this device, and to the other side.
-  final List<String> toHere;
-  final List<String> toThere;
+  /// What crosses to this device, and to the other side.
+  final List<LaneItem> toHere;
+  final List<LaneItem> toThere;
   final VoidCallback onToggle;
-  final bool narrow;
+
+  /// Opens the lane's list ([side]: the flow tapped).
+  final ValueChanged<SyncSide> onOpen;
+
+  /// Differences in this lane still waiting for an answer.
+  final int asks;
+
+  /// Changes in this lane the user left out.
+  final int leftOut;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) => _build(context, narrow: c.maxWidth < 560),
+  );
+
+  Widget _build(BuildContext context, {required bool narrow}) {
     final l10n = context.l10n;
     final color = on ? laneColor(lane) : EncoreColors.white(0.45);
     final name = Semantics(
@@ -114,7 +129,18 @@ class LaneRow extends StatelessWidget {
                     style: EncoreText.sans(size: 14, weight: FontWeight.w600),
                   ),
                 ),
-                if (!switchable) ...[
+                if (leftOut > 0) ...[
+                  const SizedBox(width: 8),
+                  Tooltip(
+                    message: l10n.syncLeftOutCount(leftOut),
+                    child: _Badge('-$leftOut', color: EncoreColors.white(0.6)),
+                  ),
+                ],
+                if (asks > 0) ...[
+                  const SizedBox(width: 8),
+                  _Badge('$asks', color: EncoreColors.amber),
+                ],
+                if (!switchable && asks == 0) ...[
                   const SizedBox(width: 6),
                   Icon(
                     TablerIcons.message_question,
@@ -128,15 +154,11 @@ class LaneRow extends StatelessWidget {
         ),
       ),
     );
-    final left = _Flow(
-      names: on ? toHere : const [],
+    Widget flow(SyncSide side) => _Flow(
+      items: on ? (side == SyncSide.here ? toHere : toThere) : const [],
       color: color,
-      toLeft: true,
-    );
-    final right = _Flow(
-      names: on ? toThere : const [],
-      color: color,
-      toLeft: false,
+      toLeft: side == SyncSide.here,
+      onTap: on ? () => onOpen(side) : null,
     );
     final box = BoxDecoration(
       color: on ? EncoreColors.row : Colors.transparent,
@@ -145,67 +167,86 @@ class LaneRow extends StatelessWidget {
         color: on ? EncoreColors.white(0.08) : EncoreColors.white(0.15),
       ),
     );
-    if (narrow) {
-      return Opacity(
-        opacity: on ? 1 : 0.7,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: box,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              name,
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  Expanded(child: left),
-                  const SizedBox(width: 8),
-                  Expanded(child: right),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-    }
     return Opacity(
       opacity: on ? 1 : 0.7,
       child: Container(
-        height: 58,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        padding: EdgeInsets.all(narrow ? 8 : 6),
         decoration: box,
-        child: Row(
-          children: [
-            Expanded(child: left),
-            const SizedBox(width: 10),
-            SizedBox(width: 190, child: name),
-            const SizedBox(width: 10),
-            Expanded(child: right),
-          ],
-        ),
+        child: narrow
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  name,
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(child: flow(SyncSide.here)),
+                      const SizedBox(width: 8),
+                      Expanded(child: flow(SyncSide.there)),
+                    ],
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: flow(SyncSide.here)),
+                  const SizedBox(width: 10),
+                  SizedBox(width: 190, child: name),
+                  const SizedBox(width: 10),
+                  Expanded(child: flow(SyncSide.there)),
+                ],
+              ),
       ),
     );
   }
 }
 
-/// Names crossing one way, with the count and an arrow.
-class _Flow extends StatelessWidget {
-  const _Flow({required this.names, required this.color, required this.toLeft});
+class _Badge extends StatelessWidget {
+  const _Badge(this.text, {required this.color});
 
-  final List<String> names;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.18),
+      borderRadius: BorderRadius.circular(99),
+    ),
+    child: Text(
+      text,
+      style: EncoreText.sans(size: 12, weight: FontWeight.w600, color: color),
+    ),
+  );
+}
+
+/// What crosses one way: the count, the first names, an arrow. Tapping it
+/// opens the lane's list.
+class _Flow extends StatelessWidget {
+  const _Flow({
+    required this.items,
+    required this.color,
+    required this.toLeft,
+    required this.onTap,
+  });
+
+  final List<LaneItem> items;
   final Color color;
   final bool toLeft;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final count = Text(
-      names.isEmpty ? '–' : '${names.length}',
+      items.isEmpty ? '–' : '${items.length}',
       style: EncoreText.sans(size: 18, weight: FontWeight.w600, color: color),
     );
     final arrow = Icon(
       toLeft ? TablerIcons.arrow_left : TablerIcons.arrow_right,
       size: 18,
-      color: names.isEmpty ? EncoreColors.white(0.25) : color,
+      color: items.isEmpty ? EncoreColors.white(0.25) : color,
     );
     final chips = Flexible(
       child: ClipRect(
@@ -214,7 +255,7 @@ class _Flow extends StatelessWidget {
               ? MainAxisAlignment.end
               : MainAxisAlignment.start,
           children: [
-            for (final n in names.take(3))
+            for (final n in items.take(3))
               Flexible(
                 child: Container(
                   margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -227,7 +268,7 @@ class _Flow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    n,
+                    n.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
@@ -241,13 +282,27 @@ class _Flow extends StatelessWidget {
         ),
       ),
     );
-    return Row(
-      mainAxisAlignment: toLeft
-          ? MainAxisAlignment.end
-          : MainAxisAlignment.start,
-      children: toLeft
-          ? [count, const SizedBox(width: 8), chips, arrow]
-          : [arrow, chips, const SizedBox(width: 8), count],
+    return Semantics(
+      button: onTap != null,
+      label: l10n.syncLaneShow,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              mainAxisAlignment: toLeft
+                  ? MainAxisAlignment.end
+                  : MainAxisAlignment.start,
+              children: toLeft
+                  ? [count, const SizedBox(width: 8), chips, arrow]
+                  : [arrow, chips, const SizedBox(width: 8), count],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

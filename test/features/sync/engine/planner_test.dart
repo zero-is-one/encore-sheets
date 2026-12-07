@@ -265,7 +265,7 @@ void main() {
       final put = p.there.ops.single as PutScore;
       expect(put.isNew, isTrue);
       expect(p.there.files.keys, ['x']);
-      expect(p.there.lanes[Lane.newScores], ['Ave Maria']);
+      expect(p.there.lanes[Lane.newScores]!.map((i) => i.title), ['Ave Maria']);
     });
 
     test('a newer deletion there sends it to the Trash here', () async {

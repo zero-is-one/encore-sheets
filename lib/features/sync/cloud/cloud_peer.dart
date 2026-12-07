@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import '../../../core/device_name.dart';
@@ -74,6 +75,9 @@ class CloudPeer extends SyncPeer {
   bool get isNew => _new;
 
   @override
+  bool get rereadForRun => searchNew && drive.seesAllFiles;
+
+  @override
   Future<Snapshot> snapshot(SyncLog log, SyncProgress progress) async {
     final made = await drive.prepare();
     final lib = await drive.read(CloudFolder.library);
@@ -88,16 +92,11 @@ class CloudPeer extends SyncPeer {
     }
     _new = false;
     _rev = lib.rev;
-    final j = (jsonDecode(utf8.decode(lib.bytes)) as Map)
-        .cast<String, Object?>();
-    if (j['format'] != CloudFolder.format) {
-      throw const FolderError(FolderProblem.notSyncFolder);
-    }
-    if ((j['version'] as int? ?? 0) > Snapshot.version) {
-      throw const FolderError(FolderProblem.newerVersion);
-    }
-    var snap = Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast());
-    _index = FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast());
+    // A large library takes a while to parse: off the screen's isolate.
+    final bytes = lib.bytes;
+    final parsed = await Isolate.run(() => _parseLibrary(bytes));
+    var snap = parsed.snapshot;
+    _index = parsed.index;
     if (checkChanged && drive.seesAllFiles) {
       snap = await _changedFiles(snap, log, progress);
     }
@@ -319,4 +318,20 @@ class CloudPeer extends SyncPeer {
       // Only informative.
     }
   }
+}
+
+/// The folder's `library.json`: its library and file index. Throws a
+/// [FolderError] when it isn't one this app can read.
+({Snapshot snapshot, FolderIndex index}) _parseLibrary(Uint8List bytes) {
+  final j = (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
+  if (j['format'] != CloudFolder.format) {
+    throw const FolderError(FolderProblem.notSyncFolder);
+  }
+  if ((j['version'] as int? ?? 0) > Snapshot.version) {
+    throw const FolderError(FolderProblem.newerVersion);
+  }
+  return (
+    snapshot: Snapshot.fromJson(((j['library'] as Map?) ?? const {}).cast()),
+    index: FolderIndex.fromJson(((j['index'] as Map?) ?? const {}).cast()),
+  );
 }

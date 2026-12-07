@@ -40,6 +40,38 @@ class Shore extends StatelessWidget {
     final l10n = context.l10n;
     final align = end ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     final text = end ? TextAlign.end : TextAlign.start;
+    if (compact) {
+      // A thin strip: icon, name, and one line of numbers.
+      final words = Column(
+        crossAxisAlignment: align,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            name,
+            textAlign: text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.serif(size: 18, height: 1.15),
+          ),
+          Text(
+            [
+              l10n.syncShoreCounts(scores, setlists),
+              if (gets != null) l10n.syncShoreGets(gets!),
+            ].join(' · '),
+            textAlign: text,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.65)),
+          ),
+        ],
+      );
+      final glyph = Icon(icon, size: 24, color: color ?? Colors.white);
+      return Row(
+        children: end
+            ? [Expanded(child: words), const SizedBox(width: 10), glyph]
+            : [glyph, const SizedBox(width: 10), Expanded(child: words)],
+      );
+    }
     final body = Column(
       crossAxisAlignment: align,
       mainAxisSize: MainAxisSize.min,

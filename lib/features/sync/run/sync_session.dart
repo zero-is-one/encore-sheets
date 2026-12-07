@@ -4,7 +4,10 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../core/storage/app_storage.dart';
+import '../engine/answers.dart';
 import '../engine/merge_asker.dart';
+import '../engine/plan_filter.dart';
 import '../engine/planner.dart';
 import '../local/applier.dart';
 import '../local/local_side.dart';
@@ -72,8 +75,24 @@ class SyncSession extends ChangeNotifier {
 
   /// What would change, without asking anything ([prepare]).
   SyncPlan? preview;
+
+  /// The preview with nothing left out (to put changes back).
+  SyncPlan? full;
   Snapshot? _here;
   Snapshot? _there;
+
+  /// [AppStorage.revision] when this device was read: a later change
+  /// here means reading it again before syncing.
+  int _readAt = -1;
+
+  /// "Ask me" answers given before syncing (per difference or per lane).
+  final MergeAnswers answers = MergeAnswers();
+
+  /// Changes the user left out.
+  final Set<LeftOut> leftOut = {};
+
+  /// Differences no answer covers yet (from the preview).
+  List<MergeQuestion> pending = const [];
 
   /// Why the sync failed ([SyncPhase.failed]).
   Object? failure;
@@ -123,9 +142,48 @@ class SyncSession extends ChangeNotifier {
   Future<void> replan() async {
     final here = _here, there = _there;
     if (here == null || there == null) return;
-    preview = await Planner(here.copy(), there.copy(), options).run();
+    final asker = PreviewAsker(answers);
+    final plan = await Planner(
+      here.copy(),
+      there.copy(),
+      options,
+      asker: asker,
+    ).run();
+    plan.unanswered = asker.pending.length + asker.unmatched;
+    pending = asker.pending;
+    full = plan;
+    preview = withoutLeftOut(plan, leftOut);
     notifyListeners();
   }
+
+  /// Leaves the changes in [items] out of the sync, or puts them back.
+  Future<void> setLeftOut(Iterable<LeftOut> items, {required bool out}) {
+    if (out) {
+      leftOut.addAll(items);
+    } else {
+      leftOut.removeAll(items);
+    }
+    return replan();
+  }
+
+  /// Answers [q] before syncing ([pick] null: skip it).
+  Future<void> answer(MergeQuestion q, SyncSide? pick) {
+    answers.byKey[q.key] = pick;
+    return replan();
+  }
+
+  /// Answers every question in [lane] the same way.
+  Future<void> answerLane(Lane lane, SyncSide? pick) {
+    answers.byKey.removeWhere(
+      (key, _) => pending.any((q) => q.key == key && q.lane == lane),
+    );
+    answers.byLane[lane] = pick;
+    return replan();
+  }
+
+  /// Whether this device changed since it was read, or the other side
+  /// must be read again to run (it imports files when it really syncs).
+  bool get _stale => AppStorage.revision != _readAt || peer.rereadForRun;
 
   /// Reads the other side, then this one (reading the other side may add
   /// scores here: files dropped into a cloud folder).
@@ -141,6 +199,7 @@ class SyncSession extends ChangeNotifier {
     _here = await local.snapshot(
       onScore: (d, t) => _progress(0.1 + 0.1 * d / (t == 0 ? 1 : t)),
     );
+    _readAt = AppStorage.revision;
     _check();
   }
 
@@ -157,8 +216,11 @@ class SyncSession extends ChangeNotifier {
     running.value = true;
     try {
       for (var attempt = 0; ; attempt++) {
-        // Read afresh: the preview may be out of date.
-        await _read();
+        // The preview's reading is reused unless something changed since
+        // (or a retry after another device wrote the folder).
+        if (attempt > 0 || _here == null || _there == null || _stale) {
+          await _read();
+        }
         try {
           report = await _once(prompter);
           break;
@@ -196,12 +258,15 @@ class SyncSession extends ChangeNotifier {
 
   Future<SyncReport> _once(SyncPrompter prompter) async {
     final here = _here!, there = _there!;
-    final plan = await Planner(
-      here.copy(),
-      there.copy(),
-      options,
-      asker: prompter,
-    ).run();
+    final plan = withoutLeftOut(
+      await Planner(
+        here.copy(),
+        there.copy(),
+        options,
+        asker: AnsweringAsker(answers, prompter),
+      ).run(),
+      leftOut,
+    );
     _check();
     plan.log
         .where(

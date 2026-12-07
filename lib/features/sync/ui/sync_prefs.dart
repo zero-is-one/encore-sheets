@@ -50,6 +50,7 @@ class SyncPrefs extends ChangeNotifier {
         DeviceTransport.values.asNameMap()[j['transport']] ??
         DeviceTransport.wifi;
     lastAddress = j['address'] as String? ?? '';
+    hintSeen = j['hintSeen'] == true;
     mode = SyncMode.values.asNameMap()[j['mode']] ?? SyncMode.device;
     _folders.addAll({
       for (final e in ((j['folders'] as Map?) ?? const {}).entries)
@@ -71,6 +72,9 @@ class SyncPrefs extends ChangeNotifier {
   late DeviceRole role;
   late DeviceTransport transport;
   late String lastAddress;
+
+  /// The lanes' explanation was dismissed (or a sync was run).
+  late bool hintSeen;
 
   SyncOptions options(SyncMode m) => _options[m]!;
 
@@ -103,6 +107,7 @@ class SyncPrefs extends ChangeNotifier {
       'role': role.name,
       'transport': transport.name,
       'address': lastAddress,
+      'hintSeen': hintSeen,
       'mode': mode.name,
       'folders': {for (final e in _folders.entries) e.key: e.value.toJson()},
     });

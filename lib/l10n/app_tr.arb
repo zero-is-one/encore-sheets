@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Yeni notalar",
   "syncLaneTrash": "Çöp kutusuna",
-  "syncLanesHint": "Her şerit bir tür değişikliktir. Bir şeridi bu eşitlemenin dışında bırakmak için adına dokunun.",
+  "syncLanesHint": "Her şerit bir tür değişikliktir. Bir şeridi dışarıda bırakmak için adına dokunun; tüm notaları görüp tek tek dışarıda bırakmak için karşıya geçenlere dokunun.",
   "syncLogAdding": "Ekleniyor: {title} ({side})",
   "syncLogAddingGroup": "Ekleniyor: {name} ({side})",
   "syncLogApplying": "Değişiklikler yapılıyor ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} ({side}) bunlarla aynı PDF’e sahip. Aynı eser olanı seçin.",
   "syncWhichNone": "Hiçbiri",
   "syncWhichTitle": "Bu hangi nota?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Anladım",
+  "syncLaneShow": "Notaları göster",
+  "syncLeftOutCount": "{count, plural, =1{1 tanesi dışarıda} other{{count} tanesi dışarıda}}",
+  "syncLaneTo": "{side} tarafına ({count})",
+  "syncLaneSearch": "Ara",
+  "syncLaneShown": "{count, plural, =0{Eşleşen yok} =1{1 gösteriliyor} other{{count} gösteriliyor}}",
+  "syncLaneIncludeAll": "Tümünü dahil et",
+  "syncLaneLeaveAllOut": "Tümünü dışarıda bırak",
+  "syncLaneNothing": "Bu yönde geçen bir şey yok",
+  "syncLaneAnswerAll": "Hepsini aynı şekilde yanıtlayın ya da aşağıda tek tek:"
 }

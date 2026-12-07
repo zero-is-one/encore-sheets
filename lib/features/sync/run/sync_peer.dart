@@ -30,6 +30,10 @@ abstract class SyncPeer {
   /// more, such as importing files dropped into a cloud folder.
   bool running = false;
 
+  /// Must be read again before it really syncs, even when the preview's
+  /// reading is recent (a cloud folder that imports dropped-in files).
+  bool get rereadForRun => false;
+
   /// The other side's clock minus this one's, when it can be measured.
   Duration? get clockOffset => null;
 

@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nové partitury",
   "syncLaneTrash": "Do Koše",
-  "syncLanesHint": "Každý pruh je jeden druh změny. Klepnutím na název pruhu ho z této synchronizace vynecháš.",
+  "syncLanesHint": "Každý pruh je jeden druh změny. Klepnutím na název pruhu ho vynecháš; klepnutím na to, co přechází, uvidíš všechny partitury a můžeš vynechat jednotlivé.",
   "syncLogAdding": "Přidávání {title} ({side})",
   "syncLogAddingGroup": "Přidávání {name} ({side})",
   "syncLogApplying": "Provádění změn ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} ({side}) má stejné PDF jako tyto. Vyber tu, která je stejná skladba.",
   "syncWhichNone": "Žádná z nich",
   "syncWhichTitle": "Která partitura to je?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Rozumím",
+  "syncLaneShow": "Zobrazit partitury",
+  "syncLeftOutCount": "{count, plural, =1{1 vynechaná} few{{count} vynechané} other{{count} vynechaných}}",
+  "syncLaneTo": "Na {side} ({count})",
+  "syncLaneSearch": "Hledat",
+  "syncLaneShown": "{count, plural, =0{Nic neodpovídá} =1{1 zobrazená} few{{count} zobrazené} other{{count} zobrazených}}",
+  "syncLaneIncludeAll": "Zahrnout vše",
+  "syncLaneLeaveAllOut": "Vynechat vše",
+  "syncLaneNothing": "Tímto směrem nic nepřechází",
+  "syncLaneAnswerAll": "Odpověz na všechny stejně, nebo níže jednu po druhé:"
 }

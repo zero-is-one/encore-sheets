@@ -41,6 +41,7 @@ extension on Planner {
         final winner = await _decide(
           MergeQuestion(
             kind: QuestionKind.group,
+            uid: ga.uid,
             title: ga.name,
             groupKind: kind,
             here: ga,
@@ -91,6 +92,7 @@ extension on Planner {
       final pick = await _decide(
         MergeQuestion(
           kind: QuestionKind.groupOnlyOne,
+          uid: g.uid,
           title: g.name,
           groupKind: kind,
           here: side == SyncSide.here ? g : null,
@@ -129,7 +131,7 @@ extension on Planner {
               at: goneAt ?? DateTime.now().toUtc(),
             ),
           );
-      _log(SyncEventKind.deletingGroup, name: g.name, side: side);
+      _log(SyncEventKind.deletingGroup, name: g.name, uid: g.uid, side: side);
     }
   }
 
@@ -150,6 +152,7 @@ extension on Planner {
     _log(
       isNew ? SyncEventKind.addingGroup : SyncEventKind.updatingGroup,
       name: g.name,
+      uid: g.uid,
       side: side,
     );
   }

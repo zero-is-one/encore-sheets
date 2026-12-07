@@ -25,6 +25,7 @@ class MergeQuestion {
   const MergeQuestion({
     required this.kind,
     required this.title,
+    this.uid = '',
     this.section,
     this.groupKind,
     this.here,
@@ -35,6 +36,9 @@ class MergeQuestion {
   });
 
   final QuestionKind kind;
+
+  /// The score's or group's uid.
+  final String uid;
 
   /// The score's or group's name.
   final String title;
@@ -47,6 +51,18 @@ class MergeQuestion {
   final Object? there;
   final DateTime? hereAt;
   final DateTime? thereAt;
+
+  /// Tells this question apart from every other in a sync.
+  String get key =>
+      '${kind.name}|$uid|${section?.name ?? groupKind?.name ?? ''}';
+
+  /// The lane the change it decides shows in.
+  Lane get lane => switch (kind) {
+    QuestionKind.section => laneOf(section ?? ScoreSection.details),
+    QuestionKind.onlyOne => Lane.newScores,
+    QuestionKind.deleted => Lane.trash,
+    QuestionKind.group || QuestionKind.groupOnlyOne => Lane.groups,
+  };
 
   /// For [QuestionKind.onlyOne], [QuestionKind.deleted] and
   /// [QuestionKind.groupOnlyOne]: the side that has it.

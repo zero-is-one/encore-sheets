@@ -7035,10 +7035,6 @@
   "@syncSyncingTitle": {
     "description": "Sync screen: heading while a sync runs or after it ended."
   },
-  "syncLanesHint": "Each lane is one kind of change. Tap a lane’s name to leave it out of this sync.",
-  "@syncLanesHint": {
-    "description": "Sync screen: hint under the heading explaining the lanes."
-  },
   "syncReadingBoth": "Reading both libraries…",
   "@syncReadingBoth": {
     "description": "Sync screen: shown while both sides’ libraries are read before the preview appears."
@@ -8112,5 +8108,71 @@
         "example": "disk full"
       }
     }
+  },
+  "syncLanesHint": "Each lane is one kind of change. Tap a lane’s name to leave it out; tap what crosses to see every score and leave single ones out.",
+  "@syncLanesHint": {
+    "description": "Sync screen: hint under the heading explaining the lanes."
+  },
+  "syncHintDismiss": "Got it",
+  "@syncHintDismiss": {
+    "description": "Sync screen: tooltip of the button hiding the lanes hint."
+  },
+  "syncLaneShow": "Show the scores",
+  "@syncLaneShow": {
+    "description": "Sync screen: accessibility label of a lane’s counts, which open the lane’s list."
+  },
+  "syncLeftOutCount": "{count, plural, =1{1 left out} other{{count} left out}}",
+  "@syncLeftOutCount": {
+    "description": "Sync screen: tooltip of a lane’s badge counting the changes the user left out.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncLaneTo": "To {side} ({count})",
+  "@syncLaneTo": {
+    "description": "Lane list: tab for what crosses to one side. side is \"this device\" or the other side’s name.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      },
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "syncLaneSearch": "Search",
+  "@syncLaneSearch": {
+    "description": "Lane list: hint in the search field."
+  },
+  "syncLaneShown": "{count, plural, =0{Nothing matches} =1{1 shown} other{{count} shown}}",
+  "@syncLaneShown": {
+    "description": "Lane list: how many items the search shows.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "syncLaneIncludeAll": "Include all",
+  "@syncLaneIncludeAll": {
+    "description": "Lane list: button putting every shown item back in the sync."
+  },
+  "syncLaneLeaveAllOut": "Leave all out",
+  "@syncLaneLeaveAllOut": {
+    "description": "Lane list: button leaving every shown item out of the sync."
+  },
+  "syncLaneNothing": "Nothing crosses this way",
+  "@syncLaneNothing": {
+    "description": "Lane list: shown when this direction has nothing in this lane."
+  },
+  "syncLaneAnswerAll": "Answer them all the same way, or one by one below:",
+  "@syncLaneAnswerAll": {
+    "description": "Lane list: above the buttons answering every question in the lane."
   }
 }

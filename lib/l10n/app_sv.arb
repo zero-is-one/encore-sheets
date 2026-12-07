@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Nya notblad",
   "syncLaneTrash": "Till Papperskorgen",
-  "syncLanesHint": "Varje rad är en sorts ändring. Tryck på en rads namn för att utelämna den från den här synkningen.",
+  "syncLanesHint": "Varje rad är en sorts ändring. Tryck på en rads namn för att utelämna den; tryck på det som förs över för att se varje notblad och utelämna enstaka.",
   "syncLogAdding": "Lägger till {title} på {side}",
   "syncLogAddingGroup": "Lägger till {name} på {side}",
   "syncLogApplying": "Gör ändringarna på {side}",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{title} på {side} har samma PDF som dessa. Välj det som är samma stycke.",
   "syncWhichNone": "Inget av dessa",
   "syncWhichTitle": "Vilket notblad är detta?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Uppfattat",
+  "syncLaneShow": "Visa notbladen",
+  "syncLeftOutCount": "{count, plural, =1{1 utelämnad} other{{count} utelämnade}}",
+  "syncLaneTo": "Till {side} ({count})",
+  "syncLaneSearch": "Sök",
+  "syncLaneShown": "{count, plural, =0{Inget matchar} =1{1 visas} other{{count} visas}}",
+  "syncLaneIncludeAll": "Ta med alla",
+  "syncLaneLeaveAllOut": "Utelämna alla",
+  "syncLaneNothing": "Inget förs över åt det här hållet",
+  "syncLaneAnswerAll": "Besvara alla på samma sätt, eller en i taget nedan:"
 }

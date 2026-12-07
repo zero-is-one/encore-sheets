@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Нові партитури",
   "syncLaneTrash": "У Кошик",
-  "syncLanesHint": "Кожна смуга — це один вид змін. Торкніться назви смуги, щоб не включати її в цю синхронізацію.",
+  "syncLanesHint": "Кожна смуга — це один вид змін. Торкніться назви смуги, щоб не включати її; торкніться того, що переходить, щоб побачити кожну партитуру й виключити окремі.",
   "syncLogAdding": "{side}: додавання {title}",
   "syncLogAddingGroup": "{side}: додавання {name}",
   "syncLogApplying": "{side}: внесення змін",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "{side}: {title} має той самий PDF, що й ці. Виберіть ту, що є тим самим твором.",
   "syncWhichNone": "Жодна з них",
   "syncWhichTitle": "Яка це партитура?",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Зрозуміло",
+  "syncLaneShow": "Показати партитури",
+  "syncLeftOutCount": "{count, plural, one{{count} виключено} few{{count} виключено} many{{count} виключено} other{{count} виключено}}",
+  "syncLaneTo": "До: {side} ({count})",
+  "syncLaneSearch": "Пошук",
+  "syncLaneShown": "{count, plural, =0{Нічого не знайдено} one{Показано {count}} few{Показано {count}} many{Показано {count}} other{Показано {count}}}",
+  "syncLaneIncludeAll": "Включити всі",
+  "syncLaneLeaveAllOut": "Виключити всі",
+  "syncLaneNothing": "У цей бік нічого не переходить",
+  "syncLaneAnswerAll": "Дайте одну відповідь на всі або відповідайте по одній нижче:"
 }

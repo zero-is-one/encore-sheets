@@ -1118,7 +1118,7 @@
   "syncLaneMidi": "MIDI",
   "syncLaneNew": "Νέες παρτιτούρες",
   "syncLaneTrash": "Στον Κάδο",
-  "syncLanesHint": "Κάθε λωρίδα είναι ένα είδος αλλαγής. Πατήστε το όνομα μιας λωρίδας για να την εξαιρέσετε από αυτόν τον συγχρονισμό.",
+  "syncLanesHint": "Κάθε λωρίδα είναι ένα είδος αλλαγής. Πατήστε το όνομα μιας λωρίδας για να την εξαιρέσετε· πατήστε ό,τι μεταφέρεται για να δείτε κάθε παρτιτούρα και να εξαιρέσετε μεμονωμένες.",
   "syncLogAdding": "Προσθήκη {title} ({side})",
   "syncLogAddingGroup": "Προσθήκη {name} ({side})",
   "syncLogApplying": "Εφαρμογή των αλλαγών ({side})",
@@ -1233,5 +1233,15 @@
   "syncWhichBody": "Το {title} ({side}) έχει το ίδιο PDF με αυτές. Επιλέξτε αυτή που είναι το ίδιο κομμάτι.",
   "syncWhichNone": "Καμία από αυτές",
   "syncWhichTitle": "Ποια παρτιτούρα είναι αυτή;",
-  "syncWifi": "Wi-Fi"
+  "syncWifi": "Wi-Fi",
+  "syncHintDismiss": "Εντάξει",
+  "syncLaneShow": "Εμφάνιση παρτιτούρων",
+  "syncLeftOutCount": "{count, plural, =1{1 εξαιρέθηκε} other{{count} εξαιρέθηκαν}}",
+  "syncLaneTo": "Προς: {side} ({count})",
+  "syncLaneSearch": "Αναζήτηση",
+  "syncLaneShown": "{count, plural, =0{Κανένα αποτέλεσμα} =1{Εμφανίζεται 1} other{Εμφανίζονται {count}}}",
+  "syncLaneIncludeAll": "Συμπερίληψη όλων",
+  "syncLaneLeaveAllOut": "Εξαίρεση όλων",
+  "syncLaneNothing": "Τίποτα δεν μεταφέρεται προς αυτή την κατεύθυνση",
+  "syncLaneAnswerAll": "Απαντήστε σε όλες με τον ίδιο τρόπο ή μία μία παρακάτω:"
 }
