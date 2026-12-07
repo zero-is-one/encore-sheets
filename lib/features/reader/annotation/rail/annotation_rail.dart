@@ -7,13 +7,15 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../toolbar_parts.dart';
+import 'pen_rack.dart';
 import 'rail_prefs.dart';
 import 'tool_settings.dart';
 
 /// The annotation rail: a vertical bar floating over the page. From the
 /// top: the grip (drag to move, double-tap to snap to the nearest edge),
-/// the tools chosen in Customize toolbar, then undo, redo and More. Tapping the
-/// chosen tool again shows its options ([AnnotationSession.tapTool]).
+/// the tools chosen in Customize toolbar (Pens as the [PenRack] of saved
+/// pens), then undo, redo and More. Tapping the chosen tool or pen again
+/// shows its options ([AnnotationSession.tapTool]).
 class AnnotationRail extends StatelessWidget {
   const AnnotationRail({
     required this.session,
@@ -49,7 +51,10 @@ class AnnotationRail extends StatelessWidget {
               onDragEnd: onDragEnd,
             ),
             for (final t in RailPrefs.shared.tools)
-              RailToolButton(session: s, tool: t),
+              if (t == AnnotationTool.pencil)
+                PenRack(session: s)
+              else
+                RailToolButton(session: s, tool: t),
             const RailDivider(),
             ToolbarButton(
               icon: TablerIcons.arrow_back_up,
@@ -81,9 +86,8 @@ class AnnotationRail extends StatelessWidget {
   }
 }
 
-/// A tool on the rail. The chosen one is lit, with a dot in the ink colour
-/// for tools that draw in it, and its tooltip says a second tap opens its
-/// options.
+/// A tool on the rail. The chosen one is lit, with a dot in the ink color
+/// for Text and Shapes, and its tooltip says a second tap opens its options.
 class RailToolButton extends StatelessWidget {
   const RailToolButton({required this.session, required this.tool, super.key});
 
@@ -104,10 +108,8 @@ class RailToolButton extends StatelessWidget {
       onTap: () => session.tapTool(tool),
     );
     final ink = switch (tool) {
-      AnnotationTool.pencil => session.pen.color,
       AnnotationTool.text => ToolSettings.shared.textColor,
       AnnotationTool.shapes => ToolSettings.shared.shapeColor,
-      AnnotationTool.highlighter => session.marker.color,
       _ => null,
     };
     if (!chosen || ink == null) return button;

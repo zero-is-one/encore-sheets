@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -10,102 +9,25 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
-import '../toolbar_parts.dart';
 import 'option_parts.dart';
 import 'tool_settings.dart';
 
-/// The top of the Pencil's options: a sample stroke of the pen as it
-/// draws, the saved pen's name (or Unsaved pen once changed by hand), its
-/// size and opacity, and a button that edits the saved pen or saves this
-/// one as a new pen.
-class PenHeader extends StatelessWidget {
-  const PenHeader({required this.session, super.key});
-
-  final AnnotationSession session;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final s = session;
-    final t = ToolSettings.shared;
-    final presets = AnnotationSession.presets;
-    final saved = s.preset != null && s.preset! < presets.length
-        ? s.preset
-        : null;
-    final locale = Localizations.localeOf(context).toString();
-    final size = NumberFormat(t.penSize < 10 ? '0.#' : '0', locale);
-    final percent = NumberFormat.percentPattern(locale);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
-      decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 76,
-            height: 34,
-            child: CustomPaint(
-              painter: PenSamplePainter(
-                color: t.penColor,
-                width: t.penSize,
-                opacity: t.penOpacity,
-                dashed: t.dashed,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  saved != null ? presets[saved].name : l10n.penUnsaved,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w600),
-                ),
-                Text(
-                  l10n.penSummary(
-                    size.format(t.penSize),
-                    percent.format(t.penOpacity),
-                  ),
-                  style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.6),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ToolbarButton(
-            icon: saved != null
-                ? TablerIcons.pencil
-                : TablerIcons.device_floppy,
-            tooltip: saved != null ? l10n.penEdit : l10n.penSaveAs,
-            onTap: () => s.update(() => s.editingPen = saved ?? -1),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// A wave in the pen's [color], [width] (kept to what fits) and
-/// [opacity], dashed when [dashed].
+/// [opacity], dashed when [dashed], its ends cut square when [flat].
 class PenSamplePainter extends CustomPainter {
   const PenSamplePainter({
     required this.color,
     required this.width,
     required this.opacity,
     this.dashed = false,
+    this.flat = false,
   });
 
   final Color color;
   final double width;
   final double opacity;
   final bool dashed;
+  final bool flat;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -124,7 +46,7 @@ class PenSamplePainter extends CustomPainter {
       ..color = color.withValues(alpha: opacity)
       ..strokeWidth = w
       ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
+      ..strokeCap = flat ? StrokeCap.butt : StrokeCap.round;
     if (!dashed) {
       canvas.drawPath(path, paint);
       return;
@@ -142,7 +64,8 @@ class PenSamplePainter extends CustomPainter {
       old.color != color ||
       old.width != width ||
       old.opacity != opacity ||
-      old.dashed != dashed;
+      old.dashed != dashed ||
+      old.flat != flat;
 }
 
 /// The Pencil's Stroke section: folded, one row naming the smoothing and

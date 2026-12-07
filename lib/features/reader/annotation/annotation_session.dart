@@ -65,10 +65,10 @@ enum ShapeGroup {
 }
 
 /// Drawing tools. Which sit on the rail is the user's choice
-/// (`RailPrefs.tools`); the rest are in the More menu.
+/// (`RailPrefs.tools`); the rest are in the More menu. [pencil] draws with
+/// the saved pen in hand; on the rail it is the rack of saved pens.
 enum AnnotationTool {
   pencil,
-  highlighter,
   eraser,
   stamps,
   shapes,
@@ -112,9 +112,6 @@ class AnnotationSession extends ChangeNotifier {
   bool moreOpen = false;
   bool customizing = false;
 
-  /// The saved pen being edited (index into [presets]); -1 for a new one.
-  int? editingPen;
-
   /// The color picker shows beside the pen's options.
   bool colorPickerOpen = false;
 
@@ -139,10 +136,6 @@ class AnnotationSession extends ChangeNotifier {
   VoidCallback? onStylusDown;
   VoidCallback? onStylusUp;
 
-  /// The saved pen last chosen (index into [presets]), until the pen's
-  /// color, size or opacity is changed.
-  int? preset;
-
   /// The ruler shows over the page (Ruler in the rail's More menu), placed
   /// and turned as [rulerGuide] says. Strokes started near its edges run
   /// along them; others stop at it.
@@ -163,41 +156,69 @@ class AnnotationSession extends ChangeNotifier {
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
 
-  /// Color, width and opacity new pen strokes get (the Pencil's options).
-  ({Color color, double width, double opacity}) get pen {
-    final t = ToolSettings.shared;
-    return (color: t.penColor, width: t.penSize, opacity: t.penOpacity);
-  }
+  /// The saved pen in hand: what the Pens draw with.
+  NamedPreset get pen => presets[penIndex];
 
-  /// Shapes: their own color, at the pen's size and opacity.
+  /// Shapes: their own color, at the size and opacity of the pen in hand
+  /// (a fine solid line while a flat-ended pen is in hand).
   ({Color color, double width, double opacity}) get shapePen {
-    final t = ToolSettings.shared;
-    return (color: t.shapeColor, width: t.penSize, opacity: t.penOpacity);
+    final p = pen;
+    return (
+      color: ToolSettings.shared.shapeColor,
+      width: p.flat ? 2 : p.width,
+      opacity: p.flat ? 1 : p.opacity,
+    );
   }
 
-  /// The highlighter: its own color and size, see-through.
-  ({Color color, double width, double opacity}) get marker {
-    final t = ToolSettings.shared;
-    return (color: t.markerColor, width: t.markerSize, opacity: 0.4);
+  /// A saved pen on the rail was tapped: a new pen is picked up (and the
+  /// Pens chosen); the pen in hand shows or hides its options.
+  void tapPen(int i) {
+    closePopovers();
+    if (tool == AnnotationTool.pencil && i == penIndex) {
+      return update(() => optionsOpen = !optionsOpen);
+    }
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = i);
+    choose(AnnotationTool.pencil);
   }
 
-  /// Loads saved pen [i] into the pen.
-  void usePreset(int i) {
-    final p = presets[i];
-    ToolSettings.shared.set(() {
-      ToolSettings.shared
-        ..penColor = p.color
-        ..penSize = p.width.clamp(
-          ToolSettings.penSizes.min,
-          ToolSettings.penSizes.max,
-        )
-        ..penOpacity = p.opacity;
-    });
-    update(() => preset = i);
+  /// The rail's +: a copy of the pen in hand, named New pen, goes on the
+  /// end of the rack, in hand with its options open.
+  void addPen() {
+    closePopovers();
+    // A saved, user-renamable name: kept in English.
+    presets.add(pen.copy(name: 'New pen'));
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = presets.length - 1);
+    choose(AnnotationTool.pencil);
+    update(() => optionsOpen = true);
   }
 
-  /// Saved pens, shared by every reader.
+  /// Saved pens, shared by every reader. Never empty while drawing.
   static final presets = startingPresets();
+
+  /// Which saved pen is in hand, kept in range of [presets].
+  static int get penIndex =>
+      ToolSettings.shared.pen.clamp(0, presets.isEmpty ? 0 : presets.length - 1);
+
+  /// Removes saved pen [i] (never the last), keeping the same pen in hand
+  /// when another goes; returns it, for undo.
+  static NamedPreset? removePen(int i) {
+    if (presets.length <= 1 || i < 0 || i >= presets.length) return null;
+    final t = ToolSettings.shared;
+    final hand = penIndex;
+    final gone = presets.removeAt(i);
+    t.set(() => t.pen = hand > i ? hand - 1 : penIndex);
+    return gone;
+  }
+
+  /// Puts [p] back at [i] (undoing [removePen]).
+  static void restorePen(int i, NamedPreset p) {
+    if (presets.contains(p)) return;
+    final t = ToolSettings.shared;
+    final hand = penIndex;
+    final at = i.clamp(0, presets.length);
+    presets.insert(at, p);
+    t.set(() => t.pen = hand >= at ? hand + 1 : hand);
+  }
 
   /// Layers, shared by every reader; [activeLayer] receives new ink. A new
   /// install starts with one, Performance; saved layers replace it (see
@@ -244,13 +265,11 @@ class AnnotationSession extends ChangeNotifier {
     update(() => optionsOpen = !optionsOpen);
   }
 
-  /// Closes the More menu, Customize toolbar, Layers, the pen editor and
-  /// the color picker.
+  /// Closes the More menu, Customize toolbar, Layers and the color picker.
   void closePopovers() {
     moreOpen = false;
     customizing = false;
     layersOpen = false;
-    editingPen = null;
     colorPickerOpen = false;
     onPickColor = null;
   }

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
+import '../drawing_presets.dart';
 import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';
 import '../stamps/stamp_snap.dart';
@@ -24,7 +25,7 @@ part 'ink_canvas_stamp.dart';
 part 'ink_canvas_stroke.dart';
 
 /// Laid over page [page] while marking up with an ink tool: draws with the
-/// pen or highlighter (along the ruler, when it shows), rubs out the part of a
+/// saved pen in hand (along the ruler, when it shows), rubs out the part of a
 /// stroke under the eraser (text and symbols go whole), drags out shapes,
 /// places stamps and text, and boxes ink with Select › Ink. Pressing on
 /// placed ink picks it up to drag it: any ink with Select, text and
@@ -127,6 +128,10 @@ class _InkCanvasState extends State<InkCanvas> {
 
   AnnotationTool? _active;
 
+  /// The saved pen this stroke draws with in place of the pen in hand (the
+  /// stylus's Highlighter button), or null.
+  NamedPreset? _strokePen;
+
   /// How this stroke follows the ruler, while it shows.
   RulerLock? _lock;
 
@@ -136,9 +141,7 @@ class _InkCanvasState extends State<InkCanvas> {
     if (!_s.ruler || _s.rulerGuide.centre == null) return null;
     final lock = RulerLock.start(_s.rulerGuide, global);
     return switch (tool) {
-      AnnotationTool.pencil ||
-      AnnotationTool.highlighter ||
-      AnnotationTool.shapes => lock,
+      AnnotationTool.pencil || AnnotationTool.shapes => lock,
       AnnotationTool.stamps || AnnotationTool.text when lock.onEdge => lock,
       _ => null,
     };
