@@ -98,28 +98,59 @@ void main() {
     expect(done, isTrue);
   });
 
-  testWidgets('tapping or dragging the grip moves the rail across', (
+  testWidgets('dragging the grip moves the rail anywhere; it stays put', (
     tester,
   ) async {
     await _pump(tester);
-    expect(_railX(tester), greaterThan(600));
+    final start = tester.getCenter(find.byType(AnnotationRail));
+    expect(start.dx, greaterThan(1100));
 
-    await tester.tap(find.byType(RailGrip));
+    await tester.drag(find.byType(RailGrip), const Offset(-500, 60));
     await tester.pumpAndSettle();
-    expect(_railX(tester), lessThan(600));
-    expect(RailPrefs.shared.right, isFalse);
+    final moved = tester.getCenter(find.byType(AnnotationRail));
+    expect(moved.dx, moreOrLessEquals(start.dx - 500, epsilon: 1));
+    expect(moved.dy, moreOrLessEquals(start.dy + 60, epsilon: 1));
 
-    // Dragged past the middle, it docks on the right again.
-    await tester.drag(find.byType(RailGrip), const Offset(900, 0));
+    // Dragged far off, it stops at the edge.
+    await tester.drag(find.byType(RailGrip), const Offset(-2000, 0));
     await tester.pumpAndSettle();
-    expect(_railX(tester), greaterThan(600));
+    expect(RailPrefs.shared.at.dx, 0);
+    expect(_railX(tester), lessThan(100));
+  });
 
-    // A short drag sideways leaves it where it was, moved down.
-    final y = tester.getCenter(find.byType(AnnotationRail)).dy;
-    await tester.drag(find.byType(RailGrip), const Offset(-100, 80));
+  testWidgets('double-tapping the grip snaps the rail to the nearest edge', (
+    tester,
+  ) async {
+    await _pump(tester);
+    // Just left of the middle, near the top of its room: the top is the
+    // nearest edge.
+    RailPrefs.shared.moveTo(const Offset(0.45, 0.05));
     await tester.pumpAndSettle();
-    expect(_railX(tester), greaterThan(600));
-    expect(tester.getCenter(find.byType(AnnotationRail)).dy, greaterThan(y));
+
+    Future<void> doubleTap() async {
+      final grip = find.byType(RailGrip);
+      await tester.tap(grip);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(grip);
+      await tester.pumpAndSettle();
+    }
+
+    await doubleTap();
+    expect(RailPrefs.shared.at, const Offset(0.45, 0));
+
+    // Now nearest the left edge.
+    RailPrefs.shared.moveTo(const Offset(0.1, 0.5));
+    await tester.pumpAndSettle();
+    await doubleTap();
+    expect(RailPrefs.shared.at, const Offset(0, 0.5));
+    expect(_railX(tester), lessThan(100));
+  });
+
+  test('older saves keep their edge', () {
+    RailPrefs.shared.fromJson(const {'right': false});
+    expect(RailPrefs.shared.at, const Offset(0, 0.5));
+    RailPrefs.shared.fromJson(const {'x': 0.3, 'y': 0.7});
+    expect(RailPrefs.shared.at, const Offset(0.3, 0.7));
   });
 
   testWidgets('ending annotation closes the Layers popover', (tester) async {

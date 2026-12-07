@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show IconData;
+import 'package:flutter/widgets.dart' show IconData, Offset;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../annotation_session.dart';
 
-/// The annotation rail's own settings, saved with the preferences: which
-/// edge it sits on and which tools it carries (the rest are in More).
+/// The annotation rail's own settings, saved with the preferences: where
+/// it sits and which tools it carries (the rest are in More).
 class RailPrefs extends ChangeNotifier {
   RailPrefs._();
   static final shared = RailPrefs._();
@@ -19,19 +19,26 @@ class RailPrefs extends ChangeNotifier {
     AnnotationTool.text,
   ];
 
-  /// On the right edge (else the left).
-  bool right = true;
+  /// Where the rail sits, as fractions of the room it can move in: 0 is
+  /// the left (top) edge, 1 the right (bottom). Fractions keep it in the
+  /// same place when the area changes size.
+  Offset at = defaultAt;
 
-  /// The tools on the rail, in [AnnotationTool] order. Never empty.
-  final List<AnnotationTool> tools = [...defaultTools];
+  /// At the right edge, halfway down.
+  static const defaultAt = Offset(1, 0.5);
 
-  void setRight(bool r) {
-    if (r == right) return;
-    right = r;
+  /// In the right half (its panels open to its left).
+  bool get right => at.dx >= 0.5;
+
+  void moveTo(Offset o) {
+    final c = Offset(o.dx.clamp(0, 1), o.dy.clamp(0, 1));
+    if (c == at) return;
+    at = c;
     notifyListeners();
   }
 
-  void swapSide() => setRight(!right);
+  /// The tools on the rail, in [AnnotationTool] order. Never empty.
+  final List<AnnotationTool> tools = [...defaultTools];
 
   bool shows(AnnotationTool t) => tools.contains(t);
 
@@ -49,12 +56,17 @@ class RailPrefs extends ChangeNotifier {
   }
 
   Map<String, Object?> toJson() => {
-    'right': right,
+    'x': at.dx,
+    'y': at.dy,
     'tools': [for (final t in tools) t.name],
   };
 
   void fromJson(Map<String, Object?> j) {
-    right = j['right'] as bool? ?? true;
+    // Older saves kept only the edge.
+    final edge = (j['right'] as bool? ?? true) ? 1.0 : 0.0;
+    final x = (j['x'] as num?)?.toDouble() ?? edge;
+    final y = (j['y'] as num?)?.toDouble() ?? defaultAt.dy;
+    at = Offset(x.clamp(0, 1), y.clamp(0, 1));
     final names = AnnotationTool.values.asNameMap();
     final saved = [for (final n in (j['tools'] as List?) ?? const []) ?names[n]]
       ..sort((a, b) => a.index - b.index);
