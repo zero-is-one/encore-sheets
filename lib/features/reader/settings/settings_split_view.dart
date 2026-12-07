@@ -8,19 +8,22 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'settings_rows.dart';
 
 /// One settings category: its sidebar icon and name, its rows, and an
-/// optional [note] shown under its title.
+/// optional [note] shown under its title. A category with a [body] (e.g.
+/// Restrictions) shows that page under its title in place of rows.
 class SettingsSection {
   const SettingsSection({
     required this.icon,
     required this.title,
-    required this.rows,
+    this.rows = const [],
     this.note,
+    this.body,
   });
 
   final IconData icon;
   final String title;
   final List<Widget> rows;
   final String? note;
+  final Widget? body;
 }
 
 /// A settings page opened from a row (e.g. Page turning › Gestures).
@@ -76,7 +79,19 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
     final sections = widget.sections;
     final section = sections[_selected];
     final page = widget.page;
-    final detail = page == null
+    final body = section.body;
+    final detail = page == null && body != null
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
+                child: Text(section.title, style: EncoreText.serif(size: 20)),
+              ),
+              body,
+            ],
+          )
+        : page == null
         ? SettingsGroup(
             title: section.title.toUpperCase(),
             note: section.note,

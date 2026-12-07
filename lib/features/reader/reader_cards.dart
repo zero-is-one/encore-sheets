@@ -153,6 +153,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         onClose: close,
       ),
       ToolCard.present => PresentCard(onClose: close, onToast: _showToast),
+      ToolCard.ai => AiConnectionsCard(onClose: close),
     };
   }
 }
@@ -167,4 +168,5 @@ enum ToolCard {
   trash,
   present,
   zones,
+  ai,
 }

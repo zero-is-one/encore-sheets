@@ -50,6 +50,8 @@ extension _Actions on _ReaderScreenState {
         _update(() => _toolCard = ToolCard.sync);
       case ReaderTool.trash:
         _update(() => _toolCard = ToolCard.trash);
+      case ReaderTool.ai:
+        _update(() => _toolCard = ToolCard.ai);
       case ReaderTool.present:
         _update(() => _toolCard = ToolCard.present);
     }
