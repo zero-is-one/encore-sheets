@@ -108,7 +108,9 @@ extension _Body on _ReaderScreenState {
               prefs: _prefs,
               enabled: !_annotating && !_display && !_cardOpen && !editing,
               annotating: _annotating && !_display && !_cardOpen && !editing,
-              canvasZoom: _annotating,
+              // Marking up or placing links and buttons: the page is a
+              // canvas, zoomed out past the fit and panned with two fingers.
+              canvasZoom: _annotating || _editor != null,
               performing: _session.performing,
               controlsHidden: () => !_controls,
               pageOverlay: (i) => _pageOverlay(i, document),

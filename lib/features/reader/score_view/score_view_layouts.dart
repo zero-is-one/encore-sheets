@@ -123,11 +123,13 @@ extension _Layouts on ScoreViewState {
   /// finger swipes sideways or pans up and down ([_Drag], [_VerticalPan]),
   /// and while annotating it's the pen's ([_fingers]).
   /// In annotate mode two fingers pan the page at any zoom
-  /// ([ScoreView.canvasZoom]).
+  /// ([ScoreView.canvasZoom]); placing links and buttons, a mouse drags
+  /// it too (annotating, a mouse is the pen).
   bool get _panEnabled =>
       !widget.performing &&
       _fingers != 1 &&
-      (_zoomed || (widget.canvasZoom && _fingers > 1));
+      (_zoomed ||
+          (widget.canvasZoom && (_fingers > 1 || !widget.annotating)));
 
   /// The zoom was built letting the page pan or not, and that has since
   /// changed (a finger, or the zoom itself): build the zoom again.
