@@ -374,7 +374,7 @@
   },
   "settingsAppIcon": "App icon",
   "@settingsAppIcon": {
-    "description": "Settings category in the sidebar: the home-screen icon picker; also that page's title."
+    "description": "Row in Settings › General that opens the home-screen icon picker; also that page's title."
   },
   "settingsAiConnections": "AI connections",
   "@settingsAiConnections": {
@@ -554,7 +554,7 @@
   },
   "settingsAppIconDefault": "Default",
   "@settingsAppIconDefault": {
-    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › App icon. Keep short."
+    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › General › App icon. Keep short."
   },
   "settingsAppIconLight": "Light",
   "@settingsAppIconLight": {
@@ -682,11 +682,11 @@
   },
   "settingsAppIconUnsupported": "App icon choice is on tablets.",
   "@settingsAppIconUnsupported": {
-    "description": "Note in Settings › App icon on desktop, where the icon cannot be changed."
+    "description": "Note in Settings › General › App icon on desktop, where the icon cannot be changed."
   },
   "settingsAppIconAndroidNote": "On Android the new icon appears on the home screen once you close Encore from recent apps.",
   "@settingsAppIconAndroidNote": {
-    "description": "Note under the icon choices in Settings › App icon. 'Encore' is the app name."
+    "description": "Note under the icon choices in Settings › General › App icon. 'Encore' is the app name."
   },
   "settingsAppIconSemantics": "{name} icon",
   "@settingsAppIconSemantics": {

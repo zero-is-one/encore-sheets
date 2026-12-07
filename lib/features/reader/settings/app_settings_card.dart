@@ -6,6 +6,7 @@ import '../../backup/widgets/inline_confirm.dart';
 import '../reader_models.dart';
 import '../tabs/reader_tabs.dart';
 import '../widgets/reader_dialogs.dart';
+import 'app_icon/app_icon_choice.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
 import 'pages/annotation_tools_page.dart';
@@ -28,7 +29,7 @@ part 'app_settings_sections.dart';
 
 /// App settings (Settings in the Tools menu): a sidebar of categories
 /// (General, Page turning, Display, Annotation, Setting presets,
-/// Accessibility, App icon, Restrictions, Storage)
+/// Accessibility, Restrictions, Storage)
 /// beside the chosen one's rows. Some rows open a page in place of the rows
 /// (Gestures, Page turners and shortcuts, Face gestures, Language, Stylus, a
 /// preset). Every setting is saved ([PrefsStore]) and applies at
