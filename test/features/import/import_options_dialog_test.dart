@@ -68,21 +68,27 @@ void main() {
   testWidgets('a typed title and tags come back', (tester) async {
     final result = await _open(tester, [_file('a.pdf')]);
     await tester.enterText(find.text('A'), 'My Title');
-    final tags = find.descendant(
-      of: find.ancestor(
-        of: find.text('Tags'),
-        matching: find.byType(ImportValuesField),
-      ),
-      matching: find.byType(TextField),
+    final field = find.ancestor(
+      of: find.text('Tags'),
+      matching: find.byType(ImportValuesField),
     );
-    await tester.ensureVisible(tags);
-    await tester.enterText(tags, 'Jazz');
+    // Like the Metadata popup: Add opens a pill to type in.
+    final add = find.descendant(of: field, matching: find.text('Add'));
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pump();
+    final tags = find.descendant(of: field, matching: find.byType(TextField));
+    await tester.enterText(tags, 'Jazz, Late night');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
+    await tester.enterText(tags, 'Swing');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    expect(find.text('Late night'), findsOneWidget);
     await tester.tap(find.text('Import 1 file'));
     await tester.pumpAndSettle();
     expect(result()!.title, 'My Title');
-    expect(result()!.groups.tags, ['Jazz']);
+    expect(result()!.groups.tags, ['Jazz', 'Late night', 'Swing']);
   });
 
   testWidgets('several files: no title or afterwards, count on the button', (
