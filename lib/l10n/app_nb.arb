@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Over {minutes} min",
   "browseFilterClearAll": "Fjern alle",
   "browseFilterShowScores": "{count, plural, =0{Ingen noteark} =1{Vis 1 noteark} other{Vis {count} noteark}}",
-  "browseFilterMore": "+{count} til",
-  "browseFilterFewer": "Vis færre",
   "setlistFilterShow": "{count, plural, =0{Ingen settlister} =1{Vis 1 settliste} other{Vis {count} settlister}}",
   "setlistFilterFolder": "Mappe",
   "setlistFilterNoFolder": "Ingen mappe",

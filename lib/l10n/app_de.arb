@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Über {minutes} Min.",
   "browseFilterClearAll": "Alle entfernen",
   "browseFilterShowScores": "{count, plural, =0{Keine passenden Partituren} =1{1 Partitur anzeigen} other{{count} Partituren anzeigen}}",
-  "browseFilterMore": "+{count} weitere",
-  "browseFilterFewer": "Weniger anzeigen",
   "setlistFilterShow": "{count, plural, =0{Keine passenden Setlists} =1{1 Setlist anzeigen} other{{count} Setlists anzeigen}}",
   "setlistFilterFolder": "Ordner",
   "setlistFilterNoFolder": "Kein Ordner",

@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Более {minutes} мин",
   "browseFilterClearAll": "Сбросить все",
   "browseFilterShowScores": "{count, plural, =0{Нет партитур} one{Показать {count} партитуру} few{Показать {count} партитуры} many{Показать {count} партитур} other{Показать {count} партитуры}}",
-  "browseFilterMore": "Ещё {count}",
-  "browseFilterFewer": "Свернуть",
   "setlistFilterShow": "{count, plural, =0{Нет сет-листов} one{Показать {count} сет-лист} few{Показать {count} сет-листа} many{Показать {count} сет-листов} other{Показать {count} сет-листа}}",
   "setlistFilterFolder": "Папка",
   "setlistFilterNoFolder": "Без папки",

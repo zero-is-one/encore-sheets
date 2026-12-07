@@ -1018,8 +1018,6 @@
   "browseFilterOver": "{minutes} 分超",
   "browseFilterClearAll": "すべてクリア",
   "browseFilterShowScores": "{count, plural, =0{該当する楽譜なし} other{楽譜 {count} 件を表示}}",
-  "browseFilterMore": "他 {count} 件",
-  "browseFilterFewer": "閉じる",
   "setlistFilterShow": "{count, plural, =0{該当するセットリストなし} other{セットリスト {count} 件を表示}}",
   "setlistFilterFolder": "フォルダ",
   "setlistFilterNoFolder": "フォルダなし",

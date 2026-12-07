@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Més de {minutes} min",
   "browseFilterClearAll": "Treu-ho tot",
   "browseFilterShowScores": "{count, plural, =0{Cap partitura} =1{Mostra 1 partitura} other{Mostra {count} partitures}}",
-  "browseFilterMore": "+{count} més",
-  "browseFilterFewer": "Mostra’n menys",
   "setlistFilterShow": "{count, plural, =0{Cap setlist} =1{Mostra 1 setlist} other{Mostra {count} setlists}}",
   "setlistFilterFolder": "Carpeta",
   "setlistFilterNoFolder": "Sense carpeta",

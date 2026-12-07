@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Over {minutes} min.",
   "browseFilterClearAll": "Ryd alle",
   "browseFilterShowScores": "{count, plural, =0{Ingen partiturer} =1{Vis 1 partitur} other{Vis {count} partiturer}}",
-  "browseFilterMore": "+{count} mere",
-  "browseFilterFewer": "Vis færre",
   "setlistFilterShow": "{count, plural, =0{Ingen setlister} =1{Vis 1 setliste} other{Vis {count} setlister}}",
   "setlistFilterFolder": "Mappe",
   "setlistFilterNoFolder": "Ingen mappe",

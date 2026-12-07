@@ -1018,8 +1018,6 @@
   "browseFilterOver": "מעל {minutes} דק׳",
   "browseFilterClearAll": "ניקוי הכול",
   "browseFilterShowScores": "{count, plural, =0{אין יצירות תואמות} =1{הצגת יצירה אחת} two{הצגת שתי יצירות} other{הצגת {count} יצירות}}",
-  "browseFilterMore": "+{count} נוספים",
-  "browseFilterFewer": "הצגת פחות",
   "setlistFilterShow": "{count, plural, =0{אין רשימות תואמות} =1{הצגת רשימה אחת} two{הצגת שתי רשימות} other{הצגת {count} רשימות}}",
   "setlistFilterFolder": "תיקייה",
   "setlistFilterNoFolder": "ללא תיקייה",

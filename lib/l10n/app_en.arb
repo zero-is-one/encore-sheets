@@ -7197,9 +7197,23 @@
       }
     }
   },
-  "browseFilterCustomRange": "Custom range…",
-  "@browseFilterCustomRange": {
-    "description": "Created filter chip: opens a calendar to pick the first and last day of a date range. Keep short."
+  "browseFilterDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@browseFilterDays": {
+    "description": "Segment of the Created filter: added within this many days of now. Several share one narrow row, so keep very short.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "browseFilterRange": "Range…",
+  "@browseFilterRange": {
+    "description": "Last segment of the Length and Created filters: picks a custom range (minutes on a slider, or days on a calendar). Keep very short."
+  },
+  "browseFilterAny": "Any",
+  "@browseFilterAny": {
+    "description": "Shown in a filter row (such as Composer) while none of its values is chosen, so it doesn't narrow the list."
   },
   "browseFilterDateRange": "{from} – {to}",
   "@browseFilterDateRange": {
@@ -7269,6 +7283,40 @@
       }
     }
   },
+  "browseFilterUpToShort": "≤ {minutes} min",
+  "@browseFilterUpToShort": {
+    "description": "Segment of the Length filter: lasts at most this many minutes. Several share one narrow row, so keep very short; 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "browseFilterOverShort": "> {minutes} min",
+  "@browseFilterOverShort": {
+    "description": "Segment of the Length filter: lasts longer than this many minutes. Keep very short; 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "browseFilterMinutesBetween": "{from}–{to} min",
+  "@browseFilterMinutesBetween": {
+    "description": "A custom Length range picked on a slider, both ends included, shown above the slider and as a removable chip. 'min' abbreviates minutes.",
+    "placeholders": {
+      "from": {
+        "type": "int",
+        "example": "4"
+      },
+      "to": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "browseFilterClearAll": "Clear all",
   "@browseFilterClearAll": {
     "description": "Button after the active filter chips: removes every filter. Keep short."
@@ -7282,20 +7330,6 @@
         "example": "12"
       }
     }
-  },
-  "browseFilterMore": "+{count} more",
-  "@browseFilterMore": {
-    "description": "Chip at the end of a shortened list of filter options: shows the rest.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "browseFilterFewer": "Show fewer",
-  "@browseFilterFewer": {
-    "description": "Chip at the end of an expanded list of filter options: shortens it again. Keep short."
   },
   "setlistFilterShow": "{count, plural, =0{No matching setlists} =1{Show 1 setlist} other{Show {count} setlists}}",
   "@setlistFilterShow": {

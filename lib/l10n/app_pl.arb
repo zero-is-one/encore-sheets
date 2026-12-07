@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Ponad {minutes} min",
   "browseFilterClearAll": "Wyczyść wszystko",
   "browseFilterShowScores": "{count, plural, =0{Brak partytur} one{Pokaż {count} partyturę} few{Pokaż {count} partytury} many{Pokaż {count} partytur} other{Pokaż {count} partytury}}",
-  "browseFilterMore": "+{count} więcej",
-  "browseFilterFewer": "Pokaż mniej",
   "setlistFilterShow": "{count, plural, =0{Brak setlist} one{Pokaż {count} setlistę} few{Pokaż {count} setlisty} many{Pokaż {count} setlist} other{Pokaż {count} setlisty}}",
   "setlistFilterFolder": "Folder",
   "setlistFilterNoFolder": "Bez folderu",

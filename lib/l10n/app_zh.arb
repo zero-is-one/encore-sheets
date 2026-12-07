@@ -1018,8 +1018,6 @@
   "browseFilterOver": "超过 {minutes} 分钟",
   "browseFilterClearAll": "全部清除",
   "browseFilterShowScores": "{count, plural, =0{没有匹配的乐谱} other{显示 {count} 份乐谱}}",
-  "browseFilterMore": "还有 {count} 项",
-  "browseFilterFewer": "收起",
   "setlistFilterShow": "{count, plural, =0{没有匹配的歌单} other{显示 {count} 个歌单}}",
   "setlistFilterFolder": "文件夹",
   "setlistFilterNoFolder": "无文件夹",

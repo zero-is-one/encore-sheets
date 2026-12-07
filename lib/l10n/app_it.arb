@@ -1018,8 +1018,6 @@
   "browseFilterOver": "Oltre {minutes} min",
   "browseFilterClearAll": "Rimuovi tutti",
   "browseFilterShowScores": "{count, plural, =0{Nessuno spartito} =1{Mostra 1 spartito} other{Mostra {count} spartiti}}",
-  "browseFilterMore": "+{count} altri",
-  "browseFilterFewer": "Mostra meno",
   "setlistFilterShow": "{count, plural, =0{Nessuna setlist} =1{Mostra 1 setlist} other{Mostra {count} setlist}}",
   "setlistFilterFolder": "Cartella",
   "setlistFilterNoFolder": "Senza cartella",
