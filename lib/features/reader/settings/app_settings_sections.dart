@@ -32,6 +32,14 @@ extension _Sections on _AppSettingsCardState {
           ),
           _row(TablerIcons.devices, l10n.settingsDevices, page: turners),
           _row(TablerIcons.plug_connected, 'MIDI', page: const MidiPage()),
+          _row(
+            TablerIcons.square,
+            l10n.settingsAppIcon,
+            value: AppIconSwitcher.instance.supported
+                ? g.appIcon.label(l10n)
+                : null,
+            page: const AppIconPage(),
+          ),
           ..._resetRows(),
         ],
       ),
@@ -173,11 +181,6 @@ extension _Sections on _AppSettingsCardState {
         icon: TablerIcons.accessible,
         title: l10n.settingsAccessibility,
         body: const AccessibilityPage(),
-      ),
-      SettingsSection(
-        icon: TablerIcons.square,
-        title: l10n.settingsAppIcon,
-        body: const AppIconPage(),
       ),
       SettingsSection(
         icon: TablerIcons.shield_lock,
