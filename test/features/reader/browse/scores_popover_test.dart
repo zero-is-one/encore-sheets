@@ -167,7 +167,7 @@ void main() {
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
 
-    final custom = find.text('Custom range…');
+    final custom = find.text('Range…').last;
     await tester.scrollUntilVisible(
       custom,
       200,
@@ -187,9 +187,78 @@ void main() {
     expect(find.text('Created between'), findsNothing);
 
     // The sample scores record no date added, so none were added lately.
-    await tester.tap(find.text('Last 7 days'));
+    await tester.tap(find.text('7 days'));
     await tester.pumpAndSettle();
     expect(find.text('No matching scores'), findsOneWidget);
+    // It shows as a removable chip at the top of the drawer too.
+    expect(
+      find.descendant(
+        of: find.byType(FilterDrawer),
+        matching: find.text('Created: Last 7 days'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a long list opens a searchable checklist', (tester) async {
+    await _pump(tester);
+    final chopin = sampleScores
+        .where((s) => s.composer == 'Frédéric Chopin')
+        .length;
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    // Ten composers: a summary row rather than chips.
+    final drawer = find.byType(FilterDrawer);
+    expect(
+      find.descendant(of: drawer, matching: find.text('Frédéric Chopin')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(of: drawer, matching: find.text('Any')).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: drawer, matching: find.byType(TextField)),
+      'chop',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: drawer, matching: find.text('J. S. Bach')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(of: drawer, matching: find.text('Frédéric Chopin')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Show $chopin scores'), findsOneWidget);
+  });
+
+  testWidgets('Length offers a custom range on a slider', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    final range = find.text('Range…').first;
+    await tester.scrollUntilVisible(
+      range,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(FilterDrawer),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(range);
+    await tester.pumpAndSettle();
+    expect(find.byType(RangeSlider), findsOneWidget);
+
+    // Tapping it again clears the range.
+    await tester.tap(find.text('Range…').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(RangeSlider), findsNothing);
   });
 
   testWidgets('a row ⋯ toggles favorite and opens add to setlist', (
