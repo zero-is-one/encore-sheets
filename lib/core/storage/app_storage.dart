@@ -75,6 +75,9 @@ abstract final class AppStorage {
   /// into one).
   static void write(String name, Map<String, Object?> json) {
     if (_root == null) return;
+    for (final w in onWrite) {
+      w(name, () => read(name), json);
+    }
     _latest[name] = json;
     _pending[name]?.cancel();
     _pending[name] = Timer(
@@ -82,6 +85,18 @@ abstract final class AppStorage {
       () => unawaited(_flush(name)),
     );
   }
+
+  /// Told of each [write] before it's taken: the document's name, a way to
+  /// read its version until now (null if none), and the new one. (Sync
+  /// dates the parts of scores this way.)
+  static final List<
+    void Function(
+      String name,
+      Map<String, Object?>? Function() before,
+      Map<String, Object?> after,
+    )
+  >
+  onWrite = [];
 
   /// Run by [flush] first, so documents kept up to date by hand (such as
   /// preferences) are written too.

@@ -1,0 +1,111 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/library/library.dart';
+import '../../../core/storage/app_storage.dart';
+import '../model/sync_options.dart';
+
+/// How this device takes part in a device sync.
+enum DeviceRole { host, join }
+
+/// How devices connect.
+enum DeviceTransport { wifi, bluetooth }
+
+/// A cloud folder chosen for sync: the account, and the folder's path
+/// ([id]: where the service finds it, for services that address folders by
+/// id).
+class FolderChoice {
+  const FolderChoice({required this.account, required this.path, this.id = ''});
+
+  factory FolderChoice.fromJson(Map<String, Object?> j) => FolderChoice(
+    account: j['account'] as String? ?? '',
+    path: j['path'] as String? ?? '',
+    id: j['id'] as String? ?? '',
+  );
+
+  final String account;
+  final String path;
+  final String id;
+
+  Map<String, Object?> toJson() => {
+    'account': account,
+    'path': path,
+    if (id.isNotEmpty) 'id': id,
+  };
+}
+
+/// What the sync screen remembers (`sync_options.json`): each mode's
+/// options, saved as soon as they change; the device role and transport;
+/// the last address typed; and the cloud folder chosen for each library.
+class SyncPrefs extends ChangeNotifier {
+  SyncPrefs._() {
+    final j = AppStorage.read(_doc) ?? const {};
+    for (final m in SyncMode.values) {
+      final o = (j[m.name] as Map?)?.cast<String, Object?>();
+      _options[m] = o == null
+          ? SyncRules.defaults(m)
+          : SyncOptions.fromJson(o, base: SyncRules.defaults(m));
+    }
+    role = DeviceRole.values.asNameMap()[j['role']] ?? DeviceRole.join;
+    transport =
+        DeviceTransport.values.asNameMap()[j['transport']] ??
+        DeviceTransport.wifi;
+    lastAddress = j['address'] as String? ?? '';
+    mode = SyncMode.values.asNameMap()[j['mode']] ?? SyncMode.device;
+    _folders.addAll({
+      for (final e in ((j['folders'] as Map?) ?? const {}).entries)
+        '${e.key}': FolderChoice.fromJson((e.value as Map).cast()),
+    });
+  }
+
+  /// Reads `sync_options.json` afresh (tests; the app uses [shared]).
+  @visibleForTesting
+  factory SyncPrefs.load() => SyncPrefs._();
+
+  static final shared = SyncPrefs._();
+  static const _doc = 'sync_options';
+
+  final Map<SyncMode, SyncOptions> _options = {};
+  final Map<String, FolderChoice> _folders = {};
+
+  late SyncMode mode;
+  late DeviceRole role;
+  late DeviceTransport transport;
+  late String lastAddress;
+
+  SyncOptions options(SyncMode m) => _options[m]!;
+
+  void setOptions(SyncMode m, SyncOptions o) {
+    _options[m] = o;
+    _save();
+  }
+
+  /// The cloud folder chosen for the current library.
+  FolderChoice? get folder => _folders[Library.shared.current];
+
+  set folder(FolderChoice? f) {
+    final key = Library.shared.current;
+    if (f == null) {
+      _folders.remove(key);
+    } else {
+      _folders[key] = f;
+    }
+    _save();
+  }
+
+  void update(VoidCallback change) {
+    change();
+    _save();
+  }
+
+  void _save() {
+    AppStorage.write(_doc, {
+      for (final e in _options.entries) e.key.name: e.value.toJson(),
+      'role': role.name,
+      'transport': transport.name,
+      'address': lastAddress,
+      'mode': mode.name,
+      'folders': {for (final e in _folders.entries) e.key: e.value.toJson()},
+    });
+    notifyListeners();
+  }
+}

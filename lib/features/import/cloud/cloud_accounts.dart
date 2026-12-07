@@ -64,6 +64,11 @@ class CloudAccounts extends ChangeNotifier {
     await SecretStore.write(_secretKey(account), null);
   }
 
+  /// Replaces [account]'s secret (refreshed sign-in tokens).
+  Future<void> setSecret(CloudAccount account, String secret) async {
+    await SecretStore.write(_secretKey(account), secret);
+  }
+
   void _save() {
     AppStorage.write(_doc, {
       'accounts': [for (final a in _all) a.toJson()],

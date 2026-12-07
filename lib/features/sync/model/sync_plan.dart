@@ -1,0 +1,245 @@
+import '../../../core/models/score_section.dart';
+import 'snapshot.dart';
+import 'sync_event.dart';
+
+/// The two sides of a sync: this device, and the other device, folder or
+/// backup.
+enum SyncSide {
+  here,
+  there;
+
+  SyncSide get other => this == here ? there : here;
+}
+
+/// The kinds of change the sync screen shows as lanes.
+enum Lane {
+  newScores,
+  details,
+  annotations,
+  midi,
+  audio,
+  groups,
+  display,
+  trash,
+}
+
+/// Setlists and libraries.
+enum GroupKind { setlist, library }
+
+/// One change to make on one side.
+sealed class SyncOp {
+  const SyncOp();
+
+  factory SyncOp.fromJson(Map<String, Object?> j) {
+    final kind = GroupKind.values.asNameMap()[j['kind']] ?? GroupKind.setlist;
+    DateTime at() =>
+        DateTime.tryParse(j['at'] as String? ?? '')?.toUtc() ??
+        DateTime.utc(1970);
+    return switch (j['op']) {
+      'put' => PutScore(
+        SideScore.fromJson(j['uid']! as String, (j['score']! as Map).cast()),
+        isNew: j['new'] == true,
+      ),
+      'trash' => TrashScore(
+        uid: j['uid']! as String,
+        title: j['title'] as String? ?? '',
+        at: at(),
+      ),
+      'reuid' => ReUid(from: j['from']! as String, to: j['to']! as String),
+      'putGroup' => PutGroup(
+        kind,
+        SideGroup.fromJson(j['uid']! as String, (j['group']! as Map).cast()),
+        isNew: j['new'] == true,
+      ),
+      'deleteGroup' => DeleteGroup(
+        kind,
+        uid: j['uid']! as String,
+        name: j['name'] as String? ?? '',
+        at: at(),
+      ),
+      _ => throw FormatException('Unknown sync change "${j['op']}"'),
+    };
+  }
+
+  Map<String, Object?> toJson();
+}
+
+/// Adds score [score], or replaces the parts of it [score] carries.
+class PutScore extends SyncOp {
+  const PutScore(this.score, {required this.isNew});
+
+  final SideScore score;
+  final bool isNew;
+
+  Set<ScoreSection> get sections => score.sections.keys.toSet();
+
+  @override
+  Map<String, Object?> toJson() => {
+    'op': 'put',
+    'uid': score.uid,
+    'new': isNew,
+    'score': score.toJson(),
+  };
+}
+
+/// Moves score [uid] to the Trash (it was deleted [at]).
+class TrashScore extends SyncOp {
+  const TrashScore({required this.uid, required this.title, required this.at});
+
+  final String uid;
+  final String title;
+  final DateTime at;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'op': 'trash',
+    'uid': uid,
+    'title': title,
+    'at': at.toUtc().toIso8601String(),
+  };
+}
+
+/// Score [from] is the same piece as the other side's [to]: it takes that
+/// uid, so the two match from now on.
+class ReUid extends SyncOp {
+  const ReUid({required this.from, required this.to});
+
+  final String from;
+  final String to;
+
+  @override
+  Map<String, Object?> toJson() => {'op': 'reuid', 'from': from, 'to': to};
+}
+
+/// Adds or replaces a setlist or library.
+class PutGroup extends SyncOp {
+  const PutGroup(this.kind, this.group, {required this.isNew});
+
+  final GroupKind kind;
+  final SideGroup group;
+  final bool isNew;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'op': 'putGroup',
+    'kind': kind.name,
+    'uid': group.uid,
+    'new': isNew,
+    'group': group.toJson(),
+  };
+}
+
+/// Deletes a setlist or library (it was deleted [at]).
+class DeleteGroup extends SyncOp {
+  const DeleteGroup(
+    this.kind, {
+    required this.uid,
+    required this.name,
+    required this.at,
+  });
+
+  final GroupKind kind;
+  final String uid;
+  final String name;
+  final DateTime at;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'op': 'deleteGroup',
+    'kind': kind.name,
+    'uid': uid,
+    'name': name,
+    'at': at.toUtc().toIso8601String(),
+  };
+}
+
+/// Everything one side gets: its changes, the files they need and the
+/// custom stamps their annotations use.
+class SidePlan {
+  SidePlan();
+
+  factory SidePlan.fromJson(Map<String, Object?> j) => SidePlan()
+    ..ops.addAll([
+      for (final o in (j['ops'] as List?) ?? const [])
+        SyncOp.fromJson((o as Map).cast()),
+    ])
+    ..files.addAll({
+      for (final f in (j['files'] as List?) ?? const [])
+        if (FileRef.fromJson((f as Map).cast()) case final r) r.hash: r,
+    })
+    ..stamps.addAll({
+      for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
+        e.key as String: (e.value as Map).cast(),
+    });
+
+  final List<SyncOp> ops = [];
+
+  /// Files this side needs to receive, by hash.
+  final Map<String, FileRef> files = {};
+
+  /// Custom stamps (by sync id) the annotations it gets use.
+  final Map<String, Map<String, Object?>> stamps = {};
+
+  bool get isEmpty => ops.isEmpty;
+
+  /// How many changes the sync screen counts: one per score, setlist or
+  /// library touched.
+  int get changes => ops.where((o) => o is! ReUid).length;
+
+  /// The names in each lane, for the sync screen.
+  Map<Lane, List<String>> get lanes {
+    final out = {for (final l in Lane.values) l: <String>[]};
+    for (final op in ops) {
+      switch (op) {
+        case PutScore(isNew: true, :final score):
+          out[Lane.newScores]!.add(score.title);
+        case PutScore(:final score):
+          for (final s in score.sections.keys.map(laneOf).toSet()) {
+            out[s]!.add(score.title);
+          }
+        case TrashScore(:final title):
+          out[Lane.trash]!.add(title);
+        case PutGroup(:final group):
+          out[Lane.groups]!.add(group.name);
+        case DeleteGroup(:final name):
+          out[Lane.groups]!.add(name);
+        case ReUid():
+          break;
+      }
+    }
+    return out;
+  }
+
+  Map<String, Object?> toJson() => {
+    'ops': [for (final o in ops) o.toJson()],
+    'files': [for (final f in files.values) f.toJson()],
+    'stamps': stamps,
+  };
+}
+
+/// The lane a change to [section] shows in.
+Lane laneOf(ScoreSection section) => switch (section) {
+  ScoreSection.document || ScoreSection.details => Lane.details,
+  ScoreSection.groups => Lane.groups,
+  ScoreSection.display => Lane.display,
+  ScoreSection.midi => Lane.midi,
+  ScoreSection.annotations => Lane.annotations,
+  ScoreSection.audio => Lane.audio,
+};
+
+/// What a sync will do to each side.
+class SyncPlan {
+  final SidePlan here = SidePlan();
+  final SidePlan there = SidePlan();
+
+  /// Differences still waiting for an answer (a preview made without
+  /// asking).
+  int unanswered = 0;
+
+  /// Lines for the status log, in order.
+  final List<SyncEvent> log = [];
+
+  SidePlan of(SyncSide side) => side == SyncSide.here ? here : there;
+
+  int get changes => here.changes + there.changes;
+}

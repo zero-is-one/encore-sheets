@@ -1,0 +1,277 @@
+import '../../../core/models/score_section.dart';
+import 'canonical.dart';
+
+/// A file a score uses (its PDF, its linked audio), known by content.
+class FileRef {
+  const FileRef({required this.hash, required this.size, this.ext = 'pdf'});
+
+  factory FileRef.fromJson(Map<String, Object?> j) => FileRef(
+    hash: j['h'] as String? ?? '',
+    size: j['s'] as int? ?? 0,
+    ext: j['e'] as String? ?? 'pdf',
+  );
+
+  /// SHA-1 of the bytes (hex).
+  final String hash;
+  final int size;
+
+  /// File name extension, without the dot ("pdf", "m4a").
+  final String ext;
+
+  Map<String, Object?> toJson() => {'h': hash, 's': size, 'e': ext};
+
+  /// The file inside a section's [data] under [key], if any.
+  static FileRef? inData(Object? data, String key) {
+    if (data is! Map) return null;
+    final f = data[key];
+    return f is Map ? FileRef.fromJson(f.cast()) : null;
+  }
+}
+
+/// One part of a score as one side has it: its content ([data]), a
+/// fingerprint of that content ([key]) and when it last changed ([at]).
+class SectionValue {
+  SectionValue({required this.at, required this.data, String? key})
+    : key = key ?? contentKey(data);
+
+  factory SectionValue.fromJson(Map<String, Object?> j) => SectionValue(
+    at:
+        DateTime.tryParse(j['at'] as String? ?? '')?.toUtc() ??
+        DateTime.utc(1970),
+    data: j['d'],
+    key: j['k'] as String?,
+  );
+
+  final DateTime at;
+  final Object? data;
+  final String key;
+
+  /// No content: the part is empty on this side (no ink, no MIDI…).
+  bool get isEmpty => data == null;
+
+  Map<String, Object?> toJson() => {
+    'at': at.toUtc().toIso8601String(),
+    'k': key,
+    'd': data,
+  };
+}
+
+/// One score as one side has it: its permanent [uid], its title (for
+/// logs, dialogs and setlist slots) and each of its parts.
+class SideScore {
+  SideScore({
+    required this.uid,
+    required this.title,
+    required this.sections,
+    this.parent = '',
+  });
+
+  factory SideScore.fromJson(String uid, Map<String, Object?> j) => SideScore(
+    uid: uid,
+    title: j['title'] as String? ?? '',
+    parent: j['parent'] as String? ?? '',
+    sections: {
+      for (final e in ((j['parts'] as Map?) ?? const {}).entries)
+        ?ScoreSection.values.asNameMap()[e.key]: SectionValue.fromJson(
+          (e.value as Map).cast(),
+        ),
+    },
+  );
+
+  final String uid;
+  final String title;
+
+  /// Uid of the score whose PDF it shows, for an item ('' otherwise).
+  final String parent;
+  final Map<ScoreSection, SectionValue> sections;
+
+  bool get isItem => parent.isNotEmpty;
+
+  /// Its PDF, unless it's an item or a bundled asset.
+  FileRef? get pdf =>
+      FileRef.inData(sections[ScoreSection.document]?.data, 'pdf');
+
+  /// Its linked audio file, if any.
+  FileRef? get audio =>
+      FileRef.inData(sections[ScoreSection.audio]?.data, 'file');
+
+  /// When any part last changed.
+  DateTime get lastEdited => sections.values
+      .map((v) => v.at)
+      .fold(DateTime.utc(1970), (a, b) => a.isAfter(b) ? a : b);
+
+  SideScore copyWith({
+    String? uid,
+    Map<ScoreSection, SectionValue>? sections,
+  }) => SideScore(
+    uid: uid ?? this.uid,
+    title: title,
+    parent: parent,
+    sections: sections ?? this.sections,
+  );
+
+  Map<String, Object?> toJson() => {
+    'title': title,
+    if (isItem) 'parent': parent,
+    'parts': {for (final e in sections.entries) e.key.name: e.value.toJson()},
+  };
+}
+
+/// A setlist or a library as one side has it.
+class SideGroup {
+  SideGroup({
+    required this.uid,
+    required this.name,
+    required this.at,
+    required this.data,
+    String? key,
+  }) : key = key ?? contentKey(_keyed(data));
+
+  factory SideGroup.fromJson(String uid, Map<String, Object?> j) => SideGroup(
+    uid: uid,
+    name: j['name'] as String? ?? '',
+    at:
+        DateTime.tryParse(j['at'] as String? ?? '')?.toUtc() ??
+        DateTime.utc(1970),
+    data: ((j['d'] as Map?) ?? const {}).cast(),
+    key: j['k'] as String?,
+  );
+
+  final String uid;
+  final String name;
+  final DateTime at;
+
+  /// A setlist: its fields and `entries` ({u: score uid, t: title, n: slot
+  /// note}); a library: its name.
+  final Map<String, Object?> data;
+  final String key;
+
+  /// A setlist's entries, in running order.
+  List<Map<String, Object?>> get entries => [
+    for (final e in (data['entries'] as List?) ?? const []) (e as Map).cast(),
+  ];
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'at': at.toUtc().toIso8601String(),
+    'k': key,
+    'd': data,
+  };
+}
+
+/// A group's [data] as fingerprinted: entries for a score count by its uid
+/// alone (a renamed score doesn't change the setlist).
+Map<String, Object?> _keyed(Map<String, Object?> data) {
+  final entries = data['entries'];
+  if (entries is! List) return data;
+  return {
+    ...data,
+    'entries': [
+      for (final e in entries)
+        if (e is Map && e['u'] != null) {'u': e['u']} else e,
+    ],
+  };
+}
+
+/// One side's whole library as sync sees it: the live scores, setlists and
+/// libraries by uid, what was deleted and when, and the custom stamps the
+/// scores' annotations use (by sync id, see `stamp_sync.dart`).
+class Snapshot {
+  Snapshot({
+    Map<String, SideScore>? scores,
+    Map<String, DateTime>? goneScores,
+    Map<String, SideGroup>? setlists,
+    Map<String, DateTime>? goneSetlists,
+    Map<String, SideGroup>? libraries,
+    Map<String, DateTime>? goneLibraries,
+    Map<String, Map<String, Object?>>? stamps,
+  }) : scores = scores ?? {},
+       goneScores = goneScores ?? {},
+       setlists = setlists ?? {},
+       goneSetlists = goneSetlists ?? {},
+       libraries = libraries ?? {},
+       goneLibraries = goneLibraries ?? {},
+       stamps = stamps ?? {};
+
+  factory Snapshot.fromJson(Map<String, Object?> j) {
+    Map<String, DateTime> gone(Object? m) => {
+      for (final e in ((m as Map?) ?? const {}).entries)
+        if (DateTime.tryParse(e.value as String? ?? '') case final t?)
+          e.key as String: t.toUtc(),
+    };
+    Map<String, SideGroup> groups(Object? m) => {
+      for (final e in ((m as Map?) ?? const {}).entries)
+        e.key as String: SideGroup.fromJson(
+          e.key as String,
+          (e.value as Map).cast(),
+        ),
+    };
+    return Snapshot(
+      scores: {
+        for (final e in ((j['scores'] as Map?) ?? const {}).entries)
+          e.key as String: SideScore.fromJson(
+            e.key as String,
+            (e.value as Map).cast(),
+          ),
+      },
+      goneScores: gone(j['goneScores']),
+      setlists: groups(j['setlists']),
+      goneSetlists: gone(j['goneSetlists']),
+      libraries: groups(j['libraries']),
+      goneLibraries: gone(j['goneLibraries']),
+      stamps: {
+        for (final e in ((j['stamps'] as Map?) ?? const {}).entries)
+          e.key as String: (e.value as Map).cast(),
+      },
+    );
+  }
+
+  /// Format name and version: a newer version than this app reads is
+  /// refused ("update the app").
+  static const format = 'encore-sync';
+  static const version = 3;
+
+  final Map<String, SideScore> scores;
+  final Map<String, DateTime> goneScores;
+  final Map<String, SideGroup> setlists;
+  final Map<String, DateTime> goneSetlists;
+  final Map<String, SideGroup> libraries;
+  final Map<String, DateTime> goneLibraries;
+  final Map<String, Map<String, Object?>> stamps;
+
+  bool get isEmpty => scores.isEmpty && setlists.isEmpty;
+
+  /// A copy whose maps can change without changing this one.
+  Snapshot copy() => Snapshot(
+    scores: {...scores},
+    goneScores: {...goneScores},
+    setlists: {...setlists},
+    goneSetlists: {...goneSetlists},
+    libraries: {...libraries},
+    goneLibraries: {...goneLibraries},
+    stamps: {...stamps},
+  );
+
+  /// Every file the scores use, by hash.
+  Map<String, FileRef> get files => {
+    for (final s in scores.values)
+      for (final f in [s.pdf, s.audio].nonNulls) f.hash: f,
+  };
+
+  Map<String, Object?> toJson() {
+    Map<String, String> gone(Map<String, DateTime> m) => {
+      for (final e in m.entries) e.key: e.value.toUtc().toIso8601String(),
+    };
+    return {
+      'format': format,
+      'version': version,
+      'scores': {for (final e in scores.entries) e.key: e.value.toJson()},
+      'goneScores': gone(goneScores),
+      'setlists': {for (final e in setlists.entries) e.key: e.value.toJson()},
+      'goneSetlists': gone(goneSetlists),
+      'libraries': {for (final e in libraries.entries) e.key: e.value.toJson()},
+      'goneLibraries': gone(goneLibraries),
+      'stamps': stamps,
+    };
+  }
+}

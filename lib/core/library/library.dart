@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../models/item_uid.dart';
 import '../models/music_library.dart';
 import '../models/score.dart';
+import '../models/score_section.dart';
 import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 
 part 'library_items.dart';
+part 'library_stamps.dart';
 part 'library_json.dart';
 part 'library_libraries.dart';
 part 'library_setlists.dart';
@@ -94,8 +96,18 @@ class Library extends ChangeNotifier {
   /// Days a tombstone is kept: long enough for every device to sync.
   static const keepTombstoneDays = 365;
 
-  static Score _withUid(Score s) =>
-      s.uid.isEmpty ? s.copyWith(uid: legacyScoreUid(s)) : s;
+  /// [s] with a uid, and every part dated (a score saved before parts
+  /// were dated takes its last edit for each).
+  static Score _withUid(Score s) {
+    final withUid = s.uid.isEmpty ? s.copyWith(uid: legacyScoreUid(s)) : s;
+    if (withUid.edited.length == ScoreSection.values.length) return withUid;
+    return withUid.copyWith(
+      edited: {
+        for (final section in ScoreSection.values)
+          section: withUid.editedAt(section),
+      },
+    );
+  }
 
   List<Score> _scores;
   List<Setlist> _setlists;
@@ -162,10 +174,16 @@ class Library extends ChangeNotifier {
 
   void updateAll(Iterable<Score> changed) {
     final byId = {for (final s in changed) s.id: s};
+    final now = DateTime.now();
     _scores = [
       for (final s in _scores)
         if (byId[s.id] case final c?)
-          _edited(c.uid.isEmpty ? c.copyWith(uid: s.uid) : c)
+          _edited(
+            (c.uid.isEmpty ? c.copyWith(uid: s.uid) : c).stamped(
+              changedSections(s, c),
+              now,
+            ),
+          )
         else
           s,
     ];
@@ -178,7 +196,10 @@ class Library extends ChangeNotifier {
     final into = score.libraries.isEmpty && home.isNotEmpty
         ? score.copyWith(libraries: [home])
         : score;
-    _scores = [_edited(into), ..._scores];
+    _scores = [
+      _edited(into).stamped(ScoreSection.values, DateTime.now()),
+      ..._scores,
+    ];
     _goneScores.remove(_scores.first.uid);
     _changed();
   }

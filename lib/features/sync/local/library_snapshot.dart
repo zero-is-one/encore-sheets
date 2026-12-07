@@ -1,0 +1,87 @@
+import '../../../core/library/library.dart';
+import '../../../core/models/setlist.dart';
+import '../model/snapshot.dart';
+import 'score_sections.dart';
+
+/// Setlist fields kept on each device.
+const localSetlistFields = {
+  'id',
+  'uid',
+  'updatedAt',
+  'playedAt',
+  'scoreIds',
+  'placeholders',
+  'waiting',
+};
+
+/// [lib] as sync sees it, its parts read by [reader]. [onScore] hears of
+/// each score read (for progress).
+Future<Snapshot> snapshotOf(
+  Library lib,
+  SectionReader reader, {
+  void Function(int done, int total)? onScore,
+}) async {
+  final snap = Snapshot();
+  final scores = lib.scores;
+  for (final (i, s) in scores.indexed) {
+    snap.scores[s.uid] = SideScore(
+      uid: s.uid,
+      title: s.title,
+      parent: s.parent,
+      sections: await reader.read(s),
+    );
+    onScore?.call(i + 1, scores.length);
+  }
+  for (final e in lib.erasedScores.entries) {
+    snap.goneScores[e.key] = e.value.toUtc();
+  }
+  for (final t in lib.trash) {
+    snap.goneScores[t.score.uid] = t.deletedAt.toUtc();
+  }
+  for (final l in lib.setlists) {
+    snap.setlists[l.uid] = setlistGroup(l, lib);
+  }
+  snap.goneSetlists.addAll({
+    for (final e in lib.deletedSetlists.entries) e.key: e.value.toUtc(),
+  });
+  for (final l in lib.libraries) {
+    snap.libraries[l.uid] = SideGroup(
+      uid: l.uid,
+      name: l.name,
+      at: (l.updatedAt ?? DateTime.utc(1970)).toUtc(),
+      data: {'name': l.name},
+    );
+  }
+  snap.goneLibraries.addAll({
+    for (final e in lib.deletedLibraries.entries) e.key: e.value.toUtc(),
+  });
+  snap.stamps.addAll(reader.stamps.used);
+  return snap;
+}
+
+/// Setlist [l] as sync sees it: its fields and its running order, scores
+/// by uid (a slot waiting for a score counts as that score).
+SideGroup setlistGroup(Setlist l, Library lib) {
+  final entries = [
+    for (final (i, e) in l.runningOrder.indexed)
+      if (e.scoreId case final id?)
+        if (lib.tryById(id) case final s?)
+          {'u': s.uid, 't': s.title}
+        else
+          {'n': ''}
+      else if (l.waiting[i] case final uid?)
+        {'u': uid, 't': e.slot!.note}
+      else
+        {'n': e.slot!.note},
+  ];
+  return SideGroup(
+    uid: l.uid,
+    name: l.name,
+    at: (l.updatedAt ?? l.addedAt ?? DateTime.utc(1970)).toUtc(),
+    data: {
+      for (final e in l.toJson().entries)
+        if (!localSetlistFields.contains(e.key)) e.key: e.value,
+      'entries': entries,
+    },
+  );
+}

@@ -1,0 +1,112 @@
+import '../../../core/models/score_section.dart';
+import '../model/snapshot.dart';
+import '../model/sync_event.dart';
+import '../model/sync_options.dart';
+import '../model/sync_plan.dart';
+import 'merge_asker.dart';
+import 'snapshot_ops.dart';
+
+part 'planner_groups.dart';
+part 'planner_match.dart';
+part 'planner_scores.dart';
+
+/// Works out what a sync changes on each side ([SyncPlan]) from the two
+/// sides' [Snapshot]s and the [SyncOptions]. Pure: nothing is read or
+/// written here.
+///
+/// Scores are matched by uid, then by identical PDF; each part of a score
+/// both sides have is settled on its own (newest, always one side, or
+/// asking); a score one side lacks is added there, or deleted where it is,
+/// as the direction and the deletion records say. Items bring their parent
+/// along, and a parent that items still use is never deleted. Setlists and
+/// libraries are settled the same way.
+///
+/// With [asker] null (a preview), differences that would be asked about
+/// are counted in [SyncPlan.unanswered] and left out.
+class Planner {
+  Planner(this.here, this.there, this.options, {this.asker});
+
+  final Snapshot here;
+  final Snapshot there;
+  final SyncOptions options;
+  final MergeAsker? asker;
+
+  final SyncPlan plan = SyncPlan();
+
+  /// An answer given for every remaining difference.
+  SyncSide? _forAll;
+  bool _answeredAll = false;
+
+  Snapshot _snap(SyncSide s) => s == SyncSide.here ? here : there;
+
+  /// Whether a sync may change [side].
+  bool writable(SyncSide side) => switch (options.direction) {
+    SyncDirection.twoWay => true,
+    SyncDirection.toOther => side == SyncSide.there,
+    SyncDirection.toThis => side == SyncSide.here,
+  };
+
+  Future<SyncPlan> run() async {
+    await _match();
+    await _scores();
+    _parents();
+    if (options.groups) {
+      await _groups(GroupKind.library);
+      await _groups(GroupKind.setlist);
+    }
+    _filesAndStamps();
+    return plan;
+  }
+
+  void _log(
+    SyncEventKind kind, {
+    String name = '',
+    SyncSide? side,
+    Lane? lane,
+  }) => plan.log.add(SyncEvent(kind, name: name, side: side, lane: lane));
+
+  /// Which side wins a difference ([q]), by the merge rule; null to leave
+  /// both as they are.
+  Future<SyncSide?> _decide(MergeQuestion q) async {
+    switch (options.rule) {
+      case MergeRule.alwaysThis:
+        return SyncSide.here;
+      case MergeRule.alwaysOther:
+        return SyncSide.there;
+      case MergeRule.onlyNew:
+        return null;
+      case MergeRule.newest:
+        final a = q.hereAt ?? DateTime.utc(1970);
+        final b = q.thereAt ?? DateTime.utc(1970);
+        if (a.isAfter(b)) return SyncSide.here;
+        if (b.isAfter(a)) return SyncSide.there;
+        return _tieBreak(q);
+      case MergeRule.ask:
+      case MergeRule.onlyNewAsk:
+        if (_answeredAll) return _forAll;
+        final asker = this.asker;
+        if (asker == null) {
+          plan.unanswered++;
+          return null;
+        }
+        final a = await asker.ask(q);
+        if (a.forAll) {
+          _answeredAll = true;
+          _forAll = a.pick;
+        }
+        return a.pick;
+    }
+  }
+
+  /// Equal times: the larger content wins, so both sides pick alike.
+  SyncSide _tieBreak(MergeQuestion q) {
+    String key(Object? v) => switch (v) {
+      final SectionValue s => s.key,
+      final SideGroup g => g.key,
+      _ => '',
+    };
+    return key(q.here).compareTo(key(q.there)) >= 0
+        ? SyncSide.here
+        : SyncSide.there;
+  }
+}

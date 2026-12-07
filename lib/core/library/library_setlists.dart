@@ -35,6 +35,9 @@ extension LibrarySetlists on Library {
       library: library,
       updatedAt: now,
       addedAt: fresh ? now : l.addedAt ?? setlistById(l.id)?.addedAt,
+      waiting: l.waiting.isNotEmpty || fresh
+          ? l.waiting
+          : _keptWaiting(setlistById(l.id), l),
     );
     final i = _setlists.indexWhere((x) => x.id == saved.id);
     _setlists = [..._setlists];
@@ -45,6 +48,55 @@ extension LibrarySetlists on Library {
     }
     _changed();
     return saved;
+  }
+
+  /// The slots of [old] still waiting for a score in [edited]: those still
+  /// at the same place with the same note.
+  static Map<int, String> _keptWaiting(Setlist? old, Setlist edited) {
+    if (old == null) return const {};
+    String? noteAt(Setlist l, int i) =>
+        l.placeholders.where((p) => p.index == i).firstOrNull?.note;
+    return {
+      for (final e in old.waiting.entries)
+        if (noteAt(edited, e.key) case final n? when n == noteAt(old, e.key))
+          e.key: e.value,
+    };
+  }
+
+  /// Fills slots waiting for a score that has arrived (see
+  /// [Setlist.waiting]). Doesn't save.
+  void fillWaitingSlots() {
+    _setlists = [
+      for (final l in _setlists)
+        if (l.waiting.isEmpty) l else _filled(l),
+    ];
+  }
+
+  Setlist _filled(Setlist l) {
+    final order = l.runningOrder;
+    final waiting = <int, String>{};
+    final ids = <int>[];
+    final slots = <SetlistPlaceholder>[];
+    var changed = false;
+    for (final (i, e) in order.indexed) {
+      if (e.scoreId case final id?) {
+        ids.add(id);
+        continue;
+      }
+      final uid = l.waiting[i];
+      final s = uid == null
+          ? null
+          : _scores.where((x) => x.uid == uid).firstOrNull;
+      if (s != null) {
+        ids.add(s.id);
+        changed = true;
+      } else {
+        slots.add((index: i, note: e.slot!.note));
+        if (uid != null) waiting[i] = uid;
+      }
+    }
+    if (!changed) return l;
+    return l.copyWith(scoreIds: ids, placeholders: slots, waiting: waiting);
   }
 
   void deleteSetlist(String id) {

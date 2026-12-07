@@ -115,6 +115,24 @@ class CustomStamps extends ChangeNotifier {
     _changed();
   }
 
+  /// Adds a stamp another device made (received by sync) as it is, under
+  /// a new id here. Returns it.
+  CustomStamp adopt(
+    String name,
+    List<InkItem> ink, {
+    bool keepColours = false,
+  }) {
+    final s = CustomStamp(
+      '$minePrefix${_next++}',
+      name,
+      ink,
+      keepColours: keepColours,
+    );
+    items.add(s);
+    _changed();
+    return s;
+  }
+
   void _changed() {
     AppStorage.write(_file, toJson());
     notifyListeners();

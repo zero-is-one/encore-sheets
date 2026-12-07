@@ -5,10 +5,10 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../import/cloud/cloud_accounts.dart';
+import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_service.dart';
 import '../../import/cloud/picker_services.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
-import '../../import/cloud/widgets/webdav_connect_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
 import '../../import/scan/scan_screen.dart';
@@ -70,10 +70,7 @@ class ImportPopover extends StatelessWidget {
   /// Connects an account of [service], then browses it.
   Future<void> _connect(BuildContext context, CloudService service) async {
     if (_locked(context)) return;
-    final account = switch (service) {
-      CloudService.webDav => await connectWebDav(context),
-      _ => null,
-    };
+    final account = await connectCloud(context, service);
     if (account != null && context.mounted) await _browse(context, account);
   }
 

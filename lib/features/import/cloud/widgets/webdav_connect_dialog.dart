@@ -6,12 +6,12 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
-import '../../../sync/widgets/sync_field.dart';
 import '../cloud_accounts.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
 import '../webdav_drive.dart';
 import 'cloud_dialog.dart';
+import 'cloud_field.dart';
 
 /// Asks for a WebDAV server's address and login, checks it answers, and
 /// saves the account. Returns it, or null if cancelled.
