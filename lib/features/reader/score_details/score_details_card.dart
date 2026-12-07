@@ -15,7 +15,6 @@ import 'details_sections.dart';
 enum DetailsSection {
   properties(TablerIcons.info_circle),
   setlists(TablerIcons.playlist),
-  audio(TablerIcons.volume),
   midi(TablerIcons.adjustments_horizontal);
 
   const DetailsSection(this.icon);
@@ -24,7 +23,6 @@ enum DetailsSection {
   String label(AppLocalizations l10n) => switch (this) {
     properties => l10n.detailsSectionProperties,
     setlists => l10n.detailsSectionSetlists,
-    audio => l10n.detailsSectionAudio,
     // A brand name: the same in every language.
     midi => 'MIDI',
   };
@@ -51,8 +49,8 @@ class ScoreDetailsCard extends StatefulWidget {
   final int? pageCount;
   final VoidCallback onClose;
 
-  /// The properties menu's New tab: the score in a new reader tab. Without
-  /// it there is no properties menu.
+  /// New tab, at the end of the tabs row: the score in a new reader tab.
+  /// Without it there is no New tab button.
   final VoidCallback? onNewTab;
 
   @override
@@ -94,12 +92,12 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
                       page: widget.page,
                       pageCount: widget.pageCount,
                       onClose: widget.onClose,
-                      onNewTab: widget.onNewTab,
                     ),
                     DetailsTabs(
                       score: widget.score,
                       section: _section,
                       onSection: (s) => setState(() => _section = s),
+                      onNewTab: widget.onNewTab,
                     ),
                     Expanded(child: _pane()),
                   ],
@@ -120,11 +118,6 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
         score: widget.score,
       ),
       DetailsSection.setlists => DetailsSetlists(score: widget.score),
-      DetailsSection.audio => DetailsEmpty(
-        icon: TablerIcons.volume,
-        title: context.l10n.detailsNoRecordings,
-        body: context.l10n.detailsNoRecordingsBody,
-      ),
       DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
     },
   );

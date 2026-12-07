@@ -13,11 +13,11 @@ import '../reader/reader_models.dart';
 import '../reader/settings/general_settings.dart';
 import '../reader/widgets/import_popover.dart';
 import '../reader/widgets/reader_top_bar.dart';
-import 'widgets/sketch_arrow.dart';
+import 'widgets/guide_arrow.dart';
 
 /// The reader with nothing in it, shown while the library has no scores
 /// (first launch): the top bar with no title and only Import working, and
-/// a hand-drawn arrow from a short note to the Import button. Once a score
+/// an arrow from a short note to the Import button. Once a score
 /// is added the reader opens on it.
 class EmptyLibraryScreen extends StatefulWidget {
   const EmptyLibraryScreen({super.key});
@@ -156,11 +156,11 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
     final textSize = painter.size;
     painter.dispose();
 
-    // Beside the button (away from the edge), well below the bar.
-    final below = ((size.height - barBottom) * 0.3).clamp(120.0, 240.0);
+    // Beside the button (away from the edge), a short way below the bar.
+    final below = ((size.height - barBottom) * 0.1).clamp(72.0, 96.0);
     final half = textSize.width / 2;
     final towards = rtl ? -1.0 : 1.0;
-    final cx = (target.center.dx + towards * (half + 100))
+    final cx = (target.center.dx + towards * (half + 80))
         .clamp(half + 24, math.max(half + 24, size.width - half - 24))
         .toDouble();
     final box = Rect.fromCenter(
@@ -185,7 +185,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: SketchArrowPainter(
+                painter: GuideArrowPainter(
                   from: from,
                   to: tip,
                   color: EncoreColors.amber.withValues(alpha: 0.9),
@@ -200,15 +200,12 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
                 opacity: Curves.easeOut.transform(
                   (_draw.value * 2.5).clamp(0, 1),
                 ),
-                child: Transform.rotate(
-                  angle: -0.035 * towards,
-                  child: Center(
-                    child: Text(
-                      text,
-                      style: style,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                    ),
+                child: Center(
+                  child: Text(
+                    text,
+                    style: style,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
                   ),
                 ),
               ),

@@ -43,7 +43,7 @@ class LengthFilterSection extends StatelessWidget {
     final v = value;
     final range = v != null && v.isRange;
     return FilterSection(
-      title: l10n.browseFilterLength,
+      title: l10n.browseFilterDuration,
       stacked: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
