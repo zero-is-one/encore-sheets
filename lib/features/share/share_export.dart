@@ -114,6 +114,15 @@ Future<void> shareBytes(
   ),
 );
 
+/// Shares the file at [path] (named [name]) through the share sheet.
+Future<void> shareFile(String path, String name, String mime) =>
+    SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(path, name: name, mimeType: mime)],
+        fileNameOverrides: [name],
+      ),
+    );
+
 /// Builds and shares [format] for a score or a setlist; [l10n] words the
 /// text list.
 Future<void> shareFormat(

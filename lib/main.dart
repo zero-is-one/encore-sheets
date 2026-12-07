@@ -8,7 +8,7 @@ import 'core/build_info.dart';
 import 'core/device_name.dart';
 import 'core/library/library.dart';
 import 'core/storage/app_storage.dart';
-import 'core/storage/backup.dart';
+import 'core/storage/auto_backup.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
@@ -44,7 +44,8 @@ Future<void> main() async {
   unawaited(MidiHub.shared.start());
   // Second screens (HDMI, USB-C, Cast) for Tools › Present.
   unawaited(Presenter.shared.attach());
-  // A metadata snapshot a day, for Backup › Local snapshots.
-  unawaited(Backups.dailySnapshot().catchError((Object _) {}));
+  // Automatic backups, if turned on: one now if it's due, then checks
+  // while the app stays open.
+  unawaited(AutoBackup.shared.start());
   runApp(const EncoreApp());
 }

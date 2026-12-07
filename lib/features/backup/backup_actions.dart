@@ -1,12 +1,14 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../app.dart';
 import '../../core/library/library.dart';
+import '../../core/storage/auto_backup.dart';
+import '../../core/storage/backup.dart';
 import '../logbook/practice_log.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/stamps/stamps.dart';
@@ -21,30 +23,35 @@ const _zip = XTypeGroup(
   uniformTypeIdentifiers: ['public.zip-archive', 'public.data'],
 );
 
-/// Saves [zip] where the user chooses: a save dialog on desktop, the
-/// share sheet (Files, Drive…) on tablets. False when cancelled.
-Future<bool> saveBackup(Uint8List zip) async {
-  final d = DateTime.now();
-  final name =
-      'Encore backup ${d.year}-${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}.zip';
+/// Makes a full backup and saves it where the user chooses: a save dialog
+/// on desktop, the share sheet (Files, Drive…) on tablets. Returns its
+/// size, or null when cancelled.
+Future<int?> createBackup({required bool settings}) async {
+  final name = AutoBackup.fileName(DateTime.now());
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
     final at = await getSaveLocation(
       suggestedName: name,
       acceptedTypeGroups: const [_zip],
     );
-    if (at == null) return false;
-    await File(at.path).writeAsBytes(zip, flush: true);
-    return true;
+    if (at == null) return null;
+    return Backups.writeFull(File(at.path), settings: settings);
   }
-  await shareBytes(zip, name, 'application/zip');
-  return true;
+  // Written to a file first, so a large library never sits in memory.
+  final dir = Directory(
+    '${(await getTemporaryDirectory()).path}${Platform.pathSeparator}backup',
+  );
+  if (dir.existsSync()) dir.deleteSync(recursive: true);
+  await dir.create(recursive: true);
+  final out = File('${dir.path}${Platform.pathSeparator}$name');
+  final bytes = await Backups.writeFull(out, settings: settings);
+  await shareFile(out.path, name, 'application/zip');
+  return bytes;
 }
 
 /// Asks for a backup file; null when cancelled.
-Future<Uint8List?> pickBackup() async {
+Future<File?> pickBackup() async {
   final f = await openFile(acceptedTypeGroups: const [_zip]);
-  return f?.readAsBytes();
+  return f == null ? null : File(f.path);
 }
 
 /// Reloads the library, marks, ink and preferences from disk after a

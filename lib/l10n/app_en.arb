@@ -5212,37 +5212,143 @@
       }
     }
   },
-  "backupKindFull": "Full",
-  "@backupKindFull": {
-    "description": "Backup dialog: segmented choice for a backup with everything, PDFs included. Keep short."
-  },
-  "backupKindMetadata": "Metadata only",
-  "@backupKindMetadata": {
-    "description": "Backup dialog: segmented choice for a backup without the PDF files. Keep short."
-  },
-  "backupFullDetail": "Scores, markings, setlists and settings (about {size})",
-  "@backupFullDetail": {
-    "description": "Backup dialog: what a Full backup holds and about how big it is.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "240 MB"
-      }
-    }
-  },
-  "backupMetadataDetail": "Titles, tags, setlists and markings, no PDFs (about {size})",
-  "@backupMetadataDetail": {
-    "description": "Backup dialog: what a Metadata only backup holds and about how big it is.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "320 KB"
-      }
-    }
-  },
   "backupCreate": "Create backup",
   "@backupCreate": {
     "description": "Backup dialog: main button that makes a backup file."
+  },
+  "backupIntro": "A full backup holds everything in your library: scores and their PDFs, markings, setlists and recordings. About {size}.",
+  "@backupIntro": {
+    "description": "Backup dialog: what a backup holds and about how big it is.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupRestoreSettings": "Restore app settings too",
+  "@backupRestoreSettings": {
+    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings."
+  },
+  "backupAutoHeader": "AUTOMATIC BACKUPS",
+  "@backupAutoHeader": {
+    "description": "Backup dialog: all-caps header of the automatic backup settings."
+  },
+  "backupAutoToggle": "Back up automatically",
+  "@backupAutoToggle": {
+    "description": "Backup dialog: switch that turns automatic backups on."
+  },
+  "backupEvery": "How often",
+  "@backupEvery": {
+    "description": "Backup dialog: label above the Daily / Weekly / Monthly choice."
+  },
+  "backupEveryDay": "Daily",
+  "@backupEveryDay": {
+    "description": "Backup dialog: automatic backups once a day. Keep short."
+  },
+  "backupEveryWeek": "Weekly",
+  "@backupEveryWeek": {
+    "description": "Backup dialog: automatic backups once a week. Keep short."
+  },
+  "backupEveryMonth": "Monthly",
+  "@backupEveryMonth": {
+    "description": "Backup dialog: automatic backups once a month. Keep short."
+  },
+  "backupKeep": "Keep",
+  "@backupKeep": {
+    "description": "Backup dialog: label of the row that sets how many automatic backups to keep."
+  },
+  "backupKeepCount": "{count, plural, =1{Last 1} other{Last {count}}}",
+  "@backupKeepCount": {
+    "description": "Backup dialog: how many automatic backups are kept, between the - and + buttons. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "backupKeepFewer": "Keep fewer",
+  "@backupKeepFewer": {
+    "description": "Backup dialog: accessibility label of the - button by Keep."
+  },
+  "backupKeepMore": "Keep more",
+  "@backupKeepMore": {
+    "description": "Backup dialog: accessibility label of the + button by Keep."
+  },
+  "backupSaveTo": "Save to",
+  "@backupSaveTo": {
+    "description": "Backup dialog: label of the row showing the folder automatic backups go to."
+  },
+  "backupAutoNext": "Next backup {date}, once Encore is open.",
+  "@backupAutoNext": {
+    "description": "Backup dialog: when the next automatic backup is due. date is a short date such as Sun, Dec 14.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sun, Dec 14"
+      }
+    }
+  },
+  "backupAutoKeeps": "{count, plural, =1{Only the newest is kept: about {size}.} other{The newest {count} are kept: about {size} in all.}}",
+  "@backupAutoKeeps": {
+    "description": "Backup dialog: how many automatic backups are kept and about how much space they take.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupAutoRunning": "Backing up now…",
+  "@backupAutoRunning": {
+    "description": "Backup dialog: an automatic backup is being made."
+  },
+  "backupAutoFailed": "The last automatic backup failed: {error}",
+  "@backupAutoFailed": {
+    "description": "Backup dialog: the last automatic backup could not be made; error is the reason.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "No space left on device"
+      }
+    }
+  },
+  "backupKindAutomatic": "Automatic",
+  "@backupKindAutomatic": {
+    "description": "Backup dialog: a saved backup made automatically."
+  },
+  "backupKindManual": "Manual",
+  "@backupKindManual": {
+    "description": "Backup dialog: a saved backup made with Create backup."
+  },
+  "backupSavedLine": "{kind} · {size}",
+  "@backupSavedLine": {
+    "description": "Backup dialog: second line of a saved backup. kind is backupKindAutomatic or backupKindManual.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "Automatic"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupRestoreSavedConfirm": "Replace this library with the backup from {when}?",
+  "@backupRestoreSavedConfirm": {
+    "description": "Backup dialog: question before restoring a saved backup. when is backupToday / backupYesterday / backupOnDate.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Yesterday, 21:04"
+      }
+    }
   },
   "backupCreating": "Creating backup…",
   "@backupCreating": {
@@ -5302,57 +5408,9 @@
   "@backupIncludeSettings": {
     "description": "Backup dialog: switch that also restores the app settings from the backup."
   },
-  "backupSnapshotsHeader": "LOCAL SNAPSHOTS",
-  "@backupSnapshotsHeader": {
-    "description": "Backup dialog: all-caps header of the list of automatic snapshots kept on this device."
-  },
-  "backupNoSnapshots": "None yet: one is taken each day",
-  "@backupNoSnapshots": {
-    "description": "Backup dialog: row shown when there are no local snapshots yet."
-  },
-  "backupRestoreSnapshotConfirm": "Restore the library to {when}? PDFs you have now are kept.",
-  "@backupRestoreSnapshotConfirm": {
-    "description": "Backup dialog: question before restoring a snapshot. when is backupToday / backupYesterday / backupOnDate.",
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "Yesterday, 18:30"
-      }
-    }
-  },
   "backupRestore": "Restore",
   "@backupRestore": {
     "description": "Backup dialog: action on a snapshot row and its confirm button. Keep short."
-  },
-  "backupSnapshotSubtitle": "{reason} · {scores}",
-  "@backupSnapshotSubtitle": {
-    "description": "Backup dialog: second line of a snapshot row: why it was taken and how many scores it holds.",
-    "placeholders": {
-      "reason": {
-        "type": "String",
-        "example": "Before sync"
-      },
-      "scores": {
-        "type": "String",
-        "example": "42 scores"
-      }
-    }
-  },
-  "backupReasonAutomatic": "Automatic",
-  "@backupReasonAutomatic": {
-    "description": "Backup dialog: why a snapshot was taken: the daily automatic snapshot."
-  },
-  "backupReasonBeforeRestore": "Before restore",
-  "@backupReasonBeforeRestore": {
-    "description": "Backup dialog: why a snapshot was taken: just before a backup was restored."
-  },
-  "backupReasonBeforeSync": "Before sync",
-  "@backupReasonBeforeSync": {
-    "description": "Backup dialog: why a snapshot was taken: just before a sync changed the library."
-  },
-  "backupReasonSnapshot": "Snapshot",
-  "@backupReasonSnapshot": {
-    "description": "Backup dialog: reason shown for a snapshot whose reason is unknown."
   },
   "backupToday": "Today, {time}",
   "@backupToday": {

@@ -1,35 +1,33 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../share/widgets/text_segmented.dart';
 
-/// Last backup line, the Full / Metadata only choice and the Create backup
-/// button, which turns into a progress bar while [progress] is set.
+/// Last backup line, what a backup holds, Include app settings and the
+/// Create backup button, which turns into a progress bar while [busy].
 class CreateBackupPanel extends StatelessWidget {
   const CreateBackupPanel({
     required this.lastBackup,
-    required this.kind,
-    required this.onKind,
-    required this.progress,
+    required this.size,
+    required this.settings,
+    required this.onSettings,
+    required this.busy,
     required this.onCreate,
-    this.sizes = ('', ''),
     super.key,
   });
 
-  /// About how big a Full and a Metadata only backup would be.
-  final (String, String) sizes;
-
   final String lastBackup;
-  final int kind;
-  final ValueChanged<int> onKind;
 
-  /// 0–1 while a backup runs, else null.
-  final double? progress;
+  /// About how big a backup would be ("1.4 GB").
+  final String size;
+
+  final bool settings;
+  final VoidCallback onSettings;
+  final bool busy;
   final VoidCallback onCreate;
 
   @override
@@ -67,22 +65,39 @@ class CreateBackupPanel extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          TextSegmented(
-            options: [l10n.backupKindFull, l10n.backupKindMetadata],
-            selected: kind,
-            onSelect: progress == null ? onKind : (_) {},
+          const SizedBox(height: 12),
+          Text(
+            l10n.backupIntro(size),
+            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
           ),
           const SizedBox(height: 6),
-          Text(
-            kind == 0
-                ? l10n.backupFullDetail(sizes.$1)
-                : l10n.backupMetadataDetail(sizes.$2),
-            style: muted,
+          SizedBox(
+            height: 44,
+            child: Tap(
+              onTap: busy ? null : onSettings,
+              radius: 10,
+              child: Row(
+                children: [
+                  AppIcon(
+                    TablerIcons.settings,
+                    size: 15,
+                    color: EncoreColors.white(0.8),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      l10n.backupIncludeSettings,
+                      style: EncoreText.sans(size: 14),
+                    ),
+                  ),
+                  EncoreSwitch(value: settings, onTap: busy ? () {} : onSettings),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 14),
-          if (progress case final p?)
-            _Progress(value: p)
+          const SizedBox(height: 8),
+          if (busy)
+            const _Progress()
           else
             AmberButton(
               label: l10n.backupCreate,
@@ -100,41 +115,21 @@ class CreateBackupPanel extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress({required this.value});
-
-  final double value;
+  const _Progress();
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     return SizedBox(
       height: 44,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.backupCreating,
-                  style: EncoreText.sans(size: 13),
-                ),
-              ),
-              Text(
-                NumberFormat.percentPattern(l10n.localeName).format(value),
-                style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.6),
-                ),
-              ),
-            ],
-          ),
+          Text(context.l10n.backupCreating, style: EncoreText.sans(size: 13)),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
-              value: value,
               minHeight: 6,
               backgroundColor: EncoreColors.white(0.1),
               color: EncoreColors.amber,
