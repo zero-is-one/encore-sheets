@@ -139,11 +139,51 @@ extension _ActionButtons on _ReaderScreenState {
     final l10n = context.l10n;
     switch (d) {
       case LinkTileDrop(:final tile):
-        e.dropLinkTile(tile.defaultName(l10n), i, at);
+        final done = e.dropLinkTile(
+          tile.defaultName(l10n),
+          i,
+          at,
+          landsAtStart: tile.landsAtStart,
+        );
+        if (done != null) {
+          _showToast(l10n.marksLinkPlaced(done.from + 1, done.to + 1));
+        }
       case ButtonTileDrop(:final action):
         e.placeButton(action, i, at, label: '');
     }
   }
+
+  /// Choosing where a link lands in a wide landscape window: both pages
+  /// side by side instead of turning between them.
+  bool _sideBySide(ActionButtonsEditor e) =>
+      e.placing == Placing.linkLanding &&
+      e.linkStart != null &&
+      LandingPicker.fits(MediaQuery.sizeOf(context));
+
+  /// The start's page and the landing page side by side, below the
+  /// placing bar and its page strip.
+  Widget _landingPicker(
+    ActionButtonsEditor e,
+    PdfDocument document,
+    EdgeInsets safe,
+  ) => ColoredBox(
+    color: EncoreColors.night,
+    child: Padding(
+      padding: EdgeInsets.fromLTRB(
+        24 + safe.left,
+        196 + safe.top,
+        24 + safe.right,
+        16 + safe.bottom,
+      ),
+      child: LandingPicker(
+        document: document,
+        start: e.linkStart!,
+        landingPage: e.landingPage.clamp(0, document.pages.length - 1),
+        color: e.target?.color ?? nextLinkColor(_marks.links.length),
+        onPlace: _tapPage,
+      ),
+    ),
+  );
 
   /// Everything drawn over page [i] (0-based).
   Widget _pageOverlay(int i, PdfDocument document) {

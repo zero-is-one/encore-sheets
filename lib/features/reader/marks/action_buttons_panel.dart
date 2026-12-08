@@ -6,25 +6,26 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'action_buttons_editor.dart';
+import 'add_page.dart';
 import 'button_details.dart';
-import 'buttons_tab.dart';
 import 'link_details.dart';
 import 'link_navigation.dart';
-import 'links_tab.dart';
+import 'marks_list.dart';
+import 'pedal_page.dart';
 
-/// The Links & Buttons panel (Tools › Links & Buttons): Links and Buttons
-/// tabs, each with tiles to place one (tap a tile then the page, or drag
-/// it there) and the score's list; the selected link or button's settings
-/// below; Undo, Discard changes and Done. The pager turns pages (as the
-/// pedal and keys do). While a tap places something the reader shows a
-/// `PlacingBar` in its place, to keep the page clear.
+/// The Links & Buttons panel (Tools › Links & Buttons). It shows one thing
+/// at a time: the list of everything in the score, grouped by page, with
+/// Add below it; the Add page; a selected link or button's settings; or
+/// the pedal and looks page (behind ⋯). Every page but the list has a back
+/// arrow. Undo and Done stay in the header. Pages turn as they do while
+/// reading (swipe, pedal, keys). While a tap places something the reader
+/// shows a `PlacingBar` in its place, to keep the page clear.
 class ActionButtonsPanel extends StatelessWidget {
   const ActionButtonsPanel({
     required this.editor,
     required this.page,
-    required this.pageCount,
     required this.run,
-    required this.onStep,
+    required this.onGoTo,
     required this.onDone,
     required this.onApplySize,
     this.inSetlist = false,
@@ -33,11 +34,10 @@ class ActionButtonsPanel extends StatelessWidget {
 
   final ActionButtonsEditor editor;
 
-  /// 0-based page showing, and how many pages the score has.
+  /// 0-based page showing.
   final int page;
-  final int pageCount;
   final LinkRun run;
-  final ValueChanged<int> onStep;
+  final ValueChanged<int> onGoTo;
   final VoidCallback onDone;
   final void Function(double size, SizeScope scope) onApplySize;
   final bool inSetlist;
@@ -51,6 +51,25 @@ class ActionButtonsPanel extends StatelessWidget {
   Widget _content(BuildContext context) {
     final l10n = context.l10n;
     final e = editor;
+    final list = !e.hasSelection && e.view == PanelView.list;
+    final Widget body;
+    if (e.selectedLink case final l?) {
+      body = LinkDetails(
+        key: ObjectKey(l),
+        editor: e,
+        link: l,
+        inSetlist: inSetlist,
+        onApplySize: onApplySize,
+      );
+    } else if (e.selectedButton case final b?) {
+      body = ButtonDetails(key: ObjectKey(b), editor: e, button: b);
+    } else {
+      body = switch (e.view) {
+        PanelView.list => MarksList(editor: e, page: page, onGoTo: onGoTo),
+        PanelView.add => AddPage(editor: e),
+        PanelView.pedal => PedalPage(editor: e, run: run),
+      };
+    }
     return FrostedPanel(
       radius: 20,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -58,145 +77,88 @@ class ActionButtonsPanel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.toolsActionButtons,
-                  style: EncoreText.serif(size: 19),
-                ),
-              ),
-              if (e.canUndo)
-                RoundIconButton(
-                  icon: TablerIcons.arrow_back_up,
-                  size: 34,
-                  iconSize: 15,
-                  background: EncoreColors.white(0.08),
-                  onTap: e.undo,
-                ),
-              const SizedBox(width: 8),
-              AmberButton(
-                label: l10n.commonDone,
-                height: 34,
-                radius: 10,
-                fontSize: 13,
-                onTap: onDone,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _tabs(l10n),
-          const SizedBox(height: 10),
-          _pager(l10n),
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (e.tab == ActionTab.links)
-                    LinksTab(editor: e, run: run, page: page)
-                  else
-                    ButtonsTab(editor: e, page: page),
-                  if (e.selectedLink case final l?)
-                    LinkDetails(
-                      key: ObjectKey(l),
-                      editor: e,
-                      link: l,
-                      inSetlist: inSetlist,
-                      onApplySize: onApplySize,
-                    ),
-                  if (e.selectedButton case final b?)
-                    ButtonDetails(key: ObjectKey(b), editor: e, button: b),
-                  if (e.edited)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 14),
-                      child: SoftButton(
-                        icon: TablerIcons.restore,
-                        label: l10n.annotationDiscardChanges,
-                        height: 36,
-                        radius: 10,
-                        fontSize: 13,
-                        onTap: e.discard,
-                      ),
-                    ),
-                ],
-              ),
+          _header(l10n, list),
+          const SizedBox(height: 4),
+          Flexible(child: SingleChildScrollView(child: body)),
+          if (list) ...[
+            const SizedBox(height: 12),
+            AmberButton(
+              icon: TablerIcons.plus,
+              label: l10n.marksAdd,
+              height: 44,
+              radius: 12,
+              fontSize: 14,
+              onTap: () => e.show(PanelView.add),
             ),
-          ),
+            if (e.edited)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: SoftButton(
+                  icon: TablerIcons.restore,
+                  label: l10n.annotationDiscardChanges,
+                  height: 36,
+                  radius: 10,
+                  fontSize: 13,
+                  onTap: e.discard,
+                ),
+              ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _tabs(AppLocalizations l10n) {
-    Widget tab(ActionTab t, String label, int count) {
-      final on = editor.tab == t;
-      return Expanded(
-        child: Tap(
-          onTap: () => editor.showTab(t),
-          radius: 9,
-          color: on ? EncoreColors.white(0.12) : Colors.transparent,
-          child: SizedBox(
-            height: 36,
-            child: Center(
-              child: Text(
-                '$label · $count',
-                style: EncoreText.sans(
-                  size: 13.5,
-                  weight: on ? FontWeight.w600 : FontWeight.w500,
-                  color: on ? EncoreColors.amber : EncoreColors.white(0.65),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
+  Widget _header(AppLocalizations l10n, bool list) {
+    final e = editor;
+    final String title;
+    if (e.selectedLink case final l?) {
+      title = l.label.isEmpty ? l10n.marksLinkNameAnywhere : l.label;
+    } else if (e.selectedButton case final b?) {
+      title = b.label.isEmpty ? b.action.label(l10n) : b.label;
+    } else {
+      title = switch (e.view) {
+        PanelView.list => l10n.toolsActionButtons,
+        PanelView.add => l10n.marksAddTitle,
+        PanelView.pedal => l10n.marksPedalTitle,
+      };
     }
-
-    final m = editor.marks;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          tab(ActionTab.links, l10n.marksTabLinks, m.links.length),
-          const SizedBox(width: 4),
-          tab(ActionTab.buttons, l10n.marksTabButtons, m.buttons.length),
+    RoundIconButton round(IconData icon, VoidCallback onTap) => RoundIconButton(
+      icon: icon,
+      size: 36,
+      iconSize: 15,
+      background: EncoreColors.white(0.08),
+      onTap: onTap,
+    );
+    return Row(
+      children: [
+        if (!list) ...[
+          round(TablerIcons.arrow_left, e.back),
+          const SizedBox(width: 10),
         ],
-      ),
+        Expanded(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.serif(size: 19),
+          ),
+        ),
+        if (list) ...[
+          round(TablerIcons.dots, () => e.show(PanelView.pedal)),
+          const SizedBox(width: 8),
+        ],
+        if (e.canUndo) ...[
+          round(TablerIcons.arrow_back_up, e.undo),
+          const SizedBox(width: 8),
+        ],
+        AmberButton(
+          label: l10n.commonDone,
+          height: 36,
+          radius: 10,
+          fontSize: 13,
+          onTap: onDone,
+        ),
+      ],
     );
   }
-
-  /// The page showing, with arrows to turn: a link can start and land on
-  /// any page. Pages run left to right in every language: it never
-  /// mirrors.
-  Widget _pager(AppLocalizations l10n) => Row(
-    textDirection: TextDirection.ltr,
-    children: [
-      RoundIconButton(
-        icon: TablerIcons.chevron_left,
-        size: 36,
-        iconSize: 14,
-        background: EncoreColors.white(0.08),
-        onTap: page > 0 ? () => onStep(-1) : null,
-      ),
-      Expanded(
-        child: Text(
-          l10n.readerPagerLabel(page + 1, pageCount),
-          textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 13),
-        ),
-      ),
-      RoundIconButton(
-        icon: TablerIcons.chevron_right,
-        size: 36,
-        iconSize: 14,
-        background: EncoreColors.white(0.08),
-        onTap: page < pageCount - 1 ? () => onStep(1) : null,
-      ),
-    ],
-  );
 }

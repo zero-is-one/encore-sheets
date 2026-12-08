@@ -3539,22 +3539,6 @@
   "@marksSizeLarge": {
     "description": "Size of an on-page button."
   },
-  "marksTabLinks": "Links",
-  "@marksTabLinks": {
-    "description": "Tab of the Links & Buttons panel: the score’s jumps for repeats and codas."
-  },
-  "marksTabButtons": "Buttons",
-  "@marksTabButtons": {
-    "description": "Tab of the Links & Buttons panel: the score’s on-page buttons."
-  },
-  "marksPlaceLinkStart": "Tap where the link starts: the D.S., D.C. or coda sign.",
-  "@marksPlaceLinkStart": {
-    "description": "Hint in the Links & Buttons panel while placing a link."
-  },
-  "marksPlaceLinkLanding": "Now turn to where it jumps and tap where it lands.",
-  "@marksPlaceLinkLanding": {
-    "description": "Hint in the Links & Buttons panel once a link’s start is placed; the pager below turns pages."
-  },
   "marksPlaceButton": "Tap the page where “{action}” goes.",
   "@marksPlaceButton": {
     "description": "Hint in the Links & Buttons panel while placing a button.",
@@ -3571,10 +3555,6 @@
   "marksLinkTileRepeat": "Repeat back",
   "@marksLinkTileRepeat": {
     "description": "Link tile: a jump back for a repeat."
-  },
-  "marksLinkTileSign": "D.S. / D.C.",
-  "@marksLinkTileSign": {
-    "description": "Link tile: a jump back to the sign or the top. Musical terms; keep as is in most languages."
   },
   "marksLinkTileCoda": "To Coda",
   "@marksLinkTileCoda": {
@@ -3600,11 +3580,155 @@
   "@marksLinkNameAnywhere": {
     "description": "First name of a link made from the Any place tile."
   },
-  "marksLinksInScore": "LINKS IN THIS SCORE",
-  "@marksLinksInScore": {
-    "description": "Heading over the list of the score’s links (drag to reorder)."
+  "marksLinkTileDs": "D.S.",
+  "@marksLinkTileDs": {
+    "description": "Add page, link kind: back to the sign (dal segno). Musical term; keep as is in most languages."
   },
-  "marksNoLinks": "No links yet. Pick a tile, then tap the page.",
+  "marksLinkTileDc": "D.C.",
+  "@marksLinkTileDc": {
+    "description": "Add page, link kind: back to the start (da capo). Musical term; keep as is in most languages."
+  },
+  "marksLinkHintRepeat": "Back to the start-repeat you tap",
+  "@marksLinkHintRepeat": {
+    "description": "Add page: where a Repeat back link lands."
+  },
+  "marksLinkHintDs": "Back to the sign you tap",
+  "@marksLinkHintDs": {
+    "description": "Add page: where a D.S. link lands."
+  },
+  "marksLinkHintDc": "Back to the top of page 1, no second tap",
+  "@marksLinkHintDc": {
+    "description": "Add page: a D.C. link lands at the start of the score by itself."
+  },
+  "marksLinkHintCoda": "On to the coda you tap",
+  "@marksLinkHintCoda": {
+    "description": "Add page: where a To Coda link lands."
+  },
+  "marksLinkHintAnywhere": "Any two places",
+  "@marksLinkHintAnywhere": {
+    "description": "Add page: a link from any spot to any other."
+  },
+  "marksLinkNameDc": "D.C.",
+  "@marksLinkNameDc": {
+    "description": "First name of a link made from the D.C. kind."
+  },
+  "marksGroupMetronome": "Metronome and pitch",
+  "@marksGroupMetronome": {
+    "description": "Add page and button settings: group of button actions."
+  },
+  "marksGroupTrack": "Track",
+  "@marksGroupTrack": {
+    "description": "Add page and button settings: group of audio track actions."
+  },
+  "marksGroupPages": "Pages",
+  "@marksGroupPages": {
+    "description": "Add page and button settings: group of page-turning actions."
+  },
+  "marksGroupSetlist": "Setlist",
+  "@marksGroupSetlist": {
+    "description": "Add page and button settings: group of setlist actions."
+  },
+  "marksGroupOpen": "Open and send",
+  "@marksGroupOpen": {
+    "description": "Add page and button settings: group of actions that open a score, website or file, or send MIDI."
+  },
+  "marksAdd": "Add a link or button",
+  "@marksAdd": {
+    "description": "Links & Buttons panel: button under the list that opens the Add page."
+  },
+  "marksAddTitle": "Add",
+  "@marksAddTitle": {
+    "description": "Links & Buttons panel: title of the Add page."
+  },
+  "marksAddHint": "Tap one, then tap the page where it goes. Or drag it onto the page.",
+  "@marksAddHint": {
+    "description": "Add page: how to place a link or button."
+  },
+  "marksPedalTitle": "Pedal and looks",
+  "@marksPedalTitle": {
+    "description": "Links & Buttons panel: title of the page with the pedal order and how link circles look."
+  },
+  "marksPedalOrder": "THE PEDAL FOLLOWS LINKS IN THIS ORDER",
+  "@marksPedalOrder": {
+    "description": "Pedal and looks page: heading over the links, drag to reorder."
+  },
+  "marksNothingYet": "Nothing here yet. Add a link to jump, say, from a D.S. back to its sign, or a button to tap while playing.",
+  "@marksNothingYet": {
+    "description": "Links & Buttons list when the score has no links or buttons."
+  },
+  "marksOnPage": "PAGE {page}",
+  "@marksOnPage": {
+    "description": "Links & Buttons list: heading over what is on a page.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "marksPageShowing": "PAGE {page} · SHOWING",
+  "@marksPageShowing": {
+    "description": "Links & Buttons list: heading over the page on screen now.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "marksLinkLandsHere": "{name} lands here",
+  "@marksLinkLandsHere": {
+    "description": "Links & Buttons list: where a link lands.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "D.S. al Coda"
+      }
+    }
+  },
+  "marksLinkTo": "to p.{page}",
+  "@marksLinkTo": {
+    "description": "Links & Buttons list: the page a link jumps to.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "marksStepStart": "Tap where it starts",
+  "@marksStepStart": {
+    "description": "Placing bar, step 1: tap the sign the link jumps from."
+  },
+  "marksStepLanding": "Tap where it lands",
+  "@marksStepLanding": {
+    "description": "Placing bar, step 2: pick a page and tap where the link lands."
+  },
+  "marksStepLandsAtStart": "Lands at the top of page 1",
+  "@marksStepLandsAtStart": {
+    "description": "Placing bar for a D.C. link: step 2 needs no tap."
+  },
+  "marksPickerStart": "Starts on page {page}",
+  "@marksPickerStart": {
+    "description": "Over the left page when both ends of a link show side by side.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "marksPickerLanding": "Lands on page {page}: tap the spot",
+  "@marksPickerLanding": {
+    "description": "Over the right page when both ends of a link show side by side.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "1"
+      }
+    }
+  },
+  "marksNoLinks": "No links yet.",
   "@marksNoLinks": {
     "description": "Shown when the score has no links."
   },
@@ -3737,19 +3861,6 @@
   "marksNewButton": "NEW BUTTON",
   "@marksNewButton": {
     "description": "Heading over the button tiles in the Links & Buttons panel."
-  },
-  "marksButtonsOnPage": "BUTTONS ON PAGE {page}",
-  "@marksButtonsOnPage": {
-    "description": "Heading over the list of the page’s buttons.",
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "marksNoButtons": "None here. Pick a tile, then tap the page.",
-  "@marksNoButtons": {
-    "description": "Shown when the page has no buttons."
   },
   "marksButtonSetting": "SETTING",
   "@marksButtonSetting": {
