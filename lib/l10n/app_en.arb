@@ -2917,10 +2917,6 @@
   "@annotationTextBoxHint": {
     "description": "Hint in the text tool's options when Auto-size is off."
   },
-  "annotationTextPreview": "Preview of the text style",
-  "@annotationTextPreview": {
-    "description": "Screen-reader label of the \"Aa\" sample at the top of the Text tool's options, drawn in the chosen font, color, fill and border."
-  },
   "annotationTextAlignLeft": "Align left",
   "@annotationTextAlignLeft": {
     "description": "Button in the Text tool's options: lines of text line up on the left, and a new text starts at the tap."
@@ -2945,9 +2941,29 @@
   "@annotationTextWrap": {
     "description": "Choice in the Text tool's options when Auto-size is off: words wrap onto new lines at the box's width."
   },
-  "annotationTextEditingHint": "Changes apply to this text. Tap elsewhere or Done to finish.",
-  "@annotationTextEditingHint": {
-    "description": "Hint in the Text tool's options while a text on the page is being typed or edited."
+  "annotationTextAlign": "Alignment",
+  "@annotationTextAlign": {
+    "description": "Tooltip of the Text tool's format bar button that opens the left, center and right alignment choices."
+  },
+  "annotationTextColor": "Text color",
+  "@annotationTextColor": {
+    "description": "Tooltip of the Text tool's format bar button that opens the color and opacity of the letters."
+  },
+  "annotationTextSmaller": "Smaller",
+  "@annotationTextSmaller": {
+    "description": "Tooltip of the minus button beside the text size in the Text tool's format bar."
+  },
+  "annotationTextLarger": "Larger",
+  "@annotationTextLarger": {
+    "description": "Tooltip of the plus button beside the text size in the Text tool's format bar."
+  },
+  "annotationTextMore": "Spacing and box",
+  "@annotationTextMore": {
+    "description": "Tooltip of the Text tool's format bar button that opens line spacing and how the text's box is sized."
+  },
+  "annotationTextBox": "Box",
+  "@annotationTextBox": {
+    "description": "Label over the choice of how a text's box is sized (Auto-size, Fit text, Wrap in box) in the Text tool's format bar."
   },
   "annotationTextFavourites": "Favorites",
   "@annotationTextFavourites": {

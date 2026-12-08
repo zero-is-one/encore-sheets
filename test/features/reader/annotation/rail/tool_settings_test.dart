@@ -234,17 +234,35 @@ void main() {
       expect(find.text(l), findsOneWidget, reason: l);
     }
 
+    // Text: the format bar, its popovers one at a time.
     await open(AnnotationTool.text);
-    for (final f in inkFonts) {
+    expect(find.text(inkFonts.first), findsOneWidget);
+    await tester.tap(find.text(inkFonts.first));
+    await tester.pump();
+    for (final f in inkFonts.skip(1)) {
       expect(find.text(f), findsOneWidget, reason: f);
     }
-    for (final l in ['Bold', 'Italic', 'Fill', 'Border', 'Line spacing']) {
-      expect(find.text(l), findsOneWidget, reason: l);
-    }
-    await tester.ensureVisible(find.text('Auto-size'));
+    await tester.tap(find.text('Lora'));
     await tester.pump();
-    await tester.tap(find.text('Auto-size'));
+    expect(ToolSettings.shared.textLook.font, 'Lora');
+    for (final l in ['Bold', 'Italic', 'Alignment', 'Text color', 'Fill']) {
+      expect(find.byTooltip(l), findsOneWidget, reason: l);
+    }
+    await tester.tap(find.byTooltip('Bold'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Larger'));
+    expect(ToolSettings.shared.textLook.bold, isTrue);
+    expect(ToolSettings.shared.textLook.size, 20);
+    await tester.tap(find.byTooltip('Border'));
+    await tester.pump();
+    expect(find.text('Border'), findsOneWidget);
+    await tester.tap(find.byTooltip('Spacing and box'));
+    await tester.pump();
+    expect(find.text('Border'), findsNothing);
+    expect(find.text('Line spacing'), findsOneWidget);
+    await tester.tap(find.text('Wrap in box'));
     expect(ToolSettings.shared.autoSize, isFalse);
+    expect(ToolSettings.shared.textLook.wrap, isTrue);
 
     await open(AnnotationTool.eraser);
     for (final l in [

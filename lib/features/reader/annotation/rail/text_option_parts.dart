@@ -7,66 +7,8 @@ import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../drawing_presets.dart';
 import '../ink/ink_model.dart';
-import '../ink/ink_paint_parts.dart';
 import 'option_parts.dart';
 import 'text_look.dart';
-
-/// "Aa" in [look], on a scrap of paper: the face, weight, slant, color,
-/// opacity, fill and border a note will get.
-class TextLookPreview extends StatelessWidget {
-  const TextLookPreview({required this.look, super.key});
-
-  final TextLook look;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    image: true,
-    label: context.l10n.annotationTextPreview,
-    child: Container(
-      height: 64,
-      margin: const EdgeInsets.only(top: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFAF7F0),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: CustomPaint(painter: _PreviewPainter(look), size: Size.infinite),
-    ),
-  );
-}
-
-class _PreviewPainter extends CustomPainter {
-  _PreviewPainter(this.look);
-
-  final TextLook look;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Any size reads at the same scale here; the slider says how big.
-    const shown = 30.0;
-    final item = InkItem(
-      kind: InkKind.text,
-      layer: 0,
-      color: look.color,
-      width: shown,
-      opacity: look.opacity,
-      points: const [Offset.zero],
-      text: 'Aa',
-      style: look
-          .copyWith(autoSize: true, borderWidth: look.borderWidth.clamp(1, 4))
-          .style(),
-    );
-    final box = item.boundsOn(1);
-    final at = Offset(
-      (size.width - box.width * 800) / 2,
-      (size.height - box.height * 800) / 2,
-    );
-    final c = item.color.withValues(alpha: item.color.a * item.opacity);
-    paintText(canvas, at, item, c, 1);
-  }
-
-  @override
-  bool shouldRepaint(_PreviewPainter old) => old.look != look;
-}
 
 /// Left, centre and right alignment, [align] lit.
 class TextAlignButtons extends StatelessWidget {
@@ -149,6 +91,7 @@ class TextBorderOptions extends StatelessWidget {
     final l10n = context.l10n;
     final l = look;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 8),
@@ -204,6 +147,7 @@ class TextFavourites extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         OptionLabel(l10n.annotationTextFavourites),
