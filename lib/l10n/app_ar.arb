@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "تعديل الإشارة المرجعية",
   "bookmarkStartPage": "صفحة البداية",
   "bookmarkEndPage": "صفحة النهاية",
-  "bookmarkColour": "اللون",
+  "bookmarkColor": "اللون",
   "bookmarkOwnItem": "تُعزَف كعنصر مستقل في قوائم العزف",
   "cropStraighten": "تقويم",
   "cropAngle": "{angle}°",

@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "MUOKKAA KIRJANMERKKIÄ",
   "bookmarkStartPage": "Alkusivu",
   "bookmarkEndPage": "Loppusivu",
-  "bookmarkColour": "Väri",
+  "bookmarkColor": "Väri",
   "bookmarkOwnItem": "Soita omana kappaleenaan settilistoissa",
   "cropStraighten": "Suorista",
   "cropAngle": "{angle}°",

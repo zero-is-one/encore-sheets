@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "REDIGER BOGMÆRKE",
   "bookmarkStartPage": "Startside",
   "bookmarkEndPage": "Slutside",
-  "bookmarkColour": "Farve",
+  "bookmarkColor": "Farve",
   "bookmarkOwnItem": "Spil som selvstændigt stykke i setlister",
   "cropStraighten": "Ret op",
   "cropAngle": "{angle}°",

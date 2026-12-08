@@ -9,12 +9,13 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../annotation/color/color_picker.dart';
 import '../marks/bookmark_editor.dart';
 import '../marks/bookmark_import.dart';
 import '../marks/score_marks.dart';
 
 /// Bookmarks of the open score: tap one to go there; its ⋯ edits it
-/// (title, page range, colour, own item). The footer adds a bookmark for
+/// (title, page range, color, own item). The footer adds a bookmark for
 /// this page, imports the PDF's outline as page ranges, or imports a
 /// songbook index (CSV) as items.
 class BookmarksPopover extends StatefulWidget {
@@ -41,6 +42,9 @@ class BookmarksPopover extends StatefulWidget {
 
 class _BookmarksPopoverState extends State<BookmarksPopover> {
   Bookmark? _editing;
+
+  /// The color picker is open beside the bookmark being edited.
+  bool _picker = false;
 
   ScoreMarks get _marks => widget.marks;
 
@@ -116,38 +120,79 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final editing = _editing;
-    return FrostedPanel(
+    final panel = FrostedPanel(
       width: 300,
       padding: const EdgeInsets.all(10),
-      child: editing != null
-          ? BookmarkEditor(
-              bookmark: editing,
-              pageCount: widget.document.pages.length,
-              canBeItem: _canMakeItems,
-              onDone: () {
-                _marks.changed();
-                setState(() => _editing = null);
-              },
-              onDelete: () {
-                final marks = _marks;
-                final at = marks.bookmarks.indexOf(editing);
-                setState(() => _editing = null);
-                if (at < 0) return;
-                marks.bookmarks.removeAt(at);
-                marks.changed();
-                showUndoToast(context, l10n.toolbarBookmarkDeleted, () {
-                  final to = at.clamp(0, marks.bookmarks.length);
-                  marks.bookmarks.insert(to, editing);
-                  marks.changed();
-                  if (mounted) setState(() {});
-                });
-              },
-            )
-          : _list(l10n),
+      child: editing != null ? _editor(editing) : _list(context.l10n),
+    );
+    if (editing == null || !_picker) return panel;
+    final picker = FrostedPanel(
+      width: 280,
+      padding: const EdgeInsets.all(14),
+      child: ColorPicker(
+        color: editing.color,
+        onChanged: (c) => setState(() => editing.color = c),
+        onClose: () => setState(() => _picker = false),
+      ),
+    );
+    // Beside the popover, toward the middle of the screen (it hangs from
+    // the end edge); under it when the window is too narrow for both.
+    const gap = 10.0;
+    if (MediaQuery.sizeOf(context).width < 300 + gap + 280 + 96 + 12) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          panel,
+          const SizedBox(height: gap),
+          picker,
+        ],
+      );
+    }
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        picker,
+        const SizedBox(width: gap),
+        panel,
+      ],
     );
   }
+
+  /// Leaves the editor (and the color picker with it).
+  void _closeEditor() => setState(() {
+    _editing = null;
+    _picker = false;
+  });
+
+  Widget _editor(Bookmark editing) => BookmarkEditor(
+    bookmark: editing,
+    pageCount: widget.document.pages.length,
+    canBeItem: _canMakeItems,
+    pickerOpen: _picker,
+    onPicker: () => setState(() => _picker = !_picker),
+    onDone: () {
+      _marks.changed();
+      _closeEditor();
+    },
+    onDelete: () {
+      final l10n = context.l10n;
+      final marks = _marks;
+      final at = marks.bookmarks.indexOf(editing);
+      _closeEditor();
+      if (at < 0) return;
+      marks.bookmarks.removeAt(at);
+      marks.changed();
+      showUndoToast(context, l10n.toolbarBookmarkDeleted, () {
+        final to = at.clamp(0, marks.bookmarks.length);
+        marks.bookmarks.insert(to, editing);
+        marks.changed();
+        if (mounted) setState(() {});
+      });
+    },
+  );
 
   Widget _list(AppLocalizations l10n) => Column(
     mainAxisSize: MainAxisSize.min,

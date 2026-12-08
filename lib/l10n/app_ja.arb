@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "ブックマークを編集",
   "bookmarkStartPage": "開始ページ",
   "bookmarkEndPage": "終了ページ",
-  "bookmarkColour": "色",
+  "bookmarkColor": "色",
   "bookmarkOwnItem": "セットリストで単独の曲として再生",
   "cropStraighten": "傾き補正",
   "cropAngle": "{angle}°",

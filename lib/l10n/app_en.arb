@@ -2169,9 +2169,9 @@
   "@toolbarBookmarksImportOutline": {
     "description": "Button in the bookmarks popover that turns the PDF's table of contents (outline) into bookmarks."
   },
-  "toolbarBookmarkOwnItem": "Plays as its own item",
+  "toolbarBookmarkOwnItem": "Separate piece",
   "@toolbarBookmarkOwnItem": {
-    "description": "Small amber note under a bookmark in the bookmarks popover: in setlists this bookmark plays as a separate piece."
+    "description": "Small amber note under a bookmark in the bookmarks popover: its pages are also a piece of their own in the library, which can go into setlists."
   },
   "toolbarBookmarksNoOutline": "This PDF has no outline to import",
   "@toolbarBookmarksNoOutline": {
@@ -3875,13 +3875,17 @@
   "@bookmarkEndPage": {
     "description": "Label of the stepper for the bookmark's optional last page (shows None when the bookmark is a single page)."
   },
-  "bookmarkColour": "Colour",
-  "@bookmarkColour": {
-    "description": "Label in front of the colour choices in the bookmark editor."
+  "bookmarkColor": "Color",
+  "@bookmarkColor": {
+    "description": "Label over the color swatches in the bookmark editor."
   },
-  "bookmarkOwnItem": "Play as its own item in setlists",
+  "bookmarkOwnItem": "Separate piece",
   "@bookmarkOwnItem": {
-    "description": "Switch in the bookmark editor: the bookmarked page range can be added to setlists as a separate piece."
+    "description": "Switch in the bookmark editor: the bookmarked page range also becomes a piece of its own in the library, which can be added to setlists."
+  },
+  "bookmarkOwnItemHint": "Shows in your library and setlists on its own",
+  "@bookmarkOwnItemHint": {
+    "description": "Smaller line under the Separate piece switch in the bookmark editor, saying what it does."
   },
   "cropStraighten": "Straighten",
   "@cropStraighten": {

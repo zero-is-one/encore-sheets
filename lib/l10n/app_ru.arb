@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "ИЗМЕНИТЬ ЗАКЛАДКУ",
   "bookmarkStartPage": "Первая страница",
   "bookmarkEndPage": "Последняя страница",
-  "bookmarkColour": "Цвет",
+  "bookmarkColor": "Цвет",
   "bookmarkOwnItem": "Отдельная пьеса в сет-листах",
   "cropStraighten": "Выравнивание",
   "cropAngle": "{angle}°",
