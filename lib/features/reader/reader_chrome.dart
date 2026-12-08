@@ -184,24 +184,34 @@ extension _Chrome on _ReaderScreenState {
             builder: (context, _) => Stack(
               children: [
                 if (e.placing == Placing.nothing)
-                  _actionButtonsPanel(e, count, safe)
-                else
+                  _actionButtonsPanel(e, safe)
+                else ...[
+                  if (_sideBySide(e))
+                    Positioned.fill(child: _landingPicker(e, document, safe)),
                   Positioned(
                     top: 16 + safe.top,
                     left: 12 + safe.left,
                     right: 12 + safe.right,
                     child: Center(
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 600),
+                        constraints: const BoxConstraints(maxWidth: 640),
                         child: PlacingBar(
                           editor: e,
                           page: _page,
                           pageCount: count,
                           onStep: (d) => _view.currentState?.step(d),
+                          thumb: (context, i) => PdfPageView(
+                            document: document,
+                            pageNumber: i + 1,
+                          ),
+                          // Side by side the right-hand page follows the
+                          // strip; otherwise the reader turns to it.
+                          onPickPage: _sideBySide(e) ? null : _goTo,
                         ),
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ),
@@ -249,20 +259,15 @@ extension _Chrome on _ReaderScreenState {
   /// The Links & Buttons panel: down the side of a wide screen, across the
   /// bottom half of a narrow (portrait) one. It stops above the keyboard
   /// while a field is being typed in.
-  Widget _actionButtonsPanel(
-    ActionButtonsEditor e,
-    int count,
-    EdgeInsets safe,
-  ) {
+  Widget _actionButtonsPanel(ActionButtonsEditor e, EdgeInsets safe) {
     final size = MediaQuery.sizeOf(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final panel = ActionButtonsPanel(
       editor: e,
       page: _page,
-      pageCount: count,
       run: _linkRun,
       inSetlist: widget.setlist != null,
-      onStep: (d) => _view.currentState?.step(d),
+      onGoTo: _goTo,
       onApplySize: _applyLinkSize,
       onDone: () => _update(_closeEditor),
     );

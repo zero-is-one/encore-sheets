@@ -64,6 +64,58 @@ enum ButtonAction {
   };
 }
 
+/// The Add page's groups of actions, so 21 aren't one flat grid. Every
+/// action belongs to exactly one group.
+enum ActionGroup {
+  metronome(TablerIcons.metronome, [
+    ButtonAction.metronome,
+    ButtonAction.tempo,
+    ButtonAction.pitch,
+  ]),
+  track(TablerIcons.headphones, [
+    ButtonAction.audio,
+    ButtonAction.audioPause,
+    ButtonAction.audioResume,
+    ButtonAction.audioFrom,
+    ButtonAction.audioPlayer,
+  ]),
+  pages(TablerIcons.files, [
+    ButtonAction.page,
+    ButtonAction.scoreStart,
+    ButtonAction.scoreEnd,
+    ButtonAction.halfForward,
+    ButtonAction.halfBack,
+    ButtonAction.autoscroll,
+  ]),
+  setlist(TablerIcons.playlist, [
+    ButtonAction.nextPiece,
+    ButtonAction.previousPiece,
+  ]),
+  open(TablerIcons.external_link, [
+    ButtonAction.openScore,
+    ButtonAction.details,
+    ButtonAction.website,
+    ButtonAction.file,
+    ButtonAction.midi,
+  ]);
+
+  const ActionGroup(this.icon, this.actions);
+
+  final IconData icon;
+  final List<ButtonAction> actions;
+
+  static ActionGroup of(ButtonAction a) =>
+      values.firstWhere((g) => g.actions.contains(a));
+
+  String label(AppLocalizations l10n) => switch (this) {
+    metronome => l10n.marksGroupMetronome,
+    track => l10n.marksGroupTrack,
+    pages => l10n.marksGroupPages,
+    setlist => l10n.marksGroupSetlist,
+    open => l10n.marksGroupOpen,
+  };
+}
+
 /// How big an on-page button is drawn.
 enum ButtonSize {
   small(0.8),

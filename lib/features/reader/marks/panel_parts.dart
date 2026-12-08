@@ -18,21 +18,25 @@ class PanelLabel extends StatelessWidget {
   );
 }
 
-/// A tile in the panel's grid: tap to place one (then tap the page), or
+/// A row on the Add page: tap it to place one (then tap the page), or
 /// drag it onto the page. [on] while it's waiting for that tap.
-class ActionTile extends StatelessWidget {
-  const ActionTile({
+class AddRow extends StatelessWidget {
+  const AddRow({
     required this.icon,
     required this.label,
     required this.color,
     required this.drop,
     required this.onTap,
+    this.hint,
     this.on = false,
     super.key,
   });
 
   final IconData icon;
   final String label;
+
+  /// A second line: what it does or where it lands.
+  final String? hint;
   final Color color;
   final TileDrop drop;
   final VoidCallback onTap;
@@ -40,7 +44,7 @@ class ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = _face(on: on);
+    final row = _face(on: on);
     return Draggable<TileDrop>(
       data: drop,
       dragAnchorStrategy: pointerDragAnchorStrategy,
@@ -48,21 +52,26 @@ class ActionTile extends StatelessWidget {
         type: MaterialType.transparency,
         child: FractionalTranslation(
           translation: const Offset(-0.5, -1.4),
-          child: SizedBox(width: 150, child: _face(on: true, lifted: true)),
+          child: SizedBox(width: 200, child: _face(on: true, lifted: true)),
         ),
       ),
-      childWhenDragging: Opacity(opacity: 0.4, child: tile),
-      child: Tap(onTap: onTap, radius: 12, child: tile),
+      childWhenDragging: Opacity(opacity: 0.4, child: row),
+      child: Tap(onTap: onTap, radius: 10, child: row),
     );
   }
 
   Widget _face({required bool on, bool lifted = false}) => Container(
-    height: 52,
-    padding: const EdgeInsets.symmetric(horizontal: 10),
+    constraints: const BoxConstraints(minHeight: 44),
+    margin: const EdgeInsets.only(bottom: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
     decoration: BoxDecoration(
-      color: on ? color.withValues(alpha: 0.16) : EncoreColors.white(0.05),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: on ? color : EncoreColors.white(0.08)),
+      color: on
+          ? color.withValues(alpha: 0.16)
+          : lifted
+          ? EncoreColors.row
+          : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: on ? color : Colors.transparent),
       boxShadow: lifted
           ? const [BoxShadow(color: Color(0x88000000), blurRadius: 18)]
           : null,
@@ -78,37 +87,33 @@ class ActionTile extends StatelessWidget {
           ),
           child: Center(child: AppIcon(icon, size: 14, color: color)),
         ),
-        const SizedBox(width: 9),
+        const SizedBox(width: 10),
         Expanded(
-          child: Text(
-            label,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12.5, weight: FontWeight.w600),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
+              ),
+              if (hint case final h?)
+                Text(
+                  h,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(
+                    size: 12,
+                    color: EncoreColors.white(0.55),
+                  ),
+                ),
+            ],
           ),
         ),
       ],
     ),
-  );
-}
-
-/// Tiles two (or more, in a wide panel) to a row.
-class TileGrid extends StatelessWidget {
-  const TileGrid({required this.children, super.key});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final columns = box.maxWidth > 520 ? 4 : 2;
-      final w = (box.maxWidth - 8 * (columns - 1)) / columns;
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [for (final c in children) SizedBox(width: w, child: c)],
-      );
-    },
   );
 }
 

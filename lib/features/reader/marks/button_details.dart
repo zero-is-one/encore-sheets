@@ -28,6 +28,9 @@ class _ButtonDetailsState extends State<ButtonDetails> {
   bool _labelled = false;
   bool _valued = false;
 
+  /// The group whose actions show, once another is picked.
+  ActionGroup? _group;
+
   ActionButtonsEditor get _e => widget.editor;
   PageButton get _b => widget.button;
 
@@ -63,8 +66,16 @@ class _ButtonDetailsState extends State<ButtonDetails> {
             },
           ),
           PanelLabel(l10n.marksButtonWhenTapped),
+          // The group first, then that group's actions: not 21 at once.
+          ChoiceChips<ActionGroup>(
+            options: ActionGroup.values,
+            selected: _group ?? ActionGroup.of(_b.action),
+            label: (g) => g.label(l10n),
+            onSelect: (g) => setState(() => _group = g),
+          ),
+          const SizedBox(height: 10),
           ChoiceChips<ButtonAction>(
-            options: ButtonAction.values,
+            options: (_group ?? ActionGroup.of(_b.action)).actions,
             selected: _b.action,
             label: (a) => a.label(l10n),
             onSelect: (a) => _edit(() {

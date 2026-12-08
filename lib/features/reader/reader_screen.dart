@@ -49,6 +49,7 @@ import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';
 import 'marks/action_buttons_panel.dart';
 import 'marks/crop_overlay.dart';
+import 'marks/landing_picker.dart';
 import 'marks/link_details.dart';
 import 'marks/link_navigation.dart';
 import 'marks/page_analysis.dart';
