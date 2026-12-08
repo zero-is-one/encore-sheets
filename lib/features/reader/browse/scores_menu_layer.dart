@@ -26,9 +26,7 @@ List<Widget> scoresMenuLayer({
   required RenderBox box,
   required double width,
   required double height,
-  required Set<int> favorites,
   required VoidCallback onClose,
-  required ValueChanged<int> onFavorite,
   required ValueChanged<int> onAddTo,
   required ValueChanged<int> onEditMetadata,
   void Function(int id, int page)? onOpen,
@@ -79,8 +77,6 @@ List<Widget> scoresMenuLayer({
       child: menu.actions
           ? ScoreRowMenu(
               score: scoreById(scoreId),
-              favorite: favorites.contains(scoreId),
-              onFavorite: () => onFavorite(scoreId),
               // The setlist picker takes the menu's place.
               onAddTo: () => onAddTo(scoreId),
               onEditMetadata: () => onEditMetadata(scoreId),

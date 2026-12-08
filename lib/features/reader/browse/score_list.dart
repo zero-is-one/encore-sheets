@@ -15,7 +15,6 @@ class ScoreList extends StatelessWidget {
   const ScoreList({
     required this.scores,
     required this.padding,
-    required this.favorites,
     required this.onOpen,
     required this.onMenu,
     this.onLongPress,
@@ -31,7 +30,6 @@ class ScoreList extends StatelessWidget {
 
   /// Horizontal padding.
   final double padding;
-  final Set<int> favorites;
 
   /// The score to mark OPEN, if any.
   final int? openId;
@@ -83,12 +81,11 @@ class ScoreList extends StatelessWidget {
     return fixedRows(
       count: scores.length,
       gap: 2,
-      // Marked open and favorite: the fullest a row gets.
+      // Marked open: the fullest a row gets.
       prototype: scores.isEmpty
           ? const SizedBox()
           : ScoreListRow(
               score: scores.first,
-              favorite: true,
               open: true,
               selected: selected == null ? null : false,
               onTap: () {},
@@ -98,7 +95,6 @@ class ScoreList extends StatelessWidget {
         final s = scores[i];
         return ScoreListRow(
           score: s,
-          favorite: favorites.contains(s.id),
           open: s.id == openId,
           selected: selected?.contains(s.id),
           onTap: () => onOpen(s),

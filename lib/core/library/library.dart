@@ -223,11 +223,6 @@ class Library extends ChangeNotifier {
     _changed();
   }
 
-  void toggleFavorite(int id) {
-    final s = byId(id);
-    update(s.copyWith(favorite: !s.favorite));
-  }
-
   // ── Saving ────────────────────────────────────────────────────────────
 
   void _changed() {

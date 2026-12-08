@@ -6570,11 +6570,11 @@
   },
   "browseAddToFavorites": "Add to favorites",
   "@browseAddToFavorites": {
-    "description": "Item of a score row's ⋯ menu in the Scores popover: marks the score as a favorite."
+    "description": "Item of a stamp's menu in the annotation stamp picker: adds the stamp to the Favorites tab."
   },
   "browseRemoveFromFavorites": "Remove from favorites",
   "@browseRemoveFromFavorites": {
-    "description": "Item of a score row's ⋯ menu in the Scores popover: unmarks the favorite score."
+    "description": "Item of a stamp's menu in the annotation stamp picker: removes the stamp from the Favorites tab."
   },
   "browseEditMetadata": "Edit metadata",
   "@browseEditMetadata": {
@@ -7660,7 +7660,7 @@
   },
   "browseFilterStatus": "Status",
   "@browseFilterStatus": {
-    "description": "Section of the Filters panel: yes/no filters such as favorite, annotated, never opened. Short heading."
+    "description": "Section of the Filters panel: yes/no filters such as annotated, never opened. Short heading."
   },
   "browseFilterCreated": "Created",
   "@browseFilterCreated": {
@@ -7725,10 +7725,6 @@
   "browseFilterTags": "Tags & labels",
   "@browseFilterTags": {
     "description": "Section of the Filters panel: the scores' tags and labels. Short heading."
-  },
-  "browseFilterFavorite": "Favorite",
-  "@browseFilterFavorite": {
-    "description": "Filter chip: only scores marked as favorite. Keep short."
   },
   "browseFilterAnnotated": "Annotated",
   "@browseFilterAnnotated": {

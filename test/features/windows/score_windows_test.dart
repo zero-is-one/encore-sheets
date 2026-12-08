@@ -75,12 +75,14 @@ void main() {
     test('it takes the library the main app saved, without saving', () {
       AppStorage.readOnly = true;
       final mine = Library.fromJson(Library.sample().toJson());
-      final saved = Library.sample()..toggleFavorite(mine.scores.first.id);
+      final saved = Library.sample();
+      final first = saved.scores.first;
+      saved.update(first.copyWith(annotated: !first.annotated));
       var rebuilt = 0;
       mine
         ..addListener(() => rebuilt++)
         ..adopt(Library.fromJson(saved.toJson()));
-      expect(mine.scores.first.favorite, saved.scores.first.favorite);
+      expect(mine.scores.first.annotated, saved.scores.first.annotated);
       expect(rebuilt, 1);
       expect(AppStorage.read('library'), isNull);
     });

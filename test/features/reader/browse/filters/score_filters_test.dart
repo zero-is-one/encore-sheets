@@ -14,7 +14,7 @@ Score _score({
   int difficulty = 0,
   int rating = 0,
   int? seconds,
-  bool favorite = false,
+  bool annotated = false,
   DateTime? openedAt,
 }) => Score(
   id: 1,
@@ -26,7 +26,7 @@ Score _score({
   difficulty: difficulty,
   rating: rating,
   seconds: seconds,
-  favorite: favorite,
+  annotated: annotated,
   openedAt: openedAt,
 );
 
@@ -72,14 +72,14 @@ void main() {
 
   test('statuses must all hold', () {
     const f = ScoreFilters(
-      status: {ScoreStatus.favorite, ScoreStatus.notPlayedRecently},
+      status: {ScoreStatus.annotated, ScoreStatus.notPlayedRecently},
     );
     final old = _now.subtract(const Duration(days: 40));
     final recent = _now.subtract(const Duration(days: 3));
-    expect(f.matches(_score(favorite: true, openedAt: old), now: _now), true);
-    expect(f.matches(_score(favorite: true), now: _now), isTrue);
+    expect(f.matches(_score(annotated: true, openedAt: old), now: _now), true);
+    expect(f.matches(_score(annotated: true), now: _now), isTrue);
     expect(
-      f.matches(_score(favorite: true, openedAt: recent), now: _now),
+      f.matches(_score(annotated: true, openedAt: recent), now: _now),
       isFalse,
     );
     expect(f.matches(_score(openedAt: old), now: _now), isFalse);
