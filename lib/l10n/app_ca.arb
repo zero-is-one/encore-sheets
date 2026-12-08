@@ -169,7 +169,6 @@
   "settingsMidiDevices": "Dispositius MIDI",
   "settingsMidiNoneConnected": "Cap connectat",
   "settingsMidiConnectedCount": "{count, plural, other{{count} connectats}}",
-  "settingsBindNote": "Toca Assigna i després prem el pedal o la tecla. Toca una tecla per treure-la.",
   "settingsBindWaiting": "Prem una tecla…",
   "settingsBind": "Assigna…",
   "settingsPresetDefaultName": "El meu perfil",

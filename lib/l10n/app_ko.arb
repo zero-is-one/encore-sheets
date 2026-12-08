@@ -169,7 +169,6 @@
   "settingsMidiDevices": "MIDI 기기",
   "settingsMidiNoneConnected": "연결 안 됨",
   "settingsMidiConnectedCount": "{count, plural, other{{count}개 연결됨}}",
-  "settingsBindNote": "지정을 탭한 다음 페달이나 키를 누르세요. 키를 탭하면 제거돼요.",
   "settingsBindWaiting": "키를 누르세요…",
   "settingsBind": "지정…",
   "settingsPresetDefaultName": "내 프리셋",

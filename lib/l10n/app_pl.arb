@@ -169,7 +169,6 @@
   "settingsMidiDevices": "Urządzenia MIDI",
   "settingsMidiNoneConnected": "Brak połączonych",
   "settingsMidiConnectedCount": "{count, plural, one{{count} połączone} few{{count} połączone} many{{count} połączonych} other{{count} połączonego}}",
-  "settingsBindNote": "Dotknij Przypisz, a potem naciśnij pedał lub klawisz. Dotknij klawisza, żeby go usunąć.",
   "settingsBindWaiting": "Naciśnij klawisz…",
   "settingsBind": "Przypisz…",
   "settingsPresetDefaultName": "Mój zestaw",

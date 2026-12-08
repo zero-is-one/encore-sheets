@@ -169,7 +169,6 @@
   "settingsMidiDevices": "Συσκευές MIDI",
   "settingsMidiNoneConnected": "Καμία συνδεδεμένη",
   "settingsMidiConnectedCount": "{count, plural, other{{count} συνδεδεμένες}}",
-  "settingsBindNote": "Πατήστε «Αντιστοίχιση» και μετά το πεντάλ ή το πλήκτρο. Πατήστε ένα πλήκτρο για να το αφαιρέσετε.",
   "settingsBindWaiting": "Πατήστε ένα πλήκτρο…",
   "settingsBind": "Αντιστοίχιση…",
   "settingsPresetDefaultName": "Η προρρύθμισή μου",

@@ -169,7 +169,6 @@
   "settingsMidiDevices": "MIDI-eszközök",
   "settingsMidiNoneConnected": "Nincs csatlakoztatva",
   "settingsMidiConnectedCount": "{count, plural, other{{count} csatlakoztatva}}",
-  "settingsBindNote": "Koppints a Hozzárendelés gombra, majd nyomd meg a pedált vagy a billentyűt. Egy billentyű eltávolításához koppints rá.",
   "settingsBindWaiting": "Nyomj meg egy billentyűt…",
   "settingsBind": "Hozzárendelés…",
   "settingsPresetDefaultName": "Saját profil",

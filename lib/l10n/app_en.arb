@@ -909,9 +909,53 @@
       }
     }
   },
-  "settingsBindNote": "Tap Bind, then press the pedal or key. Tap a key to remove it.",
-  "@settingsBindNote": {
-    "description": "Note at the bottom of Settings › Page turners. 'Bind' is the chip label."
+  "settingsKeysNote": "Tap an action to add or remove its keys.",
+  "@settingsKeysNote": {
+    "description": "Note under the action list in Settings › Page turners and shortcuts."
+  },
+  "settingsKeysMore": "+{count}",
+  "@settingsKeysMore": {
+    "description": "Settings › Page turners: after an action's first two keys, how many more keys it has. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "settingsKeyFinderPress": "Press a pedal or key",
+  "@settingsKeyFinderPress": {
+    "description": "Title of the box at the top of Settings › Page turners, which shows what the pressed pedal or key does."
+  },
+  "settingsKeyFinderTapFirst": "Tap here, then press a pedal or key",
+  "@settingsKeyFinderTapFirst": {
+    "description": "Same box as settingsKeyFinderPress, when the page isn't receiving key presses yet (e.g. after clicking elsewhere on desktop)."
+  },
+  "settingsKeyFinderHint": "See what it does, or change it",
+  "@settingsKeyFinderHint": {
+    "description": "Line under settingsKeyFinderPress in Settings › Page turners."
+  },
+  "settingsKeyNotSet": "Not set",
+  "@settingsKeyNotSet": {
+    "description": "Settings › Page turners: the pressed key or pedal doesn't run any action."
+  },
+  "settingsKeyChange": "Change",
+  "@settingsKeyChange": {
+    "description": "Chip in Settings › Page turners: choose another action for the pressed key. Keep short."
+  },
+  "settingsKeySet": "Set",
+  "@settingsKeySet": {
+    "description": "Chip in Settings › Page turners: choose an action for a pressed key that has none. Keep short."
+  },
+  "settingsKeyPick": "What should {key} do?",
+  "@settingsKeyPick": {
+    "description": "Settings › Page turners: above the list of actions to choose from for the pressed key.",
+    "placeholders": {
+      "key": {
+        "type": "String",
+        "example": "PgDn"
+      }
+    }
   },
   "settingsBindWaiting": "Press a key…",
   "@settingsBindWaiting": {

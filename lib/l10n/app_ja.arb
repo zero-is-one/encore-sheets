@@ -169,7 +169,6 @@
   "settingsMidiDevices": "MIDI デバイス",
   "settingsMidiNoneConnected": "未接続",
   "settingsMidiConnectedCount": "{count, plural, other{{count} 台接続中}}",
-  "settingsBindNote": "「割り当て」をタップしてから、ペダルかキーを押します。キーをタップすると削除できます。",
   "settingsBindWaiting": "キーを押してください…",
   "settingsBind": "割り当て…",
   "settingsPresetDefaultName": "マイプリセット",

@@ -169,7 +169,6 @@
   "settingsMidiDevices": "MIDI-laitteet",
   "settingsMidiNoneConnected": "Ei yhdistettyjä",
   "settingsMidiConnectedCount": "{count, plural, other{{count} yhdistetty}}",
-  "settingsBindNote": "Napauta Liitä ja paina sitten poljinta tai näppäintä. Poista näppäin napauttamalla sitä.",
   "settingsBindWaiting": "Paina näppäintä…",
   "settingsBind": "Liitä…",
   "settingsPresetDefaultName": "Oma esiasetus",

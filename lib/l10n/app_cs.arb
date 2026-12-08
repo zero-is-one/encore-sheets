@@ -169,7 +169,6 @@
   "settingsMidiDevices": "Zařízení MIDI",
   "settingsMidiNoneConnected": "Nic nepřipojeno",
   "settingsMidiConnectedCount": "{count, plural, one{{count} připojeno} few{{count} připojena} many{{count} připojeno} other{{count} připojeno}}",
-  "settingsBindNote": "Klepni na Přiřadit a stiskni pedál nebo klávesu. Klepnutím na klávesu ji odebereš.",
   "settingsBindWaiting": "Stiskni klávesu…",
   "settingsBind": "Přiřadit…",
   "settingsPresetDefaultName": "Moje předvolba",

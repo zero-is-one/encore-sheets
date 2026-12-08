@@ -169,7 +169,6 @@
   "settingsMidiDevices": "Dispozitive MIDI",
   "settingsMidiNoneConnected": "Niciunul conectat",
   "settingsMidiConnectedCount": "{count, plural, one{{count} conectat} few{{count} conectate} other{{count} de conectate}}",
-  "settingsBindNote": "Atinge Asociază, apoi apasă pedala sau tasta. Atinge o tastă ca s-o elimini.",
   "settingsBindWaiting": "Apasă o tastă…",
   "settingsBind": "Asociază…",
   "settingsPresetDefaultName": "Presetarea mea",

@@ -169,7 +169,6 @@
   "settingsMidiDevices": "MIDI-enheter",
   "settingsMidiNoneConnected": "Ingen tilkoblet",
   "settingsMidiConnectedCount": "{count, plural, other{{count} tilkoblet}}",
-  "settingsBindNote": "Trykk på Koble, og trykk deretter på pedalen eller tasten. Trykk på en tast for å fjerne den.",
   "settingsBindWaiting": "Trykk på en tast…",
   "settingsBind": "Koble…",
   "settingsPresetDefaultName": "Mitt forhåndsvalg",

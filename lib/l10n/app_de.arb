@@ -169,7 +169,6 @@
   "settingsMidiDevices": "MIDI-Geräte",
   "settingsMidiNoneConnected": "Keines verbunden",
   "settingsMidiConnectedCount": "{count, plural, other{{count} verbunden}}",
-  "settingsBindNote": "Tippe auf „Zuweisen“ und drücke dann das Pedal oder die Taste. Tippe auf eine Taste, um sie zu entfernen.",
   "settingsBindWaiting": "Taste drücken…",
   "settingsBind": "Zuweisen…",
   "settingsPresetDefaultName": "Mein Profil",
