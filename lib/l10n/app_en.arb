@@ -690,6 +690,14 @@
   "@settingsAiServerNote": {
     "description": "Note at the bottom of Settings › AI connections about the local assistant server."
   },
+  "settingsGroupPlacing": "PLACING",
+  "@settingsGroupPlacing": {
+    "description": "Group title (capitals) in Settings › Annotation tools: what happens after placing a stamp or text."
+  },
+  "settingsSelectAfterCreate": "Select stamps and text after creating them",
+  "@settingsSelectAfterCreate": {
+    "description": "Switch in Settings › Annotation tools: after a stamp is placed or a text is finished, the Select tool picks it up, ready to move or resize."
+  },
   "settingsGroupSavedPens": "SAVED PENS",
   "@settingsGroupSavedPens": {
     "description": "Group title (capitals) in Settings › Annotation tools: the pens on the markup bar."
@@ -2908,6 +2916,58 @@
   "annotationTextBoxHint": "Drag a box for the text to wrap in, or tap for a standard width.",
   "@annotationTextBoxHint": {
     "description": "Hint in the text tool's options when Auto-size is off."
+  },
+  "annotationTextPreview": "Preview of the text style",
+  "@annotationTextPreview": {
+    "description": "Screen-reader label of the \"Aa\" sample at the top of the Text tool's options, drawn in the chosen font, color, fill and border."
+  },
+  "annotationTextAlignLeft": "Align left",
+  "@annotationTextAlignLeft": {
+    "description": "Button in the Text tool's options: lines of text line up on the left, and a new text starts at the tap."
+  },
+  "annotationTextAlignCenter": "Center",
+  "@annotationTextAlignCenter": {
+    "description": "Button in the Text tool's options: lines of text are centered, and a new text is centered on the tap."
+  },
+  "annotationTextAlignRight": "Align right",
+  "@annotationTextAlignRight": {
+    "description": "Button in the Text tool's options: lines of text line up on the right, and a new text ends at the tap."
+  },
+  "annotationTextBorderWidth": "Width",
+  "@annotationTextBorderWidth": {
+    "description": "Short slider label (fits about 10 characters) in the Text tool's options, under Border: how thick the frame around the text is."
+  },
+  "annotationTextFit": "Fit text",
+  "@annotationTextFit": {
+    "description": "Choice in the Text tool's options when Auto-size is off: the box widens to the longest line instead of wrapping words."
+  },
+  "annotationTextWrap": "Wrap in box",
+  "@annotationTextWrap": {
+    "description": "Choice in the Text tool's options when Auto-size is off: words wrap onto new lines at the box's width."
+  },
+  "annotationTextEditingHint": "Changes apply to this text. Tap elsewhere or Done to finish.",
+  "@annotationTextEditingHint": {
+    "description": "Hint in the Text tool's options while a text on the page is being typed or edited."
+  },
+  "annotationTextFavourites": "Favorites",
+  "@annotationTextFavourites": {
+    "description": "Label over the saved text styles in the Text tool's options."
+  },
+  "annotationTextFavouriteSave": "Save style",
+  "@annotationTextFavouriteSave": {
+    "description": "Chip at the end of the saved text styles: saves the style showing under a name."
+  },
+  "annotationTextFavouriteTitle": "Save text style",
+  "@annotationTextFavouriteTitle": {
+    "description": "Title of the dialog that names a text style being saved as a favorite."
+  },
+  "annotationTextFavouriteHint": "Tempo marks, fingering…",
+  "@annotationTextFavouriteHint": {
+    "description": "Example name shown greyed in the field of the Save text style dialog."
+  },
+  "annotationTextFavouriteRemoveHint": "Long-press to remove",
+  "@annotationTextFavouriteRemoveHint": {
+    "description": "Tooltip on a saved text style in the Text tool's options."
   },
   "annotationEraseDrag": "Drag across",
   "@annotationEraseDrag": {

@@ -80,34 +80,6 @@ extension _Select on _InkCanvasState {
     if (!moved && _active == AnnotationTool.text) unawaited(_editText(n));
   }
 
-  /// Edits text item [n]; cleared, it's removed.
-  Future<void> _editText(int n) async {
-    final before = widget.ink.on(widget.page);
-    if (n >= before.length || before[n].kind != InkKind.text) return;
-    final old = before[n];
-    final text = await askInkText(context, initial: old.text);
-    if (text == null || !mounted) return;
-    final t = text.trim();
-    final items = widget.ink.on(widget.page);
-    if (n >= items.length || !identical(items[n], old)) return;
-    widget.ink.setPage(widget.page, [
-      for (final (k, i) in items.indexed)
-        if (k != n)
-          i
-        else if (t.isNotEmpty)
-          InkItem(
-            kind: i.kind,
-            layer: i.layer,
-            color: i.color,
-            width: i.width,
-            opacity: i.opacity,
-            points: i.points,
-            text: t,
-            style: i.style,
-          ),
-    ]);
-  }
-
   /// Select › Ink with ink copied: a tap pastes it with its top-left there.
   void _paste(Offset at) {
     final copied = _s.copiedInk;

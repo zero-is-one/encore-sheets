@@ -19,6 +19,8 @@ extension _Stamp on _InkCanvasState {
       _s.inkPage == widget.page &&
       _s.inkSelection.isNotEmpty &&
       !_s.printed &&
+      // One selected note has handles of its own.
+      _textHandles == null &&
       (_s.tool == AnnotationTool.select || _s.tool == AnnotationTool.stamps);
 
   /// The middles of this page's stamps and text other than [skip], which
@@ -164,11 +166,15 @@ extension _Stamp on _InkCanvasState {
       _guides = const [];
     });
     if (!place || at == null) return;
-    widget.ink.setPage(widget.page, [
-      ...widget.ink.on(widget.page),
-      ..._stampItems(at),
-    ]);
+    final before = widget.ink.on(widget.page).length;
+    final placed = _stampItems(at);
+    widget.ink.setPage(widget.page, [...widget.ink.on(widget.page), ...placed]);
     StampPrefs.shared.used(_s.stamp);
+    if (ToolSettings.shared.selectAfterCreate && placed.isNotEmpty) {
+      _s.selectPlaced(widget.page, {
+        for (var n = before; n < before + placed.length; n++) n,
+      });
+    }
   }
 
   /// While dragging a selection of stamps or text: [by], nudged so the

@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
+import '../rail/text_look.dart';
 import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';
 import '../stamps/stamp_snap.dart';
@@ -17,12 +19,16 @@ import 'ink_model.dart';
 import 'ink_painter.dart';
 import 'ink_shapes.dart';
 import 'ink_text_dialog.dart';
+import 'ink_text_metrics.dart';
 import 'ink_tilt.dart';
 import 'stamp_loupe.dart';
+import 'text_edit.dart';
+import 'text_editor.dart';
 
 part 'ink_canvas_select.dart';
 part 'ink_canvas_stamp.dart';
 part 'ink_canvas_stroke.dart';
+part 'ink_canvas_text.dart';
 
 /// Laid over page [page] while marking up with an ink tool: draws with the
 /// saved pen in hand (along the ruler, when it shows), rubs out the part of a
@@ -74,6 +80,10 @@ class _InkCanvasState extends State<InkCanvas> {
   /// The item picked up by pressing on it (see `_grab`), while held.
   int? _grabbed;
 
+  /// A press away from the note being typed: lifting ends the note (a
+  /// second finger, a pinch, doesn't).
+  bool _finishOnUp = false;
+
   /// This eraser drag has already rubbed something out (its later changes
   /// join the same undo step).
   bool _erasing = false;
@@ -104,6 +114,10 @@ class _InkCanvasState extends State<InkCanvas> {
   /// fractions), the grip's first distance from it (pixels), the page's
   /// ink before, and whether a step was made yet.
   ({Offset centre, double from, List<InkItem> before, bool started})? _resize;
+
+  /// A handle of the one selected note is being dragged (see
+  /// `_startTextResize`).
+  _TextResize? _textResize;
 
   AnnotationSession get _s => widget.session;
 
@@ -171,6 +185,18 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_touches.length > 1 || !_accepts(e)) return;
+    if (_s.textEdit case final edit?) {
+      // The editor takes presses on the note; elsewhere a tap only ends it.
+      if (edit.page == widget.page &&
+          TextEditor.boxOn(edit, size).inflate(8).contains(e.localPosition)) {
+        return;
+      }
+      _pointer = e.pointer;
+      _downAt = e.timeStamp;
+      _stylus = e.kind == PointerDeviceKind.stylus;
+      _finishOnUp = true;
+      return;
+    }
     if (_s.onPickColor case final pick?) {
       _pickColor(_frac(e.localPosition, size), pick);
       return;
@@ -184,6 +210,7 @@ class _InkCanvasState extends State<InkCanvas> {
     final at = _point(e, size);
     switch (_active!) {
       case AnnotationTool.select:
+        if (_startTextResize(e.localPosition, size)) return;
         if (_startResize(e.localPosition, size)) return;
         final sel = _s.inkSelection;
         if (_s.inkPage == widget.page &&
@@ -224,7 +251,11 @@ class _InkCanvasState extends State<InkCanvas> {
   }
 
   void _move(PointerMoveEvent e, Size size) {
-    if (e.pointer != _pointer) return;
+    if (e.pointer != _pointer || _finishOnUp) return;
+    if (_textResize != null) {
+      _textResizeTo(e.localPosition, size);
+      return;
+    }
     if (_resize != null) {
       _resizeTo(e.localPosition, size);
       return;
@@ -259,11 +290,13 @@ class _InkCanvasState extends State<InkCanvas> {
     if (_moveFrom != null ||
         _aimDown != null ||
         _resize != null ||
+        _textResize != null ||
         _grabbed != null) {
       return;
     }
     if (_active == AnnotationTool.eraser && _erasing) widget.ink.undo();
     _erasing = false;
+    _finishOnUp = false;
     _pointer = null;
     setState(() {
       _points.clear();
@@ -277,6 +310,15 @@ class _InkCanvasState extends State<InkCanvas> {
     if (e.pointer != _pointer) return;
     _pointer = null;
     if (_stylus) _s.onStylusUp?.call();
+    if (_finishOnUp) {
+      _finishOnUp = false;
+      if (e is! PointerCancelEvent) _s.finishText();
+      return;
+    }
+    if (_textResize != null) {
+      _endTextResize();
+      return;
+    }
     if (_resize != null) {
       setState(() => _resize = null);
       return;
@@ -343,6 +385,8 @@ class _InkCanvasState extends State<InkCanvas> {
                           if (n < widget.ink.on(widget.page).length)
                             widget.ink.on(widget.page)[n],
                       ],
+                      tone: _s.tone,
+                      outlined: true,
                     ),
                   ),
                 ),
@@ -359,6 +403,7 @@ class _InkCanvasState extends State<InkCanvas> {
                   ),
                 ),
               ..._stampLayers(),
+              ..._textLayers(size),
             ],
           ),
         );

@@ -56,6 +56,27 @@ enum Paper {
     ],
   };
 
+  /// Text notes' colors on this paper: put through [matrix] like the
+  /// page, so on night paper dark notes turn light and white fills dark,
+  /// and on toned paper white takes the paper's tone. Null on white.
+  Color Function(Color c)? get inkTone => _tones[this];
+
+  static final _tones = <Paper, Color Function(Color c)>{
+    for (final p in Paper.values)
+      if (p.matrix case final m?) p: (c) => _through(m, c),
+  };
+
+  static Color _through(List<double> m, Color c) {
+    double ch(int row) =>
+        (m[row * 5] * c.r * 255 +
+                m[row * 5 + 1] * c.g * 255 +
+                m[row * 5 + 2] * c.b * 255 +
+                m[row * 5 + 4])
+            .clamp(0, 255) /
+        255;
+    return Color.from(alpha: c.a, red: ch(0), green: ch(1), blue: ch(2));
+  }
+
   /// The PDF's white after [filter]: the page before it's drawn.
   Color get blank {
     final m = matrix;

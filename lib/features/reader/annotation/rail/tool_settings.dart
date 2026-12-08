@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../ink/ink_style.dart';
+import 'text_look.dart';
 
 /// How much the pen evens out a stroke's wobble.
 enum Smoothing {
@@ -114,19 +115,36 @@ class ToolSettings extends ChangeNotifier {
   /// What a drag with a flat-ended pen makes.
   HighlightShape markerShape = HighlightShape.freeform;
 
+  /// How new text looks (see [TextLook] for each).
   Color textColor = const Color(0xFF111111);
+  double textOpacity = 1;
   String font = InkStyle.plain.font;
   bool bold = false;
   bool italic = false;
-  double textSize = 22;
+  InkAlign textAlign = InkAlign.left;
+  double textSize = 18;
 
   /// Behind text; none when null.
   Color? textFill;
   bool textBorder = false;
+  double textBorderWidth = 1;
+  Color textBorderColor = const Color(0xFF111111);
   double lineSpacing = 1;
 
-  /// Text boxes fit their text; off, dragging sets a box the text wraps in.
+  /// Text boxes fit their text; off, a tap gives a box of a standard
+  /// width and a drag sets the box.
   bool autoSize = true;
+
+  /// In a fixed box, words wrap at its width ("Wrap in box"); off, the box
+  /// widens to the longest line ("Fit text").
+  bool textWrap = true;
+
+  /// Text styles saved under a name, in the order saved.
+  List<TextFavourite> textFavourites = [];
+
+  /// After placing a stamp or finishing a new text, Select picks it up,
+  /// ready to move or resize.
+  bool selectAfterCreate = true;
 
   EraseMode erase = EraseMode.drag;
   EraserSize eraserSize = EraserSize.medium;
@@ -160,16 +178,40 @@ class ToolSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The style new text gets, wrapping at [boxWidth] when not auto-sized.
-  InkStyle textStyle({double? boxWidth}) => InkStyle(
+  /// How new text looks.
+  TextLook get textLook => TextLook(
+    color: textColor,
+    opacity: textOpacity,
+    size: textSize,
     font: font,
     bold: bold,
     italic: italic,
+    align: textAlign,
     fill: textFill,
     border: textBorder,
+    borderWidth: textBorderWidth,
+    borderColor: textBorderColor,
+    autoSize: autoSize,
+    wrap: textWrap,
     lineSpacing: lineSpacing,
-    boxWidth: autoSize ? null : boxWidth,
   );
+
+  set textLook(TextLook l) => set(() {
+    textColor = l.color;
+    textOpacity = l.opacity;
+    textSize = l.size;
+    font = l.font;
+    bold = l.bold;
+    italic = l.italic;
+    textAlign = l.align;
+    textFill = l.fill;
+    textBorder = l.border;
+    textBorderWidth = l.borderWidth;
+    textBorderColor = l.borderColor;
+    autoSize = l.autoSize;
+    textWrap = l.wrap;
+    lineSpacing = l.lineSpacing;
+  });
 
   Map<String, Object?> toJson() => {
     'pen': pen,
@@ -179,14 +221,23 @@ class ToolSettings extends ChangeNotifier {
     'shapeColor': shapeColor.toARGB32(),
     'markerShape': markerShape.name,
     'textColor': textColor.toARGB32(),
+    'textOpacity': textOpacity,
     'font': font,
     'bold': bold,
     'italic': italic,
+    'textAlign': textAlign.name,
     'textSize': textSize,
     'textFill': textFill?.toARGB32(),
     'textBorder': textBorder,
+    'textBorderWidth': textBorderWidth,
+    'textBorderColor': textBorderColor.toARGB32(),
     'lineSpacing': lineSpacing,
     'autoSize': autoSize,
+    'textWrap': textWrap,
+    'textFavourites': [
+      for (final f in textFavourites) {'name': f.name, ...f.look.toJson()},
+    ],
+    'selectAfterCreate': selectAfterCreate,
     'erase': erase.name,
     'eraserSize': eraserSize.name,
     'myColors': [for (final c in myColors) c.toARGB32()],
@@ -206,17 +257,32 @@ class ToolSettings extends ChangeNotifier {
     markerShape =
         HighlightShape.values.asNameMap()[j['markerShape']] ?? d.markerShape;
     textColor = color('textColor', d.textColor);
+    textOpacity = size('textOpacity', d.textOpacity, (min: 0.01, max: 1));
     font = inkFonts.contains(j['font']) ? j['font']! as String : d.font;
     bold = j['bold'] as bool? ?? d.bold;
     italic = j['italic'] as bool? ?? d.italic;
+    textAlign = InkAlign.values.asNameMap()[j['textAlign']] ?? d.textAlign;
     textSize = size('textSize', d.textSize, textSizes);
     textFill = j['textFill'] is int ? Color(j['textFill']! as int) : null;
     textBorder = j['textBorder'] as bool? ?? d.textBorder;
+    textBorderWidth = size(
+      'textBorderWidth',
+      d.textBorderWidth,
+      TextLook.borderWidths,
+    );
+    textBorderColor = color('textBorderColor', d.textBorderColor);
     lineSpacing = size('lineSpacing', d.lineSpacing, lineSpacings);
     autoSize = j['autoSize'] as bool? ?? d.autoSize;
+    textWrap = j['textWrap'] as bool? ?? d.textWrap;
+    textFavourites = [
+      if (j['textFavourites'] case final List<Object?> l)
+        for (final f in l)
+          if (f case final Map<String, Object?> m when m['name'] is String)
+            (name: m['name']! as String, look: TextLook.fromJson(m)),
+    ];
+    selectAfterCreate = j['selectAfterCreate'] as bool? ?? d.selectAfterCreate;
     erase = EraseMode.values.asNameMap()[j['erase']] ?? d.erase;
-    eraserSize =
-        EraserSize.values.asNameMap()[j['eraserSize']] ?? d.eraserSize;
+    eraserSize = EraserSize.values.asNameMap()[j['eraserSize']] ?? d.eraserSize;
     myColors = [
       if (j['myColors'] case final List<Object?> l)
         for (final v in l.take(myColorsMax))

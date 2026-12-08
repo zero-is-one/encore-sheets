@@ -151,6 +151,8 @@ extension _ActionButtons on _ReaderScreenState {
     if (_marks.sheetSpace || _ink.sheetSpace) return const SizedBox.expand();
     final current = i == _page || (_twoUp && i == _page + 1);
     final e = _editor;
+    final tone = _opts.paper.inkTone;
+    _annotation.tone = tone;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -167,6 +169,7 @@ extension _ActionButtons on _ReaderScreenState {
             ink: _ink,
             page: i,
             session: _annotating ? _annotation : null,
+            tone: tone,
           ),
         // The PDF's own links; not while marking up, editing or cropping.
         if (!_annotating && e == null && _crop == null)

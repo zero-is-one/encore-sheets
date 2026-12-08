@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
+import 'ink/ink_paint_parts.dart';
+import 'ink/text_edit.dart';
 import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 
@@ -67,14 +69,7 @@ enum ShapeGroup {
 /// Drawing tools. Which sit on the rail is the user's choice
 /// (`RailPrefs.tools`); the rest are in the More menu. [pencil] draws with
 /// the saved pen in hand; on the rail it is the rack of saved pens.
-enum AnnotationTool {
-  pencil,
-  eraser,
-  stamps,
-  shapes,
-  text,
-  select,
-}
+enum AnnotationTool { pencil, eraser, stamps, shapes, text, select }
 
 /// A named layer of markings (Teacher, Fingering, Performance…).
 class AnnotationLayer {
@@ -156,6 +151,77 @@ class AnnotationSession extends ChangeNotifier {
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
 
+  /// The text note open in the inline editor, if one is.
+  TextEdit? textEdit;
+
+  /// Text colors for the reader's paper (set by the reader).
+  InkTone? tone;
+
+  /// How far the page is lifted (logical pixels) so the note being typed
+  /// stays above the on-screen keyboard.
+  final keyboardLift = ValueNotifier<double>(0);
+
+  /// Opens [edit] in the inline editor, ending any other first.
+  void startText(TextEdit edit) {
+    finishText();
+    edit.keysBefore = FocusManager.instance.primaryFocus;
+    update(() {
+      textEdit = edit;
+      inkSelection = {};
+    });
+  }
+
+  /// Ends the note being typed (see [TextEdit.commit]); with [select] (and
+  /// Settings' Select after creating on) a new note is picked up with
+  /// Select. Hands the keys back to what had them, for page turns.
+  void finishText({bool select = true}) {
+    final e = textEdit;
+    if (e == null) return;
+    textEdit = null;
+    keyboardLift.value = 0;
+    final placed = e.commit();
+    final keys = e.keysBefore;
+    if (keys != null && keys.context != null) keys.requestFocus();
+    // The editor is still on screen this frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => e.dispose());
+    if (select && placed != null && ToolSettings.shared.selectAfterCreate) {
+      return selectPlaced(e.page, {placed});
+    }
+    notifyListeners();
+  }
+
+  /// Picks up just-placed ink [placed] on [page] with Select, ready to
+  /// move or resize.
+  void selectPlaced(int page, Set<int> placed) => update(() {
+    tool = AnnotationTool.select;
+    printed = false;
+    optionsOpen = false;
+    colorPickerOpen = false;
+    onPickColor = null;
+    selection = null;
+    inkPage = page;
+    inkSelection = placed;
+  });
+
+  /// Undo, ending the note being typed first; a note changed in that edit
+  /// opens again as it was.
+  void undo() => _step(() => ink?.undo());
+
+  void redo() => _step(() => ink?.redo());
+
+  void _step(VoidCallback step) {
+    final e = textEdit;
+    finishText(select: false);
+    step();
+    final page = e?.page;
+    final was = e?.original;
+    final ink = this.ink;
+    if (e == null || page == null || was == null || ink == null) return;
+    final items = ink.on(page);
+    final at = items.indexWhere((i) => identical(i, was));
+    if (at >= 0) startText(TextEdit.open(ink, page, items[at]));
+  }
+
   /// The saved pen in hand: what the Pens draw with.
   NamedPreset get pen => presets[penIndex];
 
@@ -196,8 +262,10 @@ class AnnotationSession extends ChangeNotifier {
   static final presets = startingPresets();
 
   /// Which saved pen is in hand, kept in range of [presets].
-  static int get penIndex =>
-      ToolSettings.shared.pen.clamp(0, presets.isEmpty ? 0 : presets.length - 1);
+  static int get penIndex => ToolSettings.shared.pen.clamp(
+    0,
+    presets.isEmpty ? 0 : presets.length - 1,
+  );
 
   /// Removes saved pen [i] (never the last), keeping the same pen in hand
   /// when another goes; returns it, for undo.
@@ -242,6 +310,7 @@ class AnnotationSession extends ChangeNotifier {
   }
 
   void choose(AnnotationTool t) => update(() {
+    finishText(select: false);
     colorPickerOpen = false;
     onPickColor = null;
     // Stamps, Shapes and Select are picked from their options, so those

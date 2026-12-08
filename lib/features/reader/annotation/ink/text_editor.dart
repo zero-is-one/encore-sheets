@@ -1,0 +1,218 @@
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/encore_colors.dart';
+import '../annotation_session.dart';
+import '../toolbar_parts.dart';
+import 'ink_model.dart';
+import 'ink_paint_parts.dart';
+import 'ink_text_metrics.dart';
+import 'text_edit.dart';
+
+/// The note being typed, edited where it sits on a page of [size]: its
+/// fill and border drawn as on the page, its text in an editor in the
+/// note's own face, size, color, alignment and line spacing, scaled with
+/// the page, so it reads as it will once done. A Done button under it,
+/// Escape, a tap elsewhere or the app going to the background end it.
+/// It keeps itself above the on-screen keyboard by lifting the page.
+class TextEditor extends StatefulWidget {
+  const TextEditor({
+    required this.session,
+    required this.edit,
+    required this.size,
+    super.key,
+  });
+
+  final AnnotationSession session;
+  final TextEdit edit;
+  final Size size;
+
+  /// Room for the caret past the end of a line (its width and gap), which
+  /// the editor keeps clear of the text.
+  static const caretRoom = 3.0;
+
+  /// [edit]'s box on a page of [size], in pixels.
+  static Rect boxOn(TextEdit edit, Size size) {
+    final d = edit.draft;
+    final b = d.boundsOn(size.width / size.height);
+    return Rect.fromLTRB(
+      b.left * size.width,
+      b.top * size.height,
+      b.right * size.width,
+      b.bottom * size.height,
+    );
+  }
+
+  @override
+  State<TextEditor> createState() => _TextEditorState();
+}
+
+class _TextEditorState extends State<TextEditor> {
+  late final AppLifecycleListener _life;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.edit.addListener(_changed);
+    // Away from the app: what's typed so far is kept.
+    _life = AppLifecycleListener(
+      onHide: () => widget.session.finishText(),
+      onPause: () => widget.session.finishText(),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.edit.focus.requestFocus();
+    });
+  }
+
+  @override
+  void didUpdateWidget(TextEditor old) {
+    super.didUpdateWidget(old);
+    if (old.edit != widget.edit) {
+      old.edit.removeListener(_changed);
+      widget.edit.addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.edit.removeListener(_changed);
+    _life.dispose();
+    super.dispose();
+  }
+
+  void _changed() => setState(() {});
+
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (e is KeyDownEvent && e.logicalKey == LogicalKeyboardKey.escape) {
+      widget.session.finishText();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  /// Lifts the page just enough that the box and its Done button clear
+  /// the on-screen keyboard; back down once the keyboard has gone.
+  void _clearKeyboard(double keyboard) {
+    final lift = widget.session.keyboardLift;
+    if (keyboard <= 0) {
+      lift.value = 0;
+      return;
+    }
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final r = TextEditor.boxOn(widget.edit, widget.size);
+    final bottom = box.localToGlobal(r.bottomLeft).dy + 56;
+    final screen = MediaQuery.sizeOf(context).height;
+    final over = bottom - (screen - keyboard);
+    if (over.abs() < 1) return;
+    lift.value = math.max(0, lift.value + over);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final edit = widget.edit;
+    final d = edit.draft;
+    final size = widget.size;
+    final k = size.width / 800;
+    final tone = widget.session.tone;
+    final color = d.color.withValues(alpha: d.color.a * d.opacity);
+    final shown = tone == null ? color : tone(color);
+    final l = layoutInkText(d.text, d.width, shown, d.style, k);
+    final inner = l.box.width - l.textAt.dx * 2;
+    final style = l.painter.text!.style!;
+    l.dispose();
+    final box = TextEditor.boxOn(edit, size);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _clearKeyboard(keyboard);
+    });
+    // The Done button stays its usual size at any zoom.
+    final render = context.findRenderObject() as RenderBox?;
+    final zoom = render != null && render.hasSize
+        ? render.getTransformTo(null).getMaxScaleOnAxis()
+        : 1.0;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(painter: _FramePainter(d, k, tone)),
+          ),
+        ),
+        Positioned(
+          left: box.left + l.textAt.dx,
+          top: box.top + l.textAt.dy,
+          width: inner + TextEditor.caretRoom,
+          child: Focus(
+            onKeyEvent: _key,
+            child: Material(
+              type: MaterialType.transparency,
+              child: TextField(
+                controller: edit.controller,
+                focusNode: edit.focus,
+                style: style,
+                textAlign: d.style.align.textAlign,
+                textDirection: inkTextDirection(d.text),
+                maxLines: null,
+                keyboardType: TextInputType.multiline,
+                textInputAction: TextInputAction.newline,
+                cursorColor: EncoreColors.amber,
+                cursorWidth: 2,
+                scrollPadding: EdgeInsets.zero,
+                decoration: const InputDecoration.collapsed(hintText: null),
+                // Taps on the options keep the note open; a tap elsewhere
+                // on the page ends it (see the canvas).
+                onTapOutside: (_) {},
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: box.left,
+          top: box.bottom + 6,
+          child: Transform.scale(
+            scale: 1 / zoom,
+            alignment: Alignment.topLeft,
+            child: ToolbarPill(
+              label: context.l10n.commonDone,
+              onTap: widget.session.finishText,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The note's fill and border, without its letters (the editor shows
+/// those).
+class _FramePainter extends CustomPainter {
+  _FramePainter(this.item, this.k, this.tone);
+
+  final InkItem item;
+  final double k;
+  final InkTone? tone;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (item.points.isEmpty) return;
+    final p = item.points.first;
+    final c = item.color.withValues(alpha: item.color.a * item.opacity);
+    paintText(
+      canvas,
+      Offset(p.dx * size.width, p.dy * size.height),
+      item,
+      c,
+      k,
+      tone: tone,
+      glyphs: false,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter old) =>
+      old.item != item || old.k != k || old.tone != tone;
+}

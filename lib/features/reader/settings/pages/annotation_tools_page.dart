@@ -14,9 +14,9 @@ import '../prefs_store.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
 
-/// Settings › Annotation › Annotation tools: the saved pens on the
-/// markup bar (remove one, or bring back the starting set) and the layers
-/// new ink can go on.
+/// Settings › Annotation › Annotation tools: whether Select picks up what
+/// was just placed, the saved pens on the markup bar (remove one, or bring
+/// back the starting set) and the layers new ink can go on.
 class AnnotationToolsPage extends StatefulWidget {
   const AnnotationToolsPage({super.key});
 
@@ -36,9 +36,25 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
     final width = NumberFormat('0.0', l10n.localeName);
     final pens = AnnotationSession.presets;
     final layers = AnnotationSession.layers;
+    final tools = ToolSettings.shared;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SettingsGroup(
+          title: l10n.settingsGroupPlacing,
+          rows: [
+            SettingsRow(
+              icon: TablerIcons.pointer,
+              label: l10n.settingsSelectAfterCreate,
+              toggle: tools.selectAfterCreate,
+              onToggle: () => _change(
+                () => tools.set(
+                  () => tools.selectAfterCreate = !tools.selectAfterCreate,
+                ),
+              ),
+            ),
+          ],
+        ),
         SettingsGroup(
           title: l10n.settingsGroupSavedPens,
           rows: [
@@ -67,9 +83,8 @@ class _AnnotationToolsPageState extends State<AnnotationToolsPage> {
                         background: Colors.transparent,
                         onTap: pens.length <= 1
                             ? null
-                            : () => _change(
-                                () => AnnotationSession.removePen(i),
-                              ),
+                            : () =>
+                                  _change(() => AnnotationSession.removePen(i)),
                       ),
                     ],
                   ),

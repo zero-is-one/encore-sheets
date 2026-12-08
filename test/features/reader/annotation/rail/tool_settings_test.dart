@@ -241,6 +241,8 @@ void main() {
     for (final l in ['Bold', 'Italic', 'Fill', 'Border', 'Line spacing']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
+    await tester.ensureVisible(find.text('Auto-size'));
+    await tester.pump();
     await tester.tap(find.text('Auto-size'));
     expect(ToolSettings.shared.autoSize, isFalse);
 
@@ -285,9 +287,7 @@ void main() {
     expect(find.text('Slur'), findsNWidgets(2));
   });
 
-  testWidgets('shapes draw in their own color at the pen size', (
-    tester,
-  ) async {
+  testWidgets('shapes draw in their own color at the pen size', (tester) async {
     ToolSettings.shared
       ..dashed = true
       ..shapeColor = const Color(0xFF2563EB);

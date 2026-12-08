@@ -31,34 +31,53 @@ Path dashed(Path path, double width) {
   return out;
 }
 
-/// Paints text item [i] with its top-left at [at] (pixels), in [color],
-/// [k] pixels per point: its fill and border, then the text inside.
-void paintText(Canvas canvas, Offset at, InkItem i, Color color, double k) {
+/// Maps a note's colors for the paper it's on (night paper inverts them,
+/// so notes stay readable; toned paper tints them, so white doesn't glare).
+typedef InkTone = Color Function(Color c);
+
+/// Paints text item [i] with its box's top-left at [at] (pixels), in
+/// [color] (its opacity applied), [k] pixels per point: its fill, then its
+/// border, then the text. Without [glyphs] only the fill and border are
+/// drawn (the note being typed shows its letters in the editor).
+void paintText(
+  Canvas canvas,
+  Offset at,
+  InkItem i,
+  Color color,
+  double k, {
+  InkTone? tone,
+  bool glyphs = true,
+}) {
   final s = i.style;
-  final size = i.width * k;
-  final tp = inkTextPainter(i.text, size, color, s, k);
-  final pad = inkTextPad(size, s);
-  if (s.framed) {
-    final box = RRect.fromRectAndRadius(
-      Rect.fromLTWH(at.dx, at.dy, tp.width + pad * 2, tp.height + pad * 2),
-      Radius.circular(pad / 2),
+  Color toned(Color c) => tone == null ? c : tone(c);
+  Color faded(Color c) => c.withValues(alpha: c.a * i.opacity);
+  final l = layoutInkText(i.text, i.width, toned(color), s, k);
+  final rect = at & l.box;
+  final radius = Radius.circular(i.width * k * 0.1);
+  if (s.fill case final f?) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, radius),
+      Paint()..color = faded(toned(f)),
     );
-    if (s.fill case final f?) {
-      canvas.drawRRect(
-        box,
-        Paint()..color = f.withValues(alpha: f.a * i.opacity),
-      );
-    }
-    if (s.border) {
-      canvas.drawRRect(
-        box,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (size / 14).clamp(0.75, 8)
-          ..color = color,
-      );
-    }
   }
-  tp.paint(canvas, at + Offset(pad, pad));
-  tp.dispose();
+  if (s.border) {
+    final w = inkBorderWidth(i) * k;
+    canvas.drawRRect(
+      // Inside the box, so the box is all the note covers.
+      RRect.fromRectAndRadius(rect.deflate(w / 2), radius),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w
+        ..color = s.borderColor == null
+            ? toned(color)
+            : faded(toned(s.borderColor!)),
+    );
+  }
+  if (glyphs) l.painter.paint(canvas, at + l.textAt);
+  l.dispose();
 }
+
+/// Text item [i]'s border width in points: its own, or (a note made before
+/// the setting) one that follows the font size.
+double inkBorderWidth(InkItem i) =>
+    i.style.borderWidth ?? (i.width / 14).clamp(0.75, 8);

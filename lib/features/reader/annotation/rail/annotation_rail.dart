@@ -60,13 +60,13 @@ class AnnotationRail extends StatelessWidget {
               icon: TablerIcons.arrow_back_up,
               directional: true,
               tooltip: l10n.commonUndo,
-              onTap: () => s.ink?.undo(),
+              onTap: s.undo,
             ),
             ToolbarButton(
               icon: TablerIcons.arrow_forward_up,
               directional: true,
               tooltip: l10n.commonRedo,
-              onTap: () => s.ink?.redo(),
+              onTap: s.redo,
             ),
             ToolbarButton(
               icon: TablerIcons.dots,

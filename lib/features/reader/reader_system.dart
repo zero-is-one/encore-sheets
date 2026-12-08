@@ -62,7 +62,8 @@ extension _System on _ReaderScreenState {
     if (!_byStylus || !s.returnOnLift) return;
     _stylusReturn?.cancel();
     _stylusReturn = Timer(Duration(seconds: s.returnDelay), () {
-      if (mounted && _annotating) {
+      // Not while a note is being typed.
+      if (mounted && _annotating && _annotation.textEdit == null) {
         _update(() {
           _annotating = false;
           _byStylus = false;

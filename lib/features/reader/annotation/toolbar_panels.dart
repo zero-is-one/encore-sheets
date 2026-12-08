@@ -58,7 +58,7 @@ class ToolbarPanels extends StatelessWidget {
     if (!s.optionsOpen) return null;
     return switch (s.tool) {
       AnnotationTool.pencil => PenOptions(session: s),
-      AnnotationTool.text => TextOptions(settings: ToolSettings.shared),
+      AnnotationTool.text => TextOptions(session: s),
       AnnotationTool.eraser => EraserOptions(
         settings: ToolSettings.shared,
         onClearPage: () => s.ink?.setPage(page - 1, const []),
