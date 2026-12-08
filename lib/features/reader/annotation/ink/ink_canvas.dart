@@ -90,6 +90,11 @@ class _InkCanvasState extends State<InkCanvas> {
   Offset? _aimDown;
   bool _aimTouch = false;
 
+  /// The stamp being aimed, as it would land at [_aim]; and what it snaps
+  /// to, found once per press (the page doesn't change while aiming).
+  List<InkItem> _aimInk = const [];
+  List<Offset>? _aimTargets;
+
   /// Snap guides to draw while placing or moving stamps.
   List<SnapGuide> _guides = const [];
 

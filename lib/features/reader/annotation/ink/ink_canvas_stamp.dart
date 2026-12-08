@@ -139,9 +139,12 @@ extension _Stamp on _InkCanvasState {
     final ink = _stampItems(raw);
     if (ink.isEmpty) return;
     final mid = inkBounds(ink).center;
-    final snap = snapStamp(mid, _snapTargets(const {}), aspect: _aspect);
+    final targets = _aimTargets ??= _snapTargets(const {});
+    final snap = snapStamp(mid, targets, aspect: _aspect);
+    final by = snap.at - mid;
     _set(() {
-      _aim = raw + (snap.at - mid);
+      _aim = raw + by;
+      _aimInk = by == Offset.zero ? ink : [for (final i in ink) i.moved(by)];
       _guides = snap.guides;
     });
     if (_loupeOn) _showLoupe(_aim!, size);
@@ -163,6 +166,8 @@ extension _Stamp on _InkCanvasState {
     _set(() {
       _aim = null;
       _aimDown = null;
+      _aimInk = const [];
+      _aimTargets = null;
       _guides = const [];
     });
     if (!place || at == null) return;
@@ -246,10 +251,10 @@ extension _Stamp on _InkCanvasState {
 
   /// The ghost of the stamp being aimed, the snap guides and the grip.
   List<Widget> _stampLayers() => [
-    if (_aim case final at?)
+    if (_aim != null)
       Opacity(
         opacity: 0.55,
-        child: CustomPaint(painter: InkPainter(items: _stampItems(at))),
+        child: CustomPaint(painter: InkPainter(items: _aimInk)),
       ),
     if (_guides.isNotEmpty) CustomPaint(painter: SnapGuidePainter(_guides)),
     if (_handleShown && _moveFrom == null)

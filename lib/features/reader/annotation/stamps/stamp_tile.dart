@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,20 +16,61 @@ import 'stamps.dart';
 /// One stamp in the palette, starred when it's a favourite. Holding it
 /// (or a right click) offers Add to / Remove from favourites, and for the
 /// user's own stamps Rename and Delete.
-class StampTile extends StatelessWidget {
+class StampTile extends StatefulWidget {
   const StampTile({
     required this.stamp,
-    required this.selected,
+    required this.chosen,
     required this.onTap,
     super.key,
   });
 
   final StampDef stamp;
-  final bool selected;
+
+  /// The id of the stamp picked: this tile is lit when it's [stamp]'s.
+  final ValueListenable<String> chosen;
   final VoidCallback onTap;
 
   @override
+  State<StampTile> createState() => _StampTileState();
+}
+
+class _StampTileState extends State<StampTile> {
+  late bool _selected = _isChosen;
+
+  StampDef get stamp => widget.stamp;
+  bool get _isChosen => widget.chosen.value == widget.stamp.id;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.chosen.addListener(_sync);
+  }
+
+  @override
+  void didUpdateWidget(StampTile old) {
+    super.didUpdateWidget(old);
+    if (old.chosen != widget.chosen) {
+      old.chosen.removeListener(_sync);
+      widget.chosen.addListener(_sync);
+    }
+    _selected = _isChosen;
+  }
+
+  @override
+  void dispose() {
+    widget.chosen.removeListener(_sync);
+    super.dispose();
+  }
+
+  /// Picking another stamp rebuilds only the tile it leaves and the one
+  /// it lights, not the whole palette.
+  void _sync() {
+    if (_isChosen != _selected) setState(() => _selected = _isChosen);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final selected = _selected;
     final wide = stamp is TextStamp;
     final mine = stamp is MyStamp;
     final starred = StampPrefs.shared.isFavourite(stamp.id);
@@ -38,7 +80,7 @@ class StampTile extends StatelessWidget {
       child: GestureDetector(
         onSecondaryTap: () => unawaited(_manage(context)),
         child: Tap(
-          onTap: onTap,
+          onTap: widget.onTap,
           onLongPress: () => unawaited(_manage(context)),
           radius: 10,
           color: selected
