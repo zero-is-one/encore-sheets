@@ -1,15 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui' show PathMetric;
 
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/encore_colors.dart';
-import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/widgets/encore_widgets.dart';
-import '../annotation_session.dart';
 import 'option_parts.dart';
+import 'option_steps.dart';
+import 'option_tiles.dart';
 import 'tool_settings.dart';
 
 /// A wave in the pen's [color], [width] (kept to what fits) and
@@ -68,98 +65,43 @@ class PenSamplePainter extends CustomPainter {
       old.flat != flat;
 }
 
-/// The Pencil's Stroke section: folded, one row naming the smoothing and
-/// what's on; unfolded, the smoothing choices and the Pressure and Dashed
-/// switches.
+/// A round pen's stroke settings, always open: the smoothing as a slider
+/// stopping at each level, then Pressure and Dashed as on/off tiles that
+/// draw their mark.
 class StrokeSection extends StatelessWidget {
-  const StrokeSection({required this.session, super.key});
-
-  final AnnotationSession session;
+  const StrokeSection({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final s = session;
     final t = ToolSettings.shared;
-    final open = s.strokeOpen;
-    final summary = [
-      t.smoothing.label(l10n),
-      if (t.pressure) l10n.annotationPressure,
-      if (t.dashed) l10n.annotationDashed,
-    ].join(' · ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Semantics(
-          button: true,
-          expanded: open,
-          child: SizedBox(
-            height: 44,
-            child: Tap(
-              radius: 10,
-              color: EncoreColors.white(0.05),
-              onTap: () => s.update(() => s.strokeOpen = !open),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Row(
-                  children: [
-                    Text(
-                      l10n.annotationStroke,
-                      style: EncoreText.sans(size: 13, weight: FontWeight.w500),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: open
-                          ? const SizedBox.shrink()
-                          : Text(
-                              summary,
-                              textAlign: TextAlign.end,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: EncoreText.sans(
-                                size: 12,
-                                color: EncoreColors.white(0.6),
-                              ),
-                            ),
-                    ),
-                    const SizedBox(width: 6),
-                    AppIcon(
-                      open ? TablerIcons.chevron_up : TablerIcons.chevron_down,
-                      size: 16,
-                      color: EncoreColors.white(0.8),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        OptionSteps(
+          label: l10n.annotationSmoothing,
+          steps: [for (final m in Smoothing.values) m.label(l10n)],
+          selected: t.smoothing.index,
+          onSelect: (i) => t.set(() => t.smoothing = Smoothing.values[i]),
         ),
-        if (open) ...[
-          OptionLabel(l10n.annotationSmoothing),
-          OptionChoices(
-            labels: [for (final m in Smoothing.values) m.label(l10n)],
-            selected: t.smoothing.index,
-            onSelect: (i) => t.set(() => t.smoothing = Smoothing.values[i]),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              OptionChip(
-                label: l10n.annotationPressure,
-                on: t.pressure,
-                onTap: () => t.set(() => t.pressure = !t.pressure),
-              ),
-              OptionChip(
-                label: l10n.annotationDashed,
-                on: t.dashed,
-                onTap: () => t.set(() => t.dashed = !t.dashed),
-              ),
-            ],
-          ),
-        ],
+        OptionLabel(l10n.annotationLine),
+        OptionToggles(
+          toggles: [
+            (
+              glyph: TileGlyph.pressure,
+              label: l10n.annotationPressure,
+              on: t.pressure,
+              onTap: () => t.set(() => t.pressure = !t.pressure),
+            ),
+            (
+              glyph: TileGlyph.dashed,
+              label: l10n.annotationDashed,
+              on: t.dashed,
+              onTap: () => t.set(() => t.dashed = !t.dashed),
+            ),
+          ],
+        ),
       ],
     );
   }

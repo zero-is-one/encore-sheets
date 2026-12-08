@@ -110,9 +110,6 @@ class AnnotationSession extends ChangeNotifier {
   /// The color picker shows beside the pen's options.
   bool colorPickerOpen = false;
 
-  /// The pen's Stroke section (smoothing, pressure, dashes) is unfolded.
-  bool strokeOpen = false;
-
   /// While set, a tap on the page takes the color of the ink under it and
   /// hands it here instead of drawing (the color picker's Pick from page).
   ValueChanged<Color>? onPickColor;
