@@ -34,12 +34,12 @@ String stampTabLabel(AppLocalizations l10n, String tab) => switch (tab) {
 /// after saving a stamp); it clears once used.
 String? stampPaletteTab;
 
-/// The card's sections: Favourites and Recent once they have stamps,
-/// Mine, then the stamp categories.
+/// The card's sections: Favourites, Mine and Recent once they have
+/// stamps, then the stamp categories.
 List<String> stampTabsFor(StampPrefs prefs) => [
   if (prefs.favourites.isNotEmpty) favouritesTab,
+  if (myStamps.isNotEmpty) mineTab,
   if (prefs.recent.isNotEmpty) recentTab,
-  mineTab,
   for (final c in stampCategories) c.name,
 ];
 

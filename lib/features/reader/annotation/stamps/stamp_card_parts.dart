@@ -113,26 +113,21 @@ class StampSectionLabel extends StatelessWidget {
   );
 }
 
-/// A dashed tile that opens the stamp maker, at the end of Mine.
-class NewStampTile extends StatelessWidget {
-  const NewStampTile({super.key});
+/// The amber + beside the search field that opens the stamp maker.
+class NewStampButton extends StatelessWidget {
+  const NewStampButton({super.key});
 
   @override
   Widget build(BuildContext context) => Tooltip(
     message: context.l10n.annotationStampNew,
-    child: Tap(
+    child: const Tap(
       onTap: openStampMaker,
       radius: 10,
-      border: Border.all(color: EncoreColors.white(0.3)),
-      child: SizedBox(
-        width: 56,
-        height: 46,
+      color: EncoreColors.amber,
+      child: SizedBox.square(
+        dimension: 36,
         child: Center(
-          child: AppIcon(
-            TablerIcons.plus,
-            size: 18,
-            color: EncoreColors.white(0.75),
-          ),
+          child: AppIcon(TablerIcons.plus, size: 18, color: EncoreColors.ink),
         ),
       ),
     ),

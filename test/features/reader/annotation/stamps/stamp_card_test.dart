@@ -67,7 +67,8 @@ void main() {
     expect(find.byType(StampCard), findsOneWidget);
     // One list: the categories follow one another.
     expect(find.text('DYNAMICS'), findsOneWidget);
-    expect(find.text('MINE'), findsOneWidget);
+    // Mine shows only once there are stamps of your own.
+    expect(find.text('MINE'), findsNothing);
     expect(find.byTooltip('Recent'), findsNothing);
 
     await tester.tap(find.byTooltip('mf'));
@@ -97,7 +98,7 @@ void main() {
     expect(prefs.trayOpen, isTrue);
     expect(find.text('Opacity'), findsOneWidget);
 
-    // Mine's New stamp tile is the first +.
+    // New stamp, beside the search, is the first +.
     await tester.tap(_icon(TablerIcons.plus).at(1));
     expect(prefs.size, StampPrefs.defaultSize + StampPrefs.sizeStep);
     await tester.tap(_icon(TablerIcons.minus).at(1));
@@ -105,8 +106,8 @@ void main() {
     await tester.tap(find.byType(ColorDot).at(1));
     expect(prefs.color, stampColors[1]);
 
-    // New stamp in the tray opens the maker on Draw.
-    await tester.tap(find.widgetWithText(ToolbarPill, 'New stamp'));
+    // New stamp opens the maker on Draw.
+    await tester.tap(find.byTooltip('New stamp'));
     await tester.pumpAndSettle();
     expect(stampMaker.value?.mode, MakerMode.draw);
     await tester.tap(find.text('Cancel'));
@@ -189,41 +190,43 @@ void main() {
     expect(stampMaker.value, isNull);
   });
 
-  testWidgets('Mine lists saved stamps; holding one deletes it', (
-    tester,
-  ) async {
-    final s = await pumpStamps(tester);
-    expect(find.textContaining('Save as stamp'), findsOneWidget);
-    expect(find.byTooltip('New stamp'), findsOneWidget);
+  testWidgets(
+    'Mine shows once there are saved stamps; holding one deletes it',
+    (tester) async {
+      final s = await pumpStamps(tester);
+      expect(find.text('MINE'), findsNothing);
+      expect(find.byTooltip('New stamp'), findsOneWidget);
 
-    final made = CustomStamps.shared.add('Bow', const [
-      InkItem(
-        kind: InkKind.pen,
-        layer: 0,
-        color: Color(0xFF111111),
-        width: 2,
-        points: [Offset(0.1, 0.1), Offset(0.2, 0.15)],
-      ),
-    ]);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Save as stamp'), findsNothing);
-    await tester.tap(find.byTooltip('Bow'));
-    expect(s.stamp, made.id);
+      final made = CustomStamps.shared.add('Bow', const [
+        InkItem(
+          kind: InkKind.pen,
+          layer: 0,
+          color: Color(0xFF111111),
+          width: 2,
+          points: [Offset(0.1, 0.1), Offset(0.2, 0.15)],
+        ),
+      ]);
+      await tester.pumpAndSettle();
+      expect(find.text('MINE'), findsOneWidget);
+      await tester.tap(find.byTooltip('Bow'));
+      expect(s.stamp, made.id);
 
-    await tester.longPress(find.byTooltip('Bow'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete'));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Bow'), findsNothing);
-    expect(CustomStamps.shared.items, isEmpty);
+      await tester.longPress(find.byTooltip('Bow'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Bow'), findsNothing);
+      expect(CustomStamps.shared.items, isEmpty);
+      expect(find.text('MINE'), findsNothing);
 
-    // The toast's Undo brings it back.
-    expect(find.text('Stamp deleted'), findsOneWidget);
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-    expect(CustomStamps.shared.items, [made]);
-    expect(find.byTooltip('Bow'), findsOneWidget);
-  });
+      // The toast's Undo brings it back.
+      expect(find.text('Stamp deleted'), findsOneWidget);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(CustomStamps.shared.items, [made]);
+      expect(find.byTooltip('Bow'), findsOneWidget);
+    },
+  );
 
   testWidgets('the card fits a portrait tablet', (tester) async {
     await pumpStamps(tester, size: const Size(800, 1200));

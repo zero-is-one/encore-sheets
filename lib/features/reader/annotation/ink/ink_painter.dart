@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../../settings/general_settings.dart';
@@ -34,21 +35,27 @@ class InkLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-    child: ListenableBuilder(
-      listenable: Listenable.merge([ink, ?session]),
-      builder: (context, _) => CustomPaint(
-        size: Size.infinite,
-        painter: InkPainter(
-          items: [
-            for (final i in ink.on(page))
-              if (layerVisible(i.layer) &&
-                  !identical(i, session?.textEdit?.original))
-                i,
-          ],
-          extra: extra,
-          tone: tone,
-          selected: session?.inkPage == page ? session!.inkSelection : const {},
-          amount: GeneralSettings.shared.variableWidth.amount,
+    // Its own layer: the stamp being aimed or the stroke being drawn
+    // repaints every frame without redrawing all the page's ink.
+    child: RepaintBoundary(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([ink, ?session]),
+        builder: (context, _) => CustomPaint(
+          size: Size.infinite,
+          painter: InkPainter(
+            items: [
+              for (final i in ink.on(page))
+                if (layerVisible(i.layer) &&
+                    !identical(i, session?.textEdit?.original))
+                  i,
+            ],
+            extra: extra,
+            tone: tone,
+            selected: session?.inkPage == page
+                ? session!.inkSelection
+                : const {},
+            amount: GeneralSettings.shared.variableWidth.amount,
+          ),
         ),
       ),
     ),
@@ -133,9 +140,10 @@ class InkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(InkPainter old) =>
-      old.items != items ||
+      // Rebuilt with the same ink (a tool change, say): no need to repaint.
+      !listEquals(old.items, items) ||
       old.extra != extra ||
-      old.selected != selected ||
+      !setEquals(old.selected, selected) ||
       old.amount != amount ||
       old.tone != tone ||
       old.outlined != outlined;

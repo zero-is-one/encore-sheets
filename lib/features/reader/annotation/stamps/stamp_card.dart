@@ -19,11 +19,12 @@ import 'stamps.dart';
 /// Width of the stamps card beside the rail.
 const stampCardWidth = 340.0;
 
-/// The Stamps tool's card, beside the rail while Stamps is chosen: search
-/// and the sliders button, then every stamp in one scrolling list (Recent
-/// first, then Mine and each category) with an index down its side. The
-/// sliders button opens the tray: size, opacity and colour new stamps get,
-/// and New stamp. Tapping a stamp picks it; tapping the page places it.
+/// The Stamps tool's card, beside the rail while Stamps is chosen: search,
+/// New stamp and the sliders button, then every stamp in one scrolling
+/// list (Favourites, Mine and Recent once they have stamps, then each
+/// category) with an index down its side. The sliders button opens the
+/// tray: size, opacity and colour new stamps get. Tapping a stamp picks
+/// it; tapping the page places it.
 class StampCard extends StatefulWidget {
   const StampCard({required this.session, super.key});
 
@@ -41,20 +42,49 @@ class _StampCardState extends State<StampCard> {
   /// The section at the top of the list, lit in the index.
   String? _current;
 
+  /// The stamp picked, which tiles light themselves from.
+  late final _chosen = ValueNotifier(widget.session.stamp);
+
+  /// The list of every section, kept while what it shows is unchanged:
+  /// the session changes for many things (the pen, the ink selection) and
+  /// the prefs for the size slider, none of which the tiles show.
+  Widget? _listMemo;
+  Object? _listFor;
+  var _mineVersion = 0;
+
   StampPrefs get _prefs => StampPrefs.shared;
 
   @override
   void initState() {
     super.initState();
     _scroll.addListener(_track);
+    widget.session.addListener(_syncChosen);
+    CustomStamps.shared.addListener(_mineChanged);
+  }
+
+  @override
+  void didUpdateWidget(StampCard old) {
+    super.didUpdateWidget(old);
+    if (old.session != widget.session) {
+      old.session.removeListener(_syncChosen);
+      widget.session.addListener(_syncChosen);
+      _syncChosen();
+    }
   }
 
   @override
   void dispose() {
+    widget.session.removeListener(_syncChosen);
+    CustomStamps.shared.removeListener(_mineChanged);
+    _chosen.dispose();
     _query.dispose();
     _scroll.dispose();
     super.dispose();
   }
+
+  void _syncChosen() => _chosen.value = widget.session.stamp;
+
+  void _mineChanged() => _mineVersion++;
 
   GlobalKey _key(String tab) => _sections.putIfAbsent(tab, GlobalKey.new);
 
@@ -123,6 +153,8 @@ class _StampCardState extends State<StampCard> {
                       ),
                     ),
                     const SizedBox(width: 6),
+                    const NewStampButton(),
+                    const SizedBox(width: 4),
                     ToolbarButton(
                       icon: TablerIcons.adjustments_horizontal,
                       tooltip: context.l10n.annotationStampSettings,
@@ -140,7 +172,10 @@ class _StampCardState extends State<StampCard> {
                           children: [
                             StampIndex(
                               tabs: tabs,
-                              selected: _current ?? tabs.first,
+                              // Mine goes when its last stamp is deleted.
+                              selected: tabs.contains(_current)
+                                  ? _current
+                                  : tabs.first,
                               onSelect: _jump,
                             ),
                             const SizedBox(width: 6),
@@ -157,7 +192,7 @@ class _StampCardState extends State<StampCard> {
     );
   }
 
-  Widget _tiles(List<StampDef> stamps, {bool newTile = false}) {
+  Widget _tiles(List<StampDef> stamps) {
     final s = widget.session;
     return Wrap(
       spacing: 4,
@@ -166,16 +201,29 @@ class _StampCardState extends State<StampCard> {
         for (final d in stamps)
           StampTile(
             stamp: d,
-            selected: s.stamp == d.id,
+            chosen: _chosen,
             onTap: () => s.update(() => s.stamp = d.id),
           ),
-        if (newTile) const NewStampTile(),
       ],
     );
   }
 
-  /// Every section, one after another.
+  /// Every section, one after another; the same widget again while
+  /// nothing it shows has changed, so Flutter skips rebuilding it.
   Widget _list(List<String> tabs) {
+    final key = (
+      tabs.join('\n'),
+      _prefs.favourites.join('\n'),
+      _prefs.recent.join('\n'),
+      _mineVersion,
+      Localizations.localeOf(context),
+    );
+    if (_listMemo case final memo? when key == _listFor) return memo;
+    _listFor = key;
+    return _listMemo = _buildList(tabs);
+  }
+
+  Widget _buildList(List<String> tabs) {
     final l10n = context.l10n;
     return SingleChildScrollView(
       controller: _scroll,
@@ -188,18 +236,7 @@ class _StampCardState extends State<StampCard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 StampSectionLabel(stampTabLabel(l10n, t)),
-                if (t == mineTab && myStamps.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(
-                      l10n.annotationStampMineEmpty,
-                      style: EncoreText.sans(
-                        size: 12.5,
-                        color: EncoreColors.white(0.55),
-                      ),
-                    ),
-                  ),
-                _tiles(stampsShown(t, '', _prefs), newTile: t == mineTab),
+                RepaintBoundary(child: _tiles(stampsShown(t, '', _prefs))),
               ],
             ),
           // Room for the last section to scroll to the top.
@@ -267,15 +304,6 @@ class _StampTray extends StatelessWidget {
         const StampSizeRow(),
         const StampOpacityRow(),
         StampColorRow(penColor: penColor),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: ToolbarPill(
-            label: context.l10n.annotationStampNew,
-            icon: TablerIcons.plus,
-            onTap: openStampMaker,
-          ),
-        ),
       ],
     ),
   );

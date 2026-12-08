@@ -3097,7 +3097,7 @@
   },
   "annotationStampMineEmpty": "Make your own: draw or write it on the page, box it with Select › Ink, then tap Save as stamp.",
   "@annotationStampMineEmpty": {
-    "description": "Stamps palette, Mine tab with no stamps yet: how to make one. 'Select › Ink' is the Select tool's Ink choice and 'Save as stamp' the button that appears; use the same names as those."
+    "description": "Stamp maker, under the form: the other way to make a stamp, from marks on the page. 'Select › Ink' is the Select tool's Ink choice and 'Save as stamp' the button that appears; use the same names as those."
   },
   "annotationStampSize": "Size",
   "@annotationStampSize": {

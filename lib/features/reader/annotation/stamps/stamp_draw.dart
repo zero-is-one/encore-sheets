@@ -46,12 +46,7 @@ void paintStamp(Canvas canvas, Offset at, String id, double size, Color color) {
     _paintStyled(canvas, at, t, size, color);
     return;
   }
-  final tp = TextPainter(
-    text: TextSpan(text: id, style: textStampStyle(size, color)),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  tp.paint(canvas, at);
-  tp.dispose();
+  _paintScaled(canvas, at, id, textStampStyle(size, color), Offset.zero);
 }
 
 void _paintFramed(
@@ -142,11 +137,8 @@ void _paintStyled(
   double size,
   Color color,
 ) {
-  final box = Rect.fromCenter(
-    center: at,
-    width: styledTextExtent(t, size).width,
-    height: styledTextExtent(t, size).height,
-  );
+  final e = styledTextExtent(t, size);
+  final box = Rect.fromCenter(center: at, width: e.width, height: e.height);
   final line = Paint()
     ..color = color
     ..style = PaintingStyle.stroke
@@ -168,14 +160,8 @@ void _paintStyled(
   _paintCentred(canvas, at, t.text, styledTextStyle(t.font, size, color));
 }
 
-void _paintCentred(Canvas canvas, Offset at, String text, TextStyle style) {
-  final tp = TextPainter(
-    text: TextSpan(text: text, style: style),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));
-  tp.dispose();
-}
+void _paintCentred(Canvas canvas, Offset at, String text, TextStyle style) =>
+    _paintScaled(canvas, at, text, style, const Offset(0.5, 0.5));
 
 /// Paints Bravura glyph [g] at [fontSize] (one em is a four-space staff),
 /// with the middle of its ink at [center].
@@ -186,25 +172,90 @@ void paintGlyph(
   double fontSize,
   Color color,
 ) {
-  final tp = TextPainter(
-    text: TextSpan(
-      text: g.char,
-      style: TextStyle(
-        fontFamily: 'Bravura',
-        fontSize: fontSize,
-        color: color,
-        height: 1,
-      ),
-    ),
-    textDirection: TextDirection.ltr,
-  )..layout();
-  final baseline = tp.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+  if (fontSize <= 0) return;
+  final style = TextStyle(
+    fontFamily: 'Bravura',
+    fontSize: fontSize,
+    color: color,
+    height: 1,
+  );
+  final (tp, baseline) = _laidOut(g.char, style);
+  final k = fontSize / _ref;
   final space = fontSize / 4;
   // The ink's middle, from the glyph's origin on the baseline (y down).
   final mid = Offset(
     (g.left + g.right) / 2 * space,
     -(g.top + g.bottom) / 2 * space,
   );
-  tp.paint(canvas, center - mid - Offset(0, baseline));
-  tp.dispose();
+  final origin = center - mid - Offset(0, baseline * k);
+  canvas
+    ..save()
+    ..translate(origin.dx, origin.dy)
+    ..scale(k);
+  tp.paint(canvas, Offset.zero);
+  canvas.restore();
+}
+
+/// Paints [text] in [style] at [at], shifted back by [anchor] (fractions
+/// of its size: 0.5, 0.5 centres it).
+void _paintScaled(
+  Canvas canvas,
+  Offset at,
+  String text,
+  TextStyle style,
+  Offset anchor,
+) {
+  final size = style.fontSize ?? 14;
+  if (size <= 0) return;
+  final (tp, _) = _laidOut(text, style);
+  final k = size / _ref;
+  canvas
+    ..save()
+    ..translate(at.dx, at.dy)
+    ..scale(k)
+    ..translate(-tp.width * anchor.dx, -tp.height * anchor.dy);
+  tp.paint(canvas, Offset.zero);
+  canvas.restore();
+}
+
+/// Stamp text is laid out once at this font size and scaled to the size
+/// it's drawn at, so redrawing or zooming a page full of stamps doesn't
+/// lay their text out again every frame.
+const _ref = 64.0;
+
+/// How many laid-out texts are kept (a few pages of stamps, in a few
+/// colors).
+const _keep = 256;
+
+/// Laid-out stamp text and its baseline, by text and style at [_ref];
+/// the most recently used last.
+final _laid = <(String, TextStyle), (TextPainter, double)>{};
+var _watchingFonts = false;
+
+/// [text] in [style] laid out at [_ref] (the style's own size only
+/// scales it), and its baseline at that size.
+(TextPainter, double) _laidOut(String text, TextStyle style) {
+  if (!_watchingFonts) {
+    _watchingFonts = true;
+    // A font that arrives later (Work Sans, Caveat) lays out differently.
+    PaintingBinding.instance.systemFonts.addListener(_forgetLaidOut);
+  }
+  final key = (text, style.copyWith(fontSize: _ref));
+  if (_laid.remove(key) case final hit?) return _laid[key] = hit;
+  if (_laid.length >= _keep) _laid.remove(_laid.keys.first)!.$1.dispose();
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: key.$2),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  return _laid[key] = (
+    tp,
+    tp.computeDistanceToActualBaseline(TextBaseline.alphabetic),
+  );
+}
+
+void _forgetLaidOut() {
+  for (final (tp, _) in _laid.values) {
+    tp.dispose();
+  }
+  _laid.clear();
 }

@@ -226,6 +226,11 @@ class StampStudio extends StatelessWidget {
           ],
         },
         if (d.mode != MakerMode.text) _NameField(draft: d),
+        // The other way in: saving marks already on the page.
+        Text(
+          l10n.annotationStampMineEmpty,
+          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+        ),
       ],
     );
   }
