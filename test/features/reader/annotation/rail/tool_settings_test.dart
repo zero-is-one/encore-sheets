@@ -21,9 +21,11 @@ Future<List<InkItem>> _drag(
   AnnotationTool tool, {
   Offset from = const Offset(0.2, 0.2),
   Offset to = const Offset(0.6, 0.4),
+  ShapeKind? shape,
 }) async {
   final ink = ScoreInk.of(4);
   final session = AnnotationSession()..tool = tool;
+  if (shape != null) session.shape = shape;
   await tester.pumpWidget(
     LocalizedApp(
       home: Center(
@@ -313,7 +315,11 @@ void main() {
       ..dashed = true
       ..shapeColor = const Color(0xFF2563EB);
     AnnotationSession.presets.first.width = 6;
-    final item = (await _drag(tester, AnnotationTool.shapes)).single;
+    final item = (await _drag(
+      tester,
+      AnnotationTool.shapes,
+      shape: ShapeKind.line,
+    )).single;
     expect(item.color, const Color(0xFF2563EB));
     expect(item.width, 6);
     // The pen's dashes stay with the pen.
@@ -324,6 +330,10 @@ void main() {
             .having((o) => o.dx, 'dx', closeTo(p.dx, 0.01))
             .having((o) => o.dy, 'dy', closeTo(p.dy, 0.01)),
     ]);
+  });
+
+  test('the Shapes tool starts on the rectangle', () {
+    expect(AnnotationSession().shape, ShapeKind.rectangle);
   });
 
   testWidgets('the eraser removes by box or by tap', (tester) async {
