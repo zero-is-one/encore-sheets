@@ -15,7 +15,7 @@ import 'tool_settings.dart';
 /// The annotation rail: a vertical bar floating over the page. From the
 /// top: the grip (drag to move, double-tap to snap to the nearest edge),
 /// the tools chosen in Customize toolbar (Pens as the [PenRack] of saved
-/// pens), then undo, redo and More. Tapping the chosen tool or pen again
+/// pens), any [RailExtra]s ticked there, then undo, redo and More. Tapping the chosen tool or pen again
 /// shows its options ([AnnotationSession.tapTool]).
 class AnnotationRail extends StatelessWidget {
   const AnnotationRail({
@@ -52,6 +52,11 @@ class AnnotationRail extends StatelessWidget {
               onDragEnd: onDragEnd,
             ),
             ..._tools(s),
+            if (RailPrefs.shared.extras.isNotEmpty) ...[
+              const RailDivider(),
+              for (final e in RailPrefs.shared.extras)
+                RailExtraButton(session: s, extra: e),
+            ],
             const RailDivider(),
             ToolbarButton(
               icon: TablerIcons.arrow_back_up,
@@ -148,6 +153,41 @@ class RailToolButton extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// An extra on the rail: Ruler turns the ruler on and off, Layers shows
+/// or hides the Layers popover. Each is lit while on (open).
+class RailExtraButton extends StatelessWidget {
+  const RailExtraButton({
+    required this.session,
+    required this.extra,
+    super.key,
+  });
+
+  final AnnotationSession session;
+  final RailExtra extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = session;
+    return ToolbarButton(
+      icon: extra.icon,
+      tooltip: extra.label(context.l10n),
+      selected: switch (extra) {
+        RailExtra.ruler => s.ruler,
+        RailExtra.layers => s.layersOpen,
+      },
+      onTap: () => s.update(switch (extra) {
+        RailExtra.ruler => () => s.ruler = !s.ruler,
+        RailExtra.layers => () {
+          final open = s.layersOpen;
+          s.closePopovers();
+          s.optionsOpen = false;
+          s.layersOpen = !open;
+        },
+      }),
     );
   }
 }

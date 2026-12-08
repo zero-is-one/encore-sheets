@@ -7,6 +7,7 @@ import 'package:encore_sheets/features/reader/annotation/rail/eraser_glyph.dart'
 import 'package:encore_sheets/features/reader/annotation/rail/option_controls.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,22 +49,46 @@ void main() {
       ..addAll(startingPresets());
   });
 
-  testWidgets('the rail carries the simple tools; the rest are in More', (
+  testWidgets('the rail carries every tool; Ruler and Layers are in More', (
     tester,
   ) async {
     await _pump(tester);
     expect(find.byTooltip('Undo'), findsOneWidget);
     expect(find.byTooltip('Redo'), findsOneWidget);
-    expect(find.byTooltip('Stamps'), findsOneWidget);
-    expect(find.byTooltip('Text'), findsOneWidget);
-    expect(find.text('Shapes'), findsNothing);
+    for (final name in ['Eraser', 'Stamps', 'Shapes', 'Text', 'Select']) {
+      expect(find.byTooltip(name), findsOneWidget, reason: name);
+    }
+    expect(find.byTooltip('Ruler'), findsNothing);
+    expect(find.byTooltip('Layers'), findsNothing);
 
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
-    expect(find.text('Shapes'), findsOneWidget);
-    expect(find.text('Select'), findsOneWidget);
+    expect(find.text('Shapes'), findsNothing);
+    expect(find.text('Ruler'), findsOneWidget);
+    expect(find.text('Layers'), findsOneWidget);
     expect(find.text('Customize toolbar'), findsOneWidget);
     expect(find.text('Discard changes'), findsNothing);
+  });
+
+  test('older saves gain Shapes and Select on the rail', () {
+    RailPrefs.shared.fromJson(const {
+      'tools': ['pencil', 'text'],
+    });
+    expect(RailPrefs.shared.tools, [
+      AnnotationTool.pencil,
+      AnnotationTool.shapes,
+      AnnotationTool.text,
+      AnnotationTool.select,
+    ]);
+    RailPrefs.shared.fromJson(const {
+      'tools': ['pencil', 'text'],
+      'extras': ['layers'],
+    });
+    expect(RailPrefs.shared.tools, [
+      AnnotationTool.pencil,
+      AnnotationTool.text,
+    ]);
+    expect(RailPrefs.shared.extras, [RailExtra.layers]);
   });
 
   testWidgets('tapping the pen in hand shows and hides its options', (
@@ -113,18 +138,48 @@ void main() {
     expect(AnnotationSession.presets.last.name, 'New pen');
   });
 
-  testWidgets('Customize toolbar puts a tool on the rail', (tester) async {
+  testWidgets('Customize toolbar moves tools and extras on and off the rail', (
+    tester,
+  ) async {
     await _pump(tester);
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Customize toolbar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Shapes'));
+    await tester.tap(find.text('Ruler'));
+    await tester.tap(find.text('Layers'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(RailPrefs.shared.shows(AnnotationTool.shapes), isTrue);
-    expect(find.byTooltip('Shapes'), findsOneWidget);
+    expect(RailPrefs.shared.shows(AnnotationTool.shapes), isFalse);
+    expect(find.byTooltip('Shapes'), findsNothing);
+
+    // Ruler turns on and off from the rail; Layers opens its popover.
+    await tester.tap(find.byTooltip('Ruler'));
+    await tester.pumpAndSettle();
+    bool rulerLit() => tester
+        .widget<ToolbarButton>(
+          find.ancestor(
+            of: find.byTooltip('Ruler'),
+            matching: find.byType(ToolbarButton),
+          ),
+        )
+        .selected;
+    expect(rulerLit(), isTrue);
+    await tester.tap(find.byTooltip('Ruler'));
+    await tester.pumpAndSettle();
+    expect(rulerLit(), isFalse);
+    await tester.tap(find.byTooltip('Layers'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LayersPopover), findsOneWidget);
+
+    // More now offers Shapes, not Ruler or Layers.
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Shapes'), findsOneWidget);
+    expect(find.text('Ruler'), findsNothing);
+    expect(find.text('Layers'), findsNothing);
   });
 
   testWidgets('the rail’s Eraser icon shows how it erases', (tester) async {
