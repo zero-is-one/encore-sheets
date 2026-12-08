@@ -6,7 +6,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../annotation_session.dart';
 
 /// The annotation rail's own settings, saved with the preferences: where
-/// it sits and which tools it carries (the rest are in More).
+/// it sits, which tools it carries (the rest are in More), and which
+/// [RailExtra]s it carries besides.
 class RailPrefs extends ChangeNotifier {
   RailPrefs._();
   static final shared = RailPrefs._();
@@ -15,7 +16,9 @@ class RailPrefs extends ChangeNotifier {
     AnnotationTool.pencil,
     AnnotationTool.eraser,
     AnnotationTool.stamps,
+    AnnotationTool.shapes,
     AnnotationTool.text,
+    AnnotationTool.select,
   ];
 
   /// Where the rail sits, as fractions of the room it can move in: 0 is
@@ -54,10 +57,27 @@ class RailPrefs extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The extras on the rail, in [RailExtra] order. None to begin with:
+  /// they stay in More.
+  final List<RailExtra> extras = [];
+
+  bool showsExtra(RailExtra e) => extras.contains(e);
+
+  /// Puts [e] on the rail or takes it off.
+  void toggleExtra(RailExtra e) {
+    if (!extras.remove(e)) {
+      extras
+        ..add(e)
+        ..sort((a, b) => a.index - b.index);
+    }
+    notifyListeners();
+  }
+
   Map<String, Object?> toJson() => {
     'x': at.dx,
     'y': at.dy,
     'tools': [for (final t in tools) t.name],
+    'extras': [for (final e in extras) e.name],
   };
 
   void fromJson(Map<String, Object?> j) {
@@ -69,9 +89,24 @@ class RailPrefs extends ChangeNotifier {
     final names = AnnotationTool.values.asNameMap();
     final saved = [for (final n in (j['tools'] as List?) ?? const []) ?names[n]]
       ..sort((a, b) => a.index - b.index);
+    // Saves from before extras kept Shapes and Select in More by default;
+    // they join the rail as on a new install.
+    if (saved.isNotEmpty && !j.containsKey('extras')) {
+      saved
+        ..addAll(const [AnnotationTool.shapes, AnnotationTool.select])
+        ..sort((a, b) => a.index - b.index);
+    }
     tools
       ..clear()
       ..addAll(saved.isEmpty ? defaultTools : saved.toSet());
+    final extraNames = RailExtra.values.asNameMap();
+    extras
+      ..clear()
+      ..addAll(
+        {for (final n in (j['extras'] as List?) ?? const []) ?extraNames[n]}
+            .toList()
+          ..sort((a, b) => a.index - b.index),
+      );
     notifyListeners();
   }
 }
@@ -95,5 +130,22 @@ extension AnnotationToolLook on AnnotationTool {
     AnnotationTool.shapes => l10n.annotationToolShapes,
     AnnotationTool.text => l10n.annotationToolText,
     AnnotationTool.select => l10n.annotationToolSelect,
+  };
+}
+
+/// What the rail can carry besides tools, when ticked in Customize
+/// toolbar; left off, they're in More.
+enum RailExtra { ruler, layers }
+
+/// How each extra shows on the rail and in menus.
+extension RailExtraLook on RailExtra {
+  IconData get icon => switch (this) {
+    RailExtra.ruler => TablerIcons.ruler_2,
+    RailExtra.layers => TablerIcons.stack_2,
+  };
+
+  String label(AppLocalizations l10n) => switch (this) {
+    RailExtra.ruler => l10n.annotationRuler,
+    RailExtra.layers => l10n.annotationLayers,
   };
 }

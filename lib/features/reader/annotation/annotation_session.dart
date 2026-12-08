@@ -128,7 +128,7 @@ class AnnotationSession extends ChangeNotifier {
   VoidCallback? onStylusDown;
   VoidCallback? onStylusUp;
 
-  /// The ruler shows over the page (Ruler in the rail's More menu), placed
+  /// The ruler shows over the page (Ruler in More or on the rail), placed
   /// and turned as [rulerGuide] says. Strokes started near its edges run
   /// along them; others stop at it.
   bool ruler = false;

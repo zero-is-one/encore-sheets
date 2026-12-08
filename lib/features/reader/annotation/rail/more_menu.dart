@@ -10,8 +10,8 @@ import '../annotation_session.dart';
 import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
 
-/// The rail's More menu: the tools left off the rail, then Ruler, Layers,
-/// Clear page and Customize toolbar.
+/// The rail's More menu: the tools left off the rail, then Ruler and
+/// Layers (unless they're on the rail), Clear page and Customize toolbar.
 class MoreMenu extends StatelessWidget {
   const MoreMenu({required this.session, required this.page, super.key});
 
@@ -24,9 +24,10 @@ class MoreMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = session;
+    final prefs = RailPrefs.shared;
     final off = [
       for (final t in AnnotationTool.values)
-        if (!RailPrefs.shared.shows(t)) t,
+        if (!prefs.shows(t)) t,
     ];
     final layer = AnnotationSession.layers.isEmpty
         ? ''
@@ -55,21 +56,23 @@ class MoreMenu extends StatelessWidget {
               },
             ),
           if (off.isNotEmpty) const MenuDivider(),
-          MenuRow(
-            icon: TablerIcons.ruler_2,
-            label: l10n.annotationRuler,
-            trailing: s.ruler ? l10n.commonOn : l10n.commonOff,
-            onTap: () => s.update(() => s.ruler = !s.ruler),
-          ),
-          MenuRow(
-            icon: TablerIcons.stack_2,
-            label: l10n.annotationLayers,
-            trailing: layer,
-            onTap: () => s.update(() {
-              s.closePopovers();
-              s.layersOpen = true;
-            }),
-          ),
+          if (!prefs.showsExtra(RailExtra.ruler))
+            MenuRow(
+              icon: RailExtra.ruler.icon,
+              label: RailExtra.ruler.label(l10n),
+              trailing: s.ruler ? l10n.commonOn : l10n.commonOff,
+              onTap: () => s.update(() => s.ruler = !s.ruler),
+            ),
+          if (!prefs.showsExtra(RailExtra.layers))
+            MenuRow(
+              icon: RailExtra.layers.icon,
+              label: RailExtra.layers.label(l10n),
+              trailing: layer,
+              onTap: () => s.update(() {
+                s.closePopovers();
+                s.layersOpen = true;
+              }),
+            ),
           MenuRow(
             icon: TablerIcons.trash,
             label: l10n.annotationClearPage,
@@ -93,8 +96,9 @@ class MoreMenu extends StatelessWidget {
   }
 }
 
-/// Customize toolbar: tick the tools the rail carries. Ticked off, a tool
-/// moves to More; the last one can't be taken off.
+/// Customize toolbar: tick the tools, then the extras (Ruler, Layers),
+/// the rail carries. Ticked off, one moves to More; the last tool can't
+/// be taken off.
 class CustomizeRail extends StatelessWidget {
   const CustomizeRail({required this.session, super.key});
 
@@ -133,6 +137,17 @@ class CustomizeRail extends StatelessWidget {
               check: prefs.shows(t),
               onTap: () {
                 prefs.toggle(t);
+                PrefsStore.save();
+              },
+            ),
+          const MenuDivider(),
+          for (final e in RailExtra.values)
+            MenuRow(
+              icon: e.icon,
+              label: e.label(l10n),
+              check: prefs.showsExtra(e),
+              onTap: () {
+                prefs.toggleExtra(e);
                 PrefsStore.save();
               },
             ),
