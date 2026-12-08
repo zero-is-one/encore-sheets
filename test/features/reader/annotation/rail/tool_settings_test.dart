@@ -304,7 +304,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Slur'));
     await tester.pump();
     expect(s.shape, ShapeKind.slur);
-    // The chosen shape's name heads the options, over its tile's.
+    // Picked, the options close for drawing it. Open again, the chosen
+    // shape's name heads them, over its tile's.
+    expect(s.optionsOpen, isFalse);
+    s.update(() => s.optionsOpen = true);
+    await tester.pump();
     expect(find.text('Slur'), findsNWidgets(2));
   });
 

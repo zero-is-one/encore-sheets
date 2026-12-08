@@ -31,8 +31,9 @@ class TextEditor extends StatefulWidget {
   final Size size;
 
   /// Room for the caret past the end of a line (its width and gap), which
-  /// the editor keeps clear of the text.
-  static const caretRoom = 3.0;
+  /// the editor keeps clear of the text, plus a pixel of slack so rounding
+  /// never wraps the last letter.
+  static const caretRoom = 4.0;
 
   /// [edit]'s box on a page of [size], in pixels.
   static Rect boxOn(TextEdit edit, Size size) {
@@ -149,7 +150,13 @@ class _TextEditorState extends State<TextEditor> {
     final shown = tone == null ? color : tone(color);
     final l = layoutInkText(d.text, d.width, shown, d.style, k);
     final inner = l.box.width - l.textAt.dx * 2;
-    final style = l.painter.text!.style!;
+    // Exactly the note's style: the field would otherwise merge in the
+    // theme's, whose letter spacing widens the text past the measured box
+    // and wraps the last letter onto a line of its own.
+    final style = l.painter.text!.style!.copyWith(
+      inherit: false,
+      textBaseline: TextBaseline.alphabetic,
+    );
     l.dispose();
     final box = TextEditor.boxOn(edit, size);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
@@ -172,22 +179,25 @@ class _TextEditorState extends State<TextEditor> {
             onKeyEvent: _key,
             child: Material(
               type: MaterialType.transparency,
-              child: TextField(
-                controller: edit.controller,
-                focusNode: edit.focus,
-                style: style,
-                textAlign: d.style.align.textAlign,
-                textDirection: inkTextDirection(d.text),
-                maxLines: null,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                cursorColor: EncoreColors.amber,
-                cursorWidth: 2,
-                scrollPadding: EdgeInsets.zero,
-                decoration: const InputDecoration.collapsed(hintText: null),
-                // Taps on the format bar keep the note open; a tap
-                // elsewhere on the page ends it (see the canvas).
-                onTapOutside: (_) {},
+              // Unscaled, as the note is measured and drawn on the page.
+              child: MediaQuery.withNoTextScaling(
+                child: TextField(
+                  controller: edit.controller,
+                  focusNode: edit.focus,
+                  style: style,
+                  textAlign: d.style.align.textAlign,
+                  textDirection: inkTextDirection(d.text),
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  textInputAction: TextInputAction.newline,
+                  cursorColor: EncoreColors.amber,
+                  cursorWidth: 2,
+                  scrollPadding: EdgeInsets.zero,
+                  decoration: const InputDecoration.collapsed(hintText: null),
+                  // Taps on the format bar keep the note open; a tap
+                  // elsewhere on the page ends it (see the canvas).
+                  onTapOutside: (_) {},
+                ),
               ),
             ),
           ),

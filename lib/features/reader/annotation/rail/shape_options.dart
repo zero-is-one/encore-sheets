@@ -54,7 +54,11 @@ class ShapeOptions extends StatelessWidget {
                     kind: k,
                     label: k.label(l10n),
                     selected: s.shape == k,
-                    onTap: () => s.update(() => s.shape = k),
+                    // Picked, the panel closes for drawing it.
+                    onTap: () => s.update(() {
+                      s.shape = k;
+                      s.optionsOpen = false;
+                    }),
                   ),
             ],
           ),
@@ -90,7 +94,11 @@ class ShapeOptions extends StatelessWidget {
             crossAxisAlignment: right
                 ? CrossAxisAlignment.end
                 : CrossAxisAlignment.start,
-            children: [options, const SizedBox(height: _gap), picker],
+            children: [
+              options,
+              const SizedBox(height: _gap),
+              picker,
+            ],
           );
         }
         const gap = SizedBox(width: _gap);

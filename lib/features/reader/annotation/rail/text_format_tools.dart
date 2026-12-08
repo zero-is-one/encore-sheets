@@ -166,6 +166,7 @@ class _TextFormatToolsState extends State<TextFormatTools> {
         onCustom: (t) => setState(() => _picking = t),
         favourites: _t.textFavourites,
         onSaveLook: () => unawaited(_saveLook()),
+        onClose: () => setState(() => _open = null),
         onRemoveLook: (i) => _t.set(
           () => _t.textFavourites = [..._t.textFavourites]..removeAt(i),
         ),

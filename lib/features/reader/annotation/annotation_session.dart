@@ -255,6 +255,48 @@ class AnnotationSession extends ChangeNotifier {
     update(() => optionsOpen = true);
   }
 
+  /// Picks up the pen [stroke] was drawn with: the saved pen of its look,
+  /// or, with none, a new one of its look (named New pen) with its options
+  /// open, as the rail's + adds one.
+  void takePen(InkItem stroke) {
+    closePopovers();
+    final flat = stroke.kind == InkKind.highlighter;
+    final at = presets.indexWhere(
+      (p) =>
+          p.flat == flat &&
+          p.color.toARGB32() == stroke.color.toARGB32() &&
+          (p.width - stroke.width).abs() < 0.01 &&
+          (p.opacity - stroke.opacity).abs() < 0.01,
+    );
+    if (at >= 0) {
+      ToolSettings.shared.set(() => ToolSettings.shared.pen = at);
+      return choose(AnnotationTool.pencil);
+    }
+    presets.add(
+      NamedPreset(
+        // A saved, user-renamable name: kept in English.
+        'New pen',
+        stroke.color,
+        stroke.width,
+        stroke.opacity,
+        end: flat ? PenEnd.flat : PenEnd.round,
+      ),
+    );
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = presets.length - 1);
+    choose(AnnotationTool.pencil);
+    update(() => optionsOpen = true);
+  }
+
+  /// Takes up the Stamps tool with stamp [id] chosen, ready to place.
+  void takeStamp(String id) {
+    closePopovers();
+    choose(AnnotationTool.stamps);
+    update(() {
+      stamp = id;
+      optionsOpen = false;
+    });
+  }
+
   /// Saved pens, shared by every reader. Never empty while drawing.
   static final presets = startingPresets();
 

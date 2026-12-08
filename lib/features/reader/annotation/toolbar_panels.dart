@@ -64,6 +64,7 @@ class ToolbarPanels extends StatelessWidget {
       AnnotationTool.eraser => EraserOptions(
         settings: ToolSettings.shared,
         onClearPage: () => s.ink?.setPage(page - 1, const []),
+        onPicked: () => s.update(() => s.optionsOpen = false),
       ),
       AnnotationTool.shapes => ShapeOptions(session: s),
       AnnotationTool.stamps => StampCard(session: s),
