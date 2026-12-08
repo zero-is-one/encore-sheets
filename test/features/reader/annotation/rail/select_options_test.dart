@@ -1,0 +1,112 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/select_options.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/localized_app.dart';
+
+InkItem _stroke(double x) => InkItem(
+  kind: InkKind.pen,
+  layer: 0,
+  color: const Color(0xFF111111),
+  width: 2,
+  points: [Offset(x, 0.4), Offset(x + 0.05, 0.42)],
+);
+
+Future<AnnotationSession> _pump(WidgetTester tester) async {
+  final ink = ScoreInk.of(3)..setPage(0, [_stroke(0.2), _stroke(0.6)]);
+  final session = AnnotationSession()
+    ..tool = AnnotationTool.select
+    ..ink = ink;
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.topLeft,
+          child: ListenableBuilder(
+            listenable: Listenable.merge([session, ink, ToolSettings.shared]),
+            builder: (context, _) => SelectOptions(session: session),
+          ),
+        ),
+      ),
+    ),
+  );
+  return session;
+}
+
+void main() {
+  setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  setUp(() {
+    Library.shared = Library.sample();
+    ScoreInk.clearCache();
+    ToolSettings.shared.fromJson(const {});
+  });
+
+  testWidgets('the strip picks Ink or Printed music, then Box or Lasso', (
+    tester,
+  ) async {
+    final s = await _pump(tester);
+    expect(find.text('Draw a box around ink to select it.'), findsOneWidget);
+    await tester.tap(find.byTooltip('Lasso'));
+    await tester.pump();
+    expect(ToolSettings.shared.lasso, isTrue);
+    expect(find.text('Draw around ink to select it.'), findsOneWidget);
+    expect(find.byTooltip('Copy'), findsNothing);
+
+    await tester.tap(find.byTooltip('Printed music'));
+    await tester.pump();
+    expect(s.printed, isTrue);
+    expect(find.byTooltip('Lasso'), findsNothing);
+    expect(
+      find.text('Draw a box over the printed music to copy it.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('chosen ink gets its actions, and recolors from the swatches', (
+    tester,
+  ) async {
+    final s = await _pump(tester);
+    s.update(() {
+      s.inkPage = 0;
+      s.inkSelection = {1};
+    });
+    await tester.pump();
+    expect(find.text('Drag the selection to move it.'), findsOneWidget);
+    for (final t in ['Copy', 'Cut', 'Delete', 'Save as stamp', 'Color']) {
+      expect(find.byTooltip(t), findsOneWidget, reason: t);
+    }
+
+    await tester.tap(find.byTooltip('Color'));
+    await tester.pump();
+    await tester.tap(
+      find.byWidgetPredicate((w) => w is ColorDot && w.color == quickColors[1]),
+    );
+    await tester.pump();
+    final items = s.ink!.on(0);
+    expect(items[1].color, quickColors[1]);
+    expect(items[0].color, isNot(quickColors[1]));
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pump();
+    expect(s.ink!.on(0), hasLength(1));
+    expect(s.inkSelection, isEmpty);
+    expect(find.byTooltip('Copy'), findsNothing);
+  });
+
+  testWidgets('once a selection has been moved, the how-to hints go', (
+    tester,
+  ) async {
+    ToolSettings.shared.selectHintSeen = true;
+    final s = await _pump(tester);
+    expect(find.text('Draw a box around ink to select it.'), findsNothing);
+    s.update(() => s.copiedInk = [_stroke(0.2)]);
+    await tester.pump();
+    expect(find.text('Copied. Tap where to paste it (any page).'), findsOne);
+  });
+}

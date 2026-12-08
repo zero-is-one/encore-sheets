@@ -1,16 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_widgets.dart';
-import '../widgets/reader_segmented.dart';
 import 'annotation_session.dart';
-import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
 import 'rail/eraser_options.dart';
 import 'rail/more_menu.dart';
 import 'rail/pen_options.dart';
+import 'rail/select_options.dart';
 import 'rail/shape_options.dart';
 import 'rail/text_options.dart';
 import 'rail/tool_settings.dart';
@@ -32,12 +27,11 @@ class ToolbarPanels extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([session, ToolSettings.shared]),
-      builder: (context, _) =>
-          _panel(context.l10n, session) ?? const SizedBox.shrink(),
+      builder: (context, _) => _panel(session) ?? const SizedBox.shrink(),
     );
   }
 
-  Widget? _panel(AppLocalizations l10n, AnnotationSession s) {
+  Widget? _panel(AnnotationSession s) {
     if (s.layersOpen) {
       return LayersPopover(
         ink: s.ink,
@@ -67,56 +61,7 @@ class ToolbarPanels extends StatelessWidget {
       ),
       AnnotationTool.shapes => ShapeOptions(session: s),
       AnnotationTool.stamps => StampCard(session: s),
-      AnnotationTool.select => _select(l10n, s),
+      AnnotationTool.select => SelectOptions(session: s),
     };
   }
-
-  Widget _select(AppLocalizations l10n, AnnotationSession s) => _hint(
-    s.copied != null
-        ? l10n.annotationSelectPrintedCopied
-        : s.printed
-        ? l10n.annotationSelectPrintedHint
-        : s.copiedInk != null
-        ? l10n.annotationSelectInkCopied
-        : s.inkSelection.isNotEmpty
-        ? l10n.annotationSelectInkMoveHint
-        : l10n.annotationSelectInkHint,
-    bottom: !s.printed && s.inkSelection.isNotEmpty
-        ? InkSelectionActions(session: s)
-        : null,
-    top: SizedBox(
-      width: 280,
-      child: ReaderSegmented(
-        height: 34,
-        options: [
-          (null, l10n.annotationSelectInk),
-          (null, l10n.annotationSelectPrinted),
-        ],
-        selected: s.printed ? 1 : 0,
-        onSelect: (i) => s.update(() {
-          s.printed = i == 1;
-          s.selection = null;
-        }),
-      ),
-    ),
-  );
-
-  Widget _hint(String text, {Widget? top, Widget? bottom}) => FrostedPanel(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 320),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (top != null) ...[top, const SizedBox(height: 8)],
-          Text(
-            text,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
-          ),
-          if (bottom != null) ...[const SizedBox(height: 8), bottom],
-        ],
-      ),
-    ),
-  );
 }

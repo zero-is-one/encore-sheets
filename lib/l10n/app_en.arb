@@ -3053,6 +3053,22 @@
   "@annotationSelectPrinted": {
     "description": "Segment of a two-way switch in the Select tool's panel: select the printed notes of the score itself (to copy or cut them). Pairs with 'Ink'. Keep short."
   },
+  "annotationSelectBox": "Box",
+  "@annotationSelectBox": {
+    "description": "Tooltip of a button in the Select tool's strip: select ink by dragging out a rectangle. Pairs with 'Lasso'. Keep short."
+  },
+  "annotationSelectLasso": "Lasso",
+  "@annotationSelectLasso": {
+    "description": "Tooltip of a button in the Select tool's strip: select ink by drawing a freehand loop around it. Pairs with 'Box'. Keep short."
+  },
+  "annotationSelectInkLassoHint": "Draw around ink to select it.",
+  "@annotationSelectInkLassoHint": {
+    "description": "Hint under the Select tool's strip when it is set to Ink and Lasso: draw a freehand loop around hand-drawn markup to select it."
+  },
+  "annotationSelectionRecolor": "Color",
+  "@annotationSelectionRecolor": {
+    "description": "Tooltip of a button in the Select tool's strip that opens color swatches to recolor the selected ink."
+  },
   "annotationTextDialogTitle": "Add text",
   "@annotationTextDialogTitle": {
     "description": "Title of the dialog that asks for the text of a text note placed on the score."

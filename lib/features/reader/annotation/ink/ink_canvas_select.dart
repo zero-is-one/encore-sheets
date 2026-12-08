@@ -1,16 +1,24 @@
 part of 'ink_canvas.dart';
 
-/// Select › Ink: boxing, moving and pasting ink.
+/// Select › Ink: boxing or lassoing, moving and pasting ink.
 extension _Select on _InkCanvasState {
+  /// Select is set to draw a lasso rather than a box.
+  bool get _lassoing =>
+      _active == AnnotationTool.select && ToolSettings.shared.lasso;
+
   void _selectBox() {
     if (_points.length < 2) return;
     final box = Rect.fromPoints(_points.first, _points.last);
+    final loop = _lassoing ? List.of(_points) : null;
     final items = widget.ink.on(widget.page);
+    bool takes(InkItem i) => loop != null
+        ? lassoTakes(i, loop, _aspect)
+        : box.overlaps(i.boundsOn(_aspect));
     _s.update(() {
       _s.inkPage = widget.page;
       _s.inkSelection = {
         for (final (n, i) in items.indexed)
-          if (layerVisible(i.layer) && box.overlaps(i.boundsOn(_aspect))) n,
+          if (layerVisible(i.layer) && takes(i)) n,
       };
     });
   }
@@ -36,6 +44,8 @@ extension _Select on _InkCanvasState {
       _guides = const [];
     });
     if (by.distance < 0.004) return false;
+    final t = ToolSettings.shared;
+    if (!t.selectHintSeen) t.set(() => t.selectHintSeen = true);
     final items = widget.ink.on(widget.page);
     widget.ink.setPage(widget.page, [
       for (final (n, i) in items.indexed)
