@@ -3147,14 +3147,6 @@
   "@annotationStampTabRehearsal": {
     "description": "Stamps palette tab: boxed rehearsal letters and first/second ending brackets. Keep short."
   },
-  "annotationStampColour": "Colour",
-  "@annotationStampColour": {
-    "description": "Label of the row in the stamps palette that picks the colour new stamps get."
-  },
-  "annotationStampColourPen": "Pen",
-  "@annotationStampColourPen": {
-    "description": "Choice in the stamps palette colour row: stamps take the pen’s current colour. Keep short."
-  },
   "annotationStampSmaller": "Smaller",
   "@annotationStampSmaller": {
     "description": "Tooltip: makes the stamp tapped on the page smaller."

@@ -5,7 +5,11 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
-import '../toolbar_parts.dart';
+import '../annotation_session.dart';
+import '../color/color_picker.dart';
+import '../drawing_presets.dart';
+import '../rail/option_parts.dart';
+import '../rail/tool_settings.dart';
 import 'stamp_prefs.dart';
 
 /// The palette's search box, with a clear button once something's typed.
@@ -195,12 +199,18 @@ class StampOpacityRow extends StatelessWidget {
   }
 }
 
-/// The colour new stamps get: the pen's (shown in [penColor]) or one of
-/// [stampColors].
+/// The color new stamps get: the swatches the pen offers, and a last
+/// rainbow swatch that opens the color picker ([pickerOpen]) under the
+/// tray via [onPicker].
 class StampColorRow extends StatelessWidget {
-  const StampColorRow({required this.penColor, super.key});
+  const StampColorRow({
+    required this.pickerOpen,
+    required this.onPicker,
+    super.key,
+  });
 
-  final Color penColor;
+  final bool pickerOpen;
+  final VoidCallback onPicker;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -209,62 +219,57 @@ class StampColorRow extends StatelessWidget {
   );
 
   Widget _build(BuildContext context) {
+    final l10n = context.l10n;
     final prefs = StampPrefs.shared;
-    final chosen = prefs.color?.toARGB32();
-    final pen = chosen == null;
-    // A narrow panel (docked beside the page) drops the label.
-    return LayoutBuilder(
-      builder: (context, box) => Row(
-        children: [
-          if (box.maxWidth >= 340) ...[
-            Text(context.l10n.annotationStampColour, style: _label()),
-            const SizedBox(width: 8),
-          ],
-          Tap(
-            onTap: () => prefs.setColor(null),
-            radius: 14,
-            color: pen
-                ? EncoreColors.amber.withValues(alpha: 0.18)
-                : EncoreColors.white(0.06),
-            child: Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 6,
-                children: [
-                  Container(
-                    width: 12,
-                    height: 12,
-                    decoration: BoxDecoration(
-                      color: penColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: EncoreColors.white(0.5)),
-                    ),
-                  ),
-                  Text(
-                    context.l10n.annotationStampColourPen,
-                    style: EncoreText.sans(
-                      size: 12,
-                      weight: FontWeight.w600,
-                      color: pen
-                          ? EncoreColors.amber
-                          : EncoreColors.white(0.75),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const Spacer(),
-          for (final c in stampColors)
-            ColorDot(
-              color: c,
-              selected: chosen == c.toARGB32(),
-              onTap: () => prefs.setColor(c),
-            ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OptionLabel(l10n.annotationOptionColor),
+        OptionColors(
+          colors: penColors,
+          selected: prefs.color,
+          onPick: (c) {
+            if (c != null) prefs.setColor(c);
+          },
+          custom: l10n.colorPickerOpen,
+          customOpen: pickerOpen,
+          onCustom: onPicker,
+        ),
+      ],
     );
   }
+}
+
+/// The color picker the pen uses, set in the tray under the stamp
+/// swatches; [onClose] is its ×.
+class StampColorPicker extends StatelessWidget {
+  const StampColorPicker({
+    required this.session,
+    required this.onClose,
+    super.key,
+  });
+
+  final AnnotationSession session;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 10),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: EncoreColors.white(0.04),
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: EncoreColors.white(0.08)),
+    ),
+    child: ListenableBuilder(
+      listenable: Listenable.merge([StampPrefs.shared, ToolSettings.shared]),
+      builder: (context, _) => ColorPicker(
+        color: StampPrefs.shared.color,
+        onChanged: StampPrefs.shared.setColor,
+        session: session,
+        onClose: onClose,
+      ),
+    ),
+  );
 }
