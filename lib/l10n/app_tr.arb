@@ -186,7 +186,6 @@
   "settingsMidiDevices": "MIDI cihazları",
   "settingsMidiNoneConnected": "Bağlı cihaz yok",
   "settingsMidiConnectedCount": "{count, plural, other{{count} bağlı}}",
-  "settingsBindNote": "Ata’ya dokunun, sonra pedala veya tuşa basın. Kaldırmak için bir tuşa dokunun.",
   "settingsBindWaiting": "Bir tuşa basın…",
   "settingsBind": "Ata…",
   "settingsPresetDefaultName": "Ön ayarım",

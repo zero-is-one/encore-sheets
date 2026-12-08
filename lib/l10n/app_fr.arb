@@ -186,7 +186,6 @@
   "settingsMidiDevices": "Appareils MIDI",
   "settingsMidiNoneConnected": "Aucun connecté",
   "settingsMidiConnectedCount": "{count, plural, =1{1 connecté} other{{count} connectés}}",
-  "settingsBindNote": "Touchez Associer, puis appuyez sur la pédale ou la touche. Touchez une touche pour la retirer.",
   "settingsBindWaiting": "Appuyez sur une touche…",
   "settingsBind": "Associer…",
   "settingsPresetDefaultName": "Mon profil",

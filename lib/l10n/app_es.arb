@@ -186,7 +186,6 @@
   "settingsMidiDevices": "Dispositivos MIDI",
   "settingsMidiNoneConnected": "Ninguno conectado",
   "settingsMidiConnectedCount": "{count, plural, =1{1 conectado} other{{count} conectados}}",
-  "settingsBindNote": "Toca Asignar y luego pulsa el pedal o la tecla. Toca una tecla para quitarla.",
   "settingsBindWaiting": "Pulsa una tecla…",
   "settingsBind": "Asignar…",
   "settingsPresetDefaultName": "Mi perfil",

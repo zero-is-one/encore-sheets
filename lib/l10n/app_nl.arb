@@ -186,7 +186,6 @@
   "settingsMidiDevices": "MIDI-apparaten",
   "settingsMidiNoneConnected": "Geen verbonden",
   "settingsMidiConnectedCount": "{count, plural, other{{count} verbonden}}",
-  "settingsBindNote": "Tik op Koppel en druk dan op het pedaal of de toets. Tik op een toets om hem weg te halen.",
   "settingsBindWaiting": "Druk op een toets…",
   "settingsBind": "Koppel…",
   "settingsPresetDefaultName": "Mijn profiel",

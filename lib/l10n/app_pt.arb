@@ -186,7 +186,6 @@
   "settingsMidiDevices": "Dispositivos MIDI",
   "settingsMidiNoneConnected": "Nenhum conectado",
   "settingsMidiConnectedCount": "{count, plural, other{{count} conectados}}",
-  "settingsBindNote": "Toque em Atribuir e pressione o pedal ou a tecla. Toque em uma tecla para removê-la.",
   "settingsBindWaiting": "Pressione uma tecla…",
   "settingsBind": "Atribuir…",
   "settingsPresetDefaultName": "Minha predefinição",

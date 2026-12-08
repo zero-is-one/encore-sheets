@@ -186,7 +186,6 @@
   "settingsMidiDevices": "Dispositivi MIDI",
   "settingsMidiNoneConnected": "Nessuno connesso",
   "settingsMidiConnectedCount": "{count, plural, other{{count} connessi}}",
-  "settingsBindNote": "Tocca Assegna, poi premi il pedale o il tasto. Tocca un tasto per rimuoverlo.",
   "settingsBindWaiting": "Premi un tasto…",
   "settingsBind": "Assegna…",
   "settingsPresetDefaultName": "La mia preimpostazione",

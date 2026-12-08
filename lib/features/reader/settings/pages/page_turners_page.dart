@@ -3,17 +3,18 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/encore_colors.dart';
-import '../../../../core/theme/encore_theme.dart';
-import '../../../../core/widgets/encore_widgets.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
+import 'page_turners/action_key_row.dart';
+import 'page_turners/key_finder.dart';
+import 'settings_controls.dart';
 
-/// Settings › Page turning › Page turners and shortcuts: connected devices,
-/// then every reader action with its keys. Bind… waits for the next key or
-/// pedal press (pedals send keys) and binds it; Escape cancels. Tapping a
-/// key chip removes it.
+/// Settings › Page turning › Page turners and shortcuts. At the top, the
+/// [KeyFinder]: press a pedal or key to see what it does, then change or
+/// remove it. Below, every reader action on one line with its keys; tap a
+/// line to open it, remove keys or Bind… a new one (Escape cancels). Then
+/// the devices: pedals pair in system Bluetooth, MIDI opens its own page.
 class PageTurnersPage extends StatefulWidget {
   const PageTurnersPage({this.onMidi, super.key});
 
@@ -26,10 +27,19 @@ class PageTurnersPage extends StatefulWidget {
 
 class _PageTurnersPageState extends State<PageTurnersPage> {
   final _bindings = InputBindings.shared;
-  final _focus = FocusNode();
+  final _focus = FocusNode(debugLabel: 'PageTurnersPage');
 
-  /// The action waiting for a key press.
+  /// The action whose line is open.
+  ReaderAction? _open;
+
+  /// The action whose Bind… waits for a key press.
   ReaderAction? _capturing;
+
+  /// The last key pressed in the finder.
+  LogicalKeyboardKey? _hit;
+
+  /// The finder's action list for [_hit] is open.
+  bool _picking = false;
 
   @override
   void dispose() {
@@ -37,153 +47,127 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
     super.dispose();
   }
 
-  void _capture(ReaderAction a) {
-    setState(() => _capturing = a);
-    _focus.requestFocus();
+  ReaderAction? _actionFor(LogicalKeyboardKey key) {
+    for (final e in _bindings.keys.entries) {
+      if (e.value.contains(key)) return e.key;
+    }
+    return null;
   }
 
   KeyEventResult _onKey(FocusNode _, KeyEvent e) {
-    final action = _capturing;
-    if (action == null || e is! KeyDownEvent) return KeyEventResult.ignored;
-    if (e.logicalKey != LogicalKeyboardKey.escape) {
-      _bindings.bind(action, e.logicalKey);
+    if (e is! KeyDownEvent) return KeyEventResult.ignored;
+    final key = e.logicalKey;
+    if (_capturing case final action?) {
+      if (key != LogicalKeyboardKey.escape) _bindings.bind(action, key);
+      setState(() => _capturing = null);
+      return KeyEventResult.handled;
     }
-    setState(() => _capturing = null);
+    // Leave Escape (close), Tab (focus) and shortcuts to the app.
+    final keyboard = HardwareKeyboard.instance;
+    if (key == LogicalKeyboardKey.escape ||
+        key == LogicalKeyboardKey.tab ||
+        keyboard.isControlPressed ||
+        keyboard.isMetaPressed ||
+        keyboard.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
+    setState(() {
+      _hit = key;
+      _picking = false;
+    });
     return KeyEventResult.handled;
+  }
+
+  void _toggle(ReaderAction a) => setState(() {
+    _open = _open == a ? null : a;
+    _capturing = null;
+  });
+
+  void _capture(ReaderAction a) {
+    setState(() => _capturing = _capturing == a ? null : a);
+    _focus.requestFocus();
+  }
+
+  void _pick(ReaderAction a) {
+    _bindings.bind(a, _hit!);
+    setState(() => _picking = false);
+    _focus.requestFocus();
+  }
+
+  void _removeHit() {
+    final key = _hit!;
+    if (_actionFor(key) case final a?) _bindings.unbind(a, key);
+    setState(() => _picking = false);
+    _focus.requestFocus();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final midi = MidiHub.shared;
     return Focus(
       focusNode: _focus,
+      autofocus: true,
       onKeyEvent: _onKey,
       child: ListenableBuilder(
-        listenable: Listenable.merge([_bindings, MidiHub.shared]),
-        builder: (context, _) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SettingsGroup(
-              title: l10n.settingsGroupDevices,
-              rows: [
-                SettingsRow(
-                  icon: TablerIcons.bluetooth,
-                  label: l10n.settingsKeyboardPedals,
-                  value: l10n.settingsPairInBluetooth,
-                ),
-                SettingsRow(
-                  icon: TablerIcons.plug_connected,
-                  label: l10n.settingsMidiDevices,
-                  value: switch (MidiHub.shared.connected.length) {
-                    0 => l10n.settingsMidiNoneConnected,
-                    1 => MidiHub.shared.connected.first.name,
-                    final n => l10n.settingsMidiConnectedCount(n),
-                  },
-                  opens: widget.onMidi != null,
-                  onTap: widget.onMidi,
-                ),
-              ],
-            ),
-            SettingsGroup(
-              title: l10n.settingsGroupActions,
-              rows: [for (final a in ReaderAction.values) _actionRow(a)],
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-              child: Text(
-                l10n.settingsBindNote,
-                style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.45),
-                ),
+        listenable: Listenable.merge([_bindings, midi, _focus]),
+        builder: (context, _) {
+          final hitAction = _hit == null ? null : _actionFor(_hit!);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SizedBox(height: 16),
+              KeyFinder(
+                listening: _focus.hasFocus,
+                hit: _hit,
+                hitAction: hitAction,
+                picking: _picking,
+                onListen: _focus.requestFocus,
+                onChange: () => setState(() => _picking = !_picking),
+                onRemove: _removeHit,
+                onPick: _pick,
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _actionRow(ReaderAction a) {
-    final waiting = _capturing == a;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: SizedBox(
-              width: 130,
-              child: Text(
-                a.label(context.l10n),
-                style: EncoreText.sans(size: 14),
+              SettingsGroup(
+                title: l10n.settingsGroupActions,
+                rows: [
+                  for (final a in ReaderAction.values)
+                    ActionKeyRow(
+                      action: a,
+                      keys: _bindings.keys[a]!,
+                      open: _open == a,
+                      capturing: _capturing == a,
+                      highlighted: _hit != null && a == hitAction,
+                      onTap: () => _toggle(a),
+                      onCapture: () => _capture(a),
+                      onUnbind: (k) => _bindings.unbind(a, k),
+                    ),
+                ],
               ),
-            ),
-          ),
-          Expanded(
-            child: Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              alignment: WrapAlignment.end,
-              children: [
-                for (final k in _bindings.keys[a]!)
-                  _KeyChip(
-                    label: keyName(k),
-                    onTap: () => _bindings.unbind(a, k),
+              SettingsNote(l10n.settingsKeysNote),
+              SettingsGroup(
+                title: l10n.settingsGroupDevices,
+                rows: [
+                  SettingsRow(
+                    icon: TablerIcons.bluetooth,
+                    label: l10n.settingsKeyboardPedals,
+                    value: l10n.settingsPairInBluetooth,
                   ),
-                _KeyChip(
-                  label: waiting
-                      ? context.l10n.settingsBindWaiting
-                      : context.l10n.settingsBind,
-                  amber: true,
-                  onTap: () =>
-                      waiting ? setState(() => _capturing = null) : _capture(a),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _KeyChip extends StatelessWidget {
-  const _KeyChip({
-    required this.label,
-    required this.onTap,
-    this.amber = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool amber;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 30,
-      child: Tap(
-        onTap: onTap,
-        radius: 8,
-        color: amber
-            ? EncoreColors.amber.withValues(alpha: 0.14)
-            : EncoreColors.white(0.08),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              label,
-              style: EncoreText.sans(
-                size: 12.5,
-                weight: FontWeight.w500,
-                color: amber ? EncoreColors.amber : Colors.white,
+                  SettingsRow(
+                    icon: TablerIcons.plug_connected,
+                    label: l10n.settingsMidiDevices,
+                    value: switch (midi.connected.length) {
+                      0 => l10n.settingsMidiNoneConnected,
+                      1 => midi.connected.first.name,
+                      final n => l10n.settingsMidiConnectedCount(n),
+                    },
+                    opens: widget.onMidi != null,
+                    onTap: widget.onMidi,
+                  ),
+                ],
               ),
-            ),
-          ),
-        ),
+            ],
+          );
+        },
       ),
     );
   }

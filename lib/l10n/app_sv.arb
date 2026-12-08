@@ -186,7 +186,6 @@
   "settingsMidiDevices": "MIDI-enheter",
   "settingsMidiNoneConnected": "Ingen ansluten",
   "settingsMidiConnectedCount": "{count, plural, other{{count} anslutna}}",
-  "settingsBindNote": "Tryck på Koppla och tryck sedan på pedalen eller tangenten. Tryck på en tangent för att ta bort den.",
   "settingsBindWaiting": "Tryck på en tangent…",
   "settingsBind": "Koppla…",
   "settingsPresetDefaultName": "Min förinställning",

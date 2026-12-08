@@ -186,7 +186,6 @@
   "settingsMidiDevices": "MIDI 设备",
   "settingsMidiNoneConnected": "未连接",
   "settingsMidiConnectedCount": "{count, plural, other{已连接 {count} 个}}",
-  "settingsBindNote": "点按“绑定”，然后踩下踏板或按下按键。点按某个按键可将其移除。",
   "settingsBindWaiting": "请按一个键…",
   "settingsBind": "绑定…",
   "settingsPresetDefaultName": "我的预设",

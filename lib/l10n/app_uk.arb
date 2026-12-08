@@ -186,7 +186,6 @@
   "settingsMidiDevices": "MIDI-пристрої",
   "settingsMidiNoneConnected": "Не підключено",
   "settingsMidiConnectedCount": "{count, plural, one{{count} підключено} few{{count} підключено} many{{count} підключено} other{{count} підключено}}",
-  "settingsBindNote": "Торкніться «Призначити», а потім натисніть педаль або клавішу. Торкніться клавіші, щоб прибрати її.",
   "settingsBindWaiting": "Натисніть клавішу…",
   "settingsBind": "Призначити…",
   "settingsPresetDefaultName": "Мій пресет",

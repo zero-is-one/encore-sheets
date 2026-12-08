@@ -186,7 +186,6 @@
   "settingsMidiDevices": "מכשירי MIDI",
   "settingsMidiNoneConnected": "אין מכשיר מחובר",
   "settingsMidiConnectedCount": "{count, plural, other{{count} מחוברים}}",
-  "settingsBindNote": "הקשה על שיוך, ואז לחיצה על הדוושה או המקש. הקשה על מקש מסירה אותו.",
   "settingsBindWaiting": "לחיצה על מקש…",
   "settingsBind": "שיוך…",
   "settingsPresetDefaultName": "ההגדרות שלי",

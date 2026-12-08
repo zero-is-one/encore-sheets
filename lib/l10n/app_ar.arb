@@ -186,7 +186,6 @@
   "settingsMidiDevices": "أجهزة MIDI",
   "settingsMidiNoneConnected": "لا يوجد جهاز متصل",
   "settingsMidiConnectedCount": "{count, plural, zero{{count} متصل} one{{count} متصل} two{{count} متصلان} few{{count} متصلة} many{{count} متصلًا} other{{count} متصل}}",
-  "settingsBindNote": "انقر ربط، ثم اضغط على الدواسة أو المفتاح. انقر مفتاحًا لإزالته.",
   "settingsBindWaiting": "اضغط مفتاحًا…",
   "settingsBind": "ربط…",
   "settingsPresetDefaultName": "إعدادي المحفوظ",

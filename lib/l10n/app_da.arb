@@ -186,7 +186,6 @@
   "settingsMidiDevices": "MIDI-enheder",
   "settingsMidiNoneConnected": "Ingen forbundet",
   "settingsMidiConnectedCount": "{count, plural, other{{count} forbundet}}",
-  "settingsBindNote": "Tryk på Tildel, og tryk så på pedalen eller tasten. Tryk på en tast for at fjerne den.",
   "settingsBindWaiting": "Tryk på en tast…",
   "settingsBind": "Tildel…",
   "settingsPresetDefaultName": "Min profil",
