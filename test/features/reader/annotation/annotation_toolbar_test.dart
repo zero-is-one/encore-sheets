@@ -2,6 +2,7 @@ import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/annotation_rail.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/eraser_glyph.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -122,6 +123,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(RailPrefs.shared.shows(AnnotationTool.shapes), isTrue);
     expect(find.byTooltip('Shapes'), findsOneWidget);
+  });
+
+  testWidgets('the rail’s Eraser icon shows how it erases', (tester) async {
+    await _pump(tester);
+    EraseMode shown() => tester
+        .widget<EraserGlyph>(
+          find.descendant(
+            of: find.byTooltip('Eraser'),
+            matching: find.byType(EraserGlyph),
+          ),
+        )
+        .mode;
+    expect(shown(), EraseMode.drag);
+    ToolSettings.shared.set(() => ToolSettings.shared.erase = EraseMode.box);
+    await tester.pump();
+    expect(shown(), EraseMode.box);
+    ToolSettings.shared.set(() => ToolSettings.shared.erase = EraseMode.tap);
+    await tester.pump();
+    expect(shown(), EraseMode.tap);
   });
 
   testWidgets('the chip’s × finishes annotating', (tester) async {

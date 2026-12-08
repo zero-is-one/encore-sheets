@@ -7,6 +7,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../toolbar_parts.dart';
+import 'eraser_glyph.dart';
 import 'pen_rack.dart';
 import 'rail_prefs.dart';
 import 'tool_settings.dart';
@@ -103,6 +104,10 @@ class RailToolButton extends StatelessWidget {
       icon: tool.icon,
       // Stamps: a flat sign, as on the stamps panel.
       label: tool.icon == null ? '♭' : null,
+      // The Eraser shows how it's set to erase.
+      glyph: tool == AnnotationTool.eraser
+          ? (c) => EraserGlyph(mode: ToolSettings.shared.erase, color: c)
+          : null,
       tooltip: chosen ? l10n.annotationToolOptions(name) : name,
       selected: chosen,
       onTap: () => session.tapTool(tool),
