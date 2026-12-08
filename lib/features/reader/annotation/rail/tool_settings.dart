@@ -54,6 +54,24 @@ enum EraseMode {
   };
 }
 
+/// How wide the eraser rubs when dragged across.
+enum EraserSize {
+  small,
+  medium,
+  large,
+  extraLarge;
+
+  /// Its radius, as a fraction of the page width.
+  double get reach => const [0.008, 0.015, 0.03, 0.05][index];
+
+  String label(AppLocalizations l10n) => switch (this) {
+    small => l10n.annotationEraserSizeSmall,
+    medium => l10n.annotationEraserSizeMedium,
+    large => l10n.annotationEraserSizeLarge,
+    extraLarge => l10n.annotationEraserSizeExtraLarge,
+  };
+}
+
 /// The color picker's views: a grid of ready colors, a hue and tone
 /// spectrum, or red, green and blue sliders.
 enum PickerView {
@@ -111,6 +129,7 @@ class ToolSettings extends ChangeNotifier {
   bool autoSize = true;
 
   EraseMode erase = EraseMode.drag;
+  EraserSize eraserSize = EraserSize.medium;
 
   /// Colors kept in the color picker's My colors, newest first.
   List<Color> myColors = [];
@@ -169,6 +188,7 @@ class ToolSettings extends ChangeNotifier {
     'lineSpacing': lineSpacing,
     'autoSize': autoSize,
     'erase': erase.name,
+    'eraserSize': eraserSize.name,
     'myColors': [for (final c in myColors) c.toARGB32()],
     'pickerView': pickerView.name,
   };
@@ -195,6 +215,8 @@ class ToolSettings extends ChangeNotifier {
     lineSpacing = size('lineSpacing', d.lineSpacing, lineSpacings);
     autoSize = j['autoSize'] as bool? ?? d.autoSize;
     erase = EraseMode.values.asNameMap()[j['erase']] ?? d.erase;
+    eraserSize =
+        EraserSize.values.asNameMap()[j['eraserSize']] ?? d.eraserSize;
     myColors = [
       if (j['myColors'] case final List<Object?> l)
         for (final v in l.take(myColorsMax))

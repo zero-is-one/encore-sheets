@@ -245,9 +245,32 @@ void main() {
     expect(ToolSettings.shared.autoSize, isFalse);
 
     await open(AnnotationTool.eraser);
-    for (final l in ['Drag across', 'Draw a box', 'Tap']) {
+    for (final l in [
+      'Drag across',
+      'Draw a box',
+      'Tap',
+      'Erases out what it passes over.',
+      'Size',
+      'Clear page',
+      'Undo brings it back.',
+    ]) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
+    await tester.tap(find.bySemanticsLabel('Large'));
+    await tester.pump();
+    expect(ToolSettings.shared.eraserSize, EraserSize.large);
+    expect(
+      (ToolSettings()..fromJson(ToolSettings.shared.toJson())).eraserSize,
+      EraserSize.large,
+    );
+    // Size is only for dragging across.
+    await tester.tap(find.bySemanticsLabel('Tap'));
+    await tester.pump();
+    expect(ToolSettings.shared.erase, EraseMode.tap);
+    expect(find.text('Size'), findsNothing);
+    ToolSettings.shared
+      ..erase = EraseMode.drag
+      ..eraserSize = EraserSize.medium;
 
     await open(AnnotationTool.shapes);
     for (final l in ['Lines', 'Outlines', 'Music', 'Color', 'Slur', 'Volta']) {

@@ -173,6 +173,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       ),
       ToolCard.present => PresentCard(onClose: close, onToast: _showToast),
       ToolCard.ai => AiConnectionsCard(onClose: close),
+      ToolCard.faceGestures => FaceGesturesCard(onClose: close),
     };
   }
 }
@@ -188,4 +189,5 @@ enum ToolCard {
   present,
   zones,
   ai,
+  faceGestures,
 }

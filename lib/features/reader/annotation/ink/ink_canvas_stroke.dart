@@ -87,7 +87,7 @@ extension _Stroke on _InkCanvasState {
   }
 
   void _erase(Offset at) {
-    const reach = 0.015;
+    final reach = ToolSettings.shared.eraserSize.reach;
     final items = widget.ink.on(widget.page);
     final kept = <InkItem>[];
     var changed = false;

@@ -2212,10 +2212,6 @@
   "@toolsRestrictionsOn": {
     "description": "Tooltip of the lock beside the Tools menu title while a shared-device passcode restricts some tools."
   },
-  "toolsSearchHint": "Find a tool",
-  "@toolsSearchHint": {
-    "description": "Placeholder of the search field at the top of the reader's Tools menu."
-  },
   "toolsPinHint": "Hold a tool to pin it. Hold a pin to move it.",
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."
@@ -2231,16 +2227,6 @@
   "toolsPinMoveRight": "Move right",
   "@toolsPinMoveRight": {
     "description": "Screen-reader action on a pinned tool in the Tools menu: moves it one place to the right."
-  },
-  "toolsNoMatch": "No tools match \"{query}\"",
-  "@toolsNoMatch": {
-    "description": "Shown in the Tools menu when no tool's name contains the search text.",
-    "placeholders": {
-      "query": {
-        "type": "String",
-        "example": "metro"
-      }
-    }
   },
   "toolsGroupThisScore": "This score",
   "@toolsGroupThisScore": {
@@ -2270,10 +2256,6 @@
   "@toolsActionButtons": {
     "description": "Tool name in the Tools menu and title of its panel: the score’s links (jumps for repeats and codas) and on-page buttons. Keep short."
   },
-  "toolsActionButtonsSearchWords": "links buttons jumps repeats coda actions",
-  "@toolsActionButtonsSearchWords": {
-    "description": "Extra words a Tools menu search matches for Links & Buttons, separated by spaces. Not shown."
-  },
   "toolsRearrange": "Rearrange",
   "@toolsRearrange": {
     "description": "Tool name in the Tools menu: reorder, rotate or delete the score's pages. Keep short."
@@ -2289,10 +2271,6 @@
   "toolsPrint": "Print",
   "@toolsPrint": {
     "description": "Tools menu: opens the system print dialog for the score, with its markings."
-  },
-  "toolsCue": "Cue",
-  "@toolsCue": {
-    "description": "Tool name in the Tools menu: link a recording and cue it to pages. Keep short."
   },
   "toolsLogbook": "Logbook",
   "@toolsLogbook": {
@@ -2943,7 +2921,7 @@
   "@annotationEraseTap": {
     "description": "Eraser choice: removes the marking you tap."
   },
-  "annotationEraseDragHint": "Rubs out what it passes over.",
+  "annotationEraseDragHint": "Erases out what it passes over.",
   "@annotationEraseDragHint": {
     "description": "Hint in the eraser's options for Drag across."
   },
@@ -2954,6 +2932,34 @@
   "annotationEraseTapHint": "Tap a marking to remove it.",
   "@annotationEraseTapHint": {
     "description": "Hint in the eraser's options for Tap."
+  },
+  "annotationEraseModes": "What it takes",
+  "@annotationEraseModes": {
+    "description": "Label over the eraser's three ways of erasing (Drag across, Draw a box, Tap) in its options."
+  },
+  "annotationEraserSize": "Size",
+  "@annotationEraserSize": {
+    "description": "Label over the eraser's size dots in its options: how wide it rubs."
+  },
+  "annotationEraserSizeSmall": "Small",
+  "@annotationEraserSizeSmall": {
+    "description": "Eraser size, read aloud for its smallest dot."
+  },
+  "annotationEraserSizeMedium": "Medium",
+  "@annotationEraserSizeMedium": {
+    "description": "Eraser size, read aloud for its second dot."
+  },
+  "annotationEraserSizeLarge": "Large",
+  "@annotationEraserSizeLarge": {
+    "description": "Eraser size, read aloud for its third dot."
+  },
+  "annotationEraserSizeExtraLarge": "Extra large",
+  "@annotationEraserSizeExtraLarge": {
+    "description": "Eraser size, read aloud for its largest dot."
+  },
+  "annotationClearPageUndo": "Undo brings it back.",
+  "@annotationClearPageUndo": {
+    "description": "Small note under Clear page in the eraser's options: Undo restores the cleared markup."
   },
   "annotationSelectPrintedCopied": "Copied. Turn to any page and tap where to paste.",
   "@annotationSelectPrintedCopied": {
@@ -7387,9 +7393,9 @@
   "@linksSetlistEmpty": {
     "description": "Toast when an encore:// link to a setlist was opened but the setlist has no scores."
   },
-  "toolsGroupViewShare": "View & share",
-  "@toolsGroupViewShare": {
-    "description": "Section label in the Tools menu: tools that change how the score looks or send it elsewhere (Display, Present, Share)."
+  "toolsGroupPerform": "Perform",
+  "@toolsGroupPerform": {
+    "description": "Section label in the Tools menu: tools for playing from the score (Display, Face gestures, Present, Ensemble). Keep short."
   },
   "browseFilters": "Filters",
   "@browseFilters": {
