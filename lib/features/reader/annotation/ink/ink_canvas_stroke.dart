@@ -85,22 +85,25 @@ extension _Stroke on _InkCanvasState {
     if (stylusTilt(e) case final t?) _tilts.add(t);
   }
 
-  void _erase(Offset at) {
-    final reach = ToolSettings.shared.eraserSize.reach;
-    final items = widget.ink.on(widget.page);
-    final kept = <InkItem>[];
-    var changed = false;
-    for (final i in items) {
-      final left = layerVisible(i.layer)
-          ? eraseFrom(i, at, reach, _aspect)
-          : [i];
-      if (left.length != 1 || !identical(left.first, i)) changed = true;
-      kept.addAll(left);
-    }
-    if (!changed) return;
-    // One drag of the eraser is one undo step.
-    widget.ink.setPage(widget.page, kept, join: _erasing);
-    _erasing = true;
+  /// The eraser is being dragged, leaving a trail to rub out on lifting.
+  bool get _erasingByDrag =>
+      _pointer != null &&
+      !_finishOnUp &&
+      _active == AnnotationTool.eraser &&
+      ToolSettings.shared.erase == EraseMode.drag &&
+      _points.isNotEmpty;
+
+  /// Lifting after an eraser drag: everything under the trail is rubbed
+  /// out at once, as one undo step.
+  void _eraseTrail() {
+    final kept = eraseAlong(
+      widget.ink.on(widget.page),
+      _points,
+      ToolSettings.shared.eraserSize.reach,
+      _aspect,
+      skip: (i) => !layerVisible(i.layer),
+    );
+    if (kept != null) widget.ink.setPage(widget.page, kept);
   }
 
   /// The eraser's tap: the topmost shown item under [at] goes, whole.

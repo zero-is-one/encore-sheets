@@ -174,3 +174,45 @@ double _distance(Offset p, Offset a, Offset b) {
   final t = (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / len).clamp(0.0, 1.0);
   return (p - (a + ab * t)).distance;
 }
+
+/// The see-through red trail an eraser drag leaves until the finger lifts:
+/// what will be rubbed out. [path] is in page fractions and [reach] the
+/// eraser's radius in them too.
+class EraseTrailPainter extends CustomPainter {
+  const EraseTrailPainter(this.path, this.reach, this.count);
+
+  final List<Offset> path;
+  final double reach;
+
+  /// How many points [path] had when painted ([path] grows in place).
+  final int count;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (path.isEmpty) return;
+    // In page fractions, as the eraser measures, so its round end comes out
+    // as wide and tall as what it reaches.
+    canvas
+      ..save()
+      ..scale(size.width, size.height);
+    final paint = Paint()
+      ..color = const Color(0x55E53935)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = reach * 2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final line = Path()..moveTo(path.first.dx, path.first.dy);
+    for (final p in path.skip(1)) {
+      line.lineTo(p.dx, p.dy);
+    }
+    // A lone point still shows as a dot.
+    if (path.length == 1) line.lineTo(path.first.dx, path.first.dy);
+    canvas
+      ..drawPath(line, paint)
+      ..restore();
+  }
+
+  @override
+  bool shouldRepaint(EraseTrailPainter old) =>
+      old.count != count || old.reach != reach || !identical(old.path, path);
+}

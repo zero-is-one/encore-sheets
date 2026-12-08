@@ -67,4 +67,33 @@ void main() {
     final t = _line(const [Offset(0.2, 0.2)], kind: InkKind.text);
     expect(eraseFrom(t, const Offset(0.2, 0.2), reach, letterAspect), isEmpty);
   });
+
+  test('erasing along a path fills the gaps of a quick swipe', () {
+    // Two far-apart samples either side of the line still cut it.
+    final i = _line(const [Offset(0.1, 0.3), Offset(0.5, 0.3)]);
+    final kept = eraseAlong(
+      [i],
+      const [Offset(0.3, 0.1), Offset(0.3, 0.5)],
+      reach,
+      letterAspect,
+    );
+    expect(kept, hasLength(2));
+  });
+
+  test('erasing along a path that misses changes nothing', () {
+    final i = _line(const [Offset(0.1, 0.3), Offset(0.5, 0.3)]);
+    final path = [const Offset(0.7, 0.1), const Offset(0.7, 0.5)];
+    expect(eraseAlong([i], path, reach, letterAspect), isNull);
+    expect(
+      eraseAlong(
+        [i],
+        [const Offset(0.3, 0.3)],
+        reach,
+        letterAspect,
+        skip: (_) => true,
+      ),
+      isNull,
+      reason: 'skipped items stay',
+    );
+  });
 }
