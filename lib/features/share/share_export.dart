@@ -22,11 +22,29 @@ import 'share_formats.dart';
 /// [s]'s pages as you see them: each page rendered with its visible ink
 /// on top, one image per page.
 Future<Uint8List> markedPdf(Score s) async {
+  final out = pw.Document(title: s.title, author: s.composer);
+  await _addMarkedPages(out, s);
+  return out.save();
+}
+
+/// Every score of [l] in order, as you see them (with markings), in one
+/// PDF.
+Future<Uint8List> markedSetlistPdf(Setlist l) async {
+  final scores = l.scores;
+  if (scores.isEmpty) throw StateError('The setlist is empty');
+  final out = pw.Document(title: l.name);
+  for (final s in scores) {
+    await _addMarkedPages(out, s);
+  }
+  return out.save();
+}
+
+/// Adds [s]'s pages to [out], each with its visible ink on top.
+Future<void> _addMarkedPages(pw.Document out, Score s) async {
   final doc = await openScoreDocument(s);
   final ink = ScoreInk.of(s.id);
   // Ink saved the old way is put on the pages first.
   await toPageSpace(doc, ink, ScoreMarks.of(s.id));
-  final out = pw.Document(title: s.title, author: s.composer);
   try {
     for (final (i, page) in doc.pages.indexed) {
       final png = await pageWithInk(page, ink, i);
@@ -41,7 +59,6 @@ Future<Uint8List> markedPdf(Score s) async {
   } finally {
     await doc.dispose();
   }
-  return out.save();
 }
 
 /// Page [i] at about [dpi] (150 unless set), with its visible ink drawn
@@ -178,7 +195,19 @@ Future<void> shareFormat(
   }
 }
 
-/// Opens the system print dialog for a score as you see it, with its
-/// markings (the Tools menu's Print).
-Future<void> printScore(Score score) =>
-    Printing.layoutPdf(name: score.title, onLayout: (_) => markedPdf(score));
+/// Opens the system print dialog for [score], or for every score of
+/// [setlist] when given, with their markings unless [markings] is false
+/// (the Tools menu's Print).
+Future<void> printScores({
+  required Score score,
+  Setlist? setlist,
+  bool markings = true,
+}) => Printing.layoutPdf(
+  name: setlist?.name ?? score.title,
+  onLayout: (_) => switch ((setlist, markings)) {
+    (final l?, true) => markedSetlistPdf(l),
+    (final l?, false) => combinedPdf(l),
+    (null, true) => markedPdf(score),
+    (null, false) => scorePdfBytes(score),
+  },
+);

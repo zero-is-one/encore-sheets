@@ -2266,7 +2266,23 @@
   },
   "toolsPrint": "Print",
   "@toolsPrint": {
-    "description": "Tools menu: opens the system print dialog for the score, with its markings."
+    "description": "Tools menu: prints the score (opened from a setlist, it first asks whether to print this score or the whole setlist). Also the title of that choice."
+  },
+  "printScopeScore": "This score",
+  "@printScopeScore": {
+    "description": "Print choice (reader opened from a setlist): print only the score that is open."
+  },
+  "printScopeSetlist": "Whole setlist",
+  "@printScopeSetlist": {
+    "description": "Print choice (reader opened from a setlist): print every score of the setlist, in order, as one job."
+  },
+  "printIncludeMarkings": "Include markings",
+  "@printIncludeMarkings": {
+    "description": "Switch in the print choice: print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
+  },
+  "printAction": "Print…",
+  "@printAction": {
+    "description": "Button in the print choice that opens the system print dialog."
   },
   "toolsLogbook": "Logbook",
   "@toolsLogbook": {
