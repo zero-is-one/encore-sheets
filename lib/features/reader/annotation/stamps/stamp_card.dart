@@ -84,6 +84,18 @@ class _StampCardState extends State<StampCard> {
 
   void _syncChosen() => _chosen.value = widget.session.stamp;
 
+  /// The color picker under the tray's swatches; closing it also stops
+  /// Pick from page.
+  var _pickerOpen = false;
+
+  void _togglePicker() {
+    setState(() => _pickerOpen = !_pickerOpen);
+    final s = widget.session;
+    if (!_pickerOpen && s.onPickColor != null) {
+      s.update(() => s.onPickColor = null);
+    }
+  }
+
   void _mineChanged() => _mineVersion++;
 
   GlobalKey _key(String tab) => _sections.putIfAbsent(tab, GlobalKey.new);
@@ -135,6 +147,12 @@ class _StampCardState extends State<StampCard> {
           260.0,
           math.min(_prefs.trayOpen ? 580.0 : 460.0, screen - 120),
         );
+        final picker = _prefs.trayOpen && _pickerOpen;
+        final tray = _StampTray(
+          session: s,
+          pickerOpen: picker,
+          onPicker: _togglePicker,
+        );
         return FrostedPanel(
           radius: 22,
           width: stampCardWidth,
@@ -159,13 +177,21 @@ class _StampCardState extends State<StampCard> {
                       icon: TablerIcons.adjustments_horizontal,
                       tooltip: context.l10n.annotationStampSettings,
                       selected: _prefs.trayOpen,
-                      onTap: () => _prefs.setTrayOpen(!_prefs.trayOpen),
+                      onTap: () {
+                        if (_pickerOpen) _togglePicker();
+                        _prefs.setTrayOpen(!_prefs.trayOpen);
+                      },
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Expanded(
-                  child: _query.text.trim().isNotEmpty
+                // The color picker is too tall to share the card with the
+                // list, so the tray takes the list's place while it's open.
+                if (picker)
+                  Expanded(child: SingleChildScrollView(child: tray))
+                else
+                  Expanded(
+                    child: _query.text.trim().isNotEmpty
                       ? _results()
                       : Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -183,7 +209,7 @@ class _StampCardState extends State<StampCard> {
                           ],
                         ),
                 ),
-                if (_prefs.trayOpen) _StampTray(penColor: s.pen.color),
+                if (_prefs.trayOpen && !picker) tray,
               ],
             ),
           ),
@@ -285,12 +311,18 @@ class _StampCardState extends State<StampCard> {
   }
 }
 
-/// The card's tray: size, opacity and colour new stamps get, and New
-/// stamp.
+/// The card's tray: size, opacity and color new stamps get, and the color
+/// picker under them while [pickerOpen].
 class _StampTray extends StatelessWidget {
-  const _StampTray({required this.penColor});
+  const _StampTray({
+    required this.session,
+    required this.pickerOpen,
+    required this.onPicker,
+  });
 
-  final Color penColor;
+  final AnnotationSession session;
+  final bool pickerOpen;
+  final VoidCallback onPicker;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -307,7 +339,8 @@ class _StampTray extends StatelessWidget {
       children: [
         const StampSizeRow(),
         const StampOpacityRow(),
-        StampColorRow(penColor: penColor),
+        StampColorRow(pickerOpen: pickerOpen, onPicker: onPicker),
+        if (pickerOpen) StampColorPicker(session: session, onClose: onPicker),
       ],
     ),
   );

@@ -11,6 +11,20 @@ import '../reader/annotation/ink/ink_text_dialog.dart';
 String libraryName(AppLocalizations l10n, MusicLibrary l) =>
     l.name.isEmpty ? l10n.libraryMyLibrary : l.name;
 
+/// The names of libraries [uids], joined with commas, in the library
+/// list's order ("" for none).
+String libraryNames(AppLocalizations l10n, List<String> uids) => [
+  for (final l in Library.shared.libraries)
+    if (uids.contains(l.uid)) libraryName(l10n, l),
+].join(', ');
+
+/// The library [uid] (a setlist's) as shown: All Libraries for none.
+String setlistLibraryName(AppLocalizations l10n, String uid) =>
+    switch (Library.shared.libraryByUid(uid)) {
+      final l? => libraryName(l10n, l),
+      null => l10n.libraryAll,
+    };
+
 /// Asks for a name and makes a library, which then shows.
 Future<void> newLibrary(BuildContext context) async {
   final l10n = context.l10n;

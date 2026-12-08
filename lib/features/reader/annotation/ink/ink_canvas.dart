@@ -15,6 +15,7 @@ import '../stamps/stamp_snap.dart';
 import '../stamps/stamps.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
+import 'ink_lasso.dart';
 import 'ink_model.dart';
 import 'ink_painter.dart';
 import 'ink_shapes.dart';
@@ -430,6 +431,8 @@ class _InkCanvasState extends State<InkCanvas> {
                     Rect.fromPoints(_points.first, _points.last),
                   ),
                 ),
+              if (_lassoing && _points.length > 1 && _moveFrom == null)
+                CustomPaint(painter: LassoPainter(_points, _points.length)),
               ..._stampLayers(),
               ..._textLayers(size),
             ],

@@ -146,6 +146,13 @@ class ToolSettings extends ChangeNotifier {
   /// ready to move or resize.
   bool selectAfterCreate = true;
 
+  /// Select › Ink draws a freehand lasso; off, a box.
+  bool lasso = false;
+
+  /// The user has moved a selection once, so Select stops showing how to
+  /// make and move one.
+  bool selectHintSeen = false;
+
   EraseMode erase = EraseMode.drag;
   EraserSize eraserSize = EraserSize.medium;
 
@@ -238,6 +245,8 @@ class ToolSettings extends ChangeNotifier {
       for (final f in textFavourites) {'name': f.name, ...f.look.toJson()},
     ],
     'selectAfterCreate': selectAfterCreate,
+    'lasso': lasso,
+    'selectHintSeen': selectHintSeen,
     'erase': erase.name,
     'eraserSize': eraserSize.name,
     'myColors': [for (final c in myColors) c.toARGB32()],
@@ -281,6 +290,8 @@ class ToolSettings extends ChangeNotifier {
             (name: m['name']! as String, look: TextLook.fromJson(m)),
     ];
     selectAfterCreate = j['selectAfterCreate'] as bool? ?? d.selectAfterCreate;
+    lasso = j['lasso'] as bool? ?? d.lasso;
+    selectHintSeen = j['selectHintSeen'] as bool? ?? d.selectHintSeen;
     erase = EraseMode.values.asNameMap()[j['erase']] ?? d.erase;
     eraserSize = EraserSize.values.asNameMap()[j['eraserSize']] ?? d.eraserSize;
     myColors = [

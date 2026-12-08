@@ -10,6 +10,7 @@ import '../toolbar_parts.dart';
 import 'eraser_glyph.dart';
 import 'pen_rack.dart';
 import 'rail_prefs.dart';
+import 'shape_glyph.dart';
 import 'tool_settings.dart';
 
 /// The annotation rail: a vertical bar floating over the page. From the
@@ -104,7 +105,8 @@ class AnnotationRail extends StatelessWidget {
 }
 
 /// A tool on the rail. The chosen one is lit, with a dot in the ink color
-/// for Text and Shapes, and its tooltip says a second tap opens its options.
+/// for Text and a small drawing of the chosen shape for Shapes, and its
+/// tooltip says a second tap opens its options.
 class RailToolButton extends StatelessWidget {
   const RailToolButton({required this.session, required this.tool, super.key});
 
@@ -128,29 +130,50 @@ class RailToolButton extends StatelessWidget {
       selected: chosen,
       onTap: () => session.tapTool(tool),
     );
-    final ink = switch (tool) {
-      AnnotationTool.text => ToolSettings.shared.textColor,
-      AnnotationTool.shapes => ToolSettings.shared.shapeColor,
-      _ => null,
-    };
-    if (!chosen || ink == null) return button;
-    return Stack(
-      children: [
-        button,
-        Positioned(
-          right: 5,
-          bottom: 5,
-          child: IgnorePointer(
-            child: Container(
+    if (!chosen ||
+        (tool != AnnotationTool.text && tool != AnnotationTool.shapes)) {
+      return button;
+    }
+    final (Widget badge, double inset) = tool == AnnotationTool.text
+        // Text: a dot in its ink color.
+        ? (
+            Container(
               width: 8,
               height: 8,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: ink,
+                color: ToolSettings.shared.textColor,
                 border: Border.all(color: Colors.white, width: 1),
               ),
             ),
-          ),
+            5.0,
+          )
+        // Shapes: a small drawing of the shape it draws.
+        : (
+            Container(
+              width: 13,
+              height: 13,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: EncoreColors.ink,
+                borderRadius: BorderRadius.circular(3),
+                border: Border.all(color: EncoreColors.amber, width: 0.8),
+              ),
+              child: ShapeGlyph(
+                kind: session.shape,
+                color: EncoreColors.amber,
+                size: 11,
+              ),
+            ),
+            2.0,
+          );
+    return Stack(
+      children: [
+        button,
+        Positioned(
+          right: inset,
+          bottom: inset,
+          child: IgnorePointer(child: badge),
         ),
       ],
     );

@@ -2266,7 +2266,23 @@
   },
   "toolsPrint": "Print",
   "@toolsPrint": {
-    "description": "Tools menu: opens the system print dialog for the score, with its markings."
+    "description": "Tools menu: prints the score (opened from a setlist, it first asks whether to print this score or the whole setlist). Also the title of that choice."
+  },
+  "printScopeScore": "This score",
+  "@printScopeScore": {
+    "description": "Print choice (reader opened from a setlist): print only the score that is open."
+  },
+  "printScopeSetlist": "Whole setlist",
+  "@printScopeSetlist": {
+    "description": "Print choice (reader opened from a setlist): print every score of the setlist, in order, as one job."
+  },
+  "printIncludeMarkings": "Include markings",
+  "@printIncludeMarkings": {
+    "description": "Switch in the print choice: print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
+  },
+  "printAction": "Print…",
+  "@printAction": {
+    "description": "Button in the print choice that opens the system print dialog."
   },
   "toolsLogbook": "Logbook",
   "@toolsLogbook": {
@@ -3053,6 +3069,22 @@
   "@annotationSelectPrinted": {
     "description": "Segment of a two-way switch in the Select tool's panel: select the printed notes of the score itself (to copy or cut them). Pairs with 'Ink'. Keep short."
   },
+  "annotationSelectBox": "Box",
+  "@annotationSelectBox": {
+    "description": "Tooltip of a button in the Select tool's strip: select ink by dragging out a rectangle. Pairs with 'Lasso'. Keep short."
+  },
+  "annotationSelectLasso": "Lasso",
+  "@annotationSelectLasso": {
+    "description": "Tooltip of a button in the Select tool's strip: select ink by drawing a freehand loop around it. Pairs with 'Box'. Keep short."
+  },
+  "annotationSelectInkLassoHint": "Draw around ink to select it.",
+  "@annotationSelectInkLassoHint": {
+    "description": "Hint under the Select tool's strip when it is set to Ink and Lasso: draw a freehand loop around hand-drawn markup to select it."
+  },
+  "annotationSelectionRecolor": "Color",
+  "@annotationSelectionRecolor": {
+    "description": "Tooltip of a button in the Select tool's strip that opens color swatches to recolor the selected ink."
+  },
   "annotationTextDialogTitle": "Add text",
   "@annotationTextDialogTitle": {
     "description": "Title of the dialog that asks for the text of a text note placed on the score."
@@ -3146,14 +3178,6 @@
   "annotationStampTabRehearsal": "Rehearsal",
   "@annotationStampTabRehearsal": {
     "description": "Stamps palette tab: boxed rehearsal letters and first/second ending brackets. Keep short."
-  },
-  "annotationStampColour": "Colour",
-  "@annotationStampColour": {
-    "description": "Label of the row in the stamps palette that picks the colour new stamps get."
-  },
-  "annotationStampColourPen": "Pen",
-  "@annotationStampColourPen": {
-    "description": "Choice in the stamps palette colour row: stamps take the pen’s current colour. Keep short."
   },
   "annotationStampSmaller": "Smaller",
   "@annotationStampSmaller": {
@@ -6480,6 +6504,10 @@
   "@browseSelectAll": {
     "description": "Text button in the Scores popover heading, in select mode: selects every listed score. Keep short."
   },
+  "browseSelectMultiple": "Select multiple",
+  "@browseSelectMultiple": {
+    "description": "Item of a score or setlist row's ⋯ menu: enters select mode with that row already selected, so more rows can be ticked."
+  },
   "browseSortTitle": "Title A–Z",
   "@browseSortTitle": {
     "description": "Sort option of the Scores popover: alphabetical by title. Shown in a chip-sized dropdown."
@@ -6580,9 +6608,12 @@
   "@browseEditMetadata": {
     "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
   },
-  "browseOpenScore": "Open",
-  "@browseOpenScore": {
-    "description": "Amber button at the bottom of a Scores row's menu, beside a preview of the score's pages: opens the score on the page the preview shows. Keep short."
+  "browseOpenOnPage": "Open on page {page}",
+  "@browseOpenOnPage": {
+    "description": "Amber button at the bottom of a Scores row's wide menu, beside a preview of the score's pages: opens the score on the page the preview shows.",
+    "placeholders": {
+      "page": {"type": "int", "example": "1"}
+    }
   },
   "browsePreview": "Preview",
   "@browsePreview": {
@@ -6709,6 +6740,17 @@
   "setlistMenuDelete": "Delete setlist",
   "@setlistMenuDelete": {
     "description": "Red item of a setlist row's ⋯ menu: deletes the setlist at once (a toast offers Undo)."
+  },
+  "setlistOpenAt": "Open at {position}",
+  "@setlistOpenAt": {
+    "description": "Amber button at the bottom of a setlist row's wide menu: reads the setlist starting at the score numbered {position} in its running order (picked in the list beside it).",
+    "placeholders": {
+      "position": {"type": "int", "example": "2"}
+    }
+  },
+  "setlistMenuLibrary": "Library",
+  "@setlistMenuLibrary": {
+    "description": "Item of a setlist row's ⋯ menu, followed by the library the setlist is in: opens a list of libraries to move it to."
   },
   "setlistAddTo": "Add to setlist",
   "@setlistAddTo": {

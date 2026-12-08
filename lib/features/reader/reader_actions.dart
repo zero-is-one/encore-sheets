@@ -58,10 +58,28 @@ extension _Actions on _ReaderScreenState {
   }
 
   /// Opens the system print dialog for this score, with its markings.
+  /// Opened from a setlist, first asks: this score or the whole setlist,
+  /// and with markings or clean.
   Future<void> _print() async {
     final failed = context.l10n.shareCouldNotPrint;
+    final score = _current;
+    final setlist = widget.setlist;
+    var choice = (wholeSetlist: false, markings: true);
+    if (setlist != null) {
+      final asked = await askPrintChoice(
+        context,
+        score: score,
+        setlist: setlist,
+      );
+      if (asked == null || !mounted) return;
+      choice = asked;
+    }
     try {
-      await printScore(_current);
+      await printScores(
+        score: score,
+        setlist: choice.wholeSetlist ? setlist : null,
+        markings: choice.markings,
+      );
     } on Object {
       if (mounted) _showToast(failed);
     }

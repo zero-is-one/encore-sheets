@@ -133,7 +133,7 @@ class AnnotationSession extends ChangeNotifier {
   /// along them; others stop at it.
   bool ruler = false;
   final rulerGuide = RulerGuide();
-  ShapeKind shape = ShapeKind.line;
+  ShapeKind shape = ShapeKind.rectangle;
 
   /// How far down the screen the reader's controls reach while marking
   /// up (global logical pixels): the stamp magnifier stays below them.

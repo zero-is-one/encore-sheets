@@ -269,10 +269,18 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
             : widget.onNewTab == null
             ? (s, _) => _setSelecting(true, s)
             : (s, r) => setState(
-                () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
+                () => _menu = (
+                  anchor: r,
+                  scoreIds: [s.id],
+                  kind: ScoresMenuKind.actions,
+                ),
               ),
         onMenu: (s, r) => setState(
-          () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
+          () => _menu = (
+            anchor: r,
+            scoreIds: [s.id],
+            kind: ScoresMenuKind.actions,
+          ),
         ),
       ),
       footer: selected == null || selected.isEmpty
@@ -284,7 +292,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
                 () => _menu = (
                   anchor: r,
                   scoreIds: selected.toList(),
-                  actions: false,
+                  kind: ScoresMenuKind.addTo,
                 ),
               ),
               onDelete: () => setState(() {
@@ -312,7 +320,18 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       height: height,
       onClose: () => setState(() => _menu = null),
       onAddTo: (id) => setState(
-        () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
+        () => _menu = (
+          anchor: menu.anchor,
+          scoreIds: [id],
+          kind: ScoresMenuKind.addTo,
+        ),
+      ),
+      onLibraries: (id) => setState(
+        () => _menu = (
+          anchor: menu.anchor,
+          scoreIds: [id],
+          kind: ScoresMenuKind.libraries,
+        ),
       ),
       onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
       // The wide menu's Open, on the page its preview shows.

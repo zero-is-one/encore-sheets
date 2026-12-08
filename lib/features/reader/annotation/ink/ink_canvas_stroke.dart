@@ -73,7 +73,7 @@ extension _Stroke on _InkCanvasState {
 
   /// A box is being dragged out: Select, the eraser's box, or a text box.
   bool get _boxing => switch (_active) {
-    AnnotationTool.select => true,
+    AnnotationTool.select => !ToolSettings.shared.lasso,
     AnnotationTool.eraser => ToolSettings.shared.erase == EraseMode.box,
     AnnotationTool.text => true,
     _ => false,

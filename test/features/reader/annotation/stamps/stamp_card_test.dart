@@ -1,5 +1,7 @@
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
+import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_card.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
@@ -8,7 +10,6 @@ import 'package:encore_sheets/features/reader/annotation/stamps/stamp_studio_pad
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_tabs.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
-import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -55,6 +56,15 @@ Future<void> reopen(WidgetTester tester, AnnotationSession s) async {
   s.update(() => s.optionsOpen = true);
   await tester.pumpAndSettle();
 }
+
+/// The tray's swatch of [color].
+Finder _swatch(Color color) => find.byWidgetPredicate(
+  (w) =>
+      w is Container &&
+      w.decoration is BoxDecoration &&
+      (w.decoration! as BoxDecoration).color == color &&
+      (w.decoration! as BoxDecoration).shape == BoxShape.circle,
+);
 
 void resetStamps() {
   StampPrefs.shared.fromJson(const {});
@@ -112,8 +122,21 @@ void main() {
     expect(prefs.size, StampPrefs.defaultSize + StampPrefs.sizeStep);
     await tester.tap(_icon(TablerIcons.minus).at(1));
     expect(prefs.opacity, closeTo(0.9, 1e-9));
-    await tester.tap(find.byType(ColorDot).at(1));
-    expect(prefs.color, stampColors[1]);
+    // The pen's swatches, the first lit.
+    expect(prefs.color, StampPrefs.defaultColor);
+    await tester.tap(_swatch(penColors[2]));
+    expect(prefs.color, penColors[2]);
+
+    // More colors puts the picker in place of the list; its × brings the
+    // list back.
+    await tester.tap(find.byTooltip('More colors'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorPicker), findsOneWidget);
+    expect(find.text('DYNAMICS'), findsNothing);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ColorPicker), findsNothing);
+    expect(find.text('DYNAMICS'), findsOneWidget);
 
     // New stamp opens the maker on Draw.
     await tester.tap(find.byTooltip('New stamp'));
