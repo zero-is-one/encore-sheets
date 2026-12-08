@@ -212,24 +212,27 @@ void main() {
     }
 
     await open(AnnotationTool.pencil);
-    for (final l in ['Stroke ends', 'Size', 'Opacity', 'Color', 'Stroke']) {
+    for (final l in [
+      'Stroke ends',
+      'Size',
+      'Opacity',
+      'Color',
+      'Smoothing',
+      'High',
+      'Pressure',
+    ]) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
-    // Smoothing, pressure and dashes fold out of Stroke.
-    expect(find.text('Smoothing'), findsNothing);
-    await tester.tap(find.text('Stroke'));
-    await tester.pump();
-    for (final l in ['Smoothing', 'High', 'Pressure']) {
-      expect(find.text(l), findsOneWidget, reason: l);
-    }
+    await tester.ensureVisible(find.text('Dashed'));
     await tester.tap(find.text('Dashed'));
     expect(ToolSettings.shared.dashed, isTrue);
 
-    // Flat ends: what a drag makes, and no Stroke section.
+    // Flat ends: what a drag makes, and no smoothing, pressure or dashes.
+    await tester.ensureVisible(find.text('Flat'));
     await tester.tap(find.text('Flat'));
     await tester.pump();
     expect(AnnotationSession.presets.first.end, PenEnd.flat);
-    expect(find.text('Stroke'), findsNothing);
+    expect(find.text('Smoothing'), findsNothing);
     for (final l in ['A drag draws', 'Freehand', 'Box', 'Straight', 'Size']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }

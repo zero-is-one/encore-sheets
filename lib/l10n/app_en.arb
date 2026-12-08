@@ -2697,10 +2697,6 @@
       }
     }
   },
-  "annotationLine": "Line",
-  "@annotationLine": {
-    "description": "Label in the pen options over the Pressure and Dashed toggles, which change how the drawn line looks. Keep short."
-  },
   "annotationCustomize": "Customize toolbar",
   "@annotationCustomize": {
     "description": "Item in the markup rail's More menu, and the title of the list it opens: choose which tools sit on the rail."
@@ -2868,6 +2864,10 @@
   "annotationPressure": "Pressure",
   "@annotationPressure": {
     "description": "Toggle in the pen's options: a stylus's pressure varies the line's width."
+  },
+  "annotationPressureHint": "Press harder for a wider line",
+  "@annotationPressureHint": {
+    "description": "Hint under the Pressure switch in the pen options: with a stylus, pressing harder draws a wider line."
   },
   "annotationDashed": "Dashed",
   "@annotationDashed": {

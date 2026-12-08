@@ -4,9 +4,9 @@ import 'dart:ui' show PathMetric;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/encore_colors.dart';
+import 'option_controls.dart';
 import 'option_parts.dart';
-import 'option_steps.dart';
-import 'option_tiles.dart';
 import 'tool_settings.dart';
 
 /// A wave in the pen's [color], [width] (kept to what fits) and
@@ -65,9 +65,8 @@ class PenSamplePainter extends CustomPainter {
       old.flat != flat;
 }
 
-/// A round pen's stroke settings, always open: the smoothing as a slider
-/// stopping at each level, then Pressure and Dashed as on/off tiles that
-/// draw their mark.
+/// A round pen's stroke settings, always open: Smoothing as a segmented
+/// row of its levels, then Pressure and Dashed as rows with switches.
 class StrokeSection extends StatelessWidget {
   const StrokeSection({super.key});
 
@@ -76,31 +75,27 @@ class StrokeSection extends StatelessWidget {
     final l10n = context.l10n;
     final t = ToolSettings.shared;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        OptionSteps(
-          label: l10n.annotationSmoothing,
-          steps: [for (final m in Smoothing.values) m.label(l10n)],
+        OptionLabel(l10n.annotationSmoothing),
+        OptionSegments(
+          labels: [for (final m in Smoothing.values) m.label(l10n)],
           selected: t.smoothing.index,
           onSelect: (i) => t.set(() => t.smoothing = Smoothing.values[i]),
         ),
-        OptionLabel(l10n.annotationLine),
-        OptionToggles(
-          toggles: [
-            (
-              glyph: TileGlyph.pressure,
-              label: l10n.annotationPressure,
-              on: t.pressure,
-              onTap: () => t.set(() => t.pressure = !t.pressure),
-            ),
-            (
-              glyph: TileGlyph.dashed,
-              label: l10n.annotationDashed,
-              on: t.dashed,
-              onTap: () => t.set(() => t.dashed = !t.dashed),
-            ),
-          ],
+        const SizedBox(height: 6),
+        OptionSwitchRow(
+          label: l10n.annotationPressure,
+          hint: l10n.annotationPressureHint,
+          value: t.pressure,
+          onTap: () => t.set(() => t.pressure = !t.pressure),
+        ),
+        SizedBox(height: 1, child: ColoredBox(color: EncoreColors.white(0.1))),
+        OptionSwitchRow(
+          label: l10n.annotationDashed,
+          value: t.dashed,
+          onTap: () => t.set(() => t.dashed = !t.dashed),
         ),
       ],
     );
