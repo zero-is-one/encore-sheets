@@ -76,12 +76,19 @@ void main() {
       ReaderTool.crop,
       ReaderTool.piano,
     ]);
-    expect(movedPin(pins, ReaderTool.faceGestures, 9).last, ReaderTool.faceGestures);
+    expect(
+      movedPin(pins, ReaderTool.faceGestures, 9).last,
+      ReaderTool.faceGestures,
+    );
   });
 
   testWidgets('dragging a pin onto another takes its place', (tester) async {
     await _pump(tester);
-    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Face gestures')));
+    final g = await _pickUp(
+      tester,
+      'Crop',
+      tester.getCenter(_tile('Face gestures')),
+    );
     await g.up();
     await tester.pumpAndSettle();
     expect(pinnedTools.value, [
@@ -94,11 +101,7 @@ void main() {
 
   testWidgets('a pin can move to another row', (tester) async {
     await _pump(tester);
-    final g = await _pickUp(
-      tester,
-      'Logbook',
-      tester.getCenter(_tile('Crop')),
-    );
+    final g = await _pickUp(tester, 'Logbook', tester.getCenter(_tile('Crop')));
     await g.up();
     await tester.pumpAndSettle();
     expect(pinnedTools.value.first, ReaderTool.logbook);
@@ -109,8 +112,8 @@ void main() {
   ) async {
     await _pump(tester);
     expect(find.text('Unpin'), findsNothing);
-    final search = tester.getCenter(find.byType(TextField));
-    final g = await _pickUp(tester, 'Piano', search);
+    final below = tester.getCenter(find.text('Library'));
+    final g = await _pickUp(tester, 'Piano', below);
     expect(find.text('Unpin'), findsOneWidget);
     await g.up();
     await tester.pumpAndSettle();
@@ -125,9 +128,14 @@ void main() {
   testWidgets('dropping a pin anywhere else puts it back', (tester) async {
     await _pump(tester);
     final before = [...pinnedTools.value];
-    // Over Face gestures first (the order changes on screen), then out to the list.
-    final g = await _pickUp(tester, 'Crop', tester.getCenter(_tile('Face gestures')));
-    await g.moveTo(tester.getCenter(find.text('Practice')));
+    // Over Face gestures first (the order changes on screen), then up to the
+    // title, away from the trash.
+    final g = await _pickUp(
+      tester,
+      'Crop',
+      tester.getCenter(_tile('Face gestures')),
+    );
+    await g.moveTo(tester.getCenter(find.text('Tools')));
     await tester.pumpAndSettle();
     await g.up();
     await tester.pumpAndSettle();

@@ -236,8 +236,9 @@ class _Lifted extends StatelessWidget {
   );
 }
 
-/// Where the search field is while a pin is dragged: drop the pin here to
-/// unpin it. It turns rose and swells while a pin is over it.
+/// Over the tools below the pins while a pin is dragged, filling the space
+/// it is given: drop the pin here to unpin it. It turns rose while a pin
+/// is over it.
 class PinTrash extends StatelessWidget {
   const PinTrash({super.key});
 
@@ -249,29 +250,33 @@ class PinTrash extends StatelessWidget {
       final over = candidates.isNotEmpty;
       final color = over ? EncoreColors.rose : EncoreColors.white(0.6);
       return AnimatedScale(
-        scale: over ? 1.04 : 1,
+        scale: over ? 1.02 : 1,
         duration: const Duration(milliseconds: 120),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
-          height: 40,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
+            // Opaque: it hides the tools underneath.
             color: over
-                ? EncoreColors.rose.withValues(alpha: 0.18)
+                ? Color.alphaBlend(
+                    EncoreColors.rose.withValues(alpha: 0.18),
+                    EncoreColors.ink,
+                  )
                 : EncoreColors.ink,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: over ? EncoreColors.rose : EncoreColors.white(0.25),
             ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(TablerIcons.trash, size: 14, color: color),
-              const SizedBox(width: 8),
+              AppIcon(TablerIcons.trash, size: 28, color: color),
+              const SizedBox(height: 10),
               Text(
                 context.l10n.toolsUnpin,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: 14,
                   weight: FontWeight.w600,
                   color: color,
                 ),

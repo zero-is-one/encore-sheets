@@ -8,7 +8,6 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 import '../../../core/window_mode.dart';
 import '../../present/presenter.dart';
-import '../browse/popover_controls.dart';
 import '../settings/app_prefs.dart';
 import 'pinned_tools_grid.dart';
 import 'reader_tools.dart';
@@ -17,12 +16,11 @@ export 'reader_tools.dart';
 
 /// Side menu from the toolbar's "…" button, in the sidebar style. Pinned
 /// tools stay at the top in a [PinnedToolsGrid] (hold one to drag it to a
-/// new place, or onto the trash that covers the search meanwhile to unpin
-/// it), above a search field that filters every tool. Long-press any row
-/// to pin or unpin it, or tap a row's amber pin to unpin it. Without a
-/// search, This score's tools come first, then every other tool under
-/// its group (View & share, Practice, Library). Annotate
-/// has no row: the top bar's pen opens it, and a search still finds it.
+/// new place, or down onto the tools below, which turn into one big
+/// [PinTrash] while a pin is dragged, to unpin it). Below the pins, every
+/// tool under its group (This score, Perform, Practice, Library).
+/// Long-press any row to pin or unpin it, or tap a row's amber pin to
+/// unpin it. Annotate has no row: the top bar's pen opens it.
 /// Sync status, Settings and
 /// Support are pinned at the bottom. Tools locked by Restrictions show a
 /// lock and call [onLocked] instead. It slides in from the right edge.
@@ -49,9 +47,7 @@ class ReaderToolsMenu extends StatefulWidget {
 }
 
 class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
-  String _query = '';
-
-  /// A pinned tool is being dragged: the trash shows over the search.
+  /// A pinned tool is being dragged: the trash covers the tools below.
   bool _dragging = false;
 
   void _open(ReaderTool t) =>
@@ -109,24 +105,23 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
                       onDragging: (on) => setState(() => _dragging = on),
                     ),
                   ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-                  // The trash covers the search while a pin is dragged;
-                  // the search stays underneath so its text is kept.
+                Expanded(
+                  // While a pin is dragged the whole list below the pins
+                  // is one big trash: drop there to unpin.
                   child: Stack(
                     children: [
-                      PopoverSearchField(
-                        hint: l10n.toolsSearchHint,
-                        onSearch: (q) => setState(() => _query = q),
+                      ListView(
+                        padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                        children: _browse(l10n),
                       ),
-                      if (_dragging) const Positioned.fill(child: PinTrash()),
+                      if (_dragging)
+                        const Positioned.fill(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(12, 12, 12, 16),
+                            child: PinTrash(),
+                          ),
+                        ),
                     ],
-                  ),
-                ),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-                    children: _query.isEmpty ? _browse(l10n) : _results(l10n),
                   ),
                 ),
                 // Backup and Settings belong to the main app, not a score
@@ -169,26 +164,6 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.35)),
       ),
     ];
-  }
-
-  /// Every tool whose name contains the search, in one flat list.
-  List<Widget> _results(AppLocalizations l10n) {
-    final matches = ReaderTool.values
-        .where((t) => t.available && toolMatches(t, _query, l10n))
-        .toList();
-    if (matches.isEmpty) {
-      return [
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Text(
-            l10n.toolsNoMatch(_query),
-            textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.45)),
-          ),
-        ),
-      ];
-    }
-    return [for (final t in matches) _row(l10n, t)];
   }
 
   Widget _row(AppLocalizations l10n, ReaderTool t) => SidebarNavItem(
