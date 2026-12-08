@@ -104,7 +104,7 @@ class _ProgramHeaderState extends State<ProgramHeader> {
   }
 }
 
-/// "Play order" chips: Manual / Title / Least recently played / Shuffle.
+/// "Play order" chips: Manual / Title / Least recently played / Random.
 class PlayOrderPicker extends StatelessWidget {
   const PlayOrderPicker({
     required this.selected,

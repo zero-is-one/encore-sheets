@@ -682,7 +682,7 @@
   "@settingsDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiIntro": "Turn on the server and an assistant such as Claude Desktop on the same network can see your scores' and setlists' titles, composers and lengths, and propose setlists. It never sees your PDFs, markings or recordings, and never changes anything on its own: you approve each proposal here. Encore Sheets itself sends nothing to the cloud.",
+  "settingsAiIntro": "Turn on the server and an assistant such as Claude Desktop on the same network can see your scores' and setlists' titles and composers, and propose setlists. It never sees your PDFs, markings or recordings, and never changes anything on its own: you approve each proposal here. Encore Sheets itself sends nothing to the cloud.",
   "@settingsAiIntro": {
     "description": "Explanation at the top of Settings › AI connections. 'Claude Desktop' and 'Encore Sheets' are product names."
   },
@@ -1483,18 +1483,6 @@
   "detailsSectionLibraries": "Libraries",
   "@detailsSectionLibraries": {
     "description": "Score details tab and pane: which libraries the score is in."
-  },
-  "detailsFileSummary": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min",
-  "@detailsFileSummary": {
-    "description": "Score details › Properties, beside the cover: number of pages and approximate playing time in minutes.",
-    "placeholders": {
-      "pages": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
   },
   "detailsOpened": "Opened {when}",
   "@detailsOpened": {
@@ -5736,9 +5724,9 @@
   "@shareFormatPackageDescription": {
     "description": "Share card (setlist): one-line description under 'Package'. 'Encore' is the app name. Keep short: one line."
   },
-  "shareTextListLine": "{position}. {title} — {composer} ({minutes} min)",
-  "@shareTextListLine": {
-    "description": "One line of a setlist shared as plain text (also previewed in the Share card): position in the setlist, score title, composer, and duration in minutes.",
+  "shareTextLine": "{position}. {title} — {composer}",
+  "@shareTextLine": {
+    "description": "One line of a setlist shared as plain text (also previewed in the Share card): position in the setlist, score title and composer.",
     "placeholders": {
       "position": {
         "type": "int"
@@ -5750,9 +5738,6 @@
       "composer": {
         "type": "String",
         "example": "J. S. Bach"
-      },
-      "minutes": {
-        "type": "int"
       }
     }
   },
@@ -6692,9 +6677,9 @@
   "@setlistSearchHint": {
     "description": "Placeholder of the search field in the Setlists popover."
   },
-  "setlistPlayingPosition": "Playing · {position}/{total}",
-  "@setlistPlayingPosition": {
-    "description": "Amber status at the end of the row of the setlist being played: which score of how many is open. Short.",
+  "setlistOpenPosition": "{position} of {total}",
+  "@setlistOpenPosition": {
+    "description": "Amber status at the end of the row of the open setlist (beside its OPEN pill): which score of how many is open. Short.",
     "placeholders": {
       "position": {
         "type": "int"
@@ -6704,14 +6689,11 @@
       }
     }
   },
-  "setlistRowSummary": "{count, plural, =1{1 score} other{{count} scores}} · {minutes} min",
-  "@setlistRowSummary": {
-    "description": "Summary of a setlist row: number of scores and total playing time in minutes. Short.",
+  "setlistRowScoreCount": "{count, plural, =1{1 score} other{{count} scores}}",
+  "@setlistRowScoreCount": {
+    "description": "Summary of a setlist row: number of scores in it. Short.",
     "placeholders": {
       "count": {
-        "type": "int"
-      },
-      "minutes": {
         "type": "int"
       }
     }
@@ -6748,9 +6730,9 @@
   "@setlistOrderLeastRecent": {
     "description": "Play order chip in the setlist editor: the scores not played for the longest time come first."
   },
-  "setlistOrderShuffle": "Shuffle",
-  "@setlistOrderShuffle": {
-    "description": "Play order chip in the setlist editor: random order. Keep short."
+  "setlistOrderRandom": "Random",
+  "@setlistOrderRandom": {
+    "description": "Order chip in the setlist editor: scores in a random order. Keep short."
   },
   "setlistPlayOrderHeading": "PLAY ORDER",
   "@setlistPlayOrderHeading": {
@@ -6768,18 +6750,15 @@
   "@setlistNotesHint": {
     "description": "Placeholder of the setlist editor's program notes field. The example may be adapted to a well-known piece."
   },
-  "setlistPlay": "Play",
-  "@setlistPlay": {
-    "description": "Amber button in the setlist editor (top bar and footer) that saves the setlist and starts reading it. Keep short."
+  "setlistStart": "Start",
+  "@setlistStart": {
+    "description": "Amber button in the setlist editor (top bar and footer) that saves the setlist and opens it in the reader. Keep short."
   },
-  "setlistFooterSummary": "{count, plural, =1{1 piece} other{{count} pieces}} · {minutes} min total",
-  "@setlistFooterSummary": {
-    "description": "Footer of the setlist editor: number of pieces (scores) in the running order and their total playing time in minutes.",
+  "setlistFooterPieceCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
+  "@setlistFooterPieceCount": {
+    "description": "Footer of the setlist editor: number of pieces (scores) in the running order.",
     "placeholders": {
       "count": {
-        "type": "int"
-      },
-      "minutes": {
         "type": "int"
       }
     }

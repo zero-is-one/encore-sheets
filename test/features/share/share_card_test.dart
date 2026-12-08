@@ -67,7 +67,7 @@ void main() {
     expect(find.text('Combined PDF'), findsOneWidget);
     expect(find.text('Package'), findsOneWidget);
     expect(
-      find.textContaining('1. Prelude in C Major — J. S. Bach (2 min)'),
+      find.textContaining('1. Prelude in C Major — J. S. Bach'),
       findsOneWidget,
     );
   });

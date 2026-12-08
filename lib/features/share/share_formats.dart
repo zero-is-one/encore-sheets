@@ -41,10 +41,10 @@ enum ShareFormat {
 }
 
 /// A setlist as numbered plain text, one score per line:
-/// "1. Prelude in C Major — J. S. Bach (2 min)".
+/// "1. Prelude in C Major — J. S. Bach".
 String setlistAsText(AppLocalizations l10n, Setlist setlist) => [
   for (final (i, s) in setlist.scores.indexed)
-    l10n.shareTextListLine(i + 1, s.title, s.composer, s.minutes),
+    l10n.shareTextLine(i + 1, s.title, s.composer),
 ].join('\n');
 
 /// The in-app link to a score or setlist.

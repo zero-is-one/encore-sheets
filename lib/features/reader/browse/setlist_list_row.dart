@@ -61,7 +61,7 @@ class SetlistListRow extends StatelessWidget {
             if (setlist.active) ...[
               const SizedBox(width: 12),
               Text(
-                l10n.setlistPlayingPosition(
+                l10n.setlistOpenPosition(
                   setlist.position,
                   setlist.scoreIds.length,
                 ),
@@ -127,7 +127,7 @@ class SetlistListRow extends StatelessWidget {
       Flexible(
         flex: 2,
         child: Text(
-          l10n.setlistRowSummary(setlist.scoreIds.length, setlist.minutes),
+          l10n.setlistRowScoreCount(setlist.scoreIds.length),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _muted,

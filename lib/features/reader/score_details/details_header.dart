@@ -43,7 +43,7 @@ class DetailsHeader extends StatelessWidget {
     final l10n = context.l10n;
     final facts = [
       if (s.composers.isNotEmpty) s.composers.join(', '),
-      l10n.detailsFileSummary(s.pages, s.minutes),
+      l10n.commonPageCount(s.pages),
       if ((page, pageCount) case (final p?, final c?))
         l10n.detailsPageOf(p + 1, c),
       l10n.detailsOpened(s.lastOpened(l10n).toLowerCase()),
