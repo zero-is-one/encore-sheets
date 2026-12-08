@@ -50,11 +50,7 @@ class AnnotationRail extends StatelessWidget {
               onDragUpdate: onDragUpdate,
               onDragEnd: onDragEnd,
             ),
-            for (final t in RailPrefs.shared.tools)
-              if (t == AnnotationTool.pencil)
-                PenRack(session: s)
-              else
-                RailToolButton(session: s, tool: t),
+            ..._tools(s),
             const RailDivider(),
             ToolbarButton(
               icon: TablerIcons.arrow_back_up,
@@ -83,6 +79,21 @@ class AnnotationRail extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The chosen tools in order, with the [PenRack] set apart by a
+  /// [RailDivider] on each side that has another tool next to it.
+  static List<Widget> _tools(AnnotationSession s) {
+    final tools = RailPrefs.shared.tools;
+    return [
+      for (final (i, t) in tools.indexed)
+        if (t == AnnotationTool.pencil) ...[
+          if (i > 0) const RailDivider(),
+          PenRack(session: s),
+          if (i < tools.length - 1) const RailDivider(),
+        ] else
+          RailToolButton(session: s, tool: t),
+    ];
   }
 }
 
