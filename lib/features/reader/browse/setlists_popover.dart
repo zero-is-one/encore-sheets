@@ -1,10 +1,9 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
+import '../../library/widgets/library_options.dart';
 import '../../library/widgets/library_picker.dart';
 import '../open_reader.dart';
 import 'browse_controls.dart';
@@ -17,6 +16,8 @@ import 'filters/setlist_filters.dart';
 import 'fixed_rows.dart';
 import 'list_popover_panel.dart';
 import 'popover_controls.dart';
+import 'row_menu_layer.dart';
+import 'row_menu_parts.dart';
 import 'select_header_actions.dart';
 import 'setlist_list_row.dart';
 import 'setlist_row_menu.dart';
@@ -124,7 +125,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   bool _filtersOpen = false;
 
   /// A row's open ⋯ menu, anchored to its button.
-  ({Rect anchor, Setlist setlist})? _menu;
+  ({Rect anchor, Setlist setlist, bool libraries})? _menu;
 
   /// Setlists that pass the filters and whose name or description contains
   /// the search text, in the chosen order.
@@ -217,10 +218,16 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
                 ? null
                 : widget.onNewTab == null
                 ? (_) => _setSelecting(true, setlists[i])
-                : (r) =>
-                      setState(() => _menu = (anchor: r, setlist: setlists[i])),
-            onMenu: (r) =>
-                setState(() => _menu = (anchor: r, setlist: setlists[i])),
+                : (r) => setState(
+                    () => _menu = (
+                      anchor: r,
+                      setlist: setlists[i],
+                      libraries: false,
+                    ),
+                  ),
+            onMenu: (r) => setState(
+              () => _menu = (anchor: r, setlist: setlists[i], libraries: false),
+            ),
           ),
         ),
       ),
@@ -257,47 +264,99 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     );
   }
 
+  /// Reads [l] from [slot] of its running order (a row's wide menu ›
+  /// Open). Already on that score of it: just closes.
+  void _openAt(Setlist l, int slot) {
+    final same = widget.setlist?.id == l.id;
+    if (same && slot == l.resumeEntry?.slot) return widget.onDismiss();
+    final score = Library.shared.tryById(l.scoreIds[slot]);
+    if (score == null) return;
+    replaceReader(
+      context,
+      score,
+      setlist: l,
+      setlistSlot: slot,
+      continuing: same,
+    );
+  }
+
+  /// The open menu (see [rowMenuLayer]): a row's ⋯ menu, wide with the
+  /// running order where it fits, or the libraries to move it to.
   List<Widget> _menuLayer() {
     final menu = _menu;
     final box = context.findRenderObject() as RenderBox?;
     if (menu == null || box == null) return const [];
     void close() => setState(() => _menu = null);
-    final at = box.globalToLocal(menu.anchor.bottomRight);
-    return [
-      Positioned.fill(
-        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: close),
+    final panel = ListPopoverPanel.sizeOf(context, widget.top);
+    const wideSize = Size(SetlistRowMenu.wideWidth, SetlistRowMenu.wideHeight);
+    final wide =
+        !menu.libraries &&
+        SetlistRowMenu.canBeWide(menu.setlist, canOpen: true) &&
+        wideMenuFits(box, panel.height, wideSize);
+    return rowMenuLayer(
+      anchor: menu.anchor,
+      box: box,
+      width: panel.width,
+      height: panel.height,
+      size: menu.libraries
+          ? const Size(RowMenuLibraries.width, RowMenuLibraries.height)
+          : wide
+          ? wideSize
+          : const Size(SetlistRowMenu.width, SetlistRowMenu.height),
+      wide: wide,
+      onClose: close,
+      child: menu.libraries
+          ? RowMenuLibraries(
+              options: ListenableBuilder(
+                listenable: Library.shared,
+                builder: (_, _) => SetlistLibraryOptions(setlist: menu.setlist),
+              ),
+            )
+          : _rowMenu(menu.anchor, menu.setlist, close, wide: wide),
+    );
+  }
+
+  Widget _rowMenu(
+    Rect anchor,
+    Setlist setlist,
+    VoidCallback close, {
+    required bool wide,
+  }) {
+    return SetlistRowMenu(
+      setlist: setlist,
+      wide: wide,
+      onOpen: (slot) {
+        close();
+        _openAt(setlist, slot);
+      },
+      // The libraries take the menu's place.
+      onLibrary: () => setState(
+        () => _menu = (anchor: anchor, setlist: setlist, libraries: true),
       ),
-      Positioned(
-        left: math.max(8, at.dx - SetlistRowMenu.width),
-        top: at.dy + 6,
-        child: SetlistRowMenu(
-          setlist: menu.setlist,
-          onEdit: () {
-            close();
-            widget.onEdit?.call(menu.setlist);
-          },
-          onShare: () {
-            close();
-            widget.onShare?.call(menu.setlist);
-          },
-          onDuplicate: () {
-            close();
-            Library.shared.duplicateSetlist(menu.setlist);
-          },
-          onDelete: () {
-            close();
-            deleteSetlistsWithUndo(context, [menu.setlist.id]);
-          },
-          onNewTab: switch (widget.onNewTab) {
-            final open? => () {
-              close();
-              open(menu.setlist);
-            },
-            null => null,
-          },
-          onSelect: () => _setSelecting(true, menu.setlist),
-        ),
-      ),
-    ];
+      onEdit: () {
+        close();
+        widget.onEdit?.call(setlist);
+      },
+      onShare: () {
+        close();
+        widget.onShare?.call(setlist);
+      },
+      onDuplicate: () {
+        close();
+        Library.shared.duplicateSetlist(setlist);
+      },
+      onDelete: () {
+        close();
+        deleteSetlistsWithUndo(context, [setlist.id]);
+      },
+      onNewTab: switch (widget.onNewTab) {
+        final open? => () {
+          close();
+          open(setlist);
+        },
+        null => null,
+      },
+      onSelect: () => _setSelecting(true, setlist),
+    );
   }
 }
