@@ -3,20 +3,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/window_mode.dart';
+import '../../library/library_actions.dart';
 import 'menu_page_preview.dart';
+import 'row_menu_parts.dart';
 
 /// A score row's ⋯ menu in the Scores popover (also a long press on the
-/// row): add the score to a setlist (which
-/// opens the setlist picker in its place), edit its metadata (which opens
-/// the Metadata popup), open it in a new tab or window, or select it.
+/// row): add the score to a setlist or choose its libraries (each opens
+/// its picker in the menu's place), edit its metadata (which opens the
+/// Metadata popup), open it in a new tab or window, or start selecting
+/// more scores with it.
 ///
 /// [wide], where there is room, puts the score's pages on the left
-/// ([MenuPagePreview]) and an Open button under the items, which opens
-/// the score on the page showing; New window opens on that page too.
+/// ([MenuPagePreview]) and, along the bottom, every way to open it: Open
+/// on the page showing, New tab and New window (also on that page).
 /// Narrow, it is a plain list with a Preview item instead.
 class ScoreRowMenu extends StatefulWidget {
   const ScoreRowMenu({
@@ -24,6 +25,7 @@ class ScoreRowMenu extends StatefulWidget {
     required this.onAddTo,
     required this.onEditMetadata,
     this.wide = false,
+    this.onLibraries,
     this.onOpen,
     this.onPreview,
     this.onNewTab,
@@ -32,7 +34,7 @@ class ScoreRowMenu extends StatefulWidget {
     super.key,
   });
 
-  static const width = 240.0;
+  static const width = 260.0;
 
   /// Rough height, for placing it above its button near the bottom.
   static const height = 360.0;
@@ -45,6 +47,10 @@ class ScoreRowMenu extends StatefulWidget {
   final bool wide;
   final VoidCallback onAddTo;
   final VoidCallback onEditMetadata;
+
+  /// Opens the libraries to put the score in (no item without it, or
+  /// while there is only one library).
+  final VoidCallback? onLibraries;
 
   /// Opens the score on a 0-based page (the [wide] menu's Open button and
   /// a tap on its page). No preview, and so no wide layout, without it.
@@ -61,7 +67,7 @@ class ScoreRowMenu extends StatefulWidget {
   /// where it was left). No item without it.
   final ValueChanged<int?>? onNewWindow;
 
-  /// Starts select mode with this score selected (from a long press).
+  /// Starts select mode with this score selected.
   final VoidCallback? onSelect;
 
   @override
@@ -82,7 +88,10 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [_title(), ..._items(preview: true)],
+          children: [
+            RowMenuCaption(widget.score.title),
+            ..._items(wide: false),
+          ],
         ),
       );
     }
@@ -93,174 +102,108 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
     );
   }
 
-  Widget _wideRow(ValueChanged<int> open) => Row(
-    spacing: 14,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(
-        width: 236,
-        child: MenuPagePreview(
-          score: widget.score,
-          page: _page,
-          onPage: (p) => setState(() => _page = p),
-          onOpen: () => open(_page),
-        ),
-      ),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _heading(),
-            ..._items(preview: false),
-            const Spacer(),
-            _OpenButton(
-              label: context.l10n.browseOpenScore,
-              onTap: () => open(_page),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-
-  Widget _title() => Padding(
-    padding: const EdgeInsets.fromLTRB(8, 4, 8, 6),
-    child: Text(
-      widget.score.title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
-    ),
-  );
-
-  /// The wide menu's title and composer, over the items.
-  Widget _heading() => Padding(
-    padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          widget.score.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 15, weight: FontWeight.w600),
-        ),
-        if (widget.score.composer.isNotEmpty)
-          Text(
-            widget.score.composer,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
-          ),
-      ],
-    ),
-  );
-
-  List<Widget> _items({required bool preview}) {
+  Widget _wideRow(ValueChanged<int> open) {
     final l10n = context.l10n;
-    final w = widget;
-    // A score window only reads the library: Preview and New tab.
-    final edits = !WindowMode.scoreWindow;
-    return [
-      if (edits) ...[
-        _Item(
-          icon: TablerIcons.playlist_add,
-          label: l10n.setlistAddTo,
-          onTap: w.onAddTo,
-        ),
-      ],
-      if (w.onPreview case final p? when preview)
-        _Item(icon: TablerIcons.eye, label: l10n.browsePreview, onTap: p),
-      if (edits)
-        _Item(
-          icon: TablerIcons.pencil,
-          label: l10n.browseEditMetadata,
-          onTap: w.onEditMetadata,
-        ),
-      if (w.onNewTab case final open?)
-        _Item(icon: TablerIcons.browser_plus, label: l10n.tabsNew, onTap: open),
-      if (w.onNewWindow case final open?)
-        _Item(
-          icon: TablerIcons.app_window,
-          label: l10n.scoreWindowOpen,
-          onTap: () => open(preview ? null : _page),
-        ),
-      if (w.onSelect case final select? when edits)
-        _Item(
-          icon: TablerIcons.checkbox,
-          label: l10n.browseSelect,
-          onTap: select,
-        ),
-    ];
-  }
-}
-
-class _OpenButton extends StatelessWidget {
-  const _OpenButton({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: Tap(
-      onTap: onTap,
-      radius: 10,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: EncoreColors.amber,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(
-              size: 13.5,
-              weight: FontWeight.w600,
-              color: EncoreColors.ink,
-            ),
+    final score = widget.score;
+    return Row(
+      spacing: 14,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          width: 236,
+          child: MenuPagePreview(
+            score: score,
+            page: _page,
+            onPage: (p) => setState(() => _page = p),
+            onOpen: () => open(_page),
           ),
         ),
-      ),
-    ),
-  );
-}
-
-class _Item extends StatelessWidget {
-  const _Item({required this.icon, required this.label, required this.onTap});
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 44,
-      child: Tap(
-        onTap: onTap,
-        radius: 10,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            spacing: 12,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13.5),
-                ),
+              RowMenuHeading(
+                title: score.title,
+                detail: [
+                  if (score.composer.isNotEmpty) score.composer,
+                  l10n.browsePagesShort(score.pages),
+                ].join(' · '),
+              ),
+              ..._items(wide: true),
+              const Spacer(),
+              RowMenuOpenRow(
+                label: l10n.browseOpenOnPage(_page + 1),
+                onOpen: () => open(_page),
+                onNewTab: widget.onNewTab,
+                onNewWindow: switch (widget.onNewWindow) {
+                  final window? => () => window(_page),
+                  null => null,
+                },
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
+  }
+
+  /// The items, in the order: organize (setlist, libraries, metadata),
+  /// then the ways to open it (narrow only: wide has them along the
+  /// bottom), then Select multiple.
+  List<Widget> _items({required bool wide}) {
+    final l10n = context.l10n;
+    final w = widget;
+    // A score window only reads the library: Preview and the ways to open.
+    final edits = !WindowMode.scoreWindow;
+    final libraries = Library.shared.hasOneLibrary ? null : w.onLibraries;
+    return [
+      if (edits) ...[
+        RowMenuItem(
+          icon: TablerIcons.playlist_add,
+          label: l10n.setlistAddTo,
+          more: true,
+          onTap: w.onAddTo,
+        ),
+        if (libraries != null)
+          RowMenuItem(
+            icon: TablerIcons.books,
+            label: l10n.libraryHeading,
+            value: libraryNames(l10n, w.score.libraries),
+            more: true,
+            onTap: libraries,
+          ),
+        RowMenuItem(
+          icon: TablerIcons.pencil,
+          label: l10n.browseEditMetadata,
+          onTap: w.onEditMetadata,
+        ),
+      ],
+      if (!wide) ...[
+        if (w.onPreview case final p?)
+          RowMenuItem(
+            icon: TablerIcons.eye,
+            label: l10n.browsePreview,
+            onTap: p,
+          ),
+        if (w.onNewTab case final open?)
+          RowMenuItem(
+            icon: TablerIcons.browser_plus,
+            label: l10n.tabsNew,
+            onTap: open,
+          ),
+        if (w.onNewWindow case final open?)
+          RowMenuItem(
+            icon: TablerIcons.app_window,
+            label: l10n.scoreWindowOpen,
+            onTap: () => open(null),
+          ),
+      ],
+      if (w.onSelect case final select? when edits)
+        RowMenuItem(
+          icon: TablerIcons.checkbox,
+          label: l10n.browseSelectMultiple,
+          onTap: select,
+        ),
+    ];
   }
 }

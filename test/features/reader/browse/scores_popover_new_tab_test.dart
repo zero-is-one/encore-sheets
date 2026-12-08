@@ -32,10 +32,11 @@ void main() {
     await tester.longPress(find.text(target.title).first);
     // The wide menu's page is still loading: no settling.
     await tester.pump();
-    expect(find.text('New tab'), findsOneWidget);
-    expect(find.text('Select'), findsWidgets);
+    expect(find.byTooltip('New tab'), findsOneWidget);
+    expect(find.text('Select multiple'), findsOneWidget);
+    expect(find.text('Open on page 1'), findsOneWidget);
 
-    await tester.tap(find.text('New tab'));
+    await tester.tap(find.byTooltip('New tab'));
     await tester.pump();
     expect(opened?.id, target.id);
   });
