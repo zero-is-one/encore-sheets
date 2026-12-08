@@ -18,6 +18,8 @@ class MainActivity : FlutterActivity() {
         DocumentProviders.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Score details › New window.
         ScoreWindowActivity.register(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Face gestures: a refused camera is allowed in the app's settings.
+        AppSettings.register(this, flutterEngine.dartExecutor.binaryMessenger)
         bluetooth?.dispose()
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
     }

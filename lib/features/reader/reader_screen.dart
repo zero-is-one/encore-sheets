@@ -22,8 +22,10 @@ import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_peer.dart';
 import '../ensemble/ensemble_protocol.dart';
 import '../ensemble/ensemble_session.dart';
-import '../face/face_gestures.dart';
+import '../face/face_settings.dart';
+import '../face/face_source.dart';
 import '../face/face_turner.dart';
+import '../face/ui/face_gestures_panel.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/practice_log.dart';
 import '../midi/midi_hub.dart';
@@ -81,7 +83,6 @@ import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
-import 'settings/pages/face_gestures_page.dart';
 import 'settings/prefs_store.dart';
 import 'tabs/reader_tab_bar.dart';
 import 'tabs/reader_tabs.dart';
@@ -294,7 +295,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     for (final s in _midiSubs) {
       unawaited(s.cancel());
     }
-    FaceTurner.shared.detach();
+    if (!WindowMode.scoreWindow) FaceTurner.shared.detachReader();
     _autoHide?.cancel();
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();
@@ -420,6 +421,8 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   Widget build(BuildContext context) {
+    // The camera stops while marking up (it only queues a change).
+    FaceTurner.shared.readerPaused = _annotating;
     return Scaffold(
       backgroundColor: EncoreColors.stage,
       // The keyboard goes over the music instead of squeezing it; panels

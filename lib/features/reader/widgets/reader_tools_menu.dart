@@ -7,6 +7,8 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/sidebar_parts.dart';
 import '../../../core/window_mode.dart';
+import '../../face/face_settings.dart';
+import '../../face/ui/face_on_dot.dart';
 import '../../present/presenter.dart';
 import '../settings/app_prefs.dart';
 import 'pinned_tools_grid.dart';
@@ -92,6 +94,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
               pinnedTools,
               Restrictions.shared,
               Presenter.shared,
+              FaceSettings.shared,
             ]),
             builder: (context, _) => Column(
               children: [
@@ -174,6 +177,8 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     onLongPress: () => togglePin(t),
     trailing: t.locked
         ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.white(0.45))
+        : t == ReaderTool.faceGestures && FaceSettings.shared.on
+        ? const FaceOnDot()
         : t == ReaderTool.present && Presenter.shared.on
         ? Text(
             l10n.commonOn,

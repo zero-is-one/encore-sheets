@@ -498,18 +498,6 @@
   "@settingsActionScoreEnd": {
     "description": "Bindable reader action: goes to the score’s last page."
   },
-  "settingsFaceModeHead": "Head turn",
-  "@settingsFaceModeHead": {
-    "description": "Face gesture choice chip: turn the head to turn pages. Keep short."
-  },
-  "settingsFaceModeWink": "Wink",
-  "@settingsFaceModeWink": {
-    "description": "Face gesture choice chip: wink an eye to turn pages. Keep short."
-  },
-  "settingsFaceModeMouth": "Open mouth",
-  "@settingsFaceModeMouth": {
-    "description": "Face gesture choice chip: open the mouth to turn pages. Keep short."
-  },
   "settingsRestrictionAnnotations": "Annotations and on-page edits",
   "@settingsRestrictionAnnotations": {
     "description": "Switch row in Settings › Restrictions: what a passcode locks (drawing and editing on pages)."
@@ -755,62 +743,6 @@
         "example": "Amber"
       }
     }
-  },
-  "settingsFaceGroupGesture": "GESTURE",
-  "@settingsFaceGroupGesture": {
-    "description": "Group title (capitals) in Settings › Face gestures, above the gesture choice chips."
-  },
-  "settingsFaceGroupTuning": "TUNING",
-  "@settingsFaceGroupTuning": {
-    "description": "Group title (capitals) in Settings › Face gestures, above the threshold slider and reverse switch."
-  },
-  "settingsFaceThreshold": "Threshold",
-  "@settingsFaceThreshold": {
-    "description": "Slider in Settings › Face gestures: how strong a gesture must be to turn a page."
-  },
-  "settingsFaceThresholdSensitive": "Sensitive",
-  "@settingsFaceThresholdSensitive": {
-    "description": "Value of the face gesture threshold slider at low settings: small gestures turn pages. Keep short."
-  },
-  "settingsFaceThresholdNormal": "Normal",
-  "@settingsFaceThresholdNormal": {
-    "description": "Value of the face gesture threshold slider in the middle. Keep short."
-  },
-  "settingsFaceThresholdDeliberate": "Deliberate",
-  "@settingsFaceThresholdDeliberate": {
-    "description": "Value of the face gesture threshold slider at high settings: only big gestures turn pages. Keep short."
-  },
-  "settingsFaceReverse": "Reverse directions",
-  "@settingsFaceReverse": {
-    "description": "Switch in Settings › Face gestures: swap which side turns forward."
-  },
-  "settingsFaceNeedsTablet": "Face gestures need a tablet: they work on Android tablets and iPads with a front camera.",
-  "@settingsFaceNeedsTablet": {
-    "description": "Note in Settings › Face gestures on desktop."
-  },
-  "settingsFaceStop": "Stop face gestures",
-  "@settingsFaceStop": {
-    "description": "Button in Settings › Face gestures that turns them off."
-  },
-  "settingsFaceStart": "Start face gestures",
-  "@settingsFaceStart": {
-    "description": "Button in Settings › Face gestures that turns them on (asks for camera access)."
-  },
-  "settingsFacePrivacyNote": "Uses the front camera. Images stay on this device and are never saved. Watch the bar while you try a gesture: a page turns when it passes the line.",
-  "@settingsFacePrivacyNote": {
-    "description": "Note in Settings › Face gestures about the camera and the live gesture bar."
-  },
-  "settingsFaceErrorDenied": "Camera access is off. Allow it for Encore in system settings, then start again.",
-  "@settingsFaceErrorDenied": {
-    "description": "Error in Settings › Face gestures when camera permission was refused. 'Encore' is the app name."
-  },
-  "settingsFaceErrorNoCamera": "This device has no front camera.",
-  "@settingsFaceErrorNoCamera": {
-    "description": "Error in Settings › Face gestures when there is no front camera."
-  },
-  "settingsFaceErrorFailed": "The camera could not start. Try again.",
-  "@settingsFaceErrorFailed": {
-    "description": "Error in Settings › Face gestures when the camera failed to start."
   },
   "settingsGroupSearchIn": "SEARCH IN",
   "@settingsGroupSearchIn": {
@@ -6504,18 +6436,6 @@
   "@midiErrorBluetoothOff": {
     "description": "Note in MIDI settings when a Bluetooth MIDI scan could not start. 'Encore Sheets' is the app name."
   },
-  "faceHintHead": "Turn your head right for next, left for previous",
-  "@faceHintHead": {
-    "description": "Face gestures settings, camera preview: how to turn pages in Head mode (right/left are the user's own head turns)."
-  },
-  "faceHintWink": "Wink right eye for next, left eye for previous",
-  "@faceHintWink": {
-    "description": "Face gestures settings, camera preview: how to turn pages in Wink mode."
-  },
-  "faceHintMouth": "Open your mouth for next page",
-  "@faceHintMouth": {
-    "description": "Face gestures settings, camera preview: how to turn pages in Mouth mode."
-  },
   "faceStartingCamera": "Starting camera…",
   "@faceStartingCamera": {
     "description": "Face gestures camera preview status while the camera starts. Keep short."
@@ -6524,33 +6444,319 @@
   "@faceCameraOff": {
     "description": "Face gestures camera preview status when face gestures are off. Keep short."
   },
-  "faceFound": "● Face found",
-  "@faceFound": {
-    "description": "Face gestures camera preview status: the camera sees a face. Keep the dot. Keep short."
+  "settingsActionFaceGestures": "Face gestures on / off",
+  "@settingsActionFaceGestures": {
+    "description": "Reader action (keys, pedals, MIDI, face gestures): turns face gestures on or off."
   },
-  "faceWatchingNoFace": "● Watching · no face",
-  "@faceWatchingNoFace": {
-    "description": "Face gestures camera preview status: the camera runs but sees no face. Keep the dot. Keep short."
+  "faceToastOn": "Face gestures on",
+  "@faceToastOn": {
+    "description": "Toast after the Face gestures on / off action turns them on."
   },
-  "faceLastNext": "Last: next",
-  "@faceLastNext": {
-    "description": "Face gestures camera preview: the last gesture turned to the next page. Keep short."
+  "faceToastOff": "Face gestures off",
+  "@faceToastOff": {
+    "description": "Toast after the Face gestures on / off action turns them off."
   },
-  "faceLastPrevious": "Last: previous",
-  "@faceLastPrevious": {
-    "description": "Face gestures camera preview: the last gesture turned to the previous page. Keep short."
+  "faceGestureSmile": "Smile",
+  "@faceGestureSmile": {
+    "description": "Face gesture name: a smile."
   },
-  "faceLevelSemantics": "Gesture {level}%, turns at {trigger}%",
-  "@faceLevelSemantics": {
-    "description": "Screen reader label of the gesture-strength meter: current strength and the threshold that turns the page, both in percent.",
+  "faceGestureWinkLeft": "Wink left eye",
+  "@faceGestureWinkLeft": {
+    "description": "Face gesture name: closing only the user’s own left eye."
+  },
+  "faceGestureWinkRight": "Wink right eye",
+  "@faceGestureWinkRight": {
+    "description": "Face gesture name: closing only the user’s own right eye."
+  },
+  "faceGestureTurnLeft": "Turn head left",
+  "@faceGestureTurnLeft": {
+    "description": "Face gesture name: turning the head to the user’s own left."
+  },
+  "faceGestureTurnRight": "Turn head right",
+  "@faceGestureTurnRight": {
+    "description": "Face gesture name: turning the head to the user’s own right."
+  },
+  "faceGestureTiltUp": "Tilt head up",
+  "@faceGestureTiltUp": {
+    "description": "Face gesture name: tilting the head up."
+  },
+  "faceGestureTiltDown": "Tilt head down",
+  "@faceGestureTiltDown": {
+    "description": "Face gesture name: tilting the head down."
+  },
+  "faceGestureRaiseBrows": "Raise eyebrows",
+  "@faceGestureRaiseBrows": {
+    "description": "Face gesture name: raising both eyebrows."
+  },
+  "faceGestureOpenMouth": "Open mouth",
+  "@faceGestureOpenMouth": {
+    "description": "Face gesture name: opening the mouth."
+  },
+  "faceGestureLipsLeft": "Lips to the left",
+  "@faceGestureLipsLeft": {
+    "description": "Face gesture name: moving the lips to the user’s own left."
+  },
+  "faceGestureLipsRight": "Lips to the right",
+  "@faceGestureLipsRight": {
+    "description": "Face gesture name: moving the lips to the user’s own right."
+  },
+  "faceQualityLow": "Low",
+  "@faceQualityLow": {
+    "description": "Face gestures › Camera quality choice."
+  },
+  "faceQualityMedium": "Medium",
+  "@faceQualityMedium": {
+    "description": "Face gestures › Camera quality choice."
+  },
+  "faceQualityHigh": "High",
+  "@faceQualityHigh": {
+    "description": "Face gestures › Camera quality choice."
+  },
+  "faceQualityHighest": "Highest",
+  "@faceQualityHighest": {
+    "description": "Face gestures › Camera quality choice."
+  },
+  "faceProcessingAutomatic": "Automatic",
+  "@faceProcessingAutomatic": {
+    "description": "Face gestures › Processing choice: the graphics chip where the device supports it, else the processor."
+  },
+  "faceProcessingGpu": "Graphics chip",
+  "@faceProcessingGpu": {
+    "description": "Face gestures › Processing choice: run face detection on the GPU."
+  },
+  "faceProcessingCpu": "Processor",
+  "@faceProcessingCpu": {
+    "description": "Face gestures › Processing choice: run face detection on the CPU."
+  },
+  "faceTabGestures": "Gestures",
+  "@faceTabGestures": {
+    "description": "Face gestures panel tab listing the gestures."
+  },
+  "faceTabCamera": "Camera",
+  "@faceTabCamera": {
+    "description": "Face gestures panel tab with the camera options."
+  },
+  "faceNoneSet": "No gesture set yet",
+  "@faceNoneSet": {
+    "description": "Face gestures panel header, next to On, while no gesture has an action."
+  },
+  "faceCountSet": "{count, plural, =1{1 gesture set} other{{count} gestures set}}",
+  "@faceCountSet": {
+    "description": "Face gestures panel header, next to On: how many gestures have an action.",
     "placeholders": {
-      "level": {
-        "type": "int"
-      },
-      "trigger": {
-        "type": "int"
+      "count": {
+        "type": "int",
+        "example": "2"
       }
     }
+  },
+  "faceNeedsAction": "Give a gesture an action. Until then the camera stays off while you read.",
+  "@faceNeedsAction": {
+    "description": "Hint under the camera in the Face gestures panel while face gestures are on but no gesture has an action."
+  },
+  "faceTurnOnToSetUp": "Turn on face gestures to set up and try gestures.",
+  "@faceTurnOnToSetUp": {
+    "description": "Face gestures panel, in place of a gesture’s settings while face gestures are off."
+  },
+  "faceNeedsTabletTitle": "Face gestures need a tablet",
+  "@faceNeedsTabletTitle": {
+    "description": "Face gestures panel banner title on devices where face gestures can’t run (desktop)."
+  },
+  "faceNeedsTablet": "They work on Android tablets and iPads with a front camera.",
+  "@faceNeedsTablet": {
+    "description": "Face gestures panel banner text on devices where face gestures can’t run; also a toast."
+  },
+  "faceCameraDeniedTitle": "Encore can’t use the camera",
+  "@faceCameraDeniedTitle": {
+    "description": "Face gestures banner title (and toast) when camera access was refused. “Encore” is the app name."
+  },
+  "faceCameraDenied": "Face gestures need the camera to see your face. Allow it in system settings, then turn face gestures on again.",
+  "@faceCameraDenied": {
+    "description": "Face gestures banner text when camera access was refused."
+  },
+  "faceOpenSystemSettings": "Open system settings",
+  "@faceOpenSystemSettings": {
+    "description": "Button on the camera-refused banner: opens this app’s page in the device settings."
+  },
+  "faceNoCameraTitle": "No camera found",
+  "@faceNoCameraTitle": {
+    "description": "Face gestures banner title when the device has no usable camera."
+  },
+  "faceNoCamera": "This device has no camera Encore can use, so face gestures stay off.",
+  "@faceNoCamera": {
+    "description": "Face gestures banner text (and toast) when the device has no usable camera."
+  },
+  "faceCameraFailedTitle": "The camera couldn’t start",
+  "@faceCameraFailedTitle": {
+    "description": "Face gestures banner title when the camera or face detection failed to start."
+  },
+  "faceCameraFailed": "Reading isn’t affected. Try again, or set Camera › Processing to Processor.",
+  "@faceCameraFailed": {
+    "description": "Face gestures banner text when the camera failed to start. “Camera › Processing” names the tab and option."
+  },
+  "faceTryAgain": "Try again",
+  "@faceTryAgain": {
+    "description": "Button on the camera-failed banner: starts the camera again."
+  },
+  "faceOffTitle": "Face gestures are off",
+  "@faceOffTitle": {
+    "description": "Face gestures panel banner title while they are off."
+  },
+  "faceOffText": "Turn them on to run reader actions with a smile, a wink or a turn of the head. The camera only runs while a score is open.",
+  "@faceOffText": {
+    "description": "Face gestures panel banner text while they are off."
+  },
+  "faceTurnOn": "Turn on face gestures",
+  "@faceTurnOn": {
+    "description": "Button on the Face gestures panel banner while they are off."
+  },
+  "faceLooking": "Looking for your face",
+  "@faceLooking": {
+    "description": "Tag on the Face gestures camera view while no face is in sight."
+  },
+  "faceLearning": "Learning how you hold your head",
+  "@faceLearning": {
+    "description": "Tag on the Face gestures camera view for the first moment, while the resting head position is learned."
+  },
+  "faceNotUsed": "Not used",
+  "@faceNotUsed": {
+    "description": "Face gestures list: a gesture with no action."
+  },
+  "faceDoes": "Does",
+  "@faceDoes": {
+    "description": "Face gestures: label of the action a gesture runs."
+  },
+  "faceDoesNothing": "Nothing",
+  "@faceDoesNothing": {
+    "description": "Face gestures: the action choice for a gesture that does nothing."
+  },
+  "faceHowBig": "How big",
+  "@faceHowBig": {
+    "description": "Face gestures: label of the gesture size (1 to 6) setting."
+  },
+  "faceSizeOf": "{size} of {max}",
+  "@faceSizeOf": {
+    "description": "Face gestures: the chosen size, as in “3 of 6”.",
+    "placeholders": {
+      "size": {
+        "type": "int",
+        "example": "3"
+      },
+      "max": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "faceSizeSmall": "A small movement",
+  "@faceSizeSmall": {
+    "description": "Face gestures size scale: what size 1 means."
+  },
+  "faceSizeBig": "A big, deliberate one",
+  "@faceSizeBig": {
+    "description": "Face gestures size scale: what size 6 means (a big, deliberate movement)."
+  },
+  "faceHoldFor": "Hold for",
+  "@faceHoldFor": {
+    "description": "Face gestures: label of how long a gesture must be held."
+  },
+  "faceSeconds": "{seconds} s",
+  "@faceSeconds": {
+    "description": "A time in seconds, as in “0.25 s”.",
+    "placeholders": {
+      "seconds": {
+        "type": "String",
+        "example": "0.25"
+      }
+    }
+  },
+  "faceHoldQuick": "Quick",
+  "@faceHoldQuick": {
+    "description": "Face gestures hold-time scale: the short end."
+  },
+  "faceHoldSafe": "Fewer accidents",
+  "@faceHoldSafe": {
+    "description": "Face gestures hold-time scale: the long end, which avoids gestures counting by accident."
+  },
+  "faceTryIt": "Try it",
+  "@faceTryIt": {
+    "description": "Face gestures: heading of the live meter for trying a gesture."
+  },
+  "faceTryItNote": "Make the gesture: it counts once the bar passes the white line and stays there for the hold time. Nothing runs while this panel is open.",
+  "@faceTryItNote": {
+    "description": "Face gestures: how to read the try-it meter."
+  },
+  "faceLevelSemantics": "Gesture {level}%, counts at {trigger}%",
+  "@faceLevelSemantics": {
+    "description": "Screen reader label of the gesture meter: current strength and where the gesture counts, both in percent.",
+    "placeholders": {
+      "level": {
+        "type": "int",
+        "example": "40"
+      },
+      "trigger": {
+        "type": "int",
+        "example": "46"
+      }
+    }
+  },
+  "faceQuality": "CAMERA QUALITY",
+  "@faceQuality": {
+    "description": "Face gestures › Camera section title."
+  },
+  "faceQualityNote": "Higher quality spots smaller movements but uses more battery. The camera uses the nearest size it has.",
+  "@faceQualityNote": {
+    "description": "Note under the camera quality choices."
+  },
+  "faceFrameGap": "HOW OFTEN TO CHECK",
+  "@faceFrameGap": {
+    "description": "Face gestures › Camera section title: how often camera frames are checked."
+  },
+  "faceFrameGapLabel": "Wait between camera checks",
+  "@faceFrameGapLabel": {
+    "description": "Face gestures › Camera slider label: least time between checked frames."
+  },
+  "faceEveryFrame": "Every frame",
+  "@faceEveryFrame": {
+    "description": "Face gestures › Camera slider value at 0: every camera frame is checked."
+  },
+  "faceMilliseconds": "{ms} ms",
+  "@faceMilliseconds": {
+    "description": "A time in milliseconds, as in “80 ms”.",
+    "placeholders": {
+      "ms": {
+        "type": "int",
+        "example": "80"
+      }
+    }
+  },
+  "faceFrameGapNote": "Shorter waits react faster but use more battery.",
+  "@faceFrameGapNote": {
+    "description": "Note under the camera check slider."
+  },
+  "faceProcessing": "PROCESSING",
+  "@faceProcessing": {
+    "description": "Face gestures › Camera section title: where face detection runs."
+  },
+  "faceProcessingNote": "Automatic uses the graphics chip where this device supports it. Choose Processor if face gestures stop working.",
+  "@faceProcessingNote": {
+    "description": "Note under the processing choices."
+  },
+  "faceExternalGroup": "EXTERNAL CAMERA",
+  "@faceExternalGroup": {
+    "description": "Face gestures › Camera section title."
+  },
+  "faceExternalCamera": "Use an external camera (experimental)",
+  "@faceExternalCamera": {
+    "description": "Face gestures › Camera switch."
+  },
+  "faceExternalNote": "Uses a USB or other external camera when one is plugged in, otherwise the front camera.",
+  "@faceExternalNote": {
+    "description": "Note for the external camera switch."
+  },
+  "facePrivacyNote": "The camera only runs while a score is open and you’re not marking up. Images stay on this device and are never recorded or saved.",
+  "@facePrivacyNote": {
+    "description": "Privacy note at the bottom of Face gestures › Camera."
   },
   "coreSidebarBackedUp": "Backed up · {time}",
   "@coreSidebarBackedUp": {
@@ -6723,7 +6929,10 @@
   "@browseOpenOnPage": {
     "description": "Amber button at the bottom of a Scores row's wide menu, beside a preview of the score's pages: opens the score on the page the preview shows.",
     "placeholders": {
-      "page": {"type": "int", "example": "1"}
+      "page": {
+        "type": "int",
+        "example": "1"
+      }
     }
   },
   "browsePreview": "Preview",
@@ -6856,7 +7065,10 @@
   "@setlistOpenAt": {
     "description": "Amber button at the bottom of a setlist row's wide menu: reads the setlist starting at the score numbered {position} in its running order (picked in the list beside it).",
     "placeholders": {
-      "position": {"type": "int", "example": "2"}
+      "position": {
+        "type": "int",
+        "example": "2"
+      }
     }
   },
   "setlistMenuLibrary": "Library",

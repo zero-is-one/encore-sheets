@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face gestures · 4 · Actions first</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .sheetp { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; top: 150px; border-radius: 24px 24px 0 0; display: flex; flex-direction: column; }
+  .tablet:not(.portrait) .sheetp { left: 50%; width: 760px; transform: translateX(-50%); top: 76px; bottom: 16px; border-radius: 20px; }
+  .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--w25); margin: 8px auto 0; }
+  .body { flex: 1; overflow: auto; padding: 4px 22px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .preset { border-radius: 14px; background: var(--w06); border: 1px solid transparent; padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+  .preset b { font-size: 13.5px; font-weight: 600; }
+  .preset span { font-size: 11.5px; color: var(--w45); line-height: 1.4; }
+  .preset .ti { color: var(--amber); font-size: 20px; }
+  .preset.on { background: var(--amber-soft); border-color: var(--amber-line); }
+  .arow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--w06); }
+  .arow .grow { flex: 1; font-size: 14px; }
+  .arow .slots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .add { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--w25); color: var(--w60); font-size: 12px; }
+  .chip button { display: grid; place-items: center; color: inherit; opacity: .7; }
+  .picker { position: absolute; inset: 0; z-index: 3; background: rgba(21,22,27,.97); border-radius: inherit; display: flex; flex-direction: column; }
+  .picker .grid { flex: 1; overflow: auto; padding: 6px 22px 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; }
+  .card { border-radius: 14px; background: var(--w06); padding: 10px; display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center; border: 1px solid transparent; }
+  .card:hover { border-color: var(--amber-line); }
+  .card .mini { width: 84px; height: 100px; }
+  .card b { font-size: 13px; font-weight: 600; }
+  .card small { font-size: 11px; color: var(--w45); min-height: 14px; }
+  .card small.taken { color: var(--amber); }
+  .tune { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 10px 12px; align-items: center; padding: 4px 0 12px 0; font-size: 12.5px; color: var(--w60); }
+  .tune .sizes button { height: 30px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-gesture-list.html">1 · Gesture list</a><a href="1b-setup-steps.html">1b · Setup steps</a><a href="2-face-map.html">2 · Face map</a><a href="3-tune-studio.html">3 · Tune studio</a><a href="4-actions-first.html" class="here">4 · Actions first</a><a href="5-reader-pill.html">5 · Reader pill</a></nav>
+  <div class="num">CONCEPT 4</div>
+  <h1>Start from what you want to do</h1>
+  <p>Most people want two things: next page and previous page. This concept starts from the reader actions, the same list the Page turners page uses, and asks “which gesture?” for each. Quick setups fill in common pairs in one tap. The gesture picker shows each gesture on a small face and says which action already uses it. Shown in portrait. Landscape turns the sheet into a centered panel.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate class="on">Landscape</button> tap “Add gesture” or a quick setup; tap a gesture chip to tune it.</div>
+
+<div class="frame">
+<div class="tablet portrait" data-state>
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span>Page 2 of 6</span></div>
+    <button class="icon-btn on"><i class="ti ti-tools"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+  <section class="panel sheetp" id="sheet">
+    <div class="grab"></div>
+    <header><h2>Face gestures</h2><span class="note">On</span><button class="sw on"></button><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="body">
+      <div><div class="eyebrow" style="margin-bottom:10px">Quick setup</div><div class="presets" id="presets"></div></div>
+      <div><div class="eyebrow">Actions</div><div id="list"></div></div>
+      <div class="row"><i class="ti ti-flask" style="color:var(--w45)"></i><span class="grow">Test gestures<small>See which gesture the camera recognizes</small></span><i class="ti ti-chevron-right" style="color:var(--w45)"></i></div>
+      <div class="row"><i class="ti ti-camera" style="color:var(--w45)"></i><span class="grow">Camera options<small>Medium quality · every 80 ms · automatic</small></span><i class="ti ti-chevron-right" style="color:var(--w45)"></i></div>
+    </div>
+    <div class="picker" id="picker" hidden></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY THIS ONE</h3><ul><li>Matches how keys, pedals and MIDI are set up: the action first, then what triggers it.</li><li>Quick setups make the first run take one tap.</li></ul></div>
+  <div><h3>RULES SHOWN</h3><ul><li>A gesture does one thing. Picking one that's in use moves it, and the card says where it was.</li><li>An action can have more than one gesture.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Show all 15 actions, or the top 4 with “More actions”?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const setup = newSetup();
+  let tuning = null;
+  const PRESETS = [
+    { name: 'Head turns', icon: 'arrows-horizontal', text: 'Turn right for next, left for previous', map: { turnR: 'Next page', turnL: 'Previous page' } },
+    { name: 'Winks', icon: 'eye-closed', text: 'Right eye next, left eye previous', map: { winkR: 'Next page', winkL: 'Previous page' } },
+    { name: 'Mouth', icon: 'mood-surprised', text: 'Open mouth for next, smile for previous', map: { open: 'Next page', smile: 'Previous page' } },
+    { name: 'Clear all', icon: 'eraser', text: 'No gestures. The camera stays off.', map: {} },
+  ];
+
+  function render() {
+    presets.innerHTML = PRESETS.map((p, i) => `<button class="preset" data-p="${i}"><i class="ti ti-${p.icon}"></i><b>${p.name}</b><span>${p.text}</span></button>`).join('');
+    list.innerHTML = ACTIONS.map((a) => {
+      const gs = GESTURES.filter((g) => setup.action[g.id] === a);
+      const tune = gs.find((g) => g.id === tuning);
+      return `<div class="arow"><span class="grow">${a}</span><span class="slots">
+          ${gs.map((g) => `<span class="chip" data-tune="${g.id}" style="cursor:pointer"><i class="ti ti-${g.icon}" style="font-size:13px"></i>${g.name}<button data-del="${g.id}"><i class="ti ti-x" style="font-size:12px"></i></button></span>`).join('')}
+          <button class="add" data-add="${a}"><i class="ti ti-plus" style="font-size:13px"></i>${gs.length ? '' : 'Add gesture'}</button></span></div>
+        ${tune ? `<div class="tune"><span>How big</span><div class="sizes">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${n === setup.size[tune.id] ? 'on' : ''}" data-size="${n}">${n}</button>`).join('')}</div>
+          <span>Hold ${setup.hold[tune.id].toFixed(2)} s</span><input type="range" min="0.1" max="1" step="0.01" value="${setup.hold[tune.id]}" data-hold></div>` : ''}`;
+    }).join('');
+  }
+
+  function openPicker(action) {
+    picker.hidden = false;
+    picker.innerHTML = `<header><button class="icon-btn" data-close><i class="ti ti-chevron-left"></i></button><h2 style="font-size:18px">Gesture for “${action}”</h2></header>
+      <div class="grid">${GESTURES.map((g) => {
+        const cur = setup.action[g.id];
+        return `<button class="card" data-pick="${g.id}"><div class="mini cam" data-g="${g.id}">${faceSVG()}</div><b>${g.name}</b>
+          <small class="${cur ? 'taken' : ''}">${cur === action ? 'Already this' : cur ? 'Now: ' + cur : ''}</small></button>`;
+      }).join('')}</div>`;
+    picker.onclick = (e) => {
+      if (e.target.closest('[data-close]')) picker.hidden = true;
+      const c = e.target.closest('[data-pick]');
+      if (c) { setup.action[c.dataset.pick] = action; tuning = c.dataset.pick; picker.hidden = true; render(); }
+    };
+  }
+
+  sheet.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.closest('[data-del]')) { delete setup.action[t.closest('[data-del]').dataset.del]; return render(); }
+    if (t.closest('[data-add]')) return openPicker(t.closest('[data-add]').dataset.add);
+    if (t.closest('[data-size]')) { setup.size[tuning] = +t.closest('[data-size]').dataset.size; return render(); }
+    if (t.closest('[data-tune]')) { const id = t.closest('[data-tune]').dataset.tune; tuning = tuning === id ? null : id; return render(); }
+    if (t.closest('[data-p]')) {
+      const p = PRESETS[+t.closest('[data-p]').dataset.p];
+      for (const k of Object.keys(setup.action)) if (setup.action[k] === 'Next page' || setup.action[k] === 'Previous page' || !Object.keys(p.map).length) delete setup.action[k];
+      Object.assign(setup.action, p.map);
+      tuning = null; render();
+      for (const b of presets.children) b.classList.toggle('on', b === presets.children[PRESETS.indexOf(p)]);
+    }
+  });
+  sheet.addEventListener('input', (e) => { if (e.target.matches('[data-hold]')) { setup.hold[tuning] = +e.target.value; e.target.previousElementSibling.textContent = `Hold ${(+e.target.value).toFixed(2)} s`; } });
+  document.querySelector('[data-rotate]').addEventListener('click', (e) => { e.currentTarget.textContent = document.querySelector('.tablet').classList.contains('portrait') ? 'Portrait' : 'Landscape'; });
+  render();
+</script>
+</body>
+</html>

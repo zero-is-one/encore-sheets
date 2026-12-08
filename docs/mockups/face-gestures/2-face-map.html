@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face gestures · 2 · Face map</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .tablet { --panel: 440px; }
+  .portrait { --panel: 0px; }
+  .side { position: absolute; top: 60px; right: 0; bottom: 0; width: 440px; z-index: 6; background: var(--row); border-left: 1px solid var(--w06); display: flex; flex-direction: column; }
+  .portrait .side { top: auto; left: 0; width: auto; height: 640px; border-left: 0; border-top: 1px solid var(--w10); border-radius: 22px 22px 0 0; flex-direction: row; }
+  .portrait .stage { bottom: 640px; }
+  .side header { padding: 16px 18px 6px; display: flex; align-items: center; gap: 10px; }
+  .portrait .side header { position: absolute; left: 0; right: 0; top: 0; }
+  .side header h2 { flex: 1; margin: 0; font: 600 20px var(--serif); }
+  .map { position: relative; width: 400px; height: 420px; margin: 0 auto; flex: none; }
+  .portrait .map { margin: 56px 0 0 10px; }
+  .map .cam { position: absolute; inset: 20px 30px; border-radius: 200px; }
+  .map [data-face] { position: absolute; left: 92px; top: 72px; width: 216px; height: 259px; }
+  .tgt { position: absolute; transform: translate(-50%, -50%); border: 2px dashed var(--w25); border-radius: 12px; display: grid; place-items: center; color: var(--w60); background: rgba(15,16,20,.35); }
+  .tgt:hover { border-color: var(--w60); color: #fff; }
+  .tgt.used { border: 2px solid var(--amber-line); color: var(--amber); background: rgba(245,184,65,.12); }
+  .tgt.sel { border: 2px solid var(--amber); background: var(--amber); color: var(--ink); }
+  .tgt.arrow { width: 40px; height: 40px; border-radius: 50%; }
+  .edit { flex: 1; overflow: auto; padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--w06); }
+  .portrait .edit { border-top: 0; border-left: 1px solid var(--w06); padding-top: 64px; }
+  .edit h3 { margin: 12px 0 0; font: 600 19px var(--serif); display: flex; gap: 8px; align-items: center; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field .top { display: flex; justify-content: space-between; }
+  .field .val { font-size: 12.5px; color: var(--amber); font-weight: 600; }
+  .sizes button { height: 34px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px; }
+  .side .seen { bottom: auto; top: 6px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-gesture-list.html">1 · Gesture list</a><a href="1b-setup-steps.html">1b · Setup steps</a><a href="2-face-map.html" class="here">2 · Face map</a><a href="3-tune-studio.html">3 · Tune studio</a><a href="4-actions-first.html">4 · Actions first</a><a href="5-reader-pill.html">5 · Reader pill</a></nav>
+  <div class="num">CONCEPT 2</div>
+  <h1>Tap the part of the face</h1>
+  <p>A side sheet shows a mirrored face with a target on each part that can make a gesture: eyebrows, each eye, the mouth and the lips, plus an arrow on each side of the head. Targets with an action glow amber. Tap one to set it up below. The score stays visible beside the sheet.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> tap a target; “Try it” plays the gesture on the face.</div>
+
+<div class="frame">
+<div class="tablet" data-state data-on="on">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span>Page 2 of 6</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn on"><i class="ti ti-face-id"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+
+  <aside class="side">
+    <header><h2>Face gestures</h2><button class="sw" data-toggle="on"></button><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="map" id="map">
+      <div class="cam"></div>
+      <div data-face></div>
+      <div class="seen" id="seen" hidden></div>
+    </div>
+    <div class="edit" id="edit"></div>
+  </aside>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY THIS ONE</h3><ul><li>Explains the gestures without words: you point at the eyebrow you'll raise.</li><li>Left and right are obvious because the face is a mirror.</li></ul></div>
+  <div><h3>PORTRAIT</h3><ul><li>The sheet becomes a bottom sheet, with the face on the left and the editor on the right.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>The mouth holds two gestures (smile, open), so its target asks which one. Clear enough?</li><li>Camera options live behind “Camera options”, a separate page.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const setup = newSetup();
+  let sel = 'turnR';
+  // Target spots on the 400×420 map (the face is drawn mirrored).
+  const SPOTS = [
+    { ids: ['up'], x: 200, y: 44, arrow: 'arrow-up' },
+    { ids: ['down'], x: 200, y: 392, arrow: 'arrow-down' },
+    { ids: ['turnL'], x: 52, y: 210, arrow: 'arrow-left' },
+    { ids: ['turnR'], x: 348, y: 210, arrow: 'arrow-right' },
+    { ids: ['brows'], x: 200, y: 154, w: 120, h: 30 },
+    { ids: ['winkL'], x: 167, y: 182, w: 40, h: 30 },
+    { ids: ['winkR'], x: 233, y: 182, w: 40, h: 30 },
+    { ids: ['smile', 'open'], x: 200, y: 254, w: 64, h: 40 },
+    { ids: ['lipsL'], x: 148, y: 254, w: 30, h: 30, icon: 'chevron-left' },
+    { ids: ['lipsR'], x: 252, y: 254, w: 30, h: 30, icon: 'chevron-right' },
+  ];
+
+  function renderMap() {
+    for (const t of map.querySelectorAll('.tgt')) t.remove();
+    for (const s of SPOTS) {
+      const b = document.createElement('button');
+      b.className = 'tgt' + (s.arrow ? ' arrow' : '') + (s.ids.some((i) => setup.action[i]) ? ' used' : '') + (s.ids.includes(sel) ? ' sel' : '');
+      b.style.cssText = `left:${s.x}px;top:${s.y}px;` + (s.w ? `width:${s.w}px;height:${s.h}px;` : '');
+      b.innerHTML = s.arrow ? `<i class="ti ti-${s.arrow}"></i>` : s.icon ? `<i class="ti ti-${s.icon}" style="font-size:14px"></i>` : '';
+      b.title = s.ids.map((i) => gesture(i).name).join(' / ');
+      b.onclick = () => { sel = s.ids.includes(sel) ? sel : s.ids[0]; render(); };
+      map.appendChild(b);
+    }
+  }
+
+  function renderEdit() {
+    const g = gesture(sel), size = setup.size[sel], hold = setup.hold[sel];
+    const pairOf = SPOTS.find((s) => s.ids.includes(sel)).ids;
+    edit.innerHTML = `
+      <h3><i class="ti ti-${g.icon}" style="color:var(--amber)"></i>${g.name}</h3>
+      ${pairOf.length > 1 ? `<div class="seg">${pairOf.map((i) => `<button class="${i === sel ? 'on' : ''}" data-pick="${i}">${gesture(i).name}</button>`).join('')}</div>` : ''}
+      <select class="pick" id="act"><option value="">Does nothing</option>${ACTIONS.map((a) => `<option ${setup.action[sel] === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+      <div class="field"><div class="top"><span class="eyebrow">How big</span><span class="val">${size} of 6</span></div>
+        <div class="sizes">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${n === size ? 'on' : ''}" data-size="${n}">${n}</button>`).join('')}</div></div>
+      <div class="pair">
+        <div class="field"><div class="top"><span class="eyebrow">Hold for</span><span class="val" id="holdv">${hold.toFixed(2)} s</span></div>
+          <input type="range" id="hold" min="0.1" max="1" step="0.01" value="${hold}"></div>
+        <button class="soft-btn" id="tryb" style="align-self:end"><i class="ti ti-player-play"></i>Try it</button>
+      </div>
+      <div class="hr"></div>
+      <div class="legend">${GESTURES.filter((x) => setup.action[x.id]).map((x) => `<span class="chip"><i class="ti ti-${x.icon}" style="font-size:13px"></i>${setup.action[x.id]}</span>`).join('') || '<span class="note">No gesture does anything yet, so the camera stays off.</span>'}</div>
+      <div class="row"><i class="ti ti-camera" style="color:var(--w45)"></i><span class="grow">Camera options<small>Medium quality · every 80 ms · automatic</small></span><i class="ti ti-chevron-right" style="color:var(--w45)"></i></div>`;
+    edit.querySelector('#act').onchange = (e) => { setup.action[sel] = e.target.value || undefined; render(); };
+    edit.querySelector('#hold').oninput = (e) => { setup.hold[sel] = +e.target.value; holdv.textContent = (+e.target.value).toFixed(2) + ' s'; };
+    edit.querySelector('#tryb').onclick = () => {
+      act(sel, 600 + setup.hold[sel] * 1000);
+      setTimeout(() => flash(seen, `<i class="ti ti-check"></i>${gesture(sel).name}`), 200 + setup.hold[sel] * 1000);
+    };
+    for (const b of edit.querySelectorAll('[data-size]')) b.onclick = () => { setup.size[sel] = +b.dataset.size; render(); };
+    for (const b of edit.querySelectorAll('[data-pick]')) b.onclick = () => { sel = b.dataset.pick; render(); };
+  }
+
+  function render() { renderMap(); renderEdit(); }
+  render();
+</script>
+</body>
+</html>

@@ -1,134 +1,234 @@
-import 'dart:math';
+import 'dart:math' as math;
 
+import 'package:encore_sheets/features/face/face_gesture.dart';
 import 'package:encore_sheets/features/face/face_gestures.dart';
-import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
+import 'package:encore_sheets/features/face/face_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _neutral = FaceMeasurement(
+/// A face at rest, looking straight at the camera.
+const _rest = FaceMeasurement(
   yaw: 0,
-  leftEyeOpen: 0.95,
-  rightEyeOpen: 0.95,
-  mouthOpen: 0.02,
+  pitch: 0,
+  smile: 0,
+  blinkLeft: 0,
+  blinkRight: 0,
+  browsUp: 0,
+  jawOpen: 0,
+  mouthLeft: 0,
+  mouthRight: 0,
+);
+
+FaceMeasurement _face({
+  double yaw = 0,
+  double pitch = 0,
+  double smile = 0,
+  double blinkLeft = 0,
+  double blinkRight = 0,
+  double browsUp = 0,
+  double jawOpen = 0,
+  double mouthLeft = 0,
+  double mouthRight = 0,
+  int turns = 0,
+}) => FaceMeasurement(
+  yaw: yaw,
+  pitch: pitch,
+  smile: smile,
+  blinkLeft: blinkLeft,
+  blinkRight: blinkRight,
+  browsUp: browsUp,
+  jawOpen: jawOpen,
+  mouthLeft: mouthLeft,
+  mouthRight: mouthRight,
+  turns: turns,
 );
 
 Duration _ms(int ms) => Duration(milliseconds: ms);
 
+/// Feeds [d] the resting face for the learning time, from [start] ms, and
+/// returns the next free time.
+int _learn(FaceGestureDecider d, FaceSettings s, {int start = 0}) {
+  for (var t = start; t <= start + 600; t += 100) {
+    expect(d.feed(_rest, _ms(t), s), isEmpty);
+  }
+  return start + 700;
+}
+
+/// Holds [m] from [from] to [to] ms in 50 ms frames; every gesture fired.
+List<FaceGesture> _hold(
+  FaceGestureDecider d,
+  FaceSettings s,
+  FaceMeasurement m,
+  int from,
+  int to,
+) => [for (var t = from; t <= to; t += 50) ...d.feed(m, _ms(t), s)];
+
 void main() {
+  late FaceSettings settings;
+  late FaceGestureDecider d;
+
+  setUp(() {
+    settings = FaceSettings();
+    d = FaceGestureDecider();
+  });
+
   group('gestureStrength', () {
-    test('head turned right is positive, left negative', () {
+    test('head turns are the user’s own left and right', () {
+      final left = _face(yaw: 20);
+      expect(gestureStrength(FaceGesture.turnLeft, left), closeTo(0.5, 1e-9));
+      expect(gestureStrength(FaceGesture.turnRight, left), 0);
       expect(
-        gestureStrength(FaceMode.head, const FaceMeasurement(yaw: -20)),
-        0.5,
-      );
-      expect(
-        gestureStrength(FaceMode.head, const FaceMeasurement(yaw: 80)),
-        -1,
+        gestureStrength(FaceGesture.turnRight, _face(yaw: -80)),
+        1,
       );
     });
 
-    test('a right wink is positive, a blink cancels out', () {
-      const wink = FaceMeasurement(leftEyeOpen: 0.9, rightEyeOpen: 0.1);
-      expect(gestureStrength(FaceMode.wink, wink), closeTo(0.8, 1e-9));
-      const blink = FaceMeasurement(leftEyeOpen: 0.05, rightEyeOpen: 0.05);
-      expect(gestureStrength(FaceMode.wink, blink), 0);
+    test('measures the head from its resting position', () {
+      final m = _face(yaw: 25, pitch: -10);
+      expect(
+        gestureStrength(FaceGesture.turnLeft, m, centerYaw: 25),
+        0,
+      );
+      expect(
+        gestureStrength(FaceGesture.tiltDown, m, centerPitch: 5),
+        closeTo(0.5, 1e-9),
+      );
     });
 
-    test('mouth is never negative; no face is null', () {
+    test('a blink is not a wink', () {
       expect(
-        gestureStrength(FaceMode.mouth, const FaceMeasurement(mouthOpen: 0.3)),
-        0.5,
+        gestureStrength(FaceGesture.winkLeft, _face(blinkLeft: 0.9)),
+        greaterThan(0.9),
       );
-      expect(gestureStrength(FaceMode.mouth, FaceMeasurement.none), isNull);
-      expect(FaceMeasurement.none.hasFace, isFalse);
+      final blink = _face(blinkLeft: 0.9, blinkRight: 0.9);
+      expect(gestureStrength(FaceGesture.winkLeft, blink), 0);
+      expect(gestureStrength(FaceGesture.winkRight, blink), 0);
+    });
+
+    test('no face, no strength', () {
+      for (final g in FaceGesture.values) {
+        expect(gestureStrength(g, FaceMeasurement.none), isNull);
+      }
     });
   });
 
-  test('mouthOpenRatio: lip gap over mouth width', () {
-    final upper = [const Point(0, 10), const Point(5, 10), const Point(10, 10)];
-    final closed = [
-      const Point(0, 10),
-      const Point(5, 10),
-      const Point(10, 10),
-    ];
-    final open = [const Point(0, 10), const Point(5, 16), const Point(10, 10)];
-    expect(mouthOpenRatio(upper, closed), 0);
-    expect(mouthOpenRatio(upper, open), closeTo(0.6, 1e-9));
-    expect(mouthOpenRatio([const Point(0, 0)], open), isNull);
+  test('size 6 needs a clearly bigger gesture than size 1', () {
+    expect(thresholdFor(1), closeTo(0.2, 1e-9));
+    expect(thresholdFor(6), closeTo(0.85, 1e-9));
+    for (var n = 2; n <= 6; n++) {
+      expect(thresholdFor(n), greaterThan(thresholdFor(n - 1)));
+    }
   });
 
   group('FaceGestureDecider', () {
-    FaceStep? feed(
-      FaceGestureDecider d,
-      FaceMeasurement m,
-      int ms, {
-      FaceMode mode = FaceMode.head,
-      double threshold = 0.5,
-      bool reverse = false,
-    }) =>
-        d.feed(m, _ms(ms), mode: mode, threshold: threshold, reverse: reverse);
-
-    test('one step per head turn, back to neutral before the next', () {
-      final d = FaceGestureDecider();
-      expect(feed(d, _neutral, 0), isNull);
-      expect(feed(d, const FaceMeasurement(yaw: -30), 100), FaceStep.next);
-      // Still turned: no repeat, even long after.
-      expect(feed(d, const FaceMeasurement(yaw: -35), 2000), isNull);
-      expect(feed(d, _neutral, 2100), isNull);
-      expect(feed(d, const FaceMeasurement(yaw: 30), 2200), FaceStep.previous);
+    test('fires once, only after the hold time', () {
+      var t = _learn(d, settings);
+      final turned = _face(yaw: -30);
+      // Held for 0.20 s of the 0.25 s: nothing.
+      expect(_hold(d, settings, turned, t, t + 200), isEmpty);
+      expect(d.feed(turned, _ms(t + 250), settings), [FaceGesture.turnRight]);
+      // Still turned: it doesn't fire again.
+      t += 300;
+      expect(_hold(d, settings, turned, t, t + 1000), isEmpty);
     });
 
-    test('at least 700 ms between steps', () {
-      final d = FaceGestureDecider();
-      expect(feed(d, const FaceMeasurement(yaw: -30), 0), FaceStep.next);
-      expect(feed(d, _neutral, 200), isNull);
-      expect(feed(d, const FaceMeasurement(yaw: -30), 400), isNull);
-      // Still armed (it never returned to neutral since), so it fires once
-      // the gap has passed.
-      expect(feed(d, const FaceMeasurement(yaw: -30), 800), FaceStep.next);
+    test('stopping before the hold time does nothing', () {
+      var t = _learn(d, settings);
+      expect(_hold(d, settings, _face(smile: 0.9), t, t + 150), isEmpty);
+      t += 200;
+      expect(_hold(d, settings, _rest, t, t + 400), isEmpty);
     });
 
-    test('threshold sets how far to turn', () {
-      final d = FaceGestureDecider();
-      // 12° is 0.3 of a full turn: enough when sensitive, not when deliberate.
-      expect(feed(d, const FaceMeasurement(yaw: -12), 0, threshold: 1), isNull);
+    test('fires again only after returning to rest', () {
+      var t = _learn(d, settings);
+      final open = _face(jawOpen: 0.8);
+      expect(_hold(d, settings, open, t, t + 300), [FaceGesture.openMouth]);
+      t += 350;
+      // Halfway closed is not rest.
+      expect(_hold(d, settings, _face(jawOpen: 0.4), t, t + 300), isEmpty);
+      t += 350;
+      expect(_hold(d, settings, open, t, t + 300), isEmpty);
+      t += 350;
+      expect(_hold(d, settings, _rest, t, t + 100), isEmpty);
+      t += 150;
+      expect(_hold(d, settings, open, t, t + 300), [FaceGesture.openMouth]);
+    });
+
+    test('a gesture made when the camera starts does not count', () {
+      final smiling = _face(smile: 0.9);
+      expect(_hold(d, settings, smiling, 0, 2000), isEmpty);
+      expect(_hold(d, settings, _rest, 2050, 2200), isEmpty);
       expect(
-        feed(d, const FaceMeasurement(yaw: -12), 10, threshold: 0),
-        FaceStep.next,
+        _hold(d, settings, smiling, 2250, 2600),
+        [FaceGesture.smile],
       );
     });
 
-    test('reverse swaps directions', () {
-      final d = FaceGestureDecider();
+    test('the hold time and size are each gesture’s own', () {
+      settings
+        ..[FaceGesture.raiseBrows].hold = 0.6
+        ..[FaceGesture.raiseBrows].size = 6;
+      var t = _learn(d, settings);
+      // Big enough for size 3, not for size 6.
+      expect(_hold(d, settings, _face(browsUp: 0.5), t, t + 1000), isEmpty);
+      t += 1050;
+      expect(_hold(d, settings, _rest, t, t + 100), isEmpty);
+      t += 150;
+      final big = _face(browsUp: 0.8);
+      expect(_hold(d, settings, big, t, t + 550), isEmpty);
+      expect(d.feed(big, _ms(t + 600), settings), [FaceGesture.raiseBrows]);
+    });
+
+    test('turning the head does not fire expressions', () {
+      final t = _learn(d, settings);
+      // Turned well past the quiet zone while smiling and winking.
+      final turned = _face(yaw: 30, smile: 0.9, blinkLeft: 0.9);
+      expect(_hold(d, settings, turned, t, t + 800), [FaceGesture.turnLeft]);
+    });
+
+    test('a blink fires neither wink', () {
+      final t = _learn(d, settings);
+      final blink = _face(blinkLeft: 0.95, blinkRight: 0.95);
+      expect(_hold(d, settings, blink, t, t + 800), isEmpty);
+    });
+
+    test('learns the resting head, even turned a little', () {
+      for (var t = 0; t <= 600; t += 100) {
+        d.feed(_face(yaw: 15, pitch: -8), _ms(t), settings);
+      }
+      expect(d.centered, isTrue);
+      // The usual slightly-turned head counts as rest.
       expect(
-        feed(d, const FaceMeasurement(yaw: -30), 0, reverse: true),
-        FaceStep.previous,
+        _hold(d, settings, _face(yaw: 15, pitch: -8), 700, 1500),
+        isEmpty,
+      );
+      // A turn measured from there fires.
+      expect(
+        _hold(d, settings, _face(yaw: 45, pitch: -8), 1550, 1900),
+        [FaceGesture.turnLeft],
       );
     });
 
-    test('winks: right eye next, left eye previous', () {
-      final d = FaceGestureDecider();
-      const right = FaceMeasurement(leftEyeOpen: 0.95, rightEyeOpen: 0.05);
-      const left = FaceMeasurement(leftEyeOpen: 0.05, rightEyeOpen: 0.95);
-      expect(feed(d, right, 0, mode: FaceMode.wink), FaceStep.next);
-      expect(feed(d, _neutral, 300, mode: FaceMode.wink), isNull);
-      expect(feed(d, left, 900, mode: FaceMode.wink), FaceStep.previous);
+    test('learns the resting head again after a rotation', () {
+      final t = _learn(d, settings);
+      expect(d.centered, isTrue);
+      d.feed(_face(turns: 1), _ms(t), settings);
+      expect(d.centered, isFalse);
+      _learn(d, settings, start: t + 50);
+      expect(d.centered, isTrue);
     });
+  });
 
-    test('open mouth only goes forward, even reversed', () {
-      final d = FaceGestureDecider();
-      const open = FaceMeasurement(mouthOpen: 0.5);
-      expect(
-        feed(d, open, 0, mode: FaceMode.mouth, reverse: true),
-        FaceStep.next,
-      );
-    });
-
-    test('losing the face neither steps nor re-arms', () {
-      final d = FaceGestureDecider();
-      expect(feed(d, const FaceMeasurement(yaw: -30), 0), FaceStep.next);
-      expect(feed(d, FaceMeasurement.none, 1000), isNull);
-      expect(d.strength, isNull);
-      expect(feed(d, const FaceMeasurement(yaw: -30), 2000), isNull);
-    });
+  test('headAngles reads yaw and pitch from the matrix', () {
+    // A face turned 30° to the user’s left: rotation about the y axis.
+    const a = 30 * math.pi / 180;
+    final m = <double>[
+      math.cos(a), 0, -math.sin(a), 0, //
+      0, 1, 0, 0,
+      math.sin(a), 0, math.cos(a), 0,
+      0, 0, 0, 1,
+    ];
+    final h = headAngles(m);
+    expect(h.yaw, closeTo(30, 1e-6));
+    expect(h.pitch, closeTo(0, 1e-6));
   });
 }

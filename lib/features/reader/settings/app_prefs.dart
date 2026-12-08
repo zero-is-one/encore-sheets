@@ -18,7 +18,8 @@ enum ReaderAction {
   nextButton,
   previousButton,
   scoreStart,
-  scoreEnd;
+  scoreEnd,
+  faceGestures;
 
   String label(AppLocalizations l10n) => switch (this) {
     next => l10n.settingsActionNext,
@@ -35,6 +36,7 @@ enum ReaderAction {
     previousButton => l10n.settingsActionPreviousButton,
     scoreStart => l10n.settingsActionScoreStart,
     scoreEnd => l10n.settingsActionScoreEnd,
+    faceGestures => l10n.settingsActionFaceGestures,
   };
 }
 
@@ -96,38 +98,6 @@ String keyName(LogicalKeyboardKey key) => switch (key) {
   LogicalKeyboardKey.space => 'Space',
   _ => key.keyLabel.isEmpty ? (key.debugName ?? '?') : key.keyLabel,
 };
-
-/// How face gestures turn pages.
-enum FaceMode {
-  head,
-  wink,
-  mouth;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    head => l10n.settingsFaceModeHead,
-    wink => l10n.settingsFaceModeWink,
-    mouth => l10n.settingsFaceModeMouth,
-  };
-}
-
-/// Hands-free page turns with the front camera (run by `FaceTurner`).
-class FaceTurns extends ChangeNotifier {
-  static final shared = FaceTurns();
-
-  bool on = false;
-  FaceMode mode = FaceMode.head;
-
-  /// How strong a gesture must be, 0–1.
-  double threshold = 0.5;
-
-  /// Swap which side turns forward.
-  bool reverse = false;
-
-  void update(VoidCallback change) {
-    change();
-    notifyListeners();
-  }
-}
 
 /// What a shared-device passcode locks.
 enum Restriction {

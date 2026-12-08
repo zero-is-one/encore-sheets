@@ -28,13 +28,11 @@ extension _System on _ReaderScreenState {
     _midiSubs = [
       MidiHub.shared.actions.listen(_onAction),
       MidiHub.shared.scoreRequests.listen(_openFromMidi),
-      // Face gestures (Tools › Face gestures): the camera runs while open.
-      (FaceTurner.shared..attach()).steps.listen(
-        (s) => _onAction(
-          s == FaceStep.next ? ReaderAction.next : ReaderAction.previous,
-        ),
-      ),
+      // Face gestures (Tools › Face gestures) run their reader actions.
+      FaceTurner.shared.actions.listen(_onAction),
     ];
+    // A score window reads along but leaves the camera to the main window.
+    if (!WindowMode.scoreWindow) FaceTurner.shared.attachReader();
   }
 
   /// The practice tools' turns (wired again for each setlist piece's).

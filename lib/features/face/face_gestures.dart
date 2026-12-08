@@ -1,134 +1,234 @@
 import 'dart:math' as math;
 
-import '../reader/settings/app_prefs.dart';
+import 'face_gesture.dart';
+import 'face_settings.dart';
 
-/// A page step from a face gesture.
-enum FaceStep { next, previous }
-
-/// What the camera saw in one frame, already reduced to numbers (see
-/// `MlKitFaceSource`). Everything is null when no face was found.
+/// What the camera saw in one frame, reduced to numbers (see
+/// `MediaPipeFaceSource`). Everything but [turns] is null without a face.
+/// Left and right are the user's own.
 class FaceMeasurement {
   const FaceMeasurement({
     this.yaw,
-    this.leftEyeOpen,
-    this.rightEyeOpen,
-    this.mouthOpen,
+    this.pitch,
+    this.smile,
+    this.blinkLeft,
+    this.blinkRight,
+    this.browsUp,
+    this.jawOpen,
+    this.mouthLeft,
+    this.mouthRight,
+    this.turns = 0,
   });
 
   /// No face in the frame.
   static const none = FaceMeasurement();
 
-  /// Head turn in degrees about the vertical axis, positive when the
-  /// person turns to their own left (ML Kit's Euler Y on the front camera).
+  /// Head turn in degrees, positive toward the user's left.
   final double? yaw;
 
-  /// Probability, 0–1, that the person's left / right eye is open.
-  final double? leftEyeOpen;
-  final double? rightEyeOpen;
+  /// Head tilt in degrees, positive up.
+  final double? pitch;
 
-  /// Gap between the lips over the mouth's width (see [mouthOpenRatio]).
-  final double? mouthOpen;
+  /// Expression scores, 0–1.
+  final double? smile;
+  final double? blinkLeft;
+  final double? blinkRight;
+  final double? browsUp;
+  final double? jawOpen;
+  final double? mouthLeft;
+  final double? mouthRight;
 
-  bool get hasFace =>
-      yaw != null ||
-      leftEyeOpen != null ||
-      rightEyeOpen != null ||
-      mouthOpen != null;
+  /// Quarter turns the image was rotated to stand upright: it changes when
+  /// the device is rotated, and the resting head is learned again.
+  final int turns;
+
+  bool get hasFace => yaw != null || smile != null;
 }
 
-/// Head turn, in degrees, that counts as a full-strength gesture.
+/// Head turn and tilt, in degrees from the resting head, that count as a
+/// full-strength gesture.
 const fullYaw = 40.0;
+const fullPitch = 30.0;
 
-/// Lip gap over mouth width that counts as a fully open mouth.
-const fullMouth = 0.6;
+/// Head movement, in degrees from rest, past which expressions don't count.
+const quietYaw = 12.0;
+const quietPitch = 10.0;
 
-/// Gesture strength, 0–1, that the [FaceTurns.threshold] slider (0–1) asks
-/// for: from a light 0.2 to a deliberate 0.9.
-double triggerFor(double threshold) => 0.2 + 0.7 * threshold.clamp(0.0, 1.0);
+/// Strength, 0–1, a gesture of [size] (1–6) must reach: 0.20 to 0.85.
+double thresholdFor(int size) =>
+    0.2 +
+    0.13 *
+        (size.clamp(FaceGestureSetup.minSize, FaceGestureSetup.maxSize) - 1);
 
-/// How far into a gesture [m] is for [mode]: a signed strength from -1 to 1,
-/// positive toward "next" before [FaceTurns.reverse] (head turned right,
-/// right eye winked, mouth open). Null without a face or the measurement.
-double? gestureStrength(FaceMode mode, FaceMeasurement m) {
-  switch (mode) {
-    case FaceMode.head:
-      final yaw = m.yaw;
-      // Positive yaw is a turn to the left: previous.
-      return yaw == null ? null : (-yaw / fullYaw).clamp(-1.0, 1.0);
-    case FaceMode.wink:
-      final l = m.leftEyeOpen;
-      final r = m.rightEyeOpen;
-      if (l == null || r == null) return null;
-      // One eye shut while the other stays open; a blink shuts both and
-      // cancels out.
-      return (l - r).clamp(-1.0, 1.0);
-    case FaceMode.mouth:
-      final o = m.mouthOpen;
-      return o == null ? null : (o / fullMouth).clamp(0.0, 1.0);
-  }
+/// Below this share of its threshold a gesture is back at rest.
+const restShare = 0.5;
+
+/// How long the first frames are watched to learn the resting head.
+const learnTime = Duration(milliseconds: 500);
+
+/// How far, 0–1, [m] is into gesture [g], with the head measured from the
+/// resting [centerYaw] and [centerPitch]. Null without a face.
+double? gestureStrength(
+  FaceGesture g,
+  FaceMeasurement m, {
+  double centerYaw = 0,
+  double centerPitch = 0,
+}) {
+  double? scaled(double? v, double full) =>
+      v == null ? null : (v / full).clamp(0.0, 1.0);
+  final yaw = m.yaw == null ? null : m.yaw! - centerYaw;
+  final pitch = m.pitch == null ? null : m.pitch! - centerPitch;
+  return switch (g) {
+    FaceGesture.turnLeft => scaled(yaw, fullYaw),
+    FaceGesture.turnRight => scaled(yaw == null ? null : -yaw, fullYaw),
+    FaceGesture.tiltUp => scaled(pitch, fullPitch),
+    FaceGesture.tiltDown => scaled(pitch == null ? null : -pitch, fullPitch),
+    FaceGesture.smile => scaled(m.smile, 0.9),
+    // One eye shut while the other stays open; a blink shuts both and
+    // cancels out.
+    FaceGesture.winkLeft => _wink(m.blinkLeft, m.blinkRight),
+    FaceGesture.winkRight => _wink(m.blinkRight, m.blinkLeft),
+    FaceGesture.raiseBrows => scaled(m.browsUp, 0.8),
+    FaceGesture.openMouth => scaled(m.jawOpen, 0.8),
+    FaceGesture.lipsLeft => scaled(m.mouthLeft, 0.6),
+    FaceGesture.lipsRight => scaled(m.mouthRight, 0.6),
+  };
 }
 
-/// Lip gap over mouth width from ML Kit's lip contours: the middle of the
-/// upper lip's bottom edge to the middle of the lower lip's top edge, over
-/// the distance between the contour's ends (the mouth corners). About 0
-/// when closed, 0.5 and up when wide open. Null if a contour is too short.
-double? mouthOpenRatio(
-  List<math.Point<num>> upperLipBottom,
-  List<math.Point<num>> lowerLipTop,
-) {
-  if (upperLipBottom.length < 3 || lowerLipTop.length < 3) return null;
-  final width = upperLipBottom.first.distanceTo(upperLipBottom.last);
-  if (width <= 0) return null;
-  final gap = upperLipBottom[upperLipBottom.length ~/ 2].distanceTo(
-    lowerLipTop[lowerLipTop.length ~/ 2],
-  );
-  return gap / width;
+double? _wink(double? shut, double? other) {
+  if (shut == null || other == null) return null;
+  if (other > 0.5) return 0;
+  return ((shut - other) / 0.8).clamp(0.0, 1.0);
 }
 
-/// Turns a stream of [FaceMeasurement]s into page steps: one step per
-/// gesture, which must pass the trigger strength, then go back to neutral
-/// (under half of it) before another counts, at least [minGap] apart.
+/// Turns a stream of [FaceMeasurement]s into gestures. A gesture counts
+/// once it reaches its size's threshold and stays there for its hold time,
+/// then must go back to rest before it can count again. A gesture already
+/// being made when the camera starts doesn't count until it rests.
 class FaceGestureDecider {
-  FaceGestureDecider({this.minGap = const Duration(milliseconds: 700)});
+  final _armed = <FaceGesture, bool>{};
+  final _since = <FaceGesture, Duration>{};
+  final _strength = <FaceGesture, double>{};
 
-  final Duration minGap;
+  double? _centerYaw;
+  double? _centerPitch;
+  Duration? _learnStart;
+  int? _turns;
+  final _learnYaw = <double>[];
+  final _learnPitch = <double>[];
 
-  bool _armed = true;
-  Duration? _last;
+  /// The last frame's strength of [g], 0–1 (0 without a face).
+  double strength(FaceGesture g) => _strength[g] ?? 0;
 
-  /// Signed strength of the last measured frame (see [gestureStrength]).
-  double? strength;
+  /// The resting head is known (it is learned from the first frames).
+  bool get centered => _centerYaw != null;
 
   /// Feeds the frame [m] taken at [at] (a monotonic time) and returns the
-  /// step it makes, if any.
-  FaceStep? feed(
+  /// gestures it completes.
+  List<FaceGesture> feed(
     FaceMeasurement m,
-    Duration at, {
-    required FaceMode mode,
-    required double threshold,
-    bool reverse = false,
-  }) {
-    final s = strength = gestureStrength(mode, m);
-    if (s == null) return null;
-    final trigger = triggerFor(threshold);
-    if (s.abs() < trigger / 2) {
-      _armed = true;
-      return null;
+    Duration at,
+    FaceSettings settings,
+  ) {
+    if (_turns != null && m.turns != _turns) reset();
+    _turns = m.turns;
+    if (!m.hasFace) {
+      _strength.clear();
+      _since.clear();
+      return const [];
     }
-    if (!_armed || s.abs() < trigger) return null;
-    if (_last case final last? when at - last < minGap) return null;
-    _armed = false;
-    _last = at;
-    final forward = s > 0;
-    // Open mouth only ever goes forward.
-    if (mode == FaceMode.mouth) return FaceStep.next;
-    return forward != reverse ? FaceStep.next : FaceStep.previous;
+    if (!_learn(m, at)) return const [];
+    final yaw = m.yaw ?? _centerYaw!;
+    final pitch = m.pitch ?? _centerPitch!;
+    final headQuiet =
+        (yaw - _centerYaw!).abs() < quietYaw &&
+        (pitch - _centerPitch!).abs() < quietPitch;
+    if (headQuiet) {
+      // Follow slow changes in how the head is held.
+      _centerYaw = _centerYaw! + (yaw - _centerYaw!) * 0.02;
+      _centerPitch = _centerPitch! + (pitch - _centerPitch!) * 0.02;
+    }
+    final out = <FaceGesture>[];
+    for (final g in FaceGesture.values) {
+      final s =
+          gestureStrength(
+            g,
+            m,
+            centerYaw: _centerYaw!,
+            centerPitch: _centerPitch!,
+          ) ??
+          0;
+      _strength[g] = s;
+      // A turned or tilted head freezes the expressions: no progress,
+      // and no return to rest.
+      if (!g.isHead && !headQuiet) {
+        _since.remove(g);
+        continue;
+      }
+      final setup = settings[g];
+      final threshold = thresholdFor(setup.size);
+      if (s < threshold * restShare) {
+        _armed[g] = true;
+        _since.remove(g);
+        continue;
+      }
+      if (!(_armed[g] ?? false) || s < threshold) {
+        _since.remove(g);
+        continue;
+      }
+      final since = _since[g] ??= at;
+      final hold = Duration(milliseconds: (setup.hold * 1000).round());
+      if (at - since >= hold) {
+        _armed[g] = false;
+        _since.remove(g);
+        out.add(g);
+      }
+    }
+    return out;
   }
 
-  /// Forgets the last gesture (a new mode, the camera restarting).
-  void reset() {
-    _armed = true;
-    _last = null;
-    strength = null;
+  /// Learns the resting head from the first [learnTime] of frames. False
+  /// while still learning.
+  bool _learn(FaceMeasurement m, Duration at) {
+    if (_centerYaw != null) return true;
+    final start = _learnStart ??= at;
+    if (m.yaw != null) _learnYaw.add(m.yaw!);
+    if (m.pitch != null) _learnPitch.add(m.pitch!);
+    if (at - start < learnTime) return false;
+    double median(List<double> v) {
+      if (v.isEmpty) return 0;
+      final s = [...v]..sort();
+      return s[s.length ~/ 2];
+    }
+
+    _centerYaw = median(_learnYaw);
+    _centerPitch = median(_learnPitch);
+    return true;
   }
+
+  /// Forgets everything: the resting head is learned again and no gesture
+  /// counts until it has rested (the camera restarting, a rotation).
+  void reset() {
+    _armed.clear();
+    _since.clear();
+    _strength.clear();
+    _centerYaw = null;
+    _centerPitch = null;
+    _learnStart = null;
+    _learnYaw.clear();
+    _learnPitch.clear();
+  }
+}
+
+/// Yaw and pitch, in degrees, from a face's 4×4 transformation matrix
+/// (column-major), for an image that is not mirrored: yaw is positive
+/// toward the user's left and pitch positive up.
+({double yaw, double pitch}) headAngles(List<double> m) {
+  // The face's forward axis in camera space is the matrix's third column.
+  final fx = m[8], fy = m[9], fz = m[10];
+  const deg = 180 / math.pi;
+  return (
+    yaw: math.atan2(fx, fz) * deg,
+    pitch: math.atan2(fy, math.sqrt(fx * fx + fz * fz)) * deg,
+  );
 }

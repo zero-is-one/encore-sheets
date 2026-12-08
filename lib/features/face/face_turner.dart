@@ -4,23 +4,35 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../reader/settings/app_prefs.dart';
+import 'face_gesture.dart';
 import 'face_gestures.dart';
+import 'face_settings.dart';
 import 'face_source.dart';
-import 'mlkit_face_source.dart';
+import 'mediapipe_face_source.dart';
 
-/// Hands-free page turns: while someone is [attach]ed (an open reader, the
-/// Face gestures page), [FaceTurns.on] is set and the app is in front, it
-/// watches the front camera and sends a [FaceStep] on [steps] for each
-/// gesture. Does nothing where face detection isn't available ([supported]).
+/// Runs the camera for face gestures and turns what it sees into reader
+/// actions. Two kinds of users attach:
+///
+/// - the reader ([attachReader]): the camera runs while face gestures are
+///   on, some gesture has an action and the reader isn't [readerPaused]
+///   (marking up); each recognized gesture sends its action on [actions];
+/// - the Face gestures panel ([attachPanel]): the camera runs whenever face
+///   gestures are on, and gestures are only shown ([recognized]), never run.
+///
+/// Nothing runs in the background or where face detection isn't available
+/// ([supported]).
 class FaceTurner extends ChangeNotifier {
-  FaceTurner({FaceSource Function()? source, bool? supported, FaceTurns? prefs})
-    : _makeSource = source ?? MlKitFaceSource.new,
-      supported = supported ?? _mobile,
-      prefs = prefs ?? FaceTurns.shared;
+  FaceTurner({
+    FaceSource Function()? source,
+    bool? supported,
+    FaceSettings? settings,
+  }) : _makeSource = source ?? MediaPipeFaceSource.new,
+       supported = supported ?? _mobile,
+       settings = settings ?? FaceSettings.shared;
 
   static FaceTurner shared = FaceTurner();
 
-  /// ML Kit runs on Android and iOS only.
+  /// MediaPipe and the camera stream run on Android and iOS here.
   static bool get _mobile =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -28,20 +40,22 @@ class FaceTurner extends ChangeNotifier {
 
   final FaceSource Function() _makeSource;
   final bool supported;
-  final FaceTurns prefs;
+  final FaceSettings settings;
 
-  final _steps = StreamController<FaceStep>.broadcast();
+  final _actions = StreamController<ReaderAction>.broadcast();
   final _decider = FaceGestureDecider();
   final _clock = Stopwatch()..start();
   FaceSource? _source;
+  FaceCameraConfig? _config;
   AppLifecycleListener? _lifecycle;
-  int _users = 0;
+  int _readers = 0;
+  int _panels = 0;
+  bool _paused = false;
   bool _foreground = true;
-  FaceMode? _mode;
   Future<void> _work = Future.value();
 
-  /// Page steps, one per gesture.
-  Stream<FaceStep> get steps => _steps.stream;
+  /// The actions of recognized gestures, while no panel is open.
+  Stream<ReaderAction> get actions => _actions.stream;
 
   /// The camera is on and frames are coming in.
   bool running = false;
@@ -52,35 +66,62 @@ class FaceTurner extends ChangeNotifier {
   /// The last processed frame (null before the first).
   FaceMeasurement? last;
 
-  /// The last step sent, for the settings page to show.
-  FaceStep? lastStep;
+  /// The last recognized gesture, and a count that goes up with each one
+  /// (so the same gesture twice still shows again).
+  FaceGesture? recognized;
+  int recognizedCount = 0;
 
   bool get seesFace => last?.hasFace ?? false;
 
-  /// The current frame's gesture strength, 0–1 (see [gestureStrength]).
-  double get level => (_decider.strength ?? 0).abs();
+  /// The resting head has been learned.
+  bool get centered => _decider.centered;
 
-  bool get _wanted => supported && _users > 0 && prefs.on && _foreground;
+  /// How far, 0–1, the current frame is into [g].
+  double strength(FaceGesture g) => _decider.strength(g);
 
-  /// Something that wants page turns (or the live readout) appeared.
-  void attach() {
-    if (_users++ == 0) {
-      prefs.addListener(_sync);
+  /// The live camera image, mirrored, while [running].
+  Widget? preview() => running ? _source?.preview() : null;
+
+  /// The reader is marking up: the camera stops for it.
+  bool get readerPaused => _paused;
+  set readerPaused(bool value) {
+    if (_paused == value) return;
+    _paused = value;
+    _sync();
+  }
+
+  bool get _wanted =>
+      supported &&
+      _foreground &&
+      settings.on &&
+      (_panels > 0 || (_readers > 0 && !_paused && settings.anyAction));
+
+  void attachReader() => _attach(() => _readers++);
+  void detachReader() => _detach(() => _readers--, _readers);
+  void attachPanel() => _attach(() => _panels++);
+  void detachPanel() => _detach(() => _panels--, _panels);
+
+  void _attach(VoidCallback count) {
+    if (_readers + _panels == 0) {
+      settings.addListener(_sync);
       _lifecycle = AppLifecycleListener(
         onHide: () => _setForeground(false),
         onShow: () => _setForeground(true),
       );
     }
+    count();
     _sync();
   }
 
-  void detach() {
-    if (_users == 0) return;
-    if (--_users == 0) {
-      prefs.removeListener(_sync);
+  void _detach(VoidCallback count, int current) {
+    if (current == 0) return;
+    count();
+    if (_readers + _panels == 0) {
+      settings.removeListener(_sync);
       _lifecycle?.dispose();
       _lifecycle = null;
       _foreground = true;
+      _paused = false;
     }
     _sync();
   }
@@ -90,40 +131,43 @@ class FaceTurner extends ChangeNotifier {
     _sync();
   }
 
-  /// Turns face gestures on, which opens the camera (and, the first time,
-  /// the permission prompt). Turns them back off if access is refused.
+  /// Turns face gestures on, which opens the camera if something wants it
+  /// (and, the first time, the permission prompt). They go back off if
+  /// camera access is refused.
   Future<void> enable() async {
     error = null;
-    prefs.update(() => prefs.on = true);
+    settings.update(() => settings.on = true);
     await _work;
   }
 
-  void disable() => prefs.update(() => prefs.on = false);
+  void disable() => settings.update(() => settings.on = false);
 
   /// Starts or stops the camera to match [_wanted], one change at a time.
   void _sync() {
-    if (_mode != prefs.mode) {
-      _mode = prefs.mode;
-      _decider.reset();
-    }
     _work = _work.then((_) => _apply());
   }
 
   Future<void> _apply() async {
-    if (_wanted == running) return;
-    if (!_wanted) {
-      running = false;
-      last = null;
-      _decider.reset();
-      final source = _source;
-      _source = null;
-      notifyListeners();
-      await source?.stop();
+    final want = _wanted;
+    final config = FaceCameraConfig.of(settings);
+    if (running && want) {
+      if (!_config!.needsRestart(config)) {
+        _source?.frameGap = config.frameGap;
+        _config = config;
+        return;
+      }
+      // New camera settings take effect at once: open it again.
+      await _stopSource();
+    }
+    if (!want) {
+      if (running) await _stopSource();
       return;
     }
     final source = _source = _makeSource();
+    _decider.reset();
     try {
-      await source.start(_onFrame);
+      await source.start(_onFrame, config);
+      _config = config;
       running = true;
       error = null;
     } on FaceSourceException catch (e) {
@@ -131,30 +175,39 @@ class FaceTurner extends ChangeNotifier {
       error = e.error;
       // No camera to use: the switch goes back off.
       if (e.error != FaceSourceError.failed) {
-        prefs.update(() => prefs.on = false);
+        settings.update(() => settings.on = false);
       }
     } on Object {
       _source = null;
       error = FaceSourceError.failed;
     }
     notifyListeners();
-    // Turned off or sent to the background while the camera opened.
+    // Turned off, paused or sent to the background while it opened.
     if (running && !_wanted) await _apply();
+  }
+
+  Future<void> _stopSource() async {
+    running = false;
+    last = null;
+    _decider.reset();
+    final source = _source;
+    _source = null;
+    notifyListeners();
+    try {
+      await source?.stop();
+    } on Object {
+      // A camera that fails to close is closed as far as we're concerned.
+    }
   }
 
   void _onFrame(FaceMeasurement m) {
     if (!running) return;
     last = m;
-    final step = _decider.feed(
-      m,
-      _clock.elapsed,
-      mode: prefs.mode,
-      threshold: prefs.threshold,
-      reverse: prefs.reverse,
-    );
-    if (step != null) {
-      lastStep = step;
-      _steps.add(step);
+    for (final g in _decider.feed(m, _clock.elapsed, settings)) {
+      recognized = g;
+      recognizedCount++;
+      if (_panels > 0) continue;
+      if (settings[g].action case final a?) _actions.add(a);
     }
     notifyListeners();
   }
