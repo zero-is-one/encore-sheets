@@ -19,9 +19,11 @@ import 'tool_settings.dart';
 /// name with a quiet Delete beside it, a sample stroke, how its strokes
 /// end (round like a pen, or flat like a highlighter, which also picks
 /// what a drag makes), each choice a tile drawing its mark, then color,
-/// size and opacity, the Stroke section for round pens, and Done. Changes apply to the saved pen as they are made. The last color
-/// swatch opens the color picker beside the options, on the side away from
-/// the rail (under them in a narrow window).
+/// size and opacity, the stroke settings for round pens (smoothing,
+/// pressure, dashes), and Done. Changes apply to the saved pen as they
+/// are made. The last color swatch opens the color picker beside the
+/// options, on the side away from the rail (under them in a narrow
+/// window).
 class PenOptions extends StatelessWidget {
   const PenOptions({required this.session, super.key});
 
@@ -154,10 +156,7 @@ class PenOptions extends StatelessWidget {
           curved: false,
           onChanged: (v) => change(() => p.opacity = v),
         ),
-        if (!p.flat) ...[
-          const SizedBox(height: 8),
-          StrokeSection(session: s),
-        ],
+        if (!p.flat) ...[const SizedBox(height: 8), const StrokeSection()],
         const SizedBox(height: 10),
         Row(
           children: [

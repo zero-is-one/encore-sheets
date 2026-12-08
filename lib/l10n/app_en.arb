@@ -2697,9 +2697,9 @@
       }
     }
   },
-  "annotationStroke": "Stroke",
-  "@annotationStroke": {
-    "description": "Row in the Pencil options that folds out the stroke settings (smoothing, pressure, dashed). Keep short."
+  "annotationLine": "Line",
+  "@annotationLine": {
+    "description": "Label in the pen options over the Pressure and Dashed toggles, which change how the drawn line looks. Keep short."
   },
   "annotationCustomize": "Customize toolbar",
   "@annotationCustomize": {

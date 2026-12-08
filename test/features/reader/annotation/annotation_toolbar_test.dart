@@ -213,4 +213,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(LayersPopover), findsNothing);
   });
+
+  testWidgets('a round pen shows its stroke settings open, no fold', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Black pen · tap again for options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Smoothing'), findsOneWidget);
+    expect(find.byType(Slider), findsNWidgets(3));
+    expect(find.text('Line'), findsOneWidget);
+
+    final t = ToolSettings.shared;
+    expect(t.smoothing, Smoothing.low);
+    await tester.tap(find.text('High'));
+    await tester.pumpAndSettle();
+    expect(t.smoothing, Smoothing.high);
+
+    final dashed = t.dashed;
+    await tester.tap(find.text('Dashed'));
+    await tester.pumpAndSettle();
+    expect(t.dashed, !dashed);
+    final pressure = t.pressure;
+    await tester.tap(find.text('Pressure'));
+    await tester.pumpAndSettle();
+    expect(t.pressure, !pressure);
+
+    // A highlighter's flat ends have no stroke settings.
+    await tester.tap(find.text('Flat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Smoothing'), findsNothing);
+    expect(find.text('Line'), findsNothing);
+  });
 }
