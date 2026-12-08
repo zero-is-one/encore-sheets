@@ -1,4 +1,6 @@
+import 'package:encore_sheets/features/face/face_gesture.dart';
 import 'package:encore_sheets/features/face/face_gestures.dart';
+import 'package:encore_sheets/features/face/face_settings.dart';
 import 'package:encore_sheets/features/face/face_source.dart';
 import 'package:encore_sheets/features/face/face_turner.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
@@ -13,61 +15,135 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late FakeFaceSource source;
-  late FaceTurns prefs;
+  late FaceSettings settings;
   late FaceTurner turner;
 
   setUp(() {
     source = FakeFaceSource();
-    prefs = FaceTurns();
-    turner = FaceTurner(source: () => source, supported: true, prefs: prefs);
+    settings = FaceSettings();
+    turner = FaceTurner(
+      source: () => source,
+      supported: true,
+      settings: settings,
+    );
   });
 
-  test('runs only while attached and on', () async {
-    turner.attach();
-    await _settle();
-    expect(source.started, isFalse);
-    await turner.enable();
-    expect(source.started, isTrue);
-    expect(turner.running, isTrue);
-    turner.disable();
-    await _settle();
-    expect(source.started, isFalse);
-    await turner.enable();
-    turner.detach();
-    await _settle();
-    expect(source.started, isFalse);
-    expect(source.starts, 2);
+  void giveAction() => settings.update(
+    () => settings[FaceGesture.turnRight].action = ReaderAction.next,
+  );
+
+  group('the reader', () {
+    test('never opens the camera with no actions set', () async {
+      turner.attachReader();
+      await turner.enable();
+      expect(source.starts, 0);
+      giveAction();
+      await _settle();
+      expect(source.started, isTrue);
+      turner.detachReader();
+      await _settle();
+      expect(source.started, isFalse);
+    });
+
+    test('runs only while on', () async {
+      giveAction();
+      turner.attachReader();
+      await _settle();
+      expect(source.started, isFalse);
+      await turner.enable();
+      expect(turner.running, isTrue);
+      turner.disable();
+      await _settle();
+      expect(source.started, isFalse);
+      turner.detachReader();
+    });
+
+    test('stops while marking up', () async {
+      giveAction();
+      turner.attachReader();
+      await turner.enable();
+      turner.readerPaused = true;
+      await _settle();
+      expect(source.started, isFalse);
+      turner.readerPaused = false;
+      await _settle();
+      expect(source.started, isTrue);
+      turner.detachReader();
+    });
+
+    test('recognized gestures send their actions', () async {
+      final actions = <ReaderAction>[];
+      turner.actions.listen(actions.add);
+      giveAction();
+      turner.attachReader();
+      await turner.enable();
+      await _play(source, const FaceMeasurement(yaw: -30));
+      await _settle();
+      expect(actions, [ReaderAction.next]);
+      expect(turner.recognized, FaceGesture.turnRight);
+      turner.detachReader();
+    });
   });
 
-  test('gestures become steps', () async {
-    final steps = <FaceStep>[];
-    turner.steps.listen(steps.add);
-    turner.attach();
-    await turner.enable();
-    source
-      ..send(const FaceMeasurement(yaw: 0))
-      ..send(const FaceMeasurement(yaw: -35));
-    await _settle();
-    expect(steps, [FaceStep.next]);
-    expect(turner.seesFace, isTrue);
-    expect(turner.level, greaterThan(0.8));
-    turner.detach();
+  group('the panel', () {
+    test('runs the camera with no actions, and never runs one', () async {
+      final actions = <ReaderAction>[];
+      turner.actions.listen(actions.add);
+      turner.attachPanel();
+      await turner.enable();
+      expect(source.started, isTrue);
+      giveAction();
+      final before = turner.recognizedCount;
+      await _play(source, const FaceMeasurement(yaw: -30));
+      await _settle();
+      expect(turner.recognizedCount, before + 1);
+      expect(turner.recognized, FaceGesture.turnRight);
+      expect(actions, isEmpty);
+      turner.detachPanel();
+    });
   });
 
   test('refused camera access turns the switch back off', () async {
     source.failWith = FaceSourceError.denied;
-    turner.attach();
+    turner.attachPanel();
     await turner.enable();
     await _settle();
-    expect(prefs.on, isFalse);
+    expect(settings.on, isFalse);
     expect(turner.error, FaceSourceError.denied);
     expect(turner.running, isFalse);
-    turner.detach();
+    turner.detachPanel();
+  });
+
+  test('a failed start keeps the switch on', () async {
+    source.failWith = FaceSourceError.failed;
+    turner.attachPanel();
+    await turner.enable();
+    expect(settings.on, isTrue);
+    expect(turner.error, FaceSourceError.failed);
+    turner.detachPanel();
+  });
+
+  test('camera options take effect at once', () async {
+    turner.attachPanel();
+    await turner.enable();
+    expect(source.starts, 1);
+    settings.update(() => settings.frameGap = 150);
+    await _settle();
+    expect(source.gap, 150);
+    expect(source.starts, 1);
+    settings.update(() => settings.processing = FaceProcessing.cpu);
+    await _settle();
+    expect(source.starts, 2);
+    expect(source.config!.processing, FaceProcessing.cpu);
+    settings.update(() => settings.externalCamera = true);
+    await _settle();
+    expect(source.starts, 3);
+    turner.detachPanel();
   });
 
   test('stops in the background', () async {
-    prefs.on = true;
-    turner.attach();
+    settings.on = true;
+    turner.attachPanel();
     await _settle();
     expect(source.started, isTrue);
     final binding = TestWidgetsFlutterBinding.instance;
@@ -81,14 +157,30 @@ void main() {
       ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await _settle();
     expect(source.started, isTrue);
-    turner.detach();
+    turner.detachPanel();
   });
 
   test('unsupported platforms never open the camera', () async {
-    final t = FaceTurner(source: () => source, supported: false, prefs: prefs)
-      ..attach();
+    final t = FaceTurner(
+      source: () => source,
+      supported: false,
+      settings: settings,
+    )..attachPanel();
     await t.enable();
     expect(source.starts, 0);
-    t.detach();
+    t.detachPanel();
   });
+}
+
+/// Rests long enough to learn the resting head, then holds [m] past the
+/// default hold time (real time: the turner reads its own clock).
+Future<void> _play(FakeFaceSource source, FaceMeasurement m) async {
+  for (var i = 0; i < 7; i++) {
+    source.send(const FaceMeasurement(yaw: 0, pitch: 0));
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+  for (var i = 0; i < 4; i++) {
+    source.send(m);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
 }

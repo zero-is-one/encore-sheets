@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face gestures · 5 · Reader pill</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .pagepill { cursor: pointer; padding: 6px 8px 6px 14px; gap: 10px; }
+  .pagepill .facebtn { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 999px; background: var(--w06); }
+  .pagepill .facebtn .ti { font-size: 15px; }
+  .pagepill.pulse .facebtn { background: var(--amber); color: var(--ink); }
+  .pop5 { position: absolute; z-index: 8; left: 50%; bottom: 64px; transform: translateX(-50%); width: 360px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .pop5 .head { display: flex; align-items: center; gap: 10px; }
+  .pop5 .head b { flex: 1; font: 600 17px var(--serif); }
+  .live { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: center; }
+  .live .cam { height: 120px; }
+  .live .cam [data-face] { width: 80px; height: 96px; }
+  .live .cam.off { filter: grayscale(1) brightness(.6); }
+  .state { font-size: 13px; line-height: 1.45; display: flex; flex-direction: column; gap: 4px; }
+  .state b { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+  .state span { color: var(--w60); font-size: 12px; }
+  .gl { display: flex; flex-direction: column; gap: 2px; }
+  .gl div { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 8px; border-radius: 8px; }
+  .gl div .ti { color: var(--w60); font-size: 15px; }
+  .gl div .grow { flex: 1; }
+  .gl div.fired { background: var(--amber-soft); }
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .warn { background: rgba(251,113,133,.1); border: 1px solid rgba(251,113,133,.3); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; color: var(--w80); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-gesture-list.html">1 · Gesture list</a><a href="1b-setup-steps.html">1b · Setup steps</a><a href="2-face-map.html">2 · Face map</a><a href="3-tune-studio.html">3 · Tune studio</a><a href="4-actions-first.html">4 · Actions first</a><a href="5-reader-pill.html" class="here">5 · Reader pill</a></nav>
+  <div class="num">CONCEPT 5</div>
+  <h1>Status and quick control from the page pill</h1>
+  <p>Today a green dot next to the page pill says face gestures are on. This concept makes it a button. Tap it to see whether the camera is watching, paused or blocked, and why, plus what each gesture does. You can switch face gestures off or open Test and Settings from there. The same on/off is a reader action, so a pedal or a key can toggle it, and a short toast confirms the change. Use the bar below to step through the states.</p>
+</div>
+<div class="mockbar">State:
+  <button data-set="st:watch">Watching</button><button data-set="st:markup">Marking up</button><button data-set="st:noact">No actions set</button><button data-set="st:perm">Camera refused</button><button data-set="st:none">No camera</button><button data-set="st:off">Off</button>
+  · <button id="turnb">Play “turn head right”</button><button id="keyb">Press the on/off key</button><button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet" data-state data-st="watch" data-open="on">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span id="pg">Page 2 of 6</span></div>
+    <button class="icon-btn" data-show="st:markup" style="color:var(--amber)"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn" data-show="st:watch|st:noact|st:perm|st:none|st:off"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn"><i class="ti ti-tools"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <div class="pagepill" id="pill">
+    <span id="pn">2 / 6</span>
+    <span class="facebtn" data-toggle="open"><span class="dot" id="pdot"></span><i class="ti ti-face-id"></i></span>
+  </div>
+
+  <section class="panel pop5" data-show="open:on">
+    <div class="head"><b>Face gestures</b><button class="sw" id="onsw"></button></div>
+    <div class="live">
+      <div class="cam" id="cam"><div data-face></div></div>
+      <div class="state" id="state"></div>
+    </div>
+    <div class="gl" id="gl"></div>
+    <div class="btns"><button class="soft-btn"><i class="ti ti-flask"></i>Test</button><button class="soft-btn"><i class="ti ti-settings"></i>Settings</button></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY THIS ONE</h3><ul><li>The camera can switch off for several reasons: marking up, no actions, permission. This shows which one applies, right where you're reading.</li><li>The pill flashes amber when a gesture runs, so you know the turn came from your face.</li></ul></div>
+  <div><h3>PAIRS WITH</h3><ul><li>Any of concepts 1–4 for the full settings. This is only the in-reader view.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Show the pill's face button only while face gestures are on, or always so it can switch them on?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const setup = newSetup();
+  let page = 2;
+  const STATES = {
+    watch: { cam: true, dot: '', title: '<span class="dot"></span>Watching', text: 'Make a gesture to run its action.' },
+    markup: { cam: false, dot: 'paused', title: '<i class="ti ti-player-pause"></i>Paused while marking up', text: 'Starts again when you close the markup tools.' },
+    noact: { cam: false, dot: 'paused', title: '<i class="ti ti-player-pause"></i>Camera off', text: 'No gesture has an action yet. Give one an action in Settings.' },
+    perm: { cam: false, dot: 'paused', warn: 'Encore isn\'t allowed to use the camera. Face gestures need it to see your face. Nothing is recorded or saved.', btn: 'Open system settings' },
+    none: { cam: false, dot: 'paused', warn: 'This device has no camera Encore can use, so face gestures are off.' },
+    off: { cam: false, dot: 'paused', title: 'Off', text: 'Turn on to control the reader with your face.' },
+  };
+
+  function render() {
+    const st = stateEl().dataset.st, s = STATES[st];
+    const on = st !== 'off' && st !== 'none';
+    onsw.classList.toggle('on', on);
+    pdot.className = 'dot ' + s.dot;
+    cam.classList.toggle('off', !s.cam);
+    state.innerHTML = s.warn
+      ? `<div class="warn">${s.warn}</div>${s.btn ? `<button class="amber-btn" style="height:36px;font-size:13px">${s.btn}</button>` : ''}`
+      : `<b>${s.title}</b><span>${s.text}</span>`;
+    const used = GESTURES.filter((g) => setup.action[g.id]);
+    gl.hidden = !!s.warn || st === 'noact';
+    gl.innerHTML = used.map((g) => `<div id="g-${g.id}"><i class="ti ti-${g.icon}"></i><span class="grow">${g.name}</span><span class="chip">${setup.action[g.id]}</span></div>`).join('');
+  }
+  document.addEventListener('state', render);
+
+  function toast(text) { flash(toastEl, text, 2000); }
+  const toastEl = document.getElementById('toast');
+
+  onsw.onclick = keyb.onclick = () => {
+    const d = stateEl().dataset;
+    const turningOn = d.st === 'off';
+    d.st = turningOn ? 'watch' : 'off';
+    toast(turningOn ? '<i class="ti ti-face-id"></i>Face gestures on' : '<i class="ti ti-face-id-error"></i>Face gestures off');
+    refresh();
+  };
+
+  turnb.onclick = () => {
+    if (stateEl().dataset.st !== 'watch') return toast('The camera isn\'t watching right now');
+    act('turnR', 700);
+    setTimeout(() => {
+      page = Math.min(6, page + 1);
+      pn.textContent = `${page} / 6`; pg.textContent = `Page ${page} of 6`;
+      pill.classList.add('pulse'); setTimeout(() => pill.classList.remove('pulse'), 600);
+      const row = document.getElementById('g-turnR');
+      if (row) { row.classList.add('fired'); setTimeout(() => row.classList.remove('fired'), 3000); }
+    }, 450);
+  };
+</script>
+</body>
+</html>

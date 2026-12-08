@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../face/face_settings.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
 import '../annotation/rail/rail_prefs.dart';
@@ -36,7 +37,7 @@ abstract final class PrefsStore {
     for (final l in <Listenable>[
       GeneralSettings.shared,
       InputBindings.shared,
-      FaceTurns.shared,
+      FaceSettings.shared,
       Restrictions.shared,
       StylusPrefs.shared,
       Profiles.shared,
@@ -62,12 +63,7 @@ abstract final class PrefsStore {
       for (final e in InputBindings.shared.keys.entries)
         e.key.name: [for (final k in e.value) k.keyId],
     },
-    'face': {
-      'on': FaceTurns.shared.on,
-      'mode': FaceTurns.shared.mode.name,
-      'threshold': FaceTurns.shared.threshold,
-      'reverse': FaceTurns.shared.reverse,
-    },
+    'face': FaceSettings.shared.toJson(),
     'restrictions': {
       'passcode': Restrictions.shared.passcode,
       'locked': [for (final r in Restrictions.shared.locked) r.name],
@@ -114,12 +110,7 @@ abstract final class PrefsStore {
         ];
       }
     }
-    final face = map(j['face']);
-    FaceTurns.shared
-      ..on = face['on'] as bool? ?? false
-      ..mode = FaceMode.values.asNameMap()[face['mode']] ?? FaceMode.head
-      ..threshold = (face['threshold'] as num?)?.toDouble() ?? 0.5
-      ..reverse = face['reverse'] as bool? ?? false;
+    FaceSettings.shared.fromJson(map(j['face']));
     final r = map(j['restrictions']);
     Restrictions.shared
       ..passcode = r['passcode'] as String?

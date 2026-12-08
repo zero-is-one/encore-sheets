@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face gestures · 1b · Setup steps</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  /* Stepper above the tablet. */
+  .steps { max-width: 1194px; margin: 0 auto 10px; padding: 0 24px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .steps button { display: flex; align-items: center; gap: 7px; padding: 7px 11px; border-radius: 10px; background: var(--w06); color: var(--w60); font-size: 12.5px; }
+  .steps button i { font-style: normal; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--w10); font-size: 11px; font-weight: 600; }
+  .steps button.on { background: var(--amber-soft); color: var(--amber); }
+  .steps button.on i { background: var(--amber); color: var(--ink); }
+  .steps button.side { border: 1px dashed var(--w25); }
+  .caption { max-width: 1194px; margin: 0 auto 16px; padding: 0 24px; display: flex; gap: 16px; align-items: flex-start; }
+  .caption div { flex: 1; }
+  .caption b { display: block; font: 600 20px var(--serif); margin-bottom: 4px; }
+  .caption p { margin: 0; color: var(--w60); font-size: 14px; line-height: 1.5; max-width: 820px; }
+  .caption nav { display: flex; gap: 8px; flex: none; }
+
+  /* Tools menu (step 1). */
+  .tools { position: absolute; z-index: 7; top: 64px; right: 14px; width: 300px; padding: 8px; }
+  .tools .it { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; font-size: 14px; width: 100%; text-align: left; }
+  .tools .it .ti { color: var(--w60); }
+  .tools .it.hi { background: var(--w06); box-shadow: inset 3px 0 0 var(--amber); }
+  .tools .it .grow { flex: 1; }
+
+  /* The concept 1 panel. */
+  .fg { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 960px; height: 720px; display: flex; flex-direction: column; }
+  .portrait .fg { width: 760px; height: 1080px; }
+  .onoff { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--w60); }
+  .onoff.on { color: var(--emerald); }
+  .banner { margin: 4px 18px 12px; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .banner .ti { font-size: 26px; }
+  .banner div { flex: 1; }
+  .banner b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .banner span { font-size: 13px; color: var(--w60); line-height: 1.45; }
+  .banner.off { background: var(--w06); border: 1px solid var(--w10); }
+  .banner.next { background: var(--amber-soft); border: 1px solid var(--amber-line); }
+  .banner.next .ti { color: var(--amber); }
+  .banner.ready { background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.35); }
+  .banner.ready .ti { color: var(--emerald); }
+  .banner.bad { background: rgba(251,113,133,.1); border: 1px solid rgba(251,113,133,.35); }
+  .banner.bad .ti { color: var(--rose); }
+  .two { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px 1fr; border-top: 1px solid var(--w06); }
+  .portrait .two { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .left { border-right: 1px solid var(--w06); display: flex; flex-direction: column; min-height: 0; }
+  .left .cam { height: 160px; margin: 14px 14px 6px; flex: none; }
+  .left .cam [data-face] { width: 120px; height: 144px; }
+  .camoff { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--w45); font-size: 12.5px; }
+  .camoff .ti { font-size: 28px; }
+  .glist { flex: 1; overflow: auto; padding: 4px 8px 12px; }
+  .dimmed { opacity: .45; }
+  .grow-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; text-align: left; }
+  .grow-btn.on { background: var(--w06); box-shadow: inset 3px 0 0 var(--amber); }
+  .grow-btn .ic { width: 32px; height: 32px; border-radius: 10px; background: var(--w06); display: grid; place-items: center; color: var(--w80); flex: none; }
+  .grow-btn .n { flex: 1; font-size: 14px; font-weight: 500; }
+  .detail { padding: 18px 24px; display: flex; flex-direction: column; gap: 20px; overflow: auto; }
+  .detail h3 { margin: 0; font: 600 22px var(--serif); display: flex; align-items: center; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 10px; }
+  .field .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .field .val { font-size: 13px; color: var(--amber); font-weight: 600; }
+  .ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--w45); }
+  .focus { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 10px; animation: glow 1.4s ease-in-out infinite; }
+  @keyframes glow { 50% { outline-color: rgba(245,184,65,.3); } }
+  .status-line { font-size: 12.5px; color: var(--w45); }
+  .hint1 { margin: 2px 14px 6px; display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; color: var(--amber); }
+  .hint1 .ti { font-size: 15px; margin-top: 1px; }
+  .empty { margin: auto; text-align: center; color: var(--w45); font-size: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .empty .ti { font-size: 32px; }
+
+  /* System permission prompt (step 3): a generic OS-style dialog. */
+  .os { position: absolute; z-index: 9; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 340px; background: #2a2b31; border-radius: 18px; padding: 22px 20px 14px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .os .ti { font-size: 30px; color: var(--w80); }
+  .os b { display: block; font-size: 16px; margin: 10px 0 6px; }
+  .os p { margin: 0 0 16px; font-size: 13px; color: var(--w60); line-height: 1.45; }
+  .os .b { display: flex; flex-direction: column; gap: 4px; }
+  .os .b button { height: 42px; border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--sky, #38bdf8); }
+  .os .b button:hover { background: var(--w06); }
+  .os small { display: block; margin-top: 8px; font-size: 11px; color: var(--w45); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-gesture-list.html">1 · Gesture list</a><a href="1b-setup-steps.html" class="here">1b · Setup steps</a><a href="2-face-map.html">2 · Face map</a><a href="3-tune-studio.html">3 · Tune studio</a><a href="4-actions-first.html">4 · Actions first</a><a href="5-reader-pill.html">5 · Reader pill</a></nav>
+  <div class="num">CONCEPT 1 · STEP BY STEP</div>
+  <h1>Setting up face gestures, from off to turning a page</h1>
+  <p>Concept 1 with the missing piece added: while face gestures are off, the panel says so at the top with one clear button. Once they're on, the banner goes away and the header shows how many gestures are set. The switch in the header is labeled On or Off. Use the steps below, or click the buttons inside the tablet.</p>
+</div>
+<div class="steps" id="steps"></div>
+<div class="caption"><div><b id="ctitle"></b><p id="ctext"></p></div>
+  <nav><button class="soft-btn" id="back"><i class="ti ti-arrow-left"></i>Back</button><button class="amber-btn" id="next" style="height:40px">Next<i class="ti ti-arrow-right"></i></button><button class="soft-btn" data-rotate>Portrait</button></nav></div>
+
+<div class="frame">
+<div class="tablet" data-state id="tab">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span id="pg">Page 2 of 6</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn" id="toolsbtn"><i class="ti ti-tools"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pill"><span id="pn">2 / 6</span><span class="dot" id="pdot" hidden></span></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="dim" id="dim" hidden></div>
+  <section class="panel tools" id="tools" hidden></section>
+  <section class="panel fg" id="panel" hidden></section>
+  <div class="dim" id="osdim" hidden style="z-index:8"></div>
+  <div class="os" id="os" hidden>
+    <i class="ti ti-camera"></i>
+    <b>Allow Encore Sheets to use the camera?</b>
+    <p>Encore watches for face gestures while a score is open. Images stay on this device and are never recorded or saved.</p>
+    <div class="b"><button data-go="denied">Don't allow</button><button data-go="actions">Allow</button></div>
+    <small>System prompt. Its look depends on the device.</small>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGED FROM CONCEPT 1</h3><ul><li>While off: a banner at the top with “Turn on face gestures”, the camera box says “Camera off”, and the gesture list is dimmed but can still be edited.</li><li>The header switch reads On or Off.</li></ul></div>
+  <div><h3>THE BANNER</h3><ul><li>Off → turn on.</li><li>Refused → open system settings.</li><li>Once on, there's no banner: the header shows “On · 2 gestures set”, and a one-line hint appears only while no gesture has an action.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Should turning on with no actions fill in head turns for next/previous, so it's ready in one tap?</li><li>Show the first-time toast in the reader only once?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const STEPS = [
+    { id: 'tools', label: 'Open Tools', title: '1 · Open Tools › Face gestures', text: 'Face gestures live in the reader’s Tools menu, like today. The row shows “Off” so you can tell it’s not running before you open it.' },
+    { id: 'off', label: 'Panel while off', title: '2 · The panel tells you it’s off', text: 'A banner across the top says face gestures are off and gives one button to turn them on. The camera box says “Camera off”. You can already look through the gestures, but they’re dimmed until face gestures are on.' },
+    { id: 'perm', label: 'Allow camera', title: '3 · The device asks for the camera', text: 'The first time only, turning on brings up the system’s camera permission prompt. Encore explains why it needs the camera in the prompt’s text.' },
+    { id: 'denied', label: 'If refused', side: true, title: '3b · If you refuse', text: 'The switch goes back to Off and the banner turns red: it explains that the camera is needed and offers to open system settings. Nothing else changes.' },
+    { id: 'actions', label: 'Give an action', title: '4 · On: the banner goes away', text: 'Once face gestures are on, the banner is gone. The header reads “On · No gesture set yet”, a one-line hint under the camera says a gesture needs an action, and the first gesture and its action picker glow.' },
+    { id: 'ready', label: 'Ready', title: '5 · Ready', text: 'With an action set, the hint and glow disappear and the header reads “On · 1 gesture set”. Try it to check the gesture is recognized; trying never runs the action. Close the panel to read.' },
+    { id: 'read', label: 'Reading', title: '6 · Reading with face gestures', text: 'A green dot by the page number means the camera is watching. The first time, a toast reminds you of the gesture. Press Play below to turn the head right: the page turns.' },
+  ];
+  const setup = { action: {}, size: {}, hold: {} };
+  for (const g of GESTURES) { setup.size[g.id] = 3; setup.hold[g.id] = 0.25; }
+  let step = 0, sel = 'turnR';
+  const show = (el, on) => { el.hidden = !on; };
+
+  function renderSteps() {
+    steps.innerHTML = STEPS.map((s, i) => `<button class="${i === step ? 'on' : ''} ${s.side ? 'side' : ''}" data-step="${i}"><i>${s.side ? '!' : STEPS.slice(0, i + 1).filter((x) => !x.side).length}</i>${s.label}</button>`).join('');
+    ctitle.textContent = STEPS[step].title;
+    ctext.textContent = STEPS[step].text;
+    back.disabled = step === 0; back.style.opacity = step === 0 ? .4 : 1;
+    next.style.visibility = step === STEPS.length - 1 ? 'hidden' : 'visible';
+  }
+
+  function banner(id) {
+    switch (id) {
+      case 'off': case 'perm':
+        return `<div class="banner off"><i class="ti ti-camera-off"></i><div><b>Face gestures are off</b><span>Turn them on to run reader actions with a smile, a wink or a turn of the head. The camera only runs while a score is open.</span></div><button class="amber-btn" data-go="perm"><i class="ti ti-power"></i>Turn on face gestures</button></div>`;
+      case 'denied':
+        return `<div class="banner bad"><i class="ti ti-camera-off"></i><div><b>Encore can’t use the camera</b><span>Face gestures need the camera to see your face. Allow it in system settings, then turn face gestures on again.</span></div><button class="soft-btn"><i class="ti ti-external-link"></i>Open system settings</button></div>`;
+      default:
+        // Once on, no banner: the header and the list say the rest.
+        return '';
+    }
+  }
+
+  function renderPanel(id) {
+    const on = id === 'actions' || id === 'ready';
+    const g = gesture(sel), size = setup.size[sel], hold = setup.hold[sel];
+    const firstRun = id === 'actions';
+    const count = GESTURES.filter((x) => setup.action[x.id]).length;
+    panel.innerHTML = `
+      <header><h2>Face gestures</h2>
+        ${on ? `<span class="status-line">${count ? `${count} gesture${count > 1 ? 's' : ''} set` : 'No gesture set yet'}</span>` : ''}
+        <span class="onoff ${on ? 'on' : ''}">${on ? 'On' : 'Off'}<button class="sw ${on ? 'on' : ''}" data-go="${on ? 'off' : 'perm'}"></button></span>
+        <button class="icon-btn" data-go="${id === 'ready' ? 'read' : 'tools'}"><i class="ti ti-x"></i></button></header>
+      ${banner(id)}
+      <div class="two">
+        <div class="left">
+          <div class="cam">${on ? '<span class="mirror-tag"><i class="ti ti-flip-vertical"></i>Mirrored</span><div data-face></div><div class="seen" id="seen" hidden></div>' : '<div class="camoff"><i class="ti ti-camera-off"></i>Camera off</div>'}</div>
+          ${firstRun ? '<div class="hint1"><i class="ti ti-info-circle"></i>Give a gesture an action. Until then the camera stays off while you read.</div>' : ''}
+          <div class="glist ${on ? '' : 'dimmed'}">${GESTURES.map((x) => `
+            <button class="grow-btn ${x.id === sel && on ? 'on' : ''} ${firstRun && x.id === sel ? 'focus' : ''}" data-id="${x.id}">
+              <span class="ic"><i class="ti ti-${x.icon}"></i></span><span class="n">${x.name}</span>
+              <span class="chip ${setup.action[x.id] ? '' : 'none'}">${setup.action[x.id] ?? 'Not used'}</span></button>`).join('')}</div>
+        </div>
+        <div class="detail">${on ? `
+          <h3><i class="ti ti-${g.icon}" style="font-size:22px;color:var(--amber)"></i>${g.name}</h3>
+          <div class="field"><div class="eyebrow">Does</div>
+            <select class="pick ${firstRun ? 'focus' : ''}" id="act"><option value="">Nothing</option>${ACTIONS.map((a) => `<option ${setup.action[sel] === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+            ${firstRun ? '<span class="note">Try “Next page”.</span>' : ''}</div>
+          <div class="field"><div class="top"><div class="eyebrow">How big</div><span class="val">${size} of 6</span></div>
+            <div class="sizes">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${n === size ? 'on' : ''}" data-size="${n}">${n}<i style="width:${6 + n * 4}px"></i></button>`).join('')}</div>
+            <div class="ends"><span>A small movement</span><span>A big, deliberate one</span></div></div>
+          <div class="field"><div class="top"><div class="eyebrow">Hold for</div><span class="val" id="holdv">${hold.toFixed(2)} s</span></div>
+            <input type="range" id="hold" min="0.1" max="1" step="0.01" value="${hold}"></div>
+          <button class="soft-btn" id="tryb" style="align-self:flex-start"><i class="ti ti-player-play"></i>Try it</button>`
+          : `<div class="empty"><i class="ti ti-face-id"></i>Turn on face gestures to set up and try gestures.</div>`}</div>
+      </div>`;
+    for (const el of panel.querySelectorAll('[data-face]')) el.innerHTML = faceSVG();
+    const a = panel.querySelector('#act');
+    if (a) a.onchange = (e) => {
+      setup.action[sel] = e.target.value || undefined;
+      const any = GESTURES.some((x) => setup.action[x.id]);
+      go(any ? 'ready' : 'actions');
+    };
+    const h = panel.querySelector('#hold');
+    if (h) h.oninput = (e) => { setup.hold[sel] = +e.target.value; holdv.textContent = (+e.target.value).toFixed(2) + ' s'; };
+    const t = panel.querySelector('#tryb');
+    if (t) t.onclick = () => { act(sel, 600 + setup.hold[sel] * 1000); setTimeout(() => flash(document.getElementById('seen'), `<i class="ti ti-check"></i>${gesture(sel).name}`), 200 + setup.hold[sel] * 1000); };
+    for (const b of panel.querySelectorAll('[data-size]')) b.onclick = () => { setup.size[sel] = +b.dataset.size; renderPanel(id); };
+    for (const b of panel.querySelectorAll('[data-id]')) b.onclick = () => { if (on) { sel = b.dataset.id; renderPanel(id); } };
+  }
+
+  function render() {
+    const id = STEPS[step].id;
+    const on = id === 'actions' || id === 'ready' || id === 'read';
+    renderSteps();
+    show(tools, id === 'tools');
+    tools.innerHTML = `
+      <button class="it"><i class="ti ti-layout"></i><span class="grow">Display</span></button>
+      <button class="it"><i class="ti ti-metronome"></i><span class="grow">Metronome</span></button>
+      <button class="it"><i class="ti ti-keyboard"></i><span class="grow">Page turners</span></button>
+      <button class="it hi" data-go="off"><i class="ti ti-face-id"></i><span class="grow">Face gestures</span><span class="chip none">Off</span></button>
+      <button class="it"><i class="ti ti-bookmark"></i><span class="grow">Bookmarks</span></button>`;
+    document.getElementById('toolsbtn').classList.toggle('on', id === 'tools');
+    show(panel, !['tools', 'read'].includes(id));
+    show(dim, !['read'].includes(id) && id !== 'tools');
+    show(os, id === 'perm');
+    show(osdim, id === 'perm');
+    show(pdot, id === 'read');
+    if (panel.hidden === false) renderPanel(id);
+    if (id === 'read') {
+      const g = GESTURES.find((x) => setup.action[x.id] === 'Next page') ?? GESTURES.find((x) => setup.action[x.id]);
+      flash(toast, `<span class="dot"></span>Face gestures on${g ? ` · ${g.name.toLowerCase()} for ${setup.action[g.id].toLowerCase()}` : ''}`, 4000);
+      readbar.hidden = false;
+    } else readbar.hidden = true;
+  }
+
+  // Stepping back (stepper, Back) to before an action was set clears the actions.
+  function go(id, nav = false) {
+    const i = STEPS.findIndex((s) => s.id === id);
+    if (nav && i <= STEPS.findIndex((s) => s.id === 'actions')) { for (const k of Object.keys(setup.action)) delete setup.action[k]; }
+    if (id === 'ready' && !GESTURES.some((x) => setup.action[x.id])) { setup.action.turnR = 'Next page'; setup.action.turnL = 'Previous page'; }
+    step = i;
+    render();
+  }
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-go]');
+    if (b) return go(b.dataset.go);
+    const s = e.target.closest('[data-step]');
+    if (s) return go(STEPS[+s.dataset.step].id, true);
+  });
+  next.onclick = () => {
+    const nextId = STEPS[step].id === 'perm' ? 'actions' : STEPS[step + 1].id;
+    go(nextId === 'denied' ? 'actions' : nextId, true);
+  };
+  back.onclick = () => {
+    const cur = STEPS[step].id;
+    go(cur === 'actions' ? 'perm' : STEPS[step - 1].id, true);
+  };
+  document.getElementById('toolsbtn').onclick = () => go('tools');
+
+  // Reading: play a gesture to turn the page.
+  const readbar = document.createElement('div');
+  readbar.className = 'mockbar'; readbar.style.marginTop = '14px'; readbar.hidden = true;
+  readbar.innerHTML = 'Mockup: <button id="playb"><i class="ti ti-arrow-right" style="font-size:13px"></i> Play “turn head right”</button><button data-go="ready">Reopen the panel</button>';
+  document.querySelector('.frame').after(readbar);
+  let page = 2;
+  readbar.querySelector('#playb').onclick = () => {
+    if (setup.action.turnR !== 'Next page') return flash(toast, 'Turn head right has no action', 2000);
+    page = Math.min(6, page + 1);
+    pn.textContent = `${page} / 6`; pg.textContent = `Page ${page} of 6`;
+    pill.style.background = 'var(--amber)'; pill.style.color = 'var(--ink)';
+    setTimeout(() => { pill.style.background = ''; pill.style.color = ''; }, 500);
+  };
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face gestures · 3 · Tune studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .tablet { background: var(--night); }
+  .studio { position: absolute; inset: 60px 0 0 0; display: grid; grid-template-columns: 1fr 470px; gap: 18px; padding: 18px; }
+  .portrait .studio { grid-template-columns: 1fr; grid-template-rows: 470px 1fr; }
+  .studio > .cam { height: 100%; }
+  .studio > .cam [data-face] { width: 300px; height: 360px; }
+  .portrait .studio > .cam [data-face] { width: 260px; height: 312px; }
+  .banner { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: var(--amber); color: var(--ink); border-radius: 16px; padding: 10px 18px; text-align: center; white-space: nowrap; }
+  .banner b { display: block; font: 600 22px var(--serif); }
+  .banner span { font-size: 12.5px; }
+  .banner.pop { animation: drop .25s ease-out; }
+  @keyframes drop { from { transform: translate(-50%, -10px); opacity: 0; } }
+  .status { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--w80); background: rgba(0,0,0,.45); padding: 6px 10px; border-radius: 8px; }
+  .rows { display: flex; flex-direction: column; gap: 2px; overflow: auto; background: var(--row); border-radius: 16px; padding: 8px 12px; border: 1px solid var(--w06); }
+  .mrow { display: grid; grid-template-columns: 30px 1fr 34px; gap: 4px 10px; align-items: center; padding: 8px 4px; border-radius: 10px; }
+  .mrow.fired { background: var(--amber-soft); }
+  .mrow .ic { color: var(--w60); grid-row: span 2; }
+  .mrow .nm { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 500; align-items: center; }
+  .mrow .nm small { color: var(--w45); font-weight: 400; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mrow .nm small.used { color: var(--amber); }
+  .mrow .meter { cursor: pointer; height: 10px; }
+  .mrow .meter .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--w12); }
+  .ring { grid-row: span 2; width: 30px; height: 30px; }
+  .ring circle { fill: none; stroke-width: 4; }
+  .ring .bg { stroke: var(--w10); }
+  .ring .fg { stroke: var(--amber); stroke-dasharray: 75.4; stroke-dashoffset: 75.4; transform: rotate(-90deg); transform-origin: center; }
+  .ring text { fill: var(--w60); font: 600 9px var(--sans); text-anchor: middle; }
+  .hint { font-size: 12px; color: var(--w45); padding: 6px 4px 2px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-gesture-list.html">1 · Gesture list</a><a href="1b-setup-steps.html">1b · Setup steps</a><a href="2-face-map.html">2 · Face map</a><a href="3-tune-studio.html" class="here">3 · Tune studio</a><a href="4-actions-first.html">4 · Actions first</a><a href="5-reader-pill.html">5 · Reader pill</a></nav>
+  <div class="num">CONCEPT 3</div>
+  <h1>Test and tune in one screen</h1>
+  <p>Testing becomes the main place to tune. A large mirrored camera view sits beside a live meter for every gesture. The white line on each meter is the gesture's size: tap the meter to move it. The ring fills while you hold the gesture. When a gesture counts, its name drops in over the camera for three seconds, along with the action it would run. Actions are picked elsewhere, as in concept 1 or 4. This screen is for getting the feel right.</p>
+</div>
+<div class="mockbar" id="sim">Mockup: <button data-rotate>Portrait</button> play a gesture:</div>
+
+<div class="frame">
+<div class="tablet" data-state>
+  <div class="topbar">
+    <button class="soft-btn"><i class="ti ti-chevron-left"></i>Done</button>
+    <div class="t"><b>Test face gestures</b><span>Nothing runs while testing</span></div>
+    <button class="soft-btn"><i class="ti ti-restore"></i>Reset to defaults</button>
+  </div>
+  <div class="studio">
+    <div class="cam">
+      <span class="mirror-tag"><i class="ti ti-flip-vertical"></i>Mirrored</span>
+      <div data-face></div>
+      <div class="banner" id="banner" hidden></div>
+      <div class="status"><span class="dot"></span>Face found · center learned</div>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY THIS ONE</h3><ul><li>Size and hold time are hard to judge with numbers. Here you see them while you make the gesture.</li><li>It shows near misses too: a bar that reaches the line but falls short of the hold time.</li></ul></div>
+  <div><h3>PORTRAIT</h3><ul><li>The camera goes on top and the meters below, with all eleven still on screen.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Keep a 1–6 label, or only the line?</li><li>Hold time: a slider per row, or long-press the ring?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const setup = newSetup();
+  const C = 75.4;
+
+  function render() {
+    rows.innerHTML = GESTURES.map((g) => {
+      const used = setup.action[g.id];
+      return `<div class="mrow" id="r-${g.id}">
+        <i class="ti ti-${g.icon} ic"></i>
+        <div class="nm">${g.name}<small class="${used ? 'used' : ''}">${used ?? 'Not used'}</small></div>
+        <svg class="ring" viewBox="0 0 30 30"><circle class="bg" cx="15" cy="15" r="12"/><circle class="fg" cx="15" cy="15" r="12"/><text x="15" y="18">${setup.hold[g.id].toFixed(2).slice(1)}</text></svg>
+        <div class="meter" data-id="${g.id}">${[1, 2, 3, 4, 5, 6].map((n) => `<span class="tick" style="left:${sizeLine(n) * 100}%"></span>`).join('')}
+          <div class="lvl"></div><div class="line" style="left:${sizeLine(setup.size[g.id]) * 100}%"></div></div>
+      </div>`;
+    }).join('') + '<div class="hint">Tap a meter to move its line: further right needs a bigger gesture. Your center is learned from how you normally hold your head, and learned again after you turn the device.</div>';
+  }
+
+  rows.addEventListener('click', (e) => {
+    const m = e.target.closest('.meter');
+    if (!m) return;
+    const f = (e.clientX - m.getBoundingClientRect().left) / m.getBoundingClientRect().width;
+    let best = 1;
+    for (let n = 1; n <= 6; n++) if (Math.abs(sizeLine(n) - f) < Math.abs(sizeLine(best) - f)) best = n;
+    setup.size[m.dataset.id] = best;
+    render();
+  });
+
+  function play(id) {
+    const hold = setup.hold[id] * 1000;
+    act(id, 500 + hold);
+    const row = document.getElementById('r-' + id), m = row.querySelector('.meter'), ring = row.querySelector('.fg');
+    m.querySelector('.lvl').style.width = '86%';
+    m.classList.add('hit');
+    ring.style.transition = 'none'; ring.style.strokeDashoffset = C; void ring.offsetWidth;
+    ring.style.transition = `stroke-dashoffset ${hold}ms linear`; ring.style.strokeDashoffset = 0;
+    setTimeout(() => {
+      const a = setup.action[id];
+      flash(banner, `<b>${gesture(id).name}</b><span>${a ? 'Would run: ' + a : 'No action set'}</span>`);
+      row.classList.add('fired');
+      setTimeout(() => row.classList.remove('fired'), 3000);
+    }, 200 + hold);
+    setTimeout(() => {
+      m.querySelector('.lvl').style.width = '3%'; m.classList.remove('hit');
+      ring.style.transition = 'stroke-dashoffset .3s'; ring.style.strokeDashoffset = C;
+    }, 600 + hold);
+  }
+
+  sim.insertAdjacentHTML('beforeend', GESTURES.map((g) => `<button onclick="play('${g.id}')"><i class="ti ti-${g.icon}" style="font-size:13px"></i> ${g.name}</button>`).join(''));
+  render();
+</script>
+</body>
+</html>

@@ -60,7 +60,6 @@ dependencies:
   flutter_midi_command_ble: ^1.4.0
   universal_ble: 2.3.0
   camera: ^0.12.2
-  google_mlkit_face_detection: ^1.0.3
   flutter_secure_storage: ^11.2.0
   flutter_dynamic_icon_plus: ^1.6.0
   app_links: ^7.2.2
@@ -75,6 +74,9 @@ dependencies:
   flutter_soloud: 5.4.3
   device_info_plus: ^13.3.0
   bonsoir: ^7.1.5
+  # Face gestures: Google's MediaPipe Face Landmarker (Apache-2.0). Pinned:
+  # the package is young and its API still moves between minor versions.
+  mediapipe_vision: 0.6.0
 
 dev_dependencies:
   flutter_test:
@@ -97,6 +99,11 @@ hooks:
       no_xiph_libs: true
       # Steinberg's SDK is proprietary or GPLv3: keep it off.
       enable_vst3: false
+    mediapipe_vision:
+      # Face gestures only need the face landmarker. Its model is bundled
+      # into assets/mediapipe/ by `dart run mediapipe_core:bundle_models`.
+      tasks: [face_landmarker]
+      models: [face_landmarker]
 
 flutter:
   # Generates lib/l10n/app_localizations*.dart from the ARB files on pub get,
@@ -132,6 +139,9 @@ flutter:
     # The piano tool's SoundFont: FreePats Upright Piano KW (small,
     # 2019-07-03), CC0. See assets/sounds/piano-README.txt.
     - assets/sounds/piano.sf2
+    # Face gestures' MediaPipe model (Apache-2.0), written by
+    # `dart run mediapipe_core:bundle_models` (see hooks above).
+    - assets/mediapipe/
 
   # Bravura (SIL OFL 1.1, Steinberg): the SMuFL music font stamps draw with.
   # Regenerate the glyph table with tool/smufl/gen_glyphs.dart.

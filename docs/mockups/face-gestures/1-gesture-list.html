@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face gestures · 1 · Gesture list</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .fg { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 960px; height: 720px; display: flex; flex-direction: column; }
+  .portrait .fg { width: 760px; height: 1080px; }
+  .fg header .seg { width: 240px; }
+  .two { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px 1fr; border-top: 1px solid var(--w06); }
+  .portrait .two { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .left { border-right: 1px solid var(--w06); display: flex; flex-direction: column; min-height: 0; }
+  .portrait .left { border-right: 0; border-bottom: 1px solid var(--w06); }
+  .left .cam { height: 170px; margin: 14px 14px 6px; }
+  .left .cam [data-face] { width: 130px; height: 156px; }
+  .glist { flex: 1; overflow: auto; padding: 4px 8px 12px; }
+  .grow-btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; text-align: left; }
+  .grow-btn:hover { background: var(--w03); }
+  .grow-btn.on { background: var(--w06); box-shadow: inset 3px 0 0 var(--amber); }
+  .grow-btn .ic { width: 34px; height: 34px; border-radius: 10px; background: var(--w06); display: grid; place-items: center; color: var(--w80); flex: none; }
+  .grow-btn .n { flex: 1; font-size: 14px; font-weight: 500; }
+  .grow-btn.fired .ic { background: var(--amber); color: var(--ink); }
+  .detail { padding: 18px 24px; display: flex; flex-direction: column; gap: 22px; overflow: auto; }
+  .detail h3 { margin: 0; font: 600 22px var(--serif); display: flex; align-items: center; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 10px; }
+  .field .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .field .val { font-size: 13px; color: var(--amber); font-weight: 600; }
+  .ends { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--w45); }
+  .try { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .cams { padding: 18px 24px; display: flex; flex-direction: column; gap: 18px; max-width: 620px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-gesture-list.html" class="here">1 · Gesture list</a><a href="1b-setup-steps.html">1b · Setup steps</a><a href="2-face-map.html">2 · Face map</a><a href="3-tune-studio.html">3 · Tune studio</a><a href="4-actions-first.html">4 · Actions first</a><a href="5-reader-pill.html">5 · Reader pill</a></nav>
+  <div class="num">CONCEPT 1</div>
+  <h1>Gesture list with a detail pane</h1>
+  <p>Tools › Face gestures grows from today's small card into a two-pane panel. The left pane lists all eleven gestures with what each one does, under a small live camera view. The right pane edits the selected gesture: its action, how big it has to be, how long to hold it, and a meter for trying it out. Camera options sit on their own tab.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> pick a gesture, then press “Try it” to play it.</div>
+
+<div class="frame">
+<div class="tablet" data-state data-tab="g" data-on="on" data-quality="med" data-proc="auto" data-ext="off">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span>Page 2 of 6</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn on"><i class="ti ti-tools"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+
+  <section class="panel fg">
+    <header>
+      <h2>Face gestures</h2>
+      <div class="seg"><button data-set="tab:g">Gestures</button><button data-set="tab:cam">Camera</button></div>
+      <button class="sw" data-toggle="on" title="Face gestures on"></button>
+      <button class="icon-btn"><i class="ti ti-x"></i></button>
+    </header>
+
+    <div class="two" data-show="tab:g">
+      <div class="left">
+        <div class="cam"><span class="mirror-tag"><i class="ti ti-flip-vertical"></i>Mirrored</span><div data-face></div><div class="seen" id="seen" hidden></div></div>
+        <div class="glist" id="glist"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+
+    <div class="cams" data-show="tab:cam">
+      <div class="field">
+        <div class="eyebrow">Camera quality</div>
+        <div class="seg"><button data-set="quality:low">Low</button><button data-set="quality:med">Medium</button><button data-set="quality:high">High</button><button data-set="quality:max">Highest</button></div>
+        <span class="note">Higher quality spots smaller movements but uses more battery. The camera uses the nearest size it has.</span>
+      </div>
+      <div class="field">
+        <div class="top"><div class="eyebrow">Check the camera every</div><span class="val" id="gapv">80 ms</span></div>
+        <input type="range" min="0" max="300" step="10" value="80" oninput="gapv.textContent = this.value == 0 ? 'Every frame' : this.value + ' ms'">
+        <div class="ends"><span>Every frame</span><span>300 ms · saves battery</span></div>
+      </div>
+      <div class="field">
+        <div class="eyebrow">Processing</div>
+        <div class="seg"><button data-set="proc:auto">Automatic</button><button data-set="proc:gpu">Graphics chip</button><button data-set="proc:cpu">Processor</button></div>
+        <span class="note">Automatic uses the graphics chip where this device supports it. Switch to Processor if gestures stop working.</span>
+      </div>
+      <div class="row"><span class="grow">Use an external camera<small>Experimental. Falls back to the front camera when none is plugged in.</small></span><button class="sw" data-toggle="ext"></button></div>
+      <div class="hr"></div>
+      <span class="note"><i class="ti ti-lock" style="font-size:13px"></i> The camera only runs while a score is open and you're not marking up. Nothing is recorded or saved.</span>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHY THIS ONE</h3><ul><li>Closest to today's Settings pages: rows, segments, sliders.</li><li>Every gesture and its action are visible at once.</li></ul></div>
+  <div><h3>PORTRAIT</h3><ul><li>The panes stack: list above, the selected gesture below.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Should the list hide unused gestures behind “Show all”?</li><li>Does the Camera tab belong in Settings instead?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const setup = newSetup();
+  let sel = 'turnR';
+
+  function renderList() {
+    glist.innerHTML = GESTURES.map((g) => `
+      <button class="grow-btn ${g.id === sel ? 'on' : ''}" data-id="${g.id}">
+        <span class="ic"><i class="ti ti-${g.icon}"></i></span>
+        <span class="n">${g.name}</span>
+        <span class="chip ${setup.action[g.id] ? '' : 'none'}">${setup.action[g.id] ?? 'Not used'}</span>
+      </button>`).join('');
+  }
+
+  function renderDetail() {
+    const g = gesture(sel);
+    const size = setup.size[sel], hold = setup.hold[sel];
+    detail.innerHTML = `
+      <h3><i class="ti ti-${g.icon}" style="font-size:22px;color:var(--amber)"></i>${g.name}</h3>
+      <div class="field"><div class="eyebrow">Does</div>
+        <select class="pick" id="act"><option value="">Nothing</option>${ACTIONS.map((a) => `<option ${setup.action[sel] === a ? 'selected' : ''}>${a}</option>`).join('')}</select></div>
+      <div class="field"><div class="top"><div class="eyebrow">How big</div><span class="val">${size} of 6</span></div>
+        <div class="sizes">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="${n === size ? 'on' : ''}" data-size="${n}">${n}<i style="width:${6 + n * 4}px"></i></button>`).join('')}</div>
+        <div class="ends"><span>A small movement</span><span>A big, deliberate one</span></div></div>
+      <div class="field"><div class="top"><div class="eyebrow">Hold for</div><span class="val" id="holdv">${hold.toFixed(2)} s</span></div>
+        <input type="range" id="hold" min="0.1" max="1" step="0.01" value="${hold}">
+        <div class="ends"><span>0.10 s · quick</span><span>1.00 s · fewer accidents</span></div></div>
+      <div class="try"><div class="top" style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Try it</span><button class="soft-btn" id="tryb"><i class="ti ti-player-play"></i>Try it</button></div>
+        <div class="meter" id="meter"><div class="lvl"></div><div class="line" style="left:${sizeLine(size) * 100}%"></div></div>
+        <span class="note">Make the gesture: it counts once the bar passes the white line and stays there for the hold time. Trying it never runs the action.</span></div>`;
+    wire();
+  }
+  const wire = () => {
+    document.getElementById('act').onchange = (e) => { setup.action[sel] = e.target.value || undefined; renderList(); };
+    document.getElementById('hold').oninput = (e) => { setup.hold[sel] = +e.target.value; holdv.textContent = (+e.target.value).toFixed(2) + ' s'; };
+    document.getElementById('tryb').onclick = () => tryIt(sel);
+    for (const b of detail.querySelectorAll('[data-size]')) b.onclick = () => { setup.size[sel] = +b.dataset.size; renderDetail(); };
+  };
+
+  function tryIt(id) {
+    act(id, 600 + setup.hold[id] * 1000);
+    const m = document.getElementById('meter'), lvl = m.querySelector('.lvl');
+    lvl.style.width = '88%'; m.classList.add('hit');
+    setTimeout(() => {
+      flash(seen, `<i class="ti ti-check"></i>${gesture(id).name}`);
+      const row = glist.querySelector(`[data-id=${id}]`); row.classList.add('fired'); setTimeout(() => row.classList.remove('fired'), 3000);
+    }, 200 + setup.hold[id] * 1000);
+    setTimeout(() => { lvl.style.width = '4%'; m.classList.remove('hit'); }, 700 + setup.hold[id] * 1000);
+  }
+
+  glist.addEventListener('click', (e) => { const b = e.target.closest("[data-id]"); if (!b) return; sel = b.dataset.id; renderList(); renderDetail(); });
+  renderList(); renderDetail();
+</script>
+</body>
+</html>

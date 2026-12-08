@@ -7,6 +7,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../face/face_settings.dart';
+import '../../face/ui/face_on_dot.dart';
 import 'reader_tools.dart';
 
 /// The pinned tools at the top of the Tools menu, each an icon over its
@@ -187,10 +189,21 @@ class _PinFace extends StatelessWidget {
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        AppIcon(
-          tool.locked ? TablerIcons.lock : tool.icon,
-          size: 18,
-          color: Colors.white,
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AppIcon(
+              tool.locked ? TablerIcons.lock : tool.icon,
+              size: 18,
+              color: Colors.white,
+            ),
+            if (tool == ReaderTool.faceGestures && FaceSettings.shared.on)
+              const PositionedDirectional(
+                top: -2,
+                end: -6,
+                child: FaceOnDot(),
+              ),
+          ],
         ),
         const SizedBox(height: 6),
         Text(

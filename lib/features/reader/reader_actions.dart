@@ -145,7 +145,29 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.previousButton => _buttonStep(-1),
     ReaderAction.scoreStart => _goTo(0),
     ReaderAction.scoreEnd => _goTo(_lastSpread(_pageCount)),
+    ReaderAction.faceGestures => _toggleFaceGestures(),
   };
+
+  /// Face gestures on or off, saying which (the reader action).
+  Future<void> _toggleFaceGestures() async {
+    final turner = FaceTurner.shared;
+    final l10n = context.l10n;
+    if (FaceSettings.shared.on) {
+      turner.disable();
+      return _showToast(l10n.faceToastOff);
+    }
+    if (!turner.supported) return _showToast(l10n.faceNeedsTablet);
+    _showToast(l10n.faceToastOn);
+    await turner.enable();
+    if (!mounted) return;
+    switch (turner.error) {
+      case FaceSourceError.denied:
+        _showToast(l10n.faceCameraDeniedTitle);
+      case FaceSourceError.noCamera:
+        _showToast(l10n.faceNoCamera);
+      case FaceSourceError.failed || null:
+    }
+  }
 
   /// A MIDI message set to open score [id] arrived (Score details › MIDI).
   void _openFromMidi(int id) {

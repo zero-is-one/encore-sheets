@@ -82,39 +82,6 @@ class AnnotationFrame extends StatelessWidget {
   );
 }
 
-/// Green camera dot by the page pill while face gestures turn pages.
-class FaceDot extends StatelessWidget {
-  const FaceDot({super.key});
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: context.l10n.overlayFaceGestures,
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: EncoreColors.ink.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          SizedBox.square(
-            dimension: 8,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: EncoreColors.emerald,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          AppIcon(TablerIcons.camera, size: 12, color: EncoreColors.emerald),
-        ],
-      ),
-    ),
-  );
-}
-
 /// Small cast mark by the page pill while the score is presented on
 /// another display.
 class PresentingChip extends StatelessWidget {
