@@ -1,8 +1,10 @@
+import 'package:encore_sheets/core/widgets/encore_switch.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/annotation_rail.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/eraser_glyph.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/option_controls.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -234,15 +236,16 @@ void main() {
     expect(find.byType(LayersPopover), findsNothing);
   });
 
-  testWidgets('a round pen shows its stroke settings open, no fold', (
+  testWidgets('a round pen shows smoothing segments and two switches', (
     tester,
   ) async {
     await _pump(tester);
     await tester.tap(find.byTooltip('Black pen · tap again for options'));
     await tester.pumpAndSettle();
     expect(find.text('Smoothing'), findsOneWidget);
-    expect(find.byType(Slider), findsNWidgets(3));
-    expect(find.text('Line'), findsOneWidget);
+    expect(find.byType(OptionSegments), findsOneWidget);
+    expect(find.byType(EncoreSwitch), findsNWidgets(2));
+    expect(find.text('Press harder for a wider line'), findsOneWidget);
 
     final t = ToolSettings.shared;
     expect(t.smoothing, Smoothing.low);
@@ -250,10 +253,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(t.smoothing, Smoothing.high);
 
+    // Tapping the row or its switch flips the setting.
     final dashed = t.dashed;
     await tester.tap(find.text('Dashed'));
     await tester.pumpAndSettle();
     expect(t.dashed, !dashed);
+    await tester.tap(find.byType(EncoreSwitch).last);
+    await tester.pumpAndSettle();
+    expect(t.dashed, dashed);
     final pressure = t.pressure;
     await tester.tap(find.text('Pressure'));
     await tester.pumpAndSettle();
@@ -263,6 +270,6 @@ void main() {
     await tester.tap(find.text('Flat'));
     await tester.pumpAndSettle();
     expect(find.text('Smoothing'), findsNothing);
-    expect(find.text('Line'), findsNothing);
+    expect(find.byType(EncoreSwitch), findsNothing);
   });
 }
