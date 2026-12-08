@@ -99,6 +99,33 @@ void main() {
     expect(find.byType(TextEditor), findsOneWidget);
   });
 
+  testWidgets('the format bar floats above the note and styles it', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    await _press(tester, r.center);
+    final note = TextEditor.boxOn(_s.textEdit!, r.size).shift(r.topLeft);
+    final bold = find.byTooltip('Bold');
+    expect(bold, findsOneWidget);
+    expect(tester.getRect(bold).bottom, lessThan(note.top));
+    await tester.tap(bold);
+    await tester.pump();
+    // A tap on the bar keeps the note open.
+    expect(find.byType(TextEditor), findsOneWidget);
+    expect(_s.textEdit!.draft.style.bold, isTrue);
+    // Its popovers too: a fill, then the note is done.
+    await tester.tap(find.byTooltip('Fill'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('None'));
+    await tester.pump();
+    expect(find.byType(TextEditor), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'dolce');
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    expect(_ink.on(0).single.style.bold, isTrue);
+    expect(find.byTooltip('Bold'), findsNothing);
+  });
+
   testWidgets('a drag sets the box', (tester) async {
     final r = await _pump(tester);
     await _press(tester, r.topLeft + const Offset(40, 40), r.center);

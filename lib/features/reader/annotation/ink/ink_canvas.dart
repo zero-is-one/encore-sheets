@@ -185,6 +185,11 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_touches.length > 1 || !_accepts(e)) return;
+    // Picking a color from the page, also for the note being typed.
+    if (_s.onPickColor case final pick?) {
+      _pickColor(_frac(e.localPosition, size), pick);
+      return;
+    }
     if (_s.textEdit case final edit?) {
       // The editor takes presses on the note; elsewhere a tap only ends it.
       if (edit.page == widget.page &&
@@ -195,10 +200,6 @@ class _InkCanvasState extends State<InkCanvas> {
       _downAt = e.timeStamp;
       _stylus = e.kind == PointerDeviceKind.stylus;
       _finishOnUp = true;
-      return;
-    }
-    if (_s.onPickColor case final pick?) {
-      _pickColor(_frac(e.localPosition, size), pick);
       return;
     }
     _pointer = e.pointer;

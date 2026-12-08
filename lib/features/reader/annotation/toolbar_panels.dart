@@ -58,7 +58,9 @@ class ToolbarPanels extends StatelessWidget {
     if (!s.optionsOpen) return null;
     return switch (s.tool) {
       AnnotationTool.pencil => PenOptions(session: s),
-      AnnotationTool.text => TextOptions(session: s),
+      // While a note is typed, its format bar floats above it.
+      AnnotationTool.text =>
+        s.textEdit != null ? null : TextOptions(session: s),
       AnnotationTool.eraser => EraserOptions(
         settings: ToolSettings.shared,
         onClearPage: () => s.ink?.setPage(page - 1, const []),

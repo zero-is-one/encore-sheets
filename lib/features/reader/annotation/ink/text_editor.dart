@@ -3,21 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
-import '../toolbar_parts.dart';
 import 'ink_model.dart';
 import 'ink_paint_parts.dart';
 import 'ink_text_metrics.dart';
 import 'text_edit.dart';
+import 'text_format_overlay.dart';
 
 /// The note being typed, edited where it sits on a page of [size]: its
 /// fill and border drawn as on the page, its text in an editor in the
 /// note's own face, size, color, alignment and line spacing, scaled with
-/// the page, so it reads as it will once done. A Done button under it,
-/// Escape, a tap elsewhere or the app going to the background end it.
-/// It keeps itself above the on-screen keyboard by lifting the page.
+/// the page, so it reads as it will once done. Its format bar floats just
+/// above it (see [TextFormatOverlay]); Done there, Escape, a tap elsewhere
+/// or the app going to the background end it. It keeps itself above the
+/// on-screen keyboard by lifting the page.
 class TextEditor extends StatefulWidget {
   const TextEditor({
     required this.session,
@@ -52,6 +52,10 @@ class TextEditor extends StatefulWidget {
 
 class _TextEditorState extends State<TextEditor> {
   late final AppLifecycleListener _life;
+  final _bar = OverlayPortalController();
+
+  /// The note's box on screen, in the overlay's pixels, for its bar.
+  final _note = ValueNotifier<Rect?>(null);
 
   @override
   void initState() {
@@ -65,6 +69,28 @@ class _TextEditorState extends State<TextEditor> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.edit.focus.requestFocus();
     });
+    _bar.show();
+    _follow();
+  }
+
+  /// After every frame (but asking for none) the bar's anchor follows the
+  /// note, as it's typed, zoomed, scrolled or lifted.
+  void _follow() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    _note.value = _measure();
+    _follow();
+  });
+
+  Rect? _measure() {
+    final box = context.findRenderObject() as RenderBox?;
+    final overlay = Overlay.maybeOf(context)?.context.findRenderObject();
+    if (box == null || !box.attached || !box.hasSize) return null;
+    if (overlay is! RenderBox || !overlay.attached) return null;
+    final r = TextEditor.boxOn(widget.edit, widget.size);
+    return Rect.fromPoints(
+      overlay.globalToLocal(box.localToGlobal(r.topLeft)),
+      overlay.globalToLocal(box.localToGlobal(r.bottomRight)),
+    );
   }
 
   @override
@@ -80,6 +106,7 @@ class _TextEditorState extends State<TextEditor> {
   void dispose() {
     widget.edit.removeListener(_changed);
     _life.dispose();
+    _note.dispose();
     super.dispose();
   }
 
@@ -93,8 +120,8 @@ class _TextEditorState extends State<TextEditor> {
     return KeyEventResult.ignored;
   }
 
-  /// Lifts the page just enough that the box and its Done button clear
-  /// the on-screen keyboard; back down once the keyboard has gone.
+  /// Lifts the page just enough that the box clears the on-screen
+  /// keyboard; back down once the keyboard has gone.
   void _clearKeyboard(double keyboard) {
     final lift = widget.session.keyboardLift;
     if (keyboard <= 0) {
@@ -104,7 +131,7 @@ class _TextEditorState extends State<TextEditor> {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     final r = TextEditor.boxOn(widget.edit, widget.size);
-    final bottom = box.localToGlobal(r.bottomLeft).dy + 56;
+    final bottom = box.localToGlobal(r.bottomLeft).dy + 12;
     final screen = MediaQuery.sizeOf(context).height;
     final over = bottom - (screen - keyboard);
     if (over.abs() < 1) return;
@@ -129,12 +156,7 @@ class _TextEditorState extends State<TextEditor> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _clearKeyboard(keyboard);
     });
-    // The Done button stays its usual size at any zoom.
-    final render = context.findRenderObject() as RenderBox?;
-    final zoom = render != null && render.hasSize
-        ? render.getTransformTo(null).getMaxScaleOnAxis()
-        : 1.0;
-    return Stack(
+    final editor = Stack(
       clipBehavior: Clip.none,
       children: [
         Positioned.fill(
@@ -163,26 +185,21 @@ class _TextEditorState extends State<TextEditor> {
                 cursorWidth: 2,
                 scrollPadding: EdgeInsets.zero,
                 decoration: const InputDecoration.collapsed(hintText: null),
-                // Taps on the options keep the note open; a tap elsewhere
-                // on the page ends it (see the canvas).
+                // Taps on the format bar keep the note open; a tap
+                // elsewhere on the page ends it (see the canvas).
                 onTapOutside: (_) {},
               ),
             ),
           ),
         ),
-        Positioned(
-          left: box.left,
-          top: box.bottom + 6,
-          child: Transform.scale(
-            scale: 1 / zoom,
-            alignment: Alignment.topLeft,
-            child: ToolbarPill(
-              label: context.l10n.commonDone,
-              onTap: widget.session.finishText,
-            ),
-          ),
-        ),
       ],
+    );
+    return OverlayPortal(
+      controller: _bar,
+      overlayChildBuilder: (context) => Positioned.fill(
+        child: TextFormatOverlay(session: widget.session, note: _note),
+      ),
+      child: editor,
     );
   }
 }

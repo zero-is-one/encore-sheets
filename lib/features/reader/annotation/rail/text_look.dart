@@ -49,6 +49,23 @@ class TextLook {
   }
 
   static const sizes = (min: 1.0, max: 350.0);
+
+  /// Sizes the format bar's - and + step through.
+  static const sizeSteps = <double>[
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, //
+    32, 36, 42, 48, 56, 64, 72, 96, 128, 160, 200, 250, 300, 350,
+  ];
+
+  /// Fills: light tints that keep dark text readable, and white.
+  static const fills = [
+    Color(0xFFFFFFFF),
+    Color(0xFFFEF3C7),
+    Color(0xFFDCFCE7),
+    Color(0xFFDBEAFE),
+    Color(0xFFFCE7F3),
+    Color(0xFFE5E7EB),
+  ];
+
   static const borderWidths = (min: 1.0, max: 30.0);
   static const lineSpacings = (min: 0.5, max: 3.0);
 
