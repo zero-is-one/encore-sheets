@@ -5,6 +5,7 @@ import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/pen_rack.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/pen_silhouette_painter.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
 import 'package:flutter/gestures.dart';
@@ -56,6 +57,28 @@ void main() {
     expect(nib(100, PenEnd.round), lessThan(nib(10, PenEnd.round) * 3));
     // A flat pen's range runs larger.
     expect(nib(14, PenEnd.flat), lessThan(nib(14, PenEnd.round)));
+  });
+
+  test('the rail pen redraws when its opacity or size changes', () {
+    const solid = PenSilhouettePainter(ink: Colors.red, flat: false);
+    expect(
+      solid.shouldRepaint(
+        const PenSilhouettePainter(ink: Colors.red, flat: false, opacity: .4),
+      ),
+      isTrue,
+    );
+    expect(
+      solid.shouldRepaint(
+        const PenSilhouettePainter(ink: Colors.red, flat: false, weight: .9),
+      ),
+      isTrue,
+    );
+    expect(
+      solid.shouldRepaint(
+        const PenSilhouettePainter(ink: Colors.red, flat: false),
+      ),
+      isFalse,
+    );
   });
 
   setUp(() {
