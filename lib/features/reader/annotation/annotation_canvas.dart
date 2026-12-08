@@ -41,6 +41,20 @@ class _AnnotationCanvasState extends State<AnnotationCanvas> {
   Offset? _dragStart;
 
   AnnotationSession get _s => widget.session;
+
+  @override
+  void dispose() {
+    // Marking up ends, or the page goes: a note typed on it is done.
+    final s = _s;
+    final e = s.textEdit;
+    if (e != null && e.page == widget.page) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (identical(s.textEdit, e)) s.finishText();
+      });
+    }
+    super.dispose();
+  }
+
   bool get _printed => _s.tool == AnnotationTool.select && _s.printed;
 
   Offset _frac(Offset local, Size size) => Offset(

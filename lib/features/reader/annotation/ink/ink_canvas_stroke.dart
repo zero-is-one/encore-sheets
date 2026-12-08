@@ -71,12 +71,11 @@ extension _Stroke on _InkCanvasState {
     }
   }
 
-  /// A box is being dragged out: Select, the eraser's box, or a text box
-  /// that isn't auto-sized.
+  /// A box is being dragged out: Select, the eraser's box, or a text box.
   bool get _boxing => switch (_active) {
     AnnotationTool.select => true,
     AnnotationTool.eraser => ToolSettings.shared.erase == EraseMode.box,
-    AnnotationTool.text => !ToolSettings.shared.autoSize,
+    AnnotationTool.text => true,
     _ => false,
   };
 
@@ -153,36 +152,6 @@ extension _Stroke on _InkCanvasState {
     if (kept.length != items.length) widget.ink.setPage(widget.page, kept);
   }
 
-  /// The text tool let go: a tap places text there; with Auto-size off, a
-  /// drag sets the box it wraps in (a tap gives a box 240 points wide).
-  void _textUp() {
-    if (_points.isEmpty) return;
-    final a = _points.first;
-    final b = _points.last;
-    final wide = (b.dx - a.dx).abs() * 800;
-    final dragged = wide > 12;
-    final at = dragged ? Offset(math.min(a.dx, b.dx), math.min(a.dy, b.dy)) : a;
-    unawaited(_addText(at, boxWidth: dragged ? wide : 240));
-  }
-
-  Future<void> _addText(Offset at, {double? boxWidth}) async {
-    final text = await askInkText(context);
-    if (text == null || text.trim().isEmpty || !mounted) return;
-    final t = ToolSettings.shared;
-    widget.ink.add(
-      widget.page,
-      InkItem(
-        kind: InkKind.text,
-        layer: AnnotationSession.activeLayerId,
-        color: t.textColor,
-        width: t.textSize,
-        points: [at],
-        text: text.trim(),
-        style: t.textStyle(boxWidth: boxWidth),
-      ),
-    );
-  }
-
   /// The tool for this touch: an inverted stylus (its eraser end) erases,
   /// and the side button does what Settings › Stylus says.
   /// The Highlighter button draws with the first flat-ended saved pen
@@ -202,7 +171,7 @@ extension _Stroke on _InkCanvasState {
               .firstOrNull;
           return AnnotationTool.pencil;
         case 'Undo':
-          widget.ink.undo();
+          _s.undo();
       }
     }
     return _s.tool;

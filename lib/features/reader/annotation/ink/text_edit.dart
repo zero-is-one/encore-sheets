@@ -1,0 +1,135 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../rail/text_look.dart';
+import 'ink_model.dart';
+
+/// A text note open in the inline editor on page [page]: a new one, or
+/// [original] being changed. Typing and style changes go to [draft]; the
+/// page gets it in one undo step when the edit ends ([commit]).
+class TextEdit extends ChangeNotifier {
+  TextEdit._(this.ink, this.page, this.original, this._draft)
+    : controller = TextEditingController(text: _draft.text) {
+    controller
+      ..selection = TextSelection.collapsed(offset: _draft.text.length)
+      ..addListener(_typed);
+  }
+
+  /// A new note, [draft] (empty text, in the Text tool's look).
+  TextEdit.create(ScoreInk ink, int page, InkItem draft)
+    : this._(ink, page, null, draft);
+
+  /// Note [item] on [page], opened to change, its caret at the end.
+  TextEdit.open(ScoreInk ink, int page, InkItem item)
+    : this._(ink, page, item, item);
+
+  final ScoreInk ink;
+  final int page;
+
+  /// The note as it was before the edit; null for a new one.
+  final InkItem? original;
+
+  final TextEditingController controller;
+  final focus = FocusNode(debugLabel: 'text note');
+
+  /// What had the keys before typing began, to hand them back after.
+  FocusNode? keysBefore;
+
+  InkItem _draft;
+
+  /// The note as it stands, text and look.
+  InkItem get draft => _draft;
+
+  bool get isNew => original == null;
+
+  /// Its look, which the Text tool's options show and change.
+  TextLook get look => TextLook.of(_draft);
+
+  /// Gives the note [l]: turning Auto-size off keeps the box it has
+  /// now, as a fixed one.
+  set look(TextLook l) {
+    final aspect = ink.aspectOn(page);
+    final box = _draft.boundsOn(aspect);
+    final keep = _draft.style;
+    final fixed = l.autoSize
+        ? null
+        : keep.boxWidth != null
+        ? (w: keep.boxWidth!, h: keep.boxHeight)
+        : (w: box.width * 800, h: box.height * 800 / aspect);
+    _redraw(
+      _draft.copyWith(
+        color: l.color,
+        opacity: l.opacity,
+        width: l.size,
+        style: l.style(boxWidth: fixed?.w, boxHeight: fixed?.h, keep: keep),
+      ),
+    );
+  }
+
+  /// Moves the note by [by] (page fractions).
+  void moveBy(Offset by) => _redraw(_draft.moved(by), anchored: false);
+
+  void _typed() {
+    if (controller.text == _draft.text) return;
+    _redraw(_draft.copyWith(text: controller.text));
+  }
+
+  /// Puts [next] in place of the draft. A note fitted to its text keeps
+  /// the side it grows from where it was: its left edge when left-aligned,
+  /// its middle when centred, its right edge when right-aligned.
+  void _redraw(InkItem next, {bool anchored = true}) {
+    if (anchored && !next.style.fixedBox && _draft.points.isNotEmpty) {
+      final aspect = ink.aspectOn(page);
+      final was = _draft.boundsOn(aspect);
+      final now = next.boundsOn(aspect);
+      final dx = switch (next.style.align) {
+        InkAlign.left => 0.0,
+        InkAlign.center => was.center.dx - now.center.dx,
+        InkAlign.right => was.right - now.right,
+      };
+      if (dx != 0) next = next.moved(Offset(dx, 0));
+    }
+    _draft = next;
+    notifyListeners();
+  }
+
+  /// Ends the edit: an empty note goes (an existing one in an undoable
+  /// step), an unchanged one stays as it was, and otherwise the page gets
+  /// the note in one step. Returns the new note's index on the page, when
+  /// a new note was added.
+  int? commit() {
+    final text = controller.text.trimRight();
+    final done = _draft.copyWith(text: text);
+    final items = ink.on(page);
+    final at = original == null
+        ? -1
+        : items.indexWhere((i) => identical(i, original));
+    final empty = text.trim().isEmpty;
+    if (at >= 0) {
+      if (empty) {
+        ink.setPage(page, [...items]..removeAt(at));
+      } else if (!_same(done, original!)) {
+        ink.setPage(page, [...items]..[at] = done);
+      }
+      return null;
+    }
+    if (empty) return null;
+    ink.add(page, done);
+    return ink.on(page).length - 1;
+  }
+
+  static bool _same(InkItem a, InkItem b) =>
+      a.text == b.text &&
+      a.color == b.color &&
+      a.width == b.width &&
+      a.opacity == b.opacity &&
+      a.style == b.style &&
+      listEquals(a.points, b.points);
+
+  @override
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
+    super.dispose();
+  }
+}

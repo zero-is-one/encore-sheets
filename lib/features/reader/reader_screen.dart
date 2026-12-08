@@ -392,6 +392,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   /// the last frame of the turn stutter.
   @override
   void _showTurn(bool full) {
+    // A note being typed is done once its page turns away.
+    _annotation.finishText();
     if (full || _turnShowsElsewhere) return setState(() {});
     _turnTick.value++;
     if (_chromeShowsPage) _chromeTick.value++;

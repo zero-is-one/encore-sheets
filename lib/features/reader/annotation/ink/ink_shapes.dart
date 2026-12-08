@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../annotation_session.dart';
 import 'ink_model.dart';
+import 'ink_text_metrics.dart';
 
 /// The two wings of an arrowhead at [tip], pointing away from [from].
 (Offset, Offset) _wings(Offset from, Offset tip) {
@@ -138,6 +139,21 @@ class SelectionBoxPainter extends CustomPainter {
 /// Whether [i] passes within [reach] of [at] (page fractions) on a page of
 /// [aspect] (width over height).
 bool inkTouches(InkItem i, Offset at, double reach, double aspect) {
+  // Text with no fill: only its lines, so the music between them can still
+  // be tapped. Filled, the whole box.
+  if (i.kind == InkKind.text && i.style.fill == null && i.points.isNotEmpty) {
+    final o = i.points.first;
+    for (final r in inkTextExtent(i.text, i.width, i.style).lines) {
+      final line = Rect.fromLTWH(
+        o.dx + r.left / 800,
+        o.dy + r.top / 800 * aspect,
+        r.width / 800,
+        r.height / 800 * aspect,
+      );
+      if (line.inflate(reach).contains(at)) return true;
+    }
+    return false;
+  }
   if (!i.isStroke || i.style.box) {
     return i.boundsOn(aspect).inflate(reach).contains(at);
   }

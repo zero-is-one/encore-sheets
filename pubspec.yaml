@@ -115,6 +115,20 @@ flutter:
     # google_fonts finds these by file name instead of downloading them.
     - assets/fonts/ebgaramond/
     - assets/fonts/worksans/
+    # The Text tool's ten faces for notes (SIL OFL 1.1), regular, bold and
+    # italic where the face has them (the rest are synthesised), so every
+    # device draws notes the same. google_fonts finds them by file name.
+    # Fetched with tool/fonts/fetch_note_fonts.py.
+    - assets/fonts/notes/caveat/
+    - assets/fonts/notes/patrickhand/
+    - assets/fonts/notes/kalam/
+    - assets/fonts/notes/inter/
+    - assets/fonts/notes/roboto/
+    - assets/fonts/notes/fraunces/
+    - assets/fonts/notes/lora/
+    - assets/fonts/notes/merriweather/
+    - assets/fonts/notes/robotomono/
+    - assets/fonts/notes/oswald/
     # The piano tool's SoundFont: FreePats Upright Piano KW (small,
     # 2019-07-03), CC0. See assets/sounds/piano-README.txt.
     - assets/sounds/piano.sf2

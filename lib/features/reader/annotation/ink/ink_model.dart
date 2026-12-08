@@ -78,7 +78,7 @@ class InkItem {
           height: e.height / 800 * aspect,
         ).inflate(2 / 800);
       }
-      // Text: measured in its face, so it fits in any script.
+      // Text: its box, measured in its face, so it fits in any script.
       final s = inkTextSize(text, width, style);
       return Rect.fromLTWH(p.dx, p.dy, s.width / 800, s.height / 800 * aspect);
     }
@@ -141,7 +141,40 @@ class InkItem {
     pressures: pressures,
     tilts: tilts,
     text: text,
-    style: style,
+    style: _styleScaled(factor),
+  );
+
+  /// Its style with a text box and border grown by [factor] along with
+  /// the font.
+  InkStyle _styleScaled(double factor) {
+    if (kind != InkKind.text || factor == 1) return style;
+    double? by(double? v) => v == null ? null : v * factor;
+    return style.copyWith(
+      boxWidth: () => by(style.boxWidth),
+      boxHeight: () => by(style.boxHeight),
+      borderWidth: () => by(style.borderWidth),
+    );
+  }
+
+  /// A copy with the given parts changed.
+  InkItem copyWith({
+    Color? color,
+    double? width,
+    double? opacity,
+    List<Offset>? points,
+    String? text,
+    InkStyle? style,
+  }) => InkItem(
+    kind: kind,
+    layer: layer,
+    color: color ?? this.color,
+    width: width ?? this.width,
+    opacity: opacity ?? this.opacity,
+    points: points ?? this.points,
+    pressures: pressures,
+    tilts: tilts,
+    text: text ?? this.text,
+    style: style ?? this.style,
   );
 
   /// With each point put through [point] and its line width or font size
@@ -157,7 +190,7 @@ class InkItem {
         pressures: pressures,
         tilts: tilts,
         text: text,
-        style: style,
+        style: _styleScaled(widthBy),
       );
 
   InkItem moved(Offset by) => InkItem(

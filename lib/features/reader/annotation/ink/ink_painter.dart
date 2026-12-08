@@ -11,12 +11,14 @@ import 'ink_tilt.dart';
 
 /// Draws the ink of one page on its visible layers, plus [extra] (the
 /// stroke being drawn) and a box around the items [session] has selected.
+/// The note being typed is left out: its editor draws it.
 class InkLayer extends StatelessWidget {
   const InkLayer({
     required this.ink,
     required this.page,
     this.extra,
     this.session,
+    this.tone,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class InkLayer extends StatelessWidget {
   /// While marking up: its ink selection is boxed.
   final AnnotationSession? session;
 
+  /// Text colors for the paper (see [InkTone]).
+  final InkTone? tone;
+
   @override
   Widget build(BuildContext context) => IgnorePointer(
     child: ListenableBuilder(
@@ -36,9 +41,12 @@ class InkLayer extends StatelessWidget {
         painter: InkPainter(
           items: [
             for (final i in ink.on(page))
-              if (layerVisible(i.layer)) i,
+              if (layerVisible(i.layer) &&
+                  !identical(i, session?.textEdit?.original))
+                i,
           ],
           extra: extra,
+          tone: tone,
           selected: session?.inkPage == page ? session!.inkSelection : const {},
           amount: GeneralSettings.shared.variableWidth.amount,
         ),
@@ -58,6 +66,8 @@ class InkPainter extends CustomPainter {
     this.extra,
     this.selected = const {},
     this.amount = 0.6,
+    this.tone,
+    this.outlined = false,
     // Image stamps appear once their picture has decoded.
   }) : super(repaint: StampImages.shared);
 
@@ -70,17 +80,40 @@ class InkPainter extends CustomPainter {
   /// How much pressure thins a stroke (Settings › Variable width).
   final double amount;
 
+  /// Text colors for the paper (see [InkTone]).
+  final InkTone? tone;
+
+  /// Text without a border gets a thin outline, so a note being moved
+  /// shows how far it reaches.
+  final bool outlined;
+
   @override
   void paint(Canvas canvas, Size size) {
     final k = size.width / 800;
     for (final (n, i) in items.indexed) {
-      paintItem(canvas, size, i, k, amount);
+      paintItem(canvas, size, i, k, amount, tone: tone);
+      if (outlined && i.kind == InkKind.text && !i.style.border) {
+        _outline(canvas, size, i.boundsOn(size.width / size.height));
+      }
       if (selected.contains(n)) {
         _box(canvas, size, i.boundsOn(size.width / size.height));
       }
     }
-    if (extra case final e?) paintItem(canvas, size, e, k, amount);
+    if (extra case final e?) paintItem(canvas, size, e, k, amount, tone: tone);
   }
+
+  void _outline(Canvas canvas, Size size, Rect r) => canvas.drawRect(
+    Rect.fromLTRB(
+      r.left * size.width,
+      r.top * size.height,
+      r.right * size.width,
+      r.bottom * size.height,
+    ),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x99F5B841),
+  );
 
   void _box(Canvas canvas, Size size, Rect r) {
     final rect = Rect.fromLTRB(
@@ -103,11 +136,21 @@ class InkPainter extends CustomPainter {
       old.items != items ||
       old.extra != extra ||
       old.selected != selected ||
-      old.amount != amount;
+      old.amount != amount ||
+      old.tone != tone ||
+      old.outlined != outlined;
 }
 
-/// Paints [i] on a page of [size], [k] logical pixels per design point.
-void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
+/// Paints [i] on a page of [size], [k] logical pixels per design point;
+/// text in colors for the paper ([tone]).
+void paintItem(
+  Canvas canvas,
+  Size size,
+  InkItem i,
+  double k,
+  double amount, {
+  InkTone? tone,
+}) {
   Offset at(Offset f) => Offset(f.dx * size.width, f.dy * size.height);
   final color = i.color.withValues(alpha: i.color.a * i.opacity);
   switch (i.kind) {
@@ -117,7 +160,7 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
         paintStamp(canvas, at(i.points.first), i.text, i.width * k, color);
         return;
       }
-      paintText(canvas, at(i.points.first), i, color, k);
+      paintText(canvas, at(i.points.first), i, color, k, tone: tone);
     case InkKind.pen || InkKind.highlighter:
       final highlighter = i.kind == InkKind.highlighter;
       final paint = Paint()

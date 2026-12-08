@@ -32,11 +32,12 @@ extension _Body on _ReaderScreenState {
     // Opening a popover builds only the controls ([_togglePop]): the keys,
     // which a list popover takes for its typing, listen for that too.
     return ListenableBuilder(
-      listenable: _chromeTick,
+      listenable: Listenable.merge([_chromeTick, _annotation]),
       builder: (context, child) => CallbackShortcuts(
         bindings: readerShortcuts(
           onAction: _onAction,
           pageTurns: !_listOpen && !_cardOpen && !_finding,
+          typing: _annotation.textEdit != null,
           onFind: () => _update(() => _finding = true),
           onEscape: _escape,
         ),
@@ -91,96 +92,104 @@ extension _Body on _ReaderScreenState {
         // only this ([_showTurn]). Its own layer: the controls and
         // popovers over it change without painting the page again.
         child: RepaintBoundary(
-          child: ListenableBuilder(
-            listenable: _turnTick,
-            builder: (context, _) => ScoreView(
-              key: _view,
-              document: document,
-              pieceRevision: revision,
-              page: _page,
-              direction: _direction,
-              twoUp: _twoUp,
-              scrollMode: _scrollMode,
-              layout: _layout(_marks),
-              pageZoom: (p) => _zoomsHere[p],
-              onZoomed: _pageZoomed,
-              paper: _opts.paper,
-              prefs: _prefs,
-              enabled: !_annotating && !_display && !_cardOpen && !editing,
-              annotating: _annotating && !_display && !_cardOpen && !editing,
-              // Marking up or placing links and buttons: the page is a
-              // canvas, zoomed out past the fit and panned with two fingers.
-              canvasZoom: _annotating || _editor != null,
-              performing: _session.performing,
-              controlsHidden: () => !_controls,
-              pageOverlay: (i) => _pageOverlay(i, document),
-              onTurn: (dir) {
-                if (revision == _pieceRevision) _turn(dir, count);
-              },
-              onPastEnd: (dir) {
-                if (revision == _pieceRevision) _turnPastEnd(dir);
-              },
-              previousPiece: _neighbour(-1),
-              nextPiece: _neighbour(1),
-              onSwipedPast: (dir) {
-                if (revision == _pieceRevision) _turnPastEnd(dir, swiped: true);
-              },
-              still: _still,
-              onPageChanged: (p) {
-                if (revision != _pieceRevision) return;
-                final full = _turnShowsElsewhere;
-                _page = p;
-                _showTurn(full);
-              },
-              onToggleControls: () {
-                // Shuts an open popover first; like opening it, that builds
-                // only the controls and the keys ([_togglePop]).
-                if (_pop != null) return _setChrome(() => _pop = null);
-                _setChrome(() {
-                  if (_transport) {
-                    _transport = false;
-                  } else {
-                    _controls = !_controls;
+          // Lifted while a note is typed, so the keyboard doesn't cover it.
+          child: ValueListenableBuilder<double>(
+            valueListenable: _annotation.keyboardLift,
+            builder: (context, lift, child) =>
+                Transform.translate(offset: Offset(0, -lift), child: child),
+            child: ListenableBuilder(
+              listenable: _turnTick,
+              builder: (context, _) => ScoreView(
+                key: _view,
+                document: document,
+                pieceRevision: revision,
+                page: _page,
+                direction: _direction,
+                twoUp: _twoUp,
+                scrollMode: _scrollMode,
+                layout: _layout(_marks),
+                pageZoom: (p) => _zoomsHere[p],
+                onZoomed: _pageZoomed,
+                paper: _opts.paper,
+                prefs: _prefs,
+                enabled: !_annotating && !_display && !_cardOpen && !editing,
+                annotating: _annotating && !_display && !_cardOpen && !editing,
+                // Marking up or placing links and buttons: the page is a
+                // canvas, zoomed out past the fit and panned with two fingers.
+                canvasZoom: _annotating || _editor != null,
+                performing: _session.performing,
+                controlsHidden: () => !_controls,
+                pageOverlay: (i) => _pageOverlay(i, document),
+                onTurn: (dir) {
+                  if (revision == _pieceRevision) _turn(dir, count);
+                },
+                onPastEnd: (dir) {
+                  if (revision == _pieceRevision) _turnPastEnd(dir);
+                },
+                previousPiece: _neighbour(-1),
+                nextPiece: _neighbour(1),
+                onSwipedPast: (dir) {
+                  if (revision == _pieceRevision) {
+                    _turnPastEnd(dir, swiped: true);
                   }
-                });
-              },
-              onAnnotate: _startAnnotating,
-              onStylusMarkup: () => _byStylus = true,
-              // The page being cropped shows whole, under the handles; and
-              // every page until its crops are converted ([toPageSpace]).
-              geometryRevision: (
-                _measurementRevision,
-                _marks,
-                _marks.revision,
-                _crop == null ? null : _page,
+                },
+                still: _still,
+                onPageChanged: (p) {
+                  if (revision != _pieceRevision) return;
+                  final full = _turnShowsElsewhere;
+                  _page = p;
+                  _showTurn(full);
+                },
+                onToggleControls: () {
+                  // Shuts an open popover first; like opening it, that builds
+                  // only the controls and the keys ([_togglePop]).
+                  if (_pop != null) return _setChrome(() => _pop = null);
+                  _setChrome(() {
+                    if (_transport) {
+                      _transport = false;
+                    } else {
+                      _controls = !_controls;
+                    }
+                  });
+                },
+                onAnnotate: _startAnnotating,
+                onStylusMarkup: () => _byStylus = true,
+                // The page being cropped shows whole, under the handles; and
+                // every page until its crops are converted ([toPageSpace]).
+                geometryRevision: (
+                  _measurementRevision,
+                  _marks,
+                  _marks.revision,
+                  _crop == null ? null : _page,
+                ),
+                pageCrop: (i) => _crop != null && i == _page
+                    ? (rect: null, angle: _crop!.angle)
+                    : _marks.sheetSpace
+                    ? (rect: null, angle: 0)
+                    : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
+                onCorner: _onCorner,
+                onHold: () => _update(() => _display = true),
+                onTwoFingerTap: _onTwoFingerTap,
+                reflow: _opts.reflow
+                    ? [
+                        for (var p = 0; p < count; p++)
+                          for (final r in _marks.zonesOf(p)) (page: p, rect: r),
+                      ]
+                    : null,
+                reflowZoom: _opts.reflowZoom,
+                reflowScroll: _opts.reflowScroll,
+                onReflowZoom: _reflowZoomed,
+                onReflowSpeed: _reflowSpeed,
+                onReflowPlayPause: _reflowPlayPause,
+                onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
+                onUnlock: () {
+                  _update(() {
+                    _session.performing = false;
+                    _controls = true;
+                  });
+                  _showToast(context.l10n.readerPerformanceOff);
+                },
               ),
-              pageCrop: (i) => _crop != null && i == _page
-                  ? (rect: null, angle: _crop!.angle)
-                  : _marks.sheetSpace
-                  ? (rect: null, angle: 0)
-                  : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
-              onCorner: _onCorner,
-              onHold: () => _update(() => _display = true),
-              onTwoFingerTap: _onTwoFingerTap,
-              reflow: _opts.reflow
-                  ? [
-                      for (var p = 0; p < count; p++)
-                        for (final r in _marks.zonesOf(p)) (page: p, rect: r),
-                    ]
-                  : null,
-              reflowZoom: _opts.reflowZoom,
-              reflowScroll: _opts.reflowScroll,
-              onReflowZoom: _reflowZoomed,
-              onReflowSpeed: _reflowSpeed,
-              onReflowPlayPause: _reflowPlayPause,
-              onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
-              onUnlock: () {
-                _update(() {
-                  _session.performing = false;
-                  _controls = true;
-                });
-                _showToast(context.l10n.readerPerformanceOff);
-              },
             ),
           ),
         ),

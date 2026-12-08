@@ -1,0 +1,149 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/text_editor.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/localized_app.dart';
+
+const _w = 400.0;
+const _h = 500.0;
+
+late ScoreInk _ink;
+late AnnotationSession _s;
+var _pointer = 200;
+
+Future<Rect> _pump(WidgetTester tester) async {
+  _ink = ScoreInk.of(6);
+  _s = AnnotationSession()
+    ..ink = _ink
+    ..tool = AnnotationTool.text;
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Center(
+        child: SizedBox(
+          width: _w,
+          height: _h,
+          child: ListenableBuilder(
+            listenable: _s,
+            builder: (context, _) => InkCanvas(session: _s, ink: _ink, page: 0),
+          ),
+        ),
+      ),
+    ),
+  );
+  return tester.getRect(find.byType(InkCanvas));
+}
+
+Future<void> _press(WidgetTester tester, Offset from, [Offset? to]) async {
+  final id = _pointer++;
+  for (final e in <PointerEvent>[
+    PointerDownEvent(pointer: id, position: from),
+    if (to != null) PointerMoveEvent(pointer: id, position: to),
+    PointerUpEvent(pointer: id, position: to ?? from),
+  ]) {
+    await tester.sendEventToBinding(e);
+  }
+  await tester.pump();
+  await tester.pump();
+}
+
+void main() {
+  setUp(() {
+    Library.shared = Library.sample();
+    ScoreInk.clearCache();
+    InkCanvas.stylusSeen = false;
+    ToolSettings.shared.fromJson(const {});
+  });
+
+  testWidgets('a tap opens an editor on the page; Done keeps the text, '
+      'and Select picks it up', (tester) async {
+    final r = await _pump(tester);
+    await _press(tester, r.center);
+    expect(find.byType(TextEditor), findsOneWidget);
+    expect(_ink.on(0), isEmpty);
+    await tester.enterText(find.byType(TextField), 'rit.\npoco');
+    await tester.pump();
+    await tester.tap(find.text('Done'));
+    await tester.pump();
+    expect(find.byType(TextEditor), findsNothing);
+    final note = _ink.on(0).single;
+    expect(note.text, 'rit.\npoco');
+    expect(note.width, 18);
+    // The tap is on the middle of the first line, at its start.
+    final b = note.boundsOn(_w / _h);
+    expect(b.left, lessThan(0.5));
+    expect(b.top, lessThan(0.5));
+    expect(_s.tool, AnnotationTool.select);
+    expect(_s.inkSelection, {0});
+    // One undo step.
+    _s.undo();
+    expect(_ink.on(0), isEmpty);
+  });
+
+  testWidgets('a tap elsewhere only ends the text; an empty one leaves '
+      'nothing', (tester) async {
+    ToolSettings.shared.selectAfterCreate = false;
+    final r = await _pump(tester);
+    await _press(tester, r.center);
+    expect(find.byType(TextEditor), findsOneWidget);
+    await _press(tester, r.topLeft + const Offset(40, 40));
+    expect(find.byType(TextEditor), findsNothing);
+    expect(_ink.on(0), isEmpty);
+    expect(_ink.canUndo, isFalse);
+    // The next tap starts one.
+    await _press(tester, r.topLeft + const Offset(40, 40));
+    expect(find.byType(TextEditor), findsOneWidget);
+  });
+
+  testWidgets('a drag sets the box', (tester) async {
+    final r = await _pump(tester);
+    await _press(tester, r.topLeft + const Offset(40, 40), r.center);
+    final draft = _s.textEdit!.draft;
+    expect(draft.style.fixedBox, isTrue);
+    expect(draft.style.boxWidth, closeTo((_w / 2 - 40) / _w * 800, 0.5));
+  });
+
+  testWidgets('editing a note changes it, not the settings for new text', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    _ink.add(
+      0,
+      const InkItem(
+        kind: InkKind.text,
+        layer: 0,
+        color: Color(0xFF111111),
+        width: 40,
+        points: [Offset(0.2, 0.2)],
+        text: 'dolce',
+      ),
+    );
+    await tester.pump();
+    final at = r.topLeft + const Offset(_w * 0.2 + 10, _h * 0.2 + 10);
+    await _press(tester, at);
+    expect(find.byType(TextEditor), findsOneWidget);
+    final edit = _s.textEdit!;
+    edit.look = edit.look.copyWith(bold: true, size: 60);
+    await tester.pump();
+    expect(ToolSettings.shared.bold, isFalse);
+    expect(ToolSettings.shared.textSize, 18);
+    _s.finishText();
+    await tester.pump();
+    final note = _ink.on(0).single;
+    expect(note.style.bold, isTrue);
+    expect(note.width, 60);
+    expect(note.text, 'dolce');
+    // Emptied, it goes, and undo brings it back.
+    await _press(tester, at);
+    await tester.enterText(find.byType(TextField), '');
+    _s.finishText();
+    await tester.pump();
+    expect(_ink.on(0), isEmpty);
+    _s.undo();
+    expect(_ink.on(0).single.text, 'dolce');
+  });
+}
