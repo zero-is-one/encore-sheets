@@ -137,7 +137,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
           ),
           const SizedBox(width: 8),
           AmberButton(
-            label: l10n.setlistPlay,
+            label: l10n.setlistStart,
             icon: TablerIcons.player_play_filled,
             height: 44,
             radius: 14,
@@ -149,7 +149,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
   }
 }
 
-/// Footer: "N pieces · M min total", the Perform switch and Play.
+/// Footer: "N pieces", the Perform switch and Start.
 class EditorFooter extends StatelessWidget {
   const EditorFooter({required this.model, required this.onPlay, super.key});
 
@@ -173,7 +173,7 @@ class EditorFooter extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  l10n.setlistFooterSummary(model.pieces, model.totalMinutes),
+                  l10n.setlistFooterPieceCount(model.pieces),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
@@ -201,7 +201,7 @@ class EditorFooter extends StatelessWidget {
               ),
               const SizedBox(width: 16),
               AmberButton(
-                label: l10n.setlistPlay,
+                label: l10n.setlistStart,
                 icon: TablerIcons.player_play_filled,
                 height: 44,
                 radius: 14,

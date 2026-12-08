@@ -52,17 +52,17 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text('Untitled setlist'), findsOneWidget);
-    expect(find.text('0 pieces · 0 min total'), findsOneWidget);
+    expect(find.text('0 pieces'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('add-1')));
     await tester.pumpAndSettle();
-    expect(find.text('1 piece · 4 min total'), findsOneWidget);
+    expect(find.text('1 piece'), findsOneWidget);
     expect(_inOrder('Minuet in G Major'), findsOneWidget);
     expect(_inOrder('4:12'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('add-2')));
     await tester.pumpAndSettle();
-    expect(find.text('2 pieces · 7 min total'), findsOneWidget);
+    expect(find.text('2 pieces'), findsOneWidget);
   });
 
   testWidgets('remove takes a row out of the order', (tester) async {
@@ -79,7 +79,7 @@ void main() {
     await tester.tap(find.text('Add placeholder'));
     await tester.pumpAndSettle();
     expect(find.text('Placeholder · tap to choose'), findsOneWidget);
-    expect(find.text('0 pieces · 0 min total'), findsOneWidget);
+    expect(find.text('0 pieces'), findsOneWidget);
 
     await tester.tap(find.text('Placeholder · tap to choose'));
     await tester.pumpAndSettle();
@@ -96,17 +96,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Placeholder · tap to choose'), findsNothing);
     expect(_inOrder('Prelude in C Major'), findsOneWidget);
-    expect(find.textContaining('1 piece ·'), findsOneWidget);
+    expect(find.text('1 piece'), findsOneWidget);
   });
 
-  testWidgets('Play returns the setlist with its scores in order', (
+  testWidgets('Start returns the setlist with its scores in order', (
     tester,
   ) async {
     final results = await _open(tester, setlist: _grade3);
     await tester.tap(find.byKey(const ValueKey('add-2')));
     await tester.tap(find.text('Add placeholder'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Play').last);
+    await tester.tap(find.text('Start').last);
     await tester.pumpAndSettle();
 
     final r = results.single!;
@@ -128,7 +128,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Start in performance mode'));
     await tester.pump();
-    await tester.tap(find.text('Play').first);
+    await tester.tap(find.text('Start').first);
     await tester.pumpAndSettle();
     expect(results.last!.perform, isTrue);
   });
@@ -150,7 +150,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Play').last);
+    await tester.tap(find.text('Start').last);
     await tester.pumpAndSettle();
     expect(results.single!.setlist.scoreIds, [7, 1, 8, 9]);
 
@@ -172,6 +172,6 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(_inOrder('Minuet in G Major'), findsOneWidget);
-    expect(find.textContaining('1 piece ·'), findsOneWidget);
+    expect(find.text('1 piece'), findsOneWidget);
   });
 }

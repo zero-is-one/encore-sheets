@@ -10,13 +10,13 @@ enum PlayOrder {
   manual,
   title,
   leastRecent,
-  shuffle;
+  shuffle; // Saved by name: shown as "Random".
 
   String label(AppLocalizations l10n) => switch (this) {
     manual => l10n.setlistOrderManual,
     title => l10n.setlistOrderTitle,
     leastRecent => l10n.setlistOrderLeastRecent,
-    shuffle => l10n.setlistOrderShuffle,
+    shuffle => l10n.setlistOrderRandom,
   };
 }
 
@@ -95,13 +95,6 @@ class SetlistEditorModel extends ChangeNotifier {
   var _nextKey = 0;
 
   int get pieces => entries.where((e) => !e.isPlaceholder).length;
-
-  int get totalSeconds => entries.fold(
-    0,
-    (sum, e) => sum + (e.score == null ? 0 : scoreSeconds(e.score!)),
-  );
-
-  int get totalMinutes => (totalSeconds / 60).round();
 
   bool contains(int scoreId) => entries.any((e) => e.scoreId == scoreId);
 
