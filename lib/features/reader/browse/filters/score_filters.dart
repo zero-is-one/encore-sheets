@@ -5,7 +5,7 @@ import 'length_filter.dart';
 export 'length_filter.dart';
 
 /// Yes/no filters on a score's state.
-enum ScoreStatus { favorite, annotated, notPlayedRecently, neverOpened }
+enum ScoreStatus { annotated, notPlayedRecently, neverOpened }
 
 /// How long since a score was opened before Not played recently matches it.
 const notPlayedFor = Duration(days: 30);
@@ -73,7 +73,6 @@ class ScoreFilters {
     }
     for (final st in status) {
       final ok = switch (st) {
-        ScoreStatus.favorite => s.favorite,
         ScoreStatus.annotated => s.annotated,
         ScoreStatus.notPlayedRecently =>
           s.openedAt == null || now.difference(s.openedAt!) > notPlayedFor,

@@ -266,24 +266,11 @@ void main() {
     expect(find.byType(RangeSlider), findsNothing);
   });
 
-  testWidgets('a row ⋯ toggles favorite and opens add to setlist', (
-    tester,
-  ) async {
+  testWidgets('a row ⋯ opens add to setlist', (tester) async {
     // Narrow: the plain menu, with no pages loading in it.
     await _pump(tester, width: 520);
-    // The first row by title, Arabesque No. 1, isn't a favorite.
-    Future<void> openMenu() async {
-      await tester.tap(find.byTooltip('More').first);
-      await tester.pumpAndSettle();
-    }
-
-    await openMenu();
-    await tester.tap(find.text('Add to favorites'));
+    await tester.tap(find.byTooltip('More').first);
     await tester.pumpAndSettle();
-    expect(find.text('Add to favorites'), findsNothing);
-
-    await openMenu();
-    expect(find.text('Remove from favorites'), findsOneWidget);
     await tester.tap(find.text('Add to setlist'));
     await tester.pumpAndSettle();
     expect(find.text('ADD TO SETLIST'), findsOneWidget);

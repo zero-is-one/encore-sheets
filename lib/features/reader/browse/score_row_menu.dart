@@ -10,7 +10,7 @@ import '../../../core/window_mode.dart';
 import 'menu_page_preview.dart';
 
 /// A score row's ⋯ menu in the Scores popover (also a long press on the
-/// row): favorite or unfavorite the score, add it to a setlist (which
+/// row): add the score to a setlist (which
 /// opens the setlist picker in its place), edit its metadata (which opens
 /// the Metadata popup), open it in a new tab or window, or select it.
 ///
@@ -21,8 +21,6 @@ import 'menu_page_preview.dart';
 class ScoreRowMenu extends StatefulWidget {
   const ScoreRowMenu({
     required this.score,
-    required this.favorite,
-    required this.onFavorite,
     required this.onAddTo,
     required this.onEditMetadata,
     this.wide = false,
@@ -44,9 +42,7 @@ class ScoreRowMenu extends StatefulWidget {
   static const wideHeight = 404.0;
 
   final Score score;
-  final bool favorite;
   final bool wide;
-  final VoidCallback onFavorite;
   final VoidCallback onAddTo;
   final VoidCallback onEditMetadata;
 
@@ -168,14 +164,6 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
     return [
       if (edits) ...[
         _Item(
-          icon: w.favorite ? TablerIcons.heart_off : TablerIcons.heart,
-          color: EncoreColors.rose,
-          label: w.favorite
-              ? l10n.browseRemoveFromFavorites
-              : l10n.browseAddToFavorites,
-          onTap: w.onFavorite,
-        ),
-        _Item(
           icon: TablerIcons.playlist_add,
           label: l10n.setlistAddTo,
           onTap: w.onAddTo,
@@ -242,17 +230,11 @@ class _OpenButton extends StatelessWidget {
 }
 
 class _Item extends StatelessWidget {
-  const _Item({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.color,
-  });
+  const _Item({required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -266,7 +248,7 @@ class _Item extends StatelessWidget {
           child: Row(
             spacing: 12,
             children: [
-              AppIcon(icon, size: 15, color: color ?? EncoreColors.white(0.8)),
+              AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
               Expanded(
                 child: Text(
                   label,

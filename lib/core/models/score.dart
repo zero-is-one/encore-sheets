@@ -17,7 +17,6 @@ class Score {
     libraries: [...?(j['libraries'] as List?)?.cast<String>()],
     openedAt: DateTime.tryParse(j['openedAt'] as String? ?? ''),
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
-    favorite: j['favorite'] as bool? ?? false,
     annotated: j['annotated'] as bool? ?? false,
     rating: j['rating'] as int? ?? 0,
     difficulty: j['difficulty'] as int? ?? 0,
@@ -48,7 +47,6 @@ class Score {
     this.libraries = const [],
     this.openedAt,
     this.addedAt,
-    this.favorite = false,
     this.annotated = false,
     this.rating = 0,
     this.difficulty = 0,
@@ -83,7 +81,6 @@ class Score {
   /// When the score was last opened in the reader (null: never).
   final DateTime? openedAt;
   final DateTime? addedAt;
-  final bool favorite;
 
   /// Has ink on any page.
   final bool annotated;
@@ -171,7 +168,6 @@ class Score {
     List<String>? labels,
     List<String>? libraries,
     DateTime? openedAt,
-    bool? favorite,
     bool? annotated,
     int? rating,
     int? difficulty,
@@ -198,7 +194,6 @@ class Score {
     libraries: libraries ?? this.libraries,
     openedAt: openedAt ?? this.openedAt,
     addedAt: addedAt ?? this.addedAt,
-    favorite: favorite ?? this.favorite,
     annotated: annotated ?? this.annotated,
     rating: rating ?? this.rating,
     difficulty: difficulty ?? this.difficulty,
@@ -225,7 +220,6 @@ class Score {
     if (libraries.isNotEmpty) 'libraries': libraries,
     'openedAt': openedAt?.toIso8601String(),
     'addedAt': addedAt?.toIso8601String(),
-    'favorite': favorite,
     'annotated': annotated,
     'rating': rating,
     'difficulty': difficulty,

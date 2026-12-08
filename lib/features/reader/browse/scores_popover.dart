@@ -128,10 +128,6 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   /// Filters and sort: the current library's, kept per library.
   ScoreBrowse get _view => ScoreBrowse.of(Library.shared.current);
   bool _filtersOpen = false;
-  Set<int> get _favorites => {
-    for (final s in Library.shared.scores)
-      if (s.favorite) s.id,
-  };
 
   ScoresMenu? _menu;
 
@@ -265,7 +261,6 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         sections: sections,
         sectionKeys: _sectionKeys,
         endInset: indexed ? 10 : 0,
-        favorites: _favorites,
         openId: widget.inSetlist ? null : widget.current.id,
         selected: selected,
         onOpen: _open,
@@ -315,12 +310,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       box: box,
       width: width,
       height: height,
-      favorites: _favorites,
       onClose: () => setState(() => _menu = null),
-      onFavorite: (id) {
-        Library.shared.toggleFavorite(id);
-        setState(() => _menu = null);
-      },
       onAddTo: (id) => setState(
         () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),

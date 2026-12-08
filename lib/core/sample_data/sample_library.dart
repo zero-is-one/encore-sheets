@@ -34,7 +34,6 @@ final List<Score> sampleScores = <Score>[
     era: 'Baroque',
     pages: 4,
     tags: ['Recital', 'Grade 3'],
-    favorite: true,
     annotated: true,
     openedAt: _ago(0),
   ),
@@ -46,7 +45,6 @@ final List<Score> sampleScores = <Score>[
     era: 'Baroque',
     pages: 2,
     tags: ['Recital'],
-    favorite: true,
     annotated: true,
     openedAt: _ago(1),
   ),
@@ -58,7 +56,6 @@ final List<Score> sampleScores = <Score>[
     era: 'Impressionist',
     pages: 3,
     tags: ['Recital'],
-    favorite: true,
     openedAt: _ago(26),
   ),
   Score(
@@ -91,7 +88,6 @@ final List<Score> sampleScores = <Score>[
     era: 'Impressionist',
     pages: 8,
     tags: ['Sunday'],
-    favorite: true,
     openedAt: _ago(74),
   ),
   Score(
@@ -144,7 +140,6 @@ final List<Score> sampleScores = <Score>[
     era: 'Romantic',
     pages: 2,
     tags: ['Sunday'],
-    favorite: true,
     openedAt: _ago(340),
   ),
   Score(
@@ -185,7 +180,6 @@ final List<Score> sampleScores = <Score>[
     era: 'Classical',
     pages: 6,
     tags: ['Sunday'],
-    favorite: true,
     annotated: true,
     openedAt: _ago(800),
   ),

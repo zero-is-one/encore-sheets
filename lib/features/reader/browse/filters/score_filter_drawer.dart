@@ -24,7 +24,6 @@ Map<String, int> valueCounts<E>(
 }
 
 String scoreStatusLabel(AppLocalizations l10n, ScoreStatus s) => switch (s) {
-  ScoreStatus.favorite => l10n.browseFilterFavorite,
   ScoreStatus.annotated => l10n.browseFilterAnnotated,
   ScoreStatus.notPlayedRecently => l10n.browseFilterNotPlayed,
   ScoreStatus.neverOpened => l10n.browseFilterNeverOpened,

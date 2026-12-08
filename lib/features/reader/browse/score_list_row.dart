@@ -10,13 +10,12 @@ import '../../../core/widgets/open_pill.dart';
 import 'select_check.dart';
 
 /// Score row in the Scores popover, on one line: title with its status
-/// marks (favorite, annotated) and OPEN pill, then composer, tags, pages
+/// annotated mark and OPEN pill, then composer, tags, pages
 /// and one ⋯ button for the row's actions. The row ends in a single quiet
 /// button rather than a toggle and a button on every row.
 class ScoreListRow extends StatelessWidget {
   const ScoreListRow({
     required this.score,
-    required this.favorite,
     required this.onTap,
     required this.onMenu,
     this.onLongPress,
@@ -26,7 +25,6 @@ class ScoreListRow extends StatelessWidget {
   });
 
   final Score score;
-  final bool favorite;
 
   /// Shows the OPEN pill: the score is being read on its own.
   final bool open;
@@ -39,7 +37,7 @@ class ScoreListRow extends StatelessWidget {
   /// Long-pressing the row, anchored to the row (opens its menu).
   final ValueChanged<Rect>? onLongPress;
 
-  /// Opens the row's actions (favorite, add to setlist), anchored to the
+  /// Opens the row's actions (add to setlist, edit, …), anchored to the
   /// ⋯ button.
   final ValueChanged<Rect> onMenu;
 
@@ -141,18 +139,9 @@ class ScoreListRow extends StatelessWidget {
     child: OpenPill(compact: true),
   );
 
-  /// Small favorite and annotated marks after the title (status only; the
-  /// actions are in the ⋯ menu).
+  /// Small annotated mark after the title (status only; the actions are
+  /// in the ⋯ menu).
   List<Widget> _marks() => [
-    if (favorite)
-      const Padding(
-        padding: EdgeInsetsDirectional.only(start: 6),
-        child: AppIcon(
-          TablerIcons.heart_filled,
-          size: 11,
-          color: EncoreColors.rose,
-        ),
-      ),
     if (score.annotated)
       const Padding(
         padding: EdgeInsetsDirectional.only(start: 6),
