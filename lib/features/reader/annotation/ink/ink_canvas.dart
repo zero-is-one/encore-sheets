@@ -81,6 +81,10 @@ class _InkCanvasState extends State<InkCanvas> {
   /// The item picked up by pressing on it (see `_grab`), while held.
   int? _grabbed;
 
+  /// Select's last tap on an item: which item, and when it lifted (see
+  /// `_selectTap`).
+  ({int item, Duration at})? _lastTap;
+
   /// A press away from the note being typed: lifting ends the note (a
   /// second finger, a pinch, doesn't).
   bool _finishOnUp = false;
@@ -321,21 +325,30 @@ class _InkCanvasState extends State<InkCanvas> {
       _endTextResize();
       return;
     }
-    if (_resize != null) {
+    if (_resize case final r?) {
       setState(() => _resize = null);
+      // A small item's grip covers its middle: a tap there, never dragged,
+      // is a tap on the item (for a double tap).
+      final box = context.findRenderObject() as RenderBox?;
+      if (!r.started && e is! PointerCancelEvent && box != null) {
+        _selectTap(_frac(e.localPosition, box.size), e.timeStamp);
+      }
       return;
     }
     if (_aimDown != null) {
       _endAim(place: e is! PointerCancelEvent);
       return;
     }
-    if (_moveFrom != null) {
+    if (_moveFrom case final from?) {
       final moved = _commitMove();
       _dropGrabbed(moved: moved);
+      if (!moved && e is! PointerCancelEvent) _selectTap(from, e.timeStamp);
       return;
     }
     final item = _current();
     if (_active == AnnotationTool.select) {
+      // Off the ink: the next tap starts afresh, never a double tap.
+      _lastTap = null;
       _selectBox();
     } else if (_active == AnnotationTool.eraser) {
       switch (ToolSettings.shared.erase) {

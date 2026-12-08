@@ -228,7 +228,11 @@ class _StampCardState extends State<StampCard> {
           StampTile(
             stamp: d,
             chosen: _chosen,
-            onTap: () => s.update(() => s.stamp = d.id),
+            // Picked, the card closes for placing it.
+            onTap: () => s.update(() {
+              s.stamp = d.id;
+              s.optionsOpen = false;
+            }),
           ),
       ],
     );

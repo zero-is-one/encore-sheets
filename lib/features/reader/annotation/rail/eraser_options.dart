@@ -15,12 +15,16 @@ class EraserOptions extends StatelessWidget {
   const EraserOptions({
     required this.settings,
     required this.onClearPage,
+    required this.onPicked,
     super.key,
   });
 
   final ToolSettings settings;
 
   final VoidCallback onClearPage;
+
+  /// A mode was picked: the panel closes for erasing.
+  final VoidCallback onPicked;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,10 @@ class EraserOptions extends StatelessWidget {
           width: 276,
           child: EraseModeTiles(
             selected: t.erase,
-            onSelect: (m) => t.set(() => t.erase = m),
+            onSelect: (m) {
+              t.set(() => t.erase = m);
+              onPicked();
+            },
           ),
         ),
         OptionHint(switch (t.erase) {
@@ -94,7 +101,11 @@ class _ClearPage extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const AppIcon(TablerIcons.trash, size: 16, color: EncoreColors.rose),
+            const AppIcon(
+              TablerIcons.trash,
+              size: 16,
+              color: EncoreColors.rose,
+            ),
             const SizedBox(width: 8),
             Text(
               label,

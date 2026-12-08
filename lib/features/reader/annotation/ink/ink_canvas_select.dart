@@ -90,6 +90,47 @@ extension _Select on _InkCanvasState {
     if (!moved && _active == AnnotationTool.text) unawaited(_editText(n));
   }
 
+  /// A tap with Select at [at], lifting at [when]. A second tap on the same
+  /// item soon after takes it up: a text note opens to edit, with its
+  /// format bar; a stamp from the palette is chosen to place again; a
+  /// stroke's pen is picked up (see `AnnotationSession.takePen`).
+  void _selectTap(Offset at, Duration when) {
+    if (_active != AnnotationTool.select) return;
+    final items = widget.ink.on(widget.page);
+    int? hit;
+    for (var n = items.length - 1; n >= 0; n--) {
+      final i = items[n];
+      if (layerVisible(i.layer) && inkTouches(i, at, 0.012, _aspect)) {
+        hit = n;
+        break;
+      }
+    }
+    final last = _lastTap;
+    if (hit == null) {
+      _lastTap = null;
+    } else if (last != null &&
+        last.item == hit &&
+        when - last.at <= kDoubleTapTimeout) {
+      _lastTap = null;
+      _takeUp(hit);
+    } else {
+      _lastTap = (item: hit, at: when);
+    }
+  }
+
+  void _takeUp(int n) {
+    final i = widget.ink.on(widget.page)[n];
+    switch (i.kind) {
+      case InkKind.text:
+        unawaited(_editText(n));
+      case InkKind.stamp:
+        // A saved stamp's own drawing isn't in the palette by itself.
+        if (stampById(i.text) != null) _s.takeStamp(i.text);
+      case InkKind.pen || InkKind.highlighter:
+        _s.takePen(i);
+    }
+  }
+
   /// Select › Ink with ink copied: a tap pastes it with its top-left there.
   void _paste(Offset at) {
     final copied = _s.copiedInk;

@@ -173,4 +173,45 @@ void main() {
     _s.undo();
     expect(_ink.on(0).single.text, 'dolce');
   });
+
+  testWidgets('picking a font closes the font list', (tester) async {
+    final r = await _pump(tester);
+    await _press(tester, r.center);
+    await tester.tap(find.text('Caveat'));
+    await tester.pump();
+    final other = find.text('Lora');
+    expect(other, findsOneWidget);
+    await tester.tap(other);
+    await tester.pump();
+    expect(_s.textEdit!.draft.style.font, 'Lora');
+    expect(find.text('Lora'), findsOneWidget); // on the bar's button only
+    expect(find.byType(TextEditor), findsOneWidget);
+  });
+
+  testWidgets('a double tap with Select opens a note with its format bar', (
+    tester,
+  ) async {
+    final r = await _pump(tester);
+    _s.tool = AnnotationTool.select;
+    _ink.add(
+      0,
+      const InkItem(
+        kind: InkKind.text,
+        layer: 0,
+        color: Color(0xFF111111),
+        width: 40,
+        points: [Offset(0.2, 0.2)],
+        text: 'dolce',
+      ),
+    );
+    await tester.pump();
+    final at = r.topLeft + const Offset(_w * 0.2 + 10, _h * 0.2 + 10);
+    await _press(tester, at);
+    expect(find.byType(TextEditor), findsNothing);
+    expect(_s.inkSelection, {0});
+    await _press(tester, at);
+    expect(find.byType(TextEditor), findsOneWidget);
+    expect(find.byTooltip('Bold'), findsOneWidget);
+    expect(_s.textEdit!.controller.text, 'dolce');
+  });
 }

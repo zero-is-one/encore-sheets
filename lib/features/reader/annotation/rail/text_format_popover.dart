@@ -26,6 +26,7 @@ class TextFormatPopover extends StatelessWidget {
     required this.favourites,
     required this.onSaveLook,
     required this.onRemoveLook,
+    required this.onClose,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class TextFormatPopover extends StatelessWidget {
   final VoidCallback onSaveLook;
   final ValueChanged<int> onRemoveLook;
 
+  /// Closes the popover: picking a font, an alignment, a fill or a saved
+  /// look does.
+  final VoidCallback onClose;
+
   /// The popovers' width (alignment's is its own).
   static const width = 300.0;
 
@@ -47,7 +52,10 @@ class TextFormatPopover extends StatelessWidget {
     final body = switch (pop) {
       TextFormatPop.font => _Fonts(
         font: l.font,
-        onPick: (f) => onChange(l.copyWith(font: f)),
+        onPick: (f) {
+          onChange(l.copyWith(font: f));
+          onClose();
+        },
       ),
       TextFormatPop.size => OptionSlider(
         label: l10n.annotationOptionSize,
@@ -58,7 +66,10 @@ class TextFormatPopover extends StatelessWidget {
       ),
       TextFormatPop.align => TextAlignButtons(
         align: l.align,
-        onPick: (a) => onChange(l.copyWith(align: a)),
+        onPick: (a) {
+          onChange(l.copyWith(align: a));
+          onClose();
+        },
       ),
       TextFormatPop.color => Column(
         mainAxisSize: MainAxisSize.min,
@@ -87,7 +98,10 @@ class TextFormatPopover extends StatelessWidget {
         colors: TextLook.fills,
         selected: l.fill,
         none: l10n.commonNone,
-        onPick: (c) => onChange(l.copyWith(fill: () => c)),
+        onPick: (c) {
+          onChange(l.copyWith(fill: () => c));
+          onClose();
+        },
         custom: l10n.colorPickerOpen,
         onCustom: () => onCustom(TextColorTarget.fill),
       ),
@@ -127,7 +141,10 @@ class TextFormatPopover extends StatelessWidget {
       TextFormatPop.looks => TextFavourites(
         favourites: favourites,
         current: l,
-        onPick: onChange,
+        onPick: (look) {
+          onChange(look);
+          onClose();
+        },
         onSave: onSaveLook,
         onRemove: onRemoveLook,
       ),

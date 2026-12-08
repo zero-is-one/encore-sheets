@@ -50,6 +50,13 @@ Future<AnnotationSession> pumpStamps(
 Finder _icon(IconData icon) =>
     find.byWidgetPredicate((w) => w is AppIcon && w.icon == icon);
 
+/// Picking a stamp closes the card, for placing it: opens it again.
+Future<void> reopen(WidgetTester tester, AnnotationSession s) async {
+  expect(s.optionsOpen, isFalse);
+  s.update(() => s.optionsOpen = true);
+  await tester.pumpAndSettle();
+}
+
 /// The tray's swatch of [color].
 Finder _swatch(Color color) => find.byWidgetPredicate(
   (w) =>
@@ -84,12 +91,14 @@ void main() {
     await tester.tap(find.byTooltip('mf'));
     await tester.pump();
     expect(s.stamp, 'smufl:dynamicMF');
+    await reopen(tester, s);
 
     // The index scrolls the list to a section.
     await tester.tap(find.byTooltip('Tempo'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('rit.'));
     expect(s.stamp, 'rit.');
+    await reopen(tester, s);
 
     // Placing makes it recent: Recent heads the list.
     StampPrefs.shared.used('rit.');
@@ -148,6 +157,7 @@ void main() {
     expect(find.byTooltip('mf'), findsNothing);
     await tester.tap(find.byTooltip('Fermata above'));
     expect(s.stamp, 'smufl:fermataAbove');
+    await reopen(tester, s);
 
     await tester.enterText(find.byType(TextField), 'Solo B');
     await tester.pumpAndSettle();
@@ -233,6 +243,7 @@ void main() {
       expect(find.text('MINE'), findsOneWidget);
       await tester.tap(find.byTooltip('Bow'));
       expect(s.stamp, made.id);
+      await reopen(tester, s);
 
       await tester.longPress(find.byTooltip('Bow'));
       await tester.pumpAndSettle();
