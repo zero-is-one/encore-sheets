@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "编辑书签",
   "bookmarkStartPage": "起始页",
   "bookmarkEndPage": "结束页",
-  "bookmarkColour": "颜色",
+  "bookmarkColor": "颜色",
   "bookmarkOwnItem": "在曲目单中作为独立曲目播放",
   "cropStraighten": "校正",
   "cropAngle": "{angle}°",

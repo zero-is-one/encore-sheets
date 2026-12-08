@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "북마크 편집",
   "bookmarkStartPage": "시작 페이지",
   "bookmarkEndPage": "끝 페이지",
-  "bookmarkColour": "색상",
+  "bookmarkColor": "색상",
   "bookmarkOwnItem": "세트리스트에서 별도 항목으로 재생",
   "cropStraighten": "기울기 보정",
   "cropAngle": "{angle}°",

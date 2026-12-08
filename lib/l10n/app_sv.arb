@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "REDIGERA BOKMÄRKE",
   "bookmarkStartPage": "Första sida",
   "bookmarkEndPage": "Sista sida",
-  "bookmarkColour": "Färg",
+  "bookmarkColor": "Färg",
   "bookmarkOwnItem": "Spela som eget stycke i setlistor",
   "cropStraighten": "Räta upp",
   "cropAngle": "{angle}°",

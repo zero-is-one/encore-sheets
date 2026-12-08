@@ -6,10 +6,13 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../annotation/rail/option_parts.dart';
 import 'score_marks.dart';
 
 /// Edits one bookmark in place in the Bookmarks popover: title, start
-/// page, optional end page, colour and "Play as its own item". [onDone]
+/// page, optional end page, color and "Separate piece". The color
+/// row is the pen's: its rainbow swatch calls [onPicker], which opens the
+/// color picker beside the popover ([pickerOpen] while it shows). [onDone]
 /// when finished; [onDelete] removes it.
 class BookmarkEditor extends StatefulWidget {
   const BookmarkEditor({
@@ -18,8 +21,13 @@ class BookmarkEditor extends StatefulWidget {
     required this.onDone,
     required this.onDelete,
     this.canBeItem = true,
+    this.pickerOpen = false,
+    this.onPicker,
     super.key,
   });
+
+  final bool pickerOpen;
+  final VoidCallback? onPicker;
 
   final Bookmark bookmark;
   final int pageCount;
@@ -54,7 +62,6 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
     final last = widget.pageCount - 1;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -101,40 +108,39 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
                 : next.clamp(_b.start, last);
           }),
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Text(l10n.bookmarkColour, style: muted),
-            const Spacer(),
-            for (final c in markColors)
-              GestureDetector(
-                onTap: () => setState(() => _b.color = c),
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  margin: const EdgeInsetsDirectional.only(start: 6),
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: c == _b.color ? Colors.white : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        OptionLabel(l10n.bookmarkColor),
+        OptionColors(
+          colors: markColors,
+          selected: _b.color,
+          onPick: (c) => setState(() => _b.color = c ?? _b.color),
+          custom: l10n.colorPickerOpen,
+          customOpen: widget.pickerOpen,
+          onCustom: widget.onPicker,
         ),
         if (widget.canBeItem) ...[
           const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
-                child: Text(
-                  l10n.bookmarkOwnItem,
-                  style: EncoreText.sans(size: 13),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.bookmarkOwnItem,
+                      style: EncoreText.sans(size: 13),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.bookmarkOwnItemHint,
+                      style: EncoreText.sans(
+                        size: 11.5,
+                        color: EncoreColors.white(0.5),
+                      ),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(width: 8),
               EncoreSwitch(
                 value: _b.ownItem,
                 onTap: () => setState(() => _b.ownItem = !_b.ownItem),

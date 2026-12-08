@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "KÖNYVJELZŐ SZERKESZTÉSE",
   "bookmarkStartPage": "Kezdőoldal",
   "bookmarkEndPage": "Utolsó oldal",
-  "bookmarkColour": "Szín",
+  "bookmarkColor": "Szín",
   "bookmarkOwnItem": "Külön tételként a setlistákban",
   "cropStraighten": "Kiegyenesítés",
   "cropAngle": "{angle}°",

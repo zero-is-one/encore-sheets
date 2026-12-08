@@ -535,7 +535,7 @@
   "bookmarkEditTitle": "MODIFIER LE SIGNET",
   "bookmarkStartPage": "Page de début",
   "bookmarkEndPage": "Page de fin",
-  "bookmarkColour": "Couleur",
+  "bookmarkColor": "Couleur",
   "bookmarkOwnItem": "Jouer comme un morceau à part dans les setlists",
   "cropStraighten": "Redresser",
   "cropAngle": "{angle}°",
