@@ -1,0 +1,90 @@
+import '../model/snapshot.dart';
+
+/// What a sync folder holds:
+///
+/// - `encore-sync.json`: the format, its version, and which device wrote
+///   last and when;
+/// - `library.json`: the library ([Snapshot]) and the index of its files
+///   ([FolderIndex]), written in one go, only if no other device wrote it
+///   since it was read;
+/// - the scores' files, named after them: `scores/<title> (<id>).pdf`,
+///   `audio/<title> (<id>).<ext>`.
+abstract final class CloudFolder {
+  static const manifest = 'encore-sync.json';
+  static const library = 'library.json';
+  static const format = 'encore-sync-folder';
+
+  /// Files sync writes itself, never imported or deleted as scores' files.
+  static const own = {manifest, library};
+
+  /// Where a score's file goes: [kind] "scores" or "audio", named after
+  /// [title] and the start of [uid].
+  static String pathFor(String kind, String title, String uid, String ext) {
+    final safe = title
+        .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    final name = safe.isEmpty ? 'Untitled' : safe;
+    final short = uid.replaceAll('-', '');
+    final id = short.length > 8 ? short.substring(0, 8) : short;
+    final cut = name.length > 80 ? name.substring(0, 80).trim() : name;
+    return '$kind/$cut ($id)${ext.isEmpty ? '' : '.$ext'}';
+  }
+}
+
+/// One file in the folder: where it is and what the service last said
+/// about it.
+class IndexEntry {
+  const IndexEntry({
+    required this.path,
+    required this.size,
+    this.rev = '',
+    this.modified,
+    this.source = false,
+  });
+
+  factory IndexEntry.fromJson(Map<String, Object?> j) => IndexEntry(
+    path: j['p'] as String? ?? '',
+    size: j['s'] as int? ?? 0,
+    rev: j['r'] as String? ?? '',
+    modified: DateTime.tryParse(j['m'] as String? ?? ''),
+    source: j['i'] == true,
+  );
+
+  final String path;
+  final int size;
+  final String rev;
+  final DateTime? modified;
+
+  /// A file dropped into the folder by hand and imported as a score: it
+  /// stays where it is and is never imported again.
+  final bool source;
+
+  Map<String, Object?> toJson() => {
+    'p': path,
+    's': size,
+    if (rev.isNotEmpty) 'r': rev,
+    if (modified case final m?) 'm': m.toUtc().toIso8601String(),
+    if (source) 'i': true,
+  };
+}
+
+/// The folder's files by content hash, so comparing never downloads them.
+class FolderIndex {
+  FolderIndex([Map<String, IndexEntry>? files]) : files = files ?? {};
+
+  factory FolderIndex.fromJson(Map<String, Object?> j) => FolderIndex({
+    for (final e in j.entries)
+      e.key: IndexEntry.fromJson((e.value! as Map).cast()),
+  });
+
+  final Map<String, IndexEntry> files;
+
+  /// The hash of the file at [path], if indexed.
+  String? hashAt(String path) =>
+      files.entries.where((e) => e.value.path == path).firstOrNull?.key;
+
+  Map<String, Object?> toJson() => {
+    for (final e in files.entries) e.key: e.value.toJson(),
+  };
+}

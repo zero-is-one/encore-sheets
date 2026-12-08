@@ -6,11 +6,12 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../../../face/face_live_preview.dart';
 import '../../../face/face_source.dart';
 import '../../../face/face_turner.dart';
+import '../../widgets/reader_dialogs.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
 
-/// Settings › Page turning › Face gestures: a live camera readout, the
+/// Tools › Face gestures: a live camera readout, the
 /// gesture mode, threshold, reverse, and Start (which asks for camera
 /// access). While on, the reader shows a green camera dot by the page pill
 /// and turns pages on gestures (`FaceTurner`).
@@ -116,4 +117,19 @@ class _FaceGesturesPageState extends State<FaceGesturesPage> {
         FaceSourceError.noCamera => l10n.settingsFaceErrorNoCamera,
         FaceSourceError.failed => l10n.settingsFaceErrorFailed,
       };
+}
+
+/// Tools › Face gestures: [FaceGesturesPage] in its own panel.
+class FaceGesturesCard extends StatelessWidget {
+  const FaceGesturesCard({required this.onClose, super.key});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) => ReaderDialog(
+    title: context.l10n.settingsFaceGestures,
+    width: 520,
+    onClose: onClose,
+    children: const [FaceGesturesPage(), SizedBox(height: 8)],
+  );
 }

@@ -34,6 +34,9 @@ Map<String, Object?> inkToJson(Map<int, List<InkItem>> pages) => {
               'f': [for (final f in i.pressures) _r(f)],
             if (i.tilts.isNotEmpty) 'a': [for (final a in i.tilts) _r(a)],
             if (i.text.isNotEmpty) 't': i.text,
+            // Style ('s') was added later: optional, and older readers
+            // skip it.
+            if (!i.style.isPlain) 's': i.style.toJson(),
           },
       ],
 };
@@ -62,6 +65,7 @@ void inkFromJson(Map<int, List<InkItem>> pages, Map<String, Object?> j) {
               a.toDouble(),
           ],
           text: m['t'] as String? ?? '',
+          style: InkStyle.fromJson(m['s'] as Map<Object?, Object?>?),
         ),
     ];
   }

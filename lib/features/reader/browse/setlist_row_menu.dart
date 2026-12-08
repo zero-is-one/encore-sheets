@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/window_mode.dart';
 import '../../library/widgets/library_options.dart';
 
 /// A setlist row's ⋯ menu in the Setlists popover: edit it in the setlist
@@ -17,6 +18,8 @@ class SetlistRowMenu extends StatelessWidget {
     required this.onShare,
     required this.onDuplicate,
     required this.onDelete,
+    this.onNewTab,
+    this.onSelect,
     super.key,
   });
 
@@ -29,6 +32,12 @@ class SetlistRowMenu extends StatelessWidget {
 
   /// Deletes the setlist (the menu asks first).
   final VoidCallback onDelete;
+
+  /// Opens the setlist in a new reader tab (no item without it).
+  final VoidCallback? onNewTab;
+
+  /// Starts select mode with this setlist selected.
+  final VoidCallback? onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -65,38 +74,40 @@ class SetlistRowMenu extends StatelessWidget {
               style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
             ),
           ),
-          item(TablerIcons.pencil, l10n.setlistMenuEdit, onEdit),
-          item(TablerIcons.share, l10n.setlistMenuShare, onShare),
-          item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
-          _DeleteItem(onDelete: onDelete),
-          ListenableBuilder(
-            listenable: Library.shared,
-            builder: (_, _) => SetlistLibraryOptions(setlist: setlist),
-          ),
+          if (onNewTab case final open?)
+            item(TablerIcons.browser_plus, l10n.tabsNew, open),
+          // A score window only reads the library: New tab and Share.
+          if (WindowMode.scoreWindow)
+            item(TablerIcons.share, l10n.setlistMenuShare, onShare)
+          else ...[
+            item(TablerIcons.pencil, l10n.setlistMenuEdit, onEdit),
+            if (onSelect case final select?)
+              item(TablerIcons.checkbox, l10n.browseSelect, select),
+            item(TablerIcons.share, l10n.setlistMenuShare, onShare),
+            item(TablerIcons.copy, l10n.commonDuplicate, onDuplicate),
+            _DeleteItem(onDelete: onDelete),
+            ListenableBuilder(
+              listenable: Library.shared,
+              builder: (_, _) => SetlistLibraryOptions(setlist: setlist),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-/// "Delete setlist", which turns into "Tap again to delete" first.
-class _DeleteItem extends StatefulWidget {
+/// "Delete setlist" (at once; the popover shows an Undo toast).
+class _DeleteItem extends StatelessWidget {
   const _DeleteItem({required this.onDelete});
 
   final VoidCallback onDelete;
 
   @override
-  State<_DeleteItem> createState() => _DeleteItemState();
-}
-
-class _DeleteItemState extends State<_DeleteItem> {
-  bool _armed = false;
-
-  @override
   Widget build(BuildContext context) => SizedBox(
     height: 44,
     child: Tap(
-      onTap: _armed ? widget.onDelete : () => setState(() => _armed = true),
+      onTap: onDelete,
       radius: 10,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -109,9 +120,7 @@ class _DeleteItemState extends State<_DeleteItem> {
               color: EncoreColors.rose,
             ),
             Text(
-              _armed
-                  ? context.l10n.setlistMenuDeleteConfirm
-                  : context.l10n.setlistMenuDelete,
+              context.l10n.setlistMenuDelete,
               style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
             ),
           ],

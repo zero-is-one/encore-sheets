@@ -25,7 +25,7 @@ extension EnsembleFollow on Ensemble {
     );
     final link = EnsembleLink(s, onMessage: _heard, onClosed: _leaderGone);
     _leader = link;
-    link.send({'t': EnsembleMsg.hello, 'name': Ensemble.deviceName});
+    link.send({'t': EnsembleMsg.hello, 'name': DeviceName.current});
     if (_lastStatus case final st?) link.send(st.toJson());
     code = c;
     role = EnsembleRole.follow;
@@ -36,6 +36,9 @@ extension EnsembleFollow on Ensemble {
 
   void _heard(Map<Object?, Object?> m) {
     switch (m['t']) {
+      case EnsembleMsg.welcome:
+        // The leader's name, in place of its address.
+        leaderName = m['name'] as String? ?? leaderName;
       case EnsembleMsg.state:
         final st = stateFromJson(m);
         state = st;
@@ -98,7 +101,7 @@ extension EnsembleFollow on Ensemble {
   /// changes).
   void report(PeerStatus status) {
     final st = PeerStatus(
-      name: Ensemble.deviceName,
+      name: DeviceName.current,
       portrait: status.portrait,
       title: status.title,
       uid: status.uid,
@@ -115,7 +118,7 @@ extension EnsembleFollow on Ensemble {
 
   /// The spread choice changed: tells the leader at once.
   void reportSpread() {
-    final last = _lastStatus ?? PeerStatus(name: Ensemble.deviceName);
+    final last = _lastStatus ?? PeerStatus(name: DeviceName.current);
     _lastStatus = null;
     if (!spread) mirror = null;
     report(last);

@@ -15,8 +15,9 @@ import 'links_tab.dart';
 /// The Links & Buttons panel (Tools › Links & Buttons): Links and Buttons
 /// tabs, each with tiles to place one (tap a tile then the page, or drag
 /// it there) and the score's list; the selected link or button's settings
-/// below; Undo, Discard changes and Done. While a link waits for where it
-/// lands, the pager turns pages (as the pedal and keys do).
+/// below; Undo, Discard changes and Done. The pager turns pages (as the
+/// pedal and keys do). While a tap places something the reader shows a
+/// `PlacingBar` in its place, to keep the page clear.
 class ActionButtonsPanel extends StatelessWidget {
   const ActionButtonsPanel({
     required this.editor,
@@ -85,7 +86,8 @@ class ActionButtonsPanel extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _tabs(l10n),
-          if (e.placing != Placing.nothing) _placingHint(l10n),
+          const SizedBox(height: 10),
+          _pager(l10n),
           Flexible(
             child: SingleChildScrollView(
               child: Column(
@@ -168,73 +170,33 @@ class ActionButtonsPanel extends StatelessWidget {
     );
   }
 
-  /// What the next tap on the page does, with the pager while choosing
-  /// where a link lands.
-  Widget _placingHint(AppLocalizations l10n) {
-    final e = editor;
-    final text = switch (e.placing) {
-      Placing.linkStart => l10n.marksPlaceLinkStart,
-      Placing.linkLanding => l10n.marksPlaceLinkLanding,
-      Placing.button => l10n.marksPlaceButton(e.arming?.label(l10n) ?? ''),
-      Placing.nothing => '',
-    };
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: EncoreColors.amber.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EncoreColors.amber.withValues(alpha: 0.5)),
+  /// The page showing, with arrows to turn: a link can start and land on
+  /// any page. Pages run left to right in every language: it never
+  /// mirrors.
+  Widget _pager(AppLocalizations l10n) => Row(
+    textDirection: TextDirection.ltr,
+    children: [
+      RoundIconButton(
+        icon: TablerIcons.chevron_left,
+        size: 36,
+        iconSize: 14,
+        background: EncoreColors.white(0.08),
+        onTap: page > 0 ? () => onStep(-1) : null,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            text,
-            style: EncoreText.sans(size: 13, color: EncoreColors.amber),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            // Pages run left to right in every language: the pager never
-            // mirrors.
-            textDirection: TextDirection.ltr,
-            children: [
-              if (e.placing == Placing.linkLanding) ...[
-                RoundIconButton(
-                  icon: TablerIcons.chevron_left,
-                  size: 36,
-                  iconSize: 14,
-                  background: EncoreColors.white(0.08),
-                  onTap: () => onStep(-1),
-                ),
-                Expanded(
-                  child: Text(
-                    l10n.readerPagerLabel(page + 1, pageCount),
-                    textAlign: TextAlign.center,
-                    style: EncoreText.sans(size: 13),
-                  ),
-                ),
-                RoundIconButton(
-                  icon: TablerIcons.chevron_right,
-                  size: 36,
-                  iconSize: 14,
-                  background: EncoreColors.white(0.08),
-                  onTap: () => onStep(1),
-                ),
-                const SizedBox(width: 10),
-              ] else
-                const Spacer(),
-              SoftButton(
-                label: l10n.commonCancel,
-                height: 34,
-                radius: 10,
-                fontSize: 12.5,
-                onTap: () => e.update(e.cancelPlacing),
-              ),
-            ],
-          ),
-        ],
+      Expanded(
+        child: Text(
+          l10n.readerPagerLabel(page + 1, pageCount),
+          textAlign: TextAlign.center,
+          style: EncoreText.sans(size: 13),
+        ),
       ),
-    );
-  }
+      RoundIconButton(
+        icon: TablerIcons.chevron_right,
+        size: 36,
+        iconSize: 14,
+        background: EncoreColors.white(0.08),
+        onTap: page < pageCount - 1 ? () => onStep(1) : null,
+      ),
+    ],
+  );
 }

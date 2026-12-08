@@ -2,60 +2,59 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/window_mode.dart';
 import '../settings/app_prefs.dart';
 
 /// A group of tools in the reader's Tools menu, in menu order.
 enum ReaderToolGroup {
   thisScore,
-  viewShare,
+  perform,
   practice,
   library;
 
   /// The group's label in the menu.
   String label(AppLocalizations l10n) => switch (this) {
-    viewShare => l10n.toolsGroupViewShare,
     thisScore => l10n.toolsGroupThisScore,
+    perform => l10n.toolsGroupPerform,
     practice => l10n.toolsGroupPractice,
     library => l10n.toolsGroupLibrary,
   };
 }
 
-/// Every tool in the reader's Tools menu, with its group and what a
-/// shared-device passcode can lock it under.
+/// Every tool in the reader's Tools menu, in menu order, with its group
+/// and what a shared-device passcode can lock it under.
 enum ReaderTool {
   annotate(TablerIcons.brush, null, Restriction.annotations),
-  display(TablerIcons.layout_columns, ReaderToolGroup.viewShare, null),
-  present(TablerIcons.cast, ReaderToolGroup.viewShare, Restriction.connections),
-  share(TablerIcons.share, ReaderToolGroup.viewShare, Restriction.importShare),
-  print(TablerIcons.printer, ReaderToolGroup.viewShare, null),
   find(TablerIcons.search, ReaderToolGroup.thisScore, null),
-  actionButtons(
-    TablerIcons.link,
-    ReaderToolGroup.thisScore,
-    Restriction.annotations,
-  ),
+  share(TablerIcons.share, ReaderToolGroup.thisScore, Restriction.importShare),
+  print(TablerIcons.printer, ReaderToolGroup.thisScore, null),
+  crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
   rearrange(
     TablerIcons.stack_2,
     ReaderToolGroup.thisScore,
     Restriction.annotations,
   ),
-  crop(TablerIcons.crop, ReaderToolGroup.thisScore, Restriction.annotations),
+  actionButtons(
+    TablerIcons.link,
+    ReaderToolGroup.thisScore,
+    Restriction.annotations,
+  ),
+  display(TablerIcons.layout_columns, ReaderToolGroup.perform, null),
+  faceGestures(TablerIcons.face_id, ReaderToolGroup.perform, null),
+  present(TablerIcons.cast, ReaderToolGroup.perform, Restriction.connections),
+  ensemble(TablerIcons.users, ReaderToolGroup.perform, Restriction.connections),
   piano(TablerIcons.piano, ReaderToolGroup.practice, null),
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
-  ensemble(
-    TablerIcons.users,
-    ReaderToolGroup.practice,
-    Restriction.connections,
-  ),
+  sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections),
   backup(TablerIcons.history, ReaderToolGroup.library, null),
   trash(TablerIcons.trash, ReaderToolGroup.library, null),
-  sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections);
+  ai(TablerIcons.sparkles, ReaderToolGroup.library, Restriction.connections);
 
   const ReaderTool(this.icon, this.group, this.restriction);
   final IconData icon;
 
   /// Group in the menu; null for Annotate, which the top bar's pen opens,
-  /// so the menu only shows it in a search.
+  /// so the menu has no row for it.
   final ReaderToolGroup? group;
   final Restriction? restriction;
 
@@ -71,15 +70,25 @@ enum ReaderTool {
     print => l10n.toolsPrint,
     present => l10n.toolsPresent,
     piano => l10n.practiceToolPiano,
+    faceGestures => l10n.settingsFaceGestures,
     logbook => l10n.toolsLogbook,
     ensemble => l10n.toolsEnsemble,
     backup => l10n.toolsBackup,
     trash => l10n.toolsTrash,
     sync => l10n.toolsSync,
+    ai => l10n.settingsAiConnections,
   };
 
   bool get locked =>
       restriction != null && Restrictions.shared.locks(restriction!);
+
+  /// Offered here: a score window (which only reads the library) leaves out
+  /// the tools that edit the score or the library, and those that run
+  /// beside the main app (Present, Ensemble, the Logbook).
+  bool get available =>
+      !WindowMode.scoreWindow || _inScoreWindows.contains(this);
+
+  static const _inScoreWindows = {display, find, share, print, piano};
 }
 
 /// How many pinned tools sit side by side; more wrap onto new rows.
@@ -135,16 +144,4 @@ void pinnedToolsFromJson(Object? names) {
     'buttons': ReaderTool.actionButtons,
   };
   pinnedTools.value = <ReaderTool>{for (final n in names) ?byName[n]}.toList();
-}
-
-/// A Tools menu search finds [t] by its name or its extra search words
-/// (Links & Buttons answers to "links" and "buttons").
-bool toolMatches(ReaderTool t, String query, AppLocalizations l10n) {
-  final q = query.toLowerCase();
-  if (t.label(l10n).toLowerCase().contains(q)) return true;
-  return switch (t) {
-    ReaderTool.actionButtons =>
-      l10n.toolsActionButtonsSearchWords.toLowerCase().contains(q),
-    _ => false,
-  };
 }

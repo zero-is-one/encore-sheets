@@ -181,8 +181,8 @@ class _ReportEditorState extends State<ReportEditor> {
   Widget _span(AppLocalizations l10n, ReportTemplate r) {
     final max = switch (r.period) {
       ReportPeriod.day => 90,
-      ReportPeriod.week => 13,
-      ReportPeriod.month => 3,
+      ReportPeriod.week => 52,
+      ReportPeriod.month => 24,
     };
     final span = r.span.clamp(1, max);
     Widget button(IconData icon, int delta) => SoftButton(

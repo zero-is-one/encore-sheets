@@ -5,9 +5,11 @@ import 'package:pdfrx/pdfrx.dart';
 
 import 'app.dart';
 import 'core/build_info.dart';
+import 'core/device_name.dart';
 import 'core/library/library.dart';
 import 'core/storage/app_storage.dart';
-import 'core/storage/backup.dart';
+import 'core/storage/auto_backup.dart';
+import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
 import 'features/midi/midi_hub.dart';
@@ -15,32 +17,49 @@ import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
 import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
-import 'features/sync/sync_settings.dart';
+import 'features/sync/local/section_stamper.dart';
+import 'features/windows/score_window_main.dart';
+import 'features/windows/score_windows.dart';
 
 // The second screen's engine entrypoint (Tools › Present), kept in the build.
 export 'features/present/present_main.dart' show presentMain;
 
+/// A score window's engine entrypoint (score details › New window): the
+/// native window passes the score's uid and page. It lives here, in the
+/// main library, because macOS and Windows can only pick an entrypoint
+/// by name from it.
+@pragma('vm:entry-point')
+Future<void> scoreWindowMain(List<String> args) => runScoreWindow(args);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Score windows and Present run engines of their own that share PDFium
+  // in this process: every engine takes turns with it.
+  Pdfrx.useProcessWidePdfiumGate = true;
   await pdfrxFlutterInitialize();
   await AppStorage.init();
   await BuildInfo.load();
+  unawaited(DeviceName.load());
   await Library.load();
   PrefsStore.load();
+  // Dates each part of a score as it's saved, for sync.
+  SectionStamper.install();
   registerBravuraLicense();
+  registerFontLicenses();
   // Full screen, over the clock and battery, unless Show status bar is on.
   GeneralSettings.shared.applySystemBars();
   // The assistant (MCP) server, if the user turned it on.
   AiStore.shared.load();
   unawaited(AiServer.shared.startIfEnabled());
-  // Moves a WebDAV password left in sync.json into secure storage.
-  unawaited(SyncSettings.shared.ready);
   // MIDI devices: reconnects the ones used last time.
   MidiHub.shared.load();
   unawaited(MidiHub.shared.start());
   // Second screens (HDMI, USB-C, Cast) for Tools › Present.
   unawaited(Presenter.shared.attach());
-  // A metadata snapshot a day, for Backup › Local snapshots.
-  unawaited(Backups.dailySnapshot().catchError((Object _) {}));
+  // Score details › New window, where the platform has score windows.
+  unawaited(ScoreWindows.shared.init());
+  // Automatic backups, if turned on: one now if it's due, then checks
+  // while the app stays open.
+  unawaited(AutoBackup.shared.start());
   runApp(const EncoreApp());
 }

@@ -14,6 +14,10 @@ void main() {
   late AiServer server;
   late McpTestClient client;
 
+  // flutter_test_config.dart starts the test binding, which mocks every
+  // HttpClient; these tests talk to a real local server.
+  setUpAll(() => HttpOverrides.global = null);
+
   setUp(() async {
     Library.shared = Library.sample();
     AiStore.shared = AiStore();

@@ -48,5 +48,12 @@ void main() {
     await tester.tap(find.text('Delete preset'));
     expect(p.items.contains(concert), isFalse);
     expect(p.active, isNull);
+
+    // The toast's Undo puts it back, still active.
+    await tester.pump();
+    expect(find.text('Deleted “Concert”'), findsOneWidget);
+    await tester.tap(find.text('Undo'));
+    expect(p.items.first, concert);
+    expect(p.active, concert);
   });
 }

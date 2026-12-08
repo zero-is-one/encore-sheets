@@ -73,6 +73,8 @@ dependencies:
   # changelog and the licences of what it pulls in (no GPL; keep the hook
   # settings below). Takes and the linked track stay on just_audio.
   flutter_soloud: 5.4.3
+  device_info_plus: ^13.3.0
+  bonsoir: ^7.1.5
 
 dev_dependencies:
   flutter_test:
@@ -108,8 +110,11 @@ flutter:
 
   assets:
     - assets/test_scores/
-    - assets/scores/
     - assets/fonts/bravura/OFL.txt
+    # EB Garamond and Work Sans (SIL OFL 1.1), the app's serif and sans:
+    # google_fonts finds these by file name instead of downloading them.
+    - assets/fonts/ebgaramond/
+    - assets/fonts/worksans/
     # The piano tool's SoundFont: FreePats Upright Piano KW (small,
     # 2019-07-03), CC0. See assets/sounds/piano-README.txt.
     - assets/sounds/piano.sf2

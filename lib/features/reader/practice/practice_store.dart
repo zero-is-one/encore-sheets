@@ -6,88 +6,150 @@ import 'package:file_selector/file_selector.dart';
 import '../../../core/storage/app_storage.dart';
 import 'practice_tools.dart';
 
-/// A score's recordings, linked track and metronome and tuner settings,
-/// saved in `practice/<id>.json` with the files under `audio/<id>/`.
+/// A score's takes, audio settings and metronome and tuner settings, saved
+/// in `practice/<id>.json` with the takes under `audio/<id>/`. Its tracks
+/// are in the shared [AudioLibrary]; the first of them is also written as
+/// `track` (path, name, length, settings and page turns), the shape sync
+/// carries between devices, and a `track` that arrives that way joins the
+/// library.
 abstract final class PracticeStore {
   static String _doc(int id) => 'practice/$id';
 
   static void load(int id, PracticeTools t) {
     final j = AppStorage.read(_doc(id));
-    if (j == null) return;
-    if (j['metronome'] case final Map<Object?, Object?> m) {
-      t.metronome.restore(m.cast());
+    final a = t.audio;
+    final lib = a.library;
+    if (j != null) {
+      if (j['metronome'] case final Map<Object?, Object?> m) {
+        t.metronome.restore(m.cast());
+      }
+      if (j['tuner'] case final Map<Object?, Object?> m) {
+        t.restoreTuner(m.cast());
+      }
+      for (final take in (j['takes'] as List?) ?? const []) {
+        final m = (take as Map).cast<String, Object?>();
+        final path = m['path'] as String?;
+        if (path == null || !AppStorage.file(path).existsSync()) continue;
+        a.takes.add((
+          name: m['name'] as String? ?? 'Take',
+          length: Duration(milliseconds: m['ms'] as int? ?? 0),
+          path: AppStorage.file(path).path,
+        ));
+      }
+      if (j['cues'] case final Map<Object?, Object?> m) {
+        for (final e in m.entries) {
+          a.cueMap['${e.key}'] = _cues(e.value);
+        }
+      }
     }
-    if (j['tuner'] case final Map<Object?, Object?> m) t.restoreTuner(m.cast());
-    for (final take in (j['takes'] as List?) ?? const []) {
-      final m = (take as Map).cast<String, Object?>();
-      final path = m['path'] as String?;
-      if (path == null || !AppStorage.file(path).existsSync()) continue;
-      t.takes.add((
-        name: m['name'] as String? ?? 'Take',
-        length: Duration(milliseconds: m['ms'] as int? ?? 0),
-        path: AppStorage.file(path).path,
-      ));
+    final track = (j?['track'] as Map?)?.cast<String, Object?>();
+    final player = (j?['player'] as Map?)?.cast<String, Object?>();
+    if ((track ?? player) case final s?) _restoreSettings(t.track, s);
+
+    // A linked track (from before the library, or from sync) joins it.
+    if (track?['path'] case final String file) {
+      final name = track!['name'] as String? ?? 'Recording';
+      final item =
+          lib.byFile(file) ??
+          lib.adopt(
+            name: name,
+            file: file,
+            length: Duration(milliseconds: track['ms'] as int? ?? 0),
+          );
+      if (item.name != name) lib.rename(item.id, name);
+      lib.attach(item.id, id);
+      if (track['cues'] != null) a.cueMap['lib:${item.id}'] = _cues(track['cues']);
     }
-    final track = (j['track'] as Map?)?.cast<String, Object?>();
-    if (track == null) return;
-    final a = t.track
-      ..speed = (track['speed'] as num?)?.toDouble() ?? 1
-      ..pitch = track['pitch'] as int? ?? 0
-      ..keepPlayingAcrossScores = track['keep'] as bool? ?? false;
-    a.cues.addAll([
-      for (final c in (track['cues'] as List?) ?? const [])
-        (
-          page: (c as Map)['page'] as int,
-          at: Duration(milliseconds: c['ms'] as int? ?? 0),
-        ),
-    ]);
-    final file = track['path'] as String?;
-    if (file != null) {
-      unawaited(
-        a.restore(
-          AppStorage.file(file).path,
-          track['name'] as String? ?? 'Recording',
-          Duration(milliseconds: track['ms'] as int? ?? 0),
-        ),
-      );
-    }
+
+    a.ensureCurrent(preferred: player?['current'] as String?);
+    final loopA = player?['loopA'] as int?;
+    final loopB = player?['loopB'] as int?;
+    if (loopA != null) t.track.loopA = Duration(milliseconds: loopA);
+    if (loopB != null) t.track.loopB = Duration(milliseconds: loopB);
   }
 
-  static String _relative(String path) {
-    final root = AppStorage.root!.path;
-    return path.startsWith(root)
-        ? path.substring(root.length + 1).replaceAll('\\', '/')
-        : path;
+  static List<PageCue> _cues(Object? list) => [
+    for (final c in (list as List?) ?? const [])
+      (
+        page: (c as Map)['page'] as int,
+        at: Duration(milliseconds: c['ms'] as int? ?? 0),
+      ),
+  ];
+
+  static List<Map<String, Object?>> _cuesJson(List<PageCue> cues) => [
+    for (final c in cues) {'page': c.page, 'ms': c.at.inMilliseconds},
+  ];
+
+  static void _restoreSettings(AudioTrack p, Map<String, Object?> s) {
+    p
+      ..speed = ((s['speed'] as num?)?.toDouble() ?? 1).clamp(
+        AudioTrack.minSpeed,
+        AudioTrack.maxSpeed,
+      )
+      ..pitch = ((s['pitch'] as int?) ?? 0).clamp(
+        AudioTrack.minPitch,
+        AudioTrack.maxPitch,
+      )
+      ..cents = ((s['cents'] as int?) ?? 0).clamp(
+        AudioTrack.minCents,
+        AudioTrack.maxCents,
+      )
+      ..volume = ((s['volume'] as num?)?.toDouble() ?? 1).clamp(0, 1)
+      ..keepPlayingAcrossScores = s['keep'] as bool? ?? false
+      ..stayOnScore = s['stay'] as bool? ?? false
+      ..turnPages = s['turnPages'] as bool? ?? true
+      ..loopOn = s['loopOn'] as bool? ?? true;
   }
 
   static void save(int id, PracticeTools t) {
     if (!AppStorage.persistent) return;
-    final a = t.track;
+    final a = t.audio;
+    final p = t.track;
+    final settings = {
+      'speed': p.speed,
+      'pitch': p.pitch,
+      'cents': p.cents,
+      'volume': p.volume,
+      'keep': p.keepPlayingAcrossScores,
+      'stay': p.stayOnScore,
+      'turnPages': p.turnPages,
+      'loopOn': p.loopOn,
+    };
+    final first = a.library
+        .onScore(id)
+        .where((i) => i.file != null)
+        .firstOrNull;
     AppStorage.write(_doc(id), {
       'metronome': t.metronome.toJson(),
       'tuner': t.tunerJson(),
       'takes': [
-        for (final take in t.takes)
+        for (final take in a.takes)
           if (take.path case final p?)
             {
               'name': take.name,
               'ms': take.length.inMilliseconds,
-              'path': _relative(p),
+              'path': AudioLibrary.relative(p),
             },
       ],
-      'track': a.path == null
+      'player': {
+        ...settings,
+        'current': a.currentKey,
+        if (p.loopA case final l?) 'loopA': l.inMilliseconds,
+        if (p.loopB case final l?) 'loopB': l.inMilliseconds,
+      },
+      'cues': {
+        for (final s in a.sources)
+          if (a.cuesFor(s.key) case final c when c.isNotEmpty)
+            s.key: _cuesJson(c),
+      },
+      'track': first == null
           ? null
           : {
-              'path': _relative(a.path!),
-              'name': a.name,
-              'ms': a.length.inMilliseconds,
-              'speed': a.speed,
-              'pitch': a.pitch,
-              'keep': a.keepPlayingAcrossScores,
-              'cues': [
-                for (final c in a.cues)
-                  {'page': c.page, 'ms': c.at.inMilliseconds},
-              ],
+              'path': first.file,
+              'name': first.name,
+              'ms': first.length.inMilliseconds,
+              ...settings,
+              'cues': _cuesJson(a.cuesFor('lib:${first.id}')),
             },
     });
   }
@@ -101,39 +163,38 @@ abstract final class PracticeStore {
     return f.path;
   }
 
-  static void deleteTake(int id, PracticeTools t, Take take) {
+  static void deleteTakeFile(Take take) {
     if (take.path case final p?) {
       final f = File(p);
       if (f.existsSync()) f.deleteSync();
     }
-    save(id, t);
   }
 
-  /// Asks for an audio file, copies it next to score [id]'s other audio
-  /// and links it. False when cancelled or unplayable.
+  /// Asks for audio files, copies them into the library, puts them on
+  /// score [id] and loads the first. False when cancelled.
   static Future<bool> pickTrack(
     int id,
     PracticeTools t, {
     required String fileTypeLabel,
   }) async {
-    final picked = await openFile(
+    final picked = await openFiles(
       acceptedTypeGroups: [
         XTypeGroup(
           label: fileTypeLabel,
-          extensions: ['mp3', 'm4a', 'aac', 'wav', 'flac', 'ogg'],
+          extensions: ['mp3', 'm4a', 'aac', 'wav', 'aif', 'aiff', 'flac', 'ogg'],
           mimeTypes: ['audio/*'],
           uniformTypeIdentifiers: ['public.audio'],
         ),
       ],
     );
-    if (picked == null) return false;
-    final ext = picked.name.contains('.') ? picked.name.split('.').last : 'm4a';
-    final f = AppStorage.file('audio/$id/track.$ext');
-    await f.parent.create(recursive: true);
-    await f.writeAsBytes(await picked.readAsBytes(), flush: true);
-    final title = picked.name.replaceAll(RegExp(r'\.[^.]+$'), '');
-    final ok = await t.track.linkFile(f.path, title);
+    if (picked.isEmpty) return false;
+    String? firstId;
+    for (final f in picked) {
+      final item = await t.audio.library.importFile(f, score: id);
+      firstId ??= item.id;
+    }
+    t.audio.added(firstId!);
     save(id, t);
-    return ok;
+    return true;
   }
 }

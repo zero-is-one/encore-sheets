@@ -69,6 +69,12 @@ extension _PieceSwitch on _ReaderScreenState {
       _zonesFor = null;
     });
     _marks.addListener(_libraryChanged);
+    _tab = ReaderTabs.shared.showing(
+      next,
+      setlist: widget.setlist,
+      slot: _pieceSlot,
+      page: _page,
+    );
     _wirePractice();
     if (_session.scrolling) _restartPageTimer();
     // Named at once, so quick swipes through pieces show each in turn.
@@ -79,13 +85,38 @@ extension _PieceSwitch on _ReaderScreenState {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _pieceRevision != revision) return;
       MidiHub.shared.scoreOpened(next.id);
-      final library = Library.shared..opened(next.id);
-      if (widget.setlist case final l?) {
-        library.play(l.id, _pieceSlot + 1);
-      } else {
-        library.closeSetlist();
-      }
       _logPractice(view: true);
+      // Saving the library rebuilds the whole reader: once, and not while
+      // the page is still sliding in (or the next turn's slide stalls).
+      // Turned on again before then, only the piece landed on counts.
+      _whenPageStill(() {
+        if (!mounted || _pieceRevision != revision) return;
+        final library = Library.shared;
+        library.batch(() {
+          library.opened(next.id);
+          if (widget.setlist case final l?) {
+            library.play(l.id, _pieceSlot + 1);
+          } else {
+            library.closeSetlist();
+          }
+        });
+      });
     });
+  }
+
+  /// Runs [run] once no page is sliding ([pageSliding]), or after a second
+  /// at most, so it can't wait for ever.
+  void _whenPageStill(VoidCallback run) {
+    if (!pageSliding.value) return run();
+    late final Timer fallback;
+    void check() {
+      if (pageSliding.value && fallback.isActive) return;
+      pageSliding.removeListener(check);
+      fallback.cancel();
+      run();
+    }
+
+    fallback = Timer(const Duration(seconds: 1), check);
+    pageSliding.addListener(check);
   }
 }

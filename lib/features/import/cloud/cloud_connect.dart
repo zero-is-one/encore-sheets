@@ -1,0 +1,25 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'cloud_accounts.dart';
+import 'cloud_service.dart';
+import 'dropbox/dropbox_drive.dart';
+import 'google/google_drive.dart';
+import 'onedrive/onedrive_drive.dart';
+import 'widgets/webdav_connect_dialog.dart';
+
+/// Connects a new account of [service] (a sign-in, or WebDAV's form).
+/// Null if cancelled or the service can't be connected in this build.
+Future<CloudAccount?> connectCloud(
+  BuildContext context,
+  CloudService service, {
+  CloudAccounts? accounts,
+}) async {
+  if (!service.available) return null;
+  return switch (service) {
+    CloudService.webDav => connectWebDav(context, accounts: accounts),
+    CloudService.dropbox => connectDropbox(context, accounts: accounts),
+    CloudService.oneDrive => connectOneDrive(context, accounts: accounts),
+    CloudService.googleDrive => connectGoogleDrive(context, accounts: accounts),
+    CloudService.iCloudDrive => Future.value(),
+  };
+}

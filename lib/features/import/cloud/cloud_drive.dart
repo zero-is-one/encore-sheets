@@ -4,6 +4,10 @@ import '../../../core/l10n/l10n.dart';
 import '../job/import_units.dart';
 import 'cloud_accounts.dart';
 import 'cloud_service.dart';
+import 'dropbox/dropbox_drive.dart';
+import 'google/google_drive.dart';
+import 'oauth/oauth.dart';
+import 'onedrive/onedrive_drive.dart';
 import 'webdav_drive.dart';
 
 /// A file or folder in a cloud account.
@@ -43,7 +47,16 @@ abstract class CloudDrive {
         user: account.user,
         password: secret,
       ),
-      _ => throw UnsupportedError('${account.service.name} is not built yet'),
+      CloudService.dropbox => DropboxDrive(
+        tokens: OAuthTokenStore(accounts ?? CloudAccounts.shared, account),
+      ),
+      CloudService.oneDrive => OneDriveDrive(
+        tokens: OAuthTokenStore(accounts ?? CloudAccounts.shared, account),
+      ),
+      CloudService.googleDrive => GoogleDrive(
+        tokens: OAuthTokenStore(accounts ?? CloudAccounts.shared, account),
+      ),
+      CloudService.iCloudDrive => throw UnsupportedError('iCloud Drive'),
     };
   }
 

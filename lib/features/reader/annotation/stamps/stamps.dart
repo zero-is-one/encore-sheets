@@ -58,8 +58,8 @@ List<StampDef> searchStamps(String query) {
 
 /// The ink a tap with stamp [id] places at [at] (page fractions): one
 /// glyph or text item, or a saved stamp's items centred there, all in
-/// [color] on [layer], at the palette's opacity, on a page of [aspect]
-/// (width over height).
+/// [color] (unless it was drawn in its own colours) on [layer], at the
+/// palette's opacity, on a page of [aspect] (width over height).
 List<InkItem> stampInk(
   String id,
   Offset at,
@@ -69,12 +69,12 @@ List<InkItem> stampInk(
 }) {
   final opacity = StampPrefs.shared.opacity;
   if (id.startsWith(minePrefix)) {
-    final saved = CustomStamps.shared.byId(id)?.items ?? const <InkItem>[];
+    final mine = CustomStamps.shared.byId(id);
+    final saved = mine?.items ?? const <InkItem>[];
+    final keep = mine?.keepColours ?? false;
     return [
       for (final i in inkFromLetter(saved, aspect))
-        i
-            .moved(at)
-            .recoloured(color)
+        (keep ? i.moved(at) : i.moved(at).recoloured(color))
             .onLayer(layer)
             .withOpacity(i.opacity * opacity),
     ];

@@ -87,6 +87,24 @@ void main() {
     expect(back.deletedSetlists.keys, [l.uid]);
   });
 
+  test('undoing a setlist delete puts it back in place, without its '
+      'tombstone, as an edit', () {
+    final lib = Library.shared;
+    final order = [for (final l in lib.setlists) l.id];
+    final l = lib.setlists[1];
+    lib.activeSetlistId = l.id;
+    final deleted = lib.deleteSetlists([l.id]);
+    expect(lib.setlistById(l.id), isNull);
+    expect(lib.deletedSetlists.keys, [l.uid]);
+    expect(lib.activeSetlistId, isNull);
+
+    lib.restoreSetlists(deleted);
+    expect([for (final x in lib.setlists) x.id], order);
+    expect(lib.deletedSetlists, isEmpty);
+    expect(lib.activeSetlistId, l.id);
+    expect(lib.setlistById(l.id)!.updatedAt, isNotNull);
+  });
+
   test('recovering from the Trash counts as an edit', () {
     final lib = Library.shared;
     final t = lib.trash.first;

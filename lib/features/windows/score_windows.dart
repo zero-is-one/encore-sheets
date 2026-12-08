@@ -1,0 +1,69 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../../core/library/library.dart';
+import '../../core/models/score.dart';
+import '../../core/storage/app_storage.dart';
+
+/// Opening a score in a window of its own, beside the main app: a second
+/// reader that keeps its own score and page (see `score_window_main.dart`).
+///
+/// The native side ("encore/score_windows") owns the windows: Android
+/// opens a ScoreWindowActivity per window (split screen, freeform
+/// windows), iPad a scene, macOS and Windows a desktop window. Each runs
+/// its own Flutter engine from `scoreWindowMain`, given the score's uid
+/// and page; the window reads the library itself. Where a platform has no
+/// score windows, [supported] stays false and New window isn't shown.
+class ScoreWindows {
+  static final shared = ScoreWindows();
+
+  static const _channel = MethodChannel('encore/score_windows');
+
+  /// This platform can open score windows (asked once, at launch).
+  bool supported = false;
+
+  /// Asks the platform whether it can open score windows.
+  Future<void> init() async {
+    try {
+      supported = await _channel.invokeMethod<bool>('supported') ?? false;
+    } on MissingPluginException {
+      supported = false;
+    } on Object catch (e) {
+      debugPrint('Score windows: $e');
+      supported = false;
+    }
+  }
+
+  /// Whether New window is offered for [score]: supported here, and its PDF
+  /// is in the library folder.
+  bool canOpen(Score score) =>
+      supported && score.uid.isNotEmpty && !Library.isMissing(score);
+
+  /// Opens [score] in a new window on 0-based [page] (null: where it was
+  /// left). Saves pending changes first, so the window reads the latest
+  /// library. False if no window opened.
+  Future<bool> open(Score score, {int? page}) async {
+    if (!canOpen(score)) return false;
+    try {
+      await AppStorage.flush();
+      return await _channel.invokeMethod<bool>(
+            'open',
+            scoreWindowRequest(score, page: page),
+          ) ??
+          false;
+    } on Object catch (e) {
+      debugPrint('Could not open a score window: $e');
+      return false;
+    }
+  }
+}
+
+/// What the native side is given to open a window: the score's uid (the
+/// window looks it up in the library), its title (the window's title until
+/// the reader starts) and the page ('' for where it was left).
+@visibleForTesting
+Map<String, String> scoreWindowRequest(Score score, {int? page}) => {
+  'uid': score.uid,
+  'title': score.title,
+  'page': page == null || page < 0 ? '' : '$page',
+};

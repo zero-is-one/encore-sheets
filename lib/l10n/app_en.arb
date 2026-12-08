@@ -52,6 +52,20 @@
   "@commonBack": {
     "description": "Button or tooltip that goes back to the previous page. Keep short."
   },
+  "scorePdfMissingTitle": "The PDF of “{title}” is missing",
+  "@scorePdfMissingTitle": {
+    "description": "Heading shown instead of a score whose PDF file is no longer in the app's library folder.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfMissingBody": "Its file is no longer in the library folder. Restore a backup that has it, or import the PDF again.",
+  "@scorePdfMissingBody": {
+    "description": "Explanation under the missing-PDF heading: what happened and how to fix it."
+  },
   "commonOk": "OK",
   "@commonOk": {
     "description": "Button that acknowledges a message. Keep short."
@@ -242,9 +256,9 @@
   "@settingsSectionPresets": {
     "description": "Settings category in the sidebar: saved named sets of settings (Concert, Practice…). Keep short: sidebar ~16 characters."
   },
-  "settingsSectionMore": "More",
-  "@settingsSectionMore": {
-    "description": "Settings category in the sidebar holding the remaining settings (Accessibility, App icon, Advanced, Restrictions). Keep short."
+  "settingsSectionStorage": "Storage",
+  "@settingsSectionStorage": {
+    "description": "Settings category in the sidebar holding the cache and Share diagnostics. Keep short."
   },
   "settingsAutoLock": "Auto-lock",
   "@settingsAutoLock": {
@@ -289,6 +303,68 @@
   "settingsAlwaysShowSeek": "Always show seek bar",
   "@settingsAlwaysShowSeek": {
     "description": "Switch row in Settings › Display: keep the page seek bar visible."
+  },
+  "settingsAlwaysShowTabs": "Always show tab bar",
+  "@settingsAlwaysShowTabs": {
+    "description": "Switch row in Settings › Display: show the reader's tab bar even when only one tab is open (it is hidden then by default)."
+  },
+  "tabsNew": "New tab",
+  "@tabsNew": {
+    "description": "Reader tabs, like a web browser's: opens a score (or setlist) in a new tab. Shown in the title dropdown, a list row's long-press menu, the score details' properties menu, and as the tooltip of the tab bar's + button."
+  },
+  "scoreWindowOpen": "New window",
+  "@scoreWindowOpen": {
+    "description": "Button beside New tab at the end of the score details' tabs row: opens the score in a window of its own (a second reader beside the main app), on the page showing."
+  },
+  "scoreWindowFailed": "Could not open another score window.",
+  "@scoreWindowFailed": {
+    "description": "Brief message in the reader when New window could not open a window."
+  },
+  "scoreWindowUnavailable": "Score unavailable",
+  "@scoreWindowUnavailable": {
+    "description": "Heading in a score window when the score it was opened with cannot be shown."
+  },
+  "scoreWindowGone": "This score is no longer in the library.",
+  "@scoreWindowGone": {
+    "description": "Under 'Score unavailable' in a score window: the score was deleted or erased."
+  },
+  "scoreWindowMissing": "This score’s PDF is missing from the library folder.",
+  "@scoreWindowMissing": {
+    "description": "Under 'Score unavailable' in a score window: the score's PDF file is gone."
+  },
+  "scoreWindowUnreadable": "This score’s PDF can’t be opened.",
+  "@scoreWindowUnreadable": {
+    "description": "Under 'Score unavailable' in a score window: the PDF file is damaged or not a PDF."
+  },
+  "scoreWindowNoPages": "This score’s PDF has no pages.",
+  "@scoreWindowNoPages": {
+    "description": "Under 'Score unavailable' in a score window: the PDF opened but holds no pages."
+  },
+  "scoreWindowEmpty": "Choose a score for this window",
+  "@scoreWindowEmpty": {
+    "description": "Heading of a score window opened without a score, above the list of scores to pick from."
+  },
+  "scoreWindowEmptyLibrary": "The library has no scores yet. Import scores in the main window.",
+  "@scoreWindowEmptyLibrary": {
+    "description": "In a score window's score list when the library is empty (score windows cannot import)."
+  },
+  "scoreWindowSearch": "Search scores",
+  "@scoreWindowSearch": {
+    "description": "Hint in the search field over a score window's list of scores."
+  },
+  "scoreWindowNoMatch": "No scores match “{query}”",
+  "@scoreWindowNoMatch": {
+    "description": "In a score window's score list when nothing matches the search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "Bach"
+      }
+    }
+  },
+  "tabsClose": "Close tab",
+  "@tabsClose": {
+    "description": "Tooltip of the × on a tab in the reader's tab bar."
   },
   "settingsZoomOut": "Zoom out past fit",
   "@settingsZoomOut": {
@@ -344,31 +420,27 @@
   },
   "settingsAccessibility": "Accessibility",
   "@settingsAccessibility": {
-    "description": "Row in Settings › More that opens larger text and reduce motion settings; also that page's title."
+    "description": "Settings category in the sidebar: larger text and reduce motion settings; also that page's title."
   },
   "settingsAppIcon": "App icon",
   "@settingsAppIcon": {
-    "description": "Row in Settings › More that opens the home-screen icon picker; also that page's title."
-  },
-  "settingsAdvanced": "Advanced options",
-  "@settingsAdvanced": {
-    "description": "Row in Settings › More that opens AI connections, cache and diagnostics; also that page's title."
+    "description": "Row in Settings › General that opens the home-screen icon picker; also that page's title."
   },
   "settingsAiConnections": "AI connections",
   "@settingsAiConnections": {
-    "description": "Row in Settings › More › Advanced options that opens AI assistant (MCP server) settings; also that page's title."
+    "description": "Tools menu entry that opens the AI assistant (MCP server) panel; also that panel's title."
   },
   "settingsRestrictions": "Restrictions",
   "@settingsRestrictions": {
-    "description": "Row in Settings › More that opens passcode locks for shared tablets; also that page's title."
+    "description": "Settings category in the sidebar: passcode locks for shared tablets; also that page's title."
   },
   "settingsResetConfirm": "Reset every setting to how it was on first run? Scores, setlists and markings stay.",
   "@settingsResetConfirm": {
-    "description": "Inline confirmation in Settings › More after tapping Reset."
+    "description": "Inline confirmation in Settings › General after tapping Reset."
   },
   "settingsResetAction": "Reset…",
   "@settingsResetAction": {
-    "description": "Amber action text at the end of the Reset row in Settings › More; asks for confirmation. Keep short."
+    "description": "Amber action text at the end of the Reset row in Settings › General; asks for confirmation. Keep short."
   },
   "settingsActionNext": "Next page",
   "@settingsActionNext": {
@@ -532,7 +604,7 @@
   },
   "settingsAppIconDefault": "Default",
   "@settingsAppIconDefault": {
-    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › More › App icon. Keep short."
+    "description": "Name of the standard home-screen icon (dark with amber mark) in Settings › General › App icon. Keep short."
   },
   "settingsAppIconLight": "Light",
   "@settingsAppIconLight": {
@@ -580,10 +652,6 @@
       }
     }
   },
-  "settingsGroupConnections": "CONNECTIONS",
-  "@settingsGroupConnections": {
-    "description": "Group title (capitals) in Settings › More › Advanced options."
-  },
   "settingsAiPendingCount": "{count, plural, other{{count} to approve}}",
   "@settingsAiPendingCount": {
     "description": "Value on the AI connections row: number of setlists proposed by an AI assistant waiting for approval. Keep short.",
@@ -602,17 +670,13 @@
       }
     }
   },
-  "settingsGroupStorage": "STORAGE",
-  "@settingsGroupStorage": {
-    "description": "Group title (capitals) in Settings › More › Advanced options."
-  },
   "settingsCache": "Cache",
   "@settingsCache": {
-    "description": "Row in Advanced options: size of generated sounds and page images, with a Clear action."
+    "description": "Row in Settings › Storage: size of generated sounds and page images, with a Clear action."
   },
   "settingsShareDiagnostics": "Share diagnostics",
   "@settingsShareDiagnostics": {
-    "description": "Row in Advanced options: share device details for support."
+    "description": "Row in Settings › Storage: share device details for support."
   },
   "settingsDiagnosticsSubject": "Encore Sheets diagnostics",
   "@settingsDiagnosticsSubject": {
@@ -668,11 +732,11 @@
   },
   "settingsAppIconUnsupported": "App icon choice is on tablets.",
   "@settingsAppIconUnsupported": {
-    "description": "Note in Settings › More › App icon on desktop, where the icon cannot be changed."
+    "description": "Note in Settings › General › App icon on desktop, where the icon cannot be changed."
   },
   "settingsAppIconAndroidNote": "On Android the new icon appears on the home screen once you close Encore from recent apps.",
   "@settingsAppIconAndroidNote": {
-    "description": "Note under the icon choices in Settings › More › App icon. 'Encore' is the app name."
+    "description": "Note under the icon choices in Settings › General › App icon. 'Encore' is the app name."
   },
   "settingsAppIconSemantics": "{name} icon",
   "@settingsAppIconSemantics": {
@@ -967,6 +1031,16 @@
   "@settingsDeletePreset": {
     "description": "Button that deletes a setting preset."
   },
+  "settingsPresetDeleted": "Deleted “{name}”",
+  "@settingsPresetDeleted": {
+    "description": "Toast after deleting a setting preset, next to an Undo button that brings it back. {name} is the preset.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Concert"
+      }
+    }
+  },
   "settingsPresetNote": "Applying a preset changes those settings at once. Your current settings aren't kept unless you save them as a preset first.",
   "@settingsPresetNote": {
     "description": "Note at the bottom of a setting preset page."
@@ -1022,6 +1096,14 @@
   "settingsPasscodeRemoveAction": "Remove",
   "@settingsPasscodeRemoveAction": {
     "description": "Action on the Remove passcode and restrictions row. Keep short."
+  },
+  "settingsRemovePasscodeTitle": "Remove the passcode?",
+  "@settingsRemovePasscodeTitle": {
+    "description": "Title of the dialog that asks before removing the Restrictions passcode."
+  },
+  "settingsRemovePasscodeBody": "Every locked tool unlocks, and anyone can change these settings.",
+  "@settingsRemovePasscodeBody": {
+    "description": "Body of the dialog that asks before removing the Restrictions passcode: what removing it does."
   },
   "settingsRestrictionsNote": "Locked tools show a lock in the Tools menu and ask for nothing: a teacher unlocks them here.",
   "@settingsRestrictionsNote": {
@@ -1083,6 +1165,10 @@
   "settingsStylusFingerDraws": "Finger draws too",
   "@settingsStylusFingerDraws": {
     "description": "Switch in Settings › Stylus: fingers draw as well as the stylus."
+  },
+  "settingsStylusLeftHanded": "Left-handed",
+  "@settingsStylusLeftHanded": {
+    "description": "Switch in Settings › Stylus: the user writes with the left hand, so the magnifier shown while placing a stamp opens to the right of the finger, where the hand doesn't cover it."
   },
   "settingsStylusNote": "With tilt on, lay the stylus over to shade with the pen: the line gets wider and lighter. Not every stylus reports tilt. With \"Finger draws\" off, fingers scroll and turn pages while you mark up with the stylus.",
   "@settingsStylusNote": {
@@ -1386,9 +1472,9 @@
   "@detailsSectionSetlists": {
     "description": "Score details sidebar item and pane title: which setlists contain the score."
   },
-  "detailsSectionAudio": "Audio",
-  "@detailsSectionAudio": {
-    "description": "Score details sidebar item and pane title: recordings linked to the score."
+  "detailsSectionLibraries": "Libraries",
+  "@detailsSectionLibraries": {
+    "description": "Score details tab and pane: which libraries the score is in."
   },
   "detailsFileSummary": "{pages, plural, =1{1 page} other{{pages} pages}} · ~{minutes} min",
   "@detailsFileSummary": {
@@ -1456,13 +1542,49 @@
   "@detailsFieldDifficulty": {
     "description": "Score details › Properties, field label: difficulty (1 to 3 dots). Max ~12 characters."
   },
-  "detailsFieldTime": "Time",
-  "@detailsFieldTime": {
-    "description": "Score details › Properties, field label: the piece's length (minutes:seconds). Max ~12 characters."
+  "detailsFieldDuration": "Duration",
+  "@detailsFieldDuration": {
+    "description": "Score details › Properties, field label: how long the piece takes to play (minutes:seconds). Max ~12 characters."
   },
   "detailsFieldKey": "Key",
   "@detailsFieldKey": {
     "description": "Score details › Properties, field label: the music's key signature (e.g. D minor). Max ~12 characters."
+  },
+  "detailsKeyMajor": "{note} major",
+  "@detailsKeyMajor": {
+    "description": "Score details › Properties › Key: a major key, as picked and saved, e.g. 'B♭ major'. {note} is a note name (C, F♯, B♭).",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "B♭"
+      }
+    }
+  },
+  "detailsKeyMinor": "{note} minor",
+  "@detailsKeyMinor": {
+    "description": "Score details › Properties › Key: a minor key, as picked and saved, e.g. 'F♯ minor'. {note} is a note name (C, F♯, B♭).",
+    "placeholders": {
+      "note": {
+        "type": "String",
+        "example": "F♯"
+      }
+    }
+  },
+  "detailsKeysMajor": "Major",
+  "@detailsKeysMajor": {
+    "description": "Score details › Properties › Key picker: heading over the major keys. Short."
+  },
+  "detailsKeysMinor": "Minor",
+  "@detailsKeysMinor": {
+    "description": "Score details › Properties › Key picker: heading over the minor keys. Short."
+  },
+  "detailsKeyNone": "No key",
+  "@detailsKeyNone": {
+    "description": "Score details › Properties › Key picker: button that clears the key. Short."
+  },
+  "detailsKeyOther": "Other…",
+  "@detailsKeyOther": {
+    "description": "Score details › Properties › Key picker: button to type a key that is not in the list (e.g. Dorian, atonal). Short."
   },
   "detailsFieldEmpty": "Add",
   "@detailsFieldEmpty": {
@@ -1504,14 +1626,6 @@
         "example": "Sat 14 Dec"
       }
     }
-  },
-  "detailsNoRecordings": "No recordings linked",
-  "@detailsNoRecordings": {
-    "description": "Score details › Audio, title shown when no recording is linked to the score."
-  },
-  "detailsNoRecordingsBody": "Link a recording or backing track to play along with this score.",
-  "@detailsNoRecordingsBody": {
-    "description": "Score details › Audio, text under 'No recordings linked'."
   },
   "detailsMidiOutput": "Output",
   "@detailsMidiOutput": {
@@ -2059,6 +2173,10 @@
   "@toolbarBookmarksImportCsv": {
     "description": "Button in the bookmarks popover that reads a songbook index (a CSV file of titles and page numbers) and makes each row a piece of its own in the library."
   },
+  "toolbarBookmarkDeleted": "Bookmark deleted",
+  "@toolbarBookmarkDeleted": {
+    "description": "Toast after deleting a bookmark, next to an Undo button that brings it back."
+  },
   "toolbarBookmarksCsvEmpty": "No bookmarks found in that file",
   "@toolbarBookmarksCsvEmpty": {
     "description": "Toast after 'Import from CSV…' when the chosen file has no rows with a title and a page in this PDF."
@@ -2094,10 +2212,6 @@
   "@toolsRestrictionsOn": {
     "description": "Tooltip of the lock beside the Tools menu title while a shared-device passcode restricts some tools."
   },
-  "toolsSearchHint": "Find a tool",
-  "@toolsSearchHint": {
-    "description": "Placeholder of the search field at the top of the reader's Tools menu."
-  },
   "toolsPinHint": "Hold a tool to pin it. Hold a pin to move it.",
   "@toolsPinHint": {
     "description": "Small hint at the bottom of the Tools menu list."
@@ -2113,16 +2227,6 @@
   "toolsPinMoveRight": "Move right",
   "@toolsPinMoveRight": {
     "description": "Screen-reader action on a pinned tool in the Tools menu: moves it one place to the right."
-  },
-  "toolsNoMatch": "No tools match \"{query}\"",
-  "@toolsNoMatch": {
-    "description": "Shown in the Tools menu when no tool's name contains the search text.",
-    "placeholders": {
-      "query": {
-        "type": "String",
-        "example": "metro"
-      }
-    }
   },
   "toolsGroupThisScore": "This score",
   "@toolsGroupThisScore": {
@@ -2151,10 +2255,6 @@
   "toolsActionButtons": "Links & Buttons",
   "@toolsActionButtons": {
     "description": "Tool name in the Tools menu and title of its panel: the score’s links (jumps for repeats and codas) and on-page buttons. Keep short."
-  },
-  "toolsActionButtonsSearchWords": "links buttons jumps repeats coda actions",
-  "@toolsActionButtonsSearchWords": {
-    "description": "Extra words a Tools menu search matches for Links & Buttons, separated by spaces. Not shown."
   },
   "toolsRearrange": "Rearrange",
   "@toolsRearrange": {
@@ -2499,16 +2599,6 @@
   "@releaseNotesBackup": {
     "description": "Support › Release notes, version 1.0.0, list item 7."
   },
-  "releaseNotesStarter": "A new library starts with six short pieces and a setlist to try. {credit}",
-  "@releaseNotesStarter": {
-    "description": "Support › Release notes, version 1.0.0, list item 8. 'credit' is the credit line for the starter pieces' engravings.",
-    "placeholders": {
-      "credit": {
-        "type": "String",
-        "example": "Engravings from the Mutopia Project (mutopiaproject.org), public domain."
-      }
-    }
-  },
   "annotationPastedMusic": "Pasted music from p.{page}",
   "@annotationPastedMusic": {
     "description": "Short confirmation toast after pasting a region of printed music copied from another page. 'p.' abbreviates 'page'.",
@@ -2526,14 +2616,6 @@
   "annotationSelectionCut": "Cut",
   "@annotationSelectionCut": {
     "description": "Small pill button under a selection box on the score while annotating: removes the selected ink or printed music and keeps it for pasting. Keep short."
-  },
-  "annotationToolPencil": "Pencil",
-  "@annotationToolPencil": {
-    "description": "Tooltip of the pencil tool in the markup (annotation) toolbar."
-  },
-  "annotationToolHighlighter": "Highlighter",
-  "@annotationToolHighlighter": {
-    "description": "Tooltip of the highlighter tool in the markup (annotation) toolbar."
   },
   "annotationToolEraser": "Eraser",
   "@annotationToolEraser": {
@@ -2569,11 +2651,55 @@
   },
   "annotationMore": "More",
   "@annotationMore": {
-    "description": "Pill button in the markup toolbar that expands a second row of tools. Pairs with 'Less'. Keep short."
+    "description": "Tooltip of the three-dots button on the markup rail: opens a menu of more tools and settings. Keep short."
   },
-  "annotationLess": "Less",
-  "@annotationLess": {
-    "description": "Pill button in the markup toolbar that collapses the second row of tools again. Pairs with 'More'. Keep short."
+  "annotationLayers": "Layers",
+  "@annotationLayers": {
+    "description": "Item in the markup rail's More menu that opens the list of markup layers (Teacher, Fingering…)."
+  },
+  "annotationFinish": "Finish annotating",
+  "@annotationFinish": {
+    "description": "Tooltip of the × on the chip at the top of the screen while marking up a score: leaves markup mode (the markup is already saved)."
+  },
+  "annotationStatus": "Annotating · p. {page} · {layer}",
+  "@annotationStatus": {
+    "description": "Chip at the top of the screen while marking up a score: the page being marked up and the layer new markup goes on.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "3"
+      },
+      "layer": {
+        "type": "String",
+        "example": "Teacher"
+      }
+    }
+  },
+  "annotationRailGrip": "Drag to move · double-tap to snap to an edge",
+  "@annotationRailGrip": {
+    "description": "Tooltip of the handle at the top of the markup rail (the vertical tool bar floating over the page): drag it to move the rail anywhere, double-tap it to slide the rail to the nearest screen edge."
+  },
+  "annotationToolOptions": "{tool} · tap again for options",
+  "@annotationToolOptions": {
+    "description": "Tooltip of the tool in use on the markup rail: tapping it again shows its options (colours, saved pens, stamps…).",
+    "placeholders": {
+      "tool": {
+        "type": "String",
+        "example": "Pencil"
+      }
+    }
+  },
+  "annotationStroke": "Stroke",
+  "@annotationStroke": {
+    "description": "Row in the Pencil options that folds out the stroke settings (smoothing, pressure, dashed). Keep short."
+  },
+  "annotationCustomize": "Customize toolbar",
+  "@annotationCustomize": {
+    "description": "Item in the markup rail's More menu, and the title of the list it opens: choose which tools sit on the rail."
+  },
+  "annotationCustomizeHint": "Tools you leave off stay in More.",
+  "@annotationCustomizeHint": {
+    "description": "Note under 'Customize toolbar': tools not ticked are still in the rail's More menu."
   },
   "annotationShapeLine": "Line",
   "@annotationShapeLine": {
@@ -2583,11 +2709,11 @@
   "@annotationShapeArrow": {
     "description": "Choice in the Shapes panel of the markup toolbar: an arrow. Keep short."
   },
-  "annotationShapeBox": "Box",
+  "annotationShapeBox": "Rectangle",
   "@annotationShapeBox": {
     "description": "Choice in the Shapes panel of the markup toolbar: a rectangle. Keep short."
   },
-  "annotationShapeCircle": "Circle",
+  "annotationShapeCircle": "Ellipse",
   "@annotationShapeCircle": {
     "description": "Choice in the Shapes panel of the markup toolbar: an ellipse/circle. Keep short."
   },
@@ -2599,13 +2725,241 @@
   "@annotationShapeDiminuendo": {
     "description": "Choice in the Shapes panel of the markup toolbar: a diminuendo hairpin (closing wedge). Abbreviation of 'diminuendo'; use the usual abbreviation musicians use in your language. Keep short."
   },
-  "annotationShapesHint": "Drag on the page to draw it.",
-  "@annotationShapesHint": {
-    "description": "Hint under the shape choices in the markup toolbar. 'it' is the chosen shape."
+  "annotationShapeTwoWay": "Two-way",
+  "@annotationShapeTwoWay": {
+    "description": "Choice in the Shapes options of the markup toolbar: a line with an arrowhead at both ends. Keep short (fits a small tile)."
+  },
+  "annotationShapeDashed": "Dashed",
+  "@annotationShapeDashed": {
+    "description": "Choice in the Shapes options of the markup toolbar: a dashed straight line. Keep short (fits a small tile)."
+  },
+  "annotationShapeRounded": "Rounded",
+  "@annotationShapeRounded": {
+    "description": "Choice in the Shapes options of the markup toolbar: a rectangle with rounded corners. Keep short (fits a small tile)."
+  },
+  "annotationShapeTick": "Tick",
+  "@annotationShapeTick": {
+    "description": "Choice in the Shapes options of the markup toolbar: a tick (check mark). Keep short (fits a small tile)."
+  },
+  "annotationShapeSlur": "Slur",
+  "@annotationShapeSlur": {
+    "description": "Choice in the Shapes options of the markup toolbar: a slur, the curved line joining notes in music. Use the musicians' word. Keep short (fits a small tile)."
+  },
+  "annotationShapeBracket": "Bracket",
+  "@annotationShapeBracket": {
+    "description": "Choice in the Shapes options of the markup toolbar: a square bracket marking a passage. Keep short (fits a small tile)."
+  },
+  "annotationShapeVolta": "Volta",
+  "@annotationShapeVolta": {
+    "description": "Choice in the Shapes options of the markup toolbar: a volta (first/second ending) bracket over the staff. Use the musicians' word. Keep short (fits a small tile)."
+  },
+  "annotationShapesLines": "Lines",
+  "@annotationShapesLines": {
+    "description": "Heading over the line shapes (line, arrow…) in the Shapes options of the markup toolbar."
+  },
+  "annotationShapesOutlines": "Outlines",
+  "@annotationShapesOutlines": {
+    "description": "Heading over the closed shapes (rectangle, ellipse…) in the Shapes options of the markup toolbar."
+  },
+  "annotationShapesMusic": "Music",
+  "@annotationShapesMusic": {
+    "description": "Heading over the music marks (crescendo, slur, bracket…) in the Shapes options of the markup toolbar."
+  },
+  "annotationShapesPenSizeHint": "Drag on the page to draw it. Shapes are drawn at the pen's size.",
+  "@annotationShapesPenSizeHint": {
+    "description": "Hint at the foot of the Shapes options in the markup toolbar. 'it' is the chosen shape; 'the pen' is the Pencil tool, whose size shapes use."
   },
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {
     "description": "Hint under the markup toolbar while the text tool is chosen."
+  },
+  "annotationOptionColor": "Color",
+  "@annotationOptionColor": {
+    "description": "Label over the color choices in an annotation tool's options; also the color picker's title."
+  },
+  "colorPickerOpen": "More colors",
+  "@colorPickerOpen": {
+    "description": "Tooltip of the last (rainbow) color swatch in the pen's options and pen editor: opens or closes the color picker."
+  },
+  "colorPickerGrid": "Grid",
+  "@colorPickerGrid": {
+    "description": "Color picker view: a grid of ready-made colors. Keep short (one of three segments in a ~250px row)."
+  },
+  "colorPickerSpectrum": "Spectrum",
+  "@colorPickerSpectrum": {
+    "description": "Color picker view: a saturation/brightness square with a hue bar. Keep short (one of three segments)."
+  },
+  "colorPickerSliders": "Sliders",
+  "@colorPickerSliders": {
+    "description": "Color picker view: red, green and blue sliders. Keep short (one of three segments)."
+  },
+  "colorPickerRed": "Red",
+  "@colorPickerRed": {
+    "description": "Label of the red channel slider in the color picker's Sliders view. Max ~6 characters."
+  },
+  "colorPickerGreen": "Green",
+  "@colorPickerGreen": {
+    "description": "Label of the green channel slider in the color picker's Sliders view. Max ~6 characters."
+  },
+  "colorPickerBlue": "Blue",
+  "@colorPickerBlue": {
+    "description": "Label of the blue channel slider in the color picker's Sliders view. Max ~6 characters."
+  },
+  "colorPickerMine": "My colors",
+  "@colorPickerMine": {
+    "description": "Label over the colors the user has kept in the color picker."
+  },
+  "colorPickerKeep": "Keep this color",
+  "@colorPickerKeep": {
+    "description": "Tooltip of the + after My colors in the color picker: adds the current color to My colors."
+  },
+  "colorPickerHoldToRemove": "Hold to remove",
+  "@colorPickerHoldToRemove": {
+    "description": "Tooltip of a kept color in the color picker's My colors: tap uses it, holding (long-press) removes it."
+  },
+  "colorPickerHex": "Hex",
+  "@colorPickerHex": {
+    "description": "Placeholder in the color picker's field for a six-digit hex color code (after a # sign)."
+  },
+  "colorPickerFromPage": "Pick from page",
+  "@colorPickerFromPage": {
+    "description": "Tooltip of the eyedropper button in the color picker: the next tap on the page takes the color of the markings there."
+  },
+  "colorPickerFromPageHint": "Tap a marking on the page to take its color.",
+  "@colorPickerFromPageHint": {
+    "description": "Hint in the color picker while Pick from page is on."
+  },
+  "annotationOptionSize": "Size",
+  "@annotationOptionSize": {
+    "description": "Label of the size slider in an annotation tool's options (pen, highlighter, text)."
+  },
+  "annotationOptionOpacity": "Opacity",
+  "@annotationOptionOpacity": {
+    "description": "Label of the pen's opacity slider in its options."
+  },
+  "annotationSmoothing": "Smoothing",
+  "@annotationSmoothing": {
+    "description": "Label over the pen's smoothing choices: how much it evens out a stroke's wobble."
+  },
+  "annotationSmoothingOff": "Off",
+  "@annotationSmoothingOff": {
+    "description": "Pen smoothing choice: strokes are kept exactly as drawn."
+  },
+  "annotationSmoothingLow": "Low",
+  "@annotationSmoothingLow": {
+    "description": "Pen smoothing choice: a little smoothing."
+  },
+  "annotationSmoothingMedium": "Medium",
+  "@annotationSmoothingMedium": {
+    "description": "Pen smoothing choice: moderate smoothing."
+  },
+  "annotationSmoothingHigh": "High",
+  "@annotationSmoothingHigh": {
+    "description": "Pen smoothing choice: strong smoothing."
+  },
+  "annotationPressure": "Pressure",
+  "@annotationPressure": {
+    "description": "Toggle in the pen's options: a stylus's pressure varies the line's width."
+  },
+  "annotationDashed": "Dashed",
+  "@annotationDashed": {
+    "description": "Toggle in the pen's options: draws dashed lines (shapes too)."
+  },
+  "annotationHighlightFreeform": "Freehand",
+  "@annotationHighlightFreeform": {
+    "description": "Highlighter choice: highlights wherever you drag."
+  },
+  "annotationHighlightRectangle": "Box",
+  "@annotationHighlightRectangle": {
+    "description": "Highlighter choice: dragging highlights a rectangle."
+  },
+  "annotationHighlightLine": "Straight",
+  "@annotationHighlightLine": {
+    "description": "Highlighter choice: dragging highlights a straight line."
+  },
+  "annotationTextFont": "Font",
+  "@annotationTextFont": {
+    "description": "Label over the font choices in the text tool's options."
+  },
+  "annotationTextBold": "Bold",
+  "@annotationTextBold": {
+    "description": "Toggle in the text tool's options: bold text."
+  },
+  "annotationTextItalic": "Italic",
+  "@annotationTextItalic": {
+    "description": "Toggle in the text tool's options: italic text."
+  },
+  "annotationTextFill": "Fill",
+  "@annotationTextFill": {
+    "description": "Label over the background colour choices for text in the text tool's options."
+  },
+  "annotationTextBorder": "Border",
+  "@annotationTextBorder": {
+    "description": "Toggle in the text tool's options: a frame around the text."
+  },
+  "annotationTextLineSpacing": "Line spacing",
+  "@annotationTextLineSpacing": {
+    "description": "Label of the line spacing slider in the text tool's options."
+  },
+  "annotationTextAutoSize": "Auto-size",
+  "@annotationTextAutoSize": {
+    "description": "Toggle in the text tool's options: on, the text box fits the text; off, you drag a box the text wraps in."
+  },
+  "annotationTextBoxHint": "Drag a box for the text to wrap in, or tap for a standard width.",
+  "@annotationTextBoxHint": {
+    "description": "Hint in the text tool's options when Auto-size is off."
+  },
+  "annotationEraseDrag": "Drag across",
+  "@annotationEraseDrag": {
+    "description": "Eraser choice: rubs out whatever it's dragged across."
+  },
+  "annotationEraseBox": "Draw a box",
+  "@annotationEraseBox": {
+    "description": "Eraser choice: removes everything a dragged box touches."
+  },
+  "annotationEraseTap": "Tap",
+  "@annotationEraseTap": {
+    "description": "Eraser choice: removes the marking you tap."
+  },
+  "annotationEraseDragHint": "Erases out what it passes over.",
+  "@annotationEraseDragHint": {
+    "description": "Hint in the eraser's options for Drag across."
+  },
+  "annotationEraseBoxHint": "Drag a box: everything it touches goes.",
+  "@annotationEraseBoxHint": {
+    "description": "Hint in the eraser's options for Draw a box."
+  },
+  "annotationEraseTapHint": "Tap a marking to remove it.",
+  "@annotationEraseTapHint": {
+    "description": "Hint in the eraser's options for Tap."
+  },
+  "annotationEraseModes": "What it takes",
+  "@annotationEraseModes": {
+    "description": "Label over the eraser's three ways of erasing (Drag across, Draw a box, Tap) in its options."
+  },
+  "annotationEraserSize": "Size",
+  "@annotationEraserSize": {
+    "description": "Label over the eraser's size dots in its options: how wide it rubs."
+  },
+  "annotationEraserSizeSmall": "Small",
+  "@annotationEraserSizeSmall": {
+    "description": "Eraser size, read aloud for its smallest dot."
+  },
+  "annotationEraserSizeMedium": "Medium",
+  "@annotationEraserSizeMedium": {
+    "description": "Eraser size, read aloud for its second dot."
+  },
+  "annotationEraserSizeLarge": "Large",
+  "@annotationEraserSizeLarge": {
+    "description": "Eraser size, read aloud for its third dot."
+  },
+  "annotationEraserSizeExtraLarge": "Extra large",
+  "@annotationEraserSizeExtraLarge": {
+    "description": "Eraser size, read aloud for its largest dot."
+  },
+  "annotationClearPageUndo": "Undo brings it back.",
+  "@annotationClearPageUndo": {
+    "description": "Small note under Clear page in the eraser's options: Undo restores the cleared markup."
   },
   "annotationSelectPrintedCopied": "Copied. Turn to any page and tap where to paste.",
   "@annotationSelectPrintedCopied": {
@@ -2672,6 +3026,10 @@
   "annotationStampSize": "Size",
   "@annotationStampSize": {
     "description": "Stamps palette: label of the slider that sets how big new stamps are. Keep short."
+  },
+  "annotationStampDeleted": "Stamp deleted",
+  "@annotationStampDeleted": {
+    "description": "Toast after deleting one of the user’s own stamps, next to an Undo button that brings it back."
   },
   "annotationStampTabRecent": "Recent",
   "@annotationStampTabRecent": {
@@ -2745,13 +3103,49 @@
   "@annotationStampChosenHint": {
     "description": "Hint under the actions for a stamp tapped on the page."
   },
-  "annotationStampShowAll": "Show all stamps",
-  "@annotationStampShowAll": {
-    "description": "Tooltip: opens the whole stamps palette from its one-row strip."
+  "annotationStampSettings": "Size, opacity and colour",
+  "@annotationStampSettings": {
+    "description": "Tooltip of the sliders button on the stamps card: shows or hides the tray with the size, opacity and colour new stamps get."
   },
-  "annotationStampShowLess": "Show fewer stamps",
-  "@annotationStampShowLess": {
-    "description": "Tooltip: folds the stamps palette down to one row of favourite and recent stamps."
+  "annotationStudioPen": "Pen",
+  "@annotationStudioPen": {
+    "description": "Stamp maker, Draw: tooltip of the tool that draws on the drawing area."
+  },
+  "annotationStudioErase": "Eraser",
+  "@annotationStudioErase": {
+    "description": "Stamp maker, Draw: tooltip of the tool that rubs out lines on the drawing area."
+  },
+  "annotationStudioPick": "Pick colour",
+  "@annotationStudioPick": {
+    "description": "Stamp maker, Draw: tooltip of the eyedropper. Tapping a line takes its colour, transparency and width for the pen."
+  },
+  "annotationStudioRevert": "Revert",
+  "@annotationStudioRevert": {
+    "description": "Stamp maker: tooltip of the button that puts everything back to how the maker opened."
+  },
+  "annotationStudioPreview": "Preview",
+  "@annotationStudioPreview": {
+    "description": "Stamp maker: label of the row showing the stamp small, medium and large on staff lines. Keep short."
+  },
+  "annotationStudioHue": "Hue",
+  "@annotationStudioHue": {
+    "description": "Stamp maker, Draw: label of the bar that picks the pen's hue. Keep short."
+  },
+  "annotationStudioTone": "Saturation and brightness",
+  "@annotationStudioTone": {
+    "description": "Stamp maker, Draw: accessibility label of the square where dragging across sets saturation and up sets brightness."
+  },
+  "annotationStudioTransparency": "Transparency",
+  "@annotationStudioTransparency": {
+    "description": "Stamp maker, Draw: label of the bar that sets how see-through the pen draws. Keep short."
+  },
+  "annotationStudioPenColour": "Pen colour",
+  "@annotationStudioPenColour": {
+    "description": "Stamp maker, Draw: accessibility label of the swatch showing the colour the pen draws in."
+  },
+  "annotationStudioName": "Name",
+  "@annotationStudioName": {
+    "description": "Stamp maker: label in front of the stamp's name field. Keep short."
   },
   "annotationStampRenameTitle": "Rename stamp",
   "@annotationStampRenameTitle": {
@@ -2767,7 +3161,7 @@
   },
   "annotationStampColourHint": "Placed in the stamp colour",
   "@annotationStampColourHint": {
-    "description": "Stamp maker, Draw and Picture tabs: the stamp takes the colour chosen in the stamps panel when placed, not the colour shown here."
+    "description": "Stamp maker, Picture tab: with Ink only, the stamp takes the colour chosen on the stamps card when placed, not the colour shown here."
   },
   "annotationStampNew": "New stamp",
   "@annotationStampNew": {
@@ -2871,27 +3265,41 @@
       }
     }
   },
-  "penHoldToEdit": "{name} · hold to edit",
-  "@penHoldToEdit": {
-    "description": "Tooltip of a saved pen swatch in the markup toolbar. The name is the user's pen name; holding (long-pressing) the swatch opens the pen editor.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Red pen"
-      }
-    }
-  },
   "penNew": "New pen",
   "@penNew": {
     "description": "Tooltip of the + button after the saved pens in the markup toolbar: creates a new saved pen."
   },
-  "penWidth": "Width",
-  "@penWidth": {
-    "description": "Label of the stroke width slider in the pen editor. Max ~10 characters (narrow column)."
+  "penDeleted": "Pen deleted",
+  "@penDeleted": {
+    "description": "Toast after deleting a pen from the markup toolbar, next to an Undo button that brings it back."
   },
-  "penOpacity": "Opacity",
-  "@penOpacity": {
-    "description": "Label of the opacity (see-through) slider in the pen editor. Max ~10 characters (narrow column)."
+  "annotationToolPens": "Pens",
+  "@annotationToolPens": {
+    "description": "Name of the saved pens on the markup (annotation) toolbar, in Customize toolbar and the More menu. Each saved pen draws in its own color, width and stroke ends."
+  },
+  "penDragDraws": "A drag draws",
+  "@penDragDraws": {
+    "description": "Label above the choice of what dragging a flat-ended (highlighter) saved pen makes: Freehand, Box or Straight, in the pen's options in the markup toolbar."
+  },
+  "penEnds": "Stroke ends",
+  "@penEnds": {
+    "description": "Label above the choice of how a saved pen's strokes end (Round or Flat), in the pen's options in the markup toolbar."
+  },
+  "penEndRound": "Round",
+  "@penEndRound": {
+    "description": "Stroke ends choice in a saved pen's options: strokes end rounded and draw like a pen."
+  },
+  "penEndFlat": "Flat",
+  "@penEndFlat": {
+    "description": "Stroke ends choice in a saved pen's options: strokes end cut square and draw like a see-through highlighter."
+  },
+  "penDelete": "Delete pen",
+  "@penDelete": {
+    "description": "Button in a saved pen's options in the markup toolbar: removes the pen from the toolbar (an Undo toast follows)."
+  },
+  "penName": "Pen name",
+  "@penName": {
+    "description": "Hint in the empty name field of a saved pen's options in the markup toolbar."
   },
   "layersTooltip": "Layers (page {page}, {layer})",
   "@layersTooltip": {
@@ -2902,6 +3310,16 @@
         "example": "3"
       },
       "layer": {
+        "type": "String",
+        "example": "Teacher"
+      }
+    }
+  },
+  "layersDeleted": "Deleted layer “{name}”",
+  "@layersDeleted": {
+    "description": "Toast after deleting a markup layer, next to an Undo button that brings it back. {name} is the layer.",
+    "placeholders": {
+      "name": {
         "type": "String",
         "example": "Teacher"
       }
@@ -3482,6 +3900,10 @@
   "@reflowAddZone": {
     "description": "Tooltip of the + button on the Reflow zone editor’s bottom bar: adds a new zone (box around a line of music) on this page."
   },
+  "reflowZoneDeleted": "Zone deleted",
+  "@reflowZoneDeleted": {
+    "description": "Toast after deleting a Reflow zone (a system on the page), next to an Undo button that brings it back."
+  },
   "reflowMoveBar": "Move this bar",
   "@reflowMoveBar": {
     "description": "Tooltip of the grips at each end of the Reflow zone editor’s bottom bar: drag them to move the bar up or down, out of the way."
@@ -3509,6 +3931,448 @@
   "practiceToolTrack": "Track",
   "@practiceToolTrack": {
     "description": "Practice tools popover (reader): name of the tool that plays a linked recording or backing track, shown in capitals as the panel heading. Keep short."
+  },
+  "practiceToolAudio": "Audio",
+  "@practiceToolAudio": {
+    "description": "Practice tools popover (reader): name of the Audio tool, which plays the score's tracks and your recorded takes, records new takes and adds tracks. Shown in capitals as the panel heading. Keep short."
+  },
+  "audioOnThisScore": "On this score",
+  "@audioOnThisScore": {
+    "description": "Audio tool (reader practice tools): small capitals heading over the list of tracks and takes on the open score."
+  },
+  "audioNothingYet": "Nothing here yet. Record a take, or add a track to play along with.",
+  "@audioNothingYet": {
+    "description": "Audio tool: shown in place of the player when the score has no tracks or takes."
+  },
+  "audioRecordTake": "Record a take",
+  "@audioRecordTake": {
+    "description": "Audio tool: button that starts recording a new take with the microphone. Sits beside 'Add a track'."
+  },
+  "audioRecordingStop": "{time} · Stop",
+  "@audioRecordingStop": {
+    "description": "Audio tool: the record button while recording, with the time recorded so far; tapping it stops.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:07"
+      }
+    }
+  },
+  "audioAddTrack": "Add a track",
+  "@audioAddTrack": {
+    "description": "Audio tool: button that opens a pop-out to add an audio file (from Files or the audio library) to this score. Sits beside 'Record a take'; also the pop-out's title."
+  },
+  "audioKindTrack": "Track",
+  "@audioKindTrack": {
+    "description": "Audio tool: small label above the playing item's name when it's a track (an audio file added to the score)."
+  },
+  "audioKindTake": "Your take",
+  "@audioKindTake": {
+    "description": "Audio tool: small label above the playing item's name when it's a take recorded in the app."
+  },
+  "audioSourcePosition": "{kind} · {index} of {count}",
+  "@audioSourcePosition": {
+    "description": "Audio tool: label above the playing item's name, with its kind and its place in the score's list.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "Track"
+      },
+      "index": {
+        "type": "int",
+        "example": "1"
+      },
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "audioPrevious": "Previous track or take",
+  "@audioPrevious": {
+    "description": "Audio tool: tooltip of the arrow that loads the previous item in the score's list."
+  },
+  "audioNext": "Next track or take",
+  "@audioNext": {
+    "description": "Audio tool: tooltip of the arrow that loads the next item in the score's list."
+  },
+  "audioBackToLoopStart": "Back to the loop start",
+  "@audioBackToLoopStart": {
+    "description": "Audio tool: tooltip of the skip-back button while the loop is on."
+  },
+  "audioBackToStart": "Back to the beginning",
+  "@audioBackToStart": {
+    "description": "Audio tool: tooltip of the skip-back button while the loop is off."
+  },
+  "audioBack10": "Back 10 seconds",
+  "@audioBack10": {
+    "description": "Audio tool: tooltip of the button that jumps back 10 seconds."
+  },
+  "audioForward10": "Forward 10 seconds",
+  "@audioForward10": {
+    "description": "Audio tool: tooltip of the button that jumps forward 10 seconds."
+  },
+  "audioPlayPause": "Play or pause",
+  "@audioPlayPause": {
+    "description": "Audio tool: tooltip of the big play/pause button."
+  },
+  "audioLoopToggle": "Loop on or off",
+  "@audioLoopToggle": {
+    "description": "Audio tool: tooltip of the button that switches the A–B loop on or off (its points are kept)."
+  },
+  "audioRemaining": "−{time}",
+  "@audioRemaining": {
+    "description": "Audio tool: time left to play, under the end of the progress bar.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "2:36"
+      }
+    }
+  },
+  "audioPitchSpeed": "Pitch and speed",
+  "@audioPitchSpeed": {
+    "description": "Audio tool: button (and its pop-out's title) for semitones, cents and playback speed."
+  },
+  "audioPitchSpeedValue": "{speed}% · {semitones}",
+  "@audioPitchSpeedValue": {
+    "description": "Audio tool: the Pitch and speed button's current setting, e.g. '75% · ±0'.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "75"
+      },
+      "semitones": {
+        "type": "String",
+        "example": "±0"
+      }
+    }
+  },
+  "audioLoop": "Loop",
+  "@audioLoop": {
+    "description": "Audio tool: button (and its pop-out's title) for the A–B loop that repeats part of the audio."
+  },
+  "audioLoopRange": "{start} – {end}",
+  "@audioLoopRange": {
+    "description": "Audio tool: the loop's start and end times.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "0:12"
+      },
+      "end": {
+        "type": "String",
+        "example": "1:22"
+      }
+    }
+  },
+  "audioLoopNotSet": "Not set",
+  "@audioLoopNotSet": {
+    "description": "Audio tool: the Loop button's value before a start and end are set."
+  },
+  "audioVolume": "Volume",
+  "@audioVolume": {
+    "description": "Audio tool: button (and its pop-out's title) for the audio's volume."
+  },
+  "audioPercent": "{value}%",
+  "@audioPercent": {
+    "description": "Audio tool: a percentage (volume or speed).",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "75"
+      }
+    }
+  },
+  "audioWhilePlaying": "While playing",
+  "@audioWhilePlaying": {
+    "description": "Audio tool: button (and its pop-out's title) for what happens while audio plays: staying on the score, turning pages, playing on across scores."
+  },
+  "audioWhilePlayingCount": "{count, plural, =0{All off} =1{1 on} other{{count} on}}",
+  "@audioWhilePlayingCount": {
+    "description": "Audio tool: the While playing button's value, how many of its switches are on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioMoreFor": "More for {name}",
+  "@audioMoreFor": {
+    "description": "Audio tool: tooltip of the ⋯ button on a track or take row, which opens its menu.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Take 3"
+      }
+    }
+  },
+  "audioSemitones": "Semitones",
+  "@audioSemitones": {
+    "description": "Pitch and speed pop-out: row that shifts the pitch in half-steps."
+  },
+  "audioSemitonesHint": "Half-steps, up to 12 each way. Two make a whole step.",
+  "@audioSemitonesHint": {
+    "description": "Pitch and speed pop-out: explanation under Semitones."
+  },
+  "audioCents": "Cents",
+  "@audioCents": {
+    "description": "Pitch and speed pop-out: row that fine-tunes the pitch in cents (hundredths of a semitone)."
+  },
+  "audioCentsHint": "Fine tuning, up to 50 each way. 100 cents make a semitone.",
+  "@audioCentsHint": {
+    "description": "Pitch and speed pop-out: explanation under Cents."
+  },
+  "audioSpeed": "Speed",
+  "@audioSpeed": {
+    "description": "Pitch and speed pop-out: row that sets the playback speed."
+  },
+  "audioSpeedHint": "25% to 200%. Speed never changes the pitch.",
+  "@audioSpeedHint": {
+    "description": "Pitch and speed pop-out: explanation under Speed."
+  },
+  "audioLower": "Lower {setting}",
+  "@audioLower": {
+    "description": "Pitch and speed pop-out: tooltip of a row's minus button.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Speed"
+      }
+    }
+  },
+  "audioRaise": "Raise {setting}",
+  "@audioRaise": {
+    "description": "Pitch and speed pop-out: tooltip of a row's plus button.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Speed"
+      }
+    }
+  },
+  "audioSpeedHalf": "½×",
+  "@audioSpeedHalf": {
+    "description": "Pitch and speed pop-out: preset button for half speed."
+  },
+  "audioSpeedThreeQuarters": "¾×",
+  "@audioSpeedThreeQuarters": {
+    "description": "Pitch and speed pop-out: preset button for three-quarter speed."
+  },
+  "audioSpeedNormal": "1×",
+  "@audioSpeedNormal": {
+    "description": "Pitch and speed pop-out: preset button for normal speed."
+  },
+  "audioSpeedDouble": "2×",
+  "@audioSpeedDouble": {
+    "description": "Pitch and speed pop-out: preset button for double speed."
+  },
+  "audioLoopRepeat": "Repeat between start and end",
+  "@audioLoopRepeat": {
+    "description": "Loop pop-out: switch that turns the loop on."
+  },
+  "audioLoopRepeatDetail": "Turning it off keeps the points for later",
+  "@audioLoopRepeatDetail": {
+    "description": "Loop pop-out: detail under the loop switch."
+  },
+  "audioLoopStart": "Start",
+  "@audioLoopStart": {
+    "description": "Loop pop-out: label of the loop's start time."
+  },
+  "audioLoopEnd": "End",
+  "@audioLoopEnd": {
+    "description": "Loop pop-out: label of the loop's end time."
+  },
+  "audioEarlier": "−1s",
+  "@audioEarlier": {
+    "description": "Loop pop-out: button that moves a loop point one second earlier. Keep very short."
+  },
+  "audioLater": "+1s",
+  "@audioLater": {
+    "description": "Loop pop-out: button that moves a loop point one second later. Keep very short."
+  },
+  "audioEarlierLabel": "{point} 1 second earlier",
+  "@audioEarlierLabel": {
+    "description": "Loop pop-out: tooltip of the −1s button.",
+    "placeholders": {
+      "point": {
+        "type": "String",
+        "example": "Start"
+      }
+    }
+  },
+  "audioLaterLabel": "{point} 1 second later",
+  "@audioLaterLabel": {
+    "description": "Loop pop-out: tooltip of the +1s button.",
+    "placeholders": {
+      "point": {
+        "type": "String",
+        "example": "Start"
+      }
+    }
+  },
+  "audioSetToNow": "Set to {time}",
+  "@audioSetToNow": {
+    "description": "Loop pop-out: button that puts a loop point where playback is now.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "0:42"
+      }
+    }
+  },
+  "audioLoopHintOn": "Skip back jumps to the loop start.",
+  "@audioLoopHintOn": {
+    "description": "Loop pop-out: note while the loop is on."
+  },
+  "audioLoopHintOff": "The loop is off: skip back jumps to the beginning.",
+  "@audioLoopHintOff": {
+    "description": "Loop pop-out: note while the loop is off."
+  },
+  "audioLoopClear": "Clear start and end",
+  "@audioLoopClear": {
+    "description": "Loop pop-out: button that forgets the loop's points."
+  },
+  "audioVolumeDetail": "Only this audio. The device's volume buttons set the overall level.",
+  "@audioVolumeDetail": {
+    "description": "Volume pop-out: note under the slider."
+  },
+  "audioQuieter": "Quieter",
+  "@audioQuieter": {
+    "description": "Volume pop-out: tooltip of the button that lowers the volume."
+  },
+  "audioLouder": "Louder",
+  "@audioLouder": {
+    "description": "Volume pop-out: tooltip of the button that raises the volume."
+  },
+  "audioStayOnScore": "Stay on this score",
+  "@audioStayOnScore": {
+    "description": "While playing pop-out: switch that stops page turns from leaving the score while audio plays."
+  },
+  "audioStayOnScoreDetail": "While audio plays, swipes and pedals turn pages but won’t move to another score or setlist piece.",
+  "@audioStayOnScoreDetail": {
+    "description": "While playing pop-out: detail under Stay on this score."
+  },
+  "audioTurnPages": "Turn pages with the audio",
+  "@audioTurnPages": {
+    "description": "While playing pop-out: switch that learns page turns made while audio plays and then turns pages at those times."
+  },
+  "audioTurnPagesDetail": "Learns when you turn pages as you play along, then turns them for you.",
+  "@audioTurnPagesDetail": {
+    "description": "While playing pop-out: detail under Turn pages with the audio."
+  },
+  "audioTurnsLearnt": "{count, plural, =0{Play along and turn pages to teach it} =1{1 page turn learnt} other{{count} page turns learnt}}",
+  "@audioTurnsLearnt": {
+    "description": "While playing pop-out: how many page turns have been learnt for the audio playing.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "audioClearTurns": "Clear turns",
+  "@audioClearTurns": {
+    "description": "While playing pop-out: button that forgets the learnt page turns."
+  },
+  "audioStayingOnScore": "Audio is playing: staying on this score",
+  "@audioStayingOnScore": {
+    "description": "Reader toast when a page turn past the score's end is held back because audio is playing with 'Stay on this score' on."
+  },
+  "audioChooseFiles": "Choose from Files…",
+  "@audioChooseFiles": {
+    "description": "Add a track pop-out: button that opens the system file picker for audio files."
+  },
+  "audioChooseFilesDetail": "MP3, M4A, WAV, AIFF. Kept in your audio library too.",
+  "@audioChooseFilesDetail": {
+    "description": "Add a track pop-out: detail under Choose from Files."
+  },
+  "audioFromLibrary": "From your audio library",
+  "@audioFromLibrary": {
+    "description": "Add a track pop-out: small capitals heading over the tracks and saved takes from every score."
+  },
+  "audioSearch": "Search tracks and takes",
+  "@audioSearch": {
+    "description": "Add a track pop-out: hint in the search field over the audio library."
+  },
+  "audioLibraryEmpty": "Tracks you add to any score show up here.",
+  "@audioLibraryEmpty": {
+    "description": "Add a track pop-out: shown when the audio library has nothing that isn't on this score already."
+  },
+  "audioOnScores": "{count, plural, =0{On no scores} =1{On 1 score} other{On {count} scores}}",
+  "@audioOnScores": {
+    "description": "Add a track pop-out: how many scores a library track is on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioAddCount": "{count, plural, =0{Pick a track to add} =1{Add 1 track} other{Add {count} tracks}}",
+  "@audioAddCount": {
+    "description": "Add a track pop-out: button that adds the ticked library tracks to this score.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "audioSaveToLibrary": "Save to audio library",
+  "@audioSaveToLibrary": {
+    "description": "Track or take menu: saves a take to the audio library so other scores can use it."
+  },
+  "audioSaveToLibraryDetail": "Right now only this score has it",
+  "@audioSaveToLibraryDetail": {
+    "description": "Track or take menu: detail under Save to audio library."
+  },
+  "audioInLibrary": "In your audio library",
+  "@audioInLibrary": {
+    "description": "Track or take menu: shown (with a tick) for something already in the audio library."
+  },
+  "audioInLibraryDetail": "Any score can use it",
+  "@audioInLibraryDetail": {
+    "description": "Track or take menu: detail under In your audio library."
+  },
+  "audioUseWithOthers": "Use with other scores…",
+  "@audioUseWithOthers": {
+    "description": "Track or take menu: opens a list of scores to put this track on as well."
+  },
+  "audioUseWithTitle": "Use with other scores",
+  "@audioUseWithTitle": {
+    "description": "Track or take menu: title over the list of scores to put this track on as well."
+  },
+  "audioUseWithNote": "Saves it to your library first, so every score shares one copy.",
+  "@audioUseWithNote": {
+    "description": "Track or take menu, Use with other scores: note under the list of scores."
+  },
+  "audioShareFile": "Share audio file…",
+  "@audioShareFile": {
+    "description": "Track or take menu: shares the audio file with another app."
+  },
+  "audioRemoveFromScore": "Remove from this score",
+  "@audioRemoveFromScore": {
+    "description": "Track or take menu: takes the track or take off this score."
+  },
+  "audioRemoveKeeps": "It stays in your library",
+  "@audioRemoveKeeps": {
+    "description": "Track or take menu: detail under Remove from this score for a track in the library."
+  },
+  "audioRemoveDeletes": "Deletes the take for good",
+  "@audioRemoveDeletes": {
+    "description": "Track or take menu: detail under Remove from this score for a take only this score has."
+  },
+  "audioThisScore": "{title} (this score)",
+  "@audioThisScore": {
+    "description": "Track or take menu, Use with other scores: the open score in the list.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Gymnopédie No. 1"
+      }
+    }
   },
   "pianoSustain": "Sustain pedal",
   "@pianoSustain": {
@@ -4090,6 +4954,10 @@
   "@logbookGoalAbout": {
     "description": "Logbook goal and report editors: field label; picks which score or setlist it is about. Max ~12 characters."
   },
+  "logbookGoalDeleted": "Goal deleted",
+  "@logbookGoalDeleted": {
+    "description": "Toast after deleting a practice goal in Logbook, next to an Undo button that brings it back."
+  },
   "logbookGoalMeasure": "Measure",
   "@logbookGoalMeasure": {
     "description": "Logbook goal editor: field label; time or views. Max ~12 characters."
@@ -4105,6 +4973,10 @@
   "logbookReportsIntro": "Share your practice as a PDF with a teacher or colleague.",
   "@logbookReportsIntro": {
     "description": "Logbook Reports tab: explanation above the list of reports."
+  },
+  "logbookReportDeleted": "Report deleted",
+  "@logbookReportDeleted": {
+    "description": "Toast after deleting a report template in Logbook, next to an Undo button that brings it back."
   },
   "logbookNewReport": "New report",
   "@logbookNewReport": {
@@ -4234,7 +5106,7 @@
   },
   "aiConnectTitle": "CONNECT CLAUDE DESKTOP",
   "@aiConnectTitle": {
-    "description": "Section header (all caps) in Settings › Advanced options › AI connections, above instructions for connecting the Claude Desktop app."
+    "description": "Section header (all caps) in Tools › AI connections, above instructions for connecting the Claude Desktop app."
   },
   "aiConnectSteps": "On a computer on the same Wi-Fi, open Claude Desktop › Settings › Developer › Edit Config, add this to claude_desktop_config.json and restart Claude (needs Node.js). A browser page opens: enter a connection code from above.",
   "@aiConnectSteps": {
@@ -4339,9 +5211,9 @@
       }
     }
   },
-  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Settings › Advanced options › AI connections.",
+  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Tools › AI connections.",
   "@aiProposalArrived": {
-    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Settings › Advanced options › AI connections' is the path to the page in this app: use the same names as those pages.",
+    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Tools › AI connections' is the path to the page in this app: use the same names as those pages.",
     "placeholders": {
       "assistant": {
         "type": "String",
@@ -4446,6 +5318,20 @@
   "@aiRevoke": {
     "description": "AI connections: action on a paired assistant's row that disconnects it. Keep short."
   },
+  "aiRevokeTitle": "Revoke {name}?",
+  "@aiRevokeTitle": {
+    "description": "Title of the dialog that asks before revoking a paired AI assistant. {name} is the assistant.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiRevokeBody": "It stops working with Encore at once. To use it again, pair it again.",
+  "@aiRevokeBody": {
+    "description": "Body of the dialog that asks before revoking a paired AI assistant."
+  },
   "aiNoAssistants": "None connected",
   "@aiNoAssistants": {
     "description": "AI connections: row shown when no assistant is paired."
@@ -4454,417 +5340,13 @@
   "@aiAddressCopied": {
     "description": "Toast after the server address was copied to the clipboard."
   },
-  "syncLibraryEyebrow": "LIBRARY",
-  "@syncLibraryEyebrow": {
-    "description": "Small all-caps label above the Sync dialog's title."
-  },
   "syncTitle": "Sync",
   "@syncTitle": {
     "description": "Title of the Sync dialog (keeping the library the same on several devices)."
   },
-  "syncMethodNearby": "Nearby device",
-  "@syncMethodNearby": {
-    "description": "Sync dialog: name of the sync method that syncs straight with another device on the same Wi-Fi."
-  },
-  "syncMethodWebDav": "WebDAV folder",
-  "@syncMethodWebDav": {
-    "description": "Sync dialog: name of the sync method that uses a folder on a WebDAV server."
-  },
-  "syncMethodICloud": "iCloud Drive",
-  "@syncMethodICloud": {
-    "description": "Sync dialog: name of the iCloud Drive sync method (Apple's product name)."
-  },
-  "syncMethodNearbyInfo": "Straight to another device on the same Wi-Fi",
-  "@syncMethodNearbyInfo": {
-    "description": "Sync dialog: one-line description under 'Nearby device'. Keep short: one line."
-  },
-  "syncMethodWebDavInfo": "Your own server or Nextcloud folder",
-  "@syncMethodWebDavInfo": {
-    "description": "Sync dialog: one-line description under 'WebDAV folder'. Nextcloud is a product name. Keep short: one line."
-  },
-  "syncMethodICloudInfo": "Not available yet",
-  "@syncMethodICloudInfo": {
-    "description": "Sync dialog: one-line description under 'iCloud Drive'. Keep short."
-  },
-  "syncNotSynced": "Not synced yet",
-  "@syncNotSynced": {
-    "description": "Sync dialog: status when this device has never synced."
-  },
-  "syncSyncedAt": "Synced · {time}",
-  "@syncSyncedAt": {
-    "description": "Sync dialog: status with when this device last synced. time is a lowercased relative time.",
-    "placeholders": {
-      "time": {
-        "type": "String",
-        "example": "2h ago"
-      }
-    }
-  },
-  "syncSyncing": "Syncing…",
-  "@syncSyncing": {
-    "description": "Sync dialog: status while a sync runs."
-  },
-  "syncUsingMethod": "Using {method}",
-  "@syncUsingMethod": {
-    "description": "Sync dialog: line under the status naming the chosen sync method.",
-    "placeholders": {
-      "method": {
-        "type": "String",
-        "example": "Nearby device"
-      }
-    }
-  },
-  "syncNow": "Sync now",
-  "@syncNow": {
-    "description": "Sync dialog: button that syncs right away. Keep short."
-  },
-  "syncMethodHeader": "METHOD",
-  "@syncMethodHeader": {
-    "description": "Sync dialog: all-caps label above the list of sync methods."
-  },
-  "syncActive": "Active",
-  "@syncActive": {
-    "description": "Sync dialog: small badge on the chosen sync method's card. Max ~10 characters."
-  },
-  "syncWhatSyncs": "WHAT SYNCS",
-  "@syncWhatSyncs": {
-    "description": "Sync dialog: all-caps header of the section with what is synced."
-  },
-  "syncScorePdfs": "Score PDFs to the folder",
-  "@syncScorePdfs": {
-    "description": "Sync dialog: switch that also sends the scores' PDF files to the sync folder."
-  },
-  "syncWhatSyncsNote": "Score details, setlists, bookmarks and links sync, and a score deleted on one device goes to the Trash on the other. Ink, recordings, MIDI, the Logbook and reader settings stay on each device. Without score PDFs, new scores don't reach other devices through the folder.",
-  "@syncWhatSyncsNote": {
-    "description": "Sync dialog: small print at the bottom explaining what syncs. 'Trash' and 'Logbook' are names of places in the app."
-  },
   "syncLocked": "Connections are locked by Restrictions",
   "@syncLocked": {
     "description": "Sync dialog: toast when the app's Restrictions forbid network connections."
-  },
-  "syncCodeFailed": "Could not show a code: {error}",
-  "@syncCodeFailed": {
-    "description": "Sync dialog, Nearby device: toast when this device could not start waiting for another device.",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "example": "Address already in use"
-      }
-    }
-  },
-  "syncICloudUnavailable": "iCloud Drive sync isn't available yet: use Nearby device or a WebDAV folder",
-  "@syncICloudUnavailable": {
-    "description": "Sync dialog: toast when tapping Sync now with iCloud Drive chosen. Use the same names as syncMethodNearby and syncMethodWebDav."
-  },
-  "syncTypeCodeThere": "Type the code on the other device to sync",
-  "@syncTypeCodeThere": {
-    "description": "Sync dialog, Nearby device: toast when tapping Sync now while this device shows a code."
-  },
-  "syncNeedCode": "Type the code shown on the other device, or show a code here",
-  "@syncNeedCode": {
-    "description": "Sync dialog, Nearby device: toast when tapping Sync now without a 6-digit code typed."
-  },
-  "syncFailed": "Sync failed: {error}",
-  "@syncFailed": {
-    "description": "Sync dialog: toast or status line when a sync failed.",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "example": "The server answered 500"
-      }
-    }
-  },
-  "syncUpToDate": "Already up to date",
-  "@syncUpToDate": {
-    "description": "Result of a sync that changed nothing."
-  },
-  "syncReportReceived": "{count, plural, =1{1 item updated here} other{{count} items updated here}}",
-  "@syncReportReceived": {
-    "description": "Part of a sync result: how many scores/setlists changed on this device. Used in syncReportSynced.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncReportSent": "{count} sent",
-  "@syncReportSent": {
-    "description": "Part of a sync result: how many scores/setlists were sent to the sync folder. Used in syncReportSynced.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "syncReportBoth": "{received}, {sent}",
-  "@syncReportBoth": {
-    "description": "Part of a sync result joining syncReportReceived and syncReportSent.",
-    "placeholders": {
-      "received": {
-        "type": "String",
-        "example": "3 items updated here"
-      },
-      "sent": {
-        "type": "String",
-        "example": "2 sent"
-      }
-    }
-  },
-  "syncReportSynced": "Synced · {details}",
-  "@syncReportSynced": {
-    "description": "Result of a sync that changed something.",
-    "placeholders": {
-      "details": {
-        "type": "String",
-        "example": "3 items updated here, 2 sent"
-      }
-    }
-  },
-  "syncReportWithNote": "{summary}. {note}",
-  "@syncReportWithNote": {
-    "description": "Result of a sync followed by an extra note (syncNoteLegacy...).",
-    "placeholders": {
-      "summary": {
-        "type": "String",
-        "example": "Synced · 2 sent"
-      },
-      "note": {
-        "type": "String",
-        "example": "The folder's older sync was brought up to date"
-      }
-    }
-  },
-  "syncNoteLegacyMigrated": "The folder's older sync was brought up to date",
-  "@syncNoteLegacyMigrated": {
-    "description": "Note after a sync: the WebDAV folder had been synced by an older app version and was converted. No final period (one is added)."
-  },
-  "syncNoteLegacyUnreadable": "The folder's older sync couldn't be read, so it started afresh (the old files are left as they were)",
-  "@syncNoteLegacyUnreadable": {
-    "description": "Note after a sync: the WebDAV folder's old-format sync could not be read. No final period (one is added)."
-  },
-  "syncConnected": "Connected",
-  "@syncConnected": {
-    "description": "Toast after Test connection succeeded."
-  },
-  "syncConnectedFolderCreated": "Connected · folder created",
-  "@syncConnectedFolderCreated": {
-    "description": "Toast after Test connection succeeded and the sync folder was made on the server."
-  },
-  "syncErrNoServer": "Enter the server address",
-  "@syncErrNoServer": {
-    "description": "Sync error: the WebDAV server field is empty."
-  },
-  "syncErrBadLogin": "The server refused the user name or password",
-  "@syncErrBadLogin": {
-    "description": "Sync error: the WebDAV server answered 401."
-  },
-  "syncErrFolderNotMade": "Could not make the folder ({status})",
-  "@syncErrFolderNotMade": {
-    "description": "Sync error: the WebDAV folder could not be created. status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "403"
-      }
-    }
-  },
-  "syncErrServerAnswered": "The server answered {status}",
-  "@syncErrServerAnswered": {
-    "description": "Sync error: the WebDAV server answered with an error. status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "500"
-      }
-    }
-  },
-  "syncErrReadFailed": "Reading {name} failed ({status})",
-  "@syncErrReadFailed": {
-    "description": "Sync error: downloading a file from the WebDAV folder failed. status is an HTTP status code.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "encore-manifest.json"
-      },
-      "status": {
-        "type": "String",
-        "example": "500"
-      }
-    }
-  },
-  "syncErrUploadFailed": "Uploading {name} failed ({status})",
-  "@syncErrUploadFailed": {
-    "description": "Sync error: uploading a file to the WebDAV folder failed. status is an HTTP status code.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "encore-manifest.json"
-      },
-      "status": {
-        "type": "String",
-        "example": "507"
-      }
-    }
-  },
-  "syncErrPdfFolderNotMade": "Could not make the PDF folder ({status})",
-  "@syncErrPdfFolderNotMade": {
-    "description": "Sync error: the folder for PDFs inside the WebDAV folder could not be created. status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "403"
-      }
-    }
-  },
-  "syncErrNewerVersion": "The folder was synced by a newer version of Encore: update the app on this device",
-  "@syncErrNewerVersion": {
-    "description": "Sync error: the WebDAV folder uses a newer format than this app understands. 'Encore' is the app's name."
-  },
-  "syncErrMissingPdf": "The folder is missing a PDF ({uid})",
-  "@syncErrMissingPdf": {
-    "description": "Sync error: a score's PDF is not in the WebDAV folder. uid is an internal identifier.",
-    "placeholders": {
-      "uid": {
-        "type": "String",
-        "example": "s8f2k1"
-      }
-    }
-  },
-  "syncErrBadCode": "Type the 6-digit code from the other device",
-  "@syncErrBadCode": {
-    "description": "Sync error, Nearby device: the typed code is not 6 digits."
-  },
-  "syncErrNoDevice": "No device on this network is showing that code",
-  "@syncErrNoDevice": {
-    "description": "Sync error, Nearby device: no device answered for the typed code."
-  },
-  "syncErrPeerBusy": "The other device is busy syncing",
-  "@syncErrPeerBusy": {
-    "description": "Sync error, Nearby device: the other device is already syncing with someone."
-  },
-  "syncErrPeerRefused": "The other device refused the code",
-  "@syncErrPeerRefused": {
-    "description": "Sync error, Nearby device: the other device did not accept the code."
-  },
-  "syncErrPeerNoPdf": "The other device has no PDF for a score ({uid})",
-  "@syncErrPeerNoPdf": {
-    "description": "Sync error, Nearby device: the other device could not send a score's PDF. uid is an internal identifier.",
-    "placeholders": {
-      "uid": {
-        "type": "String",
-        "example": "s8f2k1"
-      }
-    }
-  },
-  "syncErrPeerLeft": "The other device left",
-  "@syncErrPeerLeft": {
-    "description": "Sync error, Nearby device: the connection to the other device ended."
-  },
-  "syncNearbyShowing": "Type this code on the other device",
-  "@syncNearbyShowing": {
-    "description": "Sync dialog, Nearby device: status under the code this device shows."
-  },
-  "syncNearbyLooking": "Looking for the other device…",
-  "@syncNearbyLooking": {
-    "description": "Sync dialog, Nearby device: status while searching the network for the device showing the code."
-  },
-  "syncNearbySyncingWith": "Syncing with {name}…",
-  "@syncNearbySyncingWith": {
-    "description": "Sync dialog, Nearby device: status while syncing. name is the other device's name, or syncNearbyOtherDevice.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      }
-    }
-  },
-  "syncNearbySyncedWith": "Synced with {name}",
-  "@syncNearbySyncedWith": {
-    "description": "Sync dialog, Nearby device: status after a sync. name is the other device's name, or syncNearbyOtherDevice.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      }
-    }
-  },
-  "syncNearbySyncedWithReport": "Synced with {name} · {summary}",
-  "@syncNearbySyncedWithReport": {
-    "description": "Sync dialog, Nearby device: status after the other device synced with this one, with the result.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Studio iPad"
-      },
-      "summary": {
-        "type": "String",
-        "example": "Synced · 3 items updated here"
-      }
-    }
-  },
-  "syncNearbyOtherDevice": "the other device",
-  "@syncNearbyOtherDevice": {
-    "description": "Stand-in for the other device's name when it sent none, used inside syncNearbySyncingWith / syncNearbySyncedWith."
-  },
-  "syncNearbyCodeLabel": "CODE",
-  "@syncNearbyCodeLabel": {
-    "description": "Sync dialog, Nearby device: all-caps label above the 6-digit code this device shows."
-  },
-  "syncNearbyHowTo": "Open Sync on both devices, on the same Wi-Fi. Show a code on one and type it on the other: each keeps the newer version of every score and setlist.",
-  "@syncNearbyHowTo": {
-    "description": "Sync dialog, Nearby device: how-to note."
-  },
-  "syncFieldCode": "Code",
-  "@syncFieldCode": {
-    "description": "Sync dialog, Nearby device: label of the field for the other device's code. Max ~9 characters (narrow label column)."
-  },
-  "syncCodeHint": "6 digits",
-  "@syncCodeHint": {
-    "description": "Sync dialog, Nearby device: placeholder in the code field."
-  },
-  "syncJoinButton": "Sync",
-  "@syncJoinButton": {
-    "description": "Sync dialog, Nearby device: small button next to the code field that syncs with that device. Keep short."
-  },
-  "syncStopShowing": "Stop showing the code",
-  "@syncStopShowing": {
-    "description": "Sync dialog, Nearby device: button that stops showing this device's code."
-  },
-  "syncShowCode": "Show a code instead",
-  "@syncShowCode": {
-    "description": "Sync dialog, Nearby device: button that shows a code here for the other device to type."
-  },
-  "syncFieldServer": "Server",
-  "@syncFieldServer": {
-    "description": "Sync dialog, WebDAV folder: label of the server address field. Max ~9 characters (narrow label column)."
-  },
-  "syncFieldFolder": "Folder",
-  "@syncFieldFolder": {
-    "description": "Sync dialog, WebDAV folder: label of the folder path field. Max ~9 characters (narrow label column)."
-  },
-  "syncFieldUser": "User",
-  "@syncFieldUser": {
-    "description": "Sync dialog, WebDAV folder: label of the user name field. Max ~9 characters (narrow label column)."
-  },
-  "syncFieldPassword": "Password",
-  "@syncFieldPassword": {
-    "description": "Sync dialog, WebDAV folder: label of the password field. Max ~9 characters (narrow label column)."
-  },
-  "syncOptional": "Optional",
-  "@syncOptional": {
-    "description": "Sync dialog, WebDAV folder: placeholder in the user name field."
-  },
-  "syncPasswordHint": "Optional (an app password is best)",
-  "@syncPasswordHint": {
-    "description": "Sync dialog, WebDAV folder: placeholder in the password field (an app password is a separate password a server makes for one app)."
-  },
-  "syncTestConnection": "Test connection",
-  "@syncTestConnection": {
-    "description": "Sync dialog, WebDAV folder: button that checks the server answers."
-  },
-  "syncICloudNote": "Syncing through iCloud Drive isn't available yet. Use Nearby device or a WebDAV folder (Nextcloud, a NAS…) to keep devices in step.",
-  "@syncICloudNote": {
-    "description": "Sync dialog: note shown when the iCloud Drive method is chosen. Use the same names as syncMethodNearby and syncMethodWebDav."
   },
   "backupLibraryEyebrow": "LIBRARY",
   "@backupLibraryEyebrow": {
@@ -4892,37 +5374,143 @@
       }
     }
   },
-  "backupKindFull": "Full",
-  "@backupKindFull": {
-    "description": "Backup dialog: segmented choice for a backup with everything, PDFs included. Keep short."
-  },
-  "backupKindMetadata": "Metadata only",
-  "@backupKindMetadata": {
-    "description": "Backup dialog: segmented choice for a backup without the PDF files. Keep short."
-  },
-  "backupFullDetail": "Scores, markings, setlists and settings (about {size})",
-  "@backupFullDetail": {
-    "description": "Backup dialog: what a Full backup holds and about how big it is.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "240 MB"
-      }
-    }
-  },
-  "backupMetadataDetail": "Titles, tags, setlists and markings, no PDFs (about {size})",
-  "@backupMetadataDetail": {
-    "description": "Backup dialog: what a Metadata only backup holds and about how big it is.",
-    "placeholders": {
-      "size": {
-        "type": "String",
-        "example": "320 KB"
-      }
-    }
-  },
   "backupCreate": "Create backup",
   "@backupCreate": {
     "description": "Backup dialog: main button that makes a backup file."
+  },
+  "backupIntro": "A full backup holds everything in your library: scores and their PDFs, markings, setlists and recordings. About {size}.",
+  "@backupIntro": {
+    "description": "Backup dialog: what a backup holds and about how big it is.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupRestoreSettings": "Restore app settings too",
+  "@backupRestoreSettings": {
+    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings."
+  },
+  "backupAutoHeader": "AUTOMATIC BACKUPS",
+  "@backupAutoHeader": {
+    "description": "Backup dialog: all-caps header of the automatic backup settings."
+  },
+  "backupAutoToggle": "Back up automatically",
+  "@backupAutoToggle": {
+    "description": "Backup dialog: switch that turns automatic backups on."
+  },
+  "backupEvery": "How often",
+  "@backupEvery": {
+    "description": "Backup dialog: label above the Daily / Weekly / Monthly choice."
+  },
+  "backupEveryDay": "Daily",
+  "@backupEveryDay": {
+    "description": "Backup dialog: automatic backups once a day. Keep short."
+  },
+  "backupEveryWeek": "Weekly",
+  "@backupEveryWeek": {
+    "description": "Backup dialog: automatic backups once a week. Keep short."
+  },
+  "backupEveryMonth": "Monthly",
+  "@backupEveryMonth": {
+    "description": "Backup dialog: automatic backups once a month. Keep short."
+  },
+  "backupKeep": "Keep",
+  "@backupKeep": {
+    "description": "Backup dialog: label of the row that sets how many automatic backups to keep."
+  },
+  "backupKeepCount": "{count, plural, =1{Last 1} other{Last {count}}}",
+  "@backupKeepCount": {
+    "description": "Backup dialog: how many automatic backups are kept, between the - and + buttons. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "backupKeepFewer": "Keep fewer",
+  "@backupKeepFewer": {
+    "description": "Backup dialog: accessibility label of the - button by Keep."
+  },
+  "backupKeepMore": "Keep more",
+  "@backupKeepMore": {
+    "description": "Backup dialog: accessibility label of the + button by Keep."
+  },
+  "backupSaveTo": "Save to",
+  "@backupSaveTo": {
+    "description": "Backup dialog: label of the row showing the folder automatic backups go to."
+  },
+  "backupAutoNext": "Next backup {date}, once Encore is open.",
+  "@backupAutoNext": {
+    "description": "Backup dialog: when the next automatic backup is due. date is a short date such as Sun, Dec 14.",
+    "placeholders": {
+      "date": {
+        "type": "String",
+        "example": "Sun, Dec 14"
+      }
+    }
+  },
+  "backupAutoKeeps": "{count, plural, =1{Only the newest is kept: about {size}.} other{The newest {count} are kept: about {size} in all.}}",
+  "@backupAutoKeeps": {
+    "description": "Backup dialog: how many automatic backups are kept and about how much space they take.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupAutoRunning": "Backing up now…",
+  "@backupAutoRunning": {
+    "description": "Backup dialog: an automatic backup is being made."
+  },
+  "backupAutoFailed": "The last automatic backup failed: {error}",
+  "@backupAutoFailed": {
+    "description": "Backup dialog: the last automatic backup could not be made; error is the reason.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "No space left on device"
+      }
+    }
+  },
+  "backupKindAutomatic": "Automatic",
+  "@backupKindAutomatic": {
+    "description": "Backup dialog: a saved backup made automatically."
+  },
+  "backupKindManual": "Manual",
+  "@backupKindManual": {
+    "description": "Backup dialog: a saved backup made with Create backup."
+  },
+  "backupSavedLine": "{kind} · {size}",
+  "@backupSavedLine": {
+    "description": "Backup dialog: second line of a saved backup. kind is backupKindAutomatic or backupKindManual.",
+    "placeholders": {
+      "kind": {
+        "type": "String",
+        "example": "Automatic"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.4 GB"
+      }
+    }
+  },
+  "backupRestoreSavedConfirm": "Replace this library with the backup from {when}?",
+  "@backupRestoreSavedConfirm": {
+    "description": "Backup dialog: question before restoring a saved backup. when is backupToday / backupYesterday / backupOnDate.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Yesterday, 21:04"
+      }
+    }
   },
   "backupCreating": "Creating backup…",
   "@backupCreating": {
@@ -4982,57 +5570,9 @@
   "@backupIncludeSettings": {
     "description": "Backup dialog: switch that also restores the app settings from the backup."
   },
-  "backupSnapshotsHeader": "LOCAL SNAPSHOTS",
-  "@backupSnapshotsHeader": {
-    "description": "Backup dialog: all-caps header of the list of automatic snapshots kept on this device."
-  },
-  "backupNoSnapshots": "None yet: one is taken each day",
-  "@backupNoSnapshots": {
-    "description": "Backup dialog: row shown when there are no local snapshots yet."
-  },
-  "backupRestoreSnapshotConfirm": "Restore the library to {when}? PDFs you have now are kept.",
-  "@backupRestoreSnapshotConfirm": {
-    "description": "Backup dialog: question before restoring a snapshot. when is backupToday / backupYesterday / backupOnDate.",
-    "placeholders": {
-      "when": {
-        "type": "String",
-        "example": "Yesterday, 18:30"
-      }
-    }
-  },
   "backupRestore": "Restore",
   "@backupRestore": {
     "description": "Backup dialog: action on a snapshot row and its confirm button. Keep short."
-  },
-  "backupSnapshotSubtitle": "{reason} · {scores}",
-  "@backupSnapshotSubtitle": {
-    "description": "Backup dialog: second line of a snapshot row: why it was taken and how many scores it holds.",
-    "placeholders": {
-      "reason": {
-        "type": "String",
-        "example": "Before sync"
-      },
-      "scores": {
-        "type": "String",
-        "example": "42 scores"
-      }
-    }
-  },
-  "backupReasonAutomatic": "Automatic",
-  "@backupReasonAutomatic": {
-    "description": "Backup dialog: why a snapshot was taken: the daily automatic snapshot."
-  },
-  "backupReasonBeforeRestore": "Before restore",
-  "@backupReasonBeforeRestore": {
-    "description": "Backup dialog: why a snapshot was taken: just before a backup was restored."
-  },
-  "backupReasonBeforeSync": "Before sync",
-  "@backupReasonBeforeSync": {
-    "description": "Backup dialog: why a snapshot was taken: just before a sync changed the library."
-  },
-  "backupReasonSnapshot": "Snapshot",
-  "@backupReasonSnapshot": {
-    "description": "Backup dialog: reason shown for a snapshot whose reason is unknown."
   },
   "backupToday": "Today, {time}",
   "@backupToday": {
@@ -5812,9 +6352,9 @@
       }
     }
   },
-  "coreSidebarSynced": "Synced · {time}",
-  "@coreSidebarSynced": {
-    "description": "Tools menu footer: sync status with when the last sync happened (a relative time).",
+  "coreSidebarBackedUp": "Backed up · {time}",
+  "@coreSidebarBackedUp": {
+    "description": "Tools menu footer, shown only while automatic backups are on: when the last automatic backup was made (a relative time). Tapping it opens Backup.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -5822,19 +6362,17 @@
       }
     }
   },
-  "coreSidebarStorageUsed": "{used} GB of {total} GB used",
-  "@coreSidebarStorageUsed": {
-    "description": "Tools menu footer: cloud storage used, under a progress bar.",
-    "placeholders": {
-      "used": {
-        "type": "double",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "double",
-        "format": "decimalPattern"
-      }
-    }
+  "coreSidebarBackingUp": "Backing up…",
+  "@coreSidebarBackingUp": {
+    "description": "Tools menu footer: an automatic backup is being made now."
+  },
+  "coreSidebarBackupFailed": "Backup failed · Tap to fix",
+  "@coreSidebarBackupFailed": {
+    "description": "Tools menu footer: the last automatic backup failed. Tapping it opens Backup, which shows why."
+  },
+  "coreSidebarNoBackupYet": "No backup yet",
+  "@coreSidebarNoBackupYet": {
+    "description": "Tools menu footer: automatic backups are on but none has been made yet."
   },
   "coreSidebarSettings": "Settings",
   "@coreSidebarSettings": {
@@ -5885,29 +6423,49 @@
   "@browseSortComposer": {
     "description": "Sort option of the Scores popover: by composer surname. Shown in a chip-sized dropdown."
   },
-  "browseSortPages": "Page count",
-  "@browseSortPages": {
-    "description": "Sort option of the Scores popover: longest scores (most pages) first. Shown in a chip-sized dropdown."
+  "browseSortAdded": "Recently added",
+  "@browseSortAdded": {
+    "description": "Sort option of the Scores and Setlists popovers: newest added first. Shown in a chip-sized dropdown."
   },
-  "browseViewTooltip": "Sort and layout",
-  "@browseViewTooltip": {
-    "description": "Tooltip of the small dropdown in the Scores and Setlists popovers' heading that sets the sort order and how rows are shown."
+  "browseSortEdited": "Recently edited",
+  "@browseSortEdited": {
+    "description": "Sort option of the Scores and Setlists popovers: most recently changed first. Shown in a chip-sized dropdown."
+  },
+  "browseSortRating": "Rating",
+  "@browseSortRating": {
+    "description": "Sort option of the Scores popover: most stars first, unrated last. Shown in a chip-sized dropdown."
+  },
+  "browseSortDifficulty": "Difficulty",
+  "@browseSortDifficulty": {
+    "description": "Sort option of the Scores popover: easiest first, unset last. Shown in a chip-sized dropdown."
+  },
+  "browseSortKey": "Key",
+  "@browseSortKey": {
+    "description": "Sort option of the Scores popover: by musical key (key signature), C to B. Shown in a chip-sized dropdown."
+  },
+  "browseSortName": "Name",
+  "@browseSortName": {
+    "description": "Sort option of the Setlists popover: alphabetical by setlist name. Shown in a chip-sized dropdown."
+  },
+  "browseSortPlayed": "Recently played",
+  "@browseSortPlayed": {
+    "description": "Sort option of the Setlists popover: most recently played first, never played last. Shown in a chip-sized dropdown."
+  },
+  "browseSortFolder": "Folder",
+  "@browseSortFolder": {
+    "description": "Sort option of the Setlists popover: grouped by folder name, setlists without a folder last. Shown in a chip-sized dropdown."
+  },
+  "browseSortAscending": "Ascending",
+  "@browseSortAscending": {
+    "description": "Tooltip of the order button beside the Scores and Setlists popovers' sort dropdown, while the order is ascending (A to Z, oldest first, fewest stars, easiest). Tapping it flips the order."
+  },
+  "browseSortDescending": "Descending",
+  "@browseSortDescending": {
+    "description": "Tooltip of the order button beside the Scores and Setlists popovers' sort dropdown, while the order is descending (Z to A, newest first, most stars, hardest). Tapping it flips the order."
   },
   "browseSortBy": "Sort by",
   "@browseSortBy": {
-    "description": "Section heading in the Scores popover's sort-and-layout dropdown, above the sort orders."
-  },
-  "browseLayoutHeading": "Layout",
-  "@browseLayoutHeading": {
-    "description": "Section heading in the Scores and Setlists popovers' sort-and-layout dropdown, above the two layouts (cover tiles, compact)."
-  },
-  "browseLayoutCompact": "Compact",
-  "@browseLayoutCompact": {
-    "description": "Layout choice in the Scores and Setlists popovers' dropdown: one line per item, no cover thumbnails."
-  },
-  "browseLayoutCovers": "Cover tiles",
-  "@browseLayoutCovers": {
-    "description": "Layout choice in the Scores and Setlists popovers' dropdown: a row per item with its cover thumbnail."
+    "description": "Heading of the Scores and Setlists popovers' sort dropdown, above the sort orders, and the dropdown's tooltip."
   },
   "browsePagesShort": "{pages} pp",
   "@browsePagesShort": {
@@ -5957,6 +6515,14 @@
   "@browseEditMetadata": {
     "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
   },
+  "browseOpenScore": "Open",
+  "@browseOpenScore": {
+    "description": "Amber button at the bottom of a Scores row's menu, beside a preview of the score's pages: opens the score on the page the preview shows. Keep short."
+  },
+  "browsePreview": "Preview",
+  "@browsePreview": {
+    "description": "Item of a score row’s ⋯ menu in the Scores popover, and the button over the cover in Score details: opens a large look through the score’s pages, scrubbing from page to page, without opening it. Also the preview’s name for screen readers."
+  },
   "browseEditDetails": "Edit details",
   "@browseEditDetails": {
     "description": "Action in the bar at the bottom of the Scores popover while scores are selected: edits composer, era, tags etc. of all of them. Keep short: one of four buttons in a row."
@@ -5965,18 +6531,15 @@
   "@browseSharingUnavailable": {
     "description": "Short message above the select bar when sharing can't be used on this screen."
   },
-  "browseMoveToTrashQuestion": "{count, plural, =1{Move 1 score to Trash?} other{Move {count} scores to Trash?}}",
-  "@browseMoveToTrashQuestion": {
-    "description": "Confirmation in the select bar after tapping Delete with scores selected. Deleted scores go to the Trash and can be recovered. One line.",
+  "browseMovedToTrash": "{count, plural, =1{Moved 1 score to Trash} other{Moved {count} scores to Trash}}",
+  "@browseMovedToTrash": {
+    "description": "Toast after tapping Delete with scores selected, next to an Undo button. The scores went to the Trash, where they can also be recovered later. Short, one line.",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "example": "2"
       }
     }
-  },
-  "browseMoveToTrash": "Move to Trash",
-  "@browseMoveToTrash": {
-    "description": "Red button that confirms moving the selected scores to the Trash. Keep short."
   },
   "browseBatchEditTitle": "{count, plural, =1{Edit 1 score} other{Edit {count} scores}}",
   "@browseBatchEditTitle": {
@@ -6031,12 +6594,13 @@
   "@setlistsTitle": {
     "description": "Heading of the Setlists popover in the reader. A setlist is an ordered list of scores to play at a concert or rehearsal. The number of setlists follows it."
   },
-  "setlistsDeleteQuestion": "{count, plural, =1{Delete 1 setlist?} other{Delete {count} setlists?}}",
-  "@setlistsDeleteQuestion": {
-    "description": "Question in the Setlists popover's select bar after tapping Delete, before the selected setlists are deleted. Their scores stay.",
+  "setlistsDeleted": "{count, plural, =1{Deleted 1 setlist} other{Deleted {count} setlists}}",
+  "@setlistsDeleted": {
+    "description": "Toast after deleting setlists, next to an Undo button that brings them back. Their scores stay in the library. Short, one line.",
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "example": "2"
       }
     }
   },
@@ -6072,22 +6636,6 @@
       }
     }
   },
-  "setlistRowSummaryWithLabel": "{count, plural, =1{1 score} other{{count} scores}} · {minutes} min · {label}",
-  "@setlistRowSummaryWithLabel": {
-    "description": "Summary of a setlist row: number of scores, total playing time in minutes, then the setlist's own short label typed by the user.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "minutes": {
-        "type": "int"
-      },
-      "label": {
-        "type": "String",
-        "example": "Apr 12"
-      }
-    }
-  },
   "setlistMenuEdit": "Edit setlist",
   "@setlistMenuEdit": {
     "description": "Item of a setlist row's ⋯ menu: opens the setlist editor."
@@ -6098,11 +6646,7 @@
   },
   "setlistMenuDelete": "Delete setlist",
   "@setlistMenuDelete": {
-    "description": "Red item of a setlist row's ⋯ menu: deletes the setlist (asks again first)."
-  },
-  "setlistMenuDeleteConfirm": "Tap again to delete",
-  "@setlistMenuDeleteConfirm": {
-    "description": "The Delete setlist menu item after the first tap: a second tap deletes the setlist."
+    "description": "Red item of a setlist row's ⋯ menu: deletes the setlist at once (a toast offers Undo)."
   },
   "setlistAddTo": "Add to setlist",
   "@setlistAddTo": {
@@ -6237,25 +6781,13 @@
       }
     }
   },
-  "libraryEmptyTitle": "Your library is empty",
-  "@libraryEmptyTitle": {
-    "description": "Title of the screen shown when the library has no scores yet."
+  "libraryStartHint": "Start by importing a score",
+  "@libraryStartHint": {
+    "description": "Title of the card under the spotlit Import button in the empty reader on first launch. Keep it short (max ~30 characters)."
   },
-  "libraryEmptyBody": "Add a score to start reading.",
-  "@libraryEmptyBody": {
-    "description": "Line under the title of the empty-library screen."
-  },
-  "libraryImportFiles": "Import PDFs or images",
-  "@libraryImportFiles": {
-    "description": "Button on the empty-library screen: import score files. Max ~28 characters."
-  },
-  "libraryScanCamera": "Scan with camera",
-  "@libraryScanCamera": {
-    "description": "Button on the empty-library screen: scan paper sheet music with the camera. Max ~28 characters."
-  },
-  "libraryBlankStaff": "Blank staff paper",
-  "@libraryBlankStaff": {
-    "description": "Button on the empty-library screen: start a new score from blank music staff paper. Max ~28 characters."
+  "libraryStartBody": "Add a PDF or image, scan a page with your camera, or start on blank staff paper.",
+  "@libraryStartBody": {
+    "description": "Line under libraryStartHint on the first-launch card: the ways the Import button adds a score."
   },
   "libraryImportFailed": "Import failed: {error}",
   "@libraryImportFailed": {
@@ -6536,6 +7068,20 @@
   "importCloudDisconnect": "Disconnect",
   "@importCloudDisconnect": {
     "description": "Import menu, cloud services list: small text button beside a connected account that forgets it (and its password) on this device. Nothing on the service is deleted."
+  },
+  "importCloudDisconnectTitle": "Disconnect {name}?",
+  "@importCloudDisconnectTitle": {
+    "description": "Title of the dialog that asks before disconnecting a cloud account. {name} is the account.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "anna@cloud.example.com"
+      }
+    }
+  },
+  "importCloudDisconnectBody": "Encore forgets this account and its password on this device. Nothing on the service is deleted.",
+  "@importCloudDisconnectBody": {
+    "description": "Body of the dialog that asks before disconnecting a cloud account."
   },
   "importCloudDisconnected": "{name} disconnected",
   "@importCloudDisconnected": {
@@ -7037,9 +7583,9 @@
   "@linksSetlistEmpty": {
     "description": "Toast when an encore:// link to a setlist was opened but the setlist has no scores."
   },
-  "toolsGroupViewShare": "View & share",
-  "@toolsGroupViewShare": {
-    "description": "Section label in the Tools menu: tools that change how the score looks or send it elsewhere (Display, Present, Share)."
+  "toolsGroupPerform": "Perform",
+  "@toolsGroupPerform": {
+    "description": "Section label in the Tools menu: tools for playing from the score (Display, Face gestures, Present, Ensemble). Keep short."
   },
   "browseFilters": "Filters",
   "@browseFilters": {
@@ -7049,8 +7595,8 @@
   "@browseFilterGenre": {
     "description": "Section of the Filters panel: the scores' genre or era (Baroque, Jazz). Short heading."
   },
-  "browseFilterLength": "Length",
-  "@browseFilterLength": {
+  "browseFilterDuration": "Duration",
+  "@browseFilterDuration": {
     "description": "Section of the Filters panel: how long the score (or setlist) takes to play. Short heading."
   },
   "browseFilterStatus": "Status",
@@ -7071,9 +7617,23 @@
       }
     }
   },
-  "browseFilterCustomRange": "Custom range…",
-  "@browseFilterCustomRange": {
-    "description": "Created filter chip: opens a calendar to pick the first and last day of a date range. Keep short."
+  "browseFilterDays": "{days, plural, =1{1 day} other{{days} days}}",
+  "@browseFilterDays": {
+    "description": "Segment of the Created filter: added within this many days of now. Several share one narrow row, so keep very short.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "browseFilterRange": "Range…",
+  "@browseFilterRange": {
+    "description": "Last segment of the Length and Created filters: picks a custom range (minutes on a slider, or days on a calendar). Keep very short."
+  },
+  "browseFilterAny": "Any",
+  "@browseFilterAny": {
+    "description": "Shown in a filter row (such as Composer) while none of its values is chosen, so it doesn't narrow the list."
   },
   "browseFilterDateRange": "{from} – {to}",
   "@browseFilterDateRange": {
@@ -7143,6 +7703,40 @@
       }
     }
   },
+  "browseFilterUpToShort": "≤ {minutes} min",
+  "@browseFilterUpToShort": {
+    "description": "Segment of the Length filter: lasts at most this many minutes. Several share one narrow row, so keep very short; 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "browseFilterOverShort": "> {minutes} min",
+  "@browseFilterOverShort": {
+    "description": "Segment of the Length filter: lasts longer than this many minutes. Keep very short; 'min' abbreviates minutes.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "10"
+      }
+    }
+  },
+  "browseFilterMinutesBetween": "{from}–{to} min",
+  "@browseFilterMinutesBetween": {
+    "description": "A custom Length range picked on a slider, both ends included, shown above the slider and as a removable chip. 'min' abbreviates minutes.",
+    "placeholders": {
+      "from": {
+        "type": "int",
+        "example": "4"
+      },
+      "to": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "browseFilterClearAll": "Clear all",
   "@browseFilterClearAll": {
     "description": "Button after the active filter chips: removes every filter. Keep short."
@@ -7156,20 +7750,6 @@
         "example": "12"
       }
     }
-  },
-  "browseFilterMore": "+{count} more",
-  "@browseFilterMore": {
-    "description": "Chip at the end of a shortened list of filter options: shows the rest.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "4"
-      }
-    }
-  },
-  "browseFilterFewer": "Show fewer",
-  "@browseFilterFewer": {
-    "description": "Chip at the end of an expanded list of filter options: shortens it again. Keep short."
   },
   "setlistFilterShow": "{count, plural, =0{No matching setlists} =1{Show 1 setlist} other{Show {count} setlists}}",
   "@setlistFilterShow": {
@@ -7286,5 +7866,1209 @@
         "type": "int"
       }
     }
+  },
+  "dropboxConnectTitle": "Connect Dropbox",
+  "@dropboxConnectTitle": {
+    "description": "Title of the small dialog shown while the user signs in to Dropbox (brand name, keep it) in the web browser."
+  },
+  "dropboxWaiting": "Sign in to Dropbox in your browser, then come back here.",
+  "@dropboxWaiting": {
+    "description": "Connect Dropbox dialog: shown beside a spinner while the browser's Dropbox sign-in page is open."
+  },
+  "dropboxErrSignIn": "Couldn’t finish connecting to Dropbox. Check your connection and try again.",
+  "@dropboxErrSignIn": {
+    "description": "Connect Dropbox dialog: shown when signing in worked but Encore Sheets couldn't then reach the Dropbox account."
+  },
+  "onedriveConnectTitle": "Connect OneDrive",
+  "@onedriveConnectTitle": {
+    "description": "Title of the dialog shown while the user signs in to Microsoft OneDrive in the browser. OneDrive is a brand name, keep it."
+  },
+  "onedriveWaiting": "Sign in to your Microsoft account in the browser window that opened, then come back here.",
+  "@onedriveWaiting": {
+    "description": "Connect OneDrive dialog: shown beside a spinner while the browser's Microsoft sign-in page is open."
+  },
+  "onedriveErrSignIn": "Couldn’t finish connecting to OneDrive. Check your connection and try again.",
+  "@onedriveErrSignIn": {
+    "description": "Connect OneDrive dialog: shown when signing in worked but Encore Sheets couldn't then reach the OneDrive account."
+  },
+  "googleDriveConnectTitle": "Connect Google Drive",
+  "@googleDriveConnectTitle": {
+    "description": "Title of the small dialog shown while the user signs in to Google Drive in the browser."
+  },
+  "googleDriveConnectWaiting": "Sign in to Google in your browser, then come back here.",
+  "@googleDriveConnectWaiting": {
+    "description": "Connect Google Drive dialog: shown beside a spinner while the browser sign-in is open."
+  },
+  "googleDriveConnectNote": "Encore Sheets only sees the files and folders it makes in your Drive, nothing else.",
+  "@googleDriveConnectNote": {
+    "description": "Connect Google Drive dialog: explains the app's limited access to the user's Google Drive."
+  },
+  "googleDriveConnectFailed": "Couldn’t sign in to Google Drive. Try again, or cancel.",
+  "@googleDriveConnectFailed": {
+    "description": "Connect Google Drive dialog: shown when the browser sign-in failed, timed out or was refused."
+  },
+  "syncModeDevice": "Another device",
+  "@syncModeDevice": {
+    "description": "Sync screen: mode tab for syncing directly with another device on the same network."
+  },
+  "syncModeCloud": "Cloud folder",
+  "@syncModeCloud": {
+    "description": "Sync screen: mode tab for syncing through a folder on a cloud service."
+  },
+  "syncModeBackup": "Backup or snapshot",
+  "@syncModeBackup": {
+    "description": "Sync screen: mode tab for updating this device from a backup file or a local snapshot."
+  },
+  "syncThisDevice": "this device",
+  "@syncThisDevice": {
+    "description": "Sync screen: how log lines and dialogs name this device (lower case, used inside sentences)."
+  },
+  "syncWhatCrosses": "What crosses over",
+  "@syncWhatCrosses": {
+    "description": "Sync screen: heading above the lanes that show which changes go to which side."
+  },
+  "syncSyncingTitle": "Syncing",
+  "@syncSyncingTitle": {
+    "description": "Sync screen: heading while a sync runs or after it ended."
+  },
+  "syncReadingBoth": "Reading both libraries…",
+  "@syncReadingBoth": {
+    "description": "Sync screen: shown while both sides’ libraries are read before the preview appears."
+  },
+  "syncReadingShort": "Reading…",
+  "@syncReadingShort": {
+    "description": "Sync screen: the Sync button’s label while libraries are still being read."
+  },
+  "syncNothingToSync": "Up to date",
+  "@syncNothingToSync": {
+    "description": "Sync screen: the Sync button’s label when there is nothing to change."
+  },
+  "syncChangesButton": "{count, plural, =1{Sync 1 change} other{Sync {count} changes}}",
+  "@syncChangesButton": {
+    "description": "Sync screen: the button that starts the sync, with how many changes it makes.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "42"
+      }
+    }
+  },
+  "syncWaitingAnswers": "{count, plural, =1{1 needs your decision} other{{count} need your decision}}",
+  "@syncWaitingAnswers": {
+    "description": "Sync screen: how many differences will be asked about during the sync (the \"Ask me\" rules).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncOptionsButton": "Options",
+  "@syncOptionsButton": {
+    "description": "Sync screen: button opening every sync option."
+  },
+  "syncOptionsTitle": "Sync options",
+  "@syncOptionsTitle": {
+    "description": "Title of the dialog with every sync option."
+  },
+  "syncWhenBothChanged": "When both changed",
+  "@syncWhenBothChanged": {
+    "description": "Sync screen and options: label of the choice of how differences are settled."
+  },
+  "syncShoreCounts": "{scores, plural, =1{1 score} other{{scores} scores}} · {setlists, plural, =1{1 setlist} other{{setlists} setlists}}",
+  "@syncShoreCounts": {
+    "description": "Sync screen: under a side’s name, how many scores and setlists it has.",
+    "placeholders": {
+      "scores": {
+        "type": "int",
+        "example": "412"
+      },
+      "setlists": {
+        "type": "int",
+        "example": "18"
+      }
+    }
+  },
+  "syncShoreGets": "{count, plural, =0{No changes} =1{Gets 1 change} other{Gets {count} changes}}",
+  "@syncShoreGets": {
+    "description": "Sync screen: under a side’s name, how many changes this side gets.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "26"
+      }
+    }
+  },
+  "syncOverall": "Overall",
+  "@syncOverall": {
+    "description": "Sync screen: label of the progress bar."
+  },
+  "syncStatusHeader": "STATUS · TOUCH AND HOLD TO COPY",
+  "@syncStatusHeader": {
+    "description": "Sync screen: small caps label above the status log; touching and holding the log copies it."
+  },
+  "syncOnlyDifferences": "Show only differences",
+  "@syncOnlyDifferences": {
+    "description": "Sync screen and options: checkbox hiding the \"Comparing …\" lines of the status log."
+  },
+  "syncLogCopied": "Status log copied",
+  "@syncLogCopied": {
+    "description": "Toast after the status log was copied."
+  },
+  "syncAgain": "Sync again",
+  "@syncAgain": {
+    "description": "Sync screen: button after a sync ended, to compare again."
+  },
+  "syncDoneSummary": "Done · {here} changed here, {there} on the other side",
+  "@syncDoneSummary": {
+    "description": "Sync screen: summary after a successful sync.",
+    "placeholders": {
+      "here": {
+        "type": "int",
+        "example": "23"
+      },
+      "there": {
+        "type": "int",
+        "example": "7"
+      }
+    }
+  },
+  "syncCancelTitle": "Stop the sync?",
+  "@syncCancelTitle": {
+    "description": "Dialog title when closing or cancelling a running sync."
+  },
+  "syncCancelBody": "Some scores may be left partly updated. You can sync again to finish.",
+  "@syncCancelBody": {
+    "description": "Dialog body when cancelling a running sync."
+  },
+  "syncKeepSyncing": "Keep syncing",
+  "@syncKeepSyncing": {
+    "description": "Button in the stop-sync dialog that keeps the sync running."
+  },
+  "syncStopSync": "Stop",
+  "@syncStopSync": {
+    "description": "Button in the stop-sync dialog that stops the sync."
+  },
+  "syncLaneNew": "New scores",
+  "@syncLaneNew": {
+    "description": "Sync screen lane: scores only one side has, added to the other."
+  },
+  "syncLaneDetails": "Details",
+  "@syncLaneDetails": {
+    "description": "Sync screen lane: score details (title, composer, rating…), bookmarks, links, buttons, crops and practice settings."
+  },
+  "syncLaneAnnotations": "Annotations",
+  "@syncLaneAnnotations": {
+    "description": "Sync screen lane: ink, text and stamps on the pages."
+  },
+  "syncLaneMidi": "MIDI",
+  "@syncLaneMidi": {
+    "description": "Sync screen lane: MIDI each score sends when it opens."
+  },
+  "syncLaneAudio": "Audio",
+  "@syncLaneAudio": {
+    "description": "Sync screen lane: each score’s linked audio track."
+  },
+  "syncLaneGroups": "Setlists and libraries",
+  "@syncLaneGroups": {
+    "description": "Sync screen lane: setlists, libraries, and which libraries each score is in."
+  },
+  "syncLaneDisplay": "Display",
+  "@syncLaneDisplay": {
+    "description": "Sync screen lane: display options a score has of its own."
+  },
+  "syncLaneTrash": "To the Trash",
+  "@syncLaneTrash": {
+    "description": "Sync screen lane: scores moved to the Trash because they were deleted on the other side."
+  },
+  "syncPartDocument": "PDF",
+  "@syncPartDocument": {
+    "description": "Merge dialog: the part of a score that is its PDF file."
+  },
+  "syncPartLibraries": "Libraries",
+  "@syncPartLibraries": {
+    "description": "Merge dialog: the part of a score saying which libraries it is in."
+  },
+  "syncRuleNewest": "Newest change wins",
+  "@syncRuleNewest": {
+    "description": "Merge rule: the side changed most recently wins."
+  },
+  "syncRuleAsk": "Ask me",
+  "@syncRuleAsk": {
+    "description": "Merge rule: a dialog asks about each difference."
+  },
+  "syncRuleOnlyNew": "Only add new scores and setlists",
+  "@syncRuleOnlyNew": {
+    "description": "Merge rule: only items missing on one side are added; nothing else changes."
+  },
+  "syncRuleOnlyNewAsk": "Add new, ask about the rest",
+  "@syncRuleOnlyNewAsk": {
+    "description": "Merge rule: new items are added; a dialog asks about every other difference."
+  },
+  "syncRuleAlwaysThis": "Always use this device",
+  "@syncRuleAlwaysThis": {
+    "description": "Merge rule: this device’s version always wins."
+  },
+  "syncRuleAlwaysOtherDevice": "Always use the other device",
+  "@syncRuleAlwaysOtherDevice": {
+    "description": "Merge rule (device sync): the other device’s version always wins."
+  },
+  "syncRuleAlwaysFolder": "Always use the folder",
+  "@syncRuleAlwaysFolder": {
+    "description": "Merge rule (cloud sync): the folder’s version always wins."
+  },
+  "syncRuleAlwaysBackup": "Always use the backup",
+  "@syncRuleAlwaysBackup": {
+    "description": "Merge rule (backup sync): the backup’s version always wins."
+  },
+  "syncDirToThis": "Update this device",
+  "@syncDirToThis": {
+    "description": "Sync direction: only this device changes."
+  },
+  "syncDirTwoWay": "Both ways",
+  "@syncDirTwoWay": {
+    "description": "Sync direction: both sides may change."
+  },
+  "syncDirToOther": "Update the other device",
+  "@syncDirToOther": {
+    "description": "Sync direction (device sync): only the other device changes."
+  },
+  "syncDirToFolder": "Update the folder",
+  "@syncDirToFolder": {
+    "description": "Sync direction (cloud sync): only the cloud folder changes."
+  },
+  "syncAudioIgnore": "Leave audio alone",
+  "@syncAudioIgnore": {
+    "description": "Audio option: linked tracks are not compared or changed."
+  },
+  "syncAudioNoTransfer": "Sync settings, not the files",
+  "@syncAudioNoTransfer": {
+    "description": "Audio option: track settings sync but the audio files are not sent (each device keeps the same files)."
+  },
+  "syncAudioTransfer": "Sync settings and files",
+  "@syncAudioTransfer": {
+    "description": "Audio option: track settings and audio files sync."
+  },
+  "syncOptDirection": "DIRECTION",
+  "@syncOptDirection": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptWhat": "WHAT SYNCS",
+  "@syncOptWhat": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptAudio": "AUDIO TRACKS",
+  "@syncOptAudio": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptFolder": "CLOUD FOLDER",
+  "@syncOptFolder": {
+    "description": "Sync options: small caps section label for cloud-only options."
+  },
+  "syncOptWhileSyncing": "WHILE SYNCING",
+  "@syncOptWhileSyncing": {
+    "description": "Sync options: small caps section label."
+  },
+  "syncOptAddNew": "Add new scores",
+  "@syncOptAddNew": {
+    "description": "Sync option: add scores that only one side has."
+  },
+  "syncOptDelete": "Delete scores",
+  "@syncOptDelete": {
+    "description": "Sync option: scores deleted on one side go to the Trash on the other (and in one-way syncs, scores the source lacks)."
+  },
+  "syncOptDeleteNote": "They go to the Trash, so they can be brought back.",
+  "@syncOptDeleteNote": {
+    "description": "Sync option note under Delete scores."
+  },
+  "syncOptDetails": "Score details",
+  "@syncOptDetails": {
+    "description": "Sync option: details, bookmarks, links, buttons, crops and practice settings."
+  },
+  "syncOptAnnotations": "Annotations",
+  "@syncOptAnnotations": {
+    "description": "Sync option: ink, text and stamps."
+  },
+  "syncOptMidi": "MIDI commands",
+  "@syncOptMidi": {
+    "description": "Sync option: MIDI each score sends when it opens, and its trigger."
+  },
+  "syncOptGroups": "Setlists and libraries",
+  "@syncOptGroups": {
+    "description": "Sync option."
+  },
+  "syncOptNotes": "Notes",
+  "@syncOptNotes": {
+    "description": "Sync option: setlist notes and empty-slot notes."
+  },
+  "syncOptDisplay": "Display options of each score",
+  "@syncOptDisplay": {
+    "description": "Sync option: display options a score has of its own (each device’s defaults never change)."
+  },
+  "syncOptDisplayNote": "Each device keeps its own defaults.",
+  "@syncOptDisplayNote": {
+    "description": "Sync option note under display options."
+  },
+  "syncOptCheckChanged": "Check for files replaced in the folder",
+  "@syncOptCheckChanged": {
+    "description": "Cloud sync option: notice files the user replaced by hand in the folder."
+  },
+  "syncOptCheckChangedNote": "Slower: reads each file’s version on the service.",
+  "@syncOptCheckChangedNote": {
+    "description": "Note under the option above."
+  },
+  "syncOptSearchNew": "Make scores from new files in the folder",
+  "@syncOptSearchNew": {
+    "description": "Cloud sync option: import files the user put into the folder by hand. Two-way only."
+  },
+  "syncOptSearchNewNote": "Slow. PDFs, images and song sheets found in the folder are imported.",
+  "@syncOptSearchNewNote": {
+    "description": "Note under the option above."
+  },
+  "syncOptKeepScreenOn": "Keep the screen on",
+  "@syncOptKeepScreenOn": {
+    "description": "Sync option: some devices drop Wi-Fi when the screen turns off."
+  },
+  "syncLogStarted": "Syncing with {name}",
+  "@syncLogStarted": {
+    "description": "Status log line at the start.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncLogReading": "Reading the library on {side}",
+  "@syncLogReading": {
+    "description": "Status log line. side is \"this device\" or the other side’s name.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogComparing": "Comparing {title}",
+  "@syncLogComparing": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "syncLogAdding": "Adding {title} on {side}",
+  "@syncLogAdding": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogUpdating": "Updating {part} of {title} on {side}",
+  "@syncLogUpdating": {
+    "description": "Status log line; part is a lane name in lower case.",
+    "placeholders": {
+      "part": {
+        "type": "String",
+        "example": "annotations"
+      },
+      "title": {
+        "type": "String",
+        "example": "Ave Maria"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogTrashing": "Moving {title} to the Trash on {side}",
+  "@syncLogTrashing": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Danny Boy"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogAddingGroup": "Adding {name} on {side}",
+  "@syncLogAddingGroup": {
+    "description": "Status log line for a setlist or library.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring concert"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogUpdatingGroup": "Updating {name} on {side}",
+  "@syncLogUpdatingGroup": {
+    "description": "Status log line for a setlist or library.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring concert"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogDeletingGroup": "Deleting {name} on {side}",
+  "@syncLogDeletingGroup": {
+    "description": "Status log line for a setlist or library.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Old setlist"
+      },
+      "side": {
+        "type": "String",
+        "example": "the folder"
+      }
+    }
+  },
+  "syncLogKeptParent": "Kept {title}: pieces made from it still use it",
+  "@syncLogKeptParent": {
+    "description": "Status log line: a score wasn’t deleted because items (pieces cut from its PDF) still use it.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Real Book"
+      }
+    }
+  },
+  "syncLogMatched": "Found that {title} is the same piece on both sides",
+  "@syncLogMatched": {
+    "description": "Status log line: two scores with different ids were matched by their identical PDF.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "syncLogNoPdf": "Skipped {title}: its PDF isn’t in the backup",
+  "@syncLogNoPdf": {
+    "description": "Status log line.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Libertango"
+      }
+    }
+  },
+  "syncLogReceiving": "Receiving file {index} of {count}",
+  "@syncLogReceiving": {
+    "description": "Status log line.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "syncLogSending": "Sending file {index} of {count}: {name}",
+  "@syncLogSending": {
+    "description": "Status log line.",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "2"
+      },
+      "count": {
+        "type": "int",
+        "example": "5"
+      },
+      "name": {
+        "type": "String",
+        "example": "Ave Maria (3f2a91c0).pdf"
+      }
+    }
+  },
+  "syncLogRetrying": "Another device changed the folder meanwhile: merging again",
+  "@syncLogRetrying": {
+    "description": "Status log line."
+  },
+  "syncLogApplying": "Making the changes on {side}",
+  "@syncLogApplying": {
+    "description": "Status log line.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncLogImported": "Made a score from {name}, found in the folder",
+  "@syncLogImported": {
+    "description": "Status log line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "New song.pdf"
+      }
+    }
+  },
+  "syncLogSkipped": "Skipped {name}: it couldn’t be read",
+  "@syncLogSkipped": {
+    "description": "Status log line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "marks/3.json"
+      }
+    }
+  },
+  "syncLogFinished": "Sync completed successfully",
+  "@syncLogFinished": {
+    "description": "Status log line at the end."
+  },
+  "syncLogFailed": "Sync failed: {reason}",
+  "@syncLogFailed": {
+    "description": "Status log line.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "The connection was lost"
+      }
+    }
+  },
+  "syncLogCancelled": "Sync stopped",
+  "@syncLogCancelled": {
+    "description": "Status log line."
+  },
+  "syncWarnTitle": "Before syncing",
+  "@syncWarnTitle": {
+    "description": "Title of a warning to confirm before a sync goes on."
+  },
+  "syncWarnEmpty": "{side} will be cleared: the other side has no scores, so its scores go to the Trash.",
+  "@syncWarnEmpty": {
+    "description": "Warning before syncing an empty library over a full one.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncWarnMassDelete": "{count, plural, =1{1 score goes to the Trash on {side}.} other{{count} scores go to the Trash on {side}.}}",
+  "@syncWarnMassDelete": {
+    "description": "Warning before many deletions.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncWarnClock": "This device’s clock and {name}’s are {minutes} min apart, so \"Newest change wins\" may pick the wrong side. Check both clocks, or continue.",
+  "@syncWarnClock": {
+    "description": "Warning when the two devices’ clocks disagree.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "14"
+      },
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncWarnNewFolder": "There’s no library in this folder yet. Upload this device’s library to it?",
+  "@syncWarnNewFolder": {
+    "description": "Warning before the first sync with an empty cloud folder."
+  },
+  "syncContinue": "Continue",
+  "@syncContinue": {
+    "description": "Button confirming a warning."
+  },
+  "syncMergeEyebrow": "BOTH SIDES DIFFER",
+  "@syncMergeEyebrow": {
+    "description": "Merge dialog: small caps label above the title."
+  },
+  "syncMergeSectionTitle": "{title} · {part}",
+  "@syncMergeSectionTitle": {
+    "description": "Merge dialog title for a part of a score.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      },
+      "part": {
+        "type": "String",
+        "example": "annotations"
+      }
+    }
+  },
+  "syncMergeSetlistTitle": "Setlist {name}",
+  "@syncMergeSetlistTitle": {
+    "description": "Merge dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Spring concert"
+      }
+    }
+  },
+  "syncMergeLibraryTitle": "Library {name}",
+  "@syncMergeLibraryTitle": {
+    "description": "Merge dialog title.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Quartet"
+      }
+    }
+  },
+  "syncMergeEdited": "Changed {when}",
+  "@syncMergeEdited": {
+    "description": "Merge dialog: when this side’s version last changed.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "4 Dec 2026 19:42"
+      }
+    }
+  },
+  "syncMergeDeletedOn": "Deleted {when}",
+  "@syncMergeDeletedOn": {
+    "description": "Merge dialog: when this side deleted it.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "4 Dec 2026 19:42"
+      }
+    }
+  },
+  "syncMergeHas": "Has it",
+  "@syncMergeHas": {
+    "description": "Merge dialog: this side has the score or group."
+  },
+  "syncMergeDoesntHave": "Doesn’t have it",
+  "@syncMergeDoesntHave": {
+    "description": "Merge dialog: this side doesn’t have the score or group."
+  },
+  "syncMergeEmpty": "(none)",
+  "@syncMergeEmpty": {
+    "description": "Merge dialog: this side’s part is empty (no ink, no MIDI…)."
+  },
+  "syncMergePages": "{count, plural, =1{1 page} other{{count} pages}}",
+  "@syncMergePages": {
+    "description": "Merge dialog / which-score dialog: a score’s page count.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "6"
+      }
+    }
+  },
+  "syncMergeInk": "{items, plural, =1{1 mark} other{{items} marks}} on {pages, plural, =1{1 page} other{{pages} pages}}",
+  "@syncMergeInk": {
+    "description": "Merge dialog: how much ink a side has.",
+    "placeholders": {
+      "items": {
+        "type": "int",
+        "example": "41"
+      },
+      "pages": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncMergeNote": "The side you pick replaces the other’s version. Skip leaves both as they are.",
+  "@syncMergeNote": {
+    "description": "Merge dialog: explanation above the buttons."
+  },
+  "syncMergeApplyAll": "Use this answer for every remaining difference",
+  "@syncMergeApplyAll": {
+    "description": "Merge dialog checkbox."
+  },
+  "syncMergeUseThis": "Use this device",
+  "@syncMergeUseThis": {
+    "description": "Merge dialog button."
+  },
+  "syncMergeUseOther": "Use {name}",
+  "@syncMergeUseOther": {
+    "description": "Merge dialog button.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncMergeSkip": "Skip",
+  "@syncMergeSkip": {
+    "description": "Merge dialog button: leave both as they are."
+  },
+  "syncWhichTitle": "Which score is this?",
+  "@syncWhichTitle": {
+    "description": "Dialog title when several scores could be the same piece."
+  },
+  "syncWhichBody": "{title} on {side} has the same PDF as these. Pick the one that’s the same piece.",
+  "@syncWhichBody": {
+    "description": "Which-score dialog body.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      },
+      "side": {
+        "type": "String",
+        "example": "this device"
+      }
+    }
+  },
+  "syncWhichNone": "None of these",
+  "@syncWhichNone": {
+    "description": "Which-score dialog button: none is the same piece."
+  },
+  "syncRoleHost": "Host",
+  "@syncRoleHost": {
+    "description": "Device sync: this device hosts (runs the sync and owns the options)."
+  },
+  "syncRoleJoin": "Join",
+  "@syncRoleJoin": {
+    "description": "Device sync: this device joins a host."
+  },
+  "syncWifi": "Wi-Fi",
+  "@syncWifi": {
+    "description": "Device sync: connect over Wi-Fi."
+  },
+  "syncBluetooth": "Bluetooth",
+  "@syncBluetooth": {
+    "description": "Device sync: connect over Bluetooth (Android)."
+  },
+  "syncHostTitle": "Host a sync",
+  "@syncHostTitle": {
+    "description": "Device sync, host: card title."
+  },
+  "syncHostIntro": "The other device joins this one. This device does the work and its options count.",
+  "@syncHostIntro": {
+    "description": "Device sync, host: explanation."
+  },
+  "syncStartHosting": "Start hosting",
+  "@syncStartHosting": {
+    "description": "Device sync, host: button."
+  },
+  "syncStopHosting": "Stop hosting",
+  "@syncStopHosting": {
+    "description": "Device sync, host: button."
+  },
+  "syncHostingAs": "Hosting as {name}",
+  "@syncHostingAs": {
+    "description": "Device sync, host: status line.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncWaitingForDevice": "Waiting for a device… On the other device, open Sync, choose Join and pick this one.",
+  "@syncWaitingForDevice": {
+    "description": "Device sync, host: waiting explanation."
+  },
+  "syncHostAddress": "Address for Connect by IP: {address}",
+  "@syncHostAddress": {
+    "description": "Device sync, host: this device’s addresses.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "192.168.1.24:47323"
+      }
+    }
+  },
+  "syncVisibleToOthers": "Visible to others nearby",
+  "@syncVisibleToOthers": {
+    "description": "Device sync, host over Bluetooth: discoverable."
+  },
+  "syncNotVisible": "Not visible: devices that paired before can still connect",
+  "@syncNotVisible": {
+    "description": "Device sync, host over Bluetooth: not discoverable."
+  },
+  "syncWantsToConnect": "{name} wants to sync",
+  "@syncWantsToConnect": {
+    "description": "Device sync, host: a device asks to connect.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Studio iPad"
+      }
+    }
+  },
+  "syncCheckCode": "Check the same code shows on both screens, then accept.",
+  "@syncCheckCode": {
+    "description": "Device sync: pairing explanation on the host."
+  },
+  "syncRefuse": "Refuse",
+  "@syncRefuse": {
+    "description": "Device sync, host: refuse the device."
+  },
+  "syncAccept": "Accept",
+  "@syncAccept": {
+    "description": "Device sync, host: accept the device."
+  },
+  "syncJoinTitle": "Join a device",
+  "@syncJoinTitle": {
+    "description": "Device sync, join: card title."
+  },
+  "syncJoinIntro": "Pick the device that hosts the sync. On it, open Sync and choose Host.",
+  "@syncJoinIntro": {
+    "description": "Device sync, join: explanation."
+  },
+  "syncSearching": "Looking for devices nearby…",
+  "@syncSearching": {
+    "description": "Device sync, join: searching."
+  },
+  "syncConnect": "Connect",
+  "@syncConnect": {
+    "description": "Device sync, join: connect button."
+  },
+  "syncConnectByIp": "Connect by IP address",
+  "@syncConnectByIp": {
+    "description": "Device sync, join: connect by typing the host’s address."
+  },
+  "syncAddressLabel": "Host’s address",
+  "@syncAddressLabel": {
+    "description": "Device sync: label of the address field."
+  },
+  "syncConnecting": "Connecting…",
+  "@syncConnecting": {
+    "description": "Device sync, join: connecting."
+  },
+  "syncPairingWith": "Pairing with {name}",
+  "@syncPairingWith": {
+    "description": "Device sync, join: title while waiting for the host to accept.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncPairingHint": "Check that {name} shows the same code and accepts.",
+  "@syncPairingHint": {
+    "description": "Device sync, join: explanation under the code.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncFollowing": "Syncing with {name}",
+  "@syncFollowing": {
+    "description": "Device sync, join: title while the host syncs.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncDoneWith": "Synced with {name}",
+  "@syncDoneWith": {
+    "description": "Device sync, join: title after the sync.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      }
+    }
+  },
+  "syncHostAsking": "{name} is asking its owner about {title}.",
+  "@syncHostAsking": {
+    "description": "Device sync, join: shown while a merge dialog is open on the host.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Rehearsal tablet"
+      },
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
+      }
+    }
+  },
+  "syncFailedTitle": "Couldn’t sync",
+  "@syncFailedTitle": {
+    "description": "Title when a sync or connection failed."
+  },
+  "syncBack": "Back",
+  "@syncBack": {
+    "description": "Button going back a step."
+  },
+  "syncCloudTitle": "Sync with a cloud folder",
+  "@syncCloudTitle": {
+    "description": "Cloud sync: card title before a folder is chosen."
+  },
+  "syncCloudIntro": "Every device that syncs with the same folder gets the same library.",
+  "@syncCloudIntro": {
+    "description": "Cloud sync: explanation."
+  },
+  "syncFolderAdvice": "Use a new, empty folder, and don’t change files in it by hand (replacing a score’s file is fine with \"Check for files replaced\").",
+  "@syncFolderAdvice": {
+    "description": "Cloud sync: advice shown when choosing a folder."
+  },
+  "syncChooseFolder": "Choose a folder",
+  "@syncChooseFolder": {
+    "description": "Cloud sync: button."
+  },
+  "syncChangeFolder": "Change folder",
+  "@syncChangeFolder": {
+    "description": "Cloud sync: button."
+  },
+  "syncChooseService": "Choose an account",
+  "@syncChooseService": {
+    "description": "Cloud sync: title of the account picker."
+  },
+  "syncConnectService": "Connect {service}",
+  "@syncConnectService": {
+    "description": "Cloud sync: connect a new account of a service.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Dropbox"
+      }
+    }
+  },
+  "syncNewFolder": "New folder",
+  "@syncNewFolder": {
+    "description": "Cloud sync folder picker: make a new folder here."
+  },
+  "syncUseFolder": "Use",
+  "@syncUseFolder": {
+    "description": "Cloud sync folder picker: confirm a new folder’s name."
+  },
+  "syncUseThisFolder": "Use this folder",
+  "@syncUseThisFolder": {
+    "description": "Cloud sync folder picker: choose the open folder."
+  },
+  "syncFolderLabel": "{service} · {path}",
+  "@syncFolderLabel": {
+    "description": "Cloud sync: the chosen folder.",
+    "placeholders": {
+      "service": {
+        "type": "String",
+        "example": "Dropbox"
+      },
+      "path": {
+        "type": "String",
+        "example": "/Quartet"
+      }
+    }
+  },
+  "syncBackupTitle": "Update from a backup",
+  "@syncBackupTitle": {
+    "description": "Backup sync: card title."
+  },
+  "syncBackupIntro": "Brings scores, setlists and changes from a backup into this device, with the options you choose. The backup itself never changes.",
+  "@syncBackupIntro": {
+    "description": "Backup sync: explanation."
+  },
+  "syncChooseBackup": "Choose a backup file",
+  "@syncChooseBackup": {
+    "description": "Backup sync: button."
+  },
+  "syncSnapshotsHeader": "OR ONE OF THIS DEVICE’S SNAPSHOTS",
+  "@syncSnapshotsHeader": {
+    "description": "Backup sync: small caps label above the snapshot list."
+  },
+  "syncSnapshotLine": "{when} · {scores, plural, =1{1 score} other{{scores} scores}}",
+  "@syncSnapshotLine": {
+    "description": "Backup sync: a snapshot’s details.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Yesterday"
+      },
+      "scores": {
+        "type": "int",
+        "example": "412"
+      }
+    }
+  },
+  "syncSnapshotName": "Snapshot · {when}",
+  "@syncSnapshotName": {
+    "description": "Backup sync: what the screen calls a snapshot chosen as the source.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "Yesterday"
+      }
+    }
+  },
+  "syncOtherSource": "Choose another",
+  "@syncOtherSource": {
+    "description": "Backup sync: go back to choosing the source."
+  },
+  "syncErrLost": "The connection was lost.",
+  "@syncErrLost": {
+    "description": "Sync error."
+  },
+  "syncErrRefused": "The other device refused.",
+  "@syncErrRefused": {
+    "description": "Sync error."
+  },
+  "syncErrBusy": "The other device is busy with another sync.",
+  "@syncErrBusy": {
+    "description": "Sync error."
+  },
+  "syncErrVersion": "The two apps sync differently. Update the app on both devices.",
+  "@syncErrVersion": {
+    "description": "Sync error: incompatible app versions."
+  },
+  "syncErrUnreachable": "Couldn’t reach it. Check the network.",
+  "@syncErrUnreachable": {
+    "description": "Sync error."
+  },
+  "syncErrAuth": "Sign-in expired. Connect the account again.",
+  "@syncErrAuth": {
+    "description": "Sync error."
+  },
+  "syncErrFull": "The cloud account is out of space.",
+  "@syncErrFull": {
+    "description": "Sync error."
+  },
+  "syncErrFolderMissing": "The sync folder isn’t there any more.",
+  "@syncErrFolderMissing": {
+    "description": "Sync error."
+  },
+  "syncErrMakeFolder": "The sync folder couldn’t be made.",
+  "@syncErrMakeFolder": {
+    "description": "Sync error."
+  },
+  "syncErrStatus": "The service answered with an error ({status}).",
+  "@syncErrStatus": {
+    "description": "Sync error.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "503"
+      }
+    }
+  },
+  "syncErrNotSyncFolder": "That folder has other files in it. Choose an empty folder or one used for sync.",
+  "@syncErrNotSyncFolder": {
+    "description": "Sync error."
+  },
+  "syncErrNotBackup": "That file isn’t an Encore Sheets backup.",
+  "@syncErrNotBackup": {
+    "description": "Sync error."
+  },
+  "syncErrBackupEmpty": "That backup has no scores.",
+  "@syncErrBackupEmpty": {
+    "description": "Sync error."
+  },
+  "syncErrConflict": "Another device kept changing the folder. Try again in a moment.",
+  "@syncErrConflict": {
+    "description": "Sync error."
+  },
+  "syncErrOther": "Something went wrong: {detail}",
+  "@syncErrOther": {
+    "description": "Sync error with details.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "disk full"
+      }
+    }
+  },
+  "syncLanesHint": "Each lane is one kind of change. Tap a lane’s name to leave it out; tap what crosses to see every score and leave single ones out.",
+  "@syncLanesHint": {
+    "description": "Sync screen: hint under the heading explaining the lanes."
+  },
+  "syncHintDismiss": "Got it",
+  "@syncHintDismiss": {
+    "description": "Sync screen: tooltip of the button hiding the lanes hint."
+  },
+  "syncLaneShow": "Show the scores",
+  "@syncLaneShow": {
+    "description": "Sync screen: accessibility label of a lane’s counts, which open the lane’s list."
+  },
+  "syncLeftOutCount": "{count, plural, =1{1 left out} other{{count} left out}}",
+  "@syncLeftOutCount": {
+    "description": "Sync screen: tooltip of a lane’s badge counting the changes the user left out.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "syncLaneTo": "To {side} ({count})",
+  "@syncLaneTo": {
+    "description": "Lane list: tab for what crosses to one side. side is \"this device\" or the other side’s name.",
+    "placeholders": {
+      "side": {
+        "type": "String",
+        "example": "this device"
+      },
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "syncLaneSearch": "Search",
+  "@syncLaneSearch": {
+    "description": "Lane list: hint in the search field."
+  },
+  "syncLaneShown": "{count, plural, =0{Nothing matches} =1{1 shown} other{{count} shown}}",
+  "@syncLaneShown": {
+    "description": "Lane list: how many items the search shows.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "syncLaneIncludeAll": "Include all",
+  "@syncLaneIncludeAll": {
+    "description": "Lane list: button putting every shown item back in the sync."
+  },
+  "syncLaneLeaveAllOut": "Leave all out",
+  "@syncLaneLeaveAllOut": {
+    "description": "Lane list: button leaving every shown item out of the sync."
+  },
+  "syncLaneNothing": "Nothing crosses this way",
+  "@syncLaneNothing": {
+    "description": "Lane list: shown when this direction has nothing in this lane."
+  },
+  "syncLaneAnswerAll": "Answer them all the same way, or one by one below:",
+  "@syncLaneAnswerAll": {
+    "description": "Lane list: above the buttons answering every question in the lane."
   }
 }

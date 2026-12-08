@@ -8,145 +8,113 @@ import '../widgets/reader_segmented.dart';
 import 'annotation_session.dart';
 import 'ink/ink_selection_actions.dart';
 import 'layers_popover.dart';
-import 'pen_editor.dart';
+import 'rail/eraser_options.dart';
+import 'rail/more_menu.dart';
+import 'rail/pen_options.dart';
+import 'rail/shape_options.dart';
+import 'rail/text_options.dart';
+import 'rail/tool_settings.dart';
 import 'stamps/stamp_actions.dart';
-import 'stamps/stamp_strip.dart';
-import 'stamps/stamps.dart';
-import 'toolbar_parts.dart';
+import 'stamps/stamp_card.dart';
 
-/// What opens under the annotation toolbar: the Layers popover, the pen
-/// editor, the folded stamps strip, or a hint for the tool in use (Select's Ink / Printed music
-/// switch).
+/// What opens beside the annotation rail: the Layers popover, Customize
+/// toolbar, the More menu, or the chosen tool's (or pen's) options
+/// (tap the chosen tool again to show or hide them).
 class ToolbarPanels extends StatelessWidget {
-  const ToolbarPanels({required this.session, super.key});
+  const ToolbarPanels({required this.session, required this.page, super.key});
 
   final AnnotationSession session;
+
+  /// 1-based page being annotated.
+  final int page;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: session,
-      builder: (context, _) {
-        final l10n = context.l10n;
-        final s = session;
-        final Widget? panel;
-        if (s.layersOpen) {
-          panel = LayersPopover(
-            ink: s.ink,
-            onClose: () => s.update(() => s.layersOpen = false),
-          );
-        } else if (s.editingPen case final i?) {
-          panel = PenEditor(
-            index: i,
-            onDone: () => s.update(() => s.editingPen = null),
-          );
-        } else if (s.tool == AnnotationTool.shapes) {
-          panel = _choices(
-            [for (final k in ShapeKind.values) k.label(l10n)],
-            ShapeKind.values.indexOf(s.shape),
-            (i) => s.update(() => s.shape = ShapeKind.values[i]),
-            l10n.annotationShapesHint,
-          );
-        } else if (s.tool == AnnotationTool.stamps) {
-          // Open, the stamps panel docks beside or under the page
-          // (StampDockSlot); folded, it's a strip here.
-          panel = switch (s.ink) {
-            final ink? when s.inkSelection.isNotEmpty => ListenableBuilder(
-              listenable: ink,
-              builder: (context, _) => StampActions(session: s),
-            ),
-            _ => ListenableBuilder(
-              listenable: Listenable.merge([
-                StampPrefs.shared,
-                CustomStamps.shared,
-              ]),
-              builder: (context, _) => StampPrefs.shared.compact
-                  ? StampStrip(
-                      session: s,
-                      onExpand: () => StampPrefs.shared.setCompact(false),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          };
-        } else if (s.tool == AnnotationTool.text) {
-          panel = _hint(l10n.annotationTextHint);
-        } else if (s.tool == AnnotationTool.select) {
-          panel = _hint(
-            s.copied != null
-                ? l10n.annotationSelectPrintedCopied
-                : s.printed
-                ? l10n.annotationSelectPrintedHint
-                : s.copiedInk != null
-                ? l10n.annotationSelectInkCopied
-                : s.inkSelection.isNotEmpty
-                ? l10n.annotationSelectInkMoveHint
-                : l10n.annotationSelectInkHint,
-            bottom: !s.printed && s.inkSelection.isNotEmpty
-                ? InkSelectionActions(session: s)
-                : null,
-            top: SizedBox(
-              width: 280,
-              child: ReaderSegmented(
-                height: 34,
-                options: [
-                  (null, l10n.annotationSelectInk),
-                  (null, l10n.annotationSelectPrinted),
-                ],
-                selected: s.printed ? 1 : 0,
-                onSelect: (i) => s.update(() {
-                  s.printed = i == 1;
-                  s.selection = null;
-                }),
-              ),
-            ),
-          );
-        } else {
-          panel = null;
-        }
-        if (panel == null) return const SizedBox.shrink();
-        return Padding(padding: const EdgeInsets.only(top: 8), child: panel);
-      },
+      listenable: Listenable.merge([session, ToolSettings.shared]),
+      builder: (context, _) =>
+          _panel(context.l10n, session) ?? const SizedBox.shrink(),
     );
   }
 
-  /// A row of choices (shapes, stamps) with a hint under it.
-  Widget _choices(
-    List<String> labels,
-    int selected,
-    ValueChanged<int> onSelect,
-    String hint,
-  ) => _hint(
-    hint,
-    top: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 520),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        alignment: WrapAlignment.center,
-        children: [
-          for (final (i, l) in labels.indexed)
-            ToolbarPill(
-              label: l,
-              primary: i == selected,
-              onTap: () => onSelect(i),
-            ),
+  Widget? _panel(AppLocalizations l10n, AnnotationSession s) {
+    if (s.layersOpen) {
+      return LayersPopover(
+        ink: s.ink,
+        onClose: () => s.update(() => s.layersOpen = false),
+      );
+    }
+    if (s.customizing) return CustomizeRail(session: s);
+    if (s.moreOpen) return MoreMenu(session: s, page: page);
+    // Stamps chosen in the selection keep their actions showing.
+    if (s.tool == AnnotationTool.stamps && s.inkSelection.isNotEmpty) {
+      if (s.ink case final ink?) {
+        return ListenableBuilder(
+          listenable: ink,
+          builder: (context, _) => StampActions(session: s),
+        );
+      }
+    }
+    if (!s.optionsOpen) return null;
+    return switch (s.tool) {
+      AnnotationTool.pencil => PenOptions(session: s),
+      AnnotationTool.text => TextOptions(settings: ToolSettings.shared),
+      AnnotationTool.eraser => EraserOptions(
+        settings: ToolSettings.shared,
+        onClearPage: () => s.ink?.setPage(page - 1, const []),
+      ),
+      AnnotationTool.shapes => ShapeOptions(session: s),
+      AnnotationTool.stamps => StampCard(session: s),
+      AnnotationTool.select => _select(l10n, s),
+    };
+  }
+
+  Widget _select(AppLocalizations l10n, AnnotationSession s) => _hint(
+    s.copied != null
+        ? l10n.annotationSelectPrintedCopied
+        : s.printed
+        ? l10n.annotationSelectPrintedHint
+        : s.copiedInk != null
+        ? l10n.annotationSelectInkCopied
+        : s.inkSelection.isNotEmpty
+        ? l10n.annotationSelectInkMoveHint
+        : l10n.annotationSelectInkHint,
+    bottom: !s.printed && s.inkSelection.isNotEmpty
+        ? InkSelectionActions(session: s)
+        : null,
+    top: SizedBox(
+      width: 280,
+      child: ReaderSegmented(
+        height: 34,
+        options: [
+          (null, l10n.annotationSelectInk),
+          (null, l10n.annotationSelectPrinted),
         ],
+        selected: s.printed ? 1 : 0,
+        onSelect: (i) => s.update(() {
+          s.printed = i == 1;
+          s.selection = null;
+        }),
       ),
     ),
   );
 
   Widget _hint(String text, {Widget? top, Widget? bottom}) => FrostedPanel(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (top != null) ...[top, const SizedBox(height: 8)],
-        Text(
-          text,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
-        ),
-        if (bottom != null) ...[const SizedBox(height: 8), bottom],
-      ],
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 320),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (top != null) ...[top, const SizedBox(height: 8)],
+          Text(
+            text,
+            style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
+          ),
+          if (bottom != null) ...[const SizedBox(height: 8), bottom],
+        ],
+      ),
     ),
   );
 }

@@ -4,6 +4,7 @@ import 'dart:ui';
 /// type `t`:
 ///
 /// Leader to followers:
+/// - `welcome` the leader's name, answering `hello`.
 /// - `state` the score (title, uid) and 0-based page now leading.
 /// - `cmd` a remote control command ([RemoteCommand], and `page`).
 /// - `watch` start (`on`) or stop sending screen frames.
@@ -22,6 +23,7 @@ import 'dart:ui';
 /// - `tap` a spread follower tapped its mirrored page at (`x`, `y`), in
 ///   page fractions.
 abstract final class EnsembleMsg {
+  static const welcome = 'welcome';
   static const state = 'state';
   static const command = 'cmd';
   static const watch = 'watch';

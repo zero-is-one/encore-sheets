@@ -36,7 +36,12 @@ void main() {
   });
 
   test('rapid button turns are capped and a forward flick settles faster', () {
-    expect(slideSettleDuration(distance: 2, button: true).inMilliseconds, 160);
+    expect(slideSettleDuration(distance: 2, button: true).inMilliseconds, 300);
+    // A whole-page button turn is long enough to move evenly.
+    expect(
+      slideSettleDuration(distance: 1, button: true).inMilliseconds,
+      greaterThanOrEqualTo(250),
+    );
     final released = slideSettleDuration(distance: 0.7, button: false);
     final flung = slideSettleDuration(
       distance: 0.7,

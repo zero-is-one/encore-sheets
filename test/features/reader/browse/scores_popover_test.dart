@@ -1,9 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
-import 'package:encore_sheets/features/reader/browse/browse_models.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
+import 'package:encore_sheets/features/reader/browse/menu_page_preview.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
 import 'package:encore_sheets/features/reader/browse/score_list.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
+import 'package:encore_sheets/features/reader/browse/score_row_menu.dart';
 import 'package:encore_sheets/features/reader/browse/score_sections.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,8 +16,11 @@ import '../../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   ValueChanged<Score>? onEditMetadata,
+  void Function(Score score, int? page)? onNewWindow,
+  double width = 1200,
+  double height = 700,
 }) async {
-  tester.view.physicalSize = const Size(1200, 700);
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -27,6 +31,7 @@ Future<void> _pump(
           top: 0,
           onDismiss: () {},
           onEditMetadata: onEditMetadata ?? (_) {},
+          onNewWindow: onNewWindow,
         ),
       ),
     ),
@@ -37,7 +42,7 @@ Future<void> _pump(
 /// Picks sort [label] from the sort menu, whose tooltip names the current
 /// sort (Title A–Z, the default).
 Future<void> _sortBy(WidgetTester tester, String label) async {
-  await tester.tap(find.byTooltip('Sort and layout'));
+  await tester.tap(find.byTooltip('Sort by'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
   await tester.pumpAndSettle();
@@ -46,7 +51,12 @@ Future<void> _sortBy(WidgetTester tester, String label) async {
 /// Taps the rail where [letter] sits.
 Future<void> _tapRail(WidgetTester tester, String letter) async {
   final rail = tester.getRect(find.byType(ScoreIndexRail));
-  final i = indexLetters.indexOf(letter);
+  final reversed = tester
+      .widget<ScoreIndexRail>(find.byType(ScoreIndexRail))
+      .reversed;
+  final i = (reversed ? indexLetters.reversed.toList() : indexLetters).indexOf(
+    letter,
+  );
   await tester.tapAt(
     Offset(
       rail.center.dx,
@@ -72,15 +82,17 @@ void main() {
     await _pump(tester);
     expect(find.byType(ScoreIndexRail), findsOneWidget);
     expect(find.byType(ScoreSectionHeader), findsWidgets);
-    await tester.tap(find.byTooltip('Sort and layout'));
+    await tester.tap(find.byTooltip('Sort by'));
     await tester.pumpAndSettle();
     expect(find.text('Composer'), findsWidgets);
     expect(find.text('Recently opened'), findsNothing);
+    expect(find.text('Page count'), findsNothing);
+    expect(find.text('LAYOUT'), findsNothing);
   });
 
-  testWidgets('no rail or headers in page-count order', (tester) async {
+  testWidgets('no rail or headers in rating order', (tester) async {
     await _pump(tester);
-    await _sortBy(tester, 'Page count');
+    await _sortBy(tester, 'Rating');
     expect(find.byType(ScoreIndexRail), findsNothing);
     expect(find.byType(ScoreSectionHeader), findsNothing);
   });
@@ -95,10 +107,25 @@ void main() {
     expect(tester.getTopLeft(_header('G')).dy, closeTo(0, 2));
   });
 
-  testWidgets('composer sort heads sections with composers', (tester) async {
-    // Cover tiles: tall enough to scroll Debussy to the top.
-    ScoreBrowse.of('').layout = ListLayout.list;
+  testWidgets('the order button flips the list and its rail', (tester) async {
     await _pump(tester);
+    double top(String label) => tester.getTopLeft(_header(label)).dy;
+    expect(top('A'), lessThan(top('G')));
+
+    await tester.tap(find.byTooltip('Ascending'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Descending'), findsOneWidget);
+    final rail = tester.widget<ScoreIndexRail>(find.byType(ScoreIndexRail));
+    expect(rail.reversed, isTrue);
+    // A is now at the end: its letter, at the rail's bottom, scrolls there.
+    await _tapRail(tester, 'A');
+    expect(top('A'), inInclusiveRange(0, 700));
+    expect(top('A'), greaterThan(0));
+  });
+
+  testWidgets('composer sort heads sections with composers', (tester) async {
+    // Short enough to scroll Debussy to the top.
+    await _pump(tester, height: 400);
     await _sortBy(tester, 'Composer');
     expect(_header('J. S. Bach'), findsOneWidget);
 
@@ -145,7 +172,7 @@ void main() {
     await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
 
-    final custom = find.text('Custom range…');
+    final custom = find.text('Range…').last;
     await tester.scrollUntilVisible(
       custom,
       200,
@@ -165,15 +192,85 @@ void main() {
     expect(find.text('Created between'), findsNothing);
 
     // The sample scores record no date added, so none were added lately.
-    await tester.tap(find.text('Last 7 days'));
+    await tester.tap(find.text('7 days'));
     await tester.pumpAndSettle();
     expect(find.text('No matching scores'), findsOneWidget);
+    // It shows as a removable chip at the top of the drawer too.
+    expect(
+      find.descendant(
+        of: find.byType(FilterDrawer),
+        matching: find.text('Created: Last 7 days'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a long list opens a searchable checklist', (tester) async {
+    await _pump(tester);
+    final chopin = sampleScores
+        .where((s) => s.composer == 'Frédéric Chopin')
+        .length;
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    // Ten composers: a summary row rather than chips.
+    final drawer = find.byType(FilterDrawer);
+    expect(
+      find.descendant(of: drawer, matching: find.text('Frédéric Chopin')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(of: drawer, matching: find.text('Any')).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(of: drawer, matching: find.byType(TextField)),
+      'chop',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: drawer, matching: find.text('J. S. Bach')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(of: drawer, matching: find.text('Frédéric Chopin')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Show $chopin scores'), findsOneWidget);
+  });
+
+  testWidgets('Length offers a custom range on a slider', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+
+    final range = find.text('Range…').first;
+    await tester.scrollUntilVisible(
+      range,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(FilterDrawer),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(range);
+    await tester.pumpAndSettle();
+    expect(find.byType(RangeSlider), findsOneWidget);
+
+    // Tapping it again clears the range.
+    await tester.tap(find.text('Range…').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(RangeSlider), findsNothing);
   });
 
   testWidgets('a row ⋯ toggles favorite and opens add to setlist', (
     tester,
   ) async {
-    await _pump(tester);
+    // Narrow: the plain menu, with no pages loading in it.
+    await _pump(tester, width: 520);
     // The first row by title, Arabesque No. 1, isn't a favorite.
     Future<void> openMenu() async {
       await tester.tap(find.byTooltip('More').first);
@@ -194,7 +291,7 @@ void main() {
 
   testWidgets('a row ⋯ Edit metadata asks for that score', (tester) async {
     Score? edited;
-    await _pump(tester, onEditMetadata: (s) => edited = s);
+    await _pump(tester, width: 520, onEditMetadata: (s) => edited = s);
     final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
     await tester.tap(find.byTooltip('More').first);
     await tester.pumpAndSettle();
@@ -202,4 +299,47 @@ void main() {
     await tester.pumpAndSettle();
     expect(edited?.id, first.score.id);
   });
+
+  testWidgets('with room, a row menu is wide: its pages, Open and New window', (
+    tester,
+  ) async {
+    (Score, int?)? opened;
+    await _pump(tester, onNewWindow: (s, page) => opened = (s, page));
+    final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
+    await tester.tap(find.byTooltip('More').first);
+    // The page is still loading: no settling.
+    await tester.pump();
+    expect(find.byType(MenuPagePreview), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
+    expect(find.text('Preview'), findsNothing);
+    final menu = tester.getRect(find.byType(ScoreRowMenu));
+    expect(menu.width, ScoreRowMenu.wideWidth);
+    // Further right than its button, out past the panel.
+    final more = tester.getRect(find.byTooltip('More').first);
+    expect(menu.right, greaterThan(more.right));
+    expect(const Offset(0, 0) & const Size(1200, 700), _contains(menu));
+    await tester.tap(find.text('New window'));
+    expect(opened?.$1.id, first.score.id);
+    expect(opened?.$2, 0);
+  });
+
+  testWidgets('without room, a row menu is the narrow list', (tester) async {
+    await _pump(tester, width: 520);
+    await tester.tap(find.byTooltip('More').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(MenuPagePreview), findsNothing);
+    expect(find.text('Open'), findsNothing);
+    expect(tester.getRect(find.byType(ScoreRowMenu)).width, ScoreRowMenu.width);
+    // No score windows given: no New window.
+    expect(find.text('New window'), findsNothing);
+  });
 }
+
+Matcher _contains(Rect inner) => predicate<Rect>(
+  (outer) =>
+      outer.left <= inner.left &&
+      outer.top <= inner.top &&
+      outer.right >= inner.right &&
+      outer.bottom >= inner.bottom,
+  'contains $inner',
+);

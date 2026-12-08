@@ -7,8 +7,10 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../library/widgets/library_picker.dart';
 import '../open_reader.dart';
+import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
+import 'delete_with_undo.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/setlist_filter_drawer.dart';
 import 'filters/setlist_filters.dart';
@@ -19,8 +21,9 @@ import 'select_header_actions.dart';
 import 'setlist_list_row.dart';
 import 'setlist_row_menu.dart';
 import 'setlist_select_bar.dart';
+import 'setlist_sort.dart';
 
-/// All setlists, laid out like the Scores popover (compact or cover tiles),
+/// All setlists, laid out like the Scores popover and sorted by [SetlistSort],
 /// under the toolbar's setlists button. Opening a setlist reads from it,
 /// starting at its current score (the first one, unless it is the setlist
 /// being played). Long-press or the Select icon starts select mode, with a
@@ -32,6 +35,7 @@ class SetlistsPopover extends StatefulWidget {
     required this.onDismiss,
     this.onEdit,
     this.onShare,
+    this.onNewTab,
     super.key,
   });
 
@@ -41,6 +45,11 @@ class SetlistsPopover extends StatefulWidget {
   /// Opens the setlist editor on a setlist, or on a new one (null).
   final ValueChanged<Setlist?>? onEdit;
   final ValueChanged<Setlist>? onShare;
+
+  /// A row's menu › New tab: the reader opens the setlist in a new tab.
+  /// Given, holding a row opens its menu; without it, holding starts
+  /// select mode.
+  final ValueChanged<Setlist>? onNewTab;
 
   /// Distance from the top of the screen to the popover.
   final double top;
@@ -74,7 +83,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     super.dispose();
   }
 
-  ListLayout _layout = ListLayout.compact;
+  SetlistBrowse get _view => SetlistBrowse.shared;
 
   /// Selected setlist ids in select mode; null outside it.
   Set<String>? _selected;
@@ -106,9 +115,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   }
 
   void _deleteSelected() {
-    for (final id in _selected ?? const <String>{}) {
-      Library.shared.deleteSetlist(id);
-    }
+    deleteSetlistsWithUndo(context, _selected ?? const <String>{});
     _setSelecting(false);
   }
 
@@ -120,16 +127,20 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   ({Rect anchor, Setlist setlist})? _menu;
 
   /// Setlists that pass the filters and whose name or description contains
-  /// the search text.
+  /// the search text, in the chosen order.
   List<Setlist> get _visible {
     final q = _query.toLowerCase();
     final now = DateTime.now();
-    return [
-      for (final l in Library.shared.visibleSetlists)
-        if (_filters.matches(l, now: now) &&
-            '${l.name} ${l.meta}'.toLowerCase().contains(q))
-          l,
-    ];
+    return sortSetlists(
+      [
+        for (final l in Library.shared.visibleSetlists)
+          if (_filters.matches(l, now: now) &&
+              '${l.name} ${l.meta}'.toLowerCase().contains(q))
+            l,
+      ],
+      sort: _view.sort,
+      ascending: _view.ascending,
+    );
   }
 
   void _setFilters(SetlistFilters f) => setState(() => _filters = f);
@@ -144,7 +155,6 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final compact = _layout == ListLayout.compact;
     final setlists = _visible;
     final selected = _selected;
     return ListPopoverPanel(
@@ -156,8 +166,7 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
             ? l10n.setlistsTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? setlists.length : null,
-        layout: _layout,
-        onLayout: (l) => setState(() => _layout = l),
+        sort: SortChoice.setlists(_view, () => setState(() {})).menu(),
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
@@ -191,24 +200,25 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
         ),
         sliver: fixedRows(
           count: setlists.length,
-          gap: compact ? 2 : 4,
+          gap: 2,
           prototype: setlists.isEmpty
               ? const SizedBox()
               : SetlistListRow(
                   setlist: setlists.first,
-                  compact: compact,
                   selected: selected == null ? null : false,
                   onTap: () {},
                   onMenu: (_) {},
                 ),
           row: (i) => SetlistListRow(
             setlist: setlists[i],
-            compact: compact,
             selected: selected?.contains(setlists[i].id),
             onTap: () => _tap(setlists[i]),
-            onLongPress: selected == null
-                ? () => _setSelecting(true, setlists[i])
-                : null,
+            onLongPress: selected != null
+                ? null
+                : widget.onNewTab == null
+                ? (_) => _setSelecting(true, setlists[i])
+                : (r) =>
+                      setState(() => _menu = (anchor: r, setlist: setlists[i])),
             onMenu: (r) =>
                 setState(() => _menu = (anchor: r, setlist: setlists[i])),
           ),
@@ -229,6 +239,11 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
             sections: setlistFilterSections(
               l10n: l10n,
               setlists: Library.shared.visibleSetlists,
+              filters: _filters,
+              onChange: _setFilters,
+            ),
+            active: setlistActiveFilters(
+              l10n: l10n,
               filters: _filters,
               onChange: _setFilters,
             ),
@@ -271,8 +286,16 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           },
           onDelete: () {
             close();
-            Library.shared.deleteSetlist(menu.setlist.id);
+            deleteSetlistsWithUndo(context, [menu.setlist.id]);
           },
+          onNewTab: switch (widget.onNewTab) {
+            final open? => () {
+              close();
+              open(menu.setlist);
+            },
+            null => null,
+          },
+          onSelect: () => _setSelecting(true, menu.setlist),
         ),
       ),
     ];

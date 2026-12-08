@@ -7,6 +7,15 @@ const a4 = 210 / 297;
 const landscape = 11 / 8.5;
 
 void main() {
+  test('prefetch and display size the full sheet behind a crop', () {
+    const shown = Size(300, 200);
+    expect(wholePageSize(shown, null), shown);
+    expect(
+      wholePageSize(shown, const Rect.fromLTRB(0.25, 0.5, 0.75, 0.75)),
+      const Size(600, 800),
+    );
+  });
+
   group('SheetToPage', () {
     test('a Letter page is unchanged', () {
       final t = SheetToPage(letterAspect);

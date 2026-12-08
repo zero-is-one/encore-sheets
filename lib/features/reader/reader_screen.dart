@@ -15,6 +15,8 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../../core/widgets/score_document.dart';
+import '../../core/window_mode.dart';
+import '../ai/widgets/ai_connections_page.dart';
 import '../backup/backup_card.dart';
 import '../ensemble/ensemble_card.dart';
 import '../ensemble/ensemble_peer.dart';
@@ -32,14 +34,15 @@ import '../present/presenter.dart';
 import '../setlists/setlist_editor_screen.dart';
 import '../share/share_card.dart';
 import '../share/share_export.dart';
-import '../sync/sync_card.dart';
+import '../sync/ui/sync_card.dart';
 import '../trash/trash_card.dart';
+import '../windows/score_windows.dart';
 import 'annotation/annotation_canvas.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'annotation/ink/ink_model.dart';
 import 'annotation/ink/ink_painter.dart';
 import 'annotation/ruler/ruler_layer.dart';
-import 'annotation/stamps/stamp_dock_slot.dart';
+import 'annotation/stamps/stamp_maker.dart';
 import 'find/find_bar.dart';
 import 'find/score_search.dart';
 import 'marks/action_buttons_editor.dart';
@@ -52,6 +55,8 @@ import 'marks/page_marks_layer.dart';
 import 'marks/page_space.dart';
 import 'marks/pasted_music_layer.dart';
 import 'marks/pdf_links_layer.dart';
+import 'marks/placing_bar.dart';
+import 'marks/placing_tap_catcher.dart';
 import 'marks/score_marks.dart';
 import 'marks/zone_editor.dart';
 import 'open_reader.dart';
@@ -63,6 +68,8 @@ import 'reader_models.dart';
 import 'reader_shortcuts.dart';
 import 'score_details/score_details_card.dart';
 import 'score_display.dart';
+import 'score_preview/score_preview_card.dart';
+import 'score_view/page_motion.dart';
 import 'score_view/page_turn_math.dart';
 import 'score_view/score_layout.dart';
 import 'score_view/score_view.dart';
@@ -72,7 +79,10 @@ import 'setlist/setlist_pieces.dart';
 import 'settings/app_prefs.dart';
 import 'settings/app_settings_card.dart';
 import 'settings/general_settings.dart';
+import 'settings/pages/face_gestures_page.dart';
 import 'settings/prefs_store.dart';
+import 'tabs/reader_tab_bar.dart';
+import 'tabs/reader_tabs.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
 import 'widgets/display_options_card.dart';
@@ -102,6 +112,7 @@ part 'reader_reflow.dart';
 part 'reader_setlist.dart';
 part 'reader_switch.dart';
 part 'reader_system.dart';
+part 'reader_tab_actions.dart';
 
 /// Full-screen score reader with auto-hiding controls.
 class ReaderScreen extends StatefulWidget {
@@ -116,10 +127,15 @@ class ReaderScreen extends StatefulWidget {
     this.swiped = false,
     this.controls = false,
     this.details = false,
+    this.pop,
     super.key,
   });
 
   final Score score;
+
+  /// Open with this toolbar popover open (a new tab from the tab bar's +
+  /// opens on the Scores list).
+  final ReaderPop? pop;
 
   /// Open with the score's details showing (just imported, with "Edit
   /// details afterwards" on).
@@ -200,6 +216,12 @@ class _ReaderScreenState extends State<ReaderScreen>
   Object? _published;
   bool _publishQueued = false;
 
+  /// The tab showing this reader (set after the first frame).
+  ReaderTab? _tab;
+
+  /// Whether the tab bar showed when the tabs last changed.
+  bool _tabBarWas = ReaderTabs.shared.barShown;
+
   /// setState for the reader's part-file extensions.
   void _update(VoidCallback change) => setState(change);
 
@@ -208,6 +230,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     super.initState();
     if (widget.perform) _session.performing = true;
     if (widget.details) _details = widget.score;
+    _pop = widget.pop;
     // Back where you left it, unless turning into it from a setlist.
     _page =
         widget.page ??
@@ -222,9 +245,19 @@ class _ReaderScreenState extends State<ReaderScreen>
     Library.shared.addListener(_libraryChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
+    ReaderTabs.shared.addListener(_tabsChanged);
     _listenForTurns();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // After the first frame: the reader this one replaces still listens.
+      _tab = ReaderTabs.shared.showing(
+        widget.score,
+        setlist: widget.setlist,
+        slot: widget.setlist == null ? null : widget.setlistSlot,
+        page: _page,
+        // Opened on a popover (a blank tab's search): nothing picked yet.
+        keepBlank: widget.pop != null,
+      );
       // Patch changes and the like, on every open (setlist moves too).
       MidiHub.shared.scoreOpened(_current.id);
       final library = Library.shared..opened(_current.id);
@@ -246,6 +279,8 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void dispose() {
     ReaderMemory.lastPage[_current.id] = _page;
+    _keepTabPage();
+    ReaderTabs.shared.removeListener(_tabsChanged);
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     _leaveEnsemble();
@@ -282,11 +317,17 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   bool get _twoUp => _opts.twoUp;
 
+  @override
+  void _openInTab(Score score) => _newTab(score);
+
   /// Opens the Reflow zone editor.
   void _editZones() => setState(() {
     _display = false;
     _toolCard = ToolCard.zones;
   });
+
+  @override
+  bool get _audioHoldsScore => _practice.holdsScore;
 
   @override
   void _pageTurned() {
@@ -317,29 +358,43 @@ class _ReaderScreenState extends State<ReaderScreen>
     _direction = page >= _page ? 1 : -1;
     _page = _twoUp ? page - page % 2 : page;
     _half = false;
-    _pop = null;
+    if (_pop != null) {
+      // The popover that went here shuts: the controls build again.
+      _pop = null;
+      _chromeTick.value++;
+    }
     _showTurn(full);
     _pageTurned();
   }
 
+  /// The controls, seek bar, popovers, transport and back pill show the
+  /// page too, but they build on their own ([_chromeTick]), so they don't
+  /// count here.
   @override
   bool get _turnShowsElsewhere =>
-      _controls ||
-      _prefs.alwaysShowSeek ||
-      _pop != null ||
       _annotating ||
       _display ||
       _cardOpen ||
       _editor != null ||
       _crop != null ||
-      _finding ||
+      _finding;
+
+  /// The controls layer shows the page (or the turn changed it).
+  bool get _chromeShowsPage =>
+      _controls ||
+      _prefs.alwaysShowSeek ||
+      _pop != null ||
       _transport ||
       _backTo != null;
 
+  /// A turn builds only the page view, plus the controls when they show
+  /// the page: building the whole reader at the end of every slide makes
+  /// the last frame of the turn stutter.
   @override
   void _showTurn(bool full) {
     if (full || _turnShowsElsewhere) return setState(() {});
     _turnTick.value++;
+    if (_chromeShowsPage) _chromeTick.value++;
     _publishPage();
   }
 

@@ -1,32 +1,56 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import 'filter_list_picker.dart';
 
-/// A titled group of options in the Filters panel.
+/// A titled group of options in the Filters panel: the title in a narrow
+/// column beside the options, or above them when [stacked] (for controls
+/// that need the full width).
 class FilterSection extends StatelessWidget {
-  const FilterSection({required this.title, required this.child, super.key});
+  const FilterSection({
+    required this.title,
+    required this.child,
+    this.stacked = false,
+    super.key,
+  });
+
+  /// Width of the title column beside the options.
+  static const labelWidth = 80.0;
 
   final String title;
   final Widget child;
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final label = Text(
+      title.toUpperCase(),
+      style: EncoreText.sans(
+        size: 10.5,
+        weight: FontWeight.w600,
+        color: EncoreColors.white(0.55),
+      ).copyWith(letterSpacing: 0.7),
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [label, child],
+      );
+    }
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
       children: [
-        Text(
-          title.toUpperCase(),
-          style: EncoreText.sans(
-            size: 11,
-            weight: FontWeight.w600,
-            color: EncoreColors.white(0.55),
-          ).copyWith(letterSpacing: 0.9),
+        SizedBox(
+          width: labelWidth,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 9, right: 8),
+            child: label,
+          ),
         ),
-        child,
+        Expanded(child: child),
       ],
     );
   }
@@ -51,24 +75,24 @@ class FilterChoiceChip extends StatelessWidget {
       selected: selected,
       button: true,
       child: SizedBox(
-        height: 34,
+        height: 32,
         child: Tap(
           onTap: onTap,
-          radius: 17,
+          radius: 16,
           color: selected ? Colors.white : Colors.transparent,
           border: Border.all(
             color: selected ? Colors.white : EncoreColors.white(0.14),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 11),
             child: Center(
               widthFactor: 1,
               child: Text(
                 label,
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: 12,
                   weight: FontWeight.w500,
-                  color: selected ? EncoreColors.ink : EncoreColors.white(0.78),
+                  color: selected ? EncoreColors.ink : EncoreColors.white(0.8),
                 ),
               ),
             ),
@@ -79,91 +103,111 @@ class FilterChoiceChip extends StatelessWidget {
   }
 }
 
-/// A wrap of [FilterChoiceChip]s: (value, label) [options], those in
-/// [selected] on. Past [collapsedCount] options it shows the first ones
-/// (and any selected) with a "+N more" chip.
-class FilterChoices<T> extends StatefulWidget {
+/// The (value, label) [options] of a filter, those in [selected] on: a
+/// wrap of [FilterChoiceChip]s, or past [longListAt] options a summary row
+/// that opens a searchable checklist ([FilterListPicker]). [counts] (how
+/// many items have each value) show in the checklist.
+class FilterChoices<T> extends StatelessWidget {
   const FilterChoices({
     required this.options,
     required this.selected,
     required this.onToggle,
-    this.collapsedCount = 8,
+    this.counts,
     super.key,
   });
+
+  /// More options than this get the checklist instead of chips.
+  static const longListAt = 8;
 
   final List<(T, String)> options;
   final Set<T> selected;
   final ValueChanged<T> onToggle;
-  final int collapsedCount;
-
-  @override
-  State<FilterChoices<T>> createState() => _FilterChoicesState<T>();
-}
-
-class _FilterChoicesState<T> extends State<FilterChoices<T>> {
-  bool _expanded = false;
+  final Map<T, int>? counts;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final all = widget.options;
-    final collapsible = all.length > widget.collapsedCount + 1;
-    final shown = !collapsible || _expanded
-        ? all
-        : [
-            for (final (i, o) in all.indexed)
-              if (i < widget.collapsedCount || widget.selected.contains(o.$1))
-                o,
-          ];
+    if (options.length > longListAt) {
+      return FilterListPicker<T>(
+        options: options,
+        selected: selected,
+        onToggle: onToggle,
+        counts: counts,
+      );
+    }
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: 6,
+      runSpacing: 6,
       children: [
-        for (final (value, label) in shown)
+        for (final (value, label) in options)
           FilterChoiceChip(
             label: label,
-            selected: widget.selected.contains(value),
-            onTap: () => widget.onToggle(value),
-          ),
-        if (collapsible)
-          _MoreChip(
-            label: _expanded
-                ? l10n.browseFilterFewer
-                : l10n.browseFilterMore(all.length - shown.length),
-            onTap: () => setState(() => _expanded = !_expanded),
+            selected: selected.contains(value),
+            onTap: () => onToggle(value),
           ),
       ],
     );
   }
 }
 
-class _MoreChip extends StatelessWidget {
-  const _MoreChip({required this.label, required this.onTap});
+/// A row of mutually exclusive segments, [selected] white (null: none).
+/// Tapping the selected one again is up to [onTap] (usually: clear).
+class FilterSegments<T> extends StatelessWidget {
+  const FilterSegments({
+    required this.options,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
 
-  final String label;
-  final VoidCallback onTap;
+  final List<(T, String)> options;
+  final T? selected;
+  final ValueChanged<T> onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 34,
-      child: Tap(
-        onTap: onTap,
-        radius: 17,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Center(
-            widthFactor: 1,
-            child: Text(
-              label,
-              style: EncoreText.sans(
-                size: 12.5,
-                weight: FontWeight.w500,
-                color: EncoreColors.amber,
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: EncoreColors.white(0.06),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: [
+          for (final (value, label) in options)
+            Expanded(
+              child: Semantics(
+                selected: value == selected,
+                button: true,
+                child: SizedBox(
+                  height: 34,
+                  child: Tap(
+                    onTap: () => onTap(value),
+                    radius: 8,
+                    color: value == selected
+                        ? Colors.white
+                        : Colors.transparent,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: EncoreText.sans(
+                            size: 12,
+                            weight: FontWeight.w500,
+                            color: value == selected
+                                ? EncoreColors.ink
+                                : EncoreColors.white(0.78),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }

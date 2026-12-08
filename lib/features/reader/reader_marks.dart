@@ -31,11 +31,14 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   @override
   bool get _editingCrop => _crop != null;
 
+  int _measurementRevision = 0;
+
   /// A score just opened: converts ink and marks saved the old way to its
   /// pages ([toPageSpace], which measures them), then shows them, and lays
   /// the pages out again at their measured shapes.
   Future<void> _openedDocument(PdfDocument document) async {
     await toPageSpace(document, _ink, _marks);
+    _measurementRevision++;
     if (mounted) setState(() {});
   }
 

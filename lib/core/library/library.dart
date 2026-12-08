@@ -1,23 +1,27 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/item_uid.dart';
 import '../models/music_library.dart';
 import '../models/score.dart';
+import '../models/score_section.dart';
 import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 
 part 'library_items.dart';
+part 'library_stamps.dart';
 part 'library_json.dart';
 part 'library_libraries.dart';
 part 'library_setlists.dart';
-part 'library_starter.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
 
 /// A score in the Trash and when it was deleted.
 typedef TrashedScore = ({Score score, DateTime deletedAt});
+
+/// Setlists just deleted, each with its old index, and the setlist that
+/// was playing then (see [LibrarySetlists.restoreSetlists]).
+typedef DeletedSetlists = ({List<(int, Setlist)> setlists, String? active});
 
 /// The library: every score, setlist and trashed score, which setlist is
 /// being played and which score is open. Saved to `library.json` whenever
@@ -92,8 +96,18 @@ class Library extends ChangeNotifier {
   /// Days a tombstone is kept: long enough for every device to sync.
   static const keepTombstoneDays = 365;
 
-  static Score _withUid(Score s) =>
-      s.uid.isEmpty ? s.copyWith(uid: legacyScoreUid(s)) : s;
+  /// [s] with a uid, and every part dated (a score saved before parts
+  /// were dated takes its last edit for each).
+  static Score _withUid(Score s) {
+    final withUid = s.uid.isEmpty ? s.copyWith(uid: legacyScoreUid(s)) : s;
+    if (withUid.edited.length == ScoreSection.values.length) return withUid;
+    return withUid.copyWith(
+      edited: {
+        for (final section in ScoreSection.values)
+          section: withUid.editedAt(section),
+      },
+    );
+  }
 
   List<Score> _scores;
   List<Setlist> _setlists;
@@ -115,6 +129,10 @@ class Library extends ChangeNotifier {
 
   /// Id of the score open in the reader.
   int? openId;
+
+  /// Inside [batch]: how deep, and whether anything inside it changed.
+  int _batchDepth = 0;
+  bool _batchChanged = false;
 
   /// Scores, most recently opened first.
   List<Score> get scores => List.unmodifiable(_scores);
@@ -156,10 +174,16 @@ class Library extends ChangeNotifier {
 
   void updateAll(Iterable<Score> changed) {
     final byId = {for (final s in changed) s.id: s};
+    final now = DateTime.now();
     _scores = [
       for (final s in _scores)
         if (byId[s.id] case final c?)
-          _edited(c.uid.isEmpty ? c.copyWith(uid: s.uid) : c)
+          _edited(
+            (c.uid.isEmpty ? c.copyWith(uid: s.uid) : c).stamped(
+              changedSections(s, c),
+              now,
+            ),
+          )
         else
           s,
     ];
@@ -172,7 +196,10 @@ class Library extends ChangeNotifier {
     final into = score.libraries.isEmpty && home.isNotEmpty
         ? score.copyWith(libraries: [home])
         : score;
-    _scores = [_edited(into), ..._scores];
+    _scores = [
+      _edited(into).stamped(ScoreSection.values, DateTime.now()),
+      ..._scores,
+    ];
     _goneScores.remove(_scores.first.uid);
     _changed();
   }
@@ -204,7 +231,54 @@ class Library extends ChangeNotifier {
   // ── Saving ────────────────────────────────────────────────────────────
 
   void _changed() {
+    if (_batchDepth > 0) {
+      _batchChanged = true;
+      return;
+    }
     AppStorage.write('library', toJson());
+    notifyListeners();
+  }
+
+  /// Runs [changes] (several updates at once) with one save and one
+  /// rebuild of everything listening, at the end, instead of one each.
+  void batch(VoidCallback changes) {
+    _batchDepth++;
+    try {
+      changes();
+    } finally {
+      _batchDepth--;
+      if (_batchDepth == 0 && _batchChanged) {
+        _batchChanged = false;
+        _changed();
+      }
+    }
+  }
+
+  /// Takes [fresh]'s scores, setlists and libraries in place, keeping
+  /// which score is open, and rebuilds listeners without saving: a score
+  /// window picking up what the main app saved.
+  void adopt(Library fresh) {
+    _scores = fresh._scores;
+    _setlists = fresh._setlists;
+    _libraries = fresh._libraries;
+    _current = fresh._current;
+    _trash
+      ..clear()
+      ..addAll(fresh._trash);
+    for (final (mine, theirs) in [
+      (_goneScores, fresh._goneScores),
+      (_goneSetlists, fresh._goneSetlists),
+      (_goneLibraries, fresh._goneLibraries),
+    ]) {
+      mine
+        ..clear()
+        ..addAll(theirs);
+    }
+    _recents
+      ..clear()
+      ..addAll(fresh._recents);
+    activeSetlistId = fresh.activeSetlistId;
+    activePosition = fresh.activePosition;
     notifyListeners();
   }
 
@@ -213,9 +287,8 @@ class Library extends ChangeNotifier {
 
   Map<String, Object?> toJson() => _libraryToJson(this);
 
-  /// Loads the saved library into [shared], or starts a new one holding
-  /// the bundled test score, the starter pieces and a starter setlist on
-  /// first run. A saved library never gets the starter set added.
+  /// Loads the saved library into [shared], or starts a new, empty one on
+  /// first run (the reader then points at Import).
   static Future<void> load() async {
     final json = AppStorage.read('library');
     if (json != null) {
@@ -224,23 +297,8 @@ class Library extends ChangeNotifier {
       if (json['version'] != 2) shared._changed();
       return;
     }
-    shared = Library._(
-      scores: [await _bundledScore(), ...await _starterScores()],
-      setlists: const [starterSetlist],
-    );
+    shared = Library._(scores: const [], setlists: const []);
     shared._changed();
-  }
-
-  /// The bundled test score, copied into the library folder.
-  static Future<Score> _bundledScore() async {
-    final file = await _copyAsset(sample.testScoreAsset, 1);
-    return sample.sampleScores.first.copyWith(
-      file: file,
-      favorite: false,
-      annotated: false,
-      openedAt: DateTime.now(),
-      uid: bundledScoreUid,
-    );
   }
 
   /// Absolute path of [s]'s PDF (its parent's for an item), or null for an
@@ -254,6 +312,17 @@ class Library extends ChangeNotifier {
     return file.existsSync() ? file.path : null;
   }
 
+  /// [s]'s PDF belongs in the library folder but isn't there (deleted,
+  /// or an item whose parent left the library): it can't be shown,
+  /// shared or synced. Never for a bundled asset, or without storage.
+  static bool isMissing(Score s) {
+    if (!AppStorage.persistent) return false;
+    final f = _fileOf(s);
+    if (f == null) return s.isItem;
+    if (f.startsWith('asset:')) return false;
+    return !AppStorage.file(f).existsSync();
+  }
+
   static final _revisions = <int, int>{};
 
   /// Bumped each time score [id]'s PDF is rewritten (page edits), so open
@@ -261,7 +330,9 @@ class Library extends ChangeNotifier {
   static int revisionOf(int id) => _revisions[id] ?? 0;
   static void bumpRevision(int id) => _revisions[id] = revisionOf(id) + 1;
 
-  /// Asset name of [s]'s PDF (when it isn't a file).
+  /// Asset name of [s]'s PDF when it isn't a file: its own, else the
+  /// bundled test score (the sample library's, which has no files). A
+  /// file that should be there and isn't is [isMissing], not this.
   static String assetOf(Score s) {
     final f = _fileOf(s);
     return f != null && f.startsWith('asset:')

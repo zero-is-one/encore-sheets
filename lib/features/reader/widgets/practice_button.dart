@@ -164,7 +164,7 @@ class PracticeButton extends StatelessWidget {
         color: amber,
         tooltip: l10n.toolbarPracticeTone(t.toneName),
       ),
-      PracticeTool.record => switch (t!.recording) {
+      PracticeTool.audio => switch (t!.audio.recording) {
         final length? => (
           icon: TablerIcons.player_record_filled,
           text: null,
@@ -173,20 +173,13 @@ class PracticeButton extends StatelessWidget {
           tooltip: l10n.toolbarPracticeRecording(formatDuration(length)),
         ),
         null => (
-          icon: TablerIcons.player_play_filled,
+          icon: tool.icon,
           text: null,
-          mark: _Mark.none,
+          mark: _Mark.dot,
           color: amber,
-          tooltip: l10n.toolbarPracticePlaying(t.playingTake?.name ?? ''),
+          tooltip: l10n.toolbarPracticePlaying(t.track.name ?? ''),
         ),
       },
-      PracticeTool.track => (
-        icon: tool.icon,
-        text: null,
-        mark: _Mark.dot,
-        color: amber,
-        tooltip: l10n.toolbarPracticePlaying(t!.track.name ?? ''),
-      ),
     };
   }
 

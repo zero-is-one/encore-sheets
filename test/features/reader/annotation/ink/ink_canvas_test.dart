@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,6 +66,10 @@ void main() {
     Library.shared = Library.sample();
     ScoreInk.clearCache();
     InkCanvas.stylusSeen = false;
+    AnnotationSession.presets
+      ..clear()
+      ..addAll(startingPresets());
+    ToolSettings.shared.fromJson(const {});
   });
   tearDown(() => StylusPrefs.shared.tilt = false);
 
@@ -87,9 +93,12 @@ void main() {
     expect(item.tilts, isEmpty);
   });
 
-  testWidgets('the highlighter ignores tilt', (tester) async {
+  testWidgets('a flat-ended pen highlights and ignores tilt', (tester) async {
     StylusPrefs.shared.tilt = true;
-    final item = await _draw(tester, tool: AnnotationTool.highlighter);
+    ToolSettings.shared.pen = AnnotationSession.presets.indexWhere(
+      (p) => p.flat,
+    );
+    final item = await _draw(tester);
     expect(item.kind, InkKind.highlighter);
     expect(item.tilts, isEmpty);
   });

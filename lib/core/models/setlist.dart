@@ -23,6 +23,10 @@ class Setlist {
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
     uid: j['uid'] as String? ?? '',
     updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
+    waiting: {
+      for (final e in ((j['waiting'] as Map?) ?? const {}).entries)
+        ?int.tryParse('${e.key}'): '${e.value}',
+    },
   );
 
   const Setlist({
@@ -40,6 +44,7 @@ class Setlist {
     this.addedAt,
     this.uid = '',
     this.updatedAt,
+    this.waiting = const {},
   });
 
   final String id;
@@ -74,6 +79,11 @@ class Setlist {
 
   /// When the library last changed it (null: not since sync began).
   final DateTime? updatedAt;
+
+  /// Empty slots made by sync for a score this device doesn't have yet:
+  /// slot index → that score's uid. The score fills the slot when it
+  /// arrives.
+  final Map<int, String> waiting;
 
   /// The setlist currently being played (open in the reader, shown as OPEN).
   bool get active => Library.shared.activeSetlistId == id;
@@ -118,6 +128,7 @@ class Setlist {
     DateTime? addedAt,
     String? uid,
     DateTime? updatedAt,
+    Map<int, String>? waiting,
   }) => Setlist(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -133,7 +144,23 @@ class Setlist {
     addedAt: addedAt ?? this.addedAt,
     uid: uid ?? this.uid,
     updatedAt: updatedAt ?? this.updatedAt,
+    waiting: waiting ?? this.waiting,
   );
+
+  /// The running order: each entry a score id, or an empty slot's index
+  /// in [placeholders].
+  List<({int? scoreId, SetlistPlaceholder? slot})> get runningOrder {
+    final ids = [...scoreIds];
+    final slots = {for (final p in placeholders) p.index: p};
+    final total = ids.length + slots.length;
+    return [
+      for (var i = 0; i < total; i++)
+        if (slots[i] case final p?)
+          (scoreId: null, slot: p)
+        else if (ids.isNotEmpty)
+          (scoreId: ids.removeAt(0), slot: null),
+    ];
+  }
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -153,5 +180,7 @@ class Setlist {
     if (addedAt != null) 'addedAt': addedAt!.toIso8601String(),
     'uid': uid,
     'updatedAt': updatedAt?.toIso8601String(),
+    if (waiting.isNotEmpty)
+      'waiting': {for (final e in waiting.entries) '${e.key}': e.value},
   };
 }

@@ -50,9 +50,9 @@ Future<List<ReaderPop>> _pump(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
 
-  // The test font is far wider than Inter: all eight names, which fit a
-  // wide desktop bar in the app, need about 1730px here.
-  const wide = 1800.0;
+  // In Work Sans, the left side's four names fit from about 1160px and the
+  // right side's from about 1260px.
+  const wide = 1300.0;
 
   testWidgets('names every button on a wide bar', (tester) async {
     final opened = await _pump(tester, wide);
@@ -88,7 +88,7 @@ void main() {
 
   testWidgets('names both sides or neither', (tester) async {
     // Wide enough for the library's names but not the score's.
-    await _pump(tester, 1650);
+    await _pump(tester, 1200);
 
     expect(find.text('Scores'), findsNothing);
     expect(find.text('Annotate'), findsNothing);
@@ -138,15 +138,15 @@ void main() {
     metronome.toggle();
     await tester.pump();
 
-    expect(find.text('108'), findsOneWidget);
-    expect(find.byTooltip('Practice tools · 108 BPM'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
+    expect(find.byTooltip('Practice tools · 120 BPM'), findsOneWidget);
     expect([at('Annotate'), at('Bookmarks'), at('More')], before);
-    await tester.tap(find.text('108'));
+    await tester.tap(find.text('120'));
     expect(opened, [ReaderPop.practice]);
 
     metronome.toggle();
     await tester.pump();
-    expect(find.text('108'), findsNothing);
+    expect(find.text('120'), findsNothing);
   });
 
   testWidgets('a running tempo takes Practice\'s name without moving', (
@@ -161,7 +161,7 @@ void main() {
     final before = [tester.getRect(find.text('Annotate')), more()];
     metronome.toggle();
     await tester.pump();
-    expect(find.text('108'), findsOneWidget);
+    expect(find.text('120'), findsOneWidget);
     expect([tester.getRect(find.text('Annotate')), more()], before);
     metronome.toggle();
     await tester.pump();
@@ -222,7 +222,7 @@ void main() {
 
     await tester.tap(find.text('Import'));
     expect(opened, [ReaderPop.import]);
-    expect(find.byIcon(TablerIcons.file_import), findsOneWidget);
+    expect(find.byIcon(TablerIcons.music_plus), findsOneWidget);
     expect(find.byIcon(TablerIcons.plus), findsNothing);
   });
 

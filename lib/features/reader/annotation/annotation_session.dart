@@ -3,39 +3,72 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
+import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 
-/// The bar's three quick colours.
+/// The bar's three quick colors.
 const quickColors = <Color>[
   Color(0xFF111111),
   Color(0xFFDC2626),
   Color(0xFF2563EB),
 ];
 
-/// What the Shapes tool draws.
+/// What the Shapes tool draws, in the order its options show them.
 enum ShapeKind {
-  line,
-  arrow,
-  rectangle,
-  ellipse,
-  crescendo,
-  diminuendo;
+  line(ShapeGroup.lines),
+  arrow(ShapeGroup.lines),
+  twoWay(ShapeGroup.lines),
+  dashed(ShapeGroup.lines),
+  rectangle(ShapeGroup.outlines),
+  rounded(ShapeGroup.outlines),
+  ellipse(ShapeGroup.outlines),
+  tick(ShapeGroup.outlines),
+  crescendo(ShapeGroup.music),
+  diminuendo(ShapeGroup.music),
+  slur(ShapeGroup.music),
+  bracket(ShapeGroup.music),
+  volta(ShapeGroup.music);
+
+  const ShapeKind(this.group);
+
+  /// The heading it's shown under.
+  final ShapeGroup group;
 
   String label(AppLocalizations l10n) => switch (this) {
     line => l10n.annotationShapeLine,
     arrow => l10n.annotationShapeArrow,
+    twoWay => l10n.annotationShapeTwoWay,
+    dashed => l10n.annotationShapeDashed,
     rectangle => l10n.annotationShapeBox,
+    rounded => l10n.annotationShapeRounded,
     ellipse => l10n.annotationShapeCircle,
+    tick => l10n.annotationShapeTick,
     crescendo => l10n.annotationShapeCrescendo,
     diminuendo => l10n.annotationShapeDiminuendo,
+    slur => l10n.annotationShapeSlur,
+    bracket => l10n.annotationShapeBracket,
+    volta => l10n.annotationShapeVolta,
   };
 }
 
-/// Drawing tools. The first three are always on the bar; the rest live in
-/// the More row.
+/// The headings of the Shapes tool's options.
+enum ShapeGroup {
+  lines,
+  outlines,
+  music;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    lines => l10n.annotationShapesLines,
+    outlines => l10n.annotationShapesOutlines,
+    music => l10n.annotationShapesMusic,
+  };
+}
+
+/// Drawing tools. Which sit on the rail is the user's choice
+/// (`RailPrefs.tools`); the rest are in the More menu. [pencil] draws with
+/// the saved pen in hand; on the rail it is the rack of saved pens.
 enum AnnotationTool {
   pencil,
-  highlighter,
   eraser,
   stamps,
   shapes,
@@ -59,7 +92,7 @@ class AnnotationLayer {
 typedef PageRect = ({int page, Rect rect});
 
 /// The state of one annotation session in the reader: the tool, what the
-/// More-row panels show, and work in progress on the page (a
+/// rail's panels show, and work in progress on the page (a
 /// selection box, copied printed music or ink), and the pen. Pens and
 /// layers are app-wide and saved with the preferences.
 class AnnotationSession extends ChangeNotifier {
@@ -68,11 +101,26 @@ class AnnotationSession extends ChangeNotifier {
   /// Select picks printed music instead of ink.
   bool printed = false;
 
-  /// The Layers popover is open under the bar.
+  /// The Layers popover is open beside the rail.
   bool layersOpen = false;
 
-  /// The saved pen being edited (index into [presets]); -1 for a new one.
-  int? editingPen;
+  /// The chosen tool's options are showing beside the rail (tap the
+  /// chosen tool again to show or hide them).
+  bool optionsOpen = false;
+
+  /// The More menu, or the Customize toolbar list it leads to, is open.
+  bool moreOpen = false;
+  bool customizing = false;
+
+  /// The color picker shows beside the pen's options.
+  bool colorPickerOpen = false;
+
+  /// The pen's Stroke section (smoothing, pressure, dashes) is unfolded.
+  bool strokeOpen = false;
+
+  /// While set, a tap on the page takes the color of the ink under it and
+  /// hands it here instead of drawing (the color picker's Pick from page).
+  ValueChanged<Color>? onPickColor;
 
   /// The box drawn with Select, and the printed music copied from it.
   PageRect? selection;
@@ -88,16 +136,16 @@ class AnnotationSession extends ChangeNotifier {
   VoidCallback? onStylusDown;
   VoidCallback? onStylusUp;
 
-  /// The pen: a quick colour (index), or a saved pen when [preset] is set.
-  int quickColor = 0;
-  int? preset;
-
-  /// The ruler shows over the page (the toolbar's ruler button), placed
+  /// The ruler shows over the page (Ruler in the rail's More menu), placed
   /// and turned as [rulerGuide] says. Strokes started near its edges run
   /// along them; others stop at it.
   bool ruler = false;
   final rulerGuide = RulerGuide();
   ShapeKind shape = ShapeKind.line;
+
+  /// How far down the screen the reader's controls reach while marking
+  /// up (global logical pixels): the stamp magnifier stays below them.
+  double topInset = 0;
 
   /// The stamp the Stamps tool places: a palette id (see `stamps.dart`).
   String stamp = 'smufl:accidentalFlat';
@@ -108,27 +156,69 @@ class AnnotationSession extends ChangeNotifier {
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
 
-  /// Colour, width and opacity new pen strokes get.
-  ({Color color, double width, double opacity}) get pen {
-    final p = preset;
-    if (p != null && p < presets.length) {
-      final n = presets[p];
-      return (color: n.color, width: n.width, opacity: n.opacity);
+  /// The saved pen in hand: what the Pens draw with.
+  NamedPreset get pen => presets[penIndex];
+
+  /// Shapes: their own color, at the size and opacity of the pen in hand
+  /// (a fine solid line while a flat-ended pen is in hand).
+  ({Color color, double width, double opacity}) get shapePen {
+    final p = pen;
+    return (
+      color: ToolSettings.shared.shapeColor,
+      width: p.flat ? 2 : p.width,
+      opacity: p.flat ? 1 : p.opacity,
+    );
+  }
+
+  /// A saved pen on the rail was tapped: a new pen is picked up (and the
+  /// Pens chosen); the pen in hand shows or hides its options.
+  void tapPen(int i) {
+    closePopovers();
+    if (tool == AnnotationTool.pencil && i == penIndex) {
+      return update(() => optionsOpen = !optionsOpen);
     }
-    return (color: quickColors[quickColor], width: 2, opacity: 1);
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = i);
+    choose(AnnotationTool.pencil);
   }
 
-  /// The highlighter: the pen's colour (yellow for black), wide and see-
-  /// through.
-  ({Color color, double width, double opacity}) get marker {
-    final c = preset == null && quickColor == 0
-        ? const Color(0xFFFACC15)
-        : pen.color;
-    return (color: c, width: 14, opacity: 0.4);
+  /// The rail's +: a copy of the pen in hand, named New pen, goes on the
+  /// end of the rack, in hand with its options open.
+  void addPen() {
+    closePopovers();
+    // A saved, user-renamable name: kept in English.
+    presets.add(pen.copy(name: 'New pen'));
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = presets.length - 1);
+    choose(AnnotationTool.pencil);
+    update(() => optionsOpen = true);
   }
 
-  /// Saved pens, shared by every reader.
+  /// Saved pens, shared by every reader. Never empty while drawing.
   static final presets = startingPresets();
+
+  /// Which saved pen is in hand, kept in range of [presets].
+  static int get penIndex =>
+      ToolSettings.shared.pen.clamp(0, presets.isEmpty ? 0 : presets.length - 1);
+
+  /// Removes saved pen [i] (never the last), keeping the same pen in hand
+  /// when another goes; returns it, for undo.
+  static NamedPreset? removePen(int i) {
+    if (presets.length <= 1 || i < 0 || i >= presets.length) return null;
+    final t = ToolSettings.shared;
+    final hand = penIndex;
+    final gone = presets.removeAt(i);
+    t.set(() => t.pen = hand > i ? hand - 1 : penIndex);
+    return gone;
+  }
+
+  /// Puts [p] back at [i] (undoing [removePen]).
+  static void restorePen(int i, NamedPreset p) {
+    if (presets.contains(p)) return;
+    final t = ToolSettings.shared;
+    final hand = penIndex;
+    final at = i.clamp(0, presets.length);
+    presets.insert(at, p);
+    t.set(() => t.pen = hand >= at ? hand + 1 : hand);
+  }
 
   /// Layers, shared by every reader; [activeLayer] receives new ink. A new
   /// install starts with one, Performance; saved layers replace it (see
@@ -152,10 +242,35 @@ class AnnotationSession extends ChangeNotifier {
   }
 
   void choose(AnnotationTool t) => update(() {
+    colorPickerOpen = false;
+    onPickColor = null;
+    // Stamps, Shapes and Select are picked from their options, so those
+    // show straight away.
+    optionsOpen =
+        t == AnnotationTool.stamps ||
+        t == AnnotationTool.shapes ||
+        t == AnnotationTool.select;
     tool = t;
     if (t != AnnotationTool.select) {
       selection = null;
       inkSelection = {};
     }
   });
+
+  /// A tool on the rail was tapped: a new tool is chosen; the chosen one
+  /// shows or hides its options. Either way other popovers close.
+  void tapTool(AnnotationTool t) {
+    closePopovers();
+    if (t != tool) return choose(t);
+    update(() => optionsOpen = !optionsOpen);
+  }
+
+  /// Closes the More menu, Customize toolbar, Layers and the color picker.
+  void closePopovers() {
+    moreOpen = false;
+    customizing = false;
+    layersOpen = false;
+    colorPickerOpen = false;
+    onPickColor = null;
+  }
 }

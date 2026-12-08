@@ -4,6 +4,9 @@
          camera scanning. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Wi-Fi library sync: finding devices with Bonjour (mDNS). -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -12,9 +15,18 @@
     <uses-feature android:name="android.software.midi" android:required="false"
         tools:replace="android:required" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <!-- Bluetooth library sync (classic RFCOMM, Android to Android). Up to
+         Android 11, finding devices needs location; from 12, the
+         Bluetooth permissions below. -->
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-permission android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
         android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="30" />
     <application
@@ -48,6 +60,34 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="encore" />
             </intent-filter>
+            <!-- Google Drive sign-in comes back to the reversed client id
+                 (ENCORE_GOOGLE_ID); see build.gradle.kts. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${googleRedirectScheme}" android:path="/oauth2redirect" />
+            </intent-filter>
+        </activity>
+        <!-- A score window (score details › New window), opened by the app
+             only: a task of its own per window (new document, multiple
+             tasks), resizable for split screen and freeform windows, and
+             gone from recents once closed. -->
+        <activity
+            android:name=".ScoreWindowActivity"
+            android:exported="false"
+            android:documentLaunchMode="always"
+            android:autoRemoveFromRecents="true"
+            android:resizeableActivity="true"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"
+              />
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
         </activity>
         <!-- Launcher entries, one per app icon (Settings › More › App icon).
              Exactly one is enabled; flutter_dynamic_icon_plus switches them

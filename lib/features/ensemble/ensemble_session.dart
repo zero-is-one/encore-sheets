@@ -8,6 +8,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/device_name.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/net/lan_beacon.dart';
@@ -118,14 +119,6 @@ class Ensemble extends ChangeNotifier {
         .join();
   }
 
-  static String get deviceName {
-    try {
-      return Platform.localHostname;
-    } on Object {
-      return 'Device';
-    }
-  }
-
   /// Starts leading under a new code; from the remote control with
   /// [asRemote].
   Future<void> lead({bool asRemote = false}) async {
@@ -163,6 +156,7 @@ class Ensemble extends ChangeNotifier {
         p
           ..greeted = true
           ..status = PeerStatus(name: m['name'] as String? ?? 'Device');
+        p.link.send({'t': EnsembleMsg.welcome, 'name': DeviceName.current});
         if (state case final st?) p.link.send(stateToJson(st));
       case EnsembleMsg.status:
         final wasSpread = p.status.spread;

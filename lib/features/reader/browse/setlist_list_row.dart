@@ -7,17 +7,14 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
-import '../../../core/widgets/score_cover.dart';
 import 'select_check.dart';
 
-/// Setlist row in the style of [ScoreListRow]: the first score's cover, name
-/// (+ OPEN pill) over its summary. [compact] drops the cover and puts name
-/// and summary on one line.
+/// Setlist row in the style of [ScoreListRow], on one line: name (+ OPEN
+/// pill), then its summary.
 class SetlistListRow extends StatelessWidget {
   const SetlistListRow({
     required this.setlist,
     required this.onTap,
-    this.compact = false,
     this.onMenu,
     this.onLongPress,
     this.selected,
@@ -27,8 +24,8 @@ class SetlistListRow extends StatelessWidget {
   final Setlist setlist;
   final VoidCallback onTap;
 
-  /// Long-pressing the row (starts select mode).
-  final VoidCallback? onLongPress;
+  /// Long-pressing the row, anchored to the row.
+  final ValueChanged<Rect>? onLongPress;
 
   /// In select mode, whether the row is selected: the row leads with a
   /// checkbox and drops its ⋯ button. Null outside select mode.
@@ -37,40 +34,30 @@ class SetlistListRow extends StatelessWidget {
   /// Opens the row's ⋯ menu (edit, share), anchored to its button.
   /// Without it the row ends in a chevron.
   final ValueChanged<Rect>? onMenu;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final first = setlist.scores.firstOrNull;
     final selected = this.selected;
     return Tap(
       onTap: onTap,
-      onLongPress: onLongPress,
-      radius: compact ? 10 : 16,
+      onLongPress: switch (onLongPress) {
+        final long? => () => long(rectOf(context)),
+        null => null,
+      },
+      radius: 10,
       color: (selected ?? setlist.active)
           ? EncoreColors.amber.withValues(alpha: 0.08)
           : Colors.transparent,
       child: Padding(
-        padding: compact
-            ? const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 10)
-            : const EdgeInsetsDirectional.fromSTEB(10, 10, 16, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 16, 10),
         child: Row(
           children: [
             if (selected != null) ...[
               SelectCheck(selected: selected),
-              SizedBox(width: compact ? 12 : 14),
+              const SizedBox(width: 12),
             ],
-            if (!compact) ...[
-              SizedBox(
-                width: 48,
-                child: first == null
-                    ? const SizedBox(height: 64)
-                    : ScoreCover(score: first),
-              ),
-              const SizedBox(width: 16),
-            ],
-            Expanded(child: compact ? _compactText(l10n) : _text(l10n)),
+            Expanded(child: _text(l10n)),
             if (setlist.active) ...[
               const SizedBox(width: 12),
               Text(
@@ -131,31 +118,8 @@ class SetlistListRow extends StatelessWidget {
   TextStyle get _muted =>
       EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
 
-  /// Name (+ OPEN pill) over the summary and description.
-  Widget _text(AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Row(
-        children: [
-          Flexible(child: _name()),
-          if (setlist.active) _openPill(),
-        ],
-      ),
-      Text(
-        l10n.setlistRowSummaryWithLabel(
-          setlist.scoreIds.length,
-          setlist.minutes,
-          setlist.meta,
-        ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: _muted,
-      ),
-    ],
-  );
-
   /// Name, then the summary, on one line.
-  Widget _compactText(AppLocalizations l10n) => Row(
+  Widget _text(AppLocalizations l10n) => Row(
     children: [
       Flexible(flex: 3, child: _name()),
       if (setlist.active) _openPill(),

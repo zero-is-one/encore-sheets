@@ -5,13 +5,16 @@ void main() {
   test('stopping a recording adds it as the newest take', () {
     final t = PracticeTools();
     addTearDown(t.dispose);
-    final before = t.takes.length;
-    t
+    final a = t.audio;
+    final before = a.takes.length;
+    a
       ..toggleRecording()
       ..toggleRecording();
-    expect(t.recording, isNull);
-    expect(t.takes, hasLength(before + 1));
-    expect(t.takes.first.name, 'Take ${before + 1}');
+    expect(a.recording, isNull);
+    expect(a.takes, hasLength(before + 1));
+    expect(a.takes.first.name, 'Take ${before + 1}');
+    // It joins the score's list, after the tracks.
+    expect(a.sources.map((s) => s.name), contains('Take ${before + 1}'));
   });
 
   test('reference tone follows the note, octave and reference pitch', () {
@@ -94,9 +97,19 @@ void main() {
     t.toggleTrack();
     expect(t.trackPlaying, isFalse);
     expect(notified, greaterThan(0));
+    // Page turns are learnt while playing, for pages with no cue yet.
     t
-      ..track.toggleRecordingCues()
+      ..toggleTrack()
       ..addCue(7);
-    expect(t.track.cues.single.page, 7);
+    expect(t.track.cues.map((c) => c.page), contains(7));
+    t.toggleTrack();
+  });
+
+  test('a new take is numbered past the highest, not the count', () {
+    Take take(String name) => (name: name, length: Duration.zero, path: null);
+    expect(nextTakeName(const []), 'Take 1');
+    // Take 1 deleted from Takes 1 to 3.
+    expect(nextTakeName([take('Take 3'), take('Take 2')]), 'Take 4');
+    expect(nextTakeName([take('Warm-up')]), 'Take 1');
   });
 }

@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/build_info.dart';
+import '../../../core/device_name.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/library/library.dart' show starterScoresCredit;
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -24,7 +24,7 @@ String deviceInformation(BuildContext context) {
   return [
     '$_appName ${BuildInfo.full}',
     'System: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
-    'Device: ${Platform.localHostname}',
+    'Device: ${DeviceName.current}',
     'Screen: ${size.width.round()} × ${size.height.round()} pt at ${ratio}x',
     'Locale: ${Platform.localeName}',
     'Library: ${lib.scores.length} scores, ${lib.setlists.length} setlists, '
@@ -83,7 +83,6 @@ String _releaseNotes(AppLocalizations l10n) => [
     l10n.releaseNotesPractice,
     l10n.releaseNotesLogbook,
     l10n.releaseNotesBackup,
-    l10n.releaseNotesStarter(starterScoresCredit),
   ])
     '• $item',
 ].join('\n');

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
+import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -17,6 +18,7 @@ import '../settings/general_settings.dart';
 import 'finger_taps.dart';
 import 'half_spread.dart';
 import 'hold_ring.dart';
+import 'page_motion.dart';
 import 'page_turn_math.dart';
 import 'reflow_layout.dart';
 import 'reflow_strip.dart';
@@ -37,6 +39,7 @@ part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
+part 'score_view_wheel.dart';
 part 'score_view_zoom.dart';
 
 /// Shows the score and turns gestures into reader actions:
@@ -85,6 +88,7 @@ class ScoreView extends StatefulWidget {
     this.onReflowSpeed,
     this.onReflowPlayPause,
     this.pageCrop,
+    this.geometryRevision,
     this.onStylusMarkup,
     this.pieceRevision,
     this.previousPiece,
@@ -92,6 +96,7 @@ class ScoreView extends StatefulWidget {
     this.onSwipedPast,
     this.still = false,
     this.annotating = false,
+    this.canvasZoom = false,
     this.layout = const ScoreLayout(),
     this.pageZoom,
     this.onZoomed,
@@ -114,6 +119,11 @@ class ScoreView extends StatefulWidget {
   /// sideways swipe turns ([fastSwipeTurn]), as in scroll mode.
   final bool annotating;
 
+  /// In annotate mode the page is a canvas: two fingers (or Ctrl and the
+  /// wheel) zoom it well below its fit and pan it anywhere, and nothing is
+  /// remembered. When it ends, the page goes back to the zoom it had.
+  final bool canvasZoom;
+
   /// Fit, half-page and alternate turns.
   final ScoreLayout layout;
 
@@ -127,6 +137,9 @@ class ScoreView extends StatefulWidget {
 
   /// Each page's crop and straightening (0-based page), if any.
   final ({Rect? rect, double angle}) Function(int page)? pageCrop;
+
+  /// Changes when page measurements or crop geometry change.
+  final Object? geometryRevision;
 
   final PdfDocument document;
 
@@ -207,6 +220,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   Timer? _twoTap;
   Offset _drag = Offset.zero;
 
+  /// The mouse wheel's last turn and last move of a page ([_Wheel]).
+  DateTime _wheelTurned = DateTime(0);
+  DateTime _wheelMoved = DateTime(0);
+
   /// Fingers on the screen. One finger never moves a zoomed page through
   /// the zoom: up or down it pans it ([_VerticalPan]), sideways it turns.
   /// Two move (and zoom) it any way. A mouse or trackpad still drags.
@@ -231,7 +248,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
 
   /// Where the pages sit in the scrolling list, for the widget it was
   /// worked out for ([_Scroll._pages]).
-  ({ScoreView widget, ScrollPages pages})? _scrollPagesCache;
+  ({PdfDocument document, Object? revision, ScrollPages pages})?
+  _scrollPagesCache;
   double? _scrollTarget;
   int _scrollRevision = 0;
   bool _drawAheadScheduled = false;
@@ -303,9 +321,13 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   bool get _canHold =>
       widget.enabled && widget.prefs.holdForDisplay && !widget.performing;
 
+  /// The sheets are off centre: a swipe or a slide is under way.
+  void _slideMoved() => setPageSliding(this, _slide.value != 0);
+
   @override
   void initState() {
     super.initState();
+    _slide.addListener(_slideMoved);
     // Opened on a remembered page: start the scroll view there.
     _scrollPage = widget.page;
     if (widget.still) _dragTurnPage = widget.page;
@@ -328,9 +350,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         oldWidget.layout.fit != widget.layout.fit ||
         oldWidget.layout.tallPage != widget.layout.tallPage ||
         oldWidget.layout.halfView != widget.layout.halfView ||
-        oldWidget.scrollMode != widget.scrollMode) {
+        oldWidget.scrollMode != widget.scrollMode ||
+        (oldWidget.canvasZoom && !widget.canvasZoom)) {
       _applyZoom();
     }
+    if (oldWidget.canvasZoom != widget.canvasZoom) _syncPan();
     if ((oldWidget.page != widget.page && widget.page != _dragTurnPage) ||
         oldWidget.twoUp != widget.twoUp ||
         oldWidget.layout.alternate != widget.layout.alternate ||
@@ -369,7 +393,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     if (widget.still && _awaitingPiece) {
       _dragTurnPage = widget.page;
     } else {
-      cancelPageSlide();
+      // The turns that waited for this piece play once it's built (below).
+      cancelPageSlide(keepQueued: true);
     }
     _awaitingPiece = false;
     _applyZoom();
@@ -381,8 +406,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         _updateSwipeOffset();
         _swipeEnd(velocity);
       }
-      while (_queuedSteps.isNotEmpty && !_awaitingPiece) {
-        _step(_queuedSteps.removeAt(0));
+      // Only the turns that waited for this piece, each once: one that
+      // starts a slide into yet another piece makes the next wait again
+      // (it goes back on the list), and playing the list until it's empty
+      // would then never end.
+      final waiting = [..._queuedSteps];
+      _queuedSteps.clear();
+      for (final dir in waiting) {
+        _step(dir);
       }
     });
   }
@@ -392,7 +423,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     if (!keepSlide) cancelPageSlide();
   }
 
-  void cancelPageSlide() {
+  /// Stops any slide and puts the sheets back in the middle. Turns waiting
+  /// for a piece to arrive go too, unless [keepQueued]: else one could
+  /// fire on some later piece change.
+  void cancelPageSlide({bool keepQueued = false}) {
     _pendingSlide = null;
     _settleRevision++;
     _dragTurnPage = null;
@@ -401,6 +435,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _swipeAxis = 0;
     _drag = Offset.zero;
     _queuedSwipeEnd = null;
+    if (!keepQueued) _queuedSteps.clear();
   }
 
   @override
@@ -413,6 +448,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     _panTick.dispose();
     _sharp.dispose();
     _fitSharpness.dispose();
+    _slide.removeListener(_slideMoved);
+    setPageSliding(this, false);
     _slide.dispose();
     _scroll.dispose();
     _ring.dispose();

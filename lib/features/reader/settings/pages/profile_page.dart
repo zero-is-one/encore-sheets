@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../app_prefs.dart';
 import '../prefs_store.dart';
@@ -115,9 +116,21 @@ class _ProfilePageState extends State<ProfilePage> {
             height: 40,
             radius: 12,
             onTap: () {
-              _p.update(() {
-                _p.items.remove(p);
-                if (_p.active == p) _p.active = null;
+              final profiles = _p;
+              final at = profiles.items.indexOf(p);
+              final wasActive = profiles.active == p;
+              profiles.update(() {
+                profiles.items.remove(p);
+                if (wasActive) profiles.active = null;
+              });
+              showUndoToast(context, l10n.settingsPresetDeleted(p.name), () {
+                if (profiles.items.contains(p)) return;
+                profiles.update(() {
+                  profiles.items.insert(at.clamp(0, profiles.items.length), p);
+                  if (wasActive && profiles.active == null) {
+                    profiles.active = p;
+                  }
+                });
               });
               widget.onDone();
             },

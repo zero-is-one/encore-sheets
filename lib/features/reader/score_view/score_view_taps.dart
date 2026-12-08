@@ -10,25 +10,13 @@ extension _Taps on ScoreViewState {
     // Another finger joined it: a tap with several fingers, not this one.
     if (d.kind == PointerDeviceKind.touch && _severalFingers) return;
     final now = DateTime.now();
-    final hit = hitZone(
-      widget.prefs,
-      Offset(d.localPosition.dx / size.width, d.localPosition.dy / size.height),
-      cornersActive:
-          (widget.controlsHidden?.call() ?? false) && !widget.performing,
-    );
+    final hit = _hitAt(d.localPosition, size);
     if (hit.corner case final c?) return widget.onCorner?.call(c);
     // Reflow scrolling by itself: the centre pauses and resumes it.
     if (widget.reflow != null && widget.reflowScroll && hit.edge == 0) {
       return widget.onReflowPlayPause?.call();
     }
-    // Performing: the edges always turn, the centre does nothing.
-    final action = !widget.performing
-        ? hit.action
-        : switch (hit.edge) {
-            < 0 => ZoneAction.previous,
-            > 0 => ZoneAction.next,
-            _ => ZoneAction.nothing,
-          };
+    final action = _actionFor(hit);
     if (widget.performing && hit.edge == 0 && _burst.tap(now)) {
       widget.onLockedTaps?.call();
     }
@@ -46,6 +34,36 @@ extension _Taps on ScoreViewState {
     }
     if (widget.performing) return;
     widget.onToggleControls();
+  }
+
+  /// The zone a touch at [local] lands in, on a view [size] big.
+  ZoneHit _hitAt(Offset local, Size size) => hitZone(
+    widget.prefs,
+    Offset(local.dx / size.width, local.dy / size.height),
+    cornersActive:
+        (widget.controlsHidden?.call() ?? false) && !widget.performing,
+  );
+
+  /// What a tap on [hit] does. Performing: the edges always turn, the
+  /// centre does nothing.
+  ZoneAction _actionFor(ZoneHit hit) => !widget.performing
+      ? hit.action
+      : switch (hit.edge) {
+          < 0 => ZoneAction.previous,
+          > 0 => ZoneAction.next,
+          _ => ZoneAction.nothing,
+        };
+
+  /// The turn a tap at [local] asks for: -1 back, 1 on, 0 anything else
+  /// (a corner, the centre, a zone set to something other than turning).
+  int _turnAt(Offset local, Size size) {
+    final hit = _hitAt(local, size);
+    if (hit.corner != null) return 0;
+    return switch (_actionFor(hit)) {
+      ZoneAction.previous => -1,
+      ZoneAction.next => 1,
+      _ => 0,
+    };
   }
 
   Widget _gestures() {
@@ -77,7 +95,7 @@ extension _Taps on ScoreViewState {
           _fingerUp(e);
           _ring.hide();
           _unlock.up(e.pointer);
-          _dragUp(e);
+          _dragUp(e, size: box.biggest);
         },
         onPointerCancel: (e) {
           _countFinger(e, -1);

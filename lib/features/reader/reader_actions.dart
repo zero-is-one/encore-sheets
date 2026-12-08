@@ -5,6 +5,7 @@ part of 'reader_screen.dart';
 extension _Actions on _ReaderScreenState {
   void _onTool(ReaderTool t) {
     final l10n = context.l10n;
+    if (!t.available) return;
     if (t.locked) return _showToast(l10n.readerToolLocked(t.label(l10n)));
     _lastTool = t;
     _update(() => _pop = null);
@@ -37,6 +38,8 @@ extension _Actions on _ReaderScreenState {
         unawaited(_print());
       case ReaderTool.piano:
         PianoController.shared.show();
+      case ReaderTool.faceGestures:
+        _update(() => _toolCard = ToolCard.faceGestures);
       case ReaderTool.logbook:
         unawaited(LogbookScreen.open(context));
       case ReaderTool.ensemble:
@@ -47,6 +50,8 @@ extension _Actions on _ReaderScreenState {
         _update(() => _toolCard = ToolCard.sync);
       case ReaderTool.trash:
         _update(() => _toolCard = ToolCard.trash);
+      case ReaderTool.ai:
+        _update(() => _toolCard = ToolCard.ai);
       case ReaderTool.present:
         _update(() => _toolCard = ToolCard.present);
     }
@@ -63,6 +68,8 @@ extension _Actions on _ReaderScreenState {
   }
 
   Future<void> _editSetlist(Setlist? l) async {
+    // A score window doesn't edit the library.
+    if (WindowMode.scoreWindow) return;
     final result = await SetlistEditorScreen.open(context, setlist: l);
     if (result == null || !mounted) return;
     switch (result.action) {

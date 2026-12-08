@@ -1,88 +1,88 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/encore_colors.dart';
+import '../../../core/l10n/l10n.dart';
 
-/// A saved pen in the annotation toolbar: name, colour, width and opacity.
+/// How a saved pen's strokes end. Round ends draw like a pen; flat ends
+/// draw like a highlighter: see-through ink laid under the music, cut
+/// square at the ends.
+enum PenEnd {
+  round,
+  flat;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    round => l10n.penEndRound,
+    flat => l10n.penEndFlat,
+  };
+}
+
+/// A saved pen on the annotation rail: name, color, width, opacity and how
+/// its strokes end. The rail shows each as a small pen, its nib cut to
+/// match the ends.
 class NamedPreset {
-  NamedPreset(this.name, this.color, this.width, this.opacity);
+  NamedPreset(
+    this.name,
+    this.color,
+    this.width,
+    this.opacity, {
+    this.end = PenEnd.round,
+  });
 
   String name;
   Color color;
   double width;
   double opacity;
+  PenEnd end;
+
+  bool get flat => end == PenEnd.flat;
+
+  NamedPreset copy({String? name}) =>
+      NamedPreset(name ?? this.name, color, width, opacity, end: end);
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'color': color.toARGB32(),
+    'width': width,
+    'opacity': opacity,
+    'end': end.name,
+  };
+
+  static NamedPreset fromJson(Map<Object?, Object?> j) => NamedPreset(
+    j['name']! as String,
+    Color(j['color']! as int),
+    (j['width']! as num).toDouble(),
+    (j['opacity']! as num).toDouble(),
+    // Pens saved before stroke ends were round, but the old starting
+    // Highlighter pen was meant to highlight.
+    end:
+        PenEnd.values.asNameMap()[j['end']] ??
+        (j['name'] == 'Highlighter' ? PenEnd.flat : PenEnd.round),
+  );
 }
 
-/// The starting presets: pencil-like greys, red and blue pens, thick black,
-/// and yellow and green highlighters.
+/// The saved pens a new install starts with. Names are saved and
+/// renamable by the user, so they stay in English.
 List<NamedPreset> startingPresets() => <NamedPreset>[
-  NamedPreset('Pencil', const Color(0xFF9CA3AF), 1.5, 1),
-  NamedPreset('Red pen', const Color(0xFFDC2626), 2, 1),
-  NamedPreset('Violet', const Color(0xFF6D5BD0), 1.5, 1),
-  NamedPreset('Light grey', const Color(0xFFE5E7EB), 1.5, 1),
-  NamedPreset('Purple', const Color(0xFFA855F7), 2, 0.8),
-  NamedPreset('Teal', const Color(0xFF14B8A6), 2, 0.8),
-  NamedPreset('Marker', const Color(0xFF111111), 4, 1),
-  NamedPreset('Highlighter', const Color(0xFFFACC15), 6, 0.45),
+  NamedPreset('Black pen', const Color(0xFF111111), 2, 1),
+  NamedPreset('Red pen', const Color(0xFFDC2626), 2.5, 1),
+  NamedPreset(
+    'Highlighter',
+    const Color(0xFFFACC15),
+    14,
+    0.4,
+    end: PenEnd.flat,
+  ),
+  NamedPreset('Blue pen', const Color(0xFF2563EB), 2, 1),
 ];
 
-/// A preset as a swatch: a diagonal stroke in its color, width and
-/// opacity, in a circle that's ringed when selected.
-class PresetSwatch extends StatelessWidget {
-  const PresetSwatch({
-    required this.preset,
-    required this.selected,
-    required this.onTap,
-    this.onLongPress,
-    super.key,
-  });
-
-  final NamedPreset preset;
-  final bool selected;
-  final VoidCallback onTap;
-
-  /// Opens the pen editor.
-  final VoidCallback? onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: selected ? EncoreColors.white(0.85) : Colors.transparent,
-          border: Border.all(
-            color: selected ? Colors.white : Colors.transparent,
-            width: 2,
-          ),
-        ),
-        child: CustomPaint(painter: _StrokePainter(preset)),
-      ),
-    );
-  }
-}
-
-class _StrokePainter extends CustomPainter {
-  const _StrokePainter(this.preset);
-
-  final NamedPreset preset;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final inset = size.width * 0.28;
-    canvas.drawLine(
-      Offset(inset, size.height - inset),
-      Offset(size.width - inset, inset),
-      Paint()
-        ..color = preset.color.withValues(alpha: preset.opacity)
-        ..strokeWidth = preset.width
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StrokePainter old) => true;
-}
+/// The pen's ready colors (the pen options and the Text tool); any other
+/// comes from the color picker.
+const penColors = [
+  Color(0xFF111111),
+  Color(0xFF9CA3AF),
+  Color(0xFFDC2626),
+  Color(0xFF2563EB),
+  Color(0xFF6D5BD0),
+  Color(0xFF14B8A6),
+  Color(0xFFFACC15),
+  Color(0xFFF472B6),
+];

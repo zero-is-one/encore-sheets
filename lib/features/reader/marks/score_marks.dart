@@ -162,6 +162,7 @@ class ScoreMarks extends ChangeNotifier {
   /// `toPageSpace` converts them.
   bool sheetSpace = false;
 
+  int revision = 0;
   final int id;
   final List<Bookmark> bookmarks = [];
   final List<JumpLink> links = [];
@@ -318,6 +319,7 @@ class ScoreMarks extends ChangeNotifier {
   /// Call after changing any mark: saves, brings the library's items in
   /// line with the bookmarks, and notifies.
   void changed() {
+    revision++;
     AppStorage.write('marks/$id', marksToJson(this));
     syncBookmarkItems(this);
     notifyListeners();

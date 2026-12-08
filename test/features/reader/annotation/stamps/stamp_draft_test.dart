@@ -1,9 +1,9 @@
 import 'dart:typed_data';
-import 'dart:ui';
 
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamp_draft.dart';
 import 'package:encore_sheets/features/reader/annotation/stamps/stamps.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -59,19 +59,87 @@ void main() {
   });
 
   test('drawn strokes become pen ink scaled to the page', () {
-    final d = StampDraft()
-      ..mode = MakerMode.draw
-      ..pad = const Size(280, 160);
+    final d = StampDraft()..pad = const Size(280, 160);
+    expect(d.mode, MakerMode.draw);
     expect(d.canSave, isFalse);
-    d.strokes.add([Offset.zero, const Offset(280, 0)]);
+    d
+      ..startStroke(Offset.zero)
+      ..extendStroke(const Offset(280, 0));
     final made = save(d);
     expect(made.name, 'Drawing');
+    expect(made.keepColours, isFalse);
     final ink = made.items.single;
     expect(ink.kind, InkKind.pen);
     expect(ink.width, drawLineWidth);
     // Across the whole pad is drawPadWidth design points of an 800 page.
     final b = inkBounds([ink]);
     expect(b.width - ink.width * 2 / 800, closeTo(drawPadWidth / 800, 1e-9));
+  });
+
+  test('a drawing in colour keeps its colours when placed', () {
+    final d = StampDraft()
+      ..pad = const Size(280, 160)
+      ..pen = HSVColor.fromColor(const Color(0xFF2563EB))
+      ..penAlpha = 0.5
+      ..penWidth = 6
+      ..startStroke(const Offset(10, 10))
+      ..extendStroke(const Offset(100, 40));
+    final made = save(d);
+    expect(made.keepColours, isTrue);
+    final ink = made.items.single;
+    expect(ink.color.toARGB32(), 0xFF2563EB);
+    expect(ink.opacity, closeTo(0.5, 0.01));
+    expect(ink.width, 6);
+    // The stamp colour doesn't replace its own; the palette opacity
+    // still applies.
+    final placed = stampInk(made.id, Offset.zero, const Color(0xFFDC2626), 0);
+    expect(placed.single.color.toARGB32(), 0xFF2563EB);
+    expect(stamps.byId(made.id)?.keepColours, isTrue);
+    stamps.fromJson(stamps.toJson());
+    expect(stamps.byId(made.id)?.keepColours, isTrue);
+  });
+
+  test('erase, pick colour, undo, redo and revert', () {
+    final d = StampDraft(text: 'Solo')..pad = const Size(280, 160);
+    expect(d.mode, MakerMode.text);
+    d
+      ..mode = MakerMode.draw
+      ..pen = HSVColor.fromColor(const Color(0xFF16A34A))
+      ..startStroke(const Offset(10, 10))
+      ..extendStroke(const Offset(100, 10))
+      ..pen = HSVColor.fromColor(drawInk)
+      ..startStroke(const Offset(10, 100))
+      ..extendStroke(const Offset(100, 100));
+    expect(d.strokes, hasLength(2));
+
+    // The eyedropper takes the green line's colour, then the pen is back.
+    d
+      ..padTool = PadTool.picker
+      ..pickAt(const Offset(50, 12));
+    expect(d.penColor.toARGB32(), 0xFF16A34A);
+    expect(d.padTool, PadTool.pen);
+
+    // The eraser takes the whole line it touches; undo brings it back.
+    d.startErase(const Offset(50, 100));
+    expect(d.strokes, hasLength(1));
+    d.undo();
+    expect(d.strokes, hasLength(2));
+    d.redo();
+    expect(d.strokes, hasLength(1));
+    d.clearDrawing();
+    expect(d.strokes, isEmpty);
+    d.undo();
+    expect(d.strokes, hasLength(1));
+
+    d
+      ..name = 'Green'
+      ..revert();
+    expect(d.strokes, isEmpty);
+    expect(d.canUndo, isFalse);
+    expect(d.mode, MakerMode.text);
+    expect(d.text, 'Solo');
+    expect(d.name, isEmpty);
+    expect(d.penColor.toARGB32(), drawInk.toARGB32());
   });
 
   test('a picture is saved with its image, and placed as one item', () {

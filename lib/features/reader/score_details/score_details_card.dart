@@ -5,19 +5,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
-import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/sidebar_parts.dart';
+import 'details_header.dart';
 import 'details_midi.dart';
 import 'details_properties.dart';
 import 'details_sections.dart';
 
-/// Sections in the score details sidebar.
+/// Sections of the score details, as tabs under its header.
 enum DetailsSection {
   properties(TablerIcons.info_circle),
   setlists(TablerIcons.playlist),
-  audio(TablerIcons.volume),
+  libraries(TablerIcons.books),
   midi(TablerIcons.adjustments_horizontal);
 
   const DetailsSection(this.icon);
@@ -26,19 +24,22 @@ enum DetailsSection {
   String label(AppLocalizations l10n) => switch (this) {
     properties => l10n.detailsSectionProperties,
     setlists => l10n.detailsSectionSetlists,
-    audio => l10n.detailsSectionAudio,
+    libraries => l10n.detailsSectionLibraries,
     // A brand name: the same in every language.
     midi => 'MIDI',
   };
 }
 
 /// Score details popup (from the info button in the title dropdowns): a
-/// sidebar of sections ("Metadata" + the score's title) and the chosen
-/// section's pane, over a dimmed backdrop.
+/// header (cover, title, facts), the sections as tabs, and the chosen
+/// section's pane across the full width, over a dimmed backdrop.
 class ScoreDetailsCard extends StatefulWidget {
   const ScoreDetailsCard({
     required this.score,
     required this.onClose,
+    this.onNewTab,
+    this.onNewWindow,
+    this.onPreview,
     this.page,
     this.pageCount,
     super.key,
@@ -51,6 +52,18 @@ class ScoreDetailsCard extends StatefulWidget {
   final int? page;
   final int? pageCount;
   final VoidCallback onClose;
+
+  /// New tab, at the end of the tabs row: the score in a new reader tab.
+  /// Without it there is no New tab button.
+  final VoidCallback? onNewTab;
+
+  /// New window, beside New tab: the score in a window of its own. Without
+  /// it (no score windows on this platform) there is no New window button.
+  final VoidCallback? onNewWindow;
+
+  /// The eye button over the header's cover: a look through the score's
+  /// pages. Without it the cover is just a picture.
+  final VoidCallback? onPreview;
 
   @override
   State<ScoreDetailsCard> createState() => _ScoreDetailsCardState();
@@ -76,16 +89,33 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
           child: SizedBox(
             width: width,
             height: height,
-            child: FrostedPanel(
-              radius: 24,
-              padding: EdgeInsets.zero,
-              opacity: 0.97,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _sidebar(width < 640 ? 168 : 210),
-                  Expanded(child: _pane()),
-                ],
+            child: Semantics(
+              label: context.l10n.detailsTitle,
+              container: true,
+              child: FrostedPanel(
+                radius: 24,
+                padding: EdgeInsets.zero,
+                opacity: 0.97,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    DetailsHeader(
+                      score: widget.score,
+                      page: widget.page,
+                      pageCount: widget.pageCount,
+                      onClose: widget.onClose,
+                      onPreview: widget.onPreview,
+                    ),
+                    DetailsTabs(
+                      score: widget.score,
+                      section: _section,
+                      onSection: (s) => setState(() => _section = s),
+                      onNewTab: widget.onNewTab,
+                      onNewWindow: widget.onNewWindow,
+                    ),
+                    Expanded(child: _pane()),
+                  ],
+                ),
               ),
             ),
           ),
@@ -94,89 +124,31 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
     );
   }
 
-  Widget _sidebar(double width) => Container(
-    width: width,
-    padding: const EdgeInsets.fromLTRB(10, 20, 10, 12),
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.03),
-      border: BorderDirectional(
-        end: BorderSide(color: EncoreColors.white(0.08)),
-      ),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            context.l10n.detailsTitle,
-            style: EncoreText.serif(size: 20),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 2, 12, 16),
-          child: Text(
-            widget.score.title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
-          ),
-        ),
-        for (final s in DetailsSection.values)
-          SidebarNavItem(
-            icon: s.icon,
-            label: s.label(context.l10n),
-            count: '',
-            active: _section == s,
-            onTap: () => setState(() => _section = s),
-          ),
-      ],
+  Widget _pane() => ListenableBuilder(
+    listenable: Library.shared,
+    builder: (context, _) => SingleChildScrollView(
+      padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 28, 24),
+      child: _sectionPane(),
     ),
   );
 
-  Widget _pane() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(28, 16, 16, 0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                _section.label(context.l10n),
-                style: EncoreText.serif(size: 28, height: 1.1),
-              ),
-            ),
-            RoundIconButton(
-              icon: TablerIcons.x,
-              size: 36,
-              iconSize: 14,
-              background: EncoreColors.white(0.08),
-              onTap: widget.onClose,
-            ),
-          ],
-        ),
-      ),
-      Expanded(
-        child: SingleChildScrollView(
-          padding: const EdgeInsetsDirectional.fromSTEB(28, 20, 24, 24),
-          child: switch (_section) {
-            DetailsSection.properties => DetailsProperties(
-              key: ValueKey(widget.score.id),
-              score: widget.score,
-              page: widget.page,
-              pageCount: widget.pageCount,
-            ),
-            DetailsSection.setlists => DetailsSetlists(score: widget.score),
-            DetailsSection.audio => DetailsEmpty(
-              icon: TablerIcons.volume,
-              title: context.l10n.detailsNoRecordings,
-              body: context.l10n.detailsNoRecordingsBody,
-            ),
-            DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
-          },
-        ),
-      ),
-    ],
-  );
+  Widget _sectionPane() => switch (detailsShown(_section)) {
+    DetailsSection.properties => DetailsProperties(
+      key: ValueKey(widget.score.id),
+      score: widget.score,
+    ),
+    DetailsSection.setlists => DetailsSetlists(score: widget.score),
+    DetailsSection.libraries => DetailsLibraries(score: widget.score),
+    DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
+  };
 }
+
+/// Whether [section]'s tab shows: Libraries only while there is more than
+/// one library.
+bool detailsHasTab(DetailsSection section) =>
+    section != DetailsSection.libraries || !Library.shared.hasOneLibrary;
+
+/// The section shown for [section]: Properties when its tab has gone (the
+/// libraries dropped to one while it was open).
+DetailsSection detailsShown(DetailsSection section) =>
+    detailsHasTab(section) ? section : DetailsSection.properties;

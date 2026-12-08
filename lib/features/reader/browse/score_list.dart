@@ -3,19 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import 'browse_models.dart';
 import 'fixed_rows.dart';
 import 'score_list_row.dart';
 import 'score_sections.dart';
 
-/// The Scores popover's scores as a sliver of rows, full or compact
-/// ([layout]). With [sections], the rows are grouped under sticky headers,
+/// The Scores popover's scores as a sliver of compact rows. With
+/// [sections], the rows are grouped under sticky headers,
 /// each section's group keyed by [sectionKeys] so the index rail can find
 /// where it starts.
 class ScoreList extends StatelessWidget {
   const ScoreList({
     required this.scores,
-    required this.layout,
     required this.padding,
     required this.favorites,
     required this.onOpen,
@@ -30,7 +28,6 @@ class ScoreList extends StatelessWidget {
   });
 
   final List<Score> scores;
-  final ListLayout layout;
 
   /// Horizontal padding.
   final double padding;
@@ -44,8 +41,8 @@ class ScoreList extends StatelessWidget {
   final Set<int>? selected;
   final ValueChanged<Score> onOpen;
 
-  /// A row was long-pressed (starts select mode).
-  final ValueChanged<Score>? onLongPress;
+  /// A row was long-pressed, anchored to the row (opens its menu).
+  final void Function(Score score, Rect anchor)? onLongPress;
 
   /// A row's ⋯ button was tapped (see [ScoreListRow.onMenu]).
   final void Function(Score score, Rect anchor) onMenu;
@@ -82,17 +79,15 @@ class ScoreList extends StatelessWidget {
   }
 
   Widget _rows(List<Score> scores) {
-    final compact = layout == ListLayout.compact;
     final selected = this.selected;
     return fixedRows(
       count: scores.length,
-      gap: compact ? 2 : 4,
+      gap: 2,
       // Marked open and favorite: the fullest a row gets.
       prototype: scores.isEmpty
           ? const SizedBox()
           : ScoreListRow(
               score: scores.first,
-              compact: compact,
               favorite: true,
               open: true,
               selected: selected == null ? null : false,
@@ -103,13 +98,12 @@ class ScoreList extends StatelessWidget {
         final s = scores[i];
         return ScoreListRow(
           score: s,
-          compact: compact,
           favorite: favorites.contains(s.id),
           open: s.id == openId,
           selected: selected?.contains(s.id),
           onTap: () => onOpen(s),
           onLongPress: switch (onLongPress) {
-            final long? => () => long(s),
+            final long? => (r) => long(s, r),
             null => null,
           },
           onMenu: (r) => onMenu(s, r),

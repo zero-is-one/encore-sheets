@@ -11,6 +11,11 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// dropdowns, or a Scores row's ⋯ › Edit metadata.
   Score? _details;
 
+  /// The score being previewed: the eye over the Metadata cover, or a
+  /// Scores row's ⋯ › Preview. Over the Metadata popup when opened from
+  /// it, so closing goes back there.
+  Score? _preview;
+
   /// Support (Support in the Tools menu).
   bool _support = false;
 
@@ -23,15 +28,21 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// The page grid (the seek bar's grid button), over these pages.
   SeekPages? _grid;
 
-  /// Gesture guide: shown once, the first time the app opens a score.
-  bool _guide = !ReaderOnboarding.gestureGuideSeen;
+  /// Gesture guide: shown once, the first time the app opens a score (in
+  /// the main app: a score window couldn't save that it was seen).
+  bool _guide = !ReaderOnboarding.gestureGuideSeen && !WindowMode.scoreWindow;
 
   ScoreMarks get _marks;
+
+  /// Opens [score] in a new tab (on the reader's page, if it is the open
+  /// score).
+  void _openInTab(Score score);
 
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
       _appSettings ||
       _details != null ||
+      _preview != null ||
       _support ||
       _guide ||
       _toolCard != null ||
@@ -41,6 +52,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     _grid = null;
     _appSettings = false;
     _details = null;
+    _preview = null;
     _support = false;
     _toolCard = null;
     _closeGuide();
@@ -56,15 +68,27 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   double get _keyboard => MediaQuery.viewInsetsOf(context).bottom;
 
   /// Stack children for the open card, if any.
+  /// Score details or a Scores row's menu › New window: [score] in a window
+  /// of its own, on [page] if given, else on the reader's page if it is the
+  /// open score. The reader stays as it is.
+  Future<void> _openInWindow(Score score, {int? page}) async {
+    final failed = context.l10n.scoreWindowFailed;
+    page ??= score.id == _score.id ? _page : null;
+    final opened = await ScoreWindows.shared.open(score, page: page);
+    if (!opened && mounted) _showToast(failed);
+  }
+
+  /// Stack children for the open card, if any. A score window has no
+  /// settings or metadata: it doesn't edit.
   List<Widget> _cards(int pageCount) => [
-    if (_appSettings)
+    if (_appSettings && !WindowMode.scoreWindow)
       Positioned.fill(
         bottom: _keyboard,
         child: AppSettingsCard(
           onClose: () => setState(() => _appSettings = false),
         ),
       ),
-    if (_details case final score?)
+    if (_details case final score? when !WindowMode.scoreWindow)
       Positioned.fill(
         bottom: _keyboard,
         child: ScoreDetailsCard(
@@ -73,6 +97,28 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
           page: score.id == _score.id ? _page : null,
           pageCount: score.id == _score.id ? pageCount : null,
           onClose: () => setState(() => _details = null),
+          onNewTab: () {
+            setState(() => _details = null);
+            _openInTab(score);
+          },
+          onNewWindow: ScoreWindows.shared.canOpen(score)
+              ? () {
+                  setState(() => _details = null);
+                  unawaited(_openInWindow(score));
+                }
+              : null,
+          onPreview: () => setState(() => _preview = score),
+        ),
+      ),
+    if (_preview case final score?)
+      Positioned.fill(
+        child: ScorePreviewCard(
+          key: ValueKey(score.id),
+          score: score,
+          paper: _opts.paper,
+          // The open score starts on the reader's page.
+          page: score.id == _score.id ? _page : 0,
+          onClose: () => setState(() => _preview = null),
         ),
       ),
     if (_support)
@@ -126,6 +172,8 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         onClose: close,
       ),
       ToolCard.present => PresentCard(onClose: close, onToast: _showToast),
+      ToolCard.ai => AiConnectionsCard(onClose: close),
+      ToolCard.faceGestures => FaceGesturesCard(onClose: close),
     };
   }
 }
@@ -140,4 +188,6 @@ enum ToolCard {
   trash,
   present,
   zones,
+  ai,
+  faceGestures,
 }

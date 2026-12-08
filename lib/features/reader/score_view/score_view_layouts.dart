@@ -122,7 +122,14 @@ extension _Layouts on ScoreViewState {
   /// The zoom pans a zoomed page for two fingers or a mouse, any way. One
   /// finger swipes sideways or pans up and down ([_Drag], [_VerticalPan]),
   /// and while annotating it's the pen's ([_fingers]).
-  bool get _panEnabled => _zoomed && !widget.performing && _fingers != 1;
+  /// In annotate mode two fingers pan the page at any zoom
+  /// ([ScoreView.canvasZoom]); placing links and buttons, a mouse drags
+  /// it too (annotating, a mouse is the pen).
+  bool get _panEnabled =>
+      !widget.performing &&
+      _fingers != 1 &&
+      (_zoomed ||
+          (widget.canvasZoom && (_fingers > 1 || !widget.annotating)));
 
   /// The zoom was built letting the page pan or not, and that has since
   /// changed (a finger, or the zoom itself): build the zoom again.
@@ -151,8 +158,12 @@ extension _Layouts on ScoreViewState {
               _panShown = _panEnabled;
               return InteractiveViewer(
                 transformationController: _zoom,
-                minScale: _keepsZoom ? _minScale : 1,
+                minScale: _keepsZoom || widget.canvasZoom ? _minScale : 1,
                 maxScale: 4,
+                // A canvas pans freely, off past the page's edges.
+                boundaryMargin: widget.canvasZoom
+                    ? const EdgeInsets.all(double.infinity)
+                    : EdgeInsets.zero,
                 scaleEnabled: !widget.performing,
                 panEnabled: _panShown,
                 // A finger or mouse swipes through [_Drag]; only a
@@ -177,7 +188,8 @@ extension _Layouts on ScoreViewState {
                     _swipeEnd(d.velocity.pixelsPerSecond.dx);
                   }
                 },
-                child: pages!,
+                // The wheel scrolls and turns; Ctrl or Cmd with it zooms.
+                child: Listener(onPointerSignal: _wheel, child: pages),
               );
             },
           ),

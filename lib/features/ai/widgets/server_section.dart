@@ -9,6 +9,7 @@ import '../../../core/models/relative_time.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/app_toast.dart';
+import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/pages/settings_controls.dart';
 import '../../reader/settings/settings_rows.dart';
@@ -108,7 +109,15 @@ class ServerSection extends StatelessWidget {
                   ),
                 },
                 action: l10n.aiRevoke,
-                onTap: () => store.revoke(a),
+                onTap: () async {
+                  final ok = await confirmDestructive(
+                    context,
+                    title: l10n.aiRevokeTitle(a.name),
+                    body: l10n.aiRevokeBody,
+                    action: l10n.aiRevoke,
+                  );
+                  if (ok) store.revoke(a);
+                },
               ),
             if (store.assistants.isEmpty)
               SettingsRow(

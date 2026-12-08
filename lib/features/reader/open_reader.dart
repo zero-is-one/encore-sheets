@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/sample_data/sample_library.dart';
+import 'reader_models.dart';
 import 'reader_screen.dart';
 import 'settings/general_settings.dart';
 
@@ -14,7 +15,9 @@ import 'settings/general_settings.dart';
 /// and [swiped] carry the turn into the new reader (see [ReaderScreen]);
 /// [controls] keeps the controls showing.
 /// [perform] opens it in performance mode, and [details] with its details
-/// showing. A turn into a piece that isn't already beside this one slides
+/// showing. [instant] swaps it in with no animation (switching tabs), and
+/// [pop] opens with that toolbar popover open.
+/// A turn into a piece that isn't already beside this one slides
 /// the new reader in from that side.
 void replaceReader(
   BuildContext context,
@@ -28,6 +31,8 @@ void replaceReader(
   bool swiped = false,
   bool controls = false,
   bool details = false,
+  bool instant = false,
+  ReaderPop? pop,
 }) {
   final g = GeneralSettings.shared;
   final slide =
@@ -48,9 +53,10 @@ void replaceReader(
     swiped: swiped || slide,
     controls: controls,
     details: details,
+    pop: pop,
   );
   Navigator.of(context).pushReplacement(
-    continuing
+    continuing || instant
         ? PageRouteBuilder<void>(
             pageBuilder: (context, _, _) => reader(context),
             transitionDuration: slide

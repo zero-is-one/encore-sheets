@@ -4,15 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../backup/widgets/inline_confirm.dart';
 import '../reader_models.dart';
+import '../tabs/reader_tabs.dart';
 import '../widgets/reader_dialogs.dart';
 import 'app_icon/app_icon_choice.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
-import 'pages/advanced_page.dart';
-import 'pages/ai_connections_page.dart';
 import 'pages/annotation_tools_page.dart';
 import 'pages/app_icon_page.dart';
-import 'pages/face_gestures_page.dart';
 import 'pages/general_pages.dart';
 import 'pages/gestures_page.dart';
 import 'pages/language_page.dart';
@@ -20,6 +18,7 @@ import 'pages/midi_page.dart';
 import 'pages/page_turners_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/restrictions_page.dart';
+import 'pages/storage_rows.dart';
 import 'pages/stylus_page.dart';
 import 'prefs_store.dart';
 import 'settings_rows.dart';
@@ -28,11 +27,11 @@ import 'settings_split_view.dart';
 part 'app_settings_sections.dart';
 
 /// App settings (Settings in the Tools menu): a sidebar of categories
-/// (General, Page turning, Display, Annotation, Setting presets, More)
+/// (General, Page turning, Display, Annotation, Setting presets,
+/// Accessibility, Restrictions, Storage)
 /// beside the chosen one's rows. Some rows open a page in place of the rows
-/// (Gestures, Page turners and shortcuts, Face gestures, Language, Stylus, a
-/// preset,
-/// Restrictions). Every setting is saved ([PrefsStore]) and applies at
+/// (Gestures, Page turners and shortcuts, Language, Stylus, a
+/// preset). Every setting is saved ([PrefsStore]) and applies at
 /// once; the general ones live in [GeneralSettings].
 class AppSettingsCard extends StatefulWidget {
   const AppSettingsCard({required this.onClose, super.key});
@@ -46,7 +45,7 @@ class AppSettingsCard extends StatefulWidget {
 class _AppSettingsCardState extends State<AppSettingsCard> {
   final _g = GeneralSettings.shared;
 
-  /// Open pages, deepest last (Advanced options › AI connections).
+  /// Open pages, deepest last (Page turners › MIDI).
   final _pages = <SettingsPage>[];
 
   /// Reset asks first.
@@ -135,7 +134,6 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         Restrictions.shared,
-        FaceTurns.shared,
         appLanguage,
         Profiles.shared,
         GeneralSettings.shared,

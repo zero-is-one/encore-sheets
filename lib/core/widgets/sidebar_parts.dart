@@ -2,9 +2,11 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
+import '../storage/auto_backup.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 import 'encore_widgets.dart';
+import 'sidebar_backup_status.dart';
 
 /// Small caps section heading, with an optional add button.
 class SidebarSectionLabel extends StatelessWidget {
@@ -125,21 +127,21 @@ class SidebarNavItem extends StatelessWidget {
   }
 }
 
-/// Sync and storage status above the Settings and Support items (bottom of
-/// the reader's Tools menu).
+/// The automatic backup status (only while automatic backups are on) above
+/// the Settings and Support items (bottom of the reader's Tools menu).
 class SidebarFooter extends StatelessWidget {
   const SidebarFooter({
     required this.onSettings,
     required this.onSupport,
-    this.onSync,
+    this.onBackup,
     super.key,
   });
 
   final VoidCallback onSettings;
   final VoidCallback onSupport;
 
-  /// Tapping the sync status opens Sync.
-  final VoidCallback? onSync;
+  /// Tapping the backup status opens Backup.
+  final VoidCallback? onBackup;
 
   @override
   Widget build(BuildContext context) {
@@ -151,58 +153,18 @@ class SidebarFooter extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Tap(
-            onTap: onSync,
-            color: EncoreColors.white(0.04),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const AppIcon(
-                        TablerIcons.cloud_filled,
-                        size: 12,
-                        color: EncoreColors.emerald,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          l10n.coreSidebarSynced(l10n.timeMinutesAgo(2)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: EncoreText.sans(
-                            size: 12,
-                            color: EncoreColors.white(0.75),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: 0.23,
-                      minHeight: 6,
-                      backgroundColor: EncoreColors.white(0.1),
-                      color: EncoreColors.white(0.5),
+          ListenableBuilder(
+            listenable: AutoBackup.shared,
+            builder: (context, _) => AutoBackup.shared.on
+                ? Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SidebarBackupStatus(
+                      auto: AutoBackup.shared,
+                      onTap: onBackup,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.coreSidebarStorageUsed(1.2, 5),
-                    style: EncoreText.sans(
-                      size: 10.5,
-                      color: EncoreColors.white(0.4),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                  )
+                : const SizedBox.shrink(),
           ),
-          const SizedBox(height: 8),
           SidebarNavItem(
             icon: TablerIcons.settings,
             label: l10n.coreSidebarSettings,

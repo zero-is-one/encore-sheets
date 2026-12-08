@@ -5,6 +5,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/app_storage.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
+import '../annotation/rail/rail_prefs.dart';
+import '../annotation/rail/tool_settings.dart';
 import '../annotation/stamps/stamps.dart';
 import '../marks/link_look.dart';
 import '../reader_models.dart';
@@ -39,6 +41,7 @@ abstract final class PrefsStore {
       StylusPrefs.shared,
       Profiles.shared,
       StampPrefs.shared,
+      ToolSettings.shared,
       LinkLook.shared,
       pinnedTools,
       appLanguage,
@@ -75,21 +78,15 @@ abstract final class PrefsStore {
         {'name': p.name, 'summary': p.summary, 'settings': p.settings},
     ],
     'activeProfile': Profiles.shared.active?.name,
-    'pens': [
-      for (final p in AnnotationSession.presets)
-        {
-          'name': p.name,
-          'color': p.color.toARGB32(),
-          'width': p.width,
-          'opacity': p.opacity,
-        },
-    ],
+    'pens': [for (final p in AnnotationSession.presets) p.toJson()],
     'layers': [
       for (final l in AnnotationSession.layers)
         {'id': l.id, 'name': l.name, 'visible': l.visible},
     ],
     'activeLayer': AnnotationSession.activeLayer,
     'stamps': StampPrefs.shared.toJson(),
+    'annotationRail': RailPrefs.shared.toJson(),
+    'annotationTools': ToolSettings.shared.toJson(),
     'linkLook': LinkLook.shared.toJson(),
     'pinnedTools': pinnedToolsToJson(),
     'guideSeen': ReaderOnboarding.gestureGuideSeen,
@@ -148,17 +145,12 @@ abstract final class PrefsStore {
           .where((p) => p.name == active)
           .firstOrNull;
     }
-    if (j['pens'] case final List<Object?> pens) {
+    if (j['pens'] case final List<Object?> pens when pens.isNotEmpty) {
       AnnotationSession.presets
         ..clear()
         ..addAll([
           for (final p in pens.cast<Map<Object?, Object?>>())
-            NamedPreset(
-              p['name']! as String,
-              Color(p['color']! as int),
-              (p['width']! as num).toDouble(),
-              (p['opacity']! as num).toDouble(),
-            ),
+            NamedPreset.fromJson(p),
         ]);
     }
     if (j['layers'] case final List<Object?> layers) {
@@ -178,6 +170,8 @@ abstract final class PrefsStore {
       AnnotationSession.layers.length - 1,
     );
     StampPrefs.shared.fromJson(map(j['stamps']));
+    RailPrefs.shared.fromJson(map(j['annotationRail']));
+    ToolSettings.shared.fromJson(map(j['annotationTools']));
     LinkLook.shared.fromJson(map(j['linkLook']));
     pinnedToolsFromJson(j['pinnedTools']);
     ReaderOnboarding.gestureGuideSeen = j['guideSeen'] as bool? ?? false;

@@ -68,16 +68,13 @@ void main() {
     expect(opened, [ReaderTool.piano, ReaderTool.piano]);
   });
 
-  testWidgets('the pins stay at the top, above the search', (tester) async {
+  testWidgets('the pins stay at the top, above the groups', (tester) async {
     pinnedTools.value = [ReaderTool.piano];
     await _pump(tester);
     expect(
       tester.getBottomLeft(find.text('Piano').first).dy,
-      lessThan(tester.getTopLeft(find.byType(TextField)).dy),
+      lessThan(tester.getTopLeft(find.text('This score')).dy),
     );
-    await tester.enterText(find.byType(TextField), 'crop');
-    await tester.pump();
-    expect(find.text('Piano'), findsOneWidget);
   });
 
   test('pins save in order and load back, skipping unknown tools', () {
@@ -86,11 +83,11 @@ void main() {
     expect(saved, ['crop', 'piano']);
     pinnedToolsFromJson([...saved, 'gone']);
     expect(pinnedTools.value, [ReaderTool.crop, ReaderTool.piano]);
-    pinnedToolsFromJson(['crop', 'piano', 'print', 'logbook']);
+    pinnedToolsFromJson(['crop', 'piano', 'faceGestures', 'logbook']);
     expect(pinnedTools.value, [
       ReaderTool.crop,
       ReaderTool.piano,
-      ReaderTool.print,
+      ReaderTool.faceGestures,
       ReaderTool.logbook,
     ]);
     pinnedToolsFromJson(null);
@@ -100,15 +97,19 @@ void main() {
   });
 
   test('a fourth pin joins the others', () {
-    pinnedTools.value = [ReaderTool.crop, ReaderTool.piano, ReaderTool.print];
+    pinnedTools.value = [
+      ReaderTool.crop,
+      ReaderTool.piano,
+      ReaderTool.faceGestures,
+    ];
     togglePin(ReaderTool.logbook);
     expect(pinnedTools.value, [
       ReaderTool.crop,
       ReaderTool.piano,
-      ReaderTool.print,
+      ReaderTool.faceGestures,
       ReaderTool.logbook,
     ]);
-    togglePin(ReaderTool.print);
+    togglePin(ReaderTool.faceGestures);
     expect(pinnedTools.value, [
       ReaderTool.crop,
       ReaderTool.piano,
@@ -120,70 +121,62 @@ void main() {
     pinnedTools.value = [
       ReaderTool.crop,
       ReaderTool.piano,
-      ReaderTool.print,
+      ReaderTool.faceGestures,
       ReaderTool.logbook,
     ];
     await _pump(tester);
     // The first match of each label is its pinned tile.
     final crop = tester.getTopLeft(find.text('Crop').first);
-    final cue = tester.getTopLeft(find.text('Print').first);
+    final face = tester.getTopLeft(find.text('Face gestures').first);
     final logbook = tester.getTopLeft(find.text('Logbook').first);
-    expect(cue.dy, crop.dy);
+    expect(face.dy, crop.dy);
     expect(logbook.dy, greaterThan(crop.dy));
-    expect(logbook.dx, lessThan(cue.dx));
+    expect(logbook.dx, lessThan(face.dx));
   });
 
-  testWidgets('View & share rows open their tools', (tester) async {
+  testWidgets('Perform rows open their tools', (tester) async {
     final opened = <ReaderTool>[];
     await _pump(tester, onTool: opened.add);
-    expect(find.text('View & share'), findsOneWidget);
-    for (final label in ['Display', 'Present', 'Share', 'Print']) {
+    expect(find.text('Perform'), findsOneWidget);
+    for (final label in ['Display', 'Face gestures', 'Present', 'Ensemble']) {
       await tester.tap(find.text(label));
     }
     expect(opened, [
       ReaderTool.display,
+      ReaderTool.faceGestures,
       ReaderTool.present,
-      ReaderTool.share,
-      ReaderTool.print,
+      ReaderTool.ensemble,
     ]);
   });
 
-  testWidgets('Annotate has no row but a search finds it', (tester) async {
-    ReaderTool? opened;
-    await _pump(tester, onTool: (t) => opened = t);
+  testWidgets('no search, and Annotate has no row', (tester) async {
+    await _pump(tester);
+    expect(find.byType(TextField), findsNothing);
     expect(find.text('Annotate'), findsNothing);
-    await tester.enterText(find.byType(TextField), 'anno');
-    await tester.pump();
-    await tester.tap(find.text('Annotate'));
-    expect(opened, ReaderTool.annotate);
   });
 
   testWidgets('every tool is listed under its group', (tester) async {
     await _pump(tester);
-    for (final label in ['View & share', 'This score', 'Practice', 'Library']) {
+    for (final label in ['This score', 'Perform', 'Practice', 'Library']) {
       expect(find.text(label), findsOneWidget);
     }
-    for (final tool in ['Piano', 'Crop', 'Print', 'Logbook', 'Backup']) {
+    expect(find.text('View & share'), findsNothing);
+    for (final tool in [
+      'Piano',
+      'Crop',
+      'Face gestures',
+      'Logbook',
+      'Backup',
+    ]) {
       expect(find.text(tool), findsOneWidget);
     }
-    // Piano heads the Practice group.
-    expect(
-      tester.getTopLeft(find.text('Piano')).dy,
-      lessThan(tester.getTopLeft(find.text('Logbook')).dy),
-    );
-  });
-
-  testWidgets('search filters every tool into one flat list', (tester) async {
-    await _pump(tester);
-    await tester.enterText(find.byType(TextField), 'pri');
-    await tester.pump();
-    expect(find.text('Print'), findsOneWidget);
-    expect(find.text('Crop'), findsNothing);
-    expect(find.text('Practice'), findsNothing);
-
-    await tester.enterText(find.byType(TextField), 'zzz');
-    await tester.pump();
-    expect(find.text('No tools match "zzz"'), findsOneWidget);
+    // Each group in menu order: This score, Perform, Practice, Library.
+    double y(String label) => tester.getTopLeft(find.text(label)).dy;
+    expect(y('Print'), lessThan(y('Crop')));
+    expect(y('Crop'), lessThan(y('Face gestures')));
+    expect(y('Face gestures'), lessThan(y('Piano')));
+    expect(y('Piano'), lessThan(y('Logbook')));
+    expect(y('Logbook'), lessThan(y('Trash')));
   });
 
   testWidgets('holding a tool pins it to the top', (tester) async {

@@ -52,8 +52,31 @@ extension _Swipe on ScoreViewState {
       widget.onTurn(turn.dir);
     } else {
       widget.onSwipedPast?.call(turn.dir);
-      if (!_awaitingPiece) _slide.value = 0;
+      if (!_awaitingPiece) {
+        // No piece came in: nothing to turn on from.
+        _slide.value = 0;
+        _queuedSteps.clear();
+      }
     }
+  }
+
+  /// Turns kept while a slide into the neighbouring piece finishes: taps
+  /// beyond these are dropped, so the pages never run on long after the
+  /// tapping stops.
+  static const _maxQueuedPieceTurns = 2;
+
+  /// The rest of a slide into the neighbouring piece, quicker: another
+  /// turn is waiting on it.
+  void _hurrySlide(({int dir, int? page}) turn) {
+    final target = -turn.dir.toDouble();
+    final left = (target - _slide.value).abs();
+    if (left == 0) return;
+    _settleTo(
+      target,
+      turn: turn,
+      button: true,
+      duration: Duration(milliseconds: (120 * left).round().clamp(40, 120)),
+    );
   }
 
   void _swipeStart() {
@@ -110,31 +133,11 @@ extension _Swipe on ScoreViewState {
       return _quickSwipeEnd();
     }
     final dx = _swipeDx;
+    final dir = _swipeTurnDir(velocity);
     _swipeAxis = 0;
     _drag = Offset.zero;
     if (dx == 0) return;
-    // The way this swipe went, not where the sheets ended up: a swipe that
-    // began on a page still sliding in ([_landSlide]) starts
-    // off-centre, and one flick is one page on from that page.
-    final moved = dx - _swipeFrom * _swipeSpan;
-    final flungDir = velocity.abs() > 300 ? (velocity < 0 ? 1 : -1) : 0;
-    // Zoomed in, a quick swipe a little way across is enough.
-    final zoomedDir = _zoomed ? zoomedFlingTurn(moved, velocity) : 0;
-    final int dir;
-    if (zoomedDir != 0) {
-      dir = zoomedDir;
-    } else if (flungDir != 0 &&
-        moved.abs() > 20 &&
-        (moved < 0) == (flungDir > 0)) {
-      dir = flungDir;
-    } else if (moved.abs() >= _swipeWidth * 0.25) {
-      dir = moved < 0 ? 1 : -1;
-    } else if (dx.abs() > _swipeSpan / 2) {
-      // Let go part-way: whichever sheet shows most.
-      dir = dx < 0 ? 1 : -1;
-    } else {
-      return _settleTo(0, releaseVelocity: velocity);
-    }
+    if (dir == 0) return _settleTo(0, releaseVelocity: velocity);
     final target = _turnFrom + dir * _swipeStep;
     if (!_hasSpread(target)) {
       if (_piece(dir) != null && widget.onSwipedPast != null) {
@@ -145,6 +148,28 @@ extension _Swipe on ScoreViewState {
     }
     // The neighbour is already in place: no turn animation for it.
     _slideTo(target, dir, releaseVelocity: velocity);
+  }
+
+  /// The turn a sideways swipe let go at [velocity] makes: 1 on, -1 back,
+  /// 0 when the sheets spring back.
+  int _swipeTurnDir(double velocity) {
+    final dx = _swipeDx;
+    if (dx == 0) return 0;
+    // The way this swipe went, not where the sheets ended up: a swipe that
+    // began on a page still sliding in ([_landSlide]) starts
+    // off-centre, and one flick is one page on from that page.
+    final moved = dx - _swipeFrom * _swipeSpan;
+    final flungDir = velocity.abs() > 300 ? (velocity < 0 ? 1 : -1) : 0;
+    // Zoomed in, a quick swipe a little way across is enough.
+    final zoomedDir = _zoomed ? zoomedFlingTurn(moved, velocity) : 0;
+    if (zoomedDir != 0) return zoomedDir;
+    if (flungDir != 0 && moved.abs() > 20 && (moved < 0) == (flungDir > 0)) {
+      return flungDir;
+    }
+    if (moved.abs() >= _swipeWidth * 0.25) return moved < 0 ? 1 : -1;
+    // Let go part-way: whichever sheet shows most.
+    if (dx.abs() > _swipeSpan / 2) return dx < 0 ? 1 : -1;
+    return 0;
   }
 
   /// A tap, key or pedal turn slides the next spread in as a swipe would
@@ -160,10 +185,15 @@ extension _Swipe on ScoreViewState {
     if (_pendingSlide case final turn?) {
       if (turn.page == null) {
         if (dir != turn.dir) {
+          _queuedSteps.clear();
           _settleTo(0, button: true);
         } else {
-          _landSlide();
-          if (_awaitingPiece) _queuedSteps.add(dir);
+          // Opening the next piece builds the whole reader: done half-way
+          // through the slide, the sheets stall there. So the slide lands
+          // first (sped up), the piece arrives, and this turn slides on
+          // from it ([_documentChanged] plays the queued turns).
+          if (_queuedSteps.length < _maxQueuedPieceTurns) _queuedSteps.add(dir);
+          _hurrySlide(turn);
         }
         return true;
       }
@@ -226,29 +256,35 @@ extension _Swipe on ScoreViewState {
     ({int dir, int? page})? turn,
     bool button = false,
     double releaseVelocity = 0,
+    Duration? duration,
   }) {
     final delta = target - _slide.value;
-    final duration = GeneralSettings.shared.reduceMotion
+    duration = GeneralSettings.shared.reduceMotion
         ? Duration.zero
-        : slideSettleDuration(
-            distance: delta.abs(),
-            button: button,
-            speedTowardTarget: releaseVelocity * delta.sign / _swipeSpan,
-          );
+        : duration ??
+              slideSettleDuration(
+                distance: delta.abs(),
+                button: button,
+                speedTowardTarget: releaseVelocity * delta.sign / _swipeSpan,
+              );
     final revision = ++_settleRevision;
     _settle.value = _slide.value;
     _pendingSlide = turn;
-    _settle
-        .animateTo(target, duration: duration, curve: Curves.easeOutCubic)
-        .then((_) {
-          if (mounted && _settleRevision == revision) _landSlide();
-        });
+    // Even motion over the whole slide, easing off at the end: a steeper
+    // curve does most of the move in the first frames and reads as a jump.
+    _settle.animateTo(target, duration: duration, curve: Curves.easeOut).then((
+      _,
+    ) {
+      if (mounted && _settleRevision == revision) _landSlide();
+    });
   }
 
   /// [current] with the previous and next spreads beside it, offset by the
-  /// swipe. Each is keyed by its first page, so the one swiped in keeps
-  /// its pages when it becomes the current one; pages further on are
-  /// drawn ahead by [PageRenders] ([_Ahead]).
+  /// swipe. Each is keyed by its document and first page, so the one
+  /// swiped in keeps its pages when it becomes the current one, also when
+  /// it's the next setlist piece's (it never shows blank paper while
+  /// drawn again); pages further on are drawn ahead by [PageRenders]
+  /// ([_Ahead]).
   Widget _swipeStrip(Widget current, Widget Function(int first) spread) {
     final step = _swipeStep;
     // Built whenever the page can slide (by swipe, tap, key or pedal), so
@@ -263,6 +299,7 @@ extension _Swipe on ScoreViewState {
     // zoom ([own]), offset on the screen: undo the current zoom
     // ([undoZoom]), move, then apply the spread's own.
     Widget at(
+      (PdfDocument, int) key,
       int first,
       double offset,
       Widget child, {
@@ -272,7 +309,7 @@ extension _Swipe on ScoreViewState {
       // Each spread is cut to its own screen, so a zoomed page never draws
       // over the one beside it.
       return Positioned.fill(
-        key: ValueKey(first),
+        key: ValueKey(key),
         child: Transform(
           transform: undoZoom.multiplied(
             Matrix4.translationValues(offset, 0, 0),
@@ -313,6 +350,13 @@ extension _Swipe on ScoreViewState {
             : null;
         final prevFirst = _hasSpread(prev) ? prev : -1;
         final nextFirst = _hasSpread(next) ? next : _pageCount;
+        final here = widget.document;
+        final prevKey = _hasSpread(prev) || before == null
+            ? (here, prev)
+            : (before.document, before.first);
+        final nextKey = _hasSpread(next) || after == null
+            ? (here, next)
+            : (after.document, after.first);
         // The neighbours' zooms don't change while the page pans or slides:
         // worked out once here, not every frame.
         final prevZoom = previous == null ? null : ownZoom(prevFirst);
@@ -346,6 +390,7 @@ extension _Swipe on ScoreViewState {
               children: [
                 if (previous != null)
                   at(
+                    prevKey,
                     prevFirst,
                     x - w,
                     (direction < 0 ? incomingPrev : prevShown)!,
@@ -354,13 +399,21 @@ extension _Swipe on ScoreViewState {
                   ),
                 if (following != null)
                   at(
+                    nextKey,
                     nextFirst,
                     x + w,
                     (direction > 0 ? incomingNext : nextShown)!,
                     own: nextZoom!,
                     undoZoom: undoZoom,
                   ),
-                at(widget.page, x, shown, own: zoom, undoZoom: undoZoom),
+                at(
+                  (here, widget.page),
+                  widget.page,
+                  x,
+                  shown,
+                  own: zoom,
+                  undoZoom: undoZoom,
+                ),
               ],
             );
           },

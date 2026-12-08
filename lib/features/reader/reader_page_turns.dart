@@ -19,6 +19,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   String? _toast;
   Timer? _toastTimer;
 
+  /// The toast is a score/setlist edge message: drawn large, mid-screen.
+  bool _edgeToast = false;
+
   /// The piece pill in the corner, shown for a moment after turning into
   /// this piece from the previous one in a setlist.
   bool _piecePill = false;
@@ -29,8 +32,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// Half page view: turns change half a page at a time.
   bool get _halfView;
 
-  /// After every page turn (records audio page cues).
+  /// After every page turn (teaches the audio its page turns).
   void _pageTurned();
+
+  /// Audio is playing with "Stay on this score": turns past the score's
+  /// ends are held back.
+  bool get _audioHoldsScore;
 
   /// Ticks when a turn changed the page and only the page view needs
   /// building again ([_showTurn]).
@@ -73,9 +80,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     _pieceTimer = Timer(shown, () => setState(() => _piecePill = false));
   }
 
-  void _showToast(String message) {
+  void _showToast(String message, {bool edge = false}) {
     _toastTimer?.cancel();
-    setState(() => _toast = message);
+    setState(() {
+      _toast = message;
+      _edgeToast = edge;
+    });
     _toastTimer = Timer(
       const Duration(milliseconds: 1600),
       () => setState(() => _toast = null),
@@ -137,24 +147,29 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   void _turnPastEnd(int dir, {bool swiped = false}) {
     final l10n = context.l10n;
     final edge = dir > 0 ? l10n.readerScoreEnd : l10n.readerScoreStart;
+    // Audio playing with "Stay on this score": no moving on.
+    if (_audioHoldsScore) {
+      return _showToast(l10n.audioStayingOnScore, edge: true);
+    }
     final flip = GeneralSettings.shared.flip;
-    if (flip == FlipScores.off) return _showToast(edge);
+    if (flip == FlipScores.off) return _showToast(edge, edge: true);
     final l = widget.setlist;
     if (l == null) {
       // Flip through the library, A–Z by title.
-      if (flip != FlipScores.library) return _showToast(edge);
+      if (flip != FlipScores.library) return _showToast(edge, edge: true);
       final all = [...Library.shared.visibleScores]
         ..sort((a, b) => a.title.compareTo(b.title));
       final i = all.indexWhere((s) => s.id == _current.id) + dir;
-      if (i < 0 || i >= all.length) return _showToast(edge);
+      if (i < 0 || i >= all.length) return _showToast(edge, edge: true);
       return replaceReader(context, all[i], continuing: true, direction: dir);
     }
-    if (_pieceIndex < 0) return _showToast(edge);
+    if (_pieceIndex < 0) return _showToast(edge, edge: true);
     final i = _pieceIndex + dir;
     if (i < 0 || i >= _pieces!.scores.length) {
       // The setlist itself has run out, not only this score.
       return _showToast(
         dir > 0 ? l10n.readerSetlistEnd : l10n.readerSetlistStart,
+        edge: true,
       );
     }
     _openPiece(i, page: dir > 0 ? 0 : -1, direction: dir, swiped: swiped);

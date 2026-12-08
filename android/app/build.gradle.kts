@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -27,6 +29,16 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["appLabel"] = "Encore Sheets"
+        // Google Drive sign-in comes back to the reversed client id, passed
+        // with --dart-define=ENCORE_GOOGLE_ID.
+        val dartDefines = (project.findProperty("dart-defines") as String?)
+            ?.split(",")
+            ?.map { d: String -> String(Base64.getDecoder().decode(d)) }
+            ?.associate { it.substringBefore("=") to it.substringAfter("=") }
+            ?: emptyMap()
+        val googleId = dartDefines["ENCORE_GOOGLE_ID"].orEmpty()
+        manifestPlaceholders["googleRedirectScheme"] =
+            if (googleId.isEmpty()) "encore" else googleId.split(".").reversed().joinToString(".")
 
         // A build from a git worktree (tool/dev.ps1 / tool/dev.sh pass
         // -Pworktree=<folder>) installs as its own app beside the main

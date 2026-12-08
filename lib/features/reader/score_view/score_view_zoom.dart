@@ -13,7 +13,11 @@ extension _Zoom on ScoreViewState {
       widget.reflow == null;
 
   /// Smallest pinch: below the fit only with Settings › Zoom out past fit.
-  double get _minScale => GeneralSettings.shared.zoomOut ? 0.5 : 1;
+  double get _minScale => widget.canvasZoom
+      ? 0.25
+      : GeneralSettings.shared.zoomOut
+      ? 0.5
+      : 1;
 
   /// The zoom a page starts at: none, or for a [ScoreLayout.tallPage] as
   /// wide as the screen, at its top.
@@ -134,7 +138,10 @@ extension _Zoom on ScoreViewState {
     _settleSharpness();
     final size = _viewSize;
     final save = widget.onZoomed;
-    if (!_keepsZoom || save == null || size == null) return;
+    // Annotating zooms the page as a canvas, not kept ([canvasZoom]).
+    if (!_keepsZoom || widget.canvasZoom || save == null || size == null) {
+      return;
+    }
     save(widget.page, _offBase ? PageZoom.of(_zoom.value, size) : null);
   }
 

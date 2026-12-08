@@ -9,47 +9,63 @@ import 'audio/mic.dart';
 import 'audio/pitch.dart';
 import 'audio/sound.dart';
 import 'audio/wav.dart';
+import 'audio_library.dart';
 import 'audio_track.dart';
 import 'metronome.dart';
 import 'practice_store.dart';
 import 'practice_tool.dart';
+import 'score_audio.dart';
 
+export 'audio_library.dart';
 export 'audio_track.dart';
 export 'metronome.dart';
 export 'practice_tool.dart';
+export 'score_audio.dart';
 
-/// A finished recording, and its file (none for the sample takes).
-typedef Take = ({String name, Duration length, String? path});
-
-/// State of the reader's practice tools ([metronome], tuner, recorder,
-/// linked [track]), passing on the metronome's and track's changes.
-/// Owned by the reader, so a running metronome, recording or track keeps
-/// going while the popover is closed. With [scoreId] (a saved library),
-/// takes, the linked track and the metronome and tuner settings are kept
-/// with that score. The reference tone starts on the tonic of [key] (the
-/// score's key signature, "B♭ major") until one is picked.
+/// State of the reader's practice tools ([metronome], tuner, tone and the
+/// score's [audio]), passing on their changes. Owned by the reader, so a
+/// running metronome, recording or track keeps going while the popover is
+/// closed. With [scoreId] (a saved library), takes, the score's tracks and
+/// the metronome, tuner and player settings are kept with that score. The
+/// reference tone starts on the tonic of [key] (the score's key signature,
+/// "B♭ major") until one is picked.
 class PracticeTools extends ChangeNotifier {
   PracticeTools({this.scoreId, String key = ''})
-    : track = AudioTrack(sample: scoreId == null || !AppStorage.persistent) {
+    : audio = scoreId != null && AppStorage.persistent
+          ? ScoreAudio(scoreId: scoreId, library: AudioLibrary.shared)
+          : ScoreAudio() {
     if (tonicOf(key) case final note?) toneNote = note;
     metronome.addListener(notifyListeners);
-    track.addListener(notifyListeners);
+    audio.addListener(notifyListeners);
     if (scoreId case final id? when AppStorage.persistent) {
-      PracticeStore.load(id, this);
       _save = () => PracticeStore.save(id, this);
+      audio
+        ..newTakePath = (() => PracticeStore.newTakePath(id))
+        ..deleteFile = PracticeStore.deleteTakeFile;
+      PracticeStore.load(id, this);
+      audio.onSaved = _save;
       track.onSaved = _save;
       metronome.onSettingsChanged = _save;
     } else {
-      takes.addAll(const [
+      audio.takes.addAll(const [
         (name: 'Take 3', length: Duration(minutes: 2, seconds: 10), path: null),
         (name: 'Take 2', length: Duration(seconds: 58), path: null),
         (name: 'Take 1', length: Duration(minutes: 1, seconds: 42), path: null),
       ]);
+      audio
+        ..cueMap['lib:${AudioLibrary.sampleId}'] = [...AudioTrack.sampleCues]
+        ..ensureCurrent();
     }
   }
 
   final int? scoreId;
   final metronome = Metronome();
+
+  /// The score's tracks and takes, and recording.
+  final ScoreAudio audio;
+
+  /// The player, with whichever track or take is loaded.
+  AudioTrack get track => audio.player;
 
   /// The tool picked in the popover's rail.
   PracticeTool selected = PracticeTool.metronome;
@@ -60,14 +76,13 @@ class PracticeTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// [tool] is running: the metronome or the track playing, the tuner
-  /// listening, the tone sounding, or a take recording or playing.
+  /// [tool] is running: the metronome or the audio playing, the tuner
+  /// listening, the tone sounding, or a take recording.
   bool isRunning(PracticeTool tool) => switch (tool) {
     PracticeTool.metronome => metronome.running,
     PracticeTool.tuner => listening,
     PracticeTool.tone => tonePlaying,
-    PracticeTool.record => recording != null || playingTake != null,
-    PracticeTool.track => track.playing,
+    PracticeTool.audio => audio.recording != null || track.playing,
   };
 
   /// Running tools, in the order they started.
@@ -87,18 +102,18 @@ class PracticeTools extends ChangeNotifier {
     super.notifyListeners();
   }
 
-  /// The score's linked recording.
-  final AudioTrack track;
-
   bool get trackPlaying => track.playing;
 
-  /// Plays or pauses the track (Space in its panel, the "Play/pause audio"
-  /// pedal binding).
+  /// Plays or pauses the loaded audio (Space in its panel, the "Play/pause
+  /// audio" pedal binding).
   void toggleTrack() => track.toggle();
 
-  /// Records a page turn as a cue while recording cues (see
-  /// [AudioTrack.addCue]); [page] is 1-based.
+  /// Passes a page turn on to the player, which learns it while playing
+  /// (see [AudioTrackLoopAndCues.addCue]); [page] is 1-based.
   void addCue(int page) => track.addCue(page);
+
+  /// Audio is playing and set to keep the reader on this score.
+  bool get holdsScore => track.playing && track.stayOnScore;
 
   // Tuner.
   int referencePitch = 440;
@@ -168,17 +183,6 @@ class PracticeTools extends ChangeNotifier {
     return referencePitch * math.pow(2, semitones / 12).toDouble();
   }
 
-  // Recorder.
-  Duration? recording;
-  Timer? _clock;
-  final List<Take> takes = [];
-  final _recorder = TakeRecorder();
-  String? _recordingTo;
-  final _playback = Sound();
-
-  /// The take playing, if any.
-  Take? playingTake;
-
   /// Plays page buttons' pitches.
   final _piano = Sound();
 
@@ -244,76 +248,6 @@ class PracticeTools extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleRecording() {
-    if (recording case final length?) {
-      _clock?.cancel();
-      final path = _recordingTo;
-      takes.insert(0, (
-        name: 'Take ${takes.length + 1}',
-        length: length,
-        path: path,
-      ));
-      recording = null;
-      _recordingTo = null;
-      unawaited(
-        _recorder.stop().then((_) {
-          if (scoreId case final id?) PracticeStore.save(id, this);
-        }),
-      );
-    } else {
-      recording = Duration.zero;
-      _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-        recording = recording! + const Duration(seconds: 1);
-        notifyListeners();
-      });
-      if (scoreId case final id? when AppStorage.persistent) {
-        final path = PracticeStore.newTakePath(id);
-        _recordingTo = path;
-        unawaited(
-          _recorder.start(path).then((ok) {
-            if (!ok) {
-              _recordingTo = null;
-              micDenied = true;
-              notifyListeners();
-            }
-          }),
-        );
-      }
-    }
-    notifyListeners();
-  }
-
-  /// Plays [take], or stops it if it's the one playing.
-  void playTake(Take take) {
-    if (playingTake == take) {
-      playingTake = null;
-      unawaited(_playback.stop());
-    } else if (take.path case final p?) {
-      playingTake = take;
-      unawaited(_playFile(p));
-    }
-    notifyListeners();
-  }
-
-  Future<void> _playFile(String path) async {
-    final player = _playback.player;
-    if (player == null) return;
-    try {
-      await player.setFilePath(path);
-      await player.play();
-    } on Object {
-      // Missing file.
-    }
-    playingTake = null;
-    notifyListeners();
-  }
-
-  void deleteTake(Take take) {
-    takes.remove(take);
-    if (scoreId case final id?) PracticeStore.deleteTake(id, this, take);
-    notifyListeners();
-  }
-
   /// Plays [note] ("C4", "F♯5"), for a page button's pitch.
   void playNote(String note) {
     final m = RegExp(r'^([A-G])(♯?)(\d)$').firstMatch(note);
@@ -332,14 +266,10 @@ class PracticeTools extends ChangeNotifier {
   @override
   void dispose() {
     metronome.dispose();
-    track.dispose();
-    _clock?.cancel();
-    if (recording != null) unawaited(_recorder.stop());
-    unawaited(_recorder.dispose());
+    audio.dispose();
     unawaited(_ear.dispose());
     unawaited(_tone.dispose());
     unawaited(_piano.dispose());
-    unawaited(_playback.dispose());
     super.dispose();
   }
 }
@@ -348,14 +278,21 @@ class PracticeTools extends ChangeNotifier {
 String formatDuration(Duration d) =>
     '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
-/// Linking a track: a file next to the score, or the sample without one.
-extension LinkTrack on PracticeTools {
+/// Adding a track from a file: copied into the audio library and put on
+/// this score (a stand-in without storage).
+extension AddTrackFile on PracticeTools {
   /// [fileTypeLabel] names audio files in the system file picker.
-  Future<void> linkTrack({required String fileTypeLabel}) async {
+  Future<void> addTrackFile({required String fileTypeLabel}) async {
     if (scoreId case final id? when AppStorage.persistent) {
       await PracticeStore.pickTrack(id, this, fileTypeLabel: fileTypeLabel);
     } else {
-      track.link();
+      final a = audio.library.adopt(
+        name: 'Recording ${audio.library.items.length + 1}',
+        file: null,
+        length: AudioTrack.sampleLength,
+        scores: {0},
+      );
+      audio.added(a.id);
     }
   }
 }

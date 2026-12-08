@@ -93,5 +93,32 @@ void main() {
     expect(shapePoints(ShapeKind.line, a, b), [a, b]);
     expect(shapePoints(ShapeKind.rectangle, a, b), hasLength(5));
     expect(shapePoints(ShapeKind.crescendo, a, b)[1].dx, 0.1);
+    expect(shapePoints(ShapeKind.dashed, a, b), [a, b]);
+    expect(shapePoints(ShapeKind.volta, a, b), [
+      const Offset(0.1, 0.2),
+      a,
+      const Offset(0.3, 0.1),
+    ]);
+  });
+
+  test('the newer shapes stay in the dragged box and close up', () {
+    const a = Offset(0.1, 0.1);
+    const b = Offset(0.3, 0.2);
+    final box = Rect.fromPoints(a, b).inflate(1e-9);
+    for (final k in [ShapeKind.rounded, ShapeKind.tick, ShapeKind.bracket]) {
+      expect(shapePoints(k, a, b).every(box.contains), isTrue, reason: '$k');
+    }
+    final rounded = shapePoints(ShapeKind.rounded, a, b);
+    expect(rounded.first, rounded.last);
+    // A two-way arrow has heads at both ends.
+    final two = shapePoints(ShapeKind.twoWay, a, b);
+    expect(two.where((p) => p == a), hasLength(2));
+    expect(two.where((p) => p == b), hasLength(2));
+    // A slur dragged left to right arches up; right to left, it hangs.
+    final up = shapePoints(ShapeKind.slur, a, const Offset(0.3, 0.1));
+    expect(up.first, a);
+    expect(up[16].dy, lessThan(0.1));
+    final down = shapePoints(ShapeKind.slur, const Offset(0.3, 0.1), a);
+    expect(down[16].dy, greaterThan(0.1));
   });
 }

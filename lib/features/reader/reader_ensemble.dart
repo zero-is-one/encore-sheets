@@ -158,6 +158,8 @@ extension _EnsembleReader on _ReaderScreenState {
 
   Object get _publishKey => (
     _score.id,
+    // A rename retitles a score window.
+    _score.title,
     _page,
     _twoUp,
     _opts.paper,
@@ -168,6 +170,7 @@ extension _EnsembleReader on _ReaderScreenState {
   );
 
   void _sendPage() {
+    WindowMode.onPage?.call(_score, _page);
     final e = Ensemble.shared;
     if (e.role == EnsembleRole.lead) {
       e.publish((title: _score.title, uid: _score.uid, page: _page));
@@ -184,7 +187,7 @@ extension _EnsembleReader on _ReaderScreenState {
         ),
       );
     }
-    if (Presenter.shared.screens.isNotEmpty) {
+    if (Presenter.shared.screens.isNotEmpty && !Library.isMissing(_score)) {
       final path = Library.pathOf(_score);
       Presenter.shared.show(
         PresentPage(

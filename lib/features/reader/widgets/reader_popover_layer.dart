@@ -35,6 +35,7 @@ typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<int> onPickPiece,
   ValueChanged<Score> onEditMetadata,
+  ValueChanged<Score> onPreview,
   ValueChanged<int> onGoTo,
   ValueChanged<ReaderTool> onTool,
   ValueChanged<ReaderTool> onLocked,
@@ -43,6 +44,9 @@ typedef ReaderPopoverActions = ({
   ValueChanged<Setlist?> onEditSetlist,
   ValueChanged<Setlist> onShareSetlist,
   ValueChanged<String> onToast,
+  ValueChanged<Score> onNewTab,
+  void Function(Score score, int? page)? onNewWindow,
+  ValueChanged<Setlist> onNewSetlistTab,
 });
 
 /// The toolbar popovers: while one is [open], a tap-to-dismiss scrim below
@@ -245,6 +249,9 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         onDismiss: does.onDismiss,
         onEditMetadata: does.onEditMetadata,
+        onPreview: does.onPreview,
+        onNewTab: does.onNewTab,
+        onNewWindow: does.onNewWindow,
       ),
       ReaderPop.setlists => SetlistsPopover(
         setlist: at.setlist,
@@ -252,6 +259,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onDismiss: does.onDismiss,
         onEdit: does.onEditSetlist,
         onShare: does.onShareSetlist,
+        onNewTab: does.onNewSetlistTab,
       ),
       ReaderPop.search => SearchPopover(
         current: at.score,
@@ -265,6 +273,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         setlistSlot: at.setlistSlot,
         onPickPiece: does.onPickPiece,
         onEdit: () => does.onEditMetadata(at.score),
+        onNewTab: () => does.onNewTab(at.score),
         onDismiss: does.onDismiss,
       ),
       ReaderPop.bookmarks => BookmarksPopover(

@@ -28,7 +28,7 @@ extension _System on _ReaderScreenState {
     _midiSubs = [
       MidiHub.shared.actions.listen(_onAction),
       MidiHub.shared.scoreRequests.listen(_openFromMidi),
-      // Face gestures (Settings › Page turning): the camera runs while open.
+      // Face gestures (Tools › Face gestures): the camera runs while open.
       (FaceTurner.shared..attach()).steps.listen(
         (s) => _onAction(
           s == FaceStep.next ? ReaderAction.next : ReaderAction.previous,
@@ -72,6 +72,8 @@ extension _System on _ReaderScreenState {
   }
 
   void _startAnnotating([AnnotationTool tool = AnnotationTool.pencil]) {
+    // A score window shows the markings but doesn't edit them.
+    if (WindowMode.scoreWindow) return;
     if (Restrictions.shared.locks(Restriction.annotations)) {
       return _showToast(context.l10n.readerAnnotationsLocked);
     }

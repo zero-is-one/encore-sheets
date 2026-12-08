@@ -11,8 +11,10 @@ import '../../share/score_package.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
 import 'batch_edit_panel.dart';
+import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
+import 'delete_with_undo.dart';
 import 'filters/filter_drawer.dart';
 import 'filters/score_filter_drawer.dart';
 import 'filters/score_filters.dart';
@@ -28,8 +30,8 @@ import 'select_header_actions.dart';
 
 part 'scores_popover_actions.dart';
 
-/// All scores (search, sort, filter chips and the score list, full
-/// or compact) in a popover under the toolbar's Scores button. Opening a
+/// All scores (search, sort, filter chips and the score list) in a
+/// popover under the toolbar's Scores button. Opening a
 /// score replaces the reader with that score. Select mode adds checkboxes
 /// and a bar of batch actions (edit details, add to setlist, share,
 /// delete), saved to the library.
@@ -39,6 +41,9 @@ class ScoresPopover extends StatefulWidget {
     required this.top,
     required this.onDismiss,
     required this.onEditMetadata,
+    this.onPreview,
+    this.onNewTab,
+    this.onNewWindow,
     this.inSetlist = false,
     super.key,
   });
@@ -57,6 +62,20 @@ class ScoresPopover extends StatefulWidget {
   /// A row's ⋯ › Edit metadata: the reader closes this popover and opens
   /// the score's Metadata popup.
   final ValueChanged<Score> onEditMetadata;
+
+  /// A row's ⋯ › Preview: the reader closes this popover and shows a look
+  /// through the score's pages.
+  final ValueChanged<Score>? onPreview;
+
+  /// A row's menu › New tab: the reader opens the score in a new tab.
+  /// Given, holding a row opens its menu (New tab, Select); without it,
+  /// holding starts select mode.
+  final ValueChanged<Score>? onNewTab;
+
+  /// A row's menu › New window: the reader opens the score in a window of
+  /// its own, on a 0-based page (null: where it was left). No item without
+  /// it.
+  final void Function(Score score, int? page)? onNewWindow;
 
   @override
   State<ScoresPopover> createState() => _ScoresPopoverState();
@@ -95,6 +114,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       filters: _view.filters,
       query: _query,
       sort: _view.sort,
+      ascending: _view.ascending,
       from: _edits.visible(Library.shared.visibleScores),
     );
     return _list = (
@@ -105,7 +125,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
 
   String _query = '';
 
-  /// Filters, sort and layout: the current library's, kept per library.
+  /// Filters and sort: the current library's, kept per library.
   ScoreBrowse get _view => ScoreBrowse.of(Library.shared.current);
   bool _filtersOpen = false;
   Set<int> get _favorites => {
@@ -206,8 +226,12 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       railWidth: ScoreIndexRail.width,
       rail: indexed
           ? ScoreIndexRail(
+              letters: railLetters([for (final s in sections) s.letter]),
               available: {for (final s in sections) s.letter},
-              onLetter: (l) => _jumpToSection(sectionForLetter(sections, l)),
+              reversed: !_view.ascending,
+              onLetter: (l) => _jumpToSection(
+                sectionForLetter(sections, l, ascending: _view.ascending),
+              ),
             )
           : null,
       header: BrowseHeader(
@@ -217,10 +241,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
             ? l10n.browseScoresTitle
             : l10n.browseSelectedCount(selected.length),
         count: selected == null ? scores.length : null,
-        sort: _view.sort,
-        layout: _view.layout,
-        onSort: (s) => setState(() => _view.sort = s),
-        onLayout: (l) => setState(() => _view.layout = l),
+        sort: SortChoice.scores(_view, () => setState(() {})).menu(),
         action: SelectHeaderActions(
           selecting: selected != null,
           onSelect: _setSelecting,
@@ -240,7 +261,6 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       ),
       list: ScoreList(
         scores: scores,
-        layout: _view.layout,
         padding: ListPopoverPanel.pad,
         sections: sections,
         sectionKeys: _sectionKeys,
@@ -249,7 +269,13 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         openId: widget.inSetlist ? null : widget.current.id,
         selected: selected,
         onOpen: _open,
-        onLongPress: selected == null ? (s) => _setSelecting(true, s) : null,
+        onLongPress: selected != null
+            ? null
+            : widget.onNewTab == null
+            ? (s, _) => _setSelecting(true, s)
+            : (s, r) => setState(
+                () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
+              ),
         onMenu: (s, r) => setState(
           () => _menu = (anchor: r, scoreIds: [s.id], actions: true),
         ),
@@ -267,7 +293,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
                 ),
               ),
               onDelete: () => setState(() {
-                _edits.delete(selected);
+                trashScoresWithUndo(context, selected);
                 _selected = null;
               }),
               onShare: () => _shareSelected(selected),
@@ -299,6 +325,21 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         () => _menu = (anchor: menu.anchor, scoreIds: [id], actions: false),
       ),
       onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
+      // The wide menu's Open, on the page its preview shows.
+      onOpen: (id, page) => replaceReader(context, scoreById(id), page: page),
+      onPreview: switch (widget.onPreview) {
+        final preview? => (id) => preview(scoreById(id)),
+        null => null,
+      },
+      onNewTab: switch (widget.onNewTab) {
+        final open? => (id) => open(scoreById(id)),
+        null => null,
+      },
+      onNewWindow: switch (widget.onNewWindow) {
+        final open? => (id, page) => open(scoreById(id), page),
+        null => null,
+      },
+      onSelect: (id) => _setSelecting(true, scoreById(id)),
     );
   }
 

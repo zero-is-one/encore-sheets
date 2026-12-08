@@ -3,6 +3,7 @@ import 'app_prefs.dart';
 
 Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'alwaysShowSeek': p.alwaysShowSeek,
+  'alwaysShowTabs': p.alwaysShowTabs,
   'autoHide': p.autoHide,
   'tapZones': p.tapZones,
   'swipe': p.swipe,
@@ -20,6 +21,7 @@ Map<String, Object?> readerToJson(ReaderPrefs p) => {
 void readerFromJson(ReaderPrefs p, Map<String, Object?> j) {
   p
     ..alwaysShowSeek = j['alwaysShowSeek'] as bool? ?? p.alwaysShowSeek
+    ..alwaysShowTabs = j['alwaysShowTabs'] as bool? ?? p.alwaysShowTabs
     ..autoHide = j['autoHide'] as bool? ?? p.autoHide
     ..tapZones = j['tapZones'] as bool? ?? p.tapZones
     ..swipe = j['swipe'] as bool? ?? p.swipe
@@ -49,6 +51,7 @@ Map<String, Object?> stylusToJson(StylusPrefs s) => {
   'returnDelay': s.returnDelay,
   'button': s.button,
   'fingerDraws': s.fingerDraws,
+  'leftHanded': s.leftHanded,
 };
 
 void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
@@ -59,7 +62,8 @@ void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
     ..returnOnLift = j['returnOnLift'] as bool? ?? s.returnOnLift
     ..returnDelay = j['returnDelay'] as int? ?? s.returnDelay
     ..button = j['button'] as String? ?? s.button
-    ..fingerDraws = j['fingerDraws'] as bool? ?? s.fingerDraws;
+    ..fingerDraws = j['fingerDraws'] as bool? ?? s.fingerDraws
+    ..leftHanded = j['leftHanded'] as bool? ?? s.leftHanded;
 }
 
 Map<String, Object?> displayToJson(DisplayOptions d) => {

@@ -1,0 +1,335 @@
+import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_json.dart';
+import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/pen_rack.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/pen_silhouette_painter.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
+import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../helpers/localized_app.dart';
+
+/// Drags a mouse across the canvas from [from] to [to] (fractions of it)
+/// with [tool], and returns page 0's ink.
+Future<List<InkItem>> _drag(
+  WidgetTester tester,
+  AnnotationTool tool, {
+  Offset from = const Offset(0.2, 0.2),
+  Offset to = const Offset(0.6, 0.4),
+}) async {
+  final ink = ScoreInk.of(4);
+  final session = AnnotationSession()..tool = tool;
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Center(
+        child: SizedBox(
+          width: 400,
+          height: 500,
+          child: InkCanvas(session: session, ink: ink, page: 0),
+        ),
+      ),
+    ),
+  );
+  final box = tester.getRect(find.byType(InkCanvas));
+  Offset at(Offset f) => box.topLeft + Offset(f.dx * 400, f.dy * 500);
+  final g = await tester.startGesture(at(from), kind: PointerDeviceKind.mouse);
+  for (var n = 1; n <= 4; n++) {
+    await g.moveTo(at(Offset.lerp(from, to, n / 4)!));
+  }
+  await g.up();
+  await tester.pump();
+  return ink.on(0);
+}
+
+void main() {
+  test('the rail nib grows with the stroke, not one to one', () {
+    double nib(double w, PenEnd end) =>
+        PenSilhouette.nibWeight(NamedPreset('p', Colors.black, w, 1, end: end));
+    expect(nib(1, PenEnd.round), 0);
+    expect(nib(100, PenEnd.round), 1);
+    expect(nib(2, PenEnd.round), lessThan(nib(2.5, PenEnd.round)));
+    // Ten times the width is far less than ten times the nib.
+    expect(nib(100, PenEnd.round), lessThan(nib(10, PenEnd.round) * 3));
+    // A flat pen's range runs larger.
+    expect(nib(14, PenEnd.flat), lessThan(nib(14, PenEnd.round)));
+  });
+
+  test('the rail pen redraws when its opacity or size changes', () {
+    const solid = PenSilhouettePainter(ink: Colors.red, flat: false);
+    expect(
+      solid.shouldRepaint(
+        const PenSilhouettePainter(ink: Colors.red, flat: false, opacity: .4),
+      ),
+      isTrue,
+    );
+    expect(
+      solid.shouldRepaint(
+        const PenSilhouettePainter(ink: Colors.red, flat: false, weight: .9),
+      ),
+      isTrue,
+    );
+    expect(
+      solid.shouldRepaint(
+        const PenSilhouettePainter(ink: Colors.red, flat: false),
+      ),
+      isFalse,
+    );
+  });
+
+  setUp(() {
+    Library.shared = Library.sample();
+    ScoreInk.clearCache();
+    InkCanvas.stylusSeen = false;
+    ToolSettings.shared.fromJson(const {});
+    AnnotationSession.presets
+      ..clear()
+      ..addAll(startingPresets());
+  });
+
+  test('smoothing evens out a zigzag and keeps the ends', () {
+    final pts = [
+      for (var n = 0; n < 9; n++) Offset(n / 10, n.isEven ? 0.1 : 0.2),
+    ];
+    expect(smoothPoints(pts, 0), same(pts));
+    final smooth = smoothPoints(pts, Smoothing.high.reach);
+    expect(smooth, hasLength(pts.length));
+    expect(smooth.first, pts.first);
+    expect(smooth.last, pts.last);
+    expect((smooth[4].dy - 0.15).abs(), lessThan(0.02));
+  });
+
+  test('settings round-trip and clamp sizes to their ranges', () {
+    final t = ToolSettings()
+      ..pen = 2
+      ..smoothing = Smoothing.high
+      ..dashed = true
+      ..markerShape = HighlightShape.rectangle
+      ..shapeColor = const Color(0xFF15803D)
+      ..font = 'Lora'
+      ..textFill = const Color(0xFFFEF3C7)
+      ..autoSize = false
+      ..erase = EraseMode.tap
+      ..myColors = [const Color(0xFF0E7490), const Color(0xFF7C3AED)]
+      ..pickerView = PickerView.sliders;
+    final back = ToolSettings()..fromJson(t.toJson());
+    expect(back.toJson(), t.toJson());
+    back.fromJson(const {'textSize': 0});
+    expect(back.textSize, 1);
+    expect(back.pen, 0);
+  });
+
+  test('saved pens keep their stroke ends; old highlighters turn flat', () {
+    final pen = NamedPreset(
+      'Wide',
+      const Color(0xFF15803D),
+      30,
+      0.5,
+      end: PenEnd.flat,
+    );
+    final back = NamedPreset.fromJson(pen.toJson());
+    expect(back.toJson(), pen.toJson());
+    // Saved before stroke ends existed.
+    final old = {'color': 0xFFFACC15, 'width': 6, 'opacity': 0.45};
+    expect(NamedPreset.fromJson({...old, 'name': 'Highlighter'}).flat, isTrue);
+    expect(NamedPreset.fromJson({...old, 'name': 'Marker'}).flat, isFalse);
+  });
+  test('ink styles are saved and read back', () {
+    const style = InkStyle(
+      font: 'Oswald',
+      bold: true,
+      italic: true,
+      fill: Color(0xFFDBEAFE),
+      border: true,
+      lineSpacing: 1.5,
+      boxWidth: 200,
+    );
+    final read = <int, List<InkItem>>{};
+    inkFromJson(read, {
+      ...inkToJson({
+        0: [
+          const InkItem(
+            kind: InkKind.text,
+            layer: 0,
+            color: Color(0xFF111111),
+            width: 40,
+            points: [Offset(0.1, 0.1)],
+            text: 'rit.',
+            style: style,
+          ),
+        ],
+      }),
+    });
+    expect(read[0]!.single.style, style);
+  });
+
+  testWidgets('a dashed pen with pressure off', (tester) async {
+    ToolSettings.shared
+      ..dashed = true
+      ..pressure = false;
+    AnnotationSession.presets.first.width = 60;
+    final item = (await _drag(tester, AnnotationTool.pencil)).single;
+    expect(item.style.dashed, isTrue);
+    expect(item.width, 60);
+    expect(item.pressures, isEmpty);
+  });
+
+  testWidgets('a flat-ended pen draws a rectangle or a line', (tester) async {
+    ToolSettings.shared
+      ..pen = 2
+      ..markerShape = HighlightShape.rectangle;
+    final box = (await _drag(tester, AnnotationTool.pencil)).single;
+    expect(box.kind, InkKind.highlighter);
+    expect(box.style.box, isTrue);
+    expect(box.points, hasLength(2));
+    expect(box.bounds.left, closeTo(0.2, 0.01));
+    expect(box.bounds.bottom, closeTo(0.4, 0.01));
+
+    ToolSettings.shared.markerShape = HighlightShape.line;
+    final line = (await _drag(tester, AnnotationTool.pencil)).last;
+    expect(line.style.box, isFalse);
+    expect(line.points, hasLength(2));
+  });
+
+  testWidgets('each tool menu shows its options', (tester) async {
+    final s = AnnotationSession();
+    Future<void> open(AnnotationTool t) async {
+      s.update(() {
+        s.tool = t;
+        s.optionsOpen = true;
+      });
+      await tester.pumpWidget(
+        LocalizedApp(
+          home: Scaffold(
+            body: Center(child: ToolbarPanels(session: s, page: 1)),
+          ),
+        ),
+      );
+    }
+
+    await open(AnnotationTool.pencil);
+    for (final l in ['Stroke ends', 'Size', 'Opacity', 'Color', 'Stroke']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+    // Smoothing, pressure and dashes fold out of Stroke.
+    expect(find.text('Smoothing'), findsNothing);
+    await tester.tap(find.text('Stroke'));
+    await tester.pump();
+    for (final l in ['Smoothing', 'High', 'Pressure']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+    await tester.tap(find.text('Dashed'));
+    expect(ToolSettings.shared.dashed, isTrue);
+
+    // Flat ends: what a drag makes, and no Stroke section.
+    await tester.tap(find.text('Flat'));
+    await tester.pump();
+    expect(AnnotationSession.presets.first.end, PenEnd.flat);
+    expect(find.text('Stroke'), findsNothing);
+    for (final l in ['A drag draws', 'Freehand', 'Box', 'Straight', 'Size']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+
+    await open(AnnotationTool.text);
+    for (final f in inkFonts) {
+      expect(find.text(f), findsOneWidget, reason: f);
+    }
+    for (final l in ['Bold', 'Italic', 'Fill', 'Border', 'Line spacing']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+    await tester.tap(find.text('Auto-size'));
+    expect(ToolSettings.shared.autoSize, isFalse);
+
+    await open(AnnotationTool.eraser);
+    for (final l in [
+      'Drag across',
+      'Draw a box',
+      'Tap',
+      'Erases out what it passes over.',
+      'Size',
+      'Clear page',
+      'Undo brings it back.',
+    ]) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+    await tester.tap(find.bySemanticsLabel('Large'));
+    await tester.pump();
+    expect(ToolSettings.shared.eraserSize, EraserSize.large);
+    expect(
+      (ToolSettings()..fromJson(ToolSettings.shared.toJson())).eraserSize,
+      EraserSize.large,
+    );
+    // Size is only for dragging across.
+    await tester.tap(find.bySemanticsLabel('Tap'));
+    await tester.pump();
+    expect(ToolSettings.shared.erase, EraseMode.tap);
+    expect(find.text('Size'), findsNothing);
+    ToolSettings.shared
+      ..erase = EraseMode.drag
+      ..eraserSize = EraserSize.medium;
+
+    await open(AnnotationTool.shapes);
+    for (final l in ['Lines', 'Outlines', 'Music', 'Color', 'Slur', 'Volta']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+    // Shapes take the pen's size: no size of their own.
+    expect(find.text('Size'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Slur'));
+    await tester.pump();
+    expect(s.shape, ShapeKind.slur);
+    // The chosen shape's name heads the options, over its tile's.
+    expect(find.text('Slur'), findsNWidgets(2));
+  });
+
+  testWidgets('shapes draw in their own color at the pen size', (
+    tester,
+  ) async {
+    ToolSettings.shared
+      ..dashed = true
+      ..shapeColor = const Color(0xFF2563EB);
+    AnnotationSession.presets.first.width = 6;
+    final item = (await _drag(tester, AnnotationTool.shapes)).single;
+    expect(item.color, const Color(0xFF2563EB));
+    expect(item.width, 6);
+    // The pen's dashes stay with the pen.
+    expect(item.style.dashed, isFalse);
+    expect(item.points, [
+      for (final p in [const Offset(0.2, 0.2), const Offset(0.6, 0.4)])
+        isA<Offset>()
+            .having((o) => o.dx, 'dx', closeTo(p.dx, 0.01))
+            .having((o) => o.dy, 'dy', closeTo(p.dy, 0.01)),
+    ]);
+  });
+
+  testWidgets('the eraser removes by box or by tap', (tester) async {
+    await _drag(tester, AnnotationTool.pencil);
+    await _drag(
+      tester,
+      AnnotationTool.pencil,
+      from: const Offset(0.2, 0.8),
+      to: const Offset(0.6, 0.9),
+    );
+    ToolSettings.shared.erase = EraseMode.box;
+    final left = await _drag(
+      tester,
+      AnnotationTool.eraser,
+      from: const Offset(0.1, 0.1),
+      to: const Offset(0.7, 0.5),
+    );
+    expect(left, hasLength(1));
+    expect(left.single.points.first.dy, closeTo(0.8, 0.01));
+
+    ToolSettings.shared.erase = EraseMode.tap;
+    final none = await _drag(
+      tester,
+      AnnotationTool.eraser,
+      from: const Offset(0.6, 0.9),
+      to: const Offset(0.6, 0.9),
+    );
+    expect(none, isEmpty);
+  });
+}

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
 import '../annotation_session.dart';
+import '../drawing_presets.dart';
+import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';
 import '../stamps/stamp_snap.dart';
 import '../stamps/stamps.dart';
@@ -16,13 +18,14 @@ import 'ink_painter.dart';
 import 'ink_shapes.dart';
 import 'ink_text_dialog.dart';
 import 'ink_tilt.dart';
+import 'stamp_loupe.dart';
 
 part 'ink_canvas_select.dart';
 part 'ink_canvas_stamp.dart';
 part 'ink_canvas_stroke.dart';
 
 /// Laid over page [page] while marking up with an ink tool: draws with the
-/// pen or highlighter (along the ruler, when it shows), rubs out the part of a
+/// saved pen in hand (along the ruler, when it shows), rubs out the part of a
 /// stroke under the eraser (text and symbols go whole), drags out shapes,
 /// places stamps and text, and boxes ink with Select › Ink. Pressing on
 /// placed ink picks it up to drag it: any ink with Select, text and
@@ -84,6 +87,19 @@ class _InkCanvasState extends State<InkCanvas> {
   /// Snap guides to draw while placing or moving stamps.
   List<SnapGuide> _guides = const [];
 
+  /// The stamp magnifier: on for this aim (a finger, a small stamp), the
+  /// landing point it shows (global) and the page's rectangle (global).
+  bool _loupeOn = false;
+  final _loupe = ValueNotifier<Offset?>(null);
+  final _loupePortal = OverlayPortalController();
+  Rect _pageRect = Rect.zero;
+
+  @override
+  void dispose() {
+    _loupe.dispose();
+    super.dispose();
+  }
+
   /// The selection's grip is being dragged: the selection's middle (page
   /// fractions), the grip's first distance from it (pixels), the page's
   /// ink before, and whether a step was made yet.
@@ -112,6 +128,10 @@ class _InkCanvasState extends State<InkCanvas> {
 
   AnnotationTool? _active;
 
+  /// The saved pen this stroke draws with in place of the pen in hand (the
+  /// stylus's Highlighter button), or null.
+  NamedPreset? _strokePen;
+
   /// How this stroke follows the ruler, while it shows.
   RulerLock? _lock;
 
@@ -121,9 +141,7 @@ class _InkCanvasState extends State<InkCanvas> {
     if (!_s.ruler || _s.rulerGuide.centre == null) return null;
     final lock = RulerLock.start(_s.rulerGuide, global);
     return switch (tool) {
-      AnnotationTool.pencil ||
-      AnnotationTool.highlighter ||
-      AnnotationTool.shapes => lock,
+      AnnotationTool.pencil || AnnotationTool.shapes => lock,
       AnnotationTool.stamps || AnnotationTool.text when lock.onEdge => lock,
       _ => null,
     };
@@ -140,12 +158,23 @@ class _InkCanvasState extends State<InkCanvas> {
   void _down(PointerDownEvent e, Size size) {
     if (e.kind == PointerDeviceKind.touch) _touches.add(e.pointer);
     if (_pointer != null) {
+      // A second finger while a finger aims a stamp: a pinch or a tap
+      // with two fingers, not a stamp.
+      if (_aimDown != null && _aimTouch && e.kind == PointerDeviceKind.touch) {
+        _pointer = null;
+        _endAim(place: false);
+        return;
+      }
       // A second finger straight after the first: a tap with several
       // fingers (undo, redo) or a pinch, not the first finger's stroke.
       if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
       return;
     }
     if (_touches.length > 1 || !_accepts(e)) return;
+    if (_s.onPickColor case final pick?) {
+      _pickColor(_frac(e.localPosition, size), pick);
+      return;
+    }
     _pointer = e.pointer;
     _downAt = e.timeStamp;
     _stylus = e.kind == PointerDeviceKind.stylus;
@@ -170,13 +199,18 @@ class _InkCanvasState extends State<InkCanvas> {
         return;
       case AnnotationTool.text:
         if (_grab(at)) return;
-        _pointer = null;
-        _addText(at);
-        return;
+      // A tap places text there; with Auto-size off a drag sets its box.
       case AnnotationTool.eraser:
-        // A new drag: a new undo step, and the first touch rubs out too.
-        _erasing = false;
-        _erase(at);
+        switch (ToolSettings.shared.erase) {
+          case EraseMode.drag:
+            // A new drag: a new undo step, and the first touch rubs out.
+            _erasing = false;
+            _erase(at);
+          case EraseMode.tap:
+            _eraseTap(at);
+          case EraseMode.box:
+            break;
+        }
       default:
     }
     setState(() {
@@ -204,7 +238,8 @@ class _InkCanvasState extends State<InkCanvas> {
       setState(() => _moveBy = _snapMove(at - from));
       return;
     }
-    if (_active == AnnotationTool.eraser) {
+    if (_active == AnnotationTool.eraser &&
+        ToolSettings.shared.erase == EraseMode.drag) {
       _erase(at);
       return;
     }
@@ -258,6 +293,10 @@ class _InkCanvasState extends State<InkCanvas> {
     final item = _current();
     if (_active == AnnotationTool.select) {
       _selectBox();
+    } else if (_active == AnnotationTool.eraser) {
+      if (ToolSettings.shared.erase == EraseMode.box) _eraseBox();
+    } else if (_active == AnnotationTool.text) {
+      if (e is! PointerCancelEvent) _textUp();
     } else if (item != null) {
       widget.ink.add(widget.page, item);
     }
@@ -275,7 +314,7 @@ class _InkCanvasState extends State<InkCanvas> {
         final size = box.biggest;
         final selecting = _s.tool == AnnotationTool.select;
         final selected = _s.inkPage == widget.page ? _s.inkSelection : <int>{};
-        return Listener(
+        final listener = Listener(
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) {
             if (selecting && _s.copiedInk != null) {
@@ -313,7 +352,7 @@ class _InkCanvasState extends State<InkCanvas> {
                   extra: _active == AnnotationTool.select ? null : _current(),
                 ),
               ),
-              if (selecting && _points.length > 1 && _moveFrom == null)
+              if (_boxing && _points.length > 1 && _moveFrom == null)
                 CustomPaint(
                   painter: SelectionBoxPainter(
                     Rect.fromPoints(_points.first, _points.last),
@@ -322,6 +361,11 @@ class _InkCanvasState extends State<InkCanvas> {
               ..._stampLayers(),
             ],
           ),
+        );
+        return OverlayPortal(
+          controller: _loupePortal,
+          overlayChildBuilder: _loupeLayer,
+          child: listener,
         );
       },
     );

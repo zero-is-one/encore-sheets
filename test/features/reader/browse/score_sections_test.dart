@@ -45,8 +45,12 @@ void main() {
     expect(sections.where((s) => s.label == 'J. S. Bach'), hasLength(1));
   });
 
-  test('page sort has no index', () {
-    expect(scoreSections(sampleScores, ScoreSort.pages), isNull);
+  test('only title and composer sorts have an index', () {
+    for (final sort in ScoreSort.values) {
+      final sections = scoreSections(sampleScores, sort);
+      final indexed = sort == ScoreSort.title || sort == ScoreSort.composer;
+      expect(sections == null, !indexed, reason: '$sort');
+    }
   });
 
   test('a letter without scores jumps to the next one, or the last', () {
@@ -58,5 +62,11 @@ void main() {
     expect(sectionForLetter(sections, 'B'), 1);
     expect(sectionForLetter(sections, 'M'), 2);
     expect(sectionForLetter(sections, 'Z'), 2);
+
+    // Z to A: the first section at or before the letter.
+    final down = sections.reversed.toList();
+    expect(sectionForLetter(down, 'Z', ascending: false), 0);
+    expect(sectionForLetter(down, 'D', ascending: false), 1);
+    expect(sectionForLetter(down, '#', ascending: false), 2);
   });
 }

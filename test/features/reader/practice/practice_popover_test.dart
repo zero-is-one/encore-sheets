@@ -36,15 +36,17 @@ void main() {
     return tools;
   }
 
-  testWidgets('the Track rail item opens the track panel', (tester) async {
+  testWidgets('the Audio rail item plays tracks and takes', (tester) async {
     final tools = await pump(tester);
     expect(find.text('Gould 1981'), findsNothing);
     await tester.tap(find.byIcon(TablerIcons.headphones));
     await tester.pump();
-    expect(find.text('TRACK'), findsOneWidget);
-    expect(find.text('Gould 1981'), findsOneWidget);
-    expect(find.text('0:00 / 3:05'), findsOneWidget);
-    expect(find.text('Record page cues'), findsOneWidget);
+    expect(find.text('AUDIO'), findsOneWidget);
+    // The player and the list both name the loaded track.
+    expect(find.text('Gould 1981'), findsNWidgets(2));
+    expect(find.text('Track · 1 of 4'), findsOneWidget);
+    expect(find.text('Record a take'), findsOneWidget);
+    expect(find.text('Add a track'), findsOneWidget);
 
     // Space plays and pauses while the panel has focus.
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
@@ -54,10 +56,34 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     expect(tools.trackPlaying, isFalse);
 
-    // Speed stepper.
-    await tester.tap(find.byIcon(TablerIcons.plus).first);
+    // A take from the list loads into the same player.
+    await tester.tap(find.text('Take 2'));
     await tester.pump();
-    expect(find.text('1.05×'), findsOneWidget);
+    expect(find.text('Your take · 3 of 4'), findsOneWidget);
+    expect(tools.track.name, 'Take 2');
+
+    // Pitch and speed opens as a pop-out.
+    await tester.tap(find.text('Pitch and speed'));
+    await tester.pump();
+    expect(find.text('Semitones'), findsOneWidget);
+    await tester.tap(find.text('¾×'));
+    await tester.pump();
+    expect(tools.track.speed, 0.75);
+    expect(find.text('75% · ±0'), findsOneWidget);
+  });
+
+  testWidgets('recording sits beside adding a track', (tester) async {
+    final tools = await pump(tester);
+    await tester.tap(find.byIcon(TablerIcons.headphones));
+    await tester.pump();
+    await tester.tap(find.text('Record a take'));
+    await tester.pump();
+    expect(tools.audio.recording, isNotNull);
+    expect(find.text('0:00 · Stop'), findsOneWidget);
+    await tester.tap(find.text('0:00 · Stop'));
+    await tester.pump();
+    expect(tools.audio.recording, isNull);
+    expect(find.text('Take 4'), findsOneWidget);
   });
 
   testWidgets('Tuner and Tone are separate tools', (tester) async {
@@ -84,14 +110,30 @@ void main() {
     tools.toggleTone();
   });
 
-  testWidgets('with no track it offers to link one', (tester) async {
+  testWidgets('with nothing on the score, a track comes from the library', (
+    tester,
+  ) async {
     final tools = await pump(tester);
-    tools.track.unlink();
+    final a = tools.audio;
+    for (final s in a.sources) {
+      a.removeFromScore(s);
+    }
     await tester.tap(find.byIcon(TablerIcons.headphones));
     await tester.pump();
-    expect(find.text('No track linked'), findsOneWidget);
-    await tester.tap(find.text('Link a recording…'));
+    expect(
+      find.text(
+        'Nothing here yet. Record a take, or add a track to play along with.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Add a track'));
     await tester.pump();
-    expect(find.text('Gould 1981'), findsOneWidget);
+    expect(find.text('Choose from Files…'), findsOneWidget);
+    await tester.tap(find.text('Gould 1981'));
+    await tester.pump();
+    await tester.tap(find.text('Add 1 track'));
+    await tester.pump();
+    expect(tools.track.name, 'Gould 1981');
+    expect(find.text('Track · 1 of 1'), findsOneWidget);
   });
 }

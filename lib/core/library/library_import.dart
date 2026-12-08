@@ -6,6 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
 import '../models/score.dart';
+import '../models/score_section.dart';
 import '../storage/app_storage.dart';
 import 'library.dart';
 
@@ -70,7 +71,9 @@ extension LibraryImport on Library {
       }
       await AppStorage.file(file).writeAsBytes(bytes, flush: true);
     }
-    final updated = s.copyWith(pages: pages, file: file);
+    final updated = s.copyWith(pages: pages, file: file).stamped([
+      ScoreSection.document,
+    ], DateTime.now());
     Library.bumpRevision(s.id);
     update(updated);
     return updated;
@@ -103,18 +106,28 @@ extension LibraryImport on Library {
   return (title: base.isEmpty ? 'Untitled' : base, composer: '');
 }
 
-/// A PDF with each of [images] fitted to its own A4 page.
+/// A PDF with each of [images] on a page of its own shape (a landscape
+/// photo makes a landscape page), its longer side as long as A4's.
 Future<Uint8List> imagesToPdf(List<Uint8List> images) {
   final doc = pw.Document();
   for (final bytes in images) {
     final image = pw.MemoryImage(bytes);
     doc.addPage(
       pw.Page(
-        pageFormat: pw_pdf.PdfPageFormat.a4,
+        pageFormat: imagePageFormat(image.width, image.height),
         margin: pw.EdgeInsets.zero,
         build: (_) => pw.Center(child: pw.Image(image, fit: pw.BoxFit.contain)),
       ),
     );
   }
   return doc.save();
+}
+
+/// A page the shape of a [width] by [height] image (turned upright), its
+/// longer side A4's height; A4 when the size is unknown.
+pw_pdf.PdfPageFormat imagePageFormat(int? width, int? height) {
+  const a4 = pw_pdf.PdfPageFormat.a4;
+  if (width == null || height == null || width <= 0 || height <= 0) return a4;
+  final scale = a4.height / (width > height ? width : height);
+  return pw_pdf.PdfPageFormat(width * scale, height * scale);
 }

@@ -1,0 +1,91 @@
+import '../model/snapshot.dart';
+import '../model/sync_plan.dart';
+
+/// Renames score [from] to [to] in [s]: the score, items made from it, and
+/// setlist entries.
+void renameScore(Snapshot s, String from, String to) {
+  final score = s.scores.remove(from);
+  if (score != null) s.scores[to] = score.copyWith(uid: to);
+  for (final e in [...s.scores.entries]) {
+    if (e.value.parent != from) continue;
+    s.scores[e.key] = SideScore(
+      uid: e.value.uid,
+      title: e.value.title,
+      parent: to,
+      sections: e.value.sections,
+    );
+  }
+  for (final e in [...s.setlists.entries]) {
+    final g = e.value;
+    final entries = g.entries;
+    if (!entries.any((x) => x['u'] == from)) continue;
+    s.setlists[e.key] = SideGroup(
+      uid: g.uid,
+      name: g.name,
+      at: g.at,
+      data: {
+        ...g.data,
+        'entries': [
+          for (final x in entries) x['u'] == from ? {...x, 'u': to} : x,
+        ],
+      },
+    );
+  }
+}
+
+/// [s] with [plan]'s changes made, as a folder holds the library after a
+/// sync. Files and stamps are only referred to here.
+void applyToSnapshot(Snapshot s, SidePlan plan) {
+  for (final op in plan.ops) {
+    switch (op) {
+      case ReUid(:final from, :final to):
+        renameScore(s, from, to);
+      case PutScore(:final score):
+        final old = s.scores[score.uid];
+        s.goneScores.remove(score.uid);
+        s.scores[score.uid] = SideScore(
+          uid: score.uid,
+          title: score.title,
+          parent: score.parent,
+          sections: {...?old?.sections, ...score.sections},
+        );
+      case TrashScore(:final uid, :final at):
+        s.scores.remove(uid);
+        s.goneScores[uid] = at;
+      case PutGroup(:final kind, :final group):
+        (kind == GroupKind.setlist ? s.setlists : s.libraries)[group.uid] =
+            group;
+        (kind == GroupKind.setlist ? s.goneSetlists : s.goneLibraries).remove(
+          group.uid,
+        );
+      case DeleteGroup(:final kind, :final uid, :final at):
+        (kind == GroupKind.setlist ? s.setlists : s.libraries).remove(uid);
+        (kind == GroupKind.setlist ? s.goneSetlists : s.goneLibraries)[uid] =
+            at;
+    }
+  }
+  s.stamps.addAll(plan.stamps);
+  // Stamps no annotation uses any more are dropped.
+  final used = <String>{};
+  for (final sc in s.scores.values) {
+    final ink = sc.sections.values.map((v) => v.data).toList();
+    used.addAll(_stampIds(ink));
+  }
+  s.stamps.removeWhere((id, _) => !used.contains(id));
+}
+
+Set<String> _stampIds(Object? data) {
+  final out = <String>{};
+  void walk(Object? v) {
+    switch (v) {
+      case final Map<Object?, Object?> m:
+        if (m['k'] == 'stamp' && m['t'] is String) out.add(m['t']! as String);
+        m.values.forEach(walk);
+      case final List<Object?> l:
+        l.forEach(walk);
+    }
+  }
+
+  walk(data);
+  return out;
+}

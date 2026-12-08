@@ -3,9 +3,6 @@ import 'dart:math';
 import '../../core/sample_data/sample_library.dart';
 import 'logbook_models.dart';
 
-/// How many days the analytics keep.
-const logbookDays = 90;
-
 /// Ninety days of made-up playing, oldest first, ending today. Seeded, so
 /// it's the same on every open.
 final List<DayLog> sampleDayLogs = _buildLogs();
@@ -17,7 +14,7 @@ List<DayLog> _buildLogs() {
   // A handful of pieces in rotation, the first ones played most.
   final rotation = sampleScores.take(8).toList();
   return [
-    for (var i = logbookDays - 1; i >= 0; i--)
+    for (var i = 90 - 1; i >= 0; i--)
       _day(today.subtract(Duration(days: i)), rotation, rnd),
   ];
 }

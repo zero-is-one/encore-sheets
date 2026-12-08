@@ -8,12 +8,20 @@ part of 'score_view.dart';
 extension _Scroll on ScoreViewState {
   void _step(int dir) {
     if (_awaitingPiece) {
-      _queuedSteps.add(dir);
+      // Kept to a couple, so the pages stop soon after the tapping does.
+      if (_queuedSteps.length < _Swipe._maxQueuedPieceTurns) {
+        _queuedSteps.add(dir);
+      }
       return;
     }
     if (!widget.scrollMode) {
       _interruptPointerSwipe();
-      if (_stepTallPage(dir)) return;
+      if (_stepTallPage(dir)) {
+        // The turn stayed on this page: a sheet left off centre by the
+        // swipe it interrupted goes back.
+        if (_swipeDx != 0 && !_settle.isAnimating) _settleTo(0);
+        return;
+      }
       if (_slideTurn(dir)) return;
       return widget.onTurn(dir);
     }
@@ -163,17 +171,32 @@ extension _Scroll on ScoreViewState {
   ScrollPages get _pages {
     final width = _scrollSize?.width ?? 0;
     final c = _scrollPagesCache;
-    if (c != null && identical(c.widget, widget) && c.pages.width == width) {
+    final revision = widget.geometryRevision ?? widget.pageCrop;
+    if (c != null &&
+        identical(c.document, widget.document) &&
+        c.revision == revision &&
+        c.pages.width == width &&
+        c.pages.count == _pageCount) {
       return c.pages;
     }
     final pages = _pagesAt(width);
-    _scrollPagesCache = (widget: widget, pages: pages);
+    _scrollPagesCache = (
+      document: widget.document,
+      revision: revision,
+      pages: pages,
+    );
     return pages;
   }
 
   ScrollPages _pagesAt(double width) => ScrollPages(
     width: width,
-    aspects: [for (var i = 0; i < _pageCount; i++) _scorePage(i).aspect],
+    aspects: [
+      for (var i = 0; i < _pageCount; i++)
+        shownAspect(
+          pageAspect(widget.document, i),
+          widget.pageCrop?.call(i).rect,
+        ),
+    ],
     gap: _pageGap,
   );
 

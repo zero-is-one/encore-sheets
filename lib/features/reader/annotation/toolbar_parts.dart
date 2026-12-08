@@ -1,4 +1,3 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -54,8 +53,8 @@ class ToolbarButton extends StatelessWidget {
   }
 }
 
-/// A labelled 40px-high button: "More" / "Less" (ghost) or "Done"
-/// (amber, [primary]).
+/// A labelled 40px-high button: plain (ghost), or amber when
+/// [primary] (Done).
 class ToolbarPill extends StatelessWidget {
   const ToolbarPill({
     required this.label,
@@ -132,38 +131,6 @@ class ColorDot extends StatelessWidget {
                 color: selected ? Colors.white : EncoreColors.white(0.3),
                 width: selected ? 2 : 1,
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Drag handle at each end of the toolbar. Dragging it moves the toolbar
-/// (see AnnotationToolbarLayer).
-class ToolbarGrip extends StatelessWidget {
-  const ToolbarGrip({this.onDragStart, this.onDragUpdate, super.key});
-
-  final GestureDragStartCallback? onDragStart;
-  final GestureDragUpdateCallback? onDragUpdate;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.grab,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onPanStart: onDragStart,
-        onPanUpdate: onDragUpdate,
-        child: SizedBox(
-          width: 32,
-          height: 44,
-          child: Center(
-            child: AppIcon(
-              TablerIcons.grip_vertical,
-              size: 14,
-              color: EncoreColors.white(0.45),
             ),
           ),
         ),

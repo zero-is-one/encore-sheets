@@ -15,8 +15,9 @@ class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
 
-  int bpm = 108;
-  int beatsPerBar = 3;
+  // A new score starts in common time at a middling tempo.
+  int bpm = 120;
+  int beatsPerBar = 4;
   bool running = false;
 
   /// Keep time with a click.
@@ -37,7 +38,7 @@ class Metronome extends ChangeNotifier {
   bool autoturn = false;
 
   /// Beats on each page before autoturn turns it.
-  int beatsPerPage = 48;
+  int beatsPerPage = 64;
 
   /// Turns the page (set by the reader).
   VoidCallback? onAutoTurn;

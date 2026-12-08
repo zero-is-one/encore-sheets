@@ -35,6 +35,9 @@ extension LibrarySetlists on Library {
       library: library,
       updatedAt: now,
       addedAt: fresh ? now : l.addedAt ?? setlistById(l.id)?.addedAt,
+      waiting: l.waiting.isNotEmpty || fresh
+          ? l.waiting
+          : _keptWaiting(setlistById(l.id), l),
     );
     final i = _setlists.indexWhere((x) => x.id == saved.id);
     _setlists = [..._setlists];
@@ -47,6 +50,55 @@ extension LibrarySetlists on Library {
     return saved;
   }
 
+  /// The slots of [old] still waiting for a score in [edited]: those still
+  /// at the same place with the same note.
+  static Map<int, String> _keptWaiting(Setlist? old, Setlist edited) {
+    if (old == null) return const {};
+    String? noteAt(Setlist l, int i) =>
+        l.placeholders.where((p) => p.index == i).firstOrNull?.note;
+    return {
+      for (final e in old.waiting.entries)
+        if (noteAt(edited, e.key) case final n? when n == noteAt(old, e.key))
+          e.key: e.value,
+    };
+  }
+
+  /// Fills slots waiting for a score that has arrived (see
+  /// [Setlist.waiting]). Doesn't save.
+  void fillWaitingSlots() {
+    _setlists = [
+      for (final l in _setlists)
+        if (l.waiting.isEmpty) l else _filled(l),
+    ];
+  }
+
+  Setlist _filled(Setlist l) {
+    final order = l.runningOrder;
+    final waiting = <int, String>{};
+    final ids = <int>[];
+    final slots = <SetlistPlaceholder>[];
+    var changed = false;
+    for (final (i, e) in order.indexed) {
+      if (e.scoreId case final id?) {
+        ids.add(id);
+        continue;
+      }
+      final uid = l.waiting[i];
+      final s = uid == null
+          ? null
+          : _scores.where((x) => x.uid == uid).firstOrNull;
+      if (s != null) {
+        ids.add(s.id);
+        changed = true;
+      } else {
+        slots.add((index: i, note: e.slot!.note));
+        if (uid != null) waiting[i] = uid;
+      }
+    }
+    if (!changed) return l;
+    return l.copyWith(scoreIds: ids, placeholders: slots, waiting: waiting);
+  }
+
   void deleteSetlist(String id) {
     if (setlistById(id) case final l?) _goneSetlists[l.uid] = DateTime.now();
     _setlists = [
@@ -54,6 +106,38 @@ extension LibrarySetlists on Library {
         if (l.id != id) l,
     ];
     if (activeSetlistId == id) activeSetlistId = null;
+    _changed();
+  }
+
+  /// Deletes the setlists [ids] and returns what [restoreSetlists] needs
+  /// to put them back.
+  DeletedSetlists deleteSetlists(Iterable<String> ids) {
+    final active = activeSetlistId;
+    final gone = [
+      for (final (i, l) in _setlists.indexed)
+        if (ids.contains(l.id)) (i, l),
+    ];
+    for (final (_, l) in gone) {
+      deleteSetlist(l.id);
+    }
+    return (setlists: gone, active: active);
+  }
+
+  /// Puts back setlists removed by [deleteSetlists] (undo), each at its old
+  /// place. It's an edit, so it wins over the deletion on other devices.
+  void restoreSetlists(DeletedSetlists deleted) {
+    final now = DateTime.now();
+    _setlists = [..._setlists];
+    for (final (i, l) in deleted.setlists) {
+      if (setlistById(l.id) != null) continue;
+      _goneSetlists.remove(l.uid);
+      final back = l.copyWith(updatedAt: now);
+      _setlists.insert(i.clamp(0, _setlists.length), back);
+    }
+    final active = deleted.active;
+    if (activeSetlistId == null && active != null) {
+      if (setlistById(active) != null) activeSetlistId = active;
+    }
     _changed();
   }
 

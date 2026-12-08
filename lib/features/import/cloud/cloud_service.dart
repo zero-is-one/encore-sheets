@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
+import 'oauth/oauth.dart';
 
 /// A cloud storage service scores can be imported from. Only [available]
 /// ones can be connected; the Import menu lists the rest as coming soon.
@@ -22,7 +23,11 @@ enum CloudService {
   };
 
   /// Whether connecting this service is built.
-  bool get available => this == webDav;
+  bool get available => switch (this) {
+    webDav => true,
+    dropbox || oneDrive || googleDrive => oauthConfigFor(this).configured,
+    iCloudDrive => false,
+  };
 
   /// A plain icon, not the service's logo.
   IconData get icon => this == webDav ? TablerIcons.server : TablerIcons.cloud;

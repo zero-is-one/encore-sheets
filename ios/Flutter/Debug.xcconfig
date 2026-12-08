@@ -1,1 +1,7 @@
 #include "Generated.xcconfig"
+
+// Google Drive sign-in on iOS comes back to the reversed iOS client id
+// ("com.googleusercontent.apps.123-abc"). Set it in Google.xcconfig
+// (optional, beside this file); "encore" when Google isn't set up.
+GOOGLE_REVERSED_CLIENT_ID=encore
+#include? "Google.xcconfig"

@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/encore_theme.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_paint.dart';
 import '../stamps/stamps.dart' show StampImages;
 
 import 'ink_model.dart';
+import 'ink_paint_parts.dart';
 import 'ink_tilt.dart';
 
 /// Draws the ink of one page on its visible layers, plus [extra] (the
@@ -117,15 +117,7 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
         paintStamp(canvas, at(i.points.first), i.text, i.width * k, color);
         return;
       }
-      final tp = TextPainter(
-        text: TextSpan(
-          text: i.text,
-          style: EncoreText.hand(size: i.width * k, color: color),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      tp.paint(canvas, at(i.points.first));
-      tp.dispose();
+      paintText(canvas, at(i.points.first), i, color, k);
     case InkKind.pen || InkKind.highlighter:
       final highlighter = i.kind == InkKind.highlighter;
       final paint = Paint()
@@ -136,6 +128,21 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
         ..blendMode = highlighter ? BlendMode.multiply : BlendMode.srcOver;
       final pts = i.points;
       if (pts.isEmpty) return;
+      if (i.style.box) {
+        canvas.drawRect(
+          Rect.fromPoints(at(pts.first), at(pts.last)),
+          paint..style = PaintingStyle.fill,
+        );
+        return;
+      }
+      if (i.style.dashed && pts.length > 1) {
+        final w = i.width * k;
+        canvas.drawPath(
+          dashed(smoothPath([for (final p in pts) at(p)]), w),
+          paint..strokeWidth = w,
+        );
+        return;
+      }
       // Tilt shades pen strokes only, not the highlighter.
       final tilt = !highlighter && i.tilts.length == pts.length;
       if (pts.length == 1) {
@@ -151,16 +158,10 @@ void paintItem(Canvas canvas, Size size, InkItem i, double k, double amount) {
       }
       final pressure = i.pressures.length == pts.length && amount > 0;
       if (!pressure && !tilt) {
-        final path = Path()..moveTo(at(pts.first).dx, at(pts.first).dy);
-        for (var n = 1; n < pts.length; n++) {
-          // Smooth through midpoints.
-          final a = at(pts[n - 1]);
-          final b = at(pts[n]);
-          final mid = (a + b) / 2;
-          path.quadraticBezierTo(a.dx, a.dy, mid.dx, mid.dy);
-        }
-        path.lineTo(at(pts.last).dx, at(pts.last).dy);
-        canvas.drawPath(path, paint..strokeWidth = i.width * k);
+        canvas.drawPath(
+          smoothPath([for (final p in pts) at(p)]),
+          paint..strokeWidth = i.width * k,
+        );
         return;
       }
       // Variable width: one segment at a time.

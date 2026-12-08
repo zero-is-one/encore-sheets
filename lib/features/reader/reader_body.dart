@@ -49,23 +49,7 @@ extension _Body on _ReaderScreenState {
           builder: (context, box) => Column(
             children: [
               Expanded(
-                // The stamps panel docks beside the page in landscape and
-                // on desktop; the page narrows to make room.
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _pageStack(
-                        document,
-                        count,
-                        revision,
-                        safe,
-                        editing,
-                      ),
-                    ),
-                    if (_annotating)
-                      StampDockSlot(session: _annotation, beside: true),
-                  ],
-                ),
+                child: _pageStack(document, count, revision, safe, editing),
               ),
               PianoDock(
                 piano: PianoController.shared,
@@ -124,6 +108,9 @@ extension _Body on _ReaderScreenState {
               prefs: _prefs,
               enabled: !_annotating && !_display && !_cardOpen && !editing,
               annotating: _annotating && !_display && !_cardOpen && !editing,
+              // Marking up or placing links and buttons: the page is a
+              // canvas, zoomed out past the fit and panned with two fingers.
+              canvasZoom: _annotating || _editor != null,
               performing: _session.performing,
               controlsHidden: () => !_controls,
               pageOverlay: (i) => _pageOverlay(i, document),
@@ -161,6 +148,12 @@ extension _Body on _ReaderScreenState {
               onStylusMarkup: () => _byStylus = true,
               // The page being cropped shows whole, under the handles; and
               // every page until its crops are converted ([toPageSpace]).
+              geometryRevision: (
+                _measurementRevision,
+                _marks,
+                _marks.revision,
+                _crop == null ? null : _page,
+              ),
               pageCrop: (i) => _crop != null && i == _page
                   ? (rect: null, angle: _crop!.angle)
                   : _marks.sheetSpace
@@ -204,10 +197,6 @@ extension _Body on _ReaderScreenState {
                 : const SizedBox.shrink(),
           ),
         ),
-        // In portrait the stamps panel opens over the bottom of the page.
-        Positioned.fill(
-          child: StampDockSlot(session: _annotation, beside: false),
-        ),
         Positioned.fill(
           child: AnnotationToolbarLayer(
             page: _page + 1,
@@ -216,6 +205,8 @@ extension _Body on _ReaderScreenState {
             onDone: () => _update(() => _annotating = false),
           ),
         ),
+        // New stamp: the stamp maker, over everything while it's open.
+        Positioned.fill(child: StampStudioLayer(session: _annotation)),
       ],
       // Showing or hiding the controls builds only them ([_chromeTick]).
       // The inner stack lets taps through wherever no control is.

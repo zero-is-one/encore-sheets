@@ -1,0 +1,64 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/l10n.dart';
+import '../models/score.dart';
+import '../theme/encore_colors.dart';
+import '../theme/encore_theme.dart';
+import 'encore_widgets.dart';
+
+/// Shown in place of a score whose PDF is missing from the library folder,
+/// so other music never shows under its title. Back leaves the screen.
+class MissingPdfNotice extends StatelessWidget {
+  const MissingPdfNotice({required this.score, super.key});
+
+  final Score score;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ColoredBox(
+      color: EncoreColors.stage,
+      child: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(32),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 14,
+                children: [
+                  const AppIcon(
+                    TablerIcons.file_alert,
+                    size: 40,
+                    color: EncoreColors.amber,
+                  ),
+                  Text(
+                    l10n.scorePdfMissingTitle(score.title),
+                    textAlign: TextAlign.center,
+                    style: EncoreText.serif(size: 22),
+                  ),
+                  Text(
+                    l10n.scorePdfMissingBody,
+                    textAlign: TextAlign.center,
+                    style: EncoreText.sans(
+                      size: 14,
+                      color: EncoreColors.white(0.6),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SoftButton(
+                    label: l10n.commonBack,
+                    icon: TablerIcons.arrow_left,
+                    onTap: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

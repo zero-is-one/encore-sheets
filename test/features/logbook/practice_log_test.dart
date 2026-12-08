@@ -27,4 +27,15 @@ void main() {
     final today = log.days(days: 1).single.items.single;
     expect(today.views, 1);
   });
+
+  test('goals and reports see every day logged, not just 90', () {
+    log.enabled = true;
+    final now = DateTime.now();
+    final old = DateTime(now.year, now.month, now.day - 200);
+    log.record(scoreId: 9002, title: 'Old', seconds: 600, at: old);
+    final days = log.days();
+    expect(days.length, greaterThanOrEqualTo(201));
+    expect(days.first.date.isAfter(old), isFalse);
+    expect(days.any((d) => d.items.any((e) => e.id == 's9002')), isTrue);
+  });
 }

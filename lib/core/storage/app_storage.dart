@@ -24,6 +24,10 @@ abstract final class AppStorage {
 
   static bool get persistent => _root != null;
 
+  /// Saves and deletes are dropped: a score window (`WindowMode`) only
+  /// reads what the main app saves.
+  static bool readOnly = false;
+
   /// Opens (and creates) the app's library folder, or [dir] if given.
   static Future<void> init({Directory? dir}) async {
     final base = dir ?? await getApplicationSupportDirectory();
@@ -44,6 +48,7 @@ abstract final class AppStorage {
     _queue.clear();
     beforeFlush.clear();
     _root = null;
+    readOnly = false;
   }
 
   /// [relative] ("scores/3.pdf") inside the library folder.
@@ -74,7 +79,11 @@ abstract final class AppStorage {
   /// Saves document [name] shortly (writes within half a second collapse
   /// into one).
   static void write(String name, Map<String, Object?> json) {
-    if (_root == null) return;
+    if (_root == null || readOnly) return;
+    if (!name.startsWith('sync')) _revision++;
+    for (final w in onWrite) {
+      w(name, () => read(name), json);
+    }
     _latest[name] = json;
     _pending[name]?.cancel();
     _pending[name] = Timer(
@@ -82,6 +91,24 @@ abstract final class AppStorage {
       () => unawaited(_flush(name)),
     );
   }
+
+  static int _revision = 0;
+
+  /// Goes up with each document written (except sync's own), so a reader
+  /// can tell whether anything changed since it read.
+  static int get revision => _revision;
+
+  /// Told of each [write] before it's taken: the document's name, a way to
+  /// read its version until now (null if none), and the new one. (Sync
+  /// dates the parts of scores this way.)
+  static final List<
+    void Function(
+      String name,
+      Map<String, Object?>? Function() before,
+      Map<String, Object?> after,
+    )
+  >
+  onWrite = [];
 
   /// Run by [flush] first, so documents kept up to date by hand (such as
   /// preferences) are written too.
@@ -158,6 +185,7 @@ abstract final class AppStorage {
 
   /// Deletes document [name].
   static void remove(String name) {
+    if (readOnly) return;
     _pending.remove(name)?.cancel();
     _latest.remove(name);
     _saving.remove(name);

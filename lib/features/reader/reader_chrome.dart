@@ -73,6 +73,7 @@ extension _Chrome on _ReaderScreenState {
                 onAnnotate: () => _onTool(ReaderTool.annotate),
                 metronome: _practice.metronome,
                 tools: _practice,
+                above: _tabBar(),
               ),
       ),
       // Always there, so popovers opened once stay built between opens.
@@ -174,7 +175,37 @@ extension _Chrome on _ReaderScreenState {
             },
           ),
         ),
-      if (_editor case final e?) _actionButtonsPanel(e, count, safe),
+      // While a tap places a link or button the panel folds into a bar at
+      // the top, out of the page's way, and comes back once it's placed.
+      if (_editor case final e?)
+        Positioned.fill(
+          child: ListenableBuilder(
+            listenable: e,
+            builder: (context, _) => Stack(
+              children: [
+                if (e.placing == Placing.nothing)
+                  _actionButtonsPanel(e, count, safe)
+                else
+                  Positioned(
+                    top: 16 + safe.top,
+                    left: 12 + safe.left,
+                    right: 12 + safe.right,
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 600),
+                        child: PlacingBar(
+                          editor: e,
+                          page: _page,
+                          pageCount: count,
+                          onStep: (d) => _view.currentState?.step(d),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
       if (_crop case final c?)
         Positioned(
           left: 12,
@@ -186,7 +217,7 @@ extension _Chrome on _ReaderScreenState {
         ),
       if (_finding)
         Positioned(
-          top: (_controls ? 62 : 16) + safe.top,
+          top: (_controls ? 62 + _tabsHeight : 16) + safe.top,
           left: 12,
           right: 12,
           child: Center(
@@ -203,7 +234,9 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      if (_toast != null)
+      if (_toast != null && _edgeToast)
+        Positioned.fill(child: ReaderToast(message: _toast!, large: true))
+      else if (_toast != null)
         Positioned(
           top: 70 + safe.top,
           left: 0,
@@ -256,7 +289,7 @@ extension _Chrome on _ReaderScreenState {
     void close() => _setChrome(() => _pop = null);
     return ReaderPopoverLayer(
       open: _pop,
-      top: 62 + safeTop,
+      top: 62 + safeTop + _tabsHeight,
       at: (
         score: _score,
         setlist: widget.setlist,
@@ -276,6 +309,10 @@ extension _Chrome on _ReaderScreenState {
         onEditMetadata: (s) => _update(() {
           _pop = null;
           _details = s;
+        }),
+        onPreview: (s) => _update(() {
+          _pop = null;
+          _preview = s;
         }),
         onGoTo: _goTo,
         onTool: _onTool,
@@ -299,6 +336,26 @@ extension _Chrome on _ReaderScreenState {
           _toolCard = ToolCard.shareSetlist;
         }),
         onToast: _showToast,
+        onNewTab: (s) {
+          close();
+          _newTab(s);
+        },
+        // A Scores row's menu › New window, where this platform has score
+        // windows. A score whose PDF is missing can't open in one.
+        onNewWindow: WindowMode.scoreWindow || !ScoreWindows.shared.supported
+            ? null
+            : (s, page) {
+                if (!ScoreWindows.shared.canOpen(s)) {
+                  _showToast(context.l10n.scoreWindowFailed);
+                  return;
+                }
+                close();
+                unawaited(_openInWindow(s, page: page));
+              },
+        onNewSetlistTab: (l) {
+          close();
+          _newSetlistTab(l);
+        },
       ),
     );
   }

@@ -6,11 +6,10 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/widgets/library_options.dart';
+import '../../library/library_actions.dart';
 
 /// Setlists pane: every setlist, checked when it contains the score; tap
-/// one to add the score to it (at the end) or take it out. Then the
-/// libraries, checked when the score is in them.
+/// one to add the score to it (at the end) or take it out.
 class DetailsSetlists extends StatelessWidget {
   const DetailsSetlists({required this.score, super.key});
 
@@ -50,7 +49,43 @@ class DetailsSetlists extends StatelessWidget {
                 : l10n.detailsSetlistSummary(l.scoreIds.length, l.meta),
             checked: l.scoreIds.contains(score.id),
           ),
-        ScoreLibraryOptions(scoreIds: [score.id]),
+      ],
+    );
+  }
+}
+
+/// Libraries pane: every library, checked when the score is in it; tap one
+/// to put the score in it or take it out. The tab shows only while there
+/// is more than one library.
+class DetailsLibraries extends StatelessWidget {
+  const DetailsLibraries({required this.score, super.key});
+
+  final Score score;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Library.shared,
+      builder: (context, _) => _rows(context.l10n),
+    );
+  }
+
+  Widget _rows(AppLocalizations l10n) {
+    final library = Library.shared;
+    final ids = library.tryById(score.id)?.libraries ?? score.libraries;
+    return Column(
+      children: [
+        for (final l in library.libraries)
+          _CheckRow(
+            onTap: () => library.setScoresInLibrary(
+              [score.id],
+              l.uid,
+              on: !ids.contains(l.uid),
+            ),
+            icon: TablerIcons.books,
+            title: libraryName(l10n, l),
+            checked: ids.contains(l.uid),
+          ),
       ],
     );
   }
@@ -101,13 +136,13 @@ class _CheckRow extends StatelessWidget {
     required this.onTap,
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.checked,
+    this.subtitle,
   });
 
   final IconData icon;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final bool checked;
   final VoidCallback onTap;
 
@@ -135,13 +170,14 @@ class _CheckRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: EncoreText.sans(size: 13.5)),
-                Text(
-                  subtitle,
-                  style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.45),
+                if (subtitle case final subtitle?)
+                  Text(
+                    subtitle,
+                    style: EncoreText.sans(
+                      size: 11.5,
+                      color: EncoreColors.white(0.45),
+                    ),
                   ),
-                ),
               ],
             ),
           ),

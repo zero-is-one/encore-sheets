@@ -44,7 +44,14 @@ List<(IconData, String)> _tabs(AppLocalizations l10n) => [
 
 class _LogbookScreenState extends State<LogbookScreen> {
   var _tab = 0;
+
+  /// Every day logged, for goals and reports.
   late final _logs = widget.logs ?? PracticeLog.shared.days();
+
+  /// The days the Analytics tab charts.
+  late final _recent = _logs.length > logbookChartDays
+      ? _logs.sublist(_logs.length - logbookChartDays)
+      : _logs;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +59,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
     final content = IndexedStack(
       index: _tab,
       children: [
-        AnalyticsTab(logs: _logs),
+        AnalyticsTab(logs: _recent),
         GoalsTab(logs: _logs),
         ReportsTab(logs: _logs),
       ],
@@ -132,7 +139,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
           ),
         ),
         Text(
-          context.l10n.logbookLastDays(_logs.length),
+          context.l10n.logbookLastDays(_recent.length),
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
         ),
         const SizedBox(width: 12),

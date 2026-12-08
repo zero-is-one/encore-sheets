@@ -4,14 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import 'browse_controls.dart';
-import 'browse_models.dart';
 import 'filters/filter_header_controls.dart';
 import 'popover_controls.dart';
 
 /// Heading of the Scores and Setlists popovers, on one line: "Scores 16"
-/// (cut short with an ellipsis if it must), and at the right the sort and
-/// layout dropdown (sort only with [onSort]), the search and Filters icons,
+/// (cut short with an ellipsis if it must), and at the right the [sort]
+/// dropdown (a [SortChoice.menu]), the search and Filters icons,
 /// then [action] (Select and create icons). The search button opens a
 /// search field under the heading; closing it clears the search. The
 /// filters that are on show as removable chips below.
@@ -19,8 +17,6 @@ class BrowseHeader extends StatefulWidget {
   const BrowseHeader({
     required this.title,
     required this.count,
-    required this.layout,
-    required this.onLayout,
     required this.action,
     required this.searchHint,
     required this.onSearch,
@@ -28,8 +24,7 @@ class BrowseHeader extends StatefulWidget {
     this.filtersOpen = false,
     this.activeFilters = const [],
     this.onClearFilters,
-    this.sort = ScoreSort.title,
-    this.onSort,
+    this.sort,
     this.above,
     this.tools = true,
     super.key,
@@ -46,8 +41,6 @@ class BrowseHeader extends StatefulWidget {
 
   /// Shown after [title]; null hides it (e.g. "3 selected").
   final int? count;
-  final ListLayout layout;
-  final ValueChanged<ListLayout> onLayout;
   final Widget action;
   final String searchHint;
   final ValueChanged<String> onSearch;
@@ -57,8 +50,9 @@ class BrowseHeader extends StatefulWidget {
   final bool filtersOpen;
   final List<ActiveFilter> activeFilters;
   final VoidCallback? onClearFilters;
-  final ScoreSort sort;
-  final ValueChanged<ScoreSort>? onSort;
+
+  /// The sort dropdown, if the list has one.
+  final Widget? sort;
 
   @override
   State<BrowseHeader> createState() => _BrowseHeaderState();
@@ -86,13 +80,10 @@ class _BrowseHeaderState extends State<BrowseHeader> {
             Expanded(child: _title()),
             const SizedBox(width: 8),
             if (widget.tools) ...[
-              ViewMenu(
-                layout: widget.layout,
-                onLayout: widget.onLayout,
-                sort: widget.sort,
-                onSort: widget.onSort,
-              ),
-              const SizedBox(width: 6),
+              if (widget.sort case final sort?) ...[
+                sort,
+                const SizedBox(width: 6),
+              ],
               HeaderIconButton(
                 icon: TablerIcons.search,
                 tooltip: l10n.commonSearch,
