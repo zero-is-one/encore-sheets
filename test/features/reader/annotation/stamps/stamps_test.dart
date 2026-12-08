@@ -140,7 +140,7 @@ void main() {
     final json = p.toJson();
     p.fromJson(const {});
     expect(p.favourites, isEmpty);
-    expect(p.color, isNull);
+    expect(p.color, StampPrefs.defaultColor);
     expect(p.trayOpen, isFalse);
     p.fromJson(const {
       'favourites': ['smufl:coda', 'gone', 3],

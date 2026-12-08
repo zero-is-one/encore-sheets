@@ -29,8 +29,9 @@ class StampPrefs extends ChangeNotifier {
   /// How much the size buttons change [size].
   static const sizeStep = 2.0;
 
-  /// The colour new stamps get; null follows the pen.
-  Color? color;
+  /// The color new stamps get.
+  Color color = defaultColor;
+  static const defaultColor = Color(0xFF111111);
 
   /// The stamps card shows its tray: size, opacity, colour, New stamp.
   bool trayOpen = false;
@@ -48,7 +49,7 @@ class StampPrefs extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setColor(Color? c) {
+  void setColor(Color c) {
     color = c;
     notifyListeners();
   }
@@ -86,7 +87,7 @@ class StampPrefs extends ChangeNotifier {
     'opacity': opacity,
     'recent': [...recent],
     'favourites': [...favourites],
-    if (color case final c?) 'color': c.toARGB32(),
+    'color': color.toARGB32(),
     'tray': trayOpen,
   };
 
@@ -106,9 +107,10 @@ class StampPrefs extends ChangeNotifier {
     favourites
       ..clear()
       ..addAll(ids(j['favourites']));
+    // Saved before stamps lost the follow-the-pen choice: no color.
     color = switch (j['color']) {
       final int c => Color(c),
-      _ => null,
+      _ => defaultColor,
     };
     trayOpen = j['tray'] == true;
     notifyListeners();

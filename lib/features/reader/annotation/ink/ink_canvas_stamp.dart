@@ -10,8 +10,8 @@ const _lift = 56.0;
 /// placed, snapping it level with its neighbours, and dragging the
 /// selection's corner grip.
 extension _Stamp on _InkCanvasState {
-  /// The colour new stamps get: the palette's, or the pen's.
-  Color get _stampColor => StampPrefs.shared.color ?? _s.pen.color;
+  /// The color new stamps get, chosen in the stamps card's tray.
+  Color get _stampColor => StampPrefs.shared.color;
 
   /// The selection's resize grip shows (Select › Ink, or the Stamps tool
   /// with a stamp tapped).
