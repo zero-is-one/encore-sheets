@@ -4,13 +4,14 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// A 40px toolbar button: an icon (or a text [label]), highlighted when
-/// [selected].
+/// A 40px toolbar button: an icon (or a text [label], or a drawn [glyph]
+/// given the button's color), highlighted when [selected].
 class ToolbarButton extends StatelessWidget {
   const ToolbarButton({
     required this.onTap,
     this.icon,
     this.label,
+    this.glyph,
     this.selected = false,
     this.color,
     this.tooltip,
@@ -20,6 +21,7 @@ class ToolbarButton extends StatelessWidget {
 
   final IconData? icon;
   final String? label;
+  final Widget Function(Color color)? glyph;
   final bool selected;
   final Color? color;
   final String? tooltip;
@@ -40,7 +42,9 @@ class ToolbarButton extends StatelessWidget {
             ? EncoreColors.amber.withValues(alpha: 0.16)
             : Colors.transparent,
         child: Center(
-          child: label != null
+          child: glyph != null
+              ? glyph!(fg)
+              : label != null
               ? Text(
                   label!,
                   style: EncoreText.serif(size: 22, height: 1, color: fg),
