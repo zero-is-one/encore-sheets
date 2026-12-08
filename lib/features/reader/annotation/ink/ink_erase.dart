@@ -90,3 +90,44 @@ InkItem _with(
   text: item.text,
   style: item.style,
 );
+
+/// What's left of [items] after the eraser is drawn along [path] with
+/// radius [reach] (page fractions), as [eraseFrom] at every point of it.
+/// Gaps between the path's points are filled in so a quick swipe misses
+/// nothing. [skip] items are kept as they are (hidden layers). Null when
+/// nothing changed.
+List<InkItem>? eraseAlong(
+  List<InkItem> items,
+  List<Offset> path,
+  double reach,
+  double aspect, {
+  bool Function(InkItem item)? skip,
+}) {
+  if (path.isEmpty) return null;
+  final step = reach / 2;
+  final at = <Offset>[path.first];
+  for (var n = 1; n < path.length; n++) {
+    final a = at.last;
+    final b = path[n];
+    final steps = ((b - a).distance / step).floor().clamp(0, 400);
+    for (var k = 1; k <= steps; k++) {
+      at.add(Offset.lerp(a, b, k / steps)!);
+    }
+  }
+  final kept = <InkItem>[];
+  var changed = false;
+  for (final item in items) {
+    if (skip?.call(item) ?? false) {
+      kept.add(item);
+      continue;
+    }
+    var left = [item];
+    for (final p in at) {
+      if (left.isEmpty) break;
+      left = [for (final i in left) ...eraseFrom(i, p, reach, aspect)];
+    }
+    if (left.length != 1 || !identical(left.first, item)) changed = true;
+    kept.addAll(left);
+  }
+  return changed ? kept : null;
+}

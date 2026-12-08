@@ -84,10 +84,6 @@ class _InkCanvasState extends State<InkCanvas> {
   /// second finger, a pinch, doesn't).
   bool _finishOnUp = false;
 
-  /// This eraser drag has already rubbed something out (its later changes
-  /// join the same undo step).
-  bool _erasing = false;
-
   /// The Stamps tool: where the stamp being aimed would land (page
   /// fractions), where the press began (pixels) and whether by finger.
   Offset? _aim;
@@ -179,6 +175,13 @@ class _InkCanvasState extends State<InkCanvas> {
         _endAim(place: false);
         return;
       }
+      // Another finger (or the stylus) while the eraser is dragged: nothing
+      // is rubbed out. A palm resting while "Finger draws" is off doesn't
+      // count.
+      if (_erasingByDrag && _accepts(e)) {
+        _abandon();
+        return;
+      }
       // A second finger straight after the first: a tap with several
       // fingers (undo, redo) or a pinch, not the first finger's stroke.
       if (!_stylus && e.timeStamp - _downAt < _together) _abandon();
@@ -231,9 +234,8 @@ class _InkCanvasState extends State<InkCanvas> {
       case AnnotationTool.eraser:
         switch (ToolSettings.shared.erase) {
           case EraseMode.drag:
-            // A new drag: a new undo step, and the first touch rubs out.
-            _erasing = false;
-            _erase(at);
+            // The trail shows in red; lifting rubs it out (see `_up`).
+            break;
           case EraseMode.tap:
             _eraseTap(at);
           case EraseMode.box:
@@ -270,11 +272,6 @@ class _InkCanvasState extends State<InkCanvas> {
       setState(() => _moveBy = _snapMove(at - from));
       return;
     }
-    if (_active == AnnotationTool.eraser &&
-        ToolSettings.shared.erase == EraseMode.drag) {
-      _erase(at);
-      return;
-    }
     setState(() {
       _points.add(at);
       _sample(e);
@@ -285,7 +282,7 @@ class _InkCanvasState extends State<InkCanvas> {
   static const _together = Duration(milliseconds: 250);
 
   /// Drops what the first finger just started, as if it never touched:
-  /// its stroke, box or rubbing out. Not once it picked ink up, aimed a
+  /// its stroke, box or eraser trail. Not once it picked ink up, aimed a
   /// stamp or began a resize.
   void _abandon() {
     if (_moveFrom != null ||
@@ -295,8 +292,6 @@ class _InkCanvasState extends State<InkCanvas> {
         _grabbed != null) {
       return;
     }
-    if (_active == AnnotationTool.eraser && _erasing) widget.ink.undo();
-    _erasing = false;
     _finishOnUp = false;
     _pointer = null;
     setState(() {
@@ -337,7 +332,13 @@ class _InkCanvasState extends State<InkCanvas> {
     if (_active == AnnotationTool.select) {
       _selectBox();
     } else if (_active == AnnotationTool.eraser) {
-      if (ToolSettings.shared.erase == EraseMode.box) _eraseBox();
+      switch (ToolSettings.shared.erase) {
+        case EraseMode.box:
+          _eraseBox();
+        case EraseMode.drag when e is! PointerCancelEvent:
+          _eraseTrail();
+        default:
+      }
     } else if (_active == AnnotationTool.text) {
       if (e is! PointerCancelEvent) _textUp();
     } else if (item != null) {
@@ -397,6 +398,14 @@ class _InkCanvasState extends State<InkCanvas> {
                   extra: _active == AnnotationTool.select ? null : _current(),
                 ),
               ),
+              if (_erasingByDrag)
+                CustomPaint(
+                  painter: EraseTrailPainter(
+                    _points,
+                    ToolSettings.shared.eraserSize.reach,
+                    _points.length,
+                  ),
+                ),
               if (_boxing && _points.length > 1 && _moveFrom == null)
                 CustomPaint(
                   painter: SelectionBoxPainter(
