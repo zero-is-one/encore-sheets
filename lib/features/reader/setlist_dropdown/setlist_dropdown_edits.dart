@@ -138,17 +138,10 @@ extension _Edits on _SetlistDropdownState {
         _closeMenu();
         widget.onEditScore(scoreById(id));
       },
-      // The wide menu's Open, on the page its preview shows.
-      onOpen: (_, page) {
+      // Open always starts on the first page.
+      onOpen: (_) {
         _closeMenu();
-        _go(slot, page: page);
-      },
-      onPreview: switch (widget.onPreview) {
-        final preview? => (id) {
-          _closeMenu();
-          preview(scoreById(id));
-        },
-        null => null,
+        _go(slot, page: 0);
       },
       onSelect: _canEdit ? (_) => _setSelecting(true, slot) : null,
       onRemove: _canEdit && slot != _openSlot

@@ -7281,6 +7281,16 @@
       }
     }
   },
+  "browseDuplicateFailed": "Could not duplicate: {error}",
+  "@browseDuplicateFailed": {
+    "description": "Toast when a score's ⋯ › Duplicate failed (e.g. its PDF is missing). {error} is the technical error text.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "The PDF is missing"
+      }
+    }
+  },
   "browseScoresAdded": "{count, plural, =1{Added 1 score} other{Added {count} scores}}",
   "@browseScoresAdded": {
     "description": "Toast after importing several scores at once into the library.",
@@ -7298,17 +7308,29 @@
   "@browseRemoveFromFavorites": {
     "description": "Item of a stamp's menu in the annotation stamp picker: removes the stamp from the Favorites tab."
   },
-  "browseEditMetadata": "Edit metadata",
-  "@browseEditMetadata": {
-    "description": "Item of a score row's ⋯ menu in the Scores popover: opens the score's Metadata popup (title, composer, tags etc.)."
+  "rowMenuOpen": "Open",
+  "@rowMenuOpen": {
+    "description": "Amber button near the top of a score's or setlist's ⋯ menu (Scores and Setlists popovers): opens it from the start (a score on its first page, a setlist on its first score). Keep short."
   },
-  "browseOpenOnPage": "Open on page {page}",
-  "@browseOpenOnPage": {
-    "description": "Amber button at the bottom of a Scores row's wide menu, beside a preview of the score's pages: opens the score on the page the preview shows.",
+  "rowMenuOpenMore": "More ways to open",
+  "@rowMenuOpenMore": {
+    "description": "Tooltip and screen reader label of the small ▾ button beside Open in a score's or setlist's ⋯ menu: shows Open in new tab and Open in new window."
+  },
+  "rowMenuOpenInNewTab": "Open in new tab",
+  "@rowMenuOpenInNewTab": {
+    "description": "Item of the small list under the ▾ beside Open in a score's or setlist's ⋯ menu: opens it from the start in a new reader tab."
+  },
+  "rowMenuOpenInNewWindow": "Open in new window",
+  "@rowMenuOpenInNewWindow": {
+    "description": "Item of the small list under the ▾ beside Open in a score's or setlist's ⋯ menu: opens it from the start in a window of its own, beside the app."
+  },
+  "scoreCopyTitle": "{title} copy",
+  "@scoreCopyTitle": {
+    "description": "Title given to a copy of a score made with Duplicate in its ⋯ menu.",
     "placeholders": {
-      "page": {
-        "type": "int",
-        "example": "1"
+      "title": {
+        "type": "String",
+        "example": "Clair de Lune"
       }
     }
   },
@@ -7451,24 +7473,6 @@
   "setlistMenuShare": "Share…",
   "@setlistMenuShare": {
     "description": "Item of a setlist row's ⋯ menu: shares the setlist (opens more choices)."
-  },
-  "setlistMenuDelete": "Delete setlist",
-  "@setlistMenuDelete": {
-    "description": "Red item of a setlist row's ⋯ menu: deletes the setlist at once (a toast offers Undo)."
-  },
-  "setlistOpenAt": "Open at {position}",
-  "@setlistOpenAt": {
-    "description": "Amber button at the bottom of a setlist row's wide menu: reads the setlist starting at the score numbered {position} in its running order (picked in the list beside it).",
-    "placeholders": {
-      "position": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "setlistMenuLibrary": "Library",
-  "@setlistMenuLibrary": {
-    "description": "Item of a setlist row's ⋯ menu, followed by the library the setlist is in: opens a list of libraries to move it to."
   },
   "setlistAddTo": "Add to setlist",
   "@setlistAddTo": {

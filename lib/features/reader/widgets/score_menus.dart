@@ -9,16 +9,21 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../library/widgets/library_options.dart';
 
 /// Popover listing setlists, then libraries, with membership checks for
-/// the given scores.
+/// the given scores. [except] (the setlist the scores come from) isn't
+/// listed, and [libraries] false leaves the libraries out.
 class AddToSetlistMenu extends StatelessWidget {
   const AddToSetlistMenu({
     required this.scoreIds,
     required this.onDone,
+    this.except,
+    this.libraries = true,
     super.key,
   });
 
   final List<int> scoreIds;
   final VoidCallback onDone;
+  final String? except;
+  final bool libraries;
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +64,7 @@ class AddToSetlistMenu extends StatelessWidget {
             ),
           ),
           for (final l in Library.shared.visibleSetlists)
-            _SetlistOption(setlist: l, scoreIds: scoreIds),
+            if (l.id != except) _SetlistOption(setlist: l, scoreIds: scoreIds),
           const SizedBox(height: 4),
           SizedBox(
             height: 40,
@@ -107,7 +112,7 @@ class AddToSetlistMenu extends StatelessWidget {
               ),
             ),
           ),
-          ScoreLibraryOptions(scoreIds: scoreIds),
+          if (libraries) ScoreLibraryOptions(scoreIds: scoreIds),
         ],
       ),
     );

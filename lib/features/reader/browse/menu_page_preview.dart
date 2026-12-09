@@ -16,14 +16,13 @@ import '../score_view/score_page.dart';
 
 /// A score's pages inside a row's menu, one at a time: arrows over the
 /// page's sides (or a sideways swipe) step through it, "Page 2 of 3" sits
-/// on it near the bottom, and a tap on the page opens the score there
-/// ([onOpen]). The page rests on the bottom edge of its space.
+/// on it near the bottom. It is only for looking: the menu's Open starts
+/// on page 1. The page rests on the bottom edge of its space.
 class MenuPagePreview extends StatefulWidget {
   const MenuPagePreview({
     required this.score,
     required this.page,
     required this.onPage,
-    required this.onOpen,
     this.paper = Paper.white,
     super.key,
   });
@@ -34,9 +33,6 @@ class MenuPagePreview extends StatefulWidget {
   /// 0-based page showing; [onPage] asks for another.
   final int page;
   final ValueChanged<int> onPage;
-
-  /// The page was tapped: open the score on [page].
-  final VoidCallback onOpen;
 
   @override
   State<MenuPagePreview> createState() => _MenuPagePreviewState();
@@ -103,7 +99,6 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
           children: [
             Positioned.fill(
               child: GestureDetector(
-                onTap: widget.onOpen,
                 onHorizontalDragEnd: (d) {
                   final v = d.primaryVelocity ?? 0;
                   if (v < -200) _go(page + 1);

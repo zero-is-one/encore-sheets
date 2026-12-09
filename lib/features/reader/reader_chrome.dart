@@ -336,10 +336,6 @@ extension _Chrome on _ReaderScreenState {
           _pop = null;
           _details = s;
         }),
-        onPreview: (s) => _update(() {
-          _pop = null;
-          _preview = s;
-        }),
         onGoTo: _goTo,
         // The Tools menu and search: the tool goes first among search's
         // recents.
@@ -375,7 +371,7 @@ extension _Chrome on _ReaderScreenState {
         onToast: _showToast,
         onNewTab: (s) {
           close();
-          _newTab(s);
+          _newTabFromStart(s);
         },
         // A Scores row's menu › New window, where this platform has score
         // windows. A score whose PDF is missing can't open in one.
@@ -393,6 +389,21 @@ extension _Chrome on _ReaderScreenState {
           close();
           _newSetlistTab(l);
         },
+        // A Setlists row's menu › Open in new window: a score window on
+        // the setlist's first score, reading from the setlist.
+        onNewSetlistWindow:
+            WindowMode.scoreWindow || !ScoreWindows.shared.supported
+            ? null
+            : (l) {
+                close();
+                unawaited(
+                  ScoreWindows.shared.openSetlist(l).then((opened) {
+                    if (!opened && mounted) {
+                      _showToast(context.l10n.scoreWindowFailed);
+                    }
+                  }),
+                );
+              },
       ),
     );
   }

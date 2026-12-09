@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../library/widgets/library_options.dart';
 import '../widgets/score_menus.dart';
+import 'row_menu.dart';
 import 'row_menu_layer.dart';
 import 'row_menu_parts.dart';
 import 'score_row_menu.dart';
@@ -23,67 +24,55 @@ enum ScoresMenuKind {
 /// it (screen rect), for [scoreIds].
 typedef ScoresMenu = ({Rect anchor, List<int> scoreIds, ScoresMenuKind kind});
 
-/// The Scores popover's open [menu] (see [rowMenuLayer]). A row's menu is
-/// the wide one, with the score's pages ([onOpen] given), where that fits
-/// in the popover's frame [box] and [height]; else the narrow one, inside
-/// the panel ([width]).
+/// The Scores popover's open [menu] (see [rowMenuLayer]). A row's menu
+/// ([ScoreRowMenu]) is the wide one, with the score's pages, where that
+/// fits in the popover's frame [box] and [height]; else the narrow one,
+/// inside the panel ([width]). Each action is given the score's id; one
+/// left out has no item.
 List<Widget> scoresMenuLayer({
   required ScoresMenu menu,
   required RenderBox box,
   required double width,
   required double height,
   required VoidCallback onClose,
-  required ValueChanged<int> onAddTo,
-  required ValueChanged<int> onLibraries,
-  required ValueChanged<int> onEditMetadata,
-  void Function(int id, int page)? onOpen,
-  ValueChanged<int>? onPreview,
+  required ValueChanged<int> onOpen,
   ValueChanged<int>? onNewTab,
-  void Function(int id, int? page)? onNewWindow,
+  ValueChanged<int>? onNewWindow,
+  ValueChanged<int>? onEditMetadata,
+  ValueChanged<int>? onAddTo,
+  ValueChanged<int>? onShare,
+  ValueChanged<int>? onDuplicate,
+  ValueChanged<int>? onLibraries,
   ValueChanged<int>? onSelect,
   ValueChanged<int>? onRemove,
+  ValueChanged<int>? onDelete,
 }) {
   final scoreIds = menu.scoreIds;
   final scoreId = scoreIds.first;
-  const wideSize = Size(ScoreRowMenu.wideWidth, ScoreRowMenu.wideHeight);
+  VoidCallback? bind(ValueChanged<int>? f) =>
+      f == null ? null : () => f(scoreId);
+  const wideSize = Size(RowMenu.wideWidth, RowMenu.wideHeight);
   final wide =
       menu.kind == ScoresMenuKind.actions &&
-      onOpen != null &&
       wideMenuFits(box, height, wideSize);
   final (size, child) = switch (menu.kind) {
     ScoresMenuKind.actions => (
-      wide ? wideSize : const Size(ScoreRowMenu.width, ScoreRowMenu.height),
+      wide ? wideSize : const Size(RowMenu.width, RowMenu.height),
       ScoreRowMenu(
         score: scoreById(scoreId),
-        // The setlist and library pickers take the menu's place.
-        onAddTo: () => onAddTo(scoreId),
-        onLibraries: () => onLibraries(scoreId),
-        onEditMetadata: () => onEditMetadata(scoreId),
         wide: wide,
-        onOpen: switch (onOpen) {
-          final open? => (page) => open(scoreId, page),
-          null => null,
-        },
-        onPreview: switch (onPreview) {
-          final preview? => () => preview(scoreId),
-          null => null,
-        },
-        onNewTab: switch (onNewTab) {
-          final open? => () => open(scoreId),
-          null => null,
-        },
-        onNewWindow: switch (onNewWindow) {
-          final open? => (page) => open(scoreId, page),
-          null => null,
-        },
-        onSelect: switch (onSelect) {
-          final select? => () => select(scoreId),
-          null => null,
-        },
-        onRemove: switch (onRemove) {
-          final remove? => () => remove(scoreId),
-          null => null,
-        },
+        onOpen: () => onOpen(scoreId),
+        onNewTab: bind(onNewTab),
+        onNewWindow: bind(onNewWindow),
+        onEditMetadata: bind(onEditMetadata),
+        // The setlist and library pickers take the menu's place.
+        onAddTo: bind(onAddTo),
+        onShare: bind(onShare),
+        onDuplicate: bind(onDuplicate),
+        onLibraries: bind(onLibraries),
+        onSelect: bind(onSelect),
+        onRemove: bind(onRemove),
+        onDelete: bind(onDelete),
       ),
     ),
     ScoresMenuKind.addTo => (

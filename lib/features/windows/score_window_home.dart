@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
+import '../../core/models/setlist.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
@@ -13,6 +14,7 @@ import '../../core/widgets/score_document.dart';
 import '../reader/browse/popover_controls.dart';
 import '../reader/reader_screen.dart';
 import 'score_window_host.dart';
+import 'score_windows.dart';
 
 /// Why a score window can't show its score.
 enum ScoreProblem {
@@ -51,7 +53,8 @@ Future<ScoreProblem?> checkScore(Score? score) async {
 }
 
 /// A score window's first screen: the reader on the score it was opened
-/// with (looked up by [uid]) at 0-based [page], once its PDF checks out.
+/// with (looked up by [uid]) at 0-based [page], once its PDF checks out;
+/// a setlist's uid ([setlistWindowPrefix]) reads from its first score.
 /// With no score, or one that can't be shown, it lists the library's
 /// scores to pick one ([ScoreWindowPicker]).
 class ScoreWindowHome extends StatefulWidget {
@@ -68,6 +71,11 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
   /// Null while the score is checked.
   ({Score? score, ScoreProblem? problem})? _checked;
 
+  /// Opened on a setlist (its uid marked with [setlistWindowPrefix]): the
+  /// reader reads from it, starting at its first score ([_slot]).
+  Setlist? _setlist;
+  int? _slot;
+
   @override
   void initState() {
     super.initState();
@@ -76,7 +84,19 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
       _checked = (score: null, problem: null);
       return;
     }
-    final score = Library.shared.scoreByUid(uid);
+    Score? score;
+    if (uid.startsWith(setlistWindowPrefix)) {
+      final l = Library.shared.setlistByUid(
+        uid.substring(setlistWindowPrefix.length),
+      );
+      if (l?.availableEntries case [final first, ...]) {
+        _setlist = l;
+        _slot = first.slot;
+        score = first.score;
+      }
+    } else {
+      score = Library.shared.scoreByUid(uid);
+    }
     unawaited(
       checkScore(score).then((p) {
         if (mounted) setState(() => _checked = (score: score, problem: p));
@@ -96,7 +116,13 @@ class _ScoreWindowHomeState extends State<ScoreWindowHome> {
       );
     }
     if (checked.score case final score? when checked.problem == null) {
-      return ReaderScreen(score: score, page: widget.page);
+      return ReaderScreen(
+        score: score,
+        // A setlist starts at the top of its first score.
+        page: _setlist == null ? widget.page : 0,
+        setlist: _setlist,
+        setlistSlot: _slot,
+      );
     }
     return ScoreWindowPicker(problem: checked.problem);
   }
