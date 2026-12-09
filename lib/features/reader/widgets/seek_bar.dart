@@ -168,6 +168,7 @@ class _SeekBarState extends State<SeekBar> {
         child: SeekPreview(
           document: shown.document,
           documentPage: shown.page,
+          scoreId: shown.score,
           index: target,
           count: _count,
           twoUp: widget.twoUp,

@@ -55,6 +55,7 @@ import 'marks/landing_picker.dart';
 import 'marks/link_details.dart';
 import 'marks/link_navigation.dart';
 import 'marks/page_analysis.dart';
+import 'marks/page_markings.dart';
 import 'marks/page_marks_layer.dart';
 import 'marks/page_space.dart';
 import 'marks/pasted_music_layer.dart';

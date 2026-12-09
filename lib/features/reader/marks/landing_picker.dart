@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import 'page_markings.dart';
 import 'placing_tap_catcher.dart';
 
 /// Where a link lands, picked with both ends in view (a wide landscape
@@ -14,6 +15,7 @@ import 'placing_tap_catcher.dart';
 class LandingPicker extends StatelessWidget {
   const LandingPicker({
     required this.document,
+    required this.scoreId,
     required this.start,
     required this.landingPage,
     required this.color,
@@ -22,6 +24,9 @@ class LandingPicker extends StatelessWidget {
   });
 
   final PdfDocument document;
+
+  /// The score being marked up, whose markings the pages show.
+  final int scoreId;
   final ({int page, Offset at}) start;
   final int landingPage;
   final Color color;
@@ -92,6 +97,7 @@ class LandingPicker extends StatelessWidget {
                 pageNumber: i + 1,
                 decoration: const BoxDecoration(color: Colors.white),
               ),
+              PageMarkings(scoreId: scoreId, document: document, page: i),
               if (marker case final m?)
                 Positioned(
                   left: m.dx * box.maxWidth - 14,

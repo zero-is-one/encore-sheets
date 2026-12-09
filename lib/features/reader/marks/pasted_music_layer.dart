@@ -6,7 +6,8 @@ import '../../../core/theme/encore_colors.dart';
 import 'score_marks.dart';
 
 /// Printed music on page [page]: boxes cut out of it (painted in [paper])
-/// and music pasted onto it from other pages, rendered from the PDF.
+/// and music pasted onto it from other pages, rendered from the PDF. Without
+/// [document] (not open yet) only the cut boxes show.
 class PastedMusicLayer extends StatelessWidget {
   const PastedMusicLayer({
     required this.marks,
@@ -17,7 +18,7 @@ class PastedMusicLayer extends StatelessWidget {
   });
 
   final ScoreMarks marks;
-  final PdfDocument document;
+  final PdfDocument? document;
   final int page;
   final Color paper;
 
@@ -27,7 +28,10 @@ class PastedMusicLayer extends StatelessWidget {
       listenable: marks,
       builder: (context, _) {
         final cuts = marks.cuts.where((c) => c.page == page).toList();
-        final pastes = marks.pastes.where((p) => p.page == page).toList();
+        final doc = document;
+        final pastes = [
+          if (doc != null) ...marks.pastes.where((p) => p.page == page),
+        ];
         if (cuts.isEmpty && pastes.isEmpty) return const SizedBox.shrink();
         return LayoutBuilder(
           builder: (context, box) {
@@ -39,29 +43,27 @@ class PastedMusicLayer extends StatelessWidget {
                     rect: _scale(c.rect, size),
                     child: IgnorePointer(child: ColoredBox(color: paper)),
                   ),
-                for (final p in pastes)
-                  // At this page's scale: its source page as wide, as tall
-                  // as that page's own shape needs.
-                  if (Size(
-                        size.width,
-                        size.width / pageAspect(document, p.from),
-                      )
-                      case final from)
-                    Positioned(
-                      left: p.at.dx * size.width,
-                      top: p.at.dy * size.height,
-                      width: p.rect.width * from.width,
-                      height: p.rect.height * from.height,
-                      child: IgnorePointer(
-                        child: MusicClip(
-                          document: document,
-                          page: p.from,
-                          rect: p.rect,
-                          pageSize: from,
-                          paper: paper,
+                if (doc != null)
+                  for (final p in pastes)
+                    // At this page's scale: its source page as wide, as tall
+                    // as that page's own shape needs.
+                    if (Size(size.width, size.width / pageAspect(doc, p.from))
+                        case final from)
+                      Positioned(
+                        left: p.at.dx * size.width,
+                        top: p.at.dy * size.height,
+                        width: p.rect.width * from.width,
+                        height: p.rect.height * from.height,
+                        child: IgnorePointer(
+                          child: MusicClip(
+                            document: doc,
+                            page: p.from,
+                            rect: p.rect,
+                            pageSize: from,
+                            paper: paper,
+                          ),
                         ),
                       ),
-                    ),
               ],
             );
           },

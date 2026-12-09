@@ -7,6 +7,7 @@ import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/widgets/score_document.dart';
+import '../reader/marks/page_markings.dart';
 import 'page_editor_actions.dart';
 import 'page_editor_model.dart';
 import 'widgets/floating_toast.dart';
@@ -68,10 +69,10 @@ class PageEditorScreen extends StatelessWidget {
                         score: score,
                         pageCount: document.pages.length,
                         aspectOf: (page) => pageAspect(document, page - 1),
-                        thumb: (context, page) => PdfPageView(
+                        thumb: (context, page) => _MarkedPage(
+                          score: score,
                           document: document,
                           pageNumber: page,
-                          decoration: const BoxDecoration(color: Colors.white),
                         ),
                       ),
                     ),
@@ -254,4 +255,30 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       ),
     );
   }
+}
+
+/// Page [pageNumber] (1-based) of the score's PDF with its markings.
+class _MarkedPage extends StatelessWidget {
+  const _MarkedPage({
+    required this.score,
+    required this.document,
+    required this.pageNumber,
+  });
+
+  final Score score;
+  final PdfDocument document;
+  final int pageNumber;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      PdfPageView(
+        document: document,
+        pageNumber: pageNumber,
+        decoration: const BoxDecoration(color: Colors.white),
+      ),
+      PageMarkings(scoreId: score.id, document: document, page: pageNumber - 1),
+    ],
+  );
 }

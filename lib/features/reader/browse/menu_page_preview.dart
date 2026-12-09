@@ -10,6 +10,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/score_document.dart';
+import '../marks/page_markings.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
 
@@ -115,6 +116,12 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
                   pageNumber: page + 1,
                   paper: widget.paper,
                   shadow: true,
+                  overlay: PageMarkings(
+                    scoreId: widget.score.id,
+                    document: doc,
+                    page: page,
+                    paper: widget.paper,
+                  ),
                 ),
               ),
             ),

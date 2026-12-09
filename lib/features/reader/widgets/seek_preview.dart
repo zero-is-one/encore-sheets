@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../marks/page_markings.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
 
@@ -14,6 +15,7 @@ class SeekPreview extends StatelessWidget {
   const SeekPreview({
     required this.document,
     required this.documentPage,
+    required this.scoreId,
     required this.index,
     required this.count,
     required this.twoUp,
@@ -27,6 +29,9 @@ class SeekPreview extends StatelessWidget {
 
   /// 0-based page of [document] to show.
   final int documentPage;
+
+  /// The score the page belongs to, whose markings it shows.
+  final int scoreId;
 
   /// 0-based position along the seek bar's [count] pages.
   final int index;
@@ -60,6 +65,12 @@ class SeekPreview extends StatelessWidget {
                 document: document,
                 pageNumber: documentPage + 1,
                 paper: paper,
+                overlay: PageMarkings(
+                  scoreId: scoreId,
+                  document: document,
+                  page: documentPage,
+                  paper: paper,
+                ),
               ),
             ),
           ),

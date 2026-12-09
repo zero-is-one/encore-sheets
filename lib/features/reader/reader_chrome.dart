@@ -10,6 +10,7 @@ extension _Chrome on _ReaderScreenState {
         setlistSeek ??
         SeekPages.score(
           document: document,
+          scoreId: _ink.id,
           page: _page,
           onSeek: _goTo,
           bookmarkAt: _marks.bookmarkAt,
@@ -194,9 +195,26 @@ extension _Chrome on _ReaderScreenState {
                           page: _page,
                           pageCount: count,
                           onStep: (d) => _view.currentState?.step(d),
-                          thumb: (context, i) => PdfPageView(
-                            document: document,
-                            pageNumber: i + 1,
+                          // At the page's own shape, so its markings line
+                          // up with it.
+                          thumb: (context, i) => Center(
+                            child: AspectRatio(
+                              aspectRatio: pageAspect(document, i),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  PdfPageView(
+                                    document: document,
+                                    pageNumber: i + 1,
+                                  ),
+                                  PageMarkings(
+                                    scoreId: _ink.id,
+                                    document: document,
+                                    page: i,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                           // Side by side the right-hand page follows the
                           // strip; otherwise the reader turns to it.
