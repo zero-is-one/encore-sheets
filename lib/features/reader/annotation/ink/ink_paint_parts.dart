@@ -15,6 +15,19 @@ Path smoothPath(List<Offset> pts) {
   return path..lineTo(pts.last.dx, pts.last.dy);
 }
 
+/// A path through [pts] (pixels) for [style]: straight from point to point
+/// when its corners stay sharp (closed when it ends where it began), else
+/// smoothed ([smoothPath]).
+Path strokePath(List<Offset> pts, InkStyle style) {
+  if (!style.straight) return smoothPath(pts);
+  final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+  final closed = pts.length > 2 && pts.first == pts.last;
+  for (final p in pts.skip(1).take(pts.length - (closed ? 2 : 1))) {
+    path.lineTo(p.dx, p.dy);
+  }
+  return closed ? (path..close()) : path;
+}
+
 /// [path] cut into dashes to suit a line [width] pixels wide (round caps
 /// lengthen each dash by a width, so the gaps leave room for that).
 Path dashed(Path path, double width) {

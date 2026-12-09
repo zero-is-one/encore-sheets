@@ -175,7 +175,9 @@ void paintItem(
         ..color = color
         ..style = PaintingStyle.stroke
         ..strokeCap = highlighter ? StrokeCap.square : StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
+        // Shapes keep sharp corners; hand-drawn ink rounds them.
+        ..strokeJoin = i.style.straight ? StrokeJoin.miter : StrokeJoin.round
+        ..strokeMiterLimit = 5
         ..blendMode = highlighter ? BlendMode.multiply : BlendMode.srcOver;
       final pts = i.points;
       if (pts.isEmpty) return;
@@ -189,7 +191,7 @@ void paintItem(
       if (i.style.dashed && pts.length > 1) {
         final w = i.width * k;
         canvas.drawPath(
-          dashed(smoothPath([for (final p in pts) at(p)]), w),
+          dashed(strokePath([for (final p in pts) at(p)], i.style), w),
           paint..strokeWidth = w,
         );
         return;
@@ -210,7 +212,7 @@ void paintItem(
       final pressure = i.pressures.length == pts.length && amount > 0;
       if (!pressure && !tilt) {
         canvas.drawPath(
-          smoothPath([for (final p in pts) at(p)]),
+          strokePath([for (final p in pts) at(p)], i.style),
           paint..strokeWidth = i.width * k,
         );
         return;

@@ -34,14 +34,15 @@ enum InkAlign {
   };
 }
 
-/// How an ink item looks beyond its color, width and opacity: a dashed
-/// pen stroke, a highlighted box, or text's face, weight, slant,
-/// alignment, fill, border, line spacing and box. Most ink is [plain].
+/// How an ink item looks beyond its color, width and opacity: a dashed or
+/// straight-edged pen stroke, a highlighted box, or text's face, weight,
+/// slant, alignment, fill, border, line spacing and box. Most ink is [plain].
 @immutable
 class InkStyle {
   const InkStyle({
     this.dashed = false,
     this.box = false,
+    this.straight = false,
     this.font = 'Caveat',
     this.bold = false,
     this.italic = false,
@@ -64,6 +65,10 @@ class InkStyle {
 
   /// A highlighter box: filled between the item's first and last points.
   final bool box;
+
+  /// A pen stroke joined point to point with straight lines, keeping its
+  /// corners sharp (shapes), rather than smoothed through them.
+  final bool straight;
 
   /// Text: one of [inkFonts].
   final String font;
@@ -120,6 +125,7 @@ class InkStyle {
   }) => InkStyle(
     dashed: dashed,
     box: box,
+    straight: straight,
     font: font ?? this.font,
     bold: bold ?? this.bold,
     italic: italic ?? this.italic,
@@ -136,7 +142,7 @@ class InkStyle {
   );
 
   static const _known = {
-    'd', 'b', 'f', 'B', 'i', 'A', 'F', 'r', 'rw', 'rc', 'h', 'w', 'H', //
+    'd', 'b', 's', 'f', 'B', 'i', 'A', 'F', 'r', 'rw', 'rc', 'h', 'w', 'H', //
     'nw',
   };
 
@@ -144,6 +150,7 @@ class InkStyle {
     ...unknown,
     if (dashed) 'd': true,
     if (box) 'b': true,
+    if (straight) 's': true,
     if (font != plain.font) 'f': font,
     if (bold) 'B': true,
     if (italic) 'i': true,
@@ -164,6 +171,7 @@ class InkStyle {
     return InkStyle(
       dashed: j['d'] == true,
       box: j['b'] == true,
+      straight: j['s'] == true,
       font: j['f'] as String? ?? plain.font,
       bold: j['B'] == true,
       italic: j['i'] == true,
@@ -189,6 +197,7 @@ class InkStyle {
       other is InkStyle &&
       other.dashed == dashed &&
       other.box == box &&
+      other.straight == straight &&
       other.font == font &&
       other.bold == bold &&
       other.italic == italic &&
@@ -207,6 +216,7 @@ class InkStyle {
   int get hashCode => Object.hash(
     dashed,
     box,
+    straight,
     font,
     bold,
     italic,
