@@ -2637,23 +2637,6 @@
       }
     }
   },
-  "runningOrderShowAll": "Show all {count}",
-  "@runningOrderShowAll": {
-    "description": "Link under the shortened running order in the reader's title dropdown: list every piece of the setlist.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "runningOrderShowFewer": "Show fewer",
-  "@runningOrderShowFewer": {
-    "description": "Link under the full running order in the reader's title dropdown: go back to the few pieces around the open one."
-  },
-  "runningOrderNow": "NOW",
-  "@runningOrderNow": {
-    "description": "Small all-caps tag on the open piece's row in a setlist's running order in the reader's title dropdown. Keep very short."
-  },
   "scoreMenuPages": "{pages, plural, =1{1 page} other{{pages} pages}}",
   "@scoreMenuPages": {
     "description": "Page count under the composer at the top of the reader's title dropdown.",
@@ -7370,6 +7353,44 @@
   "setlistMenuEdit": "Edit setlist",
   "@setlistMenuEdit": {
     "description": "Item of a setlist row's ⋯ menu: opens the setlist editor."
+  },
+  "setlistPiecesSearchHint": "Search this setlist…",
+  "@setlistPiecesSearchHint": {
+    "description": "Placeholder of the search field in the reader's title dropdown while reading a setlist: searches the setlist's own pieces."
+  },
+  "setlistRemovePiece": "Remove from setlist",
+  "@setlistRemovePiece": {
+    "description": "Red item of a piece's ⋯ menu in the reader's title dropdown (reading a setlist): takes the score out of the setlist, not the library. A toast offers Undo."
+  },
+  "setlistPiecesRemoved": "{count, plural, =1{Removed 1 piece} other{Removed {count} pieces}}",
+  "@setlistPiecesRemoved": {
+    "description": "Toast after taking pieces out of a setlist from the reader's title dropdown, next to an Undo button. The scores stay in the library. Short, one line.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "setlistMoveTo": "Move to…",
+  "@setlistMoveTo": {
+    "description": "Button in the bar shown while pieces of a setlist are selected (reader's title dropdown): opens a menu of where in the running order to move them."
+  },
+  "setlistMovePlayNext": "Play next",
+  "@setlistMovePlayNext": {
+    "description": "Item of the Move to… menu: moves the selected pieces right after the piece being read."
+  },
+  "setlistMoveToStart": "Move to the start",
+  "@setlistMoveToStart": {
+    "description": "Item of the Move to… menu: moves the selected pieces to the start of the running order."
+  },
+  "setlistMoveToEnd": "Move to the end",
+  "@setlistMoveToEnd": {
+    "description": "Item of the Move to… menu: moves the selected pieces to the end of the running order."
+  },
+  "setlistDragToReorder": "Drag to reorder",
+  "@setlistDragToReorder": {
+    "description": "Screen-reader label and tooltip of the grip on each piece while selecting pieces of a setlist: drag it to change the running order."
   },
   "setlistMenuShare": "Share…",
   "@setlistMenuShare": {

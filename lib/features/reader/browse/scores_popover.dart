@@ -11,7 +11,7 @@ import '../../library/widgets/library_picker.dart';
 import '../../share/score_package.dart';
 import '../open_reader.dart';
 import '../settings/app_prefs.dart';
-import 'batch_edit_panel.dart';
+import 'batch_edit_layer.dart';
 import 'browse_controls.dart';
 import 'browse_header.dart';
 import 'browse_models.dart';
@@ -354,39 +354,10 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   }
 
   /// The batch Edit details panel, centered over a dimmed panel.
-  List<Widget> _batchEditor(Size size, Set<int> selected) {
-    void close() => setState(() => _editing = false);
-    return [
-      Positioned(
-        left: 0,
-        top: 0,
-        width: size.width,
-        height: size.height,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: close,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0x99000000),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Center(
-              child: GestureDetector(
-                onTap: () {},
-                child: BatchEditPanel(
-                  scores: [for (final id in selected) _edits.of(scoreById(id))],
-                  edits: _edits,
-                  onCancel: close,
-                  onSave: (edit) => setState(() {
-                    _edits.apply(selected, edit);
-                    _editing = false;
-                  }),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ];
-  }
+  List<Widget> _batchEditor(Size size, Set<int> selected) => batchEditLayer(
+    size: size,
+    ids: selected,
+    edits: _edits,
+    onClose: () => setState(() => _editing = false),
+  );
 }

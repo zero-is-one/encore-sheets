@@ -9,32 +9,21 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../open_reader.dart';
 import 'score_menus.dart';
 import 'score_summary.dart';
-import 'setlist_running_order.dart';
 
-/// The reader's title dropdown, in or out of a setlist: the score on top
-/// ([ScoreSummary], with the edit button), then below it the setlist's
-/// running order when reading one, or else the setlists the score is in
-/// (tapping one reads the score from it) and "Add to setlist…".
+/// The reader's title dropdown outside a setlist: the score on top
+/// ([ScoreSummary], with the edit button), then the setlists the score is
+/// in (tapping one reads the score from it) and "Add to setlist…". In a
+/// setlist the reader shows SetlistDropdown instead.
 class ScoreDropdown extends StatefulWidget {
   const ScoreDropdown({
     required this.score,
-    required this.setlist,
-    required this.setlistSlot,
-    required this.onPickPiece,
     required this.onEdit,
-    required this.onNewTab,
     required this.onDismiss,
     super.key,
   });
 
   final Score score;
-  final Setlist? setlist;
-  final int setlistSlot;
-  final ValueChanged<int> onPickPiece;
   final VoidCallback onEdit;
-
-  /// Opens this score, on this page, in a new tab.
-  final VoidCallback onNewTab;
   final VoidCallback onDismiss;
 
   @override
@@ -51,7 +40,6 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
     if (_adding) {
       return AddToSetlistMenu(scoreIds: [s.id], onDone: widget.onDismiss);
     }
-    final l = widget.setlist;
     return FrostedPanel(
       width: 360,
       padding: const EdgeInsets.all(16),
@@ -59,25 +47,15 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ScoreSummary(score: s, onEdit: widget.onEdit, compact: l != null),
+          ScoreSummary(score: s, onEdit: widget.onEdit),
           const SizedBox(height: 14),
-          if (l != null)
-            SetlistRunningOrder(
-              setlist: l,
-              slot: widget.setlistSlot,
-              onPick: widget.onPickPiece,
-            )
-          else
-            ..._setlistLinks(s),
-          const SizedBox(height: 6),
-          _NewTabRow(onTap: widget.onNewTab),
+          ..._setlistLinks(s),
         ],
       ),
     );
   }
 
-  /// Outside a setlist: the setlists the score is in, then "Add to
-  /// setlist…".
+  /// The setlists the score is in, then "Add to setlist…".
   List<Widget> _setlistLinks(Score s) {
     final l10n = context.l10n;
     final setlists = [
@@ -182,43 +160,6 @@ class _SetlistLink extends StatelessWidget {
               size: 10,
               color: EncoreColors.white(0.4),
               directional: true,
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// "New tab": the open score, on this page, in a tab of its own.
-class _NewTabRow extends StatelessWidget {
-  const _NewTabRow({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 44,
-    child: Tap(
-      onTap: onTap,
-      radius: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          spacing: 12,
-          children: [
-            AppIcon(
-              TablerIcons.browser_plus,
-              size: 14,
-              color: EncoreColors.white(0.8),
-            ),
-            Expanded(
-              child: Text(
-                context.l10n.tabsNew,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13.5),
-              ),
             ),
           ],
         ),

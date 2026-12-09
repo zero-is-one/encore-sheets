@@ -41,6 +41,7 @@ List<Widget> scoresMenuLayer({
   ValueChanged<int>? onNewTab,
   void Function(int id, int? page)? onNewWindow,
   ValueChanged<int>? onSelect,
+  ValueChanged<int>? onRemove,
 }) {
   final scoreIds = menu.scoreIds;
   final scoreId = scoreIds.first;
@@ -77,6 +78,10 @@ List<Widget> scoresMenuLayer({
         },
         onSelect: switch (onSelect) {
           final select? => () => select(scoreId),
+          null => null,
+        },
+        onRemove: switch (onRemove) {
+          final remove? => () => remove(scoreId),
           null => null,
         },
       ),

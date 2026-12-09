@@ -9,19 +9,12 @@ import '../../../core/widgets/encore_widgets.dart';
 
 /// Top of the reader's title dropdown: title, composer and catalogue, page
 /// count, and an edit button at the right that opens the score's details
-/// ([onEdit]). In a setlist ([compact]) the era and tags join the page
-/// count on one line; otherwise they show as chips below.
+/// ([onEdit]), with the era and tags as chips below.
 class ScoreSummary extends StatelessWidget {
-  const ScoreSummary({
-    required this.score,
-    required this.onEdit,
-    this.compact = false,
-    super.key,
-  });
+  const ScoreSummary({required this.score, required this.onEdit, super.key});
 
   final Score score;
   final VoidCallback onEdit;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +45,7 @@ class ScoreSummary extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    compact ? [pages, ...tags].join(' · ') : pages,
+                    pages,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
@@ -67,7 +60,7 @@ class ScoreSummary extends StatelessWidget {
             EditDetailsButton(onTap: onEdit),
           ],
         ),
-        if (!compact && tags.isNotEmpty) ...[
+        if (tags.isNotEmpty) ...[
           const SizedBox(height: 12),
           Wrap(
             spacing: 6,

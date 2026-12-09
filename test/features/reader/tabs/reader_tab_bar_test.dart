@@ -65,26 +65,21 @@ void main() {
     expect(find.text(sampleScores[0].title), findsOneWidget);
   });
 
-  testWidgets('the title dropdown offers New tab', (tester) async {
-    var opened = 0;
+  testWidgets('the title dropdown has no New tab', (tester) async {
     await tester.pumpWidget(
       LocalizedApp(
         home: Scaffold(
           body: Center(
             child: ScoreDropdown(
               score: sampleScores.first,
-              setlist: null,
-              setlistSlot: -1,
-              onPickPiece: (_) {},
               onEdit: () {},
-              onNewTab: () => opened++,
               onDismiss: () {},
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('New tab'));
-    expect(opened, 1);
+    expect(find.text(sampleScores.first.title), findsOneWidget);
+    expect(find.text('New tab'), findsNothing);
   });
 }
