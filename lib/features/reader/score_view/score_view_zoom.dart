@@ -50,32 +50,48 @@ extension _Zoom on ScoreViewState {
   /// there, as a turn does in Scroll mode (it jumps with Reduce motion);
   /// a turn before it arrives goes on from where it was heading.
   bool _stepTallPage(int dir) {
-    final size = _viewSize;
+    final tall = _tallExtent();
+    if (tall == null) return false;
     final l = widget.layout;
-    if (size == null || !l.tallPage) return false;
-    final m = _zoom.value;
-    final scale = m.getMaxScaleOnAxis();
-    final aspect = _scorePage(widget.page).aspect;
-    final shown = scale * math.min(size.height, size.width / aspect);
-    final split = l.split(widget.page) * shown;
-    final y = m.getTranslation().y;
-    final target = scrollTurnTarget(
-      offset: -(_tallMove?.to ?? y),
-      viewport: size.height,
-      max: math.max(0, shown - size.height),
-      stops: [0, if (l.halfTurns) split],
+    final target = _turnTarget(
+      offset: tall.offset,
+      viewport: tall.viewport,
+      max: tall.max,
+      stops: [0, if (l.halfTurns) l.split(widget.page) * tall.shown],
       dir: dir,
+      lines: () => _linesOn(widget.page, 0, tall.shown),
     );
     if (target == null) return false;
+    _glideTall(target);
+    return true;
+  }
+
+  /// A [ScoreLayout.tallPage]: how far down it is (where a step under way
+  /// is heading), the screen's height, how far down it can go, and its
+  /// height on screen. Null for other pages.
+  ({double offset, double viewport, double max, double shown})? _tallExtent() {
+    final size = _viewSize;
+    if (size == null || !widget.layout.tallPage) return null;
+    final m = _zoom.value;
+    final aspect = _scorePage(widget.page).aspect;
+    final shown =
+        m.getMaxScaleOnAxis() * math.min(size.height, size.width / aspect);
+    return (
+      offset: -(_tallMove?.to ?? m.getTranslation().y),
+      viewport: size.height,
+      max: math.max(0, shown - size.height),
+      shown: shown,
+    );
+  }
+
+  /// Moves a tall page so [target] px of it are above the screen: it
+  /// glides there, or jumps with Reduce motion.
+  void _glideTall(double target) {
     _coast.stop();
     _stopTallStep();
-    if (GeneralSettings.shared.reduceMotion) {
-      _setTallY(-target);
-      return true;
-    }
-    _tallMove = (from: y, to: -target);
+    if (GeneralSettings.shared.reduceMotion) return _setTallY(-target);
+    _tallMove = (from: _zoom.value.getTranslation().y, to: -target);
     _tallStep.forward(from: 0);
-    return true;
   }
 
   void _tallStepTick() {

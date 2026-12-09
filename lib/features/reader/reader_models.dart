@@ -208,6 +208,29 @@ enum ViewMode {
   };
 }
 
+/// How auto-scroll moves in Scroll view: on smoothly, or a share of the
+/// screen at a time with a pause between ("Each move" on the transport).
+enum ScrollMove {
+  smooth(null),
+  quarter(0.25),
+  half(0.5),
+  threeQuarters(0.75),
+  screen(1);
+
+  const ScrollMove(this.fraction);
+
+  /// The share of the screen one move goes; null for [smooth].
+  final double? fraction;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    smooth => l10n.autoscrollMoveSmooth,
+    quarter => l10n.autoscrollMoveQuarter,
+    half => l10n.autoscrollMoveHalf,
+    threeQuarters => l10n.autoscrollMoveThreeQuarters,
+    screen => l10n.autoscrollMoveScreen,
+  };
+}
+
 /// The reader's display options (the Display card): one set, [shared] by
 /// every score.
 class DisplayOptions {
@@ -242,6 +265,10 @@ class DisplayOptions {
   /// setlist piece.
   int pageSeconds = 12;
   int scrollSeconds = 18;
+
+  /// Auto-scroll in Scroll view: on smoothly, or in steps. The speed is
+  /// still [scrollSeconds] a screen either way.
+  ScrollMove scrollMove = ScrollMove.smooth;
   bool scrollNext = true;
 
   /// The view these flags add up to. Reflow wins over everything, then
@@ -275,6 +302,7 @@ class DisplayOptions {
     ..reflowFrom = reflowFrom
     ..pageSeconds = pageSeconds
     ..scrollSeconds = scrollSeconds
+    ..scrollMove = scrollMove
     ..scrollNext = scrollNext;
 
   /// The options of All Libraries, and of each library (by uid), saved

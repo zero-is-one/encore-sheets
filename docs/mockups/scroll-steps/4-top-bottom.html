@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll steps · 4 · Top / bottom of page</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .finder { border: 1px solid var(--w10); border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 16px; background: var(--w03); }
+  .finder .ti-keyboard { font-size: 26px; color: var(--w45); }
+  .finder.hit .ti-keyboard { color: var(--amber); }
+  .finder b { display: block; font-size: 15px; margin: 6px 0 2px; }
+  .finder span { font-size: 12.5px; color: var(--w45); }
+  .finder .what { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+  .act { display: flex; align-items: center; gap: 8px; min-height: 48px; font-size: 13.5px; }
+  .act + .act { border-top: 1px solid var(--w06); }
+  .act .grow { flex: 1; min-width: 0; }
+  .act.new { background: linear-gradient(90deg, var(--amber-soft), transparent); margin: 0 -14px; padding: 0 14px; }
+  .act.fired { background: var(--amber-soft); }
+  .side .note { font-size: 12px; color: var(--w45); margin: 0 2px 14px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All features</a><a href="1-line-by-line.html">1 · Line by line</a><a href="2-step-size.html">2 · Step size</a><a href="3-autoscroll-step.html">3 · Auto-scroll step</a><a href="4-top-bottom.html" class="here">4 · Top / bottom of page</a></nav>
+  <div class="num">FEATURE 4</div>
+  <h1>Go to the top or bottom of this page</h1>
+  <p>Two new reader actions: <b>Top of this page</b> and <b>Bottom of this page</b>. They scroll to an edge of the page you're on and never turn it. They're handy for a repeat back to the top of a page, or for a quick look at what's coming at the bottom before you get there.</p>
+  <p>Like every reader action, they show up on Page turners and shortcuts, in MIDI and in face gestures, with no keys bound to start with. In this mockup they're bound to <kbd style="font-size:12px">Home</kbd> and <kbd style="font-size:12px">End</kbd> so you can try them.</p>
+</div>
+<div class="mockbar">
+  <button id="topb"><i class="ti ti-arrow-bar-to-up"></i>Top of this page <kbd>Home</kbd></button>
+  <button id="botb"><i class="ti ti-arrow-bar-to-down"></i>Bottom of this page <kbd>End</kbd></button>
+  · <button id="next"><i class="ti ti-arrow-down"></i>Next <kbd>→</kbd></button>
+  <button id="prev"><i class="ti ti-arrow-up"></i>Previous <kbd>←</kbd></button>
+</div>
+
+<div class="frame">
+<div class="tablet" id="tab" style="--panel: 420px">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span id="pg">Page 1 of 3</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn"><i class="ti ti-tools"></i></button>
+  </div>
+  <div class="view" id="view"></div>
+  <div class="pagepill"><span id="pn">1 / 3</span></div>
+  <div class="toast" id="toast" hidden></div>
+  <aside class="side">
+    <h2>Page turners and shortcuts</h2>
+    <div class="crumb">Settings › Page turning</div>
+    <div class="finder" id="finder">
+      <i class="ti ti-keyboard"></i>
+      <b id="fb">Press a pedal or key</b>
+      <span id="fs">See what it does, or change it</span>
+    </div>
+    <div class="eyebrow">Actions</div>
+    <div class="note">Tap an action to add or remove its keys.</div>
+    <div class="group" id="acts"></div>
+  </aside>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>"This page" is the page under the middle of the screen.</li><li>The move takes about as long as a scroll step of the same distance, and jumps with Reduce motion on.</li><li>On a page that fits the screen there's nothing to scroll, so the action does nothing (no turn).</li><li>A press while it's moving stops the move where it is.</li></ul></div>
+  <div><h3>WHERE IT APPLIES</h3><ul><li>Scroll view, and a single page that's zoomed or taller than the screen.</li><li>Two new entries in <code>ReaderAction</code>. Keys, pedals, MIDI and face gestures pick from that list already, so they get them with no extra work.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Add them to tap zones too? Tap zones have their own short list today (Previous, Next, Controls, Markup).</li><li>When you're already at the top, should Top of this page go to the top of the previous page? Kept as "does nothing" here.</li><li>Bind Home / End by default? Nothing else uses them today.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const toastEl = document.getElementById('toast');
+  const strip = new ScoreStrip(document.getElementById('view'), {
+    onMove: (s) => {
+      const p = s.pageAt() + 1;
+      pn.textContent = `${p} / ${s.count}`;
+      pg.textContent = `Page ${p} of ${s.count}`;
+    },
+  });
+
+  const ACTIONS = [
+    ['next', 'Next page', ['→', '↓', 'Page Down'], 2],
+    ['prev', 'Previous page', ['←', '↑', 'Page Up'], 1],
+    ['', 'Show / hide controls', []],
+    ['', 'Start / stop autoscroll', []],
+    ['top', 'Top of this page', ['Home'], 0, true],
+    ['bottom', 'Bottom of this page', ['End'], 0, true],
+    ['', 'Go to the first page', []],
+    ['', 'Go to the last page', []],
+  ];
+  acts.innerHTML = ACTIONS.map(([id, name, keys, more, isNew]) => `
+    <div class="act${isNew ? ' new' : ''}" id="a-${id || name}">
+      <span class="grow">${name}${isNew ? '<span class="badge">NEW</span>' : ''}</span>
+      ${keys.slice(0, 2).map((k) => `<span class="chip">${k}</span>`).join('')}
+      ${more ? `<span class="chip">+${more}</span>` : ''}
+      ${keys.length ? '' : '<span class="chip add">Bind…</span>'}
+    </div>`).join('');
+
+  function found(id, key, name) {
+    finder.classList.add('hit');
+    fb.textContent = key;
+    fs.innerHTML = `<span class="what"><i class="ti ti-arrow-right"></i>${name}</span>`;
+    document.querySelectorAll('.act').forEach((a) => a.classList.remove('fired'));
+    const row = document.getElementById('a-' + id);
+    row.classList.add('fired');
+    clearTimeout(found.t);
+    found.t = setTimeout(() => row.classList.remove('fired'), 1200);
+  }
+
+  // Scrolls to an edge of the page under the middle of the screen.
+  async function edge(which) {
+    if (strip.moving) return strip.stop();
+    const p = strip.pageAt();
+    const target = which === 'top' ? strip.pageTop(p) - strip.gap : strip.pageBottom(p) + strip.gap - strip.H;
+    if (Math.abs(target - strip.y) < 2) {
+      return flash(toastEl, `Already at the ${which} of page ${p + 1}`);
+    }
+    const dist = Math.abs(target - strip.y) / strip.H;
+    await strip.moveTo(target, Math.min(900, 250 + dist * 400));
+  }
+
+  async function step(dir) {
+    if (strip.moving) return strip.stop();
+    let target = strip.y + dir * strip.H * 0.7;
+    for (let i = 0; i < strip.count; i++) {
+      const top = strip.pageTop(i) - strip.gap;
+      if (dir > 0 && top > strip.y + 1 && top < target) target = top;
+      if (dir < 0 && top < strip.y - 1 && top > target) target = top;
+    }
+    await strip.moveTo(target);
+  }
+
+  topb.onclick = () => { found('top', 'Home', 'Top of this page'); edge('top'); };
+  botb.onclick = () => { found('bottom', 'End', 'Bottom of this page'); edge('bottom'); };
+  next.onclick = () => { found('next', '→', 'Next page'); step(1); };
+  prev.onclick = () => { found('prev', '←', 'Previous page'); step(-1); };
+  document.addEventListener('keydown', (e) => {
+    const map = { Home: topb, End: botb, ArrowRight: next, ArrowDown: next, PageDown: next, ArrowLeft: prev, ArrowUp: prev, PageUp: prev };
+    if (map[e.key]) { e.preventDefault(); map[e.key].onclick(); }
+  });
+  // Start part-way down page 1, so both actions have somewhere to go.
+  strip.jump(strip.H * 0.35);
+</script>
+</body>
+</html>

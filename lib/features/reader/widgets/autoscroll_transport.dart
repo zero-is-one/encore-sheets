@@ -7,7 +7,9 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../reader_models.dart';
 import 'autoscroll_button.dart';
+import 'display_rows.dart';
 
 /// How far through a page's time a timed turn is (0–1), and whole seconds
 /// left before it.
@@ -38,6 +40,8 @@ class AutoscrollTransport extends StatelessWidget {
     required this.onAddTime,
     required this.onLock,
     this.onNext,
+    this.move,
+    this.onMove,
     super.key,
   });
 
@@ -64,6 +68,11 @@ class AutoscrollTransport extends StatelessWidget {
 
   /// Flips [next]; null outside a setlist, which hides the row.
   final VoidCallback? onNext;
+
+  /// Scroll view: how far each move goes ("Each move"), and a call to
+  /// change it. Null hides the row (pages turning, Reflow).
+  final ScrollMove? move;
+  final ValueChanged<ScrollMove>? onMove;
 
   @override
   Widget build(BuildContext context) {
@@ -161,6 +170,23 @@ class AutoscrollTransport extends StatelessWidget {
               ],
             ),
           ),
+          if ((move, onMove) case (final move?, final pick?)) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 14, bottom: 8),
+              child: Text(l10n.autoscrollEachMove, style: heading),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 8),
+              child: DisplaySegments(
+                labels: [for (final m in ScrollMove.values) m.label(l10n)],
+                flex: [
+                  for (final m in ScrollMove.values) m.fraction == null ? 2 : 1,
+                ],
+                selected: move.index,
+                onSelect: (i) => pick(ScrollMove.values[i]),
+              ),
+            ),
+          ],
           if (onNext case final tap?)
             Tap(
               onTap: tap,

@@ -33,7 +33,7 @@ extension _Scroll on ScoreViewState {
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
     final offset = _scrollTarget ?? p.pixels;
-    final target = scrollTurnTarget(
+    final target = _turnTarget(
       offset: offset,
       viewport: p.viewportDimension,
       max: p.maxScrollExtent,
@@ -42,6 +42,7 @@ extension _Scroll on ScoreViewState {
         splitOf: widget.layout.halfTurns ? widget.layout.split : null,
       ),
       dir: dir,
+      lines: () => _scrollLines(offset, p.viewportDimension),
     );
     if (target == null) return widget.onPastEnd(dir);
     _scrollTo(target, duration: const Duration(milliseconds: 190));

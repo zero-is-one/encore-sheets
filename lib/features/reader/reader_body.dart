@@ -167,6 +167,7 @@ extension _Body on _ReaderScreenState {
                     : _marks.sheetSpace
                     ? (rect: null, angle: 0)
                     : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
+                linesOf: (p) => _lines.of(document, p),
                 onCorner: _onCorner,
                 onHold: () => _update(() => _display = true),
                 onTwoFingerTap: _onTwoFingerTap,

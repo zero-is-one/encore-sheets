@@ -17,6 +17,8 @@ enum ReaderAction {
   previousLink,
   nextButton,
   previousButton,
+  pageTop,
+  pageBottom,
   scoreStart,
   scoreEnd,
   faceGestures;
@@ -34,6 +36,8 @@ enum ReaderAction {
     previousLink => l10n.settingsActionPreviousLink,
     nextButton => l10n.settingsActionNextButton,
     previousButton => l10n.settingsActionPreviousButton,
+    pageTop => l10n.settingsActionPageTop,
+    pageBottom => l10n.settingsActionPageBottom,
     scoreStart => l10n.settingsActionScoreStart,
     scoreEnd => l10n.settingsActionScoreEnd,
     faceGestures => l10n.settingsActionFaceGestures,
@@ -62,7 +66,29 @@ class InputBindings extends ChangeNotifier {
     ReaderAction.audio: [],
     ReaderAction.autoscroll: [],
     for (final a in ReaderAction.values.skip(6)) a: [],
+    ReaderAction.pageTop: [LogicalKeyboardKey.home],
+    ReaderAction.pageBottom: [LogicalKeyboardKey.end],
   };
+
+  /// Restores saved bindings ([keys]: action name to key ids). An action
+  /// newer than the save keeps its first-run keys, less any the save binds
+  /// to something else (Home, say).
+  void applySaved(Map<String, Object?> saved) {
+    final restored = {
+      for (final a in ReaderAction.values)
+        if (saved[a.name] case final List<Object?> ids)
+          a: [
+            for (final id in ids)
+              ?LogicalKeyboardKey.findKeyByKeyId(id! as int),
+          ],
+    };
+    keys.addAll(restored);
+    if (restored.isEmpty) return;
+    final taken = {for (final k in restored.values) ...k};
+    for (final a in ReaderAction.values) {
+      if (!restored.containsKey(a)) keys[a]!.removeWhere(taken.contains);
+    }
+  }
 
   /// Binds [key] to [action], taking it away from any other action.
   void bind(ReaderAction action, LogicalKeyboardKey key) {
