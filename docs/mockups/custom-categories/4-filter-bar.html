@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom categories · 4 · Filter bar</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .slot-bar { position: relative; display: flex; gap: 8px; padding: 0 16px 12px; flex-wrap: wrap; }
+  .pill { height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 10px 0 12px; border-radius: 17px; border: 1px solid var(--w12); font-size: 13px; color: var(--w80); white-space: nowrap; }
+  .pill:hover { background: var(--w05); }
+  .pill .ti { font-size: 14px; color: var(--w45); }
+  .pill.set { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+  .pill.set .ti { color: var(--amber); }
+  .pill .v { color: #fff; font-weight: 500; }
+  .pill .clr { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 10px; margin-right: -4px; }
+  .pill .clr:hover { background: var(--w10); }
+  .pill.plus { border-style: dashed; color: var(--amber); border-color: var(--amber-line); }
+  .pill.plus .ti { color: var(--amber); }
+  .pill.open { border-color: #fff; }
+  .pill.new { animation: chipin .3s ease-out; }
+  .menu .msearch { margin: 4px 4px 6px; height: 36px; border-radius: 10px; background: var(--w05); border: 1px solid var(--w07); display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+  .menu .msearch input { flex: 1; background: none; border: 0; outline: 0; font-size: 13px; }
+  .menu .list { max-height: 330px; overflow: auto; }
+  .menu .foot { display: flex; justify-content: space-between; padding: 6px 6px 2px; border-top: 1px solid var(--w06); margin-top: 4px; }
+  .menu .foot button { font-size: 12.5px; color: var(--w60); padding: 6px 8px; border-radius: 8px; }
+  .menu .foot button.amber { color: var(--amber); }
+  .pick { display: flex; flex-wrap: wrap; gap: 6px; max-height: 200px; overflow: auto; }
+  .pick button { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--w07); font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .pick button.on { background: var(--amber-soft); color: var(--amber); outline: 1px solid var(--amber-line); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-prefixed-tags.html">1 · Name: value tags</a><a href="2-score-fields.html">2 · Score fields</a><a href="3-tag-groups.html">3 · Tag groups</a><a href="4-filter-bar.html" class="here">4 · Filter bar</a><a href="5-browse-rail.html">5 · Browse rail</a></nav>
+  <div class="num">CONCEPT 4 · SCORES POPOVER</div>
+  <h1>Categories as pills under the search</h1>
+  <p>The categories you use most sit as pills under the search box. Tap one for a checklist of its values; picked values show in the pill. The + pill pins another filter (built in or your own) or makes a new category right there, starting from tags you already have. The full Filters drawer is still one tap away.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tap Instrument or Occasion, then try + › New category, for example “Mood” from “memorized” and “warm-up”.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne Op. 9 No. 2</b><span>Page 1 of 4</span></div>
+    <button class="icon-btn on"><i class="ti ti-books"></i></button>
+    <button class="icon-btn"><i class="ti ti-info-circle"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+  <div id="pop"></div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="panel dialog" id="dlg" hidden style="width:500px">
+    <header><h2>New category</h2><button class="icon-btn" data-cancel><i class="ti ti-x"></i></button></header>
+    <div class="dbd">
+      <div style="display:flex;flex-direction:column;gap:8px"><div class="flabel">Name</div><input class="textin" id="dname" placeholder="Mood, Season, Voicing…"></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><div class="flabel">Start with these tags <span style="letter-spacing:0;text-transform:none;font-weight:400">(optional)</span></div><div class="pick" id="dpick"></div>
+      <div class="note">Picked tags move into the category with their scores. You can also add values later in any score's Metadata.</div></div>
+    </div>
+    <div class="acts"><button class="soft-btn" data-cancel>Cancel</button><button class="amber-btn" id="dok">Add and pin</button></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>THE BAR</h3><ul><li>Pills are per library and sync. Long-press or right-click a pill to unpin, rename or reorder it.</li><li>The bar scrolls sideways when it doesn't fit (portrait, narrow windows), with the + pill always last.</li><li>A pill with values picked shows them and a × to clear just that one.</li></ul></div>
+  <div><h3>MAKING A CATEGORY HERE</h3><ul><li>Name it and optionally pick existing tags as its first values. Those tags leave the plain Tags list.</li><li>Under the hood this could be concept 2's fields or concept 3's tag groups: the bar is only the front door.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Fastest to filter: one tap opens the values, no drawer.</li><li>Making a category happens where you feel the need for it.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Takes a row of height in the popover.</li><li>Still needs a place to edit a score's values (Metadata), which this mockup doesn't change.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  // Every category the bar can offer, built in and the user's own.
+  const ALL = [
+    { key: 'instrument', name: 'Instrument', color: CATS[0].color, mine: true, values: (s) => s.f.instrument },
+    { key: 'occasion', name: 'Occasion', color: CATS[1].color, mine: true, values: (s) => s.f.occasion },
+    { key: 'book', name: 'Book', color: CATS[2].color, mine: true, values: (s) => s.f.book },
+    { key: 'g', name: 'Genre', icon: 'category', values: (s) => [s.g] },
+    { key: 'c', name: 'Composer', icon: 'user', values: (s) => [s.c] },
+    { key: 'tags', name: 'Tags', icon: 'tag', values: (s) => s.tags.filter((t) => !taken.has(t)) },
+  ];
+  const taken = new Set(); // plain tags moved into a category
+  let pinned = ['instrument', 'occasion', 'g'];
+  let openKey = null, fresh = null;
+  const cat = (k) => ALL.find((c) => c.key === k);
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => ALL.map((c) => ({ key: c.key, title: c.name, color: c.color, values: c.values })),
+    chips: (s) => ALL.filter((c) => c.mine && pinned.includes(c.key)).flatMap((c) => c.values(s).slice(0, 2).map((v) => `<span class="mini"><span class="dot" style="background:${c.color}"></span>${esc(v)}</span>`)).join(''),
+    after: renderBar,
+  });
+
+  function renderBar(b) {
+    const bar = b.el.querySelector('.slot-bar');
+    bar.innerHTML = pinned.map((k) => {
+      const c = cat(k), sel = [...(b.sel[k] || [])];
+      const lead = c.color ? `<span class="dot" style="background:${c.color}"></span>` : `<i class="ti ti-${c.icon}"></i>`;
+      const val = sel.length ? `<span class="v">${esc(sel[0])}${sel.length > 1 ? ' +' + (sel.length - 1) : ''}</span><span class="clr" data-clr="${k}"><i class="ti ti-x"></i></span>` : '<i class="ti ti-chevron-down"></i>';
+      return `<button class="pill ${sel.length ? 'set' : ''} ${openKey === k ? 'open' : ''} ${fresh === k ? 'new' : ''}" data-pill="${k}" data-menu>${lead}${esc(c.name)}${sel.length ? ':' : ''} ${val}</button>`;
+    }).join('') + `<button class="pill plus" data-pill="+" data-menu><i class="ti ti-plus"></i>Add filter</button>`;
+    fresh = null;
+    for (const p of bar.querySelectorAll('[data-pill]')) p.onclick = (e) => {
+      const clr = e.target.closest('[data-clr]');
+      if (clr) { delete b.sel[clr.dataset.clr]; closeMenu(); b.render(); return; }
+      const k = p.dataset.pill;
+      if (openKey === k) return closeMenu();
+      openKey = k; b.render();
+      k === '+' ? plusMenu(b) : valuesMenu(b, k);
+    };
+  }
+  document.addEventListener('mousedown', (e) => {
+    if (openKey && !e.target.closest('.menu') && !e.target.closest('[data-menu]')) { openKey = null; setTimeout(() => renderBar(browser)); }
+  });
+  function closeMenu() { document.querySelectorAll('.menu').forEach((m) => m.remove()); openKey = null; renderBar(browser); }
+  function place(b, html, k) {
+    document.querySelectorAll('.menu').forEach((m) => m.remove());
+    const bar = b.el.querySelector('.slot-bar'), p = bar.querySelector(`[data-pill="${k}"]`);
+    const m = document.createElement('div');
+    m.className = 'menu'; m.style.width = '290px';
+    m.style.left = Math.min(p.offsetLeft, bar.offsetWidth - 306) + 'px';
+    m.style.top = p.offsetTop + p.offsetHeight + 6 + 'px';
+    m.innerHTML = html;
+    bar.appendChild(m);
+    return m;
+  }
+  function valuesMenu(b, k, q = '') {
+    const c = cat(k), counts = valueCounts(c.values);
+    const vals = Object.keys(counts).sort((x, y) => x.localeCompare(y)).filter((v) => fold(v).includes(fold(q)));
+    const m = place(b, `<div class="msearch"><i class="ti ti-search" style="font-size:14px;color:var(--w45)"></i><input placeholder="Search ${esc(c.name.toLowerCase())}" value="${esc(q)}"></div>
+      <div class="list">${vals.map((v) => `<button class="mi" data-v="${esc(v)}"><span class="check ${b.on(k, v) ? 'on' : ''}"></span><span class="w">${esc(v)}</span><span class="count">${counts[v]}</span></button>`).join('') || '<div class="note" style="padding:10px">Nothing matches.</div>'}</div>
+      <div class="foot"><button data-unpin><i class="ti ti-pinned-off" style="font-size:13px"></i> Unpin</button><button class="amber" data-clear>Clear</button></div>`, k);
+    const inp = m.querySelector('input');
+    inp.oninput = () => valuesMenu(b, k, inp.value);
+    if (q) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+    for (const x of m.querySelectorAll('[data-v]')) x.onclick = () => { b.toggle(k, x.dataset.v); valuesMenu(b, k, inp.value); };
+    m.querySelector('[data-clear]').onclick = () => { delete b.sel[k]; b.render(); valuesMenu(b, k); };
+    m.querySelector('[data-unpin]').onclick = () => { pinned = pinned.filter((x) => x !== k); closeMenu(); b.render(); };
+  }
+  function plusMenu(b) {
+    const free = ALL.filter((c) => !pinned.includes(c.key));
+    const row = (c) => `<button class="mi" data-pin="${c.key}">${c.color ? `<span class="dot" style="background:${c.color};margin:0 4px"></span>` : `<i class="ti ti-${c.icon}"></i>`}<span class="w">${esc(c.name)}</span><span class="count">${Object.keys(valueCounts(c.values)).length}</span></button>`;
+    const mine = free.filter((c) => c.mine), built = free.filter((c) => !c.mine);
+    const m = place(b, (mine.length ? `<h4>Your categories</h4>${mine.map(row).join('')}` : '') + (built.length ? `<h4>Built in</h4>${built.map(row).join('')}` : '') +
+      `<div class="sep"></div><button class="mi amber" data-newcat><i class="ti ti-plus"></i><span class="w">New category…</span></button>`, '+');
+    for (const x of m.querySelectorAll('[data-pin]')) x.onclick = () => { pinned.push(x.dataset.pin); fresh = x.dataset.pin; closeMenu(); browser.render(); };
+    m.querySelector('[data-newcat]').onclick = () => { closeMenu(); openDialog(); };
+  }
+
+  // New category dialog.
+  let chosen = new Set();
+  function openDialog() {
+    chosen = new Set();
+    document.getElementById('dname').value = '';
+    document.getElementById('scrim').hidden = document.getElementById('dlg').hidden = false;
+    renderPick();
+    document.getElementById('dname').focus();
+  }
+  function renderPick() {
+    const counts = valueCounts((s) => s.tags.filter((t) => !taken.has(t)));
+    const el = document.getElementById('dpick');
+    el.innerHTML = Object.keys(counts).sort().map((t) => `<button class="${chosen.has(t) ? 'on' : ''}" data-t="${esc(t)}">${chosen.has(t) ? '<i class="ti ti-check" style="font-size:13px"></i>' : ''}${esc(t)} <span class="count">${counts[t]}</span></button>`).join('') || '<span class="note">No plain tags left.</span>';
+    for (const b of el.querySelectorAll('[data-t]')) b.onclick = () => { chosen.has(b.dataset.t) ? chosen.delete(b.dataset.t) : chosen.add(b.dataset.t); renderPick(); };
+  }
+  const closeDialog = () => document.getElementById('scrim').hidden = document.getElementById('dlg').hidden = true;
+  document.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = closeDialog);
+  document.getElementById('dname').onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('dok').click(); };
+  document.getElementById('dok').onclick = () => {
+    const name = document.getElementById('dname').value.trim();
+    if (!name) return document.getElementById('dname').focus();
+    const key = 'n' + Date.now(), from = new Set(chosen);
+    from.forEach((t) => taken.add(t));
+    ALL.splice(ALL.filter((c) => c.mine).length, 0, { key, name, color: PALETTE[(ALL.filter((c) => c.mine).length) % PALETTE.length], mine: true, values: (s) => s.tags.filter((t) => from.has(t)) });
+    pinned.push(key); fresh = key;
+    closeDialog(); browser.render();
+    toast(document.querySelector('.tablet'), `Pinned <b>${esc(name)}</b>${from.size ? ` · moved ${plural(from.size, 'tag')} in` : ''}`);
+  };
+</script>
+</body>
+</html>

@@ -8503,6 +8503,114 @@
   "@libraryRename": {
     "description": "Item in a library's ⋯ menu (in the library menu) that renames that library."
   },
+  "tagGroupsMenu": "Tag groups…",
+  "@tagGroupsMenu": {
+    "description": "Item in a library's ⋯ menu (in the library menu) that opens its tag groups: named, colored groups the user sorts tags into (like Instrument or Occasion), each its own section in Filters."
+  },
+  "tagGroupsTitle": "Tag groups",
+  "@tagGroupsTitle": {
+    "description": "Title of the screen where the user sorts a library's tags into named, colored groups (like Instrument or Occasion)."
+  },
+  "tagGroupsTagCount": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "@tagGroupsTagCount": {
+    "description": "How many tags: in the Tag groups screen's subtitle and on each group's card.",
+    "placeholders": {
+      "count": {"type": "int", "example": "12"}
+    }
+  },
+  "tagGroupsGroupCount": "{count, plural, =0{no groups} =1{1 group} other{{count} groups}}",
+  "@tagGroupsGroupCount": {
+    "description": "How many tag groups the library has, in the Tag groups screen's subtitle.",
+    "placeholders": {
+      "count": {"type": "int", "example": "2"}
+    }
+  },
+  "tagGroupsHintDrag": "Drag a tag onto a group. Each group gets its own section in Filters.",
+  "@tagGroupsHintDrag": {
+    "description": "Hint under the Tag groups title with a mouse: how to put tags in groups, and what groups do."
+  },
+  "tagGroupsHintTap": "Tap a tag, then tap a group. Each group gets its own section in Filters.",
+  "@tagGroupsHintTap": {
+    "description": "Hint under the Tag groups title on a touchscreen: how to put tags in groups, and what groups do."
+  },
+  "tagGroupsPicked": "Now tap a group for “{tag}”, or Not in a group",
+  "@tagGroupsPicked": {
+    "description": "Hint in the Tag groups screen once a tag has been tapped: tap where it should go. “Not in a group” is the name of the list of ungrouped tags.",
+    "placeholders": {
+      "tag": {"type": "String", "example": "Piano"}
+    }
+  },
+  "tagGroupsLoose": "Not in a group",
+  "@tagGroupsLoose": {
+    "description": "Heading over the tags that are in no tag group, in the Tag groups screen."
+  },
+  "tagGroupsLooseHint": "These stay under Tags in Filters.",
+  "@tagGroupsLooseHint": {
+    "description": "Note under “Not in a group” in the Tag groups screen."
+  },
+  "tagGroupsAllGrouped": "Every tag is in a group.",
+  "@tagGroupsAllGrouped": {
+    "description": "Shown under “Not in a group” when no tag is left outside a group."
+  },
+  "tagGroupsDropHere": "Drag tags here",
+  "@tagGroupsDropHere": {
+    "description": "Placeholder in an empty tag group's card, with a mouse."
+  },
+  "tagGroupsTapHere": "Tap a tag, then this card",
+  "@tagGroupsTapHere": {
+    "description": "Placeholder in an empty tag group's card, on a touchscreen."
+  },
+  "tagGroupsNew": "New group",
+  "@tagGroupsNew": {
+    "description": "Card in the Tag groups screen that makes a tag group."
+  },
+  "tagGroupsNewTitle": "New tag group",
+  "@tagGroupsNewTitle": {
+    "description": "Title of the dialog that names a new tag group and picks its color."
+  },
+  "tagGroupsEditTitle": "Edit tag group",
+  "@tagGroupsEditTitle": {
+    "description": "Title of the dialog that renames a tag group or changes its color."
+  },
+  "tagGroupsNameHint": "Instrument, Occasion, Book…",
+  "@tagGroupsNameHint": {
+    "description": "Placeholder in the tag group name field: example group names."
+  },
+  "tagGroupsColor": "Color",
+  "@tagGroupsColor": {
+    "description": "Label over the color choices in the tag group dialog."
+  },
+  "tagGroupsOptions": "Group options",
+  "@tagGroupsOptions": {
+    "description": "Tooltip on a tag group card's ⋯ button."
+  },
+  "tagGroupsDelete": "Delete group",
+  "@tagGroupsDelete": {
+    "description": "Item in a tag group card's ⋯ menu that deletes the group (its tags stay on the scores)."
+  },
+  "tagGroupsDeleteTitle": "Delete “{name}”?",
+  "@tagGroupsDeleteTitle": {
+    "description": "Title of the confirmation before deleting a tag group.",
+    "placeholders": {
+      "name": {"type": "String", "example": "Instrument"}
+    }
+  },
+  "tagGroupsDeleteBody": "Its tags stay on your scores and go back to Not in a group.",
+  "@tagGroupsDeleteBody": {
+    "description": "Body of the confirmation before deleting a tag group. “Not in a group” is the list of ungrouped tags."
+  },
+  "tagGroupsNoTags": "No scores here have tags yet. Add tags in a score’s Metadata, then group them here.",
+  "@tagGroupsNoTags": {
+    "description": "Shown in the Tag groups screen when the library's scores have no tags."
+  },
+  "tagGroupsStart": "Group these tags…",
+  "@tagGroupsStart": {
+    "description": "Link at the bottom of the Filters panel, before any tag group exists: opens the Tag groups screen."
+  },
+  "tagGroupsManage": "Edit tag groups…",
+  "@tagGroupsManage": {
+    "description": "Link at the bottom of the Filters panel: opens the Tag groups screen."
+  },
   "libraryRenameTitle": "Rename library",
   "@libraryRenameTitle": {
     "description": "Title of the dialog for a library's new name."

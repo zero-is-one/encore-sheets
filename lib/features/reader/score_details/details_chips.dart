@@ -15,8 +15,16 @@ class DetailsChips extends StatelessWidget {
     this.hints = const [],
     this.recentKey,
     this.accent = false,
+    this.dotOf,
+    this.trailing,
     super.key,
   });
+
+  /// At the end of the label's line (Tags: Edit tag groups…).
+  final Widget? trailing;
+
+  /// A colored dot before a value's chip (a tag's group), or null.
+  final Color? Function(String value)? dotOf;
 
   final String label;
   final List<String> values;
@@ -31,7 +39,15 @@ class DetailsChips extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: 8,
     children: [
-      DetailsFieldLabel(label),
+      if (trailing case final t?)
+        Row(
+          children: [
+            Expanded(child: DetailsFieldLabel(label)),
+            t,
+          ],
+        )
+      else
+        DetailsFieldLabel(label),
       ValuesField.list(
         label: label,
         values: values,
@@ -39,6 +55,7 @@ class DetailsChips extends StatelessWidget {
         hints: hints,
         recentKey: recentKey,
         accent: accent,
+        dotOf: dotOf,
         onChanged: onChanged,
       ),
     ],

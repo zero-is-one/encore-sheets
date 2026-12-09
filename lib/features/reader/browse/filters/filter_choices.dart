@@ -3,16 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../../core/widgets/tag_group_dot.dart';
 import 'filter_list_picker.dart';
 
 /// A titled group of options in the Filters panel: the title in a narrow
 /// column beside the options, or above them when [stacked] (for controls
-/// that need the full width).
+/// that need the full width). [dot] puts a colored dot before the title
+/// (a tag group's color).
 class FilterSection extends StatelessWidget {
   const FilterSection({
     required this.title,
     required this.child,
     this.stacked = false,
+    this.dot,
     super.key,
   });
 
@@ -22,10 +25,11 @@ class FilterSection extends StatelessWidget {
   final String title;
   final Widget child;
   final bool stacked;
+  final Color? dot;
 
   @override
   Widget build(BuildContext context) {
-    final label = Text(
+    final text = Text(
       title.toUpperCase(),
       style: EncoreText.sans(
         size: 10.5,
@@ -33,6 +37,19 @@ class FilterSection extends StatelessWidget {
         color: EncoreColors.white(0.55),
       ).copyWith(letterSpacing: 0.7),
     );
+    final label = dot == null
+        ? text
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: TagGroupDot(color: dot!),
+              ),
+              Flexible(child: text),
+            ],
+          );
     if (stacked) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -49,6 +49,7 @@ class ValuesField extends StatefulWidget {
     this.only = false,
     this.single = false,
     this.touch,
+    this.dotOf,
     super.key,
   });
 
@@ -63,6 +64,7 @@ class ValuesField extends StatefulWidget {
     bool accent = false,
     bool only = false,
     bool single = false,
+    Color? Function(String value)? dotOf,
     Key? key,
   }) => ValuesField(
     label: label,
@@ -77,6 +79,7 @@ class ValuesField extends StatefulWidget {
     accent: accent,
     only: only,
     single: single,
+    dotOf: dotOf,
     key: key,
   );
 
@@ -93,6 +96,9 @@ class ValuesField extends StatefulWidget {
   final bool accent;
   final bool only;
   final bool single;
+
+  /// A colored dot before a value's chip (a tag's group), or null.
+  final Color? Function(String value)? dotOf;
 
   /// Touch (picker sheet) or desktop (dropdown); null: [touchFirst].
   final bool? touch;
@@ -174,6 +180,7 @@ class _ValuesFieldState extends State<ValuesField> {
           ValueChip(
             value: e.key,
             accent: widget.accent,
+            dot: widget.dotOf?.call(e.key),
             armed: _armed && i == on.length - 1,
             part: e.value < widget.of
                 ? l10n.valuesPartOf(e.value, widget.of)

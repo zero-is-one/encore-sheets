@@ -10,10 +10,12 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../library_actions.dart';
+import '../tag_groups/tag_groups_dialog.dart';
 
 const _new = '+new';
 const _manage = '+manage:';
 const _rename = '+rename';
+const _tagGroups = '+tagGroups';
 const _delete = '+delete';
 
 /// Opens the library menu under [anchor]: All Libraries (once there are
@@ -58,11 +60,12 @@ Future<void> showLibraryMenu(BuildContext anchor) async {
   library.switchLibrary(v);
 }
 
-/// Rename and (unless it's the last library) Delete for [l].
+/// Rename, Tag groups and (unless it's the last library) Delete for [l].
 Future<void> _showManage(BuildContext anchor, MusicLibrary l) async {
   final l10n = anchor.l10n;
   final v = await _show<String>(anchor, [
     _item(_rename, l10n.libraryRename, icon: TablerIcons.pencil),
+    _item(_tagGroups, l10n.tagGroupsMenu, icon: TablerIcons.tags),
     if (!Library.shared.hasOneLibrary)
       _item(
         _delete,
@@ -75,6 +78,8 @@ Future<void> _showManage(BuildContext anchor, MusicLibrary l) async {
   switch (v) {
     case _rename:
       unawaited(askRenameLibrary(anchor, l));
+    case _tagGroups:
+      unawaited(showTagGroupsDialog(anchor, l.uid));
     case _delete:
       unawaited(askDeleteLibrary(anchor, l));
   }

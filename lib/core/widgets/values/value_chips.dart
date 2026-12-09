@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/encore_colors.dart';
 import '../../theme/encore_theme.dart';
 import '../encore_widgets.dart';
+import '../tag_group_dot.dart';
 
 /// A picked value with a ✕ that takes it out. [part] ("2 of 5") marks one
 /// only some of the edited scores have: outlined, dashed, and [onTap]
@@ -18,8 +19,12 @@ class ValueChip extends StatelessWidget {
     this.giveToAll,
     this.accent = false,
     this.armed = false,
+    this.dot,
     super.key,
   });
+
+  /// A colored dot before the value (its tag group's color).
+  final Color? dot;
 
   final String value;
   final VoidCallback onRemove;
@@ -39,6 +44,11 @@ class ValueChip extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 2,
       children: [
+        if (dot case final c?)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 4),
+            child: TagGroupDot(color: c),
+          ),
         Text(value, style: EncoreText.sans(size: 12.5, color: fg)),
         if (part case final p?)
           Padding(
