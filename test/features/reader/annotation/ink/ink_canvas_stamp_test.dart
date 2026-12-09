@@ -200,7 +200,9 @@ void main() {
     expect(at.dy, closeTo(0.5, 1e-6));
   });
 
-  testWidgets('a stamp placed near another sits level with it', (tester) async {
+  testWidgets('a stamp placed near another lands where it was put', (
+    tester,
+  ) async {
     final r = await _pump(tester);
     _ink.setPage(0, [_stamp(const Offset(0.3, 0.5))]);
     await _stroke(
@@ -210,7 +212,7 @@ void main() {
       PointerDeviceKind.stylus,
     );
     expect(_ink.on(0), hasLength(2));
-    expect(_ink.on(0).last.points.single.dy, closeTo(0.5, 1e-9));
+    expect(_ink.on(0).last.points.single.dy, closeTo(0.5 + 4 / _h, 1e-9));
   });
 
   testWidgets('tapping a placed stamp chooses it; a tap elsewhere lets go', (
