@@ -7,7 +7,6 @@ import '../../../core/widgets/confirm_dialog.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_service.dart';
-import '../../import/cloud/picker_services.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
@@ -26,16 +25,12 @@ class ImportPopover extends StatelessWidget {
   final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<PickerServices>(
-    future: PickerServices.shared,
-    builder: (context, picker) => ListenableBuilder(
-      listenable: CloudAccounts.shared,
-      builder: (context, _) => _menu(context, picker.data),
-    ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: CloudAccounts.shared,
+    builder: (context, _) => _menu(context),
   );
 
-  Widget _menu(BuildContext context, PickerServices? picker) => ImportMenu(
-    picker: picker ?? PickerServices.none,
+  Widget _menu(BuildContext context) => ImportMenu(
     onSource: (s) => _import(context, s),
     onTemplate: (t) => _imported(
       context,
