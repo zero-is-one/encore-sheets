@@ -1,0 +1,23 @@
+/* The songbook index popover shared by the concept 2 variations. */
+.sb { width: 520px; height: 690px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.portrait .sb { width: 560px; height: 820px; }
+.sb .body { flex: 1; min-height: 0; display: flex; gap: 6px; }
+.sb .list { flex: 1; }
+.sb .letter { position: sticky; top: 0; z-index: 1; background: rgba(21,22,27,.98); padding: 8px 10px 4px; font: 600 15px var(--serif); color: var(--amber); }
+.sb .letter.sub { position: static; font: 600 11px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--w45); padding-top: 4px; }
+.sb .res { min-height: 40px; padding-top: 5px; padding-bottom: 5px; }
+.sb .res .num { width: 44px; flex: none; font: 600 13px var(--sans); color: var(--w60); font-variant-numeric: tabular-nums; text-align: right; }
+.sb .res.here { background: var(--amber-soft); }
+.sb .res .grow { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 10px; }
+.sb .res .grow small { margin: 0; font-size: 12px; }
+.sb .rail { width: 22px; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0; flex: none; }
+.sb .rail button { font-size: 10.5px; font-weight: 600; color: var(--w80); height: 18px; border-radius: 5px; }
+.sb .rail button:disabled { color: var(--w12); cursor: default; }
+.sb .rail button:not(:disabled):hover { background: var(--amber-soft); color: var(--amber); }
+.sb .foot { display: flex; align-items: center; gap: 8px; position: relative; }
+.sb .foot .count { flex: 1; font-size: 12px; color: var(--w45); }
+.sb .menu button.on { color: var(--amber); }
+.sb .menu button.on .ti { color: var(--amber); }
+.sb .menu .label { padding: 6px 10px 4px; font: 600 10.5px var(--sans); letter-spacing: .12em; color: var(--w45); }
+/* A ruler showing how tall the top part is, for comparing variations. */
+.ruler { position: absolute; left: -64px; width: 52px; border-right: 2px solid var(--amber); font-size: 10.5px; color: var(--amber); text-align: right; padding-right: 6px; display: flex; align-items: center; justify-content: flex-end; }

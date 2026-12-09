@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 4 · Quick jump</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .scrim { position: absolute; inset: 60px 0 0; z-index: 9; background: rgba(0,0,0,.45); }
+  .p4 { left: 50%; top: 110px; transform: translateX(-50%); width: 560px; max-width: calc(100% - 40px); display: flex; flex-direction: column; overflow: hidden; }
+  .p4 .big { display: flex; align-items: center; gap: 12px; padding: 0 16px; height: 60px; border-bottom: 1px solid var(--w06); }
+  .p4 .big .ti { font-size: 20px; color: var(--amber); }
+  .p4 .big input { flex: 1; background: none; border: 0; outline: none; font-size: 18px; }
+  .p4 .big input::placeholder { color: var(--w45); }
+  .p4 .list { max-height: 440px; padding: 6px 8px 8px; }
+  .p4 .sec { padding: 10px 10px 4px; }
+  .p4 .res { gap: 12px; }
+  .p4 .res .ico { width: 28px; height: 28px; border-radius: 8px; background: var(--w06); display: grid; place-items: center; flex: none; }
+  .p4 .res .ico .ti { font-size: 15px; color: var(--w80); }
+  .p4 .res .ico.c { background: none; }
+  .p4 .res .ico.c i { width: 6px; height: 22px; border-radius: 3px; display: block; }
+  .p4 .res .key { font-size: 11px; color: var(--w45); display: flex; gap: 4px; }
+  .p4 .res.sel .key::before { content: '↵'; color: var(--amber); font-weight: 600; }
+  .p4 .foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--w06); background: var(--w03); }
+  .p4 .foot .hint { flex: 1; }
+  .reopen { position: absolute; z-index: 8; left: 50%; top: 80px; transform: translateX(-50%); font-size: 13px; color: var(--w60); background: rgba(15,16,20,.85); padding: 8px 14px; border-radius: 10px; display: flex; gap: 8px; align-items: center; }
+  .editrow { margin: 4px 0 8px 40px; display: flex; gap: 8px; align-items: center; }
+  .editrow .field { flex: 1; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-search-on-top.html">1 · Search on top</a><a href="2-songbook-index.html">2 · Songbook index</a><a href="3-book-map.html">3 · Book map</a><a href="4-quick-jump.html" class="here">4 · Quick jump</a><a href="5-side-sheet.html">5 · Side sheet</a></nav>
+  <div class="num">CONCEPT 4</div>
+  <h1>One box for going anywhere</h1>
+  <p>Bookmarks opens a quick-jump box in the middle of the page instead of a popover in the corner. It's one big field, and what you type decides the results: a title finds bookmarks, a number goes to a page, “12-15” offers a range bookmark, and anything new offers to bookmark this page with that name. With nothing typed it shows “Back to p. …” after a jump, your recent jumps, then the rest. Keyboard first (<kbd>B</kbd> opens it, <kbd>Tab</kbd> renames), but every row is a big touch target too. Try “12-15”, “sh”, “20”.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata" class="on">Sonata (7 bookmarks)</button><button data-book="songbook">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button> · <button id="openb">Press B</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="reopen" id="reopen" hidden><kbd>B</kbd> or the Bookmarks pill opens quick jump</div>
+
+  <div class="scrim" id="scrim"></div>
+  <section class="frosted p4" id="pop">
+    <div class="big"><i class="ti ti-bookmarks"></i><input id="q" placeholder="Jump to a bookmark or page, or name a new one" autocomplete="off"><kbd>Esc</kbd></div>
+    <div class="list scroll" id="list"></div>
+    <div class="foot"><div class="hint"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> go</span><span><kbd>Tab</kbd> rename</span><span><kbd>⌫</kbd> on empty: back</span></div><span class="hint" id="countl"></span></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT'S NEW</h3><ul><li>One field does find, go to page, add and add a range. No separate buttons to learn.</li><li>“Back to p. 7” after every jump, also on <kbd>⌫</kbd>. Following a bookmark in the middle of a gig shouldn't lose your place.</li><li>Recent jumps first, so the next piece in a gig is one tap away.</li></ul></div>
+  <div><h3>WHERE IT FITS</h3><ul><li>Opens from the Bookmarks pill, a key, or a pedal action (“Quick jump”).</li><li>The Search pill still searches the score's text and annotations. This box only covers bookmarks and pages.</li><li>Portrait: the box sits higher, clear of the on-screen keyboard.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Does a centered box feel too heavy for a quick tap? We could keep concept 1's popover for touch and use this for keys.</li><li>Fold the Search pill's results in here too, as a third group?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const q = document.getElementById('q');
+  const recent = [];
+  let renaming = null;
+
+  function row({ icon, color, title, sub, key, act }) {
+    const id = rows.push(act) - 1;
+    return `<div class="res" data-r="${id}"><span class="ico ${color ? 'c' : ''}">${color ? `<i style="background:${color}"></i>` : `<i class="ti ti-${icon}"></i>`}</span>
+      <div class="grow"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div><span class="key">${key ?? ''}</span></div>`;
+  }
+  let rows = [];
+  const mark = (b, query) => ({ color: colorOf(b), title: hl(b.title, query), sub: [b.by && hl(b.by, query), b.piece && 'Separate piece', hereMarks()[0] === b && '<span class="here-tag">YOU\'RE HERE</span>'].filter(Boolean).join(' · '), key: pagesOf(b), act: { go: b } });
+
+  function render() {
+    rows = [];
+    const query = q.value.trim();
+    let html = '';
+    const sec = (t) => `<div class="sec eyebrow">${t}</div>`;
+    if (!query) {
+      if (S.back.length) html += sec('Jump back') + row({ icon: 'arrow-back-up', title: `Back to page ${S.back.at(-1)}`, sub: hereMarks(S.back.at(-1))[0]?.title, key: '⌫', act: { back: true } });
+      if (recent.length) html += sec('Recent') + recent.slice(0, 3).map((b) => row(mark(b, ''))).join('');
+      const rest = S.book.marks.filter((b) => !recent.slice(0, 3).includes(b)).sort((a, b) => a.start - b.start);
+      html += sec(`All bookmarks · ${S.book.marks.length}`) + rest.map((b) => row(mark(b, ''))).join('');
+      html += sec('Add') + row({ icon: 'bookmark-plus', title: `Bookmark this page`, sub: `Page ${S.page}`, act: { add: [S.page] } })
+        + row({ icon: 'list-tree', title: 'Import from PDF outline…', act: { msg: 'Imports the outline' } })
+        + row({ icon: 'file-spreadsheet', title: 'Import a songbook index (CSV)…', act: { msg: 'Opens the file picker' } });
+    } else {
+      const found = search(query);
+      const range = query.match(/^(\d{1,4})\s*[-–]\s*(\d{1,4})$/);
+      const pq = pageQuery(query);
+      if (range) {
+        const [a, b] = [+range[1], +range[2]].sort((x, y) => x - y);
+        if (b <= S.book.pages) html += sec('Pages') + row({ icon: 'arrow-right', title: `Go to page ${a}`, act: { page: a } }) + row({ icon: 'bookmark-plus', title: `Bookmark pages ${a}–${b}`, sub: 'Name it next', act: { add: [a, b] } });
+      }
+      if (pq) html += sec('Page') + row({ icon: 'arrow-right', title: `Go to page ${pq}`, sub: hereMarks(pq)[0] ? `In ${hereMarks(pq)[0].title}` : '', act: { page: pq } });
+      if (found.length) html += sec(`Bookmarks · ${found.length}`) + found.map((b) => row(mark(b, query))).join('');
+      if (!pq && !range) html += sec('Add') + row({ icon: 'bookmark-plus', title: `Bookmark page ${S.page} as “${hl(query, '')}”`, act: { add: [S.page], title: query } });
+    }
+    list.innerHTML = html;
+    list.querySelector('.res')?.classList.add('sel');
+    countl.textContent = S.book.title;
+  }
+
+  function run(a) {
+    if (a.back) { goBack(); return close(); }
+    if (a.go) { const i = recent.indexOf(a.go); if (i >= 0) recent.splice(i, 1); recent.unshift(a.go); goTo(a.go.start, a.go.title); return close(); }
+    if (a.page) { goTo(a.page); return close(); }
+    if (a.msg) return toast(a.msg);
+    if (a.add) {
+      const [s, e] = a.add;
+      const b = { title: a.title ?? (e ? `Pages ${s}–${e}` : `Page ${s}`), start: s, end: e, color: S.book.marks.length % 5 };
+      S.book.marks.push(b);
+      q.value = '';
+      render();
+      return toast(`<i class="ti ti-bookmark-plus" style="color:var(--amber)"></i>Added “${b.title}”, ${pagesOf(b)}`);
+    }
+  }
+  list.addEventListener('click', (e) => { const r = e.target.closest('[data-r]'); if (r && !e.target.closest('.editrow')) run(rows[r.dataset.r]); });
+  listKeys(q, { querySelectorAll: (s) => list.querySelectorAll(s) });
+  q.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); q.value ? (q.value = '', render()) : close(); }
+    if (e.key === 'Backspace' && !q.value && S.back.length) { goBack(); render(); }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const r = list.querySelector('.res.sel'); const a = r && rows[r.dataset.r];
+      if (!a?.go) return;
+      r.insertAdjacentHTML('afterend', `<div class="editrow"><input class="field" value="${a.go.title.replace(/"/g, '&quot;')}"><button class="amber-btn">Rename</button></div>`);
+      const f = r.nextElementSibling.querySelector('input'); f.focus(); f.select();
+      const save = () => { a.go.title = f.value || a.go.title; render(); q.focus(); };
+      f.onkeydown = (k) => { if (k.key === 'Enter') save(); if (k.key === 'Escape') { render(); q.focus(); } };
+      r.nextElementSibling.querySelector('button').onclick = save;
+    }
+  });
+  q.addEventListener('input', render);
+
+  function open() { pop.hidden = scrim.hidden = false; reopen.hidden = true; q.value = ''; render(); q.focus(); document.getElementById('bmBtn').classList.add('on'); }
+  function close() { pop.hidden = scrim.hidden = true; reopen.hidden = false; document.getElementById('bmBtn').classList.remove('on'); }
+  scrim.onclick = close;
+  openb.onclick = open;
+  document.addEventListener('keydown', (e) => { if ((e.key === 'b' || e.key === 'B') && pop.hidden) { e.preventDefault(); open(); } });
+  document.addEventListener('ready', () => { document.getElementById('bmBtn').onclick = () => (pop.hidden ? open() : close()); open(); });
+  document.addEventListener('book', () => { recent.length = 0; render(); });
+</script>
+</body>
+</html>

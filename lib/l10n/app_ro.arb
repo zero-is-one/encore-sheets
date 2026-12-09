@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Marcaje",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 pagină} few{{pages} pagini} other{{pages} de pagini}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} din {count}",
-  "toolbarBookmarksHeading": "MARCAJE",
-  "toolbarBookmarkThisPage": "+  Marchează această pagină",
   "toolbarBookmarkDefaultTitle": "Pagina {page}",
   "toolbarBookmarksImportOutline": "Importă din cuprinsul PDF-ului…",
   "toolbarBookmarkOwnItem": "Se cântă ca piesă separată",

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 2b · Recent in the list</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="songbook.css">
+<style>
+  .top { display: flex; gap: 8px; }
+  .top .search { flex: 1; }
+  .iseg { display: flex; padding: 3px; gap: 2px; background: var(--w06); border-radius: 11px; }
+  .iseg button { width: 36px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--w60); }
+  .iseg button .ti { font-size: 17px; }
+  .iseg button.on { background: var(--amber); color: var(--ink); }
+  .iseg button:not(.on):hover { background: var(--w06); color: #fff; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="2-songbook-index.html">2 · Original</a><a href="2a-one-line.html">2a · One line</a><a href="2b-recent-in-list.html" class="here">2b · Recent in the list</a><a href="2c-column-headers.html">2c · Column headers</a><a href="2d-search-below.html">2d · Search below</a><a href="2e-collapsing.html">2e · Collapsing</a></nav>
+  <div class="num">CONCEPT 2B</div>
+  <h1>Icons beside search, recent pieces in the list</h1>
+  <p>The Title / Page / Recent control shrinks to three icons on the search row. The recently opened chips become the list's first three rows, under “Recently opened”, and scroll away like the rest. The header is one row (62 px, against 148 px), and the last pieces you played are still the first thing you see.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata">Sonata (7 bookmarks)</button><button data-book="songbook" class="on">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang sb" id="pop">
+    <div class="top">
+      <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Title, composer or page" autocomplete="off"><kbd>/</kbd></label>
+      <div class="iseg" id="seg">
+        <button data-sort="az" title="Sort by title"><i class="ti ti-sort-a-z"></i></button>
+        <button data-sort="page" title="Sort by page"><i class="ti ti-sort-ascending-numbers"></i></button>
+        <button data-sort="recent" title="Recently opened"><i class="ti ti-history"></i></button>
+      </div>
+    </div>
+    <div class="body"><div class="list scroll" id="list"></div><div class="rail" id="rail"></div></div>
+    <div class="foot">
+      <span class="count" id="count"></span>
+      <button class="soft-btn" data-menu="impm"><i class="ti ti-file-import"></i>Import</button>
+      <button class="amber-btn" onclick="sbAdd()"><i class="ti ti-bookmark-plus"></i>Bookmark this page</button>
+      <div class="menu" id="impm" hidden style="bottom:calc(100% + 6px);right:0">
+        <button><i class="ti ti-list-tree"></i>From PDF outline…</button>
+        <button><i class="ti ti-file-spreadsheet"></i>From CSV (songbook index)…</button>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>GAINS</h3><ul><li>Sort stays one tap away and its state shows at a glance.</li><li>Recent pieces cost no header space, but they're still on top when the popover opens.</li></ul></div>
+  <div><h3>LOSES</h3><ul><li>Icon-only sort needs tooltips on desktop and a long-press hint on touch.</li><li>The three recent pieces show twice: on top and in their letter.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script src="songbook.js"></script>
+<script>
+  SB.recentInList = true;
+  const els = { pop, list, rail, q };
+  function render() {
+    for (const b of seg.children) b.classList.toggle('on', b.dataset.sort === SB.sort);
+    count.textContent = sbCountText(q.value, sbRender(els));
+    sbRuler(pop, list);
+  }
+  sbInit({ ...els, render });
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+import 'package:encore_sheets/features/reader/bookmarks/bookmark_index.dart';
+import 'package:encore_sheets/features/reader/bookmarks/bookmarks_popover.dart';
+import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
+import 'package:encore_sheets/features/reader/marks/score_marks.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pdfrx/pdfrx.dart';
+
+import '../../../helpers/localized_app.dart';
+
+/// A PDF of [count] pages, for the popover's page count.
+class _Doc extends Fake implements PdfDocument {
+  _Doc(int count) : pages = List.generate(count, (_) => _Page());
+  @override
+  final List<PdfPage> pages;
+}
+
+class _Page extends Fake implements PdfPage {}
+
+var _nextId = -100;
+
+Future<List<int>> _pump(
+  WidgetTester tester,
+  List<Bookmark> bookmarks, {
+  int page = 0,
+  int id = 0,
+  Size size = const Size(1194, 834),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final marks = ScoreMarks.empty(id)..bookmarks.addAll(bookmarks);
+  final went = <int>[];
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: Stack(
+          children: [
+            PositionedDirectional(
+              end: 96,
+              top: 66,
+              child: BookmarksPopover(
+                marks: marks,
+                document: _Doc(240),
+                page: page,
+                top: 66,
+                onGoTo: went.add,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  return went;
+}
+
+Bookmark _b(String title, int start, [int? end]) => Bookmark(
+  title: title,
+  start: start,
+  end: end,
+  color: const Color(0xFFF5B841),
+);
+
+List<Bookmark> _songbook() => [
+  for (final (i, t) in [
+    'Shenandoah', 'Amazing Grace', 'Danny Boy', 'Greensleeves', //
+    'Loch Lomond', 'Red River Valley', 'Simple Gifts', 'Wayfaring Stranger',
+    'Aura Lee', 'Barbara Allen', 'Camptown Races', 'Clementine',
+    'Down in the Valley', 'Home on the Range', 'John Henry', 'Juanita',
+    'Molly Malone', 'My Bonnie', 'Oh! Susanna', 'Scarborough Fair',
+    'Skip to My Lou', 'The Water Is Wide', 'Yankee Doodle', 'Cindy',
+    'Careless Love', 'Buffalo Gals', 'Old Joe Clark', 'Midnight Special',
+  ].indexed)
+    _b(t, 2 + i * 3, 3 + i * 3),
+];
+
+void main() {
+  setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
+
+  testWidgets('lists by page, lights where you are, goes there', (
+    tester,
+  ) async {
+    final went = await _pump(
+      tester,
+      [_b('Rondo', 18, 23), _b('Exposition', 0, 3), _b('Development', 4, 7)],
+      page: 5,
+      id: _nextId--,
+    );
+    final y = [
+      for (final t in ['Exposition', 'Development', 'Rondo'])
+        tester.getTopLeft(find.text(t)).dy,
+    ];
+    expect(y, orderedEquals([...y]..sort()));
+    expect(find.text('You’re here'), findsOneWidget);
+    await tester.tap(find.text('Rondo'));
+    expect(went, [18]);
+  });
+
+  testWidgets('search finds titles, and a number goes to its page', (
+    tester,
+  ) async {
+    final went = await _pump(tester, [
+      _b('Exposition', 0, 3),
+      _b('Development', 4, 7),
+    ], id: _nextId--);
+    await tester.enterText(find.byType(TextField), 'dev');
+    await tester.pump();
+    expect(find.text('Exposition'), findsNothing);
+    expect(find.textContaining('Dev'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '6');
+    await tester.pump();
+    expect(find.text('Go to page 6'), findsOneWidget);
+    expect(find.text('In Development'), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(went, [5]);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump();
+    expect(find.text('No bookmark matches “zzz”'), findsOneWidget);
+  });
+
+  testWidgets('a songbook is a wide index; title sort adds the rail', (
+    tester,
+  ) async {
+    final id = _nextId--;
+    final songs = _songbook();
+    BookmarkBrowse.of(id).opened(songs[5]);
+    await _pump(tester, songs, id: id);
+    expect(tester.takeException(), isNull);
+    expect(find.text('RECENTLY OPENED'), findsOneWidget);
+    expect(find.text('28 bookmarks'), findsOneWidget);
+    expect(find.byType(ScoreIndexRail), findsNothing);
+
+    await tester.tap(find.byTooltip('Sort by title'));
+    await tester.pump();
+    expect(BookmarkBrowse.of(id).sort, BookmarkSort.title);
+    expect(find.byType(ScoreIndexRail), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Recently opened'));
+    await tester.pump();
+    expect(find.text('Red River Valley'), findsOneWidget);
+    expect(find.text('Shenandoah'), findsNothing);
+  });
+
+  testWidgets('fits a portrait tablet; Import opens its menu', (tester) async {
+    await _pump(
+      tester,
+      _songbook(),
+      id: _nextId--,
+      size: const Size(834, 1194),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Import'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import from PDF outline…'), findsOneWidget);
+  });
+}

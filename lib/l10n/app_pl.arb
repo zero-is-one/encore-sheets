@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Zakładki",
   "toolbarComposerPages": "{composer} · {pages, plural, one{{pages} strona} few{{pages} strony} many{{pages} stron} other{{pages} strony}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} z {count}",
-  "toolbarBookmarksHeading": "ZAKŁADKI",
-  "toolbarBookmarkThisPage": "+  Dodaj zakładkę do tej strony",
   "toolbarBookmarkDefaultTitle": "Strona {page}",
   "toolbarBookmarksImportOutline": "Importuj ze spisu treści PDF…",
   "toolbarBookmarkOwnItem": "Odtwarzana jako osobna pozycja",

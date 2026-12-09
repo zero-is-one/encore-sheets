@@ -356,8 +356,6 @@
   "toolbarBookmarks": "ブックマーク",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 ページ} other{{pages} ページ}}",
   "toolbarSetlistEyebrow": "{setlist} · {position}/{count}",
-  "toolbarBookmarksHeading": "ブックマーク",
-  "toolbarBookmarkThisPage": "+  このページをブックマーク",
   "toolbarBookmarkDefaultTitle": "{page} ページ",
   "toolbarBookmarksImportOutline": "PDF の目次から読み込む…",
   "toolbarBookmarkOwnItem": "単独の曲として再生",

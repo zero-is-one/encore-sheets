@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Yer imleri",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 sayfa} other{{pages} sayfa}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} / {count}",
-  "toolbarBookmarksHeading": "YER İMLERİ",
-  "toolbarBookmarkThisPage": "+  Bu sayfaya yer imi ekle",
   "toolbarBookmarkDefaultTitle": "Sayfa {page}",
   "toolbarBookmarksImportOutline": "PDF ana hattından içe aktar…",
   "toolbarBookmarkOwnItem": "Ayrı bir öğe olarak çalınır",

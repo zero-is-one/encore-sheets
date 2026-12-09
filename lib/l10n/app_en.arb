@@ -2112,14 +2112,6 @@
       }
     }
   },
-  "toolbarBookmarksHeading": "BOOKMARKS",
-  "@toolbarBookmarksHeading": {
-    "description": "Small all-caps heading of the bookmarks popover in the reader."
-  },
-  "toolbarBookmarkThisPage": "+  Bookmark this page",
-  "@toolbarBookmarkThisPage": {
-    "description": "Dashed button in the bookmarks popover that adds a bookmark for the open page. Keep the leading plus sign."
-  },
   "toolbarBookmarkDefaultTitle": "Page {page}",
   "@toolbarBookmarkDefaultTitle": {
     "description": "Default title of a new bookmark added from the bookmarks popover: the page it marks. The user can rename it.",
@@ -2161,6 +2153,100 @@
         "type": "int"
       }
     }
+  },
+  "toolbarBookmarksSearchHint": "Title, composer or page",
+  "@toolbarBookmarksSearchHint": {
+    "description": "Hint in the search field of the reader's Bookmarks popover. Typing a number offers to go to that page."
+  },
+  "toolbarBookmarksSortPage": "Sort by page",
+  "@toolbarBookmarksSortPage": {
+    "description": "Tooltip of the icon in the Bookmarks popover that lists bookmarks in page order."
+  },
+  "toolbarBookmarksSortTitle": "Sort by title",
+  "@toolbarBookmarksSortTitle": {
+    "description": "Tooltip of the icon in the Bookmarks popover that lists bookmarks alphabetically, with index letters."
+  },
+  "toolbarBookmarksSortRecent": "Recently opened",
+  "@toolbarBookmarksSortRecent": {
+    "description": "Tooltip of the icon in the Bookmarks popover that lists the bookmarks opened from it, newest first."
+  },
+  "toolbarBookmarksRecentHeading": "RECENTLY OPENED",
+  "@toolbarBookmarksRecentHeading": {
+    "description": "Small all-caps heading in the Bookmarks popover over the last few bookmarks opened from it."
+  },
+  "toolbarBookmarksRecentEmpty": "Bookmarks you open show here",
+  "@toolbarBookmarksRecentEmpty": {
+    "description": "Shown in the Bookmarks popover, sorted by Recently opened, before any bookmark has been opened."
+  },
+  "toolbarBookmarksHere": "You’re here",
+  "@toolbarBookmarksHere": {
+    "description": "Small amber note on the bookmark that holds the page open in the reader."
+  },
+  "toolbarBookmarksGoToPage": "Go to page {page}",
+  "@toolbarBookmarksGoToPage": {
+    "description": "First row of the Bookmarks popover when its search is a page number: goes to that page.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "45"
+      }
+    }
+  },
+  "toolbarBookmarksInBookmark": "In {title}",
+  "@toolbarBookmarksInBookmark": {
+    "description": "Small line under Go to page {page}: the bookmark that page is in.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Shenandoah"
+      }
+    }
+  },
+  "toolbarBookmarksNoMatch": "No bookmark matches “{query}”",
+  "@toolbarBookmarksNoMatch": {
+    "description": "Shown in the Bookmarks popover when nothing matches the search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "rondo"
+      }
+    }
+  },
+  "toolbarBookmarksNone": "No bookmarks yet",
+  "@toolbarBookmarksNone": {
+    "description": "Shown in the Bookmarks popover when the score has no bookmarks."
+  },
+  "toolbarBookmarksCount": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
+  "@toolbarBookmarksCount": {
+    "description": "How many bookmarks the score has, at the bottom of the Bookmarks popover.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "56"
+      }
+    }
+  },
+  "toolbarBookmarksMatchCount": "{shown} of {count}",
+  "@toolbarBookmarksMatchCount": {
+    "description": "How many bookmarks match the search, of all of them, at the bottom of the Bookmarks popover.",
+    "placeholders": {
+      "shown": {
+        "type": "int",
+        "example": "3"
+      },
+      "count": {
+        "type": "int",
+        "example": "56"
+      }
+    }
+  },
+  "toolbarBookmarksImport": "Import",
+  "@toolbarBookmarksImport": {
+    "description": "Button at the bottom of the Bookmarks popover that opens a menu: import from the PDF outline or from a CSV file."
+  },
+  "toolbarBookmarksAdd": "Bookmark this page",
+  "@toolbarBookmarksAdd": {
+    "description": "Amber button at the bottom of the Bookmarks popover that adds a bookmark for the page open in the reader."
   },
   "overlayFaceGestures": "Face gestures are on",
   "@overlayFaceGestures": {

@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Kirjanmerkit",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 sivu} other{{pages} sivua}}",
   "toolbarSetlistEyebrow": "{setlist} · {position}/{count}",
-  "toolbarBookmarksHeading": "KIRJANMERKIT",
-  "toolbarBookmarkThisPage": "+  Lisää kirjanmerkki tälle sivulle",
   "toolbarBookmarkDefaultTitle": "Sivu {page}",
   "toolbarBookmarksImportOutline": "Tuo PDF-sisällysluettelosta…",
   "toolbarBookmarkOwnItem": "Soitetaan omana kappaleenaan",

@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Bokmerker",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 side} other{{pages} sider}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} av {count}",
-  "toolbarBookmarksHeading": "BOKMERKER",
-  "toolbarBookmarkThisPage": "+  Legg til bokmerke for denne siden",
   "toolbarBookmarkDefaultTitle": "Side {page}",
   "toolbarBookmarksImportOutline": "Importer fra PDF-innholdsfortegnelse…",
   "toolbarBookmarkOwnItem": "Spilles som eget stykke",

@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Bladwijzers",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 pagina} other{{pages} pagina’s}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} van {count}",
-  "toolbarBookmarksHeading": "BLADWIJZERS",
-  "toolbarBookmarkThisPage": "+  Bladwijzer voor deze pagina",
   "toolbarBookmarkDefaultTitle": "Pagina {page}",
   "toolbarBookmarksImportOutline": "Importeer uit PDF-inhoudsopgave…",
   "toolbarBookmarkOwnItem": "Speelt als apart stuk",

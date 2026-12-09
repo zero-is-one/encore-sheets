@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 1 · Search on top</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .p1 { width: 350px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .p1 .head { display: flex; gap: 6px; align-items: center; }
+  .p1 .head .search { flex: 1; }
+  .p1 .chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 2px; }
+  .p1 .list { max-height: 380px; margin: 0 -2px; padding: 0 2px; }
+  .p1 .res.here { background: var(--amber-soft); }
+  .p1 .res.jump .ti { width: 6px; text-align: center; color: var(--amber); font-size: 16px; margin-right: 2px; }
+  .p1 .foot { display: flex; gap: 6px; align-items: center; }
+  .p1 .foot .dashed { flex: 1; }
+  .p1 .foot .iconb { background: var(--w06); width: 40px; height: 40px; border-radius: 12px; }
+  .p1 .hint { justify-content: center; padding: 2px 0 2px; }
+  .ed { margin: 2px 0 8px 28px; padding: 12px; border-radius: 12px; background: var(--w03); border: 1px solid var(--w06); display: flex; flex-direction: column; gap: 10px; }
+  .ed .r { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--w60); }
+  .ed .r > span { flex: 1; }
+  .ed .r small { display: block; font-size: 11px; color: var(--w45); }
+  .ed .acts { display: flex; justify-content: space-between; }
+  .menu.m1 { top: 116px; right: 100px; }
+  .portrait .menu.m1 { right: 60px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-search-on-top.html" class="here">1 · Search on top</a><a href="2-songbook-index.html">2 · Songbook index</a><a href="3-book-map.html">3 · Book map</a><a href="4-quick-jump.html">4 · Quick jump</a><a href="5-side-sheet.html">5 · Side sheet</a></nav>
+  <div class="num">CONCEPT 1</div>
+  <h1>Search on top, the rest tidied</h1>
+  <p>The smallest step from today's popover. A search field heads it and takes a page number too. Color and “Separate piece” chips filter. The bookmark you're in is marked “You're here” and scrolled into view. ⋯ opens the editor under its row, so the list stays put. The two imports move into a menu. Previous and next bookmark sit either side of “Bookmark this page”. Try typing “dev”, “rondo”, “15” or a title that isn't there.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata" class="on">Sonata (7 bookmarks)</button><button data-book="songbook">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang p1" id="pop">
+    <div class="head">
+      <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Find a bookmark or a page" autocomplete="off"><button class="clear" id="clr" hidden><i class="ti ti-x" style="font-size:15px"></i></button></label>
+      <button class="iconb" id="sortb" title="Sort"><i class="ti ti-sort-ascending-numbers"></i></button>
+      <button class="iconb" id="menub" title="More"><i class="ti ti-dots-vertical"></i></button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="list scroll" id="list"></div>
+    <div class="foot">
+      <button class="iconb" id="prevb" title="Previous bookmark"><i class="ti ti-chevron-up"></i></button>
+      <button class="dashed" id="addb"></button>
+      <button class="iconb" id="nextb" title="Next bookmark"><i class="ti ti-chevron-down"></i></button>
+    </div>
+    <div class="hint"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> go</span><span><kbd>Esc</kbd> close</span><span><kbd>/</kbd> search</span></div>
+  </section>
+  <div class="menu m1" id="menu" hidden>
+    <button><i class="ti ti-list-tree"></i>Import from PDF outline…</button>
+    <button><i class="ti ti-file-spreadsheet"></i>Import from CSV…</button>
+    <div class="hr"></div>
+    <button><i class="ti ti-file-export"></i>Export as CSV…</button>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT'S NEW</h3><ul><li>Search matches titles and composers, every word anywhere, accents ignored. A number offers “Go to page 15”.</li><li>No match? Its words become the title: “Bookmark page 7 as …”.</li><li>Filters: one chip per color in use, plus Separate pieces.</li><li>The editor opens under its row, not in place of the list.</li><li>Previous / next bookmark: also worth adding as reader actions for pedals and keys.</li></ul></div>
+  <div><h3>KEEPS</h3><ul><li>Same 300 px popover from the Bookmarks pill, same rows, same editor fields.</li><li>On a tablet the field doesn't take focus on open, so the keyboard stays down until you tap it. On desktop it does.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Hide the chips when there are under ~8 bookmarks?</li><li>A–Z sort: worth it here, or only for songbooks (concept 2)?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  let filter = null, az = false, open = null;
+  const q = document.getElementById('q');
+
+  function chipsHTML() {
+    const used = [...new Set(S.book.marks.map((b) => b.color))].sort();
+    const c = (key, inner) => `<button class="chip ${filter === key ? 'on' : ''}" data-f="${key}">${inner}</button>`;
+    return c('all', 'All') + used.map((i) => c(String(i), `<span class="sw8" style="background:${COLORS[i]}"></span>${COLOR_NAMES[i]}`)).join('') +
+      (S.book.marks.some((b) => b.piece) ? c('piece', '<i class="ti ti-music" style="font-size:13px"></i>Separate pieces') : '');
+  }
+  function editorHTML(b) {
+    return `<div class="ed" onclick="event.stopPropagation()">
+      <input class="field" value="${b.title.replace(/"/g, '&quot;')}">
+      <div class="r"><span>Start page</span><div class="stepper"><button><i class="ti ti-minus"></i></button><b>${b.start}</b><button><i class="ti ti-plus"></i></button></div></div>
+      <div class="r"><span>End page</span><div class="stepper"><button><i class="ti ti-minus"></i></button><b>${b.end ?? '–'}</b><button><i class="ti ti-plus"></i></button></div></div>
+      <div class="dots">${COLORS.map((c, i) => `<button style="background:${c}" class="${i === b.color ? 'on' : ''}" data-col="${i}"></button>`).join('')}</div>
+      <div class="r"><span style="color:#fff">Separate piece<small>Shows in your library and setlists on its own</small></span><button class="sw ${b.piece ? 'on' : ''}" data-piece></button></div>
+      <div class="acts"><button class="soft-btn" data-del><i class="ti ti-trash"></i>Delete</button><button class="amber-btn" data-done>Done</button></div></div>`;
+  }
+  function render() {
+    const query = q.value;
+    clr.hidden = !query;
+    chips.innerHTML = chipsHTML();
+    sortb.innerHTML = `<i class="ti ti-sort-ascending-${az ? 'letters' : 'numbers'}"></i>`;
+    sortb.title = az ? 'Sorted A–Z' : 'Sorted by page';
+    let found = search(query);
+    if (filter === 'piece') found = found.filter((b) => b.piece);
+    else if (filter && filter !== 'all') found = found.filter((b) => String(b.color) === filter);
+    if (az) found.sort((a, b) => a.title.localeCompare(b.title));
+    else if (!query) found.sort((a, b) => a.start - b.start);
+    const here = hereMarks()[0];
+    const pq = pageQuery(query);
+    let html = pq ? `<div class="res jump" data-page="${pq}"><i class="ti ti-arrow-right"></i><div class="grow"><b>Go to page ${pq}</b>${hereMarks(pq)[0] ? `<small>In ${hereMarks(pq)[0].title}</small>` : ''}</div></div>` : '';
+    html += found.map((b) => {
+      const i = S.book.marks.indexOf(b);
+      return `<div class="res ${b === here ? 'here' : ''}" data-i="${i}">
+        <span class="bar" style="background:${colorOf(b)}"></span>
+        <div class="grow"><b>${hl(b.title, query)}</b>${b === here ? '<span class="here-tag"><i class="ti ti-map-pin" style="font-size:11px"></i>YOU\'RE HERE</span>' : b.by ? `<small>${hl(b.by, query)}</small>` : b.piece ? '<small class="piece">Separate piece</small>' : ''}</div>
+        <span class="pg">${pagesOf(b)}</span><button class="more" data-edit="${i}"><i class="ti ti-dots"></i></button></div>${open === b ? editorHTML(b) : ''}`;
+    }).join('');
+    if (!found.length && !pq) {
+      html += `<div class="empty">No bookmark matches “${hl(query, '')}”.</div>`;
+    }
+    list.innerHTML = html;
+    addb.innerHTML = !found.length && query && !pq
+      ? `<i class="ti ti-plus"></i>Bookmark page ${S.page} as “${hl(query, '')}”`
+      : `<i class="ti ti-plus"></i>Bookmark this page`;
+    const hereRow = list.querySelector('.here');
+    if (hereRow && !query) hereRow.scrollIntoView({ block: 'nearest' });
+  }
+
+  list.addEventListener('click', (e) => {
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { const b = S.book.marks[ed.dataset.edit]; open = open === b ? null : b; return render(); }
+    const col = e.target.closest('[data-col]');
+    if (col) { open.color = +col.dataset.col; return render(); }
+    if (e.target.closest('[data-piece]')) { open.piece = !open.piece; return render(); }
+    if (e.target.closest('[data-done]')) { open.title = list.querySelector('.ed .field').value || open.title; open = null; return render(); }
+    if (e.target.closest('[data-del]')) {
+      const b = open; S.book.marks.splice(S.book.marks.indexOf(b), 1); open = null; render();
+      return toast(`Bookmark deleted<button style="color:var(--amber);font-size:13px" id="undo">Undo</button>`), undo.onclick = () => { S.book.marks.push(b); render(); };
+    }
+    if (e.target.closest('.ed')) return;
+    const r = e.target.closest('.res');
+    if (!r) return;
+    if (r.dataset.page) return goTo(+r.dataset.page);
+    const b = S.book.marks[r.dataset.i];
+    goTo(b.start, b.title);
+  });
+  chips.addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f === 'all' || filter === c.dataset.f ? null : c.dataset.f; render(); } });
+  q.addEventListener('input', () => { open = null; render(); });
+  clr.onclick = (e) => { e.preventDefault(); q.value = ''; render(); q.focus(); };
+  sortb.onclick = () => { az = !az; render(); };
+  menub.onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+  document.addEventListener('click', (e) => { if (!e.target.closest('#menu')) menu.hidden = true; });
+  addb.onclick = () => {
+    const query = q.value.trim();
+    const title = !search(query).length && query && !pageQuery(query) ? query : `Page ${S.page}`;
+    const b = { title, start: S.page, color: S.book.marks.length % 5 };
+    S.book.marks.push(b); q.value = ''; open = b; render();
+  };
+  function step(dir) {
+    const sorted = S.book.marks.slice().sort((a, b) => a.start - b.start);
+    const b = dir > 0 ? sorted.find((x) => x.start > S.page) : sorted.reverse().find((x) => x.start < S.page);
+    if (b) goTo(b.start, b.title); else toast(dir > 0 ? 'No more bookmarks after this page' : 'No bookmarks before this page');
+  }
+  prevb.onclick = () => step(-1);
+  nextb.onclick = () => step(1);
+  listKeys(q, list);
+  q.addEventListener('keydown', (e) => { if (e.key === 'Escape') { q.value ? (q.value = '', render()) : q.blur(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+  document.addEventListener('ready', () => { document.getElementById('bmBtn').classList.add('on'); render(); });
+  document.addEventListener('book', () => { filter = null; open = null; q.value = ''; render(); });
+  document.addEventListener('page', render);
+</script>
+</body>
+</html>

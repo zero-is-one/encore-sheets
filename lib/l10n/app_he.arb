@@ -356,8 +356,6 @@
   "toolbarBookmarks": "סימניות",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{עמוד אחד} two{שני עמודים} other{{pages} עמודים}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} מתוך {count}",
-  "toolbarBookmarksHeading": "סימניות",
-  "toolbarBookmarkThisPage": "+  הוספת סימנייה לעמוד הזה",
   "toolbarBookmarkDefaultTitle": "עמוד {page}",
   "toolbarBookmarksImportOutline": "ייבוא מתוכן העניינים של ה־PDF…",
   "toolbarBookmarkOwnItem": "מתנגן כפריט נפרד",

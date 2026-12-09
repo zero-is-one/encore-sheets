@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Закладки",
   "toolbarComposerPages": "{composer} · {pages, plural, one{{pages} сторінка} few{{pages} сторінки} many{{pages} сторінок} other{{pages} сторінки}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} з {count}",
-  "toolbarBookmarksHeading": "ЗАКЛАДКИ",
-  "toolbarBookmarkThisPage": "+  Додати закладку на цю сторінку",
   "toolbarBookmarkDefaultTitle": "Сторінка {page}",
   "toolbarBookmarksImportOutline": "Імпортувати зі змісту PDF…",
   "toolbarBookmarkOwnItem": "Грається як окремий пункт",

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 2d · Search below</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="songbook.css">
+<style>
+  .dock { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--w06); position: relative; }
+  .dock .r { display: flex; gap: 8px; align-items: center; }
+  .dock .search { flex: 1; }
+  .dock .sortb { height: 40px; padding: 0 12px; border-radius: 11px; background: var(--w06); display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--w80); white-space: nowrap; }
+  .dock .sortb .ti { font-size: 15px; }
+  .dock .count { flex: 1; font-size: 12px; color: var(--w45); }
+  .menu.md { bottom: calc(100% + 6px); right: 0; width: 200px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="2-songbook-index.html">2 · Original</a><a href="2a-one-line.html">2a · One line</a><a href="2b-recent-in-list.html">2b · Recent in the list</a><a href="2c-column-headers.html">2c · Column headers</a><a href="2d-search-below.html" class="here">2d · Search below</a><a href="2e-collapsing.html">2e · Collapsing</a></nav>
+  <div class="num">CONCEPT 2D</div>
+  <h1>No header at all: search and sort at the bottom</h1>
+  <p>The list starts at the top edge. Search, sort, Import and “Bookmark this page” share one dock at the bottom, nearer your thumb on a tablet. When the keyboard opens, the dock rides up on top of it, so the results stay right above what you're typing. Recently opened pieces open the list, as in 2b.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata">Sonata (7 bookmarks)</button><button data-book="songbook" class="on">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang sb" id="pop">
+    <div class="body"><div class="list scroll" id="list"></div><div class="rail" id="rail"></div></div>
+    <div class="dock">
+      <div class="r">
+        <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Title, composer or page" autocomplete="off"><kbd>/</kbd></label>
+        <button class="sortb" id="sortb" data-menu="sortm"></button>
+      </div>
+      <div class="r">
+        <span class="count" id="count"></span>
+        <button class="soft-btn" data-menu="impm"><i class="ti ti-file-import"></i>Import</button>
+        <button class="amber-btn" onclick="sbAdd()"><i class="ti ti-bookmark-plus"></i>Bookmark this page</button>
+      </div>
+      <div class="menu md" id="sortm" hidden>
+        <div class="label">SORT BY</div>
+        <button data-sort="az"><i class="ti ti-sort-a-z"></i>Title</button>
+        <button data-sort="page"><i class="ti ti-sort-ascending-numbers"></i>Page</button>
+        <button data-sort="recent"><i class="ti ti-history"></i>Recently opened</button>
+      </div>
+      <div class="menu" id="impm" hidden style="bottom:calc(100% + 6px);right:0">
+        <button><i class="ti ti-list-tree"></i>From PDF outline…</button>
+        <button><i class="ti ti-file-spreadsheet"></i>From CSV (songbook index)…</button>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>GAINS</h3><ul><li>The most list of all five, and the first row sits right under the Bookmarks pill.</li><li>All the controls are together, nearer your hand on a tablet.</li></ul></div>
+  <div><h3>LOSES</h3><ul><li>Unusual for desktop, where people look for search at the top.</li><li>The bottom dock is taller (two rows), so the overall list gain over 2a is small. The win is mostly where the controls sit.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script src="songbook.js"></script>
+<script>
+  SB.recentInList = true;
+  const els = { pop, list, rail, q };
+  function render() {
+    const [icon, name] = SORTS[SB.sort];
+    sortb.innerHTML = `<i class="ti ti-${icon}"></i>${name}<i class="ti ti-chevron-up" style="font-size:12px"></i>`;
+    for (const b of sortm.querySelectorAll('[data-sort]')) b.classList.toggle('on', b.dataset.sort === SB.sort);
+    count.textContent = sbCountText(q.value, sbRender(els));
+    sbRuler(pop, list);
+  }
+  sortm.addEventListener('click', () => { sortm.hidden = true; });
+  sbInit({ ...els, render });
+</script>
+</body>
+</html>

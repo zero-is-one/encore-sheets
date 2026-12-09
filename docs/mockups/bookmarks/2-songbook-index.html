@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 2 · Songbook index</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .p2 { width: 520px; height: 690px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .portrait .p2 { width: 560px; height: 820px; }
+  .p2 .seg { display: flex; padding: 3px; gap: 2px; background: var(--w06); border-radius: 11px; }
+  .p2 .seg button { flex: 1; height: 32px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--w60); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .p2 .seg button.on { background: var(--amber); color: var(--ink); }
+  .p2 .seg .ti { font-size: 15px; }
+  .p2 .recent { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .p2 .recent .eyebrow { flex: none; margin-right: 2px; }
+  .p2 .body { flex: 1; min-height: 0; display: flex; gap: 6px; }
+  .p2 .list { flex: 1; }
+  .p2 .letter { position: sticky; top: 0; z-index: 1; background: rgba(21,22,27,.98); padding: 8px 10px 4px; font: 600 15px var(--serif); color: var(--amber); }
+  .p2 .res .num { width: 40px; flex: none; font: 600 13px var(--sans); color: var(--w60); font-variant-numeric: tabular-nums; text-align: right; }
+  .p2 .res.here { background: var(--amber-soft); }
+  .p2 .res .grow { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 10px; }
+  .p2 .res .grow small { margin: 0; font-size: 12px; }
+  .p2 .rail { width: 22px; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0; flex: none; }
+  .p2 .rail button { font-size: 10.5px; font-weight: 600; color: var(--w80); height: 18px; border-radius: 5px; }
+  .p2 .rail button:disabled { color: var(--w12); cursor: default; }
+  .p2 .rail button:not(:disabled):hover { background: var(--amber-soft); color: var(--amber); }
+  .p2 .foot { display: flex; align-items: center; gap: 8px; }
+  .p2 .foot .count { flex: 1; font-size: 12px; color: var(--w45); }
+  .menu.m2 { bottom: calc(100% + 6px); right: 0; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-search-on-top.html">1 · Search on top</a><a href="2-songbook-index.html" class="here">2 · Songbook index</a><a href="2a-one-line.html">2a</a><a href="2b-recent-in-list.html">2b</a><a href="2c-column-headers.html">2c</a><a href="2d-search-below.html">2d</a><a href="2e-collapsing.html">2e</a><a href="3-book-map.html">3 · Book map</a><a href="4-quick-jump.html">4 · Quick jump</a><a href="5-side-sheet.html">5 · Side sheet</a></nav>
+  <div class="num">CONCEPT 2</div>
+  <h1>A songbook index</h1>
+  <p>Built for the big books: a fake book or a hymnal whose index came in from CSV, with hundreds of pieces. The popover grows to a two-column index (title and composer) with an A–Z rail, sorted by title, by page or by recently opened. The last pieces you opened sit above the list. Search covers titles and composers, and a page number jumps. With a short list the popover shrinks back to concept 1's size. Try “foster”, “river”, “120”, or the Sonata button.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata">Sonata (7 bookmarks)</button><button data-book="songbook" class="on">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang p2" id="pop">
+    <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Title, composer or page" autocomplete="off"><kbd>/</kbd></label>
+    <div class="seg" id="seg">
+      <button data-sort="az"><i class="ti ti-sort-a-z"></i>Title</button>
+      <button data-sort="page"><i class="ti ti-sort-ascending-numbers"></i>Page</button>
+      <button data-sort="recent"><i class="ti ti-history"></i>Recent</button>
+    </div>
+    <div class="recent" id="recent"></div>
+    <div class="body"><div class="list scroll" id="list"></div><div class="rail" id="rail"></div></div>
+    <div class="foot" style="position:relative">
+      <span class="count" id="count"></span>
+      <button class="soft-btn" id="menub"><i class="ti ti-file-import"></i>Import</button>
+      <button class="amber-btn" id="addb"><i class="ti ti-bookmark-plus"></i>Bookmark this page</button>
+      <div class="menu m2" id="menu" hidden>
+        <button><i class="ti ti-list-tree"></i>From PDF outline…</button>
+        <button><i class="ti ti-file-spreadsheet"></i>From CSV (songbook index)…</button>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT'S NEW</h3><ul><li>Title / Page / Recent sort, remembered per score.</li><li>A–Z rail: tap or drag down it to scroll; letters with no pieces are greyed. Hidden while searching and in Page order.</li><li>Recently opened chips: one tap back to the pieces you play most.</li><li>Composer column comes from the item's details (CSV imports fill it).</li></ul></div>
+  <div><h3>SIZE</h3><ul><li>The wide layout only appears past ~20 bookmarks. Under that it's concept 1.</li><li>Portrait and narrow windows: the composer moves under the title and the popover becomes a sheet from the right edge.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Sort by the printed page number or the PDF page? (Songbooks often start counting after the front matter.)</li><li>Should “Recent” share history with the Setlists popover?</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  S.book = songbook(); S.page = 61;
+  let sort = 'az';
+  const recentLog = [];
+  const seedRecent = () => { recentLog.length = 0; for (const t of ['Shenandoah', 'Danny Boy', 'Red River Valley', 'Simple Gifts']) { const b = S.book.marks.find((m) => m.title === t); if (b) recentLog.push(b); } };
+  seedRecent();
+  const q = document.getElementById('q');
+  const letterOf = (b) => fold(b.title.replace(/^(the|a|an)\s+/i, ''))[0].toUpperCase();
+
+  function rowHTML(b, query) {
+    const here = hereMarks()[0] === b;
+    return `<div class="res ${here ? 'here' : ''}" data-i="${S.book.marks.indexOf(b)}">
+      <span class="bar" style="background:${colorOf(b)};height:22px"></span>
+      <div class="grow"><b>${hl(b.title, query)}${here ? ' <span class="here-tag">· YOU\'RE HERE</span>' : ''}</b><small>${hl(b.by ?? (b.piece ? 'Separate piece' : ''), query)}</small></div>
+      <span class="num">${b.start}${b.end ? `<span style="color:var(--w25)">–${b.end}</span>` : ''}</span>
+      <button class="more"><i class="ti ti-dots"></i></button></div>`;
+  }
+  function render() {
+    const query = q.value.trim();
+    const big = S.book.marks.length > 20;
+    pop.style.width = big ? '' : '360px';
+    pop.style.height = big ? '' : 'auto';
+    for (const b of seg.children) b.classList.toggle('on', b.dataset.sort === sort);
+    recent.hidden = !!query || !recentLog.length;
+    recent.innerHTML = '<span class="eyebrow">Recent</span>' + recentLog.slice(0, 5).map((b) => `<button class="chip" data-i="${S.book.marks.indexOf(b)}"><span class="sw8" style="background:${colorOf(b)}"></span>${b.title}</button>`).join('');
+    let found = search(query);
+    if (sort === 'az' && !query) found.sort((a, b) => letterOf(a).localeCompare(letterOf(b)) || a.title.localeCompare(b.title));
+    if (sort === 'page' && !query) found.sort((a, b) => a.start - b.start);
+    if (sort === 'recent' && !query) found = recentLog.slice();
+    const pq = pageQuery(query);
+    let html = pq ? `<div class="res" data-page="${pq}"><span class="bar" style="background:var(--w25);height:22px"></span><div class="grow"><b>Go to page ${pq}</b><small>${hereMarks(pq)[0]?.title ?? ''}</small></div><span class="num">${pq}</span><span style="width:32px"></span></div>` : '';
+    let prev = null;
+    for (const b of found) {
+      if (sort === 'az' && !query) {
+        const L = letterOf(b);
+        if (L !== prev) { html += `<div class="letter" id="L-${L}">${L}</div>`; prev = L; }
+      }
+      html += rowHTML(b, query);
+    }
+    if (!found.length && !pq) html += `<div class="empty">${sort === 'recent' && !query ? 'Pieces you open show here.' : `Nothing called “${hl(query, '')}” in ${S.book.title}.`}</div>`;
+    list.innerHTML = html;
+    const letters = new Set(S.book.marks.map(letterOf));
+    rail.hidden = !!query || sort !== 'az' || !big;
+    rail.innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((L) => `<button ${letters.has(L) ? '' : 'disabled'} data-l="${L}">${L}</button>`).join('');
+    const pieces = S.book.marks.filter((b) => b.piece).length;
+    count.textContent = query ? `${found.length} of ${S.book.marks.length}` : `${pieces} pieces · ${S.book.marks.length - pieces} bookmarks`;
+  }
+
+  function open(b) {
+    const i = recentLog.indexOf(b);
+    if (i >= 0) recentLog.splice(i, 1);
+    recentLog.unshift(b);
+    goTo(b.start, b.title);
+  }
+  pop.addEventListener('click', (e) => {
+    const l = e.target.closest('[data-l]');
+    if (l) return document.getElementById(`L-${l.dataset.l}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const r = e.target.closest('[data-page]');
+    if (r) return goTo(+r.dataset.page);
+    if (e.target.closest('.more')) return toast('Edits this bookmark (same editor as today)');
+    const x = e.target.closest('[data-i]');
+    if (x) open(S.book.marks[x.dataset.i]);
+  });
+  rail.addEventListener('pointermove', (e) => { if (e.buttons) e.target.closest('[data-l]:not(:disabled)')?.click(); });
+  seg.onclick = (e) => { const b = e.target.closest('[data-sort]'); if (b) { sort = b.dataset.sort; render(); list.scrollTop = 0; } };
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', (e) => { if (e.key === 'Escape') { q.value = ''; render(); } });
+  listKeys(q, list);
+  menub.onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; };
+  document.addEventListener('click', (e) => { if (!e.target.closest('#menu')) menu.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
+  addb.onclick = () => { S.book.marks.push({ title: `Page ${S.page}`, start: S.page, color: 0 }); render(); toast(`Bookmarked page ${S.page}`); };
+  document.addEventListener('ready', () => { document.querySelector('[data-book="songbook"]').click(); document.getElementById('bmBtn').classList.add('on'); });
+  document.addEventListener('book', () => { seedRecent(); q.value = ''; render(); });
+  document.addEventListener('page', render);
+</script>
+</body>
+</html>

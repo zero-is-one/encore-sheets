@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Záložky",
   "toolbarComposerPages": "{composer} · {pages, plural, one{{pages} stránka} few{{pages} stránky} many{{pages} stránky} other{{pages} stránek}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} z {count}",
-  "toolbarBookmarksHeading": "ZÁLOŽKY",
-  "toolbarBookmarkThisPage": "+  Přidat záložku na tuto stránku",
   "toolbarBookmarkDefaultTitle": "Strana {page}",
   "toolbarBookmarksImportOutline": "Importovat z osnovy PDF…",
   "toolbarBookmarkOwnItem": "Hraje se jako samostatná položka",

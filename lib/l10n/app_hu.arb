@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Könyvjelzők",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 oldal} other{{pages} oldal}}",
   "toolbarSetlistEyebrow": "{setlist} · {position}/{count}",
-  "toolbarBookmarksHeading": "KÖNYVJELZŐK",
-  "toolbarBookmarkThisPage": "+  Könyvjelző ehhez az oldalhoz",
   "toolbarBookmarkDefaultTitle": "{page}. oldal",
   "toolbarBookmarksImportOutline": "Importálás a PDF tartalomjegyzékéből…",
   "toolbarBookmarkOwnItem": "Külön tételként szól",
