@@ -91,6 +91,32 @@ enum ScrollStep {
 
   /// The share of the screen a step moves; null for [line].
   final double? fraction;
+
+  /// Its name in Settings and the Display card's step menu.
+  String label(AppLocalizations l10n) => switch (this) {
+    line => l10n.scrollStepLine,
+    quarter => l10n.scrollStepQuarter,
+    half => l10n.scrollStepHalf,
+    most => l10n.scrollStepMost,
+    screen => l10n.scrollStepScreen,
+  };
+
+  /// Its short name, on the Display card's Turn by button.
+  String short(AppLocalizations l10n) => switch (this) {
+    line => l10n.scrollStepLine,
+    quarter => l10n.displayStepQuarter,
+    half => l10n.displayStepHalf,
+    most => l10n.displayStepMost,
+    screen => l10n.displayTurnWholeScreen,
+  };
+
+  /// A line under [label] in the step menu; null when it needs none.
+  String? hint(AppLocalizations l10n) => switch (this) {
+    line => l10n.scrollStepLineHint,
+    most => l10n.scrollStepMostHint,
+    screen => l10n.scrollStepScreenHint,
+    _ => null,
+  };
 }
 
 /// How much pen pressure changes the line width.

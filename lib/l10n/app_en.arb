@@ -296,6 +296,42 @@
   "@settingsFlipScores": {
     "description": "Row in Settings › Page turning; tapping cycles where a turn past the last page goes (Setlists, Library, Off)."
   },
+  "settingsScrollStep": "Scroll step",
+  "@settingsScrollStep": {
+    "description": "Row in Settings › Page turning; tapping cycles how far Next and Previous move when the music runs past the screen (Scroll view, or a page taller than the screen)."
+  },
+  "scrollStepLine": "Line by line",
+  "@scrollStepLine": {
+    "description": "Scroll step choice: each turn brings the next whole line of music to the top of the screen."
+  },
+  "scrollStepQuarter": "A quarter of the screen",
+  "@scrollStepQuarter": {
+    "description": "Scroll step choice: each turn moves a quarter of the screen."
+  },
+  "scrollStepHalf": "Half the screen",
+  "@scrollStepHalf": {
+    "description": "Scroll step choice: each turn moves half the screen."
+  },
+  "scrollStepMost": "Most of the screen",
+  "@scrollStepMost": {
+    "description": "Scroll step choice: each turn moves 70% of the screen (the default)."
+  },
+  "scrollStepScreen": "A whole screen",
+  "@scrollStepScreen": {
+    "description": "Scroll step choice: each turn moves one full screen."
+  },
+  "scrollStepLineHint": "The next whole line lands at the top",
+  "@scrollStepLineHint": {
+    "description": "Under Line by line in the Scroll step menu on the Display options card."
+  },
+  "scrollStepMostHint": "70%, the default",
+  "@scrollStepMostHint": {
+    "description": "Under Most of the screen in the Scroll step menu on the Display options card."
+  },
+  "scrollStepScreenHint": "Nothing stays in view",
+  "@scrollStepScreenHint": {
+    "description": "Under A whole screen in the Scroll step menu on the Display options card: none of the last screen stays visible."
+  },
   "settingsShowStatusBar": "Show status bar",
   "@settingsShowStatusBar": {
     "description": "Switch row in Settings › Display: show the system status bar (clock, battery) while reading."
@@ -1932,7 +1968,31 @@
   },
   "displayTurnWholeScreen": "Whole screen",
   "@displayTurnWholeScreen": {
-    "description": "Display options, Turn by choice while pages scroll: each turn moves on one screen. Keep short: segment label."
+    "description": "Display options, Turn by button while pages scroll: the Scroll step is a whole screen. Keep short: button label."
+  },
+  "displayStepQuarter": "¼ screen",
+  "@displayStepQuarter": {
+    "description": "Display options, Turn by button while pages scroll: the Scroll step is a quarter of the screen. Keep short: button label."
+  },
+  "displayStepHalf": "½ screen",
+  "@displayStepHalf": {
+    "description": "Display options, Turn by button while pages scroll: the Scroll step is half the screen. Keep short: button label."
+  },
+  "displayStepMost": "Most · 70%",
+  "@displayStepMost": {
+    "description": "Display options, Turn by button while pages scroll: the Scroll step is most (70%) of the screen. Keep short: button label."
+  },
+  "displayStepEveryScore": "For every score, also in Settings › Page turning",
+  "@displayStepEveryScore": {
+    "description": "Footer of the Scroll step menu on the Display options card: the step is one setting for all scores."
+  },
+  "displayStopAtSplits": "Stop at splits",
+  "@displayStopAtSplits": {
+    "description": "Display options, Turn by on/off button while pages scroll: turns also stop at each page’s split line. Keep short: button label."
+  },
+  "displayLineIgnoresSplits": "Line by line ignores split lines",
+  "@displayLineIgnoresSplits": {
+    "description": "Short note beside the Turn by heading on the Display options card while the Scroll step is Line by line, which never stops at split lines. One line."
   },
   "displayTurnBothPages": "Both pages",
   "@displayTurnBothPages": {

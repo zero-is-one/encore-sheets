@@ -9,6 +9,7 @@ import 'display_choices.dart';
 import 'display_parts.dart';
 import 'display_rows.dart';
 import 'display_tiles.dart';
+import 'display_turn_by.dart';
 
 /// What a Display card row shows besides its choices: a [status] after its
 /// heading, an [action] at the end of that line, and whether it is
@@ -172,6 +173,17 @@ class DisplayOptionsBody extends StatelessWidget {
         ),
       );
     }
+    if (o.continuous) {
+      // Scroll view: the step (every score's) and this card's split stops.
+      final g = GeneralSettings.shared;
+      return ScrollTurnByRow(
+        halfTurns: o.halfTurns,
+        onHalfTurns: (on) => _set(() => o.halfTurns = on),
+        onStep: (s) => _set(() => g.update(() => g.scrollStep = s)),
+        status: x.status,
+        action: x.action,
+      );
+    }
     final note = !o.halfTurns
         ? null
         : runsOn
@@ -183,13 +195,7 @@ class DisplayOptionsBody extends StatelessWidget {
       status: x.status,
       action: x.action,
       child: DisplaySegments(
-        labels: [
-          if (o.continuous)
-            l10n.displayTurnWholeScreen
-          else
-            l10n.displayTurnNextPage,
-          l10n.displayTurnHalfPage,
-        ],
+        labels: [l10n.displayTurnNextPage, l10n.displayTurnHalfPage],
         selected: o.halfTurns ? 1 : 0,
         onSelect: (i) => _set(() => o.halfTurns = i == 1),
       ),

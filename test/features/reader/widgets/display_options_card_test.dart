@@ -236,16 +236,50 @@ void main() {
     expect(find.text('Drag the amber tab to move the split'), findsOneWidget);
   });
 
-  testWidgets('scrolling pages turn by screen or stop at split lines', (
+  testWidgets('scrolling pages show the Scroll step and split stops', (
     tester,
   ) async {
     final o = DisplayOptions()..halfTurns = true;
     await pumpCard(tester, o);
     await tester.tap(find.text('Scroll'));
     await tester.pump();
-    expect(find.text('Whole screen'), findsOneWidget);
+    expect(find.text('Most · 70%'), findsOneWidget);
     expect(find.text('Pages fill the width'), findsOneWidget);
     expect(find.textContaining('split line'), findsOneWidget);
+    await tester.tap(find.text('Stop at splits'));
+    await tester.pump();
+    expect(o.halfTurns, isFalse);
+    expect(find.textContaining('split line'), findsNothing);
+  });
+
+  testWidgets('the step button picks the Scroll step for every score', (
+    tester,
+  ) async {
+    final g = GeneralSettings.shared;
+    addTearDown(() => g.scrollStep = ScrollStep.most);
+    final o = DisplayOptions()..continuous = true;
+    await pumpCard(tester, o);
+    await tester.tap(find.text('Most · 70%'));
+    await tester.pumpAndSettle();
+    expect(find.text('Half the screen'), findsOneWidget);
+    await tester.tap(find.text('Half the screen'));
+    await tester.pumpAndSettle();
+    expect(g.scrollStep, ScrollStep.half);
+    expect(find.text('½ screen'), findsOneWidget);
+  });
+
+  testWidgets('Line by line turns split stops off', (tester) async {
+    final g = GeneralSettings.shared;
+    addTearDown(() => g.scrollStep = ScrollStep.most);
+    g.scrollStep = ScrollStep.line;
+    final o = DisplayOptions()
+      ..continuous = true
+      ..halfTurns = true;
+    await pumpCard(tester, o);
+    expect(find.text('Line by line ignores split lines'), findsOneWidget);
+    await tester.tap(find.text('Stop at splits'), warnIfMissed: false);
+    await tester.pump();
+    expect(o.halfTurns, isTrue);
   });
 
   testWidgets('two pages side by side choose how far a turn moves', (
