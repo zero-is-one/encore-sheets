@@ -130,27 +130,16 @@ class RailToolButton extends StatelessWidget {
       selected: chosen,
       onTap: () => session.tapTool(tool),
     );
-    if (!chosen ||
-        (tool != AnnotationTool.text && tool != AnnotationTool.shapes)) {
-      return button;
-    }
-    final (Widget badge, double inset) = tool == AnnotationTool.text
-        // Text: a dot in its ink color.
-        ? (
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: ToolSettings.shared.textColor,
-                border: Border.all(color: Colors.white, width: 1),
-              ),
-            ),
-            5.0,
-          )
-        // Shapes: a small drawing of the shape it draws.
-        : (
-            Container(
+    if (!chosen || tool != AnnotationTool.shapes) return button;
+    // Shapes: a small drawing of the shape it draws.
+    return Stack(
+      children: [
+        button,
+        Positioned(
+          right: 2,
+          bottom: 2,
+          child: IgnorePointer(
+            child: Container(
               width: 13,
               height: 13,
               alignment: Alignment.center,
@@ -165,15 +154,7 @@ class RailToolButton extends StatelessWidget {
                 size: 11,
               ),
             ),
-            2.0,
-          );
-    return Stack(
-      children: [
-        button,
-        Positioned(
-          right: inset,
-          bottom: inset,
-          child: IgnorePointer(child: badge),
+          ),
         ),
       ],
     );
