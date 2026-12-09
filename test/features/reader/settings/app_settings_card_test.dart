@@ -1,6 +1,7 @@
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
+import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -70,6 +71,19 @@ void main() {
     expect(find.text('Always show seek bar'), findsOneWidget);
   });
 
+  testWidgets('Page turning › Scroll step steps through its sizes', (
+    tester,
+  ) async {
+    final g = GeneralSettings.shared;
+    addTearDown(() => g.scrollStep = ScrollStep.most);
+    await _pump(tester, open: SettingEntry.scrollStep);
+    expect(find.text('Most of the screen'), findsOneWidget);
+    await tester.tap(find.text('Scroll step'));
+    await tester.pump();
+    expect(g.scrollStep, ScrollStep.screen);
+    expect(find.text('A whole screen'), findsOneWidget);
+  });
+
   testWidgets('a setting used here joins the search recents', (tester) async {
     RecentSearches.shared.clear();
     await _pump(tester, open: SettingEntry.zoomOut);
@@ -77,9 +91,8 @@ void main() {
     await tester.tap(zoom);
     await tester.tap(zoom);
     await tester.pump();
-    expect(
-      RecentSearches.shared.picks,
-      const [RecentPick.setting(SettingEntry.zoomOut)],
-    );
+    expect(RecentSearches.shared.picks, const [
+      RecentPick.setting(SettingEntry.zoomOut),
+    ]);
   });
 }

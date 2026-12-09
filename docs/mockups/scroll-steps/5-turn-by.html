@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scroll steps · 5 · Turn by</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  /* ---------- Display card (right panel) ---------- */
+  .card h2 { margin: 0 0 14px; font: 600 22px var(--serif); }
+  .scope { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.07); margin-bottom: 8px; }
+  .scope div { flex: 1; padding: 8px 10px; border-radius: 10px; font-size: 13px; }
+  .scope div small { display: block; font-size: 11px; color: var(--w45); }
+  .scope .on { background: var(--w10); }
+  .scopenote { font-size: 12.5px; color: rgba(255,255,255,.55); margin: 8px 2px 16px; }
+  .drow + .drow { margin-top: 18px; }
+  .dhead { height: 22px; display: flex; align-items: center; gap: 8px; }
+  .dhead .lab { font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w60); }
+  .dhead .note { flex: 1; text-align: right; font-size: 11.5px; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dsegs { display: flex; gap: 6px; height: 40px; margin-top: 6px; position: relative; }
+  .dsegs > button { flex: 1; min-width: 0; border-radius: 10px; background: var(--w06); border: 1px solid transparent; font-size: 13px; font-weight: 500; color: var(--w80); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; white-space: nowrap; }
+  .dsegs > button span { overflow: hidden; text-overflow: ellipsis; }
+  .dsegs > button.on { background: var(--amber-soft); border-color: var(--amber-line); color: var(--amber); }
+  .dsegs > button.off { opacity: .35; pointer-events: none; }
+  .dsegs > button .ti { font-size: 15px; }
+  .dsegs > button.step { flex: 3; justify-content: space-between; }
+  .dsegs > button.half { flex: 2; }
+  .dsegs.changed > button.step, .dsegs.changed > button.half { box-shadow: 0 0 0 2px rgba(52,211,153,.55); }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; }
+  .tiles div { height: 64px; border-radius: 12px; background: var(--w06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--w80); }
+  .tiles div .ti { font-size: 20px; }
+  .tiles .on { background: var(--amber-soft); color: var(--amber); outline: 1px solid var(--amber-line); }
+  .info { height: 40px; margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--w60); }
+  .papers { display: flex; gap: 8px; margin-top: 6px; }
+  .papers div { width: 40px; height: 40px; border-radius: 10px; border: 2px solid transparent; }
+  .papers .on { border-color: var(--amber); }
+
+  /* The step menu: anchored under the step button. */
+  .menu { position: absolute; top: 46px; left: 0; width: min(310px, 100%); z-index: 30; background: #1d1e24; border: 1px solid var(--w10); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.6); padding: 6px; }
+  .menu button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; text-align: left; font-size: 13.5px; color: var(--w80); }
+  .menu button small { display: block; color: var(--w45); font-size: 11.5px; margin-top: 1px; }
+  .menu button .ti { font-size: 16px; color: transparent; }
+  .menu button.on { background: var(--amber-soft); color: #fff; }
+  .menu button.on .ti { color: var(--amber); }
+  .menu .foot { border-top: 1px solid var(--w06); margin-top: 4px; padding: 9px 10px 5px; font-size: 11.5px; color: var(--w45); display: flex; gap: 6px; align-items: center; }
+  .menu .foot a { color: var(--amber); text-decoration: none; margin-left: auto; white-space: nowrap; }
+
+  /* Split lines in the score when Half page is on. */
+  .split { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed var(--amber); z-index: 1; }
+  .split::after { content: 'split'; position: absolute; right: 6px; top: -18px; font-size: 10px; font-weight: 600; color: var(--ink); background: var(--amber); padding: 1px 5px; border-radius: 4px; }
+
+  /* Side by side: Today vs New, at phone width. */
+  .compare { max-width: 1194px; margin: 26px auto 0; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .compare > div { background: var(--ink); border: 1px solid var(--w06); border-radius: 16px; padding: 16px; }
+  .compare h3 { margin: 0 0 12px; font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); }
+  .compare .phone { max-width: 340px; }
+  .compare .drow + .drow { margin-top: 14px; }
+  .compare p { color: var(--w60); font-size: 12.5px; margin: 10px 0 0; line-height: 1.5; }
+  .compare .pill { display: inline-block; font: 600 9.5px var(--sans); letter-spacing: .1em; padding: 2px 6px; border-radius: 5px; margin-left: 6px; vertical-align: 1px; }
+  .pill.old { background: var(--w10); color: var(--w60); }
+  .pill.new { background: var(--amber); color: var(--ink); }
+  .sidetabs { display: flex; gap: 4px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All features</a><a href="1-line-by-line.html">1 · Line by line</a><a href="2-step-size.html">2 · Step size</a><a href="3-autoscroll-step.html">3 · Auto-scroll step</a><a href="4-top-bottom.html">4 · Top / bottom of page</a><a href="5-turn-by.html" class="here">5 · Turn by</a></nav>
+  <div class="num">FEATURE 5 · WHERE SCROLL STEP LIVES</div>
+  <h1>Turn by shows the step, and picks it</h1>
+  <p>In Scroll view, the Display card's <b>Turn by</b> row says <b>Whole screen | Half page</b> today. "Whole screen" is wrong: a turn moves 70%. In the new row, the first button names the actual Scroll step and opens a menu of all five. <b>Half page</b> is renamed <b>Stop at splits</b>, an on/off button, because it doesn't set a distance like the step choices do. It adds stops at each page's split line, and those work with any step size.</p>
+  <p>Scroll step stays in Settings › Page turning as well. It's one setting, so changing it in either place changes both. Use <b>Today / New</b> to compare, and press Next / Previous to try a step.</p>
+</div>
+<div class="mockbar">
+  <button id="mToday">Today</button>
+  <button id="mNew" class="on">New</button>
+  <span style="width:10px"></span>
+  <button id="pCard" class="on"><i class="ti ti-adjustments-horizontal"></i>Display card</button>
+  <button id="pSettings"><i class="ti ti-settings"></i>Settings › Page turning</button>
+  <span style="width:10px"></span>
+  <button id="next"><i class="ti ti-arrow-down"></i>Next <kbd>→</kbd></button>
+  <button id="prev"><i class="ti ti-arrow-up"></i>Previous <kbd>←</kbd></button>
+  <button id="reset"><i class="ti ti-refresh"></i>Start over</button>
+</div>
+
+<div class="frame">
+<div class="tablet" id="tab" style="--panel: 400px">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Etude in A minor</b><span id="pg">Page 1 of 3</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn on" id="dispBtn"><i class="ti ti-adjustments-horizontal"></i></button>
+    <button class="icon-btn" id="setBtn"><i class="ti ti-settings"></i></button>
+  </div>
+  <div class="view" id="view"></div>
+  <div class="pagepill"><span id="pn">1 / 3</span></div>
+  <div class="toast" id="toast" hidden></div>
+  <aside class="side card" id="side"></aside>
+</div>
+</div>
+
+<div class="compare">
+  <div><h3>TODAY · PHONE WIDTH (340 PX)</h3><div class="phone" id="cmpOld"></div><p>The label says "Whole screen", but a turn moves 70%. You can't change the step from here.</p></div>
+  <div><h3>NEW · PHONE WIDTH (340 PX)</h3><div class="phone" id="cmpNew"></div><p>The row is the same height and still has two buttons. The step button shows the step's short name (for example "Most · 70%"), so it fits a narrow screen.</p></div>
+  <div><h3>NEW · LINE BY LINE CHOSEN</h3><div class="phone" id="cmpLine"></div><p>Line by line moves from line to line and ignores split lines, so Stop at splits is greyed out and the note explains why.</p></div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGES IN THE DISPLAY CARD</h3><ul>
+    <li>Scroll view, <b>Turn by</b>: "Whole screen" becomes a step button showing the chosen Scroll step, with a ▾. Tapping it opens a menu with the five choices.</li>
+    <li><b>Half page</b> is renamed <b>Stop at splits</b> in Scroll view and becomes an on/off button. Beside "½ screen", "Half page" read like the same thing. It isn't: ½ screen sets how far a turn moves, while split stops make a turn stop at each page's split line (the amber tab you can drag). Both can be on, which is how turns already work.</li>
+    <li>The menu's footer says the step applies to <b>every score</b> and links to Settings › Page turning. The Two pages row already shows the shared Page advance setting the same way.</li>
+    <li>When <b>Line by line</b> is chosen, Stop at splits is greyed out and the note reads "Line by line ignores split lines".</li>
+  </ul></div>
+  <div><h3>WHAT STAYS THE SAME</h3><ul>
+    <li><b>Pages view</b> keeps <b>Next page | Half page</b>. Tall pages follow the step set in Settings.</li>
+    <li><b>Two pages</b> and <b>Reflow</b> keep their own Turn by rows.</li>
+    <li>On a score's own card, <b>Stop at splits</b> (the same setting as Half page) is still saved with each score, and its THIS SCORE chip and Use default link don't change. The step button has no chip, because the step applies to every score.</li>
+    <li>Settings › Page turning › Scroll step works as mocked in feature 2. It's the same setting, so a change in either place shows in both.</li>
+  </ul></div>
+  <div><h3>BUILD NOTES</h3><ul>
+    <li>No new setting is stored. The step button reads and writes <code>GeneralSettings.scrollStep</code>, and Stop at splits still writes <code>halfTurns</code>.</li>
+    <li>New strings: short step names for the button ("Line by line", "¼ screen", "½ screen", "Most · 70%", "Whole screen"), the menu footer and the Line by line note. The <code>displayTurnWholeScreen</code> label is no longer used in Scroll view.</li>
+  </ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const STEPS = [
+    { v: 'line', short: 'Line by line', long: 'Line by line', sub: 'The next whole line lands at the top' },
+    { v: 0.25, short: '¼ screen', long: 'A quarter of the screen', sub: '' },
+    { v: 0.5, short: '½ screen', long: 'Half the screen', sub: '' },
+    { v: 0.7, short: 'Most · 70%', long: 'Most of the screen', sub: '70%, the default' },
+    { v: 1, short: 'Whole screen', long: 'A whole screen', sub: 'Nothing stays in view' },
+  ];
+  const S = { mode: 'new', panel: 'card', step: 0.7, half: false, menu: false };
+  const stepOf = (v = S.step) => STEPS.find((s) => s.v === v);
+  const toastEl = document.getElementById('toast');
+
+  const strip = new ScoreStrip(document.getElementById('view'), {
+    onMove: (s) => {
+      const p = s.pageAt() + 1;
+      pn.textContent = `${p} / ${s.count}`;
+      pg.textContent = `Page ${p} of ${s.count}`;
+    },
+  });
+  /* Each page's split line, a little under halfway, between two lines of music. */
+  const splitAt = (i) => { const sys = pageSystems(i); const k = Math.floor(sys.length / 2); return (sys[k - 1].bottom + sys[k].top) / 2; };
+  function drawSplits() {
+    strip.pageEls.forEach((el, i) => {
+      el.querySelectorAll('.split').forEach((m) => m.remove());
+      if (!S.half || S.step === 'line') return;
+      const m = document.createElement('div');
+      m.className = 'split';
+      m.style.top = splitAt(i) * strip.scale + 'px';
+      el.appendChild(m);
+    });
+  }
+
+  /* ---------- Turning, as score_view_steps.dart does it ---------- */
+  async function go(dir) {
+    if (strip.moving) return strip.stop();
+    if ((dir > 0 && strip.y >= strip.max - 1) || (dir < 0 && strip.y <= 1)) {
+      return flash(toastEl, dir > 0 ? '<i class="ti ti-arrow-right"></i>End of the score' : '<i class="ti ti-arrow-left"></i>Start of the score');
+    }
+    let target;
+    if (S.step === 'line') {
+      const lines = strip.systems();
+      if (dir > 0) {
+        const cut = lines.find((l) => l.bottom > strip.y + strip.H - 2);
+        target = cut ? cut.top - 12 : strip.y + strip.H;
+      } else {
+        const above = lines.filter((l) => l.top < strip.y - 2);
+        let top = strip.y;
+        for (let i = above.length - 1; i >= 0 && strip.y + strip.H - above[i].top - 12 <= strip.H; i--) top = above[i].top - 12;
+        target = top < strip.y - 1 ? top : strip.y - strip.H * 0.7;
+      }
+    } else {
+      const stops = [];
+      for (let i = 0; i < strip.count; i++) {
+        stops.push(strip.pageTop(i) - strip.gap);
+        if (S.half) stops.push(strip.pageTop(i) + splitAt(i) * strip.scale);
+      }
+      let stop = null;
+      for (const s of stops) {
+        const ahead = dir > 0 ? s > strip.y + 1 : s < strip.y - 1;
+        if (ahead && (stop === null || Math.abs(s - strip.y) < Math.abs(stop - strip.y))) stop = s;
+      }
+      const reach = strip.H * Math.min(1, S.step / 0.7);
+      target = stop !== null && Math.abs(stop - strip.y) <= reach ? stop : strip.y + dir * strip.H * S.step;
+    }
+    const r = await strip.moveTo(target);
+    if (r) strip.showKept(r.from, r.to);
+  }
+
+  /* ---------- The Turn by row ---------- */
+  function turnByToday() {
+    return `<div class="drow"><div class="dhead"><span class="lab">TURN BY</span><span class="note">${S.half ? 'Turns stop at each page’s split line too' : ''}</span></div>
+      <div class="dsegs"><button data-old="0" class="${S.half ? '' : 'on'}"><span>Whole screen</span></button><button data-old="1" class="${S.half ? 'on' : ''}"><span>Half page</span></button></div></div>`;
+  }
+  function turnByNew({ step = S.step, half = S.half, menu = S.menu, live = true } = {}) {
+    const line = step === 'line';
+    const note = line ? 'Line by line ignores split lines' : half ? 'Turns stop at each page’s split line too' : '';
+    return `<div class="drow"><div class="dhead"><span class="lab">TURN BY</span><span class="note">${note}</span></div>
+      <div class="dsegs">
+        <button class="step on" ${live ? 'data-step' : ''}><span><i class="ti ti-arrows-vertical"></i> ${stepOf(step).short}</span><i class="ti ti-chevron-down"></i></button>
+        <button class="half ${half && !line ? 'on' : ''} ${line ? 'off' : ''}" ${live ? 'data-half' : ''}><i class="ti ti-${half && !line ? 'square-check' : 'square'}"></i><span>Stop at splits</span></button>
+        ${menu ? `<div class="menu">${STEPS.map((s, i) => `<button data-pick="${i}" class="${s.v === step ? 'on' : ''}"><i class="ti ti-check"></i><span>${s.long}${s.sub ? `<small>${s.sub}</small>` : ''}</span></button>`).join('')}
+          <div class="foot"><i class="ti ti-world"></i>Every score<a href="#" data-gosettings>Settings › Page turning <i class="ti ti-chevron-right"></i></a></div></div>` : ''}
+      </div></div>`;
+  }
+  function staticRows(turnBy) {
+    return `<div class="drow"><div class="dhead"><span class="lab">VIEW</span></div>
+        <div class="tiles"><div><i class="ti ti-file"></i>Pages</div><div><i class="ti ti-columns-2"></i>Two pages</div><div class="on"><i class="ti ti-arrows-vertical"></i>Scroll</div><div><i class="ti ti-text-wrap"></i>Reflow</div></div></div>
+      <div class="drow"><div class="dhead"><span class="lab">FIT</span></div><div class="info"><i class="ti ti-arrows-horizontal"></i>Pages fill the width</div></div>
+      ${turnBy}
+      <div class="drow"><div class="dhead"><span class="lab">PAPER</span></div><div class="papers"><div class="on" style="background:#fdfcf8"></div><div style="background:#f1e4c8"></div><div style="background:#2a2a30"></div></div></div>`;
+  }
+
+  /* ---------- Panels ---------- */
+  function render() {
+    mToday.classList.toggle('on', S.mode === 'today');
+    mNew.classList.toggle('on', S.mode === 'new');
+    pCard.classList.toggle('on', S.panel === 'card');
+    pSettings.classList.toggle('on', S.panel === 'settings');
+    dispBtn.classList.toggle('on', S.panel === 'card');
+    setBtn.classList.toggle('on', S.panel === 'settings');
+    if (S.mode === 'today' && S.step !== 0.7) S.step = 0.7; // Today there's no step to pick.
+    if (S.panel === 'card') {
+      side.innerHTML = `<h2>Display options</h2>
+        <div class="scope"><div class="on">All scores<small>The default</small></div><div>Etude in A minor<small>Uses All scores</small></div></div>
+        <div class="scopenote">Changes here reach every score that doesn’t set its own.</div>
+        ${staticRows(S.mode === 'today' ? turnByToday() : turnByNew())}`;
+    } else {
+      const cur = stepOf();
+      side.innerHTML = `<h2>Settings</h2><div class="crumb">Settings › Page turning</div>` + pageTurningRows(S.mode === 'today'
+        ? ''
+        : `<div class="row new"><i class="ti ti-arrows-vertical"></i><div class="grow">Scroll step<span class="badge">NEW</span><small>How far Next and Previous move when the music runs past the screen. Also in the Display card's Turn by row.</small></div><span class="val">${cur.long}</span></div>
+           <div class="choices">${STEPS.map((s, i) => `<button data-pick="${i}" class="${s.v === S.step ? 'on' : ''}"><i class="ti ti-check"></i><span>${s.long}${s.sub ? `<small>${s.sub}</small>` : ''}</span></button>`).join('')}</div>`);
+      if (S.mode === 'today') side.insertAdjacentHTML('beforeend', `<p style="color:var(--w45);font-size:12.5px;margin:4px 2px">Today there's no Scroll step row. Every step moves 70%.</p>`);
+    }
+    wire();
+    drawSplits();
+    cmpOld.innerHTML = turnByToday().replace(/data-old="\d"/g, '');
+    cmpNew.innerHTML = turnByNew({ step: 0.7, half: true, menu: false, live: false });
+    cmpLine.innerHTML = turnByNew({ step: 'line', half: true, menu: false, live: false });
+  }
+  function wire() {
+    side.querySelectorAll('[data-old]').forEach((b) => (b.onclick = () => { S.half = b.dataset.old === '1'; render(); }));
+    const st = side.querySelector('[data-step]');
+    if (st) st.onclick = (e) => { e.stopPropagation(); S.menu = !S.menu; render(); };
+    const hf = side.querySelector('[data-half]');
+    if (hf) hf.onclick = () => { S.half = !S.half; S.menu = false; render(); };
+    side.querySelectorAll('[data-pick]').forEach((b) => (b.onclick = (e) => {
+      e.stopPropagation();
+      S.step = STEPS[+b.dataset.pick].v;
+      S.menu = false;
+      render();
+      flash(toastEl, `<i class="ti ti-arrows-vertical"></i>Scroll step: ${stepOf().long} · every score`);
+    }));
+    const gs = side.querySelector('[data-gosettings]');
+    if (gs) gs.onclick = (e) => { e.preventDefault(); S.menu = false; S.panel = 'settings'; render(); };
+  }
+  document.addEventListener('click', (e) => { if (S.menu && !e.target.closest('.menu')) { S.menu = false; render(); } });
+
+  mToday.onclick = () => { S.mode = 'today'; S.menu = false; render(); };
+  mNew.onclick = () => { S.mode = 'new'; render(); };
+  pCard.onclick = dispBtn.onclick = () => { S.panel = 'card'; S.menu = false; render(); };
+  pSettings.onclick = setBtn.onclick = () => { S.panel = 'settings'; S.menu = false; render(); };
+  next.onclick = () => go(1);
+  prev.onclick = () => go(-1);
+  reset.onclick = () => strip.jump(0);
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+    if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(-1); }
+    if (e.key === 'Escape' && S.menu) { S.menu = false; render(); }
+  });
+  render();
+</script>
+</body>
+</html>

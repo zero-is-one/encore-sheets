@@ -71,6 +71,11 @@ enum SettingEntry {
     SettingsCategory.pageTurning,
     SettingKind.page,
   ),
+  scrollStep(
+    TablerIcons.arrows_vertical,
+    SettingsCategory.pageTurning,
+    SettingKind.choice,
+  ),
   transitions(
     TablerIcons.files,
     SettingsCategory.pageTurning,
@@ -125,11 +130,7 @@ enum SettingEntry {
     SettingsCategory.restrictions,
     SettingKind.category,
   ),
-  storage(
-    TablerIcons.database,
-    SettingsCategory.storage,
-    SettingKind.category,
-  );
+  storage(TablerIcons.database, SettingsCategory.storage, SettingKind.category);
 
   const SettingEntry(this.icon, this.category, this.kind);
   final IconData icon;
@@ -145,6 +146,7 @@ enum SettingEntry {
     appIcon => l10n.settingsAppIcon,
     gestures => l10n.settingsGestures,
     pageTurners => l10n.settingsPageTurners,
+    scrollStep => l10n.settingsScrollStep,
     transitions => l10n.settingsPageTransitions,
     flipScores => l10n.settingsFlipScores,
     statusBar => l10n.settingsShowStatusBar,
@@ -181,6 +183,7 @@ enum SettingEntry {
   String? value(BuildContext context) {
     final l10n = context.l10n;
     return switch (this) {
+      scrollStep => _g.scrollStep.label(l10n),
       transitions => _g.transition.label(l10n),
       flipScores => _g.flip.label(l10n),
       pageAlign => _g.pageAlign.label(l10n),
@@ -210,15 +213,22 @@ enum SettingEntry {
         ReaderTabs.shared.prefsChanged();
       case autoHide:
         _p.autoHide = !_p.autoHide;
+      case scrollStep:
+        _g.update(
+          () => _g.scrollStep = _next(ScrollStep.values, _g.scrollStep),
+        );
       case transitions:
-        _g.update(() => _g.transition = _next(PageTransition.values, _g.transition));
+        _g.update(
+          () => _g.transition = _next(PageTransition.values, _g.transition),
+        );
       case flipScores:
         _g.update(() => _g.flip = _next(FlipScores.values, _g.flip));
       case pageAlign:
         _g.update(() => _g.pageAlign = _next(PageAlign.values, _g.pageAlign));
       case variableWidth:
         _g.update(
-          () => _g.variableWidth = _next(VariableWidth.values, _g.variableWidth),
+          () =>
+              _g.variableWidth = _next(VariableWidth.values, _g.variableWidth),
         );
       default:
         return;
