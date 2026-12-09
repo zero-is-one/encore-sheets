@@ -1,13 +1,12 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/color_parts.dart';
-import 'package:encore_sheets/features/reader/annotation/annotation_session.dart';
+import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_picker.dart';
 import 'package:encore_sheets/features/reader/annotation/color/color_views.dart';
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_canvas.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
-import 'package:encore_sheets/features/reader/annotation/toolbar_panels.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,11 +23,7 @@ Future<AnnotationSession> _pumpPen(WidgetTester tester) async {
   await tester.pumpWidget(
     LocalizedApp(
       home: Scaffold(
-        body: Center(
-          child: SingleChildScrollView(
-            child: ToolbarPanels(session: s, page: 1),
-          ),
-        ),
+        body: AnnotationToolbarLayer(page: 1, session: s, onDone: () {}),
       ),
     ),
   );
@@ -72,8 +67,10 @@ void main() {
     final s = await _pumpPen(tester);
     expect(find.byType(ColorGrid), findsNothing);
 
+    // The strip's last swatch opens the pen manager at its picker.
     await tester.tap(find.byTooltip('More colors'));
     await tester.pump();
+    expect(s.penManagerOpen, isTrue);
     expect(s.colorPickerOpen, isTrue);
     expect(find.byType(ColorGrid), findsOneWidget);
 
@@ -89,7 +86,7 @@ void main() {
 
     await tester.enterText(
       find.descendant(
-        of: find.byType(ColorPickerPanel),
+        of: find.byType(ColorPicker),
         matching: find.byType(TextField),
       ),
       '7C3AED',
@@ -102,7 +99,12 @@ void main() {
     expect(find.byType(ColorSliders), findsOneWidget);
     expect(ToolSettings.shared.pickerView, PickerView.sliders);
 
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ColorPicker),
+        matching: find.byTooltip('Close'),
+      ),
+    );
     await tester.pump();
     expect(find.byType(ColorSliders), findsNothing);
   });

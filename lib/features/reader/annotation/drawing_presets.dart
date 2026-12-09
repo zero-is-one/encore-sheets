@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'rail/tool_settings.dart';
 
 /// How a saved pen's strokes end. Round ends draw like a pen; flat ends
 /// draw like a highlighter: see-through ink laid under the music, cut
@@ -15,9 +16,25 @@ enum PenEnd {
   };
 }
 
-/// A saved pen on the annotation rail: name, color, width, opacity and how
-/// its strokes end. The rail shows each as a small pen, its nib cut to
-/// match the ends.
+/// What a drag with a saved pen draws: the line followed by hand, a box
+/// (filled with flat ends, outlined with round ones), or a straight line
+/// from where the drag starts to where it ends.
+enum PenDraws {
+  freehand,
+  box,
+  line;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    freehand => l10n.annotationHighlightFreeform,
+    box => l10n.annotationHighlightRectangle,
+    line => l10n.annotationHighlightLine,
+  };
+}
+
+/// A saved pen on the annotation rail: name, color, width, opacity, how
+/// its strokes end, what a drag draws, and (for freehand strokes) dashes,
+/// smoothing and stylus pressure. The rail shows each as a small pen, its
+/// nib cut to match the ends.
 class NamedPreset {
   NamedPreset(
     this.name,
@@ -25,6 +42,10 @@ class NamedPreset {
     this.width,
     this.opacity, {
     this.end = PenEnd.round,
+    this.draws = PenDraws.freehand,
+    this.dashed = false,
+    this.smoothing = Smoothing.low,
+    this.pressure = true,
   });
 
   String name;
@@ -32,11 +53,31 @@ class NamedPreset {
   double width;
   double opacity;
   PenEnd end;
+  PenDraws draws;
+
+  /// Drawn in dashes; only freehand strokes are.
+  bool dashed;
+  Smoothing smoothing;
+
+  /// A stylus's pressure varies the stroke's width.
+  bool pressure;
 
   bool get flat => end == PenEnd.flat;
 
-  NamedPreset copy({String? name}) =>
-      NamedPreset(name ?? this.name, color, width, opacity, end: end);
+  /// Its strokes are dashed: set, and drawn freehand.
+  bool get dashes => dashed && draws == PenDraws.freehand;
+
+  NamedPreset copy({String? name}) => NamedPreset(
+    name ?? this.name,
+    color,
+    width,
+    opacity,
+    end: end,
+    draws: draws,
+    dashed: dashed,
+    smoothing: smoothing,
+    pressure: pressure,
+  );
 
   Map<String, Object?> toJson() => {
     'name': name,
@@ -44,19 +85,48 @@ class NamedPreset {
     'width': width,
     'opacity': opacity,
     'end': end.name,
+    'draws': draws.name,
+    'dashed': dashed,
+    'smoothing': smoothing.name,
+    'pressure': pressure,
   };
 
-  static NamedPreset fromJson(Map<Object?, Object?> j) => NamedPreset(
-    j['name']! as String,
-    Color(j['color']! as int),
-    (j['width']! as num).toDouble(),
-    (j['opacity']! as num).toDouble(),
+  /// A saved pen. Pens saved while dashes, smoothing and pressure were
+  /// shared by every pen take them from [legacy] (the old tool settings):
+  /// round pens their dashes, smoothing and pressure, flat ones what a
+  /// drag made.
+  static NamedPreset fromJson(
+    Map<Object?, Object?> j, {
+    Map<Object?, Object?> legacy = const {},
+  }) {
     // Pens saved before stroke ends were round, but the old starting
     // Highlighter pen was meant to highlight.
-    end:
+    final end =
         PenEnd.values.asNameMap()[j['end']] ??
-        (j['name'] == 'Highlighter' ? PenEnd.flat : PenEnd.round),
-  );
+        (j['name'] == 'Highlighter' ? PenEnd.flat : PenEnd.round);
+    final flat = end == PenEnd.flat;
+    final oldDraws = switch (legacy['markerShape']) {
+      'rectangle' when flat => PenDraws.box,
+      'line' when flat => PenDraws.line,
+      _ => PenDraws.freehand,
+    };
+    return NamedPreset(
+      j['name']! as String,
+      Color(j['color']! as int),
+      (j['width']! as num).toDouble(),
+      (j['opacity']! as num).toDouble(),
+      end: end,
+      draws: PenDraws.values.asNameMap()[j['draws']] ?? oldDraws,
+      dashed:
+          j['dashed'] as bool? ??
+          (!flat && legacy['dashed'] == true),
+      smoothing:
+          Smoothing.values.asNameMap()[j['smoothing'] ??
+              legacy['smoothing']] ??
+          Smoothing.low,
+      pressure: j['pressure'] as bool? ?? legacy['pressure'] as bool? ?? true,
+    );
+  }
 }
 
 /// The saved pens a new install starts with. Names are saved and

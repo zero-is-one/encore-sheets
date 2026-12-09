@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options · 4 · Drill-in list</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .panel { width: 310px; padding: 0; }
+  .nav { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 8px 0 6px; border-bottom: 1px solid var(--w07); }
+  .nav b { flex: 1; font-size: 14px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav .amber-btn { height: 30px; padding: 0 12px; }
+  .nav .back { color: var(--amber); display: inline-flex; align-items: center; height: 32px; padding: 0 6px; font-size: 13px; }
+  .hero { position: relative; margin: 12px; border-radius: 12px; overflow: hidden; background: var(--paper); }
+  .hero .sample { height: 84px; border-radius: 0; }
+  .hero .badge { position: absolute; left: 8px; top: 6px; background: rgba(0,0,0,.72); border-radius: 7px; padding: 3px 6px 2px; }
+  .list { margin: 0 12px 12px; border-radius: 12px; background: var(--w03); border: 1px solid var(--w07); overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 12px; text-align: left; font-size: 13.5px; }
+  .item + .item { border-top: 1px solid var(--w06); }
+  button.item:hover { background: var(--w05); }
+  .item .k { flex: 1; }
+  .item .v { color: var(--w45); font-size: 12.5px; display: inline-flex; align-items: center; gap: 7px; }
+  .item .v i.dot { width: 14px; height: 14px; border-radius: 7px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .item .chev { color: var(--w35); font-size: 15px; }
+  .item.sl { display: grid; grid-template-columns: 62px 1fr 52px; }
+  .item.red { color: var(--rose); }
+  .tag { font-size: 10px; letter-spacing: .04em; color: var(--w45); background: var(--w07); border-radius: 5px; padding: 2px 5px; }
+  .pad { padding: 12px; }
+  .kind { display: flex; flex-direction: column; gap: 8px; }
+  .kind button { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--w07); background: var(--w05); text-align: left; }
+  .kind button.on { border-color: var(--amber-line); background: var(--amber-soft); }
+  .kind button svg { width: 40px; height: 22px; flex: none; }
+  .kind b { display: block; font-size: 13.5px; }
+  .kind small { color: var(--w45); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="0-today.html">0 · Today</a><a href="1-sections.html">1 · Sections</a><a href="2-tabs.html">2 · Tabs</a><a href="3-quick-strip.html">3 · Quick strip + editor</a><a href="4-drill-in.html" class="here">4 · Drill-in list</a><a href="5-pen-manager.html">5 · Pen manager</a></nav>
+  <div class="num">CONCEPT 4 · SETTINGS LIST</div>
+  <h1>A short list that drills in</h1>
+  <p>A large sample on paper heads the panel, with the silhouette on it. Below, one row per setting, each showing its current value: <b>Color</b>, <b>Type</b> and <b>How strokes draw</b> open a page of their own inside the same panel (with ‹ Back), while Size and Opacity stay as inline sliders since they're the ones you nudge. The panel is short and never doubles up; every value is readable at a glance before you change anything.</p>
+</div>
+<script>shell('Try: Color › a swatch › Back, Type › Highlighter, How strokes draw.');</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>Six rows instead of twelve controls; values shown as text (“Red”, “Pen · Solid”).</li><li>Type explains itself: each choice says what it does.</li><li>The familiar pattern from system settings: easy to learn on a tablet.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Changing color is two taps instead of one; concept 3's strip or swatch row could be added on top.</li><li>Needs a tiny in-panel navigator (no route changes).</li></ul></div>
+  <div><h3>COST</h3><ul><li>Medium. Panel becomes a small stack of pages; each page reuses today's parts.</li></ul></div>
+</div>
+<script>
+const NAMES = { '#111111': 'Black', '#9CA3AF': 'Gray', '#DC2626': 'Red', '#2563EB': 'Blue', '#6D5BD0': 'Violet', '#14B8A6': 'Teal', '#FACC15': 'Yellow', '#F472B6': 'Pink' };
+const colorName = (c) => NAMES[c] || c;
+const typeValue = (p) => (p.end === 'flat' ? `Highlighter · ${DRAGS.find((d) => d[0] === p.drag)[1]}` : `Pen · ${p.dashed ? 'Dashed' : 'Solid'}`);
+const nav = (title, back = true) => `<div class="nav">${back ? '<button class="back" data-set="view:"><i class="ti ti-chevron-left"></i>Back</button>' : '<span style="width:58px"></span>'}<b>${title}</b>${UI.done()}</div>`;
+window.onLive = () => { const n = document.querySelector('.nav b.pn'); if (n) n.textContent = pen().name; };
+function PANEL(S) {
+  const p = pen();
+  if (S.view === 'color') return `${nav('Color')}<div class="pad">${UI.swatches({ more: false })}${UI.moreColors()}</div>`;
+  if (S.view === 'type') return `${nav('Type')}<div class="pad"><div class="kind">
+    <button data-end="round" class="${p.end === 'round' ? 'on' : ''}">${GLYPHS.pen}<span><b>Pen</b><small>Round ends, sizes 1–100 pt, can be dashed</small></span></button>
+    <button data-end="flat" class="${p.end === 'flat' ? 'on' : ''}">${GLYPHS.marker}<span><b>Highlighter</b><small>Flat ends, see-through, up to 200 pt</small></span></button></div>
+    <div style="margin-top:12px">${p.end === 'flat' ? `<div class="lbl">A drag draws</div>${UI.drag()}` : UI.dashed()}</div></div>`;
+  if (S.view === 'feel') return `${nav('How strokes draw')}<div class="pad"><div class="hint" style="margin-bottom:10px"><i class="ti ti-users-group"></i> These apply to all your pens.</div><div class="lbl">Smoothing</div>${UI.smoothing()}<div style="height:6px"></div>${UI.pressure()}</div>`;
+  return `<div class="nav"><span style="width:58px"></span><b class="pn">${esc(p.name)}</b>${UI.done()}</div>
+  <div class="hero">${sample(p, { w: 286, h: 84 })}<span class="badge" data-live="sil">${silhouette(p, { lit: true })}</span></div>
+  <div class="list">
+    <div class="item" style="padding-right:6px"><span class="k" style="flex:none;width:52px;color:var(--w60)">Name</span>${UI.name()}</div>
+    <button class="item" data-set="view:color"><span class="k">Color</span><span class="v"><i class="dot" style="background:${p.color}"></i>${colorName(p.color)}</span><i class="ti ti-chevron-right chev"></i></button>
+    <div class="item sl">${UI.size().replace(/^<div class="sl">|<\/div>$/g, '')}</div>
+    <div class="item sl">${UI.opacity().replace(/^<div class="sl">|<\/div>$/g, '')}</div>
+    <button class="item" data-set="view:type"><span class="k">Type</span><span class="v">${typeValue(p)}</span><i class="ti ti-chevron-right chev"></i></button>
+  </div>
+  <div class="list">
+    <button class="item" data-set="view:feel"><span class="k">How strokes draw <span class="tag">ALL PENS</span></span><span class="v">${SMOOTHING[S.smoothing]}${S.pressure ? ' · Pressure' : ''}</span><i class="ti ti-chevron-right chev"></i></button>
+  </div>
+  <div class="list">
+    <button class="item" data-act="dup"><i class="ti ti-copy" style="font-size:16px;color:var(--w60)"></i><span class="k">Duplicate pen</span></button>
+    <button class="item red" data-act="delete"><i class="ti ti-trash" style="font-size:16px"></i><span class="k">Delete pen</span></button>
+  </div>`;
+}
+start();
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../settings/prefs_store.dart';
 import 'annotation_session.dart';
 import 'rail/annotation_rail.dart';
+import 'rail/pen_manager.dart';
 import 'rail/rail_layout.dart';
 import 'rail/rail_prefs.dart';
 import 'rail/tool_settings.dart';
@@ -170,6 +171,8 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                   ),
                 ),
               ),
+              if (_session.penManagerOpen)
+                Positioned.fill(child: PenManagerLayer(session: _session)),
             ],
           );
         },

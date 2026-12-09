@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options · 6 · Strip + pen manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  /* ---------- Quick strip (concept 3) ---------- */
+  .panel.strip { width: auto; max-height: none; padding: 8px 8px 8px 12px; border-radius: 16px; display: flex; align-items: center; gap: 10px; overflow: visible; }
+  .panel.strip::after { content: ''; position: absolute; right: -7px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: #1c1d23; border-right: 1px solid var(--w12); border-top: 1px solid var(--w12); transform: rotate(45deg); }
+  .vr { width: 1px; height: 26px; background: var(--w10); flex: none; }
+  .dots { display: flex; gap: 4px; }
+  .dots button { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; }
+  .dots button.on { background: var(--w12); }
+  .dots i { display: block; }
+  .narrow .panel.strip { flex-wrap: wrap; width: 260px; }
+  .narrow .panel.strip .vr { display: none; }
+
+  /* ---------- Pen manager overlay (concept 5) ---------- */
+  .panel.mgr { width: 660px; left: 50%; top: 50%; right: auto; transform: translate(-50%, -50%); padding: 0; max-height: calc(100% - 40px); box-shadow: 0 0 0 100vmax rgba(0,0,0,.5), 0 22px 60px rgba(0,0,0,.6); }
+  .mh { display: flex; align-items: center; gap: 10px; padding: 12px 12px 12px 16px; border-bottom: 1px solid var(--w07); }
+  .mh b { font: 600 18px var(--serif); flex: 1; }
+  .pm { display: grid; grid-template-columns: 206px 1fr; }
+  .pens { border-right: 1px solid var(--w07); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .pen { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 10px; text-align: left; width: 100%; }
+  .pen:hover { background: var(--w05); }
+  .pen.on { background: var(--amber-soft); }
+  .pen .grab { color: var(--w25); font-size: 14px; cursor: grab; }
+  .pen .t { flex: 1; min-width: 0; }
+  .pen .t div { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pen.on .t div { color: var(--amber); }
+  .pen .t small { color: var(--w45); font-size: 10.5px; }
+  .pen.add { color: var(--w60); font-size: 12.5px; gap: 10px; margin-top: 4px; }
+  .pen.add .ti { width: 34px; text-align: center; font-size: 16px; }
+  .edit { padding: 12px 16px 14px; }
+
+  /* One line per setting: label, control, value. */
+  .ln { display: grid; grid-template-columns: 84px 1fr 52px; align-items: center; gap: 10px; min-height: 40px; }
+  .ln + .ln { border-top: 1px solid var(--w06); }
+  .ln > span { color: var(--w80); }
+  .ln > b { font-weight: 500; color: var(--w60); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+  .ln .seg { grid-column: 2 / 4; padding: 2px; }
+  .ln .seg button { height: 28px; font-size: 12px; }
+  .ln .seg svg { width: 22px; height: 14px; }
+  .ln .tg { grid-column: 2 / 4; justify-self: end; }
+  .rows { margin-top: 10px; }
+  .colors { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+
+  .shared { grid-column: 1 / -1; border-top: 1px solid var(--w07); padding: 10px 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: rgba(255,255,255,.02); }
+  .shared .lbl { margin: 0; }
+  .shared .seg { flex: 1; min-width: 200px; }
+  .shared .swrow { min-height: 0; gap: 8px; }
+  .shared .swrow small { display: none; }
+  .bottom { grid-column: 1 / -1; display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--w07); }
+
+  .portrait .panel.mgr { width: 620px; }
+  .narrow .panel.mgr { width: calc(100% - 24px); }
+  .narrow .pm { grid-template-columns: 1fr; }
+  .narrow .pens { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--w07); padding: 8px; }
+  .narrow .pen .grab, .narrow .pen small { display: none; }
+  .narrow .pen { width: auto; flex: none; }
+  .narrow .pen .t div { max-width: 90px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="0-today.html">0 · Today</a><a href="1-sections.html">1 · Sections</a><a href="2-tabs.html">2 · Tabs</a><a href="3-quick-strip.html">3 · Quick strip + editor</a><a href="4-drill-in.html">4 · Drill-in list</a><a href="5-pen-manager.html">5 · Pen manager</a><a href="6-strip-manager.html" class="here">6 · Strip + manager</a></nav>
+  <div class="num">CONCEPT 6 · 3 + 5 COMBINED</div>
+  <h1>Quick strip, then the pen manager</h1>
+  <p>Tap the pen in hand: the one-row strip from concept 3 opens beside it with the palette and three sizes. Its sliders button opens the pen manager from concept 5 as a centered overlay: every saved pen on the left, the selected pen on the right. Every setting belongs to the pen and is a single line (label, control, value): <b>Stroke ends</b> (Round / Flat), <b>Size</b>, <b>Opacity</b>, <b>Draws</b> (Freehand / Box / Line, for every pen), <b>Dashed</b> (only while Draws is Freehand), <b>Smoothing</b> and <b>Pressure</b>.</p>
+</div>
+<script>shell('Try: a color or size dot in the strip, then the sliders button. In the manager: Draws › Box (Dashed hides), Stroke ends › Flat, pick another pen, + New pen.');</script>
+<div class="notes">
+  <div><h3>STRIP</h3><ul><li>Opens pointing at the pen in hand; the page stays visible.</li><li>Sizes per type: pen 1.5 / 2.5 / 5 pt, highlighter 8 / 16 / 30 pt.</li><li>The sliders button is the only way into the manager.</li></ul></div>
+  <div><h3>MANAGER</h3><ul><li>Picking a pen in the list also puts it in hand; Done returns to the page.</li><li>No shared settings: each pen keeps its own Smoothing and Pressure, so a highlighter can be smooth with no pressure and a pen the opposite.</li><li>Stroke ends changes only the size range and the strip's size dots; the rows stay the same. Only Dashed comes and goes, with Draws.</li><li>Narrow window: the list becomes a row of chips above the editor.</li></ul></div>
+  <div><h3>MODEL</h3><ul><li><code>NamedPreset</code> gains <code>dashed</code>, <code>dragShape</code>, <code>smoothing</code> and <code>pressure</code>; they leave <code>ToolSettings</code>.</li><li>A round pen's Box drag draws an outline; a flat one fills it.</li><li>Reorder needs <code>AnnotationSession.movePen</code>.</li></ul></div>
+</div>
+<script>
+const presets = (p) => (p.end === 'flat' ? [8, 16, 30] : [1.5, 2.5, 5]);
+const sum = (p) => `${p.width} pt · ${p.end === 'flat' ? 'Flat' : 'Round'} ends`;
+const inner = (html) => html.replace(/^<div class="sl">|<\/div>$/g, '');
+
+window.afterRender = (el) => {
+  for (const b of el.querySelectorAll('[data-w]')) b.onclick = () => { pen().width = +b.dataset.w; full(); };
+  if (S.view === 'edit') return;
+  const slot = document.querySelector('.rail .slot.on');
+  const rail = document.querySelector('.rail');
+  if (slot) el.style.top = `${rail.offsetTop + slot.offsetTop + slot.offsetHeight / 2 - el.offsetHeight / 2}px`;
+};
+
+function strip(p) {
+  return `${UI.swatches({ more: false, small: true })}<span class="vr"></span>
+    <div class="dots">${presets(p).map((w, i) => {
+      const d = [5, 9, 14][i];
+      return `<button data-w="${w}" class="${p.width === w ? 'on' : ''}" title="${w} pt"><i style="width:${d}px;height:${d}px;background:${p.color};opacity:${Math.max(p.opacity, .5)};border-radius:${p.end === 'flat' ? '2px' : '50%'}"></i></button>`;
+    }).join('')}</div>
+    <span class="vr"></span><button class="icon-btn" data-set="view:edit" title="Edit pens"><i class="ti ti-adjustments-horizontal"></i></button>`;
+}
+
+// Smoothing and Pressure belong to each pen here.
+for (const p of S.pens) { p.smoothing = 1; p.pressure = p.end !== 'flat'; }
+const baseAfter = window.afterRender;
+window.afterRender = (el) => {
+  for (const b of el.querySelectorAll('[data-psmooth]')) b.onclick = () => { pen().smoothing = +b.dataset.psmooth; full(); };
+  for (const b of el.querySelectorAll('[data-ppress]')) b.onclick = () => { pen().pressure = !pen().pressure; full(); };
+  baseAfter(el);
+};
+
+function endsLine(p) {
+  return `<div class="ln"><span>Stroke ends</span><div class="seg">
+    <button data-end="round" class="${p.end === 'round' ? 'on' : ''}">${GLYPHS.round}Round</button>
+    <button data-end="flat" class="${p.end === 'flat' ? 'on' : ''}">${GLYPHS.flat}Flat</button></div></div>`;
+}
+function strokeLines(p) {
+  return `<div class="ln"><span>Draws</span><div class="seg">${DRAGS.map(([k, l]) => `<button data-drag="${k}" class="${p.drag === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+  ${p.drag === 'freehand' ? `<div class="ln"><span>Dashed</span><button class="toggle tg${p.dashed ? ' on' : ''}" data-toggle="dashed" aria-label="Dashed"></button></div>` : ''}
+  <div class="ln"><span>Smoothing</span><div class="seg">${SMOOTHING.map((l, i) => `<button data-psmooth="${i}" class="${p.smoothing === i ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+  <div class="ln"><span>Pressure</span><button class="toggle tg${p.pressure ? ' on' : ''}" data-ppress aria-label="Pressure"></button></div>`;
+}
+
+function manager(p) {
+  return `<div class="mh"><b>Pens</b><button class="icon-btn" data-act="done" title="Close"><i class="ti ti-x"></i></button></div>
+  <div class="pm">
+    <div class="pens">
+      ${S.pens.map((q, i) => `<button class="pen${i === S.cur ? ' on' : ''}" data-pick="${i}"><i class="ti ti-grip-vertical grab"></i>${silhouette(q, { lit: i === S.cur })}<span class="t"><div>${esc(q.name)}</div><small>${sum(q)}</small></span></button>`).join('')}
+      <button class="pen add" data-act="add"><i class="ti ti-plus"></i>New pen</button>
+    </div>
+    <div class="edit">
+      <div class="row">${UI.name()}${UI.dup()}${UI.del()}</div>
+      <div style="margin-top:6px">${sample(p, { h: 56 })}</div>
+      <div class="colors">${UI.swatches()}</div>${S.moreColors ? UI.moreColors() : ''}
+      <div class="rows">
+        ${endsLine(p)}
+        <div class="ln">${inner(UI.size())}</div>
+        <div class="ln">${inner(UI.opacity())}</div>
+        ${strokeLines(p)}
+      </div>
+    </div>
+    <div class="bottom"><span class="hint" style="align-self:center">Changes save as you make them.</span><div class="sp"></div>${UI.done()}</div>
+  </div>`;
+}
+
+function PANEL(S, el) {
+  const p = pen();
+  if (S.view === 'edit') { el.classList.add('mgr'); return manager(p); }
+  el.classList.add('strip');
+  return strip(p);
+}
+start();
+</script>
+</body>
+</html>

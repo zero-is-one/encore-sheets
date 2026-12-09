@@ -103,6 +103,10 @@ class AnnotationSession extends ChangeNotifier {
   /// chosen tool again to show or hide them).
   bool optionsOpen = false;
 
+  /// The pen manager shows over the reader: every saved pen, and all the
+  /// settings of the one in hand (the pen strip's Edit pens).
+  bool penManagerOpen = false;
+
   /// The More menu, or the Customize toolbar list it leads to, is open.
   bool moreOpen = false;
   bool customizing = false;
@@ -233,8 +237,26 @@ class AnnotationSession extends ChangeNotifier {
     );
   }
 
+  /// Opens the pen manager (closing the pen strip and other popovers), with
+  /// its color picker open when [colors].
+  void openPenManager({bool colors = false}) {
+    closePopovers();
+    update(() {
+      optionsOpen = false;
+      penManagerOpen = true;
+      colorPickerOpen = colors;
+    });
+  }
+
+  /// Closes the pen manager.
+  void closePenManager() => update(() {
+    penManagerOpen = false;
+    colorPickerOpen = false;
+    onPickColor = null;
+  });
+
   /// A saved pen on the rail was tapped: a new pen is picked up (and the
-  /// Pens chosen); the pen in hand shows or hides its options.
+  /// Pens chosen); the pen in hand shows or hides its strip.
   void tapPen(int i) {
     closePopovers();
     if (tool == AnnotationTool.pencil && i == penIndex) {
@@ -244,20 +266,42 @@ class AnnotationSession extends ChangeNotifier {
     choose(AnnotationTool.pencil);
   }
 
-  /// The rail's +: a copy of the pen in hand, named New pen, goes on the
-  /// end of the rack, in hand with its options open.
+  /// The rail's + (and the pen manager's New pen): a copy of the pen in
+  /// hand, named New pen, goes on the end of the rack, in hand, with the
+  /// pen manager open to set it up.
   void addPen() {
     closePopovers();
     // A saved, user-renamable name: kept in English.
     presets.add(pen.copy(name: 'New pen'));
     ToolSettings.shared.set(() => ToolSettings.shared.pen = presets.length - 1);
     choose(AnnotationTool.pencil);
-    update(() => optionsOpen = true);
+    update(() => penManagerOpen = true);
+  }
+
+  /// A copy of the pen in hand goes right after it, and into hand.
+  void duplicatePen() {
+    final at = penIndex + 1;
+    // A saved, user-renamable name: kept in English.
+    presets.insert(at, pen.copy(name: '${pen.name} copy'));
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = at);
+    notifyListeners();
+  }
+
+  /// Moves saved pen [from] to [to] (an index in the list without it),
+  /// keeping the same pen in hand.
+  void movePen(int from, int to) {
+    if (from == to || from < 0 || from >= presets.length) return;
+    final hand = pen;
+    presets.insert(to.clamp(0, presets.length - 1), presets.removeAt(from));
+    ToolSettings.shared.set(
+      () => ToolSettings.shared.pen = presets.indexOf(hand),
+    );
+    notifyListeners();
   }
 
   /// Picks up the pen [stroke] was drawn with: the saved pen of its look,
-  /// or, with none, a new one of its look (named New pen) with its options
-  /// open, as the rail's + adds one.
+  /// or, with none, a new one of its look (named New pen) with the pen
+  /// manager open, as the rail's + adds one.
   void takePen(InkItem stroke) {
     closePopovers();
     final flat = stroke.kind == InkKind.highlighter;
@@ -284,7 +328,7 @@ class AnnotationSession extends ChangeNotifier {
     );
     ToolSettings.shared.set(() => ToolSettings.shared.pen = presets.length - 1);
     choose(AnnotationTool.pencil);
-    update(() => optionsOpen = true);
+    update(() => penManagerOpen = true);
   }
 
   /// Takes up the Stamps tool with stamp [id] chosen, ready to place.

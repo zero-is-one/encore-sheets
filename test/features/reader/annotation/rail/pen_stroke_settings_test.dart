@@ -28,7 +28,7 @@ void main() {
     const Size(600, 400),
     const Size(1366, 1024),
   ]) {
-    testWidgets('pen options change pressure, dashed, smoothing $size', (
+    testWidgets('the pen manager changes pressure, dashed, smoothing $size', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -55,9 +55,12 @@ void main() {
         await tester.pumpAndSettle();
       }
       expect(session.optionsOpen, isTrue);
-      final t = ToolSettings.shared;
+      await tester.tap(find.byTooltip('Edit pens'));
+      await tester.pumpAndSettle();
+      expect(session.penManagerOpen, isTrue);
+      final p = AnnotationSession.presets[round];
 
-      // In a short window the options scroll to show them.
+      // In a short window the editor scrolls to show them.
       Future<void> tap(String text) async {
         await tester.ensureVisible(find.text(text));
         await tester.pumpAndSettle();
@@ -65,17 +68,18 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      final pressure = t.pressure;
+      final pressure = p.pressure;
       await tap('Pressure');
-      expect(t.pressure, !pressure, reason: 'pressure');
+      expect(p.pressure, !pressure, reason: 'pressure');
 
-      final dashed = t.dashed;
+      final dashed = p.dashed;
       await tap('Dashed');
-      expect(t.dashed, !dashed, reason: 'dashed');
+      expect(p.dashed, !dashed, reason: 'dashed');
 
-      expect(t.smoothing, isNot(Smoothing.high));
+      expect(p.smoothing, isNot(Smoothing.high));
       await tap('High');
-      expect(t.smoothing, Smoothing.high, reason: 'smoothing');
+      expect(p.smoothing, Smoothing.high, reason: 'smoothing');
+      expect(tester.takeException(), isNull);
     });
   }
 }

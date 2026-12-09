@@ -8,6 +8,7 @@ import 'package:encore_sheets/features/reader/annotation/rail/option_controls.da
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -91,7 +92,7 @@ void main() {
     expect(RailPrefs.shared.extras, [RailExtra.layers]);
   });
 
-  testWidgets('tapping the pen in hand shows and hides its options', (
+  testWidgets('tapping the pen in hand shows and hides its strip', (
     tester,
   ) async {
     await _pump(tester);
@@ -99,29 +100,86 @@ void main() {
     for (final name in ['Red pen', 'Highlighter', 'Blue pen']) {
       expect(find.byTooltip(name), findsOneWidget, reason: name);
     }
-    expect(find.text('Stroke ends'), findsNothing);
+    expect(find.byTooltip('Edit pens'), findsNothing);
 
     await tester.tap(find.byTooltip('Black pen · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Stroke ends'), findsOneWidget);
+    expect(find.byTooltip('Edit pens'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Black pen · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Stroke ends'), findsNothing);
+    expect(find.byTooltip('Edit pens'), findsNothing);
 
-    // Another pen is picked up with one tap, its options closed.
+    // Another pen is picked up with one tap, its strip closed.
     await tester.tap(find.byTooltip('Highlighter'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Highlighter · tap again for options'), findsOne);
     expect(AnnotationSession.presets[AnnotationSession.penIndex].flat, isTrue);
-    expect(find.text('Stroke ends'), findsNothing);
+    expect(find.byTooltip('Edit pens'), findsNothing);
+
+    // A highlighter's strip offers highlighter sizes.
+    await tester.tap(find.byTooltip('Highlighter · tap again for options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Size 30'));
+    await tester.pumpAndSettle();
+    expect(AnnotationSession.presets[2].width, 30);
   });
 
-  testWidgets('+ adds a pen, and its options delete it with undo', (
+  testWidgets('Edit pens opens the pen manager over the reader', (
     tester,
   ) async {
     await _pump(tester);
-    await tester.tap(find.byTooltip('New pen'));
+    await tester.tap(find.byTooltip('Black pen · tap again for options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit pens'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stroke ends'), findsOneWidget);
+    expect(find.byTooltip('Edit pens'), findsNothing);
+    // Every saved pen is listed; picking one puts it in hand.
+    expect(find.text('Blue pen'), findsOneWidget);
+    await tester.tap(find.text('Blue pen'));
+    await tester.pumpAndSettle();
+    expect(AnnotationSession.penIndex, 3);
+
+    // Duplicate adds a copy after it, in hand.
+    await tester.tap(find.byTooltip('Duplicate pen'));
+    await tester.pumpAndSettle();
+    expect(AnnotationSession.presets, hasLength(5));
+    expect(AnnotationSession.penIndex, 4);
+    expect(AnnotationSession.presets[4].name, 'Blue pen copy');
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Stroke ends'), findsNothing);
+
+    // Escape closes it too.
+    await tester.tap(find.byTooltip('Blue pen copy · tap again for options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit pens'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('Stroke ends'), findsNothing);
+  });
+
+  test('moving a pen keeps the same pen in hand', () {
+    final s = AnnotationSession();
+    addTearDown(s.dispose);
+    ToolSettings.shared.pen = 1;
+    final red = AnnotationSession.presets[1];
+    s.movePen(3, 0);
+    expect(AnnotationSession.presets.first.name, 'Blue pen');
+    expect(AnnotationSession.presets[AnnotationSession.penIndex], same(red));
+    s.movePen(2, 3);
+    expect(AnnotationSession.presets.last, same(red));
+    expect(AnnotationSession.presets[AnnotationSession.penIndex], same(red));
+  });
+
+  testWidgets('+ adds a pen with the pen manager open; delete has undo', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('New pen').first);
     await tester.pumpAndSettle();
     expect(AnnotationSession.presets, hasLength(5));
     expect(AnnotationSession.penIndex, 4);
@@ -291,40 +349,79 @@ void main() {
     expect(find.byType(LayersPopover), findsNothing);
   });
 
-  testWidgets('a round pen shows smoothing segments and two switches', (
+  testWidgets('each pen keeps its own stroke settings, one per line', (
     tester,
   ) async {
     await _pump(tester);
     await tester.tap(find.byTooltip('Black pen · tap again for options'));
     await tester.pumpAndSettle();
-    expect(find.text('Smoothing'), findsOneWidget);
-    expect(find.byType(OptionSegments), findsOneWidget);
+    await tester.tap(find.byTooltip('Edit pens'));
+    await tester.pumpAndSettle();
+    // Stroke ends, Draws and Smoothing as segments; Dashed and Pressure
+    // as switches.
+    for (final l in ['Stroke ends', 'Draws', 'Smoothing', 'Dashed']) {
+      expect(find.text(l), findsOneWidget, reason: l);
+    }
+    expect(find.byType(OptionSegments), findsNWidgets(3));
     expect(find.byType(EncoreSwitch), findsNWidgets(2));
-    expect(find.text('Press harder for a wider line'), findsOneWidget);
 
-    final t = ToolSettings.shared;
-    expect(t.smoothing, Smoothing.low);
+    final black = AnnotationSession.presets[0];
+    final red = AnnotationSession.presets[1];
+    expect(black.smoothing, Smoothing.low);
     await tester.tap(find.text('High'));
     await tester.pumpAndSettle();
-    expect(t.smoothing, Smoothing.high);
+    expect(black.smoothing, Smoothing.high);
+    expect(red.smoothing, Smoothing.low, reason: 'other pens keep theirs');
 
-    // Tapping the row or its switch flips the setting.
-    final dashed = t.dashed;
+    // Tapping the line or its switch flips the setting.
     await tester.tap(find.text('Dashed'));
     await tester.pumpAndSettle();
-    expect(t.dashed, !dashed);
-    await tester.tap(find.byType(EncoreSwitch).last);
+    expect(black.dashed, isTrue);
+    await tester.tap(find.byType(EncoreSwitch).first);
     await tester.pumpAndSettle();
-    expect(t.dashed, dashed);
-    final pressure = t.pressure;
+    expect(black.dashed, isFalse);
     await tester.tap(find.text('Pressure'));
     await tester.pumpAndSettle();
-    expect(t.pressure, !pressure);
+    expect(black.pressure, isFalse);
+    expect(red.pressure, isTrue);
 
-    // A highlighter's flat ends have no stroke settings.
+    // Dashed is only for freehand.
+    await tester.tap(find.text('Line'));
+    await tester.pumpAndSettle();
+    expect(black.draws, PenDraws.line);
+    expect(find.text('Dashed'), findsNothing);
+
+    // Flat ends keep every line.
     await tester.tap(find.text('Flat'));
     await tester.pumpAndSettle();
-    expect(find.text('Smoothing'), findsNothing);
-    expect(find.byType(EncoreSwitch), findsNothing);
+    expect(black.flat, isTrue);
+    expect(find.text('Smoothing'), findsOneWidget);
+    expect(find.text('Draws'), findsOneWidget);
+  });
+
+  testWidgets('size and opacity step with − and +', (tester) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Black pen · tap again for options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Edit pens'));
+    await tester.pumpAndSettle();
+    final black = AnnotationSession.presets[0];
+    expect(black.width, 2);
+    await tester.tap(find.byTooltip('More Size'));
+    await tester.pumpAndSettle();
+    expect(black.width, 2.5);
+    await tester.tap(find.byTooltip('Less Size'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Less Size'));
+    await tester.pumpAndSettle();
+    expect(black.width, 1.5);
+    await tester.tap(find.byTooltip('Less Opacity'));
+    await tester.pumpAndSettle();
+    expect(black.opacity, closeTo(0.95, 1e-9));
+    await tester.tap(find.byTooltip('More Opacity'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More Opacity'));
+    await tester.pumpAndSettle();
+    expect(black.opacity, 1, reason: 'kept in range');
   });
 }
