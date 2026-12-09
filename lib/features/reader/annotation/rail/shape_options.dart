@@ -1,3 +1,4 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -7,21 +8,26 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../color/color_picker.dart';
 import '../drawing_presets.dart';
+import '../toolbar_parts.dart';
+import 'option_controls.dart';
 import 'option_parts.dart';
 import 'rail_prefs.dart';
 import 'shape_glyph.dart';
 import 'tool_settings.dart';
 
-/// The Shapes tool's options: the chosen shape's name, a palette of
-/// shapes under Lines, Outlines and Music, and the shapes' own color.
-/// Shapes are drawn at the pen's size. The last color swatch opens the
-/// color picker beside the options, as the pen's does.
+/// The Shapes tool's options: the chosen shape's name with the sliders
+/// button (top right) that shows or hides the tray, a palette of shapes
+/// under Lines, Outlines and Music, then the tray: the shapes' own
+/// opacity and color, as on the stamps card. Shapes are drawn at the
+/// pen's size. The last color swatch opens the color picker beside the
+/// options, as the pen's does.
 class ShapeOptions extends StatelessWidget {
   const ShapeOptions({required this.session, super.key});
 
   final AnnotationSession session;
 
-  static const _width = 324.0;
+  /// As wide as the stamps card.
+  static const _width = 340.0;
   static const _gap = 10.0;
 
   @override
@@ -31,15 +37,36 @@ class ShapeOptions extends StatelessWidget {
     final t = ToolSettings.shared;
 
     final options = OptionsPanel(
+      width: _width - 24,
       children: [
         SizedBox(
-          height: 36,
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(
-              s.shape.label(l10n),
-              style: EncoreText.sans(size: 15, weight: FontWeight.w600),
-            ),
+          height: 40,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  s.shape.label(l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+                ),
+              ),
+              ToolbarButton(
+                icon: TablerIcons.adjustments_horizontal,
+                tooltip: l10n.annotationShapeSettings,
+                selected: t.shapeTrayOpen,
+                onTap: () {
+                  // Closing the tray also closes its color picker.
+                  if (s.colorPickerOpen) {
+                    s.update(() {
+                      s.colorPickerOpen = false;
+                      s.onPickColor = null;
+                    });
+                  }
+                  t.set(() => t.shapeTrayOpen = !t.shapeTrayOpen);
+                },
+              ),
+            ],
           ),
         ),
         for (final g in ShapeGroup.values) ...[
@@ -63,18 +90,32 @@ class ShapeOptions extends StatelessWidget {
             ],
           ),
         ],
-        OptionLabel(l10n.annotationOptionColor),
-        OptionColors(
-          colors: penColors,
-          selected: t.shapeColor,
-          onPick: (c) => t.set(() => t.shapeColor = c ?? t.shapeColor),
-          custom: l10n.colorPickerOpen,
-          customOpen: s.colorPickerOpen,
-          onCustom: () => s.update(() {
-            s.colorPickerOpen = !s.colorPickerOpen;
-            s.onPickColor = null;
-          }),
-        ),
+        if (t.shapeTrayOpen)
+          OptionTray(
+            children: [
+              OptionStepSlider(
+                label: l10n.annotationOptionOpacity,
+                value: t.shapeOpacity,
+                min: ToolSettings.shapeOpacities.min,
+                max: ToolSettings.shapeOpacities.max,
+                step: 0.1,
+                shown: '${(t.shapeOpacity * 100).round()}%',
+                onChanged: (v) => t.set(() => t.shapeOpacity = v),
+              ),
+              OptionColorLine(
+                label: l10n.annotationOptionColor,
+                colors: penColors,
+                selected: t.shapeColor,
+                onPick: (c) => t.set(() => t.shapeColor = c ?? t.shapeColor),
+                custom: l10n.colorPickerOpen,
+                customOpen: s.colorPickerOpen,
+                onCustom: () => s.update(() {
+                  s.colorPickerOpen = !s.colorPickerOpen;
+                  s.onPickColor = null;
+                }),
+              ),
+            ],
+          ),
         OptionHint(l10n.annotationShapesPenSizeHint),
       ],
     );
@@ -129,8 +170,8 @@ class ShapeTile extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  /// Four to a row in the options' 276-wide column.
-  static const _size = Size(65, 56);
+  /// Four to a row in the options' 316-wide column.
+  static const _size = Size(75, 56);
 
   @override
   Widget build(BuildContext context) {

@@ -9,7 +9,6 @@ import '../annotation_session.dart';
 import '../color/color_picker.dart';
 import '../drawing_presets.dart';
 import '../rail/option_controls.dart';
-import '../rail/option_parts.dart';
 import '../rail/tool_settings.dart';
 import 'stamp_prefs.dart';
 
@@ -69,71 +68,6 @@ class StampSearchField extends StatelessWidget {
   );
 }
 
-TextStyle _label() =>
-    EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
-
-/// A labelled slider with − and + buttons and its value, for the stamp
-/// size and opacity rows.
-class _StepSlider extends StatelessWidget {
-  const _StepSlider({
-    required this.label,
-    required this.value,
-    required this.min,
-    required this.max,
-    required this.step,
-    required this.shown,
-    required this.onChanged,
-  });
-
-  final String label;
-  final double value;
-  final double min;
-  final double max;
-  final double step;
-  final String shown;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 34,
-    child: Row(
-      children: [
-        SizedBox(width: 58, child: Text(label, style: _label())),
-        OptionStepButton(
-          icon: TablerIcons.minus,
-          tooltip: context.l10n.optionStepDown(label),
-          onTap: () => onChanged((value - step).clamp(min, max)),
-        ),
-        Expanded(
-          child: SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: EncoreColors.amber,
-              thumbColor: EncoreColors.amber,
-              inactiveTrackColor: EncoreColors.white(0.15),
-              overlayShape: SliderComponentShape.noOverlay,
-            ),
-            child: Slider(
-              value: value,
-              min: min,
-              max: max,
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-        OptionStepButton(
-          icon: TablerIcons.plus,
-          tooltip: context.l10n.optionStepUp(label),
-          onTap: () => onChanged((value + step).clamp(min, max)),
-        ),
-        SizedBox(
-          width: 38,
-          child: Text(shown, textAlign: TextAlign.end, style: _label()),
-        ),
-      ],
-    ),
-  );
-}
-
 /// The size new stamps get.
 class StampSizeRow extends StatelessWidget {
   const StampSizeRow({super.key});
@@ -146,7 +80,7 @@ class StampSizeRow extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final prefs = StampPrefs.shared;
-    return _StepSlider(
+    return OptionStepSlider(
       label: context.l10n.annotationStampSize,
       value: prefs.size,
       min: StampPrefs.minSize,
@@ -170,7 +104,7 @@ class StampOpacityRow extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final prefs = StampPrefs.shared;
-    return _StepSlider(
+    return OptionStepSlider(
       label: context.l10n.annotationStampOpacity,
       value: prefs.opacity,
       min: StampPrefs.minOpacity,
@@ -182,8 +116,8 @@ class StampOpacityRow extends StatelessWidget {
   }
 }
 
-/// The color new stamps get: the swatches the pen offers, and a last
-/// rainbow swatch that opens the color picker ([pickerOpen]) under the
+/// The color new stamps get, on one line beside its label: the swatches
+/// the pen offers, and a last rainbow swatch that opens the color picker ([pickerOpen]) under the
 /// tray via [onPicker].
 class StampColorRow extends StatelessWidget {
   const StampColorRow({
@@ -204,22 +138,16 @@ class StampColorRow extends StatelessWidget {
   Widget _build(BuildContext context) {
     final l10n = context.l10n;
     final prefs = StampPrefs.shared;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        OptionLabel(l10n.annotationOptionColor),
-        OptionColors(
-          colors: penColors,
-          selected: prefs.color,
-          onPick: (c) {
-            if (c != null) prefs.setColor(c);
-          },
-          custom: l10n.colorPickerOpen,
-          customOpen: pickerOpen,
-          onCustom: onPicker,
-        ),
-      ],
+    return OptionColorLine(
+      label: l10n.annotationOptionColor,
+      colors: penColors,
+      selected: prefs.color,
+      onPick: (c) {
+        if (c != null) prefs.setColor(c);
+      },
+      custom: l10n.colorPickerOpen,
+      customOpen: pickerOpen,
+      onCustom: onPicker,
     );
   }
 }
