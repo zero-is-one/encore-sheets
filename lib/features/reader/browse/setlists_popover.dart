@@ -18,6 +18,7 @@ import 'list_popover_panel.dart';
 import 'popover_controls.dart';
 import 'row_menu_layer.dart';
 import 'row_menu_parts.dart';
+import 'score_list.dart' show ScoreSectionHeader;
 import 'select_header_actions.dart';
 import 'setlist_list_row.dart';
 import 'setlist_row_menu.dart';
@@ -199,37 +200,24 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           ListPopoverPanel.pad,
           20,
         ),
-        sliver: fixedRows(
-          count: setlists.length,
-          gap: 2,
-          prototype: setlists.isEmpty
-              ? const SizedBox()
-              : SetlistListRow(
-                  setlist: setlists.first,
-                  selected: selected == null ? null : false,
-                  onTap: () {},
-                  onMenu: (_) {},
-                ),
-          row: (i) => SetlistListRow(
-            setlist: setlists[i],
-            selected: selected?.contains(setlists[i].id),
-            onTap: () => _tap(setlists[i]),
-            onLongPress: selected != null
-                ? null
-                : widget.onNewTab == null
-                ? (_) => _setSelecting(true, setlists[i])
-                : (r) => setState(
-                    () => _menu = (
-                      anchor: r,
-                      setlist: setlists[i],
-                      libraries: false,
+        sliver: switch (setlistSections(setlists, _view.sort)) {
+          null => _rows(setlists),
+          final sections => SliverMainAxisGroup(
+            slivers: [
+              for (final section in sections)
+                SliverMainAxisGroup(
+                  slivers: [
+                    PinnedHeaderSliver(
+                      child: ScoreSectionHeader(
+                        label: section.folder ?? l10n.setlistFilterNoFolder,
+                      ),
                     ),
-                  ),
-            onMenu: (r) => setState(
-              () => _menu = (anchor: r, setlist: setlists[i], libraries: false),
-            ),
+                    _rows(section.setlists),
+                  ],
+                ),
+            ],
           ),
-        ),
+        },
       ),
       footer: selected == null || selected.isEmpty
           ? null
@@ -261,6 +249,42 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
             onClose: () => setState(() => _filtersOpen = false),
           ),
       ],
+    );
+  }
+
+  /// [setlists] as a sliver of rows.
+  Widget _rows(List<Setlist> setlists) {
+    final selected = _selected;
+    return fixedRows(
+      count: setlists.length,
+      gap: 2,
+      prototype: setlists.isEmpty
+          ? const SizedBox()
+          : SetlistListRow(
+              setlist: setlists.first,
+              selected: selected == null ? null : false,
+              onTap: () {},
+              onMenu: (_) {},
+            ),
+      row: (i) => SetlistListRow(
+        setlist: setlists[i],
+        selected: selected?.contains(setlists[i].id),
+        onTap: () => _tap(setlists[i]),
+        onLongPress: selected != null
+            ? null
+            : widget.onNewTab == null
+            ? (_) => _setSelecting(true, setlists[i])
+            : (r) => setState(
+                () => _menu = (
+                  anchor: r,
+                  setlist: setlists[i],
+                  libraries: false,
+                ),
+              ),
+        onMenu: (r) => setState(
+          () => _menu = (anchor: r, setlist: setlists[i], libraries: false),
+        ),
+      ),
     );
   }
 
