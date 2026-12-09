@@ -1,9 +1,12 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_switch.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import 'option_parts.dart';
 
 /// A segmented row of [labels], each an equal share of the width; the
 /// [selected] one is filled amber.
@@ -169,6 +172,154 @@ class OptionSwitchRow extends StatelessWidget {
           ),
         ),
       ),
+    ),
+  );
+}
+
+/// The boxed tray a tool's settings button opens (the stamps card's size,
+/// opacity and color; the Shapes options' opacity and color).
+class OptionTray extends StatelessWidget {
+  const OptionTray({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: 10),
+    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+    decoration: BoxDecoration(
+      color: EncoreColors.white(0.04),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: EncoreColors.white(0.06)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: children,
+    ),
+  );
+}
+
+/// Width of an [OptionTray] row's label, so the rows line up.
+const _trayLabelWidth = 58.0;
+
+TextStyle _trayLabel() =>
+    EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+
+/// A tray row: [label], a slider with − and + buttons, and its value
+/// [shown].
+class OptionStepSlider extends StatelessWidget {
+  const OptionStepSlider({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.step,
+    required this.shown,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final double step;
+  final String shown;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 34,
+    child: Row(
+      children: [
+        SizedBox(
+          width: _trayLabelWidth,
+          child: Text(label, style: _trayLabel()),
+        ),
+        OptionStepButton(
+          icon: TablerIcons.minus,
+          tooltip: context.l10n.optionStepDown(label),
+          onTap: () => onChanged((value - step).clamp(min, max)),
+        ),
+        Expanded(
+          child: SliderTheme(
+            data: SliderThemeData(
+              activeTrackColor: EncoreColors.amber,
+              thumbColor: EncoreColors.amber,
+              inactiveTrackColor: EncoreColors.white(0.15),
+              overlayShape: SliderComponentShape.noOverlay,
+            ),
+            child: Slider(
+              value: value,
+              min: min,
+              max: max,
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+        OptionStepButton(
+          icon: TablerIcons.plus,
+          tooltip: context.l10n.optionStepUp(label),
+          onTap: () => onChanged((value + step).clamp(min, max)),
+        ),
+        SizedBox(
+          width: 38,
+          child: Text(shown, textAlign: TextAlign.end, style: _trayLabel()),
+        ),
+      ],
+    ),
+  );
+}
+
+
+/// A tray row: [label] with the [OptionColors] swatches on the same line,
+/// shrunk to fit when the line is short.
+class OptionColorLine extends StatelessWidget {
+  const OptionColorLine({
+    required this.label,
+    required this.colors,
+    required this.selected,
+    required this.onPick,
+    this.custom,
+    this.customOpen = false,
+    this.onCustom,
+    super.key,
+  });
+
+  final String label;
+  final List<Color> colors;
+  final Color? selected;
+  final ValueChanged<Color?> onPick;
+  final String? custom;
+  final bool customOpen;
+  final VoidCallback? onCustom;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 34,
+    child: Row(
+      children: [
+        SizedBox(
+          width: _trayLabelWidth,
+          child: Text(label, style: _trayLabel()),
+        ),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: OptionColors(
+              colors: colors,
+              selected: selected,
+              onPick: onPick,
+              custom: custom,
+              customOpen: customOpen,
+              onCustom: onCustom,
+              oneLine: true,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

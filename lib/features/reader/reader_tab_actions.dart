@@ -63,17 +63,14 @@ extension _TabActions on _ReaderScreenState {
     );
   }
 
-  /// Opens [score] in a new tab: the open score on this page (and in its
-  /// setlist), any other where it was left.
+  /// Opens [score] in a new tab, on its own (never in this tab's
+  /// setlist): the open score on this page, any other where it was left.
   void _newTab(Score score) {
     _keepTabPage();
-    final here = score.id == _current.id;
     openInNewTab(
       context,
       score,
-      setlist: here ? widget.setlist : null,
-      slot: here && widget.setlist != null ? _pieceSlot : null,
-      page: here ? _page : null,
+      page: score.id == _current.id ? _page : null,
     );
   }
 

@@ -3026,6 +3026,10 @@
   "@annotationShapesPenSizeHint": {
     "description": "Hint at the foot of the Shapes options in the markup toolbar. 'it' is the chosen shape; 'the pen' is the Pencil tool, whose size shapes use."
   },
+  "annotationShapeSettings": "Opacity and color",
+  "@annotationShapeSettings": {
+    "description": "Tooltip of the sliders button at the top right of the Shapes options in the markup toolbar: shows or hides the tray with the opacity and color shapes are drawn in."
+  },
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {
     "description": "Hint under the markup toolbar while the text tool is chosen."

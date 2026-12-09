@@ -8,6 +8,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
+import '../rail/option_controls.dart';
 import '../toolbar_parts.dart';
 import 'stamp_card_parts.dart';
 import 'stamp_maker.dart';
@@ -325,23 +326,12 @@ class _StampTray extends StatelessWidget {
   final VoidCallback onPicker;
 
   @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(top: 10),
-    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.04),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: EncoreColors.white(0.06)),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const StampSizeRow(),
-        const StampOpacityRow(),
-        StampColorRow(pickerOpen: pickerOpen, onPicker: onPicker),
-        if (pickerOpen) StampColorPicker(session: session, onClose: onPicker),
-      ],
-    ),
+  Widget build(BuildContext context) => OptionTray(
+    children: [
+      const StampSizeRow(),
+      const StampOpacityRow(),
+      StampColorRow(pickerOpen: pickerOpen, onPicker: onPicker),
+      if (pickerOpen) StampColorPicker(session: session, onClose: onPicker),
+    ],
   );
 }

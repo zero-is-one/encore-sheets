@@ -104,8 +104,8 @@ class AnnotationRail extends StatelessWidget {
   }
 }
 
-/// A tool on the rail. The chosen one is lit, with a dot in the ink color
-/// for Text and a small drawing of the chosen shape for Shapes, and its
+/// A tool on the rail. The Eraser's icon shows how it erases and the
+/// Shapes' icon is the shape it draws. The chosen tool is lit, and its
 /// tooltip says a second tap opens its options.
 class RailToolButton extends StatelessWidget {
   const RailToolButton({required this.session, required this.tool, super.key});
@@ -118,45 +118,22 @@ class RailToolButton extends StatelessWidget {
     final l10n = context.l10n;
     final chosen = session.tool == tool;
     final name = tool.label(l10n);
-    final button = ToolbarButton(
+    return ToolbarButton(
       icon: tool.icon,
       // Stamps: a flat sign, as on the stamps panel.
       label: tool.icon == null ? '♭' : null,
-      // The Eraser shows how it's set to erase.
-      glyph: tool == AnnotationTool.eraser
-          ? (c) => EraserGlyph(mode: ToolSettings.shared.erase, color: c)
-          : null,
+      glyph: switch (tool) {
+        // The Eraser shows how it's set to erase.
+        AnnotationTool.eraser =>
+          (c) => EraserGlyph(mode: ToolSettings.shared.erase, color: c),
+        // Shapes shows the shape it draws.
+        AnnotationTool.shapes =>
+          (c) => ShapeGlyph(kind: session.shape, color: c, size: 19.2),
+        _ => null,
+      },
       tooltip: chosen ? l10n.annotationToolOptions(name) : name,
       selected: chosen,
       onTap: () => session.tapTool(tool),
-    );
-    if (!chosen || tool != AnnotationTool.shapes) return button;
-    // Shapes: a small drawing of the shape it draws.
-    return Stack(
-      children: [
-        button,
-        Positioned(
-          right: 2,
-          bottom: 2,
-          child: IgnorePointer(
-            child: Container(
-              width: 13,
-              height: 13,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: EncoreColors.ink,
-                borderRadius: BorderRadius.circular(3),
-                border: Border.all(color: EncoreColors.amber, width: 0.8),
-              ),
-              child: ShapeGlyph(
-                kind: session.shape,
-                color: EncoreColors.amber,
-                size: 11,
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -90,9 +90,14 @@ class ToolSettings extends ChangeNotifier {
   /// it through `AnnotationSession.penIndex`, which keeps it in range).
   int pen = 0;
 
-  /// Shapes have their own color; they take the size and opacity of a
+  /// Shapes have their own color and opacity; they take the size of a
   /// round-ended pen in hand.
   Color shapeColor = const Color(0xFFDC2626);
+  double shapeOpacity = 1;
+  static const shapeOpacities = (min: 0.1, max: 1.0);
+
+  /// The Shapes options show their opacity and color tray.
+  bool shapeTrayOpen = true;
 
   /// How new text looks (see [TextLook] for each).
   Color textColor = const Color(0xFF111111);
@@ -202,6 +207,8 @@ class ToolSettings extends ChangeNotifier {
   Map<String, Object?> toJson() => {
     'pen': pen,
     'shapeColor': shapeColor.toARGB32(),
+    'shapeOpacity': shapeOpacity,
+    'shapeTray': shapeTrayOpen,
     'textColor': textColor.toARGB32(),
     'textOpacity': textOpacity,
     'font': font,
@@ -235,6 +242,8 @@ class ToolSettings extends ChangeNotifier {
         ((j[k] as num?)?.toDouble() ?? or).clamp(r.min, r.max);
     pen = (j['pen'] as num?)?.toInt() ?? d.pen;
     shapeColor = color('shapeColor', d.shapeColor);
+    shapeOpacity = size('shapeOpacity', d.shapeOpacity, shapeOpacities);
+    shapeTrayOpen = j['shapeTray'] as bool? ?? d.shapeTrayOpen;
     textColor = color('textColor', d.textColor);
     textOpacity = size('textOpacity', d.textOpacity, (min: 0.01, max: 1));
     font = inkFonts.contains(j['font']) ? j['font']! as String : d.font;
