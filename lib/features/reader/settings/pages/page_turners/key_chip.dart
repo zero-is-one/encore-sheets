@@ -13,6 +13,7 @@ class KeyChip extends StatelessWidget {
     required this.onTap,
     this.amber = false,
     this.removable = false,
+    this.icon,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class KeyChip extends StatelessWidget {
   final VoidCallback onTap;
   final bool amber;
   final bool removable;
+
+  /// Shown before [label], e.g. a face gesture's icon.
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +41,10 @@ class KeyChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (icon case final i?) ...[
+                AppIcon(i, size: 12, color: color),
+                const SizedBox(width: 6),
+              ],
               Text(
                 label,
                 style: EncoreText.sans(
@@ -63,29 +71,58 @@ class KeyChip extends StatelessWidget {
 
 /// A small read-only key label, like a key cap: "PgDn", "→".
 class KeyCap extends StatelessWidget {
-  const KeyCap(this.label, {this.faint = false, super.key});
+  const KeyCap(this.label, {this.faint = false, super.key}) : face = null;
+
+  /// A face gesture: its [icon] in a round cap, named by a tooltip.
+  const KeyCap.face(this.label, IconData icon, {super.key})
+    : face = icon,
+      faint = false;
 
   final String label;
 
   /// A count ("+2") rather than a key.
   final bool faint;
 
+  final IconData? face;
+
   @override
-  Widget build(BuildContext context) => Container(
-    height: 22,
-    padding: const EdgeInsets.symmetric(horizontal: 7),
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: EncoreColors.white(faint ? 0.04 : 0.08),
-      borderRadius: BorderRadius.circular(faint ? 11 : 6),
-    ),
-    child: Text(
-      label,
-      style: EncoreText.sans(
-        size: 11.5,
-        weight: FontWeight.w600,
-        color: EncoreColors.white(faint ? 0.45 : 0.9),
+  Widget build(BuildContext context) {
+    final cap = Container(
+      height: 22,
+      padding: EdgeInsets.symmetric(horizontal: face == null ? 7 : 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: face == null
+            ? EncoreColors.white(faint ? 0.04 : 0.08)
+            : EncoreColors.amber.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(face == null && !faint ? 6 : 11),
       ),
-    ),
-  );
+      child: face == null
+          ? Text(
+              label,
+              style: EncoreText.sans(
+                size: 11.5,
+                weight: FontWeight.w600,
+                color: EncoreColors.white(faint ? 0.45 : 0.9),
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 3,
+              children: [
+                const AppIcon(
+                  TablerIcons.face_id,
+                  size: 11,
+                  color: EncoreColors.amber,
+                ),
+                AppIcon(face!, size: 11, color: EncoreColors.amber),
+              ],
+            ),
+    );
+    if (face == null) return cap;
+    return Tooltip(
+      message: label,
+      child: Semantics(label: label, child: ExcludeSemantics(child: cap)),
+    );
+  }
 }

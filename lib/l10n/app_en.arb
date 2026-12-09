@@ -923,6 +923,14 @@
       }
     }
   },
+  "settingsFaceGestureAdd": "Face gesture…",
+  "@settingsFaceGestureAdd": {
+    "description": "Chip on an open action in Settings › Page turners: choose a face gesture (smile, wink…) that runs this action. Keep short."
+  },
+  "settingsFaceGesturePick": "Which face gesture runs this? Size and hold time are in Tools › Face gestures.",
+  "@settingsFaceGesturePick": {
+    "description": "Settings › Page turners: above the list of face gestures to choose from for an action."
+  },
   "settingsKeyFinderPress": "Press a pedal or key",
   "@settingsKeyFinderPress": {
     "description": "Title of the box at the top of Settings › Page turners, which shows what the pressed pedal or key does."
