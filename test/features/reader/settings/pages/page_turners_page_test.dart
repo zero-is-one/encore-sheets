@@ -1,3 +1,5 @@
+import 'package:encore_sheets/features/face/face_gesture.dart';
+import 'package:encore_sheets/features/face/face_settings.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/page_turners_page.dart';
 import 'package:flutter/services.dart';
@@ -58,6 +60,31 @@ void main() {
     await tester.pump();
     expect(keys[ReaderAction.scoreEnd], isEmpty);
     expect(find.text('Not set'), findsOneWidget);
+  });
+
+  testWidgets('a face gesture shows on its action and can move', (
+    tester,
+  ) async {
+    final face = FaceSettings.shared;
+    addTearDown(() => face.fromJson(const {}));
+    face.update(() => face[FaceGesture.smile].action = ReaderAction.controls);
+    await open(tester);
+    // Closed line: the gesture's cap, named by its tooltip.
+    expect(find.byTooltip('Smile'), findsOneWidget);
+
+    await tester.tap(find.text('Show / hide controls'));
+    await tester.pump();
+    expect(find.text('Smile'), findsOneWidget);
+    await tester.tap(find.text('Face gesture…'));
+    await tester.pump();
+    await tester.tap(find.text('Wink left eye'));
+    await tester.pump();
+    expect(face[FaceGesture.winkLeft].action, ReaderAction.controls);
+
+    // Tapping a gesture chip removes it.
+    await tester.tap(find.text('Smile'));
+    await tester.pump();
+    expect(face[FaceGesture.smile].action, isNull);
   });
 
   testWidgets('open a line to bind and remove keys', (tester) async {
