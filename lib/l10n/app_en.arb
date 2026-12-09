@@ -490,6 +490,14 @@
   "@settingsActionPreviousButton": {
     "description": "Bindable reader action: runs the previous on-page button on the pages showing."
   },
+  "settingsActionPageTop": "Top of this page",
+  "@settingsActionPageTop": {
+    "description": "Bindable reader action: scrolls to the top edge of the page showing, without turning it. Does nothing when already there."
+  },
+  "settingsActionPageBottom": "Bottom of this page",
+  "@settingsActionPageBottom": {
+    "description": "Bindable reader action: scrolls to the bottom edge of the page showing, without turning it. Does nothing when already there."
+  },
   "settingsActionScoreStart": "Go to the first page",
   "@settingsActionScoreStart": {
     "description": "Bindable reader action: goes to the score’s first page."
@@ -922,6 +930,14 @@
         "example": "2"
       }
     }
+  },
+  "settingsFaceGestureAdd": "Face gesture…",
+  "@settingsFaceGestureAdd": {
+    "description": "Chip on an open action in Settings › Page turners: choose a face gesture (smile, wink…) that runs this action. Keep short."
+  },
+  "settingsFaceGesturePick": "Which face gesture runs this? Size and hold time are in Tools › Face gestures.",
+  "@settingsFaceGesturePick": {
+    "description": "Settings › Page turners: above the list of face gestures to choose from for an action."
   },
   "settingsKeyFinderPress": "Press a pedal or key",
   "@settingsKeyFinderPress": {
@@ -1831,6 +1847,30 @@
   "autoscrollAddTime": "+5 s this page",
   "@autoscrollAddTime": {
     "description": "Tooltip of the button in the reader's play card that adds five seconds to the current page's timer. 's' is seconds."
+  },
+  "autoscrollEachMove": "EACH MOVE",
+  "@autoscrollEachMove": {
+    "description": "Small all-caps heading in the reader's play card while auto-scrolling pages (Scroll view): how far each move goes, chosen from the segments under it."
+  },
+  "autoscrollMoveSmooth": "Smooth",
+  "@autoscrollMoveSmooth": {
+    "description": "Segment under EACH MOVE (short, shares a narrow row): auto-scroll glides on without stopping."
+  },
+  "autoscrollMoveQuarter": "¼",
+  "@autoscrollMoveQuarter": {
+    "description": "Segment under EACH MOVE (one or two characters): each move goes a quarter of the screen, then pauses."
+  },
+  "autoscrollMoveHalf": "½",
+  "@autoscrollMoveHalf": {
+    "description": "Segment under EACH MOVE (one or two characters): each move goes half the screen, then pauses."
+  },
+  "autoscrollMoveThreeQuarters": "¾",
+  "@autoscrollMoveThreeQuarters": {
+    "description": "Segment under EACH MOVE (one or two characters): each move goes three quarters of the screen, then pauses."
+  },
+  "autoscrollMoveScreen": "Full",
+  "@autoscrollMoveScreen": {
+    "description": "Segment under EACH MOVE (very short, about 4 letters): each move goes a whole screen, then pauses."
   },
   "autoscrollContinueNext": "Continue into next piece",
   "@autoscrollContinueNext": {

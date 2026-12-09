@@ -79,6 +79,7 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
   'reflowFrom': d.reflowFrom.name,
   'pageSeconds': d.pageSeconds,
   'scrollSeconds': d.scrollSeconds,
+  'scrollMove': d.scrollMove.name,
   'scrollNext': d.scrollNext,
 };
 
@@ -100,4 +101,6 @@ DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   ..reflowFrom = ViewMode.values.asNameMap()[j['reflowFrom']] ?? ViewMode.pages
   ..pageSeconds = j['pageSeconds'] as int? ?? 12
   ..scrollSeconds = j['scrollSeconds'] as int? ?? 18
+  ..scrollMove =
+      ScrollMove.values.asNameMap()[j['scrollMove']] ?? ScrollMove.smooth
   ..scrollNext = j['scrollNext'] as bool? ?? true;

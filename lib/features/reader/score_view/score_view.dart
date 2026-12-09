@@ -37,6 +37,7 @@ part 'score_view_layouts.dart';
 part 'score_view_pan.dart';
 part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
+part 'score_view_steps.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
 part 'score_view_wheel.dart';
@@ -88,6 +89,7 @@ class ScoreView extends StatefulWidget {
     this.onReflowSpeed,
     this.onReflowPlayPause,
     this.pageCrop,
+    this.linesOf,
     this.geometryRevision,
     this.onStylusMarkup,
     this.pieceRevision,
@@ -137,6 +139,10 @@ class ScoreView extends StatefulWidget {
 
   /// Each page's crop and straightening (0-based page), if any.
   final ({Rect? rect, double angle}) Function(int page)? pageCrop;
+
+  /// Each page's lines of music (page fractions), for Line by line turns;
+  /// null while not known ([_Steps]).
+  final List<Rect>? Function(int page)? linesOf;
 
   /// Changes when page measurements or crop geometry change.
   final Object? geometryRevision;
@@ -465,6 +471,10 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// Automatic scrolling: moves the pages up by [fraction] of the screen.
   /// False once the end is reached (or when not in scroll mode).
   bool scrollBy(double fraction) => _scrollBy(fraction);
+
+  /// Top of this page ([dir] -1) or bottom (1); stepped auto-scroll.
+  void pageEdge(int dir) => _pageEdge(dir);
+  double? scrollMove(double fraction) => _scrollMove(fraction);
 
   /// Reflow's timed turn: half a screen on. False at the end.
   bool turnReflow() => _strip.currentState?.step(1) ?? false;

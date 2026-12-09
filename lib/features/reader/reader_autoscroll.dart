@@ -8,7 +8,9 @@ part of 'reader_screen.dart';
 ///   ([_turnCountdown]) fills toward the next turn; "+5 s" buys time for
 ///   this page only; turning by hand (touch, pedal, key) restarts the
 ///   timer.
-/// - Scroll: moves a screen every [DisplayOptions.scrollSeconds].
+/// - Scroll: glides on a screen every [DisplayOptions.scrollSeconds]; with
+///   "Each move" ([DisplayOptions.scrollMove]) it moves that share of a
+///   screen, then pauses, at the same speed.
 /// - Reflow, Page mode: turns half a screen every half of
 ///   [DisplayOptions.scrollSeconds]. Scroll mode: moves on continuously at
 ///   [DisplayOptions.reflowSpeed].
@@ -35,6 +37,10 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   int _timedPage = 0;
   double _pageElapsed = 0;
   double _pageExtra = 0;
+
+  /// Stepped auto-scroll: the share of a screen the last move went, which
+  /// sets the wait before the next. Null before the first move.
+  double? _lastMove;
 
   GlobalKey<ScoreViewState> get _view;
 
@@ -64,6 +70,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
       _display = false;
       _transport = true;
     });
+    _lastMove = null;
     _restartPageTimer();
     _scrollTick?.cancel();
     _scrollTick = Timer.periodic(_tick, (_) => _advance());
@@ -98,6 +105,8 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
       return _reachedEnd();
     }
     if (!_autoTurns) {
+      final move = _opts.scrollMove.fraction;
+      if (move != null && !_opts.reflow) return _advanceInSteps(dt, move);
       final seconds = _reflowScrolls ? _reflowSeconds : _opts.scrollSeconds;
       if (_view.currentState?.scrollBy(dt / seconds) ?? true) {
         return;
@@ -113,6 +122,19 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     if (_page + (_twoUp ? 2 : 1) >= count) return _reachedEnd();
     _view.currentState?.step(1);
     _restartPageTimer();
+  }
+
+  /// Scroll view, "Each move" set: waits, then moves [fraction] of a
+  /// screen. The wait matches the move before it (a move cut short at a
+  /// page top waits less), so the speed stays [DisplayOptions.scrollSeconds]
+  /// a screen.
+  void _advanceInSteps(double dt, double fraction) {
+    _pageElapsed += dt;
+    if (_pageElapsed < _opts.scrollSeconds * (_lastMove ?? fraction)) return;
+    _pageElapsed = 0;
+    final moved = _view.currentState?.scrollMove(fraction);
+    if (moved == null) return _reachedEnd();
+    _lastMove = moved;
   }
 
   void _restartPageTimer() {

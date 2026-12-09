@@ -1,3 +1,4 @@
+import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/widgets/autoscroll_transport.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -69,6 +70,43 @@ void main() {
     expect(find.bySemanticsLabel('6 seconds to the next page'), findsOneWidget);
     await tester.tap(find.byTooltip('+5 s this page'));
     expect(calls, ['add']);
+  });
+
+  testWidgets('Each move shows only when given, and picks a step', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('EACH MOVE'), findsNothing);
+
+    ScrollMove? picked;
+    final countdown = ValueNotifier<TurnCountdown>((progress: 0, left: 0));
+    addTearDown(countdown.dispose);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: Center(
+            child: AutoscrollTransport(
+              paged: false,
+              running: false,
+              seconds: 18,
+              countdown: countdown,
+              next: true,
+              onPlay: () {},
+              onSlower: () {},
+              onFaster: () {},
+              onAddTime: () {},
+              onLock: () {},
+              move: ScrollMove.smooth,
+              onMove: (m) => picked = m,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('EACH MOVE'), findsOneWidget);
+    expect(find.text('Smooth'), findsOneWidget);
+    await tester.tap(find.text('½'));
+    expect(picked, ScrollMove.half);
   });
 
   testWidgets('paged transport hides +5 s until it runs', (tester) async {

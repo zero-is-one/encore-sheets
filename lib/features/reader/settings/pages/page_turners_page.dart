@@ -3,6 +3,9 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../face/face_gesture.dart';
+import '../../../face/face_settings.dart';
+import '../../../face/face_turner.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
@@ -40,6 +43,14 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
 
   /// The finder's action list for [_hit] is open.
   bool _picking = false;
+
+  /// The open line's face gesture list is open.
+  bool _pickingFace = false;
+
+  final _face = FaceSettings.shared;
+
+  /// Face gestures work here (Android and iOS); elsewhere they're hidden.
+  final _faceSupported = FaceTurner.shared.supported;
 
   @override
   void dispose() {
@@ -81,7 +92,19 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
   void _toggle(ReaderAction a) => setState(() {
     _open = _open == a ? null : a;
     _capturing = null;
+    _pickingFace = false;
   });
+
+  /// The face gestures set to run [a].
+  List<FaceGesture> _facesFor(ReaderAction a) => [
+    for (final g in FaceGesture.values)
+      if (_face[g].action == a) g,
+  ];
+
+  void _setFace(FaceGesture g, ReaderAction? a) {
+    _face.update(() => _face[g].action = a);
+    setState(() => _pickingFace = false);
+  }
 
   void _capture(ReaderAction a) {
     setState(() => _capturing = _capturing == a ? null : a);
@@ -110,7 +133,7 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
       autofocus: true,
       onKeyEvent: _onKey,
       child: ListenableBuilder(
-        listenable: Listenable.merge([_bindings, midi, _focus]),
+        listenable: Listenable.merge([_bindings, midi, _focus, _face]),
         builder: (context, _) {
           final hitAction = _hit == null ? null : _actionFor(_hit!);
           return Column(
@@ -134,12 +157,19 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
                     ActionKeyRow(
                       action: a,
                       keys: _bindings.keys[a]!,
+                      faces: _faceSupported ? _facesFor(a) : const [],
+                      faceSupported: _faceSupported,
                       open: _open == a,
                       capturing: _capturing == a,
+                      pickingFace: _open == a && _pickingFace,
                       highlighted: _hit != null && a == hitAction,
                       onTap: () => _toggle(a),
                       onCapture: () => _capture(a),
                       onUnbind: (k) => _bindings.unbind(a, k),
+                      onPickFace: () =>
+                          setState(() => _pickingFace = !_pickingFace),
+                      onAddFace: (g) => _setFace(g, a),
+                      onRemoveFace: (g) => _setFace(g, null),
                     ),
                 ],
               ),
