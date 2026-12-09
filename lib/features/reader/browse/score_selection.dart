@@ -1,23 +1,21 @@
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/values/values_edit.dart';
 
 /// One batch edit from the Edit details panel. A null field leaves each
-/// score's value alone.
+/// score's value alone; a list field's change adds values to every score
+/// and takes values off every score, leaving the rest of each score's own.
 class BatchEdit {
   const BatchEdit({
-    this.composer,
-    this.era,
+    this.composers,
+    this.genres,
     this.tags,
-    this.appendTags = true,
     this.difficulty,
     this.rating,
   });
 
-  final String? composer;
-  final String? era;
-  final List<String>? tags;
-
-  /// Adds [tags] to each score's own; otherwise they replace them.
-  final bool appendTags;
+  final ValuesChange? composers;
+  final ValuesChange? genres;
+  final ValuesChange? tags;
   final int? difficulty;
   final int? rating;
 }
@@ -46,16 +44,17 @@ class ScoreEdits {
       for (final id in ids)
         if (_library.tryById(id) case final s?)
           s.copyWith(
-            composer: edit.composer,
-            era: edit.era,
-            tags: switch (edit.tags) {
+            composer: switch (edit.composers) {
+              final c? => applyValuesChange(s.composers, c).join(', '),
               null => null,
-              final tags when edit.appendTags => [
-                ...s.tags,
-                for (final t in tags)
-                  if (!s.tags.contains(t)) t,
-              ],
-              final tags => tags,
+            },
+            era: switch (edit.genres) {
+              final c? => applyValuesChange(s.genres, c).join(', '),
+              null => null,
+            },
+            tags: switch (edit.tags) {
+              final c? => applyValuesChange(s.tags, c),
+              null => null,
             },
             rating: edit.rating,
             difficulty: edit.difficulty,

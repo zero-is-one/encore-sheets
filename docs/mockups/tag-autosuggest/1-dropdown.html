@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag autosuggest · 1 · Dropdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .md { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 760px; max-height: 720px; display: flex; flex-direction: column; }
+  .portrait .md { width: 720px; }
+  .md .body { padding: 6px 22px 22px; display: flex; flex-direction: column; gap: 18px; overflow: visible; }
+  .fld { display: flex; flex-direction: column; gap: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .portrait .two { grid-template-columns: 1fr; }
+  .dd { position: absolute; z-index: 20; top: calc(100% + 6px); width: 300px; background: #1c1d23; border: 1px solid var(--w12); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.55); padding: 6px; }
+  .dd h4 { margin: 6px 10px 4px; font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; }
+  .dd button { width: 100%; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 9px; text-align: left; font-size: 13.5px; }
+  .dd button .w { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dd button .ti { font-size: 15px; color: var(--w45); }
+  .dd button.on { background: var(--w07); box-shadow: inset 3px 0 0 var(--amber); }
+  .dd button.create { color: var(--amber); }
+  .dd button.create .ti { color: var(--amber); }
+  .dd .foot { display: flex; gap: 12px; padding: 8px 10px 4px; border-top: 1px solid var(--w06); margin-top: 4px; font-size: 11px; color: var(--w45); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-dropdown.html" class="here">1 · Dropdown</a><a href="2-suggestion-row.html">2 · Suggestion row</a><a href="3-inline-completion.html">3 · Inline completion</a><a href="4-picker-sheet.html">4 · Picker sheet</a><a href="5-smart.html">5 · Smart suggestions</a></nav>
+  <div class="num">CONCEPT 1 · SCORE DETAILS › METADATA</div>
+  <h1>A dropdown under the field</h1>
+  <p>Today's chips stay as they are. Tapping Add focuses the field and a list drops down under it: what you've used most when it's empty, then the matches as you type, each with how many scores use it. The last row adds what you typed as a new value. The list floats over the fields below, so the panel doesn't move.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> click a field and type “ch”, “rom”, “re” or something new. Arrow keys, Enter, Tab, Esc and Backspace work.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne in E-flat major</b><span>Page 1 of 4</span></div>
+    <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+    <button class="icon-btn on"><i class="ti ti-info-circle"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+
+  <section class="panel md">
+    <header><h2>Metadata</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="body">
+      <div class="fld"><div class="flabel">Title</div><div class="box">Nocturne in E-flat major</div></div>
+      <div class="two">
+        <div class="fld"><div class="flabel">Composers</div><div id="f-composers"></div></div>
+        <div class="fld"><div class="flabel">Genres</div><div id="f-genres"></div></div>
+      </div>
+      <div class="fld"><div class="flabel">Tags</div><div id="f-tags"></div></div>
+      <div class="fld"><div class="flabel">Labels <span style="color:var(--amber);letter-spacing:0;text-transform:none;font-weight:500">· new here</span></div><div id="f-labels"></div></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT IT SHOWS</h3><ul><li>Empty field: “Recent” (picked on this device), then “Most used” in this library.</li><li>Typing: matches that start with the text first, then ones containing it, then by use. Accents are ignored, so “faure” finds Fauré.</li><li>Already-picked values never show up again.</li></ul></div>
+  <div><h3>KEYS</h3><ul><li>↑ ↓ move, Enter or Tab picks, Esc closes the list and leaves the text.</li><li>Enter with nothing highlighted adds exactly what's typed. Comma still splits several.</li><li>Backspace on an empty field marks the last chip; a second Backspace takes it out.</li></ul></div>
+  <div><h3>TOUCH AND PEDALS</h3><ul><li>Rows are 40 pt tall. The list stays above the on-screen keyboard: if there's no room under the field it opens above it.</li><li>Pedal keys don't reach the list, like other text fields.</li></ul></div>
+  <div><h3>WHERE ELSE</h3><ul><li>The same field replaces the batch Edit details text boxes and the Import options fields, so all three behave alike.</li><li>Labels join the Metadata popup: today they can only be set when importing.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const FIELDS = [
+    ['f-composers', 'composers', ['Chopin'], true, 'composer'],
+    ['f-genres', 'genres', ['Romantic'], false, 'genre'],
+    ['f-tags', 'tags', ['nocturne', 'to learn'], false, 'tag'],
+    ['f-labels', 'labels', [], false, 'label'],
+  ];
+  let dd = null; // the open list: { field, items, i, kind }
+
+  function close() { document.querySelectorAll('.dd').forEach((d) => d.remove()); dd = null; }
+
+  function openList(f, kind, noun) {
+    const q = f.q.trim();
+    let sections;
+    if (!q) {
+      const rec = RECENT[kind].filter((w) => !f.values.includes(w)).slice(0, 3);
+      const most = matches(VOCAB[kind], '', [...f.values, ...rec], 5);
+      sections = [['Recent', rec.map((w) => ({ w, n: VOCAB[kind][w], icon: 'clock' }))], ['Most used', most.map((m) => ({ ...m, icon: 'trending-up' }))]];
+    } else {
+      const m = matches(VOCAB[kind], q, f.values, 6).map((x) => ({ ...x, icon: 'tag' }));
+      const exact = Object.keys(VOCAB[kind]).some((w) => fold(w) === fold(q)) || f.values.some((w) => fold(w) === fold(q));
+      sections = [['', m]];
+      if (!exact) sections.push(['', [{ w: q, create: true, icon: 'plus' }]]);
+    }
+    const items = sections.flatMap((s) => s[1]);
+    const keepI = dd && dd.field === f ? Math.min(dd.i, items.length - 1) : -1;
+    close();
+    if (!items.length) return;
+    dd = { field: f, items, i: q ? 0 : keepI, kind, noun };
+    const el = document.createElement('div');
+    el.className = 'dd';
+    el.style.left = Math.min(f.input.parentElement.offsetLeft, f.el.offsetWidth - 300) + 'px';
+    let k = 0;
+    el.innerHTML = sections.filter((s) => s[1].length).map(([h, list]) => (h ? `<h4>${h}</h4>` : '') + list.map((it) => {
+      const idx = k++;
+      return it.create
+        ? `<button class="create" data-k="${idx}"><i class="ti ti-plus"></i><span class="w">Add “${esc(it.w)}” as a new ${noun}</span></button>`
+        : `<button data-k="${idx}"><i class="ti ti-${it.icon}"></i><span class="w">${hl(it.w, q)}</span><span class="count">${it.n} ${it.n === 1 ? 'score' : 'scores'}</span></button>`;
+    }).join('')).join('') + `<div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> pick</span><span><kbd>Esc</kbd> close</span></div>`;
+    el.onmousedown = (e) => e.preventDefault();
+    el.onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) pick(+b.dataset.k); };
+    f.el.appendChild(el);
+    mark();
+  }
+  function mark() { document.querySelectorAll('.dd [data-k]').forEach((b) => b.classList.toggle('on', +b.dataset.k === dd.i)); }
+  function pick(i) { const { field, items } = dd; field.add(items[i].w); }
+
+  for (const [id, kind, values, accent, noun] of FIELDS) {
+    new TagField(document.getElementById(id), {
+      vocab: VOCAB[kind], values, accent, placeholder: 'Add ' + noun,
+      onInput: (f) => { if (document.activeElement === f.input) openList(f, kind, noun); },
+      onKey: (f, e) => {
+        if (!dd || dd.field !== f) return false;
+        if (e.key === 'ArrowDown') { dd.i = (dd.i + 1) % dd.items.length; mark(); return true; }
+        if (e.key === 'ArrowUp') { dd.i = (dd.i - 1 + dd.items.length) % dd.items.length; mark(); return true; }
+        if ((e.key === 'Enter' || e.key === 'Tab') && dd.i >= 0) { pick(dd.i); return true; }
+        if (e.key === 'Escape') { close(); return true; }
+        return false;
+      },
+    });
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement.tagName !== 'INPUT') close(); }));
+</script>
+</body>
+</html>

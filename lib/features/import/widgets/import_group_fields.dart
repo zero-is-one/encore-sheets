@@ -3,14 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
-import '../../../core/models/score.dart';
+import '../../../core/values/value_vocab.dart';
 import '../import_options.dart';
 import 'import_values_field.dart';
 
 /// The Import Settings fields for what the new scores join: setlists,
 /// libraries (when there are several), and the score fields that group
 /// scores (composers, genres, tags, labels, key), each suggesting the
-/// values [library] already uses. Changes come back through [onChanged].
+/// values [library] already uses, and on a touchscreen the ones other
+/// scores by the picked composers share. Changes come back through [onChanged].
 List<Widget> importGroupFields(
   AppLocalizations l10n,
   Library library,
@@ -20,14 +21,32 @@ List<Widget> importGroupFields(
   final setlists = library.visibleSetlists;
   final libraries = library.libraries;
   final scores = library.scores.where((s) => !s.isItem);
-  List<String> used(Iterable<String> Function(Score) values) {
-    final seen = <String, String>{};
-    for (final s in scores) {
-      for (final v in values(s)) {
-        if (v.trim().isNotEmpty) seen.putIfAbsent(v.toLowerCase(), () => v);
-      }
-    }
-    return seen.values.toList();
+
+  /// A score list field, suggesting what the library uses and (on a
+  /// touchscreen) what other scores by the picked composers share.
+  Widget field(
+    ValueKind kind,
+    IconData icon,
+    String label,
+    List<String> values,
+    ValueChanged<List<String>> set,
+  ) {
+    final vocab = valueVocab(scores, kind.of);
+    return ImportValuesField(
+      icon: icon,
+      label: label,
+      values: values,
+      vocab: vocab,
+      recentKey: kind.name,
+      hints: valueHints(
+        kind: kind,
+        vocab: vocab,
+        scores: scores,
+        composers: g.composers,
+        picked: values,
+      ),
+      onChanged: set,
+    );
   }
 
   String setlistName(String id) =>
@@ -44,7 +63,7 @@ List<Widget> importGroupFields(
           for (final id in g.setlists)
             if (setlistName(id).isNotEmpty) setlistName(id),
         ],
-        suggestions: [for (final l in setlists) l.name],
+        vocab: {for (final l in setlists) l.name: 0},
         onChanged: (names) => onChanged(
           g.copyWith(
             setlists: [
@@ -63,7 +82,7 @@ List<Widget> importGroupFields(
           for (final uid in g.libraries)
             if (libraryName(uid).isNotEmpty) libraryName(uid),
         ],
-        suggestions: [for (final l in libraries) l.name],
+        vocab: {for (final l in libraries) l.name: 0},
         onChanged: (names) => onChanged(
           g.copyWith(
             libraries: [
@@ -73,40 +92,40 @@ List<Widget> importGroupFields(
           ),
         ),
       ),
-    ImportValuesField(
-      icon: TablerIcons.feather,
-      label: l10n.detailsFieldComposers,
-      values: g.composers,
-      suggestions: used((s) => s.composers),
-      onChanged: (v) => onChanged(g.copyWith(composers: v)),
+    field(
+      ValueKind.composers,
+      TablerIcons.feather,
+      l10n.detailsFieldComposers,
+      g.composers,
+      (v) => onChanged(g.copyWith(composers: v)),
     ),
-    ImportValuesField(
-      icon: TablerIcons.masks_theater,
-      label: l10n.detailsFieldGenres,
-      values: g.genres,
-      suggestions: used((s) => s.genres),
-      onChanged: (v) => onChanged(g.copyWith(genres: v)),
+    field(
+      ValueKind.genres,
+      TablerIcons.masks_theater,
+      l10n.detailsFieldGenres,
+      g.genres,
+      (v) => onChanged(g.copyWith(genres: v)),
     ),
-    ImportValuesField(
-      icon: TablerIcons.tags,
-      label: l10n.detailsFieldTags,
-      values: g.tags,
-      suggestions: used((s) => s.tags),
-      onChanged: (v) => onChanged(g.copyWith(tags: v)),
+    field(
+      ValueKind.tags,
+      TablerIcons.tags,
+      l10n.detailsFieldTags,
+      g.tags,
+      (v) => onChanged(g.copyWith(tags: v)),
     ),
-    ImportValuesField(
-      icon: TablerIcons.tag,
-      label: l10n.detailsFieldLabels,
-      values: g.labels,
-      suggestions: used((s) => s.labels),
-      onChanged: (v) => onChanged(g.copyWith(labels: v)),
+    field(
+      ValueKind.labels,
+      TablerIcons.tag,
+      l10n.detailsFieldLabels,
+      g.labels,
+      (v) => onChanged(g.copyWith(labels: v)),
     ),
     ImportValuesField(
       icon: TablerIcons.music,
       label: l10n.detailsFieldKey,
       single: true,
       values: [if (g.key.isNotEmpty) g.key],
-      suggestions: used((s) => [s.keySignature]),
+      vocab: valueVocab(scores, (s) => [s.keySignature]),
       onChanged: (v) => onChanged(g.copyWith(key: v.firstOrNull ?? '')),
     ),
   ];

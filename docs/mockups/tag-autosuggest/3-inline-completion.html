@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag autosuggest · 3 · Inline completion</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .tablet.window { width: 1120px; height: 740px; transition: width .3s; }
+  .tablet.window.narrow { width: 680px; }
+  .be { position: absolute; z-index: 7; top: 104px; right: 16px; width: 460px; display: flex; flex-direction: column; }
+  .narrow .be { left: 16px; right: 16px; width: auto; }
+  .be .intro2 { padding: 0 20px 10px; font-size: 12px; color: var(--w45); }
+  .rows { padding: 0 20px 6px; }
+  .brow { display: grid; grid-template-columns: 22px 80px 1fr; column-gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--w07); }
+  .brow > .ti { font-size: 14px; color: var(--w60); margin-top: 9px; }
+  .brow .lab { font-size: 13.5px; font-weight: 500; margin-top: 7px; }
+  .brow .tin { max-width: none; min-width: 150px; }
+  .brow .seg { margin-top: 8px; grid-column: 3; width: 220px; }
+  .hint { grid-column: 3; display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: 11.5px; color: var(--w45); min-height: 18px; flex-wrap: wrap; }
+  .hint b { color: var(--w80); font-weight: 500; }
+  .hint .alt { color: var(--w60); }
+  .hint .alt.cur { color: var(--amber); }
+  .accept { display: none; position: absolute; right: 3px; top: 3px; height: 24px; padding: 0 8px; border-radius: 12px; background: var(--amber); color: var(--ink); font-size: 11px; font-weight: 600; z-index: 2; align-items: center; gap: 3px; }
+  .touch .accept.show { display: flex; }
+  .accept .ti { font-size: 12px; }
+  .foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 16px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-dropdown.html">1 · Dropdown</a><a href="2-suggestion-row.html">2 · Suggestion row</a><a href="3-inline-completion.html" class="here">3 · Inline completion</a><a href="4-picker-sheet.html">4 · Picker sheet</a><a href="5-smart.html">5 · Smart suggestions</a></nav>
+  <div class="num">CONCEPT 3 · LIBRARY › SELECT › EDIT DETAILS</div>
+  <h1>Inline completion, no list at all</h1>
+  <p>The quietest option. The best match finishes your word in grey right inside the field. Tab or → accepts it; ↓ and ↑ step through the next matches, named in one line under the field. With a touchscreen there's no Tab, so an amber accept button appears inside the field. Shown in the batch Edit details panel on a desktop window, where today Composer, Genre and Tags are plain comma-separated text boxes.</p>
+</div>
+<div class="mockbar">Mockup: <button id="narrow">Narrow window</button><button id="touch">Touch screen</button> type “sch”, “ba”, “wa” or “sund” in a field, then Tab, → or ↓.</div>
+
+<div class="frame">
+<div class="tablet window" id="win">
+  <div class="winbar"><i class="ti ti-music" style="font-size:13px"></i>Encore Sheets<span class="sp"></span><i class="ti ti-minus"></i><i class="ti ti-square"></i><i class="ti ti-x"></i></div>
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-x"></i></button>
+    <div class="t"><b>4 selected</b><span>Library</span></div>
+    <button class="icon-btn on"><i class="ti ti-edit"></i></button>
+    <button class="icon-btn"><i class="ti ti-playlist-add"></i></button>
+    <button class="icon-btn"><i class="ti ti-trash"></i></button>
+  </div>
+  <div class="libgrid" id="lib"></div>
+
+  <section class="panel be">
+    <header><h2>Edit details of 4 scores</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="intro2">Only the fields you change are saved.</div>
+    <div class="rows">
+      <div class="brow"><i class="ti ti-feather"></i><div class="lab">Composer</div><div><div id="f-composers"></div></div><div class="hint" id="h-composers"></div></div>
+      <div class="brow"><i class="ti ti-masks-theater"></i><div class="lab">Genre</div><div><div id="f-genres"></div></div><div class="hint" id="h-genres"></div></div>
+      <div class="brow"><i class="ti ti-tags"></i><div class="lab">Tags</div><div><div id="f-tags"></div></div><div class="hint" id="h-tags"></div>
+        <div class="seg"><button class="on">Add to theirs</button><button>Replace</button></div></div>
+      <div class="brow"><i class="ti ti-tag"></i><div class="lab">Labels</div><div><div id="f-labels"></div></div><div class="hint" id="h-labels"></div></div>
+    </div>
+    <div class="foot"><button class="soft-btn">Cancel</button><button class="amber-btn">Save</button></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>HOW IT COMPLETES</h3><ul><li>Only words that <i>start</i> with what's typed (or whose second word does) can complete inline. “Mixed” or contains-matches still show in the line under the field.</li><li>The case you typed is replaced by the library's: “bach” becomes Bach.</li></ul></div>
+  <div><h3>KEYS</h3><ul><li>Tab or → at the end of the text accepts and stays in the field for the next one.</li><li>Enter adds the completion if there is one, else what's typed. Esc drops the grey part.</li><li>↓ ↑ swap which match is shown. Tab with no completion moves to the next field as usual.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Shows you the least: good when you know what you want, weak for browsing.</li><li>Best paired with concept 1 or 2 on touch, where the accept button is the only hint something is there.</li></ul></div>
+  <div><h3>ALSO FIXES</h3><ul><li>Batch edit calls the field “Era” today and the Metadata popup calls it “Genres”; this uses Genre in both.</li><li>Composers and genres become chips here too, so “Add to theirs” can apply to them as well as tags.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  document.getElementById('lib').innerHTML = libCards([0, 3, 6, 7]);
+  const KINDS = ['composers', 'genres', 'tags', 'labels'];
+  const state = {}; // kind → { list, i }
+
+  function update(f, kind) {
+    const q = f.q.trim(), h = document.getElementById('h-' + kind);
+    const focused = document.activeElement === f.input;
+    if (!q || !focused) { state[kind] = { list: [], i: 0 }; f.setGhost(null); h.innerHTML = focused && !q ? `<span>Most used:</span> ${matches(VOCAB[kind], '', f.values, 3).map((m) => `<span class="alt">${esc(m.w)}</span>`).join(', ')}` : ''; acceptBtn(f, null); return; }
+    const all = matches(VOCAB[kind], q, f.values, 6);
+    const st = state[kind] && state[kind].q === q ? state[kind] : { list: all, i: 0, q };
+    st.list = all; state[kind] = st;
+    const cur = st.list[st.i];
+    f.setGhost(cur && fold(cur.w).startsWith(fold(q)) ? cur.w : null);
+    acceptBtn(f, cur ? cur.w : null);
+    h.innerHTML = all.length
+      ? `<kbd>Tab</kbd> ${cur ? `<b>${esc(cur.w)}</b>` : ''}${all.length > 1 ? ` · <kbd>↓</kbd> ${all.filter((m, j) => j !== st.i).slice(0, 3).map((m) => `<span class="alt">${hl(m.w, q)}</span>`).join(', ')}` : ''}`
+      : `<span>New ${kind.slice(0, -1)}: Enter adds “${esc(q)}”</span>`;
+  }
+  function acceptBtn(f, w) {
+    let b = f.el.querySelector('.accept');
+    if (!b) { b = document.createElement('button'); b.className = 'accept'; f.input.parentElement.appendChild(b); b.onmousedown = (e) => e.preventDefault(); }
+    b.classList.toggle('show', !!w);
+    if (w) { b.innerHTML = `${esc(w)} <i class="ti ti-arrow-back"></i>`; b.onclick = () => f.add(w); }
+  }
+
+  for (const kind of KINDS) {
+    const values = { composers: ['Chopin'], genres: ['Romantic'], tags: [], labels: [] }[kind];
+    new TagField(document.getElementById('f-' + kind), {
+      values, accent: kind === 'composers', placeholder: values.length ? 'Add' : 'Mixed',
+      onInput: (f) => update(f, kind),
+      onKey: (f, e) => {
+        const st = state[kind] || { list: [] }, cur = st.list && st.list[st.i];
+        const atEnd = f.input.selectionStart === f.input.value.length;
+        if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'ArrowRight' && atEnd)) {
+          if (cur && f.q.trim()) { f.add(cur.w); return true; }
+          return false;
+        }
+        if (e.key === 'Enter' && cur && f.q.trim()) { f.add(cur.w); return true; }
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && st.list.length > 1) {
+          st.i = (st.i + (e.key === 'ArrowDown' ? 1 : st.list.length - 1)) % st.list.length; update(f, kind); return true;
+        }
+        if (e.key === 'Escape') { f.setGhost(null); st.list = []; acceptBtn(f, null); return true; }
+        return false;
+      },
+    });
+  }
+  document.addEventListener('focusout', () => setTimeout(() => KINDS.forEach((k) => { if (!document.activeElement || !document.getElementById('f-' + k).contains(document.activeElement)) { document.getElementById('h-' + k).innerHTML = ''; const g = document.querySelector('#f-' + k + ' .ghost'); if (g) g.innerHTML = ''; const a = document.querySelector('#f-' + k + ' .accept'); if (a) a.classList.remove('show'); } })));
+  document.getElementById('narrow').onclick = (e) => { document.getElementById('win').classList.toggle('narrow'); e.target.classList.toggle('on'); setTimeout(fit, 320); };
+  document.getElementById('touch').onclick = (e) => { document.getElementById('win').classList.toggle('touch'); e.target.classList.toggle('on'); };
+</script>
+</body>
+</html>

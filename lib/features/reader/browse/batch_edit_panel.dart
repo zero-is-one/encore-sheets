@@ -7,14 +7,19 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/values/value_vocab.dart';
+import '../../../core/values/values_edit.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/values/values_field.dart';
 import 'batch_edit_fields.dart';
 import 'score_selection.dart';
 
 /// "Edit 3 scores": the Properties fields for several scores at once
-/// (composer, era, tags, difficulty, rating). A field whose values differ
-/// shows "Mixed"; fields left alone keep each score's own value. Tags are
-/// appended to each score's tags, or replace them.
+/// (composers, genres, tags, difficulty, rating). A list field
+/// shows each value with how many of the scores have it ("2 of 3"): a
+/// value added goes on all of them, a value taken out comes off all of
+/// them, and the rest stay as each score has them. A scale whose values
+/// differ shows "Mixed"; fields left alone keep each score's own value.
 class BatchEditPanel extends StatefulWidget {
   const BatchEditPanel({
     required this.scores,
@@ -37,11 +42,15 @@ class BatchEditPanel extends StatefulWidget {
 }
 
 class _BatchEditPanelState extends State<BatchEditPanel> {
-  late final String? _composer = common(widget.scores.map((s) => s.composer));
-  late final String? _era = common(widget.scores.map((s) => s.era));
-  late final String? _tags = common(
-    widget.scores.map((s) => s.tags.join(', ')),
-  );
+  /// Each list field's values across the scores, as they were.
+  late final Map<ValueKind, ValueCounts> _before = {
+    for (final k in _kinds) k: countValues(widget.scores.map(k.of)),
+  };
+
+  /// And as edited.
+  late final Map<ValueKind, ValueCounts> _values = {..._before};
+
+  static const _kinds = [ValueKind.composers, ValueKind.genres, ValueKind.tags];
   late final int? _rating0 = common(
     widget.scores.map((s) => widget.edits.rating(s.id)),
   );
@@ -49,42 +58,44 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
     widget.scores.map((s) => widget.edits.difficulty(s.id)),
   );
 
-  late final _composerText = TextEditingController(text: _composer ?? '');
-  late final _eraText = TextEditingController(text: _era ?? '');
-  final _tagsText = TextEditingController();
-  bool _append = true;
-
   /// Set once tapped; null keeps each score's own value.
   int? _rating;
   int? _difficulty;
 
-  @override
-  void dispose() {
-    _composerText.dispose();
-    _eraText.dispose();
-    _tagsText.dispose();
-    super.dispose();
+  /// [kind]'s change, or null when it wasn't changed.
+  ValuesChange? _changed(ValueKind kind) {
+    final c = valuesChange(
+      _before[kind]!,
+      _values[kind]!,
+      widget.scores.length,
+    );
+    return isNoChange(c) ? null : c;
   }
 
-  /// The field's new value, or null when it wasn't changed.
-  String? _changed(TextEditingController c, String? initial) {
-    final v = c.text.trim();
-    return v == (initial ?? '') || v.isEmpty ? null : v;
-  }
+  void _save() => widget.onSave(
+    BatchEdit(
+      composers: _changed(ValueKind.composers),
+      genres: _changed(ValueKind.genres),
+      tags: _changed(ValueKind.tags),
+      rating: _rating,
+      difficulty: _difficulty,
+    ),
+  );
 
-  void _save() {
-    final tags = [
-      for (final t in _tagsText.text.split(','))
-        if (t.trim().isNotEmpty) t.trim(),
-    ];
-    widget.onSave(
-      BatchEdit(
-        composer: _changed(_composerText, _composer),
-        era: _changed(_eraText, _era),
-        tags: tags.isEmpty ? null : tags,
-        appendTags: _append,
-        rating: _rating,
-        difficulty: _difficulty,
+  /// [kind]'s row: its values, suggesting what the library uses.
+  Widget _list(ValueKind kind, IconData icon, String label) {
+    final scores = Library.shared.scores.where((s) => !s.isItem);
+    return BatchField(
+      icon: icon,
+      label: label,
+      child: ValuesField(
+        label: label,
+        counts: _values[kind]!,
+        of: widget.scores.length,
+        vocab: valueVocab(scores, kind.of),
+        recentKey: kind.name,
+        accent: kind == ValueKind.composers,
+        onChanged: (v) => setState(() => _values[kind] = v),
       ),
     );
   }
@@ -119,39 +130,17 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                 ),
               ),
               const SizedBox(height: 12),
-              BatchField(
-                icon: TablerIcons.feather,
-                label: l10n.browseFieldComposer,
-                child: BatchTextField(
-                  controller: _composerText,
-                  mixed: _composer == null,
-                ),
+              _list(
+                ValueKind.composers,
+                TablerIcons.feather,
+                l10n.detailsFieldComposers,
               ),
-              BatchField(
-                icon: TablerIcons.masks_theater,
-                label: l10n.browseFieldEra,
-                child: BatchTextField(
-                  controller: _eraText,
-                  mixed: _era == null,
-                ),
+              _list(
+                ValueKind.genres,
+                TablerIcons.masks_theater,
+                l10n.detailsFieldGenres,
               ),
-              BatchField(
-                icon: TablerIcons.tags,
-                label: l10n.browseFieldTags,
-                trailing: AppendToggle(
-                  append: _append,
-                  onChanged: (v) => setState(() => _append = v),
-                ),
-                child: BatchTextField(
-                  controller: _tagsText,
-                  mixed: !_append && _tags == null,
-                  hint: _append
-                      ? l10n.browseTagsToAdd
-                      : (_tags == null || _tags.isEmpty
-                            ? l10n.commonAdd
-                            : _tags),
-                ),
-              ),
+              _list(ValueKind.tags, TablerIcons.tags, l10n.detailsFieldTags),
               BatchField(
                 icon: TablerIcons.circle_half,
                 label: l10n.browseFieldDifficulty,

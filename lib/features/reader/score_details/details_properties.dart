@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/values/value_vocab.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../marks/bookmark_items.dart';
 import 'details_chips.dart';
@@ -136,25 +137,56 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
           columns: wide ? 2 : 1,
           gap: 16,
           children: [
-            DetailsChips(
-              label: l10n.detailsFieldComposers,
-              values: s.composers,
-              onChanged: (v) =>
-                  _save((s) => s.copyWith(composer: v.join(', '))),
+            _chips(
+              ValueKind.composers,
+              l10n.detailsFieldComposers,
+              (v) => _save((s) => s.copyWith(composer: v.join(', '))),
+              accent: true,
             ),
-            DetailsChips(
-              label: l10n.detailsFieldGenres,
-              values: s.genres,
-              onChanged: (v) => _save((s) => s.copyWith(era: v.join(', '))),
+            _chips(
+              ValueKind.genres,
+              l10n.detailsFieldGenres,
+              (v) => _save((s) => s.copyWith(era: v.join(', '))),
             ),
           ],
         ),
-        DetailsChips(
-          label: l10n.detailsFieldTags,
-          values: s.tags,
-          onChanged: (v) => _save((s) => s.copyWith(tags: v)),
+        _chips(
+          ValueKind.tags,
+          l10n.detailsFieldTags,
+          (v) => _save((s) => s.copyWith(tags: v)),
         ),
       ],
+    );
+  }
+
+  /// [kind]'s chips, suggesting what the library uses and, on a
+  /// touchscreen, what this score probably has.
+  Widget _chips(
+    ValueKind kind,
+    String label,
+    ValueChanged<List<String>> onChanged, {
+    bool accent = false,
+  }) {
+    final s = _score;
+    final scores = Library.shared.scores.where((x) => !x.isItem);
+    final vocab = valueVocab(scores, kind.of);
+    final file = (s.file ?? '').split(RegExp(r'[/\\]')).last;
+    return DetailsChips(
+      label: label,
+      values: kind.of(s),
+      vocab: vocab,
+      recentKey: kind.name,
+      accent: accent,
+      hints: valueHints(
+        kind: kind,
+        vocab: vocab,
+        scores: scores,
+        name: '${s.title} $file',
+        composers: s.composers,
+        picked: kind.of(s),
+        exceptId: s.id,
+      ),
+      onChanged: onChanged,
     );
   }
 

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag autosuggest · 2 · Suggestion row</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .imp { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 980px; display: flex; flex-direction: column; }
+  .portrait .imp { width: 760px; }
+  .files { display: flex; gap: 8px; padding: 0 22px 12px; flex-wrap: wrap; }
+  .files span { font-size: 12px; color: var(--w60); background: var(--w05); border-radius: 8px; padding: 6px 10px; display: flex; gap: 6px; align-items: center; }
+  .files .ti { font-size: 13px; }
+  .rows { border-top: 1px solid var(--w06); padding: 6px 22px 8px; }
+  .irow { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--w06); }
+  .irow:last-child { border-bottom: 0; }
+  .irow .lab { display: flex; gap: 8px; align-items: center; height: 32px; font-size: 13.5px; font-weight: 500; }
+  .irow .lab .ti { font-size: 15px; color: var(--w60); }
+  .irow.active .lab { color: var(--amber); }
+  .irow.active .lab .ti { color: var(--amber); }
+  .sug { grid-column: 2; display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+  .sug .cap { font-size: 11px; color: var(--w45); display: flex; gap: 6px; align-items: center; }
+  .sug .line { position: relative; display: flex; flex-wrap: wrap; gap: 6px; max-height: 66px; overflow: hidden; }
+  .sug .line.all { max-height: none; }
+  .sug .schip .count { font-size: 11px; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 22px 18px; border-top: 1px solid var(--w06); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-dropdown.html">1 · Dropdown</a><a href="2-suggestion-row.html" class="here">2 · Suggestion row</a><a href="3-inline-completion.html">3 · Inline completion</a><a href="4-picker-sheet.html">4 · Picker sheet</a><a href="5-smart.html">5 · Smart suggestions</a></nav>
+  <div class="num">CONCEPT 2 · IMPORT OPTIONS</div>
+  <h1>A row of suggestion chips under the field</h1>
+  <p>Built for fingers. When a field is active, a row of outlined chips sits under it, already filled before you type anything, so most values take one tap and no keyboard. Typing narrows the same row in place. Nothing floats over other fields, and a tapped chip moves up into the field. Shown in portrait on the Import options sheet, which today shows matches only once you start typing.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate class="on">Landscape</button> tap a field, then tap chips or type. “More” opens the full list.</div>
+
+<div class="frame">
+<div class="tablet portrait">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Library</b><span>128 scores</span></div>
+    <button class="icon-btn on"><i class="ti ti-file-import"></i></button>
+  </div>
+  <div class="libgrid" id="lib"></div>
+  <div class="dim"></div>
+
+  <section class="panel imp">
+    <header><h2>Import 3 files</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="files"><span><i class="ti ti-file-type-pdf"></i>Nocturne Op 9 No 2.pdf</span><span><i class="ti ti-file-type-pdf"></i>Nocturne Op 27 No 2.pdf</span><span><i class="ti ti-file-type-pdf"></i>Waltz Op 64 No 1.pdf</span></div>
+    <div class="rows" id="rows"></div>
+    <div class="actions"><button class="soft-btn">Cancel</button><button class="amber-btn"><i class="ti ti-download"></i>Import</button></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT THE ROW SHOWS</h3><ul><li>Before typing: recent picks (clock icon) then the most used, as many as fit on two lines, then “More”.</li><li>Typing: only the matches, starts-with first. If nothing matches exactly, the first chip is “+ Add …” in amber.</li><li>Counts are shown small inside each chip.</li></ul></div>
+  <div><h3>WHY ROWS</h3><ul><li>No floating layer to dismiss or miss, and nothing hides the next field.</li><li>Works with the on-screen keyboard up: the row sits right under the field you're in.</li><li>Only the active field shows its row, so the sheet stays short.</li></ul></div>
+  <div><h3>KEYS ON DESKTOP</h3><ul><li>Enter takes the first chip when you've typed something, Tab moves to the next field.</li><li>↓ moves into the row, ← → walk it, Enter picks.</li></ul></div>
+  <div><h3>WHERE ELSE</h3><ul><li>Same row under the Metadata popup's fields and in batch Edit details.</li><li>Setlist and Library fields here keep “only these” (no + Add chip).</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  document.getElementById('lib').innerHTML = libCards();
+  const ROWS = [
+    ['composers', 'feather', 'Composers', ['Chopin'], true],
+    ['genres', 'masks-theater', 'Genres', [], false],
+    ['tags', 'tags', 'Tags', ['nocturne'], false],
+    ['labels', 'tag', 'Labels', [], false],
+    ['setlistLabels', 'playlist', 'Setlists', [], false, true],
+  ];
+  const rowsEl = document.getElementById('rows');
+  let active = null;
+  const fields = {};
+
+  rowsEl.innerHTML = ROWS.map(([k, icon, label]) =>
+    `<div class="irow" data-k="${k}"><div class="lab"><i class="ti ti-${icon}"></i>${label}</div><div class="f"></div><div class="sug" hidden></div></div>`).join('');
+
+  function showRow(kind) {
+    for (const r of rowsEl.querySelectorAll('.irow')) {
+      const on = r.dataset.k === kind;
+      r.classList.toggle('active', on);
+      r.querySelector('.sug').hidden = !on;
+    }
+    if (!kind) return;
+    const f = fields[kind], row = rowsEl.querySelector(`[data-k="${kind}"] .sug`);
+    const only = ROWS.find((r) => r[0] === kind)[5];
+    const q = f.q.trim();
+    let chips = [];
+    if (!q) {
+      const rec = RECENT[kind].filter((w) => !f.values.includes(w));
+      chips = [...rec.map((w) => ({ w, n: VOCAB[kind][w], icon: 'clock' })), ...matches(VOCAB[kind], '', [...f.values, ...rec], 20)];
+    } else {
+      const exact = Object.keys(VOCAB[kind]).some((w) => fold(w) === fold(q));
+      if (!exact && !only) chips.push({ w: q, create: true });
+      chips.push(...matches(VOCAB[kind], q, f.values, 20));
+    }
+    const all = row.dataset.all === kind;
+    row.innerHTML = `<div class="cap">${q ? (chips.length ? 'Matching' : 'No matches') : 'Tap to add'}${only ? ' · only existing setlists' : ''}</div>
+      <div class="line ${all ? 'all' : ''}">${chips.map((c, i) => c.create
+        ? `<button class="schip create" data-i="${i}"><i class="ti ti-plus"></i>Add “${esc(c.w)}”</button>`
+        : `<button class="schip" data-i="${i}">${c.icon ? `<i class="ti ti-${c.icon}"></i>` : ''}${hl(c.w, q)}<span class="count">${c.n}</span></button>`).join('')}
+      ${!all && chips.length > 7 ? '<button class="schip" data-more><i class="ti ti-dots"></i>More</button>' : ''}</div>`;
+    row.onmousedown = (e) => e.preventDefault();
+    row.onclick = (e) => {
+      if (e.target.closest('[data-more]')) { row.dataset.all = kind; showRow(kind); return; }
+      const b = e.target.closest('[data-i]');
+      if (b) f.add(chips[+b.dataset.i].w);
+    };
+    // "More" goes last on the visible lines: move it before the first chip that wrapped off.
+    const line = row.querySelector('.line'), more = row.querySelector('[data-more]');
+    if (more) {
+      const kids = [...line.children].filter((c) => c !== more);
+      const cut = kids.find((c) => c.offsetTop > 40);
+      if (cut) line.insertBefore(more, cut);
+      const again = [...line.children].indexOf(more);
+      if (more.offsetTop > 40 && again > 0) line.insertBefore(more, line.children[again - 1]);
+    }
+  }
+
+  for (const [kind, , label, values, accent, only] of ROWS) {
+    const el = rowsEl.querySelector(`[data-k="${kind}"] .f`);
+    fields[kind] = new TagField(el, {
+      values, accent, placeholder: 'Add',
+      onInput: (f) => { if (document.activeElement === f.input) { active = kind; showRow(kind); } },
+      onKey: (f, e) => {
+        if (e.key === 'Enter' && f.q.trim()) {
+          const m = matches(VOCAB[kind], f.q, f.values, 1)[0];
+          if (only) { if (m) f.add(m.w); return true; }
+          if (m && fold(m.w).startsWith(fold(f.q.trim()))) { f.add(m.w); return true; }
+        }
+        return false;
+      },
+    });
+  }
+  document.addEventListener('focusout', () => setTimeout(() => {
+    if (!document.activeElement || document.activeElement.tagName !== 'INPUT') { active = null; showRow(null); }
+  }));
+  // The rotate button starts in portrait here, so its label flips.
+  document.querySelector('[data-rotate]').addEventListener('click', (e) => setTimeout(() => {
+    document.querySelector('[data-rotate]').textContent = document.querySelector('.tablet').classList.contains('portrait') ? 'Landscape' : 'Portrait';
+  }));
+</script>
+</body>
+</html>

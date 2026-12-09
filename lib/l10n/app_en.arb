@@ -1562,6 +1562,108 @@
   "@detailsFieldEmpty": {
     "description": "Placeholder of an empty property field in Score details › Properties (tap to add a value). Keep short."
   },
+  "valuesRecent": "Recent",
+  "@valuesRecent": {
+    "description": "Section heading in the suggestions of a list field (composers, genres, tags, labels): values picked lately on this device."
+  },
+  "valuesMostUsed": "Most used",
+  "@valuesMostUsed": {
+    "description": "Section heading in the suggestions of a list field (composers, genres, tags, labels): the values most scores in the library use."
+  },
+  "valuesAll": "All",
+  "@valuesAll": {
+    "description": "Section heading in the picker sheet of a list field (composers, genres, tags, labels): every value the library uses, A to Z."
+  },
+  "valuesAddNew": "Add “{value}”",
+  "@valuesAddNew": {
+    "description": "Row in the suggestions of a list field (composers, genres, tags, labels) that adds what was typed as a new value.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Late night"
+      }
+    }
+  },
+  "valuesScoreCount": "{count, plural, =1{1 score} other{{count} scores}}",
+  "@valuesScoreCount": {
+    "description": "How many scores in the library use a suggested value, shown at the end of its row in the suggestions of a list field.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "14"
+      }
+    }
+  },
+  "valuesSearch": "Search or add",
+  "@valuesSearch": {
+    "description": "Placeholder of the search box in the picker sheet of a list field (composers, genres, tags, labels): type to find a value or add a new one."
+  },
+  "valuesSearchOnly": "Search",
+  "@valuesSearchOnly": {
+    "description": "Placeholder of the search box in the picker sheet of a field that only takes existing values (setlists, libraries)."
+  },
+  "valuesNoMatches": "No matches",
+  "@valuesNoMatches": {
+    "description": "Shown in the picker sheet of a list field when nothing matches what was typed and new values are not allowed."
+  },
+  "valuesPartOf": "{count} of {total}",
+  "@valuesPartOf": {
+    "description": "On a value chip in batch edit: how many of the selected scores have this value. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      },
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "valuesGiveToAll": "Give to all {total}",
+  "@valuesGiveToAll": {
+    "description": "Tooltip of a value chip in batch edit that only some of the selected scores have: tapping it gives the value to all of them.",
+    "placeholders": {
+      "total": {
+        "type": "int",
+        "example": "5"
+      }
+    }
+  },
+  "valuesDidYouMean": "Did you mean",
+  "@valuesDidYouMean": {
+    "description": "Section heading in the picker sheet of a list field, over an existing value that is spelled almost like what was typed (for example Rachmaninoff for Rachmaninov)."
+  },
+  "valuesSuggested": "Suggested",
+  "@valuesSuggested": {
+    "description": "Label before the suggested values under a list field (composers, genres, tags, labels) in Score details and Import options."
+  },
+  "valuesFromName": "in the name",
+  "@valuesFromName": {
+    "description": "Why a value is suggested for a score: the word is in its title or file name. Shown small on the suggestion. Keep short."
+  },
+  "valuesFromComposer": "{count} of {total} by {composer}",
+  "@valuesFromComposer": {
+    "description": "Why a value is suggested for a score: this many of the other scores by the same composer have it. Shown small on the suggestion.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "9"
+      },
+      "total": {
+        "type": "int",
+        "example": "14"
+      },
+      "composer": {
+        "type": "String",
+        "example": "Chopin"
+      }
+    }
+  },
+  "valuesAddAll": "Add all",
+  "@valuesAddAll": {
+    "description": "Button after the suggested values under a list field: adds every suggestion."
+  },
   "detailsNoSetlists": "No setlists yet",
   "@detailsNoSetlists": {
     "description": "Score details › Setlists, title shown when there are no setlists."
@@ -7018,14 +7120,6 @@
   "@browseFieldComposer": {
     "description": "Field label in the batch edit panel: the scores' composer. Max ~12 characters (90 px column)."
   },
-  "browseFieldEra": "Era",
-  "@browseFieldEra": {
-    "description": "Field label in the batch edit panel: the scores' era or genre (e.g. Baroque, Romantic). Max ~12 characters."
-  },
-  "browseFieldTags": "Tags",
-  "@browseFieldTags": {
-    "description": "Field label in the batch edit panel: the scores' tags. Max ~12 characters."
-  },
   "browseFieldDifficulty": "Difficulty",
   "@browseFieldDifficulty": {
     "description": "Field label in the batch edit panel: difficulty, picked on a scale of three dots. Max ~12 characters."
@@ -7037,18 +7131,6 @@
   "browseMixed": "Mixed",
   "@browseMixed": {
     "description": "Placeholder in a batch edit field when the selected scores have different values for it. Keep short."
-  },
-  "browseTagsToAdd": "Tags to add",
-  "@browseTagsToAdd": {
-    "description": "Placeholder of the Tags field in the batch edit panel in Append mode: tags typed here are added to each score's tags."
-  },
-  "browseTagsAppend": "Append",
-  "@browseTagsAppend": {
-    "description": "Segment of a two-way toggle beside the batch Tags field: add the typed tags to each score's tags. Very short."
-  },
-  "browseTagsReplace": "Replace",
-  "@browseTagsReplace": {
-    "description": "Segment of a two-way toggle beside the batch Tags field: the typed tags replace each score's tags. Very short."
   },
   "setlistsTitle": "Setlists",
   "@setlistsTitle": {
@@ -7757,7 +7839,7 @@
   },
   "importOptionsRemoveValue": "Remove {value}",
   "@importOptionsRemoveValue": {
-    "description": "Import Settings dialog: tooltip of the × on a picked value (a tag, setlist…).",
+    "description": "Tooltip of the × on a picked value (a tag, composer, setlist…) in Score details, batch edit and Import options.",
     "placeholders": {
       "value": {
         "type": "String",

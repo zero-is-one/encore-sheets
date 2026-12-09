@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag autosuggest · 5 · Smart suggestions</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .md { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 800px; display: flex; flex-direction: column; }
+  .portrait .md { width: 740px; }
+  .md .body { padding: 4px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
+  .fld { display: flex; flex-direction: column; gap: 8px; }
+  .hintcard { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(90deg, rgba(124,196,250,.10), rgba(124,196,250,.03)); border: 1px solid rgba(124,196,250,.25); }
+  .hintcard .ti { color: var(--sky); font-size: 20px; }
+  .hintcard .grow { flex: 1; font-size: 13px; color: var(--w80); line-height: 1.45; }
+  .hintcard .grow b { color: #fff; font-weight: 600; }
+  .sky-btn { height: 34px; padding: 0 14px; border-radius: 10px; background: var(--sky); color: var(--ink); font-weight: 600; font-size: 13px; }
+  .sline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sline .why { font-size: 11px; color: var(--w45); margin-left: 2px; }
+  .schip.smart { border-color: rgba(124,196,250,.45); }
+  .schip.smart .ti { color: var(--sky); }
+  .schip.smart:hover { background: rgba(124,196,250,.14); border-color: var(--sky); }
+  .typo { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(245,184,65,.08); border: 1px solid var(--amber-line); font-size: 13px; }
+  .typo .grow { flex: 1; }
+  .typo .ti { color: var(--amber); }
+  .typo button { height: 30px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; }
+  .typo .use { background: var(--amber); color: var(--ink); }
+  .typo .keep { background: var(--w07); }
+  .toggle-ctx { display: flex; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-dropdown.html">1 · Dropdown</a><a href="2-suggestion-row.html">2 · Suggestion row</a><a href="3-inline-completion.html">3 · Inline completion</a><a href="4-picker-sheet.html">4 · Picker sheet</a><a href="5-smart.html" class="here">5 · Smart suggestions</a></nav>
+  <div class="num">CONCEPT 5 · SCORE DETAILS › METADATA, JUST IMPORTED</div>
+  <h1>Suggestions from what the score already says</h1>
+  <p>Instead of waiting for you to type, each field suggests values from things the app already knows: words in the file name and title, and what your other scores by the same composer use. Suggestions are blue and say why. Nothing is added until you tap. On top of any of concepts 1–4, it also catches near-duplicates (“Rachmaninov” when the library has Rachmaninoff) and fixes case (“chopin” becomes Chopin).</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> tap blue chips or “Add all”, add a composer and watch Genres and Tags change, or type “Rachmaninov”, “debussy” or “Recital” and press Enter.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne Op 9 No 2</b><span>chopin_nocturne_op9_no2_henle.pdf · just imported</span></div>
+    <button class="icon-btn on"><i class="ti ti-info-circle"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+
+  <section class="panel md">
+    <header><h2>Metadata</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="body">
+      <div class="hintcard" id="card"><i class="ti ti-sparkles"></i><div class="grow" id="cardtext"></div><button class="sky-btn" id="addall">Add all</button></div>
+      <div class="fld"><div class="flabel">Title</div><div class="box">Nocturne Op 9 No 2</div></div>
+      <div id="fields"></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHERE SUGGESTIONS COME FROM</h3><ul><li>File name and title: words that are already a value in the library (“chopin”, “nocturne”, “henle”).</li><li>Other scores by the same composer: the genres and tags most of them share (“9 of 14 Chopin scores are Romantic”).</li><li>All on the device, from the library itself. No network, no AI.</li></ul></div>
+  <div><h3>NEAR-DUPLICATES</h3><ul><li>Enter on a value within two letters of an existing one asks first: “Use Rachmaninoff” or “Keep Rachmaninov”.</li><li>Same word in another case (“recital”/“Recital”) uses the library's spelling without asking, and says so.</li><li>Accents count as the same letter: “Faure” offers Fauré.</li></ul></div>
+  <div><h3>WHEN IT SHOWS</h3><ul><li>The blue card appears when a score has empty list fields and there's something to suggest, e.g. right after import, and in Import options for each group.</li><li>The card goes away once nothing is left to suggest.</li></ul></div>
+  <div><h3>PAIRS WITH</h3><ul><li>Typing still uses whichever of concepts 1–4 is chosen. Here, matches appear as plain chips under the field (concept 2).</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  /* What other scores by each composer usually have. */
+  const CO = {
+    Chopin: { of: 14, genres: [['Romantic', 9]], tags: [['nocturne', 3], ['recital', 6], ['waltz', 4]] },
+    Debussy: { of: 9, genres: [['Impressionist', 8]], tags: [['recital', 4], ['pedal study', 3]] },
+    Rachmaninoff: { of: 5, genres: [['Romantic', 5]], tags: [['exam 2027', 2]] },
+    Satie: { of: 3, genres: [['Impressionist', 3]], tags: [['slow practice', 2]] },
+    Bach: { of: 22, genres: [['Baroque', 22]], tags: [['warm-up', 9], ['sight-reading', 7]] },
+  };
+  /* Found in the file name and title. */
+  const FROM_NAME = { composers: ['Chopin'], tags: ['nocturne'], labels: ['Henle'] };
+  const FIELDS = [['composers', 'Composers', true], ['genres', 'Genres'], ['tags', 'Tags'], ['labels', 'Labels']];
+  const fields = {};
+  let hidden = false;
+
+  /* Each field's blue suggestions: [{ w, why }]. */
+  function smart(kind) {
+    const f = fields[kind], out = [];
+    const push = (w, why) => { if (!f.values.some((v) => fold(v) === fold(w)) && !out.some((o) => o.w === w)) out.push({ w, why }); };
+    for (const w of FROM_NAME[kind] || []) push(w, 'in the file name');
+    if (kind !== 'composers') for (const c of fields.composers.values) for (const [w, k] of (CO[c] || {})[kind] || []) push(w, `${k} of ${CO[c].of} ${c}`);
+    return out;
+  }
+
+  function draw() {
+    let total = 0;
+    for (const [kind] of FIELDS) {
+      const line = document.getElementById('s-' + kind);
+      const f = fields[kind], q = f.q.trim();
+      let html = '';
+      if (q && document.activeElement === f.input) {
+        html = matches(VOCAB[kind], q, f.values, 6).map((m) => `<button class="schip" data-w="${esc(m.w)}">${hl(m.w, q)}<span class="count">${m.n}</span></button>`).join('');
+      } else if (!hidden) {
+        const s = smart(kind);
+        total += s.length;
+        html = s.map((x) => `<button class="schip smart" data-w="${esc(x.w)}" title="${esc(x.why)}"><i class="ti ti-sparkles"></i>${esc(x.w)}<span class="why">${esc(x.why)}</span></button>`).join('');
+      }
+      line.innerHTML = html;
+      line.onmousedown = (e) => e.preventDefault();
+      line.onclick = (e) => { const b = e.target.closest('[data-w]'); if (b) f.add(b.dataset.w); };
+    }
+    const card = document.getElementById('card');
+    card.hidden = hidden || !total;
+    const c = fields.composers.values.find((v) => CO[v]);
+    document.getElementById('cardtext').innerHTML = `<b>${total} suggestion${total === 1 ? '' : 's'}</b> from the file name${c ? ` and your other <b>${esc(c)}</b> scores` : ''}. Tap one to add it, or add them all.`;
+  }
+
+  /* Enter on a near-duplicate asks first; another case is fixed quietly. */
+  function guard(f, kind, e) {
+    if (e.key !== 'Enter') return false;
+    const q = f.q.trim();
+    if (!q) return false;
+    const box = document.getElementById('t-' + kind);
+    const same = Object.keys(VOCAB[kind]).find((w) => fold(w) === fold(q));
+    if (same && same !== q) {
+      f.add(same);
+      box.innerHTML = `<div class="typo"><i class="ti ti-letter-case"></i><span class="grow">Added as <b>${esc(same)}</b>, the spelling your library uses.</span></div>`;
+      setTimeout(() => { box.innerHTML = ''; }, 3500);
+      return true;
+    }
+    const near = !same && nearMiss(VOCAB[kind], q);
+    if (near) {
+      box.innerHTML = `<div class="typo"><i class="ti ti-alert-triangle"></i><span class="grow">Your library has <b>${esc(near)}</b> (${VOCAB[kind][near]} scores). Use that instead of “${esc(q)}”?</span><button class="use">Use ${esc(near)}</button><button class="keep">Keep “${esc(q)}”</button></div>`;
+      box.querySelector('.use').onclick = () => { box.innerHTML = ''; f.input.value = ''; f.add(near); };
+      box.querySelector('.keep').onclick = () => { box.innerHTML = ''; f.add(q); };
+      return true;
+    }
+    return false;
+  }
+
+  document.getElementById('fields').innerHTML = FIELDS.map(([k, l]) =>
+    `<div class="fld" style="margin-bottom:14px"><div class="flabel">${l}</div><div id="f-${k}"></div><div class="sline" id="s-${k}"></div><div id="t-${k}"></div></div>`).join('');
+  for (const [kind, , accent] of FIELDS) {
+    fields[kind] = new TagField(document.getElementById('f-' + kind), {
+      values: [], accent, placeholder: 'Add',
+      onInput: () => { if (Object.keys(fields).length === FIELDS.length) draw(); },
+      onKey: (f, e) => guard(f, kind, e),
+    });
+  }
+  document.getElementById('addall').onclick = () => {
+    for (const [kind] of FIELDS) for (const x of smart(kind)) fields[kind].values.push(x.w);
+    // A second pass picks up what the new composer brings.
+    for (const [kind] of FIELDS) for (const x of smart(kind)) fields[kind].values.push(x.w);
+    for (const [kind] of FIELDS) fields[kind].render();
+    draw();
+  };
+  document.addEventListener('focusout', () => setTimeout(draw));
+  draw();
+</script>
+</body>
+</html>
