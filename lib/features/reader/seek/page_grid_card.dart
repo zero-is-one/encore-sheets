@@ -7,6 +7,7 @@ import '../../../core/pdf/page_shape.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../marks/page_markings.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
 import 'page_grid_layout.dart';
@@ -240,6 +241,12 @@ class _PageTile extends StatelessWidget {
                         document: shown.document,
                         pageNumber: shown.page + 1,
                         paper: paper,
+                        overlay: PageMarkings(
+                          scoreId: shown.score,
+                          document: shown.document,
+                          page: shown.page,
+                          paper: paper,
+                        ),
                       ),
                     ),
                   ),

@@ -61,8 +61,9 @@ Future<void> _addMarkedPages(pw.Document out, Score s) async {
   }
 }
 
-/// Page [i] at about [dpi] (150 unless set), with its visible ink drawn
-/// over it, as a PNG.
+/// Page [i] at about [dpi] (150 unless set) with its markings, as a PNG:
+/// boxes cut out of the music, music pasted from other pages, then the
+/// visible ink on top.
 Future<Uint8List> pageWithInk(
   PdfPage page,
   ScoreInk ink,
@@ -82,6 +83,13 @@ Future<Uint8List> pageWithInk(
   img.dispose();
   final rec = ui.PictureRecorder();
   final canvas = Canvas(rec)..drawImage(decoded, Offset.zero, Paint());
+  await _paintPrintedMarks(
+    canvas,
+    page,
+    ScoreMarks.of(ink.id),
+    i,
+    Size(w.toDouble(), h.toDouble()),
+  );
   final items = [
     for (final it in ink.on(i))
       if (layerVisible(it.layer)) it,
@@ -211,3 +219,57 @@ Future<void> printScores({
     (null, false) => scorePdfBytes(score),
   },
 );
+
+/// Paints page [i]'s boxes cut out of the music (in white) and the music
+/// pasted onto it from other pages, on a canvas of [size].
+Future<void> _paintPrintedMarks(
+  Canvas canvas,
+  PdfPage page,
+  ScoreMarks marks,
+  int i,
+  Size size,
+) async {
+  final white = Paint()..color = const Color(0xFFFFFFFF);
+  for (final c in marks.cuts) {
+    if (c.page != i) continue;
+    canvas.drawRect(
+      Rect.fromLTWH(
+        c.rect.left * size.width,
+        c.rect.top * size.height,
+        c.rect.width * size.width,
+        c.rect.height * size.height,
+      ),
+      white,
+    );
+  }
+  final pages = page.document.pages;
+  for (final p in marks.pastes) {
+    if (p.page != i || p.from < 0 || p.from >= pages.length) continue;
+    // At this page's scale: its source page as wide, as tall as that
+    // page's own shape needs (as the reader draws it).
+    final from = pages[p.from];
+    final fullW = size.width;
+    final fullH = size.width * from.height / from.width;
+    final w = (p.rect.width * fullW).round();
+    final h = (p.rect.height * fullH).round();
+    if (w <= 0 || h <= 0) continue;
+    final img = await from.render(
+      x: (p.rect.left * fullW).round(),
+      y: (p.rect.top * fullH).round(),
+      width: w,
+      height: h,
+      fullWidth: fullW,
+      fullHeight: fullH,
+      backgroundColor: 0xFFFFFFFF,
+    );
+    if (img == null) continue;
+    final clip = await _toImage(img.pixels, img.width, img.height);
+    img.dispose();
+    canvas.drawImage(
+      clip,
+      Offset(p.at.dx * size.width, p.at.dy * size.height),
+      Paint(),
+    );
+    clip.dispose();
+  }
+}

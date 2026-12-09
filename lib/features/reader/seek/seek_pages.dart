@@ -16,16 +16,18 @@ class SeekPages {
     this.sections = const [],
   });
 
-  /// One score's pages, with each page's bookmark name from [bookmarkAt].
+  /// Score [scoreId]'s pages, with each page's bookmark name from
+  /// [bookmarkAt].
   factory SeekPages.score({
     required PdfDocument document,
+    required int scoreId,
     required int page,
     required ValueChanged<int> onSeek,
     String? Function(int page)? bookmarkAt,
   }) => SeekPages(
     count: document.pages.length,
     page: page,
-    pageAt: (i) => (document: document, page: i),
+    pageAt: (i) => (document: document, page: i, score: scoreId),
     onSeek: onSeek,
     labelAt: bookmarkAt,
   );
@@ -35,8 +37,9 @@ class SeekPages {
   /// The current page.
   final int page;
 
-  /// The document page that index [i] shows (for the preview).
-  final ({PdfDocument document, int page}) Function(int i) pageAt;
+  /// The document page that index [i] shows, and the score it belongs to
+  /// (whose markings it carries).
+  final ({PdfDocument document, int page, int score}) Function(int i) pageAt;
 
   /// The line under the preview's page number (bookmark, piece title).
   final String? Function(int i)? labelAt;

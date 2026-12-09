@@ -5,7 +5,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
+import '../../reader/marks/cover_markings.dart';
 
 /// Asks which score fills a placeholder ([note] is its reminder, e.g.
 /// "Hymn TBC"). Returns the chosen score id, or null if dismissed.
@@ -47,7 +47,7 @@ Future<int?> pickPlaceholderScore(BuildContext context, {String note = ''}) =>
                               children: [
                                 SizedBox(
                                   width: 26,
-                                  child: ScoreCover(score: s),
+                                  child: MarkedScoreCover(score: s),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(

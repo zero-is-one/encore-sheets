@@ -159,7 +159,11 @@ mixin _SetlistPages on State<ReaderScreen> {
       ],
       pageAt: (i) {
         final at = pieces.locate(i);
-        return (document: pieces.documentAt(at.piece)!, page: at.page);
+        return (
+          document: pieces.documentAt(at.piece)!,
+          page: at.page,
+          score: pieces.scores[at.piece].id,
+        );
       },
       labelAt: (i) {
         final at = pieces.locate(i);

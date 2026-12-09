@@ -12,6 +12,7 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/score_document.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
+import 'page_markings.dart';
 import 'score_marks.dart';
 import 'zone_box.dart';
 import 'zone_editor_bar.dart';
@@ -230,6 +231,11 @@ class _ZoneEditorState extends State<ZoneEditor> {
                     document: doc,
                     pageNumber: _page + 1,
                     paper: Paper.white,
+                    overlay: PageMarkings(
+                      scoreId: widget.score.id,
+                      document: doc,
+                      page: _page,
+                    ),
                   ),
                 ),
               ),

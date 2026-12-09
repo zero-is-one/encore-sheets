@@ -6,8 +6,8 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
 import '../../midi/midi_hub.dart';
+import '../marks/cover_markings.dart';
 import 'score_details_card.dart';
 
 /// Top of the score details: a small cover (with a preview button over
@@ -56,7 +56,7 @@ class DetailsHeader extends StatelessWidget {
             width: 46,
             child: switch (onPreview) {
               final preview? => _PreviewCover(score: s, onTap: preview),
-              null => ScoreCover(score: s, shadow: false),
+              null => MarkedScoreCover(score: s, shadow: false),
             },
           ),
           const SizedBox(width: 16),
@@ -280,7 +280,7 @@ class _PreviewCover extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              ScoreCover(score: score, shadow: false),
+              MarkedScoreCover(score: score, shadow: false),
               Container(
                 width: 26,
                 height: 26,

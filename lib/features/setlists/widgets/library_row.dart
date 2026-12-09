@@ -7,7 +7,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../../core/widgets/score_cover.dart';
+import '../../reader/marks/cover_markings.dart';
 
 /// Whether drags start on press (mouse) rather than on long press (touch).
 bool get _pointerDrag => switch (defaultTargetPlatform) {
@@ -69,7 +69,7 @@ class LibraryRow extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 8, 8),
       child: Row(
         children: [
-          SizedBox(width: 34, child: ScoreCover(score: score)),
+          SizedBox(width: 34, child: MarkedScoreCover(score: score)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

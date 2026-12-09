@@ -177,6 +177,7 @@ extension _ActionButtons on _ReaderScreenState {
       ),
       child: LandingPicker(
         document: document,
+        scoreId: _ink.id,
         start: e.linkStart!,
         landingPage: e.landingPage.clamp(0, document.pages.length - 1),
         color: e.target?.color ?? nextLinkColor(_marks.links.length),
