@@ -96,7 +96,29 @@ class SetlistEditorModel extends ChangeNotifier {
 
   int get pieces => entries.where((e) => !e.isPlaceholder).length;
 
+  /// Rough length of the whole order, in seconds ([scoreSeconds] each).
+  int get seconds => entries.fold(
+    0,
+    (t, e) => t + switch (e.score) {
+      final s? => scoreSeconds(s),
+      null => 0,
+    },
+  );
+
   bool contains(int scoreId) => entries.any((e) => e.scoreId == scoreId);
+
+  /// [scoreId]'s place in the order, counted from 1 (as its row is
+  /// numbered), or null when it isn't in it.
+  int? positionOf(int scoreId) {
+    final i = entries.indexWhere((e) => e.scoreId == scoreId);
+    return i < 0 ? null : i + 1;
+  }
+
+  /// Takes [scoreId] out of the order (its first row).
+  void removeScore(int scoreId) {
+    final i = entries.indexWhere((e) => e.scoreId == scoreId);
+    if (i >= 0) remove(entries[i].key);
+  }
 
   void update(VoidCallback change) {
     change();
@@ -192,6 +214,28 @@ class SetlistEditorModel extends ChangeNotifier {
         if (e.isPlaceholder) (index: i, note: e.note),
     ],
   );
+}
+
+/// Folders the [setlists] are filed in, with how many each holds, the
+/// fullest first (then A to Z). Folders differing only in case count as
+/// one, spelled as the first setlist has it.
+Map<String, int> setlistFolders(Iterable<Setlist> setlists) {
+  final counts = <String, int>{};
+  final spelling = <String, String>{};
+  for (final l in setlists) {
+    final f = l.folder.trim();
+    if (f.isEmpty) continue;
+    final k = f.toLowerCase();
+    spelling.putIfAbsent(k, () => f);
+    counts[k] = (counts[k] ?? 0) + 1;
+  }
+  final keys = counts.keys.toList()
+    ..sort(
+      (a, b) => counts[b]!.compareTo(counts[a]!) != 0
+          ? counts[b]!.compareTo(counts[a]!)
+          : a.compareTo(b),
+    );
+  return {for (final k in keys) spelling[k]!: counts[k]!};
 }
 
 /// What the editor was closed with.

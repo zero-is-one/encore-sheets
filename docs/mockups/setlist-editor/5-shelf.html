@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist editor · 5 · Order first, shelf below</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .pills { flex: none; display: flex; gap: 8px; padding: 10px 20px; background: var(--ink); border-bottom: 1px solid var(--w06); position: relative; z-index: 3; flex-wrap: wrap; }
+  .pill { height: 36px; max-width: 360px; padding: 0 12px; border-radius: 18px; background: var(--w06); display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--w80); position: relative; }
+  .pill:hover { background: var(--w10); }
+  .pill .ti { font-size: 14px; color: var(--w55); }
+  .pill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill.empty { background: transparent; border: 1px dashed var(--w25); color: var(--w55); }
+  .pill.set { background: var(--amber-soft); color: var(--amber); }
+  .pill.set .ti { color: var(--amber); }
+  .pop { position: absolute; top: calc(100% - 2px); left: 0; z-index: 40; background: var(--pop); border: 1px solid var(--w12); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.6); padding: 14px; width: 400px; cursor: default; text-align: left; }
+  .pop .lbl { display: block; margin: 0 2px 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { height: 78px; border-radius: 14px; background: var(--w05); border: 1px solid var(--w07); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 10px 11px; text-align: left; }
+  .tile:hover { border-color: var(--w25); }
+  .tile .ti { font-size: 18px; color: var(--w55); }
+  .tile b { font-size: 12.5px; font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tile small { font-size: 11px; color: var(--w45); }
+  .tile.on { border-color: var(--amber); background: var(--amber-soft); }
+  .tile.on .ti, .tile.on b { color: var(--amber); }
+  .tile.sug { border-color: var(--amber-line); border-style: dashed; }
+  .tile.sug small { color: var(--amber); }
+  .tile.new { border-style: dashed; border-color: var(--w25); }
+  .tile.new .ti, .tile.new b { color: var(--amber); }
+  .pop .newrow { display: flex; gap: 8px; margin-top: 10px; }
+  .pop .newrow .fld { flex: 1; }
+  .pop .newrow .amber-btn { height: 40px; border-radius: 12px; }
+  .pop .hintline { margin-top: 8px; font-size: 11.5px; color: var(--w45); min-height: 16px; }
+  .pop .hintline b { color: var(--amber); font-weight: 600; cursor: pointer; }
+  .pop textarea { width: 100%; height: 110px; background: var(--w05); border: 1px solid var(--w07); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; outline: 0; resize: none; }
+  .opane { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; max-width: 860px; margin: 0 auto; width: 100%; }
+  .opane .pw { padding: 0 20px 10px; }
+  .orow .clock { width: 64px; font-size: 11px; color: var(--w35); text-align: right; font-variant-numeric: tabular-nums; flex: none; padding-right: 4px; }
+  .shelf { position: absolute; left: 0; right: 0; bottom: 0; z-index: 10; background: rgba(21,22,27,.97); backdrop-filter: blur(12px); border-top: 1px solid var(--w10); box-shadow: 0 -18px 50px rgba(0,0,0,.45); transition: height .25s ease; height: 262px; display: flex; flex-direction: column; }
+  .portrait .shelf { height: 300px; }
+  .shelf.shut { height: 56px; }
+  .ebody { padding-bottom: 262px; }
+  .portrait .ebody { padding-bottom: 300px; }
+  .ebody.shut { padding-bottom: 56px; }
+  .shelf .sh { height: 56px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 16px; }
+  .shelf .sh .handle { position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--w25); }
+  .shelf .tabs { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .shelf .tabs button { height: 32px; padding: 0 12px; border-radius: 16px; font-size: 12.5px; color: var(--w60); white-space: nowrap; display: inline-flex; gap: 6px; align-items: center; }
+  .shelf .tabs button .ti { font-size: 13px; }
+  .shelf .tabs button.on { background: var(--w10); color: #fff; font-weight: 500; }
+  .shelf .tabs button .tagdot::before { width: 7px; height: 7px; }
+  .shelf .sfld { width: 220px; height: 36px; }
+  .narrow .shelf .sfld { width: 150px; }
+  .shelf .row { flex: 1; display: flex; gap: 14px; overflow-x: auto; padding: 4px 16px 16px; align-items: flex-start; }
+  .card { width: 104px; flex: none; text-align: left; cursor: grab; user-select: none; position: relative; touch-action: pan-x; }
+  .card .pg { width: 104px; height: 140px; border-radius: 5px; background: #f6f3ea; box-shadow: 0 4px 14px rgba(0,0,0,.45); position: relative; overflow: hidden; padding: 12px 9px; color: #2a2a2a; }
+  .card .pg::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: hsl(var(--h) 45% 45%); }
+  .card .pg i { display: block; font: 600 10.5px/1.2 var(--serif); font-style: normal; text-align: center; margin-top: 4px; }
+  .card .pg em { display: block; font: 500 8px var(--sans); font-style: normal; text-align: center; color: #777; margin-top: 3px; }
+  .card .pg::after { content: ''; position: absolute; left: 9px; right: 9px; top: 62px; bottom: 10px; background: repeating-linear-gradient(transparent 0 6px, #aaa 6px 7px, transparent 7px 9px, #aaa 9px 10px, transparent 10px 12px, #aaa 12px 13px, transparent 13px 15px, #aaa 15px 16px, transparent 16px 18px, #aaa 18px 19px, transparent 19px 30px); opacity: .55; }
+  .card b { display: block; font-size: 12px; font-weight: 600; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card small { display: block; font-size: 11px; color: var(--w45); }
+  .card .num { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; border-radius: 13px; background: var(--amber); color: var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); z-index: 2; }
+  .card.in .pg { opacity: .55; }
+  .card .plus { position: absolute; right: 6px; top: 108px; width: 28px; height: 28px; border-radius: 14px; background: rgba(15,16,20,.85); color: #fff; display: grid; place-items: center; opacity: 0; transition: opacity .15s; }
+  .card:hover .plus { opacity: 1; }
+  .card .plus .ti { font-size: 14px; }
+  .shelf .empty { padding: 30px; color: var(--w45); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-docked-scores.html">1 · Docked Scores list</a><a href="2-scores-popover.html">2 · Add from the Scores popover</a><a href="3-type-to-add.html">3 · Type to add</a><a href="4-suggestions.html">4 · Suggestions pane</a><a href="5-shelf.html" class="here">5 · Order first, shelf below</a></nav>
+  <div class="num">CONCEPT 5 · TOUCH FIRST</div>
+  <h1>The order fills the screen; covers wait on a shelf</h1>
+  <p>No side pane: the running order takes the full width, with a clock showing when each piece starts. Below it sits a shelf of covers you can tap to add or drag up into place, filtered by Recent, the setlist's own label (“wedding”), setlists in the same folder, or search. The shelf folds down to a strip when you're just reordering. Label, folder and notes become pills under the title; the folder pill opens your folders as tiles.</p>
+</div>
+<script>mockbar('Try: tap or drag a cover up into the order; switch shelf tabs; tap the Folder pill; fold the shelf with its handle.');</script>
+
+<div class="frame">
+<div class="tablet">
+  <div class="ed">
+    <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="sp"></span>Encore Sheets<span class="sp"></span></div>
+    <div id="top"></div>
+    <div class="pills">
+      <button class="pill" id="pfolder"></button>
+      <button class="pill set" id="plabel"><i class="ti ti-tag"></i><span>Wedding</span></button>
+      <button class="pill" id="pnotes"><i class="ti ti-notes"></i><span></span></button>
+    </div>
+    <div class="ebody" id="body">
+      <div class="opane">
+        <div class="ohead"><span class="lbl">Running order</span><span class="stats" id="stats"></span></div>
+        <div class="pw" id="porder"></div>
+        <div id="order" style="flex:1"></div>
+      </div>
+      <div class="shelf" id="shelf"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul>
+    <li>The library list is gone; a cover shelf replaces it, with the covers people recognise from the library grid.</li>
+    <li>Tabs come from the setlist itself: Recent, its label as a tag, setlists in its folder, then All and search.</li>
+    <li>Each row shows when it starts (from the page-count estimate), so “will this fit in 30 minutes” is visible.</li>
+  </ul></div>
+  <div><h3>FOLDER</h3><ul>
+    <li>Pill under the title. It opens your folders as tiles (with counts), the suggested one marked, plus a New folder field that warns when a near match exists (“Did you mean Weddings?”).</li>
+  </ul></div>
+  <div><h3>TRADE-OFFS</h3><ul>
+    <li>Best on tablets in both orientations; drag up is natural with a finger.</li>
+    <li>The shelf uses vertical space: folding it is one tap, and it remembers.</li>
+    <li>Biggest visual change of the five.</li>
+  </ul></div>
+</div>
+
+<script>
+topbar($('#top'));
+let notes = START.notes, folder = '';
+const order = new Order($('#order'), {
+  onRender: (o) => {
+    let t = 0;
+    for (const row of $$('.orow', o.el)) {
+      const e = o.entries.find((x) => x.k === +row.dataset.k);
+      const c = document.createElement('span'); c.className = 'clock'; c.textContent = e.id ? 'at ' + fmt(t) : '';
+      row.insertBefore(c, row.querySelector('.x'));
+      if (e.id) t += secs(byId(e.id));
+    }
+  },
+});
+const stats = () => ($('#stats').innerHTML = order.statsHTML());
+order.on(stats); stats();
+playOrder($('#porder'), order, true);
+
+/* ---------- Pills ---------- */
+function folderTip() { return FOLDERS.map(([f]) => [f, SETLISTS.filter((l) => l.folder === f).reduce((t, l) => t + l.ids.filter((id) => order.has(id)).length, 0) + (fold(f).includes('wedding') ? 3 : 0)]).sort((a, b) => b[1] - a[1])[0][0]; }
+function drawPills() {
+  const pf = $('#pfolder');
+  pf.className = 'pill ' + (folder ? 'set' : 'empty');
+  pf.innerHTML = `<i class="ti ti-folder${folder ? '' : '-plus'}"></i><span>${folder ? esc(folder) : 'Add to a folder'}</span>`;
+  $('#pnotes span').textContent = notes || 'Notes';
+  $('#pnotes').classList.toggle('empty', !notes);
+}
+drawPills();
+let pop;
+function closePop() { pop && pop.remove(); pop = null; }
+document.addEventListener('click', (e) => { if (pop && !pop.contains(e.target) && !e.target.closest('.pill')) closePop(); });
+$('#pfolder').onclick = (e) => {
+  if (pop) return closePop();
+  pop = document.createElement('div'); pop.className = 'pop';
+  const sug = folderTip();
+  const draw = () => {
+    pop.innerHTML = `<span class="lbl">Folder</span><div class="tiles">${FOLDERS.map(([f, c]) => `<button class="tile ${f === folder ? 'on' : ''} ${f === sug && f !== folder ? 'sug' : ''}" data-f="${esc(f)}"><i class="ti ti-${f === folder ? 'folder-check' : 'folder'}"></i><div><b>${esc(f)}</b><small>${f === sug && f !== folder ? 'Suggested' : `${c} setlist${c > 1 ? 's' : ''}`}</small></div></button>`).join('')}
+      ${folder ? '<button class="tile" data-f=""><i class="ti ti-folder-off"></i><div><b>No folder</b><small>Take it out</small></div></button>' : ''}</div>
+      <div class="newrow"><label class="fld"><i class="ti ti-folder-plus"></i><input placeholder="New folder"></label><button class="amber-btn" disabled style="opacity:.4">Create</button></div><div class="hintline"></div>`;
+    for (const t of $$('.tile', pop)) t.onclick = () => { folder = t.dataset.f; drawPills(); closePop(); };
+    const inp = $('input', pop), btn = $('.amber-btn', pop), hint = $('.hintline', pop);
+    inp.oninput = () => {
+      const v = inp.value.trim(); const { list, isNew } = folderMatches(v);
+      btn.disabled = !v || !isNew; btn.style.opacity = btn.disabled ? .4 : 1;
+      const near = v && list[0];
+      hint.innerHTML = !v ? '' : !isNew ? `“${esc(list.find(([n]) => fold(n) === fold(v))[0])}” already exists. <b data-f>Use it</b>` : near ? `Did you mean <b data-f="${esc(near[0])}">${esc(near[0])}</b>?` : '';
+      for (const t of $$('.tile', pop)) t.style.opacity = !v || fold(t.dataset.f).includes(fold(v)) ? 1 : .35;
+      const b = $('b', hint); if (b) b.onclick = () => { folder = b.dataset.f || list[0][0]; drawPills(); closePop(); };
+    };
+    inp.onkeydown = (ev) => { if (ev.key === 'Enter' && !btn.disabled) btn.click(); };
+    btn.onclick = () => { folder = inp.value.trim(); FOLDERS.push([folder, 0]); toast(`New folder “${folder}”`); drawPills(); closePop(); };
+  };
+  draw();
+  pop.style.left = e.currentTarget.offsetLeft + "px"; $(".pills").append(pop);
+};
+$('#pnotes').onclick = (e) => {
+  if (pop) return closePop();
+  pop = document.createElement('div'); pop.className = 'pop';
+  pop.innerHTML = `<span class="lbl">Notes</span><textarea>${esc(notes)}</textarea>`;
+  pop.style.left = e.currentTarget.offsetLeft + "px"; $(".pills").append(pop);
+  const ta = $('textarea', pop); ta.focus(); ta.oninput = () => { notes = ta.value; drawPills(); };
+};
+$('#plabel').onclick = () => toast('Label edits in place, with suggestions from your labels');
+
+/* ---------- Shelf ---------- */
+let tab = 'recent', q = '', shut = false;
+function tabs() {
+  const sameFolder = folder ? SETLISTS.filter((l) => l.folder === folder) : SETLISTS.filter((l) => l.folder === 'Weddings');
+  return [
+    ['recent', '<i class="ti ti-clock"></i>Recent', () => RECENT.map(byId)],
+    ['label', '<span class="tagdot" style="--c:var(--violet)"></span>wedding', () => SCORES.filter((s) => s.tags.includes('wedding'))],
+    ['folder', `<i class="ti ti-folder"></i>From ${esc(folder || 'Weddings')} setlists`, () => [...new Set(sameFolder.flatMap((l) => l.ids))].map(byId)],
+    ['all', 'All A–Z', () => [...SCORES].sort((a, b) => a.title.localeCompare(b.title))],
+  ];
+}
+function card(s) {
+  const pos = order.pos(s.id);
+  return `<div class="card ${pos ? 'in' : ''}" data-id="${s.id}" style="--h:${(s.id * 47) % 360}">${pos ? `<span class="num">${pos}</span>` : ''}<div class="pg"><i>${esc(s.title)}</i><em>${esc(s.composer)}</em></div><button class="plus" title="${pos ? 'Remove' : 'Add'}"><i class="ti ti-${pos ? 'minus' : 'plus'}"></i></button><b>${hl(s.title, q)}</b><small>${esc(s.composer)} · ${fmt(secs(s))}</small></div>`;
+}
+function drawShelf(focus) {
+  const el = $('#shelf'), T = tabs(), sl = $('.row', el)?.scrollLeft || 0;
+  const list = q.trim() ? search(q) : T.find(([k]) => k === tab)[2]();
+  el.className = 'shelf' + (shut ? ' shut' : '');
+  $('#body').classList.toggle('shut', shut);
+  el.innerHTML = `<div class="sh"><span class="handle"></span><button class="round plain" id="fold" title="${shut ? 'Show' : 'Fold'} the shelf" style="width:36px;height:36px"><i class="ti ti-chevron-${shut ? 'up' : 'down'}"></i></button>
+    <div class="tabs">${shut ? '<span style="font-size:13px;color:var(--w60);align-self:center">Add scores</span>' : T.map(([k, l]) => `<button class="${k === tab && !q.trim() ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
+    <label class="fld sfld"><i class="ti ti-search"></i><input placeholder="Search" value="${esc(q)}"></label></div>
+    <div class="row">${list.map(card).join('') || `<div class="empty">No scores match “${esc(q)}”.</div>`}</div>`;
+  $('.row', el).scrollLeft = sl;
+  $('#fold').onclick = () => { shut = !shut; drawShelf(); };
+  $('.sh', el).ondblclick = () => { shut = !shut; drawShelf(); };
+  for (const b of $$('[data-tab]', el)) b.onclick = () => { tab = b.dataset.tab; q = ''; drawShelf(); };
+  const inp = $('.sfld input', el);
+  inp.onfocus = () => { if (shut) { shut = false; drawShelf(true); } };
+  inp.oninput = () => { q = inp.value; drawShelf(true); };
+  if (focus) { const i = $('.sfld input', el); i.focus(); i.setSelectionRange(q.length, q.length); }
+  for (const c of $$('.card', el)) {
+    const id = +c.dataset.id;
+    const toggle = () => (order.has(id) ? order.removeScore(id) : order.add(id, order.sel != null ? order.entries.findIndex((e) => e.k === order.sel) + 1 : undefined));
+    $('.plus', c).onclick = toggle;
+    $('.pg', c).onclick = () => { if (!order.has(id)) toggle(); };
+    dragToOrder(c, id, order);
+  }
+}
+order.on(() => drawShelf()); drawShelf();
+</script>
+</body>
+</html>

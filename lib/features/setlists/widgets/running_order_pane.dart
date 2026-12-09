@@ -8,11 +8,13 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../setlist_editor_model.dart';
 import 'order_row.dart';
 import 'placeholder_picker.dart';
+import 'program_header.dart';
 
-/// The running order: numbered rows reordered by their grips, a row to add
-/// a placeholder, and drop targets for library scores dragged in (dropped
-/// on a placeholder, a score fills it). [onAddScores] shows an "Add scores"
-/// button (narrow layout, where the library is a bottom sheet).
+/// The running order: its piece count and length, the play order chips,
+/// numbered rows reordered by their grips, a row to add a placeholder,
+/// and drop targets for scores dragged in from the Scores list (dropped
+/// on a placeholder, a score fills it). [onAddScores] shows an "Add
+/// scores" button (narrow layout, where the list is a bottom sheet).
 class RunningOrderPane extends StatelessWidget {
   const RunningOrderPane({
     required this.model,
@@ -43,10 +45,22 @@ class RunningOrderPane extends StatelessWidget {
                   Expanded(
                     child: Text(
                       context.l10n.setlistRunningOrderHeading,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: EncoreText.label(),
                     ),
                   ),
-                  if (onAddScores != null)
+                  Text(
+                    '${context.l10n.setlistFooterPieceCount(model.pieces)}'
+                    ' · ${context.l10n.setlistMinutes((model.seconds / 60).round())}',
+                    style: EncoreText.sans(
+                      size: 12.5,
+                      weight: FontWeight.w500,
+                      color: EncoreColors.white(0.7),
+                    ),
+                  ),
+                  if (onAddScores != null) ...[
+                    const SizedBox(width: 10),
                     SoftButton(
                       icon: TablerIcons.playlist_add,
                       label: context.l10n.setlistAddScores,
@@ -56,8 +70,16 @@ class RunningOrderPane extends StatelessWidget {
                       horizontal: 12,
                       onTap: onAddScores,
                     ),
+                  ],
                 ],
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 10),
+            child: PlayOrderPicker(
+              selected: model.playOrder,
+              onSelect: model.applyOrder,
             ),
           ),
           Expanded(

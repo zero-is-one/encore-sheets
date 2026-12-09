@@ -4,18 +4,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../setlist_editor_model.dart';
 import 'editor_field.dart';
 
-/// Top bar: back, the setlist's name (tap to edit), Share and Play.
+/// Top bar: back, the setlist's name (tap to edit), Share, Play and Done.
+/// Every way out saves the setlist; Done just closes, Play then opens it
+/// in the reader.
 class EditorTopBar extends StatefulWidget {
   const EditorTopBar({
     required this.model,
     required this.onBack,
     required this.onShare,
     required this.onPlay,
+    required this.onDone,
     super.key,
   });
 
@@ -23,6 +25,7 @@ class EditorTopBar extends StatefulWidget {
   final VoidCallback onBack;
   final VoidCallback onShare;
   final VoidCallback onPlay;
+  final VoidCallback onDone;
 
   @override
   State<EditorTopBar> createState() => _EditorTopBarState();
@@ -136,82 +139,26 @@ class _EditorTopBarState extends State<EditorTopBar> {
             ),
           ),
           const SizedBox(width: 8),
+          Tooltip(
+            message: l10n.setlistPlay,
+            child: RoundIconButton(
+              icon: TablerIcons.player_play_filled,
+              size: 44,
+              iconSize: 15,
+              background: EncoreColors.white(0.07),
+              onTap: widget.onPlay,
+            ),
+          ),
+          const SizedBox(width: 8),
           AmberButton(
-            label: l10n.setlistStart,
-            icon: TablerIcons.player_play_filled,
+            label: l10n.commonDone,
+            icon: TablerIcons.check,
             height: 44,
             radius: 14,
-            onTap: widget.onPlay,
+            onTap: widget.onDone,
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Footer: "N pieces", the Perform switch and Start.
-class EditorFooter extends StatelessWidget {
-  const EditorFooter({required this.model, required this.onPlay, super.key});
-
-  final SetlistEditorModel model;
-  final VoidCallback onPlay;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: model,
-      builder: (context, _) {
-        final l10n = context.l10n;
-        return Container(
-          height: 68,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          decoration: BoxDecoration(
-            color: EncoreColors.ink,
-            border: Border(top: BorderSide(color: EncoreColors.white(0.06))),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.setlistFooterPieceCount(model.pieces),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(
-                    size: 13,
-                    weight: FontWeight.w500,
-                    color: EncoreColors.white(0.7),
-                  ),
-                ),
-              ),
-              Text(
-                l10n.setlistPerform,
-                style: EncoreText.sans(
-                  size: 13,
-                  color: EncoreColors.white(0.7),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Tooltip(
-                message: l10n.setlistPerformTooltip,
-                child: EncoreSwitch(
-                  value: model.perform,
-                  onTap: () =>
-                      model.update(() => model.perform = !model.perform),
-                ),
-              ),
-              const SizedBox(width: 16),
-              AmberButton(
-                label: l10n.setlistStart,
-                icon: TablerIcons.player_play_filled,
-                height: 44,
-                radius: 14,
-                glow: true,
-                onTap: onPlay,
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

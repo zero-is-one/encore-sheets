@@ -5,21 +5,22 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import 'setlist_editor_model.dart';
 import 'widgets/editor_bars.dart';
-import 'widgets/library_pane.dart';
 import 'widgets/program_header.dart';
 import 'widgets/running_order_pane.dart';
+import 'widgets/score_picker_pane.dart';
 
 export 'setlist_editor_model.dart'
     show SetlistEditorAction, SetlistEditorResult;
 
-/// Full-screen setlist editor ("New setlist" or a setlist's ⋯). The library
-/// sits on the left and the running order on the right when the window is
-/// wide enough; narrower, the order fills the screen and "Add scores" opens
-/// the library as a bottom sheet. Program fields and play order are in the
-/// header, total time and Play in the footer.
+/// Full-screen setlist editor ("New setlist" or a setlist's ⋯). The
+/// Scores list (the Scores popover's, see [ScorePickerPane]) sits on the
+/// left and the running order on the right when the window is wide
+/// enough; narrower, the order fills the screen and "Add scores" opens the
+/// list as a bottom sheet. Label, folder and notes are in the header; the
+/// piece count, length and play order over the running order.
 ///
 /// Rows reorder by their grips; with a row selected, Alt+↑/↓ moves it and
-/// Delete removes it. Leaving it (Back, Play or Share) saves it.
+/// Delete removes it. Leaving it (Back, Done, Play or Share) saves it.
 class SetlistEditorScreen extends StatefulWidget {
   const SetlistEditorScreen({this.setlist, super.key});
 
@@ -27,7 +28,7 @@ class SetlistEditorScreen extends StatefulWidget {
   final Setlist? setlist;
 
   /// Opens the editor. Completes with the Play or Share result, or null when
-  /// left with Back.
+  /// left with Back or Done.
   static Future<SetlistEditorResult?> open(
     BuildContext context, {
     Setlist? setlist,
@@ -133,13 +134,10 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
                     onBack: () => Navigator.of(context).maybePop(),
                     onShare: () => _close(SetlistEditorAction.share),
                     onPlay: () => _close(SetlistEditorAction.play),
+                    onDone: () => Navigator.of(context).maybePop(),
                   ),
                   ProgramHeader(model: _model, wide: wide),
                   Expanded(child: wide ? _twoPanes(c.maxWidth) : _order(true)),
-                  EditorFooter(
-                    model: _model,
-                    onPlay: () => _close(SetlistEditorAction.play),
-                  ),
                 ],
               );
             },
@@ -152,21 +150,22 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
   Widget _order(bool narrow) => RunningOrderPane(
     model: _model,
     onSelect: _keys.requestFocus,
-    onAddScores: narrow ? () => showLibrarySheet(context, _model) : null,
+    onAddScores: narrow ? () => showScorePickerSheet(context, _model) : null,
   );
 
   Widget _twoPanes(double width) => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Container(
-        width: (width * 0.4).clamp(300.0, 420.0),
+        width: (width * 0.42).clamp(320.0, 460.0),
         decoration: BoxDecoration(
-          color: EncoreColors.ink.withValues(alpha: 0.5),
+          // The list's pinned section headers are ink too.
+          color: EncoreColors.ink,
           border: BorderDirectional(
             end: BorderSide(color: EncoreColors.white(0.06)),
           ),
         ),
-        child: LibraryPane(model: _model),
+        child: ScorePickerPane(model: _model),
       ),
       Expanded(child: _order(false)),
     ],

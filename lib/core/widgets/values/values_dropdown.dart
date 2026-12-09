@@ -27,6 +27,7 @@ class ValuesDropdown extends StatelessWidget {
     required this.highlighted,
     required this.query,
     required this.onPick,
+    this.countLabel,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class ValuesDropdown extends StatelessWidget {
   final int highlighted;
   final String query;
   final ValueChanged<DropRow> onPick;
+
+  /// How a value's use count reads ("3 setlists"); null: "3 scores".
+  final String Function(int count)? countLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +108,7 @@ class ValuesDropdown extends StatelessWidget {
             ),
             if (!r.create && r.count > 0)
               Text(
-                l10n.valuesScoreCount(r.count),
+                countLabel?.call(r.count) ?? l10n.valuesScoreCount(r.count),
                 style: EncoreText.sans(
                   size: 11.5,
                   color: EncoreColors.white(0.45),

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist editor · 2 · Add from the Scores popover</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<script src="browser.js"></script>
+<style>
+  .ebody { gap: 0; }
+  .opane { flex: 1; min-width: 0; display: flex; flex-direction: column; max-width: 760px; margin: 0 auto; position: relative; }
+  .side { width: 360px; flex: none; border-left: 1px solid var(--w06); background: var(--ink); padding: 18px 18px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+  .side .grp { display: flex; flex-direction: column; gap: 8px; }
+  .portrait .ebody, .narrow .ebody { flex-direction: column-reverse; }
+  .portrait .side, .narrow .side { width: auto; border-left: 0; border-bottom: 1px solid var(--w06); padding: 12px 20px; gap: 10px; flex: none; max-height: none; overflow: visible; }
+  .portrait .opane, .narrow .opane { max-width: none; width: 100%; flex: 1; min-height: 0; }
+  .side .sum { display: none; }
+  .portrait .side .sum, .narrow .side .sum { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--w60); cursor: pointer; }
+  .portrait .side .sum b, .narrow .side .sum b { color: #fff; font-weight: 500; }
+  .portrait .side.shut .grp, .narrow .side.shut .grp { display: none; }
+  .portrait .side .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row2 { display: contents; }
+  .fchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fc { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px dashed var(--w25); font-size: 12.5px; color: var(--w80); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .fc:hover { border-style: solid; border-color: var(--amber-line); }
+  .fc .ti { font-size: 13px; color: var(--w45); }
+  .fc .count { font-size: 11px; }
+  .fc.on { border: 1px solid var(--amber); background: var(--amber-soft); color: var(--amber); }
+  .fc.on .ti { color: var(--amber); }
+  .fc.sug { border-color: var(--amber-line); }
+  .fc .star { font-size: 10px; font-weight: 600; color: var(--amber); }
+  .fc.new { color: var(--amber); border-color: var(--amber-line); }
+  .fc.new .ti { color: var(--amber); }
+  .fcin { height: 32px; width: 150px; border-radius: 16px; border: 1px solid var(--amber-line); background: var(--w05); padding: 0 12px; font-size: 12.5px; outline: 0; }
+  .addbig { height: 38px; }
+  .pop { position: absolute; z-index: 22; top: 52px; right: 12px; width: 470px; height: 620px; max-height: calc(100% - 64px); background: #17181d; --sbbg: #17181d; border: 1px solid var(--w12); border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.65); overflow: hidden; }
+  .narrow .pop { left: 8px; right: 8px; width: auto; top: 8px; height: auto; bottom: 8px; max-height: none; }
+  .pop .at { font-size: 11.5px; color: var(--w55); padding: 0 16px 8px; display: flex; gap: 6px; align-items: center; }
+  .pop .at .ti { font-size: 13px; color: var(--amber); }
+  .pop .sb { height: 100%; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-docked-scores.html">1 · Docked Scores list</a><a href="2-scores-popover.html" class="here">2 · Add from the Scores popover</a><a href="3-type-to-add.html">3 · Type to add</a><a href="4-suggestions.html">4 · Suggestions pane</a><a href="5-shelf.html">5 · Order first, shelf below</a></nav>
+  <div class="num">CONCEPT 2 · NO LIBRARY PANE</div>
+  <h1>Add scores opens the Scores popover itself</h1>
+  <p>The editor stops showing a library at all. The running order gets the middle of the screen and the setlist's details move to a side column. <b>Add scores</b> opens the very same Scores popover you use in the reader, in its select mode: tick several, then <b>Add</b>. With a row selected they go in after it, otherwise at the end. Folders are offered as chips, with the likeliest one marked; the Perform switch and footer are gone.</p>
+</div>
+<script>mockbar('Try: click a row, then Add scores, tick a few and Add. Pick a folder chip, or + New folder and type “ch”.');</script>
+
+<div class="frame">
+<div class="tablet">
+  <div class="ed">
+    <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="sp"></span>Encore Sheets<span class="sp"></span></div>
+    <div id="top"></div>
+    <div class="ebody">
+      <div class="opane">
+        <div class="ohead"><span class="lbl">Running order</span><span class="stats" id="stats"></span><button class="amber-btn addbig" id="add"><i class="ti ti-playlist-add"></i>Add scores</button></div>
+        <div id="order" style="flex:1"></div>
+      </div>
+      <aside class="side shut" id="side">
+        <div class="sum" id="sum"><i class="ti ti-adjustments-horizontal"></i><span id="sumtx"></span><i class="ti ti-chevron-down" style="margin-left:auto"></i></div>
+        <div class="grp"><span class="lbl">Label</span><label class="fld"><i class="ti ti-tag"></i><input placeholder="e.g. Sunday recital" value="Wedding"></label></div>
+        <div class="grp"><span class="lbl">Folder</span><div class="fchips" id="fchips"></div></div>
+        <div class="grp"><span class="lbl">Notes</span><label class="fld area"><i class="ti ti-notes"></i><textarea rows="3"></textarea></label></div>
+        <div class="grp"><span class="lbl">Play order</span><div id="porder"></div></div>
+      </aside>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul>
+    <li>No library pane. The popover is <code>ScoresPopover</code> opened with a <code>pickFor: setlist</code> flag: select mode on from the start, its bar says “Add N”.</li>
+    <li>Scores already in the setlist show ticked and greyed with their place.</li>
+    <li>The same popover can serve the reader's “Add to setlist”, so there's one way to add everywhere.</li>
+  </ul></div>
+  <div><h3>FOLDER</h3><ul>
+    <li>Your folders as chips, most used first. The one whose setlists share the most scores (or matches the label) is marked “suggested”.</li>
+    <li>“New folder” turns into a field; typing narrows the chips and offers “Create …”.</li>
+  </ul></div>
+  <div><h3>LAYOUTS</h3><ul>
+    <li>Landscape: order in the middle, details on the right.</li>
+    <li>Portrait and narrow: details fold into one summary line above the order (tap to open).</li>
+    <li>Narrow: the popover fills the window.</li>
+  </ul></div>
+</div>
+
+<script>
+$('textarea').value = START.notes;
+topbar($('#top'));
+const order = new Order($('#order'), { emptyText: 'Nothing yet. Add scores to start.' });
+const stats = () => ($('#stats').innerHTML = order.statsHTML());
+order.on(stats); stats();
+playOrder($('#porder'), order, true);
+
+/* Folder chips. */
+let folder = '', typing = null;
+function suggested() {
+  const lab = fold($('.side input').value);
+  let best = null, top = 0;
+  for (const [f] of FOLDERS) {
+    const n = SETLISTS.filter((l) => l.folder === f).reduce((t, l) => t + l.ids.filter((id) => order.has(id)).length, 0) + (lab && fold(f).includes(lab.slice(0, 5)) ? 3 : 0);
+    if (n > top) { top = n; best = f; }
+  }
+  return best;
+}
+function drawFolders() {
+  const el = $('#fchips'), sug = suggested();
+  let list = FOLDERS.map(([n, c]) => ({ n, c }));
+  if (typing != null) list = folderMatches(typing).list.map(([n, c]) => ({ n, c }));
+  list.sort((a, b) => (b.n === sug) - (a.n === sug));
+  el.innerHTML = list.map(({ n, c }) => `<button class="fc ${n === folder ? 'on' : ''} ${n === sug && n !== folder ? 'sug' : ''}" data-n="${esc(n)}"><i class="ti ti-${n === folder ? 'check' : 'folder'}"></i>${typing ? hl(n, typing) : esc(n)}${n === sug && n !== folder ? '<span class="star">suggested</span>' : `<span class="count">${c}</span>`}</button>`).join('')
+    + (typing == null ? '<button class="fc new" id="fnew"><i class="ti ti-folder-plus"></i>New folder</button>'
+      : `<input class="fcin" id="fin" placeholder="Folder name" value="${esc(typing)}">${typing.trim() && folderMatches(typing).isNew ? `<button class="fc new" id="fcreate"><i class="ti ti-folder-plus"></i>Create “${esc(typing.trim())}”</button>` : ''}`);
+  for (const b of $$('.fc[data-n]', el)) b.onclick = () => { folder = folder === b.dataset.n ? '' : b.dataset.n; typing = null; drawFolders(); summary(); };
+  if ($('#fnew')) $('#fnew').onclick = () => { typing = ''; drawFolders(); $('#fin').focus(); };
+  const fin = $('#fin');
+  if (fin) {
+    fin.oninput = () => { typing = fin.value; drawFolders(); const f = $('#fin'); f.focus(); f.setSelectionRange(f.value.length, f.value.length); };
+    fin.onkeydown = (e) => {
+      if (e.key === 'Escape') { typing = null; drawFolders(); }
+      if (e.key === 'Enter') { const m = folderMatches(typing).list[0]; folder = m && !folderMatches(typing).isNew ? m[0] : (m && fold(m[0]).startsWith(fold(typing)) ? m[0] : typing.trim()); typing = null; drawFolders(); summary(); }
+    };
+  }
+  if ($('#fcreate')) $('#fcreate').onclick = () => { folder = typing.trim(); FOLDERS.push([folder, 0]); toast(`New folder “${folder}”`); typing = null; drawFolders(); summary(); };
+}
+order.on(drawFolders); drawFolders();
+
+function summary() { $('#sumtx').innerHTML = `<b>Wedding</b> · ${folder ? `<b>${esc(folder)}</b>` : 'No folder'} · Notes · Manual order`; }
+summary();
+$('#sum').onclick = () => $('#side').classList.toggle('shut');
+
+/* The Scores popover in select mode. */
+let pop;
+function insertAt() { const i = order.entries.findIndex((e) => e.k === order.sel); return i < 0 ? order.entries.length : i + 1; }
+function insertLabel() { const i = order.entries.findIndex((e) => e.k === order.sel); return i < 0 ? 'at the end' : `after #${i + 1}`; }
+$('#add').onclick = () => {
+  if (pop) return closePop();
+  pop = document.createElement('div'); pop.className = 'pop';
+  pop.innerHTML = '<div></div>';
+  $('.opane').append(pop);
+  const sub = () => { const i = order.entries.findIndex((e) => e.k === order.sel); return i < 0 ? '<i class="ti ti-arrow-bar-to-down"></i>New scores go at the end. Select a row first to put them after it.' : `<i class="ti ti-corner-down-right"></i>New scores go after #${i + 1} ${esc(order.entries[i].id ? byId(order.entries[i].id).title : 'placeholder')}`; };
+  new ScoreBrowser(pop.firstChild, order, { mode: 'select', title: 'Add scores', insertAt, insertLabel, onDone: closePop, sub });
+};
+function closePop() { pop && pop.remove(); pop = null; }
+document.addEventListener('pointerdown', (e) => { if (pop && !pop.contains(e.target) && !e.target.closest('#add') && !e.target.closest('.orow')) closePop(); });
+</script>
+</body>
+</html>

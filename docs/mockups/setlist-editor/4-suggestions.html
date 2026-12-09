@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist editor · 4 · Suggestions pane</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .crumb { height: 36px; padding: 0 10px 0 11px; border-radius: 11px; background: var(--w06); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--w80); flex: none; position: relative; }
+  .crumb:hover { background: var(--w10); }
+  .crumb .ti { font-size: 15px; color: var(--w55); }
+  .crumb.empty { background: transparent; border: 1px dashed var(--w25); color: var(--w55); }
+  .crumb.sug { border-color: var(--amber-line); }
+  .slash { color: var(--w25); font-size: 20px; margin: 0 -2px; }
+  .narrow .crumb span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fmenu { position: absolute; top: 62px; left: 60px; width: 360px; z-index: 40; background: var(--pop); border: 1px solid var(--w12); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); padding: 8px; }
+  .fmenu .fld { margin: 2px 2px 6px; }
+  .fmenu h4 { margin: 8px 10px 4px; font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; }
+  .fmenu .it { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-align: left; }
+  .fmenu .it:hover, .fmenu .it.on { background: var(--w07); }
+  .fmenu .it > .ti { font-size: 16px; color: var(--w55); }
+  .fmenu .it .w { flex: 1; min-width: 0; }
+  .fmenu .it .w b { display: block; font-size: 13.5px; font-weight: 500; }
+  .fmenu .it .w span { display: block; font-size: 11.5px; color: var(--w45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fmenu .it.cur .w b { color: var(--amber); }
+  .fmenu .it.create, .fmenu .it.create > .ti { color: var(--amber); }
+  .fmenu .why { font-size: 10.5px; font-weight: 600; color: var(--amber); background: var(--amber-soft); padding: 2px 6px; border-radius: 6px; }
+  .meta { flex: none; display: flex; gap: 10px; padding: 10px 20px; background: var(--ink); border-bottom: 1px solid var(--w06); }
+  .meta .fld:first-child { width: 220px; flex: none; }
+  .meta .fld:last-child { flex: 1; }
+  .narrow .meta .fld:first-child { width: 150px; }
+  .lpane { width: 400px; flex: none; border-right: 1px solid var(--w06); background: #121318; display: flex; flex-direction: column; min-height: 0; }
+  .portrait .lpane { width: 340px; }
+  .narrow .lpane { display: none; }
+  .sheet .lpane { display: flex; width: auto; height: 100%; border: 0; background: transparent; }
+  .lp-s { padding: 14px 14px 8px; }
+  .tabs { display: flex; gap: 2px; padding: 3px; margin: 0 14px 8px; background: var(--w06); border-radius: 11px; }
+  .tabs button { flex: 1; height: 32px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--w60); white-space: nowrap; }
+  .tabs button.on { background: var(--amber); color: var(--ink); }
+  .lp-b { flex: 1; overflow: auto; padding: 0 8px 16px; }
+  .lp-b h4 { margin: 12px 10px 4px; font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
+  .lp-b h4 .ti { font-size: 13px; }
+  .sr { display: flex; align-items: center; gap: 11px; min-height: 54px; padding: 6px 6px 6px 10px; border-radius: 12px; cursor: grab; user-select: none; }
+  .sr:hover { background: var(--w05); }
+  .sr .t { flex: 1; min-width: 0; }
+  .sr .t b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sr .t span { display: flex; gap: 6px; font-size: 12px; color: var(--w55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sr .t span .ti { font-size: 12px; color: var(--amber); }
+  .sl { margin: 4px 2px; border-radius: 14px; background: var(--w03); border: 1px solid var(--w06); }
+  .sl > button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-align: left; }
+  .sl > button .w { flex: 1; min-width: 0; }
+  .sl > button .w b { display: block; font-size: 13.5px; font-weight: 500; }
+  .sl > button .w span { font-size: 11.5px; color: var(--w45); }
+  .sl .body { padding: 0 4px 6px; }
+  .sl .addall { margin: 4px 8px 6px; }
+  .tg { padding: 4px 10px 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tg .c { height: 30px; padding: 0 11px; border-radius: 15px; font-size: 12px; background: var(--w06); display: inline-flex; gap: 6px; align-items: center; }
+  .tg .c::before { content: ''; width: 7px; height: 7px; border-radius: 4px; background: var(--c); }
+  .tg .c.on { background: color-mix(in srgb, var(--c) 22%, transparent); box-shadow: inset 0 0 0 1px var(--c); }
+  .tg .c .count { font-size: 10.5px; }
+  .opane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .opane .pw { padding: 0 20px 10px; }
+  .addsc { display: none; }
+  .narrow .addsc { display: inline-flex; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 80%; z-index: 25; background: #121318; border-radius: 24px 24px 0 0; border-top: 1px solid var(--w12); box-shadow: 0 -20px 60px rgba(0,0,0,.6); display: flex; flex-direction: column; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--w25); margin: 8px auto 0; flex: none; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-docked-scores.html">1 · Docked Scores list</a><a href="2-scores-popover.html">2 · Add from the Scores popover</a><a href="3-type-to-add.html">3 · Type to add</a><a href="4-suggestions.html" class="here">4 · Suggestions pane</a><a href="5-shelf.html">5 · Order first, shelf below</a></nav>
+  <div class="num">CONCEPT 4 · HELP ME CHOOSE</div>
+  <h1>A pane that suggests, instead of a second library</h1>
+  <p>The left pane only shows what the Scores dropdown can't: scores that go with the ones already in the order (shared tags, played together in other setlists), what you played recently, your other setlists to borrow from, and your tag groups. A search box still reaches the whole library. The folder moves into the title as a breadcrumb: <b>Folder / Setlist name</b>. Tap it to pick one of your folders (it suggests the likeliest) or make a new one.</p>
+</div>
+<script>mockbar('Try: the folder crumb left of the name; the Setlists tab › Morgan & Lee wedding; the Tags tab; add a score and watch “Suggested” update.');</script>
+
+<div class="frame">
+<div class="tablet">
+  <div class="ed">
+    <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="sp"></span>Encore Sheets<span class="sp"></span></div>
+    <div id="top"></div>
+    <div class="meta">
+      <label class="fld"><i class="ti ti-tag"></i><input id="label" placeholder="Label" value="Wedding"></label>
+      <label class="fld"><i class="ti ti-notes"></i><input id="notes" placeholder="Notes"></label>
+    </div>
+    <div class="ebody">
+      <div class="lpane" id="pane"></div>
+      <div class="opane">
+        <div class="ohead"><span class="lbl">Running order</span><span class="stats" id="stats"></span><button class="soft-btn addsc" id="addsc"><i class="ti ti-playlist-add"></i>Add scores</button></div>
+        <div class="pw" id="porder"></div>
+        <div id="order" style="flex:1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul>
+    <li>The pane stops listing the library A–Z (that's the Scores dropdown's job). Four tabs: Suggested, Recent, Setlists, Tags. Search covers everything.</li>
+    <li>“Suggested” ranks by shared tags and by other setlists that hold these scores together, and says why.</li>
+    <li>Setlists tab: open one to add single scores, or “Add the N missing”.</li>
+  </ul></div>
+  <div><h3>FOLDER</h3><ul>
+    <li>Folder is part of the title, the way it's shown in the Setlists popover when sorted by folder.</li>
+    <li>The menu lists your folders with a peek at what's in them, the suggested one first, then “No folder”. Typing filters, or offers “New folder …”.</li>
+  </ul></div>
+  <div><h3>TRADE-OFFS</h3><ul>
+    <li>Most useful for musicians with big libraries and many setlists; needs a little ranking logic in <code>lib/core</code>.</li>
+    <li>Empty libraries need a good empty state (falls back to Recent).</li>
+  </ul></div>
+</div>
+
+<script>
+$('#notes').value = START.notes;
+topbar($('#top'));
+const order = new Order($('#order'));
+const stats = () => ($('#stats').innerHTML = order.statsHTML());
+order.on(stats); stats();
+playOrder($('#porder'), order, true);
+
+/* ---------- Folder breadcrumb ---------- */
+let folder = '';
+const crumb = document.createElement('button');
+const slash = document.createElement('span'); slash.className = 'slash'; slash.textContent = '/';
+$('#top .name').before(crumb, slash);
+function folderScore(f) {
+  return SETLISTS.filter((l) => l.folder === f).reduce((t, l) => t + l.ids.filter((id) => order.has(id)).length, 0)
+    + (fold(f).includes(fold($('#label').value).slice(0, 5)) ? 3 : 0);
+}
+const suggestedFolder = () => FOLDERS.map(([f]) => [f, folderScore(f)]).sort((a, b) => b[1] - a[1]).find(([, n]) => n > 0)?.[0];
+function drawCrumb() {
+  crumb.className = 'crumb' + (folder ? '' : ' empty');
+  crumb.innerHTML = `<i class="ti ti-folder${folder ? '' : '-plus'}"></i><span>${folder ? esc(folder) : 'Folder'}</span><i class="ti ti-chevron-down" style="font-size:12px"></i>`;
+}
+drawCrumb();
+let menu;
+crumb.onclick = (e) => {
+  e.stopPropagation();
+  if (menu) return closeMenu();
+  menu = document.createElement('div'); menu.className = 'fmenu';
+  menu.innerHTML = `<label class="fld"><i class="ti ti-search"></i><input placeholder="Find or create a folder"></label><div class="items"></div>`;
+  $('.ed').append(menu);
+  const r = crumb.getBoundingClientRect(), host = $('.ed').getBoundingClientRect(), z = parseFloat(getComputedStyle($('.tablet')).zoom) || 1;
+  menu.style.left = Math.max(8, (r.left - host.left) / z) + 'px';
+  menu.style.top = ((r.bottom - host.top) / z + 8) + 'px';
+  const inp = $('input', menu); inp.focus();
+  let hi = 0, list = [];
+  const draw = () => {
+    const q = inp.value, sug = suggestedFolder();
+    const { list: ms, isNew } = folderMatches(q);
+    list = ms.map(([n, c]) => ({ n, c })).sort((a, b) => (!q && (b.n === sug) - (a.n === sug)) || 0);
+    if (isNew) list.push({ n: q.trim(), create: true });
+    if (folder && !q) list.push({ none: true });
+    $('.items', menu).innerHTML = `<h4>${q ? 'Matching folders' : 'Your folders'}</h4>` + list.map((it, i) => it.create
+      ? `<button class="it create ${i === hi ? 'on' : ''}" data-i="${i}"><i class="ti ti-folder-plus"></i><div class="w"><b>New folder “${esc(it.n)}”</b></div></button>`
+      : it.none ? `<button class="it ${i === hi ? 'on' : ''}" data-i="${i}"><i class="ti ti-folder-off"></i><div class="w"><b style="color:var(--w60)">No folder</b></div></button>`
+      : `<button class="it ${i === hi ? 'on' : ''} ${it.n === folder ? 'cur' : ''}" data-i="${i}"><i class="ti ti-folder"></i><div class="w"><b>${hl(it.n, q)}</b><span>${SETLISTS.filter((l) => l.folder === it.n).map((l) => esc(l.name)).join(', ')}</span></div>${it.n === sug && it.n !== folder && !q ? '<span class="why">suggested</span>' : `<span class="count">${it.c}</span>`}${it.n === folder ? '<i class="ti ti-check" style="color:var(--amber)"></i>' : ''}</button>`).join('');
+    for (const b of $$('.it', menu)) b.onclick = () => pick(list[+b.dataset.i]);
+  };
+  const pick = (it) => { if (!it) return; folder = it.none ? '' : it.n; if (it.create) { FOLDERS.push([it.n, 0]); toast(`New folder “${it.n}”`); } drawCrumb(); closeMenu(); };
+  inp.oninput = () => { hi = 0; draw(); };
+  inp.onkeydown = (e) => {
+    if (e.key === 'ArrowDown') { hi = (hi + 1) % list.length; draw(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { hi = (hi + list.length - 1) % list.length; draw(); e.preventDefault(); }
+    if (e.key === 'Enter') pick(list[hi]);
+    if (e.key === 'Escape') closeMenu();
+  };
+  menu.onclick = (e) => e.stopPropagation();
+  draw();
+};
+function closeMenu() { menu && menu.remove(); menu = null; }
+document.addEventListener('click', closeMenu);
+
+/* ---------- Suggestions pane ---------- */
+let tab = 'for', q = '', openList = 'Morgan & Lee wedding', tagOn = 'wedding';
+function sr(s, why) {
+  const pos = order.pos(s.id);
+  return `<div class="sr" data-id="${s.id}">${cover(s)}<div class="t"><b>${hl(s.title, q)}</b><span>${why || `${hl(s.composer, q)} ${tagDots(s)}`}</span></div>
+    ${pos ? `<button class="addbtn in" title="Remove"><i class="ti ti-check"></i>#${pos}</button>` : '<button class="addbtn" title="Add"><i class="ti ti-plus"></i></button>'}</div>`;
+}
+function suggestions() {
+  const inOrder = order.entries.filter((e) => e.id).map((e) => byId(e.id));
+  const tagW = {}; inOrder.forEach((s) => s.tags.forEach((t) => (tagW[t] = (tagW[t] || 0) + 1)));
+  const out = [];
+  for (const s of SCORES) {
+    if (order.has(s.id)) continue;
+    const with_ = SETLISTS.filter((l) => l.ids.includes(s.id) && l.ids.filter((id) => order.has(id)).length >= 1);
+    const shared = s.tags.filter((t) => tagW[t]).sort((a, b) => tagW[b] - tagW[a]);
+    const score = with_.reduce((t, l) => t + l.ids.filter((id) => order.has(id)).length, 0) * 2 + shared.reduce((t, x) => t + tagW[x], 0);
+    if (!score) continue;
+    let why;
+    if (with_.length) { const l = with_.sort((a, b) => b.ids.filter((id) => order.has(id)).length - a.ids.filter((id) => order.has(id)).length)[0]; const mate = byId(l.ids.find((id) => order.has(id))); why = `<i class="ti ti-link"></i>With ${esc(mate.title)} in ${esc(l.name)}`; }
+    else why = `<i class="ti ti-tag"></i>Tagged ${shared.slice(0, 2).map(esc).join(', ')}`;
+    out.push({ s, score, why, co: !!with_.length });
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+function paneHTML() {
+  let body = '';
+  if (q.trim()) {
+    const f = search(q);
+    body = `<h4>${f.length} in your library</h4>` + (f.map((s) => sr(s)).join('') || '');
+  } else if (tab === 'for') {
+    const sug = suggestions(), co = sug.filter((x) => x.co).slice(0, 6), tg = sug.filter((x) => !x.co).slice(0, 6);
+    body = (co.length ? `<h4><i class="ti ti-link"></i>Played with these before</h4>` + co.map((x) => sr(x.s, x.why)).join('') : '')
+      + (tg.length ? `<h4><i class="ti ti-tags"></i>Same tags</h4>` + tg.map((x) => sr(x.s, x.why)).join('') : '')
+      + (!sug.length ? '<h4>Add a score to get suggestions</h4>' : '');
+  } else if (tab === 'recent') {
+    const ago = ['yesterday', '2 days ago', '3 days ago', 'last week', 'last week', '2 weeks ago', '2 weeks ago', '3 weeks ago', 'last month', 'last month'];
+    body = '<h4><i class="ti ti-clock"></i>Played recently</h4>' + RECENT.map((id, i) => sr(byId(id), `${esc(byId(id).composer)} · played ${ago[i]}`)).join('');
+  } else if (tab === 'lists') {
+    for (const [f] of [...FOLDERS, ['', 0]]) {
+      const ls = SETLISTS.filter((l) => l.folder === f); if (!ls.length) continue;
+      body += `<h4><i class="ti ti-folder"></i>${esc(f || 'No folder')}</h4>`;
+      for (const l of ls) {
+        const missing = l.ids.filter((id) => !order.has(id)).length, open = openList === l.name;
+        body += `<div class="sl" data-l="${esc(l.name)}"><button class="hd"><i class="ti ti-playlist"></i><div class="w"><b>${esc(l.name)}</b><span>${l.ids.length} scores · ${missing ? `${missing} not in this one` : 'all in this one'}</span></div><i class="ti ti-chevron-${open ? 'up' : 'down'}" style="font-size:14px;color:var(--w45)"></i></button>
+          ${open ? `<div class="body">${l.ids.map((id) => sr(byId(id))).join('')}${missing ? `<button class="soft-btn addall"><i class="ti ti-playlist-add"></i>Add the ${missing} missing</button>` : ''}</div>` : ''}</div>`;
+      }
+    }
+  } else if (tab === 'tags') {
+    for (const g of GROUPS) body += `<h4><span class="tagdot" style="--c:${g.color}"></span>${g.name}</h4><div class="tg">${g.tags.map((t) => `<button class="c ${t === tagOn ? 'on' : ''}" style="--c:${g.color}" data-t="${esc(t)}">${esc(t)}<span class="count">${SCORES.filter((s) => s.tags.includes(t)).length}</span></button>`).join('')}</div>`;
+    if (tagOn) body += `<h4>Tagged ${esc(tagOn)}</h4>` + SCORES.filter((s) => s.tags.includes(tagOn)).map((s) => sr(s)).join('');
+  }
+  return `<div class="lp-s"><label class="fld"><i class="ti ti-search"></i><input placeholder="Search the whole library" value="${esc(q)}"></label></div>
+    ${q.trim() ? '' : `<div class="tabs">${[['for', 'Suggested'], ['recent', 'Recent'], ['lists', 'Setlists'], ['tags', 'Tags']].map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>`}
+    <div class="lp-b">${body}</div>`;
+}
+const panes = new Set([$('#pane')]);
+function drawPane(el, keepFocus) {
+  const st = $('.lp-b', el)?.scrollTop || 0;
+  el.innerHTML = paneHTML();
+  $('.lp-b', el).scrollTop = st;
+  const inp = $('.lp-s input', el);
+  inp.oninput = () => { q = inp.value; panes.forEach((p) => drawPane(p, p === el)); };
+  if (keepFocus) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
+  for (const b of $$('[data-tab]', el)) b.onclick = () => { tab = b.dataset.tab; drawAll(); };
+  for (const r of $$('.sr', el)) {
+    const id = +r.dataset.id;
+    $('.addbtn', r).onclick = () => (order.has(id) ? order.removeScore(id) : order.add(id, order.sel != null ? order.entries.findIndex((e) => e.k === order.sel) + 1 : undefined));
+    if (!el.closest('.sheet')) dragToOrder(r, id, order);
+  }
+  for (const s of $$('.sl', el)) {
+    $('.hd', s).onclick = () => { openList = openList === s.dataset.l ? null : s.dataset.l; drawAll(); };
+    const all = $('.addall', s);
+    if (all) all.onclick = () => { const l = SETLISTS.find((x) => x.name === s.dataset.l); const add = l.ids.filter((id) => !order.has(id)); add.forEach((id) => order.add(id)); toast(`Added ${add.length} from ${l.name}`, () => add.forEach((id) => order.removeScore(id))); };
+  }
+  for (const c of $$('.tg .c', el)) c.onclick = () => { tagOn = tagOn === c.dataset.t ? null : c.dataset.t; drawAll(); };
+}
+const drawAll = () => panes.forEach((p) => drawPane(p));
+order.on(drawAll); drawAll();
+
+$('#addsc').onclick = () => {
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const sheet = document.createElement('div'); sheet.className = 'sheet';
+  sheet.innerHTML = '<div class="grab"></div><div class="lpane"></div>';
+  $('.tablet').append(scrim, sheet);
+  const p = $('.lpane', sheet); panes.add(p); drawPane(p);
+  scrim.onclick = () => { panes.delete(p); scrim.remove(); sheet.remove(); };
+};
+onSize(() => { $$('.sheet,.scrim').forEach((x) => x.remove()); closeMenu(); });
+</script>
+</body>
+</html>

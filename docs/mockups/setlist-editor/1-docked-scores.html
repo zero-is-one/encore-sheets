@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist editor · 1 · Docked Scores list</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<script src="browser.js"></script>
+<style>
+  .prog { flex: none; display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px; padding: 12px 20px; background: var(--ink); border-bottom: 1px solid var(--w06); position: relative; z-index: 3; }
+  .portrait .prog { grid-template-columns: 1fr 1fr; }
+  .portrait .prog .nt { grid-column: 1 / -1; }
+  .narrow .prog { grid-template-columns: 1fr 1fr; }
+  .narrow .prog .nt { grid-column: 1 / -1; }
+  .lpane { width: 400px; flex: none; border-right: 1px solid var(--w06); background: #121318; --sbbg: #121318; }
+  .portrait .lpane { width: 340px; }
+  .narrow .lpane { display: none; }
+  .opane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .opane .pw { padding: 0 20px 10px; }
+  .addsc { display: none; }
+  .narrow .addsc { display: inline-flex; }
+  .dragtip { font-size: 11px; color: var(--w35); }
+  .narrow .dragtip { display: none; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 78%; z-index: 25; background: #121318; --sbbg: #121318; border-radius: 24px 24px 0 0; border-top: 1px solid var(--w12); box-shadow: 0 -20px 60px rgba(0,0,0,.6); }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--w25); margin: 8px auto 0; }
+  .sheet .sb { height: calc(100% - 12px); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-docked-scores.html" class="here">1 · Docked Scores list</a><a href="2-scores-popover.html">2 · Add from the Scores popover</a><a href="3-type-to-add.html">3 · Type to add</a><a href="4-suggestions.html">4 · Suggestions pane</a><a href="5-shelf.html">5 · Order first, shelf below</a></nav>
+  <div class="num">CONCEPT 1 · SAME LIST, DOCKED</div>
+  <h1>The left pane is the Scores popover's list</h1>
+  <p>Instead of a second, weaker copy of the library, the left pane is the real Scores list docked in place: the same heading and count, sort menu, search, Filters with tag groups, letter sections and index rail. One component, so every improvement to the dropdown lands here too. The only difference is the row's end: <b>+</b> adds, and a score already in the setlist shows its place (<b>✓ #3</b>; tap it to take it out). Folder suggests your folders; the Perform switch and the footer are gone.</p>
+</div>
+<script>mockbar('Try: sort by Composer, open Filters › wedding, drag a row into the order, or click the Folder field.');</script>
+
+<div class="frame">
+<div class="tablet">
+  <div class="ed">
+    <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="sp"></span>Encore Sheets<span class="sp"></span></div>
+    <div id="top"></div>
+    <div class="prog">
+      <label class="fld"><i class="ti ti-tag"></i><input placeholder="Label, e.g. Sunday recital" value="Wedding"></label>
+      <div id="folder"></div>
+      <label class="fld nt"><i class="ti ti-notes"></i><input placeholder="Notes" value=""></label>
+    </div>
+    <div class="ebody">
+      <div class="lpane" id="lib"></div>
+      <div class="opane">
+        <div class="ohead"><span class="lbl">Running order</span><span class="dragtip">Drag scores here, or +</span><span class="stats" id="stats"></span><button class="soft-btn addsc" id="addsc"><i class="ti ti-playlist-add"></i>Add scores</button></div>
+        <div class="pw" id="porder"></div>
+        <div id="order" style="flex:1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul>
+    <li><code>LibraryPane</code> and <code>LibraryRow</code> go; the pane hosts <code>ScoreList</code> from the Scores popover with a <code>pick</code> row end instead of ⋯.</li>
+    <li>Sort, search, Filters (tag groups included), sections and the rail come along for free.</li>
+    <li>Folder is a combo field: your folders with counts, then “New folder …”.</li>
+    <li>No Perform switch, no footer. The count and length sit beside “Running order”.</li>
+    <li>The amber button is <b>Done</b> (it always saved); ▶ beside Share plays.</li>
+  </ul></div>
+  <div><h3>LAYOUTS</h3><ul>
+    <li>Landscape and portrait: two panes (portrait narrows the list to 340).</li>
+    <li>Narrow window: the list opens as a sheet from “Add scores”, same component again.</li>
+    <li>Keyboard: Alt+↑/↓ moves the selected row, Delete removes it.</li>
+  </ul></div>
+  <div><h3>TRADE-OFFS</h3><ul>
+    <li>Cheapest to build and keeps one list to maintain.</li>
+    <li>Still a catalog on the left: it doesn't help you <i>decide</i> what to add (see 4).</li>
+  </ul></div>
+</div>
+
+<script>
+topbar($('#top'));
+const order = new Order($('#order'));
+const stats = () => ($('#stats').innerHTML = order.statsHTML());
+order.on(stats); stats();
+playOrder($('#porder'), order, true);
+new FolderCombo($('#folder'), { placeholder: 'Folder' });
+new ScoreBrowser($('#lib'), order);
+
+let sheet;
+$('#addsc').onclick = () => {
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  sheet = document.createElement('div'); sheet.className = 'sheet';
+  sheet.innerHTML = '<div class="grab"></div><div></div>';
+  $('.tablet').append(scrim, sheet);
+  const close = () => { scrim.remove(); sheet.remove(); };
+  scrim.onclick = close;
+  new ScoreBrowser(sheet.lastChild, order, { drag: false, onDone: close });
+};
+onSize(() => { $$('.sheet,.scrim').forEach((x) => x.remove()); });
+</script>
+</body>
+</html>

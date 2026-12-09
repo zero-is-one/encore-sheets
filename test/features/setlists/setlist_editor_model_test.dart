@@ -42,4 +42,29 @@ void main() {
     expect(l.meta, 'Setlist');
     expect(l.scoreIds, [3]);
   });
+
+  test('finds, counts and takes out scores by id', () {
+    final m = SetlistEditorModel(setlist: grade3)..addPlaceholder();
+    expect(m.positionOf(7), 2);
+    expect(m.positionOf(42), isNull);
+    expect(
+      m.seconds,
+      [for (final id in [1, 7, 8, 9]) scoreSeconds(scoreById(id))].reduce(
+        (a, b) => a + b,
+      ),
+    );
+    m.removeScore(7);
+    expect(m.positionOf(7), isNull);
+    expect(m.toSetlist().scoreIds, [1, 8, 9]);
+  });
+
+  test('folders are counted across setlists, fullest first', () {
+    const lists = [
+      Setlist(id: 'a', name: 'A', meta: '', scoreIds: [], folder: 'Gigs'),
+      Setlist(id: 'b', name: 'B', meta: '', scoreIds: [], folder: 'Church'),
+      Setlist(id: 'c', name: 'C', meta: '', scoreIds: [], folder: 'church '),
+      Setlist(id: 'd', name: 'D', meta: '', scoreIds: []),
+    ];
+    expect(setlistFolders(lists), {'Church': 2, 'Gigs': 1});
+  });
 }

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist editor mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .wrap { max-width: 1194px; margin: 0 auto 28px; padding: 0 24px; }
+  h2 { font: 600 20px var(--serif); margin: 26px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font: 600 11px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--w10); }
+  td { padding: 10px; border-bottom: 1px solid var(--w06); vertical-align: top; color: var(--w80); line-height: 1.45; }
+  td:first-child { color: #fff; font-weight: 500; white-space: nowrap; }
+  ul.fix { margin: 0; padding-left: 18px; color: var(--w80); font-size: 14px; line-height: 1.6; }
+  .list { max-width: 1194px; margin: 0 auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .list .cost { display: block; margin-top: 10px; font-size: 12px; color: var(--w45); }
+  @media (max-width: 700px) { table { font-size: 12.5px; } td, th { padding: 8px 6px; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · SETLISTS</div>
+  <h1>Setlist editor: five redesigns</h1>
+  <p>Today's editor (<code>lib/features/setlists/</code>) puts a plain library list on the left that does less than the Scores dropdown: search only, no sort, filters, tag groups, sections or rail. Every concept below fixes the same four things, then takes a different answer to “what goes on the left?”. They're clickable and share one sample library; each has buttons for tablet landscape, portrait and a narrow desktop window.</p>
+</div>
+
+<div class="wrap">
+  <h2>Fixed in all five</h2>
+  <ul class="fix">
+    <li><b>The library pane</b> either is the Scores list itself (1, 2) or is replaced by something the dropdown doesn't do (3, 4, 5).</li>
+    <li><b>Folder suggests your existing folders</b> (with how many setlists each holds), marks the likeliest one, and makes “New folder …” an explicit choice so typos don't create near-duplicates.</li>
+    <li><b>No Perform switch.</b></li>
+    <li><b>No footer, and no Start.</b> Leaving the editor always saved, so the amber button is now <b>Done</b> (save and close); playing is a ▶ icon button beside Share. The piece count and length move beside “Running order”.</li>
+  </ul>
+
+  <h2>At a glance</h2>
+  <table>
+    <tr><th>Concept</th><th>Instead of the library pane</th><th>Folder field</th><th>Build cost</th></tr>
+    <tr><td>1 · Docked Scores list</td><td>The Scores popover's list, docked, with + per row and drag in</td><td>Combo field with dropdown</td><td>Small: reuse <code>ScoreList</code></td></tr>
+    <tr><td>2 · Scores popover</td><td>Nothing. “Add scores” opens the real popover in select mode; details in a side column</td><td>Chips, likeliest marked</td><td>Small–medium</td></tr>
+    <tr><td>3 · Type to add</td><td>A Details column. One search field above the order adds by Enter</td><td>Dropdown + inline completion</td><td>Medium</td></tr>
+    <tr><td>4 · Suggestions pane</td><td>For this setlist / Recent / Setlists / Tags, plus whole-library search</td><td>Breadcrumb in the title</td><td>Medium–large (ranking)</td></tr>
+    <tr><td>5 · Shelf below</td><td>A foldable shelf of covers under a full-width order with start times</td><td>Pill opening folder tiles</td><td>Large</td></tr>
+  </table>
+
+  <h2>Concepts</h2>
+</div>
+<div class="list">
+  <a href="1-docked-scores.html"><span class="num">1 · SAME LIST, DOCKED</span><b>The left pane is the Scores list</b><span>Sort, search, Filters with tag groups, sections and the index rail, because it's the same component. Rows end in + or their place in the order.</span><span class="cost">Keeps today's layout; removes a duplicate list.</span></a>
+  <a href="2-scores-popover.html"><span class="num">2 · NO LIBRARY PANE</span><b>Add scores opens the Scores popover</b><span>Pick several in select mode and add them after the selected row. The order gets the middle of the screen.</span><span class="cost">One way to add scores, here and in the reader.</span></a>
+  <a href="3-type-to-add.html"><span class="num">3 · KEYBOARD FIRST</span><b>Type to add</b><span>One field above the order: Enter adds the top match and stays ready. Tags add in bulk, anything else becomes a placeholder.</span><span class="cost">Fastest with a keyboard.</span></a>
+  <a href="4-suggestions.html"><span class="num">4 · HELP ME CHOOSE</span><b>A pane that suggests</b><span>Scores that go with these, recently played, other setlists to borrow from, tag groups. Folder becomes part of the title.</span><span class="cost">Most new value; needs ranking logic.</span></a>
+  <a href="5-shelf.html"><span class="num">5 · TOUCH FIRST</span><b>Order first, shelf below</b><span>Full-width order with start times; a cover shelf to tap or drag up from. Label, folder and notes as pills.</span><span class="cost">Biggest change; best on tablets.</span></a>
+</div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setlist editor · 3 · Type to add</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .details { width: 340px; flex: none; background: var(--ink); border-right: 1px solid var(--w06); padding: 18px; display: flex; flex-direction: column; gap: 16px; overflow: auto; }
+  .details .grp { display: flex; flex-direction: column; gap: 8px; }
+  .porder.col { flex-direction: column; align-items: stretch; }
+  .porder.col .pchip { height: 36px; border-radius: 11px; justify-content: flex-start; padding: 0 12px; font-size: 13px; }
+  .sumbox { margin-top: auto; padding: 14px; border-radius: 14px; background: var(--w03); border: 1px solid var(--w06); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sumbox div b { display: block; font: 600 22px var(--serif); }
+  .sumbox div span { font-size: 11.5px; color: var(--w45); }
+  .portrait .ebody, .narrow .ebody { flex-direction: column; }
+  .portrait .details, .narrow .details { width: auto; border-right: 0; border-bottom: 1px solid var(--w06); display: grid; grid-template-columns: 1fr 1fr; padding: 12px 20px; gap: 10px 14px; overflow: visible; z-index: 3; }
+  .portrait .details .wide, .narrow .details .wide { grid-column: 1 / -1; }
+  .portrait .details .lbl, .narrow .details .lbl { display: none; }
+  .portrait .sumbox, .narrow .sumbox { display: none; }
+  .portrait .porder.col, .narrow .porder.col { flex-direction: row; flex-wrap: wrap; }
+  .portrait .porder.col .pchip, .narrow .porder.col .pchip { height: 32px; border-radius: 16px; font-size: 12px; }
+  .portrait .details textarea, .narrow .details textarea { height: 20px; }
+  .portrait .details .fld.area, .narrow .details .fld.area { height: 40px; padding-top: 0; padding-bottom: 0; align-items: center; }
+  .narrow .details .wide.po { display: none; }
+  .opane { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .adder { margin: 0 12px 10px; position: relative; z-index: 6; }
+  .adder .fld { height: 50px; border-radius: 14px; background: var(--w07); border-color: var(--w10); }
+  .adder .fld > .ti { font-size: 17px; color: var(--amber); }
+  .adder .fld input { font-size: 15px; }
+  .adder .res { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--pop); border: 1px solid var(--w12); border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.6); padding: 6px; max-height: 470px; overflow: auto; }
+  .res h4 { margin: 8px 10px 4px; font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; display: flex; gap: 6px; align-items: center; }
+  .res .r { width: 100%; display: flex; align-items: center; gap: 11px; height: 50px; padding: 0 10px; border-radius: 10px; text-align: left; }
+  .res .r.on { background: var(--w07); box-shadow: inset 3px 0 0 var(--amber); }
+  .res .r .t { flex: 1; min-width: 0; }
+  .res .r .t b { display: block; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res .r .t span { display: flex; gap: 8px; font-size: 12px; color: var(--w55); white-space: nowrap; overflow: hidden; }
+  .res .r .k { font-size: 11px; color: var(--w45); white-space: nowrap; }
+  .res .r.on .k { color: var(--amber); }
+  .res .r .in { font-size: 11px; font-weight: 600; color: var(--emerald); }
+  .res .r .big { width: 26px; height: 34px; border-radius: 6px; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); flex: none; }
+  .res .r .big .ti { font-size: 15px; }
+  .res .foot { display: flex; gap: 14px; padding: 8px 10px 4px; border-top: 1px solid var(--w06); margin-top: 4px; font-size: 11px; color: var(--w45); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-docked-scores.html">1 · Docked Scores list</a><a href="2-scores-popover.html">2 · Add from the Scores popover</a><a href="3-type-to-add.html" class="here">3 · Type to add</a><a href="4-suggestions.html">4 · Suggestions pane</a><a href="5-shelf.html">5 · Order first, shelf below</a></nav>
+  <div class="num">CONCEPT 3 · KEYBOARD FIRST</div>
+  <h1>Type to add, right where the order is</h1>
+  <p>The library pane becomes a <b>Details</b> column (label, folder, notes, play order and the totals). Adding happens in one field at the top of the running order: type a few letters, <kbd>Enter</kbd> adds the top match and the field stays ready for the next. Before you type it offers what you played last; a tag you type can add all its scores, and anything that isn't a score can go in as a placeholder. The Folder field completes from your folders as you type (<kbd>Tab</kbd> accepts).</p>
+</div>
+<script>mockbar('Try: click “Add a score”, type “noc”, Enter; type “wedding”; type “Hymn 412”. Press / to jump to the field.');</script>
+
+<div class="frame">
+<div class="tablet">
+  <div class="ed">
+    <div class="winbar"><span class="dots"><i></i><i></i><i></i></span><span class="sp"></span>Encore Sheets<span class="sp"></span></div>
+    <div id="top"></div>
+    <div class="ebody">
+      <aside class="details">
+        <div class="grp"><span class="lbl">Label</span><label class="fld"><i class="ti ti-tag"></i><input placeholder="e.g. Sunday recital" value="Wedding"></label></div>
+        <div class="grp"><span class="lbl">Folder</span><div id="folder"></div></div>
+        <div class="grp wide"><span class="lbl">Notes</span><label class="fld area"><i class="ti ti-notes"></i><textarea rows="3" placeholder="Notes"></textarea></label></div>
+        <div class="grp wide po"><span class="lbl">Play order</span><div id="porder" class="col"></div></div>
+        <div class="sumbox"><div><b id="spieces"></b><span>pieces</span></div><div><b id="smin"></b><span>minutes, about</span></div></div>
+      </aside>
+      <div class="opane">
+        <div class="ohead"><span class="lbl">Running order</span><span class="stats" id="stats"></span></div>
+        <div class="adder"><label class="fld"><i class="ti ti-circle-plus"></i><input id="q" placeholder="Add a score: title, composer or tag" spellcheck="false"><kbd>/</kbd></label><div class="res" hidden></div></div>
+        <div id="order" style="flex:1"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul>
+    <li>No library list on screen. One field adds scores; results rank like the top bar search (title starts, words, composer, tags).</li>
+    <li><kbd>Enter</kbd> adds and clears, <kbd>Shift</kbd>+<kbd>Enter</kbd> adds and keeps the text (for “all the Chopin”).</li>
+    <li>A selected row makes new scores go in after it.</li>
+  </ul></div>
+  <div><h3>FOLDER</h3><ul>
+    <li>Focus shows your folders with how many setlists each has. Typing narrows them and completes inline; <kbd>Tab</kbd> or <kbd>Enter</kbd> takes it.</li>
+    <li>A name that isn't there yet reads “New folder …”, so a typo doesn't quietly make a second folder.</li>
+  </ul></div>
+  <div><h3>TRADE-OFFS</h3><ul>
+    <li>Fastest on a desktop or with a keyboard case; on touch it's a search box, which is fine but less browsable.</li>
+    <li>No drag from a list, so drop targets go away (simpler code).</li>
+  </ul></div>
+</div>
+
+<script>
+$('textarea').value = START.notes;
+topbar($('#top'));
+const order = new Order($('#order'), { emptyText: 'Type above to add your first score.' });
+const stats = () => { $('#stats').innerHTML = order.statsHTML(); $('#spieces').textContent = order.pieces; $('#smin').textContent = Math.round(order.seconds / 60); };
+order.on(stats); stats();
+playOrder($('#porder'), order, true);
+new FolderCombo($('#folder'), { ghost: true });
+
+/* The add field. */
+const q = $('#q'), res = $('.res');
+let items = [], hi = 0;
+function at() { const i = order.entries.findIndex((e) => e.k === order.sel); return i < 0 ? order.entries.length : i + 1; }
+function row(s, i, k) {
+  const pos = order.pos(s.id);
+  return `<button class="r ${i === hi ? 'on' : ''}" data-i="${i}">${cover(s)}<div class="t"><b>${hl(s.title, q.value)}</b><span>${hl(s.composer, q.value)} ${tagDots(s)}</span></div>
+    ${pos ? `<span class="in">#${pos} in setlist</span>` : `<span class="k">${i === hi ? '↵ add' : fmt(secs(s))}</span>`}</button>`;
+}
+function draw() {
+  const t = q.value.trim();
+  items = []; let html = '';
+  const push = (it) => { items.push(it); return items.length - 1; };
+  if (!t) {
+    html += '<h4><i class="ti ti-clock"></i>Played recently</h4>';
+    for (const id of RECENT.filter((id) => !order.has(id)).slice(0, 5)) html += row(byId(id), push({ s: byId(id) }));
+    const lab = fold($('.details input').value);
+    const tagged = SCORES.filter((s) => s.tags.some((x) => fold(x).startsWith(lab.slice(0, 5))) && !order.has(s.id) && !RECENT.slice(0, 5).includes(s.id)).slice(0, 4);
+    if (lab && tagged.length) { html += `<h4><i class="ti ti-tag"></i>Tagged like the label “${esc($('.details input').value)}”</h4>`; for (const s of tagged) html += row(s, push({ s })); }
+  } else {
+    const found = search(t).slice(0, 7);
+    const tag = GROUPS.flatMap((g) => g.tags).find((x) => fold(x) === fold(t) || (t.length > 3 && fold(x).startsWith(fold(t))));
+    if (tag) {
+      const all = SCORES.filter((s) => s.tags.includes(tag) && !order.has(s.id));
+      if (all.length) html += `<button class="r ${items.length === hi ? 'on' : ''}" data-i="${push({ tag, all })}"><span class="big"><i class="ti ti-tags"></i></span><div class="t"><b>Add all ${all.length} tagged “${esc(tag)}”</b><span><span class="tagdot" style="--c:${tagColor(tag)}">${GROUPS.find((g) => g.tags.includes(tag)).name}</span> not already in the setlist</span></div><span class="k">${items.length - 1 === hi ? '↵ add' : ''}</span></button>`;
+    }
+    if (found.length) { html += '<h4>Scores</h4>'; for (const s of found) html += row(s, push({ s })); }
+    else html += `<h4>No scores match “${esc(t)}”</h4>`;
+    html += `<button class="r ${items.length === hi ? 'on' : ''}" data-i="${push({ ph: t })}"><span class="big" style="background:var(--w07);color:var(--w60)"><i class="ti ti-square-dashed"></i></span><div class="t"><b>Add “${esc(t)}” as a placeholder</b><span>Choose the score later</span></div><span class="k">${items.length - 1 === hi ? '↵ add' : ''}</span></button>`;
+  }
+  const where = order.sel == null ? 'at the end' : `after #${at()}`;
+  res.innerHTML = html + `<div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> add ${where}</span><span><kbd>Shift</kbd>+<kbd>Enter</kbd> add, keep typing</span><span><kbd>Esc</kbd> close</span></div>`;
+  for (const b of $$('.r', res)) b.onmousedown = (e) => { e.preventDefault(); take(+b.dataset.i, e.shiftKey); };
+  const on = $('.r.on', res); on && on.scrollIntoView({ block: 'nearest' });
+}
+function take(i, keep) {
+  const it = items[i]; if (!it) return;
+  if (it.s) { if (order.has(it.s.id)) { toast(`${it.s.title} is already #${order.pos(it.s.id)}`); return; } order.add(it.s.id, at()); }
+  else if (it.all) { let k = at(); it.all.forEach((s) => order.add(s.id, k++)); toast(`Added ${it.all.length} scores tagged “${it.tag}”`, () => it.all.forEach((s) => order.removeScore(s.id))); }
+  else if (it.ph != null) { order.addPlaceholder(it.ph); }
+  if (!keep) q.value = '';
+  hi = 0; draw(); q.focus();
+}
+q.onfocus = () => { res.hidden = false; hi = 0; draw(); };
+q.onblur = () => setTimeout(() => (res.hidden = true), 120);
+q.oninput = () => { hi = 0; draw(); };
+q.onkeydown = (e) => {
+  if (e.key === 'ArrowDown') { hi = Math.min(items.length - 1, hi + 1); draw(); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { hi = Math.max(0, hi - 1); draw(); e.preventDefault(); }
+  else if (e.key === 'Enter') { take(hi, e.shiftKey); e.preventDefault(); }
+  else if (e.key === 'Escape') { q.value = ''; q.blur(); }
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) { e.preventDefault(); q.focus(); }
+});
+</script>
+</body>
+</html>

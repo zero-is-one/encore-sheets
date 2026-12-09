@@ -24,6 +24,7 @@ class ValuesTyping extends StatefulWidget {
     required this.onType,
     this.recentKey,
     this.only = false,
+    this.countLabel,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class ValuesTyping extends StatefulWidget {
 
   /// Only values of [vocab] can be picked; Enter takes the top match.
   final bool only;
+
+  /// See [ValuesDropdown.countLabel].
+  final String Function(int count)? countLabel;
 
   @override
   State<ValuesTyping> createState() => _ValuesTypingState();
@@ -253,6 +257,7 @@ class _ValuesTypingState extends State<ValuesTyping> {
                       highlighted: _highlighted,
                       query: _query,
                       onPick: _pick,
+                      countLabel: widget.countLabel,
                     ),
                   ),
                 ),
