@@ -55,12 +55,6 @@ void main() {
   test('library entries and statuses survive the wire', () {
     final e = LibraryEntry.fromJson(bach.toJson());
     expect(e.tags, ['warm-up', 'piano']);
-    // An older version also sends labels: they arrive as tags.
-    final old = LibraryEntry.fromJson({
-      ...bach.toJson(),
-      'labels': ['gig', 'piano'],
-    });
-    expect(old.tags, ['warm-up', 'piano', 'gig']);
     expect(
       (e.uid, e.title, e.composer, e.genre),
       ('u1', 'Prelude in C', 'Bach', 'Baroque'),

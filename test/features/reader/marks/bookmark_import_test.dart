@@ -22,9 +22,9 @@ void main() {
   group('songbook index', () {
     test('reads named columns in any order', () {
       final rows = parseSongbookIndex(
-        'Pages,Title,Composer,Key,Tags,Labels\n'
-        '42-43,Autumn Leaves,Kosma,Gm,standard|ballad,gig|standard\n'
-        '"57",Blue Bossa,Dorham,Cm,,\n',
+        'Pages,Title,Composer,Key,Tags\n'
+        '42-43,Autumn Leaves,Kosma,Gm,standard|ballad\n'
+        '"57",Blue Bossa,Dorham,Cm,\n',
         200,
       );
       expect(rows.length, 2);
@@ -32,7 +32,7 @@ void main() {
       expect((rows[0].start, rows[0].end), (41, 42));
       expect(rows[0].composer, 'Kosma');
       expect(rows[0].key, 'Gm');
-      expect(rows[0].tags, ['standard', 'ballad', 'gig']);
+      expect(rows[0].tags, ['standard', 'ballad']);
       expect((rows[1].start, rows[1].end), (56, 56));
     });
 

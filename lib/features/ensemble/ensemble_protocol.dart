@@ -137,11 +137,7 @@ class LibraryEntry {
     title: m['title'] as String? ?? '',
     composer: m['composer'] as String? ?? '',
     genre: m['genre'] as String? ?? '',
-    // Older versions also send "labels": they're tags now.
-    tags: {
-      ...?(m['tags'] as List?)?.whereType<String>(),
-      ...?(m['labels'] as List?)?.whereType<String>(),
-    }.toList(),
+    tags: [...?(m['tags'] as List?)?.whereType<String>()],
   );
 
   final String uid;

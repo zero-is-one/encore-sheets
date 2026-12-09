@@ -48,17 +48,6 @@ void main() {
     expect(f.matches(_score(tags: ['Sunday']), now: _now), isFalse);
   });
 
-  test('labels saved by older versions load as tags', () {
-    final s = Score.fromJson({
-      'id': 1,
-      'title': 'T',
-      'tags': ['Recital'],
-      'labels': ['Gig', 'Recital'],
-    });
-    expect(s.tags, ['Recital', 'Gig']);
-    expect(s.toJson().containsKey('labels'), isFalse);
-  });
-
   test('rating is a minimum, length a band', () {
     const f = ScoreFilters(minRating: 4, length: LengthFilter.upTo(5));
     expect(f.matches(_score(rating: 4, seconds: 300), now: _now), isTrue);

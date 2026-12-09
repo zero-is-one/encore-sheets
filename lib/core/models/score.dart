@@ -12,11 +12,7 @@ class Score {
     composer: j['composer'] as String? ?? '',
     era: j['era'] as String? ?? '',
     pages: j['pages'] as int? ?? 1,
-    // Older libraries also kept "labels": they're tags now.
-    tags: {
-      ...?(j['tags'] as List?)?.cast<String>(),
-      ...?(j['labels'] as List?)?.cast<String>(),
-    }.toList(),
+    tags: [...?(j['tags'] as List?)?.cast<String>()],
     libraries: [...?(j['libraries'] as List?)?.cast<String>()],
     openedAt: DateTime.tryParse(j['openedAt'] as String? ?? ''),
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),

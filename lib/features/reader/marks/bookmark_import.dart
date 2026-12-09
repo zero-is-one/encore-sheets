@@ -54,8 +54,7 @@ typedef IndexRow = ({
 /// text, one piece a line. Pages are as printed in the PDF, from 1: "12"
 /// or "12-15". With a header line, columns are found by name (title,
 /// pages or page, end, composer or artist, genre, key, reference, tags
-/// and labels, both split at "|" and read as tags); without one, they're
-/// title, pages, composer. Rows without a title or a page in the book's
+/// split at "|"); without one, they're title, pages, composer. Rows without a title or a page in the book's
 /// [pageCount] pages are left out.
 List<IndexRow> parseSongbookIndex(String text, int pageCount) {
   final lines = [
@@ -78,7 +77,6 @@ List<IndexRow> parseSongbookIndex(String text, int pageCount) {
           key: find(['key', 'keys']),
           reference: find(['reference', 'ref', 'number']),
           tags: find(['tags', 'tag']),
-          labels: find(['labels', 'label']),
         )
       : (
           title: 0,
@@ -89,7 +87,6 @@ List<IndexRow> parseSongbookIndex(String text, int pageCount) {
           key: -1,
           reference: -1,
           tags: -1,
-          labels: -1,
         );
   String at(List<String> row, int i) =>
       i >= 0 && i < row.length ? row[i].trim() : '';
@@ -115,10 +112,7 @@ List<IndexRow> parseSongbookIndex(String text, int pageCount) {
       genre: at(row, col.genre),
       key: at(row, col.key),
       reference: at(row, col.reference),
-      tags: {
-        ...many(at(row, col.tags)),
-        ...many(at(row, col.labels)),
-      }.toList(),
+      tags: many(at(row, col.tags)),
     ));
   }
   return out;
