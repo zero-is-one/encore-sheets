@@ -7,20 +7,24 @@ import 'dart:ui' show Offset;
 
 /// The share of the screen a scroll turn moves when the next stop is
 /// further than one screen away. The rest (30%) stays on screen, so no
-/// music is skipped.
+/// music is skipped. The default Scroll step (`ScrollStep.most`).
 const scrollStepFraction = 0.7;
 
-/// Where a scroll turn in direction [dir] goes from [offset]: the nearest
-/// stop ([stops], scroll offsets of page tops, and of split lines with
-/// half-page turns) if it's at most one [viewport] away, otherwise
-/// [scrollStepFraction] of a screen. Null at the end (the turn goes past
-/// it). [max] is the largest scroll offset.
+/// Where a scroll turn in direction [dir] goes from [offset]: [step] of a
+/// [viewport] on, or the nearest stop ([stops], scroll offsets of page
+/// tops, and of split lines with half-page turns) when that comes first.
+/// A stop a little past the step is taken too, rather than leaving a
+/// sliver for the next turn: up to one screen at the default step, and
+/// as much further for other steps (so a whole screen at most).
+/// Null at the end (the turn goes past it). [max] is the largest scroll
+/// offset.
 double? scrollTurnTarget({
   required double offset,
   required double viewport,
   required double max,
   required List<double> stops,
   required int dir,
+  double step = scrollStepFraction,
 }) {
   if (dir > 0 ? offset >= max - 1 : offset <= 1) return null;
   double? stop;
@@ -30,10 +34,58 @@ double? scrollTurnTarget({
       stop = s;
     }
   }
-  final target = stop != null && (stop - offset).abs() <= viewport
+  final reach = viewport * math.min(1, step / scrollStepFraction);
+  final target = stop != null && (stop - offset).abs() <= reach
       ? stop
-      : offset + dir * viewport * scrollStepFraction;
+      : offset + dir * viewport * step;
   return target.clamp(0.0, max);
+}
+
+/// Space left above a line of music that a line-by-line turn brings to
+/// the top of the screen (logical px).
+const lineTurnMargin = 12.0;
+
+/// Line by line: where a scroll turn in direction [dir] goes from
+/// [offset], given the [lines] of music near it (scroll offsets of each
+/// system's top and bottom, top to bottom).
+///
+/// Going on, the first line cut off at the bottom of the screen lands
+/// whole at the top; nothing below the screen is skipped, so a move is a
+/// screen at most. Going back, whole lines above fill the screen down to
+/// where it was (the line cut off at the top included).
+///
+/// Null when lines don't help, and the caller takes an ordinary step: at
+/// either end, when the move would be shorter than [minMove] (a line
+/// taller than the screen), or when no line fits.
+double? lineTurnTarget({
+  required double offset,
+  required double viewport,
+  required double max,
+  required List<({double top, double bottom})> lines,
+  required int dir,
+  double minMove = 48,
+}) {
+  if (dir > 0 ? offset >= max - 1 : offset <= 1) return null;
+  if (dir > 0) {
+    final bottom = offset + viewport;
+    final cut = lines.where((l) => l.bottom > bottom + 1).firstOrNull;
+    // Every line left is on screen: on to the end.
+    if (cut == null) return max;
+    final target = math.min(cut.top - lineTurnMargin, bottom);
+    if (target - offset < minMove) return null;
+    return target.clamp(0.0, max);
+  }
+  final atTop = lines
+      .where((l) => l.top < offset - 1 && l.bottom > offset + 1)
+      .firstOrNull;
+  final keep = (atTop?.bottom ?? offset) + lineTurnMargin;
+  final fits = lines.where(
+    (l) => l.top < offset - 1 && l.top - lineTurnMargin >= keep - viewport,
+  );
+  if (fits.isEmpty) return null;
+  final target = math.max(0.0, fits.first.top - lineTurnMargin);
+  if (offset - target < minMove) return null;
+  return target;
 }
 
 /// Reflow's Page mode: where a turn in direction [dir] goes from [offset],

@@ -108,6 +108,11 @@ extension _Chrome on _ReaderScreenState {
             onSlower: () => _scrollSpeed(1),
             onFaster: () => _scrollSpeed(-1),
             onAddTime: _addTime,
+            move: _autoTurns || _opts.reflow ? null : _opts.scrollMove,
+            onMove: (m) {
+              _opts.scrollMove = m;
+              _changedDisplay();
+            },
             onNext: widget.setlist == null
                 ? null
                 : () {

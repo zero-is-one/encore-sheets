@@ -77,6 +77,22 @@ enum PageAdvance {
   };
 }
 
+/// How far Next and Previous move when the music runs past the screen
+/// (Scroll view, or a page taller than the screen): to the next line of
+/// music, or a share of the screen. [most] is the step there always was.
+enum ScrollStep {
+  line(null),
+  quarter(0.25),
+  half(0.5),
+  most(0.7),
+  screen(1);
+
+  const ScrollStep(this.fraction);
+
+  /// The share of the screen a step moves; null for [line].
+  final double? fraction;
+}
+
 /// How much pen pressure changes the line width.
 enum VariableWidth {
   low(0.35),
@@ -143,6 +159,7 @@ class GeneralSettings extends ChangeNotifier {
   PageTransition transition = PageTransition.slide;
   FlipScores flip = FlipScores.setlists;
   PageAdvance advance = PageAdvance.visible;
+  ScrollStep scrollStep = ScrollStep.most;
 
   /// Pinching can shrink a page below the size that fits the screen.
   bool zoomOut = false;
@@ -193,6 +210,7 @@ class GeneralSettings extends ChangeNotifier {
     transition = PageTransition.slide;
     flip = FlipScores.setlists;
     advance = PageAdvance.visible;
+    scrollStep = ScrollStep.most;
     zoomOut = false;
     pageAlign = PageAlign.center;
     variableWidth = VariableWidth.medium;
@@ -210,6 +228,7 @@ class GeneralSettings extends ChangeNotifier {
     'transition': transition.name,
     'flip': flip.name,
     'advance': advance.name,
+    'scrollStep': scrollStep.name,
     'zoomOut': zoomOut,
     'pageAlign': pageAlign.name,
     'variableWidth': variableWidth.name,
@@ -234,6 +253,7 @@ class GeneralSettings extends ChangeNotifier {
     flip = pick(FlipScores.values, j['flip'], flip);
     appIcon = pick(AppIconChoice.values, j['appIcon'], appIcon);
     advance = pick(PageAdvance.values, j['advance'], advance);
+    scrollStep = pick(ScrollStep.values, j['scrollStep'], scrollStep);
     zoomOut = j['zoomOut'] as bool? ?? zoomOut;
     pageAlign = pick(PageAlign.values, j['pageAlign'], pageAlign);
     variableWidth = pick(

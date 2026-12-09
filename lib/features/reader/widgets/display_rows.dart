@@ -67,20 +67,24 @@ class DisplayRow extends StatelessWidget {
   }
 }
 
-/// Equal-width label segments, the [selected] one amber like the view
-/// tiles. [selected] -1 lights none (a choice made in Settings that has no
-/// segment here).
+/// Label segments, equal width unless [flex] gives each its share, the
+/// [selected] one amber like the view tiles. [selected] -1 lights none (a
+/// choice made in Settings that has no segment here).
 class DisplaySegments extends StatelessWidget {
   const DisplaySegments({
     required this.labels,
     required this.selected,
     required this.onSelect,
+    this.flex,
     super.key,
   });
 
   final List<String> labels;
   final int selected;
   final ValueChanged<int> onSelect;
+
+  /// Each segment's share of the width; null for equal shares.
+  final List<int>? flex;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +93,8 @@ class DisplaySegments extends StatelessWidget {
       child: Row(
         spacing: 6,
         children: [
-          for (var i = 0; i < labels.length; i++) Expanded(child: _segment(i)),
+          for (var i = 0; i < labels.length; i++)
+            Expanded(flex: flex?[i] ?? 1, child: _segment(i)),
         ],
       ),
     );

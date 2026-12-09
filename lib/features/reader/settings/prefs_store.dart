@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -106,14 +105,7 @@ abstract final class PrefsStore {
     readerFromJson(ReaderPrefs.shared, map(j['reader']));
     GeneralSettings.shared.fromJson(map(j['general']));
     stylusFromJson(StylusPrefs.shared, map(j['stylus']));
-    final keys = map(j['keys']);
-    for (final a in ReaderAction.values) {
-      if (keys[a.name] case final List<Object?> ids) {
-        InputBindings.shared.keys[a] = [
-          for (final id in ids) ?LogicalKeyboardKey.findKeyByKeyId(id! as int),
-        ];
-      }
-    }
+    InputBindings.shared.applySaved(map(j['keys']));
     FaceSettings.shared.fromJson(map(j['face']));
     final r = map(j['restrictions']);
     Restrictions.shared

@@ -49,12 +49,14 @@ void _copyTiming(DisplayOptions from, DisplayOptions to) => to
   ..reflowSpeed = from.reflowSpeed
   ..pageSeconds = from.pageSeconds
   ..scrollSeconds = from.scrollSeconds
+  ..scrollMove = from.scrollMove
   ..scrollNext = from.scrollNext;
 
 bool _sameTiming(DisplayOptions a, DisplayOptions b) =>
     a.reflowSpeed == b.reflowSpeed &&
     a.pageSeconds == b.pageSeconds &&
     a.scrollSeconds == b.scrollSeconds &&
+    a.scrollMove == b.scrollMove &&
     a.scrollNext == b.scrollNext;
 
 /// One score's own display options: a whole set ([values]) of which only
