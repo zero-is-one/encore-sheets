@@ -45,7 +45,7 @@ class ListPopoverPanel extends StatefulWidget {
   final double railWidth;
 
   /// About half the screen wide (never narrower than the header needs),
-  /// reaching down to just above the bottom edge, or the keyboard while
+  /// at most reaching down to just above the bottom edge, or the keyboard while
   /// its search is being typed in.
   static Size sizeOf(BuildContext context, double top) {
     final media = MediaQuery.of(context);
@@ -73,68 +73,67 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
     const pad = ListPopoverPanel.pad;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final rail = widget.rail;
+    final panel = Stack(
+      children: [
+        FrostedPanel(
+          padding: EdgeInsets.zero,
+          // Amber edge ties it to the amber button that opened it.
+          borderColor: EncoreColors.amber.withValues(alpha: 0.45),
+          // Shrink-wrapped: a short list ends the panel under its last row,
+          // a long one scrolls inside [sizeOf]'s height.
+          child: CustomScrollView(
+            controller: widget.controller,
+            shrinkWrap: true,
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(pad, _headerTop, pad, 16),
+                sliver: SliverToBoxAdapter(
+                  child: ReportHeaderHeight(
+                    into: _headerHeight,
+                    child: widget.header,
+                  ),
+                ),
+              ),
+              widget.list,
+              if (widget.footer != null)
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: ListPopoverPanel.footerSpace),
+                ),
+            ],
+          ),
+        ),
+        if (widget.footer case final footer?)
+          Positioned(left: 10, right: 10, bottom: 10, child: footer),
+        // After the panel, so its header is laid out (and measured) first.
+        if (rail != null)
+          Positioned(
+            right: 6,
+            width: widget.railWidth,
+            top: _headerTop,
+            bottom: widget.footer == null ? 16 : ListPopoverPanel.footerSpace,
+            child: BelowHeader(from: _headerHeight, gap: 8, child: rail),
+          ),
+      ],
+    );
     // Rows pick their layout from the screen width; inside the panel that is
     // the panel's width.
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(size: size),
       child: SizedBox(
+        // The full height stays, so menus over the panel keep their room;
+        // taps below the panel still reach the scrim.
         height: size.height,
         child: Stack(
           children: [
             Positioned(
               left: 0,
               top: 0,
-              bottom: 0,
               width: size.width,
-              child: FrostedPanel(
-                padding: EdgeInsets.zero,
-                // Amber edge ties it to the amber button that opened it.
-                borderColor: EncoreColors.amber.withValues(alpha: 0.45),
-                child: CustomScrollView(
-                  controller: widget.controller,
-                  slivers: [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(
-                        pad,
-                        _headerTop,
-                        pad,
-                        16,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: ReportHeaderHeight(
-                          into: _headerHeight,
-                          child: widget.header,
-                        ),
-                      ),
-                    ),
-                    widget.list,
-                    if (widget.footer != null)
-                      const SliverToBoxAdapter(
-                        child: SizedBox(height: ListPopoverPanel.footerSpace),
-                      ),
-                  ],
-                ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: size.height),
+                child: panel,
               ),
             ),
-            if (widget.footer case final footer?)
-              Positioned(
-                left: 10,
-                width: size.width - 20,
-                bottom: 10,
-                child: footer,
-              ),
-            // After the panel, so its header is laid out (and measured)
-            // first.
-            if (rail != null)
-              Positioned(
-                left: size.width - widget.railWidth - 6,
-                width: widget.railWidth,
-                top: _headerTop,
-                bottom: widget.footer == null
-                    ? 16
-                    : ListPopoverPanel.footerSpace,
-                child: BelowHeader(from: _headerHeight, gap: 8, child: rail),
-              ),
             ...widget.overlays,
           ],
         ),
