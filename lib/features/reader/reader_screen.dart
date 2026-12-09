@@ -423,6 +423,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     ReaderPop.setlists ||
     ReaderPop.search ||
     ReaderPop.tools => true,
+    // In a setlist the title dropdown is a list popover too.
+    ReaderPop.info => widget.setlist != null,
     _ => false,
   };
 
