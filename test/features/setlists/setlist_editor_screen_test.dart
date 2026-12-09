@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
 import 'package:encore_sheets/features/setlists/widgets/running_order_pane.dart';
+import 'package:encore_sheets/features/setlists/widgets/score_picker_pane.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,6 +45,25 @@ Finder _inOrder(String text) => find.descendant(
   matching: find.text(text),
 );
 
+/// Scrolls the Scores list (the last one shown) to [key] and taps it.
+Future<void> _tapInList(WidgetTester tester, Key key) async {
+  await tester.scrollUntilVisible(
+    find.byKey(key),
+    200,
+    scrollable: find
+        .descendant(
+          of: find.byType(ScorePickerPane).last,
+          matching: find.byType(Scrollable),
+        )
+        .first,
+  );
+  await tester.tap(find.byKey(key));
+  await tester.pumpAndSettle();
+}
+
+/// The piece count over the running order ("2 pieces · 9 min").
+Finder _count(String pieces) => find.textContaining('$pieces ·');
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -52,25 +72,64 @@ void main() {
   ) async {
     await _open(tester);
     expect(find.text('Untitled setlist'), findsOneWidget);
-    expect(find.text('0 pieces'), findsOneWidget);
+    expect(_count('0 pieces'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('add-1')));
-    await tester.pumpAndSettle();
-    expect(find.text('1 piece'), findsOneWidget);
+    await _tapInList(tester, const ValueKey('add-1'));
+    expect(_count('1 piece'), findsOneWidget);
     expect(_inOrder('Minuet in G Major'), findsOneWidget);
     expect(_inOrder('4:12'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('add-2')));
-    await tester.pumpAndSettle();
-    expect(find.text('2 pieces'), findsOneWidget);
+    await _tapInList(tester, const ValueKey('add-2'));
+    expect(_count('2 pieces'), findsOneWidget);
   });
+
+  testWidgets('a listed score shows its place; tapping it takes it out', (
+    tester,
+  ) async {
+    await _open(tester, setlist: _grade3);
+    expect(_inOrder(scoreById(7).title), findsOneWidget);
+    await _tapInList(tester, const ValueKey('added-7'));
+    expect(_inOrder(scoreById(7).title), findsNothing);
+    expect(_inOrder('Minuet in G Major'), findsOneWidget);
+    expect(_count('3 pieces'), findsOneWidget);
+    expect(find.byKey(const ValueKey('add-7')), findsOneWidget);
+  });
+
+  testWidgets('no Perform switch, no Start: Play and Done in the top bar', (
+    tester,
+  ) async {
+    await _open(tester, setlist: _grade3);
+    expect(find.text('Start'), findsNothing);
+    expect(find.text('Perform'), findsNothing);
+    expect(find.byTooltip('Play the setlist'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+  });
+
+  testWidgets(
+    'Folder suggests the folders setlists already use',
+    (tester) async {
+      Library.shared.saveSetlist(_grade3.copyWith(folder: 'Exams'));
+      addTearDown(() => Library.shared.saveSetlist(_grade3));
+      final results = await _open(tester);
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      expect(find.text('Exams'), findsOneWidget);
+      expect(find.text('1 setlist'), findsOneWidget);
+      await tester.tap(find.text('Exams'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Play the setlist'));
+      await tester.pumpAndSettle();
+      expect(results.single!.setlist.folder, 'Exams');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
 
   testWidgets('remove takes a row out of the order', (tester) async {
     await _open(tester, setlist: _grade3);
-    expect(find.textContaining('4 pieces'), findsOneWidget);
+    expect(_count('4 pieces'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('remove-0')));
     await tester.pumpAndSettle();
-    expect(find.textContaining('3 pieces'), findsOneWidget);
+    expect(_count('3 pieces'), findsOneWidget);
     expect(_inOrder('Minuet in G Major'), findsNothing);
   });
 
@@ -79,7 +138,7 @@ void main() {
     await tester.tap(find.text('Add placeholder'));
     await tester.pumpAndSettle();
     expect(find.text('Placeholder · tap to choose'), findsOneWidget);
-    expect(find.text('0 pieces'), findsOneWidget);
+    expect(_count('0 pieces'), findsOneWidget);
 
     await tester.tap(find.text('Placeholder · tap to choose'));
     await tester.pumpAndSettle();
@@ -96,17 +155,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Placeholder · tap to choose'), findsNothing);
     expect(_inOrder('Prelude in C Major'), findsOneWidget);
-    expect(find.text('1 piece'), findsOneWidget);
+    expect(_count('1 piece'), findsOneWidget);
   });
 
-  testWidgets('Start returns the setlist with its scores in order', (
+  testWidgets('Play returns the setlist with its scores in order', (
     tester,
   ) async {
     final results = await _open(tester, setlist: _grade3);
-    await tester.tap(find.byKey(const ValueKey('add-2')));
+    await _tapInList(tester, const ValueKey('add-2'));
     await tester.tap(find.text('Add placeholder'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start').last);
+    await tester.tap(find.byTooltip('Play the setlist'));
     await tester.pumpAndSettle();
 
     final r = results.single!;
@@ -116,28 +175,22 @@ void main() {
     expect(r.setlist.scoreIds, [1, 7, 8, 9, 2]);
   });
 
-  testWidgets('Perform switch and Share are carried in the result', (
-    tester,
-  ) async {
+  testWidgets('Share is carried in the result', (tester) async {
     final results = await _open(tester, setlist: _grade3);
     await tester.tap(find.byTooltip('Share'));
     await tester.pumpAndSettle();
     expect(results.single!.action, SetlistEditorAction.share);
-
-    await tester.tap(find.text('host'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Start in performance mode'));
-    await tester.pump();
-    await tester.tap(find.text('Start').first);
-    await tester.pumpAndSettle();
-    expect(results.last!.perform, isTrue);
   });
 
-  testWidgets('Back returns null', (tester) async {
+  testWidgets('Back and Done return null', (tester) async {
     final results = await _open(tester, setlist: _grade3);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(results, [null]);
+    await tester.tap(find.text('host'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(results, [null, null]);
   });
 
   testWidgets('Alt+Down moves the selected row, Delete removes it', (
@@ -150,7 +203,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start').last);
+    await tester.tap(find.byTooltip('Play the setlist'));
     await tester.pumpAndSettle();
     expect(results.single!.setlist.scoreIds, [7, 1, 8, 9]);
 
@@ -167,11 +220,26 @@ void main() {
     await _open(tester, size: const Size(700, 1100));
     await tester.tap(find.text('Add scores'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('add-1')));
+    await _tapInList(tester, const ValueKey('add-1'));
+    // The sheet's Done (in its heading, which scrolls with the list).
+    final sheetDone = find.descendant(
+      of: find.byType(ScorePickerPane),
+      matching: find.text('Done'),
+    );
+    await tester.scrollUntilVisible(
+      sheetDone,
+      -200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ScorePickerPane),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.tap(sheetDone);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    expect(find.byType(ScorePickerPane), findsNothing);
     expect(_inOrder('Minuet in G Major'), findsOneWidget);
-    expect(find.text('1 piece'), findsOneWidget);
+    expect(_count('1 piece'), findsOneWidget);
   });
 }

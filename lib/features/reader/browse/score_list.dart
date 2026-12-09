@@ -16,7 +16,9 @@ class ScoreList extends StatelessWidget {
     required this.scores,
     required this.padding,
     required this.onOpen,
-    required this.onMenu,
+    this.onMenu,
+    this.trailing,
+    this.wrapRow,
     this.onLongPress,
     this.openId,
     this.selected,
@@ -43,7 +45,13 @@ class ScoreList extends StatelessWidget {
   final void Function(Score score, Rect anchor)? onLongPress;
 
   /// A row's ⋯ button was tapped (see [ScoreListRow.onMenu]).
-  final void Function(Score score, Rect anchor) onMenu;
+  final void Function(Score score, Rect anchor)? onMenu;
+
+  /// Ends each row in place of its ⋯ button ([ScoreListRow.trailing]).
+  final Widget Function(Score score)? trailing;
+
+  /// Wraps each built row (e.g. to make it draggable).
+  final Widget Function(Score score, Widget row)? wrapRow;
   final List<ScoreSection>? sections;
 
   /// One key per section, at least as many as [sections].
@@ -90,10 +98,11 @@ class ScoreList extends StatelessWidget {
               selected: selected == null ? null : false,
               onTap: () {},
               onMenu: (_) {},
+              trailing: trailing?.call(scores.first),
             ),
       row: (i) {
         final s = scores[i];
-        return ScoreListRow(
+        final row = ScoreListRow(
           score: s,
           open: s.id == openId,
           selected: selected?.contains(s.id),
@@ -102,8 +111,13 @@ class ScoreList extends StatelessWidget {
             final long? => (r) => long(s, r),
             null => null,
           },
-          onMenu: (r) => onMenu(s, r),
+          onMenu: switch (onMenu) {
+            final menu? => (r) => menu(s, r),
+            null => null,
+          },
+          trailing: trailing?.call(s),
         );
+        return wrapRow?.call(s, row) ?? row;
       },
     );
   }

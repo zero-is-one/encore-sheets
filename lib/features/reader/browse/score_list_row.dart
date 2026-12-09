@@ -51,7 +51,8 @@ class ScoreListRow extends StatelessWidget {
   const ScoreListRow({
     required this.score,
     required this.onTap,
-    required this.onMenu,
+    this.onMenu,
+    this.trailing,
     this.onLongPress,
     this.open = false,
     this.selected,
@@ -73,7 +74,11 @@ class ScoreListRow extends StatelessWidget {
 
   /// Opens the row's actions (add to setlist, edit, …), anchored to the
   /// ⋯ button.
-  final ValueChanged<Rect> onMenu;
+  final ValueChanged<Rect>? onMenu;
+
+  /// Ends the row in place of the ⋯ button (36 wide), e.g. the setlist
+  /// editor's add button.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -126,7 +131,9 @@ class ScoreListRow extends StatelessWidget {
               ),
             const SizedBox(width: 8),
             // The button's space stays, so columns don't shift.
-            if (selected != null)
+            if (trailing case final t?)
+              t
+            else if (selected != null || onMenu == null)
               const SizedBox.square(dimension: 36)
             else
               Builder(
@@ -138,7 +145,7 @@ class ScoreListRow extends StatelessWidget {
                     icon: TablerIcons.dots,
                     background: Colors.transparent,
                     foreground: EncoreColors.white(0.45),
-                    onTap: () => onMenu(rectOf(context)),
+                    onTap: () => onMenu!(rectOf(context)),
                   ),
                 ),
               ),

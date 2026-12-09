@@ -7337,9 +7337,28 @@
   "@setlistAddTo": {
     "description": "Menu item, select-bar button or tooltip that adds a score to a setlist. Keep short."
   },
-  "setlistInSetlist": "In the setlist",
-  "@setlistInSetlist": {
-    "description": "Tooltip on the check mark of a library score in the setlist editor that is already in the running order."
+  "setlistTakeOut": "Take out of the setlist",
+  "@setlistTakeOut": {
+    "description": "Tooltip on the place number (e.g. #3) ending a score's row in the setlist editor's Scores list when the score is already in the running order: tapping it removes the score."
+  },
+  "setlistPosition": "#{position}",
+  "@setlistPosition": {
+    "description": "Very short place of a score in the setlist's running order, shown at the end of its row in the setlist editor's Scores list.",
+    "placeholders": {
+      "position": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "setlistFolderCount": "{count, plural, =1{1 setlist} other{{count} setlists}}",
+  "@setlistFolderCount": {
+    "description": "How many setlists are in a folder, beside each folder suggested under the setlist editor's Folder field.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "setlistOrderManual": "Manual",
   "@setlistOrderManual": {
@@ -7373,42 +7392,22 @@
   "@setlistNotesHint": {
     "description": "Placeholder of the setlist editor's program notes field. The example may be adapted to a well-known piece."
   },
-  "setlistStart": "Start",
-  "@setlistStart": {
-    "description": "Amber button in the setlist editor (top bar and footer) that saves the setlist and opens it in the reader. Keep short."
+  "setlistPlay": "Play the setlist",
+  "@setlistPlay": {
+    "description": "Tooltip of the play button in the setlist editor's top bar: saves the setlist and opens its first score in the reader."
   },
   "setlistFooterPieceCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "@setlistFooterPieceCount": {
-    "description": "Footer of the setlist editor: number of pieces (scores) in the running order.",
+    "description": "Beside the setlist editor's RUNNING ORDER heading: number of pieces (scores) in the running order.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "setlistPerform": "Perform",
-  "@setlistPerform": {
-    "description": "Label beside a switch in the setlist editor's footer: start the setlist in performance mode. Keep short."
-  },
-  "setlistPerformTooltip": "Start in performance mode",
-  "@setlistPerformTooltip": {
-    "description": "Tooltip of the Perform switch in the setlist editor's footer."
-  },
-  "setlistLibraryHeading": "LIBRARY",
-  "@setlistLibraryHeading": {
-    "description": "Small upper-case heading of the library pane in the setlist editor (all scores that can be added)."
-  },
-  "setlistDragHint": "Drag into the order",
-  "@setlistDragHint": {
-    "description": "Small hint beside the LIBRARY heading in the setlist editor: drag scores into the running order. Short."
-  },
-  "setlistLibrarySearchHint": "Search title or composer",
-  "@setlistLibrarySearchHint": {
-    "description": "Placeholder of the search field of the library pane in the setlist editor."
-  },
   "setlistNoMatches": "No scores match \"{query}\"",
   "@setlistNoMatches": {
-    "description": "Shown in the setlist editor's library pane when no score matches the search text.",
+    "description": "Shown in the setlist editor's Scores list when no score matches the search text.",
     "placeholders": {
       "query": {
         "type": "String",
@@ -7418,7 +7417,7 @@
   },
   "setlistMinutes": "{minutes} min",
   "@setlistMinutes": {
-    "description": "Rough playing time of a score in the setlist editor's library list. Very short.",
+    "description": "Rough total playing time of the setlist, beside the piece count over the setlist editor's running order. Very short.",
     "placeholders": {
       "minutes": {
         "type": "int"
@@ -7431,7 +7430,7 @@
   },
   "setlistAddScores": "Add scores",
   "@setlistAddScores": {
-    "description": "Button in the setlist editor (narrow windows) that opens the library to add scores. Keep short."
+    "description": "Button in the setlist editor (narrow windows) that opens the Scores list to add scores. Keep short."
   },
   "setlistEmptyOrderDrag": "Add scores from the library, or drag them here",
   "@setlistEmptyOrderDrag": {

@@ -50,6 +50,7 @@ class ValuesField extends StatefulWidget {
     this.single = false,
     this.touch,
     this.dotOf,
+    this.countLabel,
     super.key,
   });
 
@@ -65,6 +66,7 @@ class ValuesField extends StatefulWidget {
     bool only = false,
     bool single = false,
     Color? Function(String value)? dotOf,
+    String Function(int count)? countLabel,
     Key? key,
   }) => ValuesField(
     label: label,
@@ -80,6 +82,7 @@ class ValuesField extends StatefulWidget {
     only: only,
     single: single,
     dotOf: dotOf,
+    countLabel: countLabel,
     key: key,
   );
 
@@ -99,6 +102,10 @@ class ValuesField extends StatefulWidget {
 
   /// A colored dot before a value's chip (a tag's group), or null.
   final Color? Function(String value)? dotOf;
+
+  /// How a value's use count reads in the dropdown ("3 setlists"); null:
+  /// "3 scores".
+  final String Function(int count)? countLabel;
 
   /// Touch (picker sheet) or desktop (dropdown); null: [touchFirst].
   final bool? touch;
@@ -201,6 +208,7 @@ class _ValuesFieldState extends State<ValuesField> {
             ],
             recentKey: widget.recentKey,
             only: widget.only,
+            countLabel: widget.countLabel,
             onAdd: _add,
             onBackspace: _backspace,
             onType: () {

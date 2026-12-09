@@ -2,9 +2,11 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/values/values_field.dart';
 import '../setlist_editor_model.dart';
 import 'editor_field.dart';
 
@@ -15,8 +17,9 @@ const _orderIcons = {
   PlayOrder.shuffle: TablerIcons.arrows_shuffle,
 };
 
-/// The setlist's program: label, folder, notes and play order. [wide] puts
-/// the fields side by side; otherwise they stack.
+/// The setlist's program: label, folder and notes. [wide] puts the fields
+/// side by side; otherwise they stack. Folder suggests the folders the
+/// library's setlists already use.
 class ProgramHeader extends StatefulWidget {
   const ProgramHeader({required this.model, required this.wide, super.key});
 
@@ -29,13 +32,11 @@ class ProgramHeader extends StatefulWidget {
 
 class _ProgramHeaderState extends State<ProgramHeader> {
   late final _label = TextEditingController(text: widget.model.label);
-  late final _folder = TextEditingController(text: widget.model.folder);
   late final _notes = TextEditingController(text: widget.model.notes);
 
   @override
   void dispose() {
     _label.dispose();
-    _folder.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -50,11 +51,9 @@ class _ProgramHeaderState extends State<ProgramHeader> {
       icon: TablerIcons.tag,
       onChanged: (v) => m.label = v,
     );
-    final folder = EditorField(
-      controller: _folder,
-      hint: l10n.setlistFolderHint,
-      icon: TablerIcons.folder,
-      onChanged: (v) => m.folder = v,
+    final folder = _FolderField(
+      folder: m.folder,
+      onChanged: (v) => setState(() => m.folder = v),
     );
     final notes = EditorField(
       controller: _notes,
@@ -93,10 +92,49 @@ class _ProgramHeaderState extends State<ProgramHeader> {
             ),
             notes,
           ],
-          ListenableBuilder(
-            listenable: m,
-            builder: (context, _) =>
-                PlayOrderPicker(selected: m.playOrder, onSelect: m.applyOrder),
+        ],
+      ),
+    );
+  }
+}
+
+/// The Folder field: a values field holding one folder, suggesting the
+/// ones the library's setlists use (with how many each holds), in a box
+/// like the editor's text fields.
+class _FolderField extends StatelessWidget {
+  const _FolderField({required this.folder, required this.onChanged});
+
+  final String folder;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      constraints: const BoxConstraints(minHeight: 42),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 5, 6, 5),
+      decoration: BoxDecoration(
+        color: EncoreColors.white(0.05),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          AppIcon(
+            TablerIcons.folder,
+            size: 13,
+            color: EncoreColors.white(0.4),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: ValuesField.list(
+              label: l10n.setlistFolderHint,
+              values: [if (folder.trim().isNotEmpty) folder.trim()],
+              vocab: setlistFolders(Library.shared.visibleSetlists),
+              single: true,
+              recentKey: 'setlistFolder',
+              countLabel: l10n.setlistFolderCount,
+              onChanged: (v) => onChanged(v.isEmpty ? '' : v.last),
+            ),
           ),
         ],
       ),
