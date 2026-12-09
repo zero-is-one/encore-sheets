@@ -61,10 +61,12 @@ extension _Stroke on _InkCanvasState {
           width: ink.width,
           opacity: ink.opacity,
           points: shapePoints(_s.shape, _points.first, _points.last),
-          // Dashes are a shape of their own, not the pen's setting.
-          style: _s.shape == ShapeKind.dashed
-              ? const InkStyle(dashed: true)
-              : InkStyle.plain,
+          // Dashes are a shape of their own, not the pen's setting. Shapes
+          // keep their corners sharp: arrowheads, boxes, hairpins.
+          style: InkStyle(
+            dashed: _s.shape == ShapeKind.dashed,
+            straight: true,
+          ),
         );
       default:
         return null;
