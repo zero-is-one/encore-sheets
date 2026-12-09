@@ -25,6 +25,16 @@ class _GesturesPageState extends State<GesturesPage> {
 
   void _set(VoidCallback change) => setState(change);
 
+  /// [child] when [visible]; otherwise it keeps its room but can't be seen,
+  /// tapped or read out.
+  Widget _shown(bool visible, Widget child) => Visibility(
+    visible: visible,
+    maintainSize: true,
+    maintainAnimation: true,
+    maintainState: true,
+    child: child,
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -43,25 +53,40 @@ class _GesturesPageState extends State<GesturesPage> {
           ),
         ),
         const SizedBox(height: 12),
-        if (corner)
-          ChoiceChips<CornerAction>(
-            options: CornerAction.values,
-            selected: _zone == PageZone.topLeft ? p.topLeft : p.topRight,
-            label: (a) => a.label(l10n),
-            onSelect: (a) => _set(
-              () => _zone == PageZone.topLeft ? p.topLeft = a : p.topRight = a,
+        // All three choices take the same room, the tallest one's, so
+        // tapping another zone doesn't move what's below.
+        Stack(
+          children: [
+            _shown(
+              corner,
+              ChoiceChips<CornerAction>(
+                options: CornerAction.values,
+                selected: _zone == PageZone.topRight ? p.topRight : p.topLeft,
+                label: (a) => a.label(l10n),
+                onSelect: (a) => _set(
+                  () => _zone == PageZone.topLeft
+                      ? p.topLeft = a
+                      : p.topRight = a,
+                ),
+              ),
             ),
-          )
-        else if (_zone == PageZone.centre)
-          SettingsNote(l10n.settingsCentreZoneNote)
-        else
-          ChoiceChips<ZoneAction>(
-            options: ZoneAction.values,
-            selected: _zone == PageZone.left ? p.left : p.right,
-            label: (a) => a.label(l10n),
-            onSelect: (a) =>
-                _set(() => _zone == PageZone.left ? p.left = a : p.right = a),
-          ),
+            _shown(
+              _zone == PageZone.centre,
+              SettingsNote(l10n.settingsCentreZoneNote),
+            ),
+            _shown(
+              !corner && _zone != PageZone.centre,
+              ChoiceChips<ZoneAction>(
+                options: ZoneAction.values,
+                selected: _zone == PageZone.right ? p.right : p.left,
+                label: (a) => a.label(l10n),
+                onSelect: (a) => _set(
+                  () => _zone == PageZone.left ? p.left = a : p.right = a,
+                ),
+              ),
+            ),
+          ],
+        ),
         SettingsNote(l10n.settingsTapZonesNote),
         SettingsGroup(
           title: l10n.settingsGroupGestures,

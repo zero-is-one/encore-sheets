@@ -29,12 +29,17 @@ void main() {
     await tester.pump();
     expect(find.text('FP-30X'), findsOneWidget);
     expect(find.text('BlueBoard'), findsOneWidget);
+    // Nothing connected: no actions to learn, a note to connect one.
+    expect(find.text('Learn…'), findsNothing);
+    expect(find.textContaining('Connect a device above'), findsOneWidget);
 
     await tester.tap(find.text('Connect').first);
     await tester.runAsync(() => Future<void>.delayed(Duration.zero));
     await tester.pump();
     expect(find.text('Connected'), findsOneWidget);
     expect(find.text('Disconnect'), findsOneWidget);
+    expect(find.text('Learn…'), findsNWidgets(ReaderAction.values.length));
+    expect(find.textContaining('Connect a device above'), findsNothing);
 
     await tester.tap(find.text('Learn…').first);
     await tester.pump();
