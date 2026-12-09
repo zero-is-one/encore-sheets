@@ -11,6 +11,7 @@ export '../library/library.dart'
         LibraryItems,
         LibraryLibraries,
         LibrarySetlists,
+        LibraryTagGroups,
         LibraryTrash,
         TrashedScore;
 export '../models/music_library.dart';

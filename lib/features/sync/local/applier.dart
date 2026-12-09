@@ -6,6 +6,7 @@ import '../../../core/models/music_library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/models/setlist.dart';
+import '../../../core/models/tag_group.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/storage/backup.dart';
 import '../../midi/midi_hub.dart';
@@ -65,6 +66,7 @@ class LocalApplier {
                 uid: group.uid,
                 name: group.name,
                 updatedAt: group.at,
+                tagGroups: tagGroupsFromJson(group.data['tagGroups']),
               ),
             );
             changed++;

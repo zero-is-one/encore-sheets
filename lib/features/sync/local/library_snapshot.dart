@@ -49,7 +49,13 @@ Future<Snapshot> snapshotOf(
       uid: l.uid,
       name: l.name,
       at: (l.updatedAt ?? DateTime.utc(1970)).toUtc(),
-      data: {'name': l.name},
+      // Tag groups only when there are some, so a library without any
+      // compares as before they existed.
+      data: {
+        'name': l.name,
+        if (l.tagGroups.isNotEmpty)
+          'tagGroups': [for (final g in l.tagGroups) g.toJson()],
+      },
     );
   }
   snap.goneLibraries.addAll({

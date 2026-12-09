@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom categories · 3 · Tag groups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .mg { position: absolute; z-index: 7; left: 50%; top: 74px; transform: translateX(-50%); width: 980px; height: 736px; display: flex; flex-direction: column; }
+  .portrait .mg { width: 790px; height: 1090px; }
+  .mg .sub { padding: 0 18px 12px; margin-top: -4px; font-size: 13px; color: var(--w60); }
+  .mg .body { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr; border-top: 1px solid var(--w06); }
+  .portrait .mg .body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .loose { border-right: 1px solid var(--w06); padding: 14px; overflow: auto; }
+  .portrait .loose { border-right: 0; border-bottom: 1px solid var(--w06); }
+  .cards { padding: 14px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-content: start; }
+  .gcard { border-radius: 16px; border: 1px solid var(--w07); background: var(--w03); padding: 10px 12px 12px; min-height: 120px; transition: border-color .15s, background .15s; }
+  .gcard.over, .loose.over { border-color: var(--amber-line); background: var(--amber-soft); }
+  .gcard header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .gcard header b { flex: 1; font: 600 16px var(--serif); }
+  .gcard header .icon-btn { width: 30px; height: 30px; }
+  .gcard.new { animation: chipin .3s ease-out; }
+  .gcard.add { display: grid; place-items: center; color: var(--amber); border-style: dashed; border-color: var(--amber-line); background: none; font-size: 14px; cursor: pointer; }
+  .gcard.add div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .gcard.drop-hint { border-style: dashed; }
+  .tag { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 16px; font-size: 12.5px; background: var(--w07); cursor: grab; user-select: none; }
+  .tag .count { font-size: 11px; }
+  .tag.picked { outline: 2px solid var(--amber); }
+  .tag.dragging { opacity: .35; }
+  .gname { background: none; border: 0; outline: 0; font: 600 16px var(--serif); color: #fff; width: 100%; padding: 0; }
+  .hint { font-size: 12px; color: var(--w45); margin: 0 0 10px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-prefixed-tags.html">1 · Name: value tags</a><a href="2-score-fields.html">2 · Score fields</a><a href="3-tag-groups.html" class="here">3 · Tag groups</a><a href="4-filter-bar.html">4 · Filter bar</a><a href="5-browse-rail.html">5 · Browse rail</a></nav>
+  <div class="num">CONCEPT 3 · LIBRARY MENU › MANAGE TAGS</div>
+  <h1>Sort the tags you already have into groups</h1>
+  <p>Scores keep plain tags. A Manage tags screen lets you drag tags into colored groups you name, like Instrument or Occasion. Each group becomes its own section in Filters, and its tags take the group's color everywhere. A tag sits in one group at most.</p>
+</div>
+<div class="mockbar">Mockup: <div class="seg" style="width:240px"><button data-screen="manage" class="on">Manage tags</button><button data-screen="filters">Filters</button></div><span class="sep"></span><button data-rotate>Portrait</button> Drag “to learn” or “memorized” into a group, or make a new one. On touch: tap a tag, then tap a group.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne Op. 9 No. 2</b><span>Page 1 of 4</span></div>
+    <button class="icon-btn"><i class="ti ti-books"></i></button>
+    <button class="icon-btn"><i class="ti ti-info-circle"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+
+  <section class="panel mg" id="manage">
+    <header><button class="icon-btn"><i class="ti ti-chevron-left"></i></button><h2>Manage tags</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="sub" id="sub"></div>
+    <div class="body">
+      <div class="loose" data-drop=""><div class="eyebrow" style="margin-bottom:8px">Not in a group</div><p class="hint">Drag a tag onto a group. These stay under “Tags” in Filters.</p><div class="chips" id="loose"></div></div>
+      <div class="cards" id="cards"></div>
+    </div>
+  </section>
+  <div id="pop" hidden></div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>Groups are a layer over tags: scores don't change when you move a tag between groups.</li><li>A new tag typed in Metadata starts ungrouped; its suggestion list shows the group colors so it's easy to reuse one.</li><li>Rename or delete a group from its ⋯ menu; deleting puts its tags back to ungrouped.</li></ul></div>
+  <div><h3>IN METADATA</h3><ul><li>Still one Tags field. Chips get their group's color dot.</li><li>Optional: the field shows one row per group (“Instrument: Piano, Violin”) once groups exist.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Works with years of existing tags: no retagging, just sorting.</li><li>Easy to see the whole vocabulary at once and clean up duplicates.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>A tag can't be in two groups (“Voice” as instrument and as part).</li><li>No one-value or yes/no types: every group works like tags.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  for (const s of SCORES) s.all = [...s.tags.filter((t) => !['recital', 'encore'].includes(t)), ...s.f.instrument, ...s.f.occasion];
+  const counts = () => valueCounts((s) => s.all);
+  const GROUPS = [
+    { id: 'instrument', name: 'Instrument', color: CATS[0].color },
+    { id: 'occasion', name: 'Occasion', color: CATS[1].color },
+  ];
+  const IN = {}; // tag → group id
+  for (const s of SCORES) { s.f.instrument.forEach((v) => IN[v] = 'instrument'); s.f.occasion.forEach((v) => IN[v] = 'occasion'); }
+  let picked = null, fresh = null, editing = null;
+  const groupOf = (t) => GROUPS.find((g) => g.id === IN[t]);
+
+  function tagHTML(t, n) {
+    const g = groupOf(t);
+    const style = g ? `background:${g.color}22` : '';
+    return `<span class="tag ${picked === t ? 'picked' : ''}" draggable="true" data-tag="${esc(t)}" style="${style}">${g ? `<span class="dot" style="background:${g.color};width:7px;height:7px"></span>` : ''}${esc(t)} <span class="count">${n}</span></span>`;
+  }
+  function render() {
+    const c = counts();
+    const tags = Object.keys(c).sort((a, b) => a.localeCompare(b));
+    const loose = tags.filter((t) => !IN[t]);
+    document.getElementById('sub').textContent = `${plural(tags.length, 'tag')} · ${plural(GROUPS.length, 'group')} · ${loose.length} not in a group`;
+    document.getElementById('loose').innerHTML = loose.map((t) => tagHTML(t, c[t])).join('') || '<span class="note">Every tag is in a group.</span>';
+    document.getElementById('cards').innerHTML = GROUPS.map((g) => {
+      const mine = tags.filter((t) => IN[t] === g.id);
+      return `<div class="gcard ${fresh === g.id ? 'new' : ''} ${picked ? 'drop-hint' : ''}" data-drop="${g.id}">
+        <header><span class="dot" style="background:${g.color};width:12px;height:12px"></span>${editing === g.id ? `<input class="gname" id="gname" value="${esc(g.name)}" placeholder="Name this group">` : `<b>${esc(g.name)}</b>`}<span class="count">${plural(mine.length, 'tag')}</span><button class="icon-btn" data-rename="${g.id}"><i class="ti ti-dots"></i></button></header>
+        <div class="chips">${mine.map((t) => tagHTML(t, c[t])).join('') || `<span class="note">${picked ? 'Tap to move “' + esc(picked) + '” here' : 'Drag tags here'}</span>`}</div></div>`;
+    }).join('') + `<div class="gcard add" id="addg"><div><i class="ti ti-plus" style="font-size:22px"></i>New group</div></div>`;
+    wire();
+    const gi = document.getElementById('gname');
+    if (gi) { gi.focus(); gi.select(); gi.onkeydown = (e) => { if (e.key === 'Enter') gi.blur(); }; gi.onblur = () => { const g = GROUPS.find((x) => x.id === editing); g.name = gi.value.trim() || 'New group'; editing = null; render(); }; }
+  }
+  function move(tag, gid) {
+    if (gid) IN[tag] = gid; else delete IN[tag];
+    picked = null; render();
+  }
+  function wire() {
+    const root = document.getElementById('manage');
+    for (const t of root.querySelectorAll('[data-tag]')) {
+      t.ondragstart = (e) => { e.dataTransfer.setData('text/plain', t.dataset.tag); t.classList.add('dragging'); };
+      t.ondragend = () => t.classList.remove('dragging');
+      t.onclick = (e) => { e.stopPropagation(); picked = picked === t.dataset.tag ? null : t.dataset.tag; render(); };
+    }
+    for (const d of root.querySelectorAll('[data-drop]')) {
+      d.ondragover = (e) => { e.preventDefault(); d.classList.add('over'); };
+      d.ondragleave = () => d.classList.remove('over');
+      d.ondrop = (e) => { e.preventDefault(); d.classList.remove('over'); move(e.dataTransfer.getData('text/plain'), d.dataset.drop); };
+      d.onclick = () => { if (picked) move(picked, d.dataset.drop); };
+    }
+    document.getElementById('addg').onclick = (e) => {
+      e.stopPropagation();
+      const id = 'g' + Date.now();
+      GROUPS.push({ id, name: '', color: PALETTE[(GROUPS.length + 1) % PALETTE.length] });
+      fresh = editing = id;
+      if (picked) IN[picked] = id;
+      picked = null; render();
+    };
+    for (const b of root.querySelectorAll('[data-rename]')) b.onclick = (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.menu').forEach((m) => m.remove());
+      const m = document.createElement('div');
+      m.className = 'menu'; m.style.minWidth = '200px';
+      m.style.right = '20px'; m.style.top = '20px';
+      m.innerHTML = `<button class="mi" data-a="rename"><i class="ti ti-pencil"></i><span class="w">Rename</span></button><button class="mi" data-a="color"><i class="ti ti-palette"></i><span class="w">Next color</span></button><div class="sep"></div><button class="mi" data-a="del" style="color:var(--rose)"><i class="ti ti-trash" style="color:var(--rose)"></i><span class="w">Delete group</span></button>`;
+      b.closest('.gcard').style.position = 'relative';
+      b.closest('.gcard').appendChild(m);
+      m.onclick = (ev) => {
+        ev.stopPropagation();
+        const a = ev.target.closest('[data-a]').dataset.a, gid = b.dataset.rename, g = GROUPS.find((x) => x.id === gid);
+        if (a === 'rename') editing = gid;
+        if (a === 'color') g.color = PALETTE[(PALETTE.indexOf(g.color) + 1) % PALETTE.length];
+        if (a === 'del') { GROUPS.splice(GROUPS.indexOf(g), 1); for (const t in IN) if (IN[t] === gid) delete IN[t]; }
+        render();
+      };
+    };
+  }
+  render();
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => [
+      { key: 'g', title: 'Genre', values: (s) => [s.g] },
+      ...GROUPS.map((g) => ({ key: g.id, title: g.name || 'New group', color: g.color, values: (s) => s.all.filter((t) => IN[t] === g.id) })),
+      { key: 'tags', title: 'Tags', values: (s) => s.all.filter((t) => !IN[t]) },
+    ],
+    drawer: (b) => b.groups.map((g) => b.section(g)).join('') + `<div class="dsep"></div><button class="dhint" data-screen="manage"><i class="ti ti-tags"></i>Manage tags and groups</button>`,
+    chips: (s) => s.all.slice(0, 4).map((t) => { const g = groupOf(t); return `<span class="mini" ${g ? `style="background:${g.color}22"` : ''}>${g ? `<span class="dot" style="background:${g.color}"></span>` : ''}${esc(t)}</span>`; }).join(''),
+  });
+  browser.open = true;
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-screen]');
+    if (!b) return;
+    const sc = b.dataset.screen;
+    document.querySelectorAll('.mockbar [data-screen]').forEach((x) => x.classList.toggle('on', x.dataset.screen === sc));
+    document.getElementById('manage').hidden = sc !== 'manage';
+    document.getElementById('pop').hidden = sc !== 'filters';
+    fresh = null; render(); browser.render();
+  });
+</script>
+</body>
+</html>

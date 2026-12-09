@@ -6,6 +6,9 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/values/value_vocab.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../../../core/widgets/tag_group_dot.dart';
+import '../../library/tag_groups/tag_groups_dialog.dart';
+import '../../library/tag_groups/tag_groups_link.dart';
 import '../marks/bookmark_items.dart';
 import 'details_chips.dart';
 import 'details_key_field.dart';
@@ -154,6 +157,13 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
           ValueKind.tags,
           l10n.detailsFieldTags,
           (v) => _save((s) => s.copyWith(tags: v)),
+          trailing: switch (_groupsLibrary) {
+            final uid? => TagGroupsLink(
+              label: l10n.tagGroupsManage,
+              onTap: () => _editGroups(uid),
+            ),
+            null => null,
+          },
         ),
       ],
     );
@@ -166,6 +176,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
     String label,
     ValueChanged<List<String>> onChanged, {
     bool accent = false,
+    Widget? trailing,
   }) {
     final s = _score;
     final scores = Library.shared.scores.where((x) => !x.isItem);
@@ -177,6 +188,8 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
       vocab: vocab,
       recentKey: kind.name,
       accent: accent,
+      dotOf: kind == ValueKind.tags ? tagGroupColorOf : null,
+      trailing: trailing,
       hints: valueHints(
         kind: kind,
         vocab: vocab,
@@ -188,6 +201,27 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
       ),
       onChanged: onChanged,
     );
+  }
+
+  /// The library whose tag groups the Tags link edits: the one shown, if
+  /// the score is in it, else the score's first library.
+  String? get _groupsLibrary {
+    final lib = Library.shared;
+    final shown = lib.tagGroupsLibrary;
+    if (shown != null &&
+        (lib.hasOneLibrary || _score.libraries.contains(shown.uid))) {
+      return shown.uid;
+    }
+    return _score.libraries
+            .where((u) => lib.libraryByUid(u) != null)
+            .firstOrNull ??
+        shown?.uid;
+  }
+
+  /// Opens library [uid]'s tag groups, then shows the chips' new colors.
+  Future<void> _editGroups(String uid) async {
+    await showTagGroupsDialog(context, uid);
+    if (mounted) setState(() {});
   }
 
   Widget _text(String label, String initial, ValueChanged<String> onSave) =>

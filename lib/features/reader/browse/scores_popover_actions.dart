@@ -13,6 +13,11 @@ extension _Actions on _ScoresPopoverState {
         scores: Library.shared.visibleScores,
         filters: _view.filters,
         onChange: _setFilters,
+        groups: Library.shared.visibleTagGroups,
+        onManageGroups: switch (Library.shared.tagGroupsLibrary) {
+          final lib? => () => showTagGroupsDialog(context, lib.uid),
+          null => null,
+        },
       ),
       active: scoreActiveFilters(
         l10n: l10n,

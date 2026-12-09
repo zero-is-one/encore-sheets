@@ -18,6 +18,7 @@ class ScoreFilters {
     this.genres = const {},
     this.composers = const {},
     this.tags = const {},
+    this.grouped = const {},
     this.difficulties = const {},
     this.minRating = 0,
     this.length,
@@ -31,8 +32,12 @@ class ScoreFilters {
   final Set<String> genres;
   final Set<String> composers;
 
-  /// Matches a score's tags.
+  /// Matches a score's tags (those in no tag group).
   final Set<String> tags;
+
+  /// Tags picked in each tag group's section, by group uid: each group
+  /// narrows the match like a filter of its own.
+  final Map<String, Set<String>> grouped;
 
   /// 1–3 dots.
   final Set<int> difficulties;
@@ -49,6 +54,7 @@ class ScoreFilters {
       genres.isEmpty &&
       composers.isEmpty &&
       tags.isEmpty &&
+      grouped.values.every((g) => g.isEmpty) &&
       difficulties.isEmpty &&
       minRating == 0 &&
       length == null &&
@@ -59,6 +65,9 @@ class ScoreFilters {
     if (genres.isNotEmpty && !genres.contains(s.era)) return false;
     if (composers.isNotEmpty && !composers.contains(s.composer)) return false;
     if (tags.isNotEmpty && !s.tags.any(tags.contains)) return false;
+    for (final g in grouped.values) {
+      if (g.isNotEmpty && !s.tags.any(g.contains)) return false;
+    }
     if (difficulties.isNotEmpty && !difficulties.contains(s.difficulty)) {
       return false;
     }
@@ -83,6 +92,7 @@ class ScoreFilters {
     Set<String>? genres,
     Set<String>? composers,
     Set<String>? tags,
+    Map<String, Set<String>>? grouped,
     Set<int>? difficulties,
     int? minRating,
     LengthFilter? length,
@@ -94,6 +104,7 @@ class ScoreFilters {
     genres: genres ?? this.genres,
     composers: composers ?? this.composers,
     tags: tags ?? this.tags,
+    grouped: grouped ?? this.grouped,
     difficulties: difficulties ?? this.difficulties,
     minRating: minRating ?? this.minRating,
     length: clearLength ? null : length ?? this.length,
@@ -101,6 +112,19 @@ class ScoreFilters {
     created: clearCreated ? null : created ?? this.created,
   );
 }
+
+/// [filters] with [tag] picked, or no longer picked, in tag group
+/// [groupUid]'s section.
+ScoreFilters toggledInGroup(
+  ScoreFilters filters,
+  String groupUid,
+  String tag,
+) => filters.copyWith(
+  grouped: {
+    ...filters.grouped,
+    groupUid: toggled(filters.grouped[groupUid] ?? const {}, tag),
+  },
+);
 
 /// [set] with [value] added, or removed if it was there.
 Set<T> toggled<T>(Set<T> set, T value) =>
