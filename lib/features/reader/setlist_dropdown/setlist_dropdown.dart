@@ -51,7 +51,6 @@ class SetlistDropdown extends StatefulWidget {
     required this.onEditSetlist,
     required this.onEdited,
     required this.onDismiss,
-    this.onPreview,
     super.key,
   });
 
@@ -71,7 +70,6 @@ class SetlistDropdown extends StatefulWidget {
 
   /// The running order changed here; the open piece is now at this slot.
   final ValueChanged<int> onEdited;
-  final ValueChanged<Score>? onPreview;
   final VoidCallback onDismiss;
 
   @override

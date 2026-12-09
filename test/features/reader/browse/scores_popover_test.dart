@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/browse/filters/filter_drawer.dart';
 import 'package:encore_sheets/features/reader/browse/menu_page_preview.dart';
+import 'package:encore_sheets/features/reader/browse/row_menu.dart';
 import 'package:encore_sheets/features/reader/browse/score_index_rail.dart';
 import 'package:encore_sheets/features/reader/browse/score_list.dart';
 import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
@@ -276,13 +277,13 @@ void main() {
     expect(find.text('ADD TO SETLIST'), findsOneWidget);
   });
 
-  testWidgets('a row ⋯ Edit metadata asks for that score', (tester) async {
+  testWidgets('a row ⋯ Edit details asks for that score', (tester) async {
     Score? edited;
     await _pump(tester, width: 520, onEditMetadata: (s) => edited = s);
     final first = tester.widget<ScoreListRow>(find.byType(ScoreListRow).first);
     await tester.tap(find.byTooltip('More').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Edit metadata'));
+    await tester.tap(find.text('Edit details'));
     await tester.pumpAndSettle();
     expect(edited?.id, first.score.id);
   });
@@ -297,15 +298,17 @@ void main() {
     // The page is still loading: no settling.
     await tester.pump();
     expect(find.byType(MenuPagePreview), findsOneWidget);
-    expect(find.text('Open on page 1'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
     expect(find.text('Preview'), findsNothing);
     final menu = tester.getRect(find.byType(ScoreRowMenu));
-    expect(menu.width, ScoreRowMenu.wideWidth);
+    expect(menu.width, RowMenu.wideWidth);
     // Further right than its button, out past the panel.
     final more = tester.getRect(find.byTooltip('More').first);
     expect(menu.right, greaterThan(more.right));
     expect(const Offset(0, 0) & const Size(1200, 700), _contains(menu));
-    await tester.tap(find.byTooltip('New window'));
+    await tester.tap(find.byTooltip('More ways to open'));
+    await tester.pump();
+    await tester.tap(find.text('Open in new window'));
     expect(opened?.$1.id, first.score.id);
     expect(opened?.$2, 0);
   });
@@ -315,10 +318,10 @@ void main() {
     await tester.tap(find.byTooltip('More').first);
     await tester.pumpAndSettle();
     expect(find.byType(MenuPagePreview), findsNothing);
-    expect(find.text('Open on page 1'), findsNothing);
-    expect(tester.getRect(find.byType(ScoreRowMenu)).width, ScoreRowMenu.width);
-    // No score windows given: no New window.
-    expect(find.text('New window'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+    expect(tester.getRect(find.byType(ScoreRowMenu)).width, RowMenu.width);
+    // No new tab or window given: no ▾ beside Open.
+    expect(find.byTooltip('More ways to open'), findsNothing);
   });
 }
 

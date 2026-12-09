@@ -1,6 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
@@ -8,9 +9,8 @@ import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../library/tag_groups/tag_groups_dialog.dart';
 import '../../library/widgets/library_picker.dart';
-import '../../share/score_package.dart';
+import '../../share/share_score_pdfs.dart';
 import '../open_reader.dart';
-import '../settings/app_prefs.dart';
 import 'batch_edit_layer.dart';
 import 'browse_controls.dart';
 import 'browse_header.dart';
@@ -42,7 +42,6 @@ class ScoresPopover extends StatefulWidget {
     required this.top,
     required this.onDismiss,
     required this.onEditMetadata,
-    this.onPreview,
     this.onNewTab,
     this.onNewWindow,
     this.inSetlist = false,
@@ -63,10 +62,6 @@ class ScoresPopover extends StatefulWidget {
   /// A row's ⋯ › Edit metadata: the reader closes this popover and opens
   /// the score's Metadata popup.
   final ValueChanged<Score> onEditMetadata;
-
-  /// A row's ⋯ › Preview: the reader closes this popover and shows a look
-  /// through the score's pages.
-  final ValueChanged<Score>? onPreview;
 
   /// A row's menu › New tab: the reader opens the score in a new tab.
   /// Given, holding a row opens its menu (New tab, Select); without it,
@@ -131,6 +126,8 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   bool _filtersOpen = false;
 
   ScoresMenu? _menu;
+
+  void _closeMenu() => setState(() => _menu = null);
 
   /// Selected ids in select mode; null outside it.
   Set<int>? _selected;
@@ -300,7 +297,11 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
                 trashScoresWithUndo(context, selected);
                 _selected = null;
               }),
-              onShare: () => _shareSelected(selected),
+              onShare: () => unawaited(
+                shareScorePdfs(context, [
+                  for (final id in selected) scoreById(id),
+                ]),
+              ),
             ),
       overlays: [
         ..._openMenu(size.width, size.height),
@@ -319,7 +320,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       box: box,
       width: width,
       height: height,
-      onClose: () => setState(() => _menu = null),
+      onClose: _closeMenu,
       onAddTo: (id) => setState(
         () => _menu = (
           anchor: menu.anchor,
@@ -335,21 +336,29 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         ),
       ),
       onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
-      // The wide menu's Open, on the page its preview shows.
-      onOpen: (id, page) => replaceReader(context, scoreById(id), page: page),
-      onPreview: switch (widget.onPreview) {
-        final preview? => (id) => preview(scoreById(id)),
-        null => null,
-      },
+      // Open always starts on the first page; the preview is to look.
+      onOpen: (id) => replaceReader(context, scoreById(id), page: 0),
       onNewTab: switch (widget.onNewTab) {
         final open? => (id) => open(scoreById(id)),
         null => null,
       },
       onNewWindow: switch (widget.onNewWindow) {
-        final open? => (id, page) => open(scoreById(id), page),
+        final open? => (id) => open(scoreById(id), 0),
         null => null,
       },
+      onShare: (id) {
+        _closeMenu();
+        unawaited(shareScorePdfs(context, [scoreById(id)]));
+      },
+      onDuplicate: (id) {
+        _closeMenu();
+        unawaited(_duplicate(scoreById(id)));
+      },
       onSelect: (id) => _setSelecting(true, scoreById(id)),
+      onDelete: (id) {
+        _closeMenu();
+        trashScoresWithUndo(context, {id});
+      },
     );
   }
 

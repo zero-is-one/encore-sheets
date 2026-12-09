@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
+import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
 
 /// Opening a score in a window of its own, beside the main app: a second
@@ -56,7 +57,47 @@ class ScoreWindows {
       return false;
     }
   }
+
+  /// Whether Open in new window is offered for [setlist]: supported here,
+  /// and its first score can open in a window.
+  bool canOpenSetlist(Setlist setlist) =>
+      supported &&
+      setlist.uid.isNotEmpty &&
+      switch (setlist.availableEntries) {
+        [final first, ...] => canOpen(first.score),
+        _ => false,
+      };
+
+  /// Opens [setlist] in a new window, reading from its first score. Saves
+  /// pending changes first. False if no window opened.
+  Future<bool> openSetlist(Setlist setlist) async {
+    if (!canOpenSetlist(setlist)) return false;
+    try {
+      await AppStorage.flush();
+      return await _channel.invokeMethod<bool>(
+            'open',
+            setlistWindowRequest(setlist),
+          ) ??
+          false;
+    } on Object catch (e) {
+      debugPrint('Could not open a setlist window: $e');
+      return false;
+    }
+  }
 }
+
+/// Marks a setlist's uid where a window is given a score's: the native
+/// side passes it through as it is (its uid check allows ':').
+const setlistWindowPrefix = 'set:';
+
+/// What the native side is given to open a window on a setlist: its uid,
+/// marked with [setlistWindowPrefix], and its name.
+@visibleForTesting
+Map<String, String> setlistWindowRequest(Setlist setlist) => {
+  'uid': '$setlistWindowPrefix${setlist.uid}',
+  'title': setlist.name,
+  'page': '',
+};
 
 /// What the native side is given to open a window: the score's uid (the
 /// window looks it up in the library), its title (the window's title until

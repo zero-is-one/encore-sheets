@@ -1,15 +1,31 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/library/widgets/library_options.dart';
+import 'package:encore_sheets/features/reader/browse/row_menu.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/setlist_running_order.dart';
 import 'package:encore_sheets/features/reader/browse/setlists_popover.dart';
+import 'package:encore_sheets/features/reader/widgets/score_menus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
 
-Future<void> _pumpSetlists(WidgetTester tester, Size size) async {
+/// The items both menus share, in order.
+const _shared = [
+  'Edit details',
+  'Add to setlist',
+  'Share…',
+  'Duplicate',
+  'Select multiple',
+];
+
+Future<void> _pumpSetlists(
+  WidgetTester tester,
+  Size size, {
+  ValueChanged<Setlist>? onNewTab,
+  ValueChanged<Setlist>? onNewWindow,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -20,6 +36,29 @@ Future<void> _pumpSetlists(WidgetTester tester, Size size) async {
           setlist: null,
           top: 0,
           onDismiss: () {},
+          onEdit: (_) {},
+          onShare: (_) {},
+          onNewTab: onNewTab ?? (_) {},
+          onNewWindow: onNewWindow,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pumpScores(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: ScoresPopover(
+          current: sampleScores.first,
+          top: 0,
+          onDismiss: () {},
+          onEditMetadata: (_) {},
           onNewTab: (_) {},
         ),
       ),
@@ -32,32 +71,52 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
   setUp(() => Library.shared = Library.sample());
 
-  testWidgets('a setlist row\'s wide menu shows its running order; picking '
-      'a score moves Open there', (tester) async {
+  testWidgets('a score and a setlist menu share the same items', (
+    tester,
+  ) async {
+    await _pumpScores(tester, const Size(1200, 1000));
+    await tester.longPress(find.text(sampleScores[1].title).first);
+    // The wide menu's page is still loading: no settling.
+    await tester.pump();
+    for (final label in [..._shared, 'Open', 'Delete']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+
     await _pumpSetlists(tester, const Size(1200, 1000));
+    final setlist = Library.shared.visibleSetlists.first;
+    await tester.longPress(find.text(setlist.name));
+    await tester.pumpAndSettle();
+    for (final label in [..._shared, 'Open', 'Delete']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+  });
+
+  testWidgets('a setlist row\'s wide menu shows its running order; the ▾ '
+      'offers a new tab and window', (tester) async {
+    Setlist? tab;
+    Setlist? window;
+    await _pumpSetlists(
+      tester,
+      const Size(1200, 1000),
+      onNewTab: (l) => tab = l,
+      onNewWindow: (l) => window = l,
+    );
     final setlist = Library.shared.visibleSetlists.firstWhere(
       (l) => l.availableEntries.length > 1,
     );
     await tester.longPress(find.text(setlist.name));
     await tester.pumpAndSettle();
-
     expect(find.byType(SetlistRunningOrder), findsOneWidget);
-    expect(
-      find.text('Open at ${setlist.resumeEntry!.slot + 1}'),
-      findsOneWidget,
-    );
-    expect(find.text('Select multiple'), findsOneWidget);
-    expect(find.text('Delete setlist'), findsOneWidget);
+    expect(find.textContaining('Open at'), findsNothing);
+    expect(tester.getRect(find.byType(RowMenu)).width, RowMenu.wideWidth);
 
-    final second = setlist.availableEntries[1];
-    await tester.tap(
-      find.descendant(
-        of: find.byType(SetlistRunningOrder),
-        matching: find.text(second.score.title),
-      ),
-    );
+    await tester.tap(find.byTooltip('More ways to open'));
     await tester.pumpAndSettle();
-    expect(find.text('Open at ${second.slot + 1}'), findsOneWidget);
+    expect(find.text('Open in new tab'), findsOneWidget);
+    await tester.tap(find.text('Open in new window'));
+    await tester.pumpAndSettle();
+    expect(window?.id, setlist.id);
+    expect(tab, isNull);
   });
 
   testWidgets('without room, the setlist menu is the narrow list', (
@@ -67,10 +126,26 @@ void main() {
     final setlist = Library.shared.visibleSetlists.first;
     await tester.longPress(find.text(setlist.name));
     await tester.pumpAndSettle();
-
     expect(find.byType(SetlistRunningOrder), findsNothing);
-    expect(find.text('New tab'), findsOneWidget);
+    expect(tester.getRect(find.byType(RowMenu)).width, RowMenu.width);
     expect(find.text('Select multiple'), findsOneWidget);
+  });
+
+  testWidgets('a setlist\'s Add to setlist lists the other setlists', (
+    tester,
+  ) async {
+    await _pumpSetlists(tester, const Size(1200, 1000));
+    final setlist = Library.shared.visibleSetlists.first;
+    await tester.longPress(find.text(setlist.name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add to setlist'));
+    await tester.pumpAndSettle();
+    final menu = find.byType(AddToSetlistMenu);
+    expect(menu, findsOneWidget);
+    expect(
+      find.descendant(of: menu, matching: find.text(setlist.name)),
+      findsNothing,
+    );
   });
 
   testWidgets('with two libraries, a score menu\'s Libraries opens them in '
@@ -78,26 +153,8 @@ void main() {
     Library.shared
       ..addLibrary('Choir')
       ..switchLibrary('');
-    tester.view.physicalSize = const Size(1200, 1400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      LocalizedApp(
-        home: Scaffold(
-          body: ScoresPopover(
-            current: sampleScores.first,
-            top: 0,
-            onDismiss: () {},
-            onEditMetadata: (_) {},
-            onNewTab: (_) {},
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
+    await _pumpScores(tester, const Size(1200, 1400));
     await tester.longPress(find.text(sampleScores[1].title).first);
-    // The wide menu's page is still loading: no settling.
     await tester.pump();
     await tester.tap(find.text('Libraries'));
     await tester.pump();

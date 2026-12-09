@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/localized_app.dart';
 
 void main() {
-  testWidgets('holding a row offers New tab, which opens that score', (
+  testWidgets('holding a row offers Open in new tab, which opens that score', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1200, 1400);
@@ -32,11 +32,14 @@ void main() {
     await tester.longPress(find.text(target.title).first);
     // The wide menu's page is still loading: no settling.
     await tester.pump();
-    expect(find.byTooltip('New tab'), findsOneWidget);
     expect(find.text('Select multiple'), findsOneWidget);
-    expect(find.text('Open on page 1'), findsOneWidget);
+    expect(find.text('Open'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('New tab'));
+    // New tab sits under the ▾ beside Open.
+    expect(find.text('Open in new tab'), findsNothing);
+    await tester.tap(find.byTooltip('More ways to open'));
+    await tester.pump();
+    await tester.tap(find.text('Open in new tab'));
     await tester.pump();
     expect(opened?.id, target.id);
   });

@@ -1,6 +1,6 @@
 part of 'scores_popover.dart';
 
-/// Sharing selected scores, and the Filters panel.
+/// The Filters panel.
 extension _Actions on _ScoresPopoverState {
   /// The Filters panel over the popover, [size] in size; [matching]
   /// scores pass the filters and search.
@@ -31,29 +31,18 @@ extension _Actions on _ScoresPopoverState {
       onClose: _closeFilters,
     );
   }
+}
 
-  /// Shares the PDFs of [ids] in one go.
-  Future<void> _shareSelected(Set<int> ids) async {
-    if (Restrictions.shared.locks(Restriction.importShare)) {
-      return showAppToast(context, context.l10n.browseSharingLocked);
-    }
+/// A row's ⋯ menu actions.
+extension _RowMenu on _ScoresPopoverState {
+  /// A row's ⋯ › Duplicate: a copy of [s] joins the library, named
+  /// "<title> copy".
+  Future<void> _duplicate(Score s) async {
+    final l10n = context.l10n;
     try {
-      final scores = [for (final id in ids) scoreById(id)];
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [
-            for (final s in scores)
-              XFile.fromData(
-                await scorePdfBytes(s),
-                name: '${s.title}.pdf',
-                mimeType: 'application/pdf',
-              ),
-          ],
-          fileNameOverrides: [for (final s in scores) '${s.title}.pdf'],
-        ),
-      );
+      await duplicateScore(s, title: l10n.scoreCopyTitle(s.title));
     } on Object catch (e) {
-      if (mounted) showAppToast(context, context.l10n.browseShareFailed('$e'));
+      if (mounted) showAppToast(context, l10n.browseDuplicateFailed('$e'));
     }
   }
 }

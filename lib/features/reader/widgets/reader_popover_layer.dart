@@ -40,7 +40,6 @@ typedef ReaderPopoverActions = ({
   VoidCallback onDismiss,
   ValueChanged<int> onPickPiece,
   ValueChanged<Score> onEditMetadata,
-  ValueChanged<Score> onPreview,
   ValueChanged<int> onGoTo,
   ValueChanged<ReaderTool> onTool,
   ValueChanged<ReaderTool> onLocked,
@@ -53,6 +52,7 @@ typedef ReaderPopoverActions = ({
   ValueChanged<Score> onNewTab,
   void Function(Score score, int? page)? onNewWindow,
   ValueChanged<Setlist> onNewSetlistTab,
+  ValueChanged<Setlist>? onNewSetlistWindow,
   ValueChanged<int> onSetlistEdited,
 });
 
@@ -271,7 +271,6 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         onDismiss: does.onDismiss,
         onEditMetadata: does.onEditMetadata,
-        onPreview: does.onPreview,
         onNewTab: does.onNewTab,
         onNewWindow: does.onNewWindow,
       ),
@@ -282,6 +281,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onEdit: does.onEditSetlist,
         onShare: does.onShareSetlist,
         onNewTab: does.onNewSetlistTab,
+        onNewWindow: does.onNewSetlistWindow,
       ),
       ReaderPop.search => SearchPopover(
         current: at.score,
@@ -301,7 +301,6 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
           onEditScore: does.onEditMetadata,
           onEditSetlist: does.onEditSetlist,
           onEdited: does.onSetlistEdited,
-          onPreview: does.onPreview,
           onDismiss: does.onDismiss,
         ),
         null => ScoreDropdown(

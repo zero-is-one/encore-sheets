@@ -28,6 +28,22 @@ void main() {
     test('is not offered where the platform has no score windows', () {
       expect(ScoreWindows().canOpen(score), isFalse);
     });
+
+    test('a setlist passes its marked uid and name', () {
+      final setlist = Library.sample().setlists.first.copyWith(uid: 'set-9');
+      expect(setlistWindowRequest(setlist), {
+        'uid': 'set:set-9',
+        'title': setlist.name,
+        'page': '',
+      });
+      // Still within what the native sides accept for a uid.
+      expect(
+        RegExp(r'^[A-Za-z0-9._:-]{1,128}$')
+            .hasMatch(setlistWindowRequest(setlist)['uid']!),
+        isTrue,
+      );
+      expect(ScoreWindows().canOpenSetlist(setlist), isFalse);
+    });
   });
 
   group('a window starts from its arguments', () {
