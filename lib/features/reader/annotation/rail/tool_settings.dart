@@ -108,9 +108,14 @@ class ToolSettings extends ChangeNotifier {
   bool pressure = true;
   bool dashed = false;
 
-  /// Shapes have their own color; they take the size and opacity of a
+  /// Shapes have their own color and opacity; they take the size of a
   /// round-ended pen in hand.
   Color shapeColor = const Color(0xFFDC2626);
+  double shapeOpacity = 1;
+  static const shapeOpacities = (min: 0.1, max: 1.0);
+
+  /// The Shapes options show their opacity and color tray.
+  bool shapeTrayOpen = true;
 
   /// What a drag with a flat-ended pen makes.
   HighlightShape markerShape = HighlightShape.freeform;
@@ -226,6 +231,8 @@ class ToolSettings extends ChangeNotifier {
     'pressure': pressure,
     'dashed': dashed,
     'shapeColor': shapeColor.toARGB32(),
+    'shapeOpacity': shapeOpacity,
+    'shapeTray': shapeTrayOpen,
     'markerShape': markerShape.name,
     'textColor': textColor.toARGB32(),
     'textOpacity': textOpacity,
@@ -263,6 +270,8 @@ class ToolSettings extends ChangeNotifier {
     pressure = j['pressure'] as bool? ?? d.pressure;
     dashed = j['dashed'] as bool? ?? d.dashed;
     shapeColor = color('shapeColor', d.shapeColor);
+    shapeOpacity = size('shapeOpacity', d.shapeOpacity, shapeOpacities);
+    shapeTrayOpen = j['shapeTray'] as bool? ?? d.shapeTrayOpen;
     markerShape =
         HighlightShape.values.asNameMap()[j['markerShape']] ?? d.markerShape;
     textColor = color('textColor', d.textColor);

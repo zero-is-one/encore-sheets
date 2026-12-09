@@ -11,9 +11,12 @@ import '../../../../core/widgets/encore_widgets.dart';
 /// The frame of a tool's options beside the rail: a column of [children],
 /// scrolling when the window is short.
 class OptionsPanel extends StatelessWidget {
-  const OptionsPanel({required this.children, super.key});
+  const OptionsPanel({required this.children, this.width = 300, super.key});
 
   final List<Widget> children;
+
+  /// The widest the column of [children] grows.
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +25,7 @@ class OptionsPanel extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: 300,
+          maxWidth: width,
           maxHeight: math.max(200, tall - 140),
         ),
         child: SingleChildScrollView(
@@ -149,6 +152,7 @@ class OptionColors extends StatelessWidget {
     this.onCustom,
     this.custom,
     this.customOpen = false,
+    this.oneLine = false,
     super.key,
   });
 
@@ -164,6 +168,9 @@ class OptionColors extends StatelessWidget {
   final VoidCallback? onCustom;
   final String? custom;
   final bool customOpen;
+
+  /// Keeps every swatch on one line instead of wrapping.
+  final bool oneLine;
 
   @override
   Widget build(BuildContext context) {
@@ -199,8 +206,7 @@ class OptionColors extends StatelessWidget {
       );
     }
 
-    return Wrap(
-      children: [
+    final swatches = [
         if (none case final n?) Tooltip(message: n, child: dot(null)),
         for (final c in colors) dot(c),
         if (onCustom case final open?)
@@ -213,8 +219,10 @@ class OptionColors extends StatelessWidget {
                 : null,
             onTap: open,
           ),
-      ],
-    );
+    ];
+    return oneLine
+        ? Row(mainAxisSize: MainAxisSize.min, children: swatches)
+        : Wrap(children: swatches);
   }
 }
 

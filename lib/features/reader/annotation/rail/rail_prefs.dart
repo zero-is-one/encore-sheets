@@ -119,7 +119,7 @@ extension AnnotationToolLook on AnnotationTool {
     AnnotationTool.eraser => TablerIcons.eraser,
     AnnotationTool.stamps => null,
     AnnotationTool.shapes => TablerIcons.vector_spline,
-    AnnotationTool.text => TablerIcons.cursor_text,
+    AnnotationTool.text => TablerIcons.typography,
     AnnotationTool.select => TablerIcons.marquee_2,
   };
 

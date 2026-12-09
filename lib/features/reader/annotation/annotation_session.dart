@@ -222,14 +222,14 @@ class AnnotationSession extends ChangeNotifier {
   /// The saved pen in hand: what the Pens draw with.
   NamedPreset get pen => presets[penIndex];
 
-  /// Shapes: their own color, at the size and opacity of the pen in hand
-  /// (a fine solid line while a flat-ended pen is in hand).
+  /// Shapes: their own color and opacity, at the size of the pen in hand
+  /// (a fine line while a flat-ended pen is in hand).
   ({Color color, double width, double opacity}) get shapePen {
-    final p = pen;
+    final t = ToolSettings.shared;
     return (
-      color: ToolSettings.shared.shapeColor,
-      width: p.flat ? 2 : p.width,
-      opacity: p.flat ? 1 : p.opacity,
+      color: t.shapeColor,
+      width: pen.flat ? 2 : pen.width,
+      opacity: t.shapeOpacity,
     );
   }
 
