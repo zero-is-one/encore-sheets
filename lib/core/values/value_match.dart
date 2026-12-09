@@ -1,5 +1,5 @@
 /// Matching typed text against the values a library already uses
-/// (composers, genres, tags, labels…), for the values fields' suggestions.
+/// (composers, genres, tags…), for the values fields' suggestions.
 library;
 
 /// [s] trimmed, in lower case and without accents, so "faure" is "Fauré"

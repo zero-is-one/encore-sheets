@@ -16,9 +16,8 @@ extension LibraryItems on Library {
   ]..sort((a, b) => a.from.compareTo(b.from));
 
   /// Adds an item showing pages [from]–[to] (0-based) of [parent], named
-  /// [title]. It starts with the parent's composer, genre, tags, labels and
-  /// libraries.
-  /// Returns it.
+  /// [title]. It starts with the parent's composer, genre, tags and
+  /// libraries. Returns it.
   Score addItem(
     Score parent, {
     required String title,
@@ -31,7 +30,6 @@ extension LibraryItems on Library {
       composer: parent.composer,
       era: parent.era,
       tags: parent.tags,
-      labels: parent.labels,
       libraries: parent.libraries,
       pages: to - from + 1,
       addedAt: DateTime.now(),

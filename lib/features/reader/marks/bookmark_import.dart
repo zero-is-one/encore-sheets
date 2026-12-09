@@ -48,15 +48,14 @@ typedef IndexRow = ({
   String key,
   String reference,
   List<String> tags,
-  List<String> labels,
 });
 
 /// The rows of a songbook index: CSV, semicolon-separated or tab-separated
 /// text, one piece a line. Pages are as printed in the PDF, from 1: "12"
 /// or "12-15". With a header line, columns are found by name (title,
-/// pages or page, end, composer or artist, genre, key, reference, tags,
-/// labels; tags and labels split at "|"); without one, they're title,
-/// pages, composer. Rows without a title or a page in the book's
+/// pages or page, end, composer or artist, genre, key, reference, tags
+/// and labels, both split at "|" and read as tags); without one, they're
+/// title, pages, composer. Rows without a title or a page in the book's
 /// [pageCount] pages are left out.
 List<IndexRow> parseSongbookIndex(String text, int pageCount) {
   final lines = [
@@ -116,8 +115,10 @@ List<IndexRow> parseSongbookIndex(String text, int pageCount) {
       genre: at(row, col.genre),
       key: at(row, col.key),
       reference: at(row, col.reference),
-      tags: many(at(row, col.tags)),
-      labels: many(at(row, col.labels)),
+      tags: {
+        ...many(at(row, col.tags)),
+        ...many(at(row, col.labels)),
+      }.toList(),
     ));
   }
   return out;
@@ -149,7 +150,6 @@ Score _withDetails(Score item, IndexRow r) => item.copyWith(
   keySignature: r.key.isEmpty ? null : r.key,
   subtitle: r.reference.isEmpty ? null : r.reference,
   tags: r.tags.isEmpty ? null : {...item.tags, ...r.tags}.toList(),
-  labels: r.labels.isEmpty ? null : {...item.labels, ...r.labels}.toList(),
 );
 
 /// The separator [line] uses most: tab, semicolon or comma.

@@ -51,7 +51,7 @@ List<Widget> scoreFilterSections({
       if (s.composer.trim().isNotEmpty) s.composer,
   }.toList()..sort((a, b) => compareIndexed(_surname(a), _surname(b)));
   final tags = {
-    for (final s in scores) ...[...s.tags, ...s.labels],
+    for (final s in scores) ...s.tags,
   }.toList()..sort(compareIndexed);
 
   List<(String, String)> plain(List<String> xs) => [for (final x in xs) (x, x)];
@@ -132,7 +132,7 @@ List<Widget> scoreFilterSections({
         child: FilterChoices(
           options: plain(tags),
           selected: f.tags,
-          counts: valueCounts(scores, (s) => [...s.tags, ...s.labels]),
+          counts: valueCounts(scores, (s) => s.tags),
           onToggle: (t) => onChange(f.copyWith(tags: toggled(f.tags, t))),
         ),
       ),

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/values/values_field.dart';
 import 'details_property_parts.dart';
 
-/// A list field of the Metadata popup (composers, genres, tags, labels):
+/// A list field of the Metadata popup (composers, genres, tags):
 /// its [label] over a [ValuesField] suggesting the values the library
 /// already uses ([vocab]) and, on a touchscreen, [hints].
 class DetailsChips extends StatelessWidget {

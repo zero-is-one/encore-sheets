@@ -22,7 +22,7 @@ bool touchFirst(BuildContext context) => switch (Theme.of(context).platform) {
   _ => false,
 };
 
-/// A list field (composers, genres, tags, labels…) as chips, each with a
+/// A list field (composers, genres, tags…) as chips, each with a
 /// ✕, then Add. [vocab] is what the library already uses (value → how
 /// many scores), offered as suggestions:
 ///

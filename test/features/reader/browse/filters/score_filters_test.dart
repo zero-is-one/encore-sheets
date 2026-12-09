@@ -10,7 +10,6 @@ Score _score({
   String era = '',
   String composer = '',
   List<String> tags = const [],
-  List<String> labels = const [],
   int difficulty = 0,
   int rating = 0,
   int? seconds,
@@ -22,7 +21,6 @@ Score _score({
   era: era,
   composer: composer,
   tags: tags,
-  labels: labels,
   difficulty: difficulty,
   rating: rating,
   seconds: seconds,
@@ -43,11 +41,22 @@ void main() {
     expect(f.matches(_score(era: 'Jazz', difficulty: 1), now: _now), false);
   });
 
-  test('tags match tags or labels', () {
+  test('tags match any of a score’s tags', () {
     const f = ScoreFilters(tags: {'Recital'});
-    expect(f.matches(_score(labels: ['Recital']), now: _now), isTrue);
+    expect(f.matches(_score(tags: ['Gig', 'Recital']), now: _now), isTrue);
     expect(f.matches(_score(tags: ['Recital']), now: _now), isTrue);
     expect(f.matches(_score(tags: ['Sunday']), now: _now), isFalse);
+  });
+
+  test('labels saved by older versions load as tags', () {
+    final s = Score.fromJson({
+      'id': 1,
+      'title': 'T',
+      'tags': ['Recital'],
+      'labels': ['Gig', 'Recital'],
+    });
+    expect(s.tags, ['Recital', 'Gig']);
+    expect(s.toJson().containsKey('labels'), isFalse);
   });
 
   test('rating is a minimum, length a band', () {

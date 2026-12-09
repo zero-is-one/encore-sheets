@@ -76,7 +76,6 @@ extension EnsembleFollow on Ensemble {
     composer: s.composer,
     genre: s.era,
     tags: s.tags,
-    labels: s.labels,
   );
 
   void _leaderGone() {

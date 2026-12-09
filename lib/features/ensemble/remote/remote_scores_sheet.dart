@@ -9,7 +9,7 @@ import '../ensemble_protocol.dart';
 import '../ensemble_session.dart';
 
 /// The remote's score list: only the scores every connected device has.
-/// Type to search, or browse by composer, genre, tag or label; a tap
+/// Type to search, or browse by composer, genre or tag; a tap
 /// sends every device to that score.
 class RemoteScoresSheet extends StatefulWidget {
   const RemoteScoresSheet({super.key});
@@ -47,7 +47,6 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
         LibraryFacet.composer => l10n.ensembleFacetComposer,
         LibraryFacet.genre => l10n.ensembleFacetGenre,
         LibraryFacet.tag => l10n.ensembleFacetTag,
-        LibraryFacet.label => l10n.ensembleFacetLabel,
       };
 
   void _pick(LibraryEntry e) {
