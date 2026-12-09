@@ -15,7 +15,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
         present = PresentHost(this, flutterEngine.dartExecutor.binaryMessenger)
-        DocumentProviders.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         // Score details › New window.
         ScoreWindowActivity.register(this, flutterEngine.dartExecutor.binaryMessenger)
         // Face gestures: a refused camera is allowed in the app's settings.

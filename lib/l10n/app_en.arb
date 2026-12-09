@@ -7735,14 +7735,6 @@
   "@importCloudComingSoon": {
     "description": "Import menu, cloud services list: small label beside a service that can't be connected yet."
   },
-  "importCloudViaFiles": "via Files",
-  "@importCloudViaFiles": {
-    "description": "Import menu, Cloud section: small label beside a cloud service (Google Drive, Dropbox…) that the device's file picker already opens; tapping the row opens that picker. 'Files' is the 'From Files' menu item. Keep very short."
-  },
-  "importCloudInFiles": "Use From Files",
-  "@importCloudInFiles": {
-    "description": "Import menu, cloud services list: small label beside a service that can't be connected yet but already shows in the device's file picker; tapping the row opens that picker. 'From Files' is the menu item's name (importFromFilesTitle)."
-  },
   "importCloudConnected": "Connected",
   "@importCloudConnected": {
     "description": "Import menu, cloud services list: small heading over the cloud accounts already connected."
