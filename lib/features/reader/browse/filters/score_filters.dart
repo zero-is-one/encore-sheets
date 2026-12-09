@@ -4,15 +4,9 @@ import 'length_filter.dart';
 
 export 'length_filter.dart';
 
-/// Yes/no filters on a score's state.
-enum ScoreStatus { annotated, notPlayedRecently, neverOpened }
-
-/// How long since a score was opened before Not played recently matches it.
-const notPlayedFor = Duration(days: 30);
-
 /// The Scores popover's filters. Values within a group widen the match
-/// (Baroque or Romantic); groups narrow it (Baroque and Easy). Each status
-/// must hold. Empty groups don't filter.
+/// (Baroque or Romantic); groups narrow it (Baroque and Easy). Empty groups
+/// don't filter.
 class ScoreFilters {
   const ScoreFilters({
     this.genres = const {},
@@ -21,7 +15,6 @@ class ScoreFilters {
     this.difficulties = const {},
     this.minRating = 0,
     this.length,
-    this.status = const {},
     this.created,
   });
 
@@ -40,7 +33,6 @@ class ScoreFilters {
   /// At least this many stars (0: any).
   final int minRating;
   final LengthFilter? length;
-  final Set<ScoreStatus> status;
 
   /// When the score was added to the library.
   final CreatedFilter? created;
@@ -52,7 +44,6 @@ class ScoreFilters {
       difficulties.isEmpty &&
       minRating == 0 &&
       length == null &&
-      status.isEmpty &&
       created == null;
 
   bool matches(Score s, {required DateTime now}) {
@@ -67,15 +58,6 @@ class ScoreFilters {
     if (created case final c? when !c.matches(s.addedAt, now: now)) {
       return false;
     }
-    for (final st in status) {
-      final ok = switch (st) {
-        ScoreStatus.annotated => s.annotated,
-        ScoreStatus.notPlayedRecently =>
-          s.openedAt == null || now.difference(s.openedAt!) > notPlayedFor,
-        ScoreStatus.neverOpened => s.openedAt == null,
-      };
-      if (!ok) return false;
-    }
     return true;
   }
 
@@ -87,7 +69,6 @@ class ScoreFilters {
     int? minRating,
     LengthFilter? length,
     bool clearLength = false,
-    Set<ScoreStatus>? status,
     CreatedFilter? created,
     bool clearCreated = false,
   }) => ScoreFilters(
@@ -97,7 +78,6 @@ class ScoreFilters {
     difficulties: difficulties ?? this.difficulties,
     minRating: minRating ?? this.minRating,
     length: clearLength ? null : length ?? this.length,
-    status: status ?? this.status,
     created: clearCreated ? null : created ?? this.created,
   );
 }
