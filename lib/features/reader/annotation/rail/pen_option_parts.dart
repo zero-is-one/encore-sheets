@@ -3,11 +3,10 @@ import 'dart:ui' show PathMetric;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
-import 'option_controls.dart';
-import 'option_parts.dart';
-import 'tool_settings.dart';
+import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/encore_switch.dart';
+import '../../../../core/widgets/encore_widgets.dart';
 
 /// A wave in the pen's [color], [width] (kept to what fits) and
 /// [opacity], dashed when [dashed], its ends cut square when [flat].
@@ -65,39 +64,69 @@ class PenSamplePainter extends CustomPainter {
       old.flat != flat;
 }
 
-/// A round pen's stroke settings, always open: Smoothing as a segmented
-/// row of its levels, then Pressure and Dashed as rows with switches.
-class StrokeSection extends StatelessWidget {
-  const StrokeSection({super.key});
+/// The width of a pen setting's label, the same as a slider's, so every
+/// line of the pen editor lines up.
+const penLabelWidth = 86.0;
+
+TextStyle _labelStyle() =>
+    EncoreText.sans(size: 12, color: EncoreColors.white(0.6));
+
+/// One setting of a saved pen on a single line: its [label], then
+/// [child] (segments, usually).
+class PenLine extends StatelessWidget {
+  const PenLine({required this.label, required this.child, super.key});
+
+  final String label;
+  final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final t = ToolSettings.shared;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 44),
+    child: Row(
       children: [
-        OptionLabel(l10n.annotationSmoothing),
-        OptionSegments(
-          labels: [for (final m in Smoothing.values) m.label(l10n)],
-          selected: t.smoothing.index,
-          onSelect: (i) => t.set(() => t.smoothing = Smoothing.values[i]),
+        SizedBox(
+          width: penLabelWidth,
+          child: Text(label, style: _labelStyle()),
         ),
-        const SizedBox(height: 6),
-        OptionSwitchRow(
-          label: l10n.annotationPressure,
-          hint: l10n.annotationPressureHint,
-          value: t.pressure,
-          onTap: () => t.set(() => t.pressure = !t.pressure),
-        ),
-        SizedBox(height: 1, child: ColoredBox(color: EncoreColors.white(0.1))),
-        OptionSwitchRow(
-          label: l10n.annotationDashed,
-          value: t.dashed,
-          onTap: () => t.set(() => t.dashed = !t.dashed),
-        ),
+        Expanded(child: child),
       ],
-    );
-  }
+    ),
+  );
+}
+
+/// A switch on a single line: [label], then the switch at the end. The
+/// whole line toggles.
+class PenSwitchLine extends StatelessWidget {
+  const PenSwitchLine({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final bool value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    toggled: value,
+    label: label,
+    excludeSemantics: true,
+    child: Tap(
+      onTap: onTap,
+      radius: 8,
+      child: SizedBox(
+        height: 44,
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: _labelStyle())),
+            // The line takes the tap; the switch only shows the state.
+            IgnorePointer(child: EncoreSwitch(value: value, onTap: onTap)),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_switch.dart';
@@ -69,6 +70,42 @@ class OptionSegments extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// A small square − or + beside a slider, moving it one step.
+class OptionStepButton extends StatelessWidget {
+  const OptionStepButton({
+    required this.icon,
+    required this.onTap,
+    this.tooltip,
+    super.key,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Semantics(
+      button: true,
+      label: tooltip,
+      excludeSemantics: true,
+      child: Tap(
+        onTap: onTap,
+        radius: 8,
+        color: EncoreColors.white(0.07),
+        child: SizedBox.square(
+          dimension: 26,
+          child: Center(
+            child: AppIcon(icon, size: 12, color: EncoreColors.white(0.75)),
+          ),
+        ),
+      ),
+    );
+    final tip = tooltip;
+    return tip == null ? button : Tooltip(message: tip, child: button);
+  }
 }
 
 /// A settings row: [label] (with a quieter [hint] under it) and a switch.
@@ -200,8 +237,9 @@ class OptionStepSlider extends StatelessWidget {
           width: _trayLabelWidth,
           child: Text(label, style: _trayLabel()),
         ),
-        _StepButton(
+        OptionStepButton(
           icon: TablerIcons.minus,
+          tooltip: context.l10n.optionStepDown(label),
           onTap: () => onChanged((value - step).clamp(min, max)),
         ),
         Expanded(
@@ -220,8 +258,9 @@ class OptionStepSlider extends StatelessWidget {
             ),
           ),
         ),
-        _StepButton(
+        OptionStepButton(
           icon: TablerIcons.plus,
+          tooltip: context.l10n.optionStepUp(label),
           onTap: () => onChanged((value + step).clamp(min, max)),
         ),
         SizedBox(
@@ -233,25 +272,6 @@ class OptionStepSlider extends StatelessWidget {
   );
 }
 
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tap(
-    onTap: onTap,
-    radius: 8,
-    color: EncoreColors.white(0.07),
-    child: SizedBox.square(
-      dimension: 26,
-      child: Center(
-        child: AppIcon(icon, size: 12, color: EncoreColors.white(0.75)),
-      ),
-    ),
-  );
-}
 
 /// A tray row: [label] with the [OptionColors] swatches on the same line,
 /// shrunk to fit when the line is short.

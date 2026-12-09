@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .wrap { max-width: 1194px; margin: 0 auto 28px; padding: 0 24px; }
+  h2 { font: 600 20px var(--serif); margin: 26px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font: 600 11px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--w10); }
+  td { padding: 10px; border-bottom: 1px solid var(--w06); vertical-align: top; color: var(--w80); line-height: 1.45; }
+  td:first-child { color: #fff; font-weight: 500; white-space: nowrap; }
+  ul.fix { margin: 0; padding-left: 18px; color: var(--w80); font-size: 14px; line-height: 1.6; }
+  .list { max-width: 1194px; margin: 0 auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .list .cost { display: block; margin-top: 10px; font-size: 12px; color: var(--w45); }
+  @media (max-width: 700px) { table { font-size: 12.5px; } td, th { padding: 8px 6px; } td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · ANNOTATIONS</div>
+  <h1>Pen options: five redesigns</h1>
+  <p>Tapping the pen in hand on the rail opens its options (<code>lib/features/reader/annotation/rail/pen_options.dart</code>). Today that's one long column that mixes this pen's look with settings every pen shares, and changes shape when you switch between pen and highlighter. Each concept below is clickable on the same reader page: change the pen, then draw on the music to try it. Each has buttons for tablet landscape, portrait and a narrow desktop window.</p>
+</div>
+
+<div class="wrap">
+  <h2>What's disorganized today</h2>
+  <ul class="fix">
+    <li><b>One long column.</b> Up to twelve controls with equal weight; switching Round/Flat adds or removes four rows, so the panel jumps.</li>
+    <li><b>Whose setting?</b> Smoothing, Pressure, Dashed and “A drag draws” are shared by every pen (<code>ToolSettings.shared</code>), yet sit in one pen's options. Turning on Dashed for the red pen dashes the black one too.</li>
+    <li><b>“Stroke ends” is really pen vs highlighter:</b> it sets the size range, the drag shapes and which options appear, but reads like a style detail mid-list.</li>
+    <li><b>Delete is a bare trash icon touching the name field</b>, the first thing you reach; Done is at the far end.</li>
+    <li><b>More colors opens a second floating panel</b> beside the first (or under it when narrow).</li>
+  </ul>
+  <p style="margin:10px 0 0"><a href="0-today.html" style="color:var(--amber);font-size:13.5px">See today's panel with these marked →</a></p>
+
+  <h2>Fixed in all five</h2>
+  <ul class="fix">
+    <li><b>Ink first:</b> color, size and opacity lead, under a sample that is always visible.</li>
+    <li><b>Type: Pen or Highlighter</b> replaces “Stroke ends: Round / Flat”, and only one row depends on it.</li>
+    <li><b>Every setting says whose it is.</b> Dashed and “A drag draws” move onto the pen (two new fields on <code>NamedPreset</code>); Smoothing and Pressure stay shared and are marked <i>All pens</i> or set apart.</li>
+    <li><b>More colors opens inside the panel</b>, never as a second one.</li>
+    <li><b>Delete moves away from the name</b> (Undo toast as today), and <b>Duplicate pen</b> joins it.</li>
+  </ul>
+
+  <h2>At a glance</h2>
+  <table>
+    <tr><th>Concept</th><th>Shape</th><th>Shared settings</th><th>Delete lives</th><th>Build cost</th></tr>
+    <tr><td>1 · Sections</td><td>Today's panel, grouped Ink / Type / How strokes draw</td><td>Folded section, “All pens”</td><td>Footer, opposite Done</td><td>Small</td></tr>
+    <tr><td>2 · Tabs</td><td>Pinned sample, tabs Ink · Stroke · Pen, fixed height</td><td>Stroke tab, “All pens”</td><td>Pen tab</td><td>Small–medium</td></tr>
+    <tr><td>3 · Quick strip + editor</td><td>One-row strip (colors, 3 sizes) → two-column editor</td><td>Editor's right column</td><td>Editor footer</td><td>Medium</td></tr>
+    <tr><td>4 · Drill-in list</td><td>Big sample, six rows with values, sub-pages</td><td>Own row and page, “All pens” tag</td><td>Bottom of the list</td><td>Medium</td></tr>
+    <tr><td>5 · Pen manager</td><td>All pens list | editor, shared strip below</td><td>Strip outside any pen</td><td>Beside the name, as an icon</td><td>Medium–large</td></tr>
+  </table>
+
+  <h2>Concepts</h2>
+</div>
+<div class="list">
+  <a href="1-sections.html"><span class="num">1 · SAME PANEL, SORTED</span><b>Three sections</b><span>Ink, Type, How strokes draw (folded, All pens). Silhouette beside the name; Delete in the footer.</span><span class="cost">Least change; fixes every listed problem.</span></a>
+  <a href="2-tabs.html"><span class="num">2 · TABS</span><b>Ink · Stroke · Pen</b><span>Full palette always open on Ink; pen management, including order on the rail, on its own tab. Never resizes.</span><span class="cost">Tidy and predictable; one tab away for rare settings.</span></a>
+  <a href="3-quick-strip.html"><span class="num">3 · TWO LEVELS</span><b>Quick strip, full editor</b><span>Color and three sizes in one row by the pen; everything else in a roomy two-column editor.</span><span class="cost">Fastest mid-piece; two surfaces to build.</span></a>
+  <a href="4-drill-in.html"><span class="num">4 · SETTINGS LIST</span><b>A short list that drills in</b><span>Every value readable at a glance; Color, Type and How strokes draw open inside the panel with Back.</span><span class="cost">Calmest panel; color is two taps.</span></a>
+  <a href="5-pen-manager.html"><span class="num">5 · ALL PENS AT ONCE</span><b>Pen manager</b><span>Saved pens listed on the left to pick, reorder and add; editor on the right; shared settings in a strip below.</span><span class="cost">Most capable; widest panel.</span></a>
+  <a href="6-strip-manager.html" style="border-color:var(--amber-line)"><span class="num">6 · CHOSEN: 3 + 5</span><b>Quick strip, then the pen manager</b><span>The strip from 3; its sliders button opens 5 as a centered overlay, every setting per pen and on a single line.</span><span class="cost">The direction picked.</span></a>
+</div>
+</body>
+</html>

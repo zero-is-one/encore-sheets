@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options · 0 · Today</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .picker2 { position: absolute; top: 0; right: calc(100% + 10px); width: 280px; background: rgba(28,29,35,.96); border: 1px solid var(--w12); border-radius: 18px; padding: 14px; box-shadow: 0 22px 60px rgba(0,0,0,.6); }
+  .panel.today { overflow: visible; max-height: none; }
+  .fl { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="0-today.html" class="here">0 · Today</a><a href="1-sections.html">1 · Sections</a><a href="2-tabs.html">2 · Tabs</a><a href="3-quick-strip.html">3 · Quick strip + editor</a><a href="4-drill-in.html">4 · Drill-in list</a><a href="5-pen-manager.html">5 · Pen manager</a></nav>
+  <div class="num">REFERENCE · TODAY</div>
+  <h1>Today's pen options</h1>
+  <p>A copy of <code>PenOptions</code> as it ships, for comparison. Pink numbers mark what reads as disorganized; they're explained under the device. Tap the red pen on the rail to close and reopen it, switch Stroke ends to Flat and watch the panel change shape.</p>
+</div>
+<script>shell('Try: Stroke ends › Flat, then the rainbow swatch.');</script>
+<div class="notes">
+  <div><h3>1 · ONE LONG COLUMN</h3><ul><li>Up to twelve controls with equal weight, no grouping.</li><li>Switching ends adds or removes four rows, so the panel jumps.</li></ul></div>
+  <div><h3>2 · WHOSE SETTING?</h3><ul><li>Smoothing, Pressure, Dashed and A drag draws are shared by every pen (<code>ToolSettings.shared</code>), but sit in one pen's options with nothing saying so.</li></ul></div>
+  <div><h3>3 · ENDS IS REALLY “KIND”</h3><ul><li>Round/Flat decides pen vs highlighter: size range, drag shapes, which options exist. It sits mid-list like a style detail.</li></ul></div>
+  <div><h3>4 · DELETE BY THE NAME</h3><ul><li>A bare trash icon touches the name field, the first thing you reach. Done is at the far end.</li></ul></div>
+  <div><h3>5 · A SECOND PANEL</h3><ul><li>More colors opens another floating panel beside this one (under it when narrow).</li></ul></div>
+</div>
+<script>
+const f = (n) => `<span class="flag">${n}</span>`;
+function PANEL(S, el) {
+  el.classList.add('today');
+  const p = pen();
+  return `
+  ${S.moreColors ? `<div class="picker2"><div class="lbl">More colors</div>${UI.moreColors()}</div>` : ''}
+  <div class="row">${UI.name()}${f(4)}${UI.del()}</div>
+  <div style="margin-top:6px">${sample(p)}</div>
+  <div class="lbl">Stroke ends ${f(3)}</div>${UI.ends()}
+  ${p.end === 'flat' ? `<div class="lbl">A drag draws ${f(2)}</div>${UI.drag()}` : ''}
+  <div class="lbl">Color ${f(5)}</div>${UI.swatches()}
+  <div style="height:6px"></div>${UI.size()}${UI.opacity()}
+  ${p.end === 'round' ? `<div class="lbl">Smoothing ${f(2)}</div>${UI.smoothing()}<div style="height:6px"></div>${UI.pressure()}<div class="hr" style="margin:0"></div>${UI.dashed()}` : ''}
+  <div class="foot"><span class="fl">${f(1)}<span class="hint">12 rows when round</span></span><div class="sp"></div>${UI.done()}</div>`;
+}
+start();
+</script>
+</body>
+</html>

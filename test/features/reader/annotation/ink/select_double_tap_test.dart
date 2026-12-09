@@ -103,7 +103,7 @@ void main() {
     expect(pen.color, _stroke.color);
     expect(pen.width, _stroke.width);
     expect(pen.opacity, _stroke.opacity);
-    expect(_s.optionsOpen, isTrue);
+    expect(_s.penManagerOpen, isTrue);
   });
 
   testWidgets('a double tap on a stroke of a saved pen picks that pen', (

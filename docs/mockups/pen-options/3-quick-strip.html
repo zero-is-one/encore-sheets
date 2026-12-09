@@ -1,0 +1,79 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options · 3 · Quick strip</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .panel.strip { width: auto; padding: 8px 8px 8px 12px; border-radius: 16px; display: flex; align-items: center; gap: 10px; overflow: visible; }
+  .panel.strip::after { content: ''; position: absolute; right: -7px; top: 50%; margin-top: -7px; width: 12px; height: 12px; background: #1c1d23; border-right: 1px solid var(--w12); border-top: 1px solid var(--w12); transform: rotate(45deg); }
+  .vr { width: 1px; height: 26px; background: var(--w10); flex: none; }
+  .dots { display: flex; gap: 4px; }
+  .dots button { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; }
+  .dots button.on { background: var(--w12); }
+  .dots i { display: block; border-radius: 50%; background: #fff; }
+  .narrow .panel.strip { flex-wrap: wrap; width: 260px; }
+  .narrow .panel.strip .vr { display: none; }
+  .panel.ed { width: 640px; left: 50%; top: 50%; right: auto; transform: translate(-50%, -50%); padding: 0; max-height: calc(100% - 40px); box-shadow: 0 0 0 100vmax rgba(0,0,0,.45), 0 22px 60px rgba(0,0,0,.6); }
+  .ed .eh { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--w07); }
+  .ed .eh .namefld { font: 600 18px var(--serif); }
+  .ed .cols { display: grid; grid-template-columns: 1fr 1fr; }
+  .ed .col { padding: 14px; }
+  .ed .col + .col { border-left: 1px solid var(--w07); }
+  .ed .ef { display: flex; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--w07); }
+  .portrait .panel.ed { width: 560px; }
+  .narrow .panel.ed { width: calc(100% - 24px); }
+  .narrow .ed .cols { grid-template-columns: 1fr; }
+  .narrow .ed .col + .col { border-left: 0; border-top: 1px solid var(--w07); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="0-today.html">0 · Today</a><a href="1-sections.html">1 · Sections</a><a href="2-tabs.html">2 · Tabs</a><a href="3-quick-strip.html" class="here">3 · Quick strip + editor</a><a href="4-drill-in.html">4 · Drill-in list</a><a href="5-pen-manager.html">5 · Pen manager</a></nav>
+  <div class="num">CONCEPT 3 · TWO LEVELS</div>
+  <h1>A quick strip mid-piece, the full editor on request</h1>
+  <p>While playing you only change color or thickness. So tapping the pen in hand opens a one-row strip pointing at it: the palette, three sizes drawn as dots, and <b>Edit pen</b>. Everything else lives in a centered editor with room to lay it out in two columns: <b>Look</b> on the left with a big sample, <b>Behavior</b> on the right, pen management in the footer. The page stays visible around the strip, so you can tap a color and keep writing.</p>
+</div>
+<script>shell('Try: a color or size dot in the strip, then the sliders button to open the editor; pick another pen on the rail and tap it twice.');</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>Common edits are one tap and don't cover the music.</li><li>The editor has room for a large sample and both columns at once, so nothing is folded or tabbed.</li><li>The three sizes are per kind: pen 1.5 / 2.5 / 5 pt, highlighter 8 / 16 / 30 pt; the slider in the editor gives any size.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Two surfaces to build and keep consistent.</li><li>The editor is modal; fine for a deliberate “set up my pens” moment.</li></ul></div>
+  <div><h3>COST</h3><ul><li>Medium. Strip anchors to the rack slot (rail on either side); editor is a dialog reusing concept 1's parts.</li></ul></div>
+</div>
+<script>
+const presets = (p) => (p.end === 'flat' ? [8, 16, 30] : [1.5, 2.5, 5]);
+window.afterRender = (el) => {
+  for (const b of el.querySelectorAll('[data-w]')) b.onclick = () => { pen().width = +b.dataset.w; full(); };
+  if (S.view === 'edit') return;
+  const slot = document.querySelector('.rail .slot.on');
+  const rail = document.querySelector('.rail');
+  if (slot) el.style.top = `${rail.offsetTop + slot.offsetTop + slot.offsetHeight / 2 - el.offsetHeight / 2}px`;
+};
+function PANEL(S, el) {
+  const p = pen();
+  if (S.view !== 'edit') {
+    el.classList.add('strip');
+    return `${UI.swatches({ more: false, small: true })}<span class="vr"></span>
+      <div class="dots">${presets(p).map((w, i) => `<button data-w="${w}" class="${p.width === w ? 'on' : ''}" title="${w} pt"><i style="width:${[5, 9, 14][i]}px;height:${[5, 9, 14][i]}px;background:${p.color};opacity:${Math.max(p.opacity, .5)};border-radius:${p.end === 'flat' ? '2px' : '50%'}"></i></button>`).join('')}</div>
+      <span class="vr"></span><button class="icon-btn" data-set="view:edit" title="Edit pen"><i class="ti ti-adjustments-horizontal"></i></button>`;
+  }
+  el.classList.add('ed');
+  return `<div class="eh"><span data-live="sil" data-scale="1.6">${silhouette(p, { lit: true, scale: 1.6 })}</span>${UI.name()}<button class="icon-btn" data-act="done" title="Close"><i class="ti ti-x"></i></button></div>
+  <div class="cols">
+    <div class="col"><div class="lbl">Look ${UI.scope(false)}</div>${sample(p, { h: 70 })}
+      <div style="height:12px"></div>${UI.swatches()}${S.moreColors ? UI.moreColors() : ''}
+      <div style="height:8px"></div>${UI.size()}${UI.opacity()}</div>
+    <div class="col"><div class="lbl">Type ${UI.scope(false)}</div>${UI.kind(true)}
+      <div style="margin-top:10px">${p.end === 'flat' ? `<div class="hint" style="margin-bottom:6px">A drag draws</div>${UI.drag()}` : UI.dashed()}</div>
+      <div class="lbl" style="margin-top:18px">How strokes draw ${UI.scope(true)}</div>${UI.smoothing()}<div style="height:4px"></div>${UI.pressure()}</div>
+  </div>
+  <div class="ef">${UI.del(' Delete')}${UI.dup(' Duplicate')}<div class="sp"></div><button class="soft-btn" data-set="view:"><i class="ti ti-arrow-left"></i>Quick strip</button>${UI.done()}</div>`;
+}
+start();
+</script>
+</body>
+</html>

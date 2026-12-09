@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options · 1 · Sections</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .head { display: flex; align-items: center; gap: 6px; margin: -4px -4px 8px; }
+  .head .silbox { width: 44px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--w05); flex: none; }
+  .sec { border-top: 1px solid var(--w07); padding-top: 12px; margin-top: 12px; }
+  .sec > .lbl { margin-top: 0; }
+  .fold { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 0; }
+  .fold .lbl { margin: 0; }
+  .fold .sum { margin-left: auto; color: var(--w45); font-size: 11.5px; }
+  .fold .ti { font-size: 14px; color: var(--w45); transition: transform .15s; }
+  .fold.open .ti { transform: rotate(90deg); }
+  .inner { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="0-today.html">0 · Today</a><a href="1-sections.html" class="here">1 · Sections</a><a href="2-tabs.html">2 · Tabs</a><a href="3-quick-strip.html">3 · Quick strip + editor</a><a href="4-drill-in.html">4 · Drill-in list</a><a href="5-pen-manager.html">5 · Pen manager</a></nav>
+  <div class="num">CONCEPT 1 · SAME PANEL, SORTED</div>
+  <h1>Three sections, in the order you reach for them</h1>
+  <p>The smallest change: one panel as today, but grouped. <b>Ink</b> first (color, size, opacity), then <b>Type</b> (Pen or Highlighter, plus the one option that depends on it), then <b>How strokes draw</b>, folded by default and marked <i>All pens</i> because it is. The pen's own silhouette heads the panel beside its name. Delete moves to the footer, opposite Done.</p>
+</div>
+<script>shell('Try: switch Type to Highlighter (only one row changes), open “How strokes draw”, the rainbow swatch, or Delete pen.');</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>Same widget tree, reordered into three blocks with dividers.</li><li>Type swaps a single row (Dashed ↔ A drag draws), so the panel barely moves.</li><li>More colors expands under the swatches instead of opening a second panel.</li></ul></div>
+  <div><h3>MODEL</h3><ul><li><code>NamedPreset</code> gains <code>dashed</code> and <code>dragShape</code>; Smoothing and Pressure stay in <code>ToolSettings</code>.</li><li>Fold state remembered in <code>RailPrefs</code>.</li></ul></div>
+  <div><h3>COST</h3><ul><li>Small. Mostly <code>pen_options.dart</code>; one new strings set (“Ink”, “Type”, “How strokes draw”, “All pens”, “Duplicate pen”).</li></ul></div>
+</div>
+<script>
+function PANEL(S, el) {
+  const p = pen();
+  const open = S.view === 'stroke';
+  return `
+  <div class="head"><span class="silbox" data-live="sil" data-scale="1.15">${silhouette(p, { lit: true, scale: 1.15 })}</span>${UI.name()}${UI.dup()}</div>
+  ${sample(p)}
+  <div class="sec" style="border:0;margin-top:10px;padding-top:0"><div class="lbl">Ink ${UI.scope(false)}</div>
+    ${UI.swatches()}${S.moreColors ? UI.moreColors() : ''}
+    <div style="height:8px"></div>${UI.size()}${UI.opacity()}</div>
+  <div class="sec"><div class="lbl">Type</div>${UI.kind()}
+    <div style="margin-top:8px">${p.end === 'flat' ? `<div class="hint" style="margin-bottom:6px">A drag draws</div>${UI.drag()}` : UI.dashed()}</div></div>
+  <div class="sec">
+    <button class="fold${open ? ' open' : ''}" data-set="view:${open ? '' : 'stroke'}"><i class="ti ti-chevron-right"></i><span class="lbl">How strokes draw</span><span class="sum">${open ? UI.scope(true) : UI.strokeSummary()}</span></button>
+    ${open ? `<div class="inner"><div class="hint" style="margin-bottom:6px">Smoothing</div>${UI.smoothing()}<div style="height:4px"></div>${UI.pressure()}</div>` : ''}
+  </div>
+  <div class="foot">${UI.del(' Delete pen')}<div class="sp"></div>${UI.done()}</div>`;
+}
+start();
+</script>
+</body>
+</html>

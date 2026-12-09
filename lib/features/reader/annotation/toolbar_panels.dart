@@ -4,7 +4,7 @@ import 'annotation_session.dart';
 import 'layers_popover.dart';
 import 'rail/eraser_options.dart';
 import 'rail/more_menu.dart';
-import 'rail/pen_options.dart';
+import 'rail/pen_strip.dart';
 import 'rail/select_options.dart';
 import 'rail/shape_options.dart';
 import 'rail/text_options.dart';
@@ -51,7 +51,7 @@ class ToolbarPanels extends StatelessWidget {
     }
     if (!s.optionsOpen) return null;
     return switch (s.tool) {
-      AnnotationTool.pencil => PenOptions(session: s),
+      AnnotationTool.pencil => PenStrip(session: s),
       // While a note is typed, its format bar floats above it.
       AnnotationTool.text =>
         s.textEdit != null ? null : TextOptions(session: s),

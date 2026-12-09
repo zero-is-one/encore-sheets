@@ -108,9 +108,6 @@ void main() {
   test('settings round-trip and clamp sizes to their ranges', () {
     final t = ToolSettings()
       ..pen = 2
-      ..smoothing = Smoothing.high
-      ..dashed = true
-      ..markerShape = HighlightShape.rectangle
       ..shapeColor = const Color(0xFF15803D)
       ..font = 'Lora'
       ..textFill = const Color(0xFFFEF3C7)
@@ -132,6 +129,10 @@ void main() {
       30,
       0.5,
       end: PenEnd.flat,
+      draws: PenDraws.line,
+      dashed: true,
+      smoothing: Smoothing.high,
+      pressure: false,
     );
     final back = NamedPreset.fromJson(pen.toJson());
     expect(back.toJson(), pen.toJson());
@@ -139,6 +140,44 @@ void main() {
     final old = {'color': 0xFFFACC15, 'width': 6, 'opacity': 0.45};
     expect(NamedPreset.fromJson({...old, 'name': 'Highlighter'}).flat, isTrue);
     expect(NamedPreset.fromJson({...old, 'name': 'Marker'}).flat, isFalse);
+  });
+
+  test('pens saved with shared stroke settings take them as their own', () {
+    const legacy = {
+      'smoothing': 'high',
+      'pressure': false,
+      'dashed': true,
+      'markerShape': 'rectangle',
+    };
+    final base = {'color': 0xFF111111, 'width': 2, 'opacity': 1};
+    final round = NamedPreset.fromJson({
+      ...base,
+      'name': 'Black pen',
+      'end': 'round',
+    }, legacy: legacy);
+    expect(round.smoothing, Smoothing.high);
+    expect(round.pressure, isFalse);
+    expect(round.dashed, isTrue);
+    // What a drag made was only a flat pen's setting.
+    expect(round.draws, PenDraws.freehand);
+    final flat = NamedPreset.fromJson({
+      ...base,
+      'name': 'Highlighter',
+      'end': 'flat',
+    }, legacy: legacy);
+    expect(flat.draws, PenDraws.box);
+    expect(flat.dashed, isFalse);
+    // With nothing saved, the defaults.
+    final fresh = NamedPreset.fromJson({...base, 'name': 'Pen'});
+    expect(fresh.smoothing, Smoothing.low);
+    expect(fresh.pressure, isTrue);
+  });
+
+  test('only freehand strokes are dashed', () {
+    final p = NamedPreset('p', Colors.black, 2, 1, dashed: true);
+    expect(p.dashes, isTrue);
+    p.draws = PenDraws.line;
+    expect(p.dashes, isFalse);
   });
   test('ink styles are saved and read back', () {
     const style = InkStyle(
@@ -170,10 +209,10 @@ void main() {
   });
 
   testWidgets('a dashed pen with pressure off', (tester) async {
-    ToolSettings.shared
+    AnnotationSession.presets.first
       ..dashed = true
-      ..pressure = false;
-    AnnotationSession.presets.first.width = 60;
+      ..pressure = false
+      ..width = 60;
     final item = (await _drag(tester, AnnotationTool.pencil)).single;
     expect(item.style.dashed, isTrue);
     expect(item.width, 60);
@@ -181,9 +220,8 @@ void main() {
   });
 
   testWidgets('a flat-ended pen draws a rectangle or a line', (tester) async {
-    ToolSettings.shared
-      ..pen = 2
-      ..markerShape = HighlightShape.rectangle;
+    ToolSettings.shared.pen = 2;
+    AnnotationSession.presets[2].draws = PenDraws.box;
     final box = (await _drag(tester, AnnotationTool.pencil)).single;
     expect(box.kind, InkKind.highlighter);
     expect(box.style.box, isTrue);
@@ -191,9 +229,34 @@ void main() {
     expect(box.bounds.left, closeTo(0.2, 0.01));
     expect(box.bounds.bottom, closeTo(0.4, 0.01));
 
-    ToolSettings.shared.markerShape = HighlightShape.line;
+    AnnotationSession.presets[2].draws = PenDraws.line;
     final line = (await _drag(tester, AnnotationTool.pencil)).last;
     expect(line.style.box, isFalse);
+    expect(line.points, hasLength(2));
+  });
+
+  testWidgets('a round pen outlines a box and draws a straight line', (
+    tester,
+  ) async {
+    AnnotationSession.presets.first
+      ..draws = PenDraws.box
+      ..dashed = true;
+    final box = (await _drag(tester, AnnotationTool.pencil)).single;
+    expect(box.kind, InkKind.pen);
+    expect(box.style.box, isFalse);
+    expect(box.style.straight, isTrue);
+    // Dashes are for freehand strokes only.
+    expect(box.style.dashed, isFalse);
+    // Around the box and back to the start.
+    expect(box.points, hasLength(5));
+    expect(box.points.first, box.points.last);
+    expect(box.bounds.left, closeTo(0.2, 0.01));
+    expect(box.bounds.bottom, closeTo(0.4, 0.01));
+
+    AnnotationSession.presets.first.draws = PenDraws.line;
+    final line = (await _drag(tester, AnnotationTool.pencil)).last;
+    expect(line.kind, InkKind.pen);
+    expect(line.style.straight, isTrue);
     expect(line.points, hasLength(2));
   });
 
@@ -213,31 +276,16 @@ void main() {
       );
     }
 
+    // The pen strip: three sizes and Edit pens.
     await open(AnnotationTool.pencil);
-    for (final l in [
-      'Stroke ends',
-      'Size',
-      'Opacity',
-      'Color',
-      'Smoothing',
-      'High',
-      'Pressure',
-    ]) {
-      expect(find.text(l), findsOneWidget, reason: l);
+    for (final l in ['Size 1.5', 'Size 2.5', 'Size 5', 'Edit pens']) {
+      expect(find.byTooltip(l), findsOneWidget, reason: l);
     }
-    await tester.ensureVisible(find.text('Dashed'));
-    await tester.tap(find.text('Dashed'));
-    expect(ToolSettings.shared.dashed, isTrue);
-
-    // Flat ends: what a drag makes, and no smoothing, pressure or dashes.
-    await tester.ensureVisible(find.text('Flat'));
-    await tester.tap(find.text('Flat'));
-    await tester.pump();
-    expect(AnnotationSession.presets.first.end, PenEnd.flat);
-    expect(find.text('Smoothing'), findsNothing);
-    for (final l in ['A drag draws', 'Freehand', 'Box', 'Straight', 'Size']) {
-      expect(find.text(l), findsOneWidget, reason: l);
-    }
+    await tester.tap(find.byTooltip('Size 5'));
+    expect(AnnotationSession.presets.first.width, 5);
+    await tester.tap(find.byTooltip('Edit pens'));
+    expect(s.penManagerOpen, isTrue);
+    expect(s.optionsOpen, isFalse);
 
     // Text: the format bar, its popovers one at a time.
     await open(AnnotationTool.text);
@@ -315,10 +363,10 @@ void main() {
   });
 
   testWidgets('shapes draw in their own color at the pen size', (tester) async {
-    ToolSettings.shared
+    ToolSettings.shared.shapeColor = const Color(0xFF2563EB);
+    AnnotationSession.presets.first
       ..dashed = true
-      ..shapeColor = const Color(0xFF2563EB);
-    AnnotationSession.presets.first.width = 6;
+      ..width = 6;
     final item = (await _drag(
       tester,
       AnnotationTool.shapes,
