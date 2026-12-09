@@ -55,6 +55,8 @@ class ScoreListRow extends StatelessWidget {
     this.trailing,
     this.onLongPress,
     this.open = false,
+    this.tinted = false,
+    this.leading,
     this.selected,
     super.key,
   });
@@ -63,6 +65,14 @@ class ScoreListRow extends StatelessWidget {
 
   /// Shows the OPEN pill: the score is being read on its own.
   final bool open;
+
+  /// Amber tint and title: the piece being read in a setlist's running
+  /// order.
+  final bool tinted;
+
+  /// Shown before the title (after the checkbox), e.g. the piece's number
+  /// in a setlist.
+  final Widget? leading;
 
   /// In select mode, whether the row is selected: the row leads with a
   /// checkbox and drops its ⋯ button. Null outside select mode.
@@ -91,7 +101,7 @@ class ScoreListRow extends StatelessWidget {
         null => null,
       },
       radius: 10,
-      color: selected ?? false
+      color: selected ?? tinted
           ? EncoreColors.amber.withValues(alpha: 0.08)
           : Colors.transparent,
       child: Padding(
@@ -102,6 +112,7 @@ class ScoreListRow extends StatelessWidget {
               SelectCheck(selected: selected),
               const SizedBox(width: 12),
             ],
+            ?leading,
             Expanded(child: _text()),
             if (width >= 768)
               SizedBox(
@@ -159,7 +170,11 @@ class ScoreListRow extends StatelessWidget {
     score.title,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+    style: EncoreText.sans(
+      size: 14,
+      weight: FontWeight.w600,
+      color: tinted ? EncoreColors.amber : null,
+    ),
   );
 
   Widget _openPill() => const Padding(

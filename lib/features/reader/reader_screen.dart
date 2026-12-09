@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/models/setlist_rearrange.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
@@ -200,6 +201,11 @@ class _ReaderScreenState extends State<ReaderScreen>
     key: _current.keySignature,
   );
   ReaderPop? _pop;
+
+  /// The setlist's running order was changed from the title dropdown, the
+  /// open piece now at this slot: the reader reads the changed setlist
+  /// once the dropdown closes (see [_Actions._readEditedSetlist]).
+  int? _setlistEditedSlot;
   Timer? _autoHide;
 
   /// A finger is on the seek bar: the controls don't hide under it.

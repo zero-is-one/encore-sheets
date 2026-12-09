@@ -31,6 +31,7 @@ class ScoreRowMenu extends StatefulWidget {
     this.onNewTab,
     this.onNewWindow,
     this.onSelect,
+    this.onRemove,
     super.key,
   });
 
@@ -69,6 +70,10 @@ class ScoreRowMenu extends StatefulWidget {
 
   /// Starts select mode with this score selected.
   final VoidCallback? onSelect;
+
+  /// Takes the score out of the setlist the menu was opened in (no item
+  /// without it).
+  final VoidCallback? onRemove;
 
   @override
   State<ScoreRowMenu> createState() => _ScoreRowMenuState();
@@ -203,6 +208,13 @@ class _ScoreRowMenuState extends State<ScoreRowMenu> {
           icon: TablerIcons.checkbox,
           label: l10n.browseSelectMultiple,
           onTap: select,
+        ),
+      if (w.onRemove case final remove? when edits)
+        RowMenuItem(
+          icon: TablerIcons.playlist_x,
+          label: l10n.setlistRemovePiece,
+          danger: true,
+          onTap: remove,
         ),
     ];
   }

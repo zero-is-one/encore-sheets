@@ -309,6 +309,10 @@ extension _Chrome on _ReaderScreenState {
   Widget _popovers(PdfDocument document, double safeTop) {
     // Like opening one, shutting it builds only the controls.
     void close() => _setChrome(() => _pop = null);
+    // The title dropdown shut after changing the running order.
+    if (_pop != ReaderPop.info && _setlistEditedSlot != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _readEditedSetlist());
+    }
     return ReaderPopoverLayer(
       open: _pop,
       top: 62 + safeTop + _tabsHeight,
@@ -362,6 +366,7 @@ extension _Chrome on _ReaderScreenState {
           close();
           _editSetlist(l);
         },
+        onSetlistEdited: (slot) => _setlistEditedSlot = slot,
         onShareSetlist: (l) => _update(() {
           _pop = null;
           _sharing = l;

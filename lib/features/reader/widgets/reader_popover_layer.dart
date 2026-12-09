@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -9,6 +10,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
 import '../bookmarks/bookmarks_popover.dart';
+import '../browse/list_popover_panel.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
 import '../marks/score_marks.dart';
@@ -16,6 +18,7 @@ import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import '../search/search_popover.dart';
+import '../setlist_dropdown/setlist_dropdown.dart';
 import '../settings/setting_entries.dart';
 import 'import_popover.dart';
 import 'reader_tools_menu.dart';
@@ -50,6 +53,7 @@ typedef ReaderPopoverActions = ({
   ValueChanged<Score> onNewTab,
   void Function(Score score, int? page)? onNewWindow,
   ValueChanged<Setlist> onNewSetlistTab,
+  ValueChanged<int> onSetlistEdited,
 });
 
 /// The toolbar popovers: while one is [open], a tap-to-dismiss scrim below
@@ -210,6 +214,21 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         child: child,
       ),
+      // In a setlist, the title dropdown is a list popover: centered
+      // under the title, its frame reaching the screen's right edge for
+      // its menus (see ListPopoverPanel).
+      ReaderPop.info when widget.at.setlist != null => Positioned(
+        key: key,
+        left: math.max(
+          0,
+          (MediaQuery.sizeOf(context).width -
+                  ListPopoverPanel.sizeOf(context, top).width) /
+              2,
+        ),
+        right: 0,
+        top: top,
+        child: child,
+      ),
       // The title dropdown opens under the centered title.
       ReaderPop.info => Positioned(
         key: key,
@@ -273,15 +292,24 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         onSetting: WindowMode.scoreWindow ? null : does.onSettingAt,
       ),
       ReaderPop.import => ImportPopover(onDismiss: does.onDismiss),
-      ReaderPop.info => ScoreDropdown(
-        score: at.score,
-        setlist: at.setlist,
-        setlistSlot: at.setlistSlot,
-        onPickPiece: does.onPickPiece,
-        onEdit: () => does.onEditMetadata(at.score),
-        onNewTab: () => does.onNewTab(at.score),
-        onDismiss: does.onDismiss,
-      ),
+      ReaderPop.info => switch (at.setlist) {
+        final l? => SetlistDropdown(
+          setlist: l,
+          slot: at.setlistSlot,
+          top: top,
+          onPickPiece: does.onPickPiece,
+          onEditScore: does.onEditMetadata,
+          onEditSetlist: does.onEditSetlist,
+          onEdited: does.onSetlistEdited,
+          onPreview: does.onPreview,
+          onDismiss: does.onDismiss,
+        ),
+        null => ScoreDropdown(
+          score: at.score,
+          onEdit: () => does.onEditMetadata(at.score),
+          onDismiss: does.onDismiss,
+        ),
+      },
       ReaderPop.bookmarks => BookmarksPopover(
         marks: at.marks,
         document: at.document,

@@ -89,7 +89,8 @@ extension _Actions on _ReaderScreenState {
     // A score window doesn't edit the library.
     if (WindowMode.scoreWindow) return;
     final result = await SetlistEditorScreen.open(context, setlist: l);
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+    if (result == null) return _readEditedSetlist();
     switch (result.action) {
       case SetlistEditorAction.share:
         _update(() {
@@ -108,6 +109,36 @@ extension _Actions on _ReaderScreenState {
           perform: result.perform,
         );
     }
+  }
+
+  /// The setlist being read was changed (its running order, from the title
+  /// dropdown or the editor): a new reader reads it as saved now, on the
+  /// same piece and page. Nothing to do if the order is unchanged, or the
+  /// open piece is no longer in it.
+  void _readEditedSetlist() {
+    final slot = _setlistEditedSlot;
+    _setlistEditedSlot = null;
+    final was = widget.setlist;
+    if (!mounted || was == null) return;
+    final now = Library.shared.setlistById(was.id);
+    if (now == null || now.sameOrderAs(was)) return;
+    final at =
+        slot != null &&
+            slot >= 0 &&
+            slot < now.scoreIds.length &&
+            now.scoreIds[slot] == _score.id
+        ? slot
+        : now.slotNear(_score.id, _pieceSlot);
+    if (at < 0) return;
+    replaceReader(
+      context,
+      _score,
+      setlist: now,
+      setlistSlot: at,
+      page: _page,
+      instant: true,
+      controls: true,
+    );
   }
 
   /// A tap with two fingers at once on the page: while annotating it

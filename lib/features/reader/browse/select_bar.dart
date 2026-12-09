@@ -87,7 +87,7 @@ class _SelectBarState extends State<SelectBar> {
   Widget _actions(AppLocalizations l10n) => Row(
     children: [
       Expanded(
-        child: _Action(
+        child: SelectBarAction(
           icon: TablerIcons.pencil,
           label: l10n.browseEditDetails,
           onTap: widget.onEdit,
@@ -95,7 +95,7 @@ class _SelectBarState extends State<SelectBar> {
       ),
       Expanded(
         child: Builder(
-          builder: (context) => _Action(
+          builder: (context) => SelectBarAction(
             icon: TablerIcons.playlist_add,
             label: l10n.setlistAddTo,
             onTap: () => widget.onAddTo(rectOf(context)),
@@ -103,7 +103,7 @@ class _SelectBarState extends State<SelectBar> {
         ),
       ),
       Expanded(
-        child: _Action(
+        child: SelectBarAction(
           icon: TablerIcons.share,
           label: l10n.commonShare,
           onTap: () => widget.onShare == null
@@ -112,7 +112,7 @@ class _SelectBarState extends State<SelectBar> {
         ),
       ),
       Expanded(
-        child: _Action(
+        child: SelectBarAction(
           icon: TablerIcons.trash,
           label: l10n.commonDelete,
           color: EncoreColors.rose,
@@ -123,13 +123,14 @@ class _SelectBarState extends State<SelectBar> {
   );
 }
 
-/// One of the bar's actions: icon and label.
-class _Action extends StatelessWidget {
-  const _Action({
+/// One of a select bar's actions: icon and label.
+class SelectBarAction extends StatelessWidget {
+  const SelectBarAction({
     required this.icon,
     required this.label,
     required this.onTap,
     this.color,
+    super.key,
   });
 
   final IconData icon;
