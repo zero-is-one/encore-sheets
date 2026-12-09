@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom categories · 5 · Browse rail</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .portrait .side { width: 200px; }
+  .rl { width: 100%; height: 36px; display: flex; align-items: center; gap: 9px; padding: 0 10px; border-radius: 10px; font-size: 13.5px; color: var(--w80); text-align: left; }
+  .rl:hover { background: var(--w05); }
+  .rl .w { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rl.on { background: var(--amber-soft); color: #fff; }
+  .rl.on .count { color: var(--amber); }
+  .rl.over { outline: 2px dashed var(--amber); background: var(--amber-soft); }
+  .rl > .ti { font-size: 16px; color: var(--w45); }
+  .rh { width: 100%; display: flex; align-items: center; gap: 8px; margin: 14px 0 2px; padding: 0 10px; height: 28px; font: 600 10.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--w45); }
+  .rh .w { flex: 1; text-align: left; }
+  .rh .ti { font-size: 13px; transition: transform .15s; }
+  .rh.shut .ti-chevron-down { transform: rotate(-90deg); }
+  .rh .dot { width: 8px; height: 8px; }
+  .rl.addv { color: var(--w45); font-size: 12.5px; height: 32px; }
+  .rl.newcat { color: var(--amber); margin-top: 12px; border-top: 1px solid var(--w06); border-radius: 0; height: 44px; }
+  .rl.newcat .ti { color: var(--amber); }
+  .rin { width: 100%; height: 34px; border-radius: 10px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; margin: 4px 0; }
+  .tools { display: flex; align-items: center; gap: 10px; padding: 8px 8px 4px; font-size: 12px; color: var(--w45); }
+  .tools .seg button { height: 28px; font-size: 12px; }
+  .srow[draggable] { cursor: grab; }
+  .srow.dragging { opacity: .4; }
+  .dragtip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: var(--w45); background: rgba(15,16,20,.9); padding: 6px 12px; border-radius: 10px; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-prefixed-tags.html">1 · Name: value tags</a><a href="2-score-fields.html">2 · Score fields</a><a href="3-tag-groups.html">3 · Tag groups</a><a href="4-filter-bar.html">4 · Filter bar</a><a href="5-browse-rail.html" class="here">5 · Browse rail</a></nav>
+  <div class="num">CONCEPT 5 · SCORES POPOVER</div>
+  <h1>Browse by category, like folders</h1>
+  <p>A rail down the left of the Scores popover lists each category and its values, like folders in a file browser. Tap a value to show just those scores (tap more to add to it). Group by splits the list into sections by a category. Dragging scores onto a value in the rail gives them that value, so sorting a library is drag and drop.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tap values in the rail, try Group by, drag a score onto “Christmas”, or add a category at the bottom of the rail.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne Op. 9 No. 2</b><span>Page 1 of 4</span></div>
+    <button class="icon-btn on"><i class="ti ti-books"></i></button>
+    <button class="icon-btn"><i class="ti ti-info-circle"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+  <div id="pop"></div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>THE RAIL</h3><ul><li>Sections fold, and remember it. The rail hides behind a button in narrow windows and phones-sized layouts, as a sheet.</li><li>Picking values works like Filters (same rule: within a category widens, across narrows), and they show as chips in the Filters drawer too.</li><li>“+ Add value” under a section, and “New category” at the bottom.</li></ul></div>
+  <div><h3>DRAG TO ASSIGN</h3><ul><li>Drop a score (or a multi-selection) onto a value to add it; on a one-value category it replaces the old one.</li><li>On touch: long-press a row to start the drag, or use Select › Set category.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Browsing and tidying in one place; categories feel like the library's shape.</li><li>Group by gives an overview (“which instruments do I have most for?”).</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>The rail costs about 230 pt of width in the popover.</li><li>Long value lists (hundreds of books) need search in the rail.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const RAIL = [
+    ...CATS.map((c) => ({ key: c.id, name: c.name, color: c.color, one: c.one, mine: true, values: (s) => s.f[c.id] })),
+    { key: 'g', name: 'Genre', values: (s) => [s.g] },
+  ];
+  const shut = new Set(['g']);
+  let groupBy = 'none', adding = null, flash = null;
+  const pending = {}; // values added in the rail that no score has yet
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => RAIL.map((c) => ({ key: c.key, title: c.name, color: c.color, values: c.values })),
+    chips: (s) => RAIL.filter((c) => c.mine && c.key !== groupBy).flatMap((c) => c.values(s).slice(0, 1).map((v) => `<span class="mini"><span class="dot" style="background:${c.color}"></span>${esc(v)}</span>`)).join(''),
+    rows: (shown, b) => {
+      const tools = `<div class="tools">Group by <div class="seg">${[['none', 'None'], ...RAIL.map((c) => [c.key, c.name])].map(([k, n]) => `<button data-gb="${k}" class="${groupBy === k ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
+      if (!shown.length) return tools + '<div class="empty">No scores match.</div>';
+      const row = (s) => b.row(s).replace('<div class="srow"', `<div class="srow" draggable="true" data-i="${SCORES.indexOf(s)}"`);
+      if (groupBy === 'none') return tools + shown.map(row).join('');
+      const c = RAIL.find((x) => x.key === groupBy), by = {};
+      for (const s of shown) for (const v of (c.values(s).length ? c.values(s) : ['—'])) (by[v] = by[v] || []).push(s);
+      return tools + Object.keys(by).sort((x, y) => (x === '—') - (y === '—') || by[y].length - by[x].length).map((v) =>
+        `<div class="ghead">${c.color ? `<span class="dot" style="background:${c.color}"></span>` : ''}${v === '—' ? 'No ' + esc(c.name.toLowerCase()) : esc(v)} <span class="count">${by[v].length}</span></div>` + by[v].map(row).join('')).join('');
+    },
+    after: (b) => { renderRail(b); wireRows(b); },
+  });
+
+  function renderRail(b) {
+    const side = b.el.querySelector('.side');
+    const total = SCORES.length;
+    let h = `<button class="rl ${b.activeCount() ? '' : 'on'}" data-all><i class="ti ti-music"></i><span class="w">All scores</span><span class="count">${total}</span></button>`;
+    for (const c of RAIL) {
+      const counts = valueCounts(c.values);
+      const vals = Object.keys(counts).sort((x, y) => counts[y] - counts[x] || x.localeCompare(y));
+      h += `<button class="rh ${shut.has(c.key) ? 'shut' : ''}" data-fold="${c.key}">${c.color ? `<span class="dot" style="background:${c.color}"></span>` : ''}<span class="w">${esc(c.name)}</span><i class="ti ti-chevron-down"></i></button>`;
+      if (shut.has(c.key)) continue;
+      h += vals.map((v) => `<button class="rl ${b.on(c.key, v) ? 'on' : ''}" data-fk="${c.key}" data-fv="${esc(v)}" data-drop="${c.key}|${esc(v)}" ${flash === c.key + '|' + v ? 'style="background:var(--amber-soft)"' : ''}><span class="w">${esc(v)}</span><span class="count">${counts[v]}</span></button>`).join('');
+      if (c.mine) h += adding === c.key ? `<input class="rin" data-addv="${c.key}" placeholder="New ${esc(c.name.toLowerCase())}">` : `<button class="rl addv" data-add="${c.key}"><i class="ti ti-plus" style="font-size:13px"></i><span class="w">Add value</span></button>`;
+    }
+    h += adding === '*' ? `<input class="rin" data-newcat placeholder="Category name">` : `<button class="rl newcat" data-newcat-btn><i class="ti ti-folder-plus"></i><span class="w">New category</span></button>`;
+    side.innerHTML = h;
+    flash = null;
+    side.querySelector('[data-all]').onclick = () => { b.sel = {}; b.render(); };
+    for (const x of side.querySelectorAll('[data-fold]')) x.onclick = () => { shut.has(x.dataset.fold) ? shut.delete(x.dataset.fold) : shut.add(x.dataset.fold); b.render(); };
+    for (const x of side.querySelectorAll('[data-add]')) x.onclick = () => { adding = x.dataset.add; b.render(); };
+    const nb = side.querySelector('[data-newcat-btn]');
+    if (nb) nb.onclick = () => { adding = '*'; b.render(); };
+    const inp = side.querySelector('.rin');
+    if (inp) {
+      inp.focus();
+      inp.onblur = () => { adding = null; setTimeout(() => b.render()); };
+      inp.onkeydown = (e) => {
+        if (e.key === 'Escape') inp.blur();
+        if (e.key !== 'Enter' || !inp.value.trim()) return;
+        const v = inp.value.trim();
+        if (inp.dataset.newcat !== undefined) {
+          const id = 'n' + Date.now();
+          SCORES.forEach((s) => s.f[id] = []);
+          RAIL.splice(RAIL.filter((c) => c.mine).length, 0, { key: id, name: v, color: PALETTE[RAIL.length % PALETTE.length], mine: true, values: (s) => s.f[id] });
+          adding = id;
+          toast(document.querySelector('.tablet'), `New category <b>${esc(v)}</b> · add a value, then drag scores onto it`);
+        } else {
+          (pending[inp.dataset.addv] = pending[inp.dataset.addv] || []).push(v);
+          toast(document.querySelector('.tablet'), `Drag scores onto <b>${esc(v)}</b> to give it to them`);
+          adding = null;
+        }
+        inp.onblur = null; b.render();
+      };
+    }
+    // Values added in the rail that no score has yet.
+    for (const [k, vs] of Object.entries(pending)) {
+      const c = RAIL.find((x) => x.key === k);
+      const add = side.querySelector(`[data-add="${k}"], [data-addv="${k}"]`);
+      if (!c || !add) continue;
+      for (const v of vs) if (!valueCounts(c.values)[v]) add.insertAdjacentHTML('beforebegin', `<button class="rl" data-drop="${k}|${esc(v)}"><span class="w" style="color:var(--w60)">${esc(v)}</span><span class="count">0</span></button>`);
+    }
+    for (const d of side.querySelectorAll('[data-drop]')) {
+      d.ondragover = (e) => { e.preventDefault(); d.classList.add('over'); };
+      d.ondragleave = () => d.classList.remove('over');
+      d.ondrop = (e) => {
+        e.preventDefault();
+        const s = SCORES[+e.dataTransfer.getData('text/plain')];
+        const [k, v] = d.dataset.drop.split('|');
+        const c = RAIL.find((x) => x.key === k);
+        if (k === 'g') s.g = v; else s.f[k] = c.one ? [v] : [...new Set([...s.f[k], v])];
+        flash = d.dataset.drop;
+        b.render();
+        toast(document.querySelector('.tablet'), `<b>${esc(s.t)}</b> › ${esc(c.name)}: ${esc(v)}`);
+      };
+    }
+  }
+  function wireRows(b) {
+    for (const r of b.el.querySelectorAll('.srow[draggable]')) {
+      r.ondragstart = (e) => { e.dataTransfer.setData('text/plain', r.dataset.i); r.classList.add('dragging'); };
+      r.ondragend = () => r.classList.remove('dragging');
+    }
+    for (const x of b.el.querySelectorAll('[data-gb]')) x.onclick = () => { groupBy = x.dataset.gb; b.render(); };
+  }
+  browser.render();
+</script>
+</body>
+</html>

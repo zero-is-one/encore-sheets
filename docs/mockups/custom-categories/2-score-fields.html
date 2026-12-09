@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom categories · 2 · Score fields</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .sheetp { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 760px; max-height: 730px; display: flex; flex-direction: column; }
+  .portrait .sheetp { width: 720px; max-height: 1080px; }
+  .sheetp .body { padding: 4px 22px 22px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+  .crumb { font-size: 12px; color: var(--w45); padding: 0 22px 8px; margin-top: -6px; }
+  .group { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 2px 14px; }
+  .frow { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+  .frow + .frow { border-top: 1px solid var(--w06); }
+  .frow .grip { color: var(--w30); cursor: grab; }
+  .frow .ico { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+  .frow .ico .ti { font-size: 16px; }
+  .frow .grow { flex: 1; min-width: 0; font-size: 14px; }
+  .frow .grow small { display: block; color: var(--w45); font-size: 11.5px; margin-top: 2px; }
+  .frow .lock { color: var(--w30); font-size: 14px; }
+  .frow .swl { font-size: 11px; color: var(--w45); }
+  .frow.new { animation: chipin .3s ease-out; background: linear-gradient(90deg, var(--amber-soft), transparent); margin: 0 -14px; padding: 0 14px; }
+  .addrow { display: flex; align-items: center; gap: 10px; min-height: 52px; color: var(--amber); font-size: 14px; border-top: 1px solid var(--w06); width: 100%; }
+  .fld { display: flex; flex-direction: column; gap: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .portrait .two { grid-template-columns: 1fr; }
+  .yours { border-top: 1px solid var(--w06); padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .portrait .yours { grid-template-columns: 1fr; }
+  .yours .edit { font: 500 12px var(--sans); color: var(--amber); letter-spacing: 0; text-transform: none; margin-left: auto; }
+  .swatches { display: flex; gap: 8px; }
+  .swatches button { width: 28px; height: 28px; border-radius: 50%; }
+  .swatches button.on { outline: 2px solid #fff; outline-offset: 2px; }
+  .typeopt { display: flex; flex-direction: column; gap: 4px; }
+  .typeopt button { display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--w07); font-size: 13.5px; }
+  .typeopt button small { display: block; color: var(--w45); font-size: 11.5px; margin-top: 2px; }
+  .typeopt button.on { border-color: var(--amber-line); background: var(--amber-soft); }
+  .typeopt .ti { font-size: 18px; color: var(--w60); }
+  .typeopt button.on .ti { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-prefixed-tags.html">1 · Name: value tags</a><a href="2-score-fields.html" class="here">2 · Score fields</a><a href="3-tag-groups.html">3 · Tag groups</a><a href="4-filter-bar.html">4 · Filter bar</a><a href="5-browse-rail.html">5 · Browse rail</a></nav>
+  <div class="num">CONCEPT 2 · SETTINGS › LIBRARY › SCORE FIELDS</div>
+  <h1>Your own fields, beside Composer and Genre</h1>
+  <p>A Score fields page lists the built-in fields and the ones you add. A new field has a name, a color and a type: several values (like Tags), one value (like Key) or yes / no. It shows up in every score's Metadata under “Your fields”, and as its own section in Filters.</p>
+</div>
+<div class="mockbar">Mockup: <div class="seg" style="width:320px"><button data-screen="settings" class="on">Score fields</button><button data-screen="meta">Metadata</button><button data-screen="filters">Filters</button></div><span class="sep"></span><button data-rotate>Portrait</button> Add a field such as “Season” or “Has solo”, then see it in Metadata and Filters.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne Op. 9 No. 2</b><span>Page 1 of 4</span></div>
+    <button class="icon-btn"><i class="ti ti-books"></i></button>
+    <button class="icon-btn"><i class="ti ti-settings"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+
+  <section class="panel sheetp" id="settings">
+    <header><button class="icon-btn"><i class="ti ti-chevron-left"></i></button><h2>Score fields</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="crumb">Settings › Library</div>
+    <div class="body">
+      <div class="eyebrow">Your fields</div>
+      <div class="group" id="yours"></div>
+      <div class="eyebrow">Built in</div>
+      <div class="group" id="builtin"></div>
+      <div class="note">Fields belong to this library and sync with it. Deleting a field removes its values from every score after you confirm.</div>
+    </div>
+  </section>
+
+  <section class="panel sheetp" id="meta" hidden>
+    <header><h2>Metadata</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="body">
+      <div class="fld"><div class="flabel">Title</div><div class="box">Nocturne Op. 9 No. 2</div></div>
+      <div class="two">
+        <div class="fld"><div class="flabel">Composers</div><div class="chips"><span class="tchip accent">Chopin<span class="x"><i class="ti ti-x"></i></span></span></div></div>
+        <div class="fld"><div class="flabel">Genres</div><div class="chips"><span class="tchip">Romantic<span class="x"><i class="ti ti-x"></i></span></span></div></div>
+      </div>
+      <div class="fld"><div class="flabel">Tags</div><div class="chips"><span class="tchip">memorized<span class="x"><i class="ti ti-x"></i></span></span><span class="tchip">recital<span class="x"><i class="ti ti-x"></i></span></span><label class="tin"><input placeholder="Add tag"></label></div></div>
+      <div class="flabel" style="margin-bottom:-6px">Your fields <button class="edit" data-go="settings">Edit fields</button></div>
+      <div class="yours" id="yourvals"></div>
+    </div>
+  </section>
+  <div id="pop" hidden></div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="panel dialog" id="dlg" hidden>
+    <header><h2>New field</h2><button class="icon-btn" data-cancel><i class="ti ti-x"></i></button></header>
+    <div class="dbd">
+      <div class="fld"><div class="flabel">Name</div><input class="textin" id="dname" placeholder="Season, Arranger, Has solo…"></div>
+      <div class="fld"><div class="flabel">Type</div><div class="typeopt" id="dtype">
+        <button data-t="many" class="on"><i class="ti ti-tags"></i><span>Several values<small>Like tags: Wedding, Funeral</small></span></button>
+        <button data-t="one"><i class="ti ti-list"></i><span>One value<small>Pick from a list: Spring</small></span></button>
+        <button data-t="yesno"><i class="ti ti-toggle-right"></i><span>Yes / No<small>A switch: Has solo</small></span></button>
+      </div></div>
+      <div class="fld"><div class="flabel">Color</div><div class="swatches" id="dcolor"></div></div>
+    </div>
+    <div class="acts"><button class="soft-btn" data-cancel>Cancel</button><button class="amber-btn" id="dok">Add field</button></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>FIELD TYPES</h3><ul><li><b>Several values:</b> chips like Tags, with suggestions from the values already used.</li><li><b>One value:</b> a single chip; picking another replaces it. Good for Book or Season.</li><li><b>Yes / No:</b> a switch in Metadata, “Yes” and “No” chips in Filters.</li></ul></div>
+  <div><h3>EVERYWHERE A FIELD GOES</h3><ul><li>Metadata, batch Edit details and Import options get a field row each.</li><li>Filters gets a section per field with “In Filters” on, in the order of this list (drag to reorder).</li><li>Sort by and Group by could offer one-value fields later.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>The clearest model: a category is a real field with a type, like Composer.</li><li>One-value and yes/no fields are things tags can't do.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>The most to build: model, sync, import mapping, settings page.</li><li>Setup up front; people who just want to group a few tags have to visit Settings.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const TYPE = { many: 'Several values', one: 'One value', yesno: 'Yes / No' };
+  const FIELDS = CATS.map((c) => ({ ...c, type: c.one ? 'one' : 'many', filters: true }));
+  FIELDS.push({ id: 'solo', name: 'Has solo', icon: 'toggle-right', color: '#b79cff', type: 'yesno', filters: false });
+  SCORES.forEach((s, i) => s.f.solo = [i % 3 === 0 ? 'Yes' : 'No']);
+  const BUILTIN = [['Composer', 'user', 'Several values'], ['Genre', 'category', 'Several values'], ['Tags', 'tag', 'Several values'], ['Key', 'music', 'One value'], ['Difficulty', 'chart-dots', '1 to 3 dots'], ['Rating', 'star', '1 to 5 stars']];
+  const ICON = { many: 'tags', one: 'list', yesno: 'toggle-right' };
+  let fresh = null, color = PALETTE[3], type = 'many';
+  const me = SCORES[0];
+
+  function renderSettings() {
+    document.getElementById('yours').innerHTML = FIELDS.map((f, i) => {
+      const n = Object.keys(valueCounts((s) => s.f[f.id] || [])).length;
+      return `<div class="frow ${f.id === fresh ? 'new' : ''}"><i class="ti ti-grip-vertical grip"></i>
+        <span class="ico" style="background:${f.color}22;color:${f.color}"><i class="ti ti-${ICON[f.type]}"></i></span>
+        <div class="grow">${esc(f.name)}<small>${TYPE[f.type]}${f.type === 'yesno' ? '' : ' · ' + plural(n, 'value')}</small></div>
+        <span class="swl">In Filters</span><button class="sw ${f.filters ? 'on' : ''}" data-sw="${i}"></button>
+        <button class="icon-btn" data-del="${i}" title="Delete"><i class="ti ti-dots"></i></button></div>`;
+    }).join('') + `<button class="addrow" id="add"><i class="ti ti-plus"></i>New field</button>`;
+    document.getElementById('builtin').innerHTML = BUILTIN.map(([n, ic, d]) =>
+      `<div class="frow"><i class="ti ti-grip-vertical grip" style="visibility:hidden"></i><span class="ico" style="background:var(--w06);color:var(--w60)"><i class="ti ti-${ic}"></i></span><div class="grow">${n}<small>${d}</small></div><i class="ti ti-lock lock"></i></div>`).join('');
+    for (const b of document.querySelectorAll('[data-sw]')) b.onclick = () => { FIELDS[+b.dataset.sw].filters ^= true; renderSettings(); };
+    for (const b of document.querySelectorAll('[data-del]')) b.onclick = () => {
+      document.querySelectorAll('.menu').forEach((m) => m.remove());
+      const m = document.createElement('div');
+      m.className = 'menu';
+      const r = b.getBoundingClientRect(), t = document.querySelector('.tablet').getBoundingClientRect(), z = parseFloat(document.querySelector('.tablet').style.zoom) || 1;
+      m.style.left = (r.right / z - t.left / z - 240) + 'px'; m.style.top = (r.bottom / z - t.top / z + 4) + 'px';
+      m.innerHTML = `<button class="mi"><i class="ti ti-pencil"></i><span class="w">Rename</span></button><button class="mi"><i class="ti ti-palette"></i><span class="w">Color</span></button><button class="mi"><i class="ti ti-arrows-exchange"></i><span class="w">Make it a tag group…</span></button><div class="sep"></div><button class="mi" style="color:var(--rose)" data-really><i class="ti ti-trash" style="color:var(--rose)"></i><span class="w">Delete field</span></button>`;
+      m.querySelector('[data-really]').onclick = () => { const f = FIELDS.splice(+b.dataset.del, 1)[0]; m.remove(); renderSettings(); toast(document.querySelector('.tablet'), `Deleted <b>${esc(f.name)}</b> <span style="color:var(--amber)">Undo</span>`); };
+      document.querySelector('.tablet').appendChild(m);
+    };
+    document.getElementById('add').onclick = openDialog;
+  }
+
+  function openDialog() {
+    color = PALETTE[FIELDS.length % PALETTE.length]; type = 'many';
+    document.getElementById('dname').value = '';
+    document.getElementById('scrim').hidden = document.getElementById('dlg').hidden = false;
+    renderDialog();
+    document.getElementById('dname').focus();
+  }
+  function renderDialog() {
+    document.getElementById('dcolor').innerHTML = PALETTE.map((c) => `<button style="background:${c}" class="${c === color ? 'on' : ''}" data-c="${c}"></button>`).join('');
+    for (const b of document.querySelectorAll('[data-c]')) b.onclick = () => { color = b.dataset.c; renderDialog(); };
+    for (const b of document.querySelectorAll('[data-t]')) { b.classList.toggle('on', b.dataset.t === type); b.onclick = () => { type = b.dataset.t; renderDialog(); }; }
+  }
+  const closeDialog = () => document.getElementById('scrim').hidden = document.getElementById('dlg').hidden = true;
+  document.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = closeDialog);
+  document.getElementById('dname').onkeydown = (e) => { if (e.key === 'Enter') document.getElementById('dok').click(); };
+  document.getElementById('dok').onclick = () => {
+    const name = document.getElementById('dname').value.trim();
+    if (!name) return document.getElementById('dname').focus();
+    const id = 'x' + Date.now();
+    FIELDS.push({ id, name, color, type, filters: true });
+    SCORES.forEach((s) => s.f[id] = type === 'yesno' ? ['No'] : []);
+    fresh = id;
+    closeDialog(); renderSettings(); renderMeta(); browser.render();
+  };
+
+  // Metadata: one row per field.
+  function renderMeta() {
+    const el = document.getElementById('yourvals');
+    el.innerHTML = FIELDS.map((f) => {
+      const vals = me.f[f.id] || [];
+      const lab = `<div class="flabel"><span class="dot" style="background:${f.color}"></span>${esc(f.name)}</div>`;
+      if (f.type === 'yesno') return `<div class="fld">${lab}<div class="chips" style="gap:10px"><button class="sw ${vals[0] === 'Yes' ? 'on' : ''}" data-yn="${f.id}"></button><span class="note">${vals[0] === 'Yes' ? 'Yes' : 'No'}</span></div></div>`;
+      const used = Object.keys(valueCounts((s) => s.f[f.id] || [])).filter((v) => !vals.includes(v));
+      return `<div class="fld">${lab}<div class="chips">${vals.map((v) => `<span class="tchip" style="background:${f.color}22">${esc(v)}<button class="x" data-rm="${f.id}|${esc(v)}"><i class="ti ti-x"></i></button></span>`).join('')}
+        <label class="tin"><input data-in="${f.id}" list="dl-${f.id}" placeholder="${f.type === 'one' && vals.length ? 'Change' : 'Add'} ${esc(f.name.toLowerCase())}"></label><datalist id="dl-${f.id}">${used.map((v) => `<option value="${esc(v)}">`).join('')}</datalist></div></div>`;
+    }).join('');
+    for (const b of el.querySelectorAll('[data-yn]')) b.onclick = () => { me.f[b.dataset.yn] = [me.f[b.dataset.yn][0] === 'Yes' ? 'No' : 'Yes']; renderMeta(); };
+    for (const b of el.querySelectorAll('[data-rm]')) b.onclick = () => { const [id, v] = b.dataset.rm.split('|'); me.f[id] = me.f[id].filter((x) => x !== v); renderMeta(); };
+    for (const i of el.querySelectorAll('[data-in]')) i.onkeydown = (e) => {
+      if (e.key !== 'Enter' || !i.value.trim()) return;
+      const f = FIELDS.find((x) => x.id === i.dataset.in);
+      me.f[f.id] = f.type === 'one' ? [i.value.trim()] : [...new Set([...(me.f[f.id] || []), i.value.trim()])];
+      renderMeta();
+      el.querySelector(`[data-in="${f.id}"]`).focus();
+    };
+  }
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => [
+      { key: 'g', title: 'Genre', values: (s) => [s.g] },
+      ...FIELDS.filter((f) => f.filters).map((f) => ({ key: f.id, title: f.name, color: f.color, values: (s) => s.f[f.id] || [] })),
+    ],
+    drawer: (b) => b.groups.map((g, i) => b.section(g, { keepEmpty: i > 0 })).join('') + `<div class="dsep"></div><button class="dhint" data-go="settings"><i class="ti ti-settings"></i>Choose fields shown here</button>`,
+    chips: (s) => FIELDS.filter((f) => f.type !== 'yesno').flatMap((f) => (s.f[f.id] || []).slice(0, 1).map((v) => `<span class="mini"><span class="dot" style="background:${f.color}"></span>${esc(v)}</span>`)).join(''),
+  });
+  browser.open = true;
+
+  function go(screen) {
+    document.querySelectorAll('[data-screen]').forEach((x) => x.classList.toggle('on', x.dataset.screen === screen));
+    document.getElementById('settings').hidden = screen !== 'settings';
+    document.getElementById('meta').hidden = screen !== 'meta';
+    document.getElementById('pop').hidden = screen !== 'filters';
+    fresh = null; renderSettings(); renderMeta(); browser.render();
+  }
+  document.querySelectorAll('[data-screen]').forEach((b) => b.onclick = () => go(b.dataset.screen));
+  document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+  renderSettings(); renderMeta();
+</script>
+</body>
+</html>

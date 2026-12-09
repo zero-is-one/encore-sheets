@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,15 +11,28 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../open_reader.dart';
+import '../settings/setting_entries.dart';
+import '../widgets/reader_tools.dart';
 import 'library_search.dart';
 import 'recent_searches.dart';
-import 'search_cards.dart';
-import 'search_columns.dart';
+import 'search_pills.dart';
+import 'search_results.dart';
+import 'search_tabs.dart';
 
-/// Search of the whole library under the toolbar's search button. Opens
-/// with the field focused, listing past searches, recent scores and
-/// setlists; typing narrows all three. Wide, they sit in three columns
-/// ([SearchColumns]); narrow (phones), in rows of cards ([SearchCards]).
+/// Search under the toolbar's search button: scores, setlists, tools and
+/// settings. Opens with the field focused, tabs under it (All, Scores,
+/// Setlists, Tools, Settings).
+///
+/// Before anything is typed, All shows the searches, tools and settings
+/// used lately as one line of pills ([SearchPills]), then recent scores
+/// and the setlists: side by side when there's room, one above the other
+/// when not. Typing lists the best match first, then a few of each kind;
+/// each kind's tab lists all its matches, with counts on the tabs. ↑ ↓ step
+/// through the rows and Enter opens the tinted one.
+///
+/// A score or setlist opens in the reader, a tool opens as from the Tools
+/// menu ([onTool]), a setting's switch flips in place, and any other
+/// setting opens Settings at it ([onSetting]).
 ///
 /// It reaches down to the keyboard (or the bottom of the screen), and its
 /// bottom edge drags up to keep more of the page in view; the height is
@@ -29,6 +43,8 @@ class SearchPopover extends StatefulWidget {
     required this.current,
     required this.setlist,
     required this.onDismiss,
+    this.onTool,
+    this.onSetting,
     super.key,
   });
 
@@ -37,14 +53,20 @@ class SearchPopover extends StatefulWidget {
   final Setlist? setlist;
   final VoidCallback onDismiss;
 
-  /// Narrower than this, it lays out as cards ([SearchCards]).
+  /// Opens a tool, as the Tools menu does.
+  final ValueChanged<ReaderTool>? onTool;
+
+  /// Opens Settings at a setting.
+  final ValueChanged<SettingEntry>? onSetting;
+
+  /// Narrower than this, recent scores and setlists stack.
   static const narrow = 560.0;
 
   /// Shortest it drags to.
   static const minHeight = 180.0;
 
   /// Its width on a screen [screen] wide: nearly all of a phone, else
-  /// wide enough for three readable columns.
+  /// wide enough for scores and setlists side by side.
   static double widthFor(double screen) {
     if (screen < 600) return screen - 16;
     return math.min(screen - 24, math.max(640.0, screen * 0.6));
@@ -59,6 +81,11 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   final _focus = FocusNode();
   final _recent = RecentSearches.shared;
   String _query = '';
+  var _tab = SearchTab.all;
+
+  /// The row picked with ↑ ↓; null until then (while searching, the first
+  /// row is tinted instead).
+  int? _selected;
 
   /// Height while the edge is being dragged.
   double? _dragging;
@@ -105,36 +132,108 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       text: q,
       selection: TextSelection.collapsed(offset: q.length),
     );
-    setState(() => _query = q);
+    _typed(q);
   }
 
-  void _openScore(Score s) {
+  void _typed(String q) => setState(() {
+    _query = q;
+    _selected = null;
+  });
+
+  void _showTab(SearchTab t) => setState(() {
+    _tab = t;
+    _selected = null;
+  });
+
+  void _open(SearchItem item) {
+    switch (item) {
+      case (score: final Score s, setlist: _, tool: _, setting: _):
+        _recent.add(_query);
+        if (s.id == widget.current.id && widget.setlist == null) {
+          widget.onDismiss();
+          return;
+        }
+        replaceReader(context, s);
+      case (score: _, setlist: final Setlist l, tool: _, setting: _):
+        _recent.add(_query);
+        openSetlist(
+          context,
+          l,
+          current: widget.setlist,
+          onSame: widget.onDismiss,
+        );
+      case (score: _, setlist: _, tool: final ReaderTool t, setting: _):
+        _recent.add(_query);
+        widget.onTool?.call(t);
+      case (score: _, setlist: _, tool: _, setting: final SettingEntry e):
+        _useSetting(e);
+    }
+  }
+
+  /// Flips a switch here; opens Settings at anything else.
+  void _useSetting(SettingEntry e) {
     _recent.add(_query);
-    if (s.id == widget.current.id && widget.setlist == null) {
-      widget.onDismiss();
+    if (e.kind == SettingKind.toggle) {
+      e.change();
+      _recent.used(RecentPick.setting(e));
       return;
     }
-    replaceReader(context, s);
+    _recent.used(RecentPick.setting(e));
+    widget.onSetting?.call(e);
   }
 
-  void _openSetlist(Setlist l) {
-    _recent.add(_query);
-    openSetlist(context, l, current: widget.setlist, onSame: widget.onDismiss);
+  void _pick(RecentPick p) {
+    if (p.query case final q?) return _search(q);
+    if (p.tool case final t?) return _open(toolItem(t));
+    if (p.setting case final e?) _useSetting(e);
+  }
+
+  /// ↑ ↓ step through [count] rows from the tinted one ([at]).
+  KeyEventResult _key(KeyEvent event, int count, int? at) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    final step = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowDown => 1,
+      LogicalKeyboardKey.arrowUp => -1,
+      _ => 0,
+    };
+    if (step == 0 || count == 0) return KeyEventResult.ignored;
+    setState(
+      () => _selected = at == null
+          ? (step > 0 ? 0 : count - 1)
+          : (at + step).clamp(0, count - 1),
+    );
+    return KeyEventResult.handled;
   }
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
     final width = SearchPopover.widthFor(media.size.width);
-    final picks = (
-      onRecent: _search,
-      onRemoveRecent: _recent.remove,
-      onClearRecent: _recent.clear,
-      onScore: _openScore,
-      onSetlist: _openSetlist,
-    );
-    final found = searchLibrary(_query, recent: _recent.queries);
     final searching = _query.trim().isNotEmpty;
+    final found = searchLibrary(
+      _query,
+      recent: _recent.queries,
+      l10n: context.l10n,
+      openedSetlists: _recent.setlistIds,
+    );
+    final sections = searchSections(found, _tab, searching: searching);
+    final items = sectionItems(sections);
+    final at = _selected != null && _selected! < items.length
+        ? _selected
+        : (searching && items.isNotEmpty ? 0 : null);
+    final selected = at == null ? null : items[at];
+    // Nothing typed: the searches, tools and settings used lately. While
+    // typing: the past searches that match.
+    final pills = _tab != SearchTab.all
+        ? const <RecentPick>[]
+        : searching
+        ? [for (final q in found.recent) RecentPick.query(q)]
+        : [
+            for (final p in _recent.picks)
+              if (_offered(p)) p,
+          ];
     return LayoutBuilder(
       builder: (context, box) {
         // Room above the keyboard, when the reader isn't already resized
@@ -162,19 +261,35 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _fieldRow(context),
+                    Focus(
+                      canRequestFocus: false,
+                      skipTraversal: true,
+                      onKeyEvent: (_, e) => _key(e, items.length, at),
+                      child: _fieldRow(context, selected),
+                    ),
+                    SearchTabs(
+                      selected: _tab,
+                      found: found,
+                      searching: searching,
+                      onSelect: _showTab,
+                    ),
+                    if (pills.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
+                        child: SearchPills(picks: pills, onPick: _pick),
+                      ),
                     Expanded(
-                      child: width < SearchPopover.narrow
-                          ? SearchCards(
-                              found: found,
-                              searching: searching,
-                              picks: picks,
-                            )
-                          : SearchColumns(
-                              found: found,
-                              searching: searching,
-                              picks: picks,
-                            ),
+                      child: SearchResults(
+                        sections: sections,
+                        searching: searching,
+                        tab: _tab,
+                        wide: width >= SearchPopover.narrow,
+                        selected: selected,
+                        picks: (
+                          onItem: _open,
+                          onTab: _showTab,
+                        ),
+                      ),
                     ),
                     _grip(context, height, room),
                   ],
@@ -187,7 +302,17 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     );
   }
 
-  Widget _fieldRow(BuildContext context) {
+  /// A pill this window can act on: a tool it has, a setting it can
+  /// reach.
+  bool _offered(RecentPick p) {
+    if (p.tool case final t?) return t.available && widget.onTool != null;
+    if (p.setting != null) {
+      return widget.onSetting != null && searchableSettings.isNotEmpty;
+    }
+    return true;
+  }
+
+  Widget _fieldRow(BuildContext context, SearchItem? selected) {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
@@ -212,12 +337,14 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                 controller: _field,
                 focusNode: _focus,
                 textInputAction: TextInputAction.search,
-                onChanged: (q) => setState(() => _query = q),
-                onSubmitted: _recent.add,
+                onChanged: _typed,
+                // Enter opens the tinted row; with none, keeps the search.
+                onSubmitted: (q) =>
+                    selected == null ? _recent.add(q) : _open(selected),
                 cursorColor: EncoreColors.amber,
                 style: EncoreText.sans(size: 15, color: Colors.white),
                 decoration: InputDecoration.collapsed(
-                  hintText: l10n.searchHint,
+                  hintText: l10n.searchHintAll,
                   hintStyle: EncoreText.sans(
                     size: 15,
                     color: EncoreColors.white(0.35),

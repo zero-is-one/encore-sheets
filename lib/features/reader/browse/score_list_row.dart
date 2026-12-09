@@ -7,7 +7,41 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
+import '../../../core/widgets/tag_group_dot.dart';
 import 'select_check.dart';
+
+/// A genre or tag in a score row, tinted with its tag group's [dot] color
+/// when it has one.
+class _Tag extends StatelessWidget {
+  const _Tag({required this.text, this.dot});
+
+  final String text;
+  final Color? dot;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+    decoration: BoxDecoration(
+      color: dot?.withValues(alpha: 0.14) ?? EncoreColors.white(0.07),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 5,
+      children: [
+        if (dot case final c?) TagGroupDot(color: c, size: 6),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.65)),
+          ),
+        ),
+      ],
+    ),
+  );
+}
 
 /// Score row in the Scores popover, on one line: title with its status
 /// annotated mark and OPEN pill, then composer, tags, pages
@@ -70,24 +104,11 @@ class ScoreListRow extends StatelessWidget {
                 child: Row(
                   spacing: 6,
                   children: [
-                    for (final t in [score.era, ...score.tags].take(3))
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: EncoreColors.white(0.07),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          t,
-                          style: EncoreText.sans(
-                            size: 10.5,
-                            color: EncoreColors.white(0.65),
-                          ),
-                        ),
-                      ),
+                    for (final (i, t) in [
+                      score.era,
+                      ...score.tags,
+                    ].take(3).indexed)
+                      _Tag(text: t, dot: i == 0 ? null : tagGroupColorOf(t)),
                   ],
                 ),
               ),

@@ -5,19 +5,25 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../reader_models.dart';
+import '../settings/setting_entries.dart';
+import '../widgets/reader_tools.dart';
+import 'library_search.dart';
+import 'search_tabs.dart';
 
-/// What a search popover layout does when something in it is picked.
+/// What the search popover's lists do when something in them is picked.
 typedef SearchPicks = ({
-  ValueChanged<String> onRecent,
-  ValueChanged<String> onRemoveRecent,
-  VoidCallback onClearRecent,
-  ValueChanged<Score> onScore,
-  ValueChanged<Setlist> onSetlist,
+  /// A score, setlist, tool or setting row.
+  ValueChanged<SearchItem> onItem,
+
+  /// A section's "All": show its tab.
+  ValueChanged<SearchTab> onTab,
 });
 
 /// A section's heading in capitals, with an optional text [action] at the
-/// end ("Clear").
+/// end ("All").
 class SearchHeading extends StatelessWidget {
   const SearchHeading(this.text, {this.action, this.onAction, super.key});
 
@@ -70,116 +76,12 @@ class SearchEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     child: Text(
       text,
       style: EncoreText.sans(size: 13, color: EncoreColors.white(0.4)),
     ),
   );
-}
-
-/// A past search: tap to search it again, × to forget it.
-class RecentSearchRow extends StatelessWidget {
-  const RecentSearchRow({
-    required this.query,
-    required this.onTap,
-    required this.onRemove,
-    super.key,
-  });
-
-  final String query;
-  final VoidCallback onTap;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tap(
-      onTap: onTap,
-      radius: 10,
-      child: SizedBox(
-        height: 44,
-        child: Row(
-          children: [
-            const SizedBox(width: 10),
-            AppIcon(
-              TablerIcons.history,
-              size: 14,
-              color: EncoreColors.white(0.45),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                query,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: 14,
-                  color: EncoreColors.white(0.9),
-                ),
-              ),
-            ),
-            Tooltip(
-              message: context.l10n.searchRemoveRecent,
-              child: RoundIconButton(
-                size: 36,
-                iconSize: 12,
-                icon: TablerIcons.x,
-                background: Colors.transparent,
-                foreground: EncoreColors.white(0.4),
-                onTap: onRemove,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A score or setlist in a column: an optional [leading] picture, [title]
-/// over [sub].
-class SearchRow extends StatelessWidget {
-  const SearchRow({
-    required this.title,
-    required this.sub,
-    required this.onTap,
-    this.leading,
-    this.lit = false,
-    super.key,
-  });
-
-  /// A score: its title over its composer, no page preview.
-  factory SearchRow.score(Score s, {required VoidCallback onTap}) =>
-      SearchRow(title: s.title, sub: s.composer, onTap: onTap);
-
-  /// Picture before the texts; none for scores.
-  final Widget? leading;
-  final String title;
-  final String sub;
-  final VoidCallback onTap;
-
-  /// Amber title: the setlist being played.
-  final bool lit;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tap(
-      onTap: onTap,
-      radius: 10,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Row(
-          children: [
-            if (leading case final leading?) ...[
-              leading,
-              const SizedBox(width: 12),
-            ],
-            Expanded(child: _texts(title, sub, lit: lit)),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// A setlist's leading tile: an amber playlist glyph.
@@ -189,25 +91,211 @@ class SetlistTile extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: EncoreColors.amber.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    alignment: Alignment.center,
-    child: const AppIcon(
-      TablerIcons.playlist,
-      size: 15,
-      color: EncoreColors.amber,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      _IconTile(TablerIcons.playlist, amber: true, size: size);
 }
 
 /// Second line of a setlist: how many scores it holds.
 String setlistSub(BuildContext context, Setlist l) =>
     context.l10n.commonScoreCount(l.scoreIds.length);
+
+/// Scores longer than this show how far in they were left as a bar.
+const progressBarPages = 3;
+
+/// A score, setlist, tool or setting in a search list, tinted amber when
+/// [selected] (where Enter goes). A score says the page it was left on
+/// ("Page 3 of 8") and, past [progressBarPages] pages, shows it as a bar.
+/// A tool's row shows a lock when Restrictions lock it; a setting's row
+/// shows its switch, or its value and a chevron.
+class SearchItemRow extends StatelessWidget {
+  const SearchItemRow({
+    required this.item,
+    required this.onTap,
+    this.selected = false,
+    super.key,
+  });
+
+  final SearchItem item;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final item = this.item;
+    final _RowParts parts = switch (item) {
+      (score: final Score s, setlist: _, tool: _, setting: _) => _score(l10n, s),
+      (score: _, setlist: final Setlist l, tool: _, setting: _) => (
+        const SetlistTile(),
+        l.name,
+        setlistSub(context, l),
+        null,
+        l.active,
+      ),
+      (score: _, setlist: _, tool: final ReaderTool t, setting: _) => (
+        _IconTile(t.icon, amber: true),
+        t.label(l10n),
+        t.group?.label(l10n) ?? l10n.toolsTitle,
+        t.locked
+            ? AppIcon(
+                TablerIcons.lock,
+                size: 14,
+                color: EncoreColors.white(0.45),
+              )
+            : null,
+        false,
+      ),
+      (score: _, setlist: _, tool: _, setting: final SettingEntry e) => (
+        _IconTile(e.icon),
+        e.label(l10n),
+        e.category.title(l10n),
+        _settingEnd(context, e),
+        false,
+      ),
+      _ => _nothing,
+    };
+    final (leading, title, sub, trailing, lit) = parts;
+    return Semantics(
+      selected: selected,
+      child: Tap(
+        onTap: onTap,
+        radius: 10,
+        color: selected
+            ? EncoreColors.amber.withValues(alpha: 0.14)
+            : Colors.transparent,
+        border: Border.all(
+          color: selected
+              ? EncoreColors.amber.withValues(alpha: 0.4)
+              : Colors.transparent,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Row(
+            children: [
+              if (leading != null) ...[leading, const SizedBox(width: 12)],
+              Expanded(child: _texts(title, sub, lit: lit)),
+              if (trailing != null) ...[const SizedBox(width: 10), trailing],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const _RowParts _nothing = (null, '', '', null, false);
+
+  /// A score's row parts: its composer and the page it was left on, with a
+  /// bar for longer scores.
+  static _RowParts _score(
+    AppLocalizations l10n,
+    Score s,
+  ) {
+    final left = ReaderMemory.lastPage[s.id];
+    final page = left == null || s.pages < 2
+        ? null
+        : (left + 1).clamp(1, s.pages);
+    final sub = [
+      if (s.composer.isNotEmpty) s.composer,
+      if (page != null) l10n.detailsPageOf(page, s.pages),
+    ].join(' · ');
+    final bar = page != null && s.pages > progressBarPages
+        ? ScoreProgressBar(page / s.pages)
+        : null;
+    return (null, s.title, sub, bar, false);
+  }
+
+  /// The end of a setting's row: its switch, or its value and a chevron.
+  static Widget _settingEnd(BuildContext context, SettingEntry e) {
+    if (e.on case final on?) {
+      // The row's tap flips it: the switch only shows the state.
+      return IgnorePointer(
+        child: EncoreSwitch(value: on, onTap: () {}),
+      );
+    }
+    final value = e.value(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (value != null)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+            ),
+          ),
+        const SizedBox(width: 4),
+        AppIcon(
+          TablerIcons.chevron_right,
+          size: 14,
+          directional: true,
+          color: EncoreColors.white(0.35),
+        ),
+      ],
+    );
+  }
+}
+
+/// A row's leading picture, title, second line, trailing widget, and
+/// whether the title is amber.
+typedef _RowParts = (Widget?, String, String, Widget?, bool);
+
+/// How far into a score it was left: a short amber bar.
+class ScoreProgressBar extends StatelessWidget {
+  const ScoreProgressBar(this.fraction, {super.key});
+
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 4,
+    alignment: AlignmentDirectional.centerStart,
+    decoration: BoxDecoration(
+      color: EncoreColors.white(0.1),
+      borderRadius: BorderRadius.circular(2),
+    ),
+    child: FractionallySizedBox(
+      widthFactor: fraction.clamp(0.0, 1.0),
+      child: Container(
+        decoration: BoxDecoration(
+          color: EncoreColors.amber,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A rounded square holding [icon]: amber for tools and setlists, grey for
+/// settings.
+class _IconTile extends StatelessWidget {
+  const _IconTile(this.icon, {this.amber = false, this.size = 30});
+
+  final IconData icon;
+  final bool amber;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: amber
+          ? EncoreColors.amber.withValues(alpha: 0.14)
+          : EncoreColors.white(0.07),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    alignment: Alignment.center,
+    child: AppIcon(
+      icon,
+      size: 15,
+      color: amber ? EncoreColors.amber : EncoreColors.white(0.75),
+    ),
+  );
+}
 
 Widget _texts(String title, String sub, {bool lit = false}) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,51 +320,3 @@ Widget _texts(String title, String sub, {bool lit = false}) => Column(
       ),
   ],
 );
-
-/// A score or setlist as a card in a sideways-scrolling row (narrow
-/// layout): an optional [leading] beside [title] over [sub].
-class SearchCard extends StatelessWidget {
-  const SearchCard({
-    required this.title,
-    required this.sub,
-    required this.onTap,
-    this.leading,
-    this.lit = false,
-    super.key,
-  });
-
-  /// Card width.
-  static const width = 176.0;
-
-  /// Picture before the texts; none for scores.
-  final Widget? leading;
-  final String title;
-  final String sub;
-  final VoidCallback onTap;
-  final bool lit;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: Tap(
-        onTap: onTap,
-        radius: 12,
-        color: EncoreColors.white(0.04),
-        border: Border.all(color: EncoreColors.white(0.08)),
-        child: Padding(
-          padding: const EdgeInsets.all(9),
-          child: Row(
-            children: [
-              if (leading case final leading?) ...[
-                leading,
-                const SizedBox(width: 10),
-              ],
-              Expanded(child: _texts(title, sub, lit: lit)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

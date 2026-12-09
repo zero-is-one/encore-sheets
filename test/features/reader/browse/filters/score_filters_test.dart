@@ -44,6 +44,29 @@ void main() {
     expect(f.matches(_score(tags: ['Sunday']), now: _now), isFalse);
   });
 
+  test('each tag group narrows like a filter of its own', () {
+    var f = toggledInGroup(ScoreFilters.none, 'instrument', 'Piano');
+    f = toggledInGroup(f, 'instrument', 'Violin');
+    f = toggledInGroup(f, 'occasion', 'Wedding');
+    expect(f.isEmpty, isFalse);
+    bool match(List<String> tags) => f.matches(_score(tags: tags), now: _now);
+    expect(match(['Violin', 'Wedding']), isTrue);
+    expect(match(['Piano', 'Wedding', 'memorized']), isTrue);
+    expect(match(['Piano']), isFalse);
+    expect(match(['Wedding']), isFalse);
+    f = toggledInGroup(toggledInGroup(f, 'occasion', 'Wedding'), 'x', 'y');
+    f = toggledInGroup(f, 'x', 'y');
+    expect(match(['Piano']), isTrue);
+    expect(
+      toggledInGroup(
+        toggledInGroup(ScoreFilters.none, 'g', 'a'),
+        'g',
+        'a',
+      ).isEmpty,
+      isTrue,
+    );
+  });
+
   test('rating is a minimum, length a band', () {
     const f = ScoreFilters(minRating: 4, length: LengthFilter.upTo(5));
     expect(f.matches(_score(rating: 4, seconds: 300), now: _now), isTrue);

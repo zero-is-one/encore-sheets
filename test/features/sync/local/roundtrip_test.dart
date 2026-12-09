@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/library/library_import.dart';
+import 'package:encore_sheets/core/models/music_library.dart';
 import 'package:encore_sheets/core/models/score_section.dart';
 import 'package:encore_sheets/core/models/setlist.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
@@ -126,5 +127,42 @@ void main() {
       ),
     ).run();
     expect(again.changes, 0);
+  });
+
+  test('tag groups travel with their library', () async {
+    final a = Directory('${tmp.path}/a')..createSync();
+    final b = Directory('${tmp.path}/b')..createSync();
+
+    await useFolder(b);
+    final emptyB = await LocalSide().snapshot();
+    // A library without groups compares as before groups existed.
+    expect(emptyB.libraries[MusicLibrary.starterUid]!.data.keys, ['name']);
+
+    await useFolder(a);
+    Library.shared.addTagGroup(
+      MusicLibrary.starterUid,
+      'Instrument',
+      color: 2,
+      tags: ['Piano', 'Violin'],
+    );
+    await AppStorage.flush();
+    final snapA = await LocalSide().snapshot();
+
+    await useFolder(b);
+    final sideB = LocalSide();
+    final plan = await Planner(
+      await sideB.snapshot(),
+      snapA,
+      SyncRules.withDirection(const SyncOptions(), SyncDirection.toThis),
+    ).run();
+    await LocalApplier(
+      files: (_) => null,
+      fingerprints: sideB.fingerprints,
+    ).apply(plan.here);
+
+    final g = Library.shared.tagGroupsOf(MusicLibrary.starterUid).single;
+    expect(g.name, 'Instrument');
+    expect(g.color, 2);
+    expect(g.tags, ['Piano', 'Violin']);
   });
 }

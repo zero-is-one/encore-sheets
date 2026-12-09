@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom categories · 1 · Name: value tags</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .md { position: absolute; z-index: 7; left: 50%; top: 84px; transform: translateX(-50%); width: 760px; }
+  .portrait .md { width: 720px; }
+  .md .body { padding: 6px 22px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .fld { display: flex; flex-direction: column; gap: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .sugg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 30px; }
+  .schip { height: 30px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border-radius: 15px; border: 1px dashed var(--w25); color: var(--w80); font-size: 12.5px; }
+  .schip:hover { border-style: solid; border-color: var(--amber-line); background: var(--amber-soft); }
+  .schip .dot { width: 7px; height: 7px; }
+  .howto { background: var(--w03); border: 1px solid var(--w06); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--w60); line-height: 1.5; }
+  .howto code { font: 500 12px var(--sans); color: var(--amber); background: var(--amber-soft); padding: 1px 6px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-prefixed-tags.html" class="here">1 · Name: value tags</a><a href="2-score-fields.html">2 · Score fields</a><a href="3-tag-groups.html">3 · Tag groups</a><a href="4-filter-bar.html">4 · Filter bar</a><a href="5-browse-rail.html">5 · Browse rail</a></nav>
+  <div class="num">CONCEPT 1 · NO NEW SCREENS</div>
+  <h1>A tag with a colon makes a category</h1>
+  <p>Nothing new to set up. Type a tag as <b>Occasion: Wedding</b> and the part before the colon becomes a category. In Metadata the chip shows the name faintly; in Filters every name gets its own section, and plain tags stay under Tags. Renaming a category is renaming the tags.</p>
+</div>
+<div class="mockbar">Mockup: <div class="seg" style="width:220px"><button data-screen="meta" class="on">Metadata</button><button data-screen="filters">Filters</button></div><span class="sep"></span><button data-rotate>Portrait</button> Type “Occasion: Easter”, “Key signature: flats” or click a suggestion, then look at Filters.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+    <div class="t"><b>Nocturne Op. 9 No. 2</b><span>Page 1 of 4</span></div>
+    <button class="icon-btn"><i class="ti ti-books"></i></button>
+    <button class="icon-btn"><i class="ti ti-info-circle"></i></button>
+  </div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="dim"></div>
+
+  <section class="panel md" id="meta">
+    <header><h2>Metadata</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="body">
+      <div class="fld"><div class="flabel">Title</div><div class="box">Nocturne Op. 9 No. 2</div></div>
+      <div class="two">
+        <div class="fld"><div class="flabel">Composers</div><div class="chips"><span class="tchip accent">Chopin<span class="x"><i class="ti ti-x"></i></span></span></div></div>
+        <div class="fld"><div class="flabel">Genres</div><div class="chips"><span class="tchip">Romantic<span class="x"><i class="ti ti-x"></i></span></span></div></div>
+      </div>
+      <div class="fld"><div class="flabel">Tags</div><div class="chips" id="tags"></div><div class="sugg" id="sugg"></div></div>
+      <div class="howto"><i class="ti ti-bulb" style="font-size:14px;color:var(--amber)"></i> Put a name and a colon first, like <code>Instrument: Violin</code>, to group tags into a category you can filter by.</div>
+    </div>
+  </section>
+  <div id="pop" hidden></div>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>Any tag with “Name: value” belongs to the Name category. The first spelling used sets the case; “occasion:” joins “Occasion:”.</li><li>Tags without a colon stay plain tags, so nothing changes for anyone who doesn't use this.</li><li>Imported tags like <i>Instrument: Cello</i> group straight away, from any source that keeps tags.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>No settings, no data model change: categories are just tags, so sync, import, export and batch edit already work.</li><li>Easy to explain in one hint line.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Hidden: people have to learn the colon. Typos make new categories (“Ocasion”).</li><li>No color, icon or order of its own, and no “one value only” categories.</li><li>Renaming a category means renaming each of its tags (one action could do it).</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const PRE = /^\s*([^:]{1,30}):\s*(.+)$/;
+  // Every score's tags, with category values written as "Name: value".
+  for (const s of SCORES) s.all = [...s.tags, ...CATS.flatMap((c) => s.f[c.id].map((v) => `${c.name}: ${v}`))];
+  const me = SCORES[0];
+  const colorOf = {};
+  CATS.forEach((c) => colorOf[fold(c.name)] = c.color);
+  const nameOf = (n) => { const k = fold(n); for (const s of SCORES) for (const t of s.all) { const m = t.match(PRE); if (m && fold(m[1]) === k) return m[1].trim(); } return n.trim(); };
+  const color = (n) => colorOf[fold(n)] || (colorOf[fold(n)] = PALETTE[Object.keys(colorOf).length % PALETTE.length]);
+  let fresh = null;
+
+  function chip(t) {
+    const m = t.match(PRE);
+    const body = m ? `<span class="dot" style="background:${color(m[1])}"></span><span class="pre">${esc(m[1])}:</span>${esc(m[2])}` : esc(t);
+    return `<span class="tchip ${t === fresh ? 'new' : ''}">${body}<button class="x" data-rm="${esc(t)}"><i class="ti ti-x"></i></button></span>`;
+  }
+  function renderTags() {
+    const el = document.getElementById('tags');
+    const keep = document.activeElement && document.activeElement.id === 'tin';
+    const txt = keep ? document.getElementById('tin').value : '';
+    const sorted = [...me.all].sort((a, b) => (!!b.match(PRE) - !!a.match(PRE)) || a.localeCompare(b));
+    el.innerHTML = sorted.map(chip).join('') + `<label class="tin"><input id="tin" placeholder="Add tag" value="${esc(txt)}" spellcheck="false"></label>`;
+    const inp = document.getElementById('tin');
+    inp.oninput = renderSugg;
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); add(inp.value); } };
+    if (keep) { inp.focus(); inp.setSelectionRange(txt.length, txt.length); }
+    for (const b of el.querySelectorAll('[data-rm]')) b.onclick = () => { me.all = me.all.filter((t) => t !== b.dataset.rm); renderTags(); };
+    renderSugg();
+  }
+  function add(raw) {
+    const m = raw.match(PRE);
+    const t = m ? `${nameOf(m[1])}: ${m[2].trim()}` : raw.trim();
+    if (!t || m === null && raw.trim().endsWith(':')) return;
+    if (!me.all.some((x) => fold(x) === fold(t))) me.all.push(t);
+    fresh = t;
+    document.getElementById('tin').value = '';
+    renderTags();
+    document.getElementById('tin').focus();
+    if (m && !CATS.some((c) => fold(c.name) === fold(m[1])) && !window['seen' + fold(m[1])]) {
+      window['seen' + fold(m[1])] = 1;
+      toast(document.querySelector('.tablet'), `<span class="dot" style="background:${color(m[1])}"></span>New category <b>${esc(nameOf(m[1]))}</b> · it's in Filters now`);
+    }
+  }
+  function renderSugg() {
+    const q = document.getElementById('tin').value;
+    const el = document.getElementById('sugg');
+    const pre = q.match(/^\s*([^:]{1,30}):\s*(.*)$/);
+    const names = [...new Set(SCORES.flatMap((s) => s.all).map((t) => t.match(PRE)).filter(Boolean).map((m) => m[1]))];
+    if (pre) {
+      // Values already used in this category.
+      const vals = [...new Set(SCORES.flatMap((s) => s.all).map((t) => t.match(PRE)).filter((m) => m && fold(m[1]) === fold(pre[1])).map((m) => m[2]))]
+        .filter((v) => fold(v).includes(fold(pre[2])) && !me.all.includes(`${nameOf(pre[1])}: ${v}`));
+      el.innerHTML = `<span class="count">${esc(nameOf(pre[1]))}:</span>` + (vals.map((v) => `<button class="schip" data-add="${esc(nameOf(pre[1]) + ': ' + v)}"><span class="dot" style="background:${color(pre[1])}"></span>${esc(v)}</button>`).join('') || '<span class="count">nothing yet, Enter adds it</span>');
+    } else {
+      el.innerHTML = `<span class="count">Categories</span>` + names.filter((n) => fold(n).startsWith(fold(q.trim()))).map((n) => `<button class="schip" data-pre="${esc(n)}"><span class="dot" style="background:${color(n)}"></span>${esc(n)}:</button>`).join('');
+    }
+    for (const b of el.querySelectorAll('[data-add]')) b.onmousedown = (e) => { e.preventDefault(); add(b.dataset.add); };
+    for (const b of el.querySelectorAll('[data-pre]')) b.onmousedown = (e) => { e.preventDefault(); const i = document.getElementById('tin'); i.value = b.dataset.pre + ': '; i.focus(); renderSugg(); };
+  }
+  renderTags();
+
+  // The Filters drawer: one section per category found in tags.
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => {
+      const names = [...new Set(SCORES.flatMap((s) => s.all).map((t) => t.match(PRE)).filter(Boolean).map((m) => nameOf(m[1])))];
+      return [
+        { key: 'g', title: 'Genre', values: (s) => [s.g] },
+        ...names.map((n) => ({ key: 'c:' + fold(n), title: n, color: color(n), values: (s) => s.all.map((t) => t.match(PRE)).filter((m) => m && fold(m[1]) === fold(n)).map((m) => m[2]) })),
+        { key: 'tags', title: 'Tags', values: (s) => s.all.filter((t) => !PRE.test(t)) },
+      ];
+    },
+    chips: (s) => s.all.map((t) => t.match(PRE)).filter(Boolean).slice(0, 4).map((m) => `<span class="mini"><span class="dot" style="background:${color(m[1])}"></span>${esc(m[2])}</span>`).join(''),
+  });
+  browser.open = true;
+
+  for (const b of document.querySelectorAll('[data-screen]')) b.onclick = () => {
+    document.querySelectorAll('[data-screen]').forEach((x) => x.classList.toggle('on', x === b));
+    document.getElementById('meta').hidden = b.dataset.screen !== 'meta';
+    document.getElementById('pop').hidden = b.dataset.screen !== 'filters';
+    browser.render();
+  };
+</script>
+</body>
+</html>
