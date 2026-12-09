@@ -8,34 +8,43 @@ extension _Stroke on _InkCanvasState {
     final tool = _active;
     final layer = AnnotationSession.activeLayerId;
     final pen = _strokePen ?? _s.pen;
-    final t = ToolSettings.shared;
     switch (tool) {
+      // A box or straight line from where the drag started to where it is.
+      case AnnotationTool.pencil when pen.draws != PenDraws.freehand:
+        if (_points.length < 2) return null;
+        final (a, b) = (_points.first, _points.last);
+        final box = pen.draws == PenDraws.box;
+        return InkItem(
+          kind: pen.flat ? InkKind.highlighter : InkKind.pen,
+          layer: layer,
+          color: pen.color,
+          width: pen.width,
+          opacity: pen.opacity,
+          // A flat pen fills its box; a round one outlines it.
+          points: box && !pen.flat
+              ? [a, Offset(b.dx, a.dy), b, Offset(a.dx, b.dy), a]
+              : [a, b],
+          style: switch ((box, pen.flat)) {
+            (true, true) => const InkStyle(box: true),
+            (_, false) => const InkStyle(straight: true),
+            _ => InkStyle.plain,
+          },
+        );
       // A flat-ended pen highlights: see-through, under the music.
       case AnnotationTool.pencil when pen.flat:
-        final shape = t.markerShape;
-        if (shape != HighlightShape.freeform && _points.length < 2) {
-          return null;
-        }
         return InkItem(
           kind: InkKind.highlighter,
           layer: layer,
           color: pen.color,
           width: pen.width,
           opacity: pen.opacity,
-          points: shape == HighlightShape.freeform
-              ? [..._points]
-              : [_points.first, _points.last],
-          pressures: _stylus && shape == HighlightShape.freeform
-              ? [..._pressures]
-              : const [],
-          style: shape == HighlightShape.rectangle
-              ? const InkStyle(box: true)
-              : InkStyle.plain,
+          points: [..._points],
+          pressures: _stylus && pen.pressure ? [..._pressures] : const [],
         );
       case AnnotationTool.pencil:
         // Along the ruler's edge the points are already in a line (see
         // `_point`), and smoothing keeps them so.
-        final pts = smoothPoints(_points, t.smoothing.reach);
+        final pts = smoothPoints(_points, pen.smoothing.reach);
         // Tilt is kept only when the stylus reports it (one that can't
         // gives 0 throughout).
         final tilted =
@@ -47,9 +56,9 @@ extension _Stroke on _InkCanvasState {
           width: pen.width,
           opacity: pen.opacity,
           points: pts,
-          pressures: _stylus && t.pressure ? [..._pressures] : const [],
+          pressures: _stylus && pen.pressure ? [..._pressures] : const [],
           tilts: tilted ? [..._tilts] : const [],
-          style: t.dashed ? const InkStyle(dashed: true) : InkStyle.plain,
+          style: pen.dashes ? const InkStyle(dashed: true) : InkStyle.plain,
         );
       case AnnotationTool.shapes:
         if (_points.length < 2) return null;

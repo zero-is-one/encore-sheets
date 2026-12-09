@@ -4,9 +4,11 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import 'option_controls.dart';
 
 /// The frame of a tool's options beside the rail: a column of [children],
 /// scrolling when the window is short.
@@ -320,8 +322,13 @@ class OptionSlider extends StatelessWidget {
     this.percent = false,
     this.curved = true,
     this.step = 0.5,
+    this.nudge,
     super.key,
   });
+
+  /// With a value, − and + buttons either side of the track move it by
+  /// this much.
+  final double? nudge;
 
   final String label;
   final double value;
@@ -351,6 +358,18 @@ class OptionSlider extends StatelessWidget {
     final shown = percent
         ? NumberFormat.percentPattern(locale).format(value)
         : NumberFormat(value < 10 ? '0.#' : '0', locale).format(value);
+    final l10n = context.l10n;
+    final by = nudge;
+    // Steps land on whole multiples of the nudge, as the slider's do.
+    double stepped(int dir) {
+      final n = by!;
+      final at = (value / n).round() * n;
+      final on = (at - value).abs() < n / 1000;
+      final next = on || (dir > 0) == (at < value) ? at + dir * n : at;
+      // Rounded again so steps of 0.05 don't drift.
+      return ((next / n).round() * n).clamp(min, max);
+    }
+
     return Row(
       children: [
         SizedBox(
@@ -360,6 +379,12 @@ class OptionSlider extends StatelessWidget {
             style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
           ),
         ),
+        if (by != null)
+          OptionStepButton(
+            icon: TablerIcons.minus,
+            tooltip: l10n.optionStepDown(label),
+            onTap: () => onChanged(stepped(-1)),
+          ),
         Expanded(
           child: SliderTheme(
             data: SliderThemeData(
@@ -377,6 +402,12 @@ class OptionSlider extends StatelessWidget {
             ),
           ),
         ),
+        if (by != null)
+          OptionStepButton(
+            icon: TablerIcons.plus,
+            tooltip: l10n.optionStepUp(label),
+            onTap: () => onChanged(stepped(1)),
+          ),
         SizedBox(
           width: 44,
           child: Text(

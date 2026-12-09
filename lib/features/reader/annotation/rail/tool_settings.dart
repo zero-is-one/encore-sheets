@@ -24,19 +24,6 @@ enum Smoothing {
   };
 }
 
-/// What a drag makes with a flat-ended pen.
-enum HighlightShape {
-  freeform,
-  rectangle,
-  line;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    freeform => l10n.annotationHighlightFreeform,
-    rectangle => l10n.annotationHighlightRectangle,
-    line => l10n.annotationHighlightLine,
-  };
-}
-
 /// How the eraser picks what goes.
 enum EraseMode {
   /// Rubs out what it's dragged across.
@@ -102,18 +89,10 @@ class ToolSettings extends ChangeNotifier {
   /// The saved pen in hand (index into `AnnotationSession.presets`; read
   /// it through `AnnotationSession.penIndex`, which keeps it in range).
   int pen = 0;
-  Smoothing smoothing = Smoothing.low;
-
-  /// A stylus's pressure varies the pen's width.
-  bool pressure = true;
-  bool dashed = false;
 
   /// Shapes have their own color; they take the size and opacity of a
   /// round-ended pen in hand.
   Color shapeColor = const Color(0xFFDC2626);
-
-  /// What a drag with a flat-ended pen makes.
-  HighlightShape markerShape = HighlightShape.freeform;
 
   /// How new text looks (see [TextLook] for each).
   Color textColor = const Color(0xFF111111);
@@ -222,11 +201,7 @@ class ToolSettings extends ChangeNotifier {
 
   Map<String, Object?> toJson() => {
     'pen': pen,
-    'smoothing': smoothing.name,
-    'pressure': pressure,
-    'dashed': dashed,
     'shapeColor': shapeColor.toARGB32(),
-    'markerShape': markerShape.name,
     'textColor': textColor.toARGB32(),
     'textOpacity': textOpacity,
     'font': font,
@@ -259,12 +234,7 @@ class ToolSettings extends ChangeNotifier {
     double size(String k, double or, ({double min, double max}) r) =>
         ((j[k] as num?)?.toDouble() ?? or).clamp(r.min, r.max);
     pen = (j['pen'] as num?)?.toInt() ?? d.pen;
-    smoothing = Smoothing.values.asNameMap()[j['smoothing']] ?? d.smoothing;
-    pressure = j['pressure'] as bool? ?? d.pressure;
-    dashed = j['dashed'] as bool? ?? d.dashed;
     shapeColor = color('shapeColor', d.shapeColor);
-    markerShape =
-        HighlightShape.values.asNameMap()[j['markerShape']] ?? d.markerShape;
     textColor = color('textColor', d.textColor);
     textOpacity = size('textOpacity', d.textOpacity, (min: 0.01, max: 1));
     font = inkFonts.contains(j['font']) ? j['font']! as String : d.font;

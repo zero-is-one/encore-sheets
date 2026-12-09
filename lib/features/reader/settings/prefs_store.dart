@@ -137,7 +137,7 @@ abstract final class PrefsStore {
         ..clear()
         ..addAll([
           for (final p in pens.cast<Map<Object?, Object?>>())
-            NamedPreset.fromJson(p),
+            NamedPreset.fromJson(p, legacy: map(j['annotationTools'])),
         ]);
     }
     if (j['layers'] case final List<Object?> layers) {

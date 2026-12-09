@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pen options · 5 · Pen manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .panel { width: 580px; padding: 0; max-width: calc(100% - 100px); }
+  .pm { display: grid; grid-template-columns: 196px 1fr; }
+  .pens { border-right: 1px solid var(--w07); padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .pens .lbl { margin: 2px 6px 8px; }
+  .pen { display: flex; align-items: center; gap: 8px; padding: 7px 6px; border-radius: 10px; text-align: left; width: 100%; }
+  .pen:hover { background: var(--w05); }
+  .pen.on { background: var(--amber-soft); }
+  .pen .grab { color: var(--w25); font-size: 14px; cursor: grab; }
+  .pen .t { flex: 1; min-width: 0; }
+  .pen .t div { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pen.on .t div { color: var(--amber); }
+  .pen .t small { color: var(--w45); font-size: 10.5px; }
+  .pen.add { color: var(--w60); font-size: 12.5px; gap: 10px; margin-top: 4px; }
+  .pen.add .ti { width: 34px; text-align: center; font-size: 16px; }
+  .edit { padding: 12px 14px; }
+  .shared { grid-column: 1 / -1; border-top: 1px solid var(--w07); padding: 10px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: rgba(255,255,255,.02); }
+  .shared .lbl { margin: 0; }
+  .shared .seg { flex: 1; min-width: 200px; }
+  .shared .swrow { min-height: 0; gap: 8px; }
+  .shared .swrow small { display: none; }
+  .bottom { grid-column: 1 / -1; display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--w07); }
+  /* Narrow window: pens become a row of chips above the editor. */
+  .narrow .panel { width: auto; left: 12px; }
+  .narrow .pm { grid-template-columns: 1fr; }
+  .narrow .pens { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--w07); padding: 8px; }
+  .narrow .pens .lbl, .narrow .pen .grab, .narrow .pen small { display: none; }
+  .narrow .pen { width: auto; flex: none; }
+  .narrow .pen .t div { max-width: 90px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="0-today.html">0 · Today</a><a href="1-sections.html">1 · Sections</a><a href="2-tabs.html">2 · Tabs</a><a href="3-quick-strip.html">3 · Quick strip + editor</a><a href="4-drill-in.html">4 · Drill-in list</a><a href="5-pen-manager.html" class="here">5 · Pen manager</a></nav>
+  <div class="num">CONCEPT 5 · ALL PENS AT ONCE</div>
+  <h1>Your pens on the left, the one in hand on the right</h1>
+  <p>Treat the options as the place where you look after the whole rack. The left column lists every saved pen with its silhouette and size, to pick, drag into order, or add to. The right column edits the selected one: ink first, then type. Settings that belong to every pen sit in their own strip along the bottom, visibly outside any one pen. In a narrow window the list becomes a row of chips over the editor.</p>
+</div>
+<script>shell('Try: pick another pen in the list, + New pen, change Smoothing in the bottom strip, then the narrow window.');</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>The layout itself says which settings are per pen and which are shared; no labels needed.</li><li>Compare pens side by side; rename and reorder without hunting on the rail.</li><li>Picking a pen here also puts it in hand.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Widest panel (580 px): covers more of the page on a portrait tablet.</li><li>More than the quick edit mid-piece needs; pairs well with concept 3's strip as the first tap.</li></ul></div>
+  <div><h3>COST</h3><ul><li>Medium–large: list with drag to reorder, responsive switch to chips, reorder in <code>AnnotationSession</code>.</li></ul></div>
+</div>
+<script>
+const sum = (p) => `${p.end === 'flat' ? 'Highlighter' : 'Pen'} · ${p.width} pt`;
+function PANEL(S) {
+  const p = pen();
+  return `<div class="pm">
+    <div class="pens"><div class="lbl">Saved pens</div>
+      ${S.pens.map((q, i) => `<button class="pen${i === S.cur ? ' on' : ''}" data-pick="${i}"><i class="ti ti-grip-vertical grab"></i>${silhouette(q, { lit: i === S.cur })}<span class="t"><div>${esc(q.name)}</div><small>${sum(q)}</small></span></button>`).join('')}
+      <button class="pen add" data-act="add"><i class="ti ti-plus"></i>New pen</button>
+    </div>
+    <div class="edit">
+      <div class="row">${UI.name()}${UI.dup()}${UI.del()}</div>
+      <div style="margin-top:6px">${sample(p)}</div>
+      <div class="lbl">Ink</div>${UI.swatches()}${S.moreColors ? UI.moreColors() : ''}
+      <div style="height:6px"></div>${UI.size()}${UI.opacity()}
+      <div class="lbl">Type</div>${UI.kind()}
+      <div style="margin-top:8px">${p.end === 'flat' ? UI.drag() : UI.dashed()}</div>
+    </div>
+    <div class="shared"><span class="lbl"><i class="ti ti-users-group"></i>All pens</span><span class="hint">Smoothing</span>${UI.smoothing()}${UI.pressure()}</div>
+    <div class="bottom"><span class="hint" style="align-self:center">Changes save as you make them.</span><div class="sp"></div>${UI.done()}</div>
+  </div>`;
+}
+start();
+</script>
+</body>
+</html>

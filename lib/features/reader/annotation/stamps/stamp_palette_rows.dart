@@ -8,6 +8,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../color/color_picker.dart';
 import '../drawing_presets.dart';
+import '../rail/option_controls.dart';
 import '../rail/option_parts.dart';
 import '../rail/tool_settings.dart';
 import 'stamp_prefs.dart';
@@ -98,8 +99,9 @@ class _StepSlider extends StatelessWidget {
     child: Row(
       children: [
         SizedBox(width: 58, child: Text(label, style: _label())),
-        _StepButton(
+        OptionStepButton(
           icon: TablerIcons.minus,
+          tooltip: context.l10n.optionStepDown(label),
           onTap: () => onChanged((value - step).clamp(min, max)),
         ),
         Expanded(
@@ -118,8 +120,9 @@ class _StepSlider extends StatelessWidget {
             ),
           ),
         ),
-        _StepButton(
+        OptionStepButton(
           icon: TablerIcons.plus,
+          tooltip: context.l10n.optionStepUp(label),
           onTap: () => onChanged((value + step).clamp(min, max)),
         ),
         SizedBox(
@@ -127,26 +130,6 @@ class _StepSlider extends StatelessWidget {
           child: Text(shown, textAlign: TextAlign.end, style: _label()),
         ),
       ],
-    ),
-  );
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tap(
-    onTap: onTap,
-    radius: 8,
-    color: EncoreColors.white(0.07),
-    child: SizedBox.square(
-      dimension: 26,
-      child: Center(
-        child: AppIcon(icon, size: 12, color: EncoreColors.white(0.75)),
-      ),
     ),
   );
 }

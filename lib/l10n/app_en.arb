@@ -3145,15 +3145,15 @@
   },
   "annotationHighlightFreeform": "Freehand",
   "@annotationHighlightFreeform": {
-    "description": "Highlighter choice: highlights wherever you drag."
+    "description": "Draws choice of a saved pen: the stroke follows wherever you drag."
   },
   "annotationHighlightRectangle": "Box",
   "@annotationHighlightRectangle": {
-    "description": "Highlighter choice: dragging highlights a rectangle."
+    "description": "Draws choice of a saved pen: dragging draws a rectangle (filled for a flat-ended pen, outlined for a round one)."
   },
-  "annotationHighlightLine": "Straight",
+  "annotationHighlightLine": "Line",
   "@annotationHighlightLine": {
-    "description": "Highlighter choice: dragging highlights a straight line."
+    "description": "Draws choice of a saved pen: dragging draws a straight line from start to end."
   },
   "annotationTextFont": "Font",
   "@annotationTextFont": {
@@ -3631,13 +3631,65 @@
   "@annotationToolPens": {
     "description": "Name of the saved pens on the markup (annotation) toolbar, in Customize toolbar and the More menu. Each saved pen draws in its own color, width and stroke ends."
   },
-  "penDragDraws": "A drag draws",
-  "@penDragDraws": {
-    "description": "Label above the choice of what dragging a flat-ended (highlighter) saved pen makes: Freehand, Box or Straight, in the pen's options in the markup toolbar."
+  "penDraws": "Draws",
+  "@penDraws": {
+    "description": "Label of the row choosing what dragging a saved pen draws (Freehand, Box or Line), in the pen manager of the markup toolbar. Keep short."
   },
   "penEnds": "Stroke ends",
   "@penEnds": {
-    "description": "Label above the choice of how a saved pen's strokes end (Round or Flat), in the pen's options in the markup toolbar."
+    "description": "Label of the row choosing how a saved pen's strokes end (Round or Flat), in the pen manager of the markup toolbar."
+  },
+  "penEditPens": "Edit pens",
+  "@penEditPens": {
+    "description": "Tooltip of the button at the end of the pen strip (the colors and sizes shown beside the pen in hand): opens the pen manager with every saved pen and all their settings."
+  },
+  "penDuplicate": "Duplicate pen",
+  "@penDuplicate": {
+    "description": "Tooltip of the button in the pen manager that adds a copy of the selected saved pen right after it."
+  },
+  "penListSummary": "{size} · {ends}",
+  "@penListSummary": {
+    "description": "Second line of a saved pen in the pen manager's list: its stroke width and how its strokes end (Round or Flat).",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "2.5"
+      },
+      "ends": {
+        "type": "String",
+        "example": "Round"
+      }
+    }
+  },
+  "penStripSize": "Size {size}",
+  "@penStripSize": {
+    "description": "Tooltip of one of the three size dots in the pen strip beside the pen in hand; picks that stroke width.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "2.5"
+      }
+    }
+  },
+  "optionStepDown": "Less {setting}",
+  "@optionStepDown": {
+    "description": "Tooltip of the − button beside a slider (pen size or opacity): lowers the setting one step.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Size"
+      }
+    }
+  },
+  "optionStepUp": "More {setting}",
+  "@optionStepUp": {
+    "description": "Tooltip of the + button beside a slider (pen size or opacity): raises the setting one step.",
+    "placeholders": {
+      "setting": {
+        "type": "String",
+        "example": "Size"
+      }
+    }
   },
   "penEndRound": "Round",
   "@penEndRound": {
