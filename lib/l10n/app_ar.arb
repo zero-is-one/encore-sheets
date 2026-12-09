@@ -356,8 +356,6 @@
   "toolbarBookmarks": "الإشارات المرجعية",
   "toolbarComposerPages": "{composer} · {pages, plural, zero{{pages} صفحة} one{صفحة واحدة} two{صفحتان} few{{pages} صفحات} many{{pages} صفحة} other{{pages} صفحة}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} من {count}",
-  "toolbarBookmarksHeading": "الإشارات المرجعية",
-  "toolbarBookmarkThisPage": "+  إضافة إشارة مرجعية لهذه الصفحة",
   "toolbarBookmarkDefaultTitle": "الصفحة {page}",
   "toolbarBookmarksImportOutline": "استيراد من فهرس PDF…",
   "toolbarBookmarkOwnItem": "تُعزَف كعنصر مستقل",

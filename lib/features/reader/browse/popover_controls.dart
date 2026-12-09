@@ -14,12 +14,16 @@ class PopoverSearchField extends StatelessWidget {
     required this.hint,
     required this.onSearch,
     this.autofocus = false,
+    this.onSubmitted,
     super.key,
   });
 
   final String hint;
   final ValueChanged<String> onSearch;
   final bool autofocus;
+
+  /// Enter in the field.
+  final VoidCallback? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +47,10 @@ class PopoverSearchField extends StatelessWidget {
             child: TextField(
               autofocus: autofocus,
               onChanged: (q) => onSearch(q.trim()),
+              onSubmitted: switch (onSubmitted) {
+                final submit? => (_) => submit(),
+                null => null,
+              },
               cursorColor: EncoreColors.amber,
               style: EncoreText.sans(size: 14, color: Colors.white),
               decoration: InputDecoration.collapsed(

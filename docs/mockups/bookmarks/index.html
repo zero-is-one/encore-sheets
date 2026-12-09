@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .list { max-width: 1194px; margin: 0 auto 30px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · READER</div>
+  <h1>The Bookmarks dropdown: five directions</h1>
+  <p>Today the Bookmarks pill opens a 300 px list of a score's bookmarks, with “+ Bookmark this page” and two import buttons under it. ⋯ swaps the list for an editor. It works for a sonata with six bookmarks. It breaks down for a songbook with 300 pieces from a CSV: no search, no sense of where you are, and the imports always in the way. Each mockup is clickable and can switch between a small book and that songbook.</p>
+</div>
+<div class="list">
+  <a href="1-search-on-top.html"><span class="num">1</span><b>Search on top, the rest tidied</b><span>Today's popover plus a search field that also takes page numbers, color and Separate piece filters, a “You're here” row, the editor opening under its row, imports in a menu, previous/next bookmark.</span></a>
+  <a href="2-songbook-index.html"><span class="num">2</span><b>A songbook index</b><span>For big books: a two-column index with composers, Title / Page / Recent sort, an A–Z rail and recently opened chips. Falls back to concept 1 for short lists.</span></a>
+  <a href="2a-one-line.html"><span class="num">2A</span><b>Everything in one line</b><span>Concept 2 with the sort inside the search field as “Title ▾” and Recent as one of its orders. The header is just the search row.</span></a>
+  <a href="2b-recent-in-list.html"><span class="num">2B</span><b>Icons beside search, recent in the list</b><span>Title / Page / Recent as three icons next to search. Recently opened pieces become the list's first rows.</span></a>
+  <a href="2c-column-headers.html"><span class="num">2C</span><b>Sort by tapping the column</b><span>Title, Composer and Page headings sort the table. Recent is a clock button by the search field.</span></a>
+  <a href="2d-search-below.html"><span class="num">2D</span><b>No header: search and sort at the bottom</b><span>The list starts at the top edge. Search, sort, Import and Bookmark share one dock at the bottom, near the thumb.</span></a>
+  <a href="2e-collapsing.html"><span class="num">2E</span><b>Full header on open, one line once you scroll</b><span>Opens like concept 2. Sort and recent fold away as you scroll or type, and come back at the top.</span></a>
+  <a href="3-book-map.html"><span class="num">3</span><b>See the whole book, drag to bookmark</b><span>A map of every page shows each bookmark as a band, with overlaps, gaps and where you are. Tap to go, drag to bookmark a range. Search dims what doesn't match.</span></a>
+  <a href="4-quick-jump.html"><span class="num">4</span><b>One box for going anywhere</b><span>A centered quick-jump box. Type a title, a page, “12-15” or a new name. Back to where you were, recent jumps, keyboard first with big touch rows.</span></a>
+  <a href="5-side-sheet.html"><span class="num">5</span><b>A side sheet for looking after them</b><span>A full-height sheet with thumbnails, color names and grouping, a pin to keep it open while playing, select mode for bulk changes, and notes on bookmarks.</span></a>
+</div>
+<div class="notes">
+  <div><h3>IN EVERY CONCEPT</h3><ul><li>Search covers titles and composers, word by word, ignoring accents and case. Matches are highlighted.</li><li>A number in the search goes to that page.</li><li>The bookmark you're in is marked and scrolled into view.</li><li>Keys: <kbd>/</kbd> to search, <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd>, <kbd>Esc</kbd>.</li></ul></div>
+  <div><h3>MIX AND MATCH</h3><ul><li>Concept 1 is the base. 2's index layout can take over past ~20 bookmarks, and 3's map can sit on top of either one.</li><li>“Back to p. …” after a jump (4) and pin-open (5) work with any of them.</li><li>Previous / next bookmark should also be reader actions, so a pedal or key can do it.</li></ul></div>
+</div>
+</body>
+</html>

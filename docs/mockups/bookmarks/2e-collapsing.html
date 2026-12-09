@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 2e · Collapsing</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="songbook.css">
+<style>
+  .sb { gap: 0; }
+  .sb .body { margin-top: 10px; }
+  .extra { display: flex; flex-direction: column; gap: 8px; max-height: 90px; opacity: 1; overflow: hidden; transition: max-height .22s ease, opacity .18s ease, margin .22s ease; margin-top: 8px; }
+  .min .extra { max-height: 0; opacity: 0; margin-top: 0; }
+  .seg { display: flex; padding: 3px; gap: 2px; background: var(--w06); border-radius: 11px; }
+  .seg button { flex: 1; height: 30px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--w60); display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .seg button.on { background: var(--amber); color: var(--ink); }
+  .seg .ti { font-size: 15px; }
+  .recent { display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .recent .eyebrow { flex: none; margin-right: 2px; }
+  .search .mini { height: 30px; margin-right: -4px; padding: 0 8px; border-radius: 8px; background: var(--w06); display: none; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--w80); white-space: nowrap; }
+  .search .mini .ti { font-size: 14px; color: var(--w80); }
+  .min .search .mini { display: flex; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="2-songbook-index.html">2 · Original</a><a href="2a-one-line.html">2a · One line</a><a href="2b-recent-in-list.html">2b · Recent in the list</a><a href="2c-column-headers.html">2c · Column headers</a><a href="2d-search-below.html">2d · Search below</a><a href="2e-collapsing.html" class="here">2e · Collapsing</a></nav>
+  <div class="num">CONCEPT 2E</div>
+  <h1>Full header when it opens, one line once you scroll</h1>
+  <p>It opens like concept 2: search, the Title / Page / Recent control and the recent chips. Scroll the list or start typing and the sort and chips fold away, leaving the search row with a small “Title” button for the sort. Scroll back to the top and they come back. You get all of concept 2 at a glance and all of 2a's room while you browse. Scroll the list to see it.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata">Sonata (7 bookmarks)</button><button data-book="songbook" class="on">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang sb" id="pop">
+    <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Title, composer or page" autocomplete="off"><button class="mini" id="mini" title="Show sort and recent"></button></label>
+    <div class="extra" id="extra">
+      <div class="seg" id="seg">
+        <button data-sort="az"><i class="ti ti-sort-a-z"></i>Title</button>
+        <button data-sort="page"><i class="ti ti-sort-ascending-numbers"></i>Page</button>
+        <button data-sort="recent"><i class="ti ti-history"></i>Recent</button>
+      </div>
+      <div class="recent" id="recent"></div>
+    </div>
+    <div class="body"><div class="list scroll" id="list"></div><div class="rail" id="rail"></div></div>
+    <div class="foot" style="margin-top:10px">
+      <span class="count" id="count"></span>
+      <button class="soft-btn" data-menu="impm"><i class="ti ti-file-import"></i>Import</button>
+      <button class="amber-btn" onclick="sbAdd()"><i class="ti ti-bookmark-plus"></i>Bookmark this page</button>
+      <div class="menu" id="impm" hidden style="bottom:calc(100% + 6px);right:0">
+        <button><i class="ti ti-list-tree"></i>From PDF outline…</button>
+        <button><i class="ti ti-file-spreadsheet"></i>From CSV (songbook index)…</button>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>GAINS</h3><ul><li>Keeps everything you liked about concept 2 on open: the sort is plain to see and recent pieces are one tap away.</li><li>Gives the list the room back while you scroll or search.</li></ul></div>
+  <div><h3>LOSES</h3><ul><li>The header moving can feel jumpy. It needs a short animation and a little hysteresis (fold after ~24 px of scrolling, unfold only at the very top).</li><li>Some motion to build and test in Flutter (a SliverAppBar-style header).</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script src="songbook.js"></script>
+<script>
+  const els = { pop, list, rail, q };
+  let min = false;
+  function setMin(v) { if (v === min) return; min = v; pop.classList.toggle('min', v); }
+  function render() {
+    for (const b of seg.children) b.classList.toggle('on', b.dataset.sort === SB.sort);
+    const [icon, name] = SORTS[SB.sort];
+    mini.innerHTML = `<i class="ti ti-${icon}"></i>${name}`;
+    recent.hidden = !SB.recent.length;
+    recent.innerHTML = '<span class="eyebrow">Recent</span>' + SB.recent.slice(0, 5).map((b) => `<button class="chip" data-i="${S.book.marks.indexOf(b)}"><span class="sw8" style="background:${colorOf(b)}"></span>${b.title}</button>`).join('');
+    count.textContent = sbCountText(q.value, sbRender(els));
+    setMin(!!q.value.trim() || list.scrollTop > 24);
+    sbRuler(pop, list);
+  }
+  list.addEventListener('scroll', () => {
+    if (q.value.trim()) return;
+    if (list.scrollTop > 24) setMin(true);
+    else if (list.scrollTop === 0) setMin(false);
+  });
+  extra.addEventListener('transitionend', () => sbRuler(pop, list));
+  mini.addEventListener('click', (e) => { e.preventDefault(); q.value = ''; list.scrollTop = 0; render(); setMin(false); });
+  sbInit({ ...els, render });
+</script>
+</body>
+</html>

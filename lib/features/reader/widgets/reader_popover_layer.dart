@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
+import '../bookmarks/bookmarks_popover.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
 import '../marks/score_marks.dart';
@@ -15,7 +16,6 @@ import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import '../search/search_popover.dart';
 import 'import_popover.dart';
-import 'reader_tool_popovers.dart';
 import 'reader_tools_menu.dart';
 import 'score_dropdown.dart';
 
@@ -280,6 +280,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         marks: at.marks,
         document: at.document,
         page: at.page,
+        top: top,
         onGoTo: does.onGoTo,
         onToast: does.onToast,
       ),

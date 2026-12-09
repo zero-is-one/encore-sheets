@@ -356,8 +356,6 @@
   "toolbarBookmarks": "북마크",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1페이지} other{{pages}페이지}}",
   "toolbarSetlistEyebrow": "{setlist} · {position}/{count}",
-  "toolbarBookmarksHeading": "북마크",
-  "toolbarBookmarkThisPage": "+  이 페이지 북마크",
   "toolbarBookmarkDefaultTitle": "{page}페이지",
   "toolbarBookmarksImportOutline": "PDF 목차에서 가져오기…",
   "toolbarBookmarkOwnItem": "별도 항목으로 재생",

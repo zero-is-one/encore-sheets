@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Signets",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 page} other{{pages} pages}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} sur {count}",
-  "toolbarBookmarksHeading": "SIGNETS",
-  "toolbarBookmarkThisPage": "+  Ajouter un signet ici",
   "toolbarBookmarkDefaultTitle": "Page {page}",
   "toolbarBookmarksImportOutline": "Importer depuis la table du PDF…",
   "toolbarBookmarkOwnItem": "Joué comme un morceau à part",

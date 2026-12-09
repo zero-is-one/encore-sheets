@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 2a · One line</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="songbook.css">
+<style>
+  .search .sortb { height: 30px; margin-right: -4px; padding: 0 8px; border-radius: 8px; background: var(--w06); display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; color: var(--w80); white-space: nowrap; }
+  .search .sortb .ti { font-size: 14px; color: var(--w80); }
+  .menu.ma { top: 54px; right: 12px; width: 190px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="2-songbook-index.html">2 · Original</a><a href="2a-one-line.html" class="here">2a · One line</a><a href="2b-recent-in-list.html">2b · Recent in the list</a><a href="2c-column-headers.html">2c · Column headers</a><a href="2d-search-below.html">2d · Search below</a><a href="2e-collapsing.html">2e · Collapsing</a></nav>
+  <div class="num">CONCEPT 2A</div>
+  <h1>Everything in one line</h1>
+  <p>The search field is the whole header. The sort moves inside it as a small “Title ▾” button, and Recent becomes one of its sort orders, so the chip row goes. The list starts 62 px from the top of the popover, against 148 px in concept 2. The amber ruler on the left shows the height.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata">Sonata (7 bookmarks)</button><button data-book="songbook" class="on">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang sb" id="pop">
+    <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Title, composer or page" autocomplete="off"><button class="sortb" id="sortb" data-menu="sortm"></button></label>
+    <div class="menu ma" id="sortm" hidden>
+      <div class="label">SORT BY</div>
+      <button data-sort="az"><i class="ti ti-sort-a-z"></i>Title</button>
+      <button data-sort="page"><i class="ti ti-sort-ascending-numbers"></i>Page</button>
+      <button data-sort="recent"><i class="ti ti-history"></i>Recently opened</button>
+    </div>
+    <div class="body"><div class="list scroll" id="list"></div><div class="rail" id="rail"></div></div>
+    <div class="foot">
+      <span class="count" id="count"></span>
+      <button class="soft-btn" data-menu="impm"><i class="ti ti-file-import"></i>Import</button>
+      <button class="amber-btn" onclick="sbAdd()"><i class="ti ti-bookmark-plus"></i>Bookmark this page</button>
+      <div class="menu" id="impm" hidden style="bottom:calc(100% + 6px);right:0">
+        <button><i class="ti ti-list-tree"></i>From PDF outline…</button>
+        <button><i class="ti ti-file-spreadsheet"></i>From CSV (songbook index)…</button>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>GAINS</h3><ul><li>The most room for the list: about two more rows than concept 2.</li><li>The sort still shows its current order (“Title”, “Page”, “Recent”), so it's never a mystery.</li></ul></div>
+  <div><h3>LOSES</h3><ul><li>Recent pieces take two taps (sort ▾, then Recent) instead of one.</li><li>Sort is less discoverable inside the field than a segmented control.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script src="songbook.js"></script>
+<script>
+  const els = { pop, list, rail, q };
+  function render() {
+    const [icon, name] = SORTS[SB.sort];
+    sortb.innerHTML = `<i class="ti ti-${icon}"></i>${name}<i class="ti ti-chevron-down" style="font-size:12px"></i>`;
+    for (const b of sortm.querySelectorAll('[data-sort]')) b.classList.toggle('on', b.dataset.sort === SB.sort);
+    count.textContent = sbCountText(q.value, sbRender(els));
+    sbRuler(pop, list);
+  }
+  sortb.addEventListener('click', (e) => e.preventDefault());
+  sortm.addEventListener('click', () => { sortm.hidden = true; });
+  sbInit({ ...els, render });
+</script>
+</body>
+</html>

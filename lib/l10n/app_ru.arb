@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Закладки",
   "toolbarComposerPages": "{composer} · {pages, plural, one{{pages} страница} few{{pages} страницы} many{{pages} страниц} other{{pages} страницы}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} из {count}",
-  "toolbarBookmarksHeading": "ЗАКЛАДКИ",
-  "toolbarBookmarkThisPage": "+  Добавить закладку",
   "toolbarBookmarkDefaultTitle": "Страница {page}",
   "toolbarBookmarksImportOutline": "Импорт из оглавления PDF…",
   "toolbarBookmarkOwnItem": "Играется отдельной пьесой",

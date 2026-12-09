@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Σελιδοδείκτες",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 σελίδα} other{{pages} σελίδες}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} από {count}",
-  "toolbarBookmarksHeading": "ΣΕΛΙΔΟΔΕΙΚΤΕΣ",
-  "toolbarBookmarkThisPage": "+  Σελιδοδείκτης σε αυτή τη σελίδα",
   "toolbarBookmarkDefaultTitle": "Σελίδα {page}",
   "toolbarBookmarksImportOutline": "Εισαγωγή από τα περιεχόμενα του PDF…",
   "toolbarBookmarkOwnItem": "Παίζει ως ξεχωριστό κομμάτι",

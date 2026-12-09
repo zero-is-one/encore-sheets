@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Segnalibri",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 pagina} other{{pages} pagine}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} di {count}",
-  "toolbarBookmarksHeading": "SEGNALIBRI",
-  "toolbarBookmarkThisPage": "+  Aggiungi segnalibro a questa pagina",
   "toolbarBookmarkDefaultTitle": "Pagina {page}",
   "toolbarBookmarksImportOutline": "Importa dall’indice del PDF…",
   "toolbarBookmarkOwnItem": "Si suona come brano a sé",

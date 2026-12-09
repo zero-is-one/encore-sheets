@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 5 · Side sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .p5 { top: 60px; right: 0; bottom: 0; width: 380px; border-radius: 0; border-width: 0 0 0 1px; display: flex; flex-direction: column; }
+  .portrait .p5 { width: 400px; }
+  .p5 header { display: flex; align-items: center; gap: 6px; padding: 14px 12px 8px 18px; }
+  .p5 header h2 { flex: 1; margin: 0; font: 600 20px var(--serif); }
+  .p5 .tools { padding: 0 12px 8px; display: flex; flex-direction: column; gap: 8px; }
+  .p5 .tools .r { display: flex; gap: 6px; align-items: center; }
+  .p5 .tools .r .search { flex: 1; }
+  .p5 .list { flex: 1; padding: 0 8px 12px; }
+  .p5 .grp { display: flex; align-items: center; gap: 8px; padding: 12px 10px 4px; }
+  .p5 .grp .sw8 { width: 10px; height: 10px; border-radius: 50%; }
+  .p5 .grp b { font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+  .p5 .grp small { color: var(--w45); font-size: 11.5px; flex: 1; }
+  .p5 .grp button { color: var(--w45); }
+  .p5 .grp button .ti { font-size: 14px; }
+  .thumb { width: 34px; height: 46px; flex: none; border-radius: 3px; background: #fdfcf8; overflow: hidden; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .thumb svg { width: 100%; height: 100%; display: block; }
+  .thumb::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .thumb.range { box-shadow: 3px 3px 0 -1px #d9d7cf, 0 2px 6px rgba(0,0,0,.3); }
+  .p5 .res { padding-left: 8px; }
+  .p5 .res.here { background: var(--amber-soft); }
+  .p5 .check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--w25); display: grid; place-items: center; flex: none; }
+  .p5 .res.picked .check { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .p5 .res.picked { background: var(--w06); }
+  .bulk { padding: 12px; border-top: 1px solid var(--w10); background: #1a1b21; display: flex; flex-direction: column; gap: 10px; }
+  .bulk .r { display: flex; gap: 8px; align-items: center; }
+  .bulk .r > span { flex: 1; font-size: 13px; }
+  .detail { flex: 1; padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+  .detail .strip { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0 8px; }
+  .detail .strip .thumb { width: 60px; height: 82px; }
+  .detail .r { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--w80); }
+  .detail .r > span { flex: 1; }
+  .detail .r small { display: block; font-size: 11.5px; color: var(--w45); margin-top: 2px; }
+  .detail textarea { width: 100%; min-height: 70px; border-radius: 10px; background: var(--w06); border: 1px solid transparent; outline: none; padding: 10px; color: #fff; font: 13px var(--sans); resize: vertical; }
+  .detail .acts { display: flex; justify-content: space-between; margin-top: auto; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-search-on-top.html">1 · Search on top</a><a href="2-songbook-index.html">2 · Songbook index</a><a href="3-book-map.html">3 · Book map</a><a href="4-quick-jump.html">4 · Quick jump</a><a href="5-side-sheet.html" class="here">5 · Side sheet</a></nav>
+  <div class="num">CONCEPT 5</div>
+  <h1>A side sheet for looking after them</h1>
+  <p>For people who organize as much as they jump. Bookmarks opens a full-height sheet on the right with page thumbnails, search, and grouping by color. Colors can have names for this score, like “Movements” or “Practice spots”. Pin keeps the sheet open beside the music while you play. Select handles many at once: recolor, make separate pieces, export or delete. The editor opens as its own page in the sheet, with page previews and a note field.</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata" class="on">Sonata (7 bookmarks)</button><button data-book="songbook">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted p5" id="pop">
+    <header><h2 id="h"></h2>
+      <button class="iconb" id="pinb" title="Keep open beside the music"><i class="ti ti-pin"></i></button>
+      <button class="iconb" id="selb" title="Select"><i class="ti ti-checkbox"></i></button>
+      <button class="iconb" id="closeb"><i class="ti ti-x"></i></button>
+    </header>
+    <div id="browse" style="display:contents">
+      <div class="tools">
+        <div class="r"><label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Find a bookmark or a page" autocomplete="off"></label></div>
+        <div class="r"><button class="chip" data-g="page">Page order</button><button class="chip" data-g="color">By color</button><button class="chip" data-g="piece">Pieces first</button></div>
+      </div>
+      <div class="list scroll" id="list"></div>
+      <div class="bulk" id="bulk"></div>
+    </div>
+    <div class="detail" id="detail" hidden></div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>WHAT'S NEW</h3><ul><li>Pin: the music moves over and the sheet stays open, so it works as a table of contents while you play (landscape and desktop).</li><li>Color names per score turn colors into categories you can group by.</li><li>Select mode: recolor, separate piece on/off, export CSV, delete, with Undo.</li><li>Notes on a bookmark (“repeat 2nd time only”) are searchable.</li></ul></div>
+  <div><h3>FITS</h3><ul><li>Portrait: the sheet overlays the music and can't pin. On a narrow desktop window it becomes a bottom sheet.</li><li>Thumbnails reuse the seek bar's page previews.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Should color names be per score or one set for the whole library?</li><li>Is a full sheet too much for a reader with 3 bookmarks? It could open as concept 1 and grow when you tap “Manage”.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const q = document.getElementById('q');
+  let keepOpen = false, group = 'color', selecting = false, picked = new Set(), pinned = false, editing = null;
+  let names = ['Form', 'Sky', 'Emerald', 'Practice spots', 'Movements'];
+  const thumbSVG = sheetSVG().replace(/<text[^>]*><\/text>/, '');
+  const thumb = (b) => `<div class="thumb ${b.end ? 'range' : ''}" style="--c:${colorOf(b)}">${thumbSVG}</div>`;
+
+  function rowHTML(b, query) {
+    const i = S.book.marks.indexOf(b), here = hereMarks()[0] === b;
+    return `<div class="res ${here ? 'here' : ''} ${picked.has(b) ? 'picked' : ''}" data-i="${i}">
+      ${selecting ? `<span class="check">${picked.has(b) ? '<i class="ti ti-check" style="font-size:14px"></i>' : ''}</span>` : ''}${thumb(b)}
+      <div class="grow"><b>${hl(b.title, query)}</b><small>${[pagesOf(b), b.by && hl(b.by, query), b.piece && '<span class="piece">Separate piece</span>', here && '<span class="here-tag">YOU\'RE HERE</span>'].filter(Boolean).join(' · ')}</small></div>
+      ${selecting ? '' : `<button class="more" data-edit="${i}"><i class="ti ti-chevron-right"></i></button>`}</div>`;
+  }
+  function render() {
+    const query = q.value.trim();
+    h.textContent = selecting ? `${picked.size} selected` : 'Bookmarks';
+    pinb.classList.toggle('on', pinned);
+    selb.classList.toggle('on', selecting);
+    for (const c of document.querySelectorAll('[data-g]')) c.classList.toggle('on', c.dataset.g === group);
+    let found = search(query);
+    if (!query) found.sort((a, b) => a.start - b.start);
+    const pq = pageQuery(query);
+    let html = pq ? `<div class="res" data-page="${pq}"><div class="thumb" style="--c:var(--w25)">${thumbSVG}</div><div class="grow"><b>Go to page ${pq}</b></div></div>` : '';
+    if (group === 'color' && !query) {
+      for (let c = 0; c < 5; c++) {
+        const g = found.filter((b) => b.color === c);
+        if (!g.length) continue;
+        html += `<div class="grp"><span class="sw8" style="background:${COLORS[c]}"></span><b>${names[c] || COLOR_NAMES[c]}</b><small>${g.length}</small><button data-name="${c}" title="Name this color"><i class="ti ti-pencil"></i></button></div>`;
+        html += g.map((b) => rowHTML(b, query)).join('');
+      }
+    } else {
+      if (group === 'piece' && !query) found.sort((a, b) => (b.piece ? 1 : 0) - (a.piece ? 1 : 0) || a.start - b.start);
+      html += found.map((b) => rowHTML(b, query)).join('');
+    }
+    if (!found.length && !pq) html += `<div class="empty">No bookmark matches “${hl(query, '')}”.</div>`;
+    list.innerHTML = html;
+    bulk.innerHTML = selecting
+      ? `<div class="r"><span>${picked.size ? `${picked.size} selected` : 'Tap bookmarks to select'}</span><button class="chip" id="allb">Select ${query ? 'matches' : 'all'}</button></div>
+         <div class="r"><div class="dots">${COLORS.map((c, i) => `<button style="background:${c}" data-col="${i}" title="${COLOR_NAMES[i]}"></button>`).join('')}</div><span></span>
+         <button class="iconb" data-bulk="piece" title="Separate piece on/off"><i class="ti ti-music"></i></button><button class="iconb" data-bulk="export" title="Export CSV"><i class="ti ti-file-export"></i></button><button class="iconb" data-bulk="del" title="Delete" style="color:var(--rose)"><i class="ti ti-trash"></i></button></div>`
+      : `<button class="dashed" id="addb"><i class="ti ti-plus"></i>Bookmark this page (${S.page})</button>
+         <div class="r"><button class="soft-btn" style="flex:1"><i class="ti ti-list-tree"></i>Import outline</button><button class="soft-btn" style="flex:1"><i class="ti ti-file-spreadsheet"></i>Import CSV</button></div>`;
+    const stage = document.querySelector('.stage');
+    stage.style.setProperty('--panel', pinned && !document.querySelector('.portrait') ? '380px' : '0px');
+    if (!query) list.querySelector('.here')?.scrollIntoView({ block: 'nearest' });
+  }
+  function renderDetail(b) {
+    const pages = []; for (let p = b.start; p <= last(b); p++) pages.push(p);
+    detail.innerHTML = `
+      <button class="soft-btn" id="backb" style="align-self:flex-start;height:32px"><i class="ti ti-chevron-left"></i>All bookmarks</button>
+      <input class="field" id="tf" value="${b.title.replace(/"/g, '&quot;')}" style="height:44px;font:600 17px var(--serif)">
+      <div class="strip">${pages.slice(0, 8).map(() => `<div class="thumb" style="--c:${colorOf(b)}">${thumbSVG}</div>`).join('')}</div>
+      <div class="r"><span>Start page</span><div class="stepper"><button data-st="s-"><i class="ti ti-minus"></i></button><b>${b.start}</b><button data-st="s+"><i class="ti ti-plus"></i></button></div></div>
+      <div class="r"><span>End page</span><div class="stepper"><button data-st="e-"><i class="ti ti-minus"></i></button><b>${b.end ?? '–'}</b><button data-st="e+"><i class="ti ti-plus"></i></button></div></div>
+      <div><div class="eyebrow" style="margin-bottom:8px">Color</div><div class="dots">${COLORS.map((c, i) => `<button style="background:${c}" class="${i === b.color ? 'on' : ''}" data-col="${i}"></button>`).join('')}</div><div style="font-size:12px;color:var(--w45);margin-top:6px">${names[b.color] || COLOR_NAMES[b.color]}</div></div>
+      <div class="r"><span>Separate piece<small>Shows in your library and setlists on its own</small></span><button class="sw ${b.piece ? 'on' : ''}" id="pcs"></button></div>
+      <div><div class="eyebrow" style="margin-bottom:8px">Note</div><textarea placeholder="Shown when you jump here">${b.note ?? ''}</textarea></div>
+      <div class="acts"><button class="soft-btn" id="delb"><i class="ti ti-trash"></i>Delete</button><button class="amber-btn" id="doneb">Done</button></div>`;
+  }
+
+  list.addEventListener('click', (e) => {
+    const n = e.target.closest('[data-name]');
+    if (n) { const c = +n.dataset.name; const v = prompt(`Name ${COLOR_NAMES[c]} bookmarks in this score`, names[c]); if (v != null) names[c] = v; return render(); }
+    const ed = e.target.closest('[data-edit]');
+    if (ed) { editing = S.book.marks[ed.dataset.edit]; renderDetail(editing); browse.style.display = 'none'; detail.hidden = false; return; }
+    const r = e.target.closest('.res'); if (!r) return;
+    if (r.dataset.page) return goTo(+r.dataset.page);
+    const b = S.book.marks[r.dataset.i];
+    if (selecting) { picked.has(b) ? picked.delete(b) : picked.add(b); return render(); }
+    goTo(b.start, b.title);
+  });
+  bulk.addEventListener('click', (e) => {
+    if (e.target.closest('#allb')) { for (const b of search(q.value)) picked.add(b); return render(); }
+    if (e.target.closest('#addb')) { S.book.marks.push({ title: `Page ${S.page}`, start: S.page, color: 0 }); render(); return toast(`Bookmarked page ${S.page}`); }
+    if (!picked.size) return;
+    const col = e.target.closest('[data-col]');
+    if (col) { for (const b of picked) b.color = +col.dataset.col; toast(`Recolored ${picked.size}`); return render(); }
+    const k = e.target.closest('[data-bulk]')?.dataset.bulk;
+    if (k === 'piece') { const on = ![...picked].every((b) => b.piece); for (const b of picked) b.piece = on; toast(`${picked.size} ${on ? 'now separate pieces' : 'no longer separate pieces'}`); }
+    if (k === 'export') toast(`Exported ${picked.size} bookmarks as CSV`);
+    if (k === 'del') {
+      const gone = [...picked]; S.book.marks = S.book.marks.filter((b) => !picked.has(b)); picked.clear();
+      toast(`Deleted ${gone.length} bookmarks<button style="color:var(--amber);font-size:13px" id="undo">Undo</button>`);
+      document.getElementById('undo').onclick = () => { S.book.marks.push(...gone); render(); };
+    }
+    render();
+  });
+  detail.addEventListener('click', (e) => {
+    const b = editing;
+    const st = e.target.closest('[data-st]')?.dataset.st;
+    if (st === 's-') b.start = Math.max(1, b.start - 1);
+    if (st === 's+') b.start = Math.min(last(b), b.start + 1);
+    if (st === 'e+') b.end = Math.min(S.book.pages, last(b) + 1);
+    if (st === 'e-') b.end = b.end && b.end - 1 > b.start ? b.end - 1 : undefined;
+    const col = e.target.closest('[data-col]'); if (col) b.color = +col.dataset.col;
+    if (e.target.closest('#pcs')) b.piece = !b.piece;
+    if (e.target.closest('#doneb, #backb')) { b.title = tf.value || b.title; b.note = detail.querySelector('textarea').value; }
+    if (e.target.closest('#delb')) { S.book.marks.splice(S.book.marks.indexOf(b), 1); toast('Bookmark deleted<button style="color:var(--amber);font-size:13px">Undo</button>'); }
+    if (e.target.closest('#doneb, #backb, #delb')) { editing = null; detail.hidden = true; browse.style.display = 'contents'; return render(); }
+    if (st || col || e.target.closest('#pcs')) { const t = tf.value; renderDetail(b); tf.value = t; }
+  });
+  document.querySelector('.tools').addEventListener('click', (e) => { const g = e.target.closest('[data-g]'); if (g) { group = g.dataset.g; render(); } });
+  pinb.onclick = () => { pinned = !pinned; render(); toast(pinned ? 'Bookmarks stay open beside the music' : 'Bookmarks close after a jump'); };
+  selb.onclick = () => { selecting = !selecting; picked.clear(); render(); };
+  closeb.onclick = () => { pop.hidden = true; pinned = false; render(); document.getElementById('bmBtn').classList.remove('on'); };
+  q.addEventListener('input', render);
+  listKeys(q, list);
+  document.addEventListener('ready', () => {
+    const bm = document.getElementById('bmBtn');
+    bm.classList.add('on');
+    bm.onclick = () => { pop.hidden = !pop.hidden; bm.classList.toggle('on', !pop.hidden); render(); };
+    render();
+  });
+  document.addEventListener('book', () => { keepOpen = true; q.value = ''; picked.clear(); names = S.book.marks.length > 20 ? ['Ballads', 'Up-tempo', 'Waltzes', 'Learning', 'Encores'] : ['Form', 'Sky', 'Emerald', 'Practice spots', 'Movements']; render(); });
+  document.addEventListener('page', () => { if (keepOpen) keepOpen = false; else if (!pinned && !selecting) { pop.hidden = true; document.getElementById('bmBtn').classList.remove('on'); } render(); });
+</script>
+</body>
+</html>

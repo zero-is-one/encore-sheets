@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Bokmärken",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 sida} other{{pages} sidor}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} av {count}",
-  "toolbarBookmarksHeading": "BOKMÄRKEN",
-  "toolbarBookmarkThisPage": "+  Bokmärk den här sidan",
   "toolbarBookmarkDefaultTitle": "Sida {page}",
   "toolbarBookmarksImportOutline": "Importera från PDF-innehållsförteckning…",
   "toolbarBookmarkOwnItem": "Spelas som eget stycke",

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookmarks · 2c · Column headers</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<link rel="stylesheet" href="songbook.css">
+<style>
+  .sb { gap: 6px; }
+  .top { display: flex; gap: 6px; margin-bottom: 2px; }
+  .top .search { flex: 1; }
+  .top .iconb { width: 40px; height: 40px; border-radius: 11px; background: var(--w06); }
+  .top .iconb.on { background: var(--amber); color: var(--ink); }
+  .cols { display: flex; align-items: center; gap: 12px; padding: 0 32px 4px 10px; border-bottom: 1px solid var(--w06); margin-right: 28px; }
+  .cols .sp { width: 6px; }
+  .cols .t { flex: 1; display: grid; grid-template-columns: 1fr 120px; gap: 10px; }
+  .cols button { height: 24px; display: flex; align-items: center; gap: 4px; font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-align: left; }
+  .cols button.on { color: var(--amber); }
+  .cols button .ti { font-size: 12px; }
+  .cols .pg { width: 44px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="2-songbook-index.html">2 · Original</a><a href="2a-one-line.html">2a · One line</a><a href="2b-recent-in-list.html">2b · Recent in the list</a><a href="2c-column-headers.html" class="here">2c · Column headers</a><a href="2d-search-below.html">2d · Search below</a><a href="2e-collapsing.html">2e · Collapsing</a></nav>
+  <div class="num">CONCEPT 2C</div>
+  <h1>Sort by tapping the column</h1>
+  <p>It's already a table, so the column headings do the sorting: Title, Composer or Page, with an arrow on the active one. That also adds sorting by composer. Recent becomes a clock button at the end of the search row, and its pieces open the list as in 2b. The top is the search row plus a slim heading line (about 92 px, against 148 px).</p>
+</div>
+<div class="mockbar">Book:
+  <button data-book="sonata">Sonata (7 bookmarks)</button><button data-book="songbook" class="on">Songbook (56 pieces from CSV)</button>
+  · <button data-rotate>Portrait</button>
+</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar"></div>
+  <div class="stage"><div class="sheet"></div></div>
+  <div class="pagepill" id="pagepill"></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <section class="frosted hang sb" id="pop">
+    <div class="top">
+      <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Title, composer or page" autocomplete="off"><kbd>/</kbd></label>
+      <button class="iconb" id="recb" title="Recently opened"><i class="ti ti-history"></i></button>
+    </div>
+    <div class="cols" id="cols">
+      <span class="sp"></span>
+      <div class="t"><button data-sort="az">TITLE</button><button data-sort="by">COMPOSER</button></div>
+      <button class="pg" data-sort="page">PAGE</button>
+    </div>
+    <div class="body"><div class="list scroll" id="list"></div><div class="rail" id="rail"></div></div>
+    <div class="foot">
+      <span class="count" id="count"></span>
+      <button class="soft-btn" data-menu="impm"><i class="ti ti-file-import"></i>Import</button>
+      <button class="amber-btn" onclick="sbAdd()"><i class="ti ti-bookmark-plus"></i>Bookmark this page</button>
+      <div class="menu" id="impm" hidden style="bottom:calc(100% + 6px);right:0">
+        <button><i class="ti ti-list-tree"></i>From PDF outline…</button>
+        <button><i class="ti ti-file-spreadsheet"></i>From CSV (songbook index)…</button>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>GAINS</h3><ul><li>Familiar from any file list, and it labels the columns, which concept 2 didn't.</li><li>Adds sorting by composer at no extra cost.</li></ul></div>
+  <div><h3>LOSES</h3><ul><li>A little taller than 2a and 2b.</li><li>Column headings are small touch targets on a tablet. They'd need padding up to 44 px tall in the app.</li><li>The Composer column has nothing to sort in books without composers (the sonata). It could hide there.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script src="songbook.js"></script>
+<script>
+  SB.recentInList = true;
+  const els = { pop, list, rail, q };
+  function render() {
+    for (const b of cols.querySelectorAll('[data-sort]')) {
+      const on = b.dataset.sort === SB.sort;
+      b.classList.toggle('on', on);
+      b.innerHTML = b.textContent.trim() + (on ? '<i class="ti ti-arrow-down"></i>' : '');
+    }
+    recb.classList.toggle('on', SB.sort === 'recent');
+    cols.style.opacity = SB.sort === 'recent' ? .5 : 1;
+    count.textContent = sbCountText(q.value, sbRender(els));
+    sbRuler(pop, list);
+  }
+  recb.onclick = () => { SB.sort = SB.sort === 'recent' ? 'az' : 'recent'; render(); };
+  sbInit({ ...els, render });
+</script>
+</body>
+</html>

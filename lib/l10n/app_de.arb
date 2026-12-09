@@ -356,8 +356,6 @@
   "toolbarBookmarks": "Lesezeichen",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 Seite} other{{pages} Seiten}}",
   "toolbarSetlistEyebrow": "{setlist} · {position} von {count}",
-  "toolbarBookmarksHeading": "LESEZEICHEN",
-  "toolbarBookmarkThisPage": "+  Lesezeichen für diese Seite",
   "toolbarBookmarkDefaultTitle": "Seite {page}",
   "toolbarBookmarksImportOutline": "Aus PDF-Inhaltsverzeichnis importieren…",
   "toolbarBookmarkOwnItem": "Wird als eigenes Stück gespielt",

@@ -356,8 +356,6 @@
   "toolbarBookmarks": "书签",
   "toolbarComposerPages": "{composer} · {pages, plural, =1{1 页} other{{pages} 页}}",
   "toolbarSetlistEyebrow": "{setlist} · 第 {position}/{count} 首",
-  "toolbarBookmarksHeading": "书签",
-  "toolbarBookmarkThisPage": "+  为此页添加书签",
   "toolbarBookmarkDefaultTitle": "第 {page} 页",
   "toolbarBookmarksImportOutline": "从 PDF 目录导入…",
   "toolbarBookmarkOwnItem": "作为独立曲目播放",
