@@ -41,6 +41,37 @@ class LanguagePage extends StatefulWidget {
 class _LanguagePageState extends State<LanguagePage> {
   String _query = '';
 
+  /// The list scrolls on its own under the search field, so the card keeps
+  /// its size, back row and search field while you scroll or type.
+  late final ScrollController _scroll;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open with the chosen language in view, two rows showing above it.
+    final chosen = localeForLanguage(appLanguage.value) == null
+        ? 0
+        : 1 + appLanguages.indexWhere((l) => l.english == appLanguage.value);
+    _scroll = ScrollController(
+      initialScrollOffset: ((chosen - 2) * _Option.height)
+          .clamp(0, double.infinity)
+          .toDouble(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Six rows tall, fewer on a short screen. Fixed, so filtering doesn't
+  /// resize the card.
+  double _listHeight(BuildContext context) =>
+      (MediaQuery.sizeOf(context).height * 0.4)
+          .clamp(_Option.height * 3, _Option.height * 6)
+          .toDouble();
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -60,21 +91,34 @@ class _LanguagePageState extends State<LanguagePage> {
             onSearch: (v) => setState(() => _query = v),
           ),
           const SizedBox(height: 12),
-          if (q.isEmpty)
-            _Option(
-              title: l10n.languageDevice,
-              subtitle: deviceAppLanguage().native,
-              selected: localeForLanguage(current) == null,
-              onTap: () => appLanguage.value = deviceLanguage,
+          SizedBox(
+            height: _listHeight(context),
+            child: Scrollbar(
+              controller: _scroll,
+              child: ListView(
+                controller: _scroll,
+                padding: EdgeInsets.zero,
+                itemExtent: _Option.height,
+                children: [
+                  if (q.isEmpty)
+                    _Option(
+                      title: l10n.languageDevice,
+                      subtitle: deviceAppLanguage().native,
+                      selected: localeForLanguage(current) == null,
+                      onTap: () => appLanguage.value = deviceLanguage,
+                    ),
+                  // Each in its own name, with the English name to search by.
+                  for (final l in matches)
+                    _Option(
+                      title: l.native,
+                      subtitle: l.native == l.english ? null : l.english,
+                      selected: current == l.english,
+                      onTap: () => appLanguage.value = l.english,
+                    ),
+                ],
+              ),
             ),
-          // Each in its own name, with the English name to search by.
-          for (final l in matches)
-            _Option(
-              title: l.native,
-              subtitle: l.native == l.english ? null : l.english,
-              selected: current == l.english,
-              onTap: () => appLanguage.value = l.english,
-            ),
+          ),
         ],
       ),
     );
@@ -94,10 +138,12 @@ class _Option extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const height = 48.0;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 48,
+      height: height,
       child: Tap(
         onTap: onTap,
         radius: 10,
