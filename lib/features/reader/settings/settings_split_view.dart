@@ -40,6 +40,7 @@ class SettingsSplitView extends StatefulWidget {
     this.onClosePage,
     this.onSection,
     this.backLabel,
+    this.initialSection,
     super.key,
   });
 
@@ -54,6 +55,10 @@ class SettingsSplitView extends StatefulWidget {
   /// category's name otherwise.
   final String? backLabel;
 
+  /// The category shown first (on narrow screens, already open rather
+  /// than the list); the first one, with the list showing, when null.
+  final int? initialSection;
+
   @override
   State<SettingsSplitView> createState() => _SettingsSplitViewState();
 }
@@ -61,10 +66,10 @@ class SettingsSplitView extends StatefulWidget {
 const _splitWidth = 480.0;
 
 class _SettingsSplitViewState extends State<SettingsSplitView> {
-  var _selected = 0;
+  late var _selected = widget.initialSection ?? 0;
 
   /// Narrow layout only: whether a category is open instead of the list.
-  var _open = false;
+  late var _open = widget.initialSection != null;
 
   void _select(int i) {
     (widget.onSection ?? widget.onClosePage)?.call();

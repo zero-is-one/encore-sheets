@@ -1,10 +1,31 @@
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
+import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
+
+Future<void> _pump(WidgetTester tester, {SettingEntry? open}) async {
+  tester.view.physicalSize = const Size(1200, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: AppSettingsCard(open: open, onClose: () {}),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -32,5 +53,33 @@ void main() {
     await tester.tap(find.text('Always show seek bar'));
     await tester.pump();
     expect(p.alwaysShowSeek, !before);
+  });
+
+  testWidgets('opened at a setting: its category, and its page', (
+    tester,
+  ) async {
+    await _pump(tester, open: SettingEntry.theme);
+    // The Theme page, with a way back to Display.
+    expect(find.text('Display'), findsWidgets);
+    expect(find.text('Always show seek bar'), findsNothing);
+    expect(find.text('Graphite'), findsOneWidget);
+  });
+
+  testWidgets('opened at a choice: the rows of its category', (tester) async {
+    await _pump(tester, open: SettingEntry.pageAlign);
+    expect(find.text('Always show seek bar'), findsOneWidget);
+  });
+
+  testWidgets('a setting used here joins the search recents', (tester) async {
+    RecentSearches.shared.clear();
+    await _pump(tester, open: SettingEntry.zoomOut);
+    final zoom = find.text('Zoom out past fit');
+    await tester.tap(zoom);
+    await tester.tap(zoom);
+    await tester.pump();
+    expect(
+      RecentSearches.shared.picks,
+      const [RecentPick.setting(SettingEntry.zoomOut)],
+    );
   });
 }

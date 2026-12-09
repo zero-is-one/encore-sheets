@@ -3,10 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../backup/widgets/inline_confirm.dart';
-import '../reader_models.dart';
-import '../tabs/reader_tabs.dart';
+import '../search/recent_searches.dart';
 import '../widgets/reader_dialogs.dart';
-import 'app_icon/app_icon_choice.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
 import 'pages/annotation_tools_page.dart';
@@ -21,98 +19,109 @@ import 'pages/restrictions_page.dart';
 import 'pages/storage_rows.dart';
 import 'pages/stylus_page.dart';
 import 'prefs_store.dart';
+import 'setting_entries.dart';
 import 'settings_rows.dart';
 import 'settings_split_view.dart';
 
 part 'app_settings_sections.dart';
 
 /// App settings (Settings in the Tools menu): a sidebar of categories
-/// (General, Page turning, Display, Annotation, Setting presets,
-/// Accessibility, Restrictions, Storage)
-/// beside the chosen one's rows. Some rows open a page in place of the rows
-/// (Gestures, Page turners and shortcuts, Language, Stylus, a
-/// preset). Every setting is saved ([PrefsStore]) and applies at
-/// once; the general ones live in [GeneralSettings].
+/// ([SettingsCategory]) beside the chosen one's rows. Some rows open a page
+/// in place of the rows (Gestures, Page turners and shortcuts, Language,
+/// Stylus, a preset). Every setting is saved ([PrefsStore]) and applies at
+/// once; the general ones live in [GeneralSettings]. Search opens it at one
+/// setting ([open]): its category, and its page if it has one.
 class AppSettingsCard extends StatefulWidget {
-  const AppSettingsCard({required this.onClose, super.key});
+  const AppSettingsCard({required this.onClose, this.open, super.key});
 
   final VoidCallback onClose;
+
+  /// The setting to show first; the first category when null.
+  final SettingEntry? open;
 
   @override
   State<AppSettingsCard> createState() => _AppSettingsCardState();
 }
 
 class _AppSettingsCardState extends State<AppSettingsCard> {
-  final _g = GeneralSettings.shared;
-
   /// Open pages, deepest last (Page turners › MIDI).
   final _pages = <SettingsPage>[];
 
   /// Reset asks first.
   bool _confirmReset = false;
 
-  Widget _toggle(
-    IconData icon,
-    String label,
-    bool Function(GeneralSettings g) get,
-    void Function(GeneralSettings g, bool on) set,
-  ) => SettingsRow(
-    icon: icon,
-    label: label,
-    toggle: get(_g),
-    onToggle: () => _g.update(() => set(_g, !get(_g))),
-  );
-
-  /// A switch for one of the reader's own preferences.
-  Widget _pref(
-    IconData icon,
-    String label,
-    bool Function(ReaderPrefs p) get,
-    void Function(ReaderPrefs p, bool on) set,
-  ) {
-    final p = ReaderPrefs.shared;
-    return SettingsRow(
-      icon: icon,
-      label: label,
-      toggle: get(p),
-      onToggle: () => setState(() {
-        set(p, !get(p));
-        PrefsStore.save();
-      }),
-    );
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Opened at a setting with a page: start on that page.
+    final open = widget.open;
+    if (_pages.isEmpty && open != null && open.kind == SettingKind.page) {
+      _pages.add((title: open.label(context.l10n), body: _pageFor(open)));
+    }
   }
 
-  /// A row that steps through [values] on each tap.
-  Widget _choice<T extends Enum>(
-    IconData icon,
-    String label,
-    List<T> values,
-    T current,
-    String Function(T) name,
-    void Function(T) set,
-  ) => SettingsRow(
-    icon: icon,
-    label: label,
-    value: name(current),
-    onCycle: () =>
-        _g.update(() => set(values[(current.index + 1) % values.length])),
-  );
+  /// [e]'s row: a switch, a value that cycles, or a chevron to its page.
+  /// Using it puts it first among the search popover's recents.
+  Widget _entry(SettingEntry e) {
+    final l10n = context.l10n;
+    void used() => RecentSearches.shared.used(RecentPick.setting(e));
+    return switch (e.kind) {
+      SettingKind.toggle => SettingsRow(
+        icon: e.icon,
+        label: e.label(l10n),
+        toggle: e.on,
+        onToggle: () => setState(() {
+          e.change();
+          used();
+        }),
+      ),
+      SettingKind.choice => SettingsRow(
+        icon: e.icon,
+        label: e.label(l10n),
+        value: e.value(context),
+        onCycle: () => setState(() {
+          e.change();
+          used();
+        }),
+      ),
+      SettingKind.page || SettingKind.category => SettingsRow(
+        icon: e.icon,
+        label: e.label(l10n),
+        value: e.value(context),
+        opens: true,
+        onTap: () {
+          used();
+          _push(e.label(l10n), _pageFor(e));
+        },
+      ),
+    };
+  }
 
-  Widget _row(
-    IconData icon,
-    String label, {
-    String? value,
-    VoidCallback? onTap,
-    Widget? page,
-  }) => SettingsRow(
-    icon: icon,
-    label: label,
-    value: value,
-    opens: true,
-    onTap: page == null
-        ? onTap
-        : () => setState(() => _pages.add((title: label, body: page))),
-  );
+  /// The page [e] opens.
+  Widget _pageFor(SettingEntry e) => switch (e) {
+    SettingEntry.language => const LanguagePage(),
+    SettingEntry.search => const SearchSettingsPage(),
+    SettingEntry.devices || SettingEntry.pageTurners => PageTurnersPage(
+      onMidi: () => _push('MIDI', const MidiPage()),
+    ),
+    SettingEntry.midi => const MidiPage(),
+    SettingEntry.appIcon => const AppIconPage(),
+    SettingEntry.gestures => const GesturesPage(),
+    SettingEntry.theme => const ThemePage(),
+    SettingEntry.stylus => const StylusPage(),
+    SettingEntry.annotationTools => const AnnotationToolsPage(),
+    _ => const SizedBox.shrink(),
+  };
+
+  /// A preset's row, or a plain row that opens [page].
+  Widget _row(IconData icon, String label, {String? value, Widget? page}) =>
+      SettingsRow(
+        icon: icon,
+        label: label,
+        value: value,
+        opens: true,
+        onTap: page == null ? null : () => _push(label, page),
+      );
 
   void _set(VoidCallback change) => setState(change);
 
@@ -149,6 +158,7 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
         children: [
           SettingsSplitView(
             sections: _sections(),
+            initialSection: widget.open?.category.index,
             page: _pages.lastOrNull,
             backLabel: _pages.length > 1
                 ? _pages[_pages.length - 2].title

@@ -1,44 +1,152 @@
+import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/window_mode.dart';
 import '../browse/score_filter.dart';
+import '../settings/setting_entries.dart';
+import '../widgets/reader_tools.dart';
 
-/// What the reader's search popover lists for [query]: past searches,
-/// scores and setlists. With no query it's every past search, the most
-/// recently opened scores and every setlist (the one being played first).
+/// One thing the search popover lists: a score, setlist, tool or setting.
+typedef SearchItem = ({
+  Score? score,
+  Setlist? setlist,
+  ReaderTool? tool,
+  SettingEntry? setting,
+});
+
+SearchItem scoreItem(Score s) =>
+    (score: s, setlist: null, tool: null, setting: null);
+SearchItem setlistItem(Setlist l) =>
+    (score: null, setlist: l, tool: null, setting: null);
+SearchItem toolItem(ReaderTool t) =>
+    (score: null, setlist: null, tool: t, setting: null);
+SearchItem settingItem(SettingEntry e) =>
+    (score: null, setlist: null, tool: null, setting: e);
+
+/// What the reader's search popover lists for a query: past searches,
+/// scores, setlists, tools and settings, each best match first, and the
+/// one [best] match of them all. With no query it's every past search, the
+/// most recently opened scores, every setlist, and every tool and setting
+/// in menu order; [best] is null. The setlists then start with the one
+/// being played and those opened lately, newest first: the first
+/// [recentSetlists] of them.
 typedef LibrarySearch = ({
   List<String> recent,
   List<Score> scores,
   List<Setlist> setlists,
+  int recentSetlists,
+  List<ReaderTool> tools,
+  List<SettingEntry> settings,
+  SearchItem? best,
 });
 
 /// Scores listed with no query.
 const recentScoreCount = 8;
 
-LibrarySearch searchLibrary(String query, {required List<String> recent}) {
+/// How well [text] matches lowercase [q]: 3 starts with it, 2 a word
+/// starts with it, 1 holds it, 0 doesn't.
+int matchRank(String text, String q) {
+  final t = text.toLowerCase();
+  if (t.startsWith(q)) return 3;
+  final at = t.indexOf(q);
+  if (at < 0) return 0;
+  return RegExp(r'[\s\-–—(/,.&]').hasMatch(t[at - 1]) ? 2 : 1;
+}
+
+/// The tools search offers: those this window has. Locked ones stay:
+/// picking one says why it won't open.
+List<ReaderTool> get searchableTools => [
+  for (final t in ReaderTool.values)
+    if (t.available) t,
+];
+
+/// The settings search offers: none in a score window, which has no
+/// Settings.
+List<SettingEntry> get searchableSettings =>
+    WindowMode.scoreWindow ? const [] : SettingEntry.values;
+
+LibrarySearch searchLibrary(
+  String query, {
+  required List<String> recent,
+  required AppLocalizations l10n,
+  List<String> openedSetlists = const [],
+}) {
   final q = query.trim().toLowerCase();
   final library = Library.shared;
   if (q.isEmpty) {
-    final setlists = [...library.visibleSetlists]
-      ..sort((a, b) => (b.active ? 1 : 0) - (a.active ? 1 : 0));
+    final all = library.visibleSetlists;
+    final byId = {for (final l in all) l.id: l};
+    final recentSetlists = <Setlist>{
+      ...all.where((l) => l.active),
+      for (final id in openedSetlists) ?byId[id],
+    };
     return (
       recent: recent,
       // The library keeps scores most recently opened first.
       scores: [...library.visibleScores.take(recentScoreCount)],
-      setlists: setlists,
+      setlists: [...recentSetlists, ...all.where((l) => !recentSetlists.contains(l))],
+      recentSetlists: recentSetlists.length,
+      tools: searchableTools,
+      settings: searchableSettings,
+      best: null,
     );
   }
+
+  // Matches of [items], best first (ties keep their order), each with
+  // its rank.
+  List<(T, int)> ranked<T>(Iterable<T> items, int Function(T) rank) {
+    final out = [
+      for (final (i, item) in items.indexed)
+        if (rank(item) case final r when r > 0) (item, r, i),
+    ]..sort((a, b) => a.$2 != b.$2 ? b.$2 - a.$2 : a.$3 - b.$3);
+    return [for (final (item, r, _) in out) (item, r)];
+  }
+
+  // Scores match on the fields Settings › Search picks, as in the Scores
+  // popover; the title ranks them, any other field counts as "holds it".
+  final scores = ranked(library.visibleScores, (s) {
+    if (!searchText(s).contains(q)) return 0;
+    return matchRank(s.title, q).clamp(1, 3);
+  });
+  final setlists = ranked(library.visibleSetlists, (l) {
+    final name = matchRank(l.name, q);
+    if (name > 0) return name;
+    return l.meta.toLowerCase().contains(q) ? 1 : 0;
+  });
+  final tools = ranked(searchableTools, (t) => matchRank(t.label(l10n), q));
+  // A setting also matches on its category's name ("display").
+  final settings = ranked(searchableSettings, (e) {
+    final own = matchRank(e.label(l10n), q);
+    if (own > 0) return own;
+    return matchRank(e.category.title(l10n), q) > 0 ? 1 : 0;
+  });
+
+  // The best of each kind's best; on a tie, scores, then setlists, tools,
+  // settings.
+  SearchItem? best;
+  var bestRank = 0;
+  void consider(SearchItem item, int rank) {
+    if (rank > bestRank) (best, bestRank) = (item, rank);
+  }
+
+  if (scores.firstOrNull case (final s, final r)) consider(scoreItem(s), r);
+  if (setlists.firstOrNull case (final l, final r)) {
+    consider(setlistItem(l), r);
+  }
+  if (tools.firstOrNull case (final t, final r)) consider(toolItem(t), r);
+  if (settings.firstOrNull case (final e, final r)) {
+    consider(settingItem(e), r);
+  }
+
   return (
     recent: [
       for (final r in recent)
         if (r.toLowerCase().contains(q) && r.toLowerCase() != q) r,
     ],
-    // The fields Settings › Search picks, as in the Scores popover.
-    scores: [
-      for (final s in library.visibleScores)
-        if (searchText(s).contains(q)) s,
-    ],
-    setlists: [
-      for (final l in library.visibleSetlists)
-        if ('${l.name} ${l.meta}'.toLowerCase().contains(q)) l,
-    ],
+    scores: [for (final (s, _) in scores) s],
+    setlists: [for (final (l, _) in setlists) l],
+    recentSetlists: 0,
+    tools: [for (final (t, _) in tools) t],
+    settings: [for (final (e, _) in settings) e],
+    best: best,
   );
 }
