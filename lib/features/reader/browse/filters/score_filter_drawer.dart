@@ -26,12 +26,6 @@ Map<String, int> valueCounts<E>(
   return counts;
 }
 
-String scoreStatusLabel(AppLocalizations l10n, ScoreStatus s) => switch (s) {
-  ScoreStatus.annotated => l10n.browseFilterAnnotated,
-  ScoreStatus.notPlayedRecently => l10n.browseFilterNotPlayed,
-  ScoreStatus.neverOpened => l10n.browseFilterNeverOpened,
-};
-
 String _dots(int d) => '●' * d;
 
 String _stars(int r) => r == 5 ? '★ 5' : '★ $r+';
@@ -135,16 +129,6 @@ List<Widget> scoreFilterSections({
         c == null ? f.copyWith(clearCreated: true) : f.copyWith(created: c),
       ),
     ),
-    FilterSection(
-      title: l10n.browseFilterStatus,
-      child: FilterChoices(
-        options: [
-          for (final s in ScoreStatus.values) (s, scoreStatusLabel(l10n, s)),
-        ],
-        selected: f.status,
-        onToggle: (s) => onChange(f.copyWith(status: toggled(f.status, s))),
-      ),
-    ),
     for (final g in groups)
       if (byGroup[g.uid]!.isNotEmpty)
         FilterSection(
@@ -178,8 +162,7 @@ List<Widget> scoreFilterSections({
   ];
 }
 
-/// One removable chip per filter group that is on (each status on its
-/// own).
+/// One removable chip per filter group that is on.
 List<ActiveFilter> scoreActiveFilters({
   required AppLocalizations l10n,
   required ScoreFilters filters,
@@ -221,12 +204,6 @@ List<ActiveFilter> scoreActiveFilters({
         ),
         onRemove: () => onChange(f.copyWith(clearCreated: true)),
       ),
-    for (final s in ScoreStatus.values)
-      if (f.status.contains(s))
-        (
-          label: scoreStatusLabel(l10n, s),
-          onRemove: () => onChange(f.copyWith(status: toggled(f.status, s))),
-        ),
     for (final MapEntry(key: uid, value: picked) in f.grouped.entries)
       if (picked.isNotEmpty)
         (

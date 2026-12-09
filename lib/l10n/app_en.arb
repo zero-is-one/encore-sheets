@@ -8277,10 +8277,6 @@
   "@browseFilterDuration": {
     "description": "Section of the Filters panel: how long the score (or setlist) takes to play. Short heading."
   },
-  "browseFilterStatus": "Status",
-  "@browseFilterStatus": {
-    "description": "Section of the Filters panel: yes/no filters such as annotated, never opened. Short heading."
-  },
   "browseFilterCreated": "Created",
   "@browseFilterCreated": {
     "description": "Section of the Scores and Setlists Filters panels: when the score was added to the library, or the setlist was made. Short heading."
@@ -8344,18 +8340,6 @@
   "browseFilterTags": "Tags",
   "@browseFilterTags": {
     "description": "Section of the Filters panel: the scores' tags. Short heading."
-  },
-  "browseFilterAnnotated": "Annotated",
-  "@browseFilterAnnotated": {
-    "description": "Filter chip: only scores that have ink or annotations on a page. Keep short."
-  },
-  "browseFilterNotPlayed": "Not played in 30 days",
-  "@browseFilterNotPlayed": {
-    "description": "Filter chip: only scores not opened in the last 30 days (or never). Keep short."
-  },
-  "browseFilterNeverOpened": "Never opened",
-  "@browseFilterNeverOpened": {
-    "description": "Filter chip: only scores that have never been opened. Keep short."
   },
   "browseFilterUpTo": "Up to {minutes} min",
   "@browseFilterUpTo": {
