@@ -45,3 +45,26 @@ List<Setlist> sortSetlists(
   );
   return sorted;
 }
+
+/// A run of setlists under one sticky header: a folder, or none ([folder]
+/// null).
+typedef SetlistSection = ({String? folder, List<Setlist> setlists});
+
+/// [setlists], already in [sort] order, grouped by folder in folder sort
+/// (those in no folder last, under one header). Null for other sorts.
+List<SetlistSection>? setlistSections(
+  List<Setlist> setlists,
+  SetlistSort sort,
+) {
+  if (sort != SetlistSort.folder) return null;
+  final sections = <SetlistSection>[];
+  for (final l in setlists) {
+    final folder = l.folder.trim().isEmpty ? null : l.folder.trim();
+    if (sections.isNotEmpty && sections.last.folder == folder) {
+      sections.last.setlists.add(l);
+    } else {
+      sections.add((folder: folder, setlists: [l]));
+    }
+  }
+  return sections;
+}

@@ -8441,7 +8441,7 @@
   },
   "setlistFilterNoFolder": "No folder",
   "@setlistFilterNoFolder": {
-    "description": "Filter chip: setlists not filed in any folder. Keep short."
+    "description": "Filter chip, and the Setlists list's header (sorted by folder) over setlists not filed in any folder. Keep short."
   },
   "setlistFilterPlayed": "Last played",
   "@setlistFilterPlayed": {
