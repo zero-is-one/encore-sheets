@@ -5,15 +5,13 @@ import 'value_match.dart';
 enum ValueKind {
   composers,
   genres,
-  tags,
-  labels;
+  tags;
 
   /// [s]'s values for this field.
   List<String> of(Score s) => switch (this) {
     composers => s.composers,
     genres => s.genres,
     tags => s.tags,
-    labels => s.labels,
   };
 }
 

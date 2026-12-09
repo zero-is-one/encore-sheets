@@ -574,10 +574,6 @@
   "@settingsSearchFieldTags": {
     "description": "Score field the library search can look in: the user's tags."
   },
-  "settingsSearchFieldLabels": "Labels",
-  "@settingsSearchFieldLabels": {
-    "description": "Score field the library search can look in: the score's labels (publisher/collection labels)."
-  },
   "settingsSearchFieldReference": "Reference",
   "@settingsSearchFieldReference": {
     "description": "Score field the library search can look in: a catalogue or reference number (e.g. BWV 1007)."
@@ -1514,10 +1510,6 @@
   "@detailsFieldTags": {
     "description": "Score details › Properties, field label: tags. Max ~12 characters."
   },
-  "detailsFieldLabels": "Labels",
-  "@detailsFieldLabels": {
-    "description": "Score details › Properties, field label: coloured labels. Max ~12 characters."
-  },
   "detailsFieldReference": "Reference",
   "@detailsFieldReference": {
     "description": "Score details › Properties, field label: a reference such as a catalogue number or edition. Max ~12 characters."
@@ -1580,19 +1572,19 @@
   },
   "valuesRecent": "Recent",
   "@valuesRecent": {
-    "description": "Section heading in the suggestions of a list field (composers, genres, tags, labels): values picked lately on this device."
+    "description": "Section heading in the suggestions of a list field (composers, genres, tags): values picked lately on this device."
   },
   "valuesMostUsed": "Most used",
   "@valuesMostUsed": {
-    "description": "Section heading in the suggestions of a list field (composers, genres, tags, labels): the values most scores in the library use."
+    "description": "Section heading in the suggestions of a list field (composers, genres, tags): the values most scores in the library use."
   },
   "valuesAll": "All",
   "@valuesAll": {
-    "description": "Section heading in the picker sheet of a list field (composers, genres, tags, labels): every value the library uses, A to Z."
+    "description": "Section heading in the picker sheet of a list field (composers, genres, tags): every value the library uses, A to Z."
   },
   "valuesAddNew": "Add “{value}”",
   "@valuesAddNew": {
-    "description": "Row in the suggestions of a list field (composers, genres, tags, labels) that adds what was typed as a new value.",
+    "description": "Row in the suggestions of a list field (composers, genres, tags) that adds what was typed as a new value.",
     "placeholders": {
       "value": {
         "type": "String",
@@ -1612,7 +1604,7 @@
   },
   "valuesSearch": "Search or add",
   "@valuesSearch": {
-    "description": "Placeholder of the search box in the picker sheet of a list field (composers, genres, tags, labels): type to find a value or add a new one."
+    "description": "Placeholder of the search box in the picker sheet of a list field (composers, genres, tags): type to find a value or add a new one."
   },
   "valuesSearchOnly": "Search",
   "@valuesSearchOnly": {
@@ -1652,7 +1644,7 @@
   },
   "valuesSuggested": "Suggested",
   "@valuesSuggested": {
-    "description": "Label before the suggested values under a list field (composers, genres, tags, labels) in Score details and Import options."
+    "description": "Label before the suggested values under a list field (composers, genres, tags) in Score details and Import options."
   },
   "valuesFromName": "in the name",
   "@valuesFromName": {
@@ -6466,10 +6458,6 @@
   "@ensembleFacetTag": {
     "description": "Remote control score list: browse by tag."
   },
-  "ensembleFacetLabel": "Label",
-  "@ensembleFacetLabel": {
-    "description": "Remote control score list: browse by label."
-  },
   "ensembleRemoteWatchHint": "Tap a device to see its screen",
   "@ensembleRemoteWatchHint": {
     "description": "Remote control: hint above the row of connected devices."
@@ -8339,9 +8327,9 @@
   "@browseFilterCreatedBetween": {
     "description": "Heading of the calendar that picks a date range for the Created filter."
   },
-  "browseFilterTags": "Tags & labels",
+  "browseFilterTags": "Tags",
   "@browseFilterTags": {
-    "description": "Section of the Filters panel: the scores' tags and labels. Short heading."
+    "description": "Section of the Filters panel: the scores' tags. Short heading."
   },
   "browseFilterAnnotated": "Annotated",
   "@browseFilterAnnotated": {

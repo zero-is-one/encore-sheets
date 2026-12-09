@@ -9,7 +9,7 @@ import 'import_values_field.dart';
 
 /// The Import Settings fields for what the new scores join: setlists,
 /// libraries (when there are several), and the score fields that group
-/// scores (composers, genres, tags, labels, key), each suggesting the
+/// scores (composers, genres, tags, key), each suggesting the
 /// values [library] already uses, and on a touchscreen the ones other
 /// scores by the picked composers share. Changes come back through [onChanged].
 List<Widget> importGroupFields(
@@ -112,13 +112,6 @@ List<Widget> importGroupFields(
       l10n.detailsFieldTags,
       g.tags,
       (v) => onChanged(g.copyWith(tags: v)),
-    ),
-    field(
-      ValueKind.labels,
-      TablerIcons.tag,
-      l10n.detailsFieldLabels,
-      g.labels,
-      (v) => onChanged(g.copyWith(labels: v)),
     ),
     ImportValuesField(
       icon: TablerIcons.music,

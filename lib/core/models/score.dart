@@ -13,7 +13,6 @@ class Score {
     era: j['era'] as String? ?? '',
     pages: j['pages'] as int? ?? 1,
     tags: [...?(j['tags'] as List?)?.cast<String>()],
-    labels: [...?(j['labels'] as List?)?.cast<String>()],
     libraries: [...?(j['libraries'] as List?)?.cast<String>()],
     openedAt: DateTime.tryParse(j['openedAt'] as String? ?? ''),
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
@@ -43,7 +42,6 @@ class Score {
     this.era = '',
     this.pages = 1,
     this.tags = const [],
-    this.labels = const [],
     this.libraries = const [],
     this.openedAt,
     this.addedAt,
@@ -72,7 +70,6 @@ class Score {
   final String era;
   final int pages;
   final List<String> tags;
-  final List<String> labels;
 
   /// Uids of the libraries it belongs to ([MusicLibrary]); empty: only in
   /// All Libraries.
@@ -165,7 +162,6 @@ class Score {
     String? era,
     int? pages,
     List<String>? tags,
-    List<String>? labels,
     List<String>? libraries,
     DateTime? openedAt,
     bool? annotated,
@@ -190,7 +186,6 @@ class Score {
     era: era ?? this.era,
     pages: pages ?? this.pages,
     tags: tags ?? this.tags,
-    labels: labels ?? this.labels,
     libraries: libraries ?? this.libraries,
     openedAt: openedAt ?? this.openedAt,
     addedAt: addedAt ?? this.addedAt,
@@ -216,7 +211,6 @@ class Score {
     'era': era,
     'pages': pages,
     'tags': tags,
-    'labels': labels,
     if (libraries.isNotEmpty) 'libraries': libraries,
     'openedAt': openedAt?.toIso8601String(),
     'addedAt': addedAt?.toIso8601String(),

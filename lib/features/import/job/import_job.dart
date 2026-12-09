@@ -122,11 +122,10 @@ class ImportJob {
           .where((uid) => library.libraryByUid(uid) != null)
           .toList(),
     );
-    if (g.genres.isNotEmpty || g.labels.isNotEmpty || g.key.isNotEmpty) {
+    if (g.genres.isNotEmpty || g.key.isNotEmpty) {
       library.update(
         score.copyWith(
           era: g.genres.join(', '),
-          labels: g.labels,
           keySignature: g.key,
         ),
       );

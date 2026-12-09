@@ -31,7 +31,7 @@ class ScoreFilters {
   final Set<String> genres;
   final Set<String> composers;
 
-  /// Matches a score's tags or labels.
+  /// Matches a score's tags.
   final Set<String> tags;
 
   /// 1–3 dots.
@@ -58,11 +58,7 @@ class ScoreFilters {
   bool matches(Score s, {required DateTime now}) {
     if (genres.isNotEmpty && !genres.contains(s.era)) return false;
     if (composers.isNotEmpty && !composers.contains(s.composer)) return false;
-    if (tags.isNotEmpty &&
-        !s.tags.any(tags.contains) &&
-        !s.labels.any(tags.contains)) {
-      return false;
-    }
+    if (tags.isNotEmpty && !s.tags.any(tags.contains)) return false;
     if (difficulties.isNotEmpty && !difficulties.contains(s.difficulty)) {
       return false;
     }

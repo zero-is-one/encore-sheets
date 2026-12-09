@@ -119,7 +119,6 @@ enum SearchField {
   composer,
   genre,
   tags,
-  labels,
   reference;
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -127,7 +126,6 @@ enum SearchField {
     composer => l10n.settingsSearchFieldComposer,
     genre => l10n.settingsSearchFieldGenre,
     tags => l10n.settingsSearchFieldTags,
-    labels => l10n.settingsSearchFieldLabels,
     reference => l10n.settingsSearchFieldReference,
   };
 }

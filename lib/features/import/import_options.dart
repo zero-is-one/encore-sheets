@@ -57,7 +57,6 @@ class ImportGroups {
     this.composers = const [],
     this.genres = const [],
     this.tags = const [],
-    this.labels = const [],
     this.key = '',
   });
 
@@ -66,7 +65,6 @@ class ImportGroups {
   final List<String> composers;
   final List<String> genres;
   final List<String> tags;
-  final List<String> labels;
   final String key;
 
   ImportGroups copyWith({
@@ -75,7 +73,6 @@ class ImportGroups {
     List<String>? composers,
     List<String>? genres,
     List<String>? tags,
-    List<String>? labels,
     String? key,
   }) => ImportGroups(
     setlists: setlists ?? this.setlists,
@@ -83,7 +80,6 @@ class ImportGroups {
     composers: composers ?? this.composers,
     genres: genres ?? this.genres,
     tags: tags ?? this.tags,
-    labels: labels ?? this.labels,
     key: key ?? this.key,
   );
 }

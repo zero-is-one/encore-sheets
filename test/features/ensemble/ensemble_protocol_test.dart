@@ -13,7 +13,7 @@ void main() {
     uid: 'u2',
     title: 'Gymnopédie 1',
     composer: 'Satie',
-    labels: ['gig'],
+    tags: ['gig'],
   );
 
   test('the shared library keeps only scores on every device', () {
@@ -38,12 +38,15 @@ void main() {
     expect(sharedEntries(const []), isEmpty);
   });
 
-  test('scores browse by composer, genre, tag and label', () {
+  test('scores browse by composer, genre and tag', () {
     final all = [bach, satie];
     expect(groupByFacet(all, LibraryFacet.composer).keys, ['Bach', 'Satie']);
     expect(groupByFacet(all, LibraryFacet.genre).keys, ['Baroque']);
-    expect(groupByFacet(all, LibraryFacet.tag).keys, ['piano', 'warm-up']);
-    expect(groupByFacet(all, LibraryFacet.label)['gig'], [satie]);
+    expect(groupByFacet(all, LibraryFacet.tag).keys, [
+      'gig',
+      'piano',
+      'warm-up',
+    ]);
     expect(bach.matches('BACH'), isTrue);
     expect(bach.matches('warm'), isTrue);
     expect(satie.matches('bach'), isFalse);

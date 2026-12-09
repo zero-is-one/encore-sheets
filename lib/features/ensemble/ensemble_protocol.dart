@@ -130,7 +130,6 @@ class LibraryEntry {
     this.composer = '',
     this.genre = '',
     this.tags = const [],
-    this.labels = const [],
   });
 
   factory LibraryEntry.fromJson(Map<Object?, Object?> m) => LibraryEntry(
@@ -139,7 +138,6 @@ class LibraryEntry {
     composer: m['composer'] as String? ?? '',
     genre: m['genre'] as String? ?? '',
     tags: [...?(m['tags'] as List?)?.whereType<String>()],
-    labels: [...?(m['labels'] as List?)?.whereType<String>()],
   );
 
   final String uid;
@@ -147,7 +145,6 @@ class LibraryEntry {
   final String composer;
   final String genre;
   final List<String> tags;
-  final List<String> labels;
 
   Map<String, Object?> toJson() => {
     'uid': uid,
@@ -155,10 +152,9 @@ class LibraryEntry {
     if (composer.isNotEmpty) 'composer': composer,
     if (genre.isNotEmpty) 'genre': genre,
     if (tags.isNotEmpty) 'tags': tags,
-    if (labels.isNotEmpty) 'labels': labels,
   };
 
-  /// Matches [query] in its title, composer, genre, tags or labels.
+  /// Matches [query] in its title, composer, genre or tags.
   bool matches(String query) {
     final q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
@@ -167,7 +163,6 @@ class LibraryEntry {
       composer,
       genre,
       ...tags,
-      ...labels,
     ].any((s) => s.toLowerCase().contains(q));
   }
 }
@@ -197,15 +192,14 @@ List<LibraryEntry> sharedEntries(List<List<LibraryEntry>> libraries) {
 }
 
 /// How the remote's library can be browsed.
-enum LibraryFacet { title, composer, genre, tag, label }
+enum LibraryFacet { title, composer, genre, tag }
 
-/// [e]'s values for [f] (a score can have several tags or labels).
+/// [e]'s values for [f] (a score can have several tags).
 List<String> facetValues(LibraryEntry e, LibraryFacet f) => switch (f) {
   LibraryFacet.title => [e.title],
   LibraryFacet.composer => [if (e.composer.isNotEmpty) e.composer],
   LibraryFacet.genre => [if (e.genre.isNotEmpty) e.genre],
   LibraryFacet.tag => e.tags,
-  LibraryFacet.label => e.labels,
 };
 
 /// [entries] grouped by their values for [f], groups sorted by name.

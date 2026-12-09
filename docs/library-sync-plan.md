@@ -328,7 +328,7 @@ request/response code with recorded answers.
    folder mappings.
 3. One PDF per score; the "text display settings" option is dropped.
    Adding an item brings its parent.
-4. Composer, genre, key, tags and labels are fields under details; "Sync
+4. Composer, genre, key and tags are fields under details; "Sync
    groups" covers setlists and libraries.
 5. Missing setlist scores become slots that refill later.
 6. Annotations sync along with the custom stamps they use; audio covers

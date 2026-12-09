@@ -116,7 +116,6 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
       composer: meta.composer,
       era: meta.era,
       tags: meta.tags,
-      labels: meta.labels,
       rating: meta.rating,
       difficulty: meta.difficulty,
       keySignature: meta.keySignature,
