@@ -888,6 +888,10 @@
   "@settingsMidiLearn": {
     "description": "Chip in Settings › MIDI: bind the next MIDI message to this action. Keep short."
   },
+  "settingsMidiConnectToLearn": "Connect a device above to choose which of its pedals or buttons runs each action.",
+  "@settingsMidiConnectToLearn": {
+    "description": "Note in Settings › MIDI when no MIDI device is connected, in place of the list of reader actions to bind."
+  },
   "settingsKeyboardPedals": "Keyboard pedals (AirTurn, PageFlip…)",
   "@settingsKeyboardPedals": {
     "description": "Row in Settings › Page turners. AirTurn and PageFlip are brand names."

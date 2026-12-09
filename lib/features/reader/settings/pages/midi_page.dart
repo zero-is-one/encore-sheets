@@ -83,14 +83,30 @@ class _MidiPageState extends State<MidiPage> {
           ],
         ),
         if (_hub.error case final e?) SettingsNote(e.message(context.l10n)),
-        SettingsGroup(
-          title: context.l10n.settingsGroupActions,
-          rows: [for (final a in ReaderAction.values) _actionRow(a)],
-        ),
+        ..._actions(),
         SettingsNote(context.l10n.settingsMidiNote),
       ],
     ),
   );
+
+  /// Every action with its Learn chip once a device is connected. With
+  /// none, Learn has nothing to listen to: only the actions that already
+  /// have messages (to remove them), and a note to connect one.
+  List<Widget> _actions() {
+    final live = _hub.connected.isNotEmpty;
+    final actions = [
+      for (final a in ReaderAction.values)
+        if (live || _hub.bindings[a]!.isNotEmpty) a,
+    ];
+    return [
+      if (actions.isNotEmpty)
+        SettingsGroup(
+          title: context.l10n.settingsGroupActions,
+          rows: [for (final a in actions) _actionRow(a, learn: live)],
+        ),
+      if (!live) SettingsNote(context.l10n.settingsMidiConnectToLearn),
+    ];
+  }
 
   Widget _deviceRow(MidiDeviceInfo d) => SettingsRow(
     icon: d.bluetooth ? TablerIcons.bluetooth : TablerIcons.piano,
@@ -102,7 +118,7 @@ class _MidiPageState extends State<MidiPage> {
     onTap: () => unawaited(d.connected ? _hub.disconnect(d) : _hub.connect(d)),
   );
 
-  Widget _actionRow(ReaderAction a) {
+  Widget _actionRow(ReaderAction a, {required bool learn}) {
     final waiting = _learning == a;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
@@ -130,13 +146,14 @@ class _MidiPageState extends State<MidiPage> {
                     label: m.triggerLabel(context.l10n),
                     onTap: () => _hub.unbind(a, m),
                   ),
-                _Chip(
-                  label: waiting
-                      ? context.l10n.settingsMidiWaiting
-                      : context.l10n.settingsMidiLearn,
-                  amber: true,
-                  onTap: () => unawaited(_learn(a)),
-                ),
+                if (learn)
+                  _Chip(
+                    label: waiting
+                        ? context.l10n.settingsMidiWaiting
+                        : context.l10n.settingsMidiLearn,
+                    amber: true,
+                    onTap: () => unawaited(_learn(a)),
+                  ),
               ],
             ),
           ),
