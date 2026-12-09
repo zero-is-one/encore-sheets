@@ -7,6 +7,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// App settings (Settings in the Tools menu).
   bool _appSettings = false;
 
+  /// The setting Settings opens at (picked in search); its first category
+  /// when null.
+  SettingEntry? _settingAt;
+
   /// The score whose details are open: the info button in the title
   /// dropdowns, or a Scores row's ⋯ › Edit metadata.
   Score? _details;
@@ -51,6 +55,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   void _closeCards() {
     _grid = null;
     _appSettings = false;
+    _settingAt = null;
     _details = null;
     _preview = null;
     _support = false;
@@ -85,7 +90,13 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
       Positioned.fill(
         bottom: _keyboard,
         child: AppSettingsCard(
-          onClose: () => setState(() => _appSettings = false),
+          // A new card for each setting it opens at.
+          key: ValueKey(_settingAt),
+          open: _settingAt,
+          onClose: () => setState(() {
+            _appSettings = false;
+            _settingAt = null;
+          }),
         ),
       ),
     if (_details case final score? when !WindowMode.scoreWindow)

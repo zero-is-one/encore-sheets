@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/sample_data/sample_library.dart';
 import 'reader_models.dart';
 import 'reader_screen.dart';
+import 'search/recent_searches.dart';
 import 'settings/general_settings.dart';
 
 /// Replaces the open reader with [score], read from [setlist] if given.
@@ -99,6 +100,7 @@ void openSetlist(
 }) {
   final entry = setlist.resumeEntry;
   if (entry == null) return;
+  RecentSearches.shared.openedSetlist(setlist.id);
   if (current?.id == setlist.id) {
     onSame();
     return;

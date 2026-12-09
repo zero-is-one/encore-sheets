@@ -2185,29 +2185,35 @@
   "@toolbarSetlists": {
     "description": "Button and tooltip at the left of the reader's top bar that opens the list of setlists. Keep short."
   },
-  "searchHint": "Search scores, setlists, composers",
-  "@searchHint": {
-    "description": "Placeholder of the search field in the reader’s search popover (the magnifier in the top bar). It searches the whole library."
+  "searchHintAll": "Search scores, setlists, tools, settings",
+  "@searchHintAll": {
+    "description": "Placeholder of the search field in the reader’s search popover (the magnifier in the top bar). It searches the whole library, the tools and the settings."
   },
-  "searchRecentSearches": "Recent searches",
-  "@searchRecentSearches": {
-    "description": "Heading in the reader’s search popover above the user’s past searches."
+  "searchBestMatch": "Best match",
+  "@searchBestMatch": {
+    "description": "Heading in the reader’s search popover above the one result that matches what was typed best, whatever its kind (score, setlist, tool or setting)."
+  },
+  "searchMorePills": "+{count}",
+  "@searchMorePills": {
+    "description": "Last pill in the row of recently used searches, tools and settings in the reader’s search popover, when they don’t all fit on one line. Tapping it shows the rest. {count} is how many are hidden.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "searchRecentScores": "Recent scores",
   "@searchRecentScores": {
     "description": "Heading in the reader’s search popover above the scores opened most recently (shown before anything is typed)."
   },
-  "searchNoRecent": "Your searches show here",
-  "@searchNoRecent": {
-    "description": "Shown in the reader’s search popover under “Recent searches” before the user has searched for anything."
+  "searchRecentSetlists": "Recent setlists",
+  "@searchRecentSetlists": {
+    "description": "Heading in the reader’s search popover above the setlists being played or opened most recently (shown before anything is typed)."
   },
   "searchNoMatches": "No matches",
   "@searchNoMatches": {
-    "description": "Shown in a column of the reader’s search popover when nothing matches what was typed."
-  },
-  "searchRemoveRecent": "Remove",
-  "@searchRemoveRecent": {
-    "description": "Tooltip of the × button that removes one past search from the reader’s search popover."
+    "description": "Shown in the reader’s search popover, under a heading or alone, when nothing matches what was typed."
   },
   "searchResize": "Drag to resize",
   "@searchResize": {

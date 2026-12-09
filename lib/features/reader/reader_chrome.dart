@@ -337,12 +337,22 @@ extension _Chrome on _ReaderScreenState {
           _preview = s;
         }),
         onGoTo: _goTo,
-        onTool: _onTool,
+        // The Tools menu and search: the tool goes first among search's
+        // recents.
+        onTool: (t) {
+          RecentSearches.shared.used(RecentPick.tool(t));
+          _onTool(t);
+        },
         onLocked: (t) =>
             _showToast(context.l10n.readerToolLocked(t.label(context.l10n))),
         onSettings: () => _update(() {
           _pop = null;
           _appSettings = true;
+        }),
+        onSettingAt: (e) => _update(() {
+          _pop = null;
+          _appSettings = true;
+          _settingAt = e;
         }),
         onSupport: () => _update(() {
           _pop = null;
