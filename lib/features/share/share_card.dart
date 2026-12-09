@@ -11,14 +11,18 @@ import '../reader/widgets/reader_dialogs.dart';
 import 'share_export.dart';
 import 'share_formats.dart';
 import 'widgets/share_option_row.dart';
+import 'widgets/text_segmented.dart';
 
 /// Share card for a score (PDF with markings, Clean PDF, Encore file) or a
-/// setlist (Text list, Combined PDF, Package). Share builds the file and
-/// opens the system share sheet. Printing is in the Tools menu.
+/// setlist (Text list, Combined PDF, Package). A score open from a setlist
+/// gets This score / Setlist tabs, so either can be shared from the reader.
+/// Share builds the file and opens the system share sheet. Printing is in
+/// the Tools menu.
 class ShareCard extends StatefulWidget {
   const ShareCard.score({
     required Score this.score,
     required this.onClose,
+    this.inSetlist,
     this.onToast,
     super.key,
   }) : setlist = null;
@@ -28,10 +32,14 @@ class ShareCard extends StatefulWidget {
     required this.onClose,
     this.onToast,
     super.key,
-  }) : score = null;
+  }) : score = null,
+       inSetlist = null;
 
   final Score? score;
   final Setlist? setlist;
+
+  /// The setlist [score] is open from: adds tabs to share it instead.
+  final Setlist? inSetlist;
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
 
@@ -40,12 +48,25 @@ class ShareCard extends StatefulWidget {
 }
 
 class _ShareCardState extends State<ShareCard> {
+  /// Sharing the setlist rather than the score (the Setlist tab).
+  late bool _onSetlist = widget.score == null;
+
   late ShareFormat _format = _formats.first;
 
-  List<ShareFormat> get _formats =>
-      widget.setlist == null ? ShareFormat.forScore : ShareFormat.forSetlist;
+  Score? get _score => _onSetlist ? null : widget.score;
 
-  String get _title => widget.score?.title ?? widget.setlist!.name;
+  Setlist? get _setlist =>
+      _onSetlist ? widget.setlist ?? widget.inSetlist : null;
+
+  List<ShareFormat> get _formats =>
+      _onSetlist ? ShareFormat.forSetlist : ShareFormat.forScore;
+
+  String get _title => _score?.title ?? _setlist!.name;
+
+  void _pickTab(int i) => setState(() {
+    _onSetlist = i == 1;
+    _format = _formats.first;
+  });
 
   bool _busy = false;
 
@@ -59,8 +80,8 @@ class _ShareCardState extends State<ShareCard> {
       await shareFormat(
         _format,
         l10n: l10n,
-        score: widget.score,
-        setlist: widget.setlist,
+        score: _score,
+        setlist: _setlist,
       );
       widget.onClose();
     } on Object {
@@ -74,13 +95,19 @@ class _ShareCardState extends State<ShareCard> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return ReaderDialog(
-      eyebrow: widget.setlist == null
-          ? l10n.shareScoreEyebrow
-          : l10n.shareSetlistEyebrow,
+      eyebrow: _onSetlist ? l10n.shareSetlistEyebrow : l10n.shareScoreEyebrow,
       title: _title,
       width: 480,
       onClose: widget.onClose,
       children: [
+        if (widget.inSetlist != null) ...[
+          const SizedBox(height: 16),
+          TextSegmented(
+            options: [l10n.shareTargetScore, l10n.shareTargetSetlist],
+            selected: _onSetlist ? 1 : 0,
+            onSelect: _pickTab,
+          ),
+        ],
         const SizedBox(height: 18),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
@@ -118,7 +145,7 @@ class _ShareCardState extends State<ShareCard> {
   List<Widget> _details(AppLocalizations l10n, ShareFormat f) => switch (f) {
     ShareFormat.textList => [
       const SizedBox(height: 8),
-      _TextPreview(text: setlistAsText(l10n, widget.setlist!)),
+      _TextPreview(text: setlistAsText(l10n, _setlist!)),
     ],
     _ => const [],
   };

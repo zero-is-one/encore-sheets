@@ -30,6 +30,8 @@ void main() {
       expect(find.text(t), findsOneWidget);
     }
     expect(find.text('Text list'), findsNothing);
+    // Not open from a setlist: no This score / Setlist tabs.
+    expect(find.text('This score'), findsNothing);
     await tester.tap(find.text('Encore file'));
     await tester.pump();
     expect(find.text('Copy link'), findsNothing);
@@ -57,6 +59,39 @@ void main() {
     expect(find.text('Preparing…'), findsOneWidget);
     expect(closed, isFalse);
     expect(toasts, isEmpty);
+  });
+
+  testWidgets('score in a setlist: tabs switch to the setlist and back', (
+    tester,
+  ) async {
+    final setlist = sampleSetlists[0];
+    await pump(
+      tester,
+      ShareCard.score(
+        score: sampleScores[1],
+        inSetlist: setlist,
+        onClose: () {},
+      ),
+    );
+    // Starts on the score.
+    expect(find.text('SHARE SCORE'), findsOneWidget);
+    expect(find.text(sampleScores[1].title), findsOneWidget);
+    expect(find.text('Clean PDF'), findsOneWidget);
+    expect(find.text('Combined PDF'), findsNothing);
+
+    await tester.tap(find.text('Setlist'));
+    await tester.pump();
+    expect(find.text('SHARE SETLIST'), findsOneWidget);
+    expect(find.text(setlist.name), findsOneWidget);
+    expect(find.text('Combined PDF'), findsOneWidget);
+    expect(find.text('Clean PDF'), findsNothing);
+    // The first setlist format is selected: its preview shows.
+    expect(find.textContaining('1. Prelude in C Major'), findsOneWidget);
+
+    await tester.tap(find.text('This score'));
+    await tester.pump();
+    expect(find.text('SHARE SCORE'), findsOneWidget);
+    expect(find.text('PDF with markings'), findsOneWidget);
   });
 
   testWidgets('setlist offers a text list with a preview', (tester) async {

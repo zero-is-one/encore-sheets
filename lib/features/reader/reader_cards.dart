@@ -153,6 +153,7 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
     return switch (card) {
       ToolCard.shareScore => ShareCard.score(
         score: _score,
+        inSetlist: widget.setlist,
         onClose: close,
         onToast: _showToast,
       ),
