@@ -74,12 +74,29 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
     });
   }
 
+  /// The pane's fixed height: the screen less the card's own frame and
+  /// header, at most [_maxHeight]. Fixed, so moving between categories and
+  /// pages never resizes the card; a long page scrolls under its title.
+  double _height(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final available =
+        media.size.height - media.padding.vertical - _cardChrome;
+    return available.clamp(_minHeight, _maxHeight).toDouble();
+  }
+
+  /// [child] scrolling on its own, from the top for each category and page.
+  Widget _scrolling(Widget child) => SingleChildScrollView(
+    key: ValueKey((_selected, widget.page?.body)),
+    child: child,
+  );
+
   @override
   Widget build(BuildContext context) {
     final sections = widget.sections;
     final section = sections[_selected];
     final page = widget.page;
     final body = section.body;
+    // A page's back row and title stay put; its content scrolls.
     final detail = page == null && body != null
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,14 +105,16 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
                 padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
                 child: Text(section.title, style: EncoreText.serif(size: 20)),
               ),
-              body,
+              Expanded(child: _scrolling(body)),
             ],
           )
         : page == null
-        ? SettingsGroup(
-            title: section.title.toUpperCase(),
-            note: section.note,
-            rows: section.rows,
+        ? _scrolling(
+            SettingsGroup(
+              title: section.title.toUpperCase(),
+              note: section.note,
+              rows: section.rows,
+            ),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -111,79 +130,80 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
                 child: Text(page.title, style: EncoreText.serif(size: 20)),
               ),
-              page.body,
+              Expanded(child: _scrolling(page.body)),
             ],
           );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth < _splitWidth) {
-          if (page != null) return detail;
-          if (_open) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 12),
-                SettingsNavItem(
-                  icon: TablerIcons.chevron_left,
-                  directionalIcon: true,
-                  label: context.l10n.settingsAllSettings,
-                  onTap: () => setState(() => _open = false),
-                ),
-                detail,
-              ],
+    return SizedBox(
+      height: _height(context),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth < _splitWidth) {
+            if (page != null) return detail;
+            if (_open) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 12),
+                  SettingsNavItem(
+                    icon: TablerIcons.chevron_left,
+                    directionalIcon: true,
+                    label: context.l10n.settingsAllSettings,
+                    onTap: () => setState(() => _open = false),
+                  ),
+                  Expanded(child: detail),
+                ],
+              );
+            }
+            return SingleChildScrollView(
+              padding: const EdgeInsets.only(top: 16),
+              child: Column(
+                children: [
+                  for (final (i, s) in sections.indexed)
+                    SettingsNavItem(
+                      icon: s.icon,
+                      label: s.title,
+                      opens: true,
+                      onTap: () => _select(i),
+                    ),
+                ],
+              ),
             );
           }
-          return Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: Column(
-              children: [
-                for (final (i, s) in sections.indexed)
-                  SettingsNavItem(
-                    icon: s.icon,
-                    label: s.title,
-                    opens: true,
-                    onTap: () => _select(i),
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 168,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(top: 20),
+                  child: Column(
+                    spacing: 2,
+                    children: [
+                      for (final (i, s) in sections.indexed)
+                        SettingsNavItem(
+                          icon: s.icon,
+                          label: s.title,
+                          selected: i == _selected,
+                          onTap: () => _select(i),
+                        ),
+                    ],
                   ),
-              ],
-            ),
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 168,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 20),
-                child: Column(
-                  spacing: 2,
-                  children: [
-                    for (final (i, s) in sections.indexed)
-                      SettingsNavItem(
-                        icon: s.icon,
-                        label: s.title,
-                        selected: i == _selected,
-                        onTap: () => _select(i),
-                      ),
-                  ],
                 ),
               ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              // Tall enough for the longest category, so switching
-              // categories doesn't resize the dialog.
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 330),
-                child: detail,
-              ),
-            ),
-          ],
-        );
-      },
+              const SizedBox(width: 16),
+              Expanded(child: detail),
+            ],
+          );
+        },
+      ),
     );
   }
 }
+
+/// The card's frame around the pane: outer margin, padding, title row.
+const _cardChrome = 132.0;
+const _minHeight = 240.0;
+const _maxHeight = 600.0;
 
 /// A sidebar category, amber when [selected]; with [opens], a chevron.
 class SettingsNavItem extends StatelessWidget {
