@@ -156,7 +156,7 @@ Offset loupeFocus(Offset spot, Rect page, {double scale = loupeMagnification}) {
 /// The stamp magnifier, over everything: a speech-bubble lens showing
 /// the page around [spot] (global; the landing point of a stamp being
 /// aimed) enlarged, with a crosshair on that point. The page, its ink,
-/// the stamp's ghost and the snap guides all show in it, since it
+/// and the stamp's ghost all show in it, since it
 /// magnifies what's on screen.
 class StampLoupe extends StatelessWidget {
   const StampLoupe({

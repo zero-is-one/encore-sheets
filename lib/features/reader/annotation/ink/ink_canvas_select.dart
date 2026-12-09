@@ -41,7 +41,6 @@ extension _Select on _InkCanvasState {
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
-      _guides = const [];
     });
     if (by.distance < 0.004) return false;
     final t = ToolSettings.shared;

@@ -11,7 +11,7 @@ import '../drawing_presets.dart';
 import '../rail/text_look.dart';
 import '../rail/tool_settings.dart';
 import '../ruler/ruler_guide.dart';
-import '../stamps/stamp_snap.dart';
+import '../stamps/resize_handle.dart';
 import '../stamps/stamps.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
@@ -95,13 +95,8 @@ class _InkCanvasState extends State<InkCanvas> {
   Offset? _aimDown;
   bool _aimTouch = false;
 
-  /// The stamp being aimed, as it would land at [_aim]; and what it snaps
-  /// to, found once per press (the page doesn't change while aiming).
+  /// The stamp being aimed, as it would land at [_aim].
   List<InkItem> _aimInk = const [];
-  List<Offset>? _aimTargets;
-
-  /// Snap guides to draw while placing or moving stamps.
-  List<SnapGuide> _guides = const [];
 
   /// The stamp magnifier: on for this aim (a finger, a small stamp), the
   /// landing point it shows (global) and the page's rectangle (global).
@@ -279,7 +274,7 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_moveFrom case final from?) {
-      setState(() => _moveBy = _snapMove(at - from));
+      setState(() => _moveBy = at - from);
       return;
     }
     setState(() {

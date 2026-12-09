@@ -7,8 +7,7 @@ part of 'ink_canvas.dart';
 const _lift = 56.0;
 
 /// The Stamps tool, and resizing a selection: aiming a stamp before it's
-/// placed, snapping it level with its neighbours, and dragging the
-/// selection's corner grip.
+/// placed, and dragging the selection's corner grip.
 extension _Stamp on _InkCanvasState {
   /// The color new stamps get, chosen in the stamps card's tray.
   Color get _stampColor => StampPrefs.shared.color;
@@ -22,14 +21,6 @@ extension _Stamp on _InkCanvasState {
       // One selected note has handles of its own.
       _textHandles == null &&
       (_s.tool == AnnotationTool.select || _s.tool == AnnotationTool.stamps);
-
-  /// The middles of this page's stamps and text other than [skip], which
-  /// a stamp being placed or moved snaps to.
-  List<Offset> _snapTargets(Set<int> skip) => [
-    for (final (n, i) in widget.ink.on(widget.page).indexed)
-      if (!skip.contains(n) && !i.isStroke && layerVisible(i.layer))
-        i.boundsOn(_aspect).center,
-  ];
 
   /// The Stamps tool's press: grip, selection, a placed stamp (picked up
   /// to drag or tap), or empty page (clears a selection, or starts aiming
@@ -128,8 +119,7 @@ extension _Stamp on _InkCanvasState {
   );
 
   /// Moves the stamp being aimed: with a finger it rises above it as it
-  /// slides (unless the magnifier shows), and it snaps level with stamps
-  /// nearby.
+  /// slides (unless the magnifier shows).
   void _aimAt(Offset at, Offset local, Size size) {
     final down = _aimDown;
     if (down == null) return;
@@ -138,14 +128,9 @@ extension _Stamp on _InkCanvasState {
     final raw = at - Offset(0, lift);
     final ink = _stampItems(raw);
     if (ink.isEmpty) return;
-    final mid = inkBounds(ink).center;
-    final targets = _aimTargets ??= _snapTargets(const {});
-    final snap = snapStamp(mid, targets, aspect: _aspect);
-    final by = snap.at - mid;
     _set(() {
-      _aim = raw + by;
-      _aimInk = by == Offset.zero ? ink : [for (final i in ink) i.moved(by)];
-      _guides = snap.guides;
+      _aim = raw;
+      _aimInk = ink;
     });
     if (_loupeOn) _showLoupe(_aim!, size);
   }
@@ -167,8 +152,6 @@ extension _Stamp on _InkCanvasState {
       _aim = null;
       _aimDown = null;
       _aimInk = const [];
-      _aimTargets = null;
-      _guides = const [];
     });
     if (!place || at == null) return;
     final before = widget.ink.on(widget.page).length;
@@ -180,25 +163,6 @@ extension _Stamp on _InkCanvasState {
         for (var n = before; n < before + placed.length; n++) n,
       });
     }
-  }
-
-  /// While dragging a selection of stamps or text: [by], nudged so the
-  /// selection's middle snaps level with its neighbours.
-  Offset _snapMove(Offset by) {
-    final items = widget.ink.on(widget.page);
-    final sel = _s.inkSelection;
-    final chosen = [
-      for (final n in sel)
-        if (n < items.length) items[n],
-    ];
-    if (chosen.isEmpty || chosen.any((i) => i.isStroke)) {
-      if (_guides.isNotEmpty) _guides = const [];
-      return by;
-    }
-    final mid = inkBounds(chosen).center + by;
-    final snap = snapStamp(mid, _snapTargets(sel), aspect: _aspect);
-    _guides = snap.guides;
-    return by + (snap.at - mid);
   }
 
   /// A press on the selection's grip starts resizing it.
@@ -249,14 +213,13 @@ extension _Stamp on _InkCanvasState {
     }
   }
 
-  /// The ghost of the stamp being aimed, the snap guides and the grip.
+  /// The ghost of the stamp being aimed and the grip.
   List<Widget> _stampLayers() => [
     if (_aim != null)
       Opacity(
         opacity: 0.55,
         child: CustomPaint(painter: InkPainter(items: _aimInk)),
       ),
-    if (_guides.isNotEmpty) CustomPaint(painter: SnapGuidePainter(_guides)),
     if (_handleShown && _moveFrom == null)
       ListenableBuilder(
         listenable: widget.ink,
