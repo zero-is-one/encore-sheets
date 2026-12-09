@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/values/recent_values.dart';
 import '../../face/face_settings.dart';
 import '../annotation/annotation_session.dart';
 import '../annotation/drawing_presets.dart';
@@ -21,7 +22,8 @@ export 'prefs_json.dart';
 
 /// Saving and loading every preference (`prefs.json`): reader gestures,
 /// key bindings, face gestures, restrictions, stylus, language, setting
-/// presets, general settings, pinned tools, drawing pens and
+/// presets, general settings, pinned tools, recent list values, drawing
+/// pens and
 /// layers, the display options, and per-score reading memory (the page
 /// each score was left on).
 abstract final class PrefsStore {
@@ -42,6 +44,7 @@ abstract final class PrefsStore {
       StylusPrefs.shared,
       Profiles.shared,
       StampPrefs.shared,
+      RecentValues.shared,
       ToolSettings.shared,
       LinkLook.shared,
       pinnedTools,
@@ -81,6 +84,7 @@ abstract final class PrefsStore {
     ],
     'activeLayer': AnnotationSession.activeLayer,
     'stamps': StampPrefs.shared.toJson(),
+    'recentValues': RecentValues.shared.toJson(),
     'annotationRail': RailPrefs.shared.toJson(),
     'annotationTools': ToolSettings.shared.toJson(),
     'linkLook': LinkLook.shared.toJson(),
@@ -161,6 +165,7 @@ abstract final class PrefsStore {
       AnnotationSession.layers.length - 1,
     );
     StampPrefs.shared.fromJson(map(j['stamps']));
+    RecentValues.shared.fromJson(map(j['recentValues']));
     RailPrefs.shared.fromJson(map(j['annotationRail']));
     ToolSettings.shared.fromJson(map(j['annotationTools']));
     LinkLook.shared.fromJson(map(j['linkLook']));

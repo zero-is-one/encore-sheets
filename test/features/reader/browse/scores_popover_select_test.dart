@@ -1,8 +1,10 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
+import 'package:encore_sheets/features/reader/browse/batch_edit_fields.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/select_check.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -144,39 +146,68 @@ void main() {
     expect(find.text('Moved 2 scores to Trash'), findsNothing);
   });
 
-  testWidgets('edit details appends a tag and sets the composer on both', (
-    tester,
-  ) async {
-    await _pump(tester);
-    await _selectTwo(tester);
-    await _tap(tester, find.text('Edit details'));
-    expect(find.text('Edit 2 scores'), findsOneWidget);
+  testWidgets(
+    'edit details: a tag added and one given to both, the composer replaced',
+    (tester) async {
+      await _pump(tester);
+      await _selectTwo(tester);
+      await _tap(tester, find.text('Edit details'));
+      expect(find.text('Edit 2 scores'), findsOneWidget);
 
-    // Their tags differ: Replace shows "Mixed".
-    await _tap(tester, find.text('Replace'));
-    expect(find.text('Mixed'), findsOneWidget);
-    await _tap(tester, find.text('Append'));
+      // Both have Recital; only the Minuet has Grade 3.
+      Finder row(String label) => find.ancestor(
+        of: find.text(label),
+        matching: find.byType(BatchField),
+      );
+      expect(
+        find.descendant(of: row('Tags'), matching: find.text('1 of 2')),
+        findsOneWidget,
+      );
+      // Tapping the half chip gives Grade 3 to both.
+      await _tap(
+        tester,
+        find.descendant(of: row('Tags'), matching: find.text('Grade 3')),
+      );
+      expect(find.text('1 of 2'), findsNothing);
 
-    await tester.enterText(
-      find.widgetWithText(TextField, 'Tags to add'),
-      'Encore',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextField, 'J. S. Bach'),
-      'Johann Sebastian Bach',
-    );
-    await _tap(tester, find.text('Save'));
-    expect(find.text('Edit 2 scores'), findsNothing);
-    expect(_row('Johann Sebastian Bach', contains: true), findsNWidgets(2));
+      Future<void> type(String label, String text) async {
+        await _tap(
+          tester,
+          find.descendant(of: row(label), matching: find.text('Add')),
+        );
+        await tester.enterText(
+          find.descendant(of: row(label), matching: find.byType(TextField)),
+          text,
+        );
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+      }
 
-    // The new tag is searchable on both scores, and only them.
-    await _tap(tester, find.text('Cancel'));
-    await _tap(tester, find.byTooltip('Search'));
-    await tester.enterText(find.byType(TextField), 'encore');
-    await tester.pumpAndSettle();
-    expect(_row(_first), findsOneWidget);
-    expect(_row(_second), findsOneWidget);
-    expect(find.byType(SelectCheck), findsNothing);
-    expect(find.text('Scores  2'), findsOneWidget);
-  });
+      await type('Tags', 'Encore');
+      await _tap(tester, find.byTooltip('Remove J. S. Bach'));
+      await type('Composers', 'Johann Sebastian Bach');
+      // Esc hides the suggestions still open under the field.
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await _tap(tester, find.text('Save'));
+      expect(find.text('Edit 2 scores'), findsNothing);
+      expect(_row('Johann Sebastian Bach', contains: true), findsNWidgets(2));
+      for (final title in [_first, _second]) {
+        final s = Library.shared.scores.firstWhere((s) => s.title == title);
+        expect(s.composers, ['Johann Sebastian Bach']);
+        expect(s.tags, containsAll(['Recital', 'Grade 3', 'Encore']));
+      }
+
+      // The new tag is searchable on both scores, and only them.
+      await _tap(tester, find.text('Cancel'));
+      await _tap(tester, find.byTooltip('Search'));
+      await tester.enterText(find.byType(TextField), 'encore');
+      await tester.pumpAndSettle();
+      expect(_row(_first), findsOneWidget);
+      expect(_row(_second), findsOneWidget);
+      expect(find.byType(SelectCheck), findsNothing);
+      expect(find.text('Scores  2'), findsOneWidget);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+  );
 }

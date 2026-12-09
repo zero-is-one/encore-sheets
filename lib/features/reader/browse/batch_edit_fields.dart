@@ -23,7 +23,8 @@ class BatchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 48,
+    constraints: const BoxConstraints(minHeight: 48),
+    padding: const EdgeInsets.symmetric(vertical: 8),
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: EncoreColors.white(0.07))),
     ),
@@ -47,37 +48,6 @@ class BatchField extends StatelessWidget {
           trailing,
         ],
       ],
-    ),
-  );
-}
-
-/// Text editor of a [BatchField]: hints "Mixed" when the scores' values
-/// differ, else [hint] (default "Add").
-class BatchTextField extends StatelessWidget {
-  const BatchTextField({
-    required this.controller,
-    required this.mixed,
-    this.hint,
-    super.key,
-  });
-
-  final TextEditingController controller;
-  final bool mixed;
-  final String? hint;
-
-  @override
-  Widget build(BuildContext context) => TextField(
-    controller: controller,
-    cursorColor: EncoreColors.amber,
-    style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.8)),
-    decoration: InputDecoration.collapsed(
-      hintText: mixed
-          ? context.l10n.browseMixed
-          : hint ?? context.l10n.commonAdd,
-      hintStyle: EncoreText.sans(
-        size: 13.5,
-        color: EncoreColors.white(mixed ? 0.4 : 0.25),
-      ),
     ),
   );
 }
@@ -121,60 +91,4 @@ class BatchScale extends StatelessWidget {
       ],
     ],
   );
-}
-
-/// "Append" / "Replace" segmented choice for the batch Tags field.
-class AppendToggle extends StatelessWidget {
-  const AppendToggle({
-    required this.append,
-    required this.onChanged,
-    super.key,
-  });
-
-  final bool append;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget segment(String label, bool value) {
-      final on = append == value;
-      return SizedBox(
-        height: 28,
-        child: Tap(
-          onTap: () => onChanged(value),
-          radius: 7,
-          color: on ? Colors.white : Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Center(
-              child: Text(
-                label,
-                style: EncoreText.sans(
-                  size: 12,
-                  weight: FontWeight.w500,
-                  color: on ? EncoreColors.ink : EncoreColors.white(0.6),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: EncoreColors.white(0.1)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          segment(context.l10n.browseTagsAppend, true),
-          segment(context.l10n.browseTagsReplace, false),
-        ],
-      ),
-    );
-  }
 }

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tag autosuggest · 4 · Picker sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .ps { position: absolute; z-index: 7; top: 0; right: 0; bottom: 0; width: 440px; border-radius: 20px 0 0 20px; display: flex; flex-direction: column; }
+  .portrait .ps { top: auto; left: 0; width: auto; height: 760px; border-radius: 20px 20px 0 0; }
+  .ps header .seg { width: 100%; }
+  .tabs { padding: 0 16px 10px; }
+  .search { margin: 0 16px 10px; height: 44px; border-radius: 12px; background: var(--w05); border: 1px solid var(--w12); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+  .search:focus-within { border-color: var(--amber-line); }
+  .search input { flex: 1; background: none; border: 0; outline: 0; font-size: 14px; }
+  .search .ti { color: var(--w45); }
+  .on-row { padding: 0 16px 10px; display: flex; flex-wrap: wrap; gap: 6px; min-height: 42px; border-bottom: 1px solid var(--w06); }
+  .on-row .empty { font-size: 12.5px; color: var(--w45); padding: 7px 0; }
+  .list { flex: 1; overflow: auto; padding: 6px 8px 10px 16px; position: relative; }
+  .list h4 { margin: 12px 0 4px; font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; }
+  .it { width: 100%; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 10px; border-radius: 10px; text-align: left; font-size: 14px; }
+  .it:hover { background: var(--w03); }
+  .it .w { flex: 1; }
+  .box3 { width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--w30); display: grid; place-items: center; flex: none; }
+  .box3 .ti { font-size: 14px; color: var(--ink); }
+  .it.all .box3 { background: var(--amber); border-color: var(--amber); }
+  .it.some .box3 { background: var(--w25); border-color: transparent; }
+  .it.some .box3 .ti { color: #fff; }
+  .it .part { font-size: 11px; color: var(--amber); background: var(--amber-soft); border-radius: 6px; padding: 2px 6px; }
+  .it.create { color: var(--amber); }
+  .it.create .box3 { border-style: dashed; border-color: var(--amber-line); }
+  .it.create .box3 .ti { color: var(--amber); }
+  .abc { position: absolute; right: 2px; top: 40px; display: flex; flex-direction: column; font-size: 10px; color: var(--w45); gap: 1px; }
+  .ps footer { display: flex; gap: 8px; align-items: center; padding: 12px 16px 16px; border-top: 1px solid var(--w06); }
+  .ps footer .note { flex: 1; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All concepts</a><a href="1-dropdown.html">1 · Dropdown</a><a href="2-suggestion-row.html">2 · Suggestion row</a><a href="3-inline-completion.html">3 · Inline completion</a><a href="4-picker-sheet.html" class="here">4 · Picker sheet</a><a href="5-smart.html">5 · Smart suggestions</a></nav>
+  <div class="num">CONCEPT 4 · ONE PICKER FOR ONE SCORE OR MANY</div>
+  <h1>A picker sheet with every value</h1>
+  <p>Tapping a list field opens a side sheet (a bottom sheet in portrait) with a search box, what's already on, recent picks, and every value in the library A–Z with counts. Rows are checkboxes, so browsing and ticking is as quick as typing. With several scores selected, a value only some of them have shows a half tick and “2 of 5”. One tap gives it to all of them, the next takes it off. That replaces the batch panel's Append/Replace switch.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button><button id="m1">1 score</button><button id="m5" class="on">5 scores</button> tick rows, type to search, try “wed” or something new.</div>
+
+<div class="frame">
+<div class="tablet">
+  <div class="topbar">
+    <button class="icon-btn"><i class="ti ti-x"></i></button>
+    <div class="t"><b id="seltitle">5 selected</b><span>Library</span></div>
+    <button class="icon-btn on"><i class="ti ti-edit"></i></button>
+  </div>
+  <div class="libgrid" id="lib"></div>
+  <div class="dim"></div>
+
+  <section class="panel ps">
+    <header><h2 id="title">Tags</h2><button class="icon-btn"><i class="ti ti-x"></i></button></header>
+    <div class="tabs"><div class="seg" id="tabs"></div></div>
+    <label class="search"><i class="ti ti-search"></i><input id="q" placeholder="Search or add" spellcheck="false"><button id="clear" hidden><i class="ti ti-x" style="font-size:14px"></i></button></label>
+    <div class="on-row" id="onrow"></div>
+    <div class="list" id="list"></div>
+    <footer><span class="note" id="summary"></span><button class="amber-btn">Done</button></footer>
+  </section>
+</div>
+</div>
+
+<div class="notes">
+  <div><h3>THE SHEET</h3><ul><li>Opened from any list field (Metadata, batch edit, import), on the tab for that field; tabs switch fields without closing.</li><li>The search box keeps focus, so typing and ticking mix freely. Enter ticks the top match, or adds a new value.</li><li>The letter strip jumps through long lists (shown when there are more than 20 values).</li></ul></div>
+  <div><h3>MIXED VALUES (BATCH)</h3><ul><li>Full tick: every selected score has it. Half tick with “2 of 5”: some do. Empty: none.</li><li>Tap cycles: half → all → none. The original half state comes back as a third stop until Done, so a slip can be undone.</li><li>Only changed rows are saved, listed in the footer.</li></ul></div>
+  <div><h3>LAYOUT</h3><ul><li>Landscape and desktop: a side sheet, the library stays visible beside it.</li><li>Portrait: a bottom sheet, 2/3 of the height; the keyboard pushes it up.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>One more layer than concepts 1–3, but it's the only one that handles “some of these scores” clearly.</li><li>Could be the “More” behind concept 2's chip row.</li></ul></div>
+</div>
+
+<script src="mock.js"></script>
+<script>
+  const KINDS = [['composers', 'Composers'], ['genres', 'Genres'], ['tags', 'Tags'], ['labels', 'Labels']];
+  /* How many of the 5 selected scores have each value. */
+  const START = { composers: { Chopin: 3, Satie: 2 }, genres: { Romantic: 3, Impressionist: 2 }, tags: { 'to learn': 5, recital: 2, 'sight-reading': 1 }, labels: { Henle: 2 } };
+  let n = 5, kind = 'tags', had = {}, now = {}, vocab = {};
+
+  function reset() {
+    for (const [k] of KINDS) {
+      vocab[k] = { ...VOCAB[k] };
+      had[k] = n === 5 ? { ...START[k] } : Object.fromEntries(Object.entries(START[k]).filter(([, c]) => c === 5 || c === 3).map(([w]) => [w, 1]));
+      now[k] = { ...had[k] };
+    }
+    document.getElementById('lib').innerHTML = libCards(n === 5 ? [0, 2, 6, 9, 13] : [0]);
+    document.getElementById('seltitle').textContent = n === 5 ? '5 selected' : 'Nocturne Op. 9';
+    render();
+  }
+  const state = (w) => { const c = now[kind][w] || 0; return c === 0 ? 'none' : c >= n ? 'all' : 'some'; };
+  function toggle(w) {
+    const c = now[kind][w] || 0, orig = had[kind][w] || 0;
+    const half = orig > 0 && orig < n;
+    // Half → all → none → back to half, for a value only some scores had.
+    now[kind][w] = c >= n ? 0 : c === 0 && half ? orig : n;
+    if (!vocab[kind][w]) vocab[kind][w] = 0;
+    render();
+  }
+
+  function row(w, q, extra = '') {
+    const s = state(w), c = now[kind][w] || 0;
+    return `<button class="it ${s}" data-w="${esc(w)}"><span class="box3">${s === 'all' ? '<i class="ti ti-check"></i>' : s === 'some' ? '<i class="ti ti-minus"></i>' : ''}</span><span class="w">${hl(w, q)}</span>${s === 'some' ? `<span class="part">${c} of ${n}</span>` : ''}${extra}<span class="count">${vocab[kind][w] || 'new'}</span></button>`;
+  }
+
+  function render() {
+    document.getElementById('tabs').innerHTML = KINDS.map(([k, l]) => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${l}</button>`).join('');
+    document.getElementById('title').textContent = n === 5 ? `${KINDS.find((x) => x[0] === kind)[1]} · 5 scores` : KINDS.find((x) => x[0] === kind)[1];
+    const q = document.getElementById('q').value.trim();
+    document.getElementById('clear').hidden = !q;
+    const on = Object.keys(now[kind]).filter((w) => now[kind][w] > 0);
+    document.getElementById('onrow').innerHTML = on.length
+      ? on.map((w) => `<span class="tchip ${state(w) === 'some' ? 'some' : 'accent'}">${esc(w)}${state(w) === 'some' ? ` <span class="count" style="margin-left:4px">${now[kind][w]}/${n}</span>` : ''}<button class="x" data-w="${esc(w)}"><i class="ti ti-x"></i></button></span>`).join('')
+      : '<span class="empty">None yet. Tick some below.</span>';
+    let html = '';
+    if (q) {
+      const m = matches(vocab[kind], q, [], 30);
+      const exact = Object.keys(vocab[kind]).some((w) => fold(w) === fold(q));
+      if (!exact) html += `<button class="it create" data-new="${esc(q)}"><span class="box3"><i class="ti ti-plus"></i></span><span class="w">Add “${esc(q)}”${n === 5 ? ' to all 5' : ''}</span></button>`;
+      html += m.map((x) => row(x.w, q)).join('');
+    } else {
+      const rec = RECENT[kind].filter((w) => !(now[kind][w] > 0));
+      if (rec.length) html += '<h4>Recent</h4>' + rec.map((w) => row(w, '')).join('');
+      const all = Object.keys(vocab[kind]).sort((a, b) => a.localeCompare(b));
+      html += `<h4>All ${KINDS.find((x) => x[0] === kind)[1].toLowerCase()} · ${all.length}</h4>` + all.map((w) => row(w, '')).join('');
+      if (all.length > 14) html += `<div class="abc">${'ABCDEFGHIJKLMNOPRSTUVWZ'.split('').map((c) => `<span>${c}</span>`).join('')}</div>`;
+    }
+    document.getElementById('list').innerHTML = html;
+    const changed = Object.keys(now[kind]).filter((w) => (now[kind][w] || 0) !== (had[kind][w] || 0));
+    document.getElementById('summary').textContent = changed.length ? `${changed.length} change${changed.length > 1 ? 's' : ''}: ${changed.map((w) => (now[kind][w] ? '+' : '−') + w).join(', ')}` : 'No changes yet';
+  }
+
+  document.getElementById('list').onclick = (e) => {
+    const b = e.target.closest('[data-w],[data-new]');
+    if (!b) return;
+    if (b.dataset.new) { const w = b.dataset.new; vocab[kind][w] = 0; now[kind][w] = n; document.getElementById('q').value = ''; render(); return; }
+    toggle(b.dataset.w);
+  };
+  document.getElementById('onrow').onclick = (e) => { const b = e.target.closest('[data-w]'); if (b) { now[kind][b.dataset.w] = 0; render(); } };
+  document.getElementById('tabs').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { kind = b.dataset.k; document.getElementById('q').value = ''; render(); } };
+  document.getElementById('q').oninput = render;
+  document.getElementById('q').onkeydown = (e) => {
+    if (e.key !== 'Enter') return;
+    const first = document.querySelector('#list [data-w], #list [data-new]');
+    if (first) { first.click(); document.getElementById('q').value = ''; render(); }
+  };
+  document.getElementById('clear').onclick = () => { document.getElementById('q').value = ''; render(); };
+  document.getElementById('m1').onclick = () => { n = 1; m1.classList.add('on'); m5.classList.remove('on'); reset(); };
+  document.getElementById('m5').onclick = () => { n = 5; m5.classList.add('on'); m1.classList.remove('on'); reset(); };
+  reset();
+</script>
+</body>
+</html>

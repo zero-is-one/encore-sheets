@@ -10,6 +10,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
 
+/// Values fields are typed into on a desktop (on a touchscreen they open
+/// a picker sheet, see values_field_test.dart).
+final _desktop = TargetPlatformVariant.only(TargetPlatform.windows);
+
 XFile _file(String name) =>
     XFile.fromData(Uint8List.fromList([1]), name: name, path: name);
 
@@ -89,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(result()!.title, 'My Title');
     expect(result()!.groups.tags, ['Jazz', 'Late night', 'Swing']);
-  });
+  }, variant: _desktop);
 
   testWidgets('several files: no title or afterwards, count on the button', (
     tester,

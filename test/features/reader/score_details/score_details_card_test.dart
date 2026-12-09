@@ -8,6 +8,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/localized_app.dart';
 
+/// Values fields are typed into on a desktop (on a touchscreen they open
+/// a picker sheet, see values_field_test.dart).
+final _desktop = TargetPlatformVariant.only(TargetPlatform.windows);
+
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
@@ -113,7 +117,7 @@ void main() {
     );
     await tester.pump();
     expect(Library.shared.tryById(score.id)!.composers, [first]);
-  });
+  }, variant: _desktop);
 
   testWidgets('a key is picked from the list, or typed with Other…', (
     tester,
@@ -170,5 +174,5 @@ void main() {
     );
     await tester.pump();
     expect(Library.shared.tryById(score.id)!.tags, isNot(contains('encore')));
-  });
+  }, variant: _desktop);
 }
