@@ -6092,6 +6092,14 @@
   "@shareSetlistEyebrow": {
     "description": "Share card: small all-caps label above the setlist's name."
   },
+  "shareTargetScore": "This score",
+  "@shareTargetScore": {
+    "description": "Share card, when the score is open from a setlist: tab that shares just the open score."
+  },
+  "shareTargetSetlist": "Setlist",
+  "@shareTargetSetlist": {
+    "description": "Share card, when the score is open from a setlist: tab that shares the whole setlist instead."
+  },
   "shareFormatHeading": "FORMAT",
   "@shareFormatHeading": {
     "description": "Share card: all-caps section heading above the list of formats."
