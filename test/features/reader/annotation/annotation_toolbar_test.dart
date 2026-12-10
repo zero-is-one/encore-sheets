@@ -5,6 +5,7 @@ import 'package:encore_sheets/features/reader/annotation/layers_popover.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/annotation_rail.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/eraser_glyph.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/option_controls.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/pen_strip.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
@@ -123,6 +124,26 @@ void main() {
     await tester.tap(find.byTooltip('Size 30'));
     await tester.pumpAndSettle();
     expect(AnnotationSession.presets[2].width, 30);
+  });
+
+  testWidgets('a pen’s strip opens level with that pen', (tester) async {
+    await _pump(tester);
+    for (final name in ['Black pen', 'Blue pen', 'Highlighter']) {
+      if (find.byTooltip(name).evaluate().isNotEmpty) {
+        await tester.tap(find.byTooltip(name));
+        await tester.pumpAndSettle();
+      }
+      final pen = find.byTooltip('$name · tap again for options');
+      await tester.tap(pen);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.byType(PenStrip)).dy,
+        moreOrLessEquals(tester.getCenter(pen).dy, epsilon: 0.5),
+        reason: name,
+      );
+      await tester.tap(pen);
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('Edit pens opens the pen manager over the reader', (

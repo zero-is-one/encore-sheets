@@ -9,6 +9,7 @@ import '../annotation_session.dart';
 import '../toolbar_parts.dart';
 import 'eraser_glyph.dart';
 import 'pen_rack.dart';
+import 'rail_layout.dart';
 import 'rail_prefs.dart';
 import 'shape_glyph.dart';
 import 'tool_settings.dart';
@@ -18,10 +19,14 @@ import 'tool_settings.dart';
 /// the tools chosen in Customize toolbar (Pens as the [PenRack] of saved
 /// pens), any [RailExtra]s ticked there, then undo, redo and More. Tapping the chosen tool or pen again
 /// shows its options ([AnnotationSession.tapTool]).
+///
+/// The control whose panel is open carries [anchor], so [RailLayout] can
+/// set the panel level with it.
 class AnnotationRail extends StatelessWidget {
   const AnnotationRail({
     required this.session,
     required this.onGripDoubleTap,
+    this.anchor,
     this.onDragStart,
     this.onDragUpdate,
     this.onDragEnd,
@@ -30,6 +35,9 @@ class AnnotationRail extends StatelessWidget {
 
   final AnnotationSession session;
   final VoidCallback onGripDoubleTap;
+
+  /// Put on the control whose panel is open beside the rail.
+  final RailAnchorLink? anchor;
   final GestureDragStartCallback? onDragStart;
   final GestureDragUpdateCallback? onDragUpdate;
   final GestureDragEndCallback? onDragEnd;
@@ -38,6 +46,10 @@ class AnnotationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final s = session;
+    final opener = _opener(s);
+    Widget anchored(Object of, Widget child) => of == opener && anchor != null
+        ? RailAnchor(link: anchor!, child: child)
+        : child;
     return FrostedPanel(
       radius: 24,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -52,11 +64,15 @@ class AnnotationRail extends StatelessWidget {
               onDragUpdate: onDragUpdate,
               onDragEnd: onDragEnd,
             ),
-            ..._tools(s),
+            ..._tools(
+              s,
+              opener == AnnotationTool.pencil ? anchor : null,
+              anchored,
+            ),
             if (RailPrefs.shared.extras.isNotEmpty) ...[
               const RailDivider(),
               for (final e in RailPrefs.shared.extras)
-                RailExtraButton(session: s, extra: e),
+                anchored(e, RailExtraButton(session: s, extra: e)),
             ],
             const RailDivider(),
             ToolbarButton(
@@ -71,16 +87,19 @@ class AnnotationRail extends StatelessWidget {
               tooltip: l10n.commonRedo,
               onTap: s.redo,
             ),
-            ToolbarButton(
-              icon: TablerIcons.dots,
-              tooltip: l10n.annotationMore,
-              selected: s.moreOpen || s.customizing,
-              onTap: () => s.update(() {
-                final open = s.moreOpen || s.customizing;
-                s.closePopovers();
-                s.optionsOpen = false;
-                s.moreOpen = !open;
-              }),
+            anchored(
+              _more,
+              ToolbarButton(
+                icon: TablerIcons.dots,
+                tooltip: l10n.annotationMore,
+                selected: s.moreOpen || s.customizing,
+                onTap: () => s.update(() {
+                  final open = s.moreOpen || s.customizing;
+                  s.closePopovers();
+                  s.optionsOpen = false;
+                  s.moreOpen = !open;
+                }),
+              ),
             ),
           ],
         ),
@@ -88,18 +107,42 @@ class AnnotationRail extends StatelessWidget {
     );
   }
 
+  /// Stands for the More button in [_opener].
+  static const _more = #more;
+
+  /// What on the rail opened the panel beside it, as [ToolbarPanels]
+  /// picks the panel: a [RailExtra], a tool, or [_more]; null while
+  /// nothing is open.
+  static Object? _opener(AnnotationSession s) {
+    if (s.layersOpen) {
+      return RailPrefs.shared.extras.contains(RailExtra.layers)
+          ? RailExtra.layers
+          : _more;
+    }
+    if (s.customizing || s.moreOpen) return _more;
+    if (s.tool == AnnotationTool.stamps && s.inkSelection.isNotEmpty) {
+      return s.tool;
+    }
+    return s.optionsOpen ? s.tool : null;
+  }
+
   /// The chosen tools in order, with the [PenRack] set apart by a
-  /// [RailDivider] on each side that has another tool next to it.
-  static List<Widget> _tools(AnnotationSession s) {
+  /// [RailDivider] on each side that has another tool next to it. The
+  /// rack puts [penAnchor] on the pen in hand.
+  static List<Widget> _tools(
+    AnnotationSession s,
+    RailAnchorLink? penAnchor,
+    Widget Function(Object, Widget) anchored,
+  ) {
     final tools = RailPrefs.shared.tools;
     return [
       for (final (i, t) in tools.indexed)
         if (t == AnnotationTool.pencil) ...[
           if (i > 0) const RailDivider(),
-          PenRack(session: s),
+          PenRack(session: s, anchor: penAnchor),
           if (i < tools.length - 1) const RailDivider(),
         ] else
-          RailToolButton(session: s, tool: t),
+          anchored(t, RailToolButton(session: s, tool: t)),
     ];
   }
 }

@@ -100,7 +100,7 @@ class PenStrip extends StatelessWidget {
 }
 
 /// One of the strip's sizes: a dot [dot] wide in the pen's ink (square
-/// for a flat pen), lit while it's the pen's size.
+/// for a flat pen) with a light ring, lit while it's the pen's size.
 class _SizeDot extends StatelessWidget {
   const _SizeDot({
     required this.label,
@@ -140,6 +140,13 @@ class _SizeDot extends StatelessWidget {
                 color: color,
                 shape: flat ? BoxShape.rectangle : BoxShape.circle,
                 borderRadius: flat ? BorderRadius.circular(2) : null,
+                // A hairline ring, as on the color swatches, so black and
+                // other dark inks show on the dark strip.
+                border: Border.all(
+                  color: EncoreColors.white(0.45),
+                  width: 1,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
               ),
             ),
           ),
