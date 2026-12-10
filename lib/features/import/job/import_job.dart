@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/library/library.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/models/score.dart';
+import '../../../core/models/setlist.dart';
 import '../../reader/marks/bookmark_import.dart';
 import '../../reader/marks/score_marks.dart';
 import '../../share/score_package.dart';
@@ -73,6 +74,11 @@ class ImportJob {
     if (added.isNotEmpty) {
       for (final id in options.groups.setlists) {
         if (library.setlistById(id) != null) library.addToSetlist(id, added);
+      }
+      for (final name in options.groups.newSetlists) {
+        library.saveSetlist(
+          Setlist(id: 'new', name: name, meta: '', scoreIds: added),
+        );
       }
     }
     return ImportReport(outcomes, total: units.length, cancelled: _cancelled);

@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/settings/settings_rows.dart';
+import '../../share/widgets/text_segmented.dart';
 import '../cloud/widgets/cloud_dialog.dart';
 import '../import_options.dart';
 import '../job/import_naming.dart';
@@ -41,10 +42,12 @@ Future<ImportOptions?> askImportOptions(
   return options;
 }
 
-/// The Import Settings dialog's content, in order: naming, the title (one
-/// score only), the PDF's own title, pages, files already in the library,
-/// the groups the new scores join, and what happens afterwards (one score
-/// only). Options that can't apply to [files] are left out.
+/// The Import Settings dialog's content, on two tabs. Titles & pages:
+/// naming, the title (one score only), the PDF's own title, pages and
+/// files already in the library. Add to: the groups the new scores join
+/// (a new setlist among them) and what happens afterwards (one score
+/// only). Both tabs take the taller one's height, so switching doesn't
+/// resize the dialog. Options that can't apply to [files] are left out.
 class ImportOptionsForm extends StatefulWidget {
   const ImportOptionsForm({
     required this.files,
@@ -67,6 +70,9 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
 
   /// The title was typed (not just filled in from the file name).
   bool _titleEdited = false;
+
+  /// The tab showing: 0 Titles & pages, 1 Add to.
+  int _tab = 0;
 
   late final _kinds = {for (final f in widget.files) ImportKind.of(f.name)};
   late final _images = widget.files
@@ -124,104 +130,24 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CloudDialogTitle(l10n.importOptionsTitle),
+        const SizedBox(height: 12),
+        TextSegmented(
+          options: [
+            l10n.importOptionsTabFile,
+            l10n.importOptionsTabAddTo(_o.groups.count),
+          ],
+          selected: _tab,
+          onSelect: (i) => setState(() => _tab = i),
+        ),
         Flexible(
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            // Sized to the taller tab, so switching keeps the height.
+            child: IndexedStack(
+              index: _tab,
               children: [
-                SettingsGroup(
-                  title: l10n.importOptionsSectionTitles,
-                  rows: [
-                    SettingsRow(
-                      icon: TablerIcons.forms,
-                      label: l10n.importOptionsNaming,
-                      value: _o.naming.label(l10n),
-                      onCycle: () => _set(
-                        _o.copyWith(naming: _next(TitleRule.values, _o.naming)),
-                      ),
-                    ),
-                    if (single != null)
-                      ImportTitleField(
-                        controller: _title,
-                        onChanged: (_) => _titleEdited = true,
-                      ),
-                    if (_hasPdf)
-                      SettingsRow(
-                        icon: TablerIcons.file_info,
-                        label: l10n.importOptionsPdfTitle,
-                        toggle: _o.pdfTitle,
-                        onToggle: () =>
-                            _set(_o.copyWith(pdfTitle: !_o.pdfTitle)),
-                      ),
-                  ],
-                ),
-                SettingsGroup(
-                  title: l10n.importOptionsSectionPages,
-                  rows: [
-                    if (_images > 1)
-                      SettingsRow(
-                        icon: TablerIcons.photo_plus,
-                        label: l10n.importOptionsJoinImages,
-                        toggle: _o.joinImages,
-                        onToggle: () =>
-                            _set(_o.copyWith(joinImages: !_o.joinImages)),
-                      ),
-                    SettingsRow(
-                      icon: TablerIcons.crop,
-                      label: l10n.importOptionsAutoCrop,
-                      toggle: _o.autoCrop,
-                      onToggle: () => _set(_o.copyWith(autoCrop: !_o.autoCrop)),
-                    ),
-                    if (_hasPdf)
-                      SettingsRow(
-                        icon: TablerIcons.bookmarks,
-                        label: l10n.importOptionsOutline,
-                        toggle: _o.outlineBookmarks,
-                        onToggle: () => _set(
-                          _o.copyWith(outlineBookmarks: !_o.outlineBookmarks),
-                        ),
-                      ),
-                    SettingsRow(
-                      icon: TablerIcons.copy,
-                      label: l10n.importOptionsDuplicates,
-                      value: _o.duplicates.label(l10n),
-                      onCycle: () => _set(
-                        _o.copyWith(
-                          duplicates: _next(
-                            DuplicateRule.values,
-                            _o.duplicates,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SettingsGroup(
-                  title: l10n.importOptionsSectionAddTo,
-                  rows: importGroupFields(
-                    l10n,
-                    widget.library,
-                    _o.groups,
-                    (g) => _set(_o.copyWith(groups: g)),
-                  ),
-                ),
-                if (single != null)
-                  SettingsGroup(
-                    title: l10n.importOptionsAfter,
-                    rows: [
-                      SettingsRow(
-                        icon: TablerIcons.player_play,
-                        label: l10n.importOptionsAfterLabel,
-                        value: _o.after.label(l10n),
-                        onCycle: () => _set(
-                          _o.copyWith(
-                            after: _next(AfterImport.values, _o.after),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _fileTab(l10n, single),
+                _addToTab(l10n, single),
               ],
             ),
           ),
@@ -253,4 +179,100 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
       ],
     );
   }
+
+  /// Titles & pages: how the files are named and read.
+  Widget _fileTab(AppLocalizations l10n, ImportUnit? single) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SettingsGroup(
+        title: l10n.importOptionsSectionTitles,
+        rows: [
+          SettingsRow(
+            icon: TablerIcons.forms,
+            label: l10n.importOptionsNaming,
+            value: _o.naming.label(l10n),
+            onCycle: () =>
+                _set(_o.copyWith(naming: _next(TitleRule.values, _o.naming))),
+          ),
+          if (single != null)
+            ImportTitleField(
+              controller: _title,
+              onChanged: (_) => _titleEdited = true,
+            ),
+          if (_hasPdf)
+            SettingsRow(
+              icon: TablerIcons.file_info,
+              label: l10n.importOptionsPdfTitle,
+              toggle: _o.pdfTitle,
+              onToggle: () => _set(_o.copyWith(pdfTitle: !_o.pdfTitle)),
+            ),
+        ],
+      ),
+      SettingsGroup(
+        title: l10n.importOptionsSectionPages,
+        rows: [
+          if (_images > 1)
+            SettingsRow(
+              icon: TablerIcons.photo_plus,
+              label: l10n.importOptionsJoinImages,
+              toggle: _o.joinImages,
+              onToggle: () => _set(_o.copyWith(joinImages: !_o.joinImages)),
+            ),
+          SettingsRow(
+            icon: TablerIcons.crop,
+            label: l10n.importOptionsAutoCrop,
+            toggle: _o.autoCrop,
+            onToggle: () => _set(_o.copyWith(autoCrop: !_o.autoCrop)),
+          ),
+          if (_hasPdf)
+            SettingsRow(
+              icon: TablerIcons.bookmarks,
+              label: l10n.importOptionsOutline,
+              toggle: _o.outlineBookmarks,
+              onToggle: () =>
+                  _set(_o.copyWith(outlineBookmarks: !_o.outlineBookmarks)),
+            ),
+          SettingsRow(
+            icon: TablerIcons.copy,
+            label: l10n.importOptionsDuplicates,
+            value: _o.duplicates.label(l10n),
+            onCycle: () => _set(
+              _o.copyWith(
+                duplicates: _next(DuplicateRule.values, _o.duplicates),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ],
+  );
+
+  /// Add to: the groups the new scores join, and what happens afterwards.
+  Widget _addToTab(AppLocalizations l10n, ImportUnit? single) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SettingsGroup(
+        title: l10n.importOptionsSectionAddTo,
+        rows: importGroupFields(
+          l10n,
+          widget.library,
+          _o.groups,
+          (g) => _set(_o.copyWith(groups: g)),
+        ),
+      ),
+      if (single != null)
+        SettingsGroup(
+          title: l10n.importOptionsAfter,
+          rows: [
+            SettingsRow(
+              icon: TablerIcons.player_play,
+              label: l10n.importOptionsAfterLabel,
+              value: _o.after.label(l10n),
+              onCycle: () =>
+                  _set(_o.copyWith(after: _next(AfterImport.values, _o.after))),
+            ),
+          ],
+        ),
+    ],
+  );
 }

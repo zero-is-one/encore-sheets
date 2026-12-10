@@ -8073,6 +8073,20 @@
   "@importOptionsSectionAddTo": {
     "description": "Import Settings dialog: heading of the setlists, libraries and details (composer, tags…) the new scores get."
   },
+  "importOptionsTabFile": "Titles & pages",
+  "@importOptionsTabFile": {
+    "description": "Import Settings dialog: first tab, holding the Titles and Pages sections (how the files are named and read)."
+  },
+  "importOptionsTabAddTo": "{count, plural, =0{Add to} other{Add to · {count}}}",
+  "@importOptionsTabAddTo": {
+    "description": "Import Settings dialog: second tab, holding 'Add the new scores to' and 'Afterwards'. Shows how many setlists, libraries and details (composers, tags…) are picked, when any are.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
   "importOptionsSetlists": "Setlists",
   "@importOptionsSetlists": {
     "description": "Import Settings dialog, under 'Add the new scores to': label of the field for picking setlists."
