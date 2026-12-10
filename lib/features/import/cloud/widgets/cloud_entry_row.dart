@@ -1,4 +1,5 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -6,10 +7,76 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../backup/backup_actions.dart';
+import '../../job/import_units.dart';
 import '../cloud_drive.dart';
 
-/// One file or folder in the cloud browser: a folder opens on tap, a file
-/// is ticked or unticked.
+/// [entry]'s icon: a folder, or its file type.
+IconData cloudEntryIcon(CloudEntry entry) {
+  if (entry.folder) return TablerIcons.folder_filled;
+  return switch (ImportKind.of(entry.name)) {
+    ImportKind.pdf => TablerIcons.file_type_pdf,
+    ImportKind.package => TablerIcons.file_music,
+    ImportKind.image => TablerIcons.photo,
+    _ => TablerIcons.file_text,
+  };
+}
+
+/// [entry]'s icon color: amber folders, one tint per file type.
+Color cloudEntryColor(CloudEntry entry) {
+  if (entry.folder) return EncoreColors.amber;
+  return switch (ImportKind.of(entry.name)) {
+    ImportKind.pdf => EncoreColors.rose,
+    ImportKind.package => EncoreColors.sky,
+    ImportKind.image => EncoreColors.emerald,
+    _ => EncoreColors.white(0.8),
+  };
+}
+
+/// The line under [entry]'s name: a file's type, size and date; a
+/// folder's date.
+String cloudEntryDetail(BuildContext context, CloudEntry entry) {
+  final locale = context.l10n.localeName;
+  final modified = entry.modified;
+  final size = entry.size;
+  return [
+    if (!entry.folder) extensionOf(entry.name).toUpperCase(),
+    if (!entry.folder && size != null) formatBytes(size, locale),
+    if (modified != null) _date(modified.toLocal(), locale),
+  ].join(' · ');
+}
+
+String _date(DateTime d, String locale) => d.year == DateTime.now().year
+    ? DateFormat.MMMd(locale).format(d)
+    : DateFormat.yMMMd(locale).format(d);
+
+/// A file's tick box, amber when ticked.
+class CloudCheck extends StatelessWidget {
+  const CloudCheck({required this.on, this.size = 20, super.key});
+
+  final bool on;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 120),
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: on ? EncoreColors.amber : const Color(0x73000000),
+      borderRadius: BorderRadius.circular(size * 0.3),
+      border: Border.all(
+        color: on ? EncoreColors.amber : EncoreColors.white(0.45),
+        width: 1.5,
+      ),
+    ),
+    child: on
+        ? AppIcon(TablerIcons.check, size: size * 0.7, color: EncoreColors.ink)
+        : null,
+  );
+}
+
+/// One file or folder in the cloud browser's list: a folder opens on tap,
+/// a file is ticked or unticked.
 class CloudEntryRow extends StatelessWidget {
   const CloudEntryRow({
     required this.entry,
@@ -22,19 +89,9 @@ class CloudEntryRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool selected;
 
-  IconData get _icon {
-    if (entry.folder) return TablerIcons.folder_filled;
-    final n = entry.name.toLowerCase();
-    if (n.endsWith('.pdf')) return TablerIcons.file_type_pdf;
-    if (n.endsWith('.encorescore') || n.endsWith('.encoresetlist')) {
-      return TablerIcons.file_music;
-    }
-    return TablerIcons.photo;
-  }
-
   @override
   Widget build(BuildContext context) {
-    final size = entry.size;
+    final detail = cloudEntryDetail(context, entry);
     return Tap(
       onTap: onTap,
       radius: 10,
@@ -43,18 +100,26 @@ class CloudEntryRow extends StatelessWidget {
           : Colors.transparent,
       child: ConstrainedBox(
         // A comfortable touch target on tablets.
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: const BoxConstraints(minHeight: 52),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           child: Row(
             spacing: 12,
             children: [
-              AppIcon(
-                _icon,
-                size: 16,
-                color: entry.folder
-                    ? EncoreColors.amber
-                    : EncoreColors.white(0.8),
+              if (!entry.folder) CloudCheck(on: selected),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: EncoreColors.white(0.06),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                alignment: Alignment.center,
+                child: AppIcon(
+                  cloudEntryIcon(entry),
+                  size: 18,
+                  color: cloudEntryColor(entry),
+                ),
               ),
               Expanded(
                 child: Column(
@@ -67,11 +132,13 @@ class CloudEntryRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(size: 13.5),
                     ),
-                    if (!entry.folder && size != null)
+                    if (detail.isNotEmpty)
                       Text(
-                        formatBytes(size, context.l10n.localeName),
+                        detail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 11,
+                          size: 11.5,
                           color: EncoreColors.white(0.5),
                         ),
                       ),
@@ -84,16 +151,6 @@ class CloudEntryRow extends StatelessWidget {
                   size: 14,
                   color: EncoreColors.white(0.5),
                   directional: true,
-                )
-              else
-                AppIcon(
-                  selected
-                      ? TablerIcons.circle_check_filled
-                      : TablerIcons.circle,
-                  size: 16,
-                  color: selected
-                      ? EncoreColors.amber
-                      : EncoreColors.white(0.35),
                 ),
             ],
           ),

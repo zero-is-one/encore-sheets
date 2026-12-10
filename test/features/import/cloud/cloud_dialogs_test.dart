@@ -130,4 +130,48 @@ void main() {
     expect(files.map((f) => f.name), ['Top.pdf', 'Inside.pdf']);
     expect(await files.last.readAsString(), 'Inside.pdf');
   });
+
+  testWidgets('a big window shows thumbnails, select all and search', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const account = CloudAccount(
+      service: CloudService.webDav,
+      name: 'anna@cloud.example.com',
+    );
+    final result = await _launch<List<XFile>>(
+      tester,
+      (context) => browseCloud(context, account, drive: _FakeDrive()),
+    );
+
+    // Tiles name files without their extension; the toggle is there.
+    expect(find.text('Top'), findsOneWidget);
+    expect(find.byTooltip('List'), findsOneWidget);
+
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    expect(find.text('Import 1 file'), findsOneWidget);
+    expect(find.text('Select none'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump();
+    expect(find.text('Nothing here matches “zzz”.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'sco');
+    await tester.pump();
+    expect(find.text('Top'), findsNothing);
+
+    // Into the folder and back up by its path.
+    await tester.tap(find.text('Scores'));
+    await tester.pumpAndSettle();
+    expect(find.text('Inside'), findsOneWidget);
+    await tester.tap(find.text('WebDAV server').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Top'), findsOneWidget);
+
+    await tester.tap(find.text('Import 1 file'));
+    await tester.pumpAndSettle();
+    expect(result()!.map((f) => f.name), ['Top.pdf']);
+  });
 }
