@@ -1530,6 +1530,18 @@
       }
     }
   },
+  "menuPreviewPageShort": "{page} / {count}",
+  "@menuPreviewPageShort": {
+    "description": "A row menu’s page preview, under the page, in place of the page dots when a score has too many pages for dots: the page showing and the page count.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "detailsPageOf": "Page {page} of {count}",
   "@detailsPageOf": {
     "description": "Score details › Properties, beside the cover: the page open in the reader and the page count.",

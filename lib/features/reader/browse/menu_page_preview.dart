@@ -14,10 +14,11 @@ import '../marks/page_markings.dart';
 import '../reader_models.dart';
 import '../score_view/score_page.dart';
 
-/// A score's pages inside a row's menu, one at a time: arrows over the
-/// page's sides (or a sideways swipe) step through it, "Page 2 of 3" sits
-/// on it near the bottom. It is only for looking: the menu's Open starts
-/// on page 1. The page rests on the bottom edge of its space.
+/// A score's pages inside a row's menu, one at a time, in a dark inset:
+/// the page is centered above a row of ‹ dots › that steps through it
+/// (a sideways swipe on the page does too). Long scores show
+/// "12 / 40" in place of the dots. It is only for looking: the menu's
+/// Open starts on page 1.
 class MenuPagePreview extends StatefulWidget {
   const MenuPagePreview({
     required this.score,
@@ -34,6 +35,12 @@ class MenuPagePreview extends StatefulWidget {
   final int page;
   final ValueChanged<int> onPage;
 
+  /// The dark inset the page sits in (the setlist's running order too).
+  static const well = Color(0xFF0B0C10);
+
+  /// Longer scores show "12 / 40" under the page instead of dots.
+  static const maxDots = 12;
+
   @override
   State<MenuPagePreview> createState() => _MenuPagePreviewState();
 }
@@ -48,13 +55,19 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
   }
 
   @override
-  Widget build(BuildContext context) => ScoreDocumentBuilder(
-    score: widget.score,
-    builder: (context, doc) => doc == null
-        ? const Center(
-            child: CircularProgressIndicator(color: EncoreColors.amber),
-          )
-        : _content(doc),
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: MenuPagePreview.well,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: ScoreDocumentBuilder(
+      score: widget.score,
+      builder: (context, doc) => doc == null
+          ? const Center(
+              child: CircularProgressIndicator(color: EncoreColors.amber),
+            )
+          : _content(doc),
+    ),
   );
 
   Widget _content(PdfDocument doc) {
@@ -64,98 +77,134 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
     return MeasuredPages(document: doc, builder: (_) => _sheet(doc, page));
   }
 
-  /// "Page 2 of 3", on the page near its bottom edge.
-  Widget _pageOf(int page) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(
-      color: EncoreColors.ink.withValues(alpha: 0.72),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(
-      context.l10n.detailsPageOf(page + 1, _count),
-      style: EncoreText.sans(size: 11.5, color: Colors.white),
+  /// Under the page: a dot per page, the one showing in amber, or
+  /// "12 / 40" when there are too many for dots.
+  Widget _where(int page) {
+    final l10n = context.l10n;
+    final label = l10n.detailsPageOf(page + 1, _count);
+    final Widget shown = _count <= MenuPagePreview.maxDots
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < _count; i++)
+                Container(
+                  width: 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == page
+                        ? EncoreColors.amber
+                        : EncoreColors.white(0.3),
+                  ),
+                ),
+            ],
+          )
+        : Text(
+            l10n.menuPreviewPageShort(page + 1, _count),
+            style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.65)),
+          );
+    return Semantics(
+      label: label,
+      excludeSemantics: true,
+      child: Tooltip(message: label, child: shown),
+    );
+  }
+
+  /// A small round arrow, with a full-size spot to tap around it.
+  Widget _arrow(IconData icon, String tip, int to, bool can) => Tooltip(
+    message: tip,
+    child: Semantics(
+      button: true,
+      enabled: can,
+      label: tip,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: can ? SystemMouseCursors.click : MouseCursor.defer,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: can ? () => _go(to) : null,
+          child: SizedBox.square(
+            dimension: 44,
+            child: Center(
+              child: Container(
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: EncoreColors.white(can ? 0.07 : 0.03),
+                ),
+                child: Center(
+                  child: AppIcon(
+                    icon,
+                    size: 14,
+                    color: can ? Colors.white : EncoreColors.white(0.3),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     ),
   );
 
   Widget _sheet(PdfDocument doc, int page) {
     final l10n = context.l10n;
-    Widget arrow(IconData icon, String tip, int to, bool can) => Tooltip(
-      message: tip,
-      child: RoundIconButton(
-        icon: icon,
-        size: 44,
-        iconSize: 16,
-        background: EncoreColors.ink.withValues(alpha: can ? 0.6 : 0.25),
-        foreground: can ? Colors.white : EncoreColors.white(0.35),
-        onTap: can ? () => _go(to) : null,
-      ),
-    );
-    // On the bottom edge, level with the menu's Open button.
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: AspectRatio(
-        aspectRatio: pageAspect(doc, page),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: GestureDetector(
-                onHorizontalDragEnd: (d) {
-                  final v = d.primaryVelocity ?? 0;
-                  if (v < -200) _go(page + 1);
-                  if (v > 200) _go(page - 1);
-                },
-                // No key per page: the last page stays up until the next
-                // is drawn.
-                child: ScorePage(
-                  document: doc,
-                  pageNumber: page + 1,
-                  paper: widget.paper,
-                  shadow: true,
-                  overlay: PageMarkings(
-                    scoreId: widget.score.id,
-                    document: doc,
-                    page: page,
-                    paper: widget.paper,
-                  ),
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: IgnorePointer(child: _pageOf(page)),
-              ),
-            ),
-            if (_count > 1) ...[
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: arrow(
-                    TablerIcons.chevron_left,
-                    l10n.settingsActionPrevious,
-                    page - 1,
-                    page > 0,
-                  ),
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: arrow(
-                    TablerIcons.chevron_right,
-                    l10n.settingsActionNext,
-                    page + 1,
-                    page < _count - 1,
-                  ),
-                ),
-              ),
-            ],
-          ],
+    final sheet = AspectRatio(
+      aspectRatio: pageAspect(doc, page),
+      child: GestureDetector(
+        onHorizontalDragEnd: (d) {
+          final v = d.primaryVelocity ?? 0;
+          if (v < -200) _go(page + 1);
+          if (v > 200) _go(page - 1);
+        },
+        // No key per page: the last page stays up until the next is drawn.
+        child: ScorePage(
+          document: doc,
+          pageNumber: page + 1,
+          paper: widget.paper,
+          shadow: true,
+          overlay: PageMarkings(
+            scoreId: widget.score.id,
+            document: doc,
+            page: page,
+            paper: widget.paper,
+          ),
         ),
       ),
+    );
+    return Column(
+      children: [
+        // The page sits centered in the space above the arrows, so a
+        // landscape page gets even room above and below.
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 2),
+            child: Center(child: sheet),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            children: [
+              _arrow(
+                TablerIcons.chevron_left,
+                l10n.settingsActionPrevious,
+                page - 1,
+                page > 0,
+              ),
+              Expanded(child: Center(child: _where(page))),
+              _arrow(
+                TablerIcons.chevron_right,
+                l10n.settingsActionNext,
+                page + 1,
+                page < _count - 1,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
