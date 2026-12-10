@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title dropdown · 2 · Score | Setlist tabs</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .tabs { display: flex; gap: 4px; margin: 10px 10px 0; padding: 4px; border-radius: 14px; background: var(--w05); flex: none; }
+  .tabs button { flex: 1; min-width: 0; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; color: var(--w62); white-space: nowrap; }
+  .tabs button .ti { font-size: 14px; }
+  .tabs button.on { background: var(--w10); color: #fff; font-weight: 600; }
+  .tabs button .cnt { font-size: 11px; color: var(--amber); font-weight: 600; }
+  .tabs button span.nm { overflow: hidden; text-overflow: ellipsis; }
+  .pop.inset { width: 400px; }
+  .pop.inset.tall { height: 600px; }
+</style>
+</head>
+<body>
+<script>
+chrome({ n: 2, title: 'Score | Setlist tabs',
+  intro: 'In a setlist the dropdown gets two tabs, like the Share card. The Score tab is exactly the dropdown you get when the score is on its own, nothing added, nothing taken away. The Setlist tab is today\'s running order. The dropdown remembers the last tab you used and opens on the Setlist tab the first time.' });
+window.popClass = (S) => (S.inSet ? 'inset' + (S.tab === 'setlist' ? ' tall' : '') : '');
+window.acts = { tab: (b) => { S.tab = b.dataset.tab; } };
+window.renderPop = (S) => {
+  if (!S.inSet) return scoreCard(openId());
+  const tabs = `<div class="tabs">
+    <button data-act="tab" data-tab="score" class="${S.tab === 'score' ? 'on' : ''}"><i class="ti ti-music"></i>This score</button>
+    <button data-act="tab" data-tab="setlist" class="${S.tab === 'setlist' ? 'on' : ''}"><i class="ti ti-playlist"></i><span class="nm">${esc(SET.name)}</span><span class="cnt">${S.slot + 1}/${SET.ids.length}</span></button></div>`;
+  return S.tab === 'score'
+    ? tabs + scoreCard(openId())
+    : `${tabs}${setHead()}${progress()}<div class="scroll" style="flex:1">${orderRows()}</div>${stepBar()}`;
+};
+</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>The score card and the setlist never share the space, so each gets the whole dropdown.</li><li>Same pattern as the Share card's “This score / Setlist” tabs.</li><li>The Setlist tab keeps a fixed height so switching tabs doesn't make the dropdown jump.</li></ul></div>
+  <div><h3>KEEPS</h3><ul><li>Both of today's dropdowns, nearly untouched: one per tab.</li><li>Keyboard: <code>Ctrl+Tab</code> switches tabs.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>It takes an extra tap to see the score's details in a setlist. Open on Score instead?</li><li>On its own, show a single “This score” tab so the top edge matches, or no tabs (as here)?</li></ul></div>
+</div>
+</body>
+</html>

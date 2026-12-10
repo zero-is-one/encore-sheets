@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title dropdown mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .wrap { max-width: 1194px; margin: 0 auto 28px; padding: 0 24px; }
+  h2 { font: 600 20px var(--serif); margin: 26px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font: 600 11px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--w10); }
+  td { padding: 10px; border-bottom: 1px solid var(--w06); vertical-align: top; color: var(--w80); line-height: 1.45; }
+  td:first-child { color: #fff; font-weight: 500; white-space: nowrap; }
+  ul.fix { margin: 0; padding-left: 18px; color: var(--w80); font-size: 14px; line-height: 1.6; }
+  .list { max-width: 1194px; margin: 0 auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w62); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .list .cost { display: block; margin-top: 10px; font-size: 12px; color: var(--w45); }
+  @media (max-width: 700px) { td:first-child { white-space: normal; } td, th { padding: 8px 6px; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · READER</div>
+  <h1>Title dropdown: one score card, five layouts</h1>
+  <p>Today the reader's title opens one of two different dropdowns. On its own, a score gets <code>ScoreDropdown</code>: the <code>ScoreSummary</code> card (title, composer, pages, chips, pencil) and its setlists. From a setlist you get <code>SetlistDropdown</code> instead, where the score is only a tinted OPEN row in the running order. In all five concepts the score card is one component that looks the same in both cases. They differ in where the setlist goes.</p>
+</div>
+
+<div class="wrap">
+  <h2>The same in all five</h2>
+  <ul class="fix">
+    <li><b>One score card</b>: title, composer and catalogue, pages and length, era and tags, the amber pencil, and an “In N setlists” line that unfolds into the setlist links and “Add to setlist…”. In a setlist, the one you're reading is marked READING.</li>
+    <li><b>On its own, the dropdown is just the card.</b> That's the reference every concept matches.</li>
+    <li><b>Previous / Next</b> stay reachable in a setlist, and ← → step through it in every mockup.</li>
+  </ul>
+
+  <h2>At a glance</h2>
+  <table>
+    <tr><th>Concept</th><th>Where the setlist goes</th><th>Card position in a setlist</th><th>Build cost</th></tr>
+    <tr><td>1 · Card on top</td><td>Under the card: header, progress, full order, Previous / Next</td><td>Same spot (top)</td><td>Small</td></tr>
+    <tr><td>2 · Tabs</td><td>Its own tab; the Score tab is the solo dropdown</td><td>Same, one tab away</td><td>Small</td></tr>
+    <tr><td>3 · Side by side</td><td>A column to the right (stacks on narrow windows)</td><td>Same spot, same width</td><td>Medium</td></tr>
+    <tr><td>4 · Card + up next</td><td>A compact strip: dots, previous / up-next tiles, order folded</td><td>Same spot (top)</td><td>Medium</td></tr>
+    <tr><td>5 · Card in the order</td><td>The order is the dropdown; the open row opens into the card</td><td>Moves with the piece</td><td>Medium</td></tr>
+  </table>
+
+  <h2>Concepts</h2>
+</div>
+<div class="list">
+  <a href="1-card-on-top.html"><span class="num">1 · STACKED</span><b>Card on top, setlist underneath</b><span>The card stays put; a setlist just adds a section below it.</span><span class="cost">Closest to today. Less room for long orders.</span></a>
+  <a href="2-tabs.html"><span class="num">2 · TABS</span><b>This score | Spring Recital</b><span>The Score tab is the solo dropdown, untouched. Matches the Share card.</span><span class="cost">One more tap to see details in a setlist.</span></a>
+  <a href="3-side-by-side.html"><span class="num">3 · WIDE</span><b>Side by side</b><span>Details left, running order right, both visible at once on tablets.</span><span class="cost">A big dropdown in portrait.</span></a>
+  <a href="4-up-next.html"><span class="num">4 · PERFORMANCE</span><b>Card + up next</b><span>Numbered dots and previous / next tiles; the full order one tap away.</span><span class="cost">Smallest in a setlist; tuned for mid-performance glances.</span></a>
+  <a href="5-card-in-order.html"><span class="num">5 · IN PLACE</span><b>The card lives in the running order</b><span>The open row is the card. ⓘ on any other row peeks at its card.</span><span class="cost">No duplicate title; the card's spot moves.</span></a>
+</div>
+</body>
+</html>

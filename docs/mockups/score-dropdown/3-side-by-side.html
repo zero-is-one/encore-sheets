@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title dropdown · 3 · Side by side</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .pop.inset { width: 780px; flex-direction: row; }
+  .pop.inset .left { width: 380px; flex: none; border-right: 1px solid var(--w08); }
+  .pop.inset .right { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  /* Narrow: stack, card first, the order collapses to the next 3 pieces. */
+  .narrow .pop.inset { width: 400px; flex-direction: column; }
+  .narrow .pop.inset .left { width: auto; border-right: 0; border-bottom: 1px solid var(--w08); }
+  .more { margin: 0 8px 8px; height: 38px; border-radius: 10px; font-size: 12.5px; color: var(--w62); display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 16px); }
+  .more:hover { background: var(--w05); }
+</style>
+</head>
+<body>
+<script>
+chrome({ n: 3, title: 'Side by side',
+  intro: 'In a setlist the dropdown grows to the right instead of down. The left column is the score card, the same width and the same contents as the dropdown on its own, so it reads as the same panel with the setlist docked beside it. On a narrow window there isn\'t room, so the setlist stacks under the card and shows the next three pieces with “All 8 pieces” to see the rest.' });
+window.popClass = (S) => (S.inSet ? 'inset' : '');
+window.acts = { more: () => { S.orderOpen = !S.orderOpen; } };
+window.renderPop = (S) => {
+  if (!S.inSet) return scoreCard(openId());
+  const narrow = S.device === 'narrow';
+  let rows = orderRows();
+  if (narrow && !S.orderOpen) {
+    const from = Math.max(0, Math.min(S.slot, SET.ids.length - 3));
+    rows = `<div class="order">${[from, from + 1, from + 2].map((i) => pieceRow(i)).join('')}</div>
+      <button class="more" data-act="more"><i class="ti ti-chevron-down" style="font-size:13px"></i>All ${SET.ids.length} pieces</button>`;
+  } else if (narrow) {
+    rows += `<button class="more" data-act="more"><i class="ti ti-chevron-up" style="font-size:13px"></i>Fewer</button>`;
+  }
+  return `<div class="left scroll">${scoreCard(openId())}</div>
+    <div class="right">${setHead()}${progress()}<div class="scroll" style="flex:1">${rows}</div>${stepBar()}</div>`;
+};
+</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>Both at once with no scrolling on tablets: details left, running order right.</li><li>The left column is pixel for pixel the dropdown you get on its own.</li><li>Narrow windows stack them and shorten the order to the next three.</li></ul></div>
+  <div><h3>KEEPS</h3><ul><li>Today's running order rows, search, edit pencil and Previous / Next, in the right column.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>780 px covers most of the page in portrait. Fine for a dropdown you close quickly?</li><li>Card left or right? Left keeps it under the title.</li></ul></div>
+</div>
+</body>
+</html>

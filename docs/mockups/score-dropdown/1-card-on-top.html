@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title dropdown · 1 · Card on top</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .pop.inset { width: 400px; }
+  .pop .order-wrap { flex: 1; }
+</style>
+</head>
+<body>
+<script>
+chrome({ n: 1, title: 'Score card on top, setlist underneath',
+  intro: 'The smallest change. The dropdown always opens with the same score card in the same place. In a setlist, the setlist (name, progress, running order, Previous / Next) is added below a divider. Nothing above the card, so switching between “on its own” and “from a setlist” leaves the card exactly where it was. Use the buttons to switch; tap a piece in the order and the card swaps but keeps its layout.' });
+window.popClass = (S) => (S.inSet ? 'inset' : '');
+window.renderPop = (S) => S.inSet
+  ? `${scoreCard(openId())}<div class="hr"></div>${setHead()}${progress()}<div class="scroll order-wrap">${orderRows()}</div>${stepBar()}`
+  : scoreCard(openId());
+</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>The setlist dropdown gains the score card at the top (today it has only the tinted OPEN row).</li><li>The card takes over the open row's pencil; the row just says OPEN.</li><li>Search, Filters and Select stay in the setlist header (search shown; the rest behind it).</li></ul></div>
+  <div><h3>KEEPS</h3><ul><li><code>ScoreSummary</code> as is, plus the “In N setlists” line from today's score dropdown folded into the card.</li><li>Previous / Next along the bottom.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>With a long setlist on a portrait tablet the order gets less room. Collapse the card's chips after the first scroll?</li></ul></div>
+</div>
+</body>
+</html>

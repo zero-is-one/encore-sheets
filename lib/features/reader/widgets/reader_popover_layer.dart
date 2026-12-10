@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
@@ -10,7 +9,6 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
 import '../bookmarks/bookmarks_popover.dart';
-import '../browse/list_popover_panel.dart';
 import '../browse/scores_popover.dart';
 import '../browse/setlists_popover.dart';
 import '../marks/score_marks.dart';
@@ -18,11 +16,11 @@ import '../practice/practice_popover.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
 import '../search/search_popover.dart';
-import '../setlist_dropdown/setlist_dropdown.dart';
 import '../settings/setting_entries.dart';
 import 'import_popover.dart';
 import 'reader_tools_menu.dart';
 import 'score_dropdown.dart';
+import 'title_dropdown.dart';
 
 /// What the toolbar popovers need from the reader.
 typedef ReaderPopoverContext = ({
@@ -214,17 +212,11 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         child: child,
       ),
-      // In a setlist, the title dropdown is a list popover: centered
-      // under the title, its frame reaching the screen's right edge for
-      // its menus (see ListPopoverPanel).
+      // In a setlist, the title dropdown places its own tabs (see
+      // TitleDropdown).
       ReaderPop.info when widget.at.setlist != null => Positioned(
         key: key,
-        left: math.max(
-          0,
-          (MediaQuery.sizeOf(context).width -
-                  ListPopoverPanel.sizeOf(context, top).width) /
-              2,
-        ),
+        left: 0,
         right: 0,
         top: top,
         child: child,
@@ -293,7 +285,8 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
       ),
       ReaderPop.import => ImportPopover(onDismiss: does.onDismiss),
       ReaderPop.info => switch (at.setlist) {
-        final l? => SetlistDropdown(
+        final l? => TitleDropdown(
+          score: at.score,
           setlist: l,
           slot: at.setlistSlot,
           top: top,

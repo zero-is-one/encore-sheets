@@ -2566,6 +2566,14 @@
   "@scoreMenuAddToSetlist": {
     "description": "Row in the reader's title dropdown that opens a checklist of setlists to add the score to."
   },
+  "titleDropdownScoreTab": "This score",
+  "@titleDropdownScoreTab": {
+    "description": "Reader's title dropdown, when the score is open from a setlist: tab showing the open score's details."
+  },
+  "titleDropdownSetlistTab": "Setlist",
+  "@titleDropdownSetlistTab": {
+    "description": "Reader's title dropdown, when the score is open from a setlist: tab showing the setlist's running order."
+  },
   "scoreMenuInSetlists": "{count, plural, =1{IN 1 SETLIST} other{IN {count} SETLISTS}}",
   "@scoreMenuInSetlists": {
     "description": "Small all-caps heading in the reader's title dropdown above the setlists that contain the score.",
