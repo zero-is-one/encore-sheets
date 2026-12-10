@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encore Sheets</title>
+  <meta name="description" content="A digital sheet music reader and library manager for musicians. Built for tablets first, plus macOS and Windows.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146.12 135.43'%3E%3Cpath fill='%23F5B841' transform='translate(-29.59 -25.36)' d='M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --surface: #ffffff;
+      --text: #15161b;
+      --muted: #5b5d66;
+      --line: #e6e2d8;
+      --accent: #f5b841;
+      --accent-ink: #15161b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #15161b;
+        --surface: #1e2027;
+        --text: #f2f0ea;
+        --muted: #a3a5ae;
+        --line: #2d3039;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #15161b;
+      --surface: #1e2027;
+      --text: #f2f0ea;
+      --muted: #a3a5ae;
+      --line: #2d3039;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+    header { padding: 24px 0; display: flex; align-items: center; gap: 12px; }
+    header svg { width: 36px; height: auto; color: var(--text); }
+    header strong { font-size: 20px; letter-spacing: -0.01em; }
+    header a { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 15px; }
+    header a:hover { color: var(--text); }
+    .hero { padding: 64px 0 48px; }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: var(--accent); color: var(--accent-ink);
+      font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+    }
+    h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; letter-spacing: -0.03em; margin: 20px 0 16px; }
+    .lede { font-size: clamp(18px, 2.4vw, 21px); color: var(--muted); max-width: 40ch; margin: 0; }
+    .platforms { margin-top: 24px; color: var(--muted); font-size: 15px; }
+    .grid {
+      display: grid; gap: 16px; padding: 16px 0 64px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+    .card h2 { font-size: 17px; margin: 0 0 6px; }
+    .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
+    footer a { color: inherit; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <svg viewBox="0 0 146.12 135.43" aria-hidden="true">
+        <path fill="currentColor" transform="translate(-29.59 -25.36)" d="M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z"/>
+      </svg>
+      <strong>Encore Sheets</strong>
+      <a href="https://github.com/zero-is-one/encore-sheets">GitHub</a>
+    </header>
+
+    <section class="hero">
+      <span class="badge">Coming soon</span>
+      <h1>Your sheet music,<br>ready on stage.</h1>
+      <p class="lede">A digital sheet music reader and library manager for musicians. Built for tablets first.</p>
+      <p class="platforms">Android · iPad · macOS · Windows</p>
+    </section>
+
+    <section class="grid" aria-label="Features">
+      <div class="card"><h2>Library</h2><p>Import, organize, search and tag your scores, and build setlists.</p></div>
+      <div class="card"><h2>Reader</h2><p>Page, scroll and reflow modes. Turn pages by touch, pedal, keyboard, MIDI or face gestures.</p></div>
+      <div class="card"><h2>Markup</h2><p>Pens, highlighters, shapes, stamps and text, with stylus pressure and layers.</p></div>
+      <div class="card"><h2>Rehearsal tools</h2><p>Metronome, tuner, recorder, piano, and audio tracks that follow the page.</p></div>
+      <div class="card"><h2>Perform</h2><p>Play through a setlist and show a clean page on a second screen.</p></div>
+      <div class="card"><h2>Sync and backup</h2><p>WebDAV sync, backups and daily snapshots of your library.</p></div>
+    </section>
+
+    <footer>
+      © 2026 Encore Sheets · <a href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>
