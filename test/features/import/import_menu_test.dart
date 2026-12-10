@@ -1,6 +1,8 @@
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/import/cloud/google/google_drive_app.dart';
 import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,27 +12,52 @@ import '../../helpers/localized_app.dart';
 Future<void> _pump(
   WidgetTester tester, {
   List<CloudAccount> accounts = const [],
+  bool offline = false,
   ValueChanged<ImportSource>? onSource,
   ValueChanged<ScoreTemplate>? onTemplate,
   ValueChanged<CloudAccount>? onAccount,
   ValueChanged<CloudService>? onConnect,
   ValueChanged<CloudAccount>? onDisconnect,
+  ValueChanged<CloudAccount>? onReconnect,
+  VoidCallback? onPickGoogle,
 }) => tester.pumpWidget(
   LocalizedApp(
     home: Scaffold(
       body: Center(
-        child: ImportMenu(
-          onSource: onSource ?? (_) {},
-          onTemplate: onTemplate ?? (_) {},
-          accounts: accounts,
-          onAccount: onAccount,
-          onConnect: onConnect,
-          onDisconnect: onDisconnect,
+        child: SingleChildScrollView(
+          child: ImportMenu(
+            onSource: onSource ?? (_) {},
+            onTemplate: onTemplate ?? (_) {},
+            accounts: accounts,
+            offline: offline,
+            onAccount: onAccount,
+            onConnect: onConnect,
+            onDisconnect: onDisconnect,
+            onReconnect: onReconnect,
+            onPickGoogle: onPickGoogle,
+          ),
         ),
       ),
     ),
   ),
 );
+
+/// Runs [body] as if on [platform], with iCloud for Windows' folder
+/// [iCloudFolder] ('' : none).
+Future<void> _on(
+  TargetPlatform platform,
+  Future<void> Function() body, {
+  String iCloudFolder = '',
+}) async {
+  debugDefaultTargetPlatformOverride = platform;
+  CloudService.debugICloudFolder = iCloudFolder;
+  try {
+    await body();
+  } finally {
+    debugDefaultTargetPlatformOverride = null;
+    CloudService.debugICloudFolder = null;
+  }
+}
 
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -51,27 +78,122 @@ void main() {
     expect(picked, [ImportSource.files, ImportSource.scan]);
   });
 
-  testWidgets('connects WebDAV; the other services are coming soon', (
+  testWidgets('lists only the services this build can connect, with hints', (
     tester,
   ) async {
+    // Tests are built without client ids: no Google, Dropbox or OneDrive.
     final connected = <CloudService>[];
     await _pump(tester, onConnect: connected.add);
     await tester.tap(find.text('Connect a cloud service'));
     await tester.pump();
 
-    for (final name in ['Google Drive', 'Dropbox', 'OneDrive']) {
-      expect(find.text(name), findsOneWidget);
+    for (final name in [
+      'Google Drive',
+      'Dropbox',
+      'OneDrive',
+      'iCloud Drive',
+    ]) {
+      expect(find.text(name), findsNothing);
     }
-    final soon = CloudService.values.where((s) => !s.available).length;
-    expect(find.text('Coming soon'), findsNWidgets(soon));
+    expect(find.text('Coming soon'), findsNothing);
+    expect(find.text('Your server’s address, then sign in'), findsOneWidget);
+    expect(find.text('Address, user name and password'), findsOneWidget);
 
-    await tester.tap(find.text('Dropbox'));
-    await tester.tap(find.text('WebDAV server'));
-    expect(connected, [CloudService.webDav]);
+    await tester.tap(find.text('Nextcloud'));
+    await tester.tap(find.text('Other WebDAV server'));
+    expect(connected, [CloudService.nextcloud, CloudService.webDav]);
 
     await tester.tap(find.text('Cloud'));
     await tester.pump();
     expect(find.text('From Files'), findsOneWidget);
+  });
+
+  testWidgets('iCloud Drive is a source from the start on iPad and Mac', (
+    tester,
+  ) async {
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+      await _on(platform, () async {
+        // A fresh menu per platform (not the last run's cloud list).
+        await tester.pumpWidget(const SizedBox());
+        final picked = <ImportSource>[];
+        final connected = <CloudService>[];
+        await _pump(tester, onSource: picked.add, onConnect: connected.add);
+
+        expect(find.text('Opens the file picker'), findsOneWidget);
+        await tester.tap(find.text('iCloud Drive'));
+        await tester.tap(find.text('Connect a cloud service'));
+        await tester.pump();
+        expect(find.text('Opens the file picker · no sign-in'), findsOneWidget);
+        await tester.tap(find.text('iCloud Drive'));
+        expect(picked, [ImportSource.iCloud, ImportSource.iCloud]);
+        expect(connected, isEmpty);
+      });
+    }
+  });
+
+  testWidgets('Android: Google Drive opens the Drive app’s picker; no iCloud', (
+    tester,
+  ) async {
+    await _on(TargetPlatform.android, () async {
+      GoogleDriveApp.installed.value = true;
+      addTearDown(() => GoogleDriveApp.installed.value = false);
+      final picked = <ImportSource>[];
+      await _pump(tester, onSource: picked.add);
+      expect(find.text('iCloud Drive'), findsNothing);
+      expect(find.text('Opens the file picker'), findsOneWidget);
+      await tester.tap(find.text('Google Drive'));
+      expect(picked, [ImportSource.googleDrive]);
+
+      await tester.tap(find.text('Connect a cloud service'));
+      await tester.pump();
+      expect(find.text('iCloud Drive'), findsNothing);
+    });
+  });
+
+  testWidgets('Android without the Drive app: no Google Drive row', (
+    tester,
+  ) async {
+    await _on(TargetPlatform.android, () async {
+      GoogleDriveApp.installed.value = false;
+      await _pump(tester);
+      expect(find.text('Google Drive'), findsNothing);
+      expect(find.text('Opens the file picker'), findsNothing);
+    });
+  });
+
+  testWidgets('Google Drive is not a file picker source off Android', (
+    tester,
+  ) async {
+    for (final platform in [
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+    ]) {
+      await _on(platform, () async {
+        await tester.pumpWidget(const SizedBox());
+        await _pump(tester);
+        expect(find.text('Google Drive'), findsNothing);
+      });
+    }
+  });
+
+  testWidgets('iCloud Drive shows on Windows only with iCloud for Windows', (
+    tester,
+  ) async {
+    await _on(TargetPlatform.windows, () async {
+      await _pump(tester);
+      expect(find.text('iCloud Drive'), findsNothing);
+    });
+    await _on(
+      TargetPlatform.windows,
+      iCloudFolder: r'C:\Users\a\iCloudDrive',
+      () async {
+        final picked = <ImportSource>[];
+        await _pump(tester, onSource: picked.add);
+        await tester.tap(find.text('iCloud Drive'));
+        expect(picked, [ImportSource.iCloud]);
+      },
+    );
   });
 
   testWidgets('shows connected accounts as sources, and disconnects them', (
@@ -99,6 +221,80 @@ void main() {
     expect(find.text('CONNECTED'), findsOneWidget);
     await tester.tap(find.text('Disconnect'));
     expect(dropped, [account]);
+  });
+
+  testWidgets('a signed-out account signs in again instead of opening', (
+    tester,
+  ) async {
+    const account = CloudAccount(
+      id: 'a1',
+      service: CloudService.nextcloud,
+      name: 'Anna (cloud.example.com)',
+      signedOut: true,
+    );
+    final opened = <CloudAccount>[];
+    final again = <CloudAccount>[];
+    await _pump(
+      tester,
+      accounts: [account],
+      onAccount: opened.add,
+      onReconnect: again.add,
+    );
+
+    expect(find.text('Signed out · tap to sign in'), findsOneWidget);
+    expect(find.text('Anna (cloud.example.com)'), findsNothing);
+    await tester.tap(find.text('Nextcloud'));
+    await tester.tap(find.text('Sign in'));
+    expect(again, [account, account]);
+    expect(opened, isEmpty);
+  });
+
+  testWidgets('offline: accounts are dimmed and nothing can connect', (
+    tester,
+  ) async {
+    const account = CloudAccount(
+      service: CloudService.webDav,
+      name: 'Band folder',
+    );
+    final opened = <CloudAccount>[];
+    await _pump(
+      tester,
+      accounts: [account],
+      offline: true,
+      onAccount: opened.add,
+    );
+
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('Manage'), findsNothing);
+    await tester.tap(find.text('Band folder'));
+    await tester.tap(find.text('Connect another service'));
+    await tester.pump();
+    expect(opened, isEmpty);
+    expect(find.text('CONNECTED'), findsNothing);
+    // This device still works.
+    expect(find.text('From Files'), findsOneWidget);
+  });
+
+  testWidgets('explains Google Drive’s access, with a way to pick more', (
+    tester,
+  ) async {
+    const account = CloudAccount(
+      service: CloudService.googleDrive,
+      name: 'band.library@gmail.com',
+    );
+    var picks = 0;
+    await _pump(tester, accounts: [account], onPickGoogle: () => picks++);
+    await tester.tap(find.text('Manage'));
+    await tester.pump();
+
+    expect(
+      find.text(
+        'Encore Sheets sees only the files and folders you pick for it.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Pick more…'));
+    expect(picks, 1);
   });
 
   testWidgets('opens the blank templates in place', (tester) async {

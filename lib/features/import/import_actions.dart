@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library_import.dart';
 import '../../core/sample_data/sample_library.dart';
+import 'cloud/google/google_drive_app.dart';
 import 'import_options.dart';
 import 'job/import_job.dart';
 import 'job/import_units.dart';
@@ -60,10 +61,15 @@ XTypeGroup _songSheets(AppLocalizations l10n) => XTypeGroup(
 );
 
 /// Asks for files (PDFs, images, song sheets, Encore packages), then
-/// imports them as [importFiles] does. Nothing when cancelled.
-Future<Imported> importFromFiles(BuildContext context) async {
+/// imports them as [importFiles] does. Nothing when cancelled. The picker
+/// starts in [initialDirectory] where the platform allows it.
+Future<Imported> importFromFiles(
+  BuildContext context, {
+  String? initialDirectory,
+}) async {
   final l10n = context.l10n;
   final files = await openFiles(
+    initialDirectory: initialDirectory,
     acceptedTypeGroups: [
       _pdf,
       _images(l10n),
@@ -72,6 +78,21 @@ Future<Imported> importFromFiles(BuildContext context) async {
     ],
   );
   if (files.isEmpty || !context.mounted) return _none;
+  return importFiles(context, files);
+}
+
+/// Picks files in the Google Drive app's own picker (Android), then
+/// imports them as [importFiles] does; the standard picker when this
+/// Drive app has none for other apps. Nothing when cancelled.
+Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
+  final List<XFile>? files;
+  try {
+    files = await GoogleDriveApp.pick();
+  } on GoogleDriveAppUnavailable {
+    if (!context.mounted) return _none;
+    return importFromFiles(context);
+  }
+  if (files == null || !context.mounted) return _none;
   return importFiles(context, files);
 }
 

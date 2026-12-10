@@ -69,6 +69,50 @@ class CloudAccounts extends ChangeNotifier {
     await SecretStore.write(_secretKey(account), secret);
   }
 
+  /// The account as stored now (null: disconnected).
+  CloudAccount? byId(String id) {
+    for (final a in _all) {
+      if (a.id == id) return a;
+    }
+    return null;
+  }
+
+  /// Marks the account with [id] as needing to sign in again (the service
+  /// refused its password or token), or clears that.
+  void setSignedOut(String id, bool signedOut) {
+    final a = byId(id);
+    if (a == null || a.signedOut == signedOut) return;
+    _replace(a.copyWith(signedOut: signedOut));
+  }
+
+  /// Signs [account] back in with [fresh], an account just connected to
+  /// the same service: [account] keeps its id (sync folders refer to it)
+  /// and takes [fresh]'s login; [fresh] is dropped. Returns the account.
+  Future<CloudAccount> reconnect(
+    CloudAccount account,
+    CloudAccount fresh,
+  ) async {
+    await setSecret(account, await secret(fresh));
+    await SecretStore.write(_secretKey(fresh), null);
+    final updated = account.copyWith(
+      name: fresh.name,
+      server: fresh.server,
+      user: fresh.user,
+      signedOut: false,
+    );
+    _all = [
+      for (final a in _all)
+        if (a.id != fresh.id) a.id == account.id ? updated : a,
+    ];
+    _save();
+    return updated;
+  }
+
+  void _replace(CloudAccount account) {
+    _all = [for (final a in _all) a.id == account.id ? account : a];
+    _save();
+  }
+
   void _save() {
     AppStorage.write(_doc, {
       'accounts': [for (final a in _all) a.toJson()],

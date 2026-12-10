@@ -13,6 +13,7 @@ class ImportMenuRow extends StatelessWidget {
     required this.icon,
     required this.title,
     this.detail,
+    this.detailColor,
     this.onTap,
     this.trailing,
     this.tint = Colors.white,
@@ -24,6 +25,9 @@ class ImportMenuRow extends StatelessWidget {
   final IconData icon;
   final String title;
   final String? detail;
+
+  /// The line under the title in another color (rose: signed out).
+  final Color? detailColor;
   final VoidCallback? onTap;
   final Widget? trailing;
 
@@ -94,7 +98,7 @@ class ImportMenuRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: 11,
-                      color: EncoreColors.white(0.55),
+                      color: detailColor ?? EncoreColors.white(0.55),
                     ),
                   ),
               ],
@@ -185,6 +189,64 @@ class ImportMenuFooter extends StatelessWidget {
           ],
         ),
       ),
+    ),
+  );
+}
+
+/// A small text button at the end of a heading or row ("Manage",
+/// "Disconnect", "Sign in").
+class ImportMenuTextAction extends StatelessWidget {
+  const ImportMenuTextAction(this.text, this.onTap, {this.color, super.key});
+
+  final String text;
+  final VoidCallback? onTap;
+
+  /// Defaults to a quiet white.
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Tap(
+    onTap: onTap,
+    radius: 8,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: Text(
+        text,
+        style: EncoreText.sans(
+          size: 11,
+          weight: FontWeight.w500,
+          color: color ?? EncoreColors.white(0.6),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A pill at the end of a heading or row ("Offline").
+class ImportMenuBadge extends StatelessWidget {
+  const ImportMenuBadge(this.text, {this.icon, super.key});
+
+  final String text;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: EncoreColors.white(0.08),
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        if (icon != null)
+          AppIcon(icon!, size: 10, color: EncoreColors.white(0.7)),
+        Text(
+          text,
+          style: EncoreText.sans(size: 10, color: EncoreColors.white(0.7)),
+        ),
+      ],
     ),
   );
 }

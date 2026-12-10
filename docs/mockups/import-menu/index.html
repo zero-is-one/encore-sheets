@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import menu · situations</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --amber: #f5b841; --amber-soft: rgba(245,184,65,.16); --amber-line: rgba(245,184,65,.6);
+    --emerald: #34d399; --sky: #7cc4fa; --rose: #fb7185;
+    --night: #0f1014; --pop: #1c1d23;
+    --w03: rgba(255,255,255,.03); --w05: rgba(255,255,255,.05); --w06: rgba(255,255,255,.06);
+    --w08: rgba(255,255,255,.08); --w12: rgba(255,255,255,.12); --w35: rgba(255,255,255,.35);
+    --w45: rgba(255,255,255,.45); --w55: rgba(255,255,255,.55); --w60: rgba(255,255,255,.6);
+    --w80: rgba(255,255,255,.8); --w85: rgba(255,255,255,.85);
+    --sans: 'Inter', system-ui, sans-serif; --serif: 'Fraunces', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0e; color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .intro { max-width: 1240px; margin: 28px auto 8px; padding: 0 24px; }
+  .intro .num { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); }
+  .intro h1 { font: 600 30px var(--serif); margin: 4px 0 8px; }
+  .intro p { margin: 0; color: var(--w60); font-size: 15px; line-height: 1.5; max-width: 880px; }
+  .group { max-width: 1240px; margin: 26px auto 0; padding: 0 24px; }
+  .group h2 { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--w45); margin: 0 0 12px; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; align-items: start; }
+  .case h3 { margin: 0 0 3px; font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tag { font: 600 10px var(--sans); letter-spacing: .08em; padding: 3px 7px; border-radius: 6px; background: var(--w06); color: var(--w60); text-transform: uppercase; }
+  .tag.new { background: var(--amber-soft); color: var(--amber); }
+  .case p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.45; color: var(--w55); min-height: 36px; }
+  .stage { background: radial-gradient(120% 90% at 30% 0%, #1d1f27, var(--night)); border: 1px solid var(--w06); border-radius: 18px; padding: 22px 0; display: flex; justify-content: center; }
+
+  /* The menu (FrostedPanel 290 wide, ImportMenuRow) */
+  .menu { width: 290px; background: rgba(28,29,35,.92); border: 1px solid var(--w12); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.55); padding: 6px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; }
+  .row.tap:hover { background: var(--w05); }
+  .row.dim { opacity: .6; }
+  .tile { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--w08); flex: none; position: relative; }
+  .tile .ti { font-size: 14px; }
+  .tile.add { background: none; border: 1.5px dashed rgba(245,184,65,.6); color: var(--amber); }
+  .tile.g { background: rgba(52,211,153,.16); color: var(--emerald); }
+  .tile.d, .tile.o { background: rgba(124,196,250,.16); color: var(--sky); }
+  .tile.i { background: var(--w08); color: var(--w85); }
+  .tile.w { background: rgba(245,184,65,.16); color: var(--amber); }
+  .tile .dot { position: absolute; right: -2px; top: -2px; width: 9px; height: 9px; border-radius: 5px; background: var(--rose); border: 2px solid #1c1d23; }
+  .tx { flex: 1; min-width: 0; }
+  .tx b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx span { display: block; font-size: 11px; color: var(--w55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx span.warn { color: var(--rose); }
+  .row.accent .tx b { color: var(--amber); }
+  .chev { font-size: 14px; color: var(--w55); }
+  .badge { font-size: 10.5px; font-weight: 500; color: var(--w55); background: var(--w06); padding: 3px 8px; border-radius: 10px; white-space: nowrap; }
+  .act { font-size: 11px; font-weight: 500; color: var(--w60); padding: 4px 6px; border-radius: 8px; }
+  .act.amber { color: var(--amber); }
+  .head { display: flex; align-items: center; padding: 6px 6px 2px 10px; }
+  .head b { flex: 1; font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--w55); }
+  .hr { height: 1px; margin: 6px 10px; background: var(--w08); }
+  .foot { display: flex; align-items: center; justify-content: space-between; padding: 10px; font-size: 12px; color: var(--w60); }
+  .hint { margin: 2px 10px 8px; padding: 9px 10px; border-radius: 10px; background: var(--w05); font-size: 11.5px; line-height: 1.45; color: var(--w60); display: flex; gap: 8px; }
+  .hint .ti { font-size: 14px; color: var(--w45); }
+  .spin { width: 14px; height: 14px; border-radius: 7px; border: 2px solid var(--w12); border-top-color: var(--amber); animation: s 0.9s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+
+  .notes { max-width: 1240px; margin: 30px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .notes div { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px 16px; }
+  .notes h3 { margin: 0 0 6px; font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); }
+  .notes ul { margin: 0; padding-left: 18px; color: var(--w80); font-size: 13.5px; line-height: 1.55; }
+  @media (max-width: 400px) { .intro, .group, .notes { padding: 0 16px; } .menu { width: 100%; } .stage { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">IMPORT MENU</div>
+  <h1>The Import menu, situation by situation</h1>
+  <p>The dropdown beside the Scores popover's Import button, drawn as the app draws it today (290 px frosted panel, same rows), in the states it can be in. Cards marked <b style="color:var(--amber)">New</b> are ideas; the others are what the current code shows.</p>
+</div>
+
+<!-- ============ Main view ============ -->
+<section class="group">
+  <h2>Main view</h2>
+  <div class="grid">
+
+    <div class="case">
+      <h3>First time <span class="tag">Today</span></h3>
+      <p>Nothing connected. The cloud row invites a first connection.</p>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="foot">Start from a blank template <i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Accounts connected <span class="tag">Today</span></h3>
+      <p>Each account is a source: tap to browse it. The account name tells two of the same service apart.</p>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b><span class="act">Manage</span></div>
+        <div class="row tap"><div class="tile d"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile g"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b><span>band.library@gmail.com</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile w"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b><span>Home Nextcloud</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect another service</b></div></div>
+        <div class="hr"></div>
+        <div class="foot">Start from a blank template <i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>iCloud Drive always listed <span class="tag">iPad · Mac</span><span class="tag new">New</span></h3>
+      <p>iCloud needs no sign-in, so on Apple devices it could sit under Cloud from the start, opening the Files picker.</p>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row tap"><div class="tile i"><i class="ti ti-cloud"></i></div><div class="tx"><b>iCloud Drive</b><span>Opens in Files</span></div><i class="ti ti-external-link chev"></i></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="foot">Start from a blank template <i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>An account needs signing in again <span class="tag new">New</span></h3>
+      <p>Its refresh token expired or access was removed on the service. The row says so and one tap signs in again, rather than an error after opening it.</p>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>CLOUD</b><span class="act">Manage</span></div>
+        <div class="row tap"><div class="tile d"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile o"><i class="ti ti-cloud"></i><span class="dot"></span></div><div class="tx"><b>OneDrive</b><span class="warn">Signed out · tap to sign in</span></div><span class="act amber">Sign in</span></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect another service</b></div></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Offline <span class="tag new">New</span></h3>
+      <p>No connection: accounts stay listed but dimmed, so nobody waits on a browser that can't load. This device still works.</p>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b><span class="badge"><i class="ti ti-wifi-off" style="font-size:11px"></i> Offline</span></div>
+        <div class="row dim"><div class="tile d"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div></div>
+        <div class="row dim"><div class="tile g"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b><span>band.library@gmail.com</span></div></div>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ Connect list ============ -->
+<section class="group">
+  <h2>Connect a cloud service</h2>
+  <div class="grid">
+
+    <div class="case">
+      <h3>iPad or Mac <span class="tag">Built now</span></h3>
+      <p>All ids are set. iCloud Drive sits with the connectable services and opens Apple's file picker instead of a sign-in.</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>iCloud Drive</b></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b></div><i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>iPad, with hints <span class="tag new">New</span></h3>
+      <p>A line under each says what happens next: a sign-in, the Files picker, or a server form. Nextcloud gets its own entry (browser sign-in, no app password to type).</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="row tap"><div class="tile g"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b><span>Pick files in Google's picker</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile d"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>Sign in, then browse</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile o"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b><span>Sign in, then browse</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile i"><i class="ti ti-cloud"></i></div><div class="tx"><b>iCloud Drive</b><span>Opens in Files · no sign-in</span></div><i class="ti ti-external-link chev"></i></div>
+        <div class="row tap"><div class="tile w"><i class="ti ti-server"></i></div><div class="tx"><b>Nextcloud</b><span>Your server's address, then sign in</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile w"><i class="ti ti-server"></i></div><div class="tx"><b>Other WebDAV server</b><span>Address, user name, password</span></div><i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Android tablet <span class="tag">Today</span></h3>
+      <p>Android can't reach iCloud at all, so the row stays "Coming soon" — which promises something that won't come.</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>iCloud Drive</b></div><span class="badge">Coming soon</span></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Android, iCloud hidden <span class="tag new">New</span></h3>
+      <p>Simply not listed where it can't work. Same for Windows unless iCloud for Windows is installed (then: opens the file dialog, as on Mac).</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b></div><i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Build without cloud ids <span class="tag">Today</span></h3>
+      <p>A fork, a PR build, or gh not signed in: only WebDAV can connect; the rest wait as "Coming soon".</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b></div><span class="badge">Coming soon</span></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b></div><span class="badge">Coming soon</span></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b></div><span class="badge">Coming soon</span></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>iCloud Drive</b></div><span class="badge">Coming soon</span></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Signing in <span class="tag new">New</span></h3>
+      <p>While the browser is open, the menu shows which service is waiting and lets you cancel — today nothing in the app says a sign-in is under way.</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="row tap"><div class="tile g"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row"><div class="tile d"><div class="spin"></div></div><div class="tx"><b>Dropbox</b><span>Finish signing in in your browser</span></div><span class="act">Cancel</span></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b></div></div>
+        <div class="row dim"><div class="tile"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b></div></div>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============ Manage ============ -->
+<section class="group">
+  <h2>Manage</h2>
+  <div class="grid">
+
+    <div class="case">
+      <h3>Manage accounts <span class="tag">Today</span></h3>
+      <p>Connected accounts with Disconnect, then the services to add more.</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="head"><b>CONNECTED</b></div>
+        <div class="row"><div class="tile d"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div><span class="act">Disconnect</span></div>
+        <div class="row"><div class="tile g"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b><span>band.library@gmail.com</span></div><span class="act">Disconnect</span></div>
+        <div class="hr"></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>OneDrive</b></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>iCloud Drive</b></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-server"></i></div><div class="tx"><b>WebDAV server</b></div><i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+
+    <div class="case">
+      <h3>Google Drive: what it can see <span class="tag new">New</span></h3>
+      <p>Google only lets Encore see files picked with it. A hint under the account explains why older files don't show, with a way to pick more.</p>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>Cloud</b><span>Import straight from your storage</span></div></div>
+        <div class="head"><b>CONNECTED</b></div>
+        <div class="row"><div class="tile g"><i class="ti ti-cloud"></i></div><div class="tx"><b>Google Drive</b><span>band.library@gmail.com</span></div><span class="act">Disconnect</span></div>
+        <div class="hint"><i class="ti ti-info-circle"></i><span>Encore sees only the files and folders you pick for it. <span style="color:var(--amber)">Pick more…</span></span></div>
+      </div></div>
+    </div>
+
+  </div>
+</section>
+
+<div class="notes">
+  <div><h3>BUILT ON THIS BRANCH</h3><ul><li>iPad and Mac: iCloud Drive in the connect list opens the file picker (no “Coming soon”).</li><li>Desktop shows Google Drive only once its desktop id is in the build.</li></ul></div>
+  <div><h3>IDEAS (NEW)</h3><ul><li>iCloud Drive listed under Cloud from the start on Apple devices.</li><li>Hints under each service; Nextcloud as its own entry.</li><li>Hide iCloud where it can't work (Android; Windows without iCloud).</li><li>“Signed out”, “Offline” and “Signing in” states.</li><li>Google Drive's pick-only access explained.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>Should the connect list hide services this build can't connect, rather than “Coming soon”?</li><li>Nextcloud entry now, or once Login Flow v2 is built?</li></ul></div>
+</div>
+</body>
+</html>

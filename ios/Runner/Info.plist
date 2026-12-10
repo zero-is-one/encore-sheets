@@ -38,7 +38,7 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.encoresheets.encore_sheets</string>
+			<string>com.encoresheets.encoreSheets</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>encore</string>
@@ -46,7 +46,7 @@
 		</dict>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.encoresheets.encore_sheets.google</string>
+			<string>com.encoresheets.encoreSheets.google</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>$(GOOGLE_REVERSED_CLIENT_ID)</string>

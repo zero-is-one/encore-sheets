@@ -46,12 +46,30 @@ class OAuthConfig {
   /// Extra parameters for the sign-in page.
   final Map<String, String> extra;
 
-  bool get configured => clientId.isNotEmpty;
+  /// Whether this platform's client id was built in (desktop needs its
+  /// own where the service has one: Google's mobile id can't sign in there).
+  bool get configured => _clientId.isNotEmpty;
 
   static bool get _desktop =>
       Platform.isWindows || Platform.isMacOS || Platform.isLinux;
 
   String get _clientId => _desktop ? (desktopClientId ?? clientId) : clientId;
+
+  /// This config asking for [scopes] instead, with [extra] added to the
+  /// sign-in page's parameters.
+  OAuthConfig copyWith({
+    List<String>? scopes,
+    Map<String, String> extra = const {},
+  }) => OAuthConfig(
+    authorize: authorize,
+    token: token,
+    clientId: clientId,
+    scopes: scopes ?? this.scopes,
+    mobileRedirect: mobileRedirect,
+    extra: {...this.extra, ...extra},
+    desktopClientId: desktopClientId,
+    desktopSecret: desktopSecret,
+  );
 }
 
 /// Tokens from a sign-in.
@@ -103,6 +121,13 @@ class OAuthFailed implements Exception {
 /// local address (loopback), mobile through the app's `encore://oauth/…`
 /// link. Returns the tokens.
 Future<OAuthTokens> oauthSignIn(
+  OAuthConfig c, {
+  Duration timeout = const Duration(minutes: 5),
+}) async => (await oauthAuthorize(c, timeout: timeout)).tokens;
+
+/// [oauthSignIn], also returning every parameter the service sent back
+/// with its answer (Google's picker adds the picked files' ids).
+Future<({OAuthTokens tokens, Map<String, String> answer})> oauthAuthorize(
   OAuthConfig c, {
   Duration timeout = const Duration(minutes: 5),
 }) async {
@@ -164,12 +189,13 @@ Future<OAuthTokens> oauthSignIn(
     if (code == null) {
       throw OAuthFailed(back.queryParameters['error'] ?? 'no code');
     }
-    return await _exchange(c, {
+    final tokens = await _exchange(c, {
       'grant_type': 'authorization_code',
       'code': code,
       'redirect_uri': redirect.toString(),
       'code_verifier': verifier,
     }, previousRefresh: '');
+    return (tokens: tokens, answer: back.queryParameters);
   } on TimeoutException {
     throw const OAuthFailed('timeout');
   } finally {

@@ -18,7 +18,7 @@ Future<SyncDrive> openSyncDrive(
   final all = accounts ?? CloudAccounts.shared;
   final secret = await all.secret(account);
   return switch (account.service) {
-    CloudService.webDav => WebDavSyncDrive(
+    CloudService.webDav || CloudService.nextcloud => WebDavSyncDrive(
       server: account.server,
       folder: path,
       user: account.user,

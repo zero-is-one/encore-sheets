@@ -2,7 +2,9 @@
 # Runs `fvm flutter <args>` with the git branch, commit and build time
 # stamped in, so the build badge and Support popup show which build a
 # device runs. From a git worktree, Android builds install as a separate
-# app named after the worktree folder. Examples:
+# app named after the worktree folder. Cloud sign-in ids come from the
+# repo's GitHub Actions variables (ENCORE_*, read with gh); without gh or
+# offline the build runs with the cloud services hidden. Examples:
 #   tool/dev.sh run -d <tablet-id>
 #   tool/dev.sh build ipa
 set -e
@@ -13,6 +15,33 @@ set -- "$@" \
   --dart-define="GIT_COMMIT=$commit" \
   --dart-define="GIT_BRANCH=$branch" \
   --dart-define="BUILD_TIME=$(date '+%Y-%m-%d %H:%M')"
+# Cloud ids (Dropbox, Google Drive, OneDrive): names only are printed.
+cloud=
+if command -v gh >/dev/null 2>&1; then
+  cloud=$(gh variable list --json name,value \
+    --jq '.[] | select(.name | startswith("ENCORE_")) | "\(.name)=\(.value)"' \
+    2>/dev/null) || cloud=
+fi
+if [ -n "$cloud" ]; then
+  names=
+  while IFS= read -r v; do
+    set -- "$@" --dart-define="$v"
+    names="$names${names:+, }${v%%=*}"
+    # iOS sign-in returns to the reversed Google client id (Info.plist).
+    case "$v" in
+      ENCORE_GOOGLE_ID=?*)
+        reversed=$(printf '%s' "${v#*=}" |
+          awk -F. '{ for (i = NF; i > 0; i--) printf "%s%s", $i, (i > 1 ? "." : "") }')
+        printf 'GOOGLE_REVERSED_CLIENT_ID=%s\n' "$reversed" \
+          > "$(git rev-parse --show-toplevel)/ios/Flutter/Google.xcconfig" ;;
+    esac
+  done <<EOF
+$cloud
+EOF
+  echo "Cloud ids: $names"
+else
+  echo "Cloud ids: none (gh not signed in, offline, or no ENCORE_* variables)"
+fi
 # A linked worktree has its own git dir, apart from the shared one.
 git_dir=$(cd "$(git rev-parse --git-dir)" && pwd -P)
 common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd -P)

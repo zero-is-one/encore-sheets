@@ -124,10 +124,7 @@ class ImportJob {
     );
     if (g.genres.isNotEmpty || g.key.isNotEmpty) {
       library.update(
-        score.copyWith(
-          era: g.genres.join(', '),
-          keySignature: g.key,
-        ),
+        score.copyWith(era: g.genres.join(', '), keySignature: g.key),
       );
       score = library.byId(score.id);
     }

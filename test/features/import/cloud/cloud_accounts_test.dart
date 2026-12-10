@@ -44,4 +44,36 @@ void main() {
     expect(CloudAccounts.load().all, isEmpty);
     expect(secrets, isEmpty);
   });
+
+  test('marks an account signed out, and signs it back in in place', () async {
+    final store = CloudAccounts.load();
+    final old = await store.add(
+      service: CloudService.nextcloud,
+      name: 'anna@cloud.example.com',
+      server: 'https://cloud.example.com/remote.php/dav/files/anna/',
+      user: 'anna',
+      secret: 'old-app-password',
+    );
+    store.setSignedOut(old.id, true);
+    await AppStorage.flush();
+    expect(CloudAccounts.load().all.single.signedOut, isTrue);
+
+    final fresh = await store.add(
+      service: CloudService.nextcloud,
+      name: 'Anna (cloud.example.com)',
+      server: 'https://cloud.example.com/remote.php/dav/files/anna/',
+      user: 'anna',
+      secret: 'new-app-password',
+    );
+    final back = await store.reconnect(store.byId(old.id)!, fresh);
+
+    expect(back.id, old.id);
+    expect(back.signedOut, isFalse);
+    expect(back.name, 'Anna (cloud.example.com)');
+    await AppStorage.flush();
+    final again = CloudAccounts.load();
+    expect(again.all.map((a) => a.id), [old.id]);
+    expect(await again.secret(again.all.single), 'new-app-password');
+    expect(secrets.values, ['new-app-password']);
+  });
 }

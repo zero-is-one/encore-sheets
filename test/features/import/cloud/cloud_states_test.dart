@@ -1,0 +1,271 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:encore_sheets/core/storage/secret_store.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_accounts.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_drive.dart';
+import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
+import 'package:encore_sheets/features/import/cloud/google/google_picker.dart';
+import 'package:encore_sheets/features/import/cloud/nextcloud/nextcloud_connect_dialog.dart';
+import 'package:encore_sheets/features/import/cloud/nextcloud/nextcloud_login.dart';
+import 'package:encore_sheets/features/import/cloud/oauth/oauth.dart';
+import 'package:encore_sheets/features/import/cloud/widgets/cloud_dialog.dart';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../helpers/localized_app.dart';
+
+/// Opens [child] in a cloud dialog from a button; returns what it closed
+/// with.
+Future<T? Function()> _launch<T>(WidgetTester tester, Widget child) async {
+  T? result;
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Builder(
+        builder: (context) => Center(
+          child: TextButton(
+            onPressed: () async =>
+                result = await showCloudDialog<T>(context, child: child),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  return () => result;
+}
+
+/// Lets fake network answers arrive (spinners never settle).
+Future<void> _run(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// A Nextcloud that grants access after [pendingPolls] polls, and answers
+/// WebDAV for user "anna".
+MockClient _nextcloud({int pendingPolls = 0}) {
+  var polls = 0;
+  return MockClient((r) async {
+    final path = r.url.path;
+    if (path == '/index.php/login/v2') {
+      return http.Response(
+        jsonEncode({
+          'poll': {
+            'token': 't',
+            'endpoint': 'https://cloud.example.com/login/v2/poll',
+          },
+          'login': 'https://cloud.example.com/login/v2/flow/x',
+        }),
+        200,
+      );
+    }
+    if (path == '/login/v2/poll') {
+      if (polls++ < pendingPolls) return http.Response('', 404);
+      return http.Response(
+        jsonEncode({
+          'server': 'https://cloud.example.com',
+          'loginName': 'anna',
+          'appPassword': 'app-pw',
+        }),
+        200,
+      );
+    }
+    if (path == '/ocs/v1.php/cloud/user') {
+      return http.Response(
+        jsonEncode({
+          'ocs': {
+            'data': {'id': 'anna', 'display-name': 'Anna'},
+          },
+        }),
+        200,
+      );
+    }
+    if (r.method == 'PROPFIND' && path == '/remote.php/dav/files/anna/') {
+      return http.Response('<d:multistatus xmlns:d="DAV:"/>', 207);
+    }
+    return http.Response('', 404);
+  });
+}
+
+/// A drive whose requests answer with [problem] (null: fine).
+class _Drive implements CloudDrive {
+  CloudProblem? problem;
+
+  Future<T> _answer<T>(T value) async {
+    if (problem case final p?) throw CloudError(p);
+    return value;
+  }
+
+  @override
+  Future<void> check() => _answer(null);
+
+  @override
+  Future<List<CloudEntry>> list(CloudEntry? folder) => _answer(const []);
+
+  @override
+  Future<Uint8List> download(CloudEntry file) => _answer(Uint8List(0));
+}
+
+void main() {
+  setUp(() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SecretStore.fake = {};
+  });
+  tearDown(() => SecretStore.fake = null);
+
+  testWidgets('connects Nextcloud through its sign-in page', (tester) async {
+    final store = CloudAccounts.load();
+    final opened = <Uri>[];
+    final client = _nextcloud();
+    final result = await _launch<CloudAccount>(
+      tester,
+      NextcloudConnectView(
+        accounts: store,
+        client: client,
+        signIn: () => NextcloudSignIn(client: client, interval: Duration.zero),
+        openPage: (u) async {
+          opened.add(u);
+          return true;
+        },
+      ),
+    );
+
+    expect(find.text('Connect Nextcloud'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'cloud.example.com');
+    await tester.tap(find.text('Connect'));
+    await _run(tester);
+
+    expect(opened, [Uri.parse('https://cloud.example.com/login/v2/flow/x')]);
+    final account = result()!;
+    expect(account.service, CloudService.nextcloud);
+    expect(account.name, 'Anna (cloud.example.com)');
+    expect(
+      account.server,
+      'https://cloud.example.com/remote.php/dav/files/anna/',
+    );
+    expect(account.user, 'anna');
+    expect(await store.secret(account), 'app-pw');
+  });
+
+  testWidgets('cancelling the Nextcloud sign-in goes back to the address', (
+    tester,
+  ) async {
+    final store = CloudAccounts.load();
+    final client = _nextcloud(pendingPolls: 1 << 30);
+    await _launch<CloudAccount>(
+      tester,
+      NextcloudConnectView(
+        accounts: store,
+        client: client,
+        signIn: () => NextcloudSignIn(
+          client: client,
+          interval: const Duration(milliseconds: 20),
+        ),
+        openPage: (_) async => true,
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'cloud.example.com');
+    await tester.tap(find.text('Connect'));
+    await _run(tester);
+    expect(
+      find.text('Finish signing in in your browser, then come back.'),
+      findsOneWidget,
+    );
+    expect(find.text('Open the page again'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel'));
+    await _run(tester);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(store.all, isEmpty);
+  });
+
+  testWidgets('Google’s picker: downloads the importable picked files', (
+    tester,
+  ) async {
+    final asked = <String>[];
+    final result = await _launch<List<XFile>>(
+      tester,
+      GooglePickView(
+        authorize: () async => (
+          tokens: OAuthTokens(
+            access: 'acc',
+            refresh: '',
+            expires: DateTime.utc(2100),
+          ),
+          answer: {'picked_file_ids': 'f1,f2', 'code': 'c'},
+        ),
+        client: MockClient((r) async {
+          asked.add(r.url.toString());
+          if (r.headers['Authorization'] != 'Bearer acc') {
+            return http.Response('', 401);
+          }
+          final id = r.url.pathSegments.last;
+          if (r.url.queryParameters['fields'] == 'name') {
+            final name = id == 'f1' ? 'Sonata.pdf' : 'notes.docx';
+            return http.Response(jsonEncode({'name': name}), 200);
+          }
+          return http.Response('%PDF', 200);
+        }),
+      ),
+    );
+    await _run(tester);
+
+    final files = result()!;
+    expect(files.map((f) => f.name), ['Sonata.pdf']);
+    expect(await files.single.readAsString(), '%PDF');
+    // The .docx was looked at, never downloaded.
+    expect(asked.where((u) => u.contains('alt=media')), hasLength(1));
+  });
+
+  testWidgets('Google’s picker: nothing picked offers Try again', (
+    tester,
+  ) async {
+    await _launch<List<XFile>>(
+      tester,
+      GooglePickView(
+        authorize: () async => (
+          tokens: OAuthTokens(
+            access: 'a',
+            refresh: '',
+            expires: DateTime.utc(2100),
+          ),
+          answer: const <String, String>{},
+        ),
+      ),
+    );
+    await _run(tester);
+    expect(find.text('No files came back from Google Drive.'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+
+  test('a refused login marks the account signed out until it works', () async {
+    final store = CloudAccounts.load();
+    final account = await store.add(
+      service: CloudService.webDav,
+      name: 'Band folder',
+      secret: 'pw',
+    );
+    final inner = _Drive()..problem = CloudProblem.badLogin;
+    final drive = CloudDrive.watched(inner, store, account.id);
+
+    await expectLater(drive.list(null), throwsA(isA<CloudError>()));
+    expect(store.byId(account.id)!.signedOut, isTrue);
+
+    // Other failures say nothing about the login.
+    inner.problem = CloudProblem.unreachable;
+    await expectLater(drive.check(), throwsA(isA<CloudError>()));
+    expect(store.byId(account.id)!.signedOut, isTrue);
+
+    inner.problem = null;
+    await drive.list(null);
+    expect(store.byId(account.id)!.signedOut, isFalse);
+  });
+}
