@@ -57,7 +57,11 @@ extension _Zoom on ScoreViewState {
       offset: tall.offset,
       viewport: tall.viewport,
       max: tall.max,
-      stops: [0, if (l.halfTurns) l.split(widget.page) * tall.shown],
+      stops: [
+        0,
+        if (l.halfTurns)
+          if (l.stopOf(widget.page) case final s?) s * tall.shown,
+      ],
       dir: dir,
       lines: () => _linesOn(widget.page, 0, tall.shown),
     );

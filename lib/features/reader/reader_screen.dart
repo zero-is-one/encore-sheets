@@ -65,6 +65,7 @@ import 'marks/pdf_links_layer.dart';
 import 'marks/placing_bar.dart';
 import 'marks/placing_tap_catcher.dart';
 import 'marks/score_marks.dart';
+import 'marks/split_menu.dart';
 import 'marks/zone_editor.dart';
 import 'open_reader.dart';
 import 'practice/piano/piano_controller.dart';

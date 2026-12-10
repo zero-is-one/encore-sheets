@@ -4284,9 +4284,68 @@
   "@marksSplitNextPageBelow": {
     "description": "Small lowercase label drawn on the score above the half-page split line: below it the top half of the next page shows."
   },
-  "marksSplitTooltip": "Drag to move the split · hold to reset",
+  "marksSplitTooltip": "Drag to move the split · hold or double-tap for options",
   "@marksSplitTooltip": {
     "description": "Tooltip of the grab tab of the half-page split line on the score."
+  },
+  "splitMenuTitle": "Page {page} split",
+  "@splitMenuTitle": {
+    "description": "Heading of the menu that holding or double-tapping a page's split line opens. The split line is where page turns stop on that page.",
+    "placeholders": {"page": {"type": "int"}}
+  },
+  "splitMenuPercent": "{percent}%",
+  "@splitMenuPercent": {
+    "description": "How far down the page the split line is, at the right of the split menu's heading.",
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "splitSnapToGap": "Snap to the gap between lines",
+  "@splitSnapToGap": {
+    "description": "Split menu item: moves the split line into the nearest blank space between two lines of music, so it never cuts through a staff."
+  },
+  "splitResetMiddle": "Reset to the middle",
+  "@splitResetMiddle": {
+    "description": "Split menu item: puts this page's split line back half-way down the page."
+  },
+  "splitUseEverywhere": "Use on every page",
+  "@splitUseEverywhere": {
+    "description": "Split menu item: every page of the score gets this page's split position."
+  },
+  "splitUseEverywhereHint": "Every page splits at {percent}%",
+  "@splitUseEverywhereHint": {
+    "description": "Second line of the Use on every page item in the split menu.",
+    "placeholders": {"percent": {"type": "int"}}
+  },
+  "splitResetEverywhere": "Reset every page",
+  "@splitResetEverywhere": {
+    "description": "Split menu item: puts every page's split line back half-way down, and makes every page stop at its split again."
+  },
+  "splitNoStop": "No stop on this page",
+  "@splitNoStop": {
+    "description": "Split menu item, and the label drawn on such a page's split line: page turns don't stop at this page's split."
+  },
+  "splitNoStopHint": "This page turns whole",
+  "@splitNoStopHint": {
+    "description": "Second line of the No stop on this page item in the split menu."
+  },
+  "splitStopHere": "Stop on this page",
+  "@splitStopHere": {
+    "description": "Split menu item on a page set to No stop on this page: page turns stop at its split again."
+  },
+  "splitStopHereHint": "Turns stop at the split again",
+  "@splitStopHereHint": {
+    "description": "Second line of the Stop on this page item in the split menu."
+  },
+  "splitTurnOff": "Turn off Stop at splits",
+  "@splitTurnOff": {
+    "description": "Split menu item: turns off Stop at splits (the Display card's Turn by option) for this score."
+  },
+  "splitTurnOffHint": "For this score",
+  "@splitTurnOffHint": {
+    "description": "Second line of the Turn off Stop at splits item in the split menu."
+  },
+  "splitDragHint": "Drag the tab at the right edge to move it",
+  "@splitDragHint": {
+    "description": "Hint at the bottom of the split menu: dragging the amber tab at the page's right edge moves the split line."
   },
   "bookmarkPage": "p. {page}",
   "@bookmarkPage": {

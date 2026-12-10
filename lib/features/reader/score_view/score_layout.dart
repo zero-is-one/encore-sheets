@@ -14,6 +14,7 @@ class ScoreLayout {
     this.halfTurns = false,
     this.tallPage = false,
     this.splitOf,
+    this.stopsAt,
   });
 
   /// How a single page (turned one at a time) fits the screen. Fit width
@@ -43,7 +44,13 @@ class ScoreLayout {
   /// Each page's half-page split, as a fraction of its height.
   final double Function(int page)? splitOf;
 
+  /// Whether turns stop at a page's split; every page when null.
+  final bool Function(int page)? stopsAt;
+
   double split(int page) => splitOf?.call(page) ?? 0.5;
+
+  /// [page]'s split, or null when turns don't stop there.
+  double? stopOf(int page) => stopsAt?.call(page) ?? true ? split(page) : null;
 }
 
 /// One page's remembered zoom: its scale, and its offset as fractions of

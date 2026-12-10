@@ -67,6 +67,26 @@ void main() {
     expect(halfTurn(0, half: true, dir: -1, count: 2), (page: 0, half: false));
     expect(halfTurn(0, half: false, dir: -1, count: 2), isNull);
   });
+
+  test('halfTurn turns a page with no stop whole', () {
+    bool stops(int p) => p != 1;
+    // On through page 1 without its half.
+    expect(halfTurn(1, half: false, dir: 1, count: 3, stopsAt: stops), (
+      page: 2,
+      half: false,
+    ));
+    // Back onto page 1: its top, not its half.
+    expect(halfTurn(2, half: false, dir: -1, count: 3, stopsAt: stops), (
+      page: 1,
+      half: false,
+    ));
+    // Other pages still stop.
+    expect(halfTurn(0, half: false, dir: 1, count: 3, stopsAt: stops), (
+      page: 0,
+      half: true,
+    ));
+    expect(halfTurn(2, half: false, dir: 1, count: 3, stopsAt: stops), isNull);
+  });
 }
 
 void zoomedDragTests() {

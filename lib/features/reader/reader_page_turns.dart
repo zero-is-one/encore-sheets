@@ -39,6 +39,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// ends are held back.
   bool get _audioHoldsScore;
 
+  /// The score's marks: which pages stop at their split.
+  ScoreMarks get _marks;
+
   /// Ticks when a turn changed the page and only the page view needs
   /// building again ([_showTurn]).
   final _turnTick = ValueNotifier<int>(0);
@@ -110,7 +113,13 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
 
   void _turn(int dir, int count) {
     if (_halfView) {
-      final t = halfTurn(_page, half: _half, dir: dir, count: count);
+      final t = halfTurn(
+        _page,
+        half: _half,
+        dir: dir,
+        count: count,
+        stopsAt: _marks.stopsAt,
+      );
       if (t == null) return _turnPastEnd(dir);
       final full = _turnShowsElsewhere;
       _page = t.page;
