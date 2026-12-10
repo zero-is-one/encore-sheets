@@ -12,7 +12,7 @@ Score _score({
   List<String> tags = const [],
   int difficulty = 0,
   int rating = 0,
-  int? seconds,
+  int pages = 1,
   Map<String, List<String>> categories = const {},
 }) => Score(
   id: 1,
@@ -22,7 +22,7 @@ Score _score({
   tags: tags,
   difficulty: difficulty,
   rating: rating,
-  seconds: seconds,
+  pages: pages,
   categories: categories,
 );
 
@@ -90,24 +90,24 @@ void main() {
     );
   });
 
-  test('rating is a minimum, length a band', () {
-    const f = ScoreFilters(minRating: 4, length: LengthFilter.upTo(5));
-    expect(f.matches(_score(rating: 4, seconds: 300), now: _now), isTrue);
-    expect(f.matches(_score(rating: 3, seconds: 300), now: _now), isFalse);
-    expect(f.matches(_score(rating: 5, seconds: 400), now: _now), isFalse);
-    expect(const LengthFilter.over(10).contains(10), isFalse);
-    expect(const LengthFilter.over(10).contains(11), isTrue);
+  test('rating is a minimum, pages a band', () {
+    const f = ScoreFilters(minRating: 4, pages: PagesFilter.upTo(5));
+    expect(f.matches(_score(rating: 4, pages: 5), now: _now), isTrue);
+    expect(f.matches(_score(rating: 3, pages: 5), now: _now), isFalse);
+    expect(f.matches(_score(rating: 5, pages: 6), now: _now), isFalse);
+    expect(const PagesFilter.over(10).contains(10), isFalse);
+    expect(const PagesFilter.over(10).contains(11), isTrue);
   });
 
-  test('a custom length range includes both ends', () {
-    final r = LengthFilter.between(12, 4);
+  test('a custom pages range includes both ends', () {
+    final r = PagesFilter.between(12, 4);
     expect((r.min, r.max), (4, 12));
     expect(r.contains(3), isFalse);
     expect(r.contains(4), isTrue);
     expect(r.contains(12), isTrue);
     expect(r.contains(13), isFalse);
-    expect(r, LengthFilter.between(4, 12));
-    expect(r == const LengthFilter.upTo(12), isFalse);
+    expect(r, PagesFilter.between(4, 12));
+    expect(r == const PagesFilter.upTo(12), isFalse);
   });
 
   test('toggled adds and removes', () {

@@ -1,8 +1,8 @@
 import '../../../../core/sample_data/sample_library.dart';
 import 'created_filter.dart';
-import 'length_filter.dart';
+import 'pages_filter.dart';
 
-export 'length_filter.dart';
+export 'pages_filter.dart';
 
 /// The Scores popover's filters. Values within a group widen the match
 /// (Baroque or Romantic); groups narrow it (Baroque and Easy). Empty groups
@@ -15,7 +15,7 @@ class ScoreFilters {
     this.categories = const {},
     this.difficulties = const {},
     this.minRating = 0,
-    this.length,
+    this.pages,
     this.created,
   });
 
@@ -37,7 +37,7 @@ class ScoreFilters {
 
   /// At least this many stars (0: any).
   final int minRating;
-  final LengthFilter? length;
+  final PagesFilter? pages;
 
   /// When the score was added to the library.
   final CreatedFilter? created;
@@ -49,7 +49,7 @@ class ScoreFilters {
       categories.values.every((c) => c.isEmpty) &&
       difficulties.isEmpty &&
       minRating == 0 &&
-      length == null &&
+      pages == null &&
       created == null;
 
   bool matches(Score s, {required DateTime now}) {
@@ -66,7 +66,7 @@ class ScoreFilters {
       return false;
     }
     if (s.rating < minRating) return false;
-    if (length case final band? when !band.contains(s.minutes)) return false;
+    if (pages case final band? when !band.contains(s.pages)) return false;
     if (created case final c? when !c.matches(s.addedAt, now: now)) {
       return false;
     }
@@ -80,8 +80,8 @@ class ScoreFilters {
     Map<String, Set<String>>? categories,
     Set<int>? difficulties,
     int? minRating,
-    LengthFilter? length,
-    bool clearLength = false,
+    PagesFilter? pages,
+    bool clearPages = false,
     CreatedFilter? created,
     bool clearCreated = false,
   }) => ScoreFilters(
@@ -91,7 +91,7 @@ class ScoreFilters {
     categories: categories ?? this.categories,
     difficulties: difficulties ?? this.difficulties,
     minRating: minRating ?? this.minRating,
-    length: clearLength ? null : length ?? this.length,
+    pages: clearPages ? null : pages ?? this.pages,
     created: clearCreated ? null : created ?? this.created,
   );
 }

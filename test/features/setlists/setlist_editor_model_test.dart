@@ -5,11 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final grade3 = sampleSetlists.firstWhere((l) => l.id == 'grade3');
 
-  test('formats durations as m:ss', () {
-    expect(formatDuration(190), '3:10');
-    expect(formatDuration(65), '1:05');
-  });
-
   test('Title order sorts scores and keeps placeholders last', () {
     final m = SetlistEditorModel(setlist: grade3)..addPlaceholder();
     m.applyOrder(PlayOrder.title);
@@ -47,12 +42,8 @@ void main() {
     final m = SetlistEditorModel(setlist: grade3)..addPlaceholder();
     expect(m.positionOf(7), 2);
     expect(m.positionOf(42), isNull);
-    expect(
-      m.seconds,
-      [for (final id in [1, 7, 8, 9]) scoreSeconds(scoreById(id))].reduce(
-        (a, b) => a + b,
-      ),
-    );
+    // The sample scores have no durations set, so there's no total.
+    expect(m.seconds, isNull);
     m.removeScore(7);
     expect(m.positionOf(7), isNull);
     expect(m.toSetlist().scoreIds, [1, 8, 9]);

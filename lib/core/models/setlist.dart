@@ -111,7 +111,13 @@ class Setlist {
     );
   }
 
-  int get minutes => scores.fold(0, (sum, s) => sum + s.minutes);
+  /// Rough total length: the scores' seconds added up, then rounded once
+  /// (rounding each score first drifts on long setlists).
+  int get minutes =>
+      (scores.fold(0, (sum, s) => sum + s.lengthSeconds) / 60).round();
+
+  /// Total page count of the available scores.
+  int get pages => scores.fold(0, (sum, s) => sum + s.pages);
 
   Setlist copyWith({
     String? id,

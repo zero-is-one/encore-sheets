@@ -6,7 +6,7 @@ import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
-import 'length_filter_section.dart';
+import 'pages_filter_section.dart';
 import 'score_filter_drawer.dart';
 import 'score_filters.dart';
 import 'setlist_filters.dart';
@@ -36,7 +36,7 @@ List<Widget> setlistFilterSections({
       if (a.isEmpty != b.isEmpty) return a.isEmpty ? 1 : -1;
       return compareIndexed(a, b);
     });
-  final longest = setlists.fold(0, (m, l) => l.minutes > m ? l.minutes : m);
+  final longest = setlists.fold(0, (m, l) => l.pages > m ? l.pages : m);
   return [
     // Only worth offering once setlists are filed in more than one place.
     if (folders.length > 1)
@@ -60,12 +60,12 @@ List<Widget> setlistFilterSections({
         onToggle: (p) => onChange(f.copyWith(played: toggled(f.played, p))),
       ),
     ),
-    LengthFilterSection(
-      value: f.length,
-      bands: setlistLengthBands,
-      longest: longest < 90 ? 90 : longest,
+    PagesFilterSection(
+      value: f.pages,
+      bands: setlistPagesBands,
+      longest: longest < 60 ? 60 : longest,
       onChange: (l) => onChange(
-        l == null ? f.copyWith(clearLength: true) : f.copyWith(length: l),
+        l == null ? f.copyWith(clearPages: true) : f.copyWith(pages: l),
       ),
     ),
     CreatedFilterSection(
@@ -113,10 +113,10 @@ List<ActiveFilter> setlistActiveFilters({
         ].join(', '),
         onRemove: () => onChange(f.copyWith(played: {})),
       ),
-    if (f.length case final b?)
+    if (f.pages case final b?)
       (
-        label: lengthFilterLabel(l10n, b),
-        onRemove: () => onChange(f.copyWith(clearLength: true)),
+        label: pagesFilterLabel(l10n, b),
+        onRemove: () => onChange(f.copyWith(clearPages: true)),
       ),
     if (f.created case final c?)
       (

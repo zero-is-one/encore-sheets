@@ -39,14 +39,6 @@ class SetlistEntry {
   };
 }
 
-/// Rough performance length of [score] in seconds (the unrounded
-/// [Score.minutes]).
-int scoreSeconds(Score score) => ((score.pages * 0.9 + 0.6) * 60).round();
-
-/// "3:10"-style duration.
-String formatDuration(int seconds) =>
-    '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
-
 /// Mutable working copy of a setlist in the editor. The screen saves it to
 /// the library when it closes ([toSetlist]).
 class SetlistEditorModel extends ChangeNotifier {
@@ -96,14 +88,14 @@ class SetlistEditorModel extends ChangeNotifier {
 
   int get pieces => entries.where((e) => !e.isPlaceholder).length;
 
-  /// Rough length of the whole order, in seconds ([scoreSeconds] each).
-  int get seconds => entries.fold(
-    0,
-    (t, e) => t + switch (e.score) {
-      final s? => scoreSeconds(s),
-      null => 0,
-    },
-  );
+  /// Length of the whole order in seconds, only when every score in it has
+  /// a duration set by hand (null otherwise: page-count guesses aren't
+  /// worth showing).
+  int? get seconds {
+    final scores = [for (final e in entries) ?e.score];
+    if (scores.isEmpty || scores.any((s) => s.seconds == null)) return null;
+    return scores.fold<int>(0, (t, s) => t + s.seconds!);
+  }
 
   bool contains(int scoreId) => entries.any((e) => e.scoreId == scoreId);
 

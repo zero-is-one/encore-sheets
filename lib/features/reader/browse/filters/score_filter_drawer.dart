@@ -9,7 +9,7 @@ import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
 import 'filter_header_controls.dart';
-import 'length_filter_section.dart';
+import 'pages_filter_section.dart';
 import 'score_filters.dart';
 
 /// How many of [items] have each value [of] gives.
@@ -76,7 +76,7 @@ List<Widget> scoreFilterSections({
   }
 
   List<(String, String)> plain(List<String> xs) => [for (final x in xs) (x, x)];
-  final longest = scores.fold(0, (m, s) => s.minutes > m ? s.minutes : m);
+  final longest = scores.fold(0, (m, s) => s.pages > m ? s.pages : m);
 
   return [
     if (genres.isNotEmpty)
@@ -122,12 +122,12 @@ List<Widget> scoreFilterSections({
             onChange(f.copyWith(minRating: f.minRating == r ? 0 : r)),
       ),
     ),
-    LengthFilterSection(
-      value: f.length,
-      bands: scoreLengthBands,
-      longest: longest < 15 ? 15 : longest,
+    PagesFilterSection(
+      value: f.pages,
+      bands: scorePagesBands,
+      longest: longest < 20 ? 20 : longest,
       onChange: (l) => onChange(
-        l == null ? f.copyWith(clearLength: true) : f.copyWith(length: l),
+        l == null ? f.copyWith(clearPages: true) : f.copyWith(pages: l),
       ),
     ),
     CreatedFilterSection(
@@ -202,10 +202,10 @@ List<ActiveFilter> scoreActiveFilters({
         label: _stars(f.minRating),
         onRemove: () => onChange(f.copyWith(minRating: 0)),
       ),
-    if (f.length case final b?)
+    if (f.pages case final b?)
       (
-        label: lengthFilterLabel(l10n, b),
-        onRemove: () => onChange(f.copyWith(clearLength: true)),
+        label: pagesFilterLabel(l10n, b),
+        onRemove: () => onChange(f.copyWith(clearPages: true)),
       ),
     if (f.created case final c?)
       (
