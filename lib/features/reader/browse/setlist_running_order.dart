@@ -4,6 +4,8 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 
+import 'menu_page_preview.dart';
+
 /// A setlist's running order inside its row's wide menu, to look through:
 /// each score numbered, with its composer. The menu's Open always starts
 /// at the first, so no score is marked or picked here.
@@ -19,7 +21,7 @@ class SetlistRunningOrder extends StatelessWidget {
     final entries = setlist.availableEntries;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.04),
+        color: MenuPagePreview.well,
         borderRadius: BorderRadius.circular(12),
       ),
       child: ListView.builder(
