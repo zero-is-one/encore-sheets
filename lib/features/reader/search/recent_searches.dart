@@ -154,9 +154,12 @@ class RecentSearches extends ChangeNotifier {
     if (_picks.length != before) _save();
   }
 
+  /// Nothing remembered: no searches, tools, settings or setlists.
+  bool get isEmpty => _picks.isEmpty && _setlists.isEmpty;
+
   /// Forgets every search, tool, setting and setlist.
   void clear() {
-    if (_picks.isEmpty && _setlists.isEmpty) return;
+    if (isEmpty) return;
     _picks.clear();
     _setlists.clear();
     _save();

@@ -95,4 +95,18 @@ void main() {
       RecentPick.setting(SettingEntry.zoomOut),
     ]);
   });
+
+  testWidgets('Search clears the recent search history', (tester) async {
+    RecentSearches.shared
+      ..clear()
+      ..add('nocturne')
+      ..openedSetlist('gig');
+    addTearDown(RecentSearches.shared.clear);
+    await _pump(tester, open: SettingEntry.search);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear recent search history'));
+    await tester.pump();
+    expect(RecentSearches.shared.isEmpty, isTrue);
+    expect(find.text('Empty'), findsOneWidget);
+  });
 }

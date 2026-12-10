@@ -3,74 +3,52 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import 'library_search.dart';
+import 'search_kind.dart';
 import 'search_parts.dart';
-import 'search_tabs.dart';
 
-/// One heading's worth of a search list: its [kind] ([SearchTab.all] for
-/// Best match), its rows, whether it holds [more] than it shows, and
+/// One heading's worth of a search list: its [kind], its rows, and
 /// whether they're the [recent] ones (headed "Recent …").
 typedef SearchSection = ({
-  SearchTab kind,
+  SearchKind kind,
   List<SearchItem> items,
-  bool more,
   bool recent,
 });
 
-/// Rows a kind shows under All while searching; its tab shows them all.
-const searchSectionLimit = 5;
-
-/// The sections the popover lists, in order. While [searching], All
-/// shows the best match, then up to [searchSectionLimit] of each kind
-/// (the best match isn't repeated); a kind's tab shows every match. With
-/// no search, All shows recent scores and the setlists played or opened
+/// The sections the popover lists, in order. While [searching]: the best
+/// match, then every match of each kind (the best match isn't repeated).
+/// With no search: recent scores and the setlists played or opened
 /// lately, or every setlist before any has been (tools and settings are
-/// the pills above); a kind's tab lists that kind.
+/// the pills above).
 List<SearchSection> searchSections(
-  LibrarySearch found,
-  SearchTab tab, {
+  LibrarySearch found, {
   required bool searching,
 }) {
-  List<SearchItem> of(SearchTab kind) => switch (kind) {
-    SearchTab.scores => [for (final s in found.scores) scoreItem(s)],
-    SearchTab.setlists => [for (final l in found.setlists) setlistItem(l)],
-    SearchTab.tools => [for (final t in found.tools) toolItem(t)],
-    SearchTab.settings => [for (final e in found.settings) settingItem(e)],
-    SearchTab.all => const [],
+  List<SearchItem> of(SearchKind kind) => switch (kind) {
+    SearchKind.scores => [for (final s in found.scores) scoreItem(s)],
+    SearchKind.setlists => [for (final l in found.setlists) setlistItem(l)],
+    SearchKind.tools => [for (final t in found.tools) toolItem(t)],
+    SearchKind.settings => [for (final e in found.settings) settingItem(e)],
+    SearchKind.best => const [],
   };
-  if (tab != SearchTab.all) {
-    return [(kind: tab, items: of(tab), more: false, recent: false)];
-  }
   if (!searching) {
-    final setlists = of(SearchTab.setlists);
+    final setlists = of(SearchKind.setlists);
     final recent = found.recentSetlists;
     return [
+      (kind: SearchKind.scores, items: of(SearchKind.scores), recent: true),
       (
-        kind: SearchTab.scores,
-        items: of(SearchTab.scores),
-        more: false,
-        recent: true,
-      ),
-      (
-        kind: SearchTab.setlists,
+        kind: SearchKind.setlists,
         items: recent == 0 ? setlists : setlists.take(recent).toList(),
-        more: recent > 0 && setlists.length > recent,
         recent: recent > 0,
       ),
     ];
   }
   final best = found.best;
   return [
-    if (best != null)
-      (kind: SearchTab.all, items: [best], more: false, recent: false),
-    for (final kind in SearchTabs.offered().skip(1))
+    if (best != null) (kind: SearchKind.best, items: [best], recent: false),
+    for (final kind in SearchKind.values.skip(1))
       if (of(kind).where((i) => i != best).toList() case final items
           when items.isNotEmpty)
-        (
-          kind: kind,
-          items: items.take(searchSectionLimit).toList(),
-          more: items.length > searchSectionLimit,
-          recent: false,
-        ),
+        (kind: kind, items: items, recent: false),
   ];
 }
 
@@ -79,32 +57,32 @@ List<SearchItem> sectionItems(List<SearchSection> sections) => [
   for (final s in sections) ...s.items,
 ];
 
-/// The popover's list under the tabs: [sections] under their headings,
-/// the [selected] row tinted. The recents view (All, nothing typed) puts
+/// The popover's list under the field: [sections] under their headings,
+/// the [selected] row tinted. The recents view (nothing typed) puts
 /// scores and setlists side by side when [wide], one above the other
 /// when not.
 class SearchResults extends StatelessWidget {
   const SearchResults({
     required this.sections,
     required this.searching,
-    required this.tab,
     required this.wide,
-    required this.picks,
+    required this.onItem,
     this.selected,
     super.key,
   });
 
   final List<SearchSection> sections;
   final bool searching;
-  final SearchTab tab;
   final bool wide;
-  final SearchPicks picks;
+
+  /// A score, setlist, tool or setting row was picked.
+  final ValueChanged<SearchItem> onItem;
   final SearchItem? selected;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (!searching && tab == SearchTab.all && wide && sections.length == 2) {
+    if (!searching && wide && sections.length == 2) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -137,18 +115,14 @@ class SearchResults extends StatelessWidget {
         for (final s in sections) ...[
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 2, 0),
-            child: SearchHeading(
-              _heading(context, s),
-              action: s.more ? context.l10n.commonAll : null,
-              onAction: () => picks.onTab(s.kind),
-            ),
+            child: SearchHeading(_heading(context, s)),
           ),
           if (s.items.isEmpty) SearchEmpty(context.l10n.searchNoMatches),
           for (final item in s.items)
             SearchItemRow(
               item: item,
               selected: item == selected,
-              onTap: () => picks.onItem(item),
+              onTap: () => onItem(item),
             ),
         ],
       ],
@@ -158,9 +132,8 @@ class SearchResults extends StatelessWidget {
   String _heading(BuildContext context, SearchSection s) {
     final l10n = context.l10n;
     return switch (s.kind) {
-      SearchTab.all => l10n.searchBestMatch,
-      SearchTab.scores when s.recent => l10n.searchRecentScores,
-      SearchTab.setlists when s.recent => l10n.searchRecentSetlists,
+      SearchKind.scores when s.recent => l10n.searchRecentScores,
+      SearchKind.setlists when s.recent => l10n.searchRecentSetlists,
       final kind => kind.label(l10n),
     };
   }

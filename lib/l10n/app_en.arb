@@ -788,6 +788,18 @@
   "@settingsSearchNote": {
     "description": "Note in Settings › General › Search."
   },
+  "settingsGroupSearchHistory": "HISTORY",
+  "@settingsGroupSearchHistory": {
+    "description": "Group title (capitals) in Settings › General › Search, above the row that clears recent searches."
+  },
+  "settingsClearSearchHistory": "Clear recent search history",
+  "@settingsClearSearchHistory": {
+    "description": "Row in Settings › General › Search. Forgets the recent searches, tools, settings and setlists the search popover shows before anything is typed."
+  },
+  "settingsSearchHistoryEmpty": "Empty",
+  "@settingsSearchHistoryEmpty": {
+    "description": "Value on the Clear recent search history row when there is nothing to clear."
+  },
   "settingsGroupReaderBackground": "READER BACKGROUND",
   "@settingsGroupReaderBackground": {
     "description": "Group title (capitals) in Settings › Display › Theme: the colour around the pages."

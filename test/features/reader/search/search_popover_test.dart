@@ -72,10 +72,8 @@ void main() {
     tester,
   ) async {
     await _pump(tester, const Size(1280, 800));
-    for (final tab in ['All', 'Scores', 'Setlists', 'Tools', 'Settings']) {
-      // "All" is also the link to every setlist.
-      expect(find.text(tab), findsWidgets);
-    }
+    // No tabs, and no "All" link.
+    expect(find.text('All'), findsNothing);
     expect(find.text('nocturne'), findsOneWidget);
     expect(find.text('Crop'), findsOneWidget);
     final scores = tester.getTopLeft(find.text('RECENT SCORES'));
@@ -93,7 +91,7 @@ void main() {
     expect(setlists.dy, greaterThan(scores.dy));
   });
 
-  testWidgets('recent setlists: those opened lately, then All for the rest', (
+  testWidgets('recent setlists: only those opened lately', (
     tester,
   ) async {
     final setlists = Library.shared.visibleSetlists;
@@ -103,12 +101,9 @@ void main() {
     await _pump(tester, const Size(1280, 800));
     expect(_row(opened.name), findsOneWidget);
     expect(_row(never.name), findsNothing);
-    await tester.tap(find.text('All').last);
-    await tester.pumpAndSettle();
-    expect(_row(never.name), findsOneWidget);
   });
 
-  testWidgets('typing lists the best match first, counts on the tabs', (
+  testWidgets('typing lists the best match first', (
     tester,
   ) async {
     await _pump(tester, const Size(1280, 800));
@@ -116,16 +111,6 @@ void main() {
     expect(find.text('BEST MATCH'), findsOneWidget);
     expect(find.text('Für Elise'), findsOneWidget);
     expect(find.text('Minuet in G Major'), findsNothing);
-    expect(find.text('Scores 1', findRichText: true), findsOneWidget);
-    expect(find.text('Setlists 0', findRichText: true), findsOneWidget);
-  });
-
-  testWidgets('a tab lists one kind', (tester) async {
-    await _pump(tester, const Size(1280, 800));
-    await tester.tap(find.text('Tools'));
-    await tester.pumpAndSettle();
-    expect(_row('Share'), findsOneWidget);
-    expect(find.text('RECENT SCORES'), findsNothing);
   });
 
   testWidgets('a tool opens as from the Tools menu', (tester) async {
@@ -207,8 +192,6 @@ void main() {
       ..[long.id] = 1
       ..[short.id] = 1;
     await _pump(tester, const Size(1280, 800));
-    await tester.tap(find.text('Scores'));
-    await tester.pumpAndSettle();
     expect(find.textContaining('Page 2 of ${long.pages}'), findsOneWidget);
     expect(find.textContaining('Page 2 of ${short.pages}'), findsOneWidget);
     expect(
