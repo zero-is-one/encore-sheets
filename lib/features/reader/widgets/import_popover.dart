@@ -81,33 +81,43 @@ class ImportPopover extends StatelessWidget {
     onDismiss();
   }
 
-  /// Connects an account of [service], then browses it.
+  /// Connects an account of [service], then browses it. Cancelling the
+  /// sign-in closes the menu.
   Future<void> _connect(BuildContext context, CloudService service) async {
     if (_locked(context)) return;
     final account = await connectCloud(context, service);
-    if (account != null && context.mounted) await _browse(context, account);
+    if (!context.mounted) return;
+    if (account == null) return onDismiss();
+    await _browse(context, account);
   }
 
-  /// Signs a signed-out [account] in again, then browses it.
+  /// Signs a signed-out [account] in again, then browses it. Cancelling
+  /// the sign-in closes the menu.
   Future<void> _reconnect(BuildContext context, CloudAccount account) async {
     if (_locked(context)) return;
     final back = await reconnectCloud(context, account);
-    if (back != null && context.mounted) await _browse(context, back);
+    if (!context.mounted) return;
+    if (back == null) return onDismiss();
+    await _browse(context, back);
   }
 
   /// Picks files in Google Drive's own picker and imports them.
+  /// Cancelling the picker closes the menu.
   Future<void> _pickGoogle(BuildContext context) async {
     if (_locked(context)) return;
     final files = await pickFromGoogle(context);
-    if (files == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (files == null) return onDismiss();
     return _imported(context, importFiles(context, files));
   }
 
-  /// Picks files in [account] and imports them.
+  /// Picks files in [account] and imports them. Cancelling the browser
+  /// closes the menu too.
   Future<void> _browse(BuildContext context, CloudAccount account) async {
     if (_locked(context)) return;
     final files = await browseCloud(context, account);
-    if (files == null || !context.mounted) return;
+    if (!context.mounted) return;
+    if (files == null) return onDismiss();
     return _imported(context, importFiles(context, files));
   }
 

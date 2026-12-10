@@ -6,38 +6,60 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../backup/backup_actions.dart';
 import '../cloud_drive.dart';
 import '../cloud_service.dart';
+import '../cloud_thumbnails.dart';
+import 'cloud_browser_parts.dart';
 import 'cloud_dialog.dart';
 import 'cloud_entry_row.dart';
+import 'cloud_entry_tile.dart';
 
 /// Browses [account]'s folders for files to import. Returns the ticked
-/// files, downloaded, or null if cancelled. [drive] stands in for the
-/// account's own (tests).
+/// files, downloaded, or null if cancelled. A big enough window gets a
+/// larger dialog with first-page thumbnails; smaller ones a list. [drive]
+/// stands in for the account's own (tests).
 Future<List<XFile>?> browseCloud(
   BuildContext context,
   CloudAccount account, {
   CloudDrive? drive,
-}) => showCloudDialog<List<XFile>>(
-  context,
-  maxWidth: 460,
-  child: CloudBrowser(account: account, drive: drive),
-);
+}) {
+  final screen = MediaQuery.sizeOf(context);
+  final wide = screen.width >= 760 && screen.height >= 640;
+  return showCloudDialog<List<XFile>>(
+    context,
+    maxWidth: wide ? 780 : 480,
+    maxHeight: wide ? 720 : 600,
+    child: CloudBrowser(account: account, drive: drive, wide: wide),
+  );
+}
 
 class CloudBrowser extends StatefulWidget {
-  const CloudBrowser({required this.account, this.drive, super.key});
+  const CloudBrowser({
+    required this.account,
+    this.drive,
+    this.wide = false,
+    super.key,
+  });
 
   final CloudAccount account;
   final CloudDrive? drive;
+
+  /// Room for the thumbnail grid (and its list toggle).
+  final bool wide;
 
   @override
   State<CloudBrowser> createState() => _CloudBrowserState();
 }
 
 class _CloudBrowserState extends State<CloudBrowser> {
+  /// Thumbnails or list on big screens, kept while the app runs.
+  static bool _grid = true;
+
   late final Future<CloudDrive> _drive = widget.drive != null
       ? Future.value(widget.drive)
       : CloudDrive.open(widget.account);
+  late final _thumbs = CloudThumbnails(_drive);
 
   /// The folders opened, the last one shown (empty: the top).
   final _path = <CloudEntry>[];
@@ -46,27 +68,47 @@ class _CloudBrowserState extends State<CloudBrowser> {
   /// Ticked files by id, from any folder.
   final _picked = <String, CloudEntry>{};
 
+  final _filter = TextEditingController();
+  String _query = '';
+
   /// While downloading: how many are done.
   int? _done;
   String? _error;
 
+  bool get _busy => _done != null;
+
+  @override
+  void dispose() {
+    _filter.dispose();
+    super.dispose();
+  }
+
   Future<List<CloudEntry>> _load() async =>
       (await _drive).list(_path.isEmpty ? null : _path.last);
 
-  void _open(CloudEntry folder) => setState(() {
-    _path.add(folder);
+  void _show(void Function() change) => setState(() {
+    change();
+    _filter.clear();
+    _query = '';
     _entries = _load();
   });
 
-  void _up() => setState(() {
-    _path.removeLast();
-    _entries = _load();
-  });
+  void _open(CloudEntry folder) => _show(() => _path.add(folder));
 
-  void _retry() => setState(() => _entries = _load());
+  void _goTo(int depth) => _show(() => _path.removeRange(depth, _path.length));
+
+  void _refresh() => setState(() => _entries = _load());
 
   void _toggle(CloudEntry file) => setState(() {
     if (_picked.remove(file.id) == null) _picked[file.id] = file;
+  });
+
+  /// Ticks every file shown, or unticks them all if they all are.
+  void _toggleAll(List<CloudEntry> files) => setState(() {
+    final all = files.every((f) => _picked.containsKey(f.id));
+    for (final f in files) {
+      all ? _picked.remove(f.id) : _picked[f.id] = f;
+    }
   });
 
   Future<void> _import() async {
@@ -77,11 +119,10 @@ class _CloudBrowserState extends State<CloudBrowser> {
       _error = null;
     });
     try {
-      final drive = await _drive;
       final out = <XFile>[];
       for (final f in files) {
         // Off the web an XFile's name comes from its path.
-        final bytes = await drive.download(f);
+        final bytes = await _thumbs.download(f);
         out.add(XFile.fromData(bytes, name: f.name, path: f.name));
         if (mounted) setState(() => _done = out.length);
       }
@@ -99,39 +140,35 @@ class _CloudBrowserState extends State<CloudBrowser> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final busy = _done != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _header(),
+        if (_path.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: CloudBreadcrumbs(
+              top: widget.account.service.label(l10n),
+              path: _path,
+              onGo: _busy ? null : _goTo,
+            ),
+          ),
         const SizedBox(height: 8),
+        CloudFilterField(
+          controller: _filter,
+          onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
+        ),
+        const SizedBox(height: 4),
         Flexible(
           child: FutureBuilder<List<CloudEntry>>(
             future: _entries,
             builder: (context, snap) {
-              if (snap.hasError) return _problem(snap.error!);
-              final entries = snap.data;
-              if (entries == null) return const _Centered(_Spinner());
-              if (entries.isEmpty) {
-                return _Centered(_Muted(l10n.cloudBrowseEmpty));
+              if (snap.connectionState != ConnectionState.done) {
+                return const CloudCentered(CloudSpinner());
               }
-              return ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final e in entries)
-                    CloudEntryRow(
-                      key: ValueKey(e.id),
-                      entry: e,
-                      selected: _picked.containsKey(e.id),
-                      onTap: busy
-                          ? null
-                          : e.folder
-                          ? () => _open(e)
-                          : () => _toggle(e),
-                    ),
-                ],
-              );
+              if (snap.hasError) return _problem(snap.error!);
+              return _body(snap.data ?? const []);
             },
           ),
         ),
@@ -140,69 +177,22 @@ class _CloudBrowserState extends State<CloudBrowser> {
           CloudErrorText(_error!),
           const SizedBox(height: 8),
         ],
-        Row(
-          spacing: 8,
-          children: [
-            Expanded(
-              child: busy
-                  ? _Muted(
-                      l10n.cloudBrowseDownloading(
-                        (_done! + 1).clamp(1, _picked.length),
-                        _picked.length,
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            SoftButton(
-              label: l10n.commonCancel,
-              height: 38,
-              radius: 10,
-              fontSize: 13,
-              horizontal: 14,
-              onTap: () => Navigator.of(context).pop(),
-            ),
-            AmberButton(
-              label: l10n.cloudBrowseImport(_picked.length),
-              icon: TablerIcons.download,
-              height: 38,
-              radius: 10,
-              fontSize: 13,
-              horizontal: 14,
-              onTap: _picked.isEmpty || busy ? null : _import,
-            ),
-          ],
-        ),
+        _footer(),
       ],
     );
   }
 
   Widget _header() {
+    final l10n = context.l10n;
     final account = widget.account;
-    final title = _path.isEmpty
-        ? account.service.label(context.l10n)
-        : _path.last.name;
     return Row(
-      spacing: 6,
+      spacing: 4,
       children: [
-        if (_path.isNotEmpty)
-          Tap(
-            onTap: _done != null ? null : _up,
-            radius: 8,
-            child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: AppIcon(
-                TablerIcons.chevron_left,
-                size: 16,
-                directional: true,
-                color: EncoreColors.white(0.8),
-              ),
-            ),
-          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CloudDialogTitle(title),
+              CloudDialogTitle(account.service.label(l10n)),
               Text(
                 account.name,
                 maxLines: 1,
@@ -215,11 +205,187 @@ class _CloudBrowserState extends State<CloudBrowser> {
             ],
           ),
         ),
+        if (widget.wide) ...[
+          CloudIconButton(
+            icon: TablerIcons.layout_grid,
+            tooltip: l10n.cloudBrowseGrid,
+            active: _grid,
+            onTap: () => setState(() => _grid = true),
+          ),
+          CloudIconButton(
+            icon: TablerIcons.list,
+            tooltip: l10n.cloudBrowseList,
+            active: !_grid,
+            onTap: () => setState(() => _grid = false),
+          ),
+          const SizedBox(width: 4),
+        ],
+        CloudIconButton(
+          icon: TablerIcons.refresh,
+          tooltip: l10n.cloudBrowseRefresh,
+          onTap: _busy ? null : _refresh,
+        ),
       ],
     );
   }
 
-  Widget _problem(Object e) => _Centered(
+  Widget _body(List<CloudEntry> all) {
+    final l10n = context.l10n;
+    if (all.isEmpty) return CloudCentered(CloudMuted(l10n.cloudBrowseEmpty));
+    final shown = _query.isEmpty
+        ? all
+        : all.where((e) => e.name.toLowerCase().contains(_query)).toList();
+    if (shown.isEmpty) {
+      return CloudCentered(CloudMuted(l10n.cloudBrowseNoMatch(_filter.text)));
+    }
+    final folders = shown.where((e) => e.folder).toList();
+    final files = shown.where((e) => !e.folder).toList();
+    final allTicked = files.every((f) => _picked.containsKey(f.id));
+    final grid = widget.wide && _grid;
+    return CustomScrollView(
+      shrinkWrap: true,
+      slivers: [
+        if (folders.isNotEmpty) ...[
+          _heading(CloudSectionHeading(l10n.cloudBrowseFolders)),
+          if (grid)
+            SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 220,
+                mainAxisExtent: 48,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+              ),
+              itemCount: folders.length,
+              itemBuilder: (context, i) => CloudFolderTile(
+                key: ValueKey(folders[i].id),
+                entry: folders[i],
+                onTap: _busy ? null : () => _open(folders[i]),
+              ),
+            )
+          else
+            _rows(folders),
+        ],
+        if (files.isNotEmpty) ...[
+          _heading(
+            CloudSectionHeading(
+              l10n.cloudBrowseFiles,
+              action: allTicked
+                  ? l10n.cloudBrowseSelectNone
+                  : l10n.cloudBrowseSelectAll,
+              onAction: _busy ? null : () => _toggleAll(files),
+            ),
+          ),
+          if (grid)
+            SliverGrid.builder(
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 150,
+                childAspectRatio: 0.54,
+                crossAxisSpacing: 6,
+              ),
+              itemCount: files.length,
+              itemBuilder: (context, i) => CloudFileTile(
+                key: ValueKey(files[i].id),
+                entry: files[i],
+                thumbnails: _thumbs,
+                selected: _picked.containsKey(files[i].id),
+                onTap: _busy ? null : () => _toggle(files[i]),
+              ),
+            )
+          else
+            _rows(files),
+        ],
+      ],
+    );
+  }
+
+  Widget _heading(Widget child) => SliverToBoxAdapter(child: child);
+
+  Widget _rows(List<CloudEntry> entries) => SliverList.builder(
+    itemCount: entries.length,
+    itemBuilder: (context, i) {
+      final e = entries[i];
+      return CloudEntryRow(
+        key: ValueKey(e.id),
+        entry: e,
+        selected: _picked.containsKey(e.id),
+        onTap: _busy
+            ? null
+            : e.folder
+            ? () => _open(e)
+            : () => _toggle(e),
+      );
+    },
+  );
+
+  Widget _footer() {
+    final l10n = context.l10n;
+    final count = _picked.length;
+    final bytes = _picked.values.fold<int>(0, (s, f) => s + (f.size ?? 0));
+    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.6));
+    final Widget info;
+    if (_busy) {
+      info = Text(
+        l10n.cloudBrowseDownloading((_done! + 1).clamp(1, count), count),
+        style: muted,
+      );
+    } else if (count == 0) {
+      info = Text(l10n.cloudBrowseHint, style: muted);
+    } else {
+      info = Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        children: [
+          Text(
+            l10n.cloudBrowseSelected(
+              count,
+              formatBytes(bytes, l10n.localeName),
+            ),
+            style: muted,
+          ),
+          Tap(
+            onTap: () => setState(_picked.clear),
+            radius: 6,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                l10n.commonClear,
+                style: EncoreText.sans(
+                  size: 12.5,
+                  weight: FontWeight.w500,
+                  color: EncoreColors.amber,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+    return Row(
+      spacing: 8,
+      children: [
+        Expanded(child: info),
+        SoftButton(
+          label: l10n.commonCancel,
+          height: 38,
+          radius: 10,
+          fontSize: 13,
+          horizontal: 14,
+          onTap: () => Navigator.of(context).pop(),
+        ),
+        AmberButton(
+          label: l10n.cloudBrowseImport(count),
+          icon: TablerIcons.download,
+          height: 38,
+          radius: 10,
+          fontSize: 13,
+          horizontal: 14,
+          onTap: count == 0 || _busy ? null : _import,
+        ),
+      ],
+    );
+  }
+
+  Widget _problem(Object e) => CloudCentered(
     Column(
       mainAxisSize: MainAxisSize.min,
       spacing: 10,
@@ -232,45 +398,9 @@ class _CloudBrowserState extends State<CloudBrowser> {
           radius: 10,
           fontSize: 13,
           horizontal: 12,
-          onTap: _retry,
+          onTap: _refresh,
         ),
       ],
     ),
-  );
-}
-
-class _Centered extends StatelessWidget {
-  const _Centered(this.child);
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 140),
-    child: Center(child: child),
-  );
-}
-
-class _Spinner extends StatelessWidget {
-  const _Spinner();
-
-  @override
-  Widget build(BuildContext context) => const SizedBox(
-    width: 22,
-    height: 22,
-    child: CircularProgressIndicator(strokeWidth: 2, color: EncoreColors.amber),
-  );
-}
-
-class _Muted extends StatelessWidget {
-  const _Muted(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    textAlign: TextAlign.start,
-    style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
   );
 }

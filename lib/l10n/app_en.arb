@@ -8122,6 +8122,66 @@
   "@cloudBrowseEmpty": {
     "description": "Cloud file browser: shown when the open folder has nothing that can be imported and no sub-folders."
   },
+  "cloudBrowseRefresh": "Refresh",
+  "@cloudBrowseRefresh": {
+    "description": "Cloud file browser: tooltip on the header button that reloads the open folder."
+  },
+  "cloudBrowseFolders": "FOLDERS",
+  "@cloudBrowseFolders": {
+    "description": "Cloud file browser: small capitals heading over the open folder's sub-folders."
+  },
+  "cloudBrowseFiles": "FILES",
+  "@cloudBrowseFiles": {
+    "description": "Cloud file browser: small capitals heading over the open folder's files."
+  },
+  "cloudBrowseSelectAll": "Select all",
+  "@cloudBrowseSelectAll": {
+    "description": "Cloud file browser: link beside the Files heading that ticks every file in the open folder."
+  },
+  "cloudBrowseSelectNone": "Select none",
+  "@cloudBrowseSelectNone": {
+    "description": "Cloud file browser: link beside the Files heading that unticks every file in the open folder (shown when all are ticked)."
+  },
+  "cloudBrowseFilter": "Search this folder",
+  "@cloudBrowseFilter": {
+    "description": "Cloud file browser: placeholder of the field that narrows the open folder to names containing the typed text."
+  },
+  "cloudBrowseNoMatch": "Nothing here matches “{query}”.",
+  "@cloudBrowseNoMatch": {
+    "description": "Cloud file browser: shown when no folder or file in the open folder matches the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "waltz"
+      }
+    }
+  },
+  "cloudBrowseHint": "Tick PDFs, images or Encore files",
+  "@cloudBrowseHint": {
+    "description": "Cloud file browser: footer text while nothing is ticked."
+  },
+  "cloudBrowseSelected": "{count, plural, =1{1 selected} other{{count} selected}} · {size}",
+  "@cloudBrowseSelected": {
+    "description": "Cloud file browser: footer count of ticked files (from any folder) and their total size.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "size": {
+        "type": "String",
+        "example": "2.4 MB"
+      }
+    }
+  },
+  "cloudBrowseGrid": "Thumbnails",
+  "@cloudBrowseGrid": {
+    "description": "Cloud file browser: tooltip on the header toggle that shows files as first-page thumbnails (large windows only)."
+  },
+  "cloudBrowseList": "List",
+  "@cloudBrowseList": {
+    "description": "Cloud file browser: tooltip on the header toggle that shows files as a compact list (large windows only)."
+  },
   "cloudBrowseImport": "{count, plural, =0{Import} =1{Import 1 file} other{Import {count} files}}",
   "@cloudBrowseImport": {
     "description": "Cloud file browser: button that downloads the ticked files and adds them to the library.",
@@ -9924,6 +9984,10 @@
   "syncUseFolder": "Use",
   "@syncUseFolder": {
     "description": "Cloud sync folder picker: confirm a new folder’s name."
+  },
+  "syncNoSubfolders": "No folders in here.",
+  "@syncNoSubfolders": {
+    "description": "Cloud sync folder picker: shown when the open folder has no sub-folders (it can still be used, or a new folder made)."
   },
   "syncUseThisFolder": "Use this folder",
   "@syncUseThisFolder": {

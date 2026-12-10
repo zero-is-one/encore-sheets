@@ -11,7 +11,9 @@ import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_drive.dart';
 import '../../import/cloud/cloud_service.dart';
+import '../../import/cloud/widgets/cloud_browser_parts.dart';
 import '../../import/cloud/widgets/cloud_dialog.dart';
+import '../../import/cloud/widgets/cloud_entry_row.dart';
 import 'sync_prefs.dart';
 
 /// Chooses a sync folder: a connected account (or connects one), then a
@@ -117,10 +119,12 @@ class _FolderBrowserState extends State<_FolderBrowser> {
     _entries = _load();
   });
 
-  void _up() => setState(() {
-    _path.removeLast();
+  void _goTo(int depth) => setState(() {
+    _path.removeRange(depth, _path.length);
     _entries = _load();
   });
+
+  void _refresh() => setState(() => _entries = _load());
 
   void _use({String? newName}) {
     final path = newName == null
@@ -162,50 +166,95 @@ class _FolderBrowserState extends State<_FolderBrowser> {
     }
   }
 
+  Widget _problem(Object e) => CloudCentered(
+    Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 10,
+      children: [
+        CloudErrorText(cloudErrorText(context.l10n, e)),
+        SoftButton(
+          label: context.l10n.commonRetry,
+          icon: TablerIcons.refresh,
+          height: 36,
+          radius: 10,
+          fontSize: 13,
+          horizontal: 12,
+          onTap: _refresh,
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final account = widget.account;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
+          spacing: 4,
           children: [
-            if (_path.isNotEmpty)
-              IconButton(
-                tooltip: l10n.syncBack,
-                onPressed: _up,
-                icon: const Icon(TablerIcons.chevron_left),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CloudDialogTitle(account.service.label(l10n)),
+                  Text(
+                    account.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: 11.5,
+                      color: EncoreColors.white(0.55),
+                    ),
+                  ),
+                ],
               ),
-            Expanded(child: CloudDialogTitle(_pathText)),
+            ),
+            CloudIconButton(
+              icon: TablerIcons.refresh,
+              tooltip: l10n.cloudBrowseRefresh,
+              onTap: _refresh,
+            ),
           ],
         ),
+        if (_path.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: CloudBreadcrumbs(
+              top: account.service.label(l10n),
+              path: _path,
+              onGo: _goTo,
+            ),
+          ),
         const SizedBox(height: 8),
         Text(
           l10n.syncFolderAdvice,
           style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Flexible(
           child: FutureBuilder<List<CloudEntry>>(
             future: _entries,
             builder: (context, snap) {
-              if (snap.hasError) {
-                return CloudErrorText(cloudErrorText(l10n, snap.error!));
+              if (snap.connectionState != ConnectionState.done) {
+                return const CloudCentered(CloudSpinner());
               }
-              final list = snap.data;
-              if (list == null) {
-                return const Center(
-                  child: CircularProgressIndicator(color: EncoreColors.amber),
-                );
+              if (snap.hasError) return _problem(snap.error!);
+              final list = snap.data ?? const [];
+              if (list.isEmpty) {
+                return CloudCentered(CloudMuted(l10n.syncNoSubfolders));
               }
               return ListView(
                 shrinkWrap: true,
                 children: [
+                  CloudSectionHeading(l10n.cloudBrowseFolders),
                   for (final e in list)
-                    ListTile(
-                      leading: const Icon(TablerIcons.folder),
-                      title: Text(e.name, style: EncoreText.sans(size: 15)),
+                    CloudEntryRow(
+                      key: ValueKey(e.id),
+                      entry: e,
                       onTap: () => _open(e),
                     ),
                 ],
