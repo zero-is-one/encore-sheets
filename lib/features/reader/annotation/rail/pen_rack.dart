@@ -8,6 +8,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
 import 'pen_silhouette_painter.dart';
+import 'rail_layout.dart';
 import 'rail_prefs.dart';
 import 'tool_settings.dart';
 
@@ -16,9 +17,12 @@ import 'tool_settings.dart';
 /// is lit and slides out toward the page; tapping it again opens its
 /// options. The dashed pen at the end adds a copy of the pen in hand.
 class PenRack extends StatelessWidget {
-  const PenRack({required this.session, super.key});
+  const PenRack({required this.session, this.anchor, super.key});
 
   final AnnotationSession session;
+
+  /// Put on the pen in hand, so its strip opens level with it.
+  final RailAnchorLink? anchor;
 
   @override
   Widget build(BuildContext context) {
@@ -29,20 +33,20 @@ class PenRack extends StatelessWidget {
         : null;
     // The pens point at the page: left while the rail is on the right.
     final left = RailPrefs.shared.right;
+    Widget slot(int i, NamedPreset p) => _Slot(
+      label: i == inHand ? l10n.annotationToolOptions(p.name) : p.name,
+      selected: i == inHand,
+      onTap: () => s.tapPen(i),
+      child: PenSilhouette(pen: p, lit: i == inHand, pointsLeft: left),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, p) in AnnotationSession.presets.indexed)
-          _Slot(
-            label: i == inHand ? l10n.annotationToolOptions(p.name) : p.name,
-            selected: i == inHand,
-            onTap: () => s.tapPen(i),
-            child: PenSilhouette(
-              pen: p,
-              lit: i == inHand,
-              pointsLeft: left,
-            ),
-          ),
+          if (i == inHand && anchor != null)
+            RailAnchor(link: anchor!, child: slot(i, p))
+          else
+            slot(i, p),
         _Slot(
           label: l10n.penNew,
           onTap: s.addPen,

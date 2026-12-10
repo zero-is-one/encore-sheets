@@ -52,6 +52,7 @@ class AnnotationToolbarLayer extends StatefulWidget {
 class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
     with SingleTickerProviderStateMixin {
   final _rail = GlobalKey();
+  final _anchor = RailAnchorLink();
   late final _session = widget.session ?? AnnotationSession();
   late final _snap = AnimationController(
     vsync: this,
@@ -137,6 +138,7 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                   delegate: RailLayout(
                     at: RailPrefs.shared.at,
                     insets: _insets,
+                    anchor: _anchor,
                   ),
                   children: [
                     LayoutId(
@@ -152,6 +154,7 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
                       id: RailLayout.rail,
                       child: AnnotationRail(
                         key: _rail,
+                        anchor: _anchor,
                         session: _session,
                         onGripDoubleTap: _snapToEdge,
                         onDragUpdate: _move,

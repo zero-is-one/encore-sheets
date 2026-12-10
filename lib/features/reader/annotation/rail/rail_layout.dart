@@ -1,15 +1,22 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// Places the annotation rail anywhere in the area, and its panels beside
-/// it on the side with more room.
+/// it on the side with more room, level with [anchor] (the control that
+/// opened them) when it's on the rail, else with the rail's middle.
 ///
 /// [at] is the rail's place as fractions of the room it can move in (the
 /// area less [insets] and the rail's own size), so (0, 0) puts it in the
 /// top-left corner and (1, 1) in the bottom-right.
 class RailLayout extends MultiChildLayoutDelegate {
-  RailLayout({required this.at, required this.insets, this.gap = 10});
+  RailLayout({
+    required this.at,
+    required this.insets,
+    this.anchor,
+    this.gap = 10,
+  });
 
   static const rail = 'rail';
   static const panels = 'panels';
@@ -17,6 +24,9 @@ class RailLayout extends MultiChildLayoutDelegate {
   final Offset at;
   final EdgeInsets insets;
   final double gap;
+
+  /// Joined to the [RailAnchor] on the control the panels open from.
+  final RailAnchorLink? anchor;
 
   /// The room the rail's corner moves in, for a rail of [railSize].
   static Size room(Size area, EdgeInsets insets, Size railSize) => Size(
@@ -56,10 +66,11 @@ class RailLayout extends MultiChildLayoutDelegate {
         Size(math.max(0, size.width - insets.horizontal), free.height),
       ),
     );
-    // Beside the rail, its middle level with the rail's; where the side
-    // is too narrow the panels stay on screen over the rail.
+    // Beside the rail, its middle level with the control that opened it
+    // (or the rail's); where the side is too narrow the panels stay on
+    // screen over the rail.
     final x = toLeft ? left - gap - p.width : left + r.width + gap;
-    final y = top + r.height / 2 - p.height / 2;
+    final y = top + (anchor?._middle() ?? r.height / 2) - p.height / 2;
     positionChild(
       panels,
       Offset(
@@ -74,5 +85,87 @@ class RailLayout extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(RailLayout old) =>
-      old.at != at || old.insets != insets || old.gap != gap;
+      old.at != at ||
+      old.insets != insets ||
+      old.gap != gap ||
+      old.anchor != anchor;
+}
+
+/// Joins a [RailLayout] to the [RailAnchor] on the rail, if one is there.
+class RailAnchorLink {
+  _RenderRailAnchor? _box;
+
+  /// How far down the rail the anchor's middle is, or null when there's
+  /// no anchor on the rail. Read once the rail is laid out (so it allows
+  /// for the rail's scrolling), walking up to the rail by hand: a layout
+  /// may not look up render objects by key, nor ask a grandchild its size.
+  double? _middle() {
+    final a = _box;
+    final h = a?.laidOutHeight;
+    if (a == null || h == null || !a.attached) return null;
+    final path = <RenderObject>[a];
+    while (path.last.parent is! RenderCustomMultiChildLayoutBox) {
+      final parent = path.last.parent;
+      if (parent == null) return null;
+      path.add(parent);
+    }
+    final m = Matrix4.identity();
+    for (var i = path.length - 1; i > 0; i--) {
+      // A Transform on the way (the scroll's overscroll stretch) is taken
+      // as at rest: it needs sizes not to be read here.
+      if (path[i] is RenderTransform) continue;
+      path[i].applyPaintTransform(path[i - 1], m);
+    }
+    return MatrixUtils.transformPoint(m, Offset(0, h / 2)).dy;
+  }
+}
+
+/// Marks the rail control that opened the panels, so [RailLayout] can set
+/// them level with it.
+class RailAnchor extends SingleChildRenderObjectWidget {
+  const RailAnchor({required this.link, super.child, super.key});
+
+  final RailAnchorLink link;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderRailAnchor(link);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderRailAnchor).link = link;
+}
+
+/// Tells its [link] where it is, and keeps the height it was last laid
+/// out at.
+class _RenderRailAnchor extends RenderProxyBox {
+  _RenderRailAnchor(this._link);
+
+  RailAnchorLink _link;
+  set link(RailAnchorLink to) {
+    if (to == _link) return;
+    if (_link._box == this) _link._box = null;
+    _link = to;
+    if (attached) to._box = this;
+  }
+
+  double? laidOutHeight;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _link._box = this;
+  }
+
+  @override
+  void detach() {
+    if (_link._box == this) _link._box = null;
+    super.detach();
+  }
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    laidOutHeight = size.height;
+  }
 }
