@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/features/reader/browse/score_list_row.dart';
 import 'package:encore_sheets/features/reader/setlist_dropdown/setlist_dropdown.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -76,10 +77,20 @@ void main() {
     expect(calls.editedSetlists.single.id, _setlist.id);
   });
 
-  testWidgets('marks the open piece and its place', (tester) async {
+  testWidgets('marks the open piece, with a ⋯ menu like the rest', (
+    tester,
+  ) async {
     await _pump(tester);
-    expect(find.text('2 of 5'), findsOneWidget);
     expect(find.text('OPEN'), findsOneWidget);
+    expect(find.byTooltip('Edit details'), findsNothing);
+    final open = find.ancestor(
+      of: find.text('OPEN'),
+      matching: find.byType(ScoreListRow),
+    );
+    expect(
+      find.descendant(of: open, matching: find.byTooltip('More')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Next names the next piece and opens it', (tester) async {

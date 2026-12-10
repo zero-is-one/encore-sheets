@@ -29,11 +29,11 @@ import 'setlist_piece_rows.dart';
 part 'setlist_dropdown_edits.dart';
 
 /// The Setlist tab of the reader's title dropdown (see TitleDropdown),
-/// laid out like the toolbar's Setlists popover: the [tabs] centered on
+/// laid out like the toolbar's Setlists popover: the [tabs] across the
 /// top, then the setlist's name and piece count, search,
 /// Filters, Select and an amber pencil that opens the setlist editor; then
 /// its running order (always in the setlist's order), the open piece
-/// tinted amber with a pencil for its details; and Previous / Next along
+/// tinted amber, every piece with its ⋯ menu; and Previous / Next along
 /// the bottom.
 ///
 /// Select mode (the Select icon, a long press or a row's ⋯ › Select
@@ -56,7 +56,7 @@ class SetlistDropdown extends StatefulWidget {
     super.key,
   });
 
-  /// The This score | Setlist switcher, centered above the header.
+  /// The This score | Setlist switcher, full width above the header.
   final Widget? tabs;
 
   /// The setlist as the reader is reading it.
@@ -281,7 +281,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 14,
               children: [
-                Center(child: tabs),
+                tabs,
                 header,
               ],
             ),
@@ -303,11 +303,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
               ),
             SetlistPieceRows(
               pieces: pieces,
-              total: all.length,
               openSlot: _openSlot,
               selected: selected,
               onTap: _tap,
-              onEditScore: widget.onEditScore,
               onLongPress: selected != null || !_canEdit
                   ? null
                   : (p, _) => _setSelecting(true, p.slot),

@@ -62,13 +62,11 @@ class _TitleDropdownState extends State<TitleDropdown> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final tabs = SizedBox(
-      width: ScoreDropdown.contentWidth,
-      child: TextSegmented(
-        options: [l10n.titleDropdownScoreTab, l10n.titleDropdownSetlistTab],
-        selected: _onScore ? 0 : 1,
-        onSelect: (i) => _show(score: i == 0),
-      ),
+    // Both panels are the same width, and the switcher spans it.
+    final tabs = TextSegmented(
+      options: [l10n.titleDropdownScoreTab, l10n.titleDropdownSetlistTab],
+      selected: _onScore ? 0 : 1,
+      onSelect: (i) => _show(score: i == 0),
     );
     // The Setlist tab's panel is centered under the title, its frame
     // reaching the screen's right edge for its menus (see
