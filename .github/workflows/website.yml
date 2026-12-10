@@ -1,0 +1,31 @@
+name: Website
+
+# Publishes website/ to Cloudflare Pages (project "encore-sheets").
+# Runs only when the site changes.
+# Needs the Actions secret CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit)
+# and the Actions variable ENCORE_CLOUDFLARE_ACCOUNT_ID.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "website/**"
+      - ".github/workflows/website.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ vars.ENCORE_CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy website --project-name=encore-sheets --branch=main
