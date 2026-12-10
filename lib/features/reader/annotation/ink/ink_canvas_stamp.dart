@@ -7,7 +7,8 @@ part of 'ink_canvas.dart';
 const _lift = 56.0;
 
 /// The Stamps tool, and resizing a selection: aiming a stamp before it's
-/// placed, and dragging the selection's corner grip.
+/// placed (and the magnifier, also for a small selection being moved),
+/// and dragging the selection's corner grip.
 extension _Stamp on _InkCanvasState {
   /// The color new stamps get, chosen in the stamps card's tray.
   Color get _stampColor => StampPrefs.shared.color;
@@ -51,14 +52,28 @@ extension _Stamp on _InkCanvasState {
   /// A finger aiming a stamp at [at] gets the magnifier: the stamp is
   /// small on screen, and there's an overlay to show the magnifier in.
   bool _wantsLoupe(Offset at, Size size) {
-    if (!_aimTouch || Overlay.maybeOf(context) == null) return false;
-    final box = context.findRenderObject() as RenderBox?;
+    if (!_aimTouch) return false;
     final ink = _stampItems(at);
-    if (box == null || ink.isEmpty) return false;
+    if (ink.isEmpty) return false;
     var b = ink.first.boundsOn(_aspect);
     for (final i in ink.skip(1)) {
       b = b.expandToInclude(i.boundsOn(_aspect));
     }
+    return _smallOnScreen(b, size);
+  }
+
+  /// A finger dragging a selection small on screen gets the magnifier
+  /// too, on the selection's middle: it shows where the ink lands, as
+  /// when placing a stamp.
+  bool _wantsMoveLoupe(Size size) =>
+      _touchPress && _smallOnScreen(_selectionBounds(), size);
+
+  /// [b] (page fractions) is smaller on screen than [loupeMaxStamp] both
+  /// ways, and there's an overlay to show the magnifier in.
+  bool _smallOnScreen(Rect b, Size size) {
+    if (Overlay.maybeOf(context) == null) return false;
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return false;
     final onScreen = MatrixUtils.transformRect(
       box.getTransformTo(null),
       Rect.fromLTRB(
@@ -99,7 +114,9 @@ extension _Stamp on _InkCanvasState {
   Widget _loupeLayer(BuildContext context) => ValueListenableBuilder(
     valueListenable: _loupe,
     builder: (context, spot, _) {
-      if (spot == null || _s.tool != AnnotationTool.stamps) {
+      // Aiming a stamp, or moving a small selection.
+      if (spot == null ||
+          (_s.tool != AnnotationTool.stamps && _moveFrom == null)) {
         return const SizedBox.shrink();
       }
       final media = MediaQuery.of(context);

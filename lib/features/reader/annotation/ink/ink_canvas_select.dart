@@ -38,6 +38,7 @@ extension _Select on _InkCanvasState {
   /// barely moved (a tap), which leaves it where it was.
   bool _commitMove() {
     final by = _moveBy;
+    _hideLoupe();
     _set(() {
       _moveFrom = null;
       _moveBy = Offset.zero;
