@@ -90,11 +90,12 @@ class ToolSettings extends ChangeNotifier {
   /// it through `AnnotationSession.penIndex`, which keeps it in range).
   int pen = 0;
 
-  /// Shapes have their own color and opacity; they take the size of a
-  /// round-ended pen in hand.
+  /// Shapes have their own stroke size, color and opacity.
   Color shapeColor = const Color(0xFFDC2626);
   double shapeOpacity = 1;
   static const shapeOpacities = (min: 0.1, max: 1.0);
+  double shapeSize = 2;
+  static const shapeSizes = (min: 0.5, max: 20.0);
 
   /// The Shapes options show their opacity and color tray.
   bool shapeTrayOpen = true;
@@ -208,6 +209,7 @@ class ToolSettings extends ChangeNotifier {
     'pen': pen,
     'shapeColor': shapeColor.toARGB32(),
     'shapeOpacity': shapeOpacity,
+    'shapeSize': shapeSize,
     'shapeTray': shapeTrayOpen,
     'textColor': textColor.toARGB32(),
     'textOpacity': textOpacity,
@@ -243,6 +245,7 @@ class ToolSettings extends ChangeNotifier {
     pen = (j['pen'] as num?)?.toInt() ?? d.pen;
     shapeColor = color('shapeColor', d.shapeColor);
     shapeOpacity = size('shapeOpacity', d.shapeOpacity, shapeOpacities);
+    shapeSize = size('shapeSize', d.shapeSize, shapeSizes);
     shapeTrayOpen = j['shapeTray'] as bool? ?? d.shapeTrayOpen;
     textColor = color('textColor', d.textColor);
     textOpacity = size('textOpacity', d.textOpacity, (min: 0.01, max: 1));

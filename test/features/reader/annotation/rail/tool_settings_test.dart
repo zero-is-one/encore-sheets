@@ -109,6 +109,7 @@ void main() {
     final t = ToolSettings()
       ..pen = 2
       ..shapeColor = const Color(0xFF15803D)
+      ..shapeSize = 4.5
       ..font = 'Lora'
       ..textFill = const Color(0xFFFEF3C7)
       ..autoSize = false
@@ -117,8 +118,9 @@ void main() {
       ..pickerView = PickerView.sliders;
     final back = ToolSettings()..fromJson(t.toJson());
     expect(back.toJson(), t.toJson());
-    back.fromJson(const {'textSize': 0});
+    back.fromJson(const {'textSize': 0, 'shapeSize': 99});
     expect(back.textSize, 1);
+    expect(back.shapeSize, ToolSettings.shapeSizes.max);
     expect(back.pen, 0);
   });
 
@@ -349,8 +351,12 @@ void main() {
     for (final l in ['Lines', 'Outlines', 'Music', 'Color', 'Slur', 'Volta']) {
       expect(find.text(l), findsOneWidget, reason: l);
     }
-    // Shapes take the pen's size: no size of their own.
-    expect(find.text('Size'), findsNothing);
+    // Shapes have a size of their own, in the tray; no hint at the foot.
+    expect(find.text('Size'), findsOneWidget);
+    await tester.tap(find.byTooltip('More Size'));
+    await tester.pump();
+    expect(ToolSettings.shared.shapeSize, 2.5);
+    expect(find.textContaining('Drag on the page'), findsNothing);
     await tester.tap(find.bySemanticsLabel('Slur'));
     await tester.pump();
     expect(s.shape, ShapeKind.slur);
@@ -362,8 +368,11 @@ void main() {
     expect(find.text('Slur'), findsNWidgets(2));
   });
 
-  testWidgets('shapes draw in their own color at the pen size', (tester) async {
-    ToolSettings.shared.shapeColor = const Color(0xFF2563EB);
+  testWidgets('shapes draw in their own color and size', (tester) async {
+    ToolSettings.shared
+      ..shapeColor = const Color(0xFF2563EB)
+      ..shapeSize = 6;
+    // The pen's size doesn't carry over.
     AnnotationSession.presets.first
       ..dashed = true
       ..width = 6;
