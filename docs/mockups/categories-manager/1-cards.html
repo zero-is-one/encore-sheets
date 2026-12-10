@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<link rel="stylesheet" href="manager.css">
+<title>Categories manager · 1 · Cards</title>
+<style>
+  .cards { height: 100%; overflow: auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; align-content: start; }
+  .ccard { border-radius: 16px; border: 1px solid var(--w07); background: var(--w03); padding: 6px 6px 14px 14px; transition: border-color .15s, background .15s; }
+  .ccard.over { border-color: var(--amber-line); background: var(--amber-soft); }
+  .ccard header { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .ccard header .nm { flex: 1; font: 600 16px var(--serif); text-align: left; padding: 6px 0; }
+  .ccard header .icon-btn { width: 34px; height: 34px; }
+  .ccard .kindrow { margin: 0 0 10px; display: flex; gap: 10px; align-items: center; }
+  .ccard .chips { padding-right: 8px; }
+  .ccard.new { display: grid; place-items: center; min-height: 140px; border-style: dashed; border-color: var(--amber-line); background: none; color: var(--amber); cursor: pointer; padding: 14px; }
+  .ccard.new div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; }
+  .nmin { flex: 1; background: none; border: 0; border-bottom: 1px solid var(--amber-line); outline: 0; font: 600 16px var(--serif); color: #fff; padding: 6px 0; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="manager.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('1-cards.html'))</script>
+  <div class="num">LAYOUT 1 · CARDS</div>
+  <h1>A card per category, like the tag groups popup</h1>
+  <p>Closest to today's popup, so it feels familiar: one card per category with its values as chips and how many scores have each. Add values right in the card, tap a value for rename, merge or delete, and drag values to reorder them or move them to another category. The last card makes a new category.</p>
+</div>
+<script>document.write(mockbarHTML('Tap a category name to rename it, “+ Value” to add one, tap a value for its menu, drag a value between cards, or make a new category.'))</script>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>The card's ⋯: color, one value per score or several, add value, delete.</li><li>Moving a value to another category moves it on every score that has it.</li><li>Touch: long-press a value to drag it; tap for its menu.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Same shape as the tag groups popup: a small change from what's built.</li><li>Whole setup visible at once on a tablet.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Categories with many values (40 composers' instruments) make tall cards.</li><li>Value order inside a card is harder to see than in a list.</li></ul></div>
+</div>
+<script>
+  let editing = null, adding = null, newCat = false, drag = null;
+  function render() {
+    const el = document.getElementById('mgr');
+    el.innerHTML = mgrHead('Tap a value to rename, merge or delete it. Drag values to reorder them or move them to another category.') + `<div class="mbody"><div class="cards">
+      ${CATEGORIES.map((c) => `<div class="ccard" data-card="${c.id}">
+        <header><span class="dot" style="background:${c.color};width:12px;height:12px"></span>${editing === c.id ? `<input class="nmin" id="nmin" value="${esc(c.name)}">` : `<button class="nm" data-ren="${c.id}">${esc(c.name)}</button>`}<button class="icon-btn" data-cm="${c.id}"><i class="ti ti-dots"></i></button></header>
+        <div class="kindrow">${kindLabel(c)}<span class="count">${plural(scoresIn(c), 'score')}</span></div>
+        <div class="chips">${c.values.map((v) => `<span class="vchip" draggable="true" data-v="${esc(v)}" data-c="${c.id}" style="${tint(c)}">${esc(v)} <span class="count">${count(c, v)}</span></span>`).join('')}
+          ${adding === c.id ? `<input class="vin" id="vin" placeholder="New value + Enter">` : `<button class="vchip add" data-add="${c.id}"><i class="ti ti-plus" style="font-size:13px"></i>Value</button>`}</div></div>`).join('')}
+      ${newCat ? `<div class="ccard"><header><span class="dot" style="background:${COLORS[CATEGORIES.length % COLORS.length]};width:12px;height:12px"></span><input class="nmin" id="ncat" placeholder="Name, e.g. Voicing"></header><p class="note" style="margin:8px 0 0">Enter to create, then add its values.</p></div>`
+        : '<div class="ccard new" id="newc"><div><i class="ti ti-plus" style="font-size:22px"></i>New category</div></div>'}
+    </div></div>`;
+    wire(el);
+  }
+  function wire(el) {
+    el.querySelectorAll('[data-ren]').forEach((b) => b.onclick = () => { editing = b.dataset.ren; render(); });
+    const ni = el.querySelector('#nmin');
+    if (ni) { ni.focus(); ni.select(); const done = () => { const c = catById(editing); editing = null; if (ni.value.trim()) ops.renameCat(c, ni.value.trim()); else render(); }; ni.onblur = done; ni.onkeydown = (e) => { if (e.key === 'Enter') ni.blur(); }; }
+    el.querySelectorAll('[data-cm]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); catMenu(b, catById(b.dataset.cm)); });
+    el.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { adding = b.dataset.add; render(); });
+    const vi = el.querySelector('#vin');
+    if (vi) { vi.focus(); vi.onkeydown = (e) => { if (e.key === 'Enter' && vi.value.trim()) { const v = vi.value.trim(); vi.value = ''; ops.addValue(catById(adding), v); } if (e.key === 'Escape') { adding = null; render(); } }; vi.onblur = () => setTimeout(() => { if (document.activeElement?.id === 'vin') return; if (vi.value.trim()) ops.addValue(catById(adding), vi.value.trim()); adding = null; render(); }, 100); }
+    const nc = el.querySelector('#newc'); if (nc) nc.onclick = () => { newCat = true; render(); };
+    const ncin = el.querySelector('#ncat');
+    if (ncin) { ncin.focus(); ncin.onkeydown = (e) => { if (e.key === 'Enter' && ncin.value.trim()) { newCat = false; const c = ops.addCat(ncin.value.trim()); adding = c.id; render(); } if (e.key === 'Escape') { newCat = false; render(); } }; ncin.onblur = () => { if (newCat && !ncin.value.trim()) { newCat = false; render(); } }; }
+    el.querySelectorAll('.vchip[data-v]').forEach((ch) => {
+      ch.onclick = (e) => { e.stopPropagation(); valueMenu(ch, catById(ch.dataset.c), ch.dataset.v); };
+      ch.ondragstart = (e) => { drag = { c: ch.dataset.c, v: ch.dataset.v }; e.dataTransfer.setData('text/plain', ch.dataset.v); ch.classList.add('dragging'); };
+      ch.ondragend = () => ch.classList.remove('dragging');
+      ch.ondragover = (e) => e.preventDefault();
+      ch.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); if (!drag) return; const to = catById(ch.dataset.c); ops.moveValue(catById(drag.c), drag.v, to.values.indexOf(ch.dataset.v), to); drag = null; };
+    });
+    el.querySelectorAll('[data-card]').forEach((card) => {
+      card.ondragover = (e) => { e.preventDefault(); card.classList.add('over'); };
+      card.ondragleave = (e) => { if (!card.contains(e.relatedTarget)) card.classList.remove('over'); };
+      card.ondrop = (e) => { e.preventDefault(); if (!drag) return; const to = catById(card.dataset.card); ops.moveValue(catById(drag.c), drag.v, to.values.length, to); drag = null; };
+    });
+  }
+  onChange = render;
+  setupFilters();
+  screen('mgr');
+</script>
+</body>
+</html>

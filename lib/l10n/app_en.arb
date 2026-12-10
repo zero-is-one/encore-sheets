@@ -8611,113 +8611,126 @@
   "@libraryRename": {
     "description": "Item in a library's ⋯ menu (in the library menu) that renames that library."
   },
-  "tagGroupsMenu": "Tag groups…",
-  "@tagGroupsMenu": {
-    "description": "Item in a library's ⋯ menu (in the library menu) that opens its tag groups: named, colored groups the user sorts tags into (like Instrument or Occasion), each its own section in Filters."
+  "categoriesMenu": "Categories…",
+  "@categoriesMenu": {
+    "description": "Item in a library's ⋯ menu (in the library menu) that opens its categories. A category (like Instrument or Age group) has values (like Violin, Tuba); each score picks its values, and each category is its own section in Filters."
   },
-  "tagGroupsTitle": "Tag groups",
-  "@tagGroupsTitle": {
-    "description": "Title of the screen where the user sorts a library's tags into named, colored groups (like Instrument or Occasion)."
+  "categoriesTitle": "Categories",
+  "@categoriesTitle": {
+    "description": "Title of the popup where the user makes and edits a library's categories, and the label of the categories part of a score's Metadata. A category (like Instrument or Age group) has values (like Violin, Tuba); each score picks its values, and each category is its own section in Filters."
   },
-  "tagGroupsTagCount": "{count, plural, =1{1 tag} other{{count} tags}}",
-  "@tagGroupsTagCount": {
-    "description": "How many tags: in the Tag groups screen's subtitle and on each group's card.",
+  "categoriesCount": "{count, plural, =0{no categories} =1{1 category} other{{count} categories}}",
+  "@categoriesCount": {
+    "description": "How many categories the library has, in the Categories popup's subtitle.",
+    "placeholders": {
+      "count": {"type": "int", "example": "3"}
+    }
+  },
+  "categoriesValueCount": "{count, plural, =0{no values} =1{1 value} other{{count} values}}",
+  "@categoriesValueCount": {
+    "description": "How many values: in the Categories popup's subtitle (all categories) and beside each category in its list.",
     "placeholders": {
       "count": {"type": "int", "example": "12"}
     }
   },
-  "tagGroupsGroupCount": "{count, plural, =0{no groups} =1{1 group} other{{count} groups}}",
-  "@tagGroupsGroupCount": {
-    "description": "How many tag groups the library has, in the Tag groups screen's subtitle.",
+  "categoriesStart": "Add categories…",
+  "@categoriesStart": {
+    "description": "Link at the bottom of the Filters panel and in Metadata while the library has no categories: opens the Categories popup."
+  },
+  "categoriesManage": "Edit categories…",
+  "@categoriesManage": {
+    "description": "Link at the bottom of the Filters panel and in Metadata: opens the Categories popup."
+  },
+  "categoriesNew": "New category",
+  "@categoriesNew": {
+    "description": "Button at the bottom of the Categories popup's list that makes a category; also the new category's name until the user types one."
+  },
+  "categoriesNameHint": "Instrument, Age group, Level…",
+  "@categoriesNameHint": {
+    "description": "Hint in an empty category name field in the Categories popup."
+  },
+  "categoriesEmpty": "No categories yet. Make one for anything you want to filter by, like Instrument or Age group.",
+  "@categoriesEmpty": {
+    "description": "Shown in the Categories popup while the library has no categories."
+  },
+  "categoriesColor": "Color",
+  "@categoriesColor": {
+    "description": "Label over the color swatches of the category being edited in the Categories popup."
+  },
+  "categoriesEachScore": "Each score can have",
+  "@categoriesEachScore": {
+    "description": "Label over the One value / Several values switch of the category being edited."
+  },
+  "categoriesOneValue": "One value",
+  "@categoriesOneValue": {
+    "description": "Choice under 'Each score can have': a score has at most one value of this category (switching to it keeps each score's first value)."
+  },
+  "categoriesSeveralValues": "Several values",
+  "@categoriesSeveralValues": {
+    "description": "Choice under 'Each score can have': a score can have any number of this category's values."
+  },
+  "categoriesValues": "Values",
+  "@categoriesValues": {
+    "description": "Label over the list of the category's values in the Categories popup."
+  },
+  "categoriesValuesHint": "Drag to reorder: this is their order in Filters.",
+  "@categoriesValuesHint": {
+    "description": "Hint beside the Values label in the Categories popup."
+  },
+  "categoriesAddValue": "Add a value",
+  "@categoriesAddValue": {
+    "description": "Hint of the field at the end of the category's values: type a value and press Enter to add it."
+  },
+  "categoriesScores": "{count, plural, =0{no scores} =1{1 score} other{{count} scores}}",
+  "@categoriesScores": {
+    "description": "How many scores have this value, beside each value in the Categories popup.",
     "placeholders": {
-      "count": {"type": "int", "example": "2"}
+      "count": {"type": "int", "example": "8"}
     }
   },
-  "tagGroupsHintDrag": "Drag a tag onto a group. Each group gets its own section in Filters.",
-  "@tagGroupsHintDrag": {
-    "description": "Hint under the Tag groups title with a mouse: how to put tags in groups, and what groups do."
+  "categoriesValueOptions": "Value options",
+  "@categoriesValueOptions": {
+    "description": "Tooltip of the ⋯ button beside a value in the Categories popup: merge or delete it."
   },
-  "tagGroupsHintTap": "Tap a tag, then tap a group. Each group gets its own section in Filters.",
-  "@tagGroupsHintTap": {
-    "description": "Hint under the Tag groups title on a touchscreen: how to put tags in groups, and what groups do."
-  },
-  "tagGroupsPicked": "Now tap a group for “{tag}”, or Not in a group",
-  "@tagGroupsPicked": {
-    "description": "Hint in the Tag groups screen once a tag has been tapped: tap where it should go. “Not in a group” is the name of the list of ungrouped tags.",
+  "categoriesMergeInto": "Merge into {value}",
+  "@categoriesMergeInto": {
+    "description": "Item in a value's ⋯ menu: every score with this value gets {value} instead, and this value goes.",
     "placeholders": {
-      "tag": {"type": "String", "example": "Piano"}
+      "value": {"type": "String", "example": "Piano"}
     }
   },
-  "tagGroupsLoose": "Not in a group",
-  "@tagGroupsLoose": {
-    "description": "Heading over the tags that are in no tag group, in the Tag groups screen."
+  "categoriesDeleteValue": "Delete value",
+  "@categoriesDeleteValue": {
+    "description": "Item in a value's ⋯ menu: removes the value from the category and from every score that has it."
   },
-  "tagGroupsLooseHint": "These stay under Tags in Filters.",
-  "@tagGroupsLooseHint": {
-    "description": "Note under “Not in a group” in the Tag groups screen."
+  "categoriesDeleteValueTitle": "Delete “{value}”?",
+  "@categoriesDeleteValueTitle": {
+    "description": "Title of the confirmation before deleting a value that scores have.",
+    "placeholders": {
+      "value": {"type": "String", "example": "Tuba"}
+    }
   },
-  "tagGroupsAllGrouped": "Every tag is in a group.",
-  "@tagGroupsAllGrouped": {
-    "description": "Shown under “Not in a group” when no tag is left outside a group."
+  "categoriesDeleteValueBody": "{count, plural, =1{1 score loses it.} other{{count} scores lose it.}}",
+  "@categoriesDeleteValueBody": {
+    "description": "Body of the confirmation before deleting a value: how many scores have it.",
+    "placeholders": {
+      "count": {"type": "int", "example": "3"}
+    }
   },
-  "tagGroupsDropHere": "Drag tags here",
-  "@tagGroupsDropHere": {
-    "description": "Placeholder in an empty tag group's card, with a mouse."
+  "categoriesDelete": "Delete category",
+  "@categoriesDelete": {
+    "description": "Button under the category being edited in the Categories popup."
   },
-  "tagGroupsTapHere": "Tap a tag, then this card",
-  "@tagGroupsTapHere": {
-    "description": "Placeholder in an empty tag group's card, on a touchscreen."
-  },
-  "tagGroupsNew": "New group",
-  "@tagGroupsNew": {
-    "description": "Card in the Tag groups screen that makes a tag group."
-  },
-  "tagGroupsNewTitle": "New tag group",
-  "@tagGroupsNewTitle": {
-    "description": "Title of the dialog that names a new tag group and picks its color."
-  },
-  "tagGroupsEditTitle": "Edit tag group",
-  "@tagGroupsEditTitle": {
-    "description": "Title of the dialog that renames a tag group or changes its color."
-  },
-  "tagGroupsNameHint": "Instrument, Occasion, Book…",
-  "@tagGroupsNameHint": {
-    "description": "Placeholder in the tag group name field: example group names."
-  },
-  "tagGroupsColor": "Color",
-  "@tagGroupsColor": {
-    "description": "Label over the color choices in the tag group dialog."
-  },
-  "tagGroupsOptions": "Group options",
-  "@tagGroupsOptions": {
-    "description": "Tooltip on a tag group card's ⋯ button."
-  },
-  "tagGroupsDelete": "Delete group",
-  "@tagGroupsDelete": {
-    "description": "Item in a tag group card's ⋯ menu that deletes the group (its tags stay on the scores)."
-  },
-  "tagGroupsDeleteTitle": "Delete “{name}”?",
-  "@tagGroupsDeleteTitle": {
-    "description": "Title of the confirmation before deleting a tag group.",
+  "categoriesDeleteTitle": "Delete “{name}”?",
+  "@categoriesDeleteTitle": {
+    "description": "Title of the confirmation before deleting a category.",
     "placeholders": {
       "name": {"type": "String", "example": "Instrument"}
     }
   },
-  "tagGroupsDeleteBody": "Its tags stay on your scores and go back to Not in a group.",
-  "@tagGroupsDeleteBody": {
-    "description": "Body of the confirmation before deleting a tag group. “Not in a group” is the list of ungrouped tags."
-  },
-  "tagGroupsNoTags": "No scores here have tags yet. Add tags in a score’s Metadata, then group them here.",
-  "@tagGroupsNoTags": {
-    "description": "Shown in the Tag groups screen when the library's scores have no tags."
-  },
-  "tagGroupsStart": "Group these tags…",
-  "@tagGroupsStart": {
-    "description": "Link at the bottom of the Filters panel, before any tag group exists: opens the Tag groups screen."
-  },
-  "tagGroupsManage": "Edit tag groups…",
-  "@tagGroupsManage": {
-    "description": "Link at the bottom of the Filters panel: opens the Tag groups screen."
+  "categoriesDeleteBody": "Its values come off every score. This can’t be undone.",
+  "@categoriesDeleteBody": {
+    "description": "Body of the confirmation before deleting a category."
   },
   "libraryRenameTitle": "Rename library",
   "@libraryRenameTitle": {

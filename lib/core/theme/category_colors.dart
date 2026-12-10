@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-/// The colors a tag group can take ([TagGroup.color] indexes this). Amber
-/// is left out: it marks what's selected.
-const tagGroupColors = [
+/// The colors a category can take ([ScoreCategory.color] indexes this).
+/// Amber is left out: it marks what's selected.
+const categoryColors = [
   Color(0xFF7CC4FA), // sky
   Color(0xFFFB7185), // rose
   Color(0xFF34D399), // emerald
@@ -14,4 +14,4 @@ const tagGroupColors = [
 ];
 
 /// The color at [index] (wrapping).
-Color tagGroupColor(int index) => tagGroupColors[index % tagGroupColors.length];
+Color categoryColor(int index) => categoryColors[index % categoryColors.length];

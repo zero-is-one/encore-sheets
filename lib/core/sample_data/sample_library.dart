@@ -8,14 +8,15 @@ import '../models/setlist.dart';
 export '../library/library.dart'
     show
         Library,
+        LibraryCategories,
         LibraryItems,
         LibraryLibraries,
         LibrarySetlists,
-        LibraryTagGroups,
         LibraryTrash,
         TrashedScore;
 export '../models/music_library.dart';
 export '../models/score.dart';
+export '../models/score_category.dart';
 export '../models/setlist.dart';
 
 /// The bundled test score every sample score reads.

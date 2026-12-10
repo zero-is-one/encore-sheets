@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<style>
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .tool { height: 26px; padding: 0 8px; border-radius: 8px; font: 500 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+  .tool:hover { background: var(--amber-soft); }
+  .tool .ti { font-size: 13px; }
+</style>
+<title>Score categories · 2 · Table</title>
+<style>
+  .vt .seg { width: 170px; }
+  table.grid { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .grid th { position: sticky; top: 0; z-index: 1; background: var(--ink); text-align: left; font: 600 10.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--w45); padding: 0; border-bottom: 1px solid var(--w10); }
+  .grid th > * { height: 38px; padding: 0 10px; display: flex; align-items: center; gap: 6px; width: 100%; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+  .grid th button:hover { color: #fff; }
+  .grid th .dot { width: 8px; height: 8px; }
+  .grid td { border-bottom: 1px solid var(--w06); padding: 0; height: 46px; vertical-align: middle; }
+  .grid td.t { padding: 0 10px; }
+  .grid td.t b { font: 600 14px var(--serif); display: block; white-space: nowrap; }
+  .grid td.t span { font-size: 11.5px; color: var(--w45); }
+  .grid td.cell { cursor: pointer; padding: 0 8px; border-left: 1px solid var(--w06); min-width: 150px; }
+  .grid td.cell:hover { background: var(--w05); }
+  .grid td.cell.open { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .grid td.cell .empty-c { color: var(--w25); font-size: 12px; }
+  .grid tr.sel td { background: var(--amber-soft); }
+  .grid td.ck { width: 40px; text-align: center; }
+  .grid th.addc { width: 140px; }
+  .grid th.addc button { color: var(--amber); text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+  .selbar { margin: 0 16px 10px; padding: 8px 8px 8px 14px; border-radius: 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; background: var(--amber-soft); }
+  .selbar .w { flex: 1; }
+  .selbar .soft-btn { height: 32px; font-size: 12.5px; }
+  .ckbox { cursor: pointer; display: inline-grid; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="cats.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('2-table.html'))</script>
+  <div class="num">CONCEPT 2 · SCORES › TABLE VIEW</div>
+  <h1>A table, with a column per category</h1>
+  <p>The Scores popover gets a Table view: one row per score, one column per category. <b>+ Add column</b> makes a new category. Tap a cell to pick its values; tick several rows first and the pick goes to all of them. Every column is a Filters section, and its header's menu filters or sorts by it.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tap a cell to set it. Tick a few rows, then tap a cell in one of them. Add a column (e.g. Level), or open a column header's menu.</div>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>THE FLOW</h3><ul><li>Add column › name › its values are made as you type them in cells (“New value…” at the bottom of every cell menu).</li><li>Desktop: arrow keys move between cells, Enter opens one, Ctrl+C / Ctrl+V copy a cell, Ctrl+D fills down.</li></ul></div>
+  <div><h3>ON A TABLET</h3><ul><li>Columns past the screen scroll sideways; Title stays pinned.</li><li>In portrait, a narrow window falls back to List view with a chip per category.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Fastest for big libraries and lots of categories at once.</li><li>Everything visible: easy to spot gaps and typos.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>A spreadsheet feels like admin, not music.</li><li>Hard to make good on small screens; another view to keep in step with List.</li></ul></div>
+</div>
+<script>
+  const CATS2 = [instrumentCat(), ageCat()];
+  let mode = 'table', sel = new Set(), openCell = null;
+  let browser;
+  browser = new Browser(document.getElementById('pop'), {
+    groups: () => catGroups(CATS2),
+    drawer: (b) => builtInSections(b) + yourHead + CATS2.map((c) => catSection(b, c)).join(''),
+    rows: (shown) => mode === 'list'
+      ? shown.map((s) => rowHTML(s, { chips: catChips(CATS2, s), tail: `<span class="min">${s.m} min</span>` })).join('') || '<div class="empty">No scores match.</div>'
+      : `<table class="grid"><thead><tr><th><span class="ckbox" data-all style="justify-content:center"><span class="check ${sel.size === shown.length && shown.length ? 'on' : ''}"></span></span></th><th><span>Title</span></th>
+          ${CATS2.map((c) => `<th><button data-head="${c.id}"><span class="dot" style="background:${c.color}"></span>${esc(c.name)}<i class="ti ti-chevron-down" style="font-size:12px"></i></button></th>`).join('')}
+          <th class="addc"><button data-addcol><i class="ti ti-plus" style="font-size:14px"></i>Add column</button></th></tr></thead><tbody>
+          ${shown.map((s) => `<tr class="${sel.has(s.id) ? 'sel' : ''}"><td class="ck"><span class="ckbox" data-ck="${s.id}"><span class="check ${sel.has(s.id) ? 'on' : ''}"></span></span></td><td class="t"><b>${esc(s.t)}</b><span>${esc(s.c)}</span></td>
+            ${CATS2.map((c) => `<td class="cell ${openCell === s.id + ':' + c.id ? 'open' : ''}" data-cell="${s.id}" data-cat="${c.id}">${valsOf(c, s).map((v) => `<span class="mini"><span class="dot" style="background:${c.color}"></span>${esc(v)}</span> `).join('') || '<span class="empty-c">—</span>'}</td>`).join('')}<td></td></tr>`).join('')}</tbody></table>`,
+    after: (b) => {
+      const head = b.el.querySelector('.slot-head');
+      head.innerHTML = `<div class="vt"><div class="seg"><button data-mode="list" class="${mode === 'list' ? 'on' : ''}"><i class="ti ti-list" style="font-size:15px"></i>List</button><button data-mode="table" class="${mode === 'table' ? 'on' : ''}"><i class="ti ti-table" style="font-size:15px"></i>Table</button></div></div>`;
+      head.querySelectorAll('[data-mode]').forEach((x) => x.onclick = () => { mode = x.dataset.mode; b.render(); });
+      const bar = b.el.querySelector('.slot-bar');
+      bar.innerHTML = mode === 'table' && sel.size ? `<div class="selbar"><span class="w"><b>${sel.size} selected</b> · tap any of their cells to set all ${sel.size}</span><button class="soft-btn" data-clr>Clear</button></div>` : '';
+      bar.querySelector('[data-clr]') && (bar.querySelector('[data-clr]').onclick = () => { sel.clear(); b.render(); });
+      if (mode !== 'table') return;
+      b.el.querySelectorAll('[data-ck]').forEach((x) => x.onclick = () => { const id = +x.dataset.ck; sel.has(id) ? sel.delete(id) : sel.add(id); b.render(); });
+      b.el.querySelector('[data-all]').onclick = () => { const sh = b.shown(); sel = sel.size === sh.length ? new Set() : new Set(sh.map((s) => s.id)); b.render(); };
+      b.el.querySelectorAll('[data-cell]').forEach((td) => td.onclick = (e) => { e.stopPropagation(); cellMenu(td); });
+      b.el.querySelector('[data-addcol]').onclick = (e) => promptMenu(e.currentTarget, 'New column (category)', 'e.g. Level', (n) => { CATS2.push(makeCat('c' + Date.now(), n, nextColor(CATS2), [])); b.render(); });
+      b.el.querySelectorAll('[data-head]').forEach((x) => x.onclick = (e) => {
+        e.stopPropagation();
+        const c = CATS2.find((k) => k.id === x.dataset.head);
+        const m = floatMenu(x, `<h4>Filter by ${esc(c.name)}</h4>${c.values.map((v) => `<button class="mi" data-fv="${esc(v)}"><span class="check ${b.on(c.id, v) ? 'on' : ''}"></span><span class="w">${esc(v)}</span></button>`).join('') || '<p class="note" style="margin:4px 10px">No values yet.</p>'}<div class="sep"></div><button class="mi" data-a="ren"><i class="ti ti-pencil"></i><span class="w">Rename</span></button><button class="mi" data-a="del" style="color:var(--rose)"><i class="ti ti-trash" style="color:var(--rose)"></i><span class="w">Delete column</span></button>`, { width: 220, alignRight: false });
+        m.querySelectorAll('[data-fv]').forEach((r) => r.onclick = () => { b.toggle(c.id, r.dataset.fv); r.querySelector('.check').classList.toggle('on'); });
+        m.querySelector('[data-a="ren"]').onclick = () => { m.remove(); promptMenu(x, 'Rename column', 'Name', (n) => { c.name = n; b.render(); }, c.name); };
+        m.querySelector('[data-a="del"]').onclick = () => { m.remove(); CATS2.splice(CATS2.indexOf(c), 1); b.render(); };
+      });
+    },
+  });
+  function cellMenu(td) {
+    const s = byId(+td.dataset.cell), c = CATS2.find((k) => k.id === td.dataset.cat);
+    const targets = sel.has(s.id) && sel.size > 1 ? [...sel].map(byId) : [s];
+    openCell = s.id + ':' + c.id; browser.render();
+    const anchor = browser.el.querySelector(`[data-cell="${s.id}"][data-cat="${c.id}"]`);
+    const state = (v) => { const n = targets.filter((t) => c.of[t.id]?.has(v)).length; return n === targets.length ? 'on' : n ? 'some' : ''; };
+    const draw = () => `<h4>${esc(c.name)}${targets.length > 1 ? ` · ${targets.length} scores` : ''}</h4>${c.values.map((v) => { const st = state(v); return `<button class="mi" data-v="${esc(v)}"><span class="check ${st === 'on' ? 'on' : ''}" ${st === 'some' ? 'style="background:var(--amber-soft);border-color:var(--amber)"' : ''}>${st === 'some' ? '<b style="color:var(--amber);font-size:12px">–</b>' : ''}</span><span class="w">${esc(v)}</span></button>`; }).join('')}<div class="newrow"><input placeholder="New value…"><button class="soft-btn" style="height:34px">Add</button></div>`;
+    const m = floatMenu(anchor, draw(), { width: 230, alignRight: false });
+    const wire = () => {
+      m.querySelectorAll('[data-v]').forEach((r) => r.onclick = () => { const on = state(r.dataset.v) !== 'on'; targets.forEach((t) => setVal(c, t, r.dataset.v, on)); m.innerHTML = draw(); wire(); refresh(); });
+      const inp = m.querySelector('input');
+      const add = () => { const v = inp.value.trim(); if (!v) return; if (!c.values.includes(v)) c.values.push(v); targets.forEach((t) => setVal(c, t, v, true)); m.innerHTML = draw(); wire(); refresh(); };
+      m.querySelector('.soft-btn').onclick = add; inp.onkeydown = (e) => { if (e.key === 'Enter') add(); };
+    };
+    const refresh = () => { const keep = m; browser.render(); document.querySelector('.tablet').appendChild(keep); };
+    wire();
+  }
+  document.addEventListener('mousedown', (e) => { if (!e.target.closest('.menu') && !e.target.closest('[data-cell]') && openCell) { openCell = null; setTimeout(() => browser.render()); } });
+</script>
+</body>
+</html>

@@ -13,9 +13,9 @@ extension _Actions on _ScoresPopoverState {
         scores: Library.shared.visibleScores,
         filters: _view.filters,
         onChange: _setFilters,
-        groups: Library.shared.visibleTagGroups,
-        onManageGroups: switch (Library.shared.tagGroupsLibrary) {
-          final lib? => () => showTagGroupsDialog(context, lib.uid),
+        categories: Library.shared.visibleCategories,
+        onManageCategories: switch (Library.shared.categoriesLibrary) {
+          final lib? => () => showCategoriesDialog(context, lib.uid),
           null => null,
         },
       ),

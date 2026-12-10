@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<link rel="stylesheet" href="manager.css">
+<title>Categories manager · 2 · List and detail</title>
+<style>
+  .ld { height: 100%; display: grid; grid-template-columns: 250px 1fr; }
+  .portrait .ld { grid-template-columns: 220px 1fr; }
+  .clist { border-right: 1px solid var(--w06); padding: 10px; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+  .crow { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; text-align: left; font-size: 14px; color: var(--w80); }
+  .crow:hover { background: var(--w05); }
+  .crow.on { background: var(--w10); color: #fff; }
+  .crow .w { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .crow .dot { width: 10px; height: 10px; }
+  .crow.addc { color: var(--amber); margin-top: 6px; }
+  .detail { overflow: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .bigname { background: none; border: 0; border-bottom: 1px solid var(--w10); outline: 0; font: 600 26px var(--serif); color: #fff; padding: 4px 0 8px; width: 100%; }
+  .bigname:focus { border-color: var(--amber-line); }
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .detail .swatches { padding: 0; }
+  .detail .swatches button { width: 28px; height: 28px; border-radius: 14px; }
+  .detail .seg { width: 320px; }
+  .vrows { display: flex; flex-direction: column; border: 1px solid var(--w07); border-radius: 14px; overflow: hidden; }
+  .vrow { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 6px 0 12px; border-top: 1px solid var(--w06); background: var(--w03); }
+  .vrow:first-child { border-top: 0; }
+  .vrow.over { box-shadow: inset 0 2px 0 var(--amber); }
+  .vrow.dragging { opacity: .4; }
+  .vrow input { flex: 1; background: none; border: 0; outline: 0; font-size: 14px; height: 40px; }
+  .vrow input:focus { color: var(--amber); }
+  .vrow .count { width: 70px; text-align: right; }
+  .vrow .icon-btn { width: 34px; height: 34px; }
+  .vrow.addv input::placeholder { color: var(--w45); }
+  .dfooter { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .dfooter .soft-btn { height: 36px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="manager.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('2-list-detail.html'))</script>
+  <div class="num">LAYOUT 2 · LIST AND DETAIL</div>
+  <h1>Categories on the left, the one you pick on the right</h1>
+  <p>Like a settings page: the categories down the left, and everything about the selected one on the right, with no hidden menus: its name, color, whether a score can have one value or several, and its values as an ordered list you can rename in place, reorder by dragging and merge from the ⋯.</p>
+</div>
+<script>document.write(mockbarHTML('Pick a category, rename it or its values in place, change color or one/several, drag value rows to reorder, add a value or a category.'))</script>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>Edits save as you type, like Metadata.</li><li>Typing an existing value's name into another value offers to merge the two.</li><li>Narrow windows show the list first; picking a category slides to its detail with a back arrow.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Every setting in plain sight; easiest to explain.</li><li>Scales to long value lists; order is obvious.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>One category at a time: can't move a value between categories by dragging.</li><li>Looks like a settings screen more than the rest of the app's popups.</li></ul></div>
+</div>
+<script>
+  let cur = CATEGORIES[0].id, drag = null;
+  function render() {
+    if (!catById(cur)) cur = CATEGORIES[0]?.id;
+    const c = catById(cur), el = document.getElementById('mgr');
+    el.innerHTML = mgrHead() + `<div class="mbody"><div class="ld">
+      <div class="clist">${CATEGORIES.map((k) => `<button class="crow ${k.id === cur ? 'on' : ''}" data-pick="${k.id}"><span class="dot" style="background:${k.color}"></span><span class="w">${esc(k.name)}</span><span class="count">${k.values.length}</span></button>`).join('')}
+        <button class="crow addc" id="addc"><i class="ti ti-plus"></i><span class="w">New category</span></button></div>
+      <div class="detail">${c ? `
+        <input class="bigname" id="bign" value="${esc(c.name)}">
+        <div class="field"><div class="flabel">Color</div><div class="swatches">${COLORS.map((col) => `<button data-col="${col}" class="${col === c.color ? 'on' : ''}" style="background:${col}"></button>`).join('')}</div></div>
+        <div class="field"><div class="flabel">Each score can have</div><div class="seg"><button data-one="1" class="${c.one ? 'on' : ''}"><i class="ti ti-circle-dot" style="font-size:14px"></i>One value</button><button data-one="0" class="${c.one ? '' : 'on'}"><i class="ti ti-circles" style="font-size:14px"></i>Several values</button></div></div>
+        <div class="field"><div class="flabel">Values <span class="count" style="letter-spacing:0;text-transform:none">· drag to reorder, this is the order in Filters</span></div><div class="vrows">
+          ${c.values.map((v) => `<div class="vrow" draggable="true" data-v="${esc(v)}"><i class="ti ti-grip-vertical handle"></i><span class="dot" style="background:${c.color}"></span><input value="${esc(v)}" data-ren="${esc(v)}"><span class="count">${plural(count(c, v), 'score')}</span><button class="icon-btn" data-vm="${esc(v)}"><i class="ti ti-dots"></i></button></div>`).join('')}
+          <div class="vrow addv"><i class="ti ti-plus" style="color:var(--amber);font-size:16px;width:16px"></i><input id="addv" placeholder="Add a value"></div></div></div>
+        <div class="dfooter"><button class="soft-btn" data-show><i class="ti ti-filter"></i>Show in Filters</button><span style="flex:1"></span><button class="soft-btn" data-del style="color:var(--rose)"><i class="ti ti-trash"></i>Delete category</button></div>` : '<div class="empty">No categories yet. Make one on the left.</div>'}
+      </div></div></div>`;
+    wire(el, c);
+  }
+  function wire(el, c) {
+    el.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => { cur = b.dataset.pick; render(); });
+    el.querySelector('#addc').onclick = (e) => ask(e.currentTarget, 'New category', 'e.g. Voicing', (n) => { cur = ops.addCat(n).id; render(); document.getElementById('addv').focus(); });
+    if (!c) return;
+    const bn = el.querySelector('#bign'); bn.onchange = () => bn.value.trim() && ops.renameCat(c, bn.value.trim()); bn.onkeydown = (e) => { if (e.key === 'Enter') bn.blur(); };
+    el.querySelectorAll('[data-col]').forEach((b) => b.onclick = () => ops.color(c, b.dataset.col));
+    el.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => ops.one(c, b.dataset.one === '1'));
+    el.querySelectorAll('[data-ren]').forEach((inp) => { inp.onchange = () => ops.renameValue(c, inp.dataset.ren, inp.value.trim()); inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); }; });
+    el.querySelectorAll('[data-vm]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); valueMenu(b, c, b.dataset.vm); });
+    const av = el.querySelector('#addv'); av.onkeydown = (e) => { if (e.key === 'Enter' && av.value.trim()) { const v = av.value.trim(); av.value = ''; ops.addValue(c, v); document.getElementById('addv').focus(); } };
+    el.querySelector('[data-show]').onclick = () => screen('filters');
+    el.querySelector('[data-del]').onclick = () => ops.delCat(c);
+    el.querySelectorAll('.vrow[data-v]').forEach((r) => {
+      r.ondragstart = (e) => { if (e.target.tagName === 'INPUT') return e.preventDefault(); drag = r.dataset.v; e.dataTransfer.setData('text/plain', drag); r.classList.add('dragging'); };
+      r.ondragend = () => r.classList.remove('dragging');
+      r.ondragover = (e) => { e.preventDefault(); r.classList.add('over'); };
+      r.ondragleave = () => r.classList.remove('over');
+      r.ondrop = (e) => { e.preventDefault(); if (drag && drag !== r.dataset.v) { const to = c.values.indexOf(r.dataset.v); ops.moveValue(c, drag, to); } drag = null; };
+    });
+  }
+  onChange = render;
+  setupFilters();
+  screen('mgr');
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<style>
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .tool { height: 26px; padding: 0 8px; border-radius: 8px; font: 500 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+  .tool:hover { background: var(--amber-soft); }
+  .tool .ti { font-size: 13px; }
+</style>
+<title>Score categories · 1 · Made in Filters</title>
+<style>
+  .newcat { border: 1px dashed var(--amber-line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--amber-soft); }
+  .newcat .textin { height: 36px; background: var(--ink); }
+  .addbtn { height: 40px; border-radius: 12px; border: 1px dashed var(--amber-line); color: var(--amber); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
+  .swrow { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--w80); }
+  .swrow span { flex: 1; }
+  .fillbar { margin: 0 16px 10px; padding: 8px 8px 8px 14px; border-radius: 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  .fillbar .w { flex: 1; }
+  .fillbar .amber-btn { height: 34px; }
+  .pick { display: flex; gap: 5px; flex: none; }
+  .pick .fc { height: 30px; font-size: 12px; }
+  .srow.todo .grow b::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: var(--amber); margin-left: 8px; vertical-align: 3px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="cats.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('1-in-filters.html'))</script>
+  <div class="num">CONCEPT 1 · SCORES › FILTERS</div>
+  <h1>Make a category where you filter</h1>
+  <p>Filters ends with a “Your categories” part and a <b>New category</b> button. Name it, type its values, done: it's a Filters section straight away. Then <b>Fill in</b> turns the score list into a quick editor: each row shows the category's values as chips, and a tap sets them. No settings screen anywhere.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> In Filters, try New category (for example Age group: Kids, Teens, Adults). It opens Fill in right after; tap chips on the rows, then Done and filter by it.</div>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>THE FLOW</h3><ul><li>New category › name › values › Create › Fill in opens by itself.</li><li>Rows without a value yet get a dot and come first, so it's clear what's left.</li><li>Fill in works with search and the other filters, e.g. filter to Bach, then give them all “Adults”.</li></ul></div>
+  <div><h3>EDITING LATER</h3><ul><li>⋯ on a category: rename, add or rename values, one value per score on/off, move up/down, delete.</li><li>The Metadata card shows each category as a row too, for one score at a time.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Made where it's used: people find it while filtering.</li><li>One small form, nothing new to learn.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Filters drawer gets longer with every category (sections could fold).</li><li>Fill in edits one category at a time.</li></ul></div>
+</div>
+<script>
+  const CATS2 = [instrumentCat()];
+  let creating = null, filling = null;
+  const fillCat = () => CATS2.find((c) => c.id === filling);
+  let browser;
+  browser = new Browser(document.getElementById('pop'), {
+    groups: () => catGroups(CATS2),
+    drawer: (b) => builtInSections(b) + yourHead
+      + CATS2.map((c) => catSection(b, c, `<button class="tool" data-fill="${c.id}"><i class="ti ti-pencil"></i>Fill in</button><button class="tool" data-catmenu="${c.id}" style="color:var(--w60)"><i class="ti ti-dots"></i></button>`)).join('')
+      + (creating ? `<div class="newcat">
+          <input class="textin" id="cname" placeholder="Category name, e.g. Age group" value="${esc(creating.name)}">
+          <div class="chips">${creating.values.map((v, i) => `<span class="tchip">${esc(v)}<button class="x" data-rmv="${i}"><i class="ti ti-x"></i></button></span>`).join('')}<div class="tin"><input id="cval" placeholder="${creating.values.length ? 'Another value' : 'Values, e.g. Kids'} + Enter"></div></div>
+          <div class="swrow"><span>One value per score</span><div class="sw ${creating.one ? 'on' : ''}" id="cone"></div></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end"><button class="soft-btn" id="ccancel">Cancel</button><button class="amber-btn" id="cmake">Create and fill in</button></div></div>`
+        : '<button class="addbtn" id="cnew"><i class="ti ti-plus"></i>New category</button>'),
+    rows: (shown) => {
+      const c = fillCat();
+      if (!c) return shown.map((s) => rowHTML(s, { chips: catChips(CATS2, s), tail: `<span class="min">${s.m} min</span>` })).join('') || '<div class="empty">No scores match.</div>';
+      const order = [...shown].sort((a, b) => !!c.of[a.id]?.size - !!c.of[b.id]?.size);
+      return order.map((s) => rowHTML(s, { attrs: c.of[s.id]?.size ? '' : 'class="srow todo"', tail: `<div class="pick">${c.values.map((v) => `<button class="fc ${c.of[s.id]?.has(v) ? 'on' : ''}" data-set="${s.id}" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>` })).join('');
+    },
+    after: (b) => {
+      const c = fillCat(), bar = b.el.querySelector('.slot-bar');
+      bar.innerHTML = c ? `<div class="fillbar" style="background:${c.color}22"><span class="dot" style="background:${c.color}"></span><span class="w">Filling in <b>${esc(c.name)}</b> · ${filled(c)} of ${SCORES.length} scores have one${c.one ? ' · one each' : ''}</span><button class="amber-btn" id="fdone">Done</button></div>` : '';
+      bar.querySelector('#fdone') && (bar.querySelector('#fdone').onclick = () => { filling = null; b.setOpen(true); });
+      b.el.querySelectorAll('[data-set]').forEach((x) => x.onclick = () => { setVal(c, byId(+x.dataset.set), x.dataset.v); b.render(); });
+      b.el.querySelectorAll('[data-fill]').forEach((x) => x.onclick = () => { filling = x.dataset.fill; b.setOpen(false); });
+      b.el.querySelectorAll('[data-catmenu]').forEach((x) => x.onclick = (e) => {
+        e.stopPropagation();
+        const cat = CATS2.find((k) => k.id === x.dataset.catmenu);
+        const m = floatMenu(x, `<button class="mi" data-a="ren"><i class="ti ti-pencil"></i><span class="w">Rename</span></button><button class="mi" data-a="val"><i class="ti ti-plus"></i><span class="w">Add value</span></button><button class="mi" data-a="one"><span class="check ${cat.one ? 'on' : ''}"></span><span class="w">One value per score</span></button><div class="sep"></div><button class="mi" data-a="del" style="color:var(--rose)"><i class="ti ti-trash" style="color:var(--rose)"></i><span class="w">Delete category</span></button>`, { width: 230 });
+        m.querySelectorAll('[data-a]').forEach((r) => r.onclick = () => {
+          const a = r.dataset.a; m.remove();
+          if (a === 'ren') return promptMenu(x, 'Rename category', 'Name', (n) => { cat.name = n; b.render(); }, cat.name);
+          if (a === 'val') return promptMenu(x, 'Add value to ' + cat.name, 'e.g. Tuba', (n) => { cat.values.push(n); b.render(); });
+          if (a === 'one') cat.one = !cat.one;
+          if (a === 'del') CATS2.splice(CATS2.indexOf(cat), 1);
+          b.render();
+        });
+      });
+      const nb = b.el.querySelector('#cnew');
+      if (nb) nb.onclick = () => { creating = { name: '', values: [], one: false }; b.render(); b.el.querySelector('#cname').focus(); };
+      if (creating) {
+        const name = b.el.querySelector('#cname'), val = b.el.querySelector('#cval');
+        name.oninput = () => creating.name = name.value;
+        val.onkeydown = (e) => { if (e.key === 'Enter' && val.value.trim()) { creating.values.push(val.value.trim()); b.render(); b.el.querySelector('#cval').focus(); } };
+        b.el.querySelectorAll('[data-rmv]').forEach((x) => x.onclick = () => { creating.values.splice(+x.dataset.rmv, 1); b.render(); });
+        b.el.querySelector('#cone').onclick = () => { creating.one = !creating.one; b.render(); };
+        b.el.querySelector('#ccancel').onclick = () => { creating = null; b.render(); };
+        b.el.querySelector('#cmake').onclick = () => {
+          if (val.value.trim()) creating.values.push(val.value.trim());
+          if (!creating.name.trim()) return name.focus();
+          const c2 = makeCat('c' + Date.now(), creating.name.trim(), nextColor(CATS2), creating.values, {}, creating.one);
+          CATS2.push(c2); creating = null; filling = c2.id; b.setOpen(false);
+        };
+      }
+    },
+  });
+  browser.setOpen(true);
+</script>
+</body>
+</html>

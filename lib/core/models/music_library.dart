@@ -1,4 +1,4 @@
-import 'tag_group.dart';
+import 'score_category.dart';
 
 /// A library: a separate collection of scores and setlists, such as one
 /// per band or ensemble. A score can belong to several ([Score.libraries]);
@@ -10,14 +10,14 @@ class MusicLibrary {
     uid: j['uid']! as String,
     name: j['name'] as String? ?? '',
     updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
-    tagGroups: tagGroupsFromJson(j['tagGroups']),
+    categories: categoriesFromJson(j['categories']),
   );
 
   const MusicLibrary({
     required this.uid,
     required this.name,
     this.updatedAt,
-    this.tagGroups = const [],
+    this.categories = const [],
   });
 
   /// The library every collection starts with, "My library". Its uid is
@@ -33,29 +33,30 @@ class MusicLibrary {
   /// in its own language.
   final String name;
 
-  /// When it was last renamed, made or had its tag groups changed (null:
+  /// When it was last renamed, made or had its categories changed (null:
   /// never since sync began).
   final DateTime? updatedAt;
 
-  /// How this library groups its tags, in the order Filters shows them.
-  final List<TagGroup> tagGroups;
+  /// The categories its scores are sorted by, in the order Filters shows
+  /// them.
+  final List<ScoreCategory> categories;
 
   MusicLibrary copyWith({
     String? name,
     DateTime? updatedAt,
-    List<TagGroup>? tagGroups,
+    List<ScoreCategory>? categories,
   }) => MusicLibrary(
     uid: uid,
     name: name ?? this.name,
     updatedAt: updatedAt ?? this.updatedAt,
-    tagGroups: tagGroups ?? this.tagGroups,
+    categories: categories ?? this.categories,
   );
 
   Map<String, Object?> toJson() => {
     'uid': uid,
     'name': name,
     'updatedAt': updatedAt?.toIso8601String(),
-    if (tagGroups.isNotEmpty)
-      'tagGroups': [for (final g in tagGroups) g.toJson()],
+    if (categories.isNotEmpty)
+      'categories': [for (final c in categories) c.toJson()],
   };
 }

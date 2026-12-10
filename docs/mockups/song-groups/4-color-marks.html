@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<title>Song groups · 4 · Color marks</title>
+<style>
+  .markbar { display: flex; align-items: center; gap: 6px; padding: 0 16px 10px; flex-wrap: wrap; }
+  .mk { height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 10px; border-radius: 16px; background: var(--w06); font-size: 12.5px; color: var(--w80); white-space: nowrap; }
+  .mk .dot { width: 12px; height: 12px; }
+  .mk.on { background: #fff; color: var(--ink); }
+  .mk.on .count { color: rgba(0,0,0,.5); }
+  .mk.bare { padding: 0 10px; }
+  .mk.edit { background: none; color: var(--w45); }
+  .lead { width: 30px; height: 44px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; flex: none; border-radius: 8px; }
+  .lead:hover { background: var(--w06); }
+  .lead .dot { width: 10px; height: 10px; }
+  .lead .ghost { width: 10px; height: 10px; border-radius: 50%; border: 1.5px dashed var(--w25); }
+  .srow { position: relative; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .srow:hover .keys { opacity: 1; }
+  .keys { opacity: 0; position: absolute; right: 136px; font-size: 11px; color: var(--w30); transition: opacity .15s; pointer-events: none; }
+  .pal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; }
+  .pal button { height: 64px; border-radius: 12px; background: var(--w05); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; color: var(--w80); position: relative; }
+  .pal button .dot { width: 18px; height: 18px; }
+  .pal button.on { background: var(--w12); outline: 2px solid #fff; }
+  .pal button kbd { position: absolute; top: 5px; right: 7px; font: 10px var(--sans); color: var(--w30); }
+  .namerow { display: grid; grid-template-columns: 26px 1fr 50px; gap: 10px; align-items: center; }
+  .namerow .dot { width: 18px; height: 18px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="groups.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('4-color-marks.html'))</script>
+  <div class="num">CONCEPT 4 · EVERY SCORE ROW</div>
+  <h1>Color marks: eight colors, each one a group</h1>
+  <p>Every library has eight color marks. Give the ones you use a name (“Ready”, “Students”, “Gig Friday”) and ignore the rest. Mark a score by tapping the dot at the start of its row, or with keys 1–8 on desktop. The marks you use become a one-tap filter row under the search. Quick enough to use mid-rehearsal.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tap the dots at the start of a row to mark it. On desktop, hover a row and press 1–8. Tap a mark in the row above to filter; “Name marks” to rename.</div>
+<script>document.write(tabletHTML('<div id="dlg"></div>'))</script>
+
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>A score can carry several marks; its row shows them as stacked dots.</li><li>Marks with no name show as just their color in the filter row, and only once a score has one.</li><li>Also in the reader: the Info card shows the eight dots, so you can mark the piece you're playing.</li></ul></div>
+  <div><h3>MANY AT ONCE</h3><ul><li>Select mode › Mark: the same palette for the whole selection.</li><li>Pedal/keyboard: an action “Toggle mark…” can be bound like any other.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Fastest to use of the five, and easy to see in a long list.</li><li>Fixed slots keep it simple: nothing to create or manage.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Eight is the limit; people with many groups will outgrow it.</li><li>Colors alone are hard for color-blind players, so names (or shapes) must show where space allows.</li></ul></div>
+</div>
+
+<script>
+  const MARKS = [
+    { c: '#fb7185', n: 'Gig Friday' }, { c: '#fdba74', n: '' }, { c: '#f5b841', n: 'Needs work' }, { c: '#34d399', n: 'Ready' },
+    { c: '#5eead4', n: '' }, { c: '#7cc4fa', n: 'Students' }, { c: '#b79cff', n: 'Trio' }, { c: '#a1a1aa', n: '' },
+  ];
+  const HAS = {}; // score id → Set of mark indexes
+  const seed = { 0: [3, 5], 1: [0, 3], 2: [2], 3: [0], 4: [0, 6], 5: [6, 3], 6: [0, 6], 7: [5, 3], 8: [5], 10: [2], 11: [0, 6], 12: [5, 3], 13: [0] };
+  for (const [id, ms] of Object.entries(seed)) HAS[id] = new Set(ms);
+  const marksOf = (s) => [...(HAS[s.id] || [])].sort();
+  const label = (i) => MARKS[i].n || `Mark ${i + 1}`;
+  let hover = null;
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => [
+      { key: 'mark', title: 'Marks', values: (s) => marksOf(s).map(String) },
+      { key: 'g', title: 'Genre', values: (s) => [s.g] },
+      { key: 'c', title: 'Composer', values: (s) => [s.c] },
+    ],
+    drawer: (b) => b.groups.filter((g) => g.key !== 'mark').map((g) => b.section(g)).join(''),
+    rows: (shown) => shown.map((s) => {
+      const ms = marksOf(s);
+      return rowHTML(s, {
+        lead: `<button class="lead" data-lead="${s.id}" title="Mark">${ms.length ? ms.slice(0, 3).map((i) => `<span class="dot" style="background:${MARKS[i].c}"></span>`).join('') : '<span class="ghost"></span>'}</button>`,
+        chips: `<span class="keys">1–8 to mark</span>` + ms.filter((i) => MARKS[i].n).map((i) => `<span class="mini"><span class="dot" style="background:${MARKS[i].c}"></span>${esc(MARKS[i].n)}</span>`).join(''),
+      });
+    }).join('') || '<div class="empty">No scores have this mark.</div>',
+    after: (b) => {
+      const used = MARKS.map((m, i) => i).filter((i) => MARKS[i].n || SCORES.some((s) => HAS[s.id]?.has(i)));
+      const bar = b.el.querySelector('.slot-bar');
+      bar.innerHTML = `<div class="markbar">${used.map((i) => {
+        const n = SCORES.filter((s) => HAS[s.id]?.has(i)).length;
+        return `<button class="mk ${MARKS[i].n ? '' : 'bare'} ${b.on('mark', String(i)) ? 'on' : ''}" data-mk="${i}"><span class="dot" style="background:${MARKS[i].c}"></span>${esc(MARKS[i].n)} <span class="count">${n}</span></button>`;
+      }).join('')}<button class="mk edit" data-names><i class="ti ti-pencil" style="font-size:14px"></i>Name marks</button></div>`;
+      bar.querySelectorAll('[data-mk]').forEach((x) => x.onclick = () => b.toggle('mark', x.dataset.mk));
+      bar.querySelector('[data-names]').onclick = names;
+      b.el.querySelectorAll('.achip').forEach((ch) => { if (ch.querySelector('[data-clear="mark"]')) ch.firstChild.textContent = [...b.sel.mark].map((i) => label(+i)).join(', '); });
+      b.el.querySelectorAll('[data-lead]').forEach((x) => x.onclick = (e) => { e.stopPropagation(); palette(x, byId(+x.dataset.lead)); });
+      b.el.querySelectorAll('.srow').forEach((r) => { r.onmouseenter = () => hover = +r.dataset.id; r.onmouseleave = () => hover = null; });
+      b.el.querySelectorAll('[data-menu]').forEach((btn) => btn.onclick = (e) => { e.stopPropagation(); floatMenu(btn, `<button class="mi"><i class="ti ti-palette"></i><span class="w">Mark…</span></button><button class="mi"><i class="ti ti-pencil"></i><span class="w">Edit details</span></button><button class="mi"><i class="ti ti-playlist-add"></i><span class="w">Add to setlist</span></button>`); });
+    },
+  });
+
+  function toggleMark(id, i) {
+    const set = HAS[id] || (HAS[id] = new Set());
+    set.has(i) ? set.delete(i) : set.add(i);
+  }
+  function palette(anchor, s) {
+    const draw = () => `<h4>Mark ${esc(s.t)}</h4><div class="pal">${MARKS.map((m, i) => `<button data-i="${i}" class="${HAS[s.id]?.has(i) ? 'on' : ''}"><kbd>${i + 1}</kbd><span class="dot" style="background:${m.c}"></span>${esc(m.n) || '&nbsp;'}</button>`).join('')}</div>`;
+    const m = floatMenu(anchor, draw(), { width: 340, alignRight: false });
+    const wire = () => m.querySelectorAll('[data-i]').forEach((x) => x.onclick = () => { toggleMark(s.id, +x.dataset.i); m.innerHTML = draw(); wire(); browser.render(); });
+    wire();
+  }
+  document.addEventListener('keydown', (e) => {
+    const k = +e.key;
+    if (hover === null || !(k >= 1 && k <= 8) || e.target.closest('input')) return;
+    toggleMark(hover, k - 1);
+    browser.render();
+    const on = HAS[hover]?.has(k - 1);
+    toast(document.querySelector('.tablet'), `<span class="dot" style="background:${MARKS[k - 1].c};width:12px;height:12px"></span>${on ? 'Marked' : 'Unmarked'} ${esc(byId(hover).t)} · ${esc(label(k - 1))}`);
+  });
+  function names() {
+    const host = document.getElementById('dlg');
+    host.innerHTML = `<div class="scrim"></div><section class="panel dialog"><header><h2>Name marks</h2><button class="icon-btn" data-x><i class="ti ti-x"></i></button></header>
+      <div class="dbd"><p class="note" style="margin:0">Name the marks you use. Unnamed marks still work, they just show as a color.</p>
+      ${MARKS.map((m, i) => `<div class="namerow"><span class="dot" style="background:${m.c}"></span><input class="textin" data-n="${i}" value="${esc(m.n)}" placeholder="No name"><span class="count">${SCORES.filter((s) => HAS[s.id]?.has(i)).length} scores</span></div>`).join('')}</div>
+      <div class="acts"><button class="amber-btn" data-x>Done</button></div></section>`;
+    host.querySelectorAll('[data-n]').forEach((x) => x.oninput = () => { MARKS[+x.dataset.n].n = x.value.trim(); browser.render(); });
+    host.querySelectorAll('[data-x], .scrim').forEach((x) => x.onclick = () => host.innerHTML = '');
+  }
+</script>
+</body>
+</html>

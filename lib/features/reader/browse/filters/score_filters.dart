@@ -1,4 +1,4 @@
-import '../../../../core/models/score.dart';
+import '../../../../core/sample_data/sample_library.dart';
 import 'created_filter.dart';
 import 'length_filter.dart';
 
@@ -12,7 +12,7 @@ class ScoreFilters {
     this.genres = const {},
     this.composers = const {},
     this.tags = const {},
-    this.grouped = const {},
+    this.categories = const {},
     this.difficulties = const {},
     this.minRating = 0,
     this.length,
@@ -25,12 +25,12 @@ class ScoreFilters {
   final Set<String> genres;
   final Set<String> composers;
 
-  /// Matches a score's tags (those in no tag group).
+  /// Matches a score's tags.
   final Set<String> tags;
 
-  /// Tags picked in each tag group's section, by group uid: each group
-  /// narrows the match like a filter of its own.
-  final Map<String, Set<String>> grouped;
+  /// Values picked in each category's section, by category uid: each
+  /// category narrows the match like a filter of its own.
+  final Map<String, Set<String>> categories;
 
   /// 1–3 dots.
   final Set<int> difficulties;
@@ -46,7 +46,7 @@ class ScoreFilters {
       genres.isEmpty &&
       composers.isEmpty &&
       tags.isEmpty &&
-      grouped.values.every((g) => g.isEmpty) &&
+      categories.values.every((c) => c.isEmpty) &&
       difficulties.isEmpty &&
       minRating == 0 &&
       length == null &&
@@ -56,8 +56,11 @@ class ScoreFilters {
     if (genres.isNotEmpty && !genres.contains(s.era)) return false;
     if (composers.isNotEmpty && !composers.contains(s.composer)) return false;
     if (tags.isNotEmpty && !s.tags.any(tags.contains)) return false;
-    for (final g in grouped.values) {
-      if (g.isNotEmpty && !s.tags.any(g.contains)) return false;
+    for (final MapEntry(key: uid, value: picked) in categories.entries) {
+      if (picked.isNotEmpty &&
+          !Library.shared.categoryValuesOf(s, uid).any(picked.contains)) {
+        return false;
+      }
     }
     if (difficulties.isNotEmpty && !difficulties.contains(s.difficulty)) {
       return false;
@@ -74,7 +77,7 @@ class ScoreFilters {
     Set<String>? genres,
     Set<String>? composers,
     Set<String>? tags,
-    Map<String, Set<String>>? grouped,
+    Map<String, Set<String>>? categories,
     Set<int>? difficulties,
     int? minRating,
     LengthFilter? length,
@@ -85,7 +88,7 @@ class ScoreFilters {
     genres: genres ?? this.genres,
     composers: composers ?? this.composers,
     tags: tags ?? this.tags,
-    grouped: grouped ?? this.grouped,
+    categories: categories ?? this.categories,
     difficulties: difficulties ?? this.difficulties,
     minRating: minRating ?? this.minRating,
     length: clearLength ? null : length ?? this.length,
@@ -93,16 +96,16 @@ class ScoreFilters {
   );
 }
 
-/// [filters] with [tag] picked, or no longer picked, in tag group
-/// [groupUid]'s section.
-ScoreFilters toggledInGroup(
+/// [filters] with [value] picked, or no longer picked, in category
+/// [uid]'s section.
+ScoreFilters toggledInCategory(
   ScoreFilters filters,
-  String groupUid,
-  String tag,
+  String uid,
+  String value,
 ) => filters.copyWith(
-  grouped: {
-    ...filters.grouped,
-    groupUid: toggled(filters.grouped[groupUid] ?? const {}, tag),
+  categories: {
+    ...filters.categories,
+    uid: toggled(filters.categories[uid] ?? const {}, value),
   },
 );
 

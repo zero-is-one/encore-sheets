@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<style>
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .tool { height: 26px; padding: 0 8px; border-radius: 8px; font: 500 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+  .tool:hover { background: var(--amber-soft); }
+  .tool .ti { font-size: 13px; }
+</style>
+<title>Score categories mockups</title>
+<style>
+  .list { max-width: 1194px; margin: 0 auto 24px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .list .cost { display: block; margin-top: 10px; font-size: 12px; color: var(--w45); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--w06); color: var(--w80); vertical-align: top; }
+  th { font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--w45); }
+  td:first-child { color: #fff; font-weight: 500; white-space: nowrap; }
+  .tbl { max-width: 1194px; margin: 0 auto; padding: 0 24px; overflow-x: auto; }
+  .model { max-width: 1194px; margin: 0 auto 22px; padding: 0 24px; }
+  .model div { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px 16px; font-size: 13.5px; line-height: 1.6; color: var(--w80); }
+  .model .mini { margin: 0 2px; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · LIBRARY</div>
+  <h1>Your own categories, five ways to build them</h1>
+  <p>All five share one model: a <b>category</b> (Instrument, Age group, Level…) has <b>values</b> (Violin, Tuba…), each score gets one or more values, and every category becomes its own section in Filters, under the built-in ones. What changes is the workflow: where you make a category, and how scores get their values.</p>
+</div>
+<div class="model"><div><span class="flabel" style="display:inline-flex">In Filters</span>&nbsp; Genre · Composer · … · <b>Instrument</b>: <span class="mini">Cello</span><span class="mini">Piano</span><span class="mini">Violin</span><span class="mini">Tuba</span> · <b>Age group</b>: <span class="mini">Kids</span><span class="mini">Teens</span><span class="mini">Adults</span>. Within a category values widen (Violin or Cello), across categories they narrow (Violin and Kids).</div></div>
+<div class="list">
+  <a href="1-in-filters.html"><span class="num">1</span><b>Made in Filters</b><span>“New category” at the bottom of Filters: name, values, Create. Fill in turns the list into rows of value chips to tap.</span><span class="cost">Small build · easiest to find</span></a>
+  <a href="2-table.html"><span class="num">2</span><b>Table</b><span>A Table view with a column per category. Add column = new category; tap a cell to set it, tick rows to set many.</span><span class="cost">Big build · fastest for big libraries</span></a>
+  <a href="3-sorter.html"><span class="num">3</span><b>Sorter</b><span>One score at a time with big value buttons and keys 1–9, like flash cards. “Only scores without one” to catch up after imports.</span><span class="cost">Small build · pleasant, works on any screen</span></a>
+  <a href="4-select-label.html"><span class="num">4</span><b>Select and set</b><span>Select scores (with Filters and Select all), then Set category; make the category right there if it doesn't exist.</span><span class="cost">Small build · uses Select mode you already have</span></a>
+  <a href="5-presets.html"><span class="num">5</span><b>Presets</b><span>Start from Instrument, Age group, Level, Voicing, Season or Language, and check Encore's guesses for each score before saving.</span><span class="cost">Biggest build (guessing) · quickest start</span></a>
+</div>
+<div class="tbl"><table>
+  <tr><th>Concept</th><th>Where you make a category</th><th>How scores get values</th><th>Best for</th></tr>
+  <tr><td>1 Made in Filters</td><td>Filters drawer</td><td>Fill in: chips on every row</td><td>A first category, small libraries</td></tr>
+  <tr><td>2 Table</td><td>+ Add column</td><td>Cells, many rows at once</td><td>Many categories, desktop</td></tr>
+  <tr><td>3 Sorter</td><td>Sorter tabs</td><td>One score at a time</td><td>Catching up after imports, touch</td></tr>
+  <tr><td>4 Select and set</td><td>The Set category sheet</td><td>A whole selection at once</td><td>Groups you can filter or search for</td></tr>
+  <tr><td>5 Presets</td><td>Preset gallery</td><td>Accepting guesses</td><td>Getting started on a big library</td></tr>
+</table></div>
+<div class="notes">
+  <div><h3>A LIKELY COMBINATION</h3><ul><li>Make categories in Filters (1), with presets (5) as its “New category” screen, guesses later.</li><li>Fill them with Select and set (4) for groups and the Sorter (3) for the rest.</li></ul></div>
+  <div><h3>QUESTIONS TO SETTLE</h3><ul><li>Do categories replace tag groups, or do tags stay as plain tags beside them?</li><li>One value or several per score: per category switch, as mocked?</li><li>Per library, or shared by every library?</li></ul></div>
+</div>
+</body>
+</html>

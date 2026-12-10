@@ -142,7 +142,7 @@ class SideGroup {
   final DateTime at;
 
   /// A setlist: its fields and `entries` ({u: score uid, t: title, n: slot
-  /// note}); a library: its name and any `tagGroups`.
+  /// note}); a library: its name and any `categories`.
   final Map<String, Object?> data;
   final String key;
 
