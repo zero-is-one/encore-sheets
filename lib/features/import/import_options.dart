@@ -48,11 +48,13 @@ enum AfterImport {
   };
 }
 
-/// Groups the new scores join: setlists (by id), libraries (by uid), and
-/// values for the score fields that group scores.
+/// Groups the new scores join: setlists (by id), setlists to make for
+/// them ([newSetlists], by name), libraries (by uid), and values for the
+/// score fields that group scores.
 class ImportGroups {
   const ImportGroups({
     this.setlists = const [],
+    this.newSetlists = const [],
     this.libraries = const [],
     this.composers = const [],
     this.genres = const [],
@@ -61,14 +63,26 @@ class ImportGroups {
   });
 
   final List<String> setlists;
+  final List<String> newSetlists;
   final List<String> libraries;
   final List<String> composers;
   final List<String> genres;
   final List<String> tags;
   final String key;
 
+  /// How many groups are picked (counted on the Add to tab).
+  int get count =>
+      setlists.length +
+      newSetlists.length +
+      libraries.length +
+      composers.length +
+      genres.length +
+      tags.length +
+      (key.isEmpty ? 0 : 1);
+
   ImportGroups copyWith({
     List<String>? setlists,
+    List<String>? newSetlists,
     List<String>? libraries,
     List<String>? composers,
     List<String>? genres,
@@ -76,6 +90,7 @@ class ImportGroups {
     String? key,
   }) => ImportGroups(
     setlists: setlists ?? this.setlists,
+    newSetlists: newSetlists ?? this.newSetlists,
     libraries: libraries ?? this.libraries,
     composers: composers ?? this.composers,
     genres: genres ?? this.genres,

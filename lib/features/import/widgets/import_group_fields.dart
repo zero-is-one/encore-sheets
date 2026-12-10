@@ -54,25 +54,30 @@ List<Widget> importGroupFields(
   String libraryName(String uid) =>
       libraries.where((l) => l.uid == uid).firstOrNull?.name ?? '';
   return [
-    if (setlists.isNotEmpty)
-      ImportValuesField(
-        icon: TablerIcons.playlist,
-        label: l10n.importOptionsSetlists,
-        onlySuggestions: true,
-        values: [
-          for (final id in g.setlists)
-            if (setlistName(id).isNotEmpty) setlistName(id),
-        ],
-        vocab: {for (final l in setlists) l.name: 0},
-        onChanged: (names) => onChanged(
+    // A name no setlist has makes a new setlist for the scores.
+    ImportValuesField(
+      icon: TablerIcons.playlist,
+      label: l10n.importOptionsSetlists,
+      values: [
+        for (final id in g.setlists)
+          if (setlistName(id).isNotEmpty) setlistName(id),
+        ...g.newSetlists,
+      ],
+      vocab: {for (final l in setlists) l.name: l.scoreIds.length},
+      onChanged: (names) {
+        String? idOf(String n) =>
+            setlists.where((l) => l.name == n).firstOrNull?.id;
+        onChanged(
           g.copyWith(
-            setlists: [
+            setlists: [for (final n in names) ?idOf(n)],
+            newSetlists: [
               for (final n in names)
-                ?setlists.where((l) => l.name == n).firstOrNull?.id,
+                if (idOf(n) == null) n,
             ],
           ),
-        ),
-      ),
+        );
+      },
+    ),
     if (libraries.length > 1)
       ImportValuesField(
         icon: TablerIcons.books,

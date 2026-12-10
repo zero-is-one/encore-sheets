@@ -45,6 +45,28 @@ Future<ImportOptions? Function()> _open(
   return () => result;
 }
 
+/// Shows the Add to tab (its label counts the groups picked).
+Future<void> _addToTab(WidgetTester tester) async {
+  await tester.tap(find.textContaining('Add to'));
+  await tester.pump();
+}
+
+/// Types [text] into the Add-to field labelled [label] and enters it.
+Future<void> _typeInto(WidgetTester tester, String label, String text) async {
+  final field = find.ancestor(
+    of: find.text(label),
+    matching: find.byType(ImportValuesField),
+  );
+  final add = find.descendant(of: field, matching: find.text('Add'));
+  await tester.ensureVisible(add);
+  await tester.tap(add);
+  await tester.pump();
+  final input = find.descendant(of: field, matching: find.byType(TextField));
+  await tester.enterText(input, text);
+  await tester.testTextInput.receiveAction(TextInputAction.done);
+  await tester.pump();
+}
+
 void main() {
   setUp(() => Library.shared = Library.sample());
 
@@ -54,8 +76,14 @@ void main() {
     expect(find.text('Import settings'), findsOneWidget);
     expect(find.text('Moonlight Sonata'), findsOneWidget);
     expect(find.text('Use the PDF’s own title'), findsOneWidget);
-    expect(find.text('After importing'), findsOneWidget);
     expect(find.text('Import 1 file'), findsOneWidget);
+    // Afterwards is on the Add to tab.
+    expect(find.text('After importing'), findsNothing);
+    await _addToTab(tester);
+    expect(find.text('After importing'), findsOneWidget);
+    expect(find.text('Use the PDF’s own title'), findsNothing);
+    await tester.tap(find.text('Titles & pages'));
+    await tester.pump();
 
     // Exact naming refills the untouched title.
     await tester.tap(find.text('Titles from file names'));
@@ -72,6 +100,7 @@ void main() {
   testWidgets('a typed title and tags come back', (tester) async {
     final result = await _open(tester, [_file('a.pdf')]);
     await tester.enterText(find.text('A'), 'My Title');
+    await _addToTab(tester);
     final field = find.ancestor(
       of: find.text('Tags'),
       matching: find.byType(ImportValuesField),
@@ -89,6 +118,9 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
     expect(find.text('Late night'), findsOneWidget);
+    // A click outside closes the suggestions, which can cover the buttons.
+    await tester.tap(find.text('Import settings'));
+    await tester.pump();
     await tester.tap(find.text('Import 1 file'));
     await tester.pumpAndSettle();
     expect(result()!.title, 'My Title');
@@ -108,4 +140,19 @@ void main() {
     expect(find.text('After importing'), findsNothing);
     expect(find.text('Import 3 files'), findsOneWidget);
   });
+
+  testWidgets('a setlist name no setlist has makes a new setlist', (
+    tester,
+  ) async {
+    final result = await _open(tester, [_file('a.pdf')]);
+    final existing = Library.shared.visibleSetlists.first;
+    await _addToTab(tester);
+    await _typeInto(tester, 'Setlists', '${existing.name}, Encores');
+    // The tab counts what's picked.
+    expect(find.textContaining('Add to · '), findsOneWidget);
+    await tester.tap(find.text('Import 1 file'));
+    await tester.pumpAndSettle();
+    expect(result()!.groups.setlists, contains(existing.id));
+    expect(result()!.groups.newSetlists, ['Encores']);
+  }, variant: _desktop);
 }

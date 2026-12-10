@@ -6,7 +6,7 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/values/values_field.dart';
 
 /// A labelled field of picked [values] in Import options: its icon and
-/// [label] over a [ValuesField] suggesting the values the library already
+/// [label] on one line beside a [ValuesField] suggesting the values the library already
 /// uses ([vocab]: value → how many scores) and, on a touchscreen,
 /// [hints]. With [onlySuggestions] only values of [vocab] can be picked;
 /// [single] keeps one value at most (a new one replaces it).
@@ -36,22 +36,35 @@ class ImportValuesField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+    padding: const EdgeInsetsDirectional.fromSTEB(14, 7, 10, 7),
+    // One line, like a settings row: the label, then the picked values
+    // (wrapping onto more lines only when there are many).
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
       children: [
-        Row(
-          spacing: 12,
-          children: [
-            SizedBox(
-              width: 22,
-              child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
-            ),
-            Text(label, style: EncoreText.sans(size: 14)),
-          ],
+        SizedBox(
+          width: 22,
+          height: 32,
+          child: Center(
+            child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
+          ),
         ),
-        ValuesField.list(
+        SizedBox(
+          width: 92,
+          height: 32,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: EncoreText.sans(size: 14, color: EncoreColors.white(0.55)),
+            ),
+          ),
+        ),
+        Expanded(
+          child: ValuesField.list(
           label: label,
           values: values,
           vocab: vocab,
@@ -59,7 +72,8 @@ class ImportValuesField extends StatelessWidget {
           recentKey: recentKey,
           only: onlySuggestions,
           single: single,
-          onChanged: onChanged,
+            onChanged: onChanged,
+          ),
         ),
       ],
     ),
