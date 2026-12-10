@@ -28,8 +28,9 @@ import 'setlist_piece_rows.dart';
 
 part 'setlist_dropdown_edits.dart';
 
-/// The reader's title dropdown while reading a setlist, laid out like the
-/// toolbar's Setlists popover: the setlist's name and piece count, search,
+/// The Setlist tab of the reader's title dropdown (see TitleDropdown),
+/// laid out like the toolbar's Setlists popover: the [tabs] centered on
+/// top, then the setlist's name and piece count, search,
 /// Filters, Select and an amber pencil that opens the setlist editor; then
 /// its running order (always in the setlist's order), the open piece
 /// tinted amber with a pencil for its details; and Previous / Next along
@@ -51,8 +52,12 @@ class SetlistDropdown extends StatefulWidget {
     required this.onEditSetlist,
     required this.onEdited,
     required this.onDismiss,
+    this.tabs,
     super.key,
   });
+
+  /// The This score | Setlist switcher, centered above the header.
+  final Widget? tabs;
 
   /// The setlist as the reader is reading it.
   final Setlist setlist;
@@ -233,42 +238,53 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
     final narrowed = pieces.length != all.length || _query.isNotEmpty;
     final selected = _selected;
     final open = all.indexWhere((p) => p.slot == _openSlot);
+    final header = BrowseHeader(
+      tools: selected == null,
+      title: selected == null
+          ? _setlist.name
+          : l10n.browseSelectedCount(selected.length),
+      count: selected == null ? pieces.length : null,
+      action: _canEdit
+          ? SelectHeaderActions(
+              selecting: selected != null,
+              onSelect: (on) => _setSelecting(on),
+              onSelectAll: () => setState(
+                () => selected?.addAll([for (final p in pieces) p.slot]),
+              ),
+              trailing: [
+                HeaderIconButton(
+                  icon: TablerIcons.pencil,
+                  tooltip: l10n.setlistMenuEdit,
+                  color: EncoreColors.amber,
+                  onTap: () => widget.onEditSetlist(_setlist),
+                ),
+              ],
+            )
+          : const SizedBox.shrink(),
+      searchHint: l10n.setlistPiecesSearchHint,
+      onSearch: (q) => setState(() => _query = q),
+      onFilters: () => setState(() => _filtersOpen = true),
+      filtersOpen: _filtersOpen,
+      activeFilters: scoreActiveFilters(
+        l10n: l10n,
+        filters: _filters,
+        onChange: _setFilters,
+      ),
+      onClearFilters: () => _setFilters(ScoreFilters.none),
+    );
+    final tabs = widget.tabs;
     return ListPopoverPanel(
       top: widget.top,
-      header: BrowseHeader(
-        tools: selected == null,
-        title: selected == null
-            ? _setlist.name
-            : l10n.browseSelectedCount(selected.length),
-        count: selected == null ? pieces.length : null,
-        action: _canEdit
-            ? SelectHeaderActions(
-                selecting: selected != null,
-                onSelect: (on) => _setSelecting(on),
-                onSelectAll: () => setState(
-                  () => selected?.addAll([for (final p in pieces) p.slot]),
-                ),
-                trailing: [
-                  HeaderIconButton(
-                    icon: TablerIcons.pencil,
-                    tooltip: l10n.setlistMenuEdit,
-                    color: EncoreColors.amber,
-                    onTap: () => widget.onEditSetlist(_setlist),
-                  ),
-                ],
-              )
-            : const SizedBox.shrink(),
-        searchHint: l10n.setlistPiecesSearchHint,
-        onSearch: (q) => setState(() => _query = q),
-        onFilters: () => setState(() => _filtersOpen = true),
-        filtersOpen: _filtersOpen,
-        activeFilters: scoreActiveFilters(
-          l10n: l10n,
-          filters: _filters,
-          onChange: _setFilters,
-        ),
-        onClearFilters: () => _setFilters(ScoreFilters.none),
-      ),
+      header: tabs == null
+          ? header
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                Center(child: tabs),
+                header,
+              ],
+            ),
       list: SliverPadding(
         padding: const EdgeInsets.fromLTRB(
           ListPopoverPanel.pad,

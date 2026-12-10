@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title dropdown · 5 · Card in the order</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<script src="mock.js"></script>
+<style>
+  .pop.inset { width: 420px; }
+  .slot { display: flex; margin: 4px 0; border-radius: 16px; background: var(--w03); border: 1px solid var(--w08); position: relative; }
+  .slot.open { border-color: var(--amber-line); background: rgba(245,184,65,.05); }
+  .slot .badge { width: 30px; flex: none; display: flex; flex-direction: column; align-items: center; padding-top: 18px; gap: 6px; font-size: 12px; font-weight: 600; color: var(--w45); }
+  .slot.open .badge { color: var(--amber); }
+  .slot .badge .ti { font-size: 12px; }
+  .slot .card { flex: 1; min-width: 0; padding-left: 4px; }
+  .slot .peekbar { display: flex; gap: 8px; padding: 0 16px 14px 34px; }
+  .slot .peekbar .step { height: 38px; }
+  .prow .info { width: 34px; height: 34px; border-radius: 17px; display: grid; place-items: center; color: var(--w45); flex: none; margin-left: 2px; }
+  .prow .info:hover { background: var(--w08); color: #fff; }
+  .prow .info .ti { font-size: 14px; }
+</style>
+</head>
+<body>
+<script>
+chrome({ n: 5, title: 'The card lives in the running order',
+  intro: 'In a setlist the open piece\'s row opens up into the score card, right where it sits in the running order, and the list scrolls to it. Any other row has an ⓘ that opens its card in place (with “Read this piece”), so you can check another piece\'s details without leaving the one you\'re on. On its own, the dropdown is just the card, the same one.' });
+window.popClass = (S) => (S.inSet ? 'inset' : '');
+window.acts = {
+  peek: (b) => { const i = +b.dataset.slot; S.peek = S.peek === i ? null : i; },
+};
+window.renderPop = (S) => {
+  if (!S.inSet) return scoreCard(openId());
+  const rows = SET.ids.map((id, i) => {
+    if (i === S.slot) return `<div class="slot open" id="open"><div class="badge">${i + 1}<i class="ti ti-player-play-filled"></i></div>${scoreCard(id)}</div>`;
+    if (i === S.peek) return `<div class="slot"><div class="badge">${i + 1}<button data-act="peek" data-slot="${i}" title="Close"><i class="ti ti-x"></i></button></div><div style="flex:1;min-width:0">${scoreCard(id)}
+      <div class="peekbar"><button class="step next" data-act="go" data-slot="${i}"><span>Read this piece</span><i class="ti ti-chevron-right"></i></button></div></div></div>`;
+    return pieceRow(i, `<span class="info" data-act="peek" data-slot="${i}" title="Details"><i class="ti ti-info-circle"></i></span>`);
+  }).join('');
+  return `${setHead()}${progress()}<div class="scroll" style="flex:1" id="olist"><div class="order">${rows}</div></div>${stepBar()}`;
+};
+window.afterRender = () => {
+  const o = document.getElementById('open'), l = document.getElementById('olist');
+  if (o && l && S.peek == null) l.scrollTop = o.offsetTop - 60;
+};
+</script>
+<div class="notes">
+  <div><h3>WHAT CHANGES</h3><ul><li>The open row <i>is</i> the score card, so the card is where the piece is in the order.</li><li>ⓘ on any row peeks at that piece's card; “Read this piece” goes there.</li><li>No duplicate: the title isn't shown once in a card and again in a row.</li></ul></div>
+  <div><h3>KEEPS</h3><ul><li>The Setlists-popover header, progress bar and Previous / Next.</li><li>Select mode collapses the card back to a row so drag-to-reorder works.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>The card moves down the list as you go; is that easier or harder to find than a fixed spot?</li><li>Allow several peeks open, or one at a time (as here)?</li></ul></div>
+</div>
+</body>
+</html>
