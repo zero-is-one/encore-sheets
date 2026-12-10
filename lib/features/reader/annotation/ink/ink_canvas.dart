@@ -74,6 +74,9 @@ class _InkCanvasState extends State<InkCanvas> {
   Offset? _moveFrom;
   Offset _moveBy = Offset.zero;
 
+  /// The press is a finger's (for the stamp magnifier while moving).
+  bool _touchPress = false;
+
   /// The page's width over height, for how far down it text and stamps
   /// reach.
   double get _aspect => widget.ink.aspectOn(widget.page);
@@ -213,6 +216,7 @@ class _InkCanvasState extends State<InkCanvas> {
     _pointer = e.pointer;
     _downAt = e.timeStamp;
     _stylus = e.kind == PointerDeviceKind.stylus;
+    _touchPress = e.kind == PointerDeviceKind.touch;
     if (_stylus) _s.onStylusDown?.call();
     _active = _toolFor(e);
     _lock = _lockFor(_active!, e.position);
@@ -274,7 +278,9 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_moveFrom case final from?) {
+      if (_moveBy == Offset.zero) _loupeOn = _wantsMoveLoupe(size);
       setState(() => _moveBy = at - from);
+      if (_loupeOn) _showLoupe(_selectionBounds().center + _moveBy, size);
       return;
     }
     setState(() {
