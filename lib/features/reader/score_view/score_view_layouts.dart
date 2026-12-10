@@ -56,10 +56,7 @@ extension _Layouts on ScoreViewState {
                 ? null
                 : const NeverScrollableScrollPhysics(),
             // Start below the reader toolbar and end above the seek bar.
-            padding: EdgeInsets.only(
-              top: 56 + MediaQuery.paddingOf(context).top,
-              bottom: 80,
-            ),
+            padding: EdgeInsets.only(top: _scrollTopPad, bottom: 80),
             itemCount: _pageCount,
             separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (_, i) => _scorePage(i),
@@ -128,8 +125,7 @@ extension _Layouts on ScoreViewState {
   bool get _panEnabled =>
       !widget.performing &&
       _fingers != 1 &&
-      (_zoomed ||
-          (widget.canvasZoom && (_fingers > 1 || !widget.annotating)));
+      (_zoomed || (widget.canvasZoom && (_fingers > 1 || !widget.annotating)));
 
   /// The zoom was built letting the page pan or not, and that has since
   /// changed (a finger, or the zoom itself): build the zoom again.

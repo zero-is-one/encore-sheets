@@ -8,6 +8,7 @@ import 'link_marker.dart';
 import 'mark_chip.dart';
 import 'score_marks.dart';
 import 'split_line.dart';
+import 'split_menu.dart';
 
 /// A mark that flashes for a moment ([PageMarksLayer.flash]): a link's
 /// landing after a jump, or a button a pedal ran. [tick] counts flashes.
@@ -34,8 +35,27 @@ class PageMarksLayer extends StatelessWidget {
     this.editor,
     this.onHold,
     this.flash = (mark: null, tick: 0),
+    this.chrome,
+    this.splitShown,
+    this.pageCount = 1,
+    this.lines,
+    this.onSplitsOff,
     super.key,
   });
+
+  /// Ticks when the reader's bars show or hide; with [splitShown] (the
+  /// bars are up), the split line shows only with them.
+  final Listenable? chrome;
+  final ValueGetter<bool>? splitShown;
+
+  /// The score's length, for the split menu's Use on every page.
+  final int pageCount;
+
+  /// This page's lines of music, for snapping the split into a gap.
+  final PageLineSpans? Function()? lines;
+
+  /// Turns Stop at splits off for the score, from the split menu.
+  final VoidCallback? onSplitsOff;
 
   final ScoreMarks marks;
 
@@ -54,7 +74,7 @@ class PageMarksLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LinkLook.shared;
     return ListenableBuilder(
-      listenable: Listenable.merge([marks, look, ?zoom, ?editor]),
+      listenable: Listenable.merge([marks, look, ?zoom, ?editor, ?chrome]),
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final size = box.biggest;
@@ -63,7 +83,7 @@ class PageMarksLayer extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              if (halfPage) SplitLine(marks: marks, page: page, scale: k),
+              if (halfPage) _split(k),
               for (final (i, l) in marks.links.indexed) ...[
                 if (l.to == page) _link(size, l, i, look, scale, landing: true),
                 if (l.from == page) _link(size, l, i, look, scale),
@@ -73,6 +93,33 @@ class PageMarksLayer extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+
+  /// The split line, fading in and out with the reader's bars.
+  Widget _split(double k) {
+    final shown = splitShown?.call() ?? true;
+    return Positioned.fill(
+      child: IgnorePointer(
+        ignoring: !shown,
+        child: AnimatedOpacity(
+          opacity: shown ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              SplitLine(
+                marks: marks,
+                page: page,
+                scale: k,
+                pageCount: pageCount,
+                lines: lines,
+                onTurnOff: onSplitsOff,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

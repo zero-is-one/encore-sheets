@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split lines · 1 · Menu at the finger</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* Shared styles for the Split lines mockups (from Scroll steps). */
+:root {
+  --amber: #f5b841;
+  --amber-soft: rgba(245, 184, 65, 0.16);
+  --amber-line: rgba(245, 184, 65, 0.5);
+  --emerald: #34d399;
+  --ink: #15161b;
+  --stage: #24252b;
+  --w03: rgba(255, 255, 255, 0.03);
+  --w06: rgba(255, 255, 255, 0.06);
+  --w10: rgba(255, 255, 255, 0.1);
+  --w12: rgba(255, 255, 255, 0.12);
+  --w45: rgba(255, 255, 255, 0.45);
+  --w60: rgba(255, 255, 255, 0.6);
+  --w80: rgba(255, 255, 255, 0.8);
+  --sans: 'Inter', system-ui, sans-serif;
+  --serif: 'Fraunces', Georgia, serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #0b0b0e; color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+.ti { font-size: 18px; line-height: 1; }
+
+/* ---------- Page chrome around the tablet ---------- */
+.intro { max-width: 1194px; margin: 28px auto 18px; padding: 0 24px; }
+.intro nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.intro nav a { font-size: 12px; color: var(--w60); text-decoration: none; padding: 6px 10px; border-radius: 8px; background: var(--w06); }
+.intro nav a.here { color: var(--amber); background: var(--amber-soft); }
+.intro .num { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); }
+.intro h1 { font: 600 30px var(--serif); margin: 4px 0 8px; }
+.intro p { margin: 0 0 8px; color: var(--w60); font-size: 15px; line-height: 1.55; max-width: 820px; }
+.mockbar { max-width: 1194px; margin: 0 auto 14px; padding: 0 24px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--w45); }
+.mockbar button { padding: 6px 10px; border-radius: 8px; background: var(--w06); color: var(--w80); font-size: 12px; display: inline-flex; gap: 5px; align-items: center; }
+.mockbar button .ti { font-size: 14px; }
+.mockbar button.on { background: var(--amber-soft); color: var(--amber); }
+.mockbar kbd { font: 500 11px var(--sans); padding: 2px 6px; border-radius: 5px; background: var(--w10); color: var(--w80); }
+.notes { max-width: 1194px; margin: 22px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.notes div { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px 16px; }
+.notes h3 { margin: 0 0 6px; font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); }
+.notes ul { margin: 0; padding-left: 18px; color: var(--w80); font-size: 13.5px; line-height: 1.55; }
+.notes li + li { margin-top: 4px; }
+
+/* ---------- The tablet ---------- */
+.frame { display: flex; justify-content: center; padding: 0 24px; overflow-x: auto; }
+.tablet {
+  position: relative; width: 1194px; height: 834px; flex: none;
+  border-radius: 30px; overflow: hidden; background: var(--stage);
+  outline: 12px solid #000; box-shadow: 0 30px 80px rgba(0,0,0,.6); margin: 12px;
+}
+.topbar {
+  position: absolute; inset: 0 0 auto 0; height: 60px; z-index: 5;
+  display: flex; align-items: center; gap: 14px; padding: 0 18px;
+  background: linear-gradient(rgba(15,16,20,.92), rgba(15,16,20,.75));
+  border-bottom: 1px solid var(--w06);
+}
+.topbar .t { flex: 1; }
+.topbar .t b { display: block; font: 600 17px var(--serif); }
+.topbar .t span { font-size: 12px; color: var(--w45); }
+.icon-btn { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--w80); flex: none; }
+.icon-btn.on { color: var(--amber); background: var(--amber-soft); }
+.pagepill {
+  position: absolute; bottom: 16px; left: calc((100% - var(--panel, 0px)) / 2); transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px;
+  background: rgba(15,16,20,.85); font-size: 12px; color: var(--w80);
+}
+.toast {
+  position: absolute; left: calc((100% - var(--panel, 0px)) / 2); top: 76px; transform: translateX(-50%); z-index: 20;
+  padding: 10px 16px; border-radius: 12px; background: rgba(15,16,20,.94); border: 1px solid var(--w10);
+  font-size: 14px; display: flex; gap: 8px; align-items: center; white-space: nowrap;
+}
+
+/* ---------- The scrolling score (Fit width, pages one under another) ---------- */
+.view { position: absolute; top: 60px; bottom: 0; left: 0; right: var(--panel, 0px); overflow: hidden; }
+.strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.strip .pg { position: absolute; background: #fdfcf8; border-radius: 3px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.strip .pg svg { display: block; width: 100%; height: 100%; }
+.strip .pg .gap-mark { position: absolute; left: 0; right: 0; background: rgba(52,211,153,.22); border-top: 1px dashed rgba(16,150,100,.8); border-bottom: 1px dashed rgba(16,150,100,.8); }
+.strip .pg .pnum { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: #999; }
+/* A band showing which part of the old screen is still in view after a move. */
+.kept { position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none; background: var(--amber-soft); border-top: 2px solid var(--amber); border-bottom: 2px solid var(--amber); opacity: 0; transition: opacity .3s; }
+.kept.show { opacity: 1; }
+.kept span { position: absolute; right: 12px; top: 6px; font-size: 12px; font-weight: 600; color: var(--ink); background: var(--amber); padding: 3px 8px; border-radius: 6px; }
+
+/* ---------- Settings sheet (right side) ---------- */
+.side { position: absolute; top: 60px; right: 0; bottom: 0; width: var(--panel, 0px); background: var(--ink); border-left: 1px solid var(--w10); z-index: 6; overflow: auto; padding: 18px; }
+.side h2 { margin: 0 0 4px; font: 600 22px var(--serif); }
+.crumb { font-size: 12px; color: var(--w45); margin-bottom: 16px; }
+.group { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 4px 14px; margin-bottom: 14px; }
+.eyebrow { font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); text-transform: uppercase; margin: 6px 2px 8px; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.row + .row { border-top: 1px solid var(--w06); }
+.row > .ti { color: var(--w60); }
+.row .grow { flex: 1; min-width: 0; font-size: 14px; }
+.row small { display: block; color: var(--w45); font-size: 11.5px; margin-top: 2px; line-height: 1.4; }
+.row .val { color: var(--w60); font-size: 13px; display: flex; align-items: center; gap: 4px; }
+.row.new { background: linear-gradient(90deg, var(--amber-soft), transparent); margin: 0 -14px; padding: 0 14px; }
+.badge { font: 600 9.5px var(--sans); letter-spacing: .1em; color: var(--ink); background: var(--amber); padding: 2px 6px; border-radius: 5px; margin-left: 6px; vertical-align: 2px; }
+.choices { display: flex; flex-direction: column; gap: 2px; padding: 4px 0 10px 30px; }
+.choices button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 10px; border-radius: 10px; font-size: 13.5px; color: var(--w80); }
+.choices button small { color: var(--w45); font-size: 11.5px; display: block; margin-top: 1px; }
+.choices button .ti { font-size: 16px; color: transparent; }
+.choices button.on { background: var(--amber-soft); color: #fff; }
+.choices button.on .ti { color: var(--amber); }
+
+/* ---------- Shared controls ---------- */
+.seg { display: flex; padding: 3px; gap: 2px; background: var(--w06); border-radius: 11px; }
+.seg button { flex: 1; height: 32px; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--w60); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.seg button.on { background: var(--amber); color: var(--ink); }
+.sw { width: 44px; height: 26px; border-radius: 13px; background: var(--w12); position: relative; flex: none; }
+.sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .2s; }
+.sw.on { background: var(--amber); }
+.sw.on::after { left: 21px; }
+.round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--w06); flex: none; }
+.round .ti { font-size: 15px; }
+.round.amber { background: var(--amber); color: var(--ink); width: 44px; height: 44px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 8px; background: var(--w06); border: 1px solid var(--w10); color: var(--w80); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.chip.add { color: var(--amber); border-color: var(--amber-line); background: none; }
+/* Split lines: shown only with the bars, hold for options. */
+
+/* The bars slide away when hidden, as in the reader. */
+.topbar, .seekbar { transition: transform .25s ease, opacity .25s; }
+.tablet:not(.chrome) .topbar { transform: translateY(-100%); opacity: 0; }
+.tablet:not(.chrome) .seekbar { transform: translateY(100%); opacity: 0; }
+.view { top: 0; }
+
+.seekbar {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 64px; z-index: 5;
+  display: flex; align-items: center; gap: 14px; padding: 0 22px;
+  background: linear-gradient(rgba(15,16,20,.96), rgba(15,16,20,.98));
+  border-top: 1px solid var(--w06); font-size: 12px; color: var(--w60);
+}
+.seekbar .track { flex: 1; height: 4px; border-radius: 2px; background: var(--w12); position: relative; }
+.seekbar .fill { position: absolute; inset: 0 auto 0 0; background: var(--amber); border-radius: 2px; }
+.seekbar .knob { position: absolute; top: -6px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transform: translateX(-50%); }
+.seekbar .tick { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--w45); transform: translateX(-50%); }
+.seekbar .tick.st { background: var(--amber); height: 6px; top: -1px; }
+
+/* The split line on a page. */
+.split { position: absolute; left: 0; right: 0; height: 28px; margin-top: -14px; z-index: 2; transition: opacity .25s; cursor: pointer; touch-action: none; }
+.tablet:not(.chrome) .split { opacity: 0; pointer-events: none; }
+.split .dash { position: absolute; left: 0; right: 0; top: 13px; border-top: 2px dashed #e3a21a; }
+.split .lbl { position: absolute; left: 12px; top: -4px; font: 600 11px var(--sans); color: #b77a06; }
+.split .pct { position: absolute; right: 34px; top: 4px; font: 600 11px var(--sans); color: var(--ink); background: var(--amber); padding: 2px 6px; border-radius: 5px; opacity: 0; transition: opacity .2s; }
+.split .tab { position: absolute; right: 0; top: 0; width: 24px; height: 28px; border-radius: 8px 0 0 8px; background: var(--amber); color: var(--ink); display: grid; place-items: center; }
+.split .tab .ti { font-size: 15px; }
+.split.sel .dash { border-top: 3px solid var(--amber); top: 12px; }
+.split.sel .pct, .split.drag .pct { opacity: 1; }
+.split.off .dash { border-top-color: rgba(0,0,0,.25); }
+.split.off .lbl { color: #999; }
+.split.off .tab { background: #bbb; }
+.split.hold::before { content: ''; position: absolute; width: 56px; height: 56px; border-radius: 50%; left: var(--hx); top: -14px; margin-left: -28px; background: var(--amber-soft); border: 2px solid var(--amber); animation: holdring .45s ease-out forwards; }
+@keyframes holdring { from { transform: scale(.3); opacity: .2; } to { transform: scale(1); opacity: 1; } }
+
+/* Shared popover look. */
+.pop {
+  position: absolute; z-index: 30; background: var(--ink); border: 1px solid var(--w10); border-radius: 14px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55); padding: 6px; min-width: 260px;
+  animation: popin .15s ease-out;
+}
+@keyframes popin { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+.pop .head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; font-size: 12px; color: var(--w45); }
+.pop .head b { color: #fff; font-weight: 600; font-size: 13px; }
+.mi { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 10px; border-radius: 9px; font-size: 13.5px; color: var(--w80); }
+.mi:hover { background: var(--w06); }
+.mi .ti { font-size: 17px; color: var(--w60); width: 18px; }
+.mi small { display: block; font-size: 11.5px; color: var(--w45); margin-top: 1px; }
+.mi .grow { flex: 1; }
+.mi .k { font-size: 12px; color: var(--w45); }
+.mi.danger, .mi.danger .ti { color: #fb7185; }
+.sep { height: 1px; background: var(--w06); margin: 5px 4px; }
+.scrim { position: absolute; inset: 0; z-index: 25; }
+.btn { height: 34px; padding: 0 12px; border-radius: 9px; background: var(--w06); font-size: 13px; color: var(--w80); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn .ti { font-size: 15px; }
+.btn.amber { background: var(--amber); color: var(--ink); font-weight: 600; }
+.btn.ghost { background: none; border: 1px solid var(--w10); }
+.topbar { background: rgba(15,16,20,.97); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All mockups</a><a href="1-menu.html" class="here">1 · Menu</a><a href="2-line-toolbar.html">2 · Toolbar on the line</a><a href="3-adjust-mode.html">3 · Adjust mode</a><a href="4-sheet.html">4 · Split card</a><a href="5-overview.html">5 · All splits</a></nav>
+  <div class="num">MOCKUP 1</div>
+  <h1>Menu at the finger</h1>
+  <p>Split lines show only while the top bar and seek bar are up, so reading stays clean. Holding a line opens a short menu right where you held it, like the reader's other long-press menus. Moving a split stays a drag on its tab, so the menu has the things a drag can't do.</p>
+</div>
+<div class="mockbar" id="mb"></div>
+<div class="frame" id="fr"></div>
+<div class="notes">
+  <div><h3>WHAT'S IN THE MENU</h3><ul><li><b>Snap to the gap between lines</b>: uses the same line detection as Line by line and Reflow, so the split never cuts through a staff.</li><li><b>Reset to the middle</b>: today that's a long-press on the tab; the hold now opens this menu instead.</li><li><b>Use on every page</b> and <b>Reset every page</b>.</li><li><b>No stop on this page</b>: the page turns whole, handy for a page that's all one system.</li><li><b>Turn off Stop at splits</b> for the score, without opening Display.</li></ul></div>
+  <div><h3>WHY THIS ONE</h3><ul><li>Smallest change: one new menu, same look as the existing popup menus.</li><li>Works the same with mouse (right-click opens it too) and touch.</li></ul></div>
+  <div><h3>TRADE-OFFS</h3><ul><li>Moving by small amounts is still a drag; there's no exact position.</li><li>To fix many pages you hold each line in turn.</li></ul></div>
+</div>
+<script>
+/* Shared behaviour for the Scroll steps mockups: a score in Fit width,
+   pages one under another, that can be moved by script. No real music:
+   staves with a few note heads, laid out so the gaps between lines of
+   music are known. */
+
+const PAGE_W = 600, PAGE_H = 848;
+
+/* Where each line of music (system) sits on a page, in page units. */
+function pageSystems(i) {
+  const first = i === 0 ? 132 : 56;
+  const spacing = [96, 108, 92, 100][i % 4];
+  const out = [];
+  for (let top = first; top + 64 <= PAGE_H - 30; top += spacing) out.push({ top, bottom: top + 64 });
+  return out;
+}
+
+function sheetSVG(i, title) {
+  let out = `<svg viewBox="0 0 ${PAGE_W} ${PAGE_H}"><g stroke="#262626" fill="#262626">`;
+  if (i === 0) out += `<text x="300" y="72" font-family="Georgia" font-size="28" text-anchor="middle" stroke="none">${title}</text>`;
+  let seed = 7 + i * 31;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  pageSystems(i).forEach((s, n) => {
+    const y = s.top + 16;
+    for (let l = 0; l < 5; l++) out += `<line x1="50" x2="550" y1="${y + l * 8}" y2="${y + l * 8}" stroke-width="1"/>`;
+    out += `<line x1="50" x2="50" y1="${y}" y2="${y + 32}" stroke-width="1.5"/><line x1="550" x2="550" y1="${y}" y2="${y + 32}" stroke-width="1.5"/>`;
+    for (const bx of [175, 300, 425]) out += `<line x1="${bx}" x2="${bx}" y1="${y}" y2="${y + 32}" stroke-width="1"/>`;
+    for (let x = 80; x < 540; x += 28 + Math.floor(rnd() * 12)) {
+      const ny = y - 4 + Math.floor(rnd() * 11) * 4;
+      const up = ny > y + 16;
+      out += `<ellipse cx="${x}" cy="${ny}" rx="5.5" ry="4" transform="rotate(-20 ${x} ${ny})"/>`;
+      out += `<line x1="${x + (up ? 5 : -5)}" x2="${x + (up ? 5 : -5)}" y1="${ny}" y2="${ny + (up ? -24 : 24)}" stroke-width="1.2"/>`;
+    }
+    out += `<text x="34" y="${y + 12}" font-family="Georgia" font-size="11" stroke="none" fill="#888">${n + 1 + i * 10}</text>`;
+  });
+  return out + '</g></svg>';
+}
+
+class ScoreStrip {
+  constructor(view, { pages = 3, title = 'Etude in A minor', onMove } = {}) {
+    this.view = view;
+    this.count = pages;
+    this.title = title;
+    this.onMove = onMove || (() => {});
+    this.y = 0;
+    this.moving = null;
+    this.strip = document.createElement('div');
+    this.strip.className = 'strip';
+    view.appendChild(this.strip);
+    this.kept = document.createElement('div');
+    this.kept.className = 'kept';
+    this.kept.innerHTML = '<span>Still on screen</span>';
+    view.appendChild(this.kept);
+    this.layout();
+  }
+
+  /* Pages as wide as the view allows, 16 px apart. */
+  layout() {
+    const w = this.view.clientWidth;
+    this.H = this.view.clientHeight;
+    this.pageW = Math.min(w - 48, 820);
+    this.scale = this.pageW / PAGE_W;
+    this.pageH = PAGE_H * this.scale;
+    this.gap = 16;
+    const x = (w - this.pageW) / 2;
+    this.strip.innerHTML = '';
+    this.pageEls = [];
+    for (let i = 0; i < this.count; i++) {
+      const el = document.createElement('div');
+      el.className = 'pg';
+      Object.assign(el.style, { left: x + 'px', top: this.pageTop(i) + 'px', width: this.pageW + 'px', height: this.pageH + 'px' });
+      el.innerHTML = sheetSVG(i, this.title) + `<div class="pnum">${i + 1}</div>`;
+      this.strip.appendChild(el);
+      this.pageEls.push(el);
+    }
+    this.max = this.pageTop(this.count - 1) + this.pageH + this.gap - this.H;
+    this.jump(Math.min(this.y, this.max));
+  }
+
+  pageTop(i) { return this.gap + i * (this.pageH + this.gap); }
+  pageBottom(i) { return this.pageTop(i) + this.pageH; }
+
+  /* Every line of music in strip pixels. */
+  systems() {
+    const out = [];
+    for (let i = 0; i < this.count; i++) {
+      for (const s of pageSystems(i)) {
+        out.push({ page: i, top: this.pageTop(i) + s.top * this.scale, bottom: this.pageTop(i) + s.bottom * this.scale });
+      }
+    }
+    return out;
+  }
+
+  /* The page under the middle of the screen. */
+  pageAt(y = this.y) {
+    const mid = y + this.H / 2;
+    for (let i = 0; i < this.count; i++) if (mid < this.pageBottom(i) + this.gap) return i;
+    return this.count - 1;
+  }
+
+  /* Green bands over the gaps between lines of music. */
+  markGaps(on) {
+    this.pageEls.forEach((el, i) => {
+      el.querySelectorAll('.gap-mark').forEach((m) => m.remove());
+      if (!on) return;
+      const sys = pageSystems(i);
+      sys.forEach((s, n) => {
+        const from = n === 0 ? Math.max(0, s.top - 30) : sys[n - 1].bottom;
+        const m = document.createElement('div');
+        m.className = 'gap-mark';
+        Object.assign(m.style, { top: from * this.scale + 'px', height: (s.top - from) * this.scale + 'px' });
+        el.appendChild(m);
+      });
+    });
+  }
+
+  jump(y) {
+    this.y = Math.max(0, Math.min(this.max, y));
+    this.strip.style.transition = 'none';
+    this.strip.style.transform = `translateY(${-this.y}px)`;
+    this.onMove(this);
+  }
+
+  /* Animates to [y]; resolves when it gets there or is stopped. */
+  moveTo(y, ms = 450, ease = 'cubic-bezier(.3,.7,.3,1)') {
+    const from = this.y;
+    const to = Math.max(0, Math.min(this.max, y));
+    this.stop();
+    this.y = to;
+    this.strip.getBoundingClientRect();
+    this.strip.style.transition = `transform ${ms}ms ${ease}`;
+    this.strip.style.transform = `translateY(${-to}px)`;
+    return new Promise((done) => {
+      const t = setTimeout(() => { this.moving = null; this.onMove(this); done(true); }, ms);
+      this.moving = { t, done };
+      this.onMove(this);
+    }).then((r) => (r ? { from, to } : null));
+  }
+
+  stop() {
+    if (!this.moving) return;
+    clearTimeout(this.moving.t);
+    const m = new DOMMatrix(getComputedStyle(this.strip).transform);
+    const done = this.moving.done;
+    this.moving = null;
+    this.jump(-m.m42);
+    done(false);
+  }
+
+  /* Shows which part of the screen before a move is still in view. */
+  showKept(from, to) {
+    const top = Math.max(from, to), bottom = Math.min(from, to) + this.H;
+    if (bottom - top < 4) return;
+    Object.assign(this.kept.style, { top: top - to + 'px', height: bottom - top + 'px' });
+    const pct = Math.round(((bottom - top) / this.H) * 100);
+    this.kept.querySelector('span').textContent = `${pct}% of the last screen still in view`;
+    this.kept.classList.add('show');
+    clearTimeout(this.keptT);
+    this.keptT = setTimeout(() => this.kept.classList.remove('show'), 1400);
+  }
+}
+
+function flash(el, html, ms = 1800) {
+  el.innerHTML = html;
+  el.hidden = false;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => (el.hidden = true), ms);
+}
+
+/* Settings › Page turning, as it is today, with [extra] rows added. */
+function pageTurningRows(extra = '') {
+  return `
+    <div class="eyebrow">Page turning</div>
+    <div class="group">
+      <div class="row"><i class="ti ti-hand-finger"></i><div class="grow">Gestures</div><span class="val"><i class="ti ti-chevron-right"></i></span></div>
+      <div class="row"><i class="ti ti-command"></i><div class="grow">Page turners and shortcuts</div><span class="val"><i class="ti ti-chevron-right"></i></span></div>
+      ${extra}
+      <div class="row"><i class="ti ti-files"></i><div class="grow">Page transitions</div><span class="val">Slide</span></div>
+      <div class="row"><i class="ti ti-list-details"></i><div class="grow">Flip between scores</div><span class="val">Setlists</span></div>
+    </div>`;
+}
+/* Split lines demo: a score in Scroll view with Stop at splits on. Tap the
+   music to show or hide the top bar and seek bar; split lines show only
+   with them. Drag a line's tab to move it; hold anywhere on a line to call
+   the mockup's onHold. */
+
+class SplitDemo {
+  constructor({ onHold, pages = 4 } = {}) {
+    this.tab = document.getElementById('tab');
+    this.onHold = onHold;
+    this.splits = Array(pages).fill(0.5);
+    this.off = Array(pages).fill(false); // No stop on this page.
+    this.sel = -1;
+    this.view = this.tab.querySelector('.view');
+    this.strip = new ScoreStrip(this.view, { pages, onMove: () => this.seek() });
+    this.tab.classList.add('chrome');
+    this.view.addEventListener('click', (e) => {
+      if (e.target.closest('.split') || this.tab.querySelector('.pop')) return;
+      this.setChrome(!this.tab.classList.contains('chrome'));
+    });
+    this.view.addEventListener('wheel', (e) => { this.strip.jump(this.strip.y + e.deltaY); e.preventDefault(); }, { passive: false });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { this.next(1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { this.next(-1); e.preventDefault(); }
+      if (e.key === 'Escape') this.closePop();
+    });
+    this.draw();
+    this.strip.jump(this.strip.pageTop(0) + this.splits[0] * this.strip.pageH - 200);
+  }
+
+  setChrome(on) {
+    this.tab.classList.toggle('chrome', on);
+    if (!on) { this.closePop(); this.select(-1); }
+    document.querySelectorAll('[data-chrome]').forEach((b) => b.classList.toggle('on', on));
+  }
+
+  draw() {
+    const s = this.strip;
+    s.pageEls.forEach((el, i) => {
+      let l = el.querySelector('.split');
+      if (!l) {
+        l = document.createElement('div');
+        l.className = 'split';
+        l.innerHTML = '<div class="dash"></div><div class="lbl"></div><div class="pct"></div><div class="tab"><i class="ti ti-grip-horizontal"></i></div>';
+        el.appendChild(l);
+        this.wire(l, i);
+      }
+      l.style.top = this.splits[i] * s.pageH + 'px';
+      l.classList.toggle('sel', i === this.sel);
+      l.classList.toggle('off', this.off[i]);
+      l.querySelector('.lbl').textContent = this.off[i] ? 'No stop on this page' : 'Next page below';
+      l.querySelector('.pct').textContent = Math.round(this.splits[i] * 100) + '%';
+    });
+    this.seek();
+    this.onDraw?.();
+  }
+
+  /* Hold anywhere on the line; drag the tab (or, once selected, the line). */
+  wire(l, i) {
+    let t, start, dragging = false, held = false;
+    l.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      start = { x: e.clientX, y: e.clientY, v: this.splits[i] };
+      held = false;
+      dragging = !!e.target.closest('.tab') || i === this.sel || this.dragAll;
+      if (this.dragAll) this.select(i);
+      l.setPointerCapture(e.pointerId);
+      const r = l.getBoundingClientRect();
+      l.style.setProperty('--hx', e.clientX - r.left + 'px');
+      if (dragging) { l.classList.add('drag'); return; }
+      l.classList.add('hold');
+      t = setTimeout(() => {
+        held = true;
+        l.classList.remove('hold');
+        this.select(i);
+        this.onHold?.(i, this.local(e.clientX, e.clientY));
+      }, 450);
+    });
+    l.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const dy = e.clientY - start.y;
+      if (!dragging && Math.abs(dy) > 6) { clearTimeout(t); l.classList.remove('hold'); }
+      if (!dragging) return;
+      this.splits[i] = Math.max(0.2, Math.min(0.8, start.v + dy / this.strip.pageH));
+      this.draw();
+    });
+    const end = () => { clearTimeout(t); start = null; l.classList.remove('hold', 'drag'); };
+    l.addEventListener('pointerup', end);
+    l.addEventListener('pointercancel', end);
+    l.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  select(i) { this.sel = i; this.draw(); }
+
+  /* Client point to tablet coordinates. */
+  local(x, y) {
+    const r = this.tab.getBoundingClientRect();
+    return { x: x - r.left, y: y - r.top };
+  }
+
+  /* Where page [i]'s split sits on screen, in tablet coordinates. */
+  lineY(i) {
+    const vr = this.view.getBoundingClientRect(), tr = this.tab.getBoundingClientRect();
+    return vr.top - tr.top + this.strip.pageTop(i) + this.splits[i] * this.strip.pageH - this.strip.y;
+  }
+
+  /* Next and Previous stop at page tops and at splits. */
+  stops() {
+    const s = this.strip, out = [];
+    for (let i = 0; i < s.count; i++) {
+      out.push(s.pageTop(i) - s.gap);
+      if (!this.off[i]) out.push(s.pageTop(i) + this.splits[i] * s.pageH - 40);
+    }
+    return out;
+  }
+
+  next(dir) {
+    const y = this.strip.y, st = this.stops();
+    const to = dir > 0 ? st.find((v) => v > y + 4) : st.reverse().find((v) => v < y - 4);
+    if (to !== undefined) this.strip.moveTo(to);
+  }
+
+  seek() {
+    const bar = this.tab.querySelector('.seekbar');
+    if (!bar || !this.strip) return;
+    const s = this.strip, frac = s.y / s.max;
+    const total = s.count * (s.pageH + s.gap);
+    let ticks = '';
+    for (let i = 0; i < s.count; i++) {
+      ticks += `<div class="tick" style="left:${(s.pageTop(i) / total) * 100}%"></div>`;
+      if (!this.off[i]) ticks += `<div class="tick st" style="left:${((s.pageTop(i) + this.splits[i] * s.pageH) / total) * 100}%"></div>`;
+    }
+    bar.querySelector('.track').innerHTML = `<div class="fill" style="width:${frac * 100}%"></div>${ticks}<div class="knob" style="left:${frac * 100}%"></div>`;
+    bar.querySelector('.pn').textContent = `Page ${s.pageAt() + 1} of ${s.count}`;
+  }
+
+  /* Opens [html] as a popover at tablet point [at], kept on screen. */
+  pop(html, at, cls = '') {
+    this.closePop(false);
+    const scrim = document.createElement('div');
+    scrim.className = 'scrim';
+    scrim.addEventListener('pointerdown', () => this.closePop());
+    const p = document.createElement('div');
+    p.className = 'pop ' + cls;
+    p.innerHTML = html;
+    this.tab.append(scrim, p);
+    if (at) {
+      const w = p.offsetWidth, h = p.offsetHeight, W = this.tab.clientWidth, H = this.tab.clientHeight;
+      const below = at.y + 20 + h < H - 70;
+      p.style.left = Math.max(12, Math.min(W - w - 12, at.x - w / 2)) + 'px';
+      p.style.top = (below ? at.y + 20 : Math.max(70, at.y - h - 20)) + 'px';
+    }
+    return p;
+  }
+
+  closePop(deselect = true) {
+    this.tab.querySelectorAll('.pop, .scrim').forEach((e) => e.remove());
+    if (deselect) this.select(-1);
+  }
+
+  toast(html) { flash(this.tab.querySelector('.toast'), html); }
+
+  /* Common actions every mockup offers. */
+  setAll(i) { this.splits = this.splits.map(() => this.splits[i]); this.off = this.off.map(() => false); this.draw(); this.toast(`<i class="ti ti-copy"></i>Every page now splits at ${Math.round(this.splits[i] * 100)}%`); }
+  resetAll() { this.splits = this.splits.map(() => 0.5); this.off = this.off.map(() => false); this.draw(); this.toast('<i class="ti ti-refresh"></i>Every split back to the middle'); }
+  reset(i) { this.splits[i] = 0.5; this.draw(); this.toast(`<i class="ti ti-refresh"></i>Page ${i + 1} split back to the middle`); }
+  toggleOff(i) { this.off[i] = !this.off[i]; this.draw(); this.toast(this.off[i] ? `<i class="ti ti-player-skip-forward"></i>Page ${i + 1} turns whole` : `<i class="ti ti-check"></i>Page ${i + 1} stops at its split again`); }
+  /* Moves the split into the nearest gap between lines of music. */
+  snap(i) {
+    const sys = pageSystems(i), y = this.splits[i] * PAGE_H;
+    let best = null;
+    for (let n = 1; n < sys.length; n++) {
+      const mid = (sys[n - 1].bottom + sys[n].top) / 2;
+      if (!best || Math.abs(mid - y) < Math.abs(best - y)) best = mid;
+    }
+    this.splits[i] = Math.max(0.2, Math.min(0.8, best / PAGE_H));
+    this.draw();
+    this.toast('<i class="ti ti-magnet"></i>Moved into the gap between lines');
+  }
+  stopSplits() { this.off = this.off.map(() => true); this.draw(); this.toast('<i class="ti ti-square"></i>Stop at splits is off for this score'); }
+}
+
+/* The tablet's chrome, the same on every mockup. */
+function tabletHTML(extra = '') {
+  return `
+  <div class="tablet" id="tab">
+    <div class="view"></div>
+    <div class="topbar">
+      <button class="icon-btn"><i class="ti ti-chevron-left"></i></button>
+      <div class="t"><b>Etude in A minor</b><span>Scroll · Stop at splits</span></div>
+      <button class="icon-btn"><i class="ti ti-pencil"></i></button>
+      <button class="icon-btn"><i class="ti ti-adjustments-horizontal"></i></button>
+      <button class="icon-btn"><i class="ti ti-tools"></i></button>
+    </div>
+    <div class="seekbar"><span class="pn"></span><div class="track"></div><i class="ti ti-bookmark"></i></div>
+    <div class="toast" hidden></div>
+    ${extra}
+  </div>`;
+}
+
+/* The bar above the tablet, the same on every mockup. */
+function mockbarHTML(extra = '') {
+  return `
+    <button data-chrome class="on" onclick="demo.setChrome(!demo.tab.classList.contains('chrome'))"><i class="ti ti-layout-navbar"></i>Bars shown</button>
+    <button onclick="demo.next(1)"><i class="ti ti-arrow-down"></i>Next <kbd>→</kbd></button>
+    <button onclick="demo.next(-1)"><i class="ti ti-arrow-up"></i>Previous <kbd>←</kbd></button>
+    ${extra}
+    · Tap the music to hide the bars. Hold a split line for its options.`;
+}
+</script>
+<script>
+  fr.innerHTML = tabletHTML();
+  mb.innerHTML = mockbarHTML();
+  const demo = new SplitDemo({
+    onHold(i, at) {
+      const pct = Math.round(demo.splits[i] * 100);
+      const p = demo.pop(`
+        <div class="head"><i class="ti ti-separator-horizontal"></i><b>Page ${i + 1} split</b><span style="margin-left:auto">${pct}%</span></div>
+        <button class="mi" data-a="snap"><i class="ti ti-magnet"></i><span class="grow">Snap to the gap between lines</span></button>
+        <button class="mi" data-a="reset"><i class="ti ti-arrows-vertical"></i><span class="grow">Reset to the middle</span></button>
+        <div class="sep"></div>
+        <button class="mi" data-a="all"><i class="ti ti-copy"></i><span class="grow">Use on every page<small>Every page splits at ${pct}%</small></span></button>
+        <button class="mi" data-a="resetAll"><i class="ti ti-refresh"></i><span class="grow">Reset every page</span></button>
+        <div class="sep"></div>
+        <button class="mi" data-a="off"><i class="ti ti-player-skip-forward"></i><span class="grow">${demo.off[i] ? 'Stop on this page' : 'No stop on this page'}<small>${demo.off[i] ? 'Turn to the split again' : 'This page turns whole'}</small></span></button>
+        <button class="mi" data-a="stop"><i class="ti ti-square"></i><span class="grow">Turn off Stop at splits</span></button>
+        <div class="head" style="padding-top:8px"><i class="ti ti-grip-horizontal"></i>Drag the tab at the right edge to move it</div>`, at);
+      p.addEventListener('click', (e) => {
+        const a = e.target.closest('[data-a]')?.dataset.a;
+        if (!a) return;
+        demo.closePop();
+        ({ snap: () => demo.snap(i), reset: () => demo.reset(i), all: () => demo.setAll(i), resetAll: () => demo.resetAll(), off: () => demo.toggleOff(i), stop: () => demo.stopSplits() })[a]();
+      });
+    },
+  });
+</script>
+</body>
+</html>

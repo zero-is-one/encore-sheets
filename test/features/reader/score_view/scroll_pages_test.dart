@@ -46,6 +46,20 @@ void main() {
     expect(visited, [1, 2]);
   });
 
+  test('a page with no stop has no split stop; splits can shift down', () {
+    expect(pages.nearbyStops(330, splitOf: (p) => p == 1 ? null : 0.5), [
+      110,
+      320,
+      345,
+    ]);
+    expect(pages.nearbyStops(0, splitOf: (_) => 0.5, splitShift: 60), [
+      0,
+      110,
+      110,
+      270,
+    ]);
+  });
+
   test('pages side by side share a height, as large as fits', () {
     // A4-ish and landscape beside it, 20 apart in 520 × 400.
     expect(spreadHeight(const [0.5, 2], const Size(520, 400), 20), 200);

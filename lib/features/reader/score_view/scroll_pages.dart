@@ -73,10 +73,12 @@ class ScrollPages {
 
   /// The turn stops near [offset]: the tops of the page there and its
   /// neighbours, and with [splitOf] their split lines (fractions of each
-  /// page's height). Only those, even for a very long score.
+  /// page's height; null for a page that doesn't stop at its split),
+  /// [splitShift] further down. Only those, even for a very long score.
   List<double> nearbyStops(
     double offset, {
-    double Function(int page)? splitOf,
+    double? Function(int page)? splitOf,
+    double splitShift = 0,
   }) {
     if (count == 0) return const [];
     final page = pageAt(offset);
@@ -85,7 +87,8 @@ class ScrollPages {
     return [
       for (var p = first; p <= last; p++) ...[
         tops[p],
-        if (splitOf != null) tops[p] + splitOf(p) * heights[p],
+        if (splitOf?.call(p) case final s?)
+          tops[p] + s * heights[p] + splitShift,
       ],
     ];
   }

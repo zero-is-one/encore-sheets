@@ -217,6 +217,9 @@ class ScoreMarks extends ChangeNotifier {
   /// Half-page split of each page, as a fraction of its height.
   final Map<int, double> splits = {};
 
+  /// Pages that turn whole with Stop at splits on: no stop at their split.
+  final Set<int> noStops = {};
+
   /// Each page's zoom, where it was zoomed (single pages turned whole),
   /// kept apart for each orientation: a page zoomed upright isn't at that
   /// zoom sideways. [zooms] is upright (and zooms saved before there were
@@ -230,6 +233,9 @@ class ScoreMarks extends ChangeNotifier {
 
   static const defaultSplit = 0.5;
   double splitOf(int page) => splits[page] ?? defaultSplit;
+
+  /// Whether a turn stops at [page]'s split ([noStops]).
+  bool stopsAt(int page) => !noStops.contains(page);
 
   /// The bookmark covering 0-based [page]: one whose range holds it, else
   /// the last one starting on or before it.
@@ -309,6 +315,10 @@ class ScoreMarks extends ChangeNotifier {
     splits
       ..clear()
       ..addAll(s);
+    final ns = {for (final p in noStops) ?to[p]};
+    noStops
+      ..clear()
+      ..addAll(ns);
     changed();
   }
 

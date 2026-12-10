@@ -51,6 +51,8 @@ class ScrollTurnByRow extends StatelessWidget {
         height: displayRowHeight,
         child: Row(
           spacing: 6,
+          // Fill the row's height, as DisplaySegments' segments do.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
               flex: 3,

@@ -39,7 +39,10 @@ extension _Scroll on ScoreViewState {
       max: p.maxScrollExtent,
       stops: _pages.nearbyStops(
         offset,
-        splitOf: widget.layout.halfTurns ? widget.layout.split : null,
+        splitOf: widget.layout.halfTurns ? widget.layout.stopOf : null,
+        // A split lands just under the top bar, or at the very top of the
+        // screen while the bars are hidden.
+        splitShift: _barsHidden ? _scrollTopPad : 0,
       ),
       dir: dir,
       lines: () => _scrollLines(offset, p.viewportDimension),
@@ -202,4 +205,11 @@ extension _Scroll on ScoreViewState {
   );
 
   double _pageTop(int page) => _pages.topOf(page);
+
+  /// Space above the first page in the list, clear of the top bar.
+  double get _scrollTopPad => 56 + MediaQuery.paddingOf(context).top;
+
+  /// The top bar is out of the way.
+  bool get _barsHidden =>
+      widget.performing || (widget.controlsHidden?.call() ?? false);
 }

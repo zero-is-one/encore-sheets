@@ -186,6 +186,33 @@ extension _ActionButtons on _ReaderScreenState {
     ),
   );
 
+  /// Page [i]'s lines of music as fractions of the page as shown (its
+  /// crop), for snapping its split; null while they aren't known.
+  PageLineSpans? _splitLines(PdfDocument document, int i) {
+    final found = _lines.of(document, i);
+    if (found == null) return null;
+    final crop = _crop != null && i == _page ? null : _marks.crops[i];
+    final from = crop?.top ?? 0;
+    final span = crop?.height ?? 1;
+    if (span <= 0) return const [];
+    double y(double f) => (f - from) / span;
+    return [
+      for (final r in found)
+        if (r.bottom > from && r.top < from + span)
+          (top: y(r.top), bottom: y(r.bottom)),
+    ];
+  }
+
+  /// The split menu's Turn off Stop at splits: this score stops turning
+  /// by halves, whatever the defaults say.
+  void _stopAtSplitsOff() {
+    final own = ScoreDisplays.start(_current.id, DisplayOptions.shared);
+    own.values.halfTurns = false;
+    own.changed(DisplayOptions.shared);
+    ScoreDisplays.tidy(_current.id);
+    _changedDisplay();
+  }
+
   /// Everything drawn over page [i] (0-based).
   Widget _pageOverlay(int i, PdfDocument document) {
     // Saved the old way: shown once converted to the page ([toPageSpace]).
@@ -240,6 +267,11 @@ extension _ActionButtons on _ReaderScreenState {
           onButton: _runButton,
           onHold: _annotating ? null : _holdMark,
           flash: _flash,
+          chrome: _chromeTick,
+          splitShown: () => _controls && !_session.performing,
+          pageCount: document.pages.length,
+          lines: () => _splitLines(document, i),
+          onSplitsOff: _stopAtSplitsOff,
         ),
         if (e != null) _dropTarget(i),
         // Choosing a tile changes only the editor, not the reader: the

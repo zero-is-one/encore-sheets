@@ -38,7 +38,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       _aspectOf(_shownDocument, _marks, _page, cropped: !_editingCrop);
 
   bool get _editingCrop;
-  ScoreMarks get _marks;
 
   /// Page [page]'s width over height as it shows in [document].
   @override
@@ -87,6 +86,7 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       halfTurns: opts.halfTurns && (scroll || tall) && !opts.reflow,
       tallPage: tall,
       splitOf: marks.splitOf,
+      stopsAt: marks.stopsAt,
     );
   }
 
