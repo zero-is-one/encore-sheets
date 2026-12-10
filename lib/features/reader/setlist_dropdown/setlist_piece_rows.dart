@@ -14,17 +14,14 @@ typedef SetlistPiece = ({int slot, Score score, int number});
 
 /// The pieces of the title dropdown's running order, as score-list rows
 /// led by their number. The open one ([openSlot]) is tinted amber with its
-/// OPEN pill, "3 of 8" and a pencil for its details ([onEditScore]); the
-/// rest end in their ⋯ menu. In select mode ([selected] not null) rows
-/// lead with a check, and, when [onReorder] is given, end in a grip that
-/// drags them to a new place.
+/// OPEN pill; every row ends in its ⋯ menu. In select mode ([selected] not
+/// null) rows lead with a check, and, when [onReorder] is given, end in a
+/// grip that drags them to a new place.
 class SetlistPieceRows extends StatelessWidget {
   const SetlistPieceRows({
     required this.pieces,
-    required this.total,
     required this.openSlot,
     required this.onTap,
-    required this.onEditScore,
     this.selected,
     this.onLongPress,
     this.onMenu,
@@ -33,13 +30,9 @@ class SetlistPieceRows extends StatelessWidget {
   });
 
   final List<SetlistPiece> pieces;
-
-  /// Playable pieces in the whole setlist (for "3 of 8").
-  final int total;
   final int openSlot;
   final Set<int>? selected;
   final ValueChanged<SetlistPiece> onTap;
-  final ValueChanged<Score> onEditScore;
   final void Function(SetlistPiece piece, Rect anchor)? onLongPress;
   final void Function(SetlistPiece piece, Rect anchor)? onMenu;
 
@@ -90,16 +83,11 @@ class SetlistPieceRows extends StatelessWidget {
       selected: selected?.contains(piece.slot),
       onTap: () => onTap(piece),
       onLongPress: long == null ? null : (r) => long(piece, r),
-      onMenu: open || menu == null ? null : (r) => menu(piece, r),
+      onMenu: menu == null ? null : (r) => menu(piece, r),
       trailing: selected != null
           ? onReorder == null
                 ? null
                 : ReorderableDragStartListener(index: i, child: const _Grip())
-          : open
-          ? _OpenEnd(
-              position: context.l10n.setlistOpenPosition(piece.number, total),
-              onEdit: () => onEditScore(piece.score),
-            )
           : null,
     );
   }
@@ -123,42 +111,6 @@ class _Number extends StatelessWidget {
         color: open ? EncoreColors.amber : EncoreColors.white(0.45),
       ),
     ),
-  );
-}
-
-/// The open piece's row end: "3 of 8", then the amber pencil that opens
-/// its details.
-class _OpenEnd extends StatelessWidget {
-  const _OpenEnd({required this.position, required this.onEdit});
-
-  final String position;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: 10,
-    children: [
-      Text(
-        position,
-        style: EncoreText.sans(
-          size: 11,
-          weight: FontWeight.w600,
-          color: EncoreColors.amber,
-        ),
-      ),
-      Tooltip(
-        message: context.l10n.browseEditDetails,
-        child: RoundIconButton(
-          size: 36,
-          iconSize: 15,
-          icon: TablerIcons.pencil,
-          background: EncoreColors.amber.withValues(alpha: 0.12),
-          foreground: EncoreColors.amber,
-          onTap: onEdit,
-        ),
-      ),
-    ],
   );
 }
 

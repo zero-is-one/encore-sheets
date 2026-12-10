@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../job/import_units.dart';
@@ -35,26 +35,44 @@ class CloudEntry {
 
 /// Browses one cloud account: list a folder, download a file.
 abstract class CloudDrive {
-  /// The drive for [account], with its secret from [accounts].
+  /// The drive for [account], with its secret from [accounts]. A refused
+  /// login marks the account signed out; a request that works clears it.
   static Future<CloudDrive> open(
     CloudAccount account, {
     CloudAccounts? accounts,
   }) async {
-    final secret = await (accounts ?? CloudAccounts.shared).secret(account);
+    final all = accounts ?? CloudAccounts.shared;
+    return watched(await _open(account, all), all, account.id);
+  }
+
+  /// [drive], marking the account [id] in [accounts] signed out when the
+  /// service refuses its login, and signed in when a request works.
+  @visibleForTesting
+  static CloudDrive watched(
+    CloudDrive drive,
+    CloudAccounts accounts,
+    String id,
+  ) => _WatchedDrive(drive, accounts, id);
+
+  static Future<CloudDrive> _open(
+    CloudAccount account,
+    CloudAccounts accounts,
+  ) async {
+    final secret = await accounts.secret(account);
     return switch (account.service) {
-      CloudService.webDav => WebDavDrive(
+      CloudService.webDav || CloudService.nextcloud => WebDavDrive(
         server: account.server,
         user: account.user,
         password: secret,
       ),
       CloudService.dropbox => DropboxDrive(
-        tokens: OAuthTokenStore(accounts ?? CloudAccounts.shared, account),
+        tokens: OAuthTokenStore(accounts, account),
       ),
       CloudService.oneDrive => OneDriveDrive(
-        tokens: OAuthTokenStore(accounts ?? CloudAccounts.shared, account),
+        tokens: OAuthTokenStore(accounts, account),
       ),
       CloudService.googleDrive => GoogleDrive(
-        tokens: OAuthTokenStore(accounts ?? CloudAccounts.shared, account),
+        tokens: OAuthTokenStore(accounts, account),
       ),
       CloudService.iCloudDrive => throw UnsupportedError('iCloud Drive'),
     };
@@ -71,6 +89,40 @@ abstract class CloudDrive {
   Future<Uint8List> download(CloudEntry file);
 }
 
+/// Marks its account signed out when the service refuses its login, and
+/// signed in again when a request works.
+class _WatchedDrive implements CloudDrive {
+  _WatchedDrive(this._drive, this._accounts, this._id);
+
+  final CloudDrive _drive;
+  final CloudAccounts _accounts;
+  final String _id;
+
+  Future<T> _watch<T>(Future<T> Function() request) async {
+    try {
+      final out = await request();
+      _accounts.setSignedOut(_id, false);
+      return out;
+    } on CloudError catch (e) {
+      if (e.problem == CloudProblem.badLogin) {
+        _accounts.setSignedOut(_id, true);
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> check() => _watch(_drive.check);
+
+  @override
+  Future<List<CloudEntry>> list(CloudEntry? folder) =>
+      _watch(() => _drive.list(folder));
+
+  @override
+  Future<Uint8List> download(CloudEntry file) =>
+      _watch(() => _drive.download(file));
+}
+
 /// Why a cloud request failed, for a message the user reads.
 enum CloudProblem {
   noServer,
@@ -78,6 +130,9 @@ enum CloudProblem {
   badLogin,
   unreachable,
   notFolder,
+
+  /// The address answers, but not as a Nextcloud server.
+  notNextcloud,
   status,
 }
 
@@ -95,6 +150,7 @@ class CloudError implements Exception {
     CloudProblem.badLogin => l10n.cloudErrBadLogin,
     CloudProblem.unreachable => l10n.cloudErrUnreachable,
     CloudProblem.notFolder => l10n.cloudErrNotFolder,
+    CloudProblem.notNextcloud => l10n.cloudErrNotNextcloud,
     CloudProblem.status => l10n.cloudErrStatus('${status ?? ''}'),
   };
 

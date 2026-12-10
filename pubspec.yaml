@@ -77,6 +77,9 @@ dependencies:
   # Face gestures: Google's MediaPipe Face Landmarker (Apache-2.0). Pinned:
   # the package is young and its API still moves between minor versions.
   mediapipe_vision: 0.6.0
+  # Whether the device is online (the Import menu dims cloud accounts when
+  # it isn't). BSD-3-Clause.
+  connectivity_plus: ^7.3.1
 
 dev_dependencies:
   flutter_test:

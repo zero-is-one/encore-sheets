@@ -6,6 +6,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../browse/list_popover_panel.dart';
 import '../open_reader.dart';
 import 'score_menus.dart';
 import 'score_summary.dart';
@@ -28,13 +29,11 @@ class ScoreDropdown extends StatefulWidget {
     super.key,
   });
 
-  /// Width of the content inside the panel (and of [tabs]).
-  static const contentWidth = 328.0;
-  static const _pad = 16.0;
+  static const _pad = ListPopoverPanel.pad;
 
   final Score score;
 
-  /// The This score | Setlist switcher, on top.
+  /// The This score | Setlist switcher, on top, the panel's full width.
   final Widget? tabs;
 
   /// The setlist the score is open from, and what tapping its link does.
@@ -58,7 +57,8 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
       return AddToSetlistMenu(scoreIds: [s.id], onDone: widget.onDismiss);
     }
     return FrostedPanel(
-      width: ScoreDropdown.contentWidth + 2 * ScoreDropdown._pad,
+      // As wide as the Setlist tab's panel, in a setlist or not.
+      width: ListPopoverPanel.sizeOf(context, 0).width,
       // Under tabs, their top edge sits where the Setlist tab has it.
       padding: EdgeInsets.fromLTRB(
         ScoreDropdown._pad,

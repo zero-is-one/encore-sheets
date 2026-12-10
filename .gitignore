@@ -84,3 +84,6 @@ android/.kotlin/
 /windows/flutter/generated_plugins.cmake
 /linux/flutter/generated_plugin_registrant.*
 /linux/flutter/generated_plugins.cmake
+
+# Written by tool/dev.sh from the ENCORE_GOOGLE_ID GitHub variable
+/ios/Flutter/Google.xcconfig

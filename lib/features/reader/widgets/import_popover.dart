@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/net/network_status.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../import/cloud/cloud_accounts.dart';
 import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_service.dart';
+import '../../import/cloud/google/google_drive_app.dart';
+import '../../import/cloud/google/google_picker.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
@@ -26,7 +29,11 @@ class ImportPopover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: CloudAccounts.shared,
+    listenable: Listenable.merge([
+      CloudAccounts.shared,
+      NetworkStatus.shared,
+      GoogleDriveApp.installed,
+    ]),
     builder: (context, _) => _menu(context),
   );
 
@@ -37,9 +44,12 @@ class ImportPopover extends StatelessWidget {
       createFromTemplate(t).then((s) => (scores: [s], after: AfterImport.open)),
     ),
     accounts: CloudAccounts.shared.all,
+    offline: NetworkStatus.shared.offline,
     onAccount: (a) => _browse(context, a),
     onConnect: (s) => _connect(context, s),
     onDisconnect: (a) => _disconnect(context, a),
+    onReconnect: (a) => _reconnect(context, a),
+    onPickGoogle: () => _pickGoogle(context),
   );
 
   /// True (after a toast and closing) when imports are locked.
@@ -58,6 +68,15 @@ class ImportPopover extends StatelessWidget {
       case ImportSource.files:
         if (!context.mounted) return;
         return _imported(context, importFromFiles(context));
+      case ImportSource.googleDrive:
+        if (!context.mounted) return;
+        return _imported(context, importFromGoogleDriveApp(context));
+      case ImportSource.iCloud:
+        if (!context.mounted) return;
+        return _imported(
+          context,
+          importFromFiles(context, initialDirectory: CloudService.iCloudFolder),
+        );
     }
     onDismiss();
   }
@@ -67,6 +86,21 @@ class ImportPopover extends StatelessWidget {
     if (_locked(context)) return;
     final account = await connectCloud(context, service);
     if (account != null && context.mounted) await _browse(context, account);
+  }
+
+  /// Signs a signed-out [account] in again, then browses it.
+  Future<void> _reconnect(BuildContext context, CloudAccount account) async {
+    if (_locked(context)) return;
+    final back = await reconnectCloud(context, account);
+    if (back != null && context.mounted) await _browse(context, back);
+  }
+
+  /// Picks files in Google Drive's own picker and imports them.
+  Future<void> _pickGoogle(BuildContext context) async {
+    if (_locked(context)) return;
+    final files = await pickFromGoogle(context);
+    if (files == null || !context.mounted) return;
+    return _imported(context, importFiles(context, files));
   }
 
   /// Picks files in [account] and imports them.

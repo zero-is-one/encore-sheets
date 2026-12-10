@@ -3,31 +3,36 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
-import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/cloud_service.dart';
 import '../templates.dart';
+import 'import_menu_cloud.dart';
 import 'import_menu_row.dart';
 
-/// Where a new score comes from on this device.
-enum ImportSource { files, scan }
+/// Where a new score comes from without a cloud account: this device's
+/// files, the camera, iCloud Drive (the system file picker, which lists
+/// it) or the Google Drive app's own picker (Android).
+enum ImportSource { files, scan, iCloud, googleDrive }
 
 /// What the Import menu shows.
 enum _View { main, cloud, templates }
 
 /// Dropdown beside the Scores popover's Import button: every way to add
-/// scores. This device (files, scan) first, then connected cloud accounts
-/// and a way to connect one, then blank templates. Cloud services and
-/// templates open their lists in place; the cloud list also disconnects
-/// accounts.
+/// scores. This device (files, scan) first, then the services the file
+/// picker reaches ([CloudService.inFilePicker]), connected cloud accounts
+/// and a way to connect one, then blank templates. Cloud services and templates open their
+/// lists in place; the cloud list also disconnects accounts.
 class ImportMenu extends StatefulWidget {
   const ImportMenu({
     required this.onSource,
     required this.onTemplate,
     this.accounts = const [],
+    this.offline = false,
     this.onAccount,
     this.onConnect,
     this.onDisconnect,
+    this.onReconnect,
+    this.onPickGoogle,
     super.key,
   });
 
@@ -36,6 +41,9 @@ class ImportMenu extends StatefulWidget {
 
   /// Connected cloud accounts, each shown as a source.
   final List<CloudAccount> accounts;
+
+  /// No network: cloud accounts are dimmed and can't be opened.
+  final bool offline;
   final ValueChanged<CloudAccount>? onAccount;
 
   /// Connect a new account of an [CloudService.available] service.
@@ -43,6 +51,12 @@ class ImportMenu extends StatefulWidget {
 
   /// Forget a connected account (from the cloud list).
   final ValueChanged<CloudAccount>? onDisconnect;
+
+  /// Sign a [CloudAccount.signedOut] account in again.
+  final ValueChanged<CloudAccount>? onReconnect;
+
+  /// Pick more files in Google Drive's own picker.
+  final VoidCallback? onPickGoogle;
 
   @override
   State<ImportMenu> createState() => _ImportMenuState();
@@ -56,20 +70,34 @@ class _ImportMenuState extends State<ImportMenu> {
   @override
   Widget build(BuildContext context) => FrostedPanel(
     width: 290,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: switch (_view) {
-        _View.main => _main(context),
-        _View.cloud => _cloud(context),
-        _View.templates => _templates(context),
-      },
-    ),
+    child: switch (_view) {
+      _View.main => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _main(context),
+      ),
+      _View.cloud => ImportCloudList(
+        accounts: widget.accounts,
+        offline: widget.offline,
+        onBack: () => _show(_View.main),
+        onPickFiles: () => widget.onSource(ImportSource.iCloud),
+        onConnect: widget.onConnect,
+        onDisconnect: widget.onDisconnect,
+        onReconnect: widget.onReconnect,
+        onPickGoogle: widget.onPickGoogle,
+      ),
+      _View.templates => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: _templates(context),
+      ),
+    },
   );
 
   List<Widget> _main(BuildContext context) {
     final l10n = context.l10n;
     final accounts = widget.accounts;
+    final offline = widget.offline;
     final listed = accounts.isNotEmpty;
     return [
       ImportMenuHeading(l10n.importSectionDevice),
@@ -88,24 +116,33 @@ class _ImportMenuState extends State<ImportMenu> {
       const ImportMenuDivider(),
       ImportMenuHeading(
         l10n.importSectionCloud,
-        action: accounts.isEmpty
+        action: offline
+            ? ImportMenuBadge(
+                l10n.importCloudOffline,
+                icon: TablerIcons.wifi_off,
+              )
+            : accounts.isEmpty
             ? null
-            : _TextAction(l10n.importCloudManage, () => _show(_View.cloud)),
+            : ImportMenuTextAction(
+                l10n.importCloudManage,
+                () => _show(_View.cloud),
+              ),
       ),
-      for (final a in accounts)
-        ImportMenuRow(
-          icon: a.service.icon,
-          tint: a.service.tint,
-          title: a.service.label(l10n),
-          detail: a.name,
-          onTap: widget.onAccount == null ? null : () => widget.onAccount!(a),
-          trailing: AppIcon(
-            TablerIcons.chevron_right,
-            size: 14,
-            color: EncoreColors.white(0.55),
-            directional: true,
+      for (final s in CloudService.values)
+        if (s.inFilePicker)
+          ImportMenuRow(
+            icon: s.icon,
+            tint: s.tint,
+            title: s.label(l10n),
+            detail: l10n.importCloudFilePickerDetail,
+            onTap: () => widget.onSource(
+              s == CloudService.iCloudDrive
+                  ? ImportSource.iCloud
+                  : ImportSource.googleDrive,
+            ),
+            trailing: _chevron(TablerIcons.external_link),
           ),
-        ),
+      for (final a in accounts) _account(context, a),
       ImportMenuRow(
         icon: TablerIcons.plus,
         accent: true,
@@ -113,7 +150,7 @@ class _ImportMenuState extends State<ImportMenu> {
             ? l10n.importCloudConnectAnother
             : l10n.importCloudConnect,
         detail: listed ? null : l10n.importCloudConnectDetail,
-        onTap: () => _show(_View.cloud),
+        onTap: offline ? null : () => _show(_View.cloud),
       ),
       const ImportMenuDivider(),
       ImportMenuFooter(
@@ -123,57 +160,56 @@ class _ImportMenuState extends State<ImportMenu> {
     ];
   }
 
-  List<Widget> _cloud(BuildContext context) {
+  /// A connected account as a source: opens it, or signs it in again.
+  Widget _account(BuildContext context, CloudAccount a) {
     final l10n = context.l10n;
-    final accounts = widget.accounts;
-    final disconnect = widget.onDisconnect;
-    final connect = widget.onConnect;
-    return [
-      _back(l10n.importSectionCloud, l10n.importCloudPick),
-      if (accounts.isNotEmpty) ...[
-        ImportMenuHeading(l10n.importCloudConnected),
-        for (final a in accounts)
-          ImportMenuRow(
-            icon: a.service.icon,
-            tint: a.service.tint,
-            title: a.service.label(l10n),
-            detail: a.name,
-            trailing: disconnect == null
-                ? null
-                : _TextAction(l10n.importCloudDisconnect, () => disconnect(a)),
-          ),
-        const ImportMenuDivider(),
-      ],
-      // Services that can be connected first, then the rest.
-      for (final s in [
-        ...CloudService.values.where((s) => s.available),
-        ...CloudService.values.where((s) => !s.available),
-      ])
-        if (s.available)
-          ImportMenuRow(
-            icon: s.icon,
-            title: s.label(l10n),
-            onTap: connect == null ? null : () => connect(s),
-            trailing: AppIcon(
-              TablerIcons.chevron_right,
-              size: 14,
-              color: EncoreColors.white(0.55),
-              directional: true,
-            ),
-          )
-        else
-          ImportMenuRow(
-            icon: s.icon,
-            title: s.label(l10n),
-            trailing: _Badge(l10n.importCloudComingSoon),
-          ),
-    ];
+    final open = widget.onAccount;
+    final reconnect = widget.onReconnect;
+    if (a.signedOut) {
+      final signIn = reconnect == null || widget.offline
+          ? null
+          : () => reconnect(a);
+      return ImportMenuRow(
+        icon: a.service.icon,
+        tint: a.service.tint,
+        title: a.service.label(l10n),
+        detail: l10n.importCloudSignedOut,
+        detailColor: EncoreColors.rose,
+        onTap: signIn,
+        trailing: ImportMenuTextAction(
+          l10n.importCloudSignIn,
+          signIn,
+          color: EncoreColors.amber,
+        ),
+      );
+    }
+    return ImportMenuRow(
+      icon: a.service.icon,
+      tint: a.service.tint,
+      title: a.service.label(l10n),
+      detail: a.name,
+      onTap: open == null || widget.offline ? null : () => open(a),
+      trailing: _chevron(TablerIcons.chevron_right),
+    );
   }
+
+  Widget _chevron(IconData icon) => AppIcon(
+    icon,
+    size: 14,
+    color: EncoreColors.white(0.55),
+    directional: icon == TablerIcons.chevron_right,
+  );
 
   List<Widget> _templates(BuildContext context) {
     final l10n = context.l10n;
     return [
-      _back(l10n.importTemplatesTitle, l10n.importTemplatesPick),
+      ImportMenuRow(
+        icon: TablerIcons.chevron_left,
+        directionalIcon: true,
+        title: l10n.importTemplatesTitle,
+        detail: l10n.importTemplatesPick,
+        onTap: () => _show(_View.main),
+      ),
       for (final t in ScoreTemplate.values)
         ImportMenuRow(
           icon: TablerIcons.file_music,
@@ -183,57 +219,4 @@ class _ImportMenuState extends State<ImportMenu> {
         ),
     ];
   }
-
-  Widget _back(String title, String detail) => ImportMenuRow(
-    icon: TablerIcons.chevron_left,
-    directionalIcon: true,
-    title: title,
-    detail: detail,
-    onTap: () => _show(_View.main),
-  );
-}
-
-/// A small text button at the end of a heading ("Manage").
-class _TextAction extends StatelessWidget {
-  const _TextAction(this.text, this.onTap);
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tap(
-    onTap: onTap,
-    radius: 8,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: Text(
-        text,
-        style: EncoreText.sans(
-          size: 11,
-          weight: FontWeight.w500,
-          color: EncoreColors.white(0.6),
-        ),
-      ),
-    ),
-  );
-}
-
-/// A pill at the end of a cloud service row ("Coming soon").
-class _Badge extends StatelessWidget {
-  const _Badge(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: EncoreColors.white(0.08),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Text(
-      text,
-      style: EncoreText.sans(size: 10, color: EncoreColors.white(0.7)),
-    ),
-  );
 }

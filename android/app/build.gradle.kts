@@ -17,7 +17,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.encoresheets.encore_sheets"
+        applicationId = "com.encoresheets.encoreSheets"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Android 9: Google's MediaPipe library (face gestures) needs it.
