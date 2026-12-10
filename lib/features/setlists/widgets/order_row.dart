@@ -86,7 +86,11 @@ class OrderRow extends StatelessWidget {
             ),
             if (score != null)
               Text(
-                formatDuration(scoreSeconds(score)),
+                [
+                  if (score.keySignature.trim().isNotEmpty)
+                    score.keySignature.trim(),
+                  context.l10n.setlistRowPages(score.pages),
+                ].join(' · '),
                 style: EncoreText.sans(
                   size: 12.5,
                   color: EncoreColors.white(0.55),

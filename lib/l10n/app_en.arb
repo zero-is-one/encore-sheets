@@ -2615,15 +2615,16 @@
   "@scoreMenuNewSetlistWithThis": {
     "description": "Dashed button at the bottom of the 'Add to setlist' popover that makes a new setlist holding the chosen scores."
   },
-  "scoreMenuSetlistMeta": "{count, plural, =1{1 score} other{{count} scores}} · {minutes} min",
-  "@scoreMenuSetlistMeta": {
-    "description": "Line under a setlist's name in the 'Add to setlist' popover: number of scores and total length. 'min' = minutes.",
+  "scoreMenuSetlistMetaPlayed": "{count, plural, =1{1 score} other{{count} scores}} · Played: {when}",
+  "@scoreMenuSetlistMetaPlayed": {
+    "description": "Line under a setlist's name in the 'Add to setlist' popover: number of scores and when the setlist was last played. {when} is a relative time such as '3 days ago', 'Yesterday' or 'Never'.",
     "placeholders": {
       "count": {
         "type": "int"
       },
-      "minutes": {
-        "type": "int"
+      "when": {
+        "type": "String",
+        "example": "3 days ago"
       }
     }
   },
@@ -5653,19 +5654,30 @@
       }
     }
   },
-  "aiProposalSummary": "From {assistant} · {pieces} · about {minutes} min",
-  "@aiProposalSummary": {
-    "description": "AI connections, proposed setlist card: line under the setlist name.",
+  "aiProposalFrom": "From {assistant}",
+  "@aiProposalFrom": {
+    "description": "AI connections, proposed setlist card: first part of the line under the setlist name (followed by ' · 5 pieces · 23 pages').",
     "placeholders": {
       "assistant": {
         "type": "String",
         "example": "Claude"
-      },
-      "pieces": {
-        "type": "String",
-        "example": "5 pieces"
-      },
+      }
+    }
+  },
+  "aiProposalMinutes": "{minutes} min",
+  "@aiProposalMinutes": {
+    "description": "AI connections, proposed setlist card: total playing time, last part of the line under the setlist name. Shown only when every piece has a duration set. 'min' = minutes.",
+    "placeholders": {
       "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aiProposalNotOpenedLately": "{count, plural, =1{1 piece not opened in the last month} other{{count} pieces not opened in the last month}}",
+  "@aiProposalNotOpenedLately": {
+    "description": "AI connections, proposed setlist card: warning line under the summary, counting pieces the user hasn't opened for 30 days or more (or ever), so they may need practice.",
+    "placeholders": {
+      "count": {
         "type": "int"
       }
     }
@@ -7566,9 +7578,18 @@
   },
   "setlistMinutes": "{minutes} min",
   "@setlistMinutes": {
-    "description": "Rough total playing time of the setlist, beside the piece count over the setlist editor's running order. Very short.",
+    "description": "Total playing time of the setlist, beside the piece count over the setlist editor's running order. Shown only when every score has a duration set. Very short.",
     "placeholders": {
       "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "setlistRowPages": "{pages, plural, other{{pages} pp}}",
+  "@setlistRowPages": {
+    "description": "Page count at the end of a score's row in the setlist editor's running order, after the key if it has one (e.g. 'D major · 4 pp'). Very short; 'pp' abbreviates pages.",
+    "placeholders": {
+      "pages": {
         "type": "int"
       }
     }
@@ -8515,9 +8536,9 @@
   "@browseFilterGenre": {
     "description": "Section of the Filters panel: the scores' genre or era (Baroque, Jazz). Short heading."
   },
-  "browseFilterDuration": "Duration",
-  "@browseFilterDuration": {
-    "description": "Section of the Filters panel: how long the score (or setlist) takes to play. Short heading."
+  "browseFilterPages": "Pages",
+  "@browseFilterPages": {
+    "description": "Section of the Filters panel: how many pages the score has (for a setlist, all its scores' pages added up). Short heading."
   },
   "browseFilterCreated": "Created",
   "@browseFilterCreated": {
@@ -8545,7 +8566,7 @@
   },
   "browseFilterRange": "Range…",
   "@browseFilterRange": {
-    "description": "Last segment of the Length and Created filters: picks a custom range (minutes on a slider, or days on a calendar). Keep very short."
+    "description": "Last segment of the Pages and Created filters: picks a custom range (page counts on a slider, or days on a calendar). Keep very short."
   },
   "browseFilterAny": "Any",
   "@browseFilterAny": {
@@ -8583,49 +8604,49 @@
   "@browseFilterTags": {
     "description": "Section of the Filters panel: the scores' tags. Short heading."
   },
-  "browseFilterUpTo": "Up to {minutes} min",
-  "@browseFilterUpTo": {
-    "description": "Length filter chip: lasts at most this many minutes. 'min' abbreviates minutes.",
+  "browseFilterPagesUpTo": "{pages, plural, =1{Up to 1 page} other{Up to {pages} pages}}",
+  "@browseFilterPagesUpTo": {
+    "description": "Pages filter chip: has at most this many pages.",
     "placeholders": {
-      "minutes": {
+      "pages": {
         "type": "int",
         "example": "5"
       }
     }
   },
-  "browseFilterOver": "Over {minutes} min",
-  "@browseFilterOver": {
-    "description": "Length filter chip: lasts longer than this many minutes. 'min' abbreviates minutes.",
+  "browseFilterPagesOver": "{pages, plural, =1{Over 1 page} other{Over {pages} pages}}",
+  "@browseFilterPagesOver": {
+    "description": "Pages filter chip: has more than this many pages.",
     "placeholders": {
-      "minutes": {
+      "pages": {
         "type": "int",
         "example": "10"
       }
     }
   },
-  "browseFilterUpToShort": "≤ {minutes} min",
-  "@browseFilterUpToShort": {
-    "description": "Segment of the Length filter: lasts at most this many minutes. Several share one narrow row, so keep very short; 'min' abbreviates minutes.",
+  "browseFilterPagesUpToShort": "≤ {pages} pp",
+  "@browseFilterPagesUpToShort": {
+    "description": "Segment of the Pages filter: has at most this many pages. Several share one narrow row, so keep very short; 'pp' abbreviates pages.",
     "placeholders": {
-      "minutes": {
+      "pages": {
         "type": "int",
         "example": "5"
       }
     }
   },
-  "browseFilterOverShort": "> {minutes} min",
-  "@browseFilterOverShort": {
-    "description": "Segment of the Length filter: lasts longer than this many minutes. Keep very short; 'min' abbreviates minutes.",
+  "browseFilterPagesOverShort": "> {pages} pp",
+  "@browseFilterPagesOverShort": {
+    "description": "Segment of the Pages filter: has more than this many pages. Keep very short; 'pp' abbreviates pages.",
     "placeholders": {
-      "minutes": {
+      "pages": {
         "type": "int",
         "example": "10"
       }
     }
   },
-  "browseFilterMinutesBetween": "{from}–{to} min",
-  "@browseFilterMinutesBetween": {
-    "description": "A custom Length range picked on a slider, both ends included, shown above the slider and as a removable chip. 'min' abbreviates minutes.",
+  "browseFilterPagesBetween": "{from}–{to} pages",
+  "@browseFilterPagesBetween": {
+    "description": "A custom Pages range picked on a slider, both ends included, shown above the slider and as a removable chip.",
     "placeholders": {
       "from": {
         "type": "int",

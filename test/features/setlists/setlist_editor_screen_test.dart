@@ -61,8 +61,10 @@ Future<void> _tapInList(WidgetTester tester, Key key) async {
   await tester.pumpAndSettle();
 }
 
-/// The piece count over the running order ("2 pieces · 9 min").
-Finder _count(String pieces) => find.textContaining('$pieces ·');
+/// The piece count over the running order ("2 pieces", plus " · 9 min"
+/// when every score has a duration).
+Finder _count(String pieces) =>
+    find.textContaining(RegExp('^${RegExp.escape(pieces)}' r'( ·|$)'));
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -77,7 +79,7 @@ void main() {
     await _tapInList(tester, const ValueKey('add-1'));
     expect(_count('1 piece'), findsOneWidget);
     expect(_inOrder('Minuet in G Major'), findsOneWidget);
-    expect(_inOrder('4:12'), findsOneWidget);
+    expect(_inOrder('4 pp'), findsOneWidget);
 
     await _tapInList(tester, const ValueKey('add-2'));
     expect(_count('2 pieces'), findsOneWidget);

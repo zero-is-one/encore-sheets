@@ -49,7 +49,14 @@ class _ProposalCard extends StatelessWidget {
     final l10n = context.l10n;
     final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55));
     final scores = [for (final id in p.scoreIds) ?Library.shared.tryById(id)];
-    final minutes = scores.fold(0, (sum, s) => sum + s.minutes);
+    final pages = scores.fold(0, (sum, s) => sum + s.pages);
+    // A total time only when every piece has a duration set by hand.
+    final timed = scores.isNotEmpty && scores.every((s) => s.seconds != null);
+    final seconds = scores.fold(0, (sum, s) => sum + (s.seconds ?? 0));
+    final monthAgo = DateTime.now().subtract(const Duration(days: 30));
+    final rusty = scores
+        .where((s) => s.openedAt?.isBefore(monthAgo) ?? true)
+        .length;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
@@ -78,13 +85,33 @@ class _ProposalCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.aiProposalSummary(
-              p.assistant,
+            [
+              l10n.aiProposalFrom(p.assistant),
               l10n.aiPieceCount(scores.length),
-              minutes,
-            ),
+              l10n.commonPageCount(pages),
+              if (timed) l10n.aiProposalMinutes((seconds / 60).round()),
+            ].join(' · '),
             style: muted,
           ),
+          if (rusty > 0) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const AppIcon(
+                  TablerIcons.clock_exclamation,
+                  size: 14,
+                  color: EncoreColors.amber,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    l10n.aiProposalNotOpenedLately(rusty),
+                    style: muted.copyWith(color: EncoreColors.amber),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (p.note.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(p.note, style: muted.copyWith(height: 1.4)),

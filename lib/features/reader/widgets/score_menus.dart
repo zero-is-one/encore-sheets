@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/models/relative_time.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
@@ -175,9 +176,9 @@ class _SetlistOption extends StatelessWidget {
                     style: EncoreText.sans(size: 13),
                   ),
                   Text(
-                    context.l10n.scoreMenuSetlistMeta(
+                    context.l10n.scoreMenuSetlistMetaPlayed(
                       setlist.scoreIds.length,
-                      setlist.minutes,
+                      relativeTime(context.l10n, setlist.playedAt),
                     ),
                     style: EncoreText.sans(
                       size: 11,

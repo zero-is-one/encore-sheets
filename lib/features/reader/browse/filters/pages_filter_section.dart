@@ -4,25 +4,26 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import 'filter_choices.dart';
-import 'length_filter.dart';
+import 'pages_filter.dart';
 
-/// "Up to 5 min", "Over 10 min" or "4–12 min": the Length filter's chip.
-String lengthFilterLabel(AppLocalizations l10n, LengthFilter f) {
-  if (f.isRange) return l10n.browseFilterMinutesBetween(f.min!, f.max!);
+/// "Up to 5 pages", "Over 10 pages" or "4–12 pages": the Pages filter's
+/// chip.
+String pagesFilterLabel(AppLocalizations l10n, PagesFilter f) {
+  if (f.isRange) return l10n.browseFilterPagesBetween(f.min!, f.max!);
   return f.max != null
-      ? l10n.browseFilterUpTo(f.max!)
-      : l10n.browseFilterOver(f.over!);
+      ? l10n.browseFilterPagesUpTo(f.max!)
+      : l10n.browseFilterPagesOver(f.over!);
 }
 
-String _short(AppLocalizations l10n, LengthFilter f) => f.max != null
-    ? l10n.browseFilterUpToShort(f.max!)
-    : l10n.browseFilterOverShort(f.over!);
+String _short(AppLocalizations l10n, PagesFilter f) => f.max != null
+    ? l10n.browseFilterPagesUpToShort(f.max!)
+    : l10n.browseFilterPagesOverShort(f.over!);
 
-/// The Length section of the Scores and Setlists Filters panels: quick
+/// The Pages section of the Scores and Setlists Filters panels: quick
 /// [bands] as segments, then Range…, which shows a slider from 0 to
-/// [longest] minutes. Tapping the chosen segment clears the filter.
-class LengthFilterSection extends StatelessWidget {
-  const LengthFilterSection({
+/// [longest] pages. Tapping the chosen segment clears the filter.
+class PagesFilterSection extends StatelessWidget {
+  const PagesFilterSection({
     required this.value,
     required this.bands,
     required this.longest,
@@ -30,12 +31,12 @@ class LengthFilterSection extends StatelessWidget {
     super.key,
   });
 
-  final LengthFilter? value;
-  final List<LengthFilter> bands;
+  final PagesFilter? value;
+  final List<PagesFilter> bands;
 
-  /// The slider's upper end, in minutes.
+  /// The slider's upper end, in pages.
   final int longest;
-  final ValueChanged<LengthFilter?> onChange;
+  final ValueChanged<PagesFilter?> onChange;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +44,7 @@ class LengthFilterSection extends StatelessWidget {
     final v = value;
     final range = v != null && v.isRange;
     return FilterSection(
-      title: l10n.browseFilterDuration,
+      title: l10n.browseFilterPages,
       stacked: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,16 +57,16 @@ class LengthFilterSection extends StatelessWidget {
             selected: range ? #range : v,
             onTap: (o) {
               if (o == #range) {
-                onChange(range ? null : LengthFilter.between(0, longest));
+                onChange(range ? null : PagesFilter.between(0, longest));
               } else {
-                onChange(o == v ? null : o as LengthFilter);
+                onChange(o == v ? null : o as PagesFilter);
               }
             },
           ),
           if (range) ...[
             const SizedBox(height: 10),
             Text(
-              lengthFilterLabel(l10n, v),
+              pagesFilterLabel(l10n, v),
               style: EncoreText.sans(
                 size: 12.5,
                 weight: FontWeight.w500,
@@ -89,7 +90,7 @@ class LengthFilterSection extends StatelessWidget {
                 max: longest.toDouble(),
                 divisions: longest,
                 onChanged: (r) => onChange(
-                  LengthFilter.between(r.start.round(), r.end.round()),
+                  PagesFilter.between(r.start.round(), r.end.round()),
                 ),
               ),
             ),

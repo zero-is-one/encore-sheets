@@ -51,8 +51,11 @@ class RunningOrderPane extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${context.l10n.setlistFooterPieceCount(model.pieces)}'
-                    ' · ${context.l10n.setlistMinutes((model.seconds / 60).round())}',
+                    [
+                      context.l10n.setlistFooterPieceCount(model.pieces),
+                      if (model.seconds case final s?)
+                        context.l10n.setlistMinutes((s / 60).round()),
+                    ].join(' · '),
                     style: EncoreText.sans(
                       size: 12.5,
                       weight: FontWeight.w500,
