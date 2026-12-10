@@ -129,22 +129,22 @@ void main() {
     expect(again.changes, 0);
   });
 
-  test('tag groups travel with their library', () async {
+  test('categories travel with their library', () async {
     final a = Directory('${tmp.path}/a')..createSync();
     final b = Directory('${tmp.path}/b')..createSync();
 
     await useFolder(b);
     final emptyB = await LocalSide().snapshot();
-    // A library without groups compares as before groups existed.
+    // A library without categories compares as before they existed.
     expect(emptyB.libraries[MusicLibrary.starterUid]!.data.keys, ['name']);
 
     await useFolder(a);
-    Library.shared.addTagGroup(
-      MusicLibrary.starterUid,
-      'Instrument',
-      color: 2,
-      tags: ['Piano', 'Violin'],
-    );
+    final lib = Library.shared;
+    final made = lib.addCategory(MusicLibrary.starterUid, 'Instrument')!;
+    lib
+      ..editCategory(MusicLibrary.starterUid, made.uid, color: 2, single: true)
+      ..addCategoryValue(MusicLibrary.starterUid, made.uid, 'Piano')
+      ..addCategoryValue(MusicLibrary.starterUid, made.uid, 'Violin');
     await AppStorage.flush();
     final snapA = await LocalSide().snapshot();
 
@@ -160,9 +160,11 @@ void main() {
       fingerprints: sideB.fingerprints,
     ).apply(plan.here);
 
-    final g = Library.shared.tagGroupsOf(MusicLibrary.starterUid).single;
-    expect(g.name, 'Instrument');
-    expect(g.color, 2);
-    expect(g.tags, ['Piano', 'Violin']);
+    final c = Library.shared.categoriesOf(MusicLibrary.starterUid).single;
+    expect(c.uid, made.uid);
+    expect(c.name, 'Instrument');
+    expect(c.color, 2);
+    expect(c.single, isTrue);
+    expect(c.values, ['Piano', 'Violin']);
   });
 }

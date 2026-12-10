@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<link rel="stylesheet" href="manager.css">
+<title>Categories manager · 5 · Outline</title>
+<style>
+  .mgr { width: 720px; }
+  .portrait .mgr { width: 720px; }
+  .ol { height: 100%; overflow: auto; padding: 14px 20px 30px; }
+  .line { display: flex; align-items: center; gap: 10px; min-height: 36px; border-radius: 8px; padding: 0 8px; }
+  .line:focus-within { background: var(--w05); }
+  .line input { flex: 1; background: none; border: 0; outline: 0; height: 34px; min-width: 0; }
+  .line.cat { margin-top: 14px; }
+  .line.cat:first-child { margin-top: 0; }
+  .line.cat input { font: 600 18px var(--serif); }
+  .line.val { padding-left: 36px; }
+  .line.val input { font-size: 14px; }
+  .line .bullet { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .line .cdot { width: 14px; height: 14px; border-radius: 50%; flex: none; cursor: pointer; }
+  .line .pill { font-size: 11px; color: var(--w45); padding: 3px 8px; border-radius: 8px; background: var(--w05); white-space: nowrap; }
+  .line .pill:hover { color: #fff; background: var(--w10); }
+  .line .count { width: 64px; text-align: right; flex: none; }
+  .line .x { opacity: 0; color: var(--w45); width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; }
+  .line:hover .x, .line:focus-within .x { opacity: 1; }
+  .keys { padding: 10px 20px 14px; border-top: 1px solid var(--w06); display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--w45); }
+  .keys kbd { font: 600 11px var(--sans); color: var(--w80); background: var(--w07); border-radius: 5px; padding: 2px 6px; margin-right: 4px; }
+  .addline { color: var(--amber); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; margin: 16px 8px 0; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="manager.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('5-outline.html'))</script>
+  <div class="num">LAYOUT 5 · OUTLINE</div>
+  <h1>Type it like a list, the keyboard does the rest</h1>
+  <p>The whole setup is one indented outline: categories as headings, their values underneath. Just type. Enter starts the next value, Shift+Tab turns a value into a new category, Tab tucks a category under the one above it, Backspace on an empty line removes it. The fastest way to set up ten categories on a desktop, and still plain to tap on a tablet.</p>
+</div>
+<script>document.write(mockbarHTML('Click into a line and type. Try Enter after “Tuba”, Shift+Tab on a value, Backspace on an empty line. Tap a colored dot to change color, the pill for one/several.'))</script>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>Changes apply as you leave a line; renaming a value renames it on every score.</li><li>Typing a value that already exists in that category offers to merge.</li><li>Paste a list (one per line) to add many values at once.</li></ul></div>
+  <div><h3>ON TOUCH</h3><ul><li>The on-screen keyboard's Return works like Enter; the ⋯ beside a line has Indent and Outdent for the Tab keys.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Quickest to type a lot; no dialogs at all.</li><li>Reads like the Filters drawer it makes.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Hidden keys to learn; mistakes like an accidental Shift+Tab need undo.</li><li>Less visual than cards or columns.</li></ul></div>
+</div>
+<script>
+  let rendering = false;
+  let focus = null; // { c, i } i = -1 for the category line
+  function render() {
+    const el = document.getElementById('mgr');
+    rendering = true;
+    el.innerHTML = mgrHead() + `<div class="mbody" style="display:flex;flex-direction:column"><div class="ol" style="flex:1">
+      ${CATEGORIES.map((c) => `<div class="line cat"><span class="cdot" data-color="${c.id}" style="background:${c.color}" title="Color"></span><input data-c="${c.id}" data-i="-1" value="${esc(c.name)}" placeholder="Category name"><button class="pill" data-one="${c.id}">${c.one ? 'one per score' : 'several per score'}</button><span class="count">${scoresIn(c)} scores</span><button class="x" data-delc="${c.id}" title="Delete category"><i class="ti ti-x" style="font-size:14px"></i></button></div>
+        ${c.values.map((v, i) => `<div class="line val"><span class="bullet" style="background:${c.color}"></span><input data-c="${c.id}" data-i="${i}" value="${esc(v)}" placeholder="Value"><span class="count">${v ? count(c, v) : ''}</span><button class="x" data-delv="${c.id}:${i}" title="Delete value"><i class="ti ti-x" style="font-size:14px"></i></button></div>`).join('')}`).join('')}
+      <button class="addline" id="addc"><i class="ti ti-plus"></i>New category</button></div>
+      <div class="keys"><span><kbd>Enter</kbd>next value</span><span><kbd>Shift</kbd><kbd>Tab</kbd>value → category</span><span><kbd>Tab</kbd>category → value</span><span><kbd>⌫</kbd>on empty line removes it</span><span><kbd>↑</kbd><kbd>↓</kbd>move between lines</span></div></div>`;
+    rendering = false;
+    wire(el);
+    if (focus) { const f = el.querySelector(`input[data-c="${focus.c}"][data-i="${focus.i}"]`); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } focus = null; }
+  }
+  /* Saves what was typed on a line. Empty value lines stay as drafts until left. */
+  function commit(inp) {
+    const c = catById(inp.dataset.c), i = +inp.dataset.i, val = inp.value.trim();
+    if (!c) return;
+    if (i < 0) { if (val && val !== c.name) c.name = val; return; }
+    const old = c.values[i];
+    if (val === old) return;
+    if (!val) return;
+    if (c.values.includes(val)) { focus = null; ops.merge(c, old, val); return; }
+    c.values[i] = val;
+    for (const set of Object.values(c.of)) if (set.delete(old)) set.add(val);
+  }
+  function wire(el) {
+    const inputs = [...el.querySelectorAll('.ol input')];
+    inputs.forEach((inp, k) => {
+      inp.onblur = (e) => {
+        if (rendering) return;
+        commit(inp);
+        const c = catById(inp.dataset.c), i = +inp.dataset.i;
+        if (c && i >= 0 && !c.values[i]) { c.values.splice(i, 1); }
+        if (!e.relatedTarget || !e.relatedTarget.closest('.ol')) changed();
+      };
+      inp.onkeydown = (e) => {
+        const c = catById(inp.dataset.c), i = +inp.dataset.i, ci = CATEGORIES.indexOf(c);
+        if (e.key === 'Enter') { e.preventDefault(); commit(inp); c.values.splice(i + 1, 0, ''); focus = { c: c.id, i: i + 1 }; changed(); }
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = inputs[k + (e.key === 'ArrowDown' ? 1 : -1)]; if (n) n.focus(); }
+        else if (e.key === 'Backspace' && !inp.value) {
+          e.preventDefault();
+          if (i >= 0) { c.values.splice(i, 1); focus = i > 0 ? { c: c.id, i: i - 1 } : { c: c.id, i: -1 }; changed(); }
+          else if (!c.values.length && ci > 0) { const p = CATEGORIES[ci - 1]; CATEGORIES.splice(ci, 1); focus = { c: p.id, i: p.values.length - 1 }; changed(); }
+        }
+        else if (e.key === 'Tab' && e.shiftKey && i >= 0) {
+          e.preventDefault(); commit(inp);
+          const name = c.values[i] || 'New category', moved = c.values.splice(i + 1);
+          c.values.splice(i, 1);
+          const n = makeCat(name, COLORS[CATEGORIES.length % COLORS.length], moved);
+          for (const [sid, set] of Object.entries(c.of)) for (const v of moved) if (set.delete(v)) (n.of[sid] || (n.of[sid] = new Set())).add(v);
+          CATEGORIES.splice(ci + 1, 0, n); focus = { c: n.id, i: -1 }; changed();
+        }
+        else if (e.key === 'Tab' && !e.shiftKey && i < 0 && ci > 0) {
+          e.preventDefault(); commit(inp);
+          const p = CATEGORIES[ci - 1];
+          for (const v of [c.name, ...c.values]) if (!p.values.includes(v)) p.values.push(v);
+          for (const [sid, set] of Object.entries(c.of)) for (const v of set) (p.of[sid] || (p.of[sid] = new Set())).add(v);
+          CATEGORIES.splice(ci, 1); focus = { c: p.id, i: p.values.indexOf(c.name) }; changed();
+        }
+        else if (e.key === 'Tab') e.preventDefault();
+      };
+      inp.onpaste = (e) => {
+        const text = e.clipboardData.getData('text'); if (!text.includes('\n')) return;
+        e.preventDefault(); const c = catById(inp.dataset.c), i = +inp.dataset.i;
+        const lines = text.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !c.values.includes(s));
+        c.values.splice(i + 1, 0, ...lines); focus = { c: c.id, i: i + lines.length }; changed();
+      };
+    });
+    el.querySelectorAll('[data-color]').forEach((d) => d.onclick = () => { const c = catById(d.dataset.color); ops.color(c, COLORS[(COLORS.indexOf(c.color) + 1) % COLORS.length]); });
+    el.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => { const c = catById(b.dataset.one); ops.one(c, !c.one); });
+    el.querySelectorAll('[data-delc]').forEach((b) => b.onmousedown = (e) => { e.preventDefault(); ops.delCat(catById(b.dataset.delc)); });
+    el.querySelectorAll('[data-delv]').forEach((b) => b.onmousedown = (e) => { e.preventDefault(); const [id, i] = b.dataset.delv.split(':'); const c = catById(id); ops.delValue(c, c.values[+i]); });
+    el.querySelector('#addc').onclick = () => { const c = ops.addCat(''); focus = { c: c.id, i: -1 }; render(); };
+  }
+  onChange = render;
+  setupFilters();
+  screen('mgr');
+</script>
+</body>
+</html>

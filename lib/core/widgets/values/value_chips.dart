@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/encore_colors.dart';
 import '../../theme/encore_theme.dart';
+import '../color_dot.dart';
 import '../encore_widgets.dart';
-import '../tag_group_dot.dart';
 
 /// A picked value with a ✕ that takes it out. [part] ("2 of 5") marks one
 /// only some of the edited scores have: outlined, dashed, and [onTap]
@@ -23,7 +23,7 @@ class ValueChip extends StatelessWidget {
     super.key,
   });
 
-  /// A colored dot before the value (its tag group's color).
+  /// A colored dot before the value (its category's color).
   final Color? dot;
 
   final String value;
@@ -47,7 +47,7 @@ class ValueChip extends StatelessWidget {
         if (dot case final c?)
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 4),
-            child: TagGroupDot(color: c),
+            child: ColorDot(color: c),
           ),
         Text(value, style: EncoreText.sans(size: 12.5, color: fg)),
         if (part case final p?)

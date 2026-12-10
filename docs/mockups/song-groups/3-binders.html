@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<title>Song groups · 3 · Binders</title>
+<style>
+  .bsw { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; border-radius: 12px; font: 600 21px var(--serif); margin-right: 4px; white-space: nowrap; }
+  .bsw:hover { background: var(--w05); }
+  .bsw .ti { font-size: 16px; color: var(--w45); }
+  .bsw .dot { width: 12px; height: 12px; }
+  .scope { display: flex; align-items: center; gap: 10px; margin: 0 16px 10px; padding: 8px 8px 8px 14px; border-radius: 12px; font-size: 13px; color: var(--w80); }
+  .scope .w { flex: 1; }
+  .scope .soft-btn, .scope .amber-btn { height: 34px; font-size: 12.5px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .srow.pick { cursor: pointer; }
+  .srow.pick.in { background: var(--w03); }
+  .lead { width: 26px; display: grid; place-items: center; flex: none; }
+  .tbadge { height: 30px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 15px; font-size: 12.5px; background: var(--w07); }
+  .tbadge .dot { width: 8px; height: 8px; }
+  .menu .mi .dot { width: 10px; height: 10px; }
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="groups.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('3-binders.html'))</script>
+  <div class="num">CONCEPT 3 · SCORES POPOVER TITLE</div>
+  <h1>Binders: switch the whole library to one group</h1>
+  <p>Like grabbing one binder off the shelf. The popover title becomes a switcher: pick “Wedding gig” and the list, search, Filters and even next / previous score in the reader stay inside it until you switch back. A badge in the top bar says which binder you're in. Filters still work on top, inside the binder.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tap “All scores ▾” to open a binder. Inside one, try Add scores. Or filter the library and use “New binder from these”.</div>
+<script>document.write(tabletHTML())</script>
+
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>A binder is a list of scores; a score can be in many binders.</li><li>The open binder is remembered per device, so the stand at church opens on “Christmas Eve service”.</li><li>Search has a “Search all scores” row at the bottom, so nothing feels lost.</li></ul></div>
+  <div><h3>FILLING ONE</h3><ul><li>Add scores: the same list with checkboxes, scores already in it ticked.</li><li>“New binder from these”: filter the library, then keep the result.</li><li>Row ⋯ › Remove from binder.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Fits how players think: a gig folder, a student's book.</li><li>Keeps a big library calm on stage: you only see what tonight needs.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>A mode is easy to forget you're in; the top bar badge has to be clear.</li><li>Only one binder at a time: “in Wedding or Trio” needs Filters.</li></ul></div>
+</div>
+
+<script>
+  const B = SAMPLE_GROUPS.map((g) => ({ ...g, ids: new Set(g.ids) }));
+  let open = null, picking = false;
+  const cur = () => B.find((b) => b.id === open);
+
+  let browser;
+  browser = new Browser(document.getElementById('pop'), {
+    groups: () => (browser && (browser.sel.scope = new Set(['*'])), [
+      { key: 'scope', title: 'Binder', values: (s) => picking || !open ? ['*'] : cur().ids.has(s.id) ? ['*'] : [] },
+      { key: 'g', title: 'Genre', values: (s) => [s.g] },
+      { key: 'c', title: 'Composer', values: (s) => [s.c] },
+      { key: 'ins', title: 'Instrument', values: (s) => s.f.instrument },
+    ]),
+    drawer: (b) => b.groups.filter((g) => g.key !== 'scope').map((g) => b.section(g)).join(''),
+    rows: (shown) => picking
+      ? shown.map((s) => { const on = cur().ids.has(s.id); return rowHTML(s, { menu: false, lead: `<span class="lead"><span class="check ${on ? 'on' : ''}"></span></span>`, attrs: `class="srow pick ${on ? 'in' : ''}" data-pick="${s.id}"` }); }).join('')
+      : shown.map((s) => rowHTML(s, { chips: open ? '' : B.filter((b) => b.ids.has(s.id)).map((b) => `<span class="mini"><span class="dot" style="background:${b.color}"></span>${esc(b.name)}</span>`).join('') })).join('') || `<div class="empty">${open ? 'This binder is empty. Add scores to fill it.' : 'No scores match.'}</div>`,
+    after: (b, shown) => {
+      b.el.querySelector('[data-clear="scope"]')?.parentElement.remove();
+      const fb = b.el.querySelector('[data-f] b');
+      const n = Object.entries(b.sel).filter(([k, v]) => k !== 'scope' && v.size).length; fb.hidden = !n; fb.textContent = n;
+      b.el.querySelector('[data-f]').classList.toggle('on', b.open || n > 0);
+      const h = b.el.querySelector('.phead h2, .phead .bsw');
+      const c = cur();
+      const sw = document.createElement('button');
+      sw.className = 'bsw';
+      sw.innerHTML = `${c ? `<span class="dot" style="background:${c.color}"></span>${esc(c.name)}` : 'All scores'}<i class="ti ti-chevron-down"></i>`;
+      sw.onclick = () => switcher(sw, n ? shown : null);
+      h.replaceWith(sw);
+      const bar = b.el.querySelector('.slot-bar');
+      bar.innerHTML = !c ? (n ? `<div class="scope" style="background:var(--amber-soft)"><i class="ti ti-filter" style="color:var(--amber)"></i><span class="w">${plural(shown.length, 'score')} match these filters</span><button class="soft-btn" data-keep><i class="ti ti-folder-plus"></i>New binder from these</button></div>` : '')
+        : picking ? `<div class="scope" style="background:var(--amber-soft)"><i class="ti ti-checkbox" style="color:var(--amber)"></i><span class="w">Tick scores to keep in <b>${esc(c.name)}</b> · ${plural(c.ids.size, 'score')}</span><button class="amber-btn" data-done>Done</button></div>`
+        : `<div class="scope" style="background:${c.color}1f"><span class="dot" style="background:${c.color}"></span><span class="w">Only scores in <b>${esc(c.name)}</b> · ${plural(c.ids.size, 'score')}. Next / previous score stays in here.</span><button class="soft-btn" data-add><i class="ti ti-plus"></i>Add scores</button><button class="soft-btn" data-leave>Show all</button></div>`;
+      bar.querySelector('[data-keep]') && (bar.querySelector('[data-keep]').onclick = () => { const nb = { id: 'n' + Date.now(), name: 'New binder', color: PALETTE[B.length % PALETTE.length], ids: new Set(shown.map((s) => s.id)) }; B.push(nb); for (const k of Object.keys(b.sel)) delete b.sel[k]; open = nb.id; b.render(); rename(nb); });
+      bar.querySelector('[data-add]') && (bar.querySelector('[data-add]').onclick = () => { picking = true; b.render(); });
+      bar.querySelector('[data-done]') && (bar.querySelector('[data-done]').onclick = () => { picking = false; b.render(); });
+      bar.querySelector('[data-leave]') && (bar.querySelector('[data-leave]').onclick = () => { open = null; b.render(); });
+      b.el.querySelectorAll('[data-pick]').forEach((r) => r.onclick = () => { const id = +r.dataset.pick; c.ids.has(id) ? c.ids.delete(id) : c.ids.add(id); b.render(); });
+      b.el.querySelectorAll('[data-menu]').forEach((btn) => btn.onclick = (e) => { e.stopPropagation(); rowMenu(btn, byId(+btn.dataset.menu)); });
+      document.getElementById('topslot').innerHTML = c ? `<span class="tbadge"><span class="dot" style="background:${c.color}"></span>${esc(c.name)} · ${plural(c.ids.size, 'score')}</span>` : '';
+    },
+  });
+
+  function switcher(anchor, filtered) {
+    const m = floatMenu(anchor, `<h4>Show</h4>
+      <button class="mi" data-b=""><i class="ti ti-books"></i><span class="w">All scores</span><span class="count">${SCORES.length}</span>${!open ? '<i class="ti ti-check" style="color:var(--amber)"></i>' : ''}</button>
+      <div class="sep"></div><h4>Binders</h4>
+      ${B.map((b) => `<button class="mi" data-b="${b.id}"><span class="dot" style="background:${b.color}"></span><span class="w">${esc(b.name)}</span><span class="count">${b.ids.size}</span>${open === b.id ? '<i class="ti ti-check" style="color:var(--amber)"></i>' : ''}</button>`).join('')}
+      <div class="sep"></div>
+      <button class="mi amber" data-new><i class="ti ti-folder-plus"></i><span class="w">New binder</span></button>
+      ${filtered ? `<button class="mi amber" data-from><i class="ti ti-filter"></i><span class="w">New binder from these ${filtered.length}</span></button>` : ''}`, { width: 280, alignRight: false });
+    m.querySelectorAll('[data-b]').forEach((r) => r.onclick = () => { open = r.dataset.b || null; picking = false; m.remove(); browser.render(); });
+    m.querySelector('[data-new]').onclick = () => { const nb = { id: 'n' + Date.now(), name: 'New binder', color: PALETTE[B.length % PALETTE.length], ids: new Set() }; B.push(nb); open = nb.id; picking = true; m.remove(); browser.render(); rename(nb); };
+    const f = m.querySelector('[data-from]');
+    if (f) f.onclick = () => { m.remove(); browser.el.querySelector('[data-keep]').click(); };
+  }
+  function rename(nb) {
+    const m = floatMenu(document.querySelector('.bsw'), `<h4>Name this binder</h4><div class="newrow"><input value="${esc(nb.name)}"><button class="amber-btn" style="height:34px">OK</button></div>`, { alignRight: false });
+    const inp = m.querySelector('input'); inp.focus(); inp.select();
+    const go = () => { nb.name = inp.value.trim() || 'New binder'; m.remove(); browser.render(); };
+    m.querySelector('.amber-btn').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  }
+  function rowMenu(btn, s) {
+    const c = cur();
+    const m = floatMenu(btn, `${c ? `<button class="mi" data-rm><i class="ti ti-folder-minus"></i><span class="w">Remove from ${esc(c.name)}</span></button>` : ''}
+      <h4>In binders</h4>${B.map((b) => `<button class="mi" data-g="${b.id}"><span class="check ${b.ids.has(s.id) ? 'on' : ''}"></span><span class="w">${esc(b.name)}</span></button>`).join('')}
+      <div class="sep"></div><button class="mi"><i class="ti ti-pencil"></i><span class="w">Edit details</span></button>`);
+    const rm = m.querySelector('[data-rm]');
+    if (rm) rm.onclick = () => { c.ids.delete(s.id); m.remove(); browser.render(); toast(document.querySelector('.tablet'), `Removed ${esc(s.t)} from ${esc(c.name)} <b style="color:var(--amber)">Undo</b>`); };
+    m.querySelectorAll('[data-g]').forEach((r) => r.onclick = () => { const b = B.find((x) => x.id === r.dataset.g); b.ids.has(s.id) ? b.ids.delete(s.id) : b.ids.add(s.id); r.querySelector('.check').classList.toggle('on'); browser.render(); });
+  }
+</script>
+</body>
+</html>

@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/category_colors.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/color_dot.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
-import '../../../core/widgets/tag_group_dot.dart';
 import 'select_check.dart';
 
 /// A genre or tag in a score row, tinted with its tag group's [dot] color
@@ -29,7 +30,7 @@ class _Tag extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 5,
       children: [
-        if (dot case final c?) TagGroupDot(color: c, size: 6),
+        if (dot case final c?) ColorDot(color: c, size: 6),
         Flexible(
           child: Text(
             text,
@@ -90,6 +91,21 @@ class ScoreListRow extends StatelessWidget {
   /// editor's add button.
   final Widget? trailing;
 
+  /// The row's small chips, in order: the genre, the score's values in
+  /// each category (with its color), then its tags.
+  Iterable<(String, Color?)> _tags() sync* {
+    if (score.era.isNotEmpty) yield (score.era, null);
+    final lib = Library.shared;
+    for (final c in lib.visibleCategories) {
+      for (final v in lib.categoryValuesOf(score, c.uid)) {
+        yield (v, categoryColor(c.color));
+      }
+    }
+    for (final t in score.tags) {
+      yield (t, null);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -120,11 +136,8 @@ class ScoreListRow extends StatelessWidget {
                 child: Row(
                   spacing: 6,
                   children: [
-                    for (final (i, t) in [
-                      score.era,
-                      ...score.tags,
-                    ].take(3).indexed)
-                      _Tag(text: t, dot: i == 0 ? null : tagGroupColorOf(t)),
+                    for (final (text, dot) in _tags().take(3))
+                      _Tag(text: text, dot: dot),
                   ],
                 ),
               ),

@@ -2,14 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/color_dot.dart';
 import '../../../../core/widgets/encore_widgets.dart';
-import '../../../../core/widgets/tag_group_dot.dart';
 import 'filter_list_picker.dart';
 
 /// A titled group of options in the Filters panel: the title in a narrow
 /// column beside the options, or above them when [stacked] (for controls
 /// that need the full width). [dot] puts a colored dot before the title
-/// (a tag group's color).
+/// (a category's color).
 class FilterSection extends StatelessWidget {
   const FilterSection({
     required this.title,
@@ -45,7 +45,7 @@ class FilterSection extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: TagGroupDot(color: dot!),
+                child: ColorDot(color: dot!),
               ),
               Flexible(child: text),
             ],

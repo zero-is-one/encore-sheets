@@ -1,0 +1,197 @@
+import 'dart:async';
+
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/color_dot.dart';
+import '../../../core/widgets/confirm_dialog.dart';
+import '../../../core/widgets/encore_widgets.dart';
+
+/// One value of a category in the Categories popup: a handle to drag it
+/// to a new place, its name to rename in place, how many scores have it,
+/// and a ⋯ menu to merge it into another value or delete it.
+class CategoryValueRow extends StatefulWidget {
+  const CategoryValueRow({
+    required this.libraryUid,
+    required this.category,
+    required this.value,
+    required this.index,
+    required this.color,
+    super.key,
+  });
+
+  final String libraryUid;
+  final ScoreCategory category;
+  final String value;
+
+  /// Its place in the list, for dragging.
+  final int index;
+  final Color color;
+
+  @override
+  State<CategoryValueRow> createState() => _CategoryValueRowState();
+}
+
+class _CategoryValueRowState extends State<CategoryValueRow> {
+  late final _name = TextEditingController(text: widget.value);
+  final _focus = FocusNode();
+
+  Library get _lib => Library.shared;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() {
+      if (!_focus.hasFocus) _rename();
+    });
+  }
+
+  @override
+  void didUpdateWidget(CategoryValueRow old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value && !_focus.hasFocus) {
+      _name.text = widget.value;
+    }
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _rename() {
+    final to = _name.text.trim();
+    if (to.isEmpty) {
+      _name.text = widget.value;
+      return;
+    }
+    _lib.renameCategoryValue(
+      widget.libraryUid,
+      widget.category.uid,
+      widget.value,
+      to,
+    );
+  }
+
+  Future<void> _delete(int count) async {
+    final l10n = context.l10n;
+    if (count > 0 &&
+        !await confirmDestructive(
+          context,
+          title: l10n.categoriesDeleteValueTitle(widget.value),
+          body: l10n.categoriesDeleteValueBody(count),
+          action: l10n.commonDelete,
+        )) {
+      return;
+    }
+    _lib.deleteCategoryValue(
+      widget.libraryUid,
+      widget.category.uid,
+      widget.value,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final count = _lib.categoryCount(
+      widget.libraryUid,
+      widget.category.uid,
+      widget.value,
+    );
+    final others = [
+      for (final v in widget.category.values)
+        if (v != widget.value) v,
+    ];
+    return Container(
+      height: 48,
+      margin: const EdgeInsets.only(bottom: 4),
+      decoration: BoxDecoration(
+        color: EncoreColors.white(0.04),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          ReorderableDragStartListener(
+            index: widget.index,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.grab,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: AppIcon(
+                  TablerIcons.grip_vertical,
+                  size: 16,
+                  color: EncoreColors.white(0.4),
+                ),
+              ),
+            ),
+          ),
+          ColorDot(color: widget.color, size: 8),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _name,
+              focusNode: _focus,
+              onSubmitted: (_) => _focus.unfocus(),
+              style: EncoreText.sans(size: 14),
+              cursorColor: EncoreColors.amber,
+              decoration: const InputDecoration.collapsed(hintText: ''),
+            ),
+          ),
+          Text(
+            l10n.categoriesScores(count),
+            style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.45)),
+          ),
+          PopupMenuButton<VoidCallback>(
+            tooltip: l10n.categoriesValueOptions,
+            color: EncoreColors.ink,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: EncoreColors.white(0.1)),
+            ),
+            onSelected: (run) => run(),
+            itemBuilder: (context) => [
+              for (final v in others)
+                PopupMenuItem(
+                  height: 40,
+                  value: () => _lib.mergeCategoryValue(
+                    widget.libraryUid,
+                    widget.category.uid,
+                    widget.value,
+                    v,
+                  ),
+                  child: Text(
+                    l10n.categoriesMergeInto(v),
+                    style: EncoreText.sans(size: 13.5),
+                  ),
+                ),
+              if (others.isNotEmpty) const PopupMenuDivider(),
+              PopupMenuItem(
+                height: 40,
+                value: () => unawaited(_delete(count)),
+                child: Text(
+                  l10n.categoriesDeleteValue,
+                  style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
+                ),
+              ),
+            ],
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: AppIcon(
+                TablerIcons.dots,
+                size: 16,
+                color: EncoreColors.white(0.6),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

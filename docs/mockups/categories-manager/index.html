@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<link rel="stylesheet" href="manager.css">
+<title>Categories manager mockups</title>
+<style>
+  .list { max-width: 1194px; margin: 0 auto 24px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .list .cost { display: block; margin-top: 10px; font-size: 12px; color: var(--w45); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--w06); color: var(--w80); vertical-align: top; }
+  th { font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--w45); }
+  td:first-child { color: #fff; font-weight: 500; white-space: nowrap; }
+  .tbl { max-width: 1194px; margin: 0 auto; padding: 0 24px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · LIBRARY › CATEGORIES</div>
+  <h1>The Categories popup, five layouts</h1>
+  <p>Categories replace tag groups. A category (Instrument, Occasion, Age group, Level) has its own values, each score gets one or several of them, and every category is a section in Filters. The Categories popup takes the tag groups popup's place and opens from the same spots: the Library menu, “Edit categories…” under Filters, and beside the categories in Metadata.</p>
+  <p>Every layout does the same jobs: add, rename, recolor, reorder and delete categories; add, rename, reorder, merge and delete values; switch a category between one value per score and several. Each mockup has a Filters tab to see the result.</p>
+</div>
+<div class="list">
+  <a href="1-cards.html"><span class="num">1</span><b>Cards</b><span>A card per category with its values as chips, like the tag groups popup today. Drag values to reorder or to another card.</span><span class="cost">Closest to what's built · great overview</span></a>
+  <a href="2-list-detail.html"><span class="num">2</span><b>List and detail</b><span>Categories down the left; name, color, one/several and an ordered value list on the right. Nothing hidden in menus.</span><span class="cost">Clearest · one category at a time</span></a>
+  <a href="3-accordion.html"><span class="num">3</span><b>Accordion</b><span>A slim list of categories with summaries; open one to edit its values. Search finds a value anywhere.</span><span class="cost">Smallest · same at every width</span></a>
+  <a href="4-columns.html"><span class="num">4</span><b>Columns</b><span>A column per category with values stacked in order. Drag values up, down, or across to another category.</span><span class="cost">Most direct reordering · needs width</span></a>
+  <a href="5-outline.html"><span class="num">5</span><b>Outline</b><span>One indented list you type into: Enter for the next value, Shift+Tab to make a category. No dialogs at all.</span><span class="cost">Fastest typing · keys to learn</span></a>
+</div>
+<div class="tbl"><table>
+  <tr><th>Layout</th><th>Overview</th><th>Reorder values</th><th>Move value to another category</th><th>Narrow window</th></tr>
+  <tr><td>1 Cards</td><td>All at once</td><td>Drag chips</td><td>Drag to card</td><td>Cards stack</td></tr>
+  <tr><td>2 List and detail</td><td>Names only</td><td>Drag rows</td><td>No (menu)</td><td>List, then detail</td></tr>
+  <tr><td>3 Accordion</td><td>Summaries</td><td>No (order as added)</td><td>No (menu)</td><td>Same as wide</td></tr>
+  <tr><td>4 Columns</td><td>All at once</td><td>Drag rows</td><td>Drag to column</td><td>Scrolls sideways</td></tr>
+  <tr><td>5 Outline</td><td>All at once</td><td>Cut and paste lines</td><td>Cut and paste</td><td>Same as wide</td></tr>
+</table></div>
+<div class="notes">
+  <div><h3>SAME IN EVERY LAYOUT</h3><ul><li>Header like the tag groups popup: “Categories”, the library, counts, close.</li><li>Value menu: rename, show these scores, merge into another value, delete (with Undo).</li><li>Renaming or merging a value changes it on every score that has it.</li></ul></div>
+  <div><h3>QUESTIONS TO SETTLE</h3><ul><li>What happens to existing tag groups: turn each into a category with its tags as values?</li><li>Are values only made here, or also by typing a new one in a score's Metadata?</li></ul></div>
+</div>
+</body>
+</html>

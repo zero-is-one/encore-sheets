@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<link rel="stylesheet" href="manager.css">
+<title>Categories manager · 4 · Columns</title>
+<style>
+  .mgr { width: 1060px; }
+  .portrait .mgr { width: 786px; }
+  .board { height: 100%; display: flex; gap: 10px; padding: 14px; overflow-x: auto; align-items: stretch; }
+  .col { width: 210px; flex: none; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid var(--w07); background: var(--w03); transition: border-color .15s, background .15s; }
+  .col.over { border-color: var(--amber-line); background: var(--amber-soft); }
+  .col header { display: flex; align-items: center; gap: 8px; padding: 8px 6px 2px 14px; }
+  .col header .nm { flex: 1; font: 600 15.5px var(--serif); text-align: left; }
+  .col header .icon-btn { width: 32px; height: 32px; }
+  .col .kindrow { padding: 0 14px 8px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--w06); }
+  .col .kindrow button { font-size: 11px; color: var(--w45); display: inline-flex; gap: 4px; align-items: center; padding: 3px 6px; margin-left: -6px; border-radius: 6px; }
+  .col .kindrow button:hover { background: var(--w06); color: #fff; }
+  .vals { flex: 1; overflow: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .vr { min-height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: var(--raised); border: 1px solid var(--w06); font-size: 13.5px; cursor: grab; }
+  .vr:hover { border-color: var(--w12); }
+  .vr .w { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vr .bar { width: 4px; align-self: stretch; margin: 8px 0; border-radius: 2px; }
+  .vr.dragging { opacity: .35; }
+  .vr.before { box-shadow: 0 -2px 0 var(--amber); }
+  .vadd { margin: 0 8px 8px; height: 36px; border-radius: 10px; border: 1px dashed var(--w12); color: var(--w60); font-size: 12.5px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .vadd:hover { color: var(--amber); border-color: var(--amber-line); }
+  .vadd input { width: 100%; height: 100%; background: none; border: 0; outline: 0; padding: 0 10px; font-size: 13px; color: #fff; }
+  .col.newcol { width: 170px; border-style: dashed; border-color: var(--amber-line); background: none; color: var(--amber); display: grid; place-items: center; cursor: pointer; font-size: 14px; }
+  .nmin { flex: 1; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--amber-line); outline: 0; font: 600 15.5px var(--serif); color: #fff; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="manager.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('4-columns.html'))</script>
+  <div class="num">LAYOUT 4 · COLUMNS</div>
+  <h1>A column per category, values stacked like cards</h1>
+  <p>Each category is a column and its values are stacked in order, the way they'll read in Filters. Drag values up and down to reorder, or across to another category. Add a value at the foot of a column, and a whole category with the last column. A wide popup that shows the full setup side by side.</p>
+</div>
+<script>document.write(mockbarHTML('Drag values up, down or across, add one at the foot of a column, tap “One each” or “Several each” to switch, tap a value for its menu, or add a category.'))</script>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>Drop on a value to land before it; drop on the column to go to the end.</li><li>Tap the line under a name to switch one value per score / several.</li><li>Columns scroll sideways when there are many; drag a header to reorder categories.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Order and moving between categories are both direct.</li><li>Easy to compare categories side by side.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Needs a wide popup; portrait shows three columns at a time.</li><li>Many short categories waste space.</li></ul></div>
+</div>
+<script>
+  let drag = null, adding = null, editing = null, newCol = false;
+  function render() {
+    const el = document.getElementById('mgr');
+    el.innerHTML = mgrHead('Drag values to reorder them, or onto another column to move them there. Tap a value to rename, merge or delete it.') + `<div class="mbody"><div class="board">
+      ${CATEGORIES.map((c) => `<div class="col" data-col="${c.id}">
+        <header><span class="dot" style="background:${c.color};width:11px;height:11px"></span>${editing === c.id ? `<input class="nmin" id="nmin" value="${esc(c.name)}">` : `<button class="nm" data-ren="${c.id}">${esc(c.name)}</button>`}<button class="icon-btn" data-cm="${c.id}"><i class="ti ti-dots"></i></button></header>
+        <div class="kindrow"><button data-one="${c.id}">${c.one ? '<i class="ti ti-circle-dot"></i>One each' : '<i class="ti ti-circles"></i>Several each'}</button><span class="count" style="white-space:nowrap">· ${scoresIn(c)} scores</span></div>
+        <div class="vals">${c.values.map((v) => `<div class="vr" draggable="true" data-v="${esc(v)}" data-c="${c.id}"><span class="bar" style="background:${c.color}"></span><span class="w">${esc(v)}</span><span class="count">${count(c, v)}</span></div>`).join('')}</div>
+        <div class="vadd" data-add="${c.id}">${adding === c.id ? '<input id="vin" placeholder="New value + Enter">' : '<i class="ti ti-plus" style="font-size:13px"></i>Add value'}</div></div>`).join('')}
+      ${newCol ? `<div class="col"><header><span class="dot" style="background:${COLORS[CATEGORIES.length % COLORS.length]};width:11px;height:11px"></span><input class="nmin" id="ncat" placeholder="Category name"></header></div>` : '<div class="col newcol" id="newc"><div><i class="ti ti-plus"></i> New category</div></div>'}
+    </div></div>`;
+    wire(el);
+  }
+  function wire(el) {
+    el.querySelectorAll('[data-cm]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); catMenu(b, catById(b.dataset.cm)); });
+    el.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => { const c = catById(b.dataset.one); ops.one(c, !c.one); });
+    el.querySelectorAll('[data-ren]').forEach((b) => b.onclick = () => { editing = b.dataset.ren; render(); });
+    const ni = el.querySelector('#nmin');
+    if (ni) { ni.focus(); ni.select(); ni.onblur = () => { const c = catById(editing); editing = null; if (ni.value.trim()) ops.renameCat(c, ni.value.trim()); else render(); }; ni.onkeydown = (e) => { if (e.key === 'Enter') ni.blur(); }; }
+    el.querySelectorAll('[data-add]').forEach((b) => b.onclick = () => { if (adding !== b.dataset.add) { adding = b.dataset.add; render(); } });
+    const vi = el.querySelector('#vin');
+    if (vi) { vi.focus(); vi.onkeydown = (e) => { if (e.key === 'Enter' && vi.value.trim()) { const v = vi.value.trim(); vi.value = ''; ops.addValue(catById(adding), v); } if (e.key === 'Escape') { adding = null; render(); } }; vi.onblur = () => setTimeout(() => { if (document.activeElement?.id !== 'vin') { adding = null; render(); } }, 100); }
+    const nc = el.querySelector('#newc'); if (nc) nc.onclick = () => { newCol = true; render(); el.querySelector('#ncat').focus(); };
+    const ncin = el.querySelector('#ncat');
+    if (ncin) { ncin.onkeydown = (e) => { if (e.key === 'Enter' && ncin.value.trim()) { newCol = false; const c = ops.addCat(ncin.value.trim()); adding = c.id; render(); } if (e.key === 'Escape') { newCol = false; render(); } }; }
+    el.querySelectorAll('.vr').forEach((r) => {
+      r.onclick = () => valueMenu(r, catById(r.dataset.c), r.dataset.v);
+      r.ondragstart = (e) => { drag = { c: r.dataset.c, v: r.dataset.v }; e.dataTransfer.setData('text/plain', r.dataset.v); r.classList.add('dragging'); };
+      r.ondragend = () => r.classList.remove('dragging');
+      r.ondragover = (e) => { e.preventDefault(); r.classList.add('before'); };
+      r.ondragleave = () => r.classList.remove('before');
+      r.ondrop = (e) => { e.preventDefault(); e.stopPropagation(); if (!drag) return; const to = catById(r.dataset.c); ops.moveValue(catById(drag.c), drag.v, to.values.indexOf(r.dataset.v), to); drag = null; };
+    });
+    el.querySelectorAll('[data-col]').forEach((col) => {
+      col.ondragover = (e) => { e.preventDefault(); col.classList.add('over'); };
+      col.ondragleave = (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); };
+      col.ondrop = (e) => { e.preventDefault(); if (!drag) return; const to = catById(col.dataset.col); ops.moveValue(catById(drag.c), drag.v, to.values.length, to); drag = null; };
+    });
+  }
+  onChange = render;
+  setupFilters();
+  screen('mgr');
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
-import '../../library/tag_groups/tag_groups_dialog.dart';
+import '../../library/categories/categories_dialog.dart';
 import '../browse/batch_edit_layer.dart';
 import '../browse/browse_header.dart';
 import '../browse/filters/filter_drawer.dart';
@@ -368,9 +368,9 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
         scores: [for (final p in all) p.score],
         filters: _filters,
         onChange: _setFilters,
-        groups: Library.shared.visibleTagGroups,
-        onManageGroups: switch (Library.shared.tagGroupsLibrary) {
-          final lib? => () => showTagGroupsDialog(context, lib.uid),
+        categories: Library.shared.visibleCategories,
+        onManageCategories: switch (Library.shared.categoriesLibrary) {
+          final lib? => () => showCategoriesDialog(context, lib.uid),
           null => null,
         },
       ),

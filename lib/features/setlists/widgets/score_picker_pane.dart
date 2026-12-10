@@ -8,7 +8,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
-import '../../library/tag_groups/tag_groups_dialog.dart';
+import '../../library/categories/categories_dialog.dart';
 import '../../reader/browse/below_header.dart';
 import '../../reader/browse/browse_controls.dart';
 import '../../reader/browse/browse_header.dart';
@@ -236,9 +236,9 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
           scores: Library.shared.visibleScores,
           filters: _view.filters,
           onChange: _setFilters,
-          groups: Library.shared.visibleTagGroups,
-          onManageGroups: switch (Library.shared.tagGroupsLibrary) {
-            final lib? => () => showTagGroupsDialog(context, lib.uid),
+          categories: Library.shared.visibleCategories,
+          onManageCategories: switch (Library.shared.categoriesLibrary) {
+            final lib? => () => showCategoriesDialog(context, lib.uid),
             null => null,
           },
         ),

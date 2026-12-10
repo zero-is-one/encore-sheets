@@ -17,13 +17,17 @@ class DetailsChips extends StatelessWidget {
     this.accent = false,
     this.dotOf,
     this.trailing,
+    this.single = false,
     super.key,
   });
 
-  /// At the end of the label's line (Tags: Edit tag groups…).
+  /// One value at most.
+  final bool single;
+
+  /// At the end of the label's line (Categories: Edit categories…).
   final Widget? trailing;
 
-  /// A colored dot before a value's chip (a tag's group), or null.
+  /// A colored dot before a value's chip (its category's color), or null.
   final Color? Function(String value)? dotOf;
 
   final String label;
@@ -56,6 +60,7 @@ class DetailsChips extends StatelessWidget {
         recentKey: recentKey,
         accent: accent,
         dotOf: dotOf,
+        single: single,
         onChanged: onChanged,
       ),
     ],

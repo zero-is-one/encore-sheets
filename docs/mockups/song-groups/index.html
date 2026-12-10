@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<title>Song groups mockups</title>
+<style>
+  .list { max-width: 1194px; margin: 0 auto 24px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  .list .cost { display: block; margin-top: 10px; font-size: 12px; color: var(--w45); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--w06); color: var(--w80); vertical-align: top; }
+  th { font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--w45); }
+  td:first-child { color: #fff; font-weight: 500; white-space: nowrap; }
+  .tbl { max-width: 1194px; margin: 0 auto; padding: 0 24px; overflow-x: auto; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · LIBRARY</div>
+  <h1>Groups of songs you make yourself</h1>
+  <p>Five new takes on custom categories that don't start from tags. Each one lets people put scores into groups of their own and filter by them; they differ in how a score gets in, how many groups it can be in, and where the groups show up. Every mockup is clickable and uses the same sample library as the earlier tag group mockups.</p>
+</div>
+<div class="list">
+  <a href="1-collections.html"><span class="num">1</span><b>Collections</b><span>Named, hand-picked groups, like a setlist with no order. Pills under the search filter with one tap; a score can be in any number of them.</span><span class="cost">Medium build · most familiar</span></a>
+  <a href="2-smart-views.html"><span class="num">2</span><b>Smart views</b><span>Saved rules (“Occasion is Wedding and not tagged to learn”) that fill themselves as scores change. Pills under the search, rules behind a pencil.</span><span class="cost">Medium build · no upkeep, needs good metadata</span></a>
+  <a href="3-binders.html"><span class="num">3</span><b>Binders</b><span>Open one group and the whole library narrows to it: list, search, Filters and next / previous score in the reader. Switch from the popover title.</span><span class="cost">Medium build · a mode, best for gigs</span></a>
+  <a href="4-color-marks.html"><span class="num">4</span><b>Color marks</b><span>Eight color marks per library that you can name. Tap the dot on a row or press 1–8 to mark; used marks become a filter row.</span><span class="cost">Smallest build · fastest to use, capped at eight</span></a>
+  <a href="5-boards.html"><span class="num">5</span><b>Boards</b><span>Name a board (Practice) and its columns (To learn, Ready…), then drag scores between them. Each board is a Filters section.</span><span class="cost">Biggest build · one column per score per board</span></a>
+</div>
+<div class="tbl"><table>
+  <tr><th>Concept</th><th>How a score gets in</th><th>Groups per score</th><th>Where you filter</th><th>Mixes with</th></tr>
+  <tr><td>1 Collections</td><td>By hand (row ⋯, Select)</td><td>Any number</td><td>Pill row + Filters</td><td>2 (as a rule), 3 (as the thing you open)</td></tr>
+  <tr><td>2 Smart views</td><td>Automatic, from rules</td><td>Any number</td><td>Pill row + Filters</td><td>1, 4 (“has mark” rule)</td></tr>
+  <tr><td>3 Binders</td><td>By hand, or keep a filter result</td><td>Any number, one open at a time</td><td>Popover title (a mode)</td><td>Really a way to show 1</td></tr>
+  <tr><td>4 Color marks</td><td>By hand, one tap / key</td><td>Up to 8</td><td>Mark row</td><td>Any</td></tr>
+  <tr><td>5 Boards</td><td>By hand, drag</td><td>One column per board</td><td>Filters + Show in list</td><td>1</td></tr>
+</table></div>
+<div class="notes">
+  <div><h3>A LIKELY COMBINATION</h3><ul><li>Collections (1) as the data, shown as pills; “open as binder” (3) as an option on a collection; smart views (2) later as a collection that fills itself.</li></ul></div>
+  <div><h3>QUESTIONS TO SETTLE</h3><ul><li>Should these replace tag groups, or sit beside plain tags?</li><li>How do collections differ from setlists in words people get?</li><li>Do groups sync across libraries, or stay per library like setlists?</li></ul></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<style>
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .tool { height: 26px; padding: 0 8px; border-radius: 8px; font: 500 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+  .tool:hover { background: var(--amber-soft); }
+  .tool .ti { font-size: 13px; }
+</style>
+<title>Score categories · 3 · Sorter</title>
+<style>
+  .sorter { position: absolute; z-index: 7; left: 50%; top: 74px; transform: translateX(-50%); width: 980px; height: 736px; display: flex; flex-direction: column; }
+  .portrait .sorter { width: 790px; height: 1090px; }
+  .tabs { display: flex; gap: 4px; padding: 0 18px 10px; align-items: center; }
+  .tab { height: 32px; padding: 0 14px; border-radius: 10px; font-size: 13px; color: var(--w60); display: inline-flex; align-items: center; gap: 7px; }
+  .tab.on { background: var(--w10); color: #fff; }
+  .tab.add { color: var(--amber); }
+  .tabs .opt { margin-left: auto; display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--w60); cursor: pointer; }
+  .prog { height: 4px; background: var(--w06); margin: 0 18px; border-radius: 2px; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--amber); transition: width .25s; }
+  .sbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; gap: 28px; padding: 22px 28px; }
+  .portrait .sbody { grid-template-columns: 1fr; grid-template-rows: 380px 1fr; }
+  .page { background: #fdfcf8; border-radius: 4px; box-shadow: 0 8px 30px rgba(0,0,0,.4); overflow: hidden; width: 100%; aspect-ratio: 600/848; align-self: start; }
+  .portrait .page { width: auto; height: 100%; justify-self: center; }
+  .page svg { width: 100%; height: 100%; display: block; }
+  .who .eyebrow { margin-bottom: 4px; }
+  .who h3 { font: 600 30px var(--serif); margin: 0 0 4px; }
+  .who .meta { color: var(--w60); font-size: 14px; margin-bottom: 12px; }
+  .who .chips { margin-bottom: 26px; }
+  .vals { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .vbtn { height: 74px; border-radius: 16px; background: var(--w05); border: 1px solid var(--w10); font: 600 18px var(--serif); display: flex; align-items: center; gap: 12px; padding: 0 16px; position: relative; text-align: left; }
+  .vbtn:hover { background: var(--w10); }
+  .vbtn kbd { position: absolute; top: 8px; right: 10px; font: 11px var(--sans); color: var(--w30); }
+  .vbtn.on { background: #fff; color: var(--ink); }
+  .vbtn.on kbd { color: rgba(0,0,0,.4); }
+  .vbtn.new { border-style: dashed; color: var(--amber); font: 500 14px var(--sans); }
+  .sfoot { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--w06); }
+  .sfoot .w { flex: 1; font-size: 12.5px; color: var(--w45); }
+  .done { flex: 1; display: grid; place-items: center; text-align: center; }
+  .done h3 { font: 600 28px var(--serif); margin: 12px 0 6px; }
+  .done p { color: var(--w60); margin: 0 0 20px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="cats.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('3-sorter.html'))</script>
+  <div class="num">CONCEPT 3 · LIBRARY MENU › SORT SCORES</div>
+  <h1>Sort the library one score at a time</h1>
+  <p>Make a category with its values, then the sorter shows your scores one by one with big buttons for each value. Tap one (or press 1, 2, 3) and the next score comes up; it reads like flash cards. “Only scores without one” makes it the way to catch up after an import. When the pile is empty, the category is ready in Filters.</p>
+</div>
+<div class="mockbar">Mockup: <div class="seg" style="width:220px"><button data-screen="sorter" class="on">Sorter</button><button data-screen="filters">Filters</button></div><span class="sep"></span><button data-rotate>Portrait</button> Sort a few scores into Age groups by tapping or with keys 1–3 (← goes back), then look at Filters.</div>
+<script>document.write(tabletHTML('<section class="panel sorter" id="sorter"></section>'))</script>
+<div class="notes">
+  <div><h3>THE FLOW</h3><ul><li>Library menu › Sort scores, or “Sort scores” under a category in Filters.</li><li>One value per score: a tap moves on. Several allowed: tap them, then Next.</li><li>Pedals work too: left / right to go back and skip, so it can be done at the stand.</li></ul></div>
+  <div><h3>DETAILS</h3><ul><li>The page shown is the score's first page, big enough to read the instrumentation.</li><li>Leaving midway keeps your place; the badge on Sort scores shows how many are left.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Makes a boring job quick, even fun; works the same on every screen.</li><li>Great after importing a pile of PDFs.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Slow for a big group you could pick at once (“all the Bach is Adults”), so it needs Select and set (4) beside it.</li></ul></div>
+</div>
+<script>
+  const age = ageCat(false); age.one = true;
+  const CATS2 = [instrumentCat(), age];
+  let cur = 'age', onlyEmpty = true, queue = [], i = 0;
+  const cat = () => CATS2.find((c) => c.id === cur);
+  const restart = () => { queue = SCORES.filter((s) => !onlyEmpty || !cat().of[s.id]?.size).map((s) => s.id); i = 0; };
+  restart();
+  const page = sheetSVG();
+
+  function draw() {
+    const c = cat(), el = document.getElementById('sorter');
+    const s = byId(queue[i]);
+    const head = `<header><h2>Sort scores</h2><button class="icon-btn" data-goto="filters"><i class="ti ti-x"></i></button></header>
+      <div class="tabs">${CATS2.map((k) => `<button class="tab ${k.id === cur ? 'on' : ''}" data-cat="${k.id}"><span class="dot" style="background:${k.color}"></span>${esc(k.name)} <span class="count">${SCORES.length - filled(k)} left</span></button>`).join('')}<button class="tab add" data-newcat><i class="ti ti-plus" style="font-size:14px"></i>New category</button>
+        <label class="opt" data-only><span class="sw ${onlyEmpty ? 'on' : ''}"></span>Only scores without one</label></div>
+      <div class="prog"><i style="width:${queue.length ? (i / queue.length) * 100 : 100}%"></i></div>`;
+    if (!s) {
+      el.innerHTML = head + `<div class="done"><div><i class="ti ti-circle-check" style="font-size:54px;color:var(--emerald)"></i><h3>${esc(c.name)} is sorted</h3><p>${filled(c)} of ${SCORES.length} scores have a value. Filter by it in Filters.</p><div style="display:flex;gap:8px;justify-content:center"><button class="soft-btn" data-again>Go through all again</button><button class="amber-btn" data-goto="filters">Show in Filters</button></div></div></div>`;
+    } else {
+      const mine = valsOf(c, s);
+      el.innerHTML = head + `<div class="sbody"><div class="page">${page}</div>
+        <div class="who"><div class="eyebrow">${i + 1} of ${queue.length}</div><h3>${esc(s.t)}</h3><div class="meta">${esc(s.c)} · ${esc(s.g)} · ${s.m} min</div>
+          <div class="chips">${catChips(CATS2.filter((k) => k !== c), s)}</div>
+          <div class="flabel" style="margin-bottom:10px">${esc(c.name)}${c.one ? ' · pick one' : ' · pick any'}</div>
+          <div class="vals">${c.values.map((v, k) => `<button class="vbtn ${mine.includes(v) ? 'on' : ''}" data-v="${esc(v)}"><span class="dot" style="background:${c.color};width:12px;height:12px"></span>${esc(v)}<kbd>${k + 1}</kbd></button>`).join('')}<button class="vbtn new" data-newv><i class="ti ti-plus"></i>New value</button></div></div></div>
+        <div class="sfoot"><button class="soft-btn" data-back ${i ? '' : 'disabled style="opacity:.4"'}><i class="ti ti-arrow-left"></i>Back</button><span class="w">Keys: 1–${c.values.length} pick · ← back · → skip${c.one ? '' : ' · Enter next'}</span><button class="soft-btn" data-skip>Skip</button>${c.one ? '' : '<button class="amber-btn" data-next>Next</button>'}</div>`;
+    }
+    el.querySelectorAll('[data-cat]').forEach((x) => x.onclick = () => { cur = x.dataset.cat; restart(); draw(); });
+    el.querySelector('[data-only]').onclick = () => { onlyEmpty = !onlyEmpty; restart(); draw(); };
+    el.querySelectorAll('[data-v]').forEach((x) => x.onclick = () => pick(x.dataset.v));
+    el.querySelector('[data-newv]') && (el.querySelector('[data-newv]').onclick = (e) => promptMenu(e.currentTarget, 'New value for ' + c.name, 'e.g. Seniors', (n) => { c.values.push(n); draw(); }));
+    el.querySelector('[data-newcat]').onclick = (e) => promptMenu(e.currentTarget, 'New category', 'e.g. Level', (n) => { const k = makeCat('c' + Date.now(), n, nextColor(CATS2), [], {}, true); CATS2.push(k); cur = k.id; restart(); draw(); });
+    el.querySelector('[data-back]') && (el.querySelector('[data-back]').onclick = () => move(-1));
+    el.querySelector('[data-skip]') && (el.querySelector('[data-skip]').onclick = () => move(1));
+    el.querySelector('[data-next]') && (el.querySelector('[data-next]').onclick = () => move(1));
+    el.querySelector('[data-again]') && (el.querySelector('[data-again]').onclick = () => { onlyEmpty = false; restart(); draw(); });
+    el.querySelectorAll('[data-goto]').forEach((x) => x.onclick = () => screen('filters'));
+  }
+  function pick(v) {
+    const c = cat(), s = byId(queue[i]);
+    if (!s) return;
+    setVal(c, s, v);
+    if (c.one) { draw(); setTimeout(() => move(1), 160); } else draw();
+  }
+  function move(d) { i = Math.max(0, Math.min(queue.length, i + d)); draw(); }
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('sorter').hidden || e.target.closest('input')) return;
+    const c = cat(), k = +e.key;
+    if (k >= 1 && k <= c.values.length) pick(c.values[k - 1]);
+    if (e.key === 'ArrowLeft') move(-1);
+    if (e.key === 'ArrowRight' || (e.key === 'Enter' && !c.one)) move(1);
+  });
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => catGroups(CATS2),
+    drawer: (b) => builtInSections(b) + yourHead + CATS2.map((c) => catSection(b, c, `<button class="tool" data-sortc="${c.id}"><i class="ti ti-cards"></i>Sort scores</button>`)).join(''),
+    rows: (shown) => shown.map((s) => rowHTML(s, { chips: catChips(CATS2, s), tail: `<span class="min">${s.m} min</span>` })).join('') || '<div class="empty">No scores match.</div>',
+    after: (b) => b.el.querySelectorAll('[data-sortc]').forEach((x) => x.onclick = () => { cur = x.dataset.sortc; restart(); screen('sorter'); }),
+  });
+  function screen(sc) {
+    document.querySelectorAll('.mockbar [data-screen]').forEach((x) => x.classList.toggle('on', x.dataset.screen === sc));
+    document.getElementById('sorter').hidden = sc !== 'sorter';
+    document.getElementById('pop').hidden = sc !== 'filters';
+    if (sc === 'filters') browser.setOpen(true); else draw();
+  }
+  document.querySelectorAll('.mockbar [data-screen]').forEach((x) => x.onclick = () => screen(x.dataset.screen));
+  screen('sorter');
+</script>
+</body>
+</html>

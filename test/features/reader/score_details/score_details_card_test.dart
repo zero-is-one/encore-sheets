@@ -176,18 +176,27 @@ void main() {
     expect(Library.shared.tryById(score.id)!.tags, isNot(contains('encore')));
   }, variant: _desktop);
 
-  testWidgets('Edit tag groups beside Tags opens the tag groups', (
+  testWidgets('Metadata shows each category, and links to them', (
     tester,
   ) async {
     await pump(tester, const Size(1280, 800));
-    final tags = find.byWidgetPredicate(
-      (w) => w is DetailsChips && w.label == 'Tags',
-    );
-    await tester.tap(
-      find.descendant(of: tags, matching: find.text('Edit tag groups…')),
-    );
+    await tester.tap(find.text('Add categories…'));
     await tester.pumpAndSettle();
-    expect(find.text('Tag groups'), findsOneWidget);
-    expect(find.text('New group'), findsOneWidget);
+    expect(find.text('New category'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+
+    final lib = Library.shared;
+    final c = lib.addCategory(MusicLibrary.starterUid, 'Instrument')!;
+    lib.addCategoryValue(MusicLibrary.starterUid, c.uid, 'Violin');
+    await tester.pumpAndSettle();
+    final row = find.byWidgetPredicate(
+      (w) => w is DetailsChips && w.label == 'Instrument',
+    );
+    expect(row, findsOneWidget);
+    expect(
+      find.descendant(of: row, matching: find.text('Edit categories…')),
+      findsOneWidget,
+    );
   });
 }

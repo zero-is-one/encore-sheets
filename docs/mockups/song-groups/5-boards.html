@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<title>Song groups · 5 · Boards</title>
+<style>
+  .vt { display: flex; } .vt .seg { width: 160px; }
+  .tabs { display: flex; gap: 4px; padding: 0 16px 10px; align-items: center; }
+  .tab { height: 32px; padding: 0 14px; border-radius: 10px; font-size: 13px; color: var(--w60); display: inline-flex; align-items: center; gap: 6px; }
+  .tab.on { background: var(--w10); color: #fff; }
+  .tab.add { color: var(--amber); }
+  .tabs .hint { margin-left: auto; font-size: 12px; color: var(--w45); }
+  .board { display: flex; gap: 10px; height: 100%; padding: 8px 0 4px; overflow-x: auto; align-items: stretch; }
+  .col { width: 214px; flex: none; display: flex; flex-direction: column; background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; transition: border-color .15s, background .15s; }
+  .col.loose { background: none; border-style: dashed; }
+  .col.over { border-color: var(--amber-line); background: var(--amber-soft); }
+  .col header { display: flex; align-items: center; gap: 8px; padding: 10px 10px 6px 12px; }
+  .col header b { flex: 1; font: 600 14.5px var(--serif); }
+  .col header .icon-btn { width: 28px; height: 28px; }
+  .col header .ti { font-size: 15px; }
+  .col .cards { flex: 1; overflow: auto; padding: 4px 8px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .card { border-radius: 10px; background: var(--raised); border: 1px solid var(--w07); padding: 8px 10px; cursor: grab; text-align: left; width: 100%; }
+  .card b { display: block; font: 600 13.5px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card span { font-size: 11.5px; color: var(--w45); }
+  .card.dragging { opacity: .35; }
+  .col.addcol { width: 150px; background: none; border: 1px dashed var(--w12); color: var(--amber); display: grid; place-items: center; font-size: 13px; cursor: pointer; }
+  .col .filt { margin: 0 8px 8px; height: 30px; border-radius: 8px; font-size: 12px; color: var(--w60); background: var(--w05); }
+  .col .filt:hover { color: #fff; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="groups.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('5-boards.html'))</script>
+  <div class="num">CONCEPT 5 · SCORES POPOVER › BOARD VIEW</div>
+  <h1>Boards: sort scores into columns you name</h1>
+  <p>A board is one way of sorting your library into piles, such as Practice: To learn, Polishing, Ready, Resting. Each score sits in one column of a board (or none yet), and you move it by dragging, like cards on a table. Make as many boards as you like. Every board becomes a section in Filters, and “Show in list” on a column filters the list to it.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Drag cards between columns (or tap a card to move it), switch boards with the tabs, add a column or a board, then use “Show in list”.</div>
+<script>document.write(tabletHTML())</script>
+
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>One column per score on each board, so a board answers one question (“how ready is it?”, “which season?”). Several boards cover several questions.</li><li>Columns keep their order; it's the order of the Filters chips and of Group by.</li><li>The list's Group by offers each board, splitting the list into its columns.</li></ul></div>
+  <div><h3>ON TOUCH</h3><ul><li>Long-press a card to drag it; tap it for a Move to list.</li><li>In portrait the columns scroll sideways; in a narrow window a board shows one column at a time with tabs.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Seeing the whole library spread out makes sorting it fun and fast.</li><li>Great for progress tracking (practice, learning plans for students).</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>One column per board doesn't fit groups that overlap (a piece in two gigs); that needs collections (1).</li><li>A whole new view to build and keep working on every screen size.</li></ul></div>
+</div>
+
+<script>
+  const BOARDS = [
+    { id: 'prac', name: 'Practice', cols: ['To learn', 'Polishing', 'Ready', 'Resting'],
+      at: { 2: 'To learn', 4: 'To learn', 10: 'To learn', 3: 'Polishing', 13: 'Polishing', 11: 'Polishing', 0: 'Ready', 1: 'Ready', 5: 'Ready', 7: 'Ready', 12: 'Ready', 8: 'Resting' } },
+    { id: 'season', name: 'Season', cols: ['Spring recital', 'Summer weddings', 'Holidays'],
+      at: { 0: 'Spring recital', 2: 'Spring recital', 5: 'Spring recital', 1: 'Summer weddings', 4: 'Summer weddings', 6: 'Summer weddings', 11: 'Summer weddings', 13: 'Summer weddings', 9: 'Holidays', 10: 'Holidays', 3: 'Holidays' } },
+  ];
+  let mode = 'board', cur = 'prac';
+  const board = () => BOARDS.find((b) => b.id === cur);
+  const COLORS = ['#fb7185', '#f5b841', '#34d399', '#7cc4fa', '#b79cff', '#fdba74'];
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => [
+      ...BOARDS.map((b) => ({ key: b.id, title: b.name, values: (s) => b.at[s.id] ? [b.at[s.id]] : [] })),
+      { key: 'g', title: 'Genre', values: (s) => [s.g] },
+    ],
+    rows: (shown, b) => mode === 'list'
+      ? shown.map((s) => rowHTML(s, { chips: BOARDS.filter((x) => x.at[s.id]).map((x) => `<span class="mini"><span class="pre">${esc(x.name)}</span> ${esc(x.at[s.id])}</span>`).join('') })).join('') || '<div class="empty">No scores match.</div>'
+      : boardHTML(shown),
+    after: (b) => {
+      const head = b.el.querySelector('.slot-head');
+      head.innerHTML = `<div class="vt"><div class="seg"><button data-mode="list" class="${mode === 'list' ? 'on' : ''}"><i class="ti ti-list" style="font-size:15px"></i>List</button><button data-mode="board" class="${mode === 'board' ? 'on' : ''}"><i class="ti ti-layout-kanban" style="font-size:15px"></i>Board</button></div></div>`;
+      head.querySelectorAll('[data-mode]').forEach((x) => x.onclick = () => { mode = x.dataset.mode; b.render(); });
+      const bar = b.el.querySelector('.slot-bar');
+      bar.innerHTML = mode === 'board' ? `<div class="tabs">${BOARDS.map((x) => `<button class="tab ${x.id === cur ? 'on' : ''}" data-board="${x.id}"><i class="ti ti-layout-kanban" style="font-size:14px"></i>${esc(x.name)}</button>`).join('')}<button class="tab add" data-newboard><i class="ti ti-plus" style="font-size:14px"></i>New board</button><span class="hint">Drag cards between columns</span></div>` : '';
+      bar.querySelectorAll('[data-board]').forEach((x) => x.onclick = () => { cur = x.dataset.board; b.render(); });
+      bar.querySelector('[data-newboard]')?.addEventListener('click', (e) => ask(e.currentTarget, 'New board', 'Name, e.g. Repertoire level', (n) => { BOARDS.push({ id: 'b' + Date.now(), name: n, cols: ['Column 1', 'Column 2'], at: {} }); cur = BOARDS.at(-1).id; b.render(); }));
+      b.el.querySelector('.rows').style.overflow = mode === 'board' ? 'hidden' : '';
+      if (mode === 'board') wireBoard(b);
+      b.el.querySelectorAll('[data-menu]').forEach((btn) => btn.onclick = (e) => { e.stopPropagation(); moveMenu(btn, byId(+btn.dataset.menu)); });
+    },
+  });
+
+  function boardHTML(shown) {
+    const bd = board();
+    const pile = (col) => shown.filter((s) => (bd.at[s.id] || null) === col);
+    const colHTML = (col, i) => {
+      const list = pile(col);
+      return `<div class="col ${col ? '' : 'loose'}" data-col="${col ? esc(col) : ''}">
+        <header>${col ? `<span class="dot" style="background:${COLORS[i % COLORS.length]}"></span>` : ''}<b>${col ? esc(col) : 'Not placed'}</b><span class="count">${list.length}</span>${col ? `<button class="icon-btn" data-colmenu="${esc(col)}"><i class="ti ti-dots"></i></button>` : ''}</header>
+        <div class="cards">${list.map((s) => `<button class="card" draggable="true" data-card="${s.id}"><b>${esc(s.t)}</b><span>${esc(s.c)} · ${s.m} min</span></button>`).join('')}</div>
+        ${col ? `<button class="filt" data-show="${esc(col)}"><i class="ti ti-list" style="font-size:13px"></i> Show in list</button>` : ''}</div>`;
+    };
+    return `<div class="board">${colHTML(null)}${bd.cols.map((c, i) => colHTML(c, i)).join('')}<div class="col addcol" data-addcol><div><i class="ti ti-plus"></i> Add column</div></div></div>`;
+  }
+  function place(id, col) { const bd = board(); if (col) bd.at[id] = col; else delete bd.at[id]; browser.render(); }
+  function wireBoard(b) {
+    const root = b.el;
+    root.querySelectorAll('[data-card]').forEach((c) => {
+      c.ondragstart = (e) => { e.dataTransfer.setData('text/plain', c.dataset.card); c.classList.add('dragging'); };
+      c.ondragend = () => c.classList.remove('dragging');
+      c.onclick = (e) => { e.stopPropagation(); moveMenu(c, byId(+c.dataset.card)); };
+    });
+    root.querySelectorAll('[data-col]').forEach((col) => {
+      col.ondragover = (e) => { e.preventDefault(); col.classList.add('over'); };
+      col.ondragleave = (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('over'); };
+      col.ondrop = (e) => { e.preventDefault(); place(+e.dataTransfer.getData('text/plain'), col.dataset.col || null); };
+    });
+    root.querySelectorAll('[data-show]').forEach((x) => x.onclick = () => { mode = 'list'; for (const k of Object.keys(b.sel)) delete b.sel[k]; b.set(cur, [x.dataset.show]); });
+    root.querySelector('[data-addcol]').onclick = (e) => ask(e.currentTarget, 'Add column', 'Name, e.g. Performed', (n) => { board().cols.push(n); browser.render(); });
+    root.querySelectorAll('[data-colmenu]').forEach((x) => x.onclick = (e) => {
+      e.stopPropagation();
+      const name = x.dataset.colmenu;
+      const m = floatMenu(x, `<button class="mi" data-a="ren"><i class="ti ti-pencil"></i><span class="w">Rename</span></button><button class="mi" data-a="left"><i class="ti ti-arrow-left"></i><span class="w">Move left</span></button><div class="sep"></div><button class="mi" data-a="del" style="color:var(--rose)"><i class="ti ti-trash" style="color:var(--rose)"></i><span class="w">Delete column</span></button>`, { width: 200 });
+      m.querySelectorAll('[data-a]').forEach((r) => r.onclick = () => {
+        const bd = board(), i = bd.cols.indexOf(name), a = r.dataset.a;
+        m.remove();
+        if (a === 'left' && i > 0) [bd.cols[i - 1], bd.cols[i]] = [bd.cols[i], bd.cols[i - 1]];
+        if (a === 'del') { bd.cols.splice(i, 1); for (const k in bd.at) if (bd.at[k] === name) delete bd.at[k]; }
+        if (a === 'ren') return ask(x, 'Rename column', name, (n) => { bd.cols[i] = n; for (const k in bd.at) if (bd.at[k] === name) bd.at[k] = n; browser.render(); }, name);
+        browser.render();
+      });
+    });
+  }
+  function moveMenu(anchor, s) {
+    const bd = board();
+    const m = floatMenu(anchor, `<h4>${esc(bd.name)} · move ${esc(s.t)} to</h4>${bd.cols.map((c, i) => `<button class="mi" data-to="${esc(c)}"><span class="dot" style="background:${COLORS[i % COLORS.length]}"></span><span class="w">${esc(c)}</span>${bd.at[s.id] === c ? '<i class="ti ti-check" style="color:var(--amber)"></i>' : ''}</button>`).join('')}<div class="sep"></div><button class="mi" data-to=""><i class="ti ti-circle-dashed"></i><span class="w">Not placed</span></button>`, { width: 240, alignRight: false });
+    m.querySelectorAll('[data-to]').forEach((r) => r.onclick = () => { m.remove(); place(s.id, r.dataset.to || null); });
+  }
+  function ask(anchor, title, ph, done, val = '') {
+    const m = floatMenu(anchor, `<h4>${esc(title)}</h4><div class="newrow"><input placeholder="${esc(ph)}" value="${esc(val)}"><button class="amber-btn" style="height:34px">OK</button></div>`, { width: 280, alignRight: false });
+    const inp = m.querySelector('input'); inp.focus(); inp.select();
+    const go = () => { const n = inp.value.trim(); if (!n) return; m.remove(); done(n); };
+    m.querySelector('.amber-btn').onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); };
+  }
+</script>
+</body>
+</html>

@@ -12,6 +12,10 @@ class Score {
     era: j['era'] as String? ?? '',
     pages: j['pages'] as int? ?? 1,
     tags: [...?(j['tags'] as List?)?.cast<String>()],
+    categories: {
+      for (final e in ((j['categories'] as Map?) ?? const {}).entries)
+        e.key as String: [...(e.value as List).cast<String>()],
+    },
     libraries: [...?(j['libraries'] as List?)?.cast<String>()],
     openedAt: DateTime.tryParse(j['openedAt'] as String? ?? ''),
     addedAt: DateTime.tryParse(j['addedAt'] as String? ?? ''),
@@ -40,6 +44,7 @@ class Score {
     this.era = '',
     this.pages = 1,
     this.tags = const [],
+    this.categories = const {},
     this.libraries = const [],
     this.openedAt,
     this.addedAt,
@@ -66,6 +71,9 @@ class Score {
   final String era;
   final int pages;
   final List<String> tags;
+
+  /// Its values in each category ([ScoreCategory]), by category uid.
+  final Map<String, List<String>> categories;
 
   /// Uids of the libraries it belongs to ([MusicLibrary]); empty: only in
   /// All Libraries.
@@ -126,6 +134,18 @@ class Score {
   /// A piece inside another score's PDF (see [parent]).
   bool get isItem => parent.isNotEmpty;
 
+  /// Its values in category [uid] (none if it has none).
+  List<String> valuesIn(String uid) => categories[uid] ?? const [];
+
+  /// This score with [values] as its values in category [uid].
+  Score withCategory(String uid, List<String> values) => copyWith(
+    categories: {
+      for (final e in categories.entries)
+        if (e.key != uid) e.key: e.value,
+      if (values.isNotEmpty) uid: values,
+    },
+  );
+
   /// The composers: [composer] split at commas ("Rodgers, Hammerstein").
   List<String> get composers => splitValues(composer);
 
@@ -157,6 +177,7 @@ class Score {
     String? era,
     int? pages,
     List<String>? tags,
+    Map<String, List<String>>? categories,
     List<String>? libraries,
     DateTime? openedAt,
     bool? annotated,
@@ -180,6 +201,7 @@ class Score {
     era: era ?? this.era,
     pages: pages ?? this.pages,
     tags: tags ?? this.tags,
+    categories: categories ?? this.categories,
     libraries: libraries ?? this.libraries,
     openedAt: openedAt ?? this.openedAt,
     addedAt: addedAt ?? this.addedAt,
@@ -204,6 +226,7 @@ class Score {
     'era': era,
     'pages': pages,
     'tags': tags,
+    if (categories.isNotEmpty) 'categories': categories,
     if (libraries.isNotEmpty) 'libraries': libraries,
     'openedAt': openedAt?.toIso8601String(),
     'addedAt': addedAt?.toIso8601String(),

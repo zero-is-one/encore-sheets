@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<title>Song groups · 2 · Smart views</title>
+<style>
+  .colhead { display: flex; align-items: center; gap: 8px; padding: 0 16px 10px; }
+  .strip { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .cpill { height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 16px; background: var(--w06); font-size: 12.5px; color: var(--w80); white-space: nowrap; }
+  .cpill .ti { font-size: 14px; }
+  .cpill.on { background: #fff; color: var(--ink); }
+  .cpill.on .count { color: rgba(0,0,0,.5); }
+  .cpill.add { color: var(--amber); background: none; border: 1px dashed var(--amber-line); }
+  .rulebox { width: 640px; }
+  .portrait .rulebox { width: 600px; }
+  .rule { display: grid; grid-template-columns: 150px 110px 1fr 36px; gap: 8px; align-items: center; }
+  select, .rule input { height: 38px; border-radius: 10px; background: var(--w05); border: 1px solid var(--w12); color: #fff; padding: 0 10px; font: inherit; font-size: 13.5px; outline: 0; min-width: 0; }
+  select option { background: var(--raised); }
+  .rules { display: flex; flex-direction: column; gap: 8px; }
+  .matchline { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--w80); }
+  .matchline .seg { width: 150px; }
+  .preview { background: var(--w03); border: 1px solid var(--w06); border-radius: 12px; padding: 10px 12px; max-height: 150px; overflow: auto; }
+  .preview .mini { margin: 0 4px 4px 0; }
+  .live { font-size: 12.5px; color: var(--amber); font-weight: 600; margin-bottom: 6px; }
+  .addrule { color: var(--amber); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; height: 32px; }
+  .whyline { font-size: 11px; color: var(--w45); }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="groups.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('2-smart-views.html'))</script>
+  <div class="num">CONCEPT 2 · SCORES POPOVER › VIEWS</div>
+  <h1>Smart views: groups that fill themselves</h1>
+  <p>A view is a saved set of rules, like “Occasion is Wedding and not tagged to learn”. Scores join and leave on their own as their details change, so nothing has to be kept up to date by hand. Views sit as pills under the search; the pencil on the active one opens its rules.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tap a view, edit its rules with the pencil, or build a new one and watch the count change as you go.</div>
+<script>document.write(tabletHTML('<div id="dlg"></div>'))</script>
+
+<div class="notes">
+  <div><h3>RULES</h3><ul><li>Any detail a score has: composer, genre, length, tags, rating, added, last played, in a setlist.</li><li>Match all or any. One level only: no nested and/or, that's where these tools get hard.</li><li>Filters drawer gets “Save as view”, so a filter you keep rebuilding becomes a view in one tap.</li></ul></div>
+  <div><h3>PAIRS WELL WITH</h3><ul><li>Collections (1): “In collection” is just another rule, so a hand-made group and a smart one can mix.</li><li>Setlist editor: suggest scores from a view.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>No upkeep. Great for big libraries and imported metadata.</li><li>Grows with the library: “Added this month” always is.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Only as good as the details on your scores; can't hold “songs Ana likes”.</li><li>A rule builder is the hardest screen here to make friendly on a phone-width window.</li></ul></div>
+</div>
+
+<script>
+  const FIELDS = {
+    c: { name: 'Composer', ops: ['is', 'is not'], of: (s) => [s.c] },
+    g: { name: 'Genre', ops: ['is', 'is not'], of: (s) => [s.g] },
+    tag: { name: 'Tag', ops: ['is', 'is not'], of: (s) => s.tags },
+    occ: { name: 'Occasion', ops: ['is', 'is not'], of: (s) => s.f.occasion },
+    ins: { name: 'Instrument', ops: ['is', 'is not'], of: (s) => s.f.instrument },
+    m: { name: 'Length', ops: ['under', 'over'], num: true, of: (s) => [s.m] },
+  };
+  const valuesOf = (f) => [...new Set(SCORES.flatMap(FIELDS[f].of))].sort();
+  let VIEWS = [
+    { id: 'v1', name: 'Wedding ready', icon: 'heart', all: true, rules: [{ f: 'occ', op: 'is', v: 'Wedding' }, { f: 'tag', op: 'is not', v: 'to learn' }] },
+    { id: 'v2', name: 'Short Romantic', icon: 'clock', all: true, rules: [{ f: 'g', op: 'is', v: 'Romantic' }, { f: 'm', op: 'under', v: '5' }] },
+    { id: 'v3', name: 'Warm-ups & encores', icon: 'bolt', all: false, rules: [{ f: 'tag', op: 'is', v: 'warm-up' }, { f: 'tag', op: 'is', v: 'encore' }] },
+  ];
+  function ruleOk(r, s) {
+    const F = FIELDS[r.f], vals = F.of(s);
+    if (F.num) return r.op === 'under' ? vals[0] < +r.v : vals[0] > +r.v;
+    const has = vals.includes(r.v);
+    return r.op === 'is' ? has : !has;
+  }
+  const viewOk = (v, s) => !v.rules.length || (v.all ? v.rules.every((r) => ruleOk(r, s)) : v.rules.some((r) => ruleOk(r, s)));
+  const inViews = (s) => VIEWS.filter((v) => viewOk(v, s)).map((v) => v.name);
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => [
+      { key: 'view', title: 'Views', values: inViews },
+      { key: 'g', title: 'Genre', values: (s) => [s.g] },
+      { key: 'c', title: 'Composer', values: (s) => [s.c] },
+    ],
+    rows: (shown) => shown.map((s) => rowHTML(s, { menu: false, chips: s.tags.map((t) => `<span class="mini">${esc(t)}</span>`).join('') + `<span class="mini"><span class="pre">${esc(s.f.occasion.join(', ') || '—')}</span></span>` })).join('') || '<div class="empty">No scores match.</div>',
+    drawer: (b) => b.groups.map((g) => b.section(g)).join('') + `<div class="dsep"></div><button class="dhint" style="color:var(--amber)"><i class="ti ti-bookmark-plus"></i>Save these filters as a view</button>`,
+    after: (b) => {
+      const sel = b.sel.view;
+      const bar = b.el.querySelector('.slot-bar');
+      bar.innerHTML = `<div class="colhead"><div class="strip">
+        <button class="cpill ${sel?.size ? '' : 'on'}" data-all>All scores <span class="count">${SCORES.length}</span></button>
+        ${VIEWS.map((v) => { const on = b.on('view', v.name); return `<button class="cpill ${on ? 'on' : ''}" data-view="${esc(v.name)}"><i class="ti ti-${v.icon}"></i>${esc(v.name)} <span class="count">${SCORES.filter((s) => viewOk(v, s)).length}</span>${on ? `<span data-edit="${v.id}" style="display:grid;place-items:center;width:22px;height:22px;border-radius:11px;background:rgba(0,0,0,.08);margin-right:-6px"><i class="ti ti-pencil" style="font-size:12px"></i></span>` : ''}</button>`; }).join('')}
+        <button class="cpill add" data-new><i class="ti ti-plus"></i>New view</button></div></div>`;
+      bar.querySelector('[data-all]').onclick = () => { delete b.sel.view; b.render(); };
+      bar.querySelectorAll('[data-view]').forEach((p) => p.onclick = (e) => {
+        const ed = e.target.closest('[data-edit]');
+        if (ed) return editor(VIEWS.find((v) => v.id === ed.dataset.edit));
+        b.set('view', b.on('view', p.dataset.view) ? [] : [p.dataset.view]);
+      });
+      bar.querySelector('[data-new]').onclick = () => editor(null);
+    },
+  });
+
+  let draft = null, editingId = null;
+  function editor(v) {
+    editingId = v ? v.id : null;
+    draft = v ? JSON.parse(JSON.stringify(v)) : { id: 'v' + Date.now(), name: '', icon: 'sparkles', all: true, rules: [{ f: 'g', op: 'is', v: 'Baroque' }] };
+    drawDialog();
+  }
+  function drawDialog() {
+    const host = document.getElementById('dlg');
+    if (!draft) { host.innerHTML = ''; return; }
+    const hits = SCORES.filter((s) => viewOk(draft, s));
+    host.innerHTML = `<div class="scrim"></div><section class="panel dialog rulebox">
+      <header><h2>${editingId ? 'Edit view' : 'New view'}</h2><button class="icon-btn" data-x><i class="ti ti-x"></i></button></header>
+      <div class="dbd">
+        <input class="textin" id="vname" placeholder="Name, e.g. Wedding ready" value="${esc(draft.name)}">
+        <div class="matchline">Show scores that match <div class="seg"><button class="${draft.all ? 'on' : ''}" data-all="1">all</button><button class="${draft.all ? '' : 'on'}" data-all="0">any</button></div> of these:</div>
+        <div class="rules">${draft.rules.map((r, i) => {
+          const F = FIELDS[r.f];
+          return `<div class="rule" data-i="${i}">
+            <select data-k="f">${Object.entries(FIELDS).map(([k, x]) => `<option value="${k}" ${k === r.f ? 'selected' : ''}>${x.name}</option>`).join('')}</select>
+            <select data-k="op">${F.ops.map((o) => `<option ${o === r.op ? 'selected' : ''}>${o}</option>`).join('')}</select>
+            ${F.num ? `<select data-k="v">${[2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${String(n) === r.v ? 'selected' : ''}>${n} min</option>`).join('')}</select>`
+              : `<select data-k="v">${valuesOf(r.f).map((x) => `<option ${x === r.v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`}
+            <button class="icon-btn" data-del="${i}" style="width:36px;height:36px"><i class="ti ti-trash"></i></button></div>`;
+        }).join('')}</div>
+        <div><button class="addrule" data-add><i class="ti ti-plus"></i>Add rule</button></div>
+        <div class="preview"><div class="live">${plural(hits.length, 'score')} right now</div>${hits.map((s) => `<span class="mini">${esc(s.t)}</span>`).join('') || '<span class="note">Nothing matches yet.</span>'}</div>
+        <p class="whyline">Scores join and leave this view by themselves as their details change.</p>
+      </div>
+      <div class="acts">${editingId ? '<button class="soft-btn" data-rm style="margin-right:auto;color:var(--rose)">Delete view</button>' : ''}<button class="soft-btn" data-x>Cancel</button><button class="amber-btn" data-save>Save view</button></div>
+    </section>`;
+    host.querySelectorAll('[data-x], .scrim').forEach((b) => b.onclick = () => { draft = null; drawDialog(); });
+    host.querySelector('#vname').oninput = (e) => draft.name = e.target.value;
+    host.querySelectorAll('[data-all]').forEach((b) => b.onclick = () => { draft.all = b.dataset.all === '1'; drawDialog(); });
+    host.querySelectorAll('.rule select').forEach((sel) => sel.onchange = () => {
+      const r = draft.rules[+sel.closest('.rule').dataset.i];
+      r[sel.dataset.k] = sel.value;
+      if (sel.dataset.k === 'f') { r.op = FIELDS[r.f].ops[0]; r.v = FIELDS[r.f].num ? '4' : valuesOf(r.f)[0]; }
+      drawDialog();
+    });
+    host.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { draft.rules.splice(+b.dataset.del, 1); drawDialog(); });
+    host.querySelector('[data-add]').onclick = () => { draft.rules.push({ f: 'tag', op: 'is', v: valuesOf('tag')[0] }); drawDialog(); };
+    const rm = host.querySelector('[data-rm]');
+    if (rm) rm.onclick = () => { VIEWS = VIEWS.filter((v) => v.id !== editingId); delete browser.sel.view; draft = null; drawDialog(); browser.render(); };
+    host.querySelector('[data-save]').onclick = () => {
+      draft.name = draft.name.trim() || 'Untitled view';
+      const i = VIEWS.findIndex((v) => v.id === editingId);
+      if (i >= 0) VIEWS[i] = draft; else VIEWS.push(draft);
+      browser.set('view', [draft.name]);
+      draft = null; drawDialog();
+    };
+  }
+</script>
+</body>
+</html>

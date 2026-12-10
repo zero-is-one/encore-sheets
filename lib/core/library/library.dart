@@ -3,21 +3,21 @@ import 'package:material_ui/material_ui.dart';
 import '../models/item_uid.dart';
 import '../models/music_library.dart';
 import '../models/score.dart';
+import '../models/score_category.dart';
 import '../models/score_section.dart';
 import '../models/setlist.dart';
-import '../models/tag_group.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
-import '../theme/tag_group_colors.dart';
+import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 
+part 'library_categories.dart';
 part 'library_items.dart';
 part 'library_stamps.dart';
 part 'library_json.dart';
 part 'library_libraries.dart';
 part 'library_setlists.dart';
 part 'library_sync.dart';
-part 'library_tag_groups.dart';
 part 'library_trash.dart';
 
 /// A score in the Trash and when it was deleted.

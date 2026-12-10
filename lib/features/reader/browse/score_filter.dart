@@ -37,6 +37,9 @@ String searchText(Score s) {
     if (f.contains(SearchField.title)) s.title,
     if (f.contains(SearchField.composer)) s.composer,
     if (f.contains(SearchField.genre)) s.era,
-    if (f.contains(SearchField.tags)) ...s.tags,
+    if (f.contains(SearchField.tags)) ...[
+      ...s.tags,
+      for (final vs in s.categories.values) ...vs,
+    ],
   ].join(' ').toLowerCase();
 }

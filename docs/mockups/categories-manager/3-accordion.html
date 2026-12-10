@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<link rel="stylesheet" href="manager.css">
+<title>Categories manager · 3 · Accordion</title>
+<style>
+  .mgr { width: 640px; }
+  .portrait .mgr { width: 640px; }
+  .acc { height: 100%; overflow: auto; padding: 8px 12px 16px; }
+  .find { margin: 0 20px 12px; height: 38px; border-radius: 12px; background: var(--w05); border: 1px solid var(--w07); display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+  .find input { flex: 1; background: none; border: 0; outline: 0; font-size: 13.5px; }
+  .find .ti { color: var(--w45); font-size: 16px; }
+  .sec { border-radius: 14px; margin-bottom: 4px; }
+  .sec.open { background: var(--w03); border: 1px solid var(--w06); margin: 6px 0 10px; }
+  .sh { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 6px 0 12px; text-align: left; border-radius: 14px; }
+  .sh:hover { background: var(--w03); }
+  .sh .chev { color: var(--w45); transition: transform .15s; font-size: 16px; }
+  .sec.open .sh .chev { transform: rotate(90deg); }
+  .sh .dot { width: 12px; height: 12px; }
+  .sh .nm { font: 600 16px var(--serif); }
+  .sh .sum { flex: 1; font-size: 12px; color: var(--w45); }
+  .sh .icon-btn { width: 34px; height: 34px; }
+  .sb { padding: 0 14px 14px 46px; display: flex; flex-direction: column; gap: 12px; }
+  .sb .opts { display: flex; align-items: center; gap: 14px; font-size: 12.5px; color: var(--w60); }
+  .sb .seg { width: 220px; }
+  .sb .seg button { height: 28px; font-size: 12px; }
+  .vchip.hit { outline: 2px solid var(--amber); }
+  .newsec { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 14px; border: 1px dashed var(--amber-line); color: var(--amber); margin-top: 10px; width: 100%; font-size: 14px; }
+  .newsec input { flex: 1; background: none; border: 0; outline: 0; font: 600 16px var(--serif); color: #fff; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="manager.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('3-accordion.html'))</script>
+  <div class="num">LAYOUT 3 · ACCORDION</div>
+  <h1>One narrow list that opens up</h1>
+  <p>A slim popup, one row per category with a summary (values, scores, one or several). Tap a row to open it and edit its values as chips. A search box at the top finds a value in any category, handy once a library has a lot of them. Works the same at every width, so it can also be the sheet that opens from Metadata on a phone-sized window.</p>
+</div>
+<script>document.write(mockbarHTML('Open a category, add values, tap a value for its menu, search for “pi”, or add a category at the bottom.'))</script>
+<script>document.write(tabletHTML())</script>
+<div class="notes">
+  <div><h3>HOW IT WORKS</h3><ul><li>Several sections can be open at once; the popup remembers which.</li><li>Drag a row by its name to reorder categories (the order of Filters).</li><li>Search opens every category with a match and highlights it.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Smallest popup; one design for tablet, desktop and narrow windows.</li><li>Summary line tells a lot without opening anything.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Moving a value between categories needs its menu, not a drag.</li><li>Less of an overview than cards when everything is open.</li></ul></div>
+</div>
+<script>
+  const open = new Set([CATEGORIES[0].id]);
+  let q = '', adding = false;
+  function render() {
+    const el = document.getElementById('mgr');
+    const hit = (v) => q && fold(v).includes(fold(q));
+    el.innerHTML = mgrHead() + `<div class="find"><i class="ti ti-search"></i><input id="q" placeholder="Find a value" value="${esc(q)}"></div><div class="mbody"><div class="acc">
+      ${CATEGORIES.map((c) => {
+        const isOpen = open.has(c.id) || (q && c.values.some(hit));
+        return `<div class="sec ${isOpen ? 'open' : ''}"><div class="sh" data-tog="${c.id}" role="button"><i class="ti ti-chevron-right chev"></i><span class="dot" style="background:${c.color}"></span><span class="nm">${esc(c.name)}</span><span class="sum">${plural(c.values.length, 'value')} · ${plural(scoresIn(c), 'score')}${c.one ? ' · one each' : ''}</span><button class="icon-btn" data-cm="${c.id}"><i class="ti ti-dots"></i></button></div>
+        ${isOpen ? `<div class="sb"><div class="chips">${c.values.map((v) => `<span class="vchip ${hit(v) ? 'hit' : ''}" data-v="${esc(v)}" data-c="${c.id}" style="${tint(c)}">${esc(v)} <span class="count">${count(c, v)}</span></span>`).join('')}<input class="vin" data-addv="${c.id}" placeholder="+ Add value"></div>
+          <div class="opts"><span>Each score has</span><div class="seg"><button data-one="${c.id}:1" class="${c.one ? 'on' : ''}">One value</button><button data-one="${c.id}:0" class="${c.one ? '' : 'on'}">Several</button></div></div></div>` : ''}</div>`;
+      }).join('')}
+      ${adding ? `<div class="newsec"><span class="dot" style="background:${COLORS[CATEGORIES.length % COLORS.length]};width:12px;height:12px"></span><input id="newc" placeholder="Category name + Enter"></div>` : '<button class="newsec" id="addc"><i class="ti ti-plus"></i>New category</button>'}
+    </div></div>`;
+    wire(el);
+  }
+  function wire(el) {
+    const qi = el.querySelector('#q'); qi.oninput = () => { q = qi.value; render(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(q.length, q.length); };
+    el.querySelectorAll('[data-tog]').forEach((h) => h.onclick = (e) => { if (e.target.closest('[data-cm]')) return; const id = h.dataset.tog; open.has(id) ? open.delete(id) : open.add(id); render(); });
+    el.querySelectorAll('[data-cm]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); catMenu(b, catById(b.dataset.cm)); });
+    el.querySelectorAll('.vchip[data-v]').forEach((ch) => ch.onclick = () => valueMenu(ch, catById(ch.dataset.c), ch.dataset.v));
+    el.querySelectorAll('[data-addv]').forEach((inp) => inp.onkeydown = (e) => { if (e.key === 'Enter' && inp.value.trim()) { const id = inp.dataset.addv, v = inp.value.trim(); inp.value = ''; ops.addValue(catById(id), v); document.querySelector(`[data-addv="${id}"]`).focus(); } });
+    el.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => { const [id, one] = b.dataset.one.split(':'); ops.one(catById(id), one === '1'); });
+    const ac = el.querySelector('#addc'); if (ac) ac.onclick = () => { adding = true; render(); el.querySelector('#newc').focus(); };
+    const nc = el.querySelector('#newc');
+    if (nc) { nc.onkeydown = (e) => { if (e.key === 'Enter' && nc.value.trim()) { adding = false; const c = ops.addCat(nc.value.trim()); open.add(c.id); render(); document.querySelector(`[data-addv="${c.id}"]`).focus(); } if (e.key === 'Escape') { adding = false; render(); } }; }
+  }
+  onChange = render;
+  setupFilters();
+  screen('mgr');
+</script>
+</body>
+</html>

@@ -13,6 +13,7 @@ Score _score({
   int difficulty = 0,
   int rating = 0,
   int? seconds,
+  Map<String, List<String>> categories = const {},
 }) => Score(
   id: 1,
   title: 'T',
@@ -22,6 +23,7 @@ Score _score({
   difficulty: difficulty,
   rating: rating,
   seconds: seconds,
+  categories: categories,
 );
 
 void main() {
@@ -44,22 +46,43 @@ void main() {
     expect(f.matches(_score(tags: ['Sunday']), now: _now), isFalse);
   });
 
-  test('each tag group narrows like a filter of its own', () {
-    var f = toggledInGroup(ScoreFilters.none, 'instrument', 'Piano');
-    f = toggledInGroup(f, 'instrument', 'Violin');
-    f = toggledInGroup(f, 'occasion', 'Wedding');
+  test('each category narrows like a filter of its own', () {
+    var f = toggledInCategory(ScoreFilters.none, 'instrument', 'Piano');
+    f = toggledInCategory(f, 'instrument', 'Violin');
+    f = toggledInCategory(f, 'occasion', 'Wedding');
     expect(f.isEmpty, isFalse);
-    bool match(List<String> tags) => f.matches(_score(tags: tags), now: _now);
-    expect(match(['Violin', 'Wedding']), isTrue);
-    expect(match(['Piano', 'Wedding', 'memorized']), isTrue);
-    expect(match(['Piano']), isFalse);
-    expect(match(['Wedding']), isFalse);
-    f = toggledInGroup(toggledInGroup(f, 'occasion', 'Wedding'), 'x', 'y');
-    f = toggledInGroup(f, 'x', 'y');
-    expect(match(['Piano']), isTrue);
+    bool match(Map<String, List<String>> categories) =>
+        f.matches(_score(categories: categories), now: _now);
     expect(
-      toggledInGroup(
-        toggledInGroup(ScoreFilters.none, 'g', 'a'),
+      match({
+        'instrument': ['Violin'],
+        'occasion': ['Wedding'],
+      }),
+      isTrue,
+    );
+    expect(
+      match({
+        'instrument': ['Piano', 'Tuba'],
+        'occasion': ['Wedding'],
+      }),
+      isTrue,
+    );
+    expect(match({'instrument': ['Piano']}), isFalse);
+    expect(match({'occasion': ['Wedding']}), isFalse);
+    // A value in another category doesn't count.
+    expect(
+      match({
+        'instrument': ['Wedding'],
+        'occasion': ['Piano'],
+      }),
+      isFalse,
+    );
+    f = toggledInCategory(toggledInCategory(f, 'occasion', 'Wedding'), 'x', 'y');
+    f = toggledInCategory(f, 'x', 'y');
+    expect(match({'instrument': ['Piano']}), isTrue);
+    expect(
+      toggledInCategory(
+        toggledInCategory(ScoreFilters.none, 'g', 'a'),
         'g',
         'a',
       ).isEmpty,

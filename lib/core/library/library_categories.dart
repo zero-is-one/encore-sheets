@@ -1,0 +1,264 @@
+part of 'library.dart';
+
+/// Categories: each library has its own ([MusicLibrary.categories]), such
+/// as Instrument (Piano, Violin…) or Age group, and each score picks its
+/// values in them ([Score.categories]). Filters shows a section per
+/// category. Categories are part of the library, so they sync with it and
+/// each change counts as an edit of it; renaming or removing a value
+/// edits the scores that have it.
+extension LibraryCategories on Library {
+  /// The library whose categories the menus show and edit: the current
+  /// one, or the only one. Null in All Libraries.
+  MusicLibrary? get categoriesLibrary =>
+      hasOneLibrary ? _libraries.first : currentLibrary;
+
+  /// The categories the menus use: [categoriesLibrary]'s. In All
+  /// Libraries, every library's, one named like an earlier one merged
+  /// into it (its values added, its uid kept as the first one's).
+  List<ScoreCategory> get visibleCategories {
+    if (categoriesLibrary case final l?) return l.categories;
+    final out = <ScoreCategory>[];
+    for (final l in _libraries) {
+      for (final c in l.categories) {
+        final i = out.indexWhere((x) => sameValue(x.name, c.name));
+        if (i < 0) {
+          out.add(c);
+        } else {
+          out[i] = out[i].copyWith(
+            values: [
+              ...out[i].values,
+              for (final v in c.values)
+                if (out[i].valueLike(v) == null) v,
+            ],
+          );
+        }
+      }
+    }
+    return out;
+  }
+
+  /// [s]'s values in visible category [uid]: in All Libraries, also its
+  /// values in every category named like it.
+  List<String> categoryValuesOf(Score s, String uid) {
+    if (categoriesLibrary != null || s.categories.isEmpty) {
+      return s.valuesIn(uid);
+    }
+    final name = _categoryByUid(uid)?.name;
+    if (name == null) return s.valuesIn(uid);
+    return [
+      for (final l in _libraries)
+        for (final c in l.categories)
+          if (sameValue(c.name, name)) ...s.valuesIn(c.uid),
+    ];
+  }
+
+  ScoreCategory? _categoryByUid(String uid) => [
+    for (final l in _libraries) ...l.categories,
+  ].where((c) => c.uid == uid).firstOrNull;
+
+  /// The scores (not items) in library [uid]: every one while there is
+  /// only one library.
+  Iterable<Score> scoresInLibrary(String uid) => _scores.where(
+    (s) => !s.isItem && (hasOneLibrary || s.libraries.contains(uid)),
+  );
+
+  /// Library [libraryUid]'s categories (none if there's no such library).
+  List<ScoreCategory> categoriesOf(String libraryUid) =>
+      libraryByUid(libraryUid)?.categories ?? const [];
+
+  /// How many scores of library [libraryUid] have [value] in category
+  /// [uid] (any value when [value] is null).
+  int categoryCount(String libraryUid, String uid, [String? value]) =>
+      scoresInLibrary(libraryUid)
+          .where(
+            (s) => value == null
+                ? s.valuesIn(uid).isNotEmpty
+                : s.valuesIn(uid).any((v) => sameValue(v, value)),
+          )
+          .length;
+
+  /// Adds a category called [name] to library [libraryUid], after the
+  /// others, in the first color none there has yet.
+  ScoreCategory? addCategory(String libraryUid, String name) {
+    if (libraryByUid(libraryUid) == null) return null;
+    final cats = categoriesOf(libraryUid);
+    final used = {for (final c in cats) c.color % categoryColors.length};
+    final free = [
+      for (var i = 0; i < categoryColors.length; i++)
+        if (!used.contains(i)) i,
+    ];
+    final c = ScoreCategory(
+      uid: newUid(),
+      name: name.trim(),
+      color: free.isEmpty ? cats.length : free.first,
+    );
+    _putCategories(libraryUid, [...cats, c]);
+    return c;
+  }
+
+  /// Renames or recolors category [uid] of library [libraryUid], or
+  /// switches it to one value per score ([single]): a score with several
+  /// then keeps the first.
+  void editCategory(
+    String libraryUid,
+    String uid, {
+    String? name,
+    int? color,
+    bool? single,
+  }) => batch(() {
+    final c = _cat(libraryUid, uid);
+    if (c == null) return;
+    if (single == true && !c.single) {
+      _editScores(libraryUid, uid, (vs) => vs.take(1).toList());
+    }
+    _putCategory(
+      libraryUid,
+      c.copyWith(name: name?.trim(), color: color, single: single),
+    );
+  });
+
+  /// Deletes category [uid] of library [libraryUid] and every score's
+  /// values in it.
+  void deleteCategory(String libraryUid, String uid) => batch(() {
+    _editScores(libraryUid, uid, (_) => const []);
+    _putCategories(libraryUid, [
+      for (final c in categoriesOf(libraryUid))
+        if (c.uid != uid) c,
+    ]);
+  });
+
+  /// Moves library [libraryUid]'s category at [from] to [to] (indexes
+  /// into the list without it).
+  void moveCategory(String libraryUid, int from, int to) {
+    final cats = [...categoriesOf(libraryUid)];
+    if (from < 0 || from >= cats.length) return;
+    final c = cats.removeAt(from);
+    cats.insert(to.clamp(0, cats.length), c);
+    _putCategories(libraryUid, cats);
+  }
+
+  /// Adds [value] to category [uid] of library [libraryUid], after the
+  /// others. Returns the category's spelling of it (an existing one when
+  /// it already has it), or null if there's no such category.
+  String? addCategoryValue(String libraryUid, String uid, String value) {
+    final c = _cat(libraryUid, uid);
+    final v = value.trim();
+    if (c == null || v.isEmpty) return null;
+    if (c.valueLike(v) case final had?) return had;
+    _putCategory(libraryUid, c.copyWith(values: [...c.values, v]));
+    return v;
+  }
+
+  /// Renames [value] of category [uid] to [to], on every score that has
+  /// it. A name the category already has merges the two
+  /// ([mergeCategoryValue]).
+  void renameCategoryValue(
+    String libraryUid,
+    String uid,
+    String value,
+    String to,
+  ) {
+    final c = _cat(libraryUid, uid);
+    final name = to.trim();
+    if (c == null || name.isEmpty || name == value) return;
+    if (c.valueLike(name) case final other? when !sameValue(other, value)) {
+      mergeCategoryValue(libraryUid, uid, value, other);
+      return;
+    }
+    batch(() {
+      _editScores(libraryUid, uid, (vs) => _replaced(vs, value, name));
+      _putCategory(
+        libraryUid,
+        c.copyWith(values: [for (final v in c.values) v == value ? name : v]),
+      );
+    });
+  }
+
+  /// Takes [value] out of category [uid]: every score that has it gets
+  /// [into] instead.
+  void mergeCategoryValue(
+    String libraryUid,
+    String uid,
+    String value,
+    String into,
+  ) => batch(() {
+    final c = _cat(libraryUid, uid);
+    if (c == null || value == into) return;
+    _editScores(libraryUid, uid, (vs) => _replaced(vs, value, into));
+    _putCategory(
+      libraryUid,
+      c.copyWith(values: [...c.values]..remove(value)),
+    );
+  });
+
+  /// Deletes [value] from category [uid] and from every score that has it.
+  void deleteCategoryValue(String libraryUid, String uid, String value) =>
+      batch(() {
+        final c = _cat(libraryUid, uid);
+        if (c == null) return;
+        _editScores(libraryUid, uid, (vs) => [
+          for (final v in vs)
+            if (!sameValue(v, value)) v,
+        ]);
+        _putCategory(
+          libraryUid,
+          c.copyWith(values: [...c.values]..remove(value)),
+        );
+      });
+
+  /// Moves category [uid]'s value at [from] to [to] (an index into the
+  /// list without it).
+  void moveCategoryValue(String libraryUid, String uid, int from, int to) {
+    final c = _cat(libraryUid, uid);
+    if (c == null || from < 0 || from >= c.values.length) return;
+    final values = [...c.values];
+    final v = values.removeAt(from);
+    values.insert(to.clamp(0, values.length), v);
+    _putCategory(libraryUid, c.copyWith(values: values));
+  }
+
+  ScoreCategory? _cat(String libraryUid, String uid) =>
+      categoriesOf(libraryUid).where((c) => c.uid == uid).firstOrNull;
+
+  /// [values] with [value] as [to] (once, if a score already had both).
+  static List<String> _replaced(List<String> values, String value, String to) {
+    final out = <String>[];
+    for (final v in values) {
+      final next = sameValue(v, value) ? to : v;
+      if (!out.any((o) => sameValue(o, next))) out.add(next);
+    }
+    return out;
+  }
+
+  /// Gives every score of library [libraryUid] with values in category
+  /// [uid] what [change] makes of them.
+  void _editScores(
+    String libraryUid,
+    String uid,
+    List<String> Function(List<String> values) change,
+  ) {
+    final edited = [
+      for (final s in scoresInLibrary(libraryUid))
+        if (s.valuesIn(uid) case final vs when vs.isNotEmpty)
+          if (change(vs) case final next when !_sameList(vs, next))
+            s.withCategory(uid, next),
+    ];
+    if (edited.isNotEmpty) updateAll(edited);
+  }
+
+  void _putCategory(String libraryUid, ScoreCategory c) =>
+      _putCategories(libraryUid, [
+        for (final x in categoriesOf(libraryUid)) x.uid == c.uid ? c : x,
+      ]);
+
+  void _putCategories(String libraryUid, List<ScoreCategory> cats) {
+    if (libraryByUid(libraryUid) == null) return;
+    _libraries = [
+      for (final l in _libraries)
+        l.uid == libraryUid
+            ? l.copyWith(categories: cats, updatedAt: DateTime.now())
+            : l,
+    ];
+    _changed();
+  }
+}

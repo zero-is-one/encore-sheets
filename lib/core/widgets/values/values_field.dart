@@ -100,7 +100,7 @@ class ValuesField extends StatefulWidget {
   final bool only;
   final bool single;
 
-  /// A colored dot before a value's chip (a tag's group), or null.
+  /// A colored dot before a value's chip (its category's color), or null.
   final Color? Function(String value)? dotOf;
 
   /// How a value's use count reads in the dropdown ("3 setlists"); null:

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<style>
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .tool { height: 26px; padding: 0 8px; border-radius: 8px; font: 500 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+  .tool:hover { background: var(--amber-soft); }
+  .tool .ti { font-size: 13px; }
+</style>
+<title>Score categories · 4 · Select and set</title>
+<style>
+  .srow { cursor: pointer; }
+  .srow.sel { background: var(--amber-soft); }
+  .lead { width: 26px; display: grid; place-items: center; flex: none; }
+  .selhead { display: flex; align-items: center; gap: 10px; padding: 0 16px 10px; font-size: 13px; color: var(--w60); }
+  .selhead .w { flex: 1; }
+  .selhead button { color: var(--amber); font-size: 13px; }
+  .selbar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 1; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--raised); border: 1px solid var(--w12); box-shadow: 0 14px 40px rgba(0,0,0,.5); font-size: 13.5px; white-space: nowrap; }
+  .selbar .soft-btn, .selbar .amber-btn { height: 36px; font-size: 13px; }
+  .sheet2 { width: 520px; }
+  .crow { width: 100%; min-height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: 12px; background: var(--w03); text-align: left; font-size: 15px; }
+  .crow:hover { background: var(--w07); }
+  .crow .w { flex: 1; }
+  .crow .sub { display: block; font-size: 12px; color: var(--w45); margin-top: 2px; }
+  .crow .dot { width: 12px; height: 12px; }
+  .vlist { display: flex; flex-direction: column; gap: 6px; }
+  .check.some { background: var(--amber-soft); border-color: var(--amber); }
+  .check.some::after { content: '–'; color: var(--amber); font-weight: 700; font-size: 13px; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--w30); flex: none; }
+  .radio.on { border: 5px solid var(--amber); }
+  .newline { display: flex; gap: 8px; }
+  .newline .textin { height: 40px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="cats.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('4-select-label.html'))</script>
+  <div class="num">CONCEPT 4 · SCORES › SELECT › SET CATEGORY</div>
+  <h1>Select scores, then set a category on all of them</h1>
+  <p>The same Select mode the list already has, with one new action: <b>Set category</b>. Pick a category (or make one right there), then its values. Checks show what the selection already has: ticked for all, a dash for some. Combined with search and Filters this does big jobs fast: filter to Baroque, select all, set Age group to Adults.</p>
+</div>
+<div class="mockbar">Mockup: <button data-rotate>Portrait</button> Tick a few scores (or filter, then Select all), tap Set category, try a category, or New category to make one on the spot.</div>
+<script>document.write(tabletHTML('<div id="dlg"></div>'))</script>
+<div class="notes">
+  <div><h3>THE FLOW</h3><ul><li>Select › Set category › pick category › tick values › Apply. Undo in the toast.</li><li>New category from here asks only for a name; values are typed in the next step.</li><li>Also on one score: row ⋯ › Set category, the same sheet.</li></ul></div>
+  <div><h3>MIXED SELECTIONS</h3><ul><li>A dash means some selected scores have it; tapping makes it all, again makes it none.</li><li>One-value categories show round buttons and replace what was there.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>Uses a pattern people already know (select, then act), so it's easy to find.</li><li>Strongest when combined with filters: whole groups in a few taps.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Making a category is tucked behind a selection, so people may not discover it from Filters (add a “New category” link there too).</li></ul></div>
+</div>
+<script>
+  const CATS2 = [instrumentCat(), ageCat()];
+  let sel = new Set(), step = null; // step: null | 'cats' | cat id
+  let browser;
+  browser = new Browser(document.getElementById('pop'), {
+    groups: () => catGroups(CATS2),
+    drawer: (b) => builtInSections(b) + yourHead + CATS2.map((c) => catSection(b, c)).join(''),
+    rows: (shown) => shown.map((s) => rowHTML(s, { lead: `<span class="lead"><span class="check ${sel.has(s.id) ? 'on' : ''}"></span></span>`, attrs: `class="srow ${sel.has(s.id) ? 'sel' : ''}" data-tick="${s.id}"`, chips: catChips(CATS2, s), tail: `<span class="min">${s.m} min</span>` })).join('') || '<div class="empty">No scores match.</div>',
+    after: (b, shown) => {
+      const bar = b.el.querySelector('.slot-bar');
+      const allOn = shown.length && shown.every((s) => sel.has(s.id));
+      bar.innerHTML = `<div class="selhead"><i class="ti ti-checkbox"></i><span class="w">Select mode · tap scores to tick them</span><button data-selall>${allOn ? 'Select none' : `Select all ${shown.length}`}</button></div>`;
+      bar.querySelector('[data-selall]').onclick = () => { shown.forEach((s) => allOn ? sel.delete(s.id) : sel.add(s.id)); b.render(); };
+      b.el.querySelectorAll('[data-tick]').forEach((r) => r.onclick = () => { const id = +r.dataset.tick; sel.has(id) ? sel.delete(id) : sel.add(id); b.render(); });
+      let sb = b.el.querySelector('.selbar');
+      if (!sb) { sb = document.createElement('div'); sb.className = 'selbar'; b.el.appendChild(sb); }
+      sb.hidden = !sel.size;
+      sb.innerHTML = `<b>${sel.size} selected</b><button class="soft-btn"><i class="ti ti-playlist-add"></i>Add to setlist</button><button class="amber-btn" data-set><i class="ti ti-category"></i>Set category</button>`;
+      sb.querySelector('[data-set]').onclick = () => { step = 'cats'; sheet(); };
+    },
+  });
+
+  function sheet() {
+    const host = document.getElementById('dlg');
+    if (!step) { host.innerHTML = ''; return; }
+    const picked = [...sel].map(byId);
+    let body;
+    if (step === 'cats') {
+      body = `<header><h2>Set category</h2><button class="icon-btn" data-x><i class="ti ti-x"></i></button></header><div class="dbd"><p class="note" style="margin:0">For ${plural(picked.length, 'score')}. Which category?</p><div class="vlist">
+        ${CATS2.map((c) => `<button class="crow" data-cat="${c.id}"><span class="dot" style="background:${c.color}"></span><span class="w">${esc(c.name)}<span class="sub">${c.values.map(esc).join(', ') || 'No values yet'}</span></span><i class="ti ti-chevron-right"></i></button>`).join('')}</div>
+        <div class="flabel">Or a new category</div><div class="newline"><input class="textin" id="ncat" placeholder="Name, e.g. Level or Voicing"><button class="soft-btn" data-mk>Next</button></div></div>`;
+    } else {
+      const c = CATS2.find((k) => k.id === step);
+      const st = (v) => { const n = picked.filter((s) => c.of[s.id]?.has(v)).length; return n === picked.length ? 'on' : n ? 'some' : ''; };
+      body = `<header><button class="icon-btn" data-backc><i class="ti ti-chevron-left"></i></button><h2><span class="dot" style="background:${c.color};width:12px;height:12px;margin-right:8px"></span>${esc(c.name)}</h2><button class="icon-btn" data-x><i class="ti ti-x"></i></button></header>
+        <div class="dbd"><p class="note" style="margin:0">${c.one ? 'One value per score: picking one replaces the old one' : 'Pick any'} · ${plural(picked.length, 'score')}</p><div class="vlist">
+        ${c.values.map((v) => `<button class="crow" data-v="${esc(v)}">${c.one ? `<span class="radio ${st(v) === 'on' ? 'on' : ''}"></span>` : `<span class="check ${st(v)}"></span>`}<span class="w">${esc(v)}${st(v) === 'some' ? `<span class="sub">${picked.filter((s) => c.of[s.id]?.has(v)).length} of ${picked.length} have it</span>` : ''}</span></button>`).join('') || '<p class="note">No values yet. Add the first one below.</p>'}</div>
+        <div class="newline"><input class="textin" id="nval" placeholder="New value, e.g. Tuba"><button class="soft-btn" data-addv>Add</button></div></div>
+        <div class="acts"><button class="amber-btn" data-x>Done</button></div>`;
+      host.dataset.cat = c.id;
+    }
+    host.innerHTML = `<div class="scrim"></div><section class="panel dialog sheet2">${body}</section>`;
+    host.querySelectorAll('[data-x], .scrim').forEach((x) => x.onclick = () => {
+      const c = CATS2.find((k) => k.id === step);
+      step = null; sheet();
+      if (c) toast(document.querySelector('.tablet'), `<span class="dot" style="background:${c.color}"></span>Set ${esc(c.name)} on ${plural(picked.length, 'score')} <b style="color:var(--amber)">Undo</b>`);
+    });
+    host.querySelectorAll('[data-cat]').forEach((x) => x.onclick = () => { step = x.dataset.cat; sheet(); });
+    const mk = host.querySelector('[data-mk]');
+    if (mk) { const inp = host.querySelector('#ncat'); const go = () => { const n = inp.value.trim(); if (!n) return inp.focus(); const c = makeCat('c' + Date.now(), n, nextColor(CATS2), []); CATS2.push(c); step = c.id; sheet(); host.querySelector('#nval').focus(); browser.render(); }; mk.onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); }; }
+    host.querySelector('[data-backc]') && (host.querySelector('[data-backc]').onclick = () => { step = 'cats'; sheet(); });
+    host.querySelectorAll('[data-v]').forEach((x) => x.onclick = () => {
+      const c = CATS2.find((k) => k.id === step), v = x.dataset.v;
+      const all = picked.every((s) => c.of[s.id]?.has(v));
+      picked.forEach((s) => setVal(c, s, v, c.one ? true : !all));
+      sheet(); browser.render();
+    });
+    const av = host.querySelector('[data-addv]');
+    if (av) { const inp = host.querySelector('#nval'); const go = () => { const v = inp.value.trim(); if (!v) return; const c = CATS2.find((k) => k.id === step); if (!c.values.includes(v)) c.values.push(v); picked.forEach((s) => setVal(c, s, v, true)); sheet(); browser.render(); }; av.onclick = go; inp.onkeydown = (e) => { if (e.key === 'Enter') go(); }; }
+  }
+</script>
+</body>
+</html>

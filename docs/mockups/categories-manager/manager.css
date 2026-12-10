@@ -1,0 +1,26 @@
+/* Shared styles for the categories manager mockups (on top of ../custom-categories/mock.css). */
+.mgr { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 900px; height: 700px; max-height: calc(100% - 48px); display: flex; flex-direction: column; overflow: hidden; }
+.portrait .mgr { width: 786px; height: 1000px; }
+.mgr > header { padding: 16px 10px 4px 20px; }
+.mgr > header h2 { font-size: 21px; }
+.mgr .msub { font-size: 12.5px; color: var(--w60); margin-top: 2px; font-family: var(--sans); font-weight: 400; }
+.mgr .hint { padding: 0 20px 10px; font-size: 12.5px; color: var(--w60); }
+.mgr .mbody { flex: 1; min-height: 0; border-top: 1px solid var(--w06); }
+.vchip { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border-radius: 16px; font-size: 12.5px; background: var(--w07); color: #fff; white-space: nowrap; cursor: pointer; user-select: none; }
+.vchip .count { font-size: 11px; }
+.vchip:hover { filter: brightness(1.2); }
+.vchip.dragging { opacity: .35; }
+.vchip.add { background: none; border: 1px dashed var(--w12); color: var(--w60); }
+.vchip.add:hover { color: var(--amber); border-color: var(--amber-line); }
+.vin { height: 32px; border-radius: 16px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 12px; outline: 0; font-size: 12.5px; width: 150px; }
+.kind { font-size: 11px; color: var(--w45); display: inline-flex; gap: 4px; align-items: center; }
+.kind .ti { font-size: 12px; }
+.swatches { display: flex; gap: 6px; padding: 4px 10px 8px; flex-wrap: wrap; }
+.swatches button { width: 24px; height: 24px; border-radius: 12px; }
+.swatches button.on { outline: 2px solid #fff; outline-offset: 2px; }
+.newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+.newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+.dlink { font-size: 12px; color: var(--w60); display: inline-flex; gap: 6px; align-items: center; padding: 6px; border-radius: 8px; }
+.dlink:hover { background: var(--w06); }
+.dlink .ti { font-size: 13px; }
+.handle { color: var(--w25); cursor: grab; font-size: 16px; }

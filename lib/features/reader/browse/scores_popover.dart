@@ -7,7 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
-import '../../library/tag_groups/tag_groups_dialog.dart';
+import '../../library/categories/categories_dialog.dart';
 import '../../library/widgets/library_picker.dart';
 import '../../share/share_score_pdfs.dart';
 import '../open_reader.dart';

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../custom-categories/mock.css">
+<style>
+  .newrow { display: flex; gap: 6px; padding: 4px 6px 6px; }
+  .newrow input { flex: 1; height: 34px; border-radius: 9px; background: var(--w05); border: 1px solid var(--amber-line); padding: 0 10px; outline: 0; font-size: 13px; }
+  .srow .icon-btn { width: 34px; height: 34px; }
+  .tool { height: 26px; padding: 0 8px; border-radius: 8px; font: 500 11.5px var(--sans); letter-spacing: 0; text-transform: none; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+  .tool:hover { background: var(--amber-soft); }
+  .tool .ti { font-size: 13px; }
+</style>
+<title>Score categories · 5 · Presets</title>
+<style>
+  .wiz { position: absolute; z-index: 7; left: 50%; top: 74px; transform: translateX(-50%); width: 980px; height: 736px; display: flex; flex-direction: column; }
+  .portrait .wiz { width: 790px; height: 1090px; }
+  .wiz .sub { padding: 0 18px 12px; margin-top: -4px; font-size: 13px; color: var(--w60); }
+  .wbody { flex: 1; min-height: 0; overflow: auto; padding: 4px 18px 18px; }
+  .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .pcard { text-align: left; border-radius: 16px; border: 1px solid var(--w07); background: var(--w03); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 128px; }
+  .pcard:hover { border-color: var(--amber-line); }
+  .pcard b { font: 600 17px var(--serif); display: flex; align-items: center; gap: 10px; }
+  .pcard b .ti { font-size: 20px; color: var(--w60); }
+  .pcard .vs { font-size: 12.5px; color: var(--w60); line-height: 1.5; }
+  .pcard .smart { font-size: 11.5px; color: var(--emerald); display: flex; gap: 5px; align-items: center; margin-top: auto; }
+  .pcard .smart .ti { font-size: 13px; }
+  .pcard.added { opacity: .45; pointer-events: none; }
+  .pcard.blank { border-style: dashed; }
+  .wfoot { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--w06); }
+  .wfoot .w { flex: 1; font-size: 12.5px; color: var(--w45); }
+  .rv { display: grid; grid-template-columns: 30px 1fr 220px 1fr; gap: 12px; align-items: center; min-height: 54px; padding: 4px 8px; border-radius: 12px; cursor: pointer; }
+  .portrait .rv { grid-template-columns: 30px 1fr 180px; }
+  .portrait .rv .why { display: none; }
+  .rv:hover { background: var(--w03); }
+  .rv b { font: 600 15px var(--serif); display: block; }
+  .rv .meta { font-size: 12px; color: var(--w45); }
+  .rv .why { font-size: 12px; color: var(--w45); display: flex; gap: 6px; align-items: center; }
+  .rv .why .ti { font-size: 14px; color: var(--emerald); }
+  .rv.off { opacity: .45; }
+  .rv.none .sug { color: var(--w30); font-size: 12px; }
+  .rvhead { display: flex; align-items: center; gap: 10px; padding: 8px 8px 10px; font-size: 13px; color: var(--w60); border-bottom: 1px solid var(--w06); margin-bottom: 6px; }
+  .rvhead .w { flex: 1; }
+  .rvhead button { color: var(--amber); font-size: 13px; }
+  .valedit { display: flex; flex-direction: column; gap: 8px; padding: 0 0 14px; }
+</style>
+</head>
+<body>
+<script src="../custom-categories/mock.js"></script>
+<script src="cats.js"></script>
+<div class="intro">
+  <script>document.write(navHTML('5-presets.html'))</script>
+  <div class="num">CONCEPT 5 · FILTERS › ADD A CATEGORY</div>
+  <h1>Start from a preset, accept the guesses</h1>
+  <p>“Add a category” opens a small gallery of common ones for music: Instrument, Age group, Level, Voicing, Season, Language, or a blank one. Each comes with typical values you can edit. For the ones it can, Encore then guesses a value for every score (from titles, the first page, composers you've already sorted) and you check the guesses in one list before saving.</p>
+</div>
+<div class="mockbar">Mockup: <div class="seg" style="width:260px"><button data-screen="wiz" class="on">Add a category</button><button data-screen="filters">Filters</button></div><span class="sep"></span><button data-rotate>Portrait</button> Pick Instrument or Level, edit the values, untick a wrong guess or tap one to change it, then Add.</div>
+<script>document.write(tabletHTML('<section class="panel wiz" id="wiz"></section>'))</script>
+<div class="notes">
+  <div><h3>THE FLOW</h3><ul><li>Filters › Add a category › preset › values › check guesses › Add. Blank skips the guesses.</li><li>Guesses run on the device: words in titles and on the first page, the instrument list in the PDF, composers already sorted.</li><li>Nothing is saved until Add; unticked guesses are just left empty.</li></ul></div>
+  <div><h3>LATER</h3><ul><li>New imports get guesses too, shown as “3 new guesses” on the category in Filters.</li><li>Presets are only a start: values are plain text you can rename.</li></ul></div>
+  <div><h3>GOOD</h3><ul><li>A big library gets useful categories in a minute instead of an evening.</li><li>Presets teach what categories are for.</li></ul></div>
+  <div><h3>WEAK</h3><ul><li>Guessing is the hardest part to build well; poor guesses cost trust.</li><li>Presets can't cover everyone, so the blank route still needs Fill in, a Sorter or Select (1, 3, 4).</li></ul></div>
+</div>
+<script>
+  const ICON = { Instrument: 'music', 'Age group': 'users', Level: 'stairs', Voicing: 'microphone-2', Season: 'calendar', Language: 'language' };
+  const PRESETS = [
+    { name: 'Instrument', color: '#7cc4fa', values: ['Cello', 'Piano', 'Violin', 'Voice'], guess: (s, i) => [s.f.instrument, ['Title', 'Page 1 lists the parts', 'Instrument list in the PDF'][i % 3]] },
+    { name: 'Age group', color: '#34d399', values: ['Kids', 'Teens', 'Adults'], guess: (s, i) => [AGE_OF[s.id] || [], 'From Level and length'] },
+    { name: 'Level', color: '#f5b841', values: ['Beginner', 'Intermediate', 'Advanced'], guess: (s) => [[s.m <= 2 ? 'Beginner' : s.m <= 4 ? 'Intermediate' : 'Advanced'], `${s.m} min, ${s.m + 1} pages`] },
+    { name: 'Voicing', color: '#b79cff', values: ['Solo', 'SATB', 'SSA', 'TTBB'], guess: (s) => s.f.instrument.includes('Voice') ? [[s.t === 'Hallelujah' ? 'SATB' : 'Solo'], s.t === 'Hallelujah' ? 'Page 1 has four vocal staves' : 'One vocal staff'] : [[], ''] },
+    { name: 'Season', color: '#fb7185', values: ['Christmas', 'Easter', 'Summer'], guess: (s) => s.f.occasion.includes('Christmas') ? [['Christmas'], 'Title'] : [[], ''] },
+    { name: 'Language', color: '#5eead4', values: ['English', 'German', 'Latin'], guess: (s) => ({ 'Ave Maria': [['Latin'], 'Lyrics on page 1'], 'Silent Night': [['English'], 'Lyrics on page 1'], 'O Holy Night': [['English'], 'Lyrics on page 1'], Hallelujah: [['English'], 'Lyrics on page 1'] }[s.t] || [[], '']) },
+  ];
+  const CATS2 = [];
+  let step = 'gallery', preset = null, values = [], guesses = {}, keep = {};
+
+  function drawWiz() {
+    const el = document.getElementById('wiz');
+    if (step === 'gallery') {
+      el.innerHTML = `<header><h2>Add a category</h2><button class="icon-btn" data-close><i class="ti ti-x"></i></button></header><div class="sub">Pick a starting point. You can change the name and values next.</div>
+        <div class="wbody"><div class="gal">${PRESETS.map((p, i) => `<button class="pcard ${CATS2.some((c) => c.name === p.name) ? 'added' : ''}" data-p="${i}"><b><i class="ti ti-${ICON[p.name]}"></i>${p.name}${CATS2.some((c) => c.name === p.name) ? ' <span class="badge">ADDED</span>' : ''}</b><span class="vs">${p.values.join(' · ')}</span><span class="smart"><i class="ti ti-sparkles"></i>Guesses ${SCORES.filter((s, k) => p.guess(s, k)[0].length).length} of ${SCORES.length} scores</span></button>`).join('')}
+        <button class="pcard blank" data-p="-1"><b><i class="ti ti-plus"></i>Blank category</b><span class="vs">Your own name and values, e.g. Ensemble, Book, Student.</span></button></div></div>`;
+    } else {
+      const sc = SCORES.length, on = SCORES.filter((s) => keep[s.id] && guesses[s.id]?.length).length;
+      el.innerHTML = `<header><button class="icon-btn" data-backg><i class="ti ti-chevron-left"></i></button><h2>${preset ? `<i class="ti ti-${ICON[preset.name]}" style="font-size:20px;color:var(--w60);margin-right:8px"></i>` : ''}<input id="pname" value="${esc(values.name)}" style="background:none;border:0;outline:0;font:inherit;color:inherit;width:400px"></h2><button class="icon-btn" data-close><i class="ti ti-x"></i></button></header>
+        <div class="wbody"><div class="valedit"><div class="flabel">Values</div><div class="chips">${values.list.map((v, i) => `<span class="tchip">${esc(v)}<button class="x" data-rmv="${i}"><i class="ti ti-x"></i></button></span>`).join('')}<div class="tin"><input id="nv" placeholder="Add a value + Enter"></div></div></div>
+        ${preset && Object.values(guesses).some((g) => g.length) ? `<div class="rvhead"><i class="ti ti-sparkles" style="color:var(--emerald)"></i><span class="w"><b style="color:#fff">${on} guesses</b> to check. Untick wrong ones, tap a value to change it.</span><button data-allg>${on ? 'Untick all' : 'Tick all'}</button></div>
+          ${SCORES.map((s) => { const g = guesses[s.id] || []; return `<div class="rv ${g.length ? (keep[s.id] ? '' : 'off') : 'none'}" data-rv="${s.id}"><span class="check ${g.length && keep[s.id] ? 'on' : ''}"></span><div><b>${esc(s.t)}</b><span class="meta">${esc(s.c)}</span></div><div class="sug">${g.length ? g.map((v) => `<button class="mini" data-chg="${s.id}" style="background:${values.color}26"><span class="dot" style="background:${values.color}"></span>${esc(v)}<i class="ti ti-chevron-down" style="font-size:11px"></i></button>`).join(' ') : `<button class="mini" data-chg="${s.id}" style="background:none;border:1px dashed var(--w12)">No guess · set</button>`}</div><span class="why">${g.length && s.why ? `<i class="ti ti-sparkles"></i>${esc(s.why)}` : ''}</span></div>`; }).join('')}`
+        : `<p class="note">No guesses for a blank category. After adding it, fill it in from Filters, the Sorter or Select (concepts 1, 3, 4).</p>`}</div>
+        <div class="wfoot"><span class="w">${preset ? `${on} of ${sc} scores will get a value now.` : 'Empty until you fill it in.'}</span><button class="soft-btn" data-backg>Back</button><button class="amber-btn" data-add>Add ${esc(values.name || 'category')}</button></div>`;
+    }
+    el.querySelectorAll('[data-close]').forEach((x) => x.onclick = () => screen('filters'));
+    el.querySelectorAll('[data-p]').forEach((x) => x.onclick = () => choose(+x.dataset.p));
+    el.querySelectorAll('[data-backg]').forEach((x) => x.onclick = () => { step = 'gallery'; drawWiz(); });
+    const pn = el.querySelector('#pname'); if (pn) pn.oninput = () => values.name = pn.value;
+    const nv = el.querySelector('#nv'); if (nv) nv.onkeydown = (e) => { if (e.key === 'Enter' && nv.value.trim()) { values.list.push(nv.value.trim()); drawWiz(); el.querySelector('#nv').focus(); } };
+    el.querySelectorAll('[data-rmv]').forEach((x) => x.onclick = () => { const v = values.list.splice(+x.dataset.rmv, 1)[0]; for (const k in guesses) guesses[k] = guesses[k].filter((g) => g !== v); drawWiz(); });
+    el.querySelectorAll('[data-rv]').forEach((r) => r.onclick = (e) => { if (e.target.closest('[data-chg]')) return; const id = r.dataset.rv; if (guesses[id]?.length) { keep[id] = !keep[id]; drawWiz(); } });
+    el.querySelectorAll('[data-chg]').forEach((x) => x.onclick = (e) => {
+      e.stopPropagation();
+      const id = x.dataset.chg;
+      const m = floatMenu(x, `<h4>${esc(byId(+id).t)}</h4>${values.list.map((v) => `<button class="mi" data-v="${esc(v)}"><span class="check ${(guesses[id] || []).includes(v) ? 'on' : ''}"></span><span class="w">${esc(v)}</span></button>`).join('')}`, { width: 220, alignRight: false });
+      m.querySelectorAll('[data-v]').forEach((r) => r.onclick = () => { const g = guesses[id] || (guesses[id] = []); const v = r.dataset.v; g.includes(v) ? g.splice(g.indexOf(v), 1) : g.push(v); keep[id] = g.length > 0; r.querySelector('.check').classList.toggle('on'); drawWiz(); });
+    });
+    const ag = el.querySelector('[data-allg]'); if (ag) ag.onclick = () => { const any = SCORES.some((s) => keep[s.id] && guesses[s.id]?.length); SCORES.forEach((s) => keep[s.id] = !any && !!guesses[s.id]?.length); drawWiz(); };
+    const add = el.querySelector('[data-add]'); if (add) add.onclick = () => {
+      const of = {};
+      SCORES.forEach((s) => { if (keep[s.id] && guesses[s.id]?.length) of[s.id] = guesses[s.id]; });
+      CATS2.push(makeCat('c' + Date.now(), values.name.trim() || 'New category', values.color, values.list, of));
+      step = 'gallery'; screen('filters');
+      toast(document.querySelector('.tablet'), `<i class="ti ti-check" style="color:var(--emerald)"></i>Added ${esc(values.name)} · ${Object.keys(of).length} scores filled in`);
+    };
+  }
+  function choose(i) {
+    preset = PRESETS[i] || null;
+    values = preset ? { name: preset.name, color: preset.color, list: [...preset.values] } : { name: '', color: nextColor(CATS2), list: [] };
+    guesses = {}; keep = {};
+    SCORES.forEach((s, k) => { if (!preset) return; const [g, why] = preset.guess(s, k); guesses[s.id] = [...g]; s.why = why; keep[s.id] = g.length > 0; });
+    step = 'review'; drawWiz();
+    if (!preset) document.getElementById('pname').focus();
+  }
+
+  const browser = new Browser(document.getElementById('pop'), {
+    groups: () => catGroups(CATS2),
+    drawer: (b) => builtInSections(b) + yourHead + (CATS2.map((c) => catSection(b, c)).join('') || '<p class="note" style="margin:0">None yet.</p>') + '<button class="soft-btn" data-addcat style="color:var(--amber)"><i class="ti ti-plus"></i>Add a category</button>',
+    rows: (shown) => shown.map((s) => rowHTML(s, { chips: catChips(CATS2, s), tail: `<span class="min">${s.m} min</span>` })).join('') || '<div class="empty">No scores match.</div>',
+    after: (b) => b.el.querySelector('[data-addcat]').onclick = () => screen('wiz'),
+  });
+  function screen(sc) {
+    document.querySelectorAll('.mockbar [data-screen]').forEach((x) => x.classList.toggle('on', x.dataset.screen === sc));
+    document.getElementById('wiz').hidden = sc !== 'wiz';
+    document.getElementById('pop').hidden = sc !== 'filters';
+    if (sc === 'filters') browser.setOpen(true); else drawWiz();
+  }
+  document.querySelectorAll('.mockbar [data-screen]').forEach((x) => x.onclick = () => screen(x.dataset.screen));
+  screen('wiz');
+</script>
+</body>
+</html>

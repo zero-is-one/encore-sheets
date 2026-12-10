@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/models/score.dart';
-import '../../../../core/models/tag_group.dart';
-import '../../../../core/theme/tag_group_colors.dart';
-import '../../../library/tag_groups/tag_groups_link.dart';
+import '../../../../core/sample_data/sample_library.dart';
+import '../../../../core/theme/category_colors.dart';
+import '../../../../core/values/value_match.dart';
+import '../../../library/categories/categories_link.dart';
 import '../score_sections.dart';
 import 'created_filter_section.dart';
 import 'filter_choices.dart';
@@ -31,20 +31,20 @@ String _dots(int d) => '●' * d;
 String _stars(int r) => r == 5 ? '★ 5' : '★ $r+';
 
 /// The Scores Filters panel's sections, offering the values found in
-/// [scores] (the whole library). Each of the library's tag [groups] gets
-/// a section of its tags before Tags, which keeps the rest. Then
-/// [onManageGroups], when given, is a link to edit the groups.
+/// [scores] (the whole library). Each of the library's [categories] gets
+/// a section of the values its scores have, in the category's order,
+/// before Tags. Then [onManageCategories], when given, is a link to edit
+/// the categories.
 List<Widget> scoreFilterSections({
   required AppLocalizations l10n,
   required List<Score> scores,
   required ScoreFilters filters,
   required ValueChanged<ScoreFilters> onChange,
-  List<TagGroup> groups = const [],
-  VoidCallback? onManageGroups,
+  List<ScoreCategory> categories = const [],
+  VoidCallback? onManageCategories,
 }) {
   final f = filters;
   final tagCounts = valueCounts(scores, (s) => s.tags);
-  bool grouped(String t) => groups.any((g) => g.has(t));
   final genres = {
     for (final s in scores)
       if (s.era.isNotEmpty) s.era,
@@ -55,17 +55,25 @@ List<Widget> scoreFilterSections({
   }.toList()..sort((a, b) => compareIndexed(_surname(a), _surname(b)));
   final tags = {for (final s in scores) ...s.tags}.toList()
     ..sort(compareIndexed);
-  final loose = [
-    for (final t in tags)
-      if (!grouped(t)) t,
-  ];
-  final byGroup = {
-    for (final g in groups)
-      g.uid: [
-        for (final t in tags)
-          if (g.has(t)) t,
-      ],
+  final lib = Library.shared;
+  final categoryCounts = {
+    for (final c in categories)
+      c.uid: valueCounts(scores, (s) => lib.categoryValuesOf(s, c.uid)),
   };
+  // A category's values its scores have, in its order (then any a score
+  // has that the category no longer lists).
+  List<String> used(ScoreCategory c) {
+    final counts = categoryCounts[c.uid]!;
+    final listed = [
+      for (final v in c.values)
+        if (counts.containsKey(v)) v,
+    ];
+    return [
+      ...listed,
+      for (final v in counts.keys)
+        if (!listed.any((l) => sameValue(l, v))) v,
+    ];
+  }
 
   List<(String, String)> plain(List<String> xs) => [for (final x in xs) (x, x)];
   final longest = scores.fold(0, (m, s) => s.minutes > m ? s.minutes : m);
@@ -129,34 +137,36 @@ List<Widget> scoreFilterSections({
         c == null ? f.copyWith(clearCreated: true) : f.copyWith(created: c),
       ),
     ),
-    for (final g in groups)
-      if (byGroup[g.uid]!.isNotEmpty)
+    for (final c in categories)
+      if (used(c) case final values when values.isNotEmpty)
         FilterSection(
-          title: g.name,
-          dot: tagGroupColor(g.color),
+          title: c.name,
+          dot: categoryColor(c.color),
           child: FilterChoices<String>(
-            options: plain(byGroup[g.uid]!),
-            selected: f.grouped[g.uid] ?? const {},
-            counts: tagCounts,
-            onToggle: (t) => onChange(toggledInGroup(f, g.uid, t)),
+            options: plain(values),
+            selected: f.categories[c.uid] ?? const {},
+            counts: categoryCounts[c.uid],
+            onToggle: (v) => onChange(toggledInCategory(f, c.uid, v)),
           ),
         ),
-    if (loose.isNotEmpty)
+    if (tags.isNotEmpty)
       FilterSection(
         title: l10n.browseFilterTags,
         child: FilterChoices(
-          options: plain(loose),
+          options: plain(tags),
           selected: f.tags,
           counts: tagCounts,
           onToggle: (t) => onChange(f.copyWith(tags: toggled(f.tags, t))),
         ),
       ),
-    if (onManageGroups != null && tags.isNotEmpty)
+    if (onManageCategories != null)
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: TagGroupsLink(
-          label: groups.isEmpty ? l10n.tagGroupsStart : l10n.tagGroupsManage,
-          onTap: onManageGroups,
+        child: CategoriesLink(
+          label: categories.isEmpty
+              ? l10n.categoriesStart
+              : l10n.categoriesManage,
+          onTap: onManageCategories,
         ),
       ),
   ];
@@ -204,12 +214,13 @@ List<ActiveFilter> scoreActiveFilters({
         ),
         onRemove: () => onChange(f.copyWith(clearCreated: true)),
       ),
-    for (final MapEntry(key: uid, value: picked) in f.grouped.entries)
+    for (final MapEntry(key: uid, value: picked) in f.categories.entries)
       if (picked.isNotEmpty)
         (
           label: picked.join(', '),
-          onRemove: () =>
-              onChange(f.copyWith(grouped: {...f.grouped}..remove(uid))),
+          onRemove: () => onChange(
+            f.copyWith(categories: {...f.categories}..remove(uid)),
+          ),
         ),
     if (f.tags.isNotEmpty)
       (
