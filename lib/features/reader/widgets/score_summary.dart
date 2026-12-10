@@ -35,10 +35,7 @@ class ScoreSummary extends StatelessWidget {
                 children: [
                   Text(s.title, style: EncoreText.serif(size: 20)),
                   Text(
-                    [
-                      s.composer,
-                      s.subtitle,
-                    ].where((t) => t.isNotEmpty).join(' · '),
+                    s.composer,
                     style: EncoreText.sans(
                       size: 12.5,
                       color: EncoreColors.white(0.62),

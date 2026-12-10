@@ -610,10 +610,6 @@
   "@settingsSearchFieldTags": {
     "description": "Score field the library search can look in: the user's tags."
   },
-  "settingsSearchFieldReference": "Reference",
-  "@settingsSearchFieldReference": {
-    "description": "Score field the library search can look in: a catalogue or reference number (e.g. BWV 1007)."
-  },
   "settingsThemeGraphite": "Graphite",
   "@settingsThemeGraphite": {
     "description": "Reader background colour (Settings › Display › Theme): dark grey."
@@ -1549,10 +1545,6 @@
   "detailsFieldTags": "Tags",
   "@detailsFieldTags": {
     "description": "Score details › Properties, field label: tags. Max ~12 characters."
-  },
-  "detailsFieldReference": "Reference",
-  "@detailsFieldReference": {
-    "description": "Score details › Properties, field label: a reference such as a catalogue number or edition. Max ~12 characters."
   },
   "detailsFieldRating": "Rating",
   "@detailsFieldRating": {

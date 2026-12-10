@@ -118,23 +118,12 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
             ),
           ],
         ),
-        DetailsGrid(
-          columns: wide ? 2 : 1,
-          gap: 14,
-          children: [
-            _text(
-              l10n.detailsFieldTitle,
-              s.title,
-              (v) => _save(
-                (s) => s.copyWith(title: v.trim().isEmpty ? s.title : v.trim()),
-              ),
-            ),
-            _text(
-              l10n.detailsFieldReference,
-              s.subtitle,
-              (v) => _save((s) => s.copyWith(subtitle: v.trim())),
-            ),
-          ],
+        _text(
+          l10n.detailsFieldTitle,
+          s.title,
+          (v) => _save(
+            (s) => s.copyWith(title: v.trim().isEmpty ? s.title : v.trim()),
+          ),
         ),
         DetailsGrid(
           columns: wide ? 2 : 1,

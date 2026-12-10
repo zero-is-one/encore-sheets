@@ -30,7 +30,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 1,
     title: 'Minuet in G Major',
-    subtitle: 'BWV Anh. 114',
     composer: 'J. S. Bach',
     era: 'Baroque',
     pages: 4,
@@ -41,7 +40,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 2,
     title: 'Prelude in C Major',
-    subtitle: 'BWV 846',
     composer: 'J. S. Bach',
     era: 'Baroque',
     pages: 2,
@@ -52,7 +50,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 3,
     title: 'Gymnopédie No. 1',
-    subtitle: 'Lent et douloureux',
     composer: 'Erik Satie',
     era: 'Impressionist',
     pages: 3,
@@ -62,7 +59,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 4,
     title: 'Nocturne Op. 9 No. 2',
-    subtitle: 'E-flat major',
     composer: 'Frédéric Chopin',
     era: 'Romantic',
     pages: 6,
@@ -73,7 +69,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 5,
     title: 'Für Elise',
-    subtitle: 'WoO 59',
     composer: 'Ludwig van Beethoven',
     era: 'Classical',
     pages: 4,
@@ -84,7 +79,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 6,
     title: 'Clair de Lune',
-    subtitle: 'Suite bergamasque',
     composer: 'Claude Debussy',
     era: 'Impressionist',
     pages: 8,
@@ -94,7 +88,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 7,
     title: 'Sonatina in C',
-    subtitle: 'Op. 36 No. 1',
     composer: 'Muzio Clementi',
     era: 'Classical',
     pages: 5,
@@ -105,7 +98,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 8,
     title: 'Invention No. 8 in F',
-    subtitle: 'BWV 779',
     composer: 'J. S. Bach',
     era: 'Baroque',
     pages: 2,
@@ -115,7 +107,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 9,
     title: 'Waltz in A minor',
-    subtitle: 'B. 150',
     composer: 'Frédéric Chopin',
     era: 'Romantic',
     pages: 3,
@@ -125,7 +116,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 10,
     title: 'Canon in D',
-    subtitle: 'arr. piano solo',
     composer: 'Johann Pachelbel',
     era: 'Baroque',
     pages: 5,
@@ -136,7 +126,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 11,
     title: 'Träumerei',
-    subtitle: 'Op. 15 No. 7',
     composer: 'Robert Schumann',
     era: 'Romantic',
     pages: 2,
@@ -146,7 +135,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 12,
     title: 'The Entertainer',
-    subtitle: 'A Rag Time Two Step',
     composer: 'Scott Joplin',
     era: 'Ragtime',
     pages: 4,
@@ -156,7 +144,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 13,
     title: 'Prelude in E minor',
-    subtitle: 'Op. 28 No. 4',
     composer: 'Frédéric Chopin',
     era: 'Romantic',
     pages: 2,
@@ -166,7 +153,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 14,
     title: 'Arabesque No. 1',
-    subtitle: 'L. 66',
     composer: 'Claude Debussy',
     era: 'Impressionist',
     pages: 6,
@@ -176,7 +162,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 15,
     title: 'Moonlight Sonata',
-    subtitle: 'I. Adagio sostenuto',
     composer: 'Ludwig van Beethoven',
     era: 'Classical',
     pages: 6,
@@ -187,7 +172,6 @@ final List<Score> sampleScores = <Score>[
   Score(
     id: 16,
     title: 'River Flows in You',
-    subtitle: 'piano solo',
     composer: 'Yiruma',
     era: 'Contemporary',
     pages: 5,
@@ -236,7 +220,6 @@ const sampleTrash = <Score>[
   Score(
     id: 101,
     title: 'Gnossienne No. 1',
-    subtitle: 'Lent',
     composer: 'Erik Satie',
     era: 'Impressionist',
     pages: 3,
@@ -245,7 +228,6 @@ const sampleTrash = <Score>[
   Score(
     id: 102,
     title: 'Sonatina in G',
-    subtitle: 'Anh. 5 No. 1',
     composer: 'Ludwig van Beethoven',
     era: 'Classical',
     pages: 2,

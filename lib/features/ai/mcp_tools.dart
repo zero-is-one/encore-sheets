@@ -24,7 +24,7 @@ abstract final class McpTools {
       'title': 'List scores',
       'description':
           'Lists scores in the Encore Sheets library: id, title, '
-          'reference, composer, genre, key, pages, length in seconds and '
+          'composer, genre, key, pages, length in seconds and '
           'tags. Optionally filtered by a search query.',
       'inputSchema': {
         'type': 'object',
@@ -116,7 +116,6 @@ abstract final class McpTools {
   static Map<String, Object?> score(Score s) => {
     'id': s.id,
     'title': s.title,
-    if (s.subtitle.isNotEmpty) 'reference': s.subtitle,
     if (s.composer.isNotEmpty) 'composer': s.composer,
     if (s.era.isNotEmpty) 'genre': s.era,
     if (s.keySignature.isNotEmpty) 'key': s.keySignature,
@@ -135,7 +134,6 @@ abstract final class McpTools {
         if (words.every(
           [
             s.title,
-            s.subtitle,
             s.composer,
             s.era,
             s.keySignature,
