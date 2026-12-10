@@ -15,8 +15,8 @@ import '../reader_models.dart';
 import '../score_view/score_page.dart';
 
 /// A score's pages inside a row's menu, one at a time, in a dark inset:
-/// the page rests near its bottom, and under it a row of ‹ dots › steps
-/// through (a sideways swipe on the page does too). Long scores show
+/// the page is centered above a row of ‹ dots › that steps through it
+/// (a sideways swipe on the page does too). Long scores show
 /// "12 / 40" in place of the dots. It is only for looking: the menu's
 /// Open starts on page 1.
 class MenuPagePreview extends StatefulWidget {
@@ -176,11 +176,12 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
     );
     return Column(
       children: [
-        // The page rests on the bottom, just above the arrows.
+        // The page sits centered in the space above the arrows, so a
+        // landscape page gets even room above and below.
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 14, 12, 0),
-            child: Align(alignment: Alignment.bottomCenter, child: sheet),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 2),
+            child: Center(child: sheet),
           ),
         ),
         Padding(
