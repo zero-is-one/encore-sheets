@@ -3022,13 +3022,9 @@
   "@annotationShapesMusic": {
     "description": "Heading over the music marks (crescendo, slur, bracket…) in the Shapes options of the markup toolbar."
   },
-  "annotationShapesPenSizeHint": "Drag on the page to draw it. Shapes are drawn at the pen's size.",
-  "@annotationShapesPenSizeHint": {
-    "description": "Hint at the foot of the Shapes options in the markup toolbar. 'it' is the chosen shape; 'the pen' is the Pencil tool, whose size shapes use."
-  },
-  "annotationShapeSettings": "Opacity and color",
+  "annotationShapeSettings": "Size, opacity and color",
   "@annotationShapeSettings": {
-    "description": "Tooltip of the sliders button at the top right of the Shapes options in the markup toolbar: shows or hides the tray with the opacity and color shapes are drawn in."
+    "description": "Tooltip of the sliders button at the top right of the Shapes options in the markup toolbar: shows or hides the tray with the stroke size, opacity and color shapes are drawn in."
   },
   "annotationTextHint": "Tap where the text goes.",
   "@annotationTextHint": {

@@ -17,10 +17,9 @@ import 'tool_settings.dart';
 
 /// The Shapes tool's options: the chosen shape's name with the sliders
 /// button (top right) that shows or hides the tray, a palette of shapes
-/// under Lines, Outlines and Music, then the tray: the shapes' own
-/// opacity and color, as on the stamps card. Shapes are drawn at the
-/// pen's size. The last color swatch opens the color picker beside the
-/// options, as the pen's does.
+/// under Lines, Outlines and Music, then the tray: the shapes' own stroke
+/// size, opacity and color. The last color swatch opens the color picker
+/// beside the options, as the pen's does.
 class ShapeOptions extends StatelessWidget {
   const ShapeOptions({required this.session, super.key});
 
@@ -29,6 +28,12 @@ class ShapeOptions extends StatelessWidget {
   /// As wide as the stamps card.
   static const _width = 340.0;
   static const _gap = 10.0;
+
+  /// [v] to the half point, without a trailing ".0".
+  static String _size(double v) {
+    final r = (v * 2).round() / 2;
+    return r == r.roundToDouble() ? '${r.round()}' : r.toStringAsFixed(1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +99,15 @@ class ShapeOptions extends StatelessWidget {
           OptionTray(
             children: [
               OptionStepSlider(
+                label: l10n.annotationOptionSize,
+                value: t.shapeSize,
+                min: ToolSettings.shapeSizes.min,
+                max: ToolSettings.shapeSizes.max,
+                step: 0.5,
+                shown: _size(t.shapeSize),
+                onChanged: (v) => t.set(() => t.shapeSize = v),
+              ),
+              OptionStepSlider(
                 label: l10n.annotationOptionOpacity,
                 value: t.shapeOpacity,
                 min: ToolSettings.shapeOpacities.min,
@@ -116,7 +130,6 @@ class ShapeOptions extends StatelessWidget {
               ),
             ],
           ),
-        OptionHint(l10n.annotationShapesPenSizeHint),
       ],
     );
     if (!s.colorPickerOpen) return options;
