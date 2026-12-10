@@ -11,6 +11,9 @@ class MainActivity : FlutterActivity() {
     /** Library sync over Bluetooth. */
     private var bluetooth: BluetoothSync? = null
 
+    /** Import › Google Drive: the Drive app's own picker. */
+    private var drive: DrivePicker? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         present?.dispose()
@@ -21,6 +24,8 @@ class MainActivity : FlutterActivity() {
         AppSettings.register(this, flutterEngine.dartExecutor.binaryMessenger)
         bluetooth?.dispose()
         bluetooth = BluetoothSync(this, flutterEngine.dartExecutor.binaryMessenger)
+        drive?.dispose()
+        drive = DrivePicker(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onRequestPermissionsResult(
@@ -35,6 +40,7 @@ class MainActivity : FlutterActivity() {
     @Deprecated("Still how a FlutterActivity hears results.")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (bluetooth?.onActivityResult(requestCode, resultCode) == true) return
+        if (drive?.onActivityResult(requestCode, resultCode, data) == true) return
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
     }
@@ -44,6 +50,8 @@ class MainActivity : FlutterActivity() {
         present = null
         bluetooth?.dispose()
         bluetooth = null
+        drive?.dispose()
+        drive = null
         super.onDestroy()
     }
 }

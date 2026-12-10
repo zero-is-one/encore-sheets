@@ -1,17 +1,26 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
+import 'google/google_drive_app.dart';
 import 'oauth/oauth.dart';
 
 /// A cloud storage service scores can be imported from. Only [available]
-/// ones can be connected; the Import menu lists the rest as coming soon.
+/// ones can be connected, and the Import menu lists only those (and
+/// [opensFilePicker] ones).
 enum CloudService {
   googleDrive,
   dropbox,
   oneDrive,
   iCloudDrive,
+
+  /// A Nextcloud server, signed in to in the browser (Login Flow v2). Its
+  /// files are reached over WebDAV, as [webDav]'s are.
+  nextcloud,
   webDav;
 
   String label(AppLocalizations l10n) => switch (this) {
@@ -19,18 +28,56 @@ enum CloudService {
     dropbox => l10n.cloudServiceDropbox,
     oneDrive => l10n.cloudServiceOneDrive,
     iCloudDrive => l10n.cloudServiceICloudDrive,
+    nextcloud => l10n.cloudServiceNextcloud,
     webDav => l10n.cloudServiceWebDav,
   };
 
-  /// Whether connecting this service is built.
+  /// The name in the list of services to connect (WebDAV is "Other WebDAV
+  /// server" there, beside Nextcloud).
+  String connectLabel(AppLocalizations l10n) =>
+      this == webDav ? l10n.importCloudOtherWebDav : label(l10n);
+
+  /// What connecting does, under its name in the list of services.
+  String hint(AppLocalizations l10n) => switch (this) {
+    googleDrive => l10n.importCloudHintGoogle,
+    dropbox || oneDrive => l10n.importCloudHintSignIn,
+    iCloudDrive => l10n.importCloudHintICloud,
+    nextcloud => l10n.importCloudHintNextcloud,
+    webDav => l10n.importCloudHintWebDav,
+  };
+
+  /// Whether connecting this service is built (an OAuth service needs its
+  /// client id in this build).
   bool get available => switch (this) {
-    webDav => true,
+    webDav || nextcloud => true,
     dropbox || oneDrive || googleDrive => oauthConfigFor(this).configured,
     iCloudDrive => false,
   };
 
+  /// Reached through the system file picker instead of a sign-in: iCloud
+  /// Drive has no API for other apps, but Apple's picker lists it (iOS,
+  /// macOS), and iCloud for Windows keeps a folder of it ([iCloudFolder]).
+  bool get opensFilePicker =>
+      this == iCloudDrive &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS ||
+          iCloudFolder != null);
+
+  /// Listed in the system file picker, so the Import menu offers it as a
+  /// source that opens the picker: iCloud Drive where [opensFilePicker],
+  /// and Google Drive on Android when its app is installed (it picks with
+  /// the Drive app's own picker). Google Drive can still be connected with
+  /// a sign-in as well.
+  bool get inFilePicker =>
+      opensFilePicker ||
+      (this == googleDrive &&
+          defaultTargetPlatform == TargetPlatform.android &&
+          GoogleDriveApp.installed.value);
+
   /// A plain icon, not the service's logo.
-  IconData get icon => this == webDav ? TablerIcons.server : TablerIcons.cloud;
+  IconData get icon => this == webDav || this == nextcloud
+      ? TablerIcons.server
+      : TablerIcons.cloud;
 
   /// Tints each connected account's icon so several tell apart.
   Color get tint => switch (this) {
@@ -38,8 +85,28 @@ enum CloudService {
     dropbox => EncoreColors.sky,
     oneDrive => EncoreColors.sky,
     iCloudDrive => EncoreColors.white(0.85),
+    nextcloud => EncoreColors.sky,
     webDav => EncoreColors.amber,
   };
+
+  /// iCloud for Windows' folder (`%USERPROFILE%\iCloudDrive`), or null:
+  /// not Windows, or iCloud for Windows isn't set up.
+  static String? get iCloudFolder {
+    if (debugICloudFolder case final f?) return f.isEmpty ? null : f;
+    if (defaultTargetPlatform != TargetPlatform.windows) return null;
+    final found = _windowsICloud ??= () {
+      final home = Platform.environment['USERPROFILE'] ?? '';
+      final dir = '$home\\iCloudDrive';
+      return home.isNotEmpty && Directory(dir).existsSync() ? dir : '';
+    }();
+    return found.isEmpty ? null : found;
+  }
+
+  static String? _windowsICloud;
+
+  /// Stands in for [iCloudFolder] in tests ('' : none).
+  @visibleForTesting
+  static String? debugICloudFolder;
 }
 
 /// A connected cloud account, shown in the Import menu as a source. Its
@@ -51,6 +118,7 @@ class CloudAccount {
     this.id = '',
     this.server = '',
     this.user = '',
+    this.signedOut = false,
   });
 
   factory CloudAccount.fromJson(Map<String, Object?> j) => CloudAccount(
@@ -60,6 +128,7 @@ class CloudAccount {
     name: j['name'] as String? ?? '',
     server: j['server'] as String? ?? '',
     user: j['user'] as String? ?? '',
+    signedOut: j['signedOut'] == true,
   );
 
   /// Tells accounts apart (several can share a service).
@@ -70,11 +139,29 @@ class CloudAccount {
   /// user and server).
   final String name;
 
-  /// The WebDAV server's address.
+  /// The WebDAV address (WebDAV, Nextcloud).
   final String server;
 
   /// The WebDAV user name (empty: no login).
   final String user;
+
+  /// The service last refused its password or token: it must sign in
+  /// again before it can be browsed.
+  final bool signedOut;
+
+  CloudAccount copyWith({
+    String? name,
+    String? server,
+    String? user,
+    bool? signedOut,
+  }) => CloudAccount(
+    id: id,
+    service: service,
+    name: name ?? this.name,
+    server: server ?? this.server,
+    user: user ?? this.user,
+    signedOut: signedOut ?? this.signedOut,
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -82,5 +169,6 @@ class CloudAccount {
     'name': name,
     if (server.isNotEmpty) 'server': server,
     if (user.isNotEmpty) 'user': user,
+    if (signedOut) 'signedOut': true,
   };
 }

@@ -7915,6 +7915,90 @@
       }
     }
   },
+  "cloudServiceNextcloud": "Nextcloud",
+  "@cloudServiceNextcloud": {
+    "description": "Name of the Nextcloud self-hosted storage service (brand name, keep it as it is)."
+  },
+  "importCloudOtherWebDav": "Other WebDAV server",
+  "@importCloudOtherWebDav": {
+    "description": "Import menu, list of cloud services to connect: the entry for any WebDAV server that isn't Nextcloud (ownCloud, a NAS…)."
+  },
+  "importCloudHintGoogle": "Sign in, then pick files",
+  "@importCloudHintGoogle": {
+    "description": "Import menu, list of cloud services: small line under Google Drive saying what connecting does."
+  },
+  "importCloudHintSignIn": "Sign in, then browse",
+  "@importCloudHintSignIn": {
+    "description": "Import menu, list of cloud services: small line under Dropbox and OneDrive saying what connecting does."
+  },
+  "importCloudHintICloud": "Opens the file picker · no sign-in",
+  "@importCloudHintICloud": {
+    "description": "Import menu, list of cloud services: small line under iCloud Drive. Tapping it opens the system file picker, where iCloud Drive is listed; nothing to sign in to."
+  },
+  "importCloudHintNextcloud": "Your server’s address, then sign in",
+  "@importCloudHintNextcloud": {
+    "description": "Import menu, list of cloud services: small line under Nextcloud. You type the server's address, then sign in on its page in the browser."
+  },
+  "importCloudHintWebDav": "Address, user name and password",
+  "@importCloudHintWebDav": {
+    "description": "Import menu, list of cloud services: small line under 'Other WebDAV server' naming what the form asks for."
+  },
+  "importCloudFilePickerDetail": "Opens the file picker",
+  "@importCloudFilePickerDetail": {
+    "description": "Import menu, Cloud section: small line under a service reached through the system file picker (iCloud Drive on iPad, Mac and Windows; Google Drive on Android). Tapping opens the picker, where the service is listed."
+  },
+  "importCloudSignedOut": "Signed out · tap to sign in",
+  "@importCloudSignedOut": {
+    "description": "Import menu: small line under a cloud account whose service refused its saved password or sign-in (it expired or access was removed). Tapping signs in again."
+  },
+  "importCloudSignIn": "Sign in",
+  "@importCloudSignIn": {
+    "description": "Import menu: small action beside a signed-out cloud account."
+  },
+  "importCloudOffline": "Offline",
+  "@importCloudOffline": {
+    "description": "Import menu: small label beside the Cloud heading when the device has no internet connection; the accounts are dimmed."
+  },
+  "importCloudGoogleNote": "Encore Sheets sees only the files and folders you pick for it.",
+  "@importCloudGoogleNote": {
+    "description": "Import menu, connected accounts: note under a Google Drive account. Google only lets the app see files the user picked or the app made."
+  },
+  "importCloudGooglePickMore": "Pick more…",
+  "@importCloudGooglePickMore": {
+    "description": "Import menu, after the Google Drive note: opens Google's own file picker in the browser to choose more files to import."
+  },
+  "cloudErrNotNextcloud": "That address answers, but it isn’t a Nextcloud server.",
+  "@cloudErrNotNextcloud": {
+    "description": "Connecting Nextcloud: the address typed is a website, but not a Nextcloud (or one too old to sign in from an app)."
+  },
+  "nextcloudConnectTitle": "Connect Nextcloud",
+  "@nextcloudConnectTitle": {
+    "description": "Title of the dialog that connects a Nextcloud server."
+  },
+  "nextcloudConnectNote": "Type your Nextcloud’s address. You sign in on its own page in your browser, and Encore Sheets gets a password of its own, which you can remove in Nextcloud’s security settings.",
+  "@nextcloudConnectNote": {
+    "description": "Connect Nextcloud dialog: how signing in works."
+  },
+  "nextcloudConnectWaiting": "Finish signing in in your browser, then come back.",
+  "@nextcloudConnectWaiting": {
+    "description": "Connect Nextcloud dialog: shown with a spinner while the user signs in on their server's page in the browser."
+  },
+  "nextcloudConnectOpenAgain": "Open the page again",
+  "@nextcloudConnectOpenAgain": {
+    "description": "Connect Nextcloud dialog: button that reopens the server's sign-in page in the browser (if the user closed it)."
+  },
+  "googlePickTitle": "Pick from Google Drive",
+  "@googlePickTitle": {
+    "description": "Title of the dialog shown while the user picks files in Google's own picker in the browser."
+  },
+  "googlePickWaiting": "Pick the files in Google’s page in your browser, then come back.",
+  "@googlePickWaiting": {
+    "description": "Pick from Google Drive dialog: shown with a spinner while Google's picker is open in the browser."
+  },
+  "googlePickNone": "No files came back from Google Drive.",
+  "@googlePickNone": {
+    "description": "Pick from Google Drive dialog: the user closed Google's picker without choosing files, or Google refused."
+  },
   "importTemplatesMore": "Start from a blank template",
   "@importTemplatesMore": {
     "description": "Import menu: last, quiet row that opens the list of blank manuscript templates (staff paper, tab…)."

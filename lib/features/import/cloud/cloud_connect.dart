@@ -4,6 +4,7 @@ import 'cloud_accounts.dart';
 import 'cloud_service.dart';
 import 'dropbox/dropbox_drive.dart';
 import 'google/google_drive.dart';
+import 'nextcloud/nextcloud_connect_dialog.dart';
 import 'onedrive/onedrive_drive.dart';
 import 'widgets/webdav_connect_dialog.dart';
 
@@ -17,9 +18,23 @@ Future<CloudAccount?> connectCloud(
   if (!service.available) return null;
   return switch (service) {
     CloudService.webDav => connectWebDav(context, accounts: accounts),
+    CloudService.nextcloud => connectNextcloud(context, accounts: accounts),
     CloudService.dropbox => connectDropbox(context, accounts: accounts),
     CloudService.oneDrive => connectOneDrive(context, accounts: accounts),
     CloudService.googleDrive => connectGoogleDrive(context, accounts: accounts),
     CloudService.iCloudDrive => Future.value(),
   };
+}
+
+/// Signs a signed-out [account] in again, the same way it was connected.
+/// It keeps its id (sync folders refer to it). Null if cancelled.
+Future<CloudAccount?> reconnectCloud(
+  BuildContext context,
+  CloudAccount account, {
+  CloudAccounts? accounts,
+}) async {
+  final all = accounts ?? CloudAccounts.shared;
+  final fresh = await connectCloud(context, account.service, accounts: all);
+  if (fresh == null) return null;
+  return all.reconnect(account, fresh);
 }
