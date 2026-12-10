@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
+import '../../search/recent_searches.dart';
 import '../general_settings.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
@@ -20,7 +21,8 @@ class _General extends StatelessWidget {
   );
 }
 
-/// Settings › General › Search: which fields the library search looks in.
+/// Settings › General › Search: which fields the library search looks in,
+/// and clearing what the search popover remembers.
 class SearchSettingsPage extends StatelessWidget {
   const SearchSettingsPage({super.key});
 
@@ -46,6 +48,24 @@ class SearchSettingsPage extends StatelessWidget {
           ],
         ),
         SettingsNote(l10n.settingsSearchNote),
+        ListenableBuilder(
+          listenable: RecentSearches.shared,
+          builder: (context, _) {
+            final empty = RecentSearches.shared.isEmpty;
+            return SettingsGroup(
+              title: l10n.settingsGroupSearchHistory,
+              rows: [
+                SettingsRow(
+                  icon: TablerIcons.history,
+                  label: l10n.settingsClearSearchHistory,
+                  value: empty ? l10n.settingsSearchHistoryEmpty : null,
+                  action: empty ? null : l10n.commonClear,
+                  onTap: empty ? null : RecentSearches.shared.clear,
+                ),
+              ],
+            );
+          },
+        ),
       ],
     ),
   );

@@ -11,61 +11,26 @@ import '../reader_models.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
 import 'library_search.dart';
-import 'search_tabs.dart';
 
-/// What the search popover's lists do when something in them is picked.
-typedef SearchPicks = ({
-  /// A score, setlist, tool or setting row.
-  ValueChanged<SearchItem> onItem,
-
-  /// A section's "All": show its tab.
-  ValueChanged<SearchTab> onTab,
-});
-
-/// A section's heading in capitals, with an optional text [action] at the
-/// end ("All").
+/// A section's heading in capitals.
 class SearchHeading extends StatelessWidget {
-  const SearchHeading(this.text, {this.action, this.onAction, super.key});
+  const SearchHeading(this.text, {super.key});
 
   final String text;
-  final String? action;
-  final VoidCallback? onAction;
 
   @override
-  Widget build(BuildContext context) {
-    final action = this.action;
-    return SizedBox(
-      height: 32,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              text.toUpperCase(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: EncoreText.label(color: EncoreColors.white(0.5)),
-            ),
-          ),
-          if (action != null)
-            Tap(
-              onTap: onAction,
-              radius: 6,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                  action,
-                  style: EncoreText.sans(
-                    size: 12,
-                    weight: FontWeight.w500,
-                    color: EncoreColors.amber,
-                  ),
-                ),
-              ),
-            ),
-        ],
+  Widget build(BuildContext context) => SizedBox(
+    height: 32,
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(
+        text.toUpperCase(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: EncoreText.label(color: EncoreColors.white(0.5)),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// Muted line shown where a section has nothing to list.

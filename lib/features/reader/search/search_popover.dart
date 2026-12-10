@@ -17,18 +17,16 @@ import 'library_search.dart';
 import 'recent_searches.dart';
 import 'search_pills.dart';
 import 'search_results.dart';
-import 'search_tabs.dart';
 
 /// Search under the toolbar's search button: scores, setlists, tools and
-/// settings. Opens with the field focused, tabs under it (All, Scores,
-/// Setlists, Tools, Settings).
+/// settings. Opens with the field focused.
 ///
-/// Before anything is typed, All shows the searches, tools and settings
+/// Before anything is typed, it shows the searches, tools and settings
 /// used lately as one line of pills ([SearchPills]), then recent scores
 /// and the setlists: side by side when there's room, one above the other
-/// when not. Typing lists the best match first, then a few of each kind;
-/// each kind's tab lists all its matches, with counts on the tabs. ↑ ↓ step
-/// through the rows and Enter opens the tinted one.
+/// when not. Typing lists the best match first, then every match of
+/// each kind under its heading. ↑ ↓ step through the rows and Enter
+/// opens the tinted one.
 ///
 /// A score or setlist opens in the reader, a tool opens as from the Tools
 /// menu ([onTool]), a setting's switch flips in place, and any other
@@ -81,7 +79,6 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   final _focus = FocusNode();
   final _recent = RecentSearches.shared;
   String _query = '';
-  var _tab = SearchTab.all;
 
   /// The row picked with ↑ ↓; null until then (while searching, the first
   /// row is tinted instead).
@@ -137,11 +134,6 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
 
   void _typed(String q) => setState(() {
     _query = q;
-    _selected = null;
-  });
-
-  void _showTab(SearchTab t) => setState(() {
-    _tab = t;
     _selected = null;
   });
 
@@ -218,7 +210,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       l10n: context.l10n,
       openedSetlists: _recent.setlistIds,
     );
-    final sections = searchSections(found, _tab, searching: searching);
+    final sections = searchSections(found, searching: searching);
     final items = sectionItems(sections);
     final at = _selected != null && _selected! < items.length
         ? _selected
@@ -226,9 +218,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     final selected = at == null ? null : items[at];
     // Nothing typed: the searches, tools and settings used lately. While
     // typing: the past searches that match.
-    final pills = _tab != SearchTab.all
-        ? const <RecentPick>[]
-        : searching
+    final pills = searching
         ? [for (final q in found.recent) RecentPick.query(q)]
         : [
             for (final p in _recent.picks)
@@ -267,12 +257,6 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                       onKeyEvent: (_, e) => _key(e, items.length, at),
                       child: _fieldRow(context, selected),
                     ),
-                    SearchTabs(
-                      selected: _tab,
-                      found: found,
-                      searching: searching,
-                      onSelect: _showTab,
-                    ),
                     if (pills.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(12, 8, 12, 2),
@@ -282,13 +266,9 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                       child: SearchResults(
                         sections: sections,
                         searching: searching,
-                        tab: _tab,
                         wide: width >= SearchPopover.narrow,
                         selected: selected,
-                        picks: (
-                          onItem: _open,
-                          onTab: _showTab,
-                        ),
+                        onItem: _open,
                       ),
                     ),
                     _grip(context, height, room),
