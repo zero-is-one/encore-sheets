@@ -112,7 +112,6 @@ Future<List<Score>> importPackage(Uint8List bytes) async {
       title: meta.title,
     );
     final full = made.copyWith(
-      subtitle: meta.subtitle,
       composer: meta.composer,
       era: meta.era,
       tags: meta.tags,

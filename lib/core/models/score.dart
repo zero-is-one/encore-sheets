@@ -8,7 +8,6 @@ class Score {
   factory Score.fromJson(Map<String, Object?> j) => Score(
     id: j['id']! as int,
     title: j['title'] as String? ?? 'Untitled',
-    subtitle: j['subtitle'] as String? ?? '',
     composer: j['composer'] as String? ?? '',
     era: j['era'] as String? ?? '',
     pages: j['pages'] as int? ?? 1,
@@ -37,7 +36,6 @@ class Score {
   const Score({
     required this.id,
     required this.title,
-    this.subtitle = '',
     this.composer = '',
     this.era = '',
     this.pages = 1,
@@ -62,8 +60,6 @@ class Score {
   final int id;
   final String title;
 
-  /// Catalogue number or subtitle ("BWV 846"), shown as Reference.
-  final String subtitle;
   final String composer;
 
   /// Genre or era ("Baroque").
@@ -157,7 +153,6 @@ class Score {
 
   Score copyWith({
     String? title,
-    String? subtitle,
     String? composer,
     String? era,
     int? pages,
@@ -181,7 +176,6 @@ class Score {
   }) => Score(
     id: id,
     title: title ?? this.title,
-    subtitle: subtitle ?? this.subtitle,
     composer: composer ?? this.composer,
     era: era ?? this.era,
     pages: pages ?? this.pages,
@@ -206,7 +200,6 @@ class Score {
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,
-    'subtitle': subtitle,
     'composer': composer,
     'era': era,
     'pages': pages,

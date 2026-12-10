@@ -35,7 +35,6 @@ String searchText(Score s) {
   final f = GeneralSettings.shared.searchIn;
   return [
     if (f.contains(SearchField.title)) s.title,
-    if (f.contains(SearchField.reference)) s.subtitle,
     if (f.contains(SearchField.composer)) s.composer,
     if (f.contains(SearchField.genre)) s.era,
     if (f.contains(SearchField.tags)) ...s.tags,
