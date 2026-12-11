@@ -91,42 +91,18 @@ class NamedPreset {
     'pressure': pressure,
   };
 
-  /// A saved pen. Pens saved while dashes, smoothing and pressure were
-  /// shared by every pen take them from [legacy] (the old tool settings):
-  /// round pens their dashes, smoothing and pressure, flat ones what a
-  /// drag made.
-  static NamedPreset fromJson(
-    Map<Object?, Object?> j, {
-    Map<Object?, Object?> legacy = const {},
-  }) {
-    // Pens saved before stroke ends were round, but the old starting
-    // Highlighter pen was meant to highlight.
-    final end =
-        PenEnd.values.asNameMap()[j['end']] ??
-        (j['name'] == 'Highlighter' ? PenEnd.flat : PenEnd.round);
-    final flat = end == PenEnd.flat;
-    final oldDraws = switch (legacy['markerShape']) {
-      'rectangle' when flat => PenDraws.box,
-      'line' when flat => PenDraws.line,
-      _ => PenDraws.freehand,
-    };
-    return NamedPreset(
-      j['name']! as String,
-      Color(j['color']! as int),
-      (j['width']! as num).toDouble(),
-      (j['opacity']! as num).toDouble(),
-      end: end,
-      draws: PenDraws.values.asNameMap()[j['draws']] ?? oldDraws,
-      dashed:
-          j['dashed'] as bool? ??
-          (!flat && legacy['dashed'] == true),
-      smoothing:
-          Smoothing.values.asNameMap()[j['smoothing'] ??
-              legacy['smoothing']] ??
-          Smoothing.low,
-      pressure: j['pressure'] as bool? ?? legacy['pressure'] as bool? ?? true,
-    );
-  }
+  /// A saved pen.
+  static NamedPreset fromJson(Map<Object?, Object?> j) => NamedPreset(
+    j['name']! as String,
+    Color(j['color']! as int),
+    (j['width']! as num).toDouble(),
+    (j['opacity']! as num).toDouble(),
+    end: PenEnd.values.asNameMap()[j['end']] ?? PenEnd.round,
+    draws: PenDraws.values.asNameMap()[j['draws']] ?? PenDraws.freehand,
+    dashed: j['dashed'] as bool? ?? false,
+    smoothing: Smoothing.values.asNameMap()[j['smoothing']] ?? Smoothing.low,
+    pressure: j['pressure'] as bool? ?? true,
+  );
 }
 
 /// The saved pens a new install starts with. Names are saved and

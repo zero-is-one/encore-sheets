@@ -93,16 +93,10 @@ class RecentSearches extends ChangeNotifier {
   void _load() {
     final j = AppStorage.read('searches');
     if (j == null) return;
-    final used = (j['used'] as List?)?.whereType<String>();
-    if (used != null) {
-      _picks.addAll([for (final k in used) ?RecentPick.fromKey(k)]);
-    } else {
-      // Saved before tools and settings were kept: searches alone.
-      _picks.addAll([
-        for (final q in [...?(j['recent'] as List?)?.whereType<String>()])
-          RecentPick.query(q),
-      ]);
-    }
+    _picks.addAll([
+      for (final k in [...?(j['used'] as List?)?.whereType<String>()])
+        ?RecentPick.fromKey(k),
+    ]);
     _setlists.addAll([...?(j['setlists'] as List?)?.whereType<String>()]);
     height = (j['height'] as num?)?.toDouble();
   }

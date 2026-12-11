@@ -154,8 +154,7 @@ extension _Body on _ReaderScreenState {
                 },
                 onAnnotate: _startAnnotating,
                 onStylusMarkup: () => _byStylus = true,
-                // The page being cropped shows whole, under the handles; and
-                // every page until its crops are converted ([toPageSpace]).
+                // The page being cropped shows whole, under the handles.
                 geometryRevision: (
                   _measurementRevision,
                   _marks,
@@ -164,8 +163,6 @@ extension _Body on _ReaderScreenState {
                 ),
                 pageCrop: (i) => _crop != null && i == _page
                     ? (rect: null, angle: _crop!.angle)
-                    : _marks.sheetSpace
-                    ? (rect: null, angle: 0)
                     : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
                 linesOf: (p) => _lines.of(document, p),
                 onCorner: _onCorner,

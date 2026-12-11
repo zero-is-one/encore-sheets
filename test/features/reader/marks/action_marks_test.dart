@@ -38,34 +38,6 @@ void main() {
     expect(b.midi.single.hex, m.buttons.single.midi.single.hex);
   });
 
-  test('links saved before colours get one each; old buttons are medium', () {
-    final back = marksFromJson(1, {
-      'links': [
-        for (var i = 0; i < 2; i++)
-          {
-            'label': 'L$i',
-            'from': i,
-            'at': [0.5, 0.5],
-            'to': 0,
-            'landing': [0.1, 0.1],
-          },
-      ],
-      'buttons': [
-        {
-          'page': 0,
-          'at': [0.5, 0.5],
-          'label': 'x',
-          'action': 'tempo',
-          'value': '96',
-        },
-      ],
-    });
-    expect(back.links.map((l) => l.color), [linkColors[0], linkColors[1]]);
-    expect(back.links.first.size, isNull);
-    expect(back.buttons.single.size, ButtonSize.medium);
-    expect(back.buttons.single.midi, isEmpty);
-  });
-
   test('a go to page button follows its page when pages move', () {
     final m = ScoreMarks.empty(1)
       ..buttons.add(

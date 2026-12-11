@@ -89,9 +89,6 @@ mixin _SetlistPages on State<ReaderScreen> {
     final size = MediaQuery.sizeOf(context);
     final zooms = marks.zoomsFor(landscape: size.width > size.height);
     final ink = ScoreInk.of(id);
-    if (marks.sheetSpace || ink.sheetSpace) {
-      unawaited(toPageSpace(document, ink, marks).then((_) => _piecesOpened()));
-    }
     return ScoreNeighbour(
       document: document,
       first: first,
@@ -100,24 +97,19 @@ mixin _SetlistPages on State<ReaderScreen> {
       layout: layout,
       paper: opts.paper,
       zoom: zooms[first],
-      pageOverlay: (p) => marks.sheetSpace || ink.sheetSpace
-          ? const SizedBox.expand()
-          : Stack(
-              fit: StackFit.expand,
-              children: [
-                PastedMusicLayer(
-                  marks: marks,
-                  document: document,
-                  page: p,
-                  paper: opts.paper.color,
-                ),
-                if (!Presenter.shared.hidesMarkings)
-                  InkLayer(ink: ink, page: p),
-              ],
-            ),
-      pageCrop: (p) => marks.sheetSpace
-          ? (rect: null, angle: 0)
-          : (rect: marks.crops[p], angle: marks.angles[p] ?? 0),
+      pageOverlay: (p) => Stack(
+        fit: StackFit.expand,
+        children: [
+          PastedMusicLayer(
+            marks: marks,
+            document: document,
+            page: p,
+            paper: opts.paper.color,
+          ),
+          if (!Presenter.shared.hidesMarkings) InkLayer(ink: ink, page: p),
+        ],
+      ),
+      pageCrop: (p) => (rect: marks.crops[p], angle: marks.angles[p] ?? 0),
     );
   }
 

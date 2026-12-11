@@ -5,7 +5,6 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/widgets/score_cover.dart';
 import '../../../core/widgets/score_document.dart';
-import '../annotation/ink/ink_model.dart';
 import 'page_markings.dart';
 import 'score_marks.dart';
 
@@ -26,8 +25,7 @@ class MarkedScoreCover extends StatelessWidget {
 
 /// The markings of [score]'s first page, for its cover. Ink and cut boxes
 /// need no PDF, so most covers draw straight away. The PDF is opened only
-/// when the page has music pasted onto it, or markings saved the old way
-/// to convert first.
+/// when the page has music pasted onto it.
 class _CoverMarkings extends StatelessWidget {
   const _CoverMarkings({required this.score});
 
@@ -36,14 +34,10 @@ class _CoverMarkings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final marks = ScoreMarks.of(score.id);
-    final ink = ScoreInk.of(score.id);
     return ListenableBuilder(
       listenable: marks,
       builder: (context, _) {
-        final needsPdf =
-            marks.sheetSpace ||
-            ink.sheetSpace ||
-            marks.pastes.any((p) => p.page == 0);
+        final needsPdf = marks.pastes.any((p) => p.page == 0);
         if (!needsPdf || Library.isMissing(score)) {
           return PageMarkings(scoreId: score.id, document: null, page: 0);
         }

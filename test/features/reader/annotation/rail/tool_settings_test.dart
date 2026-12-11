@@ -124,7 +124,7 @@ void main() {
     expect(back.pen, 0);
   });
 
-  test('saved pens keep their stroke ends; old highlighters turn flat', () {
+  test('saved pens keep their settings', () {
     final pen = NamedPreset(
       'Wide',
       const Color(0xFF15803D),
@@ -138,41 +138,6 @@ void main() {
     );
     final back = NamedPreset.fromJson(pen.toJson());
     expect(back.toJson(), pen.toJson());
-    // Saved before stroke ends existed.
-    final old = {'color': 0xFFFACC15, 'width': 6, 'opacity': 0.45};
-    expect(NamedPreset.fromJson({...old, 'name': 'Highlighter'}).flat, isTrue);
-    expect(NamedPreset.fromJson({...old, 'name': 'Marker'}).flat, isFalse);
-  });
-
-  test('pens saved with shared stroke settings take them as their own', () {
-    const legacy = {
-      'smoothing': 'high',
-      'pressure': false,
-      'dashed': true,
-      'markerShape': 'rectangle',
-    };
-    final base = {'color': 0xFF111111, 'width': 2, 'opacity': 1};
-    final round = NamedPreset.fromJson({
-      ...base,
-      'name': 'Black pen',
-      'end': 'round',
-    }, legacy: legacy);
-    expect(round.smoothing, Smoothing.high);
-    expect(round.pressure, isFalse);
-    expect(round.dashed, isTrue);
-    // What a drag made was only a flat pen's setting.
-    expect(round.draws, PenDraws.freehand);
-    final flat = NamedPreset.fromJson({
-      ...base,
-      'name': 'Highlighter',
-      'end': 'flat',
-    }, legacy: legacy);
-    expect(flat.draws, PenDraws.box);
-    expect(flat.dashed, isFalse);
-    // With nothing saved, the defaults.
-    final fresh = NamedPreset.fromJson({...base, 'name': 'Pen'});
-    expect(fresh.smoothing, Smoothing.low);
-    expect(fresh.pressure, isTrue);
   });
 
   test('only freehand strokes are dashed', () {
