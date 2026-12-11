@@ -3,39 +3,68 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
-import '../../reader/settings/pages/settings_controls.dart';
+import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/widgets/reader_dialogs.dart';
-import '../mcp_server.dart';
-import 'connect_howto.dart';
 import 'proposals_section.dart';
 import 'server_section.dart';
 
-/// Tools › AI connections: setlists waiting
-/// for approval, the assistant (MCP) server this device runs on the local
-/// network, connection codes, paired assistants, and how to connect
-/// Claude Desktop.
+/// Tools › AI connections: setlists waiting for approval, then a one-line
+/// intro (More shows the whole of it), the assistant (MCP) server this
+/// device runs on the local network with its connection code, and the
+/// paired assistants.
 class AiConnectionsPage extends StatelessWidget {
   const AiConnectionsPage({super.key});
 
   @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [ProposalsSection(), _Intro(), ServerSection()],
+  );
+}
+
+class _Intro extends StatefulWidget {
+  const _Intro();
+
+  @override
+  State<_Intro> createState() => _IntroState();
+}
+
+class _IntroState extends State<_Intro> {
+  bool _open = false;
+
+  @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55));
-    return ListenableBuilder(
-      listenable: AiServer.changes,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const ProposalsSection(),
-          const SizedBox(height: 10),
-          Text(
-            context.l10n.settingsAiIntro,
-            style: muted.copyWith(height: 1.45),
-          ),
-          const ServerSection(),
-          if (AiServer.shared.address case final a?) ConnectHowTo(a),
-          SettingsNote(context.l10n.settingsAiServerNote),
-        ],
-      ),
+    final l10n = context.l10n;
+    final muted = EncoreText.sans(
+      size: 12.5,
+      color: EncoreColors.white(0.55),
+    ).copyWith(height: 1.45);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
+      child: _open
+          ? Text(
+              '${l10n.settingsAiIntro}\n\n${l10n.settingsAiServerNote}',
+              style: muted,
+            )
+          : Row(
+              children: [
+                Flexible(child: Text(l10n.aiIntroShort, style: muted)),
+                Tap(
+                  onTap: () => setState(() => _open = true),
+                  radius: 6,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      l10n.commonMore,
+                      style: muted.copyWith(color: EncoreColors.amber),
+                    ),
+                  ),
+                ),
+              ],
+            ),
     );
   }
 }

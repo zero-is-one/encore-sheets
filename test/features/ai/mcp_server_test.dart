@@ -55,7 +55,7 @@ void main() {
     final wrong = await client.send(
       'POST',
       '/pair',
-      body: jsonEncode({'code': 'ENC-AAAA-AAAA'}),
+      body: jsonEncode({'code': 'not a code'}),
     );
     expect(wrong.status, 401);
     final ok = await client.send(

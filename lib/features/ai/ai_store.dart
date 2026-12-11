@@ -91,8 +91,9 @@ class AiStore extends ChangeNotifier {
   /// guesses throw the code away.
   bool redeemCode(String given) {
     if (!codeValid) return false;
-    final norm = given.trim().toUpperCase();
-    if (norm == code || norm == code!.replaceAll('-', '')) {
+    // People may type it with the space shown, or a dash.
+    final norm = given.replaceAll(RegExp(r'[\s-]'), '');
+    if (norm == code) {
       code = null;
       codeExpires = null;
       notifyListeners();
