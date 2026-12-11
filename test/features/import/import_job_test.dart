@@ -58,7 +58,7 @@ void main() {
       expect(ImportKind.of('song.cho'), ImportKind.chordPro);
       expect(ImportKind.of('notes.txt'), ImportKind.text);
       expect(ImportKind.of('take.mp3'), ImportKind.audio);
-      expect(ImportKind.of('x.docx'), ImportKind.unsupported);
+      expect(ImportKind.of('x.xlsx'), ImportKind.unsupported);
     });
   });
 

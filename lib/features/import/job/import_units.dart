@@ -6,6 +6,7 @@ enum ImportKind {
   image,
   text,
   chordPro,
+  word,
   package,
   audio,
   unsupported;
@@ -17,6 +18,7 @@ enum ImportKind {
     if (imageExtensions.contains(ext)) return image;
     if (ext == 'txt') return text;
     if (chordProExtensions.contains(ext)) return chordPro;
+    if (wordExtensions.contains(ext)) return word;
     if (ext == 'encorescore' || ext == 'encoresetlist') return package;
     if (audioExtensions.contains(ext)) return audio;
     return unsupported;
@@ -35,6 +37,9 @@ enum ImportKind {
   };
 
   static const chordProExtensions = {'cho', 'chopro', 'chordpro', 'crd', 'pro'};
+
+  /// Word documents (not the old binary .doc).
+  static const wordExtensions = {'docx', 'docm', 'dotx'};
 
   static const audioExtensions = {
     'mp3',
@@ -55,6 +60,7 @@ enum ImportKind {
     ...imageExtensions,
     'txt',
     ...chordProExtensions,
+    ...wordExtensions,
     'encorescore',
     'encoresetlist',
   };

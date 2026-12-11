@@ -60,7 +60,21 @@ XTypeGroup _songSheets(AppLocalizations l10n) => XTypeGroup(
   uniformTypeIdentifiers: const ['public.plain-text', 'public.data'],
 );
 
-/// Asks for files (PDFs, images, song sheets, Encore packages), then
+XTypeGroup _word(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importFileTypeWord,
+  extensions: ImportKind.wordExtensions.toList(),
+  mimeTypes: const [
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/octet-stream',
+  ],
+  uniformTypeIdentifiers: const [
+    'org.openxmlformats.wordprocessingml.document',
+    'public.data',
+  ],
+);
+
+/// Asks for files (PDFs, images, song sheets, Word documents, Encore
+/// packages), then
 /// imports them as [importFiles] does. Nothing when cancelled. The picker
 /// starts in [initialDirectory] where the platform allows it.
 Future<Imported> importFromFiles(
@@ -74,6 +88,7 @@ Future<Imported> importFromFiles(
       _pdf,
       _images(l10n),
       _songSheets(l10n),
+      _word(l10n),
       _packages(l10n),
     ],
   );

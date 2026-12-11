@@ -8598,6 +8598,10 @@
   "@importFileTypeSongSheets": {
     "description": "Name of a file type group in the system file picker: ChordPro and plain text song sheets."
   },
+  "importFileTypeWord": "Word documents",
+  "@importFileTypeWord": {
+    "description": "Name of a file type group in the system file picker: Microsoft Word (.docx) files, which import as scores."
+  },
   "importTemplatesTitle": "Templates",
   "@importTemplatesTitle": {
     "description": "Import menu item, and heading of its sub-list, for blank manuscript templates a new score can start from."

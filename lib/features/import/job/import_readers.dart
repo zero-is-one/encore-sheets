@@ -9,6 +9,9 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../core/library/library_import.dart';
 import '../../reader/marks/page_analysis.dart';
 import 'chordpro.dart';
+import 'docx/docx_model.dart';
+import 'docx/docx_parse.dart';
+import 'docx/docx_pdf.dart';
 import 'import_fingerprints.dart';
 import 'import_report.dart';
 import 'import_units.dart';
@@ -72,12 +75,39 @@ Future<ReadUnit> readUnit(ImportUnit unit, {bool pdfTitles = false}) async {
         title: sheet.title,
         composer: sheet.composer,
       );
+    case ImportKind.word:
+      final b = bytes.single;
+      final DocxDocument doc;
+      try {
+        doc = await Isolate.run(() => parseDocx(b));
+      } on DocxFormatException {
+        throw const ImportFailure(ImportProblem.unreadable);
+      }
+      if (!_hasContent(doc.blocks)) {
+        throw const ImportFailure(ImportProblem.empty);
+      }
+      return ReadUnit(
+        pdf: await docxPdf(doc, await DocxFonts.load()),
+        fingerprint: fingerprint,
+        title: doc.title,
+      );
     case ImportKind.audio:
       throw const ImportFailure(ImportProblem.audio);
     case ImportKind.package || ImportKind.unsupported:
       throw const ImportFailure(ImportProblem.unsupported);
   }
 }
+
+/// Some text or a picture somewhere in [blocks].
+bool _hasContent(List<DocBlock> blocks) => blocks.any(
+  (b) => switch (b) {
+    DocParagraph() => !b.isEmpty,
+    DocTable(:final rows) => rows.any(
+      (r) => r.any((c) => _hasContent(c.blocks)),
+    ),
+    DocPageBreak() => false,
+  },
+);
 
 /// A PDF starts with "%PDF" (some writers put a little junk before it).
 bool _looksLikePdf(Uint8List b) {
