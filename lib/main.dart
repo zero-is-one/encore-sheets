@@ -15,6 +15,7 @@ import 'features/ai/mcp_server.dart';
 import 'features/midi/midi_hub.dart';
 import 'features/present/presenter.dart';
 import 'features/reader/annotation/stamps/stamps.dart';
+import 'features/reader/search/page_text_index.dart';
 import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
 import 'features/sync/local/section_stamper.dart';
@@ -58,6 +59,9 @@ Future<void> main() async {
   unawaited(Presenter.shared.attach());
   // Score details › New window, where the platform has score windows.
   unawaited(ScoreWindows.shared.init());
+  // Reads the printed text of scores into the search index, in the
+  // background.
+  PageTextIndex.start();
   // Automatic backups, if turned on: one now if it's due, then checks
   // while the app stays open.
   unawaited(AutoBackup.shared.start());

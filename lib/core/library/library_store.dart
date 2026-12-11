@@ -123,6 +123,7 @@ class LibraryStore {
       ..removeAll(now.trashOrder);
     if (gone.isNotEmpty) {
       await (base.delete(base.scores)..where((r) => r.id.isIn(gone))).go();
+      await base.dropScoreSearch(gone);
     }
     for (final s in t.scores) {
       now.scores[s.id] = s;
@@ -212,6 +213,7 @@ class LibraryStore {
     for (final table in base.allTables) {
       await base.delete(table).go();
     }
+    await base.customStatement('DELETE FROM score_search');
     _values.clear();
     _saved = _Saved();
   }
@@ -232,6 +234,9 @@ class LibraryStore {
     await base
         .into(base.scores)
         .insertOnConflictUpdate(_scoreRow(s, key, trashedAt));
+    if (old == null || _searchText(old) != _searchText(s)) {
+      await _index(s);
+    }
     if (old == null || !_sameOrder(old.libraries, s.libraries)) {
       await (base.delete(
         base.scoreLibraries,
@@ -276,6 +281,23 @@ class LibraryStore {
     }
     await base.batch((b) => b.insertAll(base.scoreValues, rows));
   }
+
+  /// What [score_search] holds for [s], to tell whether it changed.
+  static String _searchText(Score s) =>
+      [s.title, s.composer, s.era, ..._tagsOf(s)].join('\n');
+
+  static List<String> _tagsOf(Score s) => [
+    ...s.tags,
+    for (final vs in s.categories.values) ...vs,
+  ];
+
+  Future<void> _index(Score s) => base.putScoreSearch(
+    s.id,
+    title: s.title,
+    composer: s.composer,
+    era: s.era,
+    tags: _tagsOf(s),
+  );
 
   /// The id of value [name] in [category], adding it (not listed) if it's
   /// new.

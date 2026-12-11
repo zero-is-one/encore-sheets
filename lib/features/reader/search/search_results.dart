@@ -15,19 +15,22 @@ typedef SearchSection = ({
 });
 
 /// The sections the popover lists, in order. While [searching]: the best
-/// match, then every match of each kind (the best match isn't repeated).
+/// match, then every match of each kind (the best match isn't repeated),
+/// the [pages] whose text matched after the scores.
 /// With no search: recent scores and the setlists played or opened
 /// lately, or every setlist before any has been (tools and settings are
 /// the pills above).
 List<SearchSection> searchSections(
   LibrarySearch found, {
   required bool searching,
+  List<SearchItem> pages = const [],
 }) {
   List<SearchItem> of(SearchKind kind) => switch (kind) {
     SearchKind.scores => [for (final s in found.scores) scoreItem(s)],
     SearchKind.setlists => [for (final l in found.setlists) setlistItem(l)],
     SearchKind.tools => [for (final t in found.tools) toolItem(t)],
     SearchKind.settings => [for (final e in found.settings) settingItem(e)],
+    SearchKind.pages => pages,
     SearchKind.best => const [],
   };
   if (!searching) {

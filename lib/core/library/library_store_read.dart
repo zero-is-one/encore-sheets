@@ -106,7 +106,25 @@ extension LibraryStoreRead on LibraryStore {
       ..stones = taken.stones
       ..state = taken.state;
     _full = false;
+    if (!AppStorage.readOnly) {
+      await _indexAll([...scores, ...trash.map((t) => t.score)]);
+    }
     return lib;
+  }
+
+  /// Fills the score search index when it doesn't hold every score (a
+  /// database from before it existed).
+  Future<void> _indexAll(List<Score> scores) async {
+    final row = await base
+        .customSelect('SELECT count(*) AS n FROM score_search')
+        .getSingle();
+    if (row.read<int>('n') == scores.length) return;
+    await base.transaction(() async {
+      await base.customStatement('DELETE FROM score_search');
+      for (final s in scores) {
+        await _index(s);
+      }
+    });
   }
 
   Future<List<MusicLibrary>> _readLibraries(

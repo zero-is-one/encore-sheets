@@ -14,6 +14,7 @@ import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
 import '../storage/db/library_db.dart' as db;
+import '../storage/db/search_db.dart' show SearchDb;
 import '../storage/db/sort_keys.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
@@ -322,6 +323,10 @@ class Library extends ChangeNotifier {
   /// Reads the library saved in [file] (sync's reader, on its own
   /// isolate).
   static Future<Library> readFrom(File file) => _readFrom(file);
+
+  /// The saved library's database (search, the text index), or null
+  /// while nothing is saved (as in tests).
+  static db.LibraryDb? get database => _store?.base;
 
   /// Writes a consistent copy of the saved library to [to] (backups);
   /// false when the library isn't saved (as in tests).

@@ -2283,6 +2283,10 @@
       }
     }
   },
+  "searchInScores": "Inside scores",
+  "@searchInScores": {
+    "description": "Heading in the reader’s search popover above the pages whose printed music text (titles, lyrics, tempo words read from the PDF) holds what was typed. Each row is a score, the page, and the words around the match."
+  },
   "searchRecentScores": "Recent scores",
   "@searchRecentScores": {
     "description": "Heading in the reader’s search popover above the scores opened most recently (shown before anything is typed)."

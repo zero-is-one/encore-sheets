@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:sqlite3/sqlite3.dart' show Database;
 
+import 'search_db.dart';
+
 part 'library_db.g.dart';
 part 'library_tables.dart';
 
@@ -63,7 +65,7 @@ class LibraryDb extends _$LibraryDb {
   static const fileName = 'library.db';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +78,11 @@ class LibraryDb extends _$LibraryDb {
         'CREATE INDEX score_libraries_by_library '
         'ON score_libraries (library_uid)',
       );
+      await createSearchTables();
+    },
+    onUpgrade: (m, from, to) async {
+      // 2: the search indexes (filled as scores are saved and read).
+      if (from < 2) await createSearchTables();
     },
   );
 

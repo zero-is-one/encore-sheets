@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/models/setlist_rearrange.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/values/value_match.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/kept_popover.dart';
 import '../../../core/window_mode.dart';
@@ -174,7 +175,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
 
   /// [all] narrowed by the filters and search.
   List<SetlistPiece> _visible(List<SetlistPiece> all) {
-    final q = _query.toLowerCase();
+    final q = foldValue(_query);
     if (q.isEmpty && _filters.isEmpty) return all;
     final now = DateTime.now();
     return [
@@ -280,10 +281,7 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 14,
-              children: [
-                tabs,
-                header,
-              ],
+              children: [tabs, header],
             ),
       list: SliverPadding(
         padding: const EdgeInsets.fromLTRB(

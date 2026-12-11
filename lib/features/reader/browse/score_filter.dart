@@ -1,4 +1,5 @@
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/values/value_match.dart';
 import '../settings/general_settings.dart';
 import 'browse_models.dart';
 import 'filters/score_filters.dart';
@@ -21,7 +22,7 @@ List<Score> filterScores({
     final at = now ?? DateTime.now();
     list = list.where((s) => filters.matches(s, now: at)).toList();
   }
-  final q = query.toLowerCase();
+  final q = foldValue(query);
   if (q.isNotEmpty) {
     list = list.where((s) => searchText(s).contains(q)).toList();
   }
@@ -29,8 +30,8 @@ List<Score> filterScores({
   return list;
 }
 
-/// What the search matches in [s], lower-cased: the fields chosen in
-/// Settings › Search.
+/// What the search matches in [s], folded ([foldValue]: case and accents
+/// ignored): the fields chosen in Settings › Search.
 String searchText(Score s) {
   final f = GeneralSettings.shared.searchIn;
   return [
@@ -41,5 +42,5 @@ String searchText(Score s) {
       ...s.tags,
       for (final vs in s.categories.values) ...vs,
     ],
-  ].join(' ').toLowerCase();
+  ].map(foldValue).join(' ');
 }
