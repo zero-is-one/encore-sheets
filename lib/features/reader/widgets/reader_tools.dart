@@ -47,8 +47,8 @@ enum ReaderTool {
   logbook(TablerIcons.notebook, ReaderToolGroup.practice, null),
   sync(TablerIcons.cloud, ReaderToolGroup.library, Restriction.connections),
   backup(TablerIcons.history, ReaderToolGroup.library, null),
-  trash(TablerIcons.trash, ReaderToolGroup.library, null),
-  ai(TablerIcons.sparkles, ReaderToolGroup.library, Restriction.connections);
+  ai(TablerIcons.sparkles, ReaderToolGroup.library, Restriction.connections),
+  trash(TablerIcons.trash, ReaderToolGroup.library, null);
 
   const ReaderTool(this.icon, this.group, this.restriction);
   final IconData icon;
