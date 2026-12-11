@@ -18,7 +18,7 @@ import 'face_status_banner.dart';
 enum _Tab { gestures, camera }
 
 /// Tools › Face gestures: the on/off switch, a banner while they're off
-/// (or can't run), and two tabs. Gestures lists all eleven with what each
+/// (or can't run) with nothing under it, and while on two tabs. Gestures lists all eleven with what each
 /// does beside a live camera view, and edits the selected one; Camera
 /// holds the camera options. While open the camera runs whenever face
 /// gestures are on, and gestures are shown, never run.
@@ -93,32 +93,33 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
     final banner = FaceStatusBanner.forTurner(context, _turner);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _header(),
-        ?banner,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-          child: ChoiceChips<_Tab>(
-            options: _Tab.values,
-            selected: _tab,
-            label: (t) => switch (t) {
-              _Tab.gestures => context.l10n.faceTabGestures,
-              _Tab.camera => context.l10n.faceTabCamera,
-            },
-            onSelect: (t) => setState(() => _tab = t),
-          ),
-        ),
-        Container(height: 1, color: EncoreColors.white(0.06)),
-        Expanded(
-          child: switch (_tab) {
-            _Tab.camera => FaceCameraOptions(settings: _turner.settings),
-            _Tab.gestures when wide => _twoPanes(),
-            _Tab.gestures => _onePane(),
-          },
-        ),
-      ],
+      children: [_header(), ?banner, if (_turner.settings.on) ..._tabs(wide)],
     );
   }
+
+  /// The tabs and what's under them, shown only while face gestures are on.
+  List<Widget> _tabs(bool wide) => [
+    Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      child: ChoiceChips<_Tab>(
+        options: _Tab.values,
+        selected: _tab,
+        label: (t) => switch (t) {
+          _Tab.gestures => context.l10n.faceTabGestures,
+          _Tab.camera => context.l10n.faceTabCamera,
+        },
+        onSelect: (t) => setState(() => _tab = t),
+      ),
+    ),
+    Container(height: 1, color: EncoreColors.white(0.06)),
+    Expanded(
+      child: switch (_tab) {
+        _Tab.camera => FaceCameraOptions(settings: _turner.settings),
+        _Tab.gestures when wide => _twoPanes(),
+        _Tab.gestures => _onePane(),
+      },
+    ),
+  ];
 
   Widget _header() {
     final l10n = context.l10n;
@@ -173,20 +174,14 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
     );
   }
 
-  /// Gestures can be looked through while off, but not edited.
-  bool get _editable => _turner.settings.on;
-
-  Widget _list({FaceGesture? expanded}) => FaceGestureList(
+  Widget _list({bool expanded = false}) => FaceGestureList(
     settings: _turner.settings,
-    selected: _editable ? _selected : null,
-    enabled: _editable,
+    selected: _selected,
     onSelect: (g) => setState(() => _selected = g),
-    expandedChild: expanded == null ? null : _detail(),
+    expandedChild: expanded ? _detail() : null,
   );
 
-  Widget _detail() => _editable
-      ? FaceGestureDetail(gesture: _selected, turner: _turner)
-      : const _TurnOnFirst();
+  Widget _detail() => FaceGestureDetail(gesture: _selected, turner: _turner);
 
   Widget _twoPanes() => Row(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -200,8 +195,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
               child: FaceCameraBox(turner: _turner),
             ),
-            if (_turner.settings.on && !_turner.settings.anyAction)
-              const _NeedsActionHint(),
+            if (!_turner.settings.anyAction) const _NeedsActionHint(),
             Expanded(child: SingleChildScrollView(child: _list())),
           ],
         ),
@@ -221,12 +215,8 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
           padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
           child: FaceCameraBox(turner: _turner),
         ),
-        if (_turner.settings.on && !_turner.settings.anyAction)
-          const _NeedsActionHint(),
-        if (_editable) _list(expanded: _selected) else ...[
-          _list(),
-          const _TurnOnFirst(),
-        ],
+        if (!_turner.settings.anyAction) const _NeedsActionHint(),
+        _list(expanded: true),
       ],
     ),
   );
@@ -256,27 +246,6 @@ class _NeedsActionHint extends StatelessWidget {
             context.l10n.faceNeedsAction,
             style: EncoreText.sans(size: 12.5, color: EncoreColors.amber),
           ),
-        ),
-      ],
-    ),
-  );
-}
-
-/// Where the selected gesture's settings go while face gestures are off.
-class _TurnOnFirst extends StatelessWidget {
-  const _TurnOnFirst();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-    child: Column(
-      spacing: 10,
-      children: [
-        AppIcon(TablerIcons.face_id, size: 32, color: EncoreColors.white(0.3)),
-        Text(
-          context.l10n.faceTurnOnToSetUp,
-          textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.45)),
         ),
       ],
     ),

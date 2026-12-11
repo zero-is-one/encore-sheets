@@ -8,13 +8,11 @@ import '../face_gesture.dart';
 import '../face_settings.dart';
 
 /// All eleven gestures, each with what it does ("Not used" when nothing).
-/// Dimmed and not selectable while [enabled] is false. In one column the
-/// [selected] row shows [expandedChild] under it.
+/// In one column the [selected] row shows [expandedChild] under it.
 class FaceGestureList extends StatelessWidget {
   const FaceGestureList({
     required this.settings,
     required this.selected,
-    required this.enabled,
     required this.onSelect,
     this.expandedChild,
     super.key,
@@ -22,34 +20,27 @@ class FaceGestureList extends StatelessWidget {
 
   final FaceSettings settings;
   final FaceGesture? selected;
-  final bool enabled;
   final ValueChanged<FaceGesture> onSelect;
   final Widget? expandedChild;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Opacity(
-      opacity: enabled ? 1 : 0.45,
-      child: IgnorePointer(
-        ignoring: !enabled,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final g in FaceGesture.values) ...[
-                _Row(
-                  gesture: g,
-                  action: settings[g].action?.label(l10n),
-                  selected: g == selected,
-                  onTap: () => onSelect(g),
-                ),
-                if (g == selected && expandedChild != null) expandedChild!,
-              ],
-            ],
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final g in FaceGesture.values) ...[
+            _Row(
+              gesture: g,
+              action: settings[g].action?.label(l10n),
+              selected: g == selected,
+              onTap: () => onSelect(g),
+            ),
+            if (g == selected && expandedChild != null) expandedChild!,
+          ],
+        ],
       ),
     );
   }
@@ -111,7 +102,12 @@ class _Row extends StatelessWidget {
                   style: EncoreText.sans(size: 14, weight: FontWeight.w500),
                 ),
               ),
-              Flexible(child: _Chip(text: action ?? l10n.faceNotUsed, on: action != null)),
+              Flexible(
+                child: _Chip(
+                  text: action ?? l10n.faceNotUsed,
+                  on: action != null,
+                ),
+              ),
             ],
           ),
         ),

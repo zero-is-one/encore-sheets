@@ -7026,10 +7026,6 @@
   "@faceNeedsAction": {
     "description": "Hint under the camera in the Face gestures panel while face gestures are on but no gesture has an action."
   },
-  "faceTurnOnToSetUp": "Turn on face gestures to set up and try gestures.",
-  "@faceTurnOnToSetUp": {
-    "description": "Face gestures panel, in place of a gesture’s settings while face gestures are off."
-  },
   "faceNeedsTabletTitle": "Face gestures need a tablet",
   "@faceNeedsTabletTitle": {
     "description": "Face gestures panel banner title on devices where face gestures can’t run (desktop)."
