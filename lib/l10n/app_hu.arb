@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{1 oldal} other{{count} oldal}} beszúrva innen: {source}",
   "pagesSaveFailed": "Nem sikerült menteni az oldalakat: {error}",
   "importFromFilesTitle": "Fájlokból",
-  "importFromFilesDetail": "PDF vagy képek",
   "importScanTitle": "Szkennelés kamerával",
   "importScanDetail": "Automatikus vágás és kiegyenesítés",
   "importTemplatesTitle": "Sablonok",

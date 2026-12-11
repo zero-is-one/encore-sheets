@@ -84,30 +84,64 @@ class ImportJob {
     return ImportReport(outcomes, total: units.length, cancelled: _cancelled);
   }
 
-  /// Reads, checks and adds one unit. An empty outcome that's [added]
+  /// Reads, checks and adds one unit: one score, or one per tune of an ABC
+  /// book (its duplicate tunes left out). An empty outcome that's [added]
   /// means it was cancelled part way.
   Future<ImportOutcome> _import(
     ImportUnit unit,
     ImportFingerprints fingerprints,
   ) async {
-    final read = await readUnit(unit, pdfTitles: options.pdfTitle);
-    if (options.duplicates == DuplicateRule.skip &&
-        fingerprints.find(
-              read.fingerprint,
-              pdf: read.original ? read.pdf : null,
-            ) !=
-            null) {
-      throw const ImportFailure(ImportProblem.duplicate);
+    final reads = await readUnits(unit, pdfTitles: options.pdfTitle);
+    final fresh = options.duplicates == DuplicateRule.skip
+        ? [
+            for (final r in reads)
+              if (fingerprints.find(
+                    r.fingerprint,
+                    pdf: r.original ? r.pdf : null,
+                  ) ==
+                  null)
+                r,
+          ]
+        : reads;
+    if (fresh.isEmpty) throw const ImportFailure(ImportProblem.duplicate);
+    final scores = <Score>[];
+    for (final read in fresh) {
+      if (_cancelled) break;
+      final score = await _add(
+        unit,
+        read,
+        fingerprints,
+        // Untitled tunes of a book: "book", "book 2", "book 3" …
+        number: reads.length > 1 ? reads.indexOf(read) + 1 : 0,
+        only: units.length == 1 && reads.length == 1,
+      );
+      if (score != null) scores.add(score);
     }
+    return ImportOutcome(unit.name, scores: scores);
+  }
+
+  /// Adds [read] (tune [number] of its file, 0 : the only one) as a score.
+  /// [only]: it's the whole import, so a typed title names it. Null when
+  /// cancelled part way.
+  Future<Score?> _add(
+    ImportUnit unit,
+    ReadUnit read,
+    ImportFingerprints fingerprints, {
+    int number = 0,
+    bool only = false,
+  }) async {
     final facts = await inspectPdf(
       read.pdf,
       outline: options.outlineBookmarks && read.original,
       crops: options.autoCrop,
       cancelled: () => _cancelled,
     );
-    if (_cancelled) return ImportOutcome(unit.name);
-    final named = nameFromFile(unit.fileName, options.naming);
-    final typed = units.length == 1 ? options.title.trim() : '';
+    if (_cancelled) return null;
+    var named = nameFromFile(unit.fileName, options.naming);
+    if (number > 1) {
+      named = (title: '${named.title} $number', composer: named.composer);
+    }
+    final typed = only ? options.title.trim() : '';
     final g = options.groups;
     var score = await library.importPdf(
       read.pdf,
@@ -136,7 +170,7 @@ class ImportJob {
     }
     fingerprints.remember(read.fingerprint, score);
     _addMarks(score, facts);
-    return ImportOutcome(unit.name, scores: [score]);
+    return score;
   }
 
   /// Saves the crops and outline bookmarks [facts] found.

@@ -7931,11 +7931,11 @@
   },
   "importFromFilesTitle": "From Files",
   "@importFromFilesTitle": {
-    "description": "Import menu item: pick PDFs or images from the device's files."
+    "description": "Import menu item: pick files to import (PDFs, images, documents, music notation) from the device."
   },
-  "importFromFilesDetail": "PDF or images",
-  "@importFromFilesDetail": {
-    "description": "Import menu: small text under 'From Files'."
+  "importFromFilesFormats": "PDF, images, Word, ChordPro, MusicXML, MuseScore, ABC, LilyPond",
+  "@importFromFilesFormats": {
+    "description": "Import menu: small text under 'From Files' (up to two lines), listing the file types it imports. Keep the format names (Word, ChordPro, MusicXML, MuseScore, ABC, LilyPond) as they are."
   },
   "importScanTitle": "Scan with camera",
   "@importScanTitle": {
@@ -8647,6 +8647,10 @@
   "importFileTypeImages": "Images",
   "@importFileTypeImages": {
     "description": "Name of a file type in the system's file picker: JPEG and PNG pictures."
+  },
+  "importFileTypeNotation": "Music notation",
+  "@importFileTypeNotation": {
+    "description": "Name of a file type group in the system's file picker: music notation files (MusicXML, MuseScore, ABC, LilyPond), engraved into sheet music on import."
   },
   "scanCameraUnavailable": "Camera unavailable: {error}",
   "@scanCameraUnavailable": {

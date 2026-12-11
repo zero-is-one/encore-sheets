@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, one{Вставлено {count} сторінку} few{Вставлено {count} сторінки} many{Вставлено {count} сторінок} other{Вставлено {count} сторінки}} з: {source}",
   "pagesSaveFailed": "Не вдалося зберегти сторінки: {error}",
   "importFromFilesTitle": "З файлів",
-  "importFromFilesDetail": "PDF або зображення",
   "importScanTitle": "Сканувати камерою",
   "importScanDetail": "Автообрізка й вирівнювання",
   "importTemplatesTitle": "Шаблони",

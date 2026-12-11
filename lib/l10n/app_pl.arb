@@ -867,7 +867,6 @@
   "pagesInserted": "Wstawiono {count, plural, one{{count} stronę} few{{count} strony} many{{count} stron} other{{count} strony}} z: {source}",
   "pagesSaveFailed": "Nie udało się zapisać stron: {error}",
   "importFromFilesTitle": "Z plików",
-  "importFromFilesDetail": "PDF lub obrazy",
   "importScanTitle": "Skanuj aparatem",
   "importScanDetail": "Automatyczne kadrowanie i prostowanie",
   "importTemplatesTitle": "Szablony",

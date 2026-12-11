@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, one{Вставлена {count} страница} few{Вставлено {count} страницы} many{Вставлено {count} страниц} other{Вставлено {count} страницы}}. Источник: {source}",
   "pagesSaveFailed": "Не удалось сохранить страницы: {error}",
   "importFromFilesTitle": "Из файлов",
-  "importFromFilesDetail": "PDF или изображения",
   "importScanTitle": "Сканировать камерой",
   "importScanDetail": "Автообрезка и выравнивание",
   "importTemplatesTitle": "Шаблоны",

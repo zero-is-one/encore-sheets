@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{1 page insérée} other{{count} pages insérées}} depuis {source}",
   "pagesSaveFailed": "Impossible d’enregistrer les pages : {error}",
   "importFromFilesTitle": "Depuis Fichiers",
-  "importFromFilesDetail": "PDF ou images",
   "importScanTitle": "Numériser avec la caméra",
   "importScanDetail": "Recadrage et redressement auto",
   "importTemplatesTitle": "Modèles",

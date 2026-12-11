@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{1 página insertada} other{{count} páginas insertadas}} de {source}",
   "pagesSaveFailed": "No se pudieron guardar las páginas: {error}",
   "importFromFilesTitle": "Desde Archivos",
-  "importFromFilesDetail": "PDF o imágenes",
   "importScanTitle": "Escanear con la cámara",
   "importScanDetail": "Recorte y enderezado automáticos",
   "importTemplatesTitle": "Plantillas",

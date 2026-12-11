@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, one{Vložena {count} stránka} few{Vloženy {count} stránky} many{Vloženo {count} stránky} other{Vloženo {count} stránek}} z: {source}",
   "pagesSaveFailed": "Stránky nelze uložit: {error}",
   "importFromFilesTitle": "Ze souborů",
-  "importFromFilesDetail": "PDF nebo obrázky",
   "importScanTitle": "Skenovat fotoaparátem",
   "importScanDetail": "Automatický ořez a narovnání",
   "importTemplatesTitle": "Šablony",

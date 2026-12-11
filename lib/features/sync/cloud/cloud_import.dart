@@ -28,7 +28,7 @@ Future<String?> importFolderFile(File file, String name) async {
     final unit = ImportUnit(ImportKind.of(name), [
       XFile(file.path, name: name),
     ]);
-    final read = await readUnit(unit, pdfTitles: true);
+    final read = (await readUnits(unit, pdfTitles: true)).single;
     final s = await Library.shared.importPdf(
       read.pdf,
       fileName: name,

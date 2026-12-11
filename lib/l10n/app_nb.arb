@@ -867,7 +867,6 @@
   "pagesInserted": "Satte inn {count, plural, =1{1 side} other{{count} sider}} fra {source}",
   "pagesSaveFailed": "Kunne ikke lagre sidene: {error}",
   "importFromFilesTitle": "Fra Filer",
-  "importFromFilesDetail": "PDF eller bilder",
   "importScanTitle": "Skann med kameraet",
   "importScanDetail": "Autobeskjæring og retting",
   "importTemplatesTitle": "Maler",

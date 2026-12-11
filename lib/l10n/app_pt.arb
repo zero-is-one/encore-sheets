@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{1 página inserida} other{{count} páginas inseridas}} de {source}",
   "pagesSaveFailed": "Não foi possível salvar as páginas: {error}",
   "importFromFilesTitle": "De Arquivos",
-  "importFromFilesDetail": "PDF ou imagens",
   "importScanTitle": "Digitalizar com a câmera",
   "importScanDetail": "Recorte e endireitamento automáticos",
   "importTemplatesTitle": "Modelos",

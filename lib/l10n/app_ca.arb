@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{S’ha inserit 1 pàgina} other{S’han inserit {count} pàgines}} de {source}",
   "pagesSaveFailed": "No s’han pogut desar les pàgines: {error}",
   "importFromFilesTitle": "Des de Fitxers",
-  "importFromFilesDetail": "PDF o imatges",
   "importScanTitle": "Escaneja amb la càmera",
   "importScanDetail": "Retall i redreçament automàtics",
   "importTemplatesTitle": "Plantilles",

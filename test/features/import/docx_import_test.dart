@@ -247,9 +247,9 @@ void main() {
         '<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>'
         '<w:tr><w:tc>${p('cell')}</w:tc></w:tr></w:tbl>',
       );
-      final read = await readUnit(
+      final read = (await readUnits(
         ImportUnit(ImportKind.word, [XFile.fromData(bytes, name: 'g.docx')]),
-      );
+      )).single;
       expect(read.title, 'Amazing Grace');
       expect(latin1.decode(read.pdf.sublist(0, 5)), '%PDF-');
     });
@@ -259,7 +259,7 @@ void main() {
         XFile.fromData(docx(p(' ')), name: 'blank.docx'),
       ]);
       await expectLater(
-        readUnit(unit),
+        readUnits(unit),
         throwsA(
           isA<ImportFailure>().having(
             (f) => f.problem,
@@ -275,7 +275,7 @@ void main() {
         XFile.fromData(Uint8List.fromList([1, 2, 3]), name: 'x.docx'),
       ]);
       await expectLater(
-        readUnit(unit),
+        readUnits(unit),
         throwsA(
           isA<ImportFailure>().having(
             (f) => f.problem,

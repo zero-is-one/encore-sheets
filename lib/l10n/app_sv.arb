@@ -867,7 +867,6 @@
   "pagesInserted": "Infogade {count, plural, =1{1 sida} other{{count} sidor}} från {source}",
   "pagesSaveFailed": "Det gick inte att spara sidorna: {error}",
   "importFromFilesTitle": "Från Filer",
-  "importFromFilesDetail": "PDF eller bilder",
   "importScanTitle": "Skanna med kameran",
   "importScanDetail": "Autobeskärning och uträtning",
   "importTemplatesTitle": "Mallar",

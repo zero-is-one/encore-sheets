@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{1 Seite} other{{count} Seiten}} aus {source} eingefügt",
   "pagesSaveFailed": "Seiten konnten nicht gespeichert werden: {error}",
   "importFromFilesTitle": "Aus Dateien",
-  "importFromFilesDetail": "PDF oder Bilder",
   "importScanTitle": "Mit Kamera scannen",
   "importScanDetail": "Autom. zuschneiden & begradigen",
   "importTemplatesTitle": "Vorlagen",

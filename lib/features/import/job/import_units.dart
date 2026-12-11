@@ -6,6 +6,7 @@ enum ImportKind {
   image,
   text,
   chordPro,
+  notation,
   word,
   package,
   audio,
@@ -18,6 +19,7 @@ enum ImportKind {
     if (imageExtensions.contains(ext)) return image;
     if (ext == 'txt') return text;
     if (chordProExtensions.contains(ext)) return chordPro;
+    if (notationExtensions.contains(ext)) return notation;
     if (wordExtensions.contains(ext)) return word;
     if (ext == 'encorescore' || ext == 'encoresetlist') return package;
     if (audioExtensions.contains(ext)) return audio;
@@ -41,6 +43,18 @@ enum ImportKind {
   /// Word documents (not the old binary .doc).
   static const wordExtensions = {'docx', 'docm', 'dotx'};
 
+  /// Music notation the import engraves (see NotationFormat): ABC,
+  /// MusicXML, MuseScore and LilyPond.
+  static const notationExtensions = {
+    'abc',
+    'musicxml',
+    'xml',
+    'mxl',
+    'mscx',
+    'mscz',
+    'ly',
+  };
+
   static const audioExtensions = {
     'mp3',
     'm4a',
@@ -60,6 +74,7 @@ enum ImportKind {
     ...imageExtensions,
     'txt',
     ...chordProExtensions,
+    ...notationExtensions,
     ...wordExtensions,
     'encorescore',
     'encoresetlist',

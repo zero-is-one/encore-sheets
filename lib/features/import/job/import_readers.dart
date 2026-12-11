@@ -15,6 +15,7 @@ import 'docx/docx_pdf.dart';
 import 'import_fingerprints.dart';
 import 'import_report.dart';
 import 'import_units.dart';
+import 'notation/notation_pdf.dart';
 import 'pdf_title.dart';
 
 /// A unit read and turned into a PDF, ready to add to the library.
@@ -40,14 +41,49 @@ class ReadUnit {
   final bool original;
 }
 
-/// Reads [unit]'s files into a PDF. [pdfTitles]: take a PDF's own title.
-/// Throws [ImportFailure] for files that can't make a score.
-Future<ReadUnit> readUnit(ImportUnit unit, {bool pdfTitles = false}) async {
+/// Reads [unit]'s files into PDFs: one, or for an ABC book one per tune.
+/// [pdfTitles]: take a PDF's own title. Throws [ImportFailure] for files
+/// that can't make a score.
+Future<List<ReadUnit>> readUnits(
+  ImportUnit unit, {
+  bool pdfTitles = false,
+}) async {
   final bytes = [for (final f in unit.files) await f.readAsBytes()];
   if (bytes.any((b) => b.isEmpty)) {
     throw const ImportFailure(ImportProblem.empty);
   }
   final fingerprint = ImportFingerprints.of(bytes);
+  if (unit.kind != ImportKind.notation) {
+    return [await _read(unit, bytes, fingerprint, pdfTitles: pdfTitles)];
+  }
+  final List<Engraved> scores;
+  try {
+    scores = await engraveNotation(unit.name, bytes.single);
+  } on FormatException {
+    throw const ImportFailure(ImportProblem.unreadable);
+  }
+  return [
+    for (final s in scores)
+      ReadUnit(
+        pdf: s.pdf,
+        // Per tune in an ABC book, so a tune imported before (alone or
+        // from another book) is found as a duplicate.
+        fingerprint: scores.length > 1 && s.source != null
+            ? ImportFingerprints.of([utf8.encode(s.source!)])
+            : fingerprint,
+        title: s.title,
+        composer: s.composer,
+      ),
+  ];
+}
+
+/// Reads one unit that isn't music notation into a PDF.
+Future<ReadUnit> _read(
+  ImportUnit unit,
+  List<Uint8List> bytes,
+  String fingerprint, {
+  required bool pdfTitles,
+}) async {
   switch (unit.kind) {
     case ImportKind.pdf:
       final b = bytes.single;
@@ -93,7 +129,7 @@ Future<ReadUnit> readUnit(ImportUnit unit, {bool pdfTitles = false}) async {
       );
     case ImportKind.audio:
       throw const ImportFailure(ImportProblem.audio);
-    case ImportKind.package || ImportKind.unsupported:
+    case ImportKind.package || ImportKind.unsupported || ImportKind.notation:
       throw const ImportFailure(ImportProblem.unsupported);
   }
 }

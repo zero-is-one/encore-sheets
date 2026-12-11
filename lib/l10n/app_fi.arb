@@ -867,7 +867,6 @@
   "pagesInserted": "{count, plural, =1{1 sivu lisätty} other{{count} sivua lisätty}} · lähde: {source}",
   "pagesSaveFailed": "Sivuja ei voitu tallentaa: {error}",
   "importFromFilesTitle": "Tiedostoista",
-  "importFromFilesDetail": "PDF tai kuvat",
   "importScanTitle": "Skannaa kameralla",
   "importScanDetail": "Automaattinen rajaus ja suoristus",
   "importTemplatesTitle": "Mallit",

@@ -60,6 +60,29 @@ XTypeGroup _songSheets(AppLocalizations l10n) => XTypeGroup(
   uniformTypeIdentifiers: const ['public.plain-text', 'public.data'],
 );
 
+/// MusicXML, MuseScore, ABC and LilyPond.
+XTypeGroup _notation(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importFileTypeNotation,
+  extensions: ImportKind.notationExtensions.toList(),
+  mimeTypes: const [
+    'application/vnd.recordare.musicxml+xml',
+    'application/vnd.recordare.musicxml',
+    'application/xml',
+    'text/xml',
+    'text/vnd.abc',
+    'text/x-lilypond',
+    'text/plain',
+    'application/zip',
+    'application/octet-stream',
+  ],
+  uniformTypeIdentifiers: const [
+    'public.xml',
+    'public.plain-text',
+    'public.zip-archive',
+    'public.data',
+  ],
+);
+
 XTypeGroup _word(AppLocalizations l10n) => XTypeGroup(
   label: l10n.importFileTypeWord,
   extensions: ImportKind.wordExtensions.toList(),
@@ -73,10 +96,10 @@ XTypeGroup _word(AppLocalizations l10n) => XTypeGroup(
   ],
 );
 
-/// Asks for files (PDFs, images, song sheets, Word documents, Encore
-/// packages), then
-/// imports them as [importFiles] does. Nothing when cancelled. The picker
-/// starts in [initialDirectory] where the platform allows it.
+/// Asks for files (PDFs, images, song sheets, music notation, Word
+/// documents, Encore packages), then imports them as [importFiles] does.
+/// Nothing when cancelled. The picker starts in [initialDirectory] where
+/// the platform allows it.
 Future<Imported> importFromFiles(
   BuildContext context, {
   String? initialDirectory,
@@ -88,6 +111,7 @@ Future<Imported> importFromFiles(
       _pdf,
       _images(l10n),
       _songSheets(l10n),
+      _notation(l10n),
       _word(l10n),
       _packages(l10n),
     ],

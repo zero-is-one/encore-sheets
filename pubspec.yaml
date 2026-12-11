@@ -82,6 +82,7 @@ dependencies:
   connectivity_plus: ^7.3.1
   drift: ^2.36.0
   sqlite3: ^3.9.3
+  crisp_notation_core: ^0.14.0
 
 dev_dependencies:
   flutter_test:
@@ -125,6 +126,9 @@ flutter:
   assets:
     - assets/test_scores/
     - assets/fonts/bravura/OFL.txt
+    # Bravura's SMuFL metadata (OFL), trimmed by tool/smufl/trim_metadata.dart:
+    # glyph sizes for engraving ABC tunes on import.
+    - assets/fonts/bravura/bravura_metadata.json
     # EB Garamond and Work Sans (SIL OFL 1.1), the app's serif and sans:
     # google_fonts finds these by file name instead of downloading them.
     - assets/fonts/ebgaramond/
