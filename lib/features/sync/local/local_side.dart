@@ -103,6 +103,7 @@ Future<_Read> _readInBackground(
 Future<void> _readLibrary((SendPort, String) args) async {
   final (out, base) = args;
   try {
+    AppStorage.readOnly = true;
     await AppStorage.init(dir: Directory(base));
     final lib = await Library.readFrom(AppStorage.file(LibraryDb.fileName));
     final prints = Fingerprints.load();
@@ -130,5 +131,7 @@ Future<void> _readLibrary((SendPort, String) args) async {
     ));
   } on Object catch (e) {
     out.send(('error', '$e'));
+  } finally {
+    AppStorage.closeDatabase();
   }
 }

@@ -201,10 +201,12 @@ abstract final class Backups {
     // The database file is replaced: closed while that happens, opened
     // again after (on what was restored, or on what's left on failure).
     await Library.close();
+    AppStorage.closeDatabase();
     try {
       await _putBack(a, root, full: full, prefs: prefs, keep: keep);
     } finally {
       AppStorage.discardPending();
+      AppStorage.openDatabase();
       await Library.load();
     }
   }

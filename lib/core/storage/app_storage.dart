@@ -5,8 +5,12 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// Where the app keeps its files: JSON documents (library, settings, ink,
-/// logbook…) and the score PDFs. Until [init] runs (as in tests) nothing is
+import 'db/docs_db.dart';
+import 'db/library_db.dart' show LibraryDb;
+
+/// Where the app keeps its files: JSON documents (settings and the like),
+/// the score PDFs, and the library's database, which holds the library
+/// and the documents of scores ([DocsDb]: marks, ink, practice…). Until [init] runs (as in tests) nothing is
 /// read or written and every document starts empty.
 abstract final class AppStorage {
   static Directory? _root;
@@ -34,6 +38,23 @@ abstract final class AppStorage {
     final root = Directory('${base.path}${Platform.pathSeparator}library');
     await root.create(recursive: true);
     _root = root;
+    openDatabase();
+  }
+
+  static DocsDb? _docs;
+
+  /// Opens the documents kept in the library's database (again after
+  /// [closeDatabase]).
+  static void openDatabase() {
+    _docs?.close();
+    _docs = DocsDb.open(file(LibraryDb.fileName).path, readOnly: readOnly);
+  }
+
+  /// Closes the documents' database (before its file is replaced, or
+  /// when an isolate that opened it is done).
+  static void closeDatabase() {
+    _docs?.close();
+    _docs = null;
   }
 
   /// Forgets the folder (tests).
@@ -48,6 +69,7 @@ abstract final class AppStorage {
     _queue.clear();
     beforeFlush.clear();
     flushers.clear();
+    closeDatabase();
     _root = null;
     readOnly = false;
   }
@@ -67,7 +89,20 @@ abstract final class AppStorage {
     }
     final root = _root;
     if (root == null) return null;
-    final f = File('${root.path}/$name.json');
+    final docs = _docs;
+    if (docs != null && DocsDb.handles(name)) {
+      try {
+        return docs.read(name, DocsDb.hasFile(name) ? _readFile(name) : null);
+      } on Object catch (e) {
+        debugPrint('Could not read $name: $e');
+        return null;
+      }
+    }
+    return _readFile(name);
+  }
+
+  static Map<String, Object?>? _readFile(String name) {
+    final f = file('$name.json');
     if (!f.existsSync()) return null;
     try {
       return (jsonDecode(f.readAsStringSync()) as Map).cast<String, Object?>();
@@ -171,10 +206,17 @@ abstract final class AppStorage {
     final json = _latest.remove(name);
     _saving[name] = json;
     try {
+      // Kept in the database (whole, or but for what goes to the file).
+      final docs = _docs;
+      var out = json;
+      if (docs != null && DocsDb.handles(name) && json is Map) {
+        out = docs.write(name, json.cast<String, Object?>());
+        if (out == null) return;
+      }
       final f = File('${root.path}/$name.json');
       await f.parent.create(recursive: true);
       final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(jsonEncode(json));
+      await tmp.writeAsString(jsonEncode(out));
       await tmp.rename(f.path);
     } on Object {
       // Keep it for the next write, unless a newer version is waiting.
@@ -204,12 +246,17 @@ abstract final class AppStorage {
     final root = _root;
     if (root == null) return;
     final f = File('${root.path}/$name.json');
-    if (f.existsSync()) f.deleteSync();
+    void delete() {
+      if (f.existsSync()) f.deleteSync();
+      if (DocsDb.handles(name)) _docs?.remove(name);
+    }
+
+    delete();
     // A write under way would bring it back: delete it again after.
     if (_queue.containsKey(name)) {
       unawaited(
         _enqueue(name, () async {
-          if (!_latest.containsKey(name) && f.existsSync()) f.deleteSync();
+          if (!_latest.containsKey(name)) delete();
         }),
       );
     }
