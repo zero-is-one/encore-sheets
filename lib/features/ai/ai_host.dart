@@ -12,7 +12,8 @@ import 'mcp_server.dart';
 
 /// Wraps the app (in `MaterialApp.builder`): runs the assistant server
 /// only while the app is in the foreground, stops it when Restrictions
-/// lock connections, and shows a short note when a proposal arrives.
+/// lock connections, and shows a short note when an assistant changes
+/// something.
 class AiHost extends StatefulWidget {
   const AiHost({required this.child, super.key});
 
@@ -27,14 +28,14 @@ class _AiHostState extends State<AiHost> {
     onPause: () => unawaited(AiServer.shared.pause()),
     onResume: () => unawaited(AiServer.shared.resume()),
   );
-  SetlistProposal? _shown;
+  AiActivity? _shown;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _lifecycle;
-    AiStore.shared.arrivals.addListener(_arrived);
+    AiStore.shared.activity.addListener(_arrived);
     Restrictions.shared.addListener(_restrictions);
   }
 
@@ -42,7 +43,7 @@ class _AiHostState extends State<AiHost> {
   void dispose() {
     _lifecycle.dispose();
     _timer?.cancel();
-    AiStore.shared.arrivals.removeListener(_arrived);
+    AiStore.shared.activity.removeListener(_arrived);
     Restrictions.shared.removeListener(_restrictions);
     super.dispose();
   }
@@ -53,8 +54,17 @@ class _AiHostState extends State<AiHost> {
     }
   }
 
+  static String _text(AppLocalizations l10n, AiActivity a) => switch (a.kind) {
+    AiActivityKind.setlistMade => l10n.aiMadeSetlist(a.assistant, a.name),
+    AiActivityKind.setlistChanged => l10n.aiChangedSetlist(a.assistant, a.name),
+    AiActivityKind.scoresChanged => l10n.aiChangedScores(a.assistant, a.count),
+    AiActivityKind.setlistDeleted => l10n.aiDeletedSetlist(a.assistant, a.name),
+    AiActivityKind.categoriesChanged => l10n.aiChangedCategories(a.assistant),
+    AiActivityKind.backupMade => l10n.aiMadeBackup(a.assistant),
+  };
+
   void _arrived() {
-    final p = AiStore.shared.arrivals.value;
+    final p = AiStore.shared.activity.value;
     if (p == null || !mounted) return;
     _timer?.cancel();
     setState(() => _shown = p);
@@ -90,7 +100,7 @@ class _AiHostState extends State<AiHost> {
                       border: Border.all(color: EncoreColors.white(0.1)),
                     ),
                     child: Text(
-                      context.l10n.aiProposalArrived(p.assistant, p.name),
+                      _text(context.l10n, p),
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
                         size: 12.5,

@@ -161,8 +161,25 @@ void main() {
         'list_scores',
         'list_setlists',
         'get_setlist',
-        'propose_setlist',
-        'get_proposal_status',
+        'get_score',
+        'list_values',
+        'list_categories',
+        'list_libraries',
+        'search_text',
+        'create_setlist',
+        'update_setlist',
+        'update_scores',
+        'get_backup_status',
+        'create_backup',
+        'get_practice',
+        'library_summary',
+        'add_to_setlist',
+        'remove_from_setlist',
+        'duplicate_setlist',
+        'delete_setlist',
+        'list_backups',
+        'create_category',
+        'add_category_values',
       ]),
     );
     final scores = await client.tool('list_scores', token);
@@ -175,38 +192,212 @@ void main() {
     expect(found.toString(), isNot(contains('file')));
   });
 
-  test('setlists can be read and proposed, and approval creates one', () async {
+  test(
+    'setlists can be read, made, and changed after a backup check',
+    () async {
+      final token = await pair();
+      final sets = await client.tool('list_setlists', token);
+      final first = ((sets['setlists']! as List).first as Map)['id'] as String;
+      final one = await client.tool('get_setlist', token, {'id': first});
+      expect(one['scores'], isNotEmpty);
+
+      final bad = await client.tool('create_setlist', token, {
+        'name': 'Nope',
+        'score_ids': [999999],
+      });
+      expect(bad['error'], contains('Unknown score ids'));
+
+      final ids = [for (final s in Library.shared.scores.take(3)) s.id];
+      final made = await client.tool('create_setlist', token, {
+        'name': 'Sunday recital',
+        'score_ids': ids,
+        'notes': 'Light to heavy',
+      });
+      final id = made['id']! as String;
+      expect(Library.shared.setlistById(id)!.scoreIds, ids);
+      expect(AiStore.shared.activity.value?.kind, AiActivityKind.setlistMade);
+
+      // No backup yet: changing it waits for the user's word.
+      final held = await client.tool('update_setlist', token, {
+        'id': id,
+        'score_ids': ids.reversed.toList(),
+      });
+      expect(held['error'], contains('create_backup'));
+      expect(Library.shared.setlistById(id)!.scoreIds, ids);
+
+      final status = await client.tool('get_backup_status', token);
+      expect(status['recent'], isFalse);
+
+      final done = await client.tool('update_setlist', token, {
+        'id': id,
+        'name': 'Sunday matinee',
+        'score_ids': ids.reversed.toList(),
+        'skip_backup': true,
+      });
+      expect(done['name'], 'Sunday matinee');
+      expect(Library.shared.setlistById(id)!.scoreIds, ids.reversed);
+      // Once the user said so, later changes go through.
+      final again = await client.tool('update_setlist', token, {
+        'id': id,
+        'label': 'Dec 14',
+      });
+      expect(again['label'], 'Dec 14');
+    },
+  );
+
+  test('scores can be found, and edited all or nothing', () async {
     final token = await pair();
-    final sets = await client.tool('list_setlists', token);
-    final first = ((sets['setlists']! as List).first as Map)['id'] as String;
-    final one = await client.tool('get_setlist', token, {'id': first});
-    expect(one['scores'], isNotEmpty);
-
-    final bad = await client.tool('propose_setlist', token, {
-      'name': 'Nope',
-      'score_ids': [999999],
+    final s = Library.shared.scores.first;
+    final found = await client.tool('list_scores', token, {
+      'sort': 'title',
+      'limit': 2,
     });
-    expect(bad['error'], contains('Unknown score ids'));
+    expect((found['scores']! as List), hasLength(2));
+    expect(found['next_offset'], 2);
+    final full = await client.tool('get_score', token, {'id': s.id});
+    expect(full['title'], s.title);
+    final values = await client.tool('list_values', token, {
+      'field': 'composer',
+    });
+    expect(values['values'], isNotEmpty);
 
+    final wrong = await client.tool('update_scores', token, {
+      'skip_backup': true,
+      'changes': [
+        {
+          'id': s.id,
+          'add_tags': ['Advent'],
+        },
+        {'id': 999999, 'genre': 'Baroque'},
+      ],
+    });
+    expect(wrong['error'], contains('changes[1]'));
+    expect(Library.shared.byId(s.id).tags, isNot(contains('Advent')));
+
+    final ok = await client.tool('update_scores', token, {
+      'skip_backup': true,
+      'changes': [
+        {
+          'id': s.id,
+          'add_tags': ['Advent'],
+          'rating': 4,
+          'key': 'G major',
+        },
+      ],
+    });
+    expect(ok['changed'], 1);
+    final after = Library.shared.byId(s.id);
+    expect(after.tags, contains('Advent'));
+    expect(after.rating, 4);
+    expect(after.keySignature, 'G major');
+    expect(AiStore.shared.activity.value?.count, 1);
+  });
+
+  test('setlists: empty slots, add, remove, copy and delete', () async {
+    final token = await pair();
     final ids = [for (final s in Library.shared.scores.take(3)) s.id];
-    final before = Library.shared.setlists.length;
-    final made = await client.tool('propose_setlist', token, {
-      'name': 'Sunday recital',
-      'score_ids': ids,
-      'note': 'Light to heavy',
+    final made = await client.tool('create_setlist', token, {
+      'name': 'Advent',
+      'score_ids': ids.take(2).toList(),
+      'empty_slots': [
+        {'position': 2, 'note': 'Hymn TBC'},
+      ],
     });
-    expect(made['status'], 'pending');
-    expect(Library.shared.setlists.length, before);
-    final p = AiStore.shared.pending.single;
-    expect(p.scoreIds, ids);
+    final id = made['id']! as String;
+    expect(made['empty_slots'], [
+      {'position': 2, 'note': 'Hymn TBC'},
+    ]);
 
-    final setlist = AiStore.shared.approve(p);
-    expect(Library.shared.setlistById(setlist.id)!.scoreIds, ids);
-    final status = await client.tool('get_proposal_status', token, {
-      'proposal_id': made['proposal_id'],
+    // Changes wait for the backup question; then they go through.
+    final held = await client.tool('add_to_setlist', token, {
+      'id': id,
+      'score_ids': [ids[2]],
     });
-    expect(status['status'], 'approved');
-    expect(status['setlist_id'], setlist.id);
+    expect(held['error'], contains('skip_backup'));
+    final added = await client.tool('add_to_setlist', token, {
+      'id': id,
+      'score_ids': [ids[2], ids[0]],
+      'skip_backup': true,
+    });
+    expect(added['already_in_it'], [ids[0]]);
+    expect(Library.shared.setlistById(id)!.scoreIds, [...ids]);
+
+    await client.tool('remove_from_setlist', token, {
+      'id': id,
+      'score_ids': [ids[1]],
+    });
+    expect(Library.shared.setlistById(id)!.scoreIds, [ids[0], ids[2]]);
+
+    final copy = await client.tool('duplicate_setlist', token, {
+      'id': id,
+      'name': 'Advent 2027',
+    });
+    expect(copy['name'], 'Advent 2027');
+    expect(Library.shared.setlistById(copy['id']! as String)!.scoreIds, [
+      ids[0],
+      ids[2],
+    ]);
+
+    final gone = await client.tool('delete_setlist', token, {'id': id});
+    expect(gone['deleted'], id);
+    expect(Library.shared.setlistById(id), isNull);
+    expect(AiStore.shared.activity.value?.kind, AiActivityKind.setlistDeleted);
+  });
+
+  test('categories can be made and filled, and the summary counts', () async {
+    final token = await pair();
+    final made = await client.tool('create_category', token, {
+      'name': 'Season',
+      'values': ['Advent', 'Lent'],
+      'single': true,
+    });
+    expect(made, {
+      'name': 'Season',
+      'single': true,
+      'values': ['Advent', 'Lent'],
+    });
+    final twice = await client.tool('create_category', token, {
+      'name': 'season',
+    });
+    expect(twice['error'], contains('already'));
+    final more = await client.tool('add_category_values', token, {
+      'category': 'Season',
+      'values': ['Easter', 'lent'],
+    });
+    expect(more['values'], ['Advent', 'Lent', 'Easter']);
+
+    final s = Library.shared.scores.first;
+    await client.tool('update_scores', token, {
+      'skip_backup': true,
+      'changes': [
+        {
+          'id': s.id,
+          'categories': {
+            'Season': ['Easter'],
+          },
+        },
+      ],
+    });
+    final found = await client.tool('list_scores', token, {
+      'category': 'Season',
+      'value': 'Easter',
+    });
+    expect(found['total'], 1);
+
+    final summary = await client.tool('library_summary', token);
+    expect(summary['scores'], greaterThan(0));
+    expect(summary['setlists'], Library.shared.setlists.length);
+    expect(summary['categories'], contains('Season'));
+    expect(summary['missing'], isA<Map<String, Object?>>());
+  });
+
+  test('the practice log stays closed until the user allows it', () async {
+    final token = await pair();
+    final shut = await client.tool('get_practice', token);
+    expect(shut['error'], contains('AI connections'));
+    AiStore.shared.setPractice(AiStore.shared.assistantFor(token)!, on: true);
+    final open = await client.tool('get_practice', token);
+    expect(open['error'], isNull);
   });
 
   test('revoking an assistant locks it out', () async {

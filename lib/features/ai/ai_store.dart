@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/library/library.dart';
-import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
 import 'ai_models.dart';
 
 /// AI connections: whether the MCP server should run, the paired
-/// assistants and their tokens, the one-time connection code, and the
-/// setlists assistants proposed. Saved to `ai.json`.
+/// assistants and their tokens and what each may see, and the one-time
+/// connection code. Saved to `ai.json`.
 class AiStore extends ChangeNotifier {
   static AiStore shared = AiStore();
 
@@ -17,23 +15,22 @@ class AiStore extends ChangeNotifier {
   /// Wrong codes allowed before the code is thrown away.
   static const maxCodeTries = 5;
 
+  /// How long a backup counts as recent before an assistant changes
+  /// existing scores or setlists, and how long going on without one
+  /// lasts.
+  static const backupWindow = Duration(hours: 24);
+
   /// The user turned the server on (it runs while the app is open).
   bool enabled = false;
   final List<AiAssistant> assistants = [];
-  final List<SetlistProposal> proposals = [];
 
   /// The current connection code and when it stops working.
   String? code;
   DateTime? codeExpires;
   int _codeTries = 0;
 
-  /// The newest proposal, as it arrives (for a toast).
-  final arrivals = ValueNotifier<SetlistProposal?>(null);
-
-  List<SetlistProposal> get pending => [
-    for (final p in proposals)
-      if (p.status == ProposalStatus.pending) p,
-  ];
+  /// What an assistant last did, as it happens (for a note).
+  final activity = ValueNotifier<AiActivity?>(null);
 
   bool get codeValid =>
       code != null &&
@@ -50,22 +47,12 @@ class AiStore extends ChangeNotifier {
         for (final a in (j['assistants'] as List?) ?? const [])
           AiAssistant.fromJson((a as Map).cast()),
       ]);
-    proposals
-      ..clear()
-      ..addAll([
-        for (final p in (j['proposals'] as List?) ?? const [])
-          SetlistProposal.fromJson((p as Map).cast()),
-      ]);
     notifyListeners();
   }
 
   Map<String, Object?> toJson() => {
     'enabled': enabled,
     'assistants': [for (final a in assistants) a.toJson()],
-    // Decided proposals are kept a while so assistants can ask about them.
-    'proposals': [for (final p in proposals.reversed.take(50)) p.toJson()]
-        .reversed
-        .toList(),
   };
 
   void _changed() {
@@ -137,54 +124,22 @@ class AiStore extends ChangeNotifier {
     _changed();
   }
 
-  SetlistProposal propose({
-    required String name,
-    required List<int> scoreIds,
-    required String assistant,
-    String note = '',
+  /// Lets [a] read the practice log, or not.
+  void setPractice(AiAssistant a, {required bool on}) {
+    a.practice = on;
+    _changed();
+  }
+
+  /// Notes that [by] did [kind] (shown over the app for a moment).
+  void report(
+    AiAssistant by,
+    AiActivityKind kind, {
+    String name = '',
+    int count = 0,
   }) {
-    final p = SetlistProposal(
-      id: 'prop${DateTime.now().microsecondsSinceEpoch}',
-      name: name,
-      scoreIds: scoreIds,
-      assistant: assistant,
-      createdAt: DateTime.now(),
-      note: note,
-    );
-    proposals.add(p);
-    _changed();
-    arrivals.value = p;
-    return p;
-  }
-
-  SetlistProposal? proposalById(String id) =>
-      proposals.where((p) => p.id == id).firstOrNull;
-
-  /// Makes the setlist (through the library, like the setlist editor
-  /// does), leaving out scores deleted since it was proposed.
-  Setlist approve(SetlistProposal p) {
-    final library = Library.shared;
-    final saved = library.saveSetlist(
-      Setlist(
-        id: 'new',
-        name: p.name,
-        meta: p.assistant,
-        notes: p.note,
-        scoreIds: [
-          for (final id in p.scoreIds)
-            if (library.scores.any((s) => s.id == id)) id,
-        ],
-      ),
-    );
-    p
-      ..status = ProposalStatus.approved
-      ..setlistId = saved.id;
-    _changed();
-    return saved;
-  }
-
-  void discard(SetlistProposal p) {
-    p.status = ProposalStatus.discarded;
-    _changed();
+    // The same thing twice in a row is still news.
+    activity
+      ..value = null
+      ..value = (assistant: by.name, kind: kind, name: name, count: count);
   }
 }

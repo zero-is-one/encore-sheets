@@ -5,20 +5,18 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/widgets/reader_dialogs.dart';
-import 'proposals_section.dart';
 import 'server_section.dart';
 
-/// Tools › AI connections: setlists waiting for approval, then a one-line
-/// intro (More shows the whole of it), the assistant (MCP) server this
-/// device runs on the local network with its connection code, and the
-/// paired assistants.
+/// Tools › AI connections: a one-line intro (More shows the whole of
+/// it), the assistant (MCP) server this device runs on the local network
+/// with its connection code, and the paired assistants.
 class AiConnectionsPage extends StatelessWidget {
   const AiConnectionsPage({super.key});
 
   @override
   Widget build(BuildContext context) => const Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [ProposalsSection(), _Intro(), ServerSection()],
+    children: [_Intro(), ServerSection()],
   );
 }
 
@@ -43,12 +41,12 @@ class _IntroState extends State<_Intro> {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
       child: _open
           ? Text(
-              '${l10n.settingsAiIntro}\n\n${l10n.settingsAiServerNote}',
+              '${l10n.settingsAiAbout}\n\n${l10n.settingsAiServerNote}',
               style: muted,
             )
           : Row(
               children: [
-                Flexible(child: Text(l10n.aiIntroShort, style: muted)),
+                Flexible(child: Text(l10n.aiIntroSummary, style: muted)),
                 Tap(
                   onTap: () => setState(() => _open = true),
                   radius: 6,
