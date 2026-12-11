@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/import/other_apps/widgets/other_app_import_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +7,58 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
+
+/// Records what the dialog asked for, and finishes when told to.
+class _FakeSource implements OtherAppSource {
+  OtherAppChoices? choices;
+  final finish = Completer<void>();
+  var stopped = false;
+
+  @override
+  Future<OtherAppResult> run(
+    OtherAppChoices choices, {
+    required void Function(OtherAppProgress p) progress,
+    required bool Function() cancelled,
+  }) async {
+    this.choices = choices;
+    progress((done: 1, total: 3, name: 'Reel'));
+    await finish.future;
+    stopped = cancelled();
+    return OtherAppResult()
+      ..scores = 1
+      ..duplicates = 2
+      ..cancelled = stopped
+      ..note(OtherAppNote.midi, 2);
+  }
+
+  @override
+  Future<void> dispose() async {}
+}
+
+Future<void> _openReal(WidgetTester tester, _FakeSource source) async {
+  final backup = OtherAppBackup(
+    app: OtherApp.mobileSheets,
+    name: 'Mine',
+    counts: const {OtherAppPart.scores: 3, OtherAppPart.setlists: 1},
+    collections: 2,
+    sameTitles: const ['Reel', 'Jig'],
+    source: source,
+  );
+  await tester.pumpWidget(
+    LocalizedApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showOtherAppImport(context, backup),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _open(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -63,5 +117,44 @@ void main() {
     await tester.tap(find.text('Show in library'));
     await tester.pumpAndSettle();
     expect(find.text('Show in library'), findsNothing);
+  });
+
+  testWidgets('asks about collections and same titles, then runs', (
+    tester,
+  ) async {
+    final source = _FakeSource();
+    await _openReal(tester, source);
+    expect(find.text('2 collections, as'), findsOneWidget);
+    expect(find.text('Tags'), findsOneWidget);
+
+    await tester.tap(find.text('Tags'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Libraries').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Import 3 scores'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 titles are already in your library'), findsOneWidget);
+    await tester.tap(find.text('Jig'));
+    await tester.pump();
+    await tester.tap(find.text('Import 2 scores'));
+    await tester.pump();
+
+    expect(source.choices!.collectionsAs, CollectionsAs.libraries);
+    expect(source.choices!.skipTitles, {'Jig'});
+    expect(find.text('1 of 3'), findsOneWidget);
+
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    source.finish.complete();
+    await tester.pumpAndSettle();
+    expect(source.stopped, isTrue);
+    expect(find.text('1 score and no setlists imported'), findsOneWidget);
+    expect(find.textContaining('Stopped.'), findsOneWidget);
+    expect(find.textContaining('2 scores were already'), findsOneWidget);
+    expect(
+      find.text('MIDI messages on 2 scores were not imported'),
+      findsOneWidget,
+    );
   });
 }

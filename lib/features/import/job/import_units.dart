@@ -68,7 +68,8 @@ enum ImportKind {
   };
 
   /// Every extension a score can be made from (for pickers and cloud
-  /// listings).
+  /// listings), and MobileSheets backups (`importFiles` sends those to
+  /// their own review).
   static Set<String> get importable => {
     'pdf',
     ...imageExtensions,
@@ -78,6 +79,7 @@ enum ImportKind {
     ...wordExtensions,
     'encorescore',
     'encoresetlist',
+    'msb',
   };
 }
 

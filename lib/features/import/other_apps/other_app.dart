@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
+import 'other_app_source.dart';
+
+export 'other_app_source.dart';
 
 /// Another sheet music app whose backup file Encore can take a whole
 /// library from. Named in plain text only: no logos, no claim of being
@@ -61,10 +64,12 @@ class OtherAppBackup {
     this.audioBytes = 0,
     this.duplicates = 0,
     this.missingFiles = 0,
+    this.collections = 0,
+    this.sameTitles = const [],
+    this.source,
   });
 
-  /// Stand-in figures until the readers are built.
-  // TODO(import-other-apps): read these from the picked .4sb / .msb file.
+  /// Stand-in figures for an app whose backups can't be read yet.
   factory OtherAppBackup.placeholder(OtherApp app) => OtherAppBackup(
     app: app,
     name: 'Library 2026-11-30',
@@ -94,6 +99,17 @@ class OtherAppBackup {
 
   /// Files the backup names but doesn't contain.
   final int missingFiles;
+
+  /// Collections (or other named groups of scores) the backup has, which
+  /// can come in as libraries, a category or tags.
+  final int collections;
+
+  /// Titles of scores to import that the library already has a score of
+  /// the same name for (a different file), each asked about.
+  final List<String> sameTitles;
+
+  /// Runs the import (null for stand-in figures).
+  final OtherAppSource? source;
 
   int count(OtherAppPart part) => counts[part] ?? 0;
 

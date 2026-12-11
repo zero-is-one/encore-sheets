@@ -8,6 +8,7 @@ import 'cloud/google/google_drive_app.dart';
 import 'import_options.dart';
 import 'job/import_job.dart';
 import 'job/import_units.dart';
+import 'other_apps/other_app_actions.dart';
 import 'templates.dart';
 import 'widgets/import_options_dialog.dart';
 import 'widgets/import_run_dialog.dart';
@@ -30,6 +31,14 @@ XTypeGroup _packages(AppLocalizations l10n) => XTypeGroup(
   extensions: const ['encorescore', 'encoresetlist'],
   mimeTypes: const ['application/zip', 'application/octet-stream'],
   uniformTypeIdentifiers: const ['public.zip-archive', 'public.data'],
+);
+
+/// Other apps' library backups (see `other_app_actions`).
+XTypeGroup _backups(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importOtherFileType,
+  extensions: const ['msb'],
+  mimeTypes: const ['application/octet-stream'],
+  uniformTypeIdentifiers: const ['public.data'],
 );
 
 XTypeGroup _images(AppLocalizations l10n) => XTypeGroup(
@@ -114,6 +123,7 @@ Future<Imported> importFromFiles(
       _notation(l10n),
       _word(l10n),
       _packages(l10n),
+      _backups(l10n),
     ],
   );
   if (files.isEmpty || !context.mounted) return _none;
@@ -140,7 +150,22 @@ Future<Imported> importFromGoogleDriveApp(BuildContext context) async {
 /// with a progress dialog that ends with the results. Encore packages
 /// alone skip the settings (none of them apply).
 Future<Imported> importFiles(BuildContext context, List<XFile> files) async {
-  if (files.isEmpty) return _none;
+  // Another app's backup brings a whole library: it has its own review.
+  final backups = [
+    for (final f in files)
+      if (otherAppOf(f.name) case final app? when canReadBackup(app)) f,
+  ];
+  for (final b in backups) {
+    if (!context.mounted) return _none;
+    await importOtherAppFile(context, b);
+  }
+  if (backups.isNotEmpty) {
+    files = [
+      for (final f in files)
+        if (!backups.contains(f)) f,
+    ];
+  }
+  if (files.isEmpty || !context.mounted) return _none;
   final packagesOnly = files.every(
     (f) => ImportKind.of(f.name) == ImportKind.package,
   );
