@@ -54,13 +54,17 @@ const recentScoreCount = 8;
 /// How well [text] matches [q] (folded, see [foldValue]: case and accents
 /// ignored): 3 starts with it, 2 a word starts with it, 1 holds it, 0
 /// doesn't.
-int matchRank(String text, String q) {
-  final t = foldValue(text);
+int matchRank(String text, String q) => foldedRank(foldValue(text), q);
+
+/// [matchRank] of [t], already folded.
+int foldedRank(String t, String q) {
   if (t.startsWith(q)) return 3;
   final at = t.indexOf(q);
   if (at < 0) return 0;
-  return RegExp(r'[\s\-–—(/,.&]').hasMatch(t[at - 1]) ? 2 : 1;
+  return _wordBreak.hasMatch(t[at - 1]) ? 2 : 1;
 }
+
+final _wordBreak = RegExp(r'[\s\-–—(/,.&]');
 
 /// The tools search offers: those this window has. Locked ones stay:
 /// picking one says why it won't open.
@@ -118,7 +122,7 @@ LibrarySearch searchLibrary(
   // popover; the title ranks them, any other field counts as "holds it".
   final scores = ranked(library.visibleScores, (s) {
     if (!searchText(s).contains(q)) return 0;
-    return matchRank(s.title, q).clamp(1, 3);
+    return foldedRank(foldedTitle(s), q).clamp(1, 3);
   });
   final setlists = ranked(library.visibleSetlists, (l) {
     final name = matchRank(l.name, q);

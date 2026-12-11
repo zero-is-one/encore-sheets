@@ -42,25 +42,28 @@ extension SearchDb on LibraryDb {
 
   // ── Scores ───────────────────────────────────────────────────────────
 
-  /// Indexes score [id]'s fields (again).
-  Future<void> putScoreSearch(
+  /// Adds to [b]: index score [id]'s fields (again).
+  static void putScoreSearch(
+    Batch b,
     int id, {
     required String title,
     required String composer,
     required String era,
     required Iterable<String> tags,
-  }) async {
-    await customStatement('DELETE FROM score_search WHERE rowid = ?', [id]);
-    await customStatement(
-      'INSERT INTO score_search (rowid, title, composer, era, tags) '
-      'VALUES (?, ?, ?, ?, ?)',
-      [id, title, composer, era, tags.join('\n')],
-    );
+  }) {
+    b
+      ..customStatement('DELETE FROM score_search WHERE rowid = ?', [id])
+      ..customStatement(
+        'INSERT INTO score_search (rowid, title, composer, era, tags) '
+        'VALUES (?, ?, ?, ?, ?)',
+        [id, title, composer, era, tags.join('\n')],
+      );
   }
 
-  Future<void> dropScoreSearch(Iterable<int> ids) async {
+  /// Adds to [b]: forget scores [ids].
+  static void dropScoreSearch(Batch b, Iterable<int> ids) {
     for (final id in ids) {
-      await customStatement('DELETE FROM score_search WHERE rowid = ?', [id]);
+      b.customStatement('DELETE FROM score_search WHERE rowid = ?', [id]);
     }
   }
 

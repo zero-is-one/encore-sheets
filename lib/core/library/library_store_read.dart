@@ -119,10 +119,10 @@ extension LibraryStoreRead on LibraryStore {
         .customSelect('SELECT count(*) AS n FROM score_search')
         .getSingle();
     if (row.read<int>('n') == scores.length) return;
-    await base.transaction(() async {
-      await base.customStatement('DELETE FROM score_search');
+    await base.batch((b) {
+      b.customStatement('DELETE FROM score_search');
       for (final s in scores) {
-        await _index(s);
+        _index(b, s);
       }
     });
   }

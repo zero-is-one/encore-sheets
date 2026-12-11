@@ -107,7 +107,10 @@ class LibraryStore {
     if (full) await _wipe();
     final was = _saved;
     final now = _Saved();
-    await _saveLibraries(t.libraries, full ? const [] : was.libraries);
+    final librariesChanged = !_sameOrder(
+      t.libraries,
+      full ? const <MusicLibrary>[] : was.libraries,
+    );
 
     // Scores and the Trash: rows that changed, keys that moved.
     now.scoreOrder = [for (final s in t.scores) s.id];
@@ -121,19 +124,17 @@ class LibraryStore {
     final gone = {...was.scores.keys, ...was.trash.keys}
       ..removeAll(now.scoreOrder)
       ..removeAll(now.trashOrder);
-    if (gone.isNotEmpty) {
-      await (base.delete(base.scores)..where((r) => r.id.isIn(gone))).go();
-      await base.dropScoreSearch(gone);
-    }
+    final rekeys = <int, double>{};
+    final puts = <_Put>[];
     for (final s in t.scores) {
       now.scores[s.id] = s;
       final old = was.scores[s.id];
       final key = now.scoreKeys[s.id]!;
       if (identical(old, s)) {
-        if (was.scoreKeys[s.id] != key) await _rekey(s.id, key);
+        if (was.scoreKeys[s.id] != key) rekeys[s.id] = key;
         continue;
       }
-      await _putScore(s, key, null, old ?? was.trash[s.id]?.score);
+      puts.add((s, key, null, old ?? was.trash[s.id]?.score));
     }
     for (final x in t.trash) {
       final id = x.score.id;
@@ -143,10 +144,10 @@ class LibraryStore {
       if (old != null &&
           identical(old.score, x.score) &&
           old.deletedAt == x.deletedAt) {
-        if (was.trashKeys[id] != key) await _rekey(id, key);
+        if (was.trashKeys[id] != key) rekeys[id] = key;
         continue;
       }
-      await _putScore(x.score, key, x.deletedAt, old?.score ?? was.scores[id]);
+      puts.add((x.score, key, x.deletedAt, old?.score ?? was.scores[id]));
     }
 
     // Setlists.
@@ -155,54 +156,78 @@ class LibraryStore {
         ? was.setlistKeys
         : sortKeys(now.setlistOrder, was.setlistKeys);
     final goneLists = {...was.setlists.keys}..removeAll(now.setlistOrder);
-    if (goneLists.isNotEmpty) {
-      await (base.delete(
-        base.setlists,
-      )..where((r) => r.id.isIn(goneLists))).go();
-    }
     for (final l in t.setlists) {
       now.setlists[l.id] = l;
-      final key = now.setlistKeys[l.id]!;
-      final old = was.setlists[l.id];
-      if (identical(old, l)) {
-        if (was.setlistKeys[l.id] != key) {
-          await (base.update(base.setlists)..where((r) => r.id.equals(l.id)))
-              .write(db.SetlistsCompanion(sortKey: drift.Value(key)));
-        }
-        continue;
-      }
-      await base
-          .into(base.setlists)
-          .insertOnConflictUpdate(_setlistRow(l, key));
-      if (old == null || !_sameOrder(old.scoreIds, l.scoreIds)) {
-        await (base.delete(
-          base.setlistEntries,
-        )..where((r) => r.setlistId.equals(l.id))).go();
-        await base.batch(
-          (b) => b.insertAll(base.setlistEntries, [
-            for (final (i, id) in l.scoreIds.indexed)
-              db.SetlistEntriesCompanion.insert(
-                setlistId: l.id,
-                position: i,
-                scoreId: id,
-              ),
-          ]),
-        );
-      }
     }
 
-    await _saveStones(t.stones, full ? const {} : was.stones);
+    // Every value the rows below point to gets its id first.
+    await _ensureValues([
+      for (final (s, _, _, old) in puts)
+        if (!_sameTags(old, s)) ..._valuesOf(s),
+      if (librariesChanged)
+        for (final l in t.libraries)
+          for (final c in l.categories)
+            for (final v in c.values) (c.uid, v),
+    ]);
+
+    await base.batch((b) {
+      if (librariesChanged) _saveLibraries(b, t.libraries);
+      for (final ids in _chunks(gone)) {
+        b.deleteWhere(base.scores, (r) => r.id.isIn(ids));
+      }
+      SearchDb.dropScoreSearch(b, gone);
+      for (final MapEntry(key: id, value: key) in rekeys.entries) {
+        b.update(
+          base.scores,
+          db.ScoresCompanion(sortKey: drift.Value(key)),
+          where: (r) => r.id.equals(id),
+        );
+      }
+      _putScores(b, puts);
+      for (final ids in _chunks(goneLists)) {
+        b.deleteWhere(base.setlists, (r) => r.id.isIn(ids));
+      }
+      for (final l in t.setlists) {
+        final key = now.setlistKeys[l.id]!;
+        final old = was.setlists[l.id];
+        if (identical(old, l)) {
+          if (was.setlistKeys[l.id] != key) {
+            b.update(
+              base.setlists,
+              db.SetlistsCompanion(sortKey: drift.Value(key)),
+              where: (r) => r.id.equals(l.id),
+            );
+          }
+          continue;
+        }
+        // Not a replace: that would delete the setlist's entries too.
+        b.insertAllOnConflictUpdate(base.setlists, [_setlistRow(l, key)]);
+        if (old == null || !_sameOrder(old.scoreIds, l.scoreIds)) {
+          b
+            ..deleteWhere(base.setlistEntries, (r) => r.setlistId.equals(l.id))
+            ..insertAll(base.setlistEntries, [
+              for (final (i, id) in l.scoreIds.indexed)
+                db.SetlistEntriesCompanion.insert(
+                  setlistId: l.id,
+                  position: i,
+                  scoreId: id,
+                ),
+            ]);
+        }
+      }
+      _saveStones(b, t.stones, full ? const {} : was.stones);
+      if (t.state != was.state || full) {
+        b.insert(
+          base.libraryState,
+          db.LibraryStateCompanion.insert(key: 'state', value: t.state),
+          mode: drift.InsertMode.insertOrReplace,
+        );
+      }
+    });
     now
       ..libraries = t.libraries
       ..stones = t.stones
       ..state = t.state;
-    if (t.state != was.state || full) {
-      await base
-          .into(base.libraryState)
-          .insertOnConflictUpdate(
-            db.LibraryStateCompanion.insert(key: 'state', value: t.state),
-          );
-    }
     await _dropUnusedValues();
     _saved = now;
     _full = false;
@@ -210,64 +235,50 @@ class LibraryStore {
 
   /// Empties every table, for a full save.
   Future<void> _wipe() async {
-    for (final table in base.allTables) {
-      await base.delete(table).go();
-    }
-    await base.customStatement('DELETE FROM score_search');
+    await base.batch((b) {
+      for (final table in base.allTables) {
+        b.deleteWhere(table, (_) => const drift.Constant(true));
+      }
+      b.customStatement('DELETE FROM score_search');
+    });
     _values.clear();
     _saved = _Saved();
   }
 
-  Future<void> _rekey(int id, double key) =>
-      (base.update(base.scores)..where((r) => r.id.equals(id))).write(
-        db.ScoresCompanion(sortKey: drift.Value(key)),
-      );
-
-  /// Writes [s]'s row, and its libraries and values when they differ from
-  /// [old]'s (the version last saved, if any).
-  Future<void> _putScore(
-    Score s,
-    double key,
-    DateTime? trashedAt,
-    Score? old,
-  ) async {
-    await base
-        .into(base.scores)
-        .insertOnConflictUpdate(_scoreRow(s, key, trashedAt));
-    if (old == null || _searchText(old) != _searchText(s)) {
-      await _index(s);
+  /// Adds to [b] each changed score's row, and its libraries and values
+  /// where they differ from the version last saved.
+  void _putScores(drift.Batch b, List<_Put> puts) {
+    b.insertAllOnConflictUpdate(base.scores, [
+      for (final (s, key, trashedAt, _) in puts) _scoreRow(s, key, trashedAt),
+    ]);
+    final relink = [
+      for (final (s, _, _, old) in puts)
+        if (old == null || !_sameOrder(old.libraries, s.libraries)) s,
+    ];
+    for (final ids in _chunks(relink.map((s) => s.id))) {
+      b.deleteWhere(base.scoreLibraries, (r) => r.scoreId.isIn(ids));
     }
-    if (old == null || !_sameOrder(old.libraries, s.libraries)) {
-      await (base.delete(
-        base.scoreLibraries,
-      )..where((r) => r.scoreId.equals(s.id))).go();
-      await base.batch(
-        (b) => b.insertAll(base.scoreLibraries, [
-          for (final (i, uid) in s.libraries.indexed)
-            db.ScoreLibrariesCompanion.insert(
-              scoreId: s.id,
-              libraryUid: uid,
-              position: i,
-            ),
-        ]),
-      );
+    b.insertAll(base.scoreLibraries, [
+      for (final s in relink)
+        for (final (i, uid) in s.libraries.indexed)
+          db.ScoreLibrariesCompanion.insert(
+            scoreId: s.id,
+            libraryUid: uid,
+            position: i,
+          ),
+    ]);
+    final retag = [
+      for (final (s, _, _, old) in puts)
+        if (!_sameTags(old, s)) s,
+    ];
+    for (final ids in _chunks(retag.map((s) => s.id))) {
+      b.deleteWhere(base.scoreValues, (r) => r.scoreId.isIn(ids));
     }
-    if (old != null &&
-        _sameOrder(old.tags, s.tags) &&
-        _sameValues(old.categories, s.categories)) {
-      return;
-    }
-    await (base.delete(
-      base.scoreValues,
-    )..where((r) => r.scoreId.equals(s.id))).go();
     final rows = <db.ScoreValuesCompanion>[];
-    final seen = <int>{};
-    for (final (category, values) in [
-      (db.tagsCategory, s.tags),
-      for (final e in s.categories.entries) (e.key, e.value),
-    ]) {
-      for (final (i, name) in values.indexed) {
-        final id = await _valueId(category, name);
+    for (final s in retag) {
+      final seen = <int>{};
+      for (final (i, (category, name)) in _valuesOf(s).indexed) {
+        final id = _values[category]![foldValue(name)]!;
         if (seen.add(id)) {
           rows.add(
             db.ScoreValuesCompanion.insert(
@@ -279,8 +290,23 @@ class LibraryStore {
         }
       }
     }
-    await base.batch((b) => b.insertAll(base.scoreValues, rows));
+    b.insertAll(base.scoreValues, rows);
+    for (final (s, _, _, old) in puts) {
+      if (old == null || _searchText(old) != _searchText(s)) _index(b, s);
+    }
   }
+
+  static bool _sameTags(Score? old, Score s) =>
+      old != null &&
+      _sameOrder(old.tags, s.tags) &&
+      _sameValues(old.categories, s.categories);
+
+  /// [s]'s tags and category values, as (category uid, name).
+  static List<(String, String)> _valuesOf(Score s) => [
+    for (final t in s.tags) (db.tagsCategory, t),
+    for (final e in s.categories.entries)
+      for (final v in e.value) (e.key, v),
+  ];
 
   /// What [score_search] holds for [s], to tell whether it changed.
   static String _searchText(Score s) =>
@@ -291,7 +317,8 @@ class LibraryStore {
     for (final vs in s.categories.values) ...vs,
   ];
 
-  Future<void> _index(Score s) => base.putScoreSearch(
+  void _index(drift.Batch b, Score s) => SearchDb.putScoreSearch(
+    b,
     s.id,
     title: s.title,
     composer: s.composer,
@@ -299,39 +326,41 @@ class LibraryStore {
     tags: _tagsOf(s),
   );
 
-  /// The id of value [name] in [category], adding it (not listed) if it's
-  /// new.
-  Future<int> _valueId(String category, String name) async {
-    final key = foldValue(name);
-    final known = _values[category]?[key];
-    if (known != null) return known;
-    final id = await base
-        .into(base.categoryValues)
-        .insert(
+  /// Gives every value in [values] an id, adding the new ones (not listed).
+  Future<void> _ensureValues(List<(String, String)> values) async {
+    final missing = <(String, String), String>{};
+    for (final (category, name) in values) {
+      final key = foldValue(name);
+      if (_values[category]?[key] == null) missing[(category, key)] ??= name;
+    }
+    if (missing.isEmpty) return;
+    await base.batch(
+      (b) => b.insertAll(base.categoryValues, [
+        for (final MapEntry(key: (category, key), value: name)
+            in missing.entries)
           db.CategoryValuesCompanion.insert(
             uid: newUid(),
             categoryUid: category,
             name: name,
             nameKey: key,
           ),
-        );
-    (_values[category] ??= {})[key] = id;
-    return id;
+      ], mode: drift.InsertMode.insertOrIgnore),
+    );
+    final categories = {for (final (c, _) in missing.keys) c};
+    for (final v in await (base.select(
+      base.categoryValues,
+    )..where((r) => r.categoryUid.isIn(categories))).get()) {
+      (_values[v.categoryUid] ??= {})[v.nameKey] = v.id;
+    }
   }
 
-  /// Writes the libraries and their categories when any changed since
-  /// [was]: a few rows, so all of them.
-  Future<void> _saveLibraries(
-    List<MusicLibrary> now,
-    List<MusicLibrary> was,
-  ) async {
-    if (_sameOrder(now, was)) return;
-    await base.delete(base.musicLibraries).go();
-    await (base.delete(
-      base.categories,
-    )..where((r) => r.uid.equals(db.tagsCategory).not())).go();
-    await base.batch(
-      (b) => b.insertAll(base.musicLibraries, [
+  /// Adds to [b]: rewrite the libraries and their categories (a few rows,
+  /// so all of them).
+  void _saveLibraries(drift.Batch b, List<MusicLibrary> now) {
+    b
+      ..deleteWhere(base.musicLibraries, (_) => const drift.Constant(true))
+      ..deleteWhere(base.categories, (r) => r.uid.equals(db.tagsCategory).not())
+      ..insertAll(base.musicLibraries, [
         for (final (i, l) in now.indexed)
           db.MusicLibrariesCompanion.insert(
             uid: l.uid,
@@ -339,68 +368,67 @@ class LibraryStore {
             updatedAt: drift.Value(_date(l.updatedAt)),
             position: i,
           ),
-      ]),
-    );
-    // Every value leaves its list, then the listed ones take their place.
-    await (base.update(base.categoryValues)
-          ..where((r) => r.categoryUid.equals(db.tagsCategory).not()))
-        .write(const db.CategoryValuesCompanion(position: drift.Value(null)));
+      ])
+      // Every value leaves its list, then the listed ones take their place.
+      ..update(
+        base.categoryValues,
+        const db.CategoryValuesCompanion(position: drift.Value(null)),
+        where: (r) => r.categoryUid.equals(db.tagsCategory).not(),
+      );
     for (final l in now) {
       for (final (i, c) in l.categories.indexed) {
-        await base
-            .into(base.categories)
-            .insert(
-              db.CategoriesCompanion.insert(
-                uid: c.uid,
-                libraryUid: l.uid,
-                name: c.name,
-                color: drift.Value(c.color),
-                single: drift.Value(c.single),
-                position: i,
-              ),
-            );
+        b.insert(
+          base.categories,
+          db.CategoriesCompanion.insert(
+            uid: c.uid,
+            libraryUid: l.uid,
+            name: c.name,
+            color: drift.Value(c.color),
+            single: drift.Value(c.single),
+            position: i,
+          ),
+        );
         for (final (j, v) in c.values.indexed) {
-          final id = await _valueId(c.uid, v);
-          await (base.update(
+          final id = _values[c.uid]![foldValue(v)]!;
+          b.update(
             base.categoryValues,
-          )..where((r) => r.id.equals(id))).write(
             db.CategoryValuesCompanion(
               name: drift.Value(v),
               position: drift.Value(j),
             ),
+            where: (r) => r.id.equals(id),
           );
         }
       }
     }
   }
 
-  Future<void> _saveStones(
+  void _saveStones(
+    drift.Batch b,
     Map<String, Map<String, DateTime>> now,
     Map<String, Map<String, DateTime>> was,
-  ) async {
+  ) {
     for (final MapEntry(key: kind, value: stones) in now.entries) {
       final old = was[kind] ?? const {};
       final dropped = [
         for (final uid in old.keys)
           if (!stones.containsKey(uid)) uid,
       ];
-      if (dropped.isNotEmpty) {
-        await (base.delete(
+      for (final uids in _chunks(dropped)) {
+        b.deleteWhere(
           base.tombstones,
-        )..where((r) => r.kind.equals(kind) & r.uid.isIn(dropped))).go();
+          (r) => r.kind.equals(kind) & r.uid.isIn(uids),
+        );
       }
-      for (final MapEntry(key: uid, value: at) in stones.entries) {
-        if (old[uid] == at) continue;
-        await base
-            .into(base.tombstones)
-            .insertOnConflictUpdate(
-              db.TombstonesCompanion.insert(
-                kind: kind,
-                uid: uid,
-                at: at.toIso8601String(),
-              ),
-            );
-      }
+      b.insertAllOnConflictUpdate(base.tombstones, [
+        for (final MapEntry(key: uid, value: at) in stones.entries)
+          if (old[uid] != at)
+            db.TombstonesCompanion.insert(
+              kind: kind,
+              uid: uid,
+              at: at.toIso8601String(),
+            ),
+      ]);
     }
   }
 
@@ -424,6 +452,18 @@ class LibraryStore {
         u.read<String>('name_key'),
       );
     }
+  }
+}
+
+/// A score row to write: the score, its sort key, when it went to the
+/// Trash (null if it's not there), and the version last saved.
+typedef _Put = (Score, double, DateTime?, Score?);
+
+/// [ids] in chunks small enough for one statement's parameters.
+Iterable<List<T>> _chunks<T>(Iterable<T> ids) sync* {
+  final all = ids.toList();
+  for (var i = 0; i < all.length; i += 500) {
+    yield all.sublist(i, i + 500 > all.length ? all.length : i + 500);
   }
 }
 

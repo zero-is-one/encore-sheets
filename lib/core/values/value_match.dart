@@ -5,8 +5,11 @@ library;
 /// [s] trimmed, in lower case and without accents, so "faure" is "Fauré"
 /// and "Recital" is "recital".
 String foldValue(String s) {
+  final lower = s.trim().toLowerCase();
+  // Plain ASCII (most text) has no accents to take off.
+  if (!lower.codeUnits.any((c) => c > 0x7f)) return lower;
   final out = StringBuffer();
-  for (final r in s.trim().toLowerCase().runes) {
+  for (final r in lower.runes) {
     final c = String.fromCharCode(r);
     out.write(_plain[c] ?? c);
   }
