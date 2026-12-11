@@ -1,4 +1,3 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
@@ -151,45 +150,6 @@ class ImportMenuDivider extends StatelessWidget {
     height: 1,
     margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     color: EncoreColors.white(0.08),
-  );
-}
-
-/// The quiet last line of the Import menu (blank templates).
-class ImportMenuFooter extends StatelessWidget {
-  const ImportMenuFooter({required this.text, required this.onTap, super.key});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tap(
-    onTap: onTap,
-    radius: 10,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                text,
-                style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.7),
-                ),
-              ),
-            ),
-            AppIcon(
-              TablerIcons.chevron_right,
-              size: 14,
-              color: EncoreColors.white(0.7),
-              directional: true,
-            ),
-          ],
-        ),
-      ),
-    ),
   );
 }
 

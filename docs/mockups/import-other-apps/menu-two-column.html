@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import menu · two columns</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --amber: #f5b841; --amber-soft: rgba(245,184,65,.16); --amber-line: rgba(245,184,65,.6);
+    --emerald: #34d399; --rose: #fb7185; --night: #0f1014;
+    --w03: rgba(255,255,255,.03); --w05: rgba(255,255,255,.05); --w06: rgba(255,255,255,.06);
+    --w08: rgba(255,255,255,.08); --w12: rgba(255,255,255,.12); --w35: rgba(255,255,255,.35);
+    --w45: rgba(255,255,255,.45); --w55: rgba(255,255,255,.55); --w60: rgba(255,255,255,.6);
+    --w80: rgba(255,255,255,.8); --w85: rgba(255,255,255,.85);
+    --sans: 'Inter', system-ui, sans-serif; --serif: 'Fraunces', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0e; color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .intro { max-width: 1240px; margin: 28px auto 8px; padding: 0 24px; }
+  .intro .num { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); }
+  .intro h1 { font: 600 30px var(--serif); margin: 4px 0 8px; }
+  .intro p { margin: 0 0 6px; color: var(--w60); font-size: 15px; line-height: 1.5; max-width: 900px; }
+
+  .opt { max-width: 1240px; margin: 34px auto 0; padding: 0 24px; }
+  .opt-head { display: flex; gap: 14px; align-items: baseline; margin-bottom: 6px; }
+  .opt-head .n { font: 600 34px var(--serif); color: var(--amber); line-height: 1; }
+  .opt-head h2 { font: 600 22px var(--serif); margin: 0; }
+  .opt > p { margin: 0 0 14px; color: var(--w60); font-size: 14px; line-height: 1.5; max-width: 900px; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+  @media (max-width: 900px) { .pair { grid-template-columns: 1fr; } }
+  .cap { font: 600 11px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; margin: 0 0 8px; }
+  .stage { background: radial-gradient(120% 90% at 30% 0%, #1d1f27, var(--night)); border: 1px solid var(--w06); border-radius: 18px; padding: 22px 16px; display: flex; justify-content: center; align-items: flex-start; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pc div { background: var(--w03); border: 1px solid var(--w06); border-radius: 12px; padding: 10px 14px; }
+  .pc h4 { margin: 0 0 4px; font: 600 10.5px var(--sans); letter-spacing: .12em; }
+  .pc .pro h4 { color: var(--emerald); } .pc .con h4 { color: var(--rose); }
+  .pc ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.5; color: var(--w80); }
+  @media (max-width: 640px) { .pc { grid-template-columns: 1fr; } }
+
+  /* Each menu sits in a sized box that is a container: the menu lays itself out by its own width,
+     so the narrow stage shows the real single-column fallback (breakpoint 460 px). */
+  .box { container-type: inline-size; width: 100%; }
+  .box.wide { max-width: 580px; }
+  .box.narrow { max-width: 300px; }
+
+  .menu { background: rgba(28,29,35,.92); border: 1px solid var(--w12); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.55); padding: 6px; overflow: hidden; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; }
+  .tile { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--w08); flex: none; }
+  .tile .ti { font-size: 15px; }
+  .tile.add { background: none; border: 1.5px dashed var(--amber-line); color: var(--amber); }
+  .tx { flex: 1; min-width: 0; }
+  .tx b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx span { display: block; font-size: 11px; color: var(--w55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.accent .tx b { color: var(--amber); }
+  .chev { font-size: 14px; color: var(--w55); }
+  .head { display: flex; align-items: center; padding: 6px 6px 2px 10px; min-height: 26px; }
+  .head b { flex: 1; font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--w55); }
+  .hr { height: 1px; margin: 6px 10px; background: var(--w08); }
+  .mini { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 12px; color: var(--w60); white-space: nowrap; }
+  .mini .ti { font-size: 14px; color: var(--w45); width: 16px; text-align: center; flex: none; }
+  .mini .ti.chev { margin-left: auto; width: auto; }
+  .mini small { color: var(--w35); font-size: 11px; }
+  .links { padding: 9px 10px; font-size: 11.5px; color: var(--w45); line-height: 1.7; }
+  .links a { color: var(--w60); border-bottom: 1px dotted var(--w35); }
+
+  /* F · side shelf */
+  .f { display: grid; grid-template-columns: minmax(0,1fr) 180px; gap: 6px; }
+  .f .shelf { background: var(--w03); border-left: 1px solid var(--w06); margin: -6px -6px -6px 0; padding: 6px; }
+  .f .note { padding: 6px 10px 8px; font-size: 11px; line-height: 1.45; color: var(--w45); white-space: normal; }
+  @container (max-width: 460px) {
+    .f { grid-template-columns: 1fr; }
+    .f .shelf { border-left: 0; border-top: 1px solid var(--w06); margin: 0 -6px -6px; }
+    .f .note { display: none; }
+  }
+
+  /* G · device | cloud side by side, quiet strip below */
+  .g { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  .g .col + .col { border-left: 1px solid var(--w06); padding-left: 6px; }
+  .g .strip { grid-column: 1 / -1; border-top: 1px solid var(--w06); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 0 4px; }
+  .g .strip .mini { flex: 1; min-width: 150px; }
+  @container (max-width: 460px) {
+    .g { grid-template-columns: 1fr; }
+    .g .col + .col { border-left: 0; padding-left: 0; border-top: 1px solid var(--w06); margin-top: 6px; padding-top: 2px; }
+    .g .strip { flex-direction: column; }
+  }
+
+  /* H · tiles for the main ways, a text line for the rest */
+  .h .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; }
+  .h .big { background: var(--w05); border: 1px solid var(--w06); border-radius: 12px; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .h .big.cloud { border-style: dashed; border-color: var(--amber-line); background: none; }
+  .h .big.cloud .tx b { color: var(--amber); }
+  .h .big .tx span { white-space: normal; }
+  @container (max-width: 460px) {
+    .h .tiles { grid-template-columns: 1fr; gap: 0; padding: 0; }
+    .h .big { flex-direction: row; align-items: center; background: none; border: 0; padding: 10px; gap: 12px; }
+    .h .big.cloud { border: 0; }
+    .h .big.cloud .tile { border: 1.5px dashed var(--amber-line); color: var(--amber); background: none; }
+  }
+
+  /* I · rail on the right; becomes a bottom strip */
+  .i { display: grid; grid-template-columns: minmax(0,1fr) 84px; }
+  .i .rail { border-left: 1px solid var(--w06); margin: -6px -6px -6px 6px; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; background: var(--w03); }
+  .i .rb { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border-radius: 10px; font-size: 10.5px; color: var(--w55); text-align: center; line-height: 1.25; }
+  .i .rb .ti { font-size: 18px; color: var(--w45); }
+  .i .rail .lbl { font: 600 9.5px var(--sans); letter-spacing: .08em; color: var(--w35); text-align: center; margin: 8px 0 0; }
+  @container (max-width: 460px) {
+    .i { grid-template-columns: 1fr; }
+    .i .rail { flex-direction: row; border-left: 0; border-top: 1px solid var(--w06); margin: 6px -6px -6px; padding: 4px 6px; }
+    .i .rb { flex: 1; flex-direction: row; justify-content: center; padding: 10px 4px; gap: 6px; }
+    .i .rb .ti { font-size: 14px; }
+    .i .rail .lbl { display: none; }
+  }
+
+  /* J · two quiet cards under the list */
+  .j .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; }
+  .j .qc { border: 1px solid var(--w08); border-radius: 10px; padding: 10px; display: flex; gap: 10px; align-items: flex-start; }
+  .j .qc .ti { font-size: 15px; color: var(--w45); margin-top: 1px; }
+  .j .qc b { display: block; font-size: 12px; font-weight: 500; color: var(--w80); }
+  .j .qc span { display: block; font-size: 11px; color: var(--w45); line-height: 1.4; margin-top: 2px; }
+  .j .list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  @container (max-width: 460px) {
+    .j .cards, .j .list { grid-template-columns: 1fr; }
+    .j .qc { border: 0; padding: 8px 10px; }
+    .j .qc span { display: none; }
+  }
+
+  .notes { max-width: 1240px; margin: 40px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .notes div { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px 16px; }
+  .notes h3 { margin: 0 0 6px; font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); }
+  .notes ul { margin: 0; padding-left: 18px; color: var(--w80); font-size: 13.5px; line-height: 1.55; }
+  @media (max-width: 420px) { .intro, .opt, .notes { padding: 0 14px; } .stage { padding: 14px 10px; } }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <div class="num">IMPORT MENU · TWO COLUMNS · F TO J</div>
+  <h1>Use the width, keep the extras quiet</h1>
+  <p>Five more, following A–E. On a tablet or desktop the menu can be wider and use two columns. Below 460 px (a phone, or a narrow window) each one falls back to a single column. Each option shows both: the narrow stage is the same menu laid out at 300 px.</p>
+</div>
+
+<!-- ============ F ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">F</span><h2>A side shelf for the extras</h2></div>
+  <p>The main rows stay as they are on the left. A narrow tinted shelf on the right holds the three extras as small rows, plus a short note. On a narrow screen the shelf moves under the list.</p>
+  <div class="pair">
+    <div><div class="cap">Tablet · desktop</div><div class="stage"><div class="box wide"><div class="menu f">
+      <div>
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div>
+      <div class="shelf">
+        <div class="head"><b>ALSO</b></div>
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>forScore backup</div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>MobileSheets backup</div>
+        <div class="note">Moving from another app? Its backup brings the whole library in.</div>
+      </div>
+    </div></div></div></div>
+    <div><div class="cap">Phone · narrow window</div><div class="stage"><div class="box narrow"><div class="menu f">
+      <div>
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div>
+      <div class="shelf">
+        <div class="head"><b>ALSO</b></div>
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>forScore backup</div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>MobileSheets backup</div>
+        <div class="note">Moving from another app? Its backup brings the whole library in.</div>
+      </div>
+    </div></div></div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>The tint and small type make it clearly secondary.</li><li>Uses the spare width instead of the height, so the menu gets no taller on a tablet.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>The menu is about 470 px wide, so it covers more of the library behind it.</li><li>On a phone it is about as tall as option D.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ G ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">G</span><h2>This device | Cloud side by side, extras in a strip</h2></div>
+  <p>The two main sections become two columns, so the menu gets shorter. The extras are one thin strip of small rows across the bottom. On a narrow screen everything stacks.</p>
+  <div class="pair">
+    <div><div class="cap">Tablet · desktop</div><div class="stage"><div class="box wide"><div class="menu g">
+      <div class="col">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+      </div>
+      <div class="col">
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect another</b><span>Google Drive, OneDrive…</span></div></div>
+      </div>
+      <div class="strip">
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>From another app <small>forScore, MobileSheets</small><i class="ti ti-chevron-right chev"></i></div>
+      </div>
+    </div></div></div></div>
+    <div><div class="cap">Phone · narrow window</div><div class="stage"><div class="box narrow"><div class="menu g">
+      <div class="col">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+      </div>
+      <div class="col">
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect another</b><span>Google Drive, OneDrive…</span></div></div>
+      </div>
+      <div class="strip">
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>From another app<i class="ti ti-chevron-right chev"></i></div>
+      </div>
+    </div></div></div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>The shortest menu on a tablet: the main ways are all visible at a glance.</li><li>The extras take one thin line.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>The columns are uneven once several cloud accounts are connected.</li><li>"From another app" needs a sub-page (the same one as D's variant).</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ H ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">H</span><h2>Big tiles for the main ways, a text line for the rest</h2></div>
+  <p>The everyday ways get large two-column tiles, which makes the extras look small by contrast: one line of text links under the tiles. On a narrow screen the tiles turn back into ordinary rows.</p>
+  <div class="pair">
+    <div><div class="cap">Tablet · desktop</div><div class="stage"><div class="box wide"><div class="menu h">
+      <div class="tiles">
+        <div class="big"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="big"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="big"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div></div>
+        <div class="big cloud"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, OneDrive…</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="links">Or start from a <a>blank template</a> · import a <a>forScore</a> or <a>MobileSheets</a> backup</div>
+    </div></div></div></div>
+    <div><div class="cap">Phone · narrow window</div><div class="stage"><div class="box narrow"><div class="menu h">
+      <div class="tiles">
+        <div class="big"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="big"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="big"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div></div>
+        <div class="big cloud"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, OneDrive…</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="links">Or start from a <a>blank template</a> · import a <a>forScore</a> or <a>MobileSheets</a> backup</div>
+    </div></div></div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>The strongest difference in importance of the five.</li><li>Large tiles suit touch on a tablet.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>The section headings (This device, Cloud) go, and with many accounts the grid gets long.</li><li>Text links are small tap targets (as in A).</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ I ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">I</span><h2>A labelled rail down the right edge</h2></div>
+  <p>A thin rail of three icon buttons with short labels, under a "MORE" heading. It reads like a toolbar beside the list, not more of the list. On a narrow screen the rail becomes a row of three buttons along the bottom.</p>
+  <div class="pair">
+    <div><div class="cap">Tablet · desktop</div><div class="stage"><div class="box wide" style="max-width:400px"><div class="menu i">
+      <div>
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div>
+      <div class="rail">
+        <div class="lbl">MORE</div>
+        <div class="rb"><i class="ti ti-template"></i>Blank<br>template</div>
+        <div class="rb"><i class="ti ti-arrows-exchange"></i>forScore<br>backup</div>
+        <div class="rb"><i class="ti ti-arrows-exchange"></i>Mobile­Sheets<br>backup</div>
+      </div>
+    </div></div></div></div>
+    <div><div class="cap">Phone · narrow window</div><div class="stage"><div class="box narrow"><div class="menu i">
+      <div>
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div>
+      <div class="rail">
+        <div class="lbl">MORE</div>
+        <div class="rb"><i class="ti ti-template"></i>Template</div>
+        <div class="rb"><i class="ti ti-arrows-exchange"></i>forScore</div>
+        <div class="rb"><i class="ti ti-arrows-exchange"></i>MobileSheets</div>
+      </div>
+    </div></div></div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Only about 84 px wider than today's menu.</li><li>The bottom strip on a phone costs a single row of height.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>The labels are cramped; "MobileSheets" barely fits.</li><li>On a phone the app names lose the word "backup".</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ J ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">J</span><h2>Two quiet cards under a two-column list</h2></div>
+  <p>The main rows flow into two columns. Under them, two outlined cards, Blank template and Switching apps, each with a one-line explanation. On a narrow screen the cards drop their explanation and become small rows.</p>
+  <div class="pair">
+    <div><div class="cap">Tablet · desktop</div><div class="stage"><div class="box wide"><div class="menu j">
+      <div class="list">
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, OneDrive…</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="cards">
+        <div class="qc"><i class="ti ti-template"></i><div><b>Blank template</b><span>Staff, tab or chord paper</span></div></div>
+        <div class="qc"><i class="ti ti-arrows-exchange"></i><div><b>Switching apps?</b><span>Import a forScore or MobileSheets backup</span></div></div>
+      </div>
+    </div></div></div></div>
+    <div><div class="cap">Phone · narrow window</div><div class="stage"><div class="box narrow"><div class="menu j">
+      <div class="list">
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-cloud"></i></div><div class="tx"><b>Dropbox</b><span>sam@example.com</span></div></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, OneDrive…</span></div></div>
+      </div>
+      <div class="hr"></div>
+      <div class="cards">
+        <div class="qc"><i class="ti ti-template"></i><div><b>Blank template</b><span>Staff, tab or chord paper</span></div></div>
+        <div class="qc"><i class="ti ti-arrows-exchange"></i><div><b>Switching apps?</b><span>Import a forScore or MobileSheets backup</span></div></div>
+      </div>
+    </div></div></div></div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>The explanation is visible where there's room, and gone where there isn't.</li><li>The outline style reads as optional without shrinking the tap target.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>The main list loses its section headings when it flows into columns.</li><li>"Switching apps?" opens a sub-page to choose the app.</li></ul></div>
+  </div>
+</section>
+
+<div class="notes">
+  <div><h3>MY PICK</h3><ul><li><b>F</b>: the shelf is the clearest "secondary" signal, the main list doesn't change at all, and it folds into D's layout on a phone.</li><li>If the menu should stay narrow: <b>I</b>.</li></ul></div>
+  <div><h3>HOW THE FALLBACK WORKS</h3><ul><li>Each menu lays itself out by its own width (460 px breakpoint), not the screen's, so a narrow desktop window gets the phone layout too.</li><li>In Flutter: a LayoutBuilder in the menu panel.</li></ul></div>
+</div>
+
+</body>
+</html>

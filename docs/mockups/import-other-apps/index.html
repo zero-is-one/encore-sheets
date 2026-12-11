@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import from forScore or MobileSheets · where it goes</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --amber: #f5b841; --amber-soft: rgba(245,184,65,.16); --amber-line: rgba(245,184,65,.6);
+    --emerald: #34d399; --sky: #7cc4fa; --rose: #fb7185; --violet: #b69cff;
+    --night: #0f1014; --pop: #1c1d23;
+    --w03: rgba(255,255,255,.03); --w05: rgba(255,255,255,.05); --w06: rgba(255,255,255,.06);
+    --w08: rgba(255,255,255,.08); --w12: rgba(255,255,255,.12); --w35: rgba(255,255,255,.35);
+    --w45: rgba(255,255,255,.45); --w55: rgba(255,255,255,.55); --w60: rgba(255,255,255,.6);
+    --w80: rgba(255,255,255,.8); --w85: rgba(255,255,255,.85);
+    --sans: 'Inter', system-ui, sans-serif; --serif: 'Fraunces', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0e; color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .intro { max-width: 1240px; margin: 28px auto 8px; padding: 0 24px; }
+  .intro .num { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); }
+  .intro h1 { font: 600 30px var(--serif); margin: 4px 0 8px; }
+  .intro p { margin: 0 0 6px; color: var(--w60); font-size: 15px; line-height: 1.5; max-width: 900px; }
+
+  .opt { max-width: 1240px; margin: 34px auto 0; padding: 0 24px; }
+  .opt-head { display: flex; gap: 14px; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; }
+  .opt-head .n { font: 600 34px var(--serif); color: var(--amber); line-height: 1; }
+  .opt-head h2 { font: 600 22px var(--serif); margin: 0; }
+  .opt > p { margin: 0 0 14px; color: var(--w60); font-size: 14px; line-height: 1.5; max-width: 900px; }
+  .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; align-items: start; }
+  .cap { font: 600 11px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; margin: 0 0 8px; }
+  .stage { background: radial-gradient(120% 90% at 30% 0%, #1d1f27, var(--night)); border: 1px solid var(--w06); border-radius: 18px; padding: 22px 16px; display: flex; justify-content: center; align-items: flex-start; min-height: 120px; position: relative; overflow: hidden; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pc div { background: var(--w03); border: 1px solid var(--w06); border-radius: 12px; padding: 10px 14px; }
+  .pc h4 { margin: 0 0 4px; font: 600 10.5px var(--sans); letter-spacing: .12em; }
+  .pc .pro h4 { color: var(--emerald); } .pc .con h4 { color: var(--rose); }
+  .pc ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.5; color: var(--w80); }
+  @media (max-width: 640px) { .pc { grid-template-columns: 1fr; } }
+
+  /* Frosted menu (FrostedPanel 290 wide, ImportMenuRow) */
+  .menu { width: 290px; max-width: 100%; background: rgba(28,29,35,.92); border: 1px solid var(--w12); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.55); padding: 6px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; }
+  .row.tap:hover { background: var(--w05); }
+  .row.hl { background: var(--amber-soft); box-shadow: inset 0 0 0 1px var(--amber-line); }
+  .tile { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--w08); flex: none; position: relative; font: 700 12px var(--sans); }
+  .tile .ti { font-size: 15px; }
+  .tile.add { background: none; border: 1.5px dashed var(--amber-line); color: var(--amber); }
+  .tile.fs { background: rgba(182,156,255,.16); color: var(--violet); }
+  .tile.ms { background: rgba(124,196,250,.16); color: var(--sky); }
+  .tile.sm { width: 28px; height: 28px; border-radius: 7px; }
+  .tx { flex: 1; min-width: 0; }
+  .tx b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx span { display: block; font-size: 11px; color: var(--w55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.accent .tx b { color: var(--amber); }
+  .chev { font-size: 14px; color: var(--w55); }
+  .head { display: flex; align-items: center; padding: 6px 6px 2px 10px; }
+  .head b { flex: 1; font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--w55); }
+  .head .newtag { font: 600 9.5px var(--sans); letter-spacing: .08em; padding: 2px 6px; border-radius: 5px; background: var(--amber-soft); color: var(--amber); }
+  .hr { height: 1px; margin: 6px 10px; background: var(--w08); }
+  .foot { display: flex; align-items: center; justify-content: space-between; padding: 10px; font-size: 12px; color: var(--w60); }
+  .hint { margin: 2px 10px 8px; padding: 9px 10px; border-radius: 10px; background: var(--w05); font-size: 11.5px; line-height: 1.45; color: var(--w60); display: flex; gap: 8px; }
+  .hint .ti { font-size: 14px; color: var(--w45); }
+
+  /* Cards (tool cards, wider) */
+  .card { width: 380px; max-width: 100%; background: rgba(28,29,35,.95); border: 1px solid var(--w12); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.55); overflow: hidden; }
+  .card .top { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
+  .card .top .eb { font: 600 10px var(--sans); letter-spacing: .14em; color: var(--w45); }
+  .card .top h3 { margin: 0; font: 600 19px var(--serif); }
+  .card .top .x { margin-left: auto; color: var(--w55); font-size: 18px; }
+  .card .body { padding: 0 16px 16px; }
+  .grp { margin-top: 12px; }
+  .grp > .gh { font: 600 10.5px var(--sans); letter-spacing: .12em; color: var(--w45); margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+  .box { background: var(--w05); border-radius: 12px; overflow: hidden; }
+  .box .row { border-radius: 0; }
+  .box .row + .row { border-top: 1px solid var(--w06); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; background: var(--w08); color: var(--w85); }
+  .btn.pri { background: var(--amber); color: #1a1405; font-weight: 600; }
+  .btn.ghost { background: none; color: var(--w60); padding-left: 6px; padding-right: 6px; }
+  .btn .ti { font-size: 15px; }
+  .muted { color: var(--w55); font-size: 12px; line-height: 1.45; }
+  .bar { height: 6px; border-radius: 3px; background: var(--w08); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 62%; background: var(--amber); }
+
+  /* Fake app frame for spotlight + tools menu */
+  .frame { width: 100%; max-width: 460px; height: 300px; border-radius: 14px; background: #141519; border: 1px solid var(--w08); position: relative; overflow: hidden; }
+  .frame .tb { height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--w06); background: #17181d; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 600; background: var(--w08); color: var(--w85); }
+  .pill.amber { background: var(--amber); color: #1a1405; }
+  .frame .dim { position: absolute; inset: 44px 0 0 0; background: rgba(0,0,0,.55); }
+  .spot { position: absolute; left: 14px; top: 56px; width: 270px; background: #23242b; border: 1px solid var(--w12); border-radius: 14px; padding: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+  .spot::before { content: ""; position: absolute; top: -7px; left: 34px; width: 12px; height: 12px; background: #23242b; border-left: 1px solid var(--w12); border-top: 1px solid var(--w12); transform: rotate(45deg); }
+  .spot h4 { margin: 0 0 4px; font: 600 16px var(--serif); }
+  .spot p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--w60); }
+  .spot .alt { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--w08); display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .spot .alt b { font-weight: 500; }
+  .spot .alt .a { color: var(--amber); font-weight: 600; margin-left: auto; white-space: nowrap; }
+
+  .steps { display: flex; gap: 6px; padding: 0 16px 6px; }
+  .steps i { flex: 1; height: 3px; border-radius: 2px; background: var(--w08); }
+  .steps i.on { background: var(--amber); }
+  .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice div { border: 1px solid var(--w12); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .choice div.sel { border-color: var(--amber-line); background: var(--amber-soft); }
+  .choice b { font-size: 13.5px; font-weight: 600; }
+  .choice span { font-size: 11px; color: var(--w55); }
+  ol.how { margin: 8px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: var(--w80); }
+
+  .shared { max-width: 1240px; margin: 46px auto 0; padding: 0 24px; }
+  .shared h2 { font: 600 22px var(--serif); margin: 0 0 6px; }
+  .shared > p { margin: 0 0 14px; color: var(--w60); font-size: 14px; line-height: 1.5; max-width: 900px; }
+  .chk { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 13px; }
+  .chk .cb { width: 18px; height: 18px; border-radius: 5px; background: var(--amber); color: #1a1405; display: grid; place-items: center; font-size: 13px; flex: none; }
+  .chk .cb.off { background: none; border: 1.5px solid var(--w35); }
+  .chk .ct { margin-left: auto; color: var(--w55); font-size: 12px; }
+
+  .notes { max-width: 1240px; margin: 40px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .notes div { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px 16px; }
+  .notes h3 { margin: 0 0 6px; font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); }
+  .notes ul { margin: 0; padding-left: 18px; color: var(--w80); font-size: 13.5px; line-height: 1.55; }
+  @media (max-width: 420px) { .intro, .opt, .notes, .shared { padding: 0 14px; } .stage { padding: 14px 10px; } }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <div class="num">IMPORT FROM ANOTHER APP · 5 PLACEMENTS</div>
+  <h1>Where do forScore and MobileSheets backups go in?</h1>
+  <p>Someone switching to Encore has one file: a forScore backup (<code>.4sb</code>) or a MobileSheets backup (<code>.msb</code>). Five places it could be taken in, drawn in the app's own panels. Each one ends in the same review step, shown at the bottom.</p>
+  <p>The apps are named in plain text, with no logos and no claim of being affiliated with them.</p>
+</div>
+
+<!-- ================= 1 ================= -->
+<section class="opt">
+  <div class="opt-head"><span class="n">1</span><h2>A "From another app" section in the Import menu</h2></div>
+  <p>A third section under This device and Cloud. Each row opens the file picker for that app's backup. Most people look for it here, beside every other way of adding scores.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">Import menu · new section</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>FROM ANOTHER APP</b><span class="newtag">NEW</span></div>
+        <div class="row tap hl"><div class="tile fs">fS</div><div class="tx"><b>forScore</b><span>A backup file (.4sb)</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile ms">MS</div><div class="tx"><b>MobileSheets</b><span>A backup file (.msb)</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="hr"></div>
+        <div class="foot">Start from a blank template <i class="ti ti-chevron-right chev"></i></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Variant · one row, then a sub-page (like Cloud)</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="row tap hl"><div class="tile"><i class="ti ti-arrows-exchange"></i></div><div class="tx"><b>From another app</b><span>forScore or MobileSheets backup</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div>
+      <div class="menu" style="margin-left:14px">
+        <div class="row tap"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>From another app</b><span>Brings in its whole library</span></div></div>
+        <div class="row tap"><div class="tile fs">fS</div><div class="tx"><b>forScore</b><span>A backup file (.4sb)</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="row tap"><div class="tile ms">MS</div><div class="tx"><b>MobileSheets</b><span>A backup file (.msb)</span></div><i class="ti ti-chevron-right chev"></i></div>
+        <div class="hint"><i class="ti ti-info-circle"></i><span>Make a backup in the other app first, then save it somewhere this device can open.</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Where people already go to add scores.</li><li>Fits the menu's existing look: rows, sections, sub-pages.</li><li>Easy to add a third app later.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Two rows in the menu for good, though most people use them once.</li><li>The menu gets taller on small screens (the sub-page variant keeps it to one row).</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section class="opt">
+  <div class="opt-head"><span class="n">2</span><h2>Beside Restore, in the Backup card</h2></div>
+  <p>Tools › Backup already restores Encore backups. A second group sits under Restore for other apps' backups. It says clearly that this adds to the library and replaces nothing, unlike Restore.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">Tools › Backup · new group under Restore</div>
+      <div class="stage"><div class="card">
+        <div class="top"><div><div class="eb">LIBRARY</div><h3>Backup</h3></div><i class="ti ti-x x"></i></div>
+        <div class="body">
+          <div class="grp"><div class="gh">LAST BACKUP</div>
+            <div class="box"><div class="row"><div class="tx"><b>Today, 09:12</b><span>Automatic · 1.4 GB</span></div><span class="btn">Create backup</span></div></div>
+          </div>
+          <div class="grp"><div class="gh">RESTORE</div>
+            <div class="box"><div class="row tap"><div class="tile sm"><i class="ti ti-file-upload"></i></div><div class="tx"><b>Restore from file…</b><span>Replaces this library</span></div></div></div>
+          </div>
+          <div class="grp"><div class="gh">FROM ANOTHER APP <span class="head"><span class="newtag">NEW</span></span></div>
+            <div class="box">
+              <div class="row tap hl"><div class="tile sm fs">fS</div><div class="tx"><b>forScore backup…</b><span>.4sb · adds to this library</span></div><i class="ti ti-chevron-right chev"></i></div>
+              <div class="row tap"><div class="tile sm ms">MS</div><div class="tx"><b>MobileSheets backup…</b><span>.msb · adds to this library</span></div><i class="ti ti-chevron-right chev"></i></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Why it might belong here</div>
+      <div class="stage" style="display:block; padding:18px 20px">
+        <p class="muted" style="margin:0 0 10px">The file is a backup, so people who know the word may look under Backup. Restore and import sit together, and the difference is spelled out:</p>
+        <div class="box" style="max-width:360px">
+          <div class="row"><div class="tile sm"><i class="ti ti-refresh"></i></div><div class="tx"><b>Restore</b><span>Encore backup · library replaced</span></div></div>
+          <div class="row"><div class="tile sm"><i class="ti ti-plus"></i></div><div class="tx"><b>From another app</b><span>Their backup · scores added</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Matches how the file is described: a backup.</li><li>Keeps the Import menu short.</li><li>Room for options such as "Restore app settings too".</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Hidden two levels deep (Tools › Backup); a new user won't look there.</li><li>Close to Restore, which replaces the whole library, so a wrong tap costs more.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 3 ================= -->
+<section class="opt">
+  <div class="opt-head"><span class="n">3</span><h2>On the first-launch card</h2></div>
+  <p>The empty library already spotlights Import with "Start by importing a score". A second line under it speaks to someone switching apps. It appears only once, so it goes with option 1, 2 or 4 as the permanent place.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">Empty library · spotlight card</div>
+      <div class="stage"><div class="frame">
+        <div class="tb"><span class="pill amber"><i class="ti ti-plus"></i>Import</span><span class="pill">Scores</span><span class="pill">Setlists</span></div>
+        <div class="dim"></div>
+        <div class="spot">
+          <h4>Start by importing a score</h4>
+          <p>Add a PDF or image, scan a page with your camera, or start on blank staff paper.</p>
+          <div class="alt"><i class="ti ti-arrows-exchange" style="color:var(--amber)"></i><b>Coming from forScore or MobileSheets?</b></div>
+          <div style="display:flex; gap:8px; margin-top:8px"><span class="btn" style="padding:7px 10px; font-size:12px">forScore backup</span><span class="btn" style="padding:7px 10px; font-size:12px">MobileSheets backup</span></div>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Variant · one link to the menu's section</div>
+      <div class="stage"><div class="frame">
+        <div class="tb"><span class="pill amber"><i class="ti ti-plus"></i>Import</span><span class="pill">Scores</span><span class="pill">Setlists</span></div>
+        <div class="dim"></div>
+        <div class="spot">
+          <h4>Start by importing a score</h4>
+          <p>Add a PDF or image, scan a page with your camera, or start on blank staff paper.</p>
+          <div class="alt"><b>Switching apps? Bring your whole library.</b><span class="a">Show me</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Reaches switchers at the moment they decide.</li><li>Costs nothing in everyday menus.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Gone after the first score, so it can't be the only entry.</li><li>Someone who skips it has to find another way in.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 4 ================= -->
+<section class="opt">
+  <div class="opt-head"><span class="n">4</span><h2>No new entry: Encore recognizes the file</h2></div>
+  <p>From Files accepts <code>.4sb</code> and <code>.msb</code> too. Opening one from the Files app, the share sheet or a drag onto the window works the same way. Encore sees what the file is and asks before taking in a whole library.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">Import menu · only the hint changes</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row tap hl"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF, images or another app's backup</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row tap accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">After picking or opening a .msb</div>
+      <div class="stage"><div class="card" style="width:340px">
+        <div class="top"><div class="tile ms">MS</div><div><div class="eb">MOBILESHEETS BACKUP</div><h3>Import this library?</h3></div></div>
+        <div class="body">
+          <p class="muted" style="margin:0 0 12px">“Library 2026-11-30.msb” holds a whole library from MobileSheets. Encore adds its scores, setlists and markings to yours.</p>
+          <div style="display:flex; justify-content:flex-end; gap:8px"><span class="btn ghost">Cancel</span><span class="btn pri">Continue</span></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>No new UI to learn; nothing to look for.</li><li>Covers files opened from outside the app, which is needed whichever option wins.</li><li>Works with drag and drop on desktop.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Nobody can tell from the menu that it's possible.</li><li>A hint line can't name both apps at 290 px.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section class="opt">
+  <div class="opt-head"><span class="n">5</span><h2>A "Move from another app" card in Tools</h2></div>
+  <p>A card of its own, beside Backup and Sync in the Tools menu: a short guided flow that picks the app, says how to make the backup there, then takes the file. It has room to explain, which helps people who have never made a backup.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">Tools menu · new entry</div>
+      <div class="stage"><div class="menu">
+        <div class="row tap"><div class="tile"><i class="ti ti-share"></i></div><div class="tx"><b>Share</b></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-database"></i></div><div class="tx"><b>Backup</b></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-refresh"></i></div><div class="tx"><b>Sync</b></div></div>
+        <div class="row tap hl"><div class="tile"><i class="ti ti-arrows-exchange"></i></div><div class="tx"><b>Move from another app</b><span>forScore, MobileSheets</span></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-users"></i></div><div class="tx"><b>Ensemble</b></div></div>
+        <div class="row tap"><div class="tile"><i class="ti ti-trash"></i></div><div class="tx"><b>Trash</b></div></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">The card · step 1 of 3, then step 2</div>
+      <div class="stage" style="gap:14px; flex-wrap:wrap">
+        <div class="card" style="width:330px">
+          <div class="top"><div><div class="eb">LIBRARY</div><h3>Move from another app</h3></div><i class="ti ti-x x"></i></div>
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div class="body">
+            <p class="muted" style="margin:6px 0 10px">Which app is your library in now?</p>
+            <div class="choice">
+              <div class="sel"><span class="tile fs">fS</span><b>forScore</b><span>iPad, iPhone, Mac</span></div>
+              <div><span class="tile ms">MS</span><b>MobileSheets</b><span>Android, iPad, Windows</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="width:330px">
+          <div class="top"><i class="ti ti-chevron-left" style="color:var(--w55)"></i><div><div class="eb">FORSCORE</div><h3>Make a backup there</h3></div><i class="ti ti-x x"></i></div>
+          <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="body">
+            <ol class="how">
+              <li>In forScore, make a full backup.</li>
+              <li>Save it to Files, iCloud Drive or a cloud service.</li>
+              <li>Come back here and choose it.</li>
+            </ol>
+            <div style="display:flex; justify-content:flex-end; margin-top:14px"><span class="btn pri"><i class="ti ti-file-search"></i>Choose backup file</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Room to explain how to make the backup in the other app.</li><li>Keeps progress and results out of the small menu.</li><li>Easy to link to from option 3, the website and help.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Another Tools entry, used about once per person.</li><li>Step-by-step instructions break when the other app changes its menus.</li></ul></div>
+  </div>
+</section>
+
+<!-- ================= Shared review step ================= -->
+<section class="shared">
+  <h2>Every option ends here: review, then import</h2>
+  <p>After the file is picked, Encore reads it and shows what it found before writing anything. Progress stays on this card, and the result lands in a folder you can find.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">What was found</div>
+      <div class="stage"><div class="card">
+        <div class="top"><div class="tile ms">MS</div><div><div class="eb">MOBILESHEETS BACKUP</div><h3>Library 2026-11-30</h3></div><i class="ti ti-x x"></i></div>
+        <div class="body">
+          <div class="box">
+            <div class="chk"><span class="cb"><i class="ti ti-check"></i></span>Scores and their files<span class="ct">412</span></div>
+            <div class="chk"><span class="cb"><i class="ti ti-check"></i></span>Setlists<span class="ct">38</span></div>
+            <div class="chk"><span class="cb"><i class="ti ti-check"></i></span>Markings<span class="ct">1,920</span></div>
+            <div class="chk"><span class="cb"><i class="ti ti-check"></i></span>Bookmarks<span class="ct">264</span></div>
+            <div class="chk"><span class="cb"><i class="ti ti-check"></i></span>Composers, genres, keys → Categories<span class="ct">6</span></div>
+            <div class="chk"><span class="cb off"></span>Audio files<span class="ct">2.1 GB</span></div>
+          </div>
+          <p class="muted" style="margin:10px 2px">17 scores are already in your library and will be skipped.</p>
+          <div style="display:flex; justify-content:flex-end; gap:8px"><span class="btn ghost">Cancel</span><span class="btn pri">Import 395 scores</span></div>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Importing, then done</div>
+      <div class="stage" style="flex-direction:column; align-items:center; gap:14px">
+        <div class="card" style="width:340px"><div class="body" style="padding-top:16px">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px"><b style="font-weight:500">Importing scores…</b><span class="muted">245 of 395</span></div>
+          <div class="bar"><i></i></div>
+          <p class="muted" style="margin:8px 0 0">You can keep playing; this card can be closed.</p>
+        </div></div>
+        <div class="card" style="width:340px"><div class="body" style="padding-top:16px">
+          <div style="display:flex; gap:10px; align-items:center"><i class="ti ti-circle-check" style="color:var(--emerald); font-size:22px"></i><div><b style="font-weight:600; font-size:14px">395 scores, 38 setlists imported</b><div class="muted">3 files were missing from the backup · <span style="color:var(--amber)">See which</span></div></div></div>
+          <div style="display:flex; justify-content:flex-end; margin-top:12px"><span class="btn pri">Show in library</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="notes">
+  <div><h3>MY PICK</h3><ul><li><b>1 + 4</b>: the Import menu row is where people look, and recognizing the file covers opening it from Files, the share sheet or a drag.</li><li>Add <b>3</b> on the first-launch card, since switchers are most of the people who start with an empty library.</li></ul></div>
+  <div><h3>NEEDED WHATEVER WINS</h3><ul><li>Opening a .4sb / .msb from outside Encore (option 4's handler).</li><li>The review card: nothing is written before you confirm.</li><li>Adds to the library and never replaces it.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>One menu row with a sub-page, or one row per app?</li><li>Instructions for making the backup in the other app: in the app (option 5), or only on the website?</li><li>Bring audio files in by default?</li></ul></div>
+</div>
+
+</body>
+</html>

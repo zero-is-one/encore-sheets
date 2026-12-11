@@ -8091,9 +8091,133 @@
   "@googlePickNone": {
     "description": "Pick from Google Drive dialog: the user closed Google's picker without choosing files, or Google refused."
   },
-  "importTemplatesMore": "Start from a blank template",
-  "@importTemplatesMore": {
-    "description": "Import menu: last, quiet row that opens the list of blank manuscript templates (staff paper, tab…)."
+  "importSectionAlso": "Also",
+  "@importSectionAlso": {
+    "description": "Import menu: small heading over the quiet shelf of less used ways in (a blank template, other apps' backups). Shown in capitals."
+  },
+  "importShelfTemplate": "Blank template",
+  "@importShelfTemplate": {
+    "description": "Import menu shelf: compact row that opens the list of blank manuscript templates (staff paper, tab…)."
+  },
+  "importShelfBackup": "{app} backup",
+  "@importShelfBackup": {
+    "description": "Import menu shelf row, and the small heading of the import dialog: a backup file made by another sheet music app. {app} is the app's name (importOtherAppForScore or importOtherAppMobileSheets).",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "MobileSheets"
+      }
+    }
+  },
+  "importShelfNote": "Moving from another app? Its backup brings the whole library in.",
+  "@importShelfNote": {
+    "description": "Import menu shelf, under the backup rows (wide screens only): importing another app's backup adds its whole library."
+  },
+  "importOtherAppForScore": "forScore",
+  "@importOtherAppForScore": {
+    "description": "Name of the forScore sheet music app (product name: keep as it is, with a lowercase f)."
+  },
+  "importOtherAppMobileSheets": "MobileSheets",
+  "@importOtherAppMobileSheets": {
+    "description": "Name of the MobileSheets sheet music app (product name: keep as it is)."
+  },
+  "importOtherPartScores": "Scores and their files",
+  "@importOtherPartScores": {
+    "description": "Import from another app's backup, review list: the scores and their PDF or image files. Checkbox row with a count beside it."
+  },
+  "importOtherPartSetlists": "Setlists",
+  "@importOtherPartSetlists": {
+    "description": "Import from another app's backup, review list: setlists. Checkbox row with a count beside it."
+  },
+  "importOtherPartMarkings": "Markings",
+  "@importOtherPartMarkings": {
+    "description": "Import from another app's backup, review list: annotations drawn on pages. Checkbox row with a count beside it."
+  },
+  "importOtherPartBookmarks": "Bookmarks",
+  "@importOtherPartBookmarks": {
+    "description": "Import from another app's backup, review list: bookmarks inside scores. Checkbox row with a count beside it."
+  },
+  "importOtherPartCategories": "Composers, genres and keys, as categories",
+  "@importOtherPartCategories": {
+    "description": "Import from another app's backup, review list: the other app's fields (composer, genre, key…) brought in as Encore categories. Checkbox row with a count beside it."
+  },
+  "importOtherPartAudio": "Audio files",
+  "@importOtherPartAudio": {
+    "description": "Import from another app's backup, review list: audio files attached to scores. Checkbox row with their total size beside it."
+  },
+  "importOtherDuplicates": "{count, plural, =1{1 score is already in your library and will be skipped.} other{{count} scores are already in your library and will be skipped.}}",
+  "@importOtherDuplicates": {
+    "description": "Import from another app's backup, under the review list: scores found in both libraries are not added again.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "importOtherImportScores": "{count, plural, =1{Import 1 score} other{Import {count} scores}}",
+  "@importOtherImportScores": {
+    "description": "Import from another app's backup: the button that starts the import, naming how many new scores it adds.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "395"
+      }
+    }
+  },
+  "importOtherImport": "Import",
+  "@importOtherImport": {
+    "description": "Import from another app's backup: the start button when scores are left out (only setlists, markings… are chosen)."
+  },
+  "importOtherImporting": "Importing scores…",
+  "@importOtherImporting": {
+    "description": "Import from another app's backup: heading while the import runs."
+  },
+  "importOtherProgress": "{done} of {total}",
+  "@importOtherProgress": {
+    "description": "Import from another app's backup: how many scores are done so far. Both numbers are already formatted.",
+    "placeholders": {
+      "done": {
+        "type": "String",
+        "example": "245"
+      },
+      "total": {
+        "type": "String",
+        "example": "395"
+      }
+    }
+  },
+  "importOtherKeepOpen": "Keep Encore open until it finishes.",
+  "@importOtherKeepOpen": {
+    "description": "Import from another app's backup: note under the progress bar."
+  },
+  "importOtherDone": "{scores, plural, =1{1 score} other{{scores} scores}} and {setlists, plural, =0{no setlists} =1{1 setlist} other{{setlists} setlists}} imported",
+  "@importOtherDone": {
+    "description": "Import from another app's backup: heading once the import has finished.",
+    "placeholders": {
+      "scores": {
+        "type": "int",
+        "example": "395"
+      },
+      "setlists": {
+        "type": "int",
+        "example": "38"
+      }
+    }
+  },
+  "importOtherMissing": "{count, plural, =1{1 file was missing from the backup} other{{count} files were missing from the backup}}",
+  "@importOtherMissing": {
+    "description": "Import from another app's backup, after it finished: files the backup listed but did not contain, so those scores have no pages.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherShowLibrary": "Show in library",
+  "@importOtherShowLibrary": {
+    "description": "Import from another app's backup: button that closes the dialog once the import has finished."
   },
   "cloudServiceGoogleDrive": "Google Drive",
   "@cloudServiceGoogleDrive": {

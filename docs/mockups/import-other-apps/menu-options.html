@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import menu · quieter extras</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --amber: #f5b841; --amber-soft: rgba(245,184,65,.16); --amber-line: rgba(245,184,65,.6);
+    --emerald: #34d399; --rose: #fb7185;
+    --night: #0f1014;
+    --w03: rgba(255,255,255,.03); --w05: rgba(255,255,255,.05); --w06: rgba(255,255,255,.06);
+    --w08: rgba(255,255,255,.08); --w12: rgba(255,255,255,.12); --w35: rgba(255,255,255,.35);
+    --w45: rgba(255,255,255,.45); --w55: rgba(255,255,255,.55); --w60: rgba(255,255,255,.6);
+    --w80: rgba(255,255,255,.8); --w85: rgba(255,255,255,.85);
+    --sans: 'Inter', system-ui, sans-serif; --serif: 'Fraunces', Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0b0e; color: #fff; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .intro { max-width: 1240px; margin: 28px auto 8px; padding: 0 24px; }
+  .intro .num { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); }
+  .intro h1 { font: 600 30px var(--serif); margin: 4px 0 8px; }
+  .intro p { margin: 0 0 6px; color: var(--w60); font-size: 15px; line-height: 1.5; max-width: 900px; }
+
+  .opt { max-width: 1240px; margin: 34px auto 0; padding: 0 24px; }
+  .opt-head { display: flex; gap: 14px; align-items: baseline; margin-bottom: 6px; flex-wrap: wrap; }
+  .opt-head .n { font: 600 34px var(--serif); color: var(--amber); line-height: 1; }
+  .opt-head h2 { font: 600 22px var(--serif); margin: 0; }
+  .opt > p { margin: 0 0 14px; color: var(--w60); font-size: 14px; line-height: 1.5; max-width: 900px; }
+  .row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; align-items: start; }
+  .cap { font: 600 11px var(--sans); letter-spacing: .1em; color: var(--w45); text-transform: uppercase; margin: 0 0 8px; }
+  .stage { background: radial-gradient(120% 90% at 30% 0%, #1d1f27, var(--night)); border: 1px solid var(--w06); border-radius: 18px; padding: 22px 16px; display: flex; justify-content: center; align-items: flex-start; gap: 14px; flex-wrap: wrap; min-height: 120px; position: relative; }
+  .pc { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .pc div { background: var(--w03); border: 1px solid var(--w06); border-radius: 12px; padding: 10px 14px; }
+  .pc h4 { margin: 0 0 4px; font: 600 10.5px var(--sans); letter-spacing: .12em; }
+  .pc .pro h4 { color: var(--emerald); } .pc .con h4 { color: var(--rose); }
+  .pc ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.5; color: var(--w80); }
+  @media (max-width: 640px) { .pc { grid-template-columns: 1fr; } }
+
+  /* Menu: FrostedPanel 290 wide, ImportMenuRow */
+  .menu { width: 290px; max-width: 100%; background: rgba(28,29,35,.92); border: 1px solid var(--w12); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.55); padding: 6px; position: relative; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 10px; }
+  .row.hl { background: var(--w05); }
+  .tile { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--w08); flex: none; }
+  .tile .ti { font-size: 15px; }
+  .tile.add { background: none; border: 1.5px dashed var(--amber-line); color: var(--amber); }
+  .tx { flex: 1; min-width: 0; }
+  .tx b { display: block; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tx span { display: block; font-size: 11px; color: var(--w55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row.accent .tx b { color: var(--amber); }
+  .chev { font-size: 14px; color: var(--w55); }
+  .head { display: flex; align-items: center; padding: 6px 6px 2px 10px; min-height: 26px; }
+  .head b { flex: 1; font-size: 11px; font-weight: 600; letter-spacing: .6px; color: var(--w55); }
+  .hr { height: 1px; margin: 6px 10px; background: var(--w08); }
+  .foot { display: flex; align-items: center; justify-content: space-between; padding: 10px; font-size: 12px; color: var(--w60); }
+  .hint { margin: 2px 10px 8px; padding: 9px 10px; border-radius: 10px; background: var(--w05); font-size: 11.5px; line-height: 1.45; color: var(--w60); display: flex; gap: 8px; }
+  .hint .ti { font-size: 14px; color: var(--w45); }
+  .newtag { font: 600 9.5px var(--sans); letter-spacing: .08em; padding: 2px 6px; border-radius: 5px; background: var(--amber-soft); color: var(--amber); }
+
+  /* Quiet pieces */
+  .links { padding: 8px 10px 10px; font-size: 11.5px; color: var(--w45); line-height: 1.7; }
+  .links a { color: var(--w60); text-decoration: none; border-bottom: 1px dotted var(--w35); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 10px 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--w60); padding: 5px 9px; border-radius: 8px; background: var(--w05); border: 1px solid var(--w06); }
+  .chip .ti { font-size: 12px; color: var(--w45); }
+  .mini { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 12px; color: var(--w60); }
+  .mini .ti { font-size: 14px; color: var(--w45); width: 16px; text-align: center; }
+  .mini .ti.chev { margin-left: auto; width: auto; }
+  .mini.hl { background: var(--w05); color: var(--w85); }
+  .more { display: flex; align-items: center; gap: 8px; padding: 9px 10px; font-size: 12px; color: var(--w55); border-radius: 8px; }
+  .more .ti { font-size: 14px; }
+  .more .r { margin-left: auto; }
+  .kebab { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; color: var(--w55); }
+  .kebab.on { background: var(--w08); color: var(--w85); }
+  .sub { position: absolute; width: 250px; white-space: nowrap; background: rgba(36,37,44,.98); border: 1px solid var(--w12); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.6); padding: 5px; z-index: 2; }
+  .sub .mini { color: var(--w80); }
+
+  .notes { max-width: 1240px; margin: 40px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .notes div { background: var(--w03); border: 1px solid var(--w06); border-radius: 14px; padding: 14px 16px; }
+  .notes h3 { margin: 0 0 6px; font: 600 11px var(--sans); letter-spacing: .12em; color: var(--w45); }
+  .notes ul { margin: 0; padding-left: 18px; color: var(--w80); font-size: 13.5px; line-height: 1.55; }
+  @media (max-width: 420px) { .intro, .opt, .notes { padding: 0 14px; } .stage { padding: 14px 10px; } }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <div class="num">IMPORT MENU · OPTION 1, REDESIGNED</div>
+  <h1>Keep the extras quiet</h1>
+  <p>From Files, Scan and Cloud are what people use every day. A blank template, a forScore backup and a MobileSheets backup are used rarely, or once. Five ways to keep those three in the Import menu without competing with the main rows. Each shows the menu at rest, and where it helps, the opened state.</p>
+</div>
+
+<!-- ============ A ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">A</span><h2>A line of text links at the bottom</h2></div>
+  <p>The footer that says "Start from a blank template" today becomes one small line of links. No tiles and no second line of text, so it reads as fine print.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">At rest</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="links">Also: <a>Blank template</a> · <a>forScore backup</a> · <a>MobileSheets backup</a></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Variant · two lines, grouped by purpose</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="links">Start from a <a>blank template</a><br>Switching apps? <a>forScore</a> or <a>MobileSheets</a> backup</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>The quietest of the five; the menu barely grows.</li><li>Everything is still one tap away.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Small tap targets: below the 44 px touch size unless the line is padded.</li><li>Links inside a sentence are harder for keyboard and screen readers.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">B</span><h2>"More ways to import", folded</h2></div>
+  <p>One quiet row at the bottom unfolds in place to show the three extras as compact rows. Encore remembers whether it was left open.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">Folded</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="more"><i class="ti ti-dots"></i>More ways to import<i class="ti ti-chevron-down r"></i></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Unfolded</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="more"><i class="ti ti-dots"></i>More ways to import<i class="ti ti-chevron-up r"></i></div>
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>forScore backup (.4sb)</div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>MobileSheets backup (.msb)</div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>One quiet row at rest; full-size targets once open.</li><li>Room for more extras later without the menu growing.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Templates take two taps instead of one.</li><li>"More" hides what's inside until it's opened.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">C</span><h2>A ⋯ button in the menu's corner</h2></div>
+  <p>Nothing in the list changes except that the template footer goes. A small ⋯ beside the This device heading opens a short popup with the three extras.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">At rest</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b><span class="kebab"><i class="ti ti-dots"></i></span></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">⋯ opened</div>
+      <div class="stage" style="padding-bottom:60px"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b><span class="kebab on"><i class="ti ti-dots"></i></span></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="sub" style="top:36px; right:-12px">
+          <div class="mini"><i class="ti ti-template"></i>Start from a blank template</div>
+          <div class="hr" style="margin:4px 8px"></div>
+          <div class="mini"><i class="ti ti-arrows-exchange"></i>Import a forScore backup</div>
+          <div class="mini"><i class="ti ti-arrows-exchange"></i>Import a MobileSheets backup</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>The main list is the shortest of all five.</li><li>A ⋯ for "the rest" is a familiar pattern.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Easy to miss: templates lose their visible place.</li><li>A popup over a popover; on narrow screens it needs its own placement.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ D ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">D</span><h2>A small "Other" section of compact rows</h2></div>
+  <p>A third section, but its rows are half height: icon without a tile, one line of grey text. It is visible and easy to tap, and clearly ranks below the full rows above.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">At rest</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>OTHER</b></div>
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>forScore backup</div>
+        <div class="mini"><i class="ti ti-arrows-exchange"></i>MobileSheets backup</div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Variant · two compact rows, apps in a sub-page</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="mini"><i class="ti ti-template"></i>Blank template<i class="ti ti-chevron-right chev"></i></div>
+        <div class="mini hl"><i class="ti ti-arrows-exchange"></i>From another app<i class="ti ti-chevron-right chev"></i></div>
+      </div>
+      <div class="menu">
+        <div class="row"><div class="tile"><i class="ti ti-chevron-left"></i></div><div class="tx"><b>From another app</b><span>Brings in its whole library</span></div></div>
+        <div class="mini"><i class="ti ti-file-import"></i>forScore backup (.4sb)</div>
+        <div class="mini"><i class="ti ti-file-import"></i>MobileSheets backup (.msb)</div>
+        <div class="hint"><i class="ti ti-info-circle"></i><span>Make a backup in the other app, then save it where this device can open it.</span></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Always visible, one tap, full-width targets.</li><li>Clear order of importance, using the menu's own pieces.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Adds about 100 px of height (the variant, about 70).</li><li>"Other" is a vague heading.</li></ul></div>
+  </div>
+</section>
+
+<!-- ============ E ============ -->
+<section class="opt">
+  <div class="opt-head"><span class="n">E</span><h2>Chips in the footer</h2></div>
+  <p>The footer becomes a row of small chips. They are easier to tap than text links (A) and take less room than rows (D). On a narrow screen they wrap onto a second line.</p>
+  <div class="row2">
+    <div>
+      <div class="cap">At rest</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="chips">
+          <span class="chip"><i class="ti ti-template"></i>Blank template</span>
+          <span class="chip"><i class="ti ti-arrows-exchange"></i>forScore</span>
+          <span class="chip"><i class="ti ti-arrows-exchange"></i>MobileSheets</span>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <div class="cap">Variant · labelled, chips only for the apps</div>
+      <div class="stage"><div class="menu">
+        <div class="head"><b>THIS DEVICE</b></div>
+        <div class="row"><div class="tile"><i class="ti ti-file-type-pdf"></i></div><div class="tx"><b>From Files</b><span>PDF or images</span></div></div>
+        <div class="row"><div class="tile"><i class="ti ti-camera"></i></div><div class="tx"><b>Scan with camera</b><span>Auto-crop &amp; straighten</span></div></div>
+        <div class="hr"></div>
+        <div class="head"><b>CLOUD</b></div>
+        <div class="row accent"><div class="tile add"><i class="ti ti-plus"></i></div><div class="tx"><b>Connect a cloud service</b><span>Google Drive, Dropbox, OneDrive…</span></div></div>
+        <div class="hr"></div>
+        <div class="foot" style="padding-bottom:4px">Start from a blank template <i class="ti ti-chevron-right chev"></i></div>
+        <div class="links" style="padding:4px 10px 2px">Backup from another app</div>
+        <div class="chips">
+          <span class="chip">forScore</span>
+          <span class="chip">MobileSheets</span>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="pc">
+    <div class="pro"><h4>FOR</h4><ul><li>Compact but still easy to tap.</li><li>Clearly secondary next to the full rows above.</li></ul></div>
+    <div class="con"><h4>AGAINST</h4><ul><li>Chips with no explanation: "forScore" alone doesn't say it means a backup file (the variant adds a label).</li><li>Chips aren't used anywhere else in this menu yet.</li></ul></div>
+  </div>
+</section>
+
+<div class="notes">
+  <div><h3>MY PICK</h3><ul><li><b>D, variant</b>: two compact rows (Blank template, From another app ›). It stays visible, easy to tap and clearly secondary, and the sub-page has room for the "make a backup first" hint.</li><li>Second choice: <b>B</b>, if the menu must not grow at all.</li></ul></div>
+  <div><h3>SAME IN ALL FIVE</h3><ul><li>From Files also recognizes .4sb and .msb files (option 4 from the first page).</li><li>The app names are plain text, with no logos.</li></ul></div>
+</div>
+
+</body>
+</html>
