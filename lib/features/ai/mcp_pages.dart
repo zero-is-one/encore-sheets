@@ -44,8 +44,8 @@ String codePage(Map<String, String> params, {String? error}) {
         'approve.</p>'
         '${error == null ? '' : '<p class="error">${_esc.convert(error)}</p>'}'
         '<form method="post" action="/authorize">$hidden'
-        '<input type="text" name="code" placeholder="ENC-XXXX-XXXX" '
-        'autocomplete="off" autofocus required>'
+        '<input type="text" name="code" placeholder="123 456" '
+        'inputmode="numeric" autocomplete="one-time-code" autofocus required>'
         '<button type="submit">Connect</button></form>',
   );
 }

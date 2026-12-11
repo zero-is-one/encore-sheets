@@ -706,9 +706,9 @@
   "@settingsDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiIntro": "Turn on the server and an assistant such as Claude Desktop on the same network can see your scores' and setlists' titles and composers, and propose setlists. It never sees your PDFs, markings or recordings, and never changes anything on its own: you approve each proposal here. Encore Sheets itself sends nothing to the cloud.",
+  "settingsAiIntro": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, and propose setlists. It never sees your PDFs, markings or recordings, and never changes anything on its own: you approve each proposal here. Encore Sheets itself sends nothing to the cloud.",
   "@settingsAiIntro": {
-    "description": "Explanation at the top of Settings › AI connections. 'Claude Desktop' and 'Encore Sheets' are product names."
+    "description": "Full explanation in Tools › AI connections, shown after tapping More. 'Encore Sheets' is the app name."
   },
   "settingsAiServerNote": "The server runs only while Encore Sheets is open, and stops when it goes to the background.",
   "@settingsAiServerNote": {
@@ -5700,26 +5700,6 @@
       }
     }
   },
-  "aiConnectTitle": "CONNECT CLAUDE DESKTOP",
-  "@aiConnectTitle": {
-    "description": "Section header (all caps) in Tools › AI connections, above instructions for connecting the Claude Desktop app."
-  },
-  "aiConnectSteps": "On a computer on the same Wi-Fi, open Claude Desktop › Settings › Developer › Edit Config, add this to claude_desktop_config.json and restart Claude (needs Node.js). A browser page opens: enter a connection code from above.",
-  "@aiConnectSteps": {
-    "description": "AI connections, Connect Claude Desktop section: how-to paragraph above a JSON config snippet. 'Claude Desktop › Settings › Developer › Edit Config' are menu names in Claude Desktop (keep them in English, as the Claude app shows them); claude_desktop_config.json is a file name; Node.js is a product name."
-  },
-  "aiCopyConfig": "Copy config",
-  "@aiCopyConfig": {
-    "description": "AI connections: small button that copies the Claude Desktop config snippet. Keep short."
-  },
-  "aiConfigCopied": "Config copied",
-  "@aiConfigCopied": {
-    "description": "Toast after the Claude Desktop config snippet was copied to the clipboard."
-  },
-  "aiConnectorsNote": "Settings › Connectors › Add custom connector accepts the address too, but Claude reaches connectors over the internet, so that only works if this address is reachable from outside your network.",
-  "@aiConnectorsNote": {
-    "description": "AI connections, Connect Claude Desktop section: note below the config snippet. 'Settings › Connectors › Add custom connector' are menu names in the Claude app."
-  },
   "aiProposalsTitle": "WAITING FOR YOUR APPROVAL",
   "@aiProposalsTitle": {
     "description": "Section header (all caps) in AI connections, above setlists an AI assistant proposed that the user can approve or discard."
@@ -5844,15 +5824,6 @@
   "@aiServerToggle": {
     "description": "AI connections: label of the switch that runs the local server AI assistants connect to."
   },
-  "aiServerRunning": "Server running · {count, plural, =1{1 request} other{{count} requests}}",
-  "@aiServerRunning": {
-    "description": "AI connections: status line under the server address, with the number of requests answered since the server started.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "aiServerNoNetwork": "Not on a network: connect to Wi-Fi.",
   "@aiServerNoNetwork": {
     "description": "AI connections: error under the server switch when the device has no local network address."
@@ -5876,18 +5847,6 @@
         "example": "Permission denied"
       }
     }
-  },
-  "aiCodeTitle": "CONNECTION CODE",
-  "@aiCodeTitle": {
-    "description": "Section header (all caps) in AI connections, above the one-time code an assistant needs to connect."
-  },
-  "aiCodeHelp": "Type it in the browser page the assistant opens, within 10 minutes. It works once.",
-  "@aiCodeHelp": {
-    "description": "AI connections: text next to a connection code (like ENC-4F7K-92QD)."
-  },
-  "aiGenerateCode": "Generate connection code",
-  "@aiGenerateCode": {
-    "description": "AI connections: button that makes a new one-time connection code."
   },
   "aiAssistantsTitle": "CONNECTED ASSISTANTS",
   "@aiAssistantsTitle": {
@@ -5946,6 +5905,45 @@
   "aiAddressCopied": "Address copied",
   "@aiAddressCopied": {
     "description": "Toast after the server address was copied to the clipboard."
+  },
+  "aiIntroShort": "Assistants on your network can read titles and propose setlists.",
+  "@aiIntroShort": {
+    "description": "Tools › AI connections: one-line summary at the top, followed by a More link that shows the full explanation."
+  },
+  "aiRequests": "{count, plural, =1{1 request} other{{count} requests}}",
+  "@aiRequests": {
+    "description": "AI connections: short count beside the server address, of requests answered since the server started.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiCodeLabel": "Code",
+  "@aiCodeLabel": {
+    "description": "AI connections: label of the row showing the one-time six-digit connection code an assistant needs to connect. Keep short."
+  },
+  "aiCodeExpiresIn": "Expires in {time}. Works once.",
+  "@aiCodeExpiresIn": {
+    "description": "AI connections: tooltip on the countdown beside the connection code.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:42"
+      }
+    }
+  },
+  "aiCodeExpired": "Expired",
+  "@aiCodeExpired": {
+    "description": "AI connections: shown in the code row once the connection code ran out of time."
+  },
+  "aiNewCode": "New code",
+  "@aiNewCode": {
+    "description": "AI connections: button (and tooltip of the refresh icon) that makes a new connection code, replacing the current one."
+  },
+  "aiConnectHint": "Paste the address into your assistant’s chat, then type the code in the page it opens.",
+  "@aiConnectHint": {
+    "description": "AI connections: one-line how-to under the connected assistants. Assistant means any AI assistant app."
   },
   "syncTitle": "Sync",
   "@syncTitle": {

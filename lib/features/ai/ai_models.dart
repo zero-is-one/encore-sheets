@@ -94,11 +94,12 @@ String randomToken([int bytes = 32]) => base64Url
     .encode([for (var i = 0; i < bytes; i++) _random.nextInt(256)])
     .replaceAll('=', '');
 
-/// A connection code people can type: "ENC-4F7K-92QD" (no 0/O, 1/I).
-String randomConnectionCode() {
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  String part() =>
-      [for (var i = 0; i < 4; i++) letters[_random.nextInt(letters.length)]]
-          .join();
-  return 'ENC-${part()}-${part()}';
-}
+/// A connection code people can type: six digits, "482913". Short is
+/// enough: it lasts minutes, works once, and a few wrong tries throw it
+/// away (AiStore.maxCodeTries).
+String randomConnectionCode() =>
+    [for (var i = 0; i < 6; i++) _random.nextInt(10)].join();
+
+/// [code] split in two for reading: "482 913".
+String spacedCode(String code) =>
+    code.length == 6 ? '${code.substring(0, 3)} ${code.substring(3)}' : code;

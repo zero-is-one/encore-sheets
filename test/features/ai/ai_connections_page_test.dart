@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/features/ai/ai_models.dart';
 import 'package:encore_sheets/features/ai/ai_store.dart';
 import 'package:encore_sheets/features/ai/mcp_server.dart';
 import 'package:encore_sheets/features/ai/widgets/ai_connections_page.dart';
@@ -26,7 +27,9 @@ void main() {
       LocalizedApp(
         home: Scaffold(
           body: Stack(
-            children: [Positioned.fill(child: AiConnectionsCard(onClose: () {}))],
+            children: [
+              Positioned.fill(child: AiConnectionsCard(onClose: () {})),
+            ],
           ),
         ),
       ),
@@ -52,11 +55,24 @@ void main() {
       find.textContaining(':${AiServer.shared.boundPort}/mcp'),
       findsWidgets,
     );
-    expect(find.text('CONNECT CLAUDE DESKTOP'), findsOneWidget);
+    // Nothing names one assistant app: any assistant connects the same way.
+    expect(find.textContaining('Claude'), findsNothing);
 
-    await tester.tap(find.text('Generate connection code'));
+    await tester.tap(find.text('New code'));
     await tester.pump();
-    expect(find.textContaining('ENC-'), findsOneWidget);
+    final first = AiStore.shared.code!;
+    expect(first, matches(RegExp(r'^\d{6}$')));
+    expect(find.text(spacedCode(first)), findsOneWidget);
+    // The countdown shows the time left.
+    expect(find.text('9:59'), findsOneWidget);
+
+    // Refresh replaces the live code.
+    await tester.tap(find.byTooltip('New code'));
+    await tester.pump();
+    expect(AiStore.shared.code, isNot(first));
+    expect(AiStore.shared.redeemCode(spacedCode(AiStore.shared.code!)), isTrue);
+    await tester.pump();
+    expect(find.text('New code'), findsOneWidget);
 
     AiStore.shared.addAssistant('Claude');
     await tester.pump();
