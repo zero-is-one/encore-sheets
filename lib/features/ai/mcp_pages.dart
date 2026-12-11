@@ -39,7 +39,7 @@ String codePage(Map<String, String> params, {String? error}) {
     'Connect to Encore Sheets',
     '<h1>Connect to Encore Sheets</h1>'
         '<p>Enter the connection code shown in Encore Sheets › Tools › '
-        'AI connections. The assistant will be able to '
+        'Connect an AI. The assistant will be able to '
         'see score and setlist titles and propose setlists for you to '
         'approve.</p>'
         '${error == null ? '' : '<p class="error">${_esc.convert(error)}</p>'}'

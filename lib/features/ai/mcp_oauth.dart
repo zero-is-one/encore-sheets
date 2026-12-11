@@ -123,7 +123,7 @@ class McpOAuth {
           error: store.codeValid
               ? "That code doesn't match. Check it in Encore Sheets."
               : 'No connection code is active. Generate one in Encore '
-                    'Sheets › Tools › AI connections.',
+                    'Sheets › Tools › Connect an AI.',
         ),
       );
     }
