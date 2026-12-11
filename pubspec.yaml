@@ -80,6 +80,8 @@ dependencies:
   # Whether the device is online (the Import menu dims cloud accounts when
   # it isn't). BSD-3-Clause.
   connectivity_plus: ^7.3.1
+  drift: ^2.36.0
+  sqlite3: ^3.9.3
 
 dev_dependencies:
   flutter_test:
@@ -93,6 +95,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.1
 
 hooks:
   user_defines:

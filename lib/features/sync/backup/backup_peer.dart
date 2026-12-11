@@ -5,6 +5,8 @@ import 'dart:isolate';
 import 'package:archive/archive_io.dart';
 
 import '../../../core/library/library.dart';
+import '../../../core/storage/db/docs_db.dart';
+import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
 import '../local/library_snapshot.dart';
@@ -132,6 +134,9 @@ typedef _BackupRead = ({
 /// [twins] are this device's PDF fingerprints by score uid.
 Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
   final input = InputFileStream(path);
+  // The backup's database, unpacked here while it's read.
+  final libFile = File('$path.encore-library.tmp');
+  DocsDb? db;
   try {
     final Map<String, ArchiveFile> entries;
     try {
@@ -142,10 +147,12 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
     if (!entries.containsKey('backup.json')) {
       throw const BackupError(BackupProblem.notBackup);
     }
-    final docs = _ZipDocs(entries);
-    final libJson = docs.read('library');
-    if (libJson == null) throw const BackupError(BackupProblem.noScores);
-    final lib = Library.fromJson(libJson);
+    final saved = entries[LibraryDb.fileName];
+    if (saved == null) throw const BackupError(BackupProblem.noScores);
+    _unpack(saved, libFile);
+    final lib = await Library.readFrom(libFile);
+    db = DocsDb.open(libFile.path, readOnly: true);
+    final docs = _ZipDocs(entries, db);
     if (lib.scores.isEmpty) throw const BackupError(BackupProblem.noScores);
     final byHash = <String, String>{};
     final tmp = File('$path.encore-hash.tmp');
@@ -182,19 +189,36 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
     final snap = await snapshotOf(lib, reader);
     return (snapshot: snap, byHash: byHash, skipped: docs.skipped);
   } finally {
+    db?.close();
+    for (final end in ['', '-wal', '-shm']) {
+      final f = File('${libFile.path}$end');
+      if (f.existsSync()) f.deleteSync();
+    }
     await input.close();
   }
 }
 
-/// A backup's documents; a damaged one is skipped (and listed).
+/// A backup's documents: in its database ([db]) or files; a damaged one is
+/// skipped (and listed).
 class _ZipDocs implements DocSource {
-  _ZipDocs(this.entries);
+  _ZipDocs(this.entries, this.db);
 
   final Map<String, ArchiveFile> entries;
+  final DocsDb db;
   final List<String> skipped = [];
 
   @override
   Map<String, Object?>? read(String name) {
+    if (!DocsDb.handles(name)) return _file(name);
+    try {
+      return db.read(name, DocsDb.hasFile(name) ? _file(name) : null);
+    } on Object {
+      skipped.add(name);
+      return null;
+    }
+  }
+
+  Map<String, Object?>? _file(String name) {
     final f = entries['$name.json'];
     if (f == null) return null;
     try {

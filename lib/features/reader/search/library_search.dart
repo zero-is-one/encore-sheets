@@ -1,26 +1,35 @@
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/values/value_match.dart';
 import '../../../core/window_mode.dart';
 import '../browse/score_filter.dart';
 import '../settings/setting_entries.dart';
 import '../widgets/reader_tools.dart';
 
-/// One thing the search popover lists: a score, setlist, tool or setting.
+/// Where a score's printed text matched: its 0-based [page], and the
+/// words around the match (the match marked, see `hitStart`).
+typedef TextHit = ({int page, String snippet});
+
+/// One thing the search popover lists: a score, setlist, tool or setting,
+/// or a score's page whose text matched ([hit]).
 typedef SearchItem = ({
   Score? score,
   Setlist? setlist,
   ReaderTool? tool,
   SettingEntry? setting,
+  TextHit? hit,
 });
 
 SearchItem scoreItem(Score s) =>
-    (score: s, setlist: null, tool: null, setting: null);
+    (score: s, setlist: null, tool: null, setting: null, hit: null);
+SearchItem pageItem(Score s, TextHit h) =>
+    (score: s, setlist: null, tool: null, setting: null, hit: h);
 SearchItem setlistItem(Setlist l) =>
-    (score: null, setlist: l, tool: null, setting: null);
+    (score: null, setlist: l, tool: null, setting: null, hit: null);
 SearchItem toolItem(ReaderTool t) =>
-    (score: null, setlist: null, tool: t, setting: null);
+    (score: null, setlist: null, tool: t, setting: null, hit: null);
 SearchItem settingItem(SettingEntry e) =>
-    (score: null, setlist: null, tool: null, setting: e);
+    (score: null, setlist: null, tool: null, setting: e, hit: null);
 
 /// What the reader's search popover lists for a query: past searches,
 /// scores, setlists, tools and settings, each best match first, and the
@@ -42,15 +51,20 @@ typedef LibrarySearch = ({
 /// Scores listed with no query.
 const recentScoreCount = 8;
 
-/// How well [text] matches lowercase [q]: 3 starts with it, 2 a word
-/// starts with it, 1 holds it, 0 doesn't.
-int matchRank(String text, String q) {
-  final t = text.toLowerCase();
+/// How well [text] matches [q] (folded, see [foldValue]: case and accents
+/// ignored): 3 starts with it, 2 a word starts with it, 1 holds it, 0
+/// doesn't.
+int matchRank(String text, String q) => foldedRank(foldValue(text), q);
+
+/// [matchRank] of [t], already folded.
+int foldedRank(String t, String q) {
   if (t.startsWith(q)) return 3;
   final at = t.indexOf(q);
   if (at < 0) return 0;
-  return RegExp(r'[\s\-–—(/,.&]').hasMatch(t[at - 1]) ? 2 : 1;
+  return _wordBreak.hasMatch(t[at - 1]) ? 2 : 1;
 }
+
+final _wordBreak = RegExp(r'[\s\-–—(/,.&]');
 
 /// The tools search offers: those this window has. Locked ones stay:
 /// picking one says why it won't open.
@@ -70,7 +84,7 @@ LibrarySearch searchLibrary(
   required AppLocalizations l10n,
   List<String> openedSetlists = const [],
 }) {
-  final q = query.trim().toLowerCase();
+  final q = foldValue(query);
   final library = Library.shared;
   if (q.isEmpty) {
     final all = library.visibleSetlists;
@@ -83,7 +97,10 @@ LibrarySearch searchLibrary(
       recent: recent,
       // The library keeps scores most recently opened first.
       scores: [...library.visibleScores.take(recentScoreCount)],
-      setlists: [...recentSetlists, ...all.where((l) => !recentSetlists.contains(l))],
+      setlists: [
+        ...recentSetlists,
+        ...all.where((l) => !recentSetlists.contains(l)),
+      ],
       recentSetlists: recentSetlists.length,
       tools: searchableTools,
       settings: searchableSettings,
@@ -105,12 +122,12 @@ LibrarySearch searchLibrary(
   // popover; the title ranks them, any other field counts as "holds it".
   final scores = ranked(library.visibleScores, (s) {
     if (!searchText(s).contains(q)) return 0;
-    return matchRank(s.title, q).clamp(1, 3);
+    return foldedRank(foldedTitle(s), q).clamp(1, 3);
   });
   final setlists = ranked(library.visibleSetlists, (l) {
     final name = matchRank(l.name, q);
     if (name > 0) return name;
-    return l.meta.toLowerCase().contains(q) ? 1 : 0;
+    return foldValue(l.meta).contains(q) ? 1 : 0;
   });
   final tools = ranked(searchableTools, (t) => matchRank(t.label(l10n), q));
   // A setting also matches on its category's name ("display").
@@ -140,7 +157,7 @@ LibrarySearch searchLibrary(
   return (
     recent: [
       for (final r in recent)
-        if (r.toLowerCase().contains(q) && r.toLowerCase() != q) r,
+        if (foldValue(r).contains(q) && foldValue(r) != q) r,
     ],
     scores: [for (final (s, _) in scores) s],
     setlists: [for (final (l, _) in setlists) l],

@@ -1,0 +1,102 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' show Database;
+
+import 'search_db.dart';
+
+part 'library_db.g.dart';
+part 'library_tables.dart';
+
+/// Uid of the hidden category that holds every score's tags.
+const tagsCategory = '#tags';
+
+/// The library's database (`library.db` in the library folder): scores,
+/// setlists, libraries, categories and what sync needs. Writes go through
+/// one connection at a time; score windows and sync's reader open their
+/// own, read-only ([LibraryDb.open] with `readOnly`). WAL mode lets them
+/// read while the app writes.
+@DriftDatabase(
+  tables: [
+    Scores,
+    ScoreLibraries,
+    MusicLibraries,
+    Categories,
+    CategoryValues,
+    ScoreValues,
+    Setlists,
+    SetlistEntries,
+    Tombstones,
+    LibraryState,
+  ],
+)
+class LibraryDb extends _$LibraryDb {
+  LibraryDb(super.e);
+
+  /// Opens (and creates) [file]. With [background] its queries run on
+  /// a background isolate, so the UI never waits on the disk; without,
+  /// on this isolate (an isolate that's already in the background, like
+  /// sync's reader).
+  factory LibraryDb.open(
+    File file, {
+    bool readOnly = false,
+    bool background = true,
+  }) {
+    void setup(Database db) {
+      db.execute('PRAGMA journal_mode = WAL');
+      db.execute('PRAGMA synchronous = NORMAL');
+      db.execute('PRAGMA foreign_keys = ON');
+      db.execute('PRAGMA busy_timeout = 5000');
+      if (readOnly) db.execute('PRAGMA query_only = ON');
+    }
+
+    return LibraryDb(
+      background
+          ? NativeDatabase.createInBackground(file, setup: setup)
+          : NativeDatabase(file, setup: setup),
+    );
+  }
+
+  /// An empty database in memory (tests).
+  factory LibraryDb.memory() => LibraryDb(NativeDatabase.memory());
+
+  /// Its file name in the library folder.
+  static const fileName = 'library.db';
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement(
+        'CREATE INDEX score_values_by_value ON score_values (value_id)',
+      );
+      await customStatement(
+        'CREATE INDEX score_libraries_by_library '
+        'ON score_libraries (library_uid)',
+      );
+      await createSearchTables();
+    },
+    onUpgrade: (m, from, to) async {
+      // 2: the search indexes (filled as scores are saved and read).
+      if (from < 2) await createSearchTables();
+    },
+  );
+
+  /// Writes a consistent copy of the whole database to [to] (for
+  /// backups), while the app keeps working.
+  Future<void> copyTo(File to) async {
+    if (to.existsSync()) to.deleteSync();
+    await customStatement('VACUUM INTO ?', [to.path]);
+  }
+
+  /// Goes up each time any connection commits a change: a reader can tell
+  /// whether the app saved since it last looked.
+  Future<int> dataVersion() async {
+    final row = await customSelect('PRAGMA data_version').getSingle();
+    return row.read<int>('data_version');
+  }
+}

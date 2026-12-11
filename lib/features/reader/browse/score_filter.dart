@@ -1,4 +1,5 @@
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/values/value_match.dart';
 import '../settings/general_settings.dart';
 import 'browse_models.dart';
 import 'filters/score_filters.dart';
@@ -21,7 +22,7 @@ List<Score> filterScores({
     final at = now ?? DateTime.now();
     list = list.where((s) => filters.matches(s, now: at)).toList();
   }
-  final q = query.toLowerCase();
+  final q = foldValue(query);
   if (q.isNotEmpty) {
     list = list.where((s) => searchText(s).contains(q)).toList();
   }
@@ -29,11 +30,17 @@ List<Score> filterScores({
   return list;
 }
 
-/// What the search matches in [s], lower-cased: the fields chosen in
-/// Settings › Search.
+/// What the search matches in [s], folded ([foldValue]: case and accents
+/// ignored): the fields chosen in Settings › Search.
+///
+/// Kept per score (a changed score is a new [Score]), so typing into a
+/// search over a big library doesn't fold every score again.
 String searchText(Score s) {
   final f = GeneralSettings.shared.searchIn;
-  return [
+  final fields = SearchField.values.where(f.contains).toList();
+  final kept = _searchTexts[s];
+  if (kept != null && _sameFields(kept.fields, fields)) return kept.text;
+  final text = [
     if (f.contains(SearchField.title)) s.title,
     if (f.contains(SearchField.composer)) s.composer,
     if (f.contains(SearchField.genre)) s.era,
@@ -41,5 +48,17 @@ String searchText(Score s) {
       ...s.tags,
       for (final vs in s.categories.values) ...vs,
     ],
-  ].join(' ').toLowerCase();
+  ].map(foldValue).join(' ');
+  _searchTexts[s] = (fields: fields, text: text);
+  return text;
 }
+
+/// [s]'s title, folded ([foldValue]), kept per score like [searchText].
+String foldedTitle(Score s) => _titles[s] ??= foldValue(s.title);
+
+final _titles = Expando<String>();
+
+final _searchTexts = Expando<({List<SearchField> fields, String text})>();
+
+bool _sameFields(List<SearchField> a, List<SearchField> b) =>
+    a.length == b.length && a.indexed.every((e) => b[e.$1] == e.$2);

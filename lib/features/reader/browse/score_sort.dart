@@ -7,7 +7,15 @@ import 'score_sections.dart';
 /// sorted value (no date, rating, difficulty or key) go last either way;
 /// ties go by title, A to Z.
 void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
-  int byTitle(Score a, Score b) => compareIndexed(a.title, b.title);
+  if (_collation.length > 50000) _collation.clear();
+  (int, String) keyOf(String t) =>
+      _collation[t] ??= (letterOrder(indexLetter(t)), sortKey(t));
+  int compareText(String a, String b) {
+    final (x, y) = (keyOf(a), keyOf(b));
+    return x.$1 != y.$1 ? x.$1 - y.$1 : x.$2.compareTo(y.$2);
+  }
+
+  int byTitle(Score a, Score b) => compareText(a.title, b.title);
   DateTime? edited(Score s) => s.updatedAt ?? s.addedAt;
 
   // How far back a score goes for lacking the value (0: has it, 2: none;
@@ -22,10 +30,10 @@ void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
     ScoreSort.composer => (
       (_) => 0,
       (a, b) {
-        final by = compareIndexed(a.composerSurname, b.composerSurname);
+        final by = compareText(a.composerSurname, b.composerSurname);
         return by != 0
             ? by
-            : sortKey(a.composer).compareTo(sortKey(b.composer));
+            : keyOf(a.composer).$2.compareTo(keyOf(b.composer).$2);
       },
     ),
     ScoreSort.added => (
@@ -64,6 +72,10 @@ void sortScores(List<Score> list, ScoreSort sort, {bool ascending = true}) {
     return byTitle(a, b);
   });
 }
+
+/// Each text's collation, worked out once rather than on every comparison
+/// of every sort.
+final _collation = <String, (int, String)>{};
 
 const _letters = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11};
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/storage/db/search_db.dart' show hitEnd, hitStart;
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
@@ -89,15 +90,20 @@ class SearchItemRow extends StatelessWidget {
     final l10n = context.l10n;
     final item = this.item;
     final _RowParts parts = switch (item) {
-      (score: final Score s, setlist: _, tool: _, setting: _) => _score(l10n, s),
-      (score: _, setlist: final Setlist l, tool: _, setting: _) => (
+      (score: final Score s, setlist: _, tool: _, setting: _, hit: final _?) =>
+        (null, s.title, '', null, false),
+      (score: final Score s, setlist: _, tool: _, setting: _, hit: _) => _score(
+        l10n,
+        s,
+      ),
+      (score: _, setlist: final Setlist l, tool: _, setting: _, hit: _) => (
         const SetlistTile(),
         l.name,
         setlistSub(context, l),
         null,
         l.active,
       ),
-      (score: _, setlist: _, tool: final ReaderTool t, setting: _) => (
+      (score: _, setlist: _, tool: final ReaderTool t, setting: _, hit: _) => (
         _IconTile(t.icon, amber: true),
         t.label(l10n),
         t.group?.label(l10n) ?? l10n.toolsTitle,
@@ -110,13 +116,14 @@ class SearchItemRow extends StatelessWidget {
             : null,
         false,
       ),
-      (score: _, setlist: _, tool: _, setting: final SettingEntry e) => (
-        _IconTile(e.icon),
-        e.label(l10n),
-        e.category.title(l10n),
-        _settingEnd(context, e),
-        false,
-      ),
+      (score: _, setlist: _, tool: _, setting: final SettingEntry e, hit: _) =>
+        (
+          _IconTile(e.icon),
+          e.label(l10n),
+          e.category.title(l10n),
+          _settingEnd(context, e),
+          false,
+        ),
       _ => _nothing,
     };
     final (leading, title, sub, trailing, lit) = parts;
@@ -138,7 +145,12 @@ class SearchItemRow extends StatelessWidget {
           child: Row(
             children: [
               if (leading != null) ...[leading, const SizedBox(width: 12)],
-              Expanded(child: _texts(title, sub, lit: lit)),
+              Expanded(
+                child: switch (item.hit) {
+                  final h? => _hitTexts(title, l10n.findPage(h.page + 1), h),
+                  null => _texts(title, sub, lit: lit),
+                },
+              ),
               if (trailing != null) ...[const SizedBox(width: 10), trailing],
             ],
           ),
@@ -151,10 +163,7 @@ class SearchItemRow extends StatelessWidget {
 
   /// A score's row parts: its composer and the page it was left on, with a
   /// bar for longer scores.
-  static _RowParts _score(
-    AppLocalizations l10n,
-    Score s,
-  ) {
+  static _RowParts _score(AppLocalizations l10n, Score s) {
     final left = ReaderMemory.lastPage[s.id];
     final page = left == null || s.pages < 2
         ? null
@@ -259,6 +268,40 @@ class _IconTile extends StatelessWidget {
       size: 15,
       color: amber ? EncoreColors.amber : EncoreColors.white(0.75),
     ),
+  );
+}
+
+/// A page hit's lines: the score's title, then the page and the words
+/// around the match, the match in amber.
+Widget _hitTexts(String title, String page, TextHit hit) {
+  final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+  final spans = <TextSpan>[TextSpan(text: '$page · ')];
+  for (final (i, part) in hit.snippet.split(hitStart).indexed) {
+    if (i == 0) {
+      spans.add(TextSpan(text: part));
+      continue;
+    }
+    final end = part.indexOf(hitEnd);
+    spans
+      ..add(
+        TextSpan(
+          text: end < 0 ? part : part.substring(0, end),
+          style: muted.copyWith(color: EncoreColors.amber),
+        ),
+      )
+      ..add(TextSpan(text: end < 0 ? '' : part.substring(end + 1)));
+  }
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      _texts(title, ''),
+      Text.rich(
+        TextSpan(style: muted, children: spans),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    ],
   );
 }
 

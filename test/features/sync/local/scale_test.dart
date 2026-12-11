@@ -49,9 +49,9 @@ Future<void> bigLibrary(Directory dir, int n) async {
       ],
     });
   }
-  AppStorage.write('library', {'version': 2, 'scores': scores});
   await AppStorage.flush();
   await Library.load();
+  await Library.replaceWith(Library.fromJson({'scores': scores}));
 }
 
 void main() {
@@ -59,6 +59,7 @@ void main() {
     final tmp = Directory.systemTemp.createTempSync('encore-scale-');
     addTearDown(() async {
       await AppStorage.flush();
+      await Library.close();
       AppStorage.reset();
       tmp.deleteSync(recursive: true);
     });

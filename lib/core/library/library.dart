@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/drift.dart' as drift;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/item_uid.dart';
@@ -8,6 +13,9 @@ import '../models/score_section.dart';
 import '../models/setlist.dart';
 import '../sample_data/sample_library.dart' as sample;
 import '../storage/app_storage.dart';
+import '../storage/db/library_db.dart' as db;
+import '../storage/db/search_db.dart' show SearchDb;
+import '../storage/db/sort_keys.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 
@@ -16,6 +24,10 @@ part 'library_items.dart';
 part 'library_stamps.dart';
 part 'library_json.dart';
 part 'library_libraries.dart';
+part 'library_load.dart';
+part 'library_rows.dart';
+part 'library_store.dart';
+part 'library_store_read.dart';
 part 'library_setlists.dart';
 part 'library_sync.dart';
 part 'library_trash.dart';
@@ -28,7 +40,7 @@ typedef TrashedScore = ({Score score, DateTime deletedAt});
 typedef DeletedSetlists = ({List<(int, Setlist)> setlists, String? active});
 
 /// The library: every score, setlist and trashed score, which setlist is
-/// being played and which score is open. Saved to `library.json` whenever
+/// being played and which score is open. Saved to `library.db` whenever
 /// it changes (in memory only when storage isn't initialised, as in tests,
 /// where it starts with the sample library).
 ///
@@ -234,7 +246,7 @@ class Library extends ChangeNotifier {
       _batchChanged = true;
       return;
     }
-    AppStorage.write('library', toJson());
+    _store?.schedule(this);
     notifyListeners();
   }
 
@@ -284,21 +296,41 @@ class Library extends ChangeNotifier {
   /// Rebuilds listeners after an outside change (e.g. ink on a score).
   void touch() => _changed();
 
+  /// The library as one JSON document (sharing, tests).
   Map<String, Object?> toJson() => _libraryToJson(this);
 
-  /// Loads the saved library into [shared], or starts a new, empty one on
-  /// first run (the reader then points at Import).
-  static Future<void> load() async {
-    final json = AppStorage.read('library');
-    if (json != null) {
-      shared = Library.fromJson(json)..purgeExpired();
-      // Saves any uids just given to items saved before uids existed.
-      if (json['version'] != 2) shared._changed();
-      return;
-    }
-    shared = Library._(scores: const [], setlists: const []);
-    shared._changed();
+  /// Loads the saved library (`library.db`) into [shared], or starts a
+  /// new, empty one on first run (the reader then points at Import).
+  static Future<void> load() => _load();
+
+  /// Makes [l] the library ([shared]) and saves it, waiting until it's
+  /// written: what it lacks is deleted from what's saved.
+  static Future<void> replaceWith(Library l) async {
+    shared = l;
+    final store = _store;
+    if (store == null) return;
+    store.schedule(l);
+    await store.flush();
   }
+
+  /// Saves what's pending and closes the database (before its file is
+  /// replaced, as by a restore). [load] opens it again.
+  static Future<void> close() => _close();
+
+  /// A score window: takes what the main app saved since the last look.
+  static Future<void> reloadIfChanged() => _reloadIfChanged();
+
+  /// Reads the library saved in [file] (sync's reader, on its own
+  /// isolate).
+  static Future<Library> readFrom(File file) => _readFrom(file);
+
+  /// The saved library's database (search, the text index), or null
+  /// while nothing is saved (as in tests).
+  static db.LibraryDb? get database => _store?.base;
+
+  /// Writes a consistent copy of the saved library to [to] (backups);
+  /// false when the library isn't saved (as in tests).
+  static Future<bool> copySavedTo(File to) => _copySavedTo(to);
 
   /// Absolute path of [s]'s PDF (its parent's for an item), or null for an
   /// asset.

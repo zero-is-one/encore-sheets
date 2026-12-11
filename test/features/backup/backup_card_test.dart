@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -27,31 +26,29 @@ void main() {
     setUp(() async {
       tmp = await Directory.systemTemp.createTemp('encore_backup');
       await AppStorage.init(dir: tmp);
-      Library.shared = Library.sample();
+      await Library.load();
+      await Library.replaceWith(Library.sample());
     });
 
     tearDown(() async {
+      await Library.close();
       AppStorage.reset();
       await tmp.delete(recursive: true);
     });
 
     test('a full backup restores the library and its PDFs', () async {
-      AppStorage.write('library', Library.shared.toJson());
+      final count = Library.shared.scores.length;
       await AppStorage.file('scores/1.pdf').create(recursive: true);
       await AppStorage.file('scores/1.pdf').writeAsString('pdf');
       final zip = await Backups.create(full: true);
       expect(Backups.last, isNotNull);
 
       // Lose a score and the PDF, then restore.
-      AppStorage.write('library', {'scores': <Object?>[]});
-      await AppStorage.flush();
+      await Library.replaceWith(Library.fromJson({'scores': <Object?>[]}));
       AppStorage.file('scores/1.pdf').deleteSync();
       await Backups.restore(zip);
 
-      final lib = jsonDecode(
-        AppStorage.file('library.json').readAsStringSync(),
-      );
-      expect((lib as Map)['scores'], hasLength(Library.shared.scores.length));
+      expect(Library.shared.scores, hasLength(count));
       expect(AppStorage.file('scores/1.pdf').readAsStringSync(), 'pdf');
       // Restoring took a snapshot first.
       expect(await Backups.snapshots(), isNotEmpty);
@@ -59,7 +56,6 @@ void main() {
 
     test('a backup written to a file restores, and can leave settings '
         'out', () async {
-      AppStorage.write('library', Library.shared.toJson());
       AppStorage.write('prefs', {'theme': 'mine'});
       await AppStorage.file('scores/1.pdf').create(recursive: true);
       await AppStorage.file('scores/1.pdf').writeAsString('pdf');

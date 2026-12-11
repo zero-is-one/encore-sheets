@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -6,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/storage/db/search_db.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -80,6 +82,10 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   final _recent = RecentSearches.shared;
   String _query = '';
 
+  /// Pages whose printed text matches [_query], once the index answers.
+  List<SearchItem> _pages = const [];
+  Timer? _pageSearch;
+
   /// The row picked with ↑ ↓; null until then (while searching, the first
   /// row is tinted instead).
   int? _selected;
@@ -119,6 +125,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   void dispose() {
     _recent.removeListener(_changed);
     Library.shared.removeListener(_changed);
+    _pageSearch?.cancel();
     _field.dispose();
     _focus.dispose();
     super.dispose();
@@ -132,21 +139,63 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     _typed(q);
   }
 
-  void _typed(String q) => setState(() {
-    _query = q;
-    _selected = null;
-  });
+  void _typed(String q) {
+    setState(() {
+      _query = q;
+      _selected = null;
+    });
+    _findPages(q);
+  }
+
+  /// Asks the text index for pages matching [q], a moment after typing
+  /// stops.
+  void _findPages(String q) {
+    _pageSearch?.cancel();
+    final db = Library.database;
+    if (q.trim().length < 3 || db == null) {
+      if (_pages.isNotEmpty) setState(() => _pages = const []);
+      return;
+    }
+    _pageSearch = Timer(const Duration(milliseconds: 200), () async {
+      final List<PageHit> hits;
+      try {
+        hits = await db.searchPages(q);
+      } on Object catch (e) {
+        debugPrint('Page search failed: $e');
+        return;
+      }
+      if (!mounted || q != _query) return;
+      final lib = Library.shared;
+      setState(
+        () => _pages = [
+          for (final h in hits)
+            if (lib.tryById(h.scoreId) case final s?
+                when !lib.isTrashed(s.id) && lib.inCurrent(s))
+              pageItem(s, (page: h.page, snippet: h.snippet)),
+        ],
+      );
+    });
+  }
 
   void _open(SearchItem item) {
     switch (item) {
-      case (score: final Score s, setlist: _, tool: _, setting: _):
+      case (
+        score: final Score s,
+        setlist: _,
+        tool: _,
+        setting: _,
+        hit: final h?,
+      ):
+        _recent.add(_query);
+        replaceReader(context, s, page: h.page);
+      case (score: final Score s, setlist: _, tool: _, setting: _, hit: _):
         _recent.add(_query);
         if (s.id == widget.current.id && widget.setlist == null) {
           widget.onDismiss();
           return;
         }
         replaceReader(context, s);
-      case (score: _, setlist: final Setlist l, tool: _, setting: _):
+      case (score: _, setlist: final Setlist l, tool: _, setting: _, hit: _):
         _recent.add(_query);
         openSetlist(
           context,
@@ -154,10 +203,16 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
           current: widget.setlist,
           onSame: widget.onDismiss,
         );
-      case (score: _, setlist: _, tool: final ReaderTool t, setting: _):
+      case (score: _, setlist: _, tool: final ReaderTool t, setting: _, hit: _):
         _recent.add(_query);
         widget.onTool?.call(t);
-      case (score: _, setlist: _, tool: _, setting: final SettingEntry e):
+      case (
+        score: _,
+        setlist: _,
+        tool: _,
+        setting: final SettingEntry e,
+        hit: _,
+      ):
         _useSetting(e);
     }
   }
@@ -210,7 +265,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
       l10n: context.l10n,
       openedSetlists: _recent.setlistIds,
     );
-    final sections = searchSections(found, searching: searching);
+    final sections = searchSections(found, searching: searching, pages: _pages);
     final items = sectionItems(sections);
     final at = _selected != null && _selected! < items.length
         ? _selected

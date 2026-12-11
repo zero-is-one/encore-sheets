@@ -1,0 +1,84 @@
+part of 'library.dart';
+
+// Opening, reading and closing the saved library ([LibraryStore]).
+
+/// Saves [Library.shared]; null while nothing is saved (as in tests).
+LibraryStore? _store;
+
+/// [db.LibraryDb.dataVersion] when a score window last read the library.
+int? _seenVersion;
+
+File get _dbFile => AppStorage.file(db.LibraryDb.fileName);
+
+Future<void> _load() async {
+  await _close();
+  if (!AppStorage.persistent) {
+    Library.shared = Library._(scores: const [], setlists: const []);
+    return;
+  }
+  final store = LibraryStore(
+    db.LibraryDb.open(_dbFile, readOnly: AppStorage.readOnly),
+  );
+  _store = store;
+  if (!AppStorage.flushers.contains(_flushStore)) {
+    AppStorage.flushers.add(_flushStore);
+  }
+  final saved = await store.read();
+  if (AppStorage.readOnly) _seenVersion = await store.base.dataVersion();
+  if (saved != null) {
+    Library.shared = saved..purgeExpired();
+    return;
+  }
+  Library.shared = Library._(scores: const [], setlists: const []);
+  Library.shared._changed();
+}
+
+Future<void> _flushStore() => _store?.flush() ?? Future.value();
+
+Future<void> _close() async {
+  final store = _store;
+  _store = null;
+  _seenVersion = null;
+  if (store == null) return;
+  await store.flush();
+  await store.close();
+}
+
+Future<void> _reloadIfChanged() async {
+  final store = _store;
+  if (store == null) return;
+  try {
+    final version = await store.base.dataVersion();
+    if (version == _seenVersion) return;
+    _seenVersion = version;
+    final fresh = await store.read();
+    if (fresh != null && identical(store, _store)) {
+      Library.shared.adopt(fresh);
+    }
+  } on Object catch (e) {
+    debugPrint('Could not reload the library: $e');
+  }
+}
+
+Future<Library> _readFrom(File file) async {
+  if (!file.existsSync()) {
+    return Library._(scores: const [], setlists: const []);
+  }
+  final store = LibraryStore(
+    db.LibraryDb.open(file, readOnly: true, background: false),
+  );
+  try {
+    return await store.read() ??
+        Library._(scores: const [], setlists: const []);
+  } finally {
+    await store.base.close();
+  }
+}
+
+Future<bool> _copySavedTo(File to) async {
+  final store = _store;
+  if (store == null) return false;
+  await store.flush();
+  await store.base.copyTo(to);
+  return true;
+}

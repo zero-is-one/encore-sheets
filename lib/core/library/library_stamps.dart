@@ -70,6 +70,6 @@ extension LibraryStamps on Library {
       _batchChanged = true;
       return;
     }
-    AppStorage.write('library', toJson());
+    _store?.schedule(this);
   }
 }
