@@ -24,8 +24,9 @@ abstract final class McpTools {
       'title': 'List scores',
       'description':
           'Lists scores in the Encore Sheets library: id, title, '
-          'composer, genre, key, pages, length in seconds and '
-          'tags. Optionally filtered by a search query.',
+          'composer, genre, key, pages, length in seconds (only when '
+          'the user has set it) and tags. Optionally filtered by a '
+          'search query.',
       'inputSchema': {
         'type': 'object',
         'properties': {
@@ -41,7 +42,9 @@ abstract final class McpTools {
     {
       'name': 'list_setlists',
       'title': 'List setlists',
-      'description': 'Lists saved setlists: id, name, label and length.',
+      'description':
+          'Lists saved setlists: id, name, label and length in minutes '
+          '(only when every score in it has a length set).',
       'inputSchema': {'type': 'object', 'properties': <String, Object?>{}},
       'annotations': {'readOnlyHint': true},
     },
@@ -120,8 +123,9 @@ abstract final class McpTools {
     if (s.era.isNotEmpty) 'genre': s.era,
     if (s.keySignature.isNotEmpty) 'key': s.keySignature,
     'pages': s.pages,
-    'length_seconds': s.lengthSeconds,
-    'length_estimated': s.seconds == null,
+    // Only a length set by hand: a guess from the page count would be
+    // passed on to the user as if it were known.
+    if (s.seconds != null) 'length_seconds': s.seconds,
     if (s.tags.isNotEmpty) 'tags': s.tags,
   };
 
@@ -154,7 +158,8 @@ abstract final class McpTools {
     if (l.meta.isNotEmpty) 'label': l.meta,
     if (l.folder.isNotEmpty) 'folder': l.folder,
     'score_count': l.scores.length,
-    'length_minutes': l.minutes,
+    if (l.scores.isNotEmpty && l.scores.every((s) => s.seconds != null))
+      'length_minutes': l.minutes,
   };
 
   static Map<String, Object?> _getSetlist(Map<String, Object?> args) {
