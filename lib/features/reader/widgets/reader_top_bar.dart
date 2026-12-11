@@ -273,7 +273,7 @@ class ReaderTopBar extends StatelessWidget {
         onTap: () => onPop(ReaderPop.practice),
       ),
       ToolbarButton(
-        icon: TablerIcons.tool,
+        icon: TablerIcons.tools,
         tooltip: l10n.commonMore,
         label: labels ? l10n.commonMore : null,
         filled: true,
