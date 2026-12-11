@@ -10,10 +10,11 @@ import 'split_menu.dart';
 
 /// Half-page turns: a dashed amber line where this page splits (a turn
 /// brings the next page's top in above it; while scrolling, a turn stops
-/// with it at the top of the screen), with a grab tab at the right edge.
-/// Drag the tab to move the split for this page (20–80%). Hold or
-/// double-tap the line or the tab for its menu ([showSplitMenu]). A page
-/// set to turn whole draws its line grey.
+/// with it at the top of the screen), with a gear dot at its left end and a
+/// grab tab at the right edge. Drag the tab to move the split for this page
+/// (20–80%); tap the dot for its menu ([showSplitMenu]). The line itself
+/// takes no touches, so they reach the page under it. A page set to turn
+/// whole draws its line grey.
 class SplitLine extends StatelessWidget {
   const SplitLine({
     required this.marks,
@@ -59,16 +60,7 @@ class SplitLine extends StatelessWidget {
           final h = box.maxHeight;
           final y = marks.splitOf(page) * h;
           final tab = 30 * scale;
-          // Where a double tap went down, for its menu.
-          var tapAt = Offset.zero;
-          Widget menuOn(Widget child, {HitTestBehavior? behavior}) =>
-              GestureDetector(
-                behavior: behavior,
-                onLongPressStart: (d) => _menu(context, d.globalPosition),
-                onDoubleTapDown: (d) => tapAt = d.globalPosition,
-                onDoubleTap: () => _menu(context, tapAt),
-                child: child,
-              );
+          final hit = 44 * scale;
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -79,7 +71,7 @@ class SplitLine extends StatelessWidget {
                 child: IgnorePointer(child: _Dashes(color: color)),
               ),
               Positioned(
-                left: 12 * scale,
+                left: 38 * scale,
                 top: y - 18 * scale,
                 child: IgnorePointer(
                   child: Text(
@@ -94,51 +86,49 @@ class SplitLine extends StatelessWidget {
                   ),
                 ),
               ),
-              // The line itself takes a hold or double tap; anything else
-              // goes on to the page under it.
+              // The options dot at the left end of the line.
               Positioned(
-                left: 0,
-                right: tab * 0.8,
-                top: y - tab / 2,
-                height: tab,
-                child: menuOn(
-                  const SizedBox.expand(),
-                  behavior: HitTestBehavior.translucent,
+                left: 20 * scale - hit / 2,
+                top: y - hit / 2,
+                child: _SplitDot(
+                  color: color,
+                  scale: scale,
+                  hit: hit,
+                  label: l10n.splitOptions,
+                  onTap: (at) => _menu(context, at),
                 ),
               ),
               Positioned(
                 right: 0,
                 top: y - tab / 2,
                 child: Tooltip(
-                  message: l10n.marksSplitTooltip,
-                  child: menuOn(
-                    GestureDetector(
-                      onVerticalDragUpdate: (d) {
-                        marks.splits[page] =
-                            (marks.splitOf(page) + d.delta.dy / h).clamp(
-                              splitMin,
-                              splitMax,
-                            );
-                        marks.moving();
-                      },
-                      onVerticalDragEnd: (_) => marks.changed(),
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.resizeRow,
-                        child: Container(
-                          width: tab * 0.8,
-                          height: tab,
-                          decoration: BoxDecoration(
-                            color: color,
-                            borderRadius: BorderRadius.horizontal(
-                              left: Radius.circular(6 * scale),
-                            ),
+                  message: l10n.splitDragTooltip,
+                  child: GestureDetector(
+                    onVerticalDragUpdate: (d) {
+                      marks.splits[page] =
+                          (marks.splitOf(page) + d.delta.dy / h).clamp(
+                            splitMin,
+                            splitMax,
+                          );
+                      marks.moving();
+                    },
+                    onVerticalDragEnd: (_) => marks.changed(),
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.resizeRow,
+                      child: Container(
+                        width: tab * 0.8,
+                        height: tab,
+                        decoration: BoxDecoration(
+                          color: color,
+                          borderRadius: BorderRadius.horizontal(
+                            left: Radius.circular(6 * scale),
                           ),
-                          child: Center(
-                            child: AppIcon(
-                              TablerIcons.grip_horizontal,
-                              size: 12 * scale,
-                              color: EncoreColors.ink,
-                            ),
+                        ),
+                        child: Center(
+                          child: AppIcon(
+                            TablerIcons.grip_horizontal,
+                            size: 12 * scale,
+                            color: EncoreColors.ink,
                           ),
                         ),
                       ),
@@ -149,6 +139,93 @@ class SplitLine extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// The split's options button: a small dot in the line's color with a gear,
+/// inside a larger invisible tap target. It grows a little under the pointer.
+/// [onTap] gets the global point under the dot, for the menu.
+class _SplitDot extends StatefulWidget {
+  const _SplitDot({
+    required this.color,
+    required this.scale,
+    required this.hit,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Color color;
+  final double scale;
+  final double hit;
+  final String label;
+  final ValueChanged<Offset> onTap;
+
+  @override
+  State<_SplitDot> createState() => _SplitDotState();
+}
+
+class _SplitDotState extends State<_SplitDot> {
+  var _hover = false;
+
+  void _open() {
+    final box = context.findRenderObject()! as RenderBox;
+    final dot = 10 * widget.scale;
+    final c = box.size.center(Offset.zero);
+    widget.onTap(box.localToGlobal(c.translate(-dot, dot + 4)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 20 * widget.scale;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      onTap: _open,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: widget.label,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _open,
+            child: SizedBox.square(
+              dimension: widget.hit,
+              child: Center(
+                child: AnimatedScale(
+                  scale: _hover ? 1.3 : 1,
+                  duration: const Duration(milliseconds: 120),
+                  child: Container(
+                    width: size,
+                    height: size,
+                    decoration: BoxDecoration(
+                      color: widget.color,
+                      shape: BoxShape.circle,
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x2E000000),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: AppIcon(
+                        TablerIcons.settings,
+                        size: 13 * widget.scale,
+                        color: EncoreColors.ink,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

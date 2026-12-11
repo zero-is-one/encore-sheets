@@ -4284,13 +4284,17 @@
   "@marksSplitNextPageBelow": {
     "description": "Small lowercase label drawn on the score above the half-page split line: below it the top half of the next page shows."
   },
-  "marksSplitTooltip": "Drag to move the split · hold or double-tap for options",
-  "@marksSplitTooltip": {
-    "description": "Tooltip of the grab tab of the half-page split line on the score."
+  "splitDragTooltip": "Drag to move the split",
+  "@splitDragTooltip": {
+    "description": "Tooltip of the grab tab at the right end of the half-page split line on the score."
+  },
+  "splitOptions": "Split options",
+  "@splitOptions": {
+    "description": "Tooltip and screen-reader label of the small gear dot at the left end of the half-page split line; it opens the split menu."
   },
   "splitMenuTitle": "Page {page} split",
   "@splitMenuTitle": {
-    "description": "Heading of the menu that holding or double-tapping a page's split line opens. The split line is where page turns stop on that page.",
+    "description": "Heading of the menu that the gear dot on a page's split line opens. The split line is where page turns stop on that page.",
     "placeholders": {"page": {"type": "int"}}
   },
   "splitMenuPercent": "{percent}%",
