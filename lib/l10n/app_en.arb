@@ -8646,6 +8646,10 @@
   "@importFileTypeImages": {
     "description": "Name of a file type in the system's file picker: JPEG and PNG pictures."
   },
+  "importFileTypeAbc": "ABC notation",
+  "@importFileTypeAbc": {
+    "description": "Name of a file type in the system's file picker: ABC music notation files (.abc), engraved into sheet music on import."
+  },
   "scanCameraUnavailable": "Camera unavailable: {error}",
   "@scanCameraUnavailable": {
     "description": "Scan screen: toast when the camera could not be opened.",

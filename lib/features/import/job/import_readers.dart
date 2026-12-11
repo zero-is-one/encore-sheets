@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/library/library_import.dart';
 import '../../reader/marks/page_analysis.dart';
+import 'abc.dart';
 import 'chordpro.dart';
 import 'import_fingerprints.dart';
 import 'import_report.dart';
@@ -37,14 +38,49 @@ class ReadUnit {
   final bool original;
 }
 
-/// Reads [unit]'s files into a PDF. [pdfTitles]: take a PDF's own title.
-/// Throws [ImportFailure] for files that can't make a score.
-Future<ReadUnit> readUnit(ImportUnit unit, {bool pdfTitles = false}) async {
+/// Reads [unit]'s files into PDFs: one, or for an ABC file one per tune.
+/// [pdfTitles]: take a PDF's own title. Throws [ImportFailure] for files
+/// that can't make a score.
+Future<List<ReadUnit>> readUnits(
+  ImportUnit unit, {
+  bool pdfTitles = false,
+}) async {
   final bytes = [for (final f in unit.files) await f.readAsBytes()];
   if (bytes.any((b) => b.isEmpty)) {
     throw const ImportFailure(ImportProblem.empty);
   }
   final fingerprint = ImportFingerprints.of(bytes);
+  if (unit.kind != ImportKind.abc) {
+    return [await _read(unit, bytes, fingerprint, pdfTitles: pdfTitles)];
+  }
+  final List<AbcTune> tunes;
+  try {
+    tunes = await engraveAbc(utf8.decode(bytes.single, allowMalformed: true));
+  } on FormatException {
+    throw const ImportFailure(ImportProblem.unreadable);
+  }
+  return [
+    for (final t in tunes)
+      ReadUnit(
+        pdf: t.pdf,
+        // Per tune in a book, so a tune imported before (alone or from
+        // another book) is found as a duplicate.
+        fingerprint: tunes.length == 1
+            ? fingerprint
+            : ImportFingerprints.of([utf8.encode(t.text)]),
+        title: t.title,
+        composer: t.composer,
+      ),
+  ];
+}
+
+/// Reads one unit that isn't ABC into a PDF.
+Future<ReadUnit> _read(
+  ImportUnit unit,
+  List<Uint8List> bytes,
+  String fingerprint, {
+  required bool pdfTitles,
+}) async {
   switch (unit.kind) {
     case ImportKind.pdf:
       final b = bytes.single;
@@ -74,7 +110,7 @@ Future<ReadUnit> readUnit(ImportUnit unit, {bool pdfTitles = false}) async {
       );
     case ImportKind.audio:
       throw const ImportFailure(ImportProblem.audio);
-    case ImportKind.package || ImportKind.unsupported:
+    case ImportKind.package || ImportKind.unsupported || ImportKind.abc:
       throw const ImportFailure(ImportProblem.unsupported);
   }
 }

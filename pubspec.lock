@@ -329,6 +329,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.1.2"
+  crisp_notation_core:
+    dependency: "direct main"
+    description:
+      name: crisp_notation_core
+      sha256: fdeb9653f46e2d35fcfc7ca84a22bb963afe2f66f9c58a369d63b28796e702ce
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.14.0"
   cross_file:
     dependency: transitive
     description:

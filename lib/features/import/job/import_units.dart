@@ -6,6 +6,7 @@ enum ImportKind {
   image,
   text,
   chordPro,
+  abc,
   package,
   audio,
   unsupported;
@@ -17,6 +18,7 @@ enum ImportKind {
     if (imageExtensions.contains(ext)) return image;
     if (ext == 'txt') return text;
     if (chordProExtensions.contains(ext)) return chordPro;
+    if (ext == 'abc') return abc;
     if (ext == 'encorescore' || ext == 'encoresetlist') return package;
     if (audioExtensions.contains(ext)) return audio;
     return unsupported;
@@ -55,6 +57,7 @@ enum ImportKind {
     ...imageExtensions,
     'txt',
     ...chordProExtensions,
+    'abc',
     'encorescore',
     'encoresetlist',
   };

@@ -60,9 +60,16 @@ XTypeGroup _songSheets(AppLocalizations l10n) => XTypeGroup(
   uniformTypeIdentifiers: const ['public.plain-text', 'public.data'],
 );
 
-/// Asks for files (PDFs, images, song sheets, Encore packages), then
-/// imports them as [importFiles] does. Nothing when cancelled. The picker
-/// starts in [initialDirectory] where the platform allows it.
+XTypeGroup _abc(AppLocalizations l10n) => XTypeGroup(
+  label: l10n.importFileTypeAbc,
+  extensions: const ['abc'],
+  mimeTypes: const ['text/vnd.abc', 'text/plain', 'application/octet-stream'],
+  uniformTypeIdentifiers: const ['public.plain-text', 'public.data'],
+);
+
+/// Asks for files (PDFs, images, song sheets, ABC tunes, Encore packages),
+/// then imports them as [importFiles] does. Nothing when cancelled. The
+/// picker starts in [initialDirectory] where the platform allows it.
 Future<Imported> importFromFiles(
   BuildContext context, {
   String? initialDirectory,
@@ -74,6 +81,7 @@ Future<Imported> importFromFiles(
       _pdf,
       _images(l10n),
       _songSheets(l10n),
+      _abc(l10n),
       _packages(l10n),
     ],
   );
