@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../../core/library/library.dart';
 import '../../../core/models/score_section.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/db/docs_db.dart' show DocChange;
 
 /// Dates the parts of scores as the app saves them: bookmarks and marks
 /// (`marks/<id>`), ink (`ink/<id>`), practice settings and the linked
@@ -18,6 +19,7 @@ abstract final class SectionStamper {
     if (_installed) return;
     _installed = true;
     AppStorage.onWrite.add(_written);
+    AppStorage.onSaved.add(_saved);
   }
 
   /// Runs [f] without dating anything it saves.
@@ -40,12 +42,23 @@ abstract final class SectionStamper {
     }
   }
 
+  /// A document is about to be saved: dated when it lands, unless sync
+  /// is writing it.
   static void _written(
     String name,
     Map<String, Object?>? Function() before,
     Map<String, Object?> after,
   ) {
-    if (_quiet > 0) return;
+    if (_quiet == 0) _loud.add(name);
+  }
+
+  /// Documents written outside [quietly] and not saved yet.
+  static final _loud = <String>{};
+
+  /// Document [name] landed: dates the parts of the scores whose rows
+  /// changed ([changes]: by score id, or by entry for MIDI and display).
+  static void _saved(String name, List<DocChange> changes) {
+    if (!_loud.remove(name) || changes.isEmpty) return;
     final lib = Library.shared;
     final slash = name.indexOf('/');
     if (slash > 0) {
@@ -57,31 +70,32 @@ abstract final class SectionStamper {
         case 'ink':
           lib.stampSections(id, [ScoreSection.annotations]);
         case 'practice':
-          final old = before() ?? const {};
+          final c = changes.single;
+          final old = _decode(c.before);
+          final now = _decode(c.after);
           lib.stampSections(id, [
-            if (_differs(old, after, const ['metronome', 'tuner']))
+            if (_differs(old, now, const ['metronome', 'tuner']))
               ScoreSection.details,
-            if (_differs(old, after, const ['track'])) ScoreSection.audio,
+            if (_differs(old, now, const ['track'])) ScoreSection.audio,
           ]);
       }
       return;
     }
-    final (key, section) = switch (name) {
-      'midi' => ('scores', ScoreSection.midi),
-      'prefs' => ('displayByScore', ScoreSection.display),
-      _ => ('', null),
+    final section = switch (name) {
+      'midi' => ScoreSection.midi,
+      'prefs' => ScoreSection.display,
+      _ => null,
     };
     if (section == null) return;
-    final old = ((before() ?? const {})[key] as Map?) ?? const {};
-    final now = (after[key] as Map?) ?? const {};
-    for (final k in {...old.keys, ...now.keys}) {
-      final id = int.tryParse('$k');
-      if (id == null) continue;
-      if (jsonEncode(old[k]) != jsonEncode(now[k])) {
-        lib.stampSections(id, [section]);
-      }
+    for (final c in changes) {
+      final id = int.tryParse(c.key);
+      if (id != null) lib.stampSections(id, [section]);
     }
   }
+
+  static Map<String, Object?> _decode(String? json) => json == null
+      ? const {}
+      : ((jsonDecode(json) as Map?) ?? const {}).cast<String, Object?>();
 
   static bool _differs(
     Map<String, Object?> a,

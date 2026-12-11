@@ -154,6 +154,11 @@ abstract final class AppStorage {
   >
   onWrite = [];
 
+  /// Told, as each document kept in the database is saved, of the rows
+  /// that changed in it (maybe none) (sync dates the parts of scores this way).
+  static final List<void Function(String name, List<DocChange> changes)>
+  onSaved = [];
+
   /// Run by [flush] first, so documents kept up to date by hand (such as
   /// preferences) are written too.
   static final List<void Function()> beforeFlush = [];
@@ -210,7 +215,11 @@ abstract final class AppStorage {
       final docs = _docs;
       var out = json;
       if (docs != null && DocsDb.handles(name) && json is Map) {
-        out = docs.write(name, json.cast<String, Object?>());
+        final changes = <DocChange>[];
+        out = docs.write(name, json.cast<String, Object?>(), changes: changes);
+        for (final f in [...onSaved]) {
+          f(name, changes);
+        }
         if (out == null) return;
       }
       final f = File('${root.path}/$name.json');

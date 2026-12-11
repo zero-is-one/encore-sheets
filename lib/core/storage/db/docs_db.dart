@@ -6,6 +6,11 @@ import 'package:sqlite3/sqlite3.dart';
 /// document [doc]'s key [key].
 typedef _Split = ({String doc, String key});
 
+/// A row a save changed: for a score's document its id, for a map kept a
+/// row per entry ([DocsDb]) the entry's key; and its JSON before and
+/// after (null: none).
+typedef DocChange = ({String key, String? before, String? after});
+
 /// The documents kept in the library's database (`library.db`) instead of
 /// JSON files, read and written through `AppStorage` like the others:
 ///
@@ -38,9 +43,10 @@ class DocsDb {
 
   final Database _db;
 
-  /// Each score's ink pages as last read or written (page → JSON), so a
-  /// save compares without reading them back.
-  final _inkSeen = <int, Map<String, String>>{};
+  /// Rows as last read or written (key → JSON), by what they belong to
+  /// (`ink/<id>`'s pages, a split map's entries), so a save compares
+  /// without reading them back.
+  final _seen = <String, Map<String, String>>{};
 
   static const _schema = '''
 CREATE TABLE IF NOT EXISTS score_docs (
@@ -98,6 +104,9 @@ CREATE TABLE IF NOT EXISTS docs (
     final rows = _db.select('SELECT key, json FROM doc_entries WHERE doc = ?', [
       _entriesName(split),
     ]);
+    _seen[_entriesName(split)] = {
+      for (final r in rows) r['key'] as String: r['json'] as String,
+    };
     if (rows.isEmpty) return rest;
     return {
       ...?rest,
@@ -106,24 +115,35 @@ CREATE TABLE IF NOT EXISTS docs (
   }
 
   /// Saves document [name] (only the rows that changed), and returns what
-  /// goes to its file ([hasFile]), else null.
-  Map<String, Object?>? write(String name, Map<String, Object?> json) {
+  /// goes to its file ([hasFile]), else null. [changes] gets the rows
+  /// that changed: for a score's document (`marks/3`), one keyed by its
+  /// id; for a split map (MIDI's scores…), one per entry.
+  Map<String, Object?>? write(
+    String name,
+    Map<String, Object?> json, {
+    List<DocChange>? changes,
+  }) {
     _db.execute('BEGIN');
     try {
-      final out = _write(name, json);
+      final out = _write(name, json, changes ?? []);
       _db.execute('COMMIT');
       return out;
     } on Object {
       _db.execute('ROLLBACK');
-      _inkSeen.clear();
+      _seen.clear();
       rethrow;
     }
   }
 
-  Map<String, Object?>? _write(String name, Map<String, Object?> json) {
+  Map<String, Object?>? _write(
+    String name,
+    Map<String, Object?> json,
+    List<DocChange> changes,
+  ) {
     if (_scoreDoc(name) case (final kind, final id)) {
+      final mine = <DocChange>[];
       if (kind == 'ink') {
-        _writeInk(id, json);
+        _writeInk(id, json, mine);
       } else {
         _put(
           'score_docs',
@@ -131,27 +151,40 @@ CREATE TABLE IF NOT EXISTS docs (
           [id, kind],
           {'score_id': id, 'kind': kind},
           json,
+          mine,
         );
+      }
+      // One change for the score, whichever of its rows changed.
+      if (mine.isNotEmpty) {
+        changes.add((
+          key: '$id',
+          before: mine.length == 1 ? mine.single.before : null,
+          after: mine.length == 1 ? mine.single.after : null,
+        ));
       }
       return null;
     }
     final split = _splits[name]!;
     final entries = ((json[split.key] as Map?) ?? const {})
         .cast<String, Object?>();
+    final rows = {for (final e in entries.entries) e.key: jsonEncode(e.value)};
     _putRows(
       'doc_entries',
       'doc = ?',
       [_entriesName(split)],
       'key',
-      {for (final e in entries.entries) e.key: jsonEncode(e.value)},
+      rows,
       (key) => {'doc': _entriesName(split), 'key': key},
+      changes,
+      known: _seen[_entriesName(split)],
     );
+    _seen[_entriesName(split)] = rows;
     final rest = {
       for (final e in json.entries)
         if (e.key != split.key) e.key: e.value,
     };
     if (!_inDb.contains(name)) return rest;
-    _put('docs', 'name = ?', [name], {'name': name}, rest);
+    _put('docs', 'name = ?', [name], {'name': name}, rest, []);
     return null;
   }
 
@@ -161,7 +194,7 @@ CREATE TABLE IF NOT EXISTS docs (
     if (_scoreDoc(name) case (final kind, final id)) {
       if (kind == 'ink') {
         _db.execute('DELETE FROM ink_pages WHERE score_id = ?', [id]);
-        _inkSeen.remove(id);
+        _seen.remove(name);
       }
       _db.execute('DELETE FROM score_docs WHERE score_id = ? AND kind = ?', [
         id,
@@ -172,11 +205,12 @@ CREATE TABLE IF NOT EXISTS docs (
     _db.execute('DELETE FROM doc_entries WHERE doc = ?', [
       _entriesName(_splits[name]!),
     ]);
+    _seen.remove(_entriesName(_splits[name]!));
     _db.execute('DELETE FROM docs WHERE name = ?', [name]);
   }
 
   void close() {
-    _inkSeen.clear();
+    _seen.clear();
     _db.close();
   }
 
@@ -206,7 +240,9 @@ CREATE TABLE IF NOT EXISTS docs (
       'SELECT page, json FROM ink_pages WHERE score_id = ? ORDER BY page',
       [id],
     );
-    _inkSeen[id] = {for (final r in pages) '${r['page']}': r['json'] as String};
+    _seen['ink/$id'] = {
+      for (final r in pages) '${r['page']}': r['json'] as String,
+    };
     if (rest == null && pages.isEmpty) return null;
     return {
       ...?rest,
@@ -214,7 +250,7 @@ CREATE TABLE IF NOT EXISTS docs (
     };
   }
 
-  void _writeInk(int id, Map<String, Object?> json) {
+  void _writeInk(int id, Map<String, Object?> json, List<DocChange> changes) {
     final pages = <String, String>{};
     final rest = <String, Object?>{};
     for (final e in json.entries) {
@@ -231,31 +267,36 @@ CREATE TABLE IF NOT EXISTS docs (
       'page',
       pages,
       (page) => {'score_id': id, 'page': int.parse(page)},
-      known: _inkSeen[id],
+      changes,
+      known: _seen['ink/$id'],
     );
-    _inkSeen[id] = pages;
+    _seen['ink/$id'] = pages;
     _put(
       'score_docs',
       'score_id = ? AND kind = ?',
       [id, 'ink'],
       {'score_id': id, 'kind': 'ink'},
       rest,
+      changes,
     );
   }
 
   /// Writes [json] as the one row of [table] matching [where], unless
-  /// it's already there.
+  /// it's already there (else adding it to [changes]).
   void _put(
     String table,
     String where,
     List<Object?> args,
     Map<String, Object?> key,
     Map<String, Object?> json,
+    List<DocChange> changes,
   ) {
     final text = jsonEncode(json);
     final had = _db.select('SELECT json FROM $table WHERE $where', args);
-    if (had.isNotEmpty && had.first['json'] == text) return;
+    final before = had.isEmpty ? null : had.first['json'] as String;
+    if (before == text) return;
     _upsert(table, {...key, 'json': text});
+    changes.add((key: '', before: before, after: text));
   }
 
   /// Makes [table]'s rows matching [where] the [rows] given (key column
@@ -267,7 +308,8 @@ CREATE TABLE IF NOT EXISTS docs (
     List<Object?> args,
     String keyColumn,
     Map<String, String> rows,
-    Map<String, Object?> Function(String key) keyOf, {
+    Map<String, Object?> Function(String key) keyOf,
+    List<DocChange> changes, {
     Map<String, String>? known,
   }) {
     final had =
@@ -282,9 +324,11 @@ CREATE TABLE IF NOT EXISTS docs (
     for (final e in rows.entries) {
       if (had[e.key] == e.value) continue;
       _upsert(table, {...keyOf(e.key), 'json': e.value});
+      changes.add((key: e.key, before: had[e.key], after: e.value));
     }
     for (final k in had.keys) {
       if (rows.containsKey(k)) continue;
+      changes.add((key: k, before: had[k], after: null));
       final key = keyOf(k);
       _db.execute(
         'DELETE FROM $table WHERE '
