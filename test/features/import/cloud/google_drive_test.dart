@@ -49,7 +49,7 @@ void main() {
             ? [
                 {'id': 'p1', 'name': 'zeta.pdf', 'mimeType': 'application/pdf'},
                 {'id': 'd1', 'name': 'Scores', 'mimeType': _folderMime},
-                {'id': 'x1', 'name': 'notes.docx', 'mimeType': 'x'},
+                {'id': 'x1', 'name': 'notes.xlsx', 'mimeType': 'x'},
               ]
             : [
                 {

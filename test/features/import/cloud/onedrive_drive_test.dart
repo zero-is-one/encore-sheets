@@ -59,7 +59,7 @@ void main() {
       if (r.url.toString().startsWith('$_graph/children')) {
         return _json({
           'value': [
-            {'name': 'notes.docx', 'file': <String, Object?>{}},
+            {'name': 'notes.xlsx', 'file': <String, Object?>{}},
             {'name': 'zeta.pdf', 'size': 5, 'file': <String, Object?>{}},
             {'name': 'Music', 'folder': <String, Object?>{}},
             {

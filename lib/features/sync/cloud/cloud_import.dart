@@ -13,6 +13,7 @@ const folderImportKinds = {
   ImportKind.image,
   ImportKind.text,
   ImportKind.chordPro,
+  ImportKind.word,
 };
 
 /// Whether a file found in the sync folder could become a score.
