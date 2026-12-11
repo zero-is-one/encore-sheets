@@ -13,6 +13,7 @@ class ImportMenuRow extends StatelessWidget {
     required this.title,
     this.detail,
     this.detailColor,
+    this.detailLines = 1,
     this.onTap,
     this.trailing,
     this.tint = Colors.white,
@@ -27,6 +28,9 @@ class ImportMenuRow extends StatelessWidget {
 
   /// The line under the title in another color (rose: signed out).
   final Color? detailColor;
+
+  /// How many lines [detail] may take before it ends in an ellipsis.
+  final int detailLines;
   final VoidCallback? onTap;
   final Widget? trailing;
 
@@ -93,7 +97,7 @@ class ImportMenuRow extends StatelessWidget {
                 if (detail != null)
                   Text(
                     detail!,
-                    maxLines: 1,
+                    maxLines: detailLines,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: 11,

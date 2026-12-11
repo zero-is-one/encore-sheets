@@ -876,7 +876,6 @@
   "pagesInserted": "已从 {source} 插入 {count, plural, =1{1 页} other{{count} 页}}",
   "pagesSaveFailed": "无法保存页面：{error}",
   "importFromFilesTitle": "从文件",
-  "importFromFilesDetail": "PDF 或图片",
   "importScanTitle": "用摄像头扫描",
   "importScanDetail": "自动裁剪和校正",
   "importTemplatesTitle": "模板",

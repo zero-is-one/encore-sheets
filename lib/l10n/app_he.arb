@@ -876,7 +876,6 @@
   "pagesInserted": "{count, plural, =1{עמוד אחד נוסף} two{שני עמודים נוספו} other{{count} עמודים נוספו}} מ־{source}",
   "pagesSaveFailed": "לא ניתן לשמור את העמודים: {error}",
   "importFromFilesTitle": "מהקבצים",
-  "importFromFilesDetail": "PDF או תמונות",
   "importScanTitle": "סריקה במצלמה",
   "importScanDetail": "חיתוך ויישור אוטומטיים",
   "importTemplatesTitle": "תבניות",

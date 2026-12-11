@@ -8,11 +8,14 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/library/library_import.dart';
 import '../../reader/marks/page_analysis.dart';
-import 'abc.dart';
 import 'chordpro.dart';
+import 'docx/docx_model.dart';
+import 'docx/docx_parse.dart';
+import 'docx/docx_pdf.dart';
 import 'import_fingerprints.dart';
 import 'import_report.dart';
 import 'import_units.dart';
+import 'notation/notation_pdf.dart';
 import 'pdf_title.dart';
 
 /// A unit read and turned into a PDF, ready to add to the library.
@@ -38,7 +41,7 @@ class ReadUnit {
   final bool original;
 }
 
-/// Reads [unit]'s files into PDFs: one, or for an ABC file one per tune.
+/// Reads [unit]'s files into PDFs: one, or for an ABC book one per tune.
 /// [pdfTitles]: take a PDF's own title. Throws [ImportFailure] for files
 /// that can't make a score.
 Future<List<ReadUnit>> readUnits(
@@ -50,31 +53,31 @@ Future<List<ReadUnit>> readUnits(
     throw const ImportFailure(ImportProblem.empty);
   }
   final fingerprint = ImportFingerprints.of(bytes);
-  if (unit.kind != ImportKind.abc) {
+  if (unit.kind != ImportKind.notation) {
     return [await _read(unit, bytes, fingerprint, pdfTitles: pdfTitles)];
   }
-  final List<AbcTune> tunes;
+  final List<Engraved> scores;
   try {
-    tunes = await engraveAbc(utf8.decode(bytes.single, allowMalformed: true));
+    scores = await engraveNotation(unit.name, bytes.single);
   } on FormatException {
     throw const ImportFailure(ImportProblem.unreadable);
   }
   return [
-    for (final t in tunes)
+    for (final s in scores)
       ReadUnit(
-        pdf: t.pdf,
-        // Per tune in a book, so a tune imported before (alone or from
-        // another book) is found as a duplicate.
-        fingerprint: tunes.length == 1
-            ? fingerprint
-            : ImportFingerprints.of([utf8.encode(t.text)]),
-        title: t.title,
-        composer: t.composer,
+        pdf: s.pdf,
+        // Per tune in an ABC book, so a tune imported before (alone or
+        // from another book) is found as a duplicate.
+        fingerprint: scores.length > 1 && s.source != null
+            ? ImportFingerprints.of([utf8.encode(s.source!)])
+            : fingerprint,
+        title: s.title,
+        composer: s.composer,
       ),
   ];
 }
 
-/// Reads one unit that isn't ABC into a PDF.
+/// Reads one unit that isn't music notation into a PDF.
 Future<ReadUnit> _read(
   ImportUnit unit,
   List<Uint8List> bytes,
@@ -108,12 +111,39 @@ Future<ReadUnit> _read(
         title: sheet.title,
         composer: sheet.composer,
       );
+    case ImportKind.word:
+      final b = bytes.single;
+      final DocxDocument doc;
+      try {
+        doc = await Isolate.run(() => parseDocx(b));
+      } on DocxFormatException {
+        throw const ImportFailure(ImportProblem.unreadable);
+      }
+      if (!_hasContent(doc.blocks)) {
+        throw const ImportFailure(ImportProblem.empty);
+      }
+      return ReadUnit(
+        pdf: await docxPdf(doc, await DocxFonts.load()),
+        fingerprint: fingerprint,
+        title: doc.title,
+      );
     case ImportKind.audio:
       throw const ImportFailure(ImportProblem.audio);
-    case ImportKind.package || ImportKind.unsupported || ImportKind.abc:
+    case ImportKind.package || ImportKind.unsupported || ImportKind.notation:
       throw const ImportFailure(ImportProblem.unsupported);
   }
 }
+
+/// Some text or a picture somewhere in [blocks].
+bool _hasContent(List<DocBlock> blocks) => blocks.any(
+  (b) => switch (b) {
+    DocParagraph() => !b.isEmpty,
+    DocTable(:final rows) => rows.any(
+      (r) => r.any((c) => _hasContent(c.blocks)),
+    ),
+    DocPageBreak() => false,
+  },
+);
 
 /// A PDF starts with "%PDF" (some writers put a little junk before it).
 bool _looksLikePdf(Uint8List b) {

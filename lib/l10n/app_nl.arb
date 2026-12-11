@@ -876,7 +876,6 @@
   "pagesInserted": "{count, plural, =1{1 pagina} other{{count} pagina’s}} ingevoegd uit {source}",
   "pagesSaveFailed": "Kon de pagina’s niet bewaren: {error}",
   "importFromFilesTitle": "Uit Bestanden",
-  "importFromFilesDetail": "PDF of afbeeldingen",
   "importScanTitle": "Scan met camera",
   "importScanDetail": "Automatisch bijsnijden en rechtzetten",
   "importTemplatesTitle": "Sjablonen",

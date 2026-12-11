@@ -876,7 +876,6 @@
   "pagesInserted": "أُدرجت {count, plural, zero{{count} صفحة} one{صفحة واحدة} two{صفحتان} few{{count} صفحات} many{{count} صفحة} other{{count} صفحة}} من {source}",
   "pagesSaveFailed": "تعذّر حفظ الصفحات: {error}",
   "importFromFilesTitle": "من الملفات",
-  "importFromFilesDetail": "PDF أو صور",
   "importScanTitle": "المسح بالكاميرا",
   "importScanDetail": "قص وتقويم تلقائيان",
   "importTemplatesTitle": "القوالب",

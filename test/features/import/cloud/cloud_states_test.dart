@@ -209,7 +209,7 @@ void main() {
           }
           final id = r.url.pathSegments.last;
           if (r.url.queryParameters['fields'] == 'name') {
-            final name = id == 'f1' ? 'Sonata.pdf' : 'notes.docx';
+            final name = id == 'f1' ? 'Sonata.pdf' : 'notes.xlsx';
             return http.Response(jsonEncode({'name': name}), 200);
           }
           return http.Response('%PDF', 200);
@@ -221,7 +221,7 @@ void main() {
     final files = result()!;
     expect(files.map((f) => f.name), ['Sonata.pdf']);
     expect(await files.single.readAsString(), '%PDF');
-    // The .docx was looked at, never downloaded.
+    // The .xlsx was looked at, never downloaded.
     expect(asked.where((u) => u.contains('alt=media')), hasLength(1));
   });
 

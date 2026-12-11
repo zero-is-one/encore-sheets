@@ -876,7 +876,6 @@
   "pagesInserted": "{source} から{count, plural, =1{1 ページ} other{{count} ページ}}を挿入しました",
   "pagesSaveFailed": "ページを保存できませんでした：{error}",
   "importFromFilesTitle": "ファイルから",
-  "importFromFilesDetail": "PDF または画像",
   "importScanTitle": "カメラでスキャン",
   "importScanDetail": "自動トリミングと傾き補正",
   "importTemplatesTitle": "テンプレート",

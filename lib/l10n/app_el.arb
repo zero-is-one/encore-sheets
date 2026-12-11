@@ -876,7 +876,6 @@
   "pagesInserted": "Εισαγωγή {count, plural, =1{1 σελίδας} other{{count} σελίδων}} από: {source}",
   "pagesSaveFailed": "Δεν ήταν δυνατή η αποθήκευση των σελίδων: {error}",
   "importFromFilesTitle": "Από αρχεία",
-  "importFromFilesDetail": "PDF ή εικόνες",
   "importScanTitle": "Σάρωση με κάμερα",
   "importScanDetail": "Αυτόματη περικοπή και ίσιωμα",
   "importTemplatesTitle": "Πρότυπα",

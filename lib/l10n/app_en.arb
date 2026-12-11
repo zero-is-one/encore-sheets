@@ -7933,11 +7933,11 @@
   },
   "importFromFilesTitle": "From Files",
   "@importFromFilesTitle": {
-    "description": "Import menu item: pick PDFs or images from the device's files."
+    "description": "Import menu item: pick files to import (PDFs, images, documents, music notation) from the device."
   },
-  "importFromFilesDetail": "PDF or images",
-  "@importFromFilesDetail": {
-    "description": "Import menu: small text under 'From Files'."
+  "importFromFilesFormats": "PDF, images, Word, ChordPro, MusicXML, MuseScore, ABC, LilyPond",
+  "@importFromFilesFormats": {
+    "description": "Import menu: small text under 'From Files' (up to two lines), listing the file types it imports. Keep the format names (Word, ChordPro, MusicXML, MuseScore, ABC, LilyPond) as they are."
   },
   "importScanTitle": "Scan with camera",
   "@importScanTitle": {
@@ -8598,6 +8598,10 @@
   "@importFileTypeSongSheets": {
     "description": "Name of a file type group in the system file picker: ChordPro and plain text song sheets."
   },
+  "importFileTypeWord": "Word documents",
+  "@importFileTypeWord": {
+    "description": "Name of a file type group in the system file picker: Microsoft Word (.docx) files, which import as scores."
+  },
   "importTemplatesTitle": "Templates",
   "@importTemplatesTitle": {
     "description": "Import menu item, and heading of its sub-list, for blank manuscript templates a new score can start from."
@@ -8646,9 +8650,9 @@
   "@importFileTypeImages": {
     "description": "Name of a file type in the system's file picker: JPEG and PNG pictures."
   },
-  "importFileTypeAbc": "ABC notation",
-  "@importFileTypeAbc": {
-    "description": "Name of a file type in the system's file picker: ABC music notation files (.abc), engraved into sheet music on import."
+  "importFileTypeNotation": "Music notation",
+  "@importFileTypeNotation": {
+    "description": "Name of a file type group in the system's file picker: music notation files (MusicXML, MuseScore, ABC, LilyPond), engraved into sheet music on import."
   },
   "scanCameraUnavailable": "Camera unavailable: {error}",
   "@scanCameraUnavailable": {

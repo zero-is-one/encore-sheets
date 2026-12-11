@@ -303,7 +303,7 @@ void main() {
   testWidgets('opens the blank templates in place', (tester) async {
     final picked = <ScoreTemplate>[];
     await _pump(tester, onTemplate: picked.add);
-    await tester.tap(find.text('Blank template'));
+    await tester.tap(find.text('Templates…'));
     await tester.pump();
 
     expect(find.text('Pick a blank score'), findsOneWidget);
@@ -323,8 +323,8 @@ void main() {
     final list = tester.getTopLeft(find.text('THIS DEVICE'));
     expect(shelf.dx, greaterThan(list.dx));
 
-    await tester.tap(find.text('forScore backup'));
-    await tester.tap(find.text('MobileSheets backup'));
+    await tester.tap(find.text('forScore'));
+    await tester.tap(find.text('MobileSheets'));
     expect(apps, [OtherApp.forScore, OtherApp.mobileSheets]);
   });
 
@@ -340,6 +340,6 @@ void main() {
     final list = tester.getTopLeft(find.text('THIS DEVICE'));
     expect(shelf.dy, greaterThan(list.dy));
     expect(find.textContaining('Moving from another app?'), findsNothing);
-    expect(find.text('forScore backup'), findsOneWidget);
+    expect(find.text('forScore'), findsOneWidget);
   });
 }

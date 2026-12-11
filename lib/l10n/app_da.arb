@@ -876,7 +876,6 @@
   "pagesInserted": "Indsatte {count, plural, =1{1 side} other{{count} sider}} fra {source}",
   "pagesSaveFailed": "Kunne ikke gemme siderne: {error}",
   "importFromFilesTitle": "Fra Filer",
-  "importFromFilesDetail": "PDF eller billeder",
   "importScanTitle": "Scan med kamera",
   "importScanDetail": "Automatisk beskæring og opretning",
   "importTemplatesTitle": "Skabeloner",

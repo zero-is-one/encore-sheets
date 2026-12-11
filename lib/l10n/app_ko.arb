@@ -876,7 +876,6 @@
   "pagesInserted": "{source}에서 {count, plural, =1{1페이지} other{{count}페이지}}를 삽입했어요",
   "pagesSaveFailed": "페이지를 저장하지 못했어요: {error}",
   "importFromFilesTitle": "파일에서",
-  "importFromFilesDetail": "PDF 또는 이미지",
   "importScanTitle": "카메라로 스캔",
   "importScanDetail": "자동 자르기 및 기울기 보정",
   "importTemplatesTitle": "템플릿",

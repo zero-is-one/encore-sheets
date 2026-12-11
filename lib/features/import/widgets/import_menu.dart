@@ -150,7 +150,8 @@ class _ImportMenuState extends State<ImportMenu> {
       ImportMenuRow(
         icon: TablerIcons.file_type_pdf,
         title: l10n.importFromFilesTitle,
-        detail: l10n.importFromFilesDetail,
+        detail: l10n.importFromFilesFormats,
+        detailLines: 2,
         onTap: () => widget.onSource(ImportSource.files),
       ),
       ImportMenuRow(

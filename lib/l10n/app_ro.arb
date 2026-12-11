@@ -876,7 +876,6 @@
   "pagesInserted": "{count, plural, =1{1 pagină inserată} few{{count} pagini inserate} other{{count} de pagini inserate}} din {source}",
   "pagesSaveFailed": "Paginile nu au putut fi salvate: {error}",
   "importFromFilesTitle": "Din Fișiere",
-  "importFromFilesDetail": "PDF sau imagini",
   "importScanTitle": "Scanează cu camera",
   "importScanDetail": "Decupare și îndreptare automate",
   "importTemplatesTitle": "Șabloane",

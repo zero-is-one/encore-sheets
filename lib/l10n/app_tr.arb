@@ -876,7 +876,6 @@
   "pagesInserted": "{count, plural, =1{1 sayfa} other{{count} sayfa}} eklendi (kaynak: {source})",
   "pagesSaveFailed": "Sayfalar kaydedilemedi: {error}",
   "importFromFilesTitle": "Dosyalardan",
-  "importFromFilesDetail": "PDF veya görüntüler",
   "importScanTitle": "Kamerayla tara",
   "importScanDetail": "Otomatik kırpma ve düzeltme",
   "importTemplatesTitle": "Şablonlar",
