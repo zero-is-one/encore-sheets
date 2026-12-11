@@ -8099,13 +8099,13 @@
   "@importSectionAlso": {
     "description": "Import menu: small heading over the quiet shelf of less used ways in (a blank template, other apps' backups). Shown in capitals."
   },
-  "importShelfTemplate": "Blank template",
+  "importShelfTemplate": "Templates…",
   "@importShelfTemplate": {
     "description": "Import menu shelf: compact row that opens the list of blank manuscript templates (staff paper, tab…)."
   },
   "importShelfBackup": "{app} backup",
   "@importShelfBackup": {
-    "description": "Import menu shelf row, and the small heading of the import dialog: a backup file made by another sheet music app. {app} is the app's name (importOtherAppForScore or importOtherAppMobileSheets).",
+    "description": "Small heading of the other-app import dialog: a backup file made by another sheet music app. {app} is the app's name (importOtherAppForScore or importOtherAppMobileSheets).",
     "placeholders": {
       "app": {
         "type": "String",

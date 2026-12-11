@@ -51,7 +51,7 @@ class ImportMenuShelf extends StatelessWidget {
             for (final app in OtherApp.values)
               ImportMenuMini(
                 icon: TablerIcons.arrows_exchange,
-                label: l10n.importShelfBackup(app.label(l10n)),
+                label: app.label(l10n),
                 onTap: pick == null ? null : () => pick(app),
               ),
             if (side)
