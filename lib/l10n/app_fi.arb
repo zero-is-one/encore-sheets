@@ -496,7 +496,6 @@
   "marksActionPage": "Siirry sivulle",
   "marksActionWebsite": "Avaa verkkosivusto",
   "marksSplitNextPageBelow": "seuraava sivu alkaa alempana",
-  "marksSplitTooltip": "Siirrä jakoa vetämällä · palauta painamalla pitkään",
   "bookmarkPage": "s. {page}",
   "bookmarkPageRange": "s. {start}–{end}",
   "bookmarkEditTitle": "MUOKKAA KIRJANMERKKIÄ",

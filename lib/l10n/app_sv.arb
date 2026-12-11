@@ -496,7 +496,6 @@
   "marksActionPage": "Gå till sida",
   "marksActionWebsite": "Öppna en webbplats",
   "marksSplitNextPageBelow": "nästa sida börjar nedanför",
-  "marksSplitTooltip": "Dra för att flytta delningen · håll för att återställa",
   "bookmarkPage": "s. {page}",
   "bookmarkPageRange": "s. {start}–{end}",
   "bookmarkEditTitle": "REDIGERA BOKMÄRKE",

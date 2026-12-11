@@ -496,7 +496,6 @@
   "marksActionPage": "ページへ移動",
   "marksActionWebsite": "Web サイトを開く",
   "marksSplitNextPageBelow": "この下から次のページ",
-  "marksSplitTooltip": "ドラッグで分割位置を移動 · 長押しでリセット",
   "bookmarkPage": "p. {page}",
   "bookmarkPageRange": "pp. {start}–{end}",
   "bookmarkEditTitle": "ブックマークを編集",

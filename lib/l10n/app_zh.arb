@@ -496,7 +496,6 @@
   "marksActionPage": "转到页面",
   "marksActionWebsite": "打开网站",
   "marksSplitNextPageBelow": "下方为下一页",
-  "marksSplitTooltip": "拖动以移动分割线 · 按住以重置",
   "bookmarkPage": "第 {page} 页",
   "bookmarkPageRange": "第 {start}–{end} 页",
   "bookmarkEditTitle": "编辑书签",

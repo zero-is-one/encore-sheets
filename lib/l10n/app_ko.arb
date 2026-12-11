@@ -496,7 +496,6 @@
   "marksActionPage": "페이지로 이동",
   "marksActionWebsite": "웹사이트 열기",
   "marksSplitNextPageBelow": "아래부터 다음 페이지",
-  "marksSplitTooltip": "끌어서 분할선 이동 · 길게 눌러 초기화",
   "bookmarkPage": "{page}쪽",
   "bookmarkPageRange": "{start}–{end}쪽",
   "bookmarkEditTitle": "북마크 편집",
