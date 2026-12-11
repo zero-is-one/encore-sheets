@@ -55,7 +55,7 @@ typedef DeletedSetlists = ({List<(int, Setlist)> setlists, String? active});
 class Library extends ChangeNotifier {
   factory Library.fromJson(Map<String, Object?> j) => _libraryFromJson(j);
 
-  /// Items saved before uids existed get one here (see [legacyScoreUid]).
+  /// Items made without a uid (the sample library) get one here.
   Library._({
     required List<Score> scores,
     required List<Setlist> setlists,
@@ -79,7 +79,7 @@ class Library extends ChangeNotifier {
        _scores = [for (final s in scores) _withUid(s)],
        _setlists = [
          for (final l in setlists)
-           l.uid.isEmpty ? l.copyWith(uid: legacySetlistUid(l)) : l,
+           l.uid.isEmpty ? l.copyWith(uid: newUid()) : l,
        ],
        _trash = [
          for (final t in trash)
@@ -112,18 +112,9 @@ class Library extends ChangeNotifier {
   /// Days a tombstone is kept: long enough for every device to sync.
   static const keepTombstoneDays = 365;
 
-  /// [s] with a uid, and every part dated (a score saved before parts
-  /// were dated takes its last edit for each).
-  static Score _withUid(Score s) {
-    final withUid = s.uid.isEmpty ? s.copyWith(uid: legacyScoreUid(s)) : s;
-    if (withUid.edited.length == ScoreSection.values.length) return withUid;
-    return withUid.copyWith(
-      edited: {
-        for (final section in ScoreSection.values)
-          section: withUid.editedAt(section),
-      },
-    );
-  }
+  /// [s] with a uid.
+  static Score _withUid(Score s) =>
+      s.uid.isEmpty ? s.copyWith(uid: newUid()) : s;
 
   List<Score> _scores;
   List<Setlist> _setlists;

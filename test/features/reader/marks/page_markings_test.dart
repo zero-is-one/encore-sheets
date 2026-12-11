@@ -80,14 +80,4 @@ void main() {
     expect(box, findsOneWidget);
     expect(tester.getSize(box), const Size(42.5, 27.5));
   });
-
-  testWidgets('hides markings saved the old way without the pages', (
-    tester,
-  ) async {
-    ScoreInk.of(_id)
-      ..add(0, _stroke(0.1))
-      ..sheetSpace = true;
-    await _pump(tester);
-    expect(find.byType(InkLayer), findsNothing);
-  });
 }

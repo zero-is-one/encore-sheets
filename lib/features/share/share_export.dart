@@ -14,7 +14,6 @@ import '../../core/sample_data/sample_library.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/ink/ink_painter.dart';
-import '../reader/marks/page_space.dart';
 import '../reader/marks/score_marks.dart';
 import 'score_package.dart';
 import 'share_formats.dart';
@@ -43,8 +42,6 @@ Future<Uint8List> markedSetlistPdf(Setlist l) async {
 Future<void> _addMarkedPages(pw.Document out, Score s) async {
   final doc = await openScoreDocument(s);
   final ink = ScoreInk.of(s.id);
-  // Ink saved the old way is put on the pages first.
-  await toPageSpace(doc, ink, ScoreMarks.of(s.id));
   try {
     for (final (i, page) in doc.pages.indexed) {
       final png = await pageWithInk(page, ink, i);

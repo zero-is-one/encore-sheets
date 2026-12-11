@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   setUp(() => Library.shared = Library.sample());
 
-  test('items saved before uids get the same uid on every device', () {
-    final saved = {
+  test('items without a uid get one', () {
+    final lib = Library.fromJson({
       'scores': [
-        {'id': 3, 'title': 'Minuet', 'addedAt': '2026-01-02T10:00:00.000'},
+        {'id': 3, 'title': 'Minuet'},
       ],
       'setlists': [
         {
@@ -19,19 +19,9 @@ void main() {
           'scoreIds': [3],
         },
       ],
-    };
-    final a = Library.fromJson(saved);
-    final b = Library.fromJson(saved);
-    expect(a.scores.single.uid, isNotEmpty);
-    expect(a.scores.single.uid, b.scores.single.uid);
-    expect(a.setlists.single.uid, b.setlists.single.uid);
-    // A different score doesn't share it.
-    final other = Library.fromJson({
-      'scores': [
-        {'id': 3, 'title': 'Minuet', 'addedAt': '2026-01-05T10:00:00.000'},
-      ],
     });
-    expect(other.scores.single.uid, isNot(a.scores.single.uid));
+    expect(lib.scores.single.uid, hasLength(36));
+    expect(lib.setlists.single.uid, hasLength(36));
   });
 
   test('uids and edit times survive saving', () {

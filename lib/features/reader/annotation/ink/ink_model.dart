@@ -7,7 +7,6 @@ import '../../../../core/pdf/page_shape.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../stamps/stamps.dart';
 import 'ink_json.dart';
-import 'ink_page_space.dart';
 import 'ink_style.dart';
 import 'ink_text_metrics.dart';
 
@@ -217,10 +216,7 @@ class ScoreInk extends ChangeNotifier {
   static ScoreInk of(int id) => _all.putIfAbsent(id, () {
     final ink = ScoreInk._(id);
     final json = AppStorage.read('ink/$id');
-    if (json != null) {
-      inkFromJson(ink.pages, json);
-      ink.sheetSpace = json[pageSpaceKey] != pageSpaceValue;
-    }
+    if (json != null) inkFromJson(ink.pages, json);
     return ink;
   });
 
@@ -229,13 +225,7 @@ class ScoreInk extends ChangeNotifier {
 
   final int id;
 
-  /// Positions saved as fractions of the old Letter-shaped page box, not
-  /// of the page: ink saved before pages had their own shapes, until
-  /// `toPageSpace` converts it.
-  bool sheetSpace = false;
-
-  /// Each page's width over height (0-based), once the score is open:
-  /// for converting a layer file saved before pages had their own shapes.
+  /// Each page's width over height (0-based), once the score is open.
   double Function(int page)? aspectOf;
 
   /// Page [page]'s width over height (0-based); Letter until known.
@@ -321,9 +311,8 @@ class ScoreInk extends ChangeNotifier {
     }
   }
 
-  /// Layer [layer]'s ink, for sharing as a `.encorelayer` file. Version 2
-  /// holds page fractions; version 1, fractions of the old Letter-shaped
-  /// page box.
+  /// Layer [layer]'s ink, for sharing as a `.encorelayer` file, in
+  /// fractions of each page.
   Map<String, Object?> exportLayer(int layer, String name) => {
     'format': 'encorelayer',
     'version': 2,
@@ -339,34 +328,15 @@ class ScoreInk extends ChangeNotifier {
 
   /// Adds a shared layer's ink (see [exportLayer]) onto layer [layer].
   void importLayer(Map<String, Object?> json, int layer) {
-    var read = <int, List<InkItem>>{};
+    final read = <int, List<InkItem>>{};
     inkFromJson(read, ((json['pages'] as Map?) ?? const {}).cast());
-    final aspect = aspectOf;
-    if (((json['version'] as num?) ?? 1) < 2 && aspect != null) {
-      read = inkToPageSpace(read, aspect);
-    }
     for (final e in read.entries) {
       setPage(e.key, [...on(e.key), for (final i in e.value) i.onLayer(layer)]);
     }
   }
 
-  /// Every page's ink replaced by [converted] (page fractions), saved,
-  /// with no undo back past it.
-  void replaceAll(Map<int, List<InkItem>> converted) {
-    pages
-      ..clear()
-      ..addAll(converted);
-    sheetSpace = false;
-    _undo.clear();
-    _redo.clear();
-    _save();
-  }
-
-  /// As saved: the items, and whether they're in page fractions.
-  Map<String, Object?> toJson() => {
-    ...inkToJson(pages),
-    if (!sheetSpace) pageSpaceKey: pageSpaceValue,
-  };
+  /// As saved.
+  Map<String, Object?> toJson() => inkToJson(pages);
 
   /// Moves page indexes after a page edit: [order] lists, for each new
   /// page, the old page it came from (null for an inserted page).
