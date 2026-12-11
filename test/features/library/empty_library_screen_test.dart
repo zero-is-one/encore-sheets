@@ -30,6 +30,7 @@ void main() {
     expect(Library.shared.scores, isEmpty);
     expect(Library.shared.setlists, isEmpty);
     await AppStorage.flush();
+    await Library.close();
   });
 
   Future<void> pump(WidgetTester tester, Size size) async {

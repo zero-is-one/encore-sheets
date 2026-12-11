@@ -32,6 +32,7 @@ void main() {
 
   tearDown(() async {
     await AppStorage.flush();
+    await Library.close();
     AppStorage.reset();
     tmp.deleteSync(recursive: true);
   });

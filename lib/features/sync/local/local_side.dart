@@ -4,6 +4,7 @@ import 'dart:isolate';
 
 import '../../../core/library/library.dart';
 import '../../../core/storage/app_storage.dart';
+import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../model/snapshot.dart';
 import 'fingerprints.dart';
 import 'library_snapshot.dart';
@@ -103,7 +104,7 @@ Future<void> _readLibrary((SendPort, String) args) async {
   final (out, base) = args;
   try {
     await AppStorage.init(dir: Directory(base));
-    final lib = Library.fromJson(AppStorage.read('library') ?? const {});
+    final lib = await Library.readFrom(AppStorage.file(LibraryDb.fileName));
     final prints = Fingerprints.load();
     final paths = <String, String>{};
     final reader = SectionReader(const StorageDocs(), (rel) async {

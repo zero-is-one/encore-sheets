@@ -1,0 +1,11 @@
+# Code generation (`fvm dart run build_runner build`): only the database
+# files, so a build stays quick.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        generate_for:
+          - lib/core/storage/db/**
+      source_gen:combining_builder:
+        generate_for:
+          - lib/core/storage/db/**

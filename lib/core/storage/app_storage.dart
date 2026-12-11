@@ -47,6 +47,7 @@ abstract final class AppStorage {
     _saving.clear();
     _queue.clear();
     beforeFlush.clear();
+    flushers.clear();
     _root = null;
     readOnly = false;
   }
@@ -94,6 +95,14 @@ abstract final class AppStorage {
 
   static int _revision = 0;
 
+  /// Counts a change saved somewhere other than a document (the library's
+  /// database) in [revision].
+  static void noteChange() => _revision++;
+
+  /// Run by [flush] after the documents: savers of their own (the
+  /// library's database) writing what's pending.
+  static final List<Future<void> Function()> flushers = [];
+
   /// Goes up with each document written (except sync's own), so a reader
   /// can tell whether anything changed since it read.
   static int get revision => _revision;
@@ -125,6 +134,9 @@ abstract final class AppStorage {
       unawaited(_flush(name));
     }
     await Future.wait([..._queue.values]);
+    for (final f in [...flushers]) {
+      await f();
+    }
   }
 
   /// Queues a write of [name]'s latest version after any write of it

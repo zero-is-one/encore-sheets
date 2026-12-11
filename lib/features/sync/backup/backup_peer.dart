@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:archive/archive_io.dart';
 
 import '../../../core/library/library.dart';
+import '../../../core/storage/db/library_db.dart' show LibraryDb;
 import '../local/applier.dart';
 import '../local/fingerprints.dart';
 import '../local/library_snapshot.dart';
@@ -143,9 +144,19 @@ Future<_BackupRead> _readBackup(String path, Map<String, FileRef> twins) async {
       throw const BackupError(BackupProblem.notBackup);
     }
     final docs = _ZipDocs(entries);
-    final libJson = docs.read('library');
-    if (libJson == null) throw const BackupError(BackupProblem.noScores);
-    final lib = Library.fromJson(libJson);
+    final saved = entries[LibraryDb.fileName];
+    if (saved == null) throw const BackupError(BackupProblem.noScores);
+    final libFile = File('$path.encore-library.tmp');
+    final Library lib;
+    try {
+      _unpack(saved, libFile);
+      lib = await Library.readFrom(libFile);
+    } finally {
+      for (final end in ['', '-wal', '-shm']) {
+        final f = File('${libFile.path}$end');
+        if (f.existsSync()) f.deleteSync();
+      }
+    }
     if (lib.scores.isEmpty) throw const BackupError(BackupProblem.noScores);
     final byHash = <String, String>{};
     final tmp = File('$path.encore-hash.tmp');

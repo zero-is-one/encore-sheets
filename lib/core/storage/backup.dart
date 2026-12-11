@@ -7,6 +7,7 @@ import 'package:archive/archive_io.dart';
 
 import '../library/library.dart';
 import 'app_storage.dart';
+import 'db/library_db.dart' show LibraryDb;
 
 /// A local snapshot: when it was taken, why, and how many scores it holds.
 typedef Snapshot = ({File file, DateTime taken, String reason, int scores});
@@ -29,6 +30,8 @@ abstract final class Backups {
     final out = <String, File>{};
     for (final e in root.listSync(recursive: true)) {
       if (e is! File || e.path.endsWith('.tmp')) continue;
+      // The database goes in as a copy taken at once ([_withLibrary]).
+      if (e.uri.pathSegments.last.startsWith(LibraryDb.fileName)) continue;
       if (!full && e.path.toLowerCase().endsWith('.pdf')) continue;
       final rel = e.path
           .substring(root.path.length + 1)
@@ -38,6 +41,22 @@ abstract final class Backups {
       out[rel] = e;
     }
     return out;
+  }
+
+  /// Runs [f] on a consistent copy of the library's database, taken now
+  /// (the file itself may be mid-write), deleted after; null when the
+  /// library isn't saved (as in tests).
+  static Future<T> _withLibrary<T>(Future<T> Function(File? db) f) async {
+    final copy = File(
+      '${AppStorage.root!.parent.path}${Platform.pathSeparator}'
+      'library-backup.db',
+    );
+    if (!await Library.copySavedTo(copy)) return f(null);
+    try {
+      return await f(copy);
+    } finally {
+      if (copy.existsSync()) copy.deleteSync();
+    }
   }
 
   static List<int> _info({required bool full, required bool settings}) =>
@@ -76,6 +95,12 @@ abstract final class Backups {
       a.addFile(ArchiveFile(rel, bytes.length, bytes));
       onProgress?.call((i + 1) / files.length);
     }
+    if (include?.call(LibraryDb.fileName) ?? true) {
+      final bytes = await _withLibrary((db) async => db?.readAsBytes());
+      if (bytes != null) {
+        a.addFile(ArchiveFile(LibraryDb.fileName, bytes.length, bytes));
+      }
+    }
     final info = _info(full: full, settings: settings);
     a.addFile(ArchiveFile('backup.json', info.length, info));
     final zip = Uint8List.fromList(ZipEncoder().encode(a));
@@ -95,23 +120,26 @@ abstract final class Backups {
     final info = _info(full: true, settings: settings);
     final partial = File('${out.path}.partial');
     try {
-      await Isolate.run(() async {
-        final zip = ZipFileEncoder()..create(partial.path);
-        try {
-          for (final e in files.entries) {
-            // PDFs and recordings are compressed already: store them as is.
-            final name = e.key.toLowerCase();
-            final packed = name.endsWith('.pdf') || name.endsWith('.m4a');
-            await zip.addFile(
-              File(e.value),
-              e.key,
-              packed ? ZipFileEncoder.store : null,
-            );
+      await _withLibrary((db) async {
+        if (db != null) files[LibraryDb.fileName] = db.path;
+        await Isolate.run(() async {
+          final zip = ZipFileEncoder()..create(partial.path);
+          try {
+            for (final e in files.entries) {
+              // PDFs and recordings are compressed already: store them.
+              final name = e.key.toLowerCase();
+              final packed = name.endsWith('.pdf') || name.endsWith('.m4a');
+              await zip.addFile(
+                File(e.value),
+                e.key,
+                packed ? ZipFileEncoder.store : null,
+              );
+            }
+            zip.addArchiveFile(ArchiveFile('backup.json', info.length, info));
+          } finally {
+            await zip.close();
           }
-          zip.addArchiveFile(ArchiveFile('backup.json', info.length, info));
-        } finally {
-          await zip.close();
-        }
+        });
       });
     } on Object {
       if (partial.existsSync()) partial.deleteSync();
@@ -170,6 +198,24 @@ abstract final class Backups {
     final root = AppStorage.root!;
     // Snapshot first, so a restore can be undone.
     await snapshot('Before restore');
+    // The database file is replaced: closed while that happens, opened
+    // again after (on what was restored, or on what's left on failure).
+    await Library.close();
+    try {
+      await _putBack(a, root, full: full, prefs: prefs, keep: keep);
+    } finally {
+      AppStorage.discardPending();
+      await Library.load();
+    }
+  }
+
+  static Future<void> _putBack(
+    Archive a,
+    Directory root, {
+    required bool full,
+    required bool prefs,
+    bool Function(String relative)? keep,
+  }) async {
     for (final e in root.listSync(recursive: true)) {
       if (e is! File) continue;
       final name = e.path.toLowerCase();
@@ -196,7 +242,6 @@ abstract final class Backups {
         await stream.close();
       }
     }
-    AppStorage.discardPending();
   }
 
   static Directory? get _snapshotDir {

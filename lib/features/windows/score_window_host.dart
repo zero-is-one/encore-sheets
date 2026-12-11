@@ -6,7 +6,6 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
-import '../../core/storage/app_storage.dart';
 import '../../core/window_mode.dart';
 
 /// A score window's side of its native window ("encore/score_window"):
@@ -19,20 +18,18 @@ abstract final class ScoreWindowHost {
   static const _channel = MethodChannel('encore/score_window');
 
   static Timer? _poll;
-  static DateTime? _seen;
   static AppLifecycleListener? _lifecycle;
 
   /// The window is closing: the app shows nothing, so every PDF is let go.
   static final released = ValueNotifier(false);
 
-  /// How often the library file is checked for the main app's saves.
+  /// How often the library is checked for the main app's saves.
   static const _every = Duration(seconds: 2);
 
   static void start() {
     WindowMode.onPage = report;
-    _seen = _modified();
-    _poll = Timer.periodic(_every, (_) => reloadIfChanged());
-    _lifecycle = AppLifecycleListener(onResume: reloadIfChanged);
+    _poll = Timer.periodic(_every, (_) => Library.reloadIfChanged());
+    _lifecycle = AppLifecycleListener(onResume: Library.reloadIfChanged);
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'release') return release();
       throw MissingPluginException(call.method);
@@ -77,30 +74,6 @@ abstract final class ScoreWindowHost {
       });
     } on Object catch (e) {
       debugPrint('Score window: $e');
-    }
-  }
-
-  static DateTime? _modified() {
-    if (!AppStorage.persistent) return null;
-    try {
-      final f = AppStorage.file('library.json');
-      return f.existsSync() ? f.lastModifiedSync() : null;
-    } on Object {
-      return null;
-    }
-  }
-
-  /// Takes the library the main app saved, if it changed since last read.
-  static void reloadIfChanged() {
-    final now = _modified();
-    if (now == null || now == _seen) return;
-    _seen = now;
-    final json = AppStorage.read('library');
-    if (json == null) return;
-    try {
-      Library.shared.adopt(Library.fromJson(json));
-    } on Object catch (e) {
-      debugPrint('Score window: could not reload the library: $e');
     }
   }
 }
