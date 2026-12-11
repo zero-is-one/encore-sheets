@@ -1,5 +1,6 @@
 import 'package:encore_sheets/features/import/cloud/cloud_service.dart';
 import 'package:encore_sheets/features/import/cloud/google/google_drive_app.dart';
+import 'package:encore_sheets/features/import/other_apps/other_app.dart';
 import 'package:encore_sheets/features/import/templates.dart';
 import 'package:encore_sheets/features/import/widgets/import_menu.dart';
 import 'package:flutter/foundation.dart';
@@ -20,6 +21,7 @@ Future<void> _pump(
   ValueChanged<CloudAccount>? onDisconnect,
   ValueChanged<CloudAccount>? onReconnect,
   VoidCallback? onPickGoogle,
+  ValueChanged<OtherApp>? onOtherApp,
 }) => tester.pumpWidget(
   LocalizedApp(
     home: Scaffold(
@@ -35,6 +37,7 @@ Future<void> _pump(
             onDisconnect: onDisconnect,
             onReconnect: onReconnect,
             onPickGoogle: onPickGoogle,
+            onOtherApp: onOtherApp,
           ),
         ),
       ),
@@ -300,11 +303,43 @@ void main() {
   testWidgets('opens the blank templates in place', (tester) async {
     final picked = <ScoreTemplate>[];
     await _pump(tester, onTemplate: picked.add);
-    await tester.tap(find.text('Start from a blank template'));
+    await tester.tap(find.text('Blank template'));
     await tester.pump();
 
     expect(find.text('Pick a blank score'), findsOneWidget);
     await tester.tap(find.text('Staff paper'));
     expect(picked, [ScoreTemplate.values.first]);
+  });
+
+  testWidgets('the shelf sits beside the list on a wide screen', (
+    tester,
+  ) async {
+    final apps = <OtherApp>[];
+    await _pump(tester, onOtherApp: apps.add);
+
+    expect(find.text('ALSO'), findsOneWidget);
+    expect(find.textContaining('Moving from another app?'), findsOneWidget);
+    final shelf = tester.getTopLeft(find.text('ALSO'));
+    final list = tester.getTopLeft(find.text('THIS DEVICE'));
+    expect(shelf.dx, greaterThan(list.dx));
+
+    await tester.tap(find.text('forScore backup'));
+    await tester.tap(find.text('MobileSheets backup'));
+    expect(apps, [OtherApp.forScore, OtherApp.mobileSheets]);
+  });
+
+  testWidgets('the shelf drops under the list on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _pump(tester, onOtherApp: (_) {});
+
+    final shelf = tester.getTopLeft(find.text('ALSO'));
+    final list = tester.getTopLeft(find.text('THIS DEVICE'));
+    expect(shelf.dy, greaterThan(list.dy));
+    expect(find.textContaining('Moving from another app?'), findsNothing);
+    expect(find.text('forScore backup'), findsOneWidget);
   });
 }

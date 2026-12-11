@@ -5,9 +5,11 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../cloud/cloud_service.dart';
+import '../other_apps/other_app.dart';
 import '../templates.dart';
 import 'import_menu_cloud.dart';
 import 'import_menu_row.dart';
+import 'import_menu_shelf.dart';
 
 /// Where a new score comes from without a cloud account: this device's
 /// files, the camera, iCloud Drive (the system file picker, which lists
@@ -20,8 +22,10 @@ enum _View { main, cloud, templates }
 /// Dropdown beside the Scores popover's Import button: every way to add
 /// scores. This device (files, scan) first, then the services the file
 /// picker reaches ([CloudService.inFilePicker]), connected cloud accounts
-/// and a way to connect one, then blank templates. Cloud services and templates open their
-/// lists in place; the cloud list also disconnects accounts.
+/// and a way to connect one. A quiet shelf holds the rarely used ways in:
+/// blank templates and other apps' backups. It sits beside the list on a
+/// wide screen and under it on a narrow one. Cloud services and templates
+/// open their lists in place; the cloud list also disconnects accounts.
 class ImportMenu extends StatefulWidget {
   const ImportMenu({
     required this.onSource,
@@ -33,6 +37,7 @@ class ImportMenu extends StatefulWidget {
     this.onDisconnect,
     this.onReconnect,
     this.onPickGoogle,
+    this.onOtherApp,
     super.key,
   });
 
@@ -58,6 +63,12 @@ class ImportMenu extends StatefulWidget {
   /// Pick more files in Google Drive's own picker.
   final VoidCallback? onPickGoogle;
 
+  /// Imports a library from another app's backup file.
+  final ValueChanged<OtherApp>? onOtherApp;
+
+  /// Screens at least this wide show the shelf beside the list.
+  static const sideShelfFrom = 520.0;
+
   @override
   State<ImportMenu> createState() => _ImportMenuState();
 }
@@ -68,31 +79,66 @@ class _ImportMenuState extends State<ImportMenu> {
   void _show(_View v) => setState(() => _view = v);
 
   @override
-  Widget build(BuildContext context) => FrostedPanel(
-    width: 290,
-    child: switch (_view) {
-      _View.main => Column(
+  Widget build(BuildContext context) => _view == _View.main
+      ? _mainPanel(context)
+      : FrostedPanel(width: 290, child: _subView(context));
+
+  /// The list and its shelf: side by side when the screen has room.
+  Widget _mainPanel(BuildContext context) {
+    final side = MediaQuery.sizeOf(context).width >= ImportMenu.sideShelfFrom;
+    final list = Padding(
+      padding: const EdgeInsets.all(8),
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: _main(context),
       ),
-      _View.cloud => ImportCloudList(
-        accounts: widget.accounts,
-        offline: widget.offline,
-        onBack: () => _show(_View.main),
-        onPickFiles: () => widget.onSource(ImportSource.iCloud),
-        onConnect: widget.onConnect,
-        onDisconnect: widget.onDisconnect,
-        onReconnect: widget.onReconnect,
-        onPickGoogle: widget.onPickGoogle,
-      ),
-      _View.templates => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: _templates(context),
-      ),
-    },
-  );
+    );
+    final shelf = ImportMenuShelf(
+      side: side,
+      onTemplates: () => _show(_View.templates),
+      onOtherApp: widget.onOtherApp,
+    );
+    return FrostedPanel(
+      width: side ? 470 : 290,
+      padding: EdgeInsets.zero,
+      child: side
+          ? IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: list),
+                  SizedBox(width: 180, child: shelf),
+                ],
+              ),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [list, shelf],
+            ),
+    );
+  }
+
+  /// The cloud list or the templates, in place of the main view.
+  Widget _subView(BuildContext context) => switch (_view) {
+    _View.main => const SizedBox.shrink(),
+    _View.cloud => ImportCloudList(
+      accounts: widget.accounts,
+      offline: widget.offline,
+      onBack: () => _show(_View.main),
+      onPickFiles: () => widget.onSource(ImportSource.iCloud),
+      onConnect: widget.onConnect,
+      onDisconnect: widget.onDisconnect,
+      onReconnect: widget.onReconnect,
+      onPickGoogle: widget.onPickGoogle,
+    ),
+    _View.templates => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: _templates(context),
+    ),
+  };
 
   List<Widget> _main(BuildContext context) {
     final l10n = context.l10n;
@@ -151,11 +197,6 @@ class _ImportMenuState extends State<ImportMenu> {
             : l10n.importCloudConnect,
         detail: listed ? null : l10n.importCloudConnectDetail,
         onTap: offline ? null : () => _show(_View.cloud),
-      ),
-      const ImportMenuDivider(),
-      ImportMenuFooter(
-        text: l10n.importTemplatesMore,
-        onTap: () => _show(_View.templates),
       ),
     ];
   }

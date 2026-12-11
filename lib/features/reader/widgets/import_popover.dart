@@ -13,6 +13,8 @@ import '../../import/cloud/google/google_picker.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
+import '../../import/other_apps/other_app.dart';
+import '../../import/other_apps/widgets/other_app_import_dialog.dart';
 import '../../import/scan/scan_screen.dart';
 import '../../import/widgets/import_menu.dart';
 import '../open_reader.dart';
@@ -50,7 +52,17 @@ class ImportPopover extends StatelessWidget {
     onDisconnect: (a) => _disconnect(context, a),
     onReconnect: (a) => _reconnect(context, a),
     onPickGoogle: () => _pickGoogle(context),
+    onOtherApp: (app) => _otherApp(context, app),
   );
+
+  /// Imports a library from [app]'s backup, then closes the menu.
+  // TODO(import-other-apps): pick the .4sb / .msb file and read it; the
+  // review shows stand-in figures until then.
+  Future<void> _otherApp(BuildContext context, OtherApp app) async {
+    if (_locked(context)) return;
+    await showOtherAppImport(context, OtherAppBackup.placeholder(app));
+    onDismiss();
+  }
 
   /// True (after a toast and closing) when imports are locked.
   bool _locked(BuildContext context) {
