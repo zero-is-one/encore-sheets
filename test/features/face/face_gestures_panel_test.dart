@@ -50,8 +50,9 @@ void main() {
     await _open(tester, turner);
     expect(find.text('Face gestures are off'), findsOneWidget);
     expect(find.text('Off'), findsOneWidget);
-    expect(find.text('Turn on face gestures to set up and try gestures.'),
-        findsOneWidget);
+    // Nothing under the banner while off: no tabs, no gesture list.
+    expect(find.text('Camera'), findsNothing);
+    expect(find.text('Turn head right'), findsNothing);
     expect(source.starts, 0);
 
     await tester.tap(find.text('Turn on face gestures'));
@@ -112,9 +113,7 @@ void main() {
     await _settle(tester);
   });
 
-  testWidgets('desktop says it needs a tablet, with no switch', (
-    tester,
-  ) async {
+  testWidgets('desktop says it needs a tablet, with no switch', (tester) async {
     final desktop = FaceTurner(
       source: () => source,
       supported: false,
@@ -137,7 +136,9 @@ void main() {
   });
 
   testWidgets('the Camera tab', (tester) async {
+    settings.on = true;
     await _open(tester, turner);
+    await _settle(tester);
     await tester.tap(find.text('Camera'));
     await tester.pump();
     await tester.tap(find.text('Processor'));
@@ -145,5 +146,6 @@ void main() {
     expect(settings.processing, FaceProcessing.cpu);
     expect(find.text('80 ms'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
+    await _settle(tester);
   });
 }
