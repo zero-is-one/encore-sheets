@@ -705,6 +705,14 @@
   "@settingsSelectAfterCreate": {
     "description": "Switch in Settings › Annotation: after a stamp is placed or a text is finished, the Select tool picks it up, ready to move or resize."
   },
+  "settingsStampsOpenPicker": "Open the stamp picker when choosing Stamps",
+  "@settingsStampsOpenPicker": {
+    "description": "Switch in Settings › Annotation: when on, choosing the Stamps tool on the markup toolbar always opens the panel of stamps to pick from; when off, it takes up the last stamp, and tapping Stamps again opens the panel."
+  },
+  "settingsShapesOpenPicker": "Open the shape picker when choosing Shapes",
+  "@settingsShapesOpenPicker": {
+    "description": "Switch in Settings › Annotation: when on, choosing the Shapes tool on the markup toolbar always opens the panel of shapes to pick from; when off, it takes up the last shape, and tapping Shapes again opens the panel."
+  },
   "penRestoreStarting": "Restore the starting pens",
   "@penRestoreStarting": {
     "description": "Button at the bottom left of the pen manager (the markup toolbar’s Edit pens): replace the saved pens with the original set. Undo brings them back."
