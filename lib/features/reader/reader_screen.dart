@@ -94,6 +94,7 @@ import 'tabs/reader_tab_bar.dart';
 import 'tabs/reader_tabs.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
+import 'widgets/card_scope.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
 import 'widgets/pdf_open_failed_notice.dart';

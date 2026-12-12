@@ -2714,6 +2714,33 @@
       }
     }
   },
+  "readerPageShown": "Page {page} of {count}",
+  "@readerPageShown": {
+    "description": "Screen-reader label of the score on screen in the reader: the page showing and the page count. Updates as pages turn.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerPagesShown": "Pages {first}–{last} of {count}",
+  "@readerPagesShown": {
+    "description": "Screen-reader label of the score on screen in the reader when two pages show side by side: the pages showing and the page count.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "seekBarPreviewPage": "Page {page} of {count}",
   "@seekBarPreviewPage": {
     "description": "Label under the page preview that floats above the seek bar while scrubbing.",
