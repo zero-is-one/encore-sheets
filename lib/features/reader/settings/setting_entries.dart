@@ -121,6 +121,16 @@ enum SettingEntry {
     SettingsCategory.annotation,
     SettingKind.toggle,
   ),
+  stampsOpenPicker(
+    TablerIcons.rubber_stamp,
+    SettingsCategory.annotation,
+    SettingKind.toggle,
+  ),
+  shapesOpenPicker(
+    TablerIcons.square,
+    SettingsCategory.annotation,
+    SettingKind.toggle,
+  ),
   accessibility(
     TablerIcons.accessible,
     SettingsCategory.accessibility,
@@ -160,6 +170,8 @@ enum SettingEntry {
     stylus => l10n.settingsStylus,
     variableWidth => l10n.settingsVariableWidth,
     selectAfterCreate => l10n.settingsSelectAfterCreate,
+    stampsOpenPicker => l10n.settingsStampsOpenPicker,
+    shapesOpenPicker => l10n.settingsShapesOpenPicker,
     accessibility => l10n.settingsAccessibility,
     restrictions => l10n.settingsRestrictions,
     storage => l10n.settingsSectionStorage,
@@ -178,6 +190,8 @@ enum SettingEntry {
     alwaysShowTabs => _p.alwaysShowTabs,
     autoHide => _p.autoHide,
     selectAfterCreate => _t.selectAfterCreate,
+    stampsOpenPicker => _t.stampsOpenPicker,
+    shapesOpenPicker => _t.shapesOpenPicker,
     _ => null,
   };
 
@@ -218,6 +232,10 @@ enum SettingEntry {
         _p.autoHide = !_p.autoHide;
       case selectAfterCreate:
         _t.set(() => _t.selectAfterCreate = !_t.selectAfterCreate);
+      case stampsOpenPicker:
+        _t.set(() => _t.stampsOpenPicker = !_t.stampsOpenPicker);
+      case shapesOpenPicker:
+        _t.set(() => _t.shapesOpenPicker = !_t.shapesOpenPicker);
       case scrollStep:
         _g.update(
           () => _g.scrollStep = _next(ScrollStep.values, _g.scrollStep),
