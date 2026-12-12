@@ -33,6 +33,8 @@ class ReaderToolsMenu extends StatefulWidget {
     required this.onSettings,
     required this.onSupport,
     this.onLocked,
+    this.onSearch,
+    this.onImport,
     super.key,
   });
 
@@ -43,6 +45,11 @@ class ReaderToolsMenu extends StatefulWidget {
   final VoidCallback onSettings;
   final VoidCallback onSupport;
   final ValueChanged<ReaderTool>? onLocked;
+
+  /// Search and Import, given when the top bar is too narrow to show them
+  /// (see `ReaderTopBar.folds`): rows at the top of the list.
+  final VoidCallback? onSearch;
+  final VoidCallback? onImport;
 
   @override
   State<ReaderToolsMenu> createState() => _ReaderToolsMenuState();
@@ -153,7 +160,24 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     ];
     bool offered(ReaderToolGroup g) =>
         ReaderTool.values.any((t) => t.group == g && t.available);
+    final folded = [
+      if (widget.onSearch case final onSearch?)
+        SidebarNavItem(
+          icon: TablerIcons.search,
+          label: l10n.commonSearch,
+          count: '',
+          onTap: onSearch,
+        ),
+      if (widget.onImport case final onImport?)
+        SidebarNavItem(
+          icon: TablerIcons.music_plus,
+          label: l10n.browseImport,
+          count: '',
+          onTap: onImport,
+        ),
+    ];
     return [
+      if (folded.isNotEmpty) ...[...folded, const SizedBox(height: 20)],
       ...group(ReaderToolGroup.thisScore),
       for (final g in ReaderToolGroup.values)
         if (g != ReaderToolGroup.thisScore && offered(g)) ...[

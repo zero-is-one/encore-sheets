@@ -18,6 +18,11 @@ namespace {
 
 constexpr const wchar_t kWindowClassName[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
+// The smallest window content, in logical pixels: the reader's top bar
+// still fits its buttons (Search and Import fold into the More menu).
+constexpr int kMinContentWidth = 360;
+constexpr int kMinContentHeight = 480;
+
 /// Registry key for app theme preference.
 ///
 /// A value of 0 indicates apps should use dark mode. A non-zero or missing
@@ -216,6 +221,19 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_DWMCOLORIZATIONCOLORCHANGED:
       UpdateTheme(hwnd);
       return 0;
+
+    case WM_GETMINMAXINFO: {
+      // Keep the content at least kMinContentWidth x kMinContentHeight
+      // logical pixels, frame included, at this monitor's scale.
+      const double scale = FlutterDesktopGetDpiForHWND(hwnd) / 96.0;
+      RECT frame = {0, 0, Scale(kMinContentWidth, scale),
+                    Scale(kMinContentHeight, scale)};
+      AdjustWindowRect(&frame, GetWindowLong(hwnd, GWL_STYLE), FALSE);
+      auto info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize.x = frame.right - frame.left;
+      info->ptMinTrackSize.y = frame.bottom - frame.top;
+      return 0;
+    }
   }
 
   return DefWindowProc(window_handle_, message, wparam, lparam);
