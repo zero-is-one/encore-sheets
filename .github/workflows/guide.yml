@@ -1,0 +1,48 @@
+name: User guide
+
+# Checks on every pull request that
+# - the guide's HTML was rebuilt from its Markdown (website/guide/src), and
+# - a PR that changes the app's English strings also updates the guide, or
+#   says "No guide change" in its description.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  built:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart tool/guide/build_guide.dart --check
+
+  covered:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Guide updated with the app's strings
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          if ! grep -qx 'lib/l10n/app_en.arb' <<<"$changed"; then
+            echo "The app's English strings didn't change."
+            exit 0
+          fi
+          if grep -q '^website/guide/src/' <<<"$changed"; then
+            echo "The guide was updated."
+            exit 0
+          fi
+          if grep -qi 'no guide change' <<<"$BODY"; then
+            echo "The description says no guide change is needed."
+            exit 0
+          fi
+          echo "::error::This PR changes lib/l10n/app_en.arb but not the user guide (website/guide/src)." \
+            "Update the section the change affects, or add \"No guide change\" to the PR description if users won't notice it."
+          exit 1

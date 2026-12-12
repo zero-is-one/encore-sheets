@@ -10,7 +10,9 @@ https://encoresheets.com.
 ## Pages
 
 - `index.html`: the pitch, a feature overview, and switching from other apps.
-- `guide.html`: the user guide.
+- `guide/`: the user guide, built from Markdown in `guide/src/` (see its
+  README), with a frozen copy per released version (`guide/1.2/`).
+  `_redirects` sends the old `guide.html` there.
 - `help.html`: common questions and how to get in touch.
 - `news.html`: what's new, newest first.
 - `privacy.html`: the privacy policy.
