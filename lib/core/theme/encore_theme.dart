@@ -85,6 +85,9 @@ ThemeData buildEncoreTheme() {
   final base = ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: EncoreColors.night,
+    // Keyboard focus is shown by a ring (core/widgets/focus_ring.dart),
+    // not by Material's focus wash.
+    focusColor: Colors.transparent,
     colorScheme: const ColorScheme.dark(
       primary: EncoreColors.amber,
       onPrimary: EncoreColors.ink,

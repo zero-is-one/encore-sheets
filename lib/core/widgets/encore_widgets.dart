@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
+import 'focus_ring.dart';
 
 export 'dashed_box.dart';
+export 'focus_ring.dart';
 
 /// Tabler icon ([TablerIcons]) with the design's sizing defaults. [size] is
 /// the visual size: Tabler glyphs sit inside padding on a 24-unit grid, so
@@ -100,6 +102,8 @@ class FrostedPanel extends StatelessWidget {
 /// hover, and screen readers hear it as a dimmed button. It still swallows
 /// taps so they don't fall through to what's underneath. Callers draw
 /// their own disabled look (see [EncoreColors.disabledText]).
+///
+/// Focused from the keyboard it shows a [FocusRing] that follows [radius].
 class Tap extends StatelessWidget {
   const Tap({
     required this.child,
@@ -123,19 +127,24 @@ class Tap extends StatelessWidget {
     final shape = BorderRadius.circular(radius);
     return Semantics(
       enabled: onTap != null || onLongPress != null,
-      child: Material(
-        color: Colors.transparent,
-        child: Ink(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: shape,
-            border: border,
-          ),
-          child: InkWell(
-            onTap: onTap,
-            onLongPress: onLongPress,
-            borderRadius: shape,
-            child: child,
+      child: FocusRing(
+        radius: radius,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: shape,
+              border: border,
+            ),
+            child: InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              borderRadius: shape,
+              // Keyboard focus shows the [FocusRing], not a wash.
+              focusColor: Colors.transparent,
+              child: child,
+            ),
           ),
         ),
       ),
