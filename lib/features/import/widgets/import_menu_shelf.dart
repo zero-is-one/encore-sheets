@@ -55,7 +55,6 @@ class ImportMenuShelf extends StatelessWidget {
             ImportMenuMini(
               icon: TablerIcons.books,
               label: l10n.importShelfImslp,
-              detail: l10n.importShelfImslpDetail,
               chevron: true,
               onTap: onImslp,
             ),
@@ -89,7 +88,6 @@ class ImportMenuMini extends StatelessWidget {
   const ImportMenuMini({
     required this.icon,
     required this.label,
-    this.detail,
     this.onTap,
     this.chevron = false,
     super.key,
@@ -97,9 +95,6 @@ class ImportMenuMini extends StatelessWidget {
 
   final IconData icon;
   final String label;
-
-  /// Quieter words after [label] ("free scores").
-  final String? detail;
   final VoidCallback? onTap;
 
   /// Opens a list in place.
@@ -117,20 +112,8 @@ class ImportMenuMini extends StatelessWidget {
           children: [
             AppIcon(icon, size: 14, color: quiet),
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  text: label,
-                  children: [
-                    if (detail != null)
-                      TextSpan(
-                        text: '  ${detail!}',
-                        style: EncoreText.sans(
-                          size: TextSize.caption,
-                          color: quiet,
-                        ),
-                      ),
-                  ],
-                ),
+              child: Text(
+                label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
