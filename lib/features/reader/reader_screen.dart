@@ -42,6 +42,7 @@ import '../sync/ui/sync_card.dart';
 import '../trash/trash_card.dart';
 import '../windows/score_windows.dart';
 import 'annotation/annotation_canvas.dart';
+import 'annotation/annotation_shortcuts.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'annotation/ink/ink_model.dart';
 import 'annotation/ink/ink_painter.dart';

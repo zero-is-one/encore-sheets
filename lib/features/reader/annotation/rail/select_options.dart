@@ -53,15 +53,7 @@ class _SelectOptionsState extends State<SelectOptions> {
     ink.setPage(page, change(ink.on(page)));
   }
 
-  void _remove() {
-    _setPage(
-      (items) => [
-        for (final (n, i) in items.indexed)
-          if (!_s.inkSelection.contains(n)) i,
-      ],
-    );
-    _s.update(() => _s.inkSelection = {});
-  }
+  void _remove() => _s.deleteInkSelection();
 
   void _recolor(Color c) => _setPage(
     (items) => [

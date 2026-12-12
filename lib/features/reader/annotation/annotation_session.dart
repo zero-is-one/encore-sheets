@@ -208,6 +208,19 @@ class AnnotationSession extends ChangeNotifier {
     inkSelection = placed;
   });
 
+  /// Deletes the chosen ink ([inkSelection] on [inkPage]) as one undoable
+  /// step, and clears the selection.
+  void deleteInkSelection() {
+    final ink = this.ink;
+    final page = inkPage;
+    if (ink == null || page == null || inkSelection.isEmpty) return;
+    ink.setPage(page, [
+      for (final (n, i) in ink.on(page).indexed)
+        if (!inkSelection.contains(n)) i,
+    ]);
+    update(() => inkSelection = {});
+  }
+
   /// Undo, ending the note being typed first; a note changed in that edit
   /// opens again as it was.
   void undo() => _step(() => ink?.undo());

@@ -44,15 +44,21 @@ extension _Body on _ReaderScreenState {
     return ListenableBuilder(
       listenable: Listenable.merge([_chromeTick, _annotation]),
       builder: (context, child) => CallbackShortcuts(
-        bindings: readerShortcuts(
-          onAction: _onAction,
-          pageTurns: !_cardOpen && !_finding,
-          // Keys that type stay with the note or the popover's field;
-          // pedals and Page Up / Down still turn.
-          typing: _annotation.textEdit != null || _popTypes,
-          onFind: () => _update(() => _finding = true),
-          onEscape: _escape,
-        ),
+        bindings: {
+          // Undo, redo and Delete for the ink, unless a field is open.
+          // First, so they win over a page-turn key bound to the same.
+          if (_annotating && !editing && !_cardOpen && !_finding && !_popTypes)
+            ...annotationShortcuts(_annotation),
+          ...readerShortcuts(
+            onAction: _onAction,
+            pageTurns: !_cardOpen && !_finding,
+            // Keys that type stay with the note or the popover's field;
+            // pedals and Page Up / Down still turn.
+            typing: _annotation.textEdit != null || _popTypes,
+            onFind: () => _update(() => _finding = true),
+            onEscape: _escape,
+          ),
+        },
         child: child!,
       ),
       child: Focus(
