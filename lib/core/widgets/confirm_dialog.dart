@@ -4,13 +4,15 @@ import '../l10n/l10n.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 
-/// Asks [title] with Cancel and [action] (in red), for a step that can't be
-/// undone ("Delete library?", "Revoke Claude?"). True once confirmed.
+/// Asks [title] with Cancel (or [cancel]) and [action] (in red), for a
+/// step that can't be undone ("Delete library?", "Revoke Claude?"). True
+/// once confirmed.
 Future<bool> confirmDestructive(
   BuildContext context, {
   required String title,
   required String body,
   required String action,
+  String? cancel,
 }) async {
   final ok = await showDialog<bool>(
     context: context,
@@ -25,7 +27,7 @@ Future<bool> confirmDestructive(
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(
-            context.l10n.commonCancel,
+            cancel ?? context.l10n.commonCancel,
             style: EncoreText.sans(size: 14),
           ),
         ),

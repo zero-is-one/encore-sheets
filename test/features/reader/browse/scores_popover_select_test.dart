@@ -1,6 +1,7 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_fields.dart';
+import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
 import 'package:encore_sheets/features/reader/browse/select_check.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
@@ -210,4 +211,40 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
+
+  testWidgets('tapping beside edited details asks before discarding', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _selectTwo(tester);
+    await _tap(tester, find.text('Edit details'));
+    Future<void> tapBeside() async {
+      final panel = tester.getRect(find.byType(BatchEditPanel));
+      await tester.tapAt(Offset(panel.left - 20, panel.center.dy));
+      await tester.pumpAndSettle();
+    }
+
+    // Nothing changed yet: a tap beside it just closes it.
+    await tapBeside();
+    expect(find.text('Edit 2 scores'), findsNothing);
+
+    await _tap(tester, find.text('Edit details'));
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(BatchEditPanel),
+        matching: find.text('Grade 3'),
+      ),
+    );
+    await tapBeside();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await _tap(tester, find.text('Keep editing'));
+    expect(find.text('Edit 2 scores'), findsOneWidget);
+
+    await tapBeside();
+    await _tap(tester, find.text('Discard'));
+    expect(find.text('Edit 2 scores'), findsNothing);
+    final prelude = Library.shared.scores.firstWhere((s) => s.title == _second);
+    expect(prelude.tags, isNot(contains('Grade 3')));
+  });
 }

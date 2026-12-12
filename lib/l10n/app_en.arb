@@ -7740,6 +7740,28 @@
   "@browseClearFilters": {
     "description": "Button under the 'No scores match' message: turns every filter off. Keep short."
   },
+  "browseDiscardEditsTitle": "Discard changes?",
+  "@browseDiscardEditsTitle": {
+    "description": "Title of the question shown when tapping beside the Edit details panel (several selected scores) after changing something in it."
+  },
+  "browseDiscardEditsBody": "{count, plural, =1{Your edits to this score won’t be saved.} other{Your edits to these {count} scores won’t be saved.}}",
+  "@browseDiscardEditsBody": {
+    "description": "Body of the 'Discard changes?' question for the Edit details panel of selected scores.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "browseDiscardEdits": "Discard",
+  "@browseDiscardEdits": {
+    "description": "Red button of the 'Discard changes?' question: closes the Edit details panel without saving. Keep short."
+  },
+  "browseKeepEditing": "Keep editing",
+  "@browseKeepEditing": {
+    "description": "Button of the 'Discard changes?' question: goes back to the Edit details panel. Keep short."
+  },
   "browseShareFailed": "Could not share. {error}",
   "@browseShareFailed": {
     "description": "Toast when sharing the selected scores' PDFs failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
