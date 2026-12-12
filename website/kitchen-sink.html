@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encore Sheets: design system</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Page-only helpers for showing the tokens; not part of the theme. */
+    .ks-tag { display: inline-block; margin: 0 0 var(--s-4); padding: 2px 10px; border: 1px dashed var(--w-15); border-radius: var(--r-pill); font: 500 11.5px/1.6 var(--sans); color: var(--w-40); }
+    .ks-part { padding: var(--s-8) 0 var(--s-4); }
+    .ks-block { padding: var(--s-6) 0; border-top: 1px solid var(--w-07); display: grid; gap: var(--s-5); }
+    @media (min-width: 860px) { .ks-block { grid-template-columns: 220px 1fr; } }
+    .ks-block > header p { margin: 6px 0 0; color: var(--w-40); font-size: 14px; }
+    .swatches { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+    .swatch { border-radius: var(--r-md); border: 1px solid var(--w-10); overflow: hidden; font-size: 12.5px; }
+    .swatch div { height: 64px; background: var(--c); }
+    .swatch p { margin: 0; padding: 8px 10px; background: var(--ink); line-height: 1.4; }
+    .swatch p span { display: block; color: var(--w-40); font-variant-numeric: tabular-nums; }
+    .type-row { display: grid; grid-template-columns: 120px 1fr; gap: var(--s-4); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--w-04); }
+    .type-row .small { line-height: 1.4; }
+    .spaces { display: flex; align-items: flex-end; gap: var(--s-3); flex-wrap: wrap; }
+    .spaces > div > div { background: var(--amber); opacity: .85; border-radius: 3px; }
+    .spaces span, .radii span { display: block; margin-top: 6px; font-size: 12px; color: var(--w-40); text-align: center; }
+    .radii { display: flex; gap: var(--s-4); flex-wrap: wrap; }
+    .radii div { width: 72px; height: 72px; border: 1px solid var(--w-15); background: var(--w-04); }
+    .focus-demo { box-shadow: var(--focus); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 146.12 135.43"><path fill="currentColor" transform="translate(-29.59 -25.36)" d="M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14h7M9 17h4"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-9H6z"/><path d="M9 8l1-3h4l1 3"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.4A4.2 4.2 0 0 1 17 18z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="kitchen-sink.html" aria-current="page">Design system</a>
+        <a href="sections.html">Sections</a>
+        <a href="guide.html">User guide</a>
+        <a href="news.html">News</a>
+      </nav>
+      <a class="btn btn-amber btn-sm" href="sections.html#download">Download</a>
+    </div>
+  </header>
+
+  <!-- ============ PART 1: THE SYSTEM ============ -->
+  <div class="container" id="system">
+    <div class="ks-part stack">
+      <p class="label">Kitchen sink</p>
+      <h1 class="h1">The Encore Sheets <em>web theme</em></h1>
+      <p class="lede">The app's dark default, set for the web: night and ink surfaces, white layers, one amber accent. EB Garamond speaks, Work Sans explains. The calm, roomy pages of Granola meet the friendly download flow of Minmin.</p>
+    </div>
+
+    <section class="ks-block">
+      <header><h2 class="h3">Color</h2><p>From EncoreColors. Amber means "ready" or "selected", nothing else.</p></header>
+      <div class="stack">
+        <p class="label">Surfaces</p>
+        <div class="swatches">
+          <div class="swatch" style="--c:var(--night)"><div></div><p>Night<span>#0F1014 · page</span></p></div>
+          <div class="swatch" style="--c:var(--ink)"><div></div><p>Ink<span>#15161B · panels</span></p></div>
+          <div class="swatch" style="--c:var(--row)"><div></div><p>Row<span>#16171C</span></p></div>
+          <div class="swatch" style="--c:var(--stage)"><div></div><p>Stage<span>#24252B · reader</span></p></div>
+          <div class="swatch" style="--c:var(--paper)"><div></div><p>Paper<span>#FDFCF8</span></p></div>
+          <div class="swatch" style="--c:var(--paper-sepia)"><div></div><p>Sepia<span>#F2E6CB</span></p></div>
+        </div>
+        <p class="label">Accent, status and white layers</p>
+        <div class="swatches">
+          <div class="swatch" style="--c:var(--amber)"><div></div><p>Amber<span>#F5B841</span></p></div>
+          <div class="swatch" style="--c:var(--emerald)"><div></div><p>Emerald<span>#34D399 · success</span></p></div>
+          <div class="swatch" style="--c:var(--sky)"><div></div><p>Sky<span>#38BDF8 · info</span></p></div>
+          <div class="swatch" style="--c:var(--rose)"><div></div><p>Rose<span>#FB7185 · error</span></p></div>
+          <div class="swatch" style="--c:var(--disabled)"><div></div><p>Disabled<span>#3A3B42</span></p></div>
+          <div class="swatch" style="--c:var(--w-07)"><div></div><p>White 7%<span>soft fill</span></p></div>
+          <div class="swatch" style="--c:var(--w-10)"><div></div><p>White 10%<span>hairline</span></p></div>
+          <div class="swatch" style="--c:var(--w-60)"><div></div><p>White 60%<span>body text</span></p></div>
+        </div>
+        <p class="label">Categories</p>
+        <div class="row">
+          <span class="chip" style="--c:var(--cat-sky)"><i></i>Jazz</span>
+          <span class="chip" style="--c:var(--cat-rose)"><i></i>Romantic</span>
+          <span class="chip" style="--c:var(--cat-emerald)"><i></i>Baroque</span>
+          <span class="chip" style="--c:var(--cat-violet)"><i></i>Film</span>
+          <span class="chip" style="--c:var(--cat-orange)"><i></i>Folk</span>
+          <span class="chip" style="--c:var(--cat-teal)"><i></i>Exercises</span>
+          <span class="chip" style="--c:var(--cat-pink)"><i></i>Duets</span>
+          <span class="chip" style="--c:var(--cat-lime)"><i></i>Sight-reading</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="ks-block">
+      <header><h2 class="h3">Type</h2><p>EB Garamond 400 for display, often with an italic amber word. Work Sans 400–600 for everything else.</p></header>
+      <div>
+        <div class="type-row"><span class="small">Display<br>84 / 1.02</span><p class="display">Every page, <em>on cue</em></p></div>
+        <div class="type-row"><span class="small">H1 serif<br>60 / 1.06</span><p class="h1">Your library, ready to play</p></div>
+        <div class="type-row"><span class="small">H2 serif<br>42 / 1.12</span><p class="h2">Turn pages without lifting a hand</p></div>
+        <div class="type-row"><span class="small">H3 sans<br>22 / 600</span><p class="h3">Setlists that follow the show</p></div>
+        <div class="type-row"><span class="small">Lede<br>20 / 60%</span><p class="lede">Import PDFs, mark them up, and walk on stage with everything in order.</p></div>
+        <div class="type-row"><span class="small">Body<br>16 / 1.6</span><p class="body">Encore Sheets keeps your scores on your device. Nothing is uploaded unless you turn on sync with a cloud service you choose.</p></div>
+        <div class="type-row"><span class="small">Label<br>11 caps</span><p class="label">Library · Setlists · Tools</p></div>
+        <div class="type-row"><span class="small">Keys</span><p class="body"><span class="kbd">→</span> <span class="kbd">Space</span> <span class="kbd">PgDn</span> turn the page</p></div>
+      </div>
+    </section>
+
+    <section class="ks-block">
+      <header><h2 class="h3">Space and shape</h2><p>A 4 px grid. Radii follow the app: 12 for small controls, 16 for buttons and panels, 24 for cards.</p></header>
+      <div class="stack">
+        <div class="spaces">
+          <div><div style="width:4px;height:4px"></div><span>4</span></div>
+          <div><div style="width:8px;height:8px"></div><span>8</span></div>
+          <div><div style="width:12px;height:12px"></div><span>12</span></div>
+          <div><div style="width:16px;height:16px"></div><span>16</span></div>
+          <div><div style="width:24px;height:24px"></div><span>24</span></div>
+          <div><div style="width:32px;height:32px"></div><span>32</span></div>
+          <div><div style="width:48px;height:48px"></div><span>48</span></div>
+          <div><div style="width:64px;height:64px"></div><span>64</span></div>
+          <div><div style="width:96px;height:96px"></div><span>96</span></div>
+        </div>
+        <div class="radii">
+          <div style="border-radius:var(--r-sm)"></div>
+          <div style="border-radius:var(--r-md)"></div>
+          <div style="border-radius:var(--r-lg)"></div>
+          <div style="border-radius:var(--r-xl)"></div>
+          <div style="border-radius:var(--r-pill)"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ks-block">
+      <header><h2 class="h3">Buttons</h2><p>One amber button per view. Disabled is neutral gray, never dimmed amber. Focus is a white ring with a 2 px gap.</p></header>
+      <div class="stack">
+        <div class="row">
+          <a class="btn btn-amber btn-glow" href="#">Download for Windows</a>
+          <a class="btn btn-amber" href="#"><svg><use href="#i-plus"/></svg>Add scores</a>
+          <a class="btn btn-soft" href="#">See the guide</a>
+          <a class="btn btn-soft is-active" href="#">Active</a>
+          <a class="btn btn-ghost" href="#">What's new<svg><use href="#i-arrow"/></svg></a>
+          <button class="btn btn-amber" disabled>Import</button>
+        </div>
+        <div class="row">
+          <a class="btn btn-amber btn-lg" href="#">Large</a>
+          <a class="btn btn-soft btn-sm" href="#">Small</a>
+          <button class="btn btn-round" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+          <a class="btn btn-soft focus-demo" href="#">Focused</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="ks-block">
+      <header><h2 class="h3">Pills, badges, chips</h2><p>The announcement pill sits above a hero headline. Badges mark state. Chips filter.</p></header>
+      <div class="stack">
+        <div class="row"><a class="pill" href="#"><b>New</b>Import from IMSLP<svg width="14" height="14"><use href="#i-arrow"/></svg></a></div>
+        <div class="row">
+          <span class="badge badge-amber">Playing</span><span class="badge">Draft</span>
+          <span class="badge badge-new">New</span><span class="badge badge-beta">Beta</span><span class="badge badge-warn">Experimental</span>
+        </div>
+        <div class="row"><span class="chip is-selected">All scores</span><span class="chip">Recent</span><span class="chip">Favorites</span><span class="chip">Unfiled</span></div>
+      </div>
+    </section>
+
+    <section class="ks-block">
+      <header><h2 class="h3">Controls and panels</h2><p>The frosted panel is the app's popover: ink at 97.5%, a white 10% hairline and a deep shadow.</p></header>
+      <div class="grid" style="align-items:start">
+        <div class="stack">
+          <label class="field"><svg><use href="#i-search"/></svg><input placeholder="Search scores, composers, setlists"></label>
+          <div class="row" style="justify-content:space-between"><span>Turn pages with a pedal</span><label class="toggle"><input type="checkbox" checked aria-label="Pedal"><span></span></label></div>
+          <div class="row" style="justify-content:space-between"><span>Half-page turns</span><label class="toggle"><input type="checkbox" aria-label="Half-page turns"><span></span></label></div>
+          <div class="segmented" role="group" aria-label="Paper"><button aria-pressed="true">White</button><button aria-pressed="false">Sepia</button><button aria-pressed="false">Night</button></div>
+        </div>
+        <div class="panel" style="width:max-content;max-width:100%">
+          <ul class="menu">
+            <li class="is-active"><svg width="16" height="16"><use href="#i-page"/></svg>Open score<span class="kbd">↵</span></li>
+            <li><svg width="16" height="16"><use href="#i-list"/></svg>Add to setlist</li>
+            <li><svg width="16" height="16"><use href="#i-pen"/></svg>Annotate<span class="kbd">A</span></li>
+            <hr>
+            <li style="color:var(--rose)">Remove from library</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+  <footer class="site-footer">
+    <div class="container">
+      <a class="brand" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a>
+      <nav aria-label="Footer"><a href="guide.html">User guide</a><a href="help.html">Help</a><a href="news.html">News</a><a href="privacy.html">Privacy</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    // Segmented control demo: one pressed button per group.
+    document.querySelectorAll('.segmented').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    }));
+  </script>
+</body>
+</html>
