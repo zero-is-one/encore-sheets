@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/midi/midi_backend.dart';
+import '../../../../core/midi/midi_message.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
@@ -16,7 +18,7 @@ import 'settings_controls.dart';
 /// Settings › General › MIDI: devices (connect, disconnect, scan for
 /// Bluetooth MIDI), then every reader action with the MIDI messages bound
 /// to it. Learn waits for the next press on any device; tapping a message
-/// removes it.
+/// (or its ×) removes it, with Undo.
 class MidiPage extends StatefulWidget {
   const MidiPage({super.key});
 
@@ -53,6 +55,17 @@ class _MidiPageState extends State<MidiPage> {
     if (!mounted || _learning != a) return;
     setState(() => _learning = null);
     if (m != null) _hub.bind(a, m);
+  }
+
+  /// Removes [m] from [a] at once; the toast's Undo binds it again.
+  void _unbind(ReaderAction a, MidiMessage m) {
+    _hub.unbind(a, m);
+    final l10n = context.l10n;
+    showUndoToast(
+      context,
+      l10n.settingsMidiRemoved(m.triggerLabel(l10n), a.label(l10n)),
+      () => _hub.bind(a, m),
+    );
   }
 
   @override
@@ -144,7 +157,10 @@ class _MidiPageState extends State<MidiPage> {
                 for (final m in _hub.bindings[a]!)
                   _Chip(
                     label: m.triggerLabel(context.l10n),
-                    onTap: () => _hub.unbind(a, m),
+                    removeLabel: context.l10n.settingsMidiRemove(
+                      m.triggerLabel(context.l10n),
+                    ),
+                    onTap: () => _unbind(a, m),
                   ),
                 if (learn)
                   _Chip(
@@ -164,33 +180,52 @@ class _MidiPageState extends State<MidiPage> {
 }
 
 class _Chip extends StatelessWidget {
-  const _Chip({required this.label, required this.onTap, this.amber = false});
+  const _Chip({
+    required this.label,
+    required this.onTap,
+    this.amber = false,
+    this.removeLabel,
+  });
 
   final String label;
   final VoidCallback onTap;
   final bool amber;
 
+  /// For a bound message: "Remove Note 60", its tooltip and screen-reader
+  /// name; the chip then shows an ×.
+  final String? removeLabel;
+
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 30,
+    height: 40,
     child: Tap(
       onTap: onTap,
-      radius: 8,
+      radius: 10,
+      tooltip: removeLabel,
       color: amber
           ? EncoreColors.amber.withValues(alpha: 0.14)
           : EncoreColors.white(0.08),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Center(
-          widthFactor: 1,
-          child: Text(
-            label,
-            style: EncoreText.sans(
-              size: 12.5,
-              weight: FontWeight.w500,
-              color: amber ? EncoreColors.amber : Colors.white,
+        padding: EdgeInsetsDirectional.only(
+          start: 12,
+          end: removeLabel == null ? 12 : 8,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: EncoreText.sans(
+                size: 12.5,
+                weight: FontWeight.w500,
+                color: amber ? EncoreColors.amber : Colors.white,
+              ),
             ),
-          ),
+            if (removeLabel != null) ...[
+              const SizedBox(width: 6),
+              AppIcon(TablerIcons.x, size: 14, color: EncoreColors.white(0.6)),
+            ],
+          ],
         ),
       ),
     ),

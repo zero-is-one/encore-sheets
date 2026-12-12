@@ -983,6 +983,21 @@
   "@settingsMidiLearn": {
     "description": "Chip in Settings › MIDI: bind the next MIDI message to this action. Keep short."
   },
+  "settingsMidiRemove": "Remove {trigger}",
+  "@settingsMidiRemove": {
+    "description": "Settings › MIDI: tooltip and screen-reader name of a bound message chip; tapping it removes the message.",
+    "placeholders": {
+      "trigger": {"type": "String", "example": "Note 60"}
+    }
+  },
+  "settingsMidiRemoved": "{trigger} no longer runs {action}",
+  "@settingsMidiRemoved": {
+    "description": "Settings › MIDI: toast after removing a message from an action; has an Undo button.",
+    "placeholders": {
+      "trigger": {"type": "String", "example": "Note 60"},
+      "action": {"type": "String", "example": "Next page"}
+    }
+  },
   "settingsMidiConnectToLearn": "Connect a device above to choose which of its pedals or buttons runs each action.",
   "@settingsMidiConnectToLearn": {
     "description": "Note in Settings › MIDI when no MIDI device is connected, in place of the list of reader actions to bind."
