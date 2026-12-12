@@ -17,6 +17,7 @@ class ToolbarButton extends StatelessWidget {
     this.color,
     this.tooltip,
     this.directional = false,
+    this.hasOptions = false,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class ToolbarButton extends StatelessWidget {
 
   /// Mirrors [icon] in right-to-left languages (undo / redo arrows).
   final bool directional;
+
+  /// Marks the corner with an [OptionsCue]: tapping it again shows options.
+  final bool hasOptions;
 
   @override
   Widget build(BuildContext context) {
@@ -54,20 +58,80 @@ class ToolbarButton extends StatelessWidget {
         color: selected
             ? EncoreColors.amber.withValues(alpha: 0.16)
             : Colors.transparent,
-        child: Center(
-          child: glyph != null
-              ? glyph!(fg)
-              : label != null
-              ? Text(
-                  label!,
-                  style: EncoreText.serif(size: 22, height: 1, color: fg),
-                )
-              : AppIcon(icon!, size: 16, color: fg, directional: directional),
+        child: Stack(
+          children: [
+            Center(
+              child: glyph != null
+                  ? glyph!(fg)
+                  : label != null
+                  ? Text(
+                      label!,
+                      style: EncoreText.serif(size: 22, height: 1, color: fg),
+                    )
+                  : AppIcon(
+                      icon!,
+                      size: 16,
+                      color: fg,
+                      directional: directional,
+                    ),
+            ),
+            if (hasOptions) OptionsCue(color: fg),
+          ],
         ),
       ),
     );
     return HitArea(child: button);
   }
+}
+
+/// A small triangle tucked into a rail button's bottom end corner, in
+/// [color]: the chosen tool or pen has options, shown by tapping it again.
+class OptionsCue extends StatelessWidget {
+  const OptionsCue({required this.color, super.key});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => PositionedDirectional(
+    end: 4,
+    bottom: 4,
+    child: ExcludeSemantics(
+      child: CustomPaint(
+        size: const Size.square(5),
+        painter: _CornerPainter(
+          color: color,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
+      ),
+    ),
+  );
+}
+
+class _CornerPainter extends CustomPainter {
+  const _CornerPainter({required this.color, required this.rtl});
+
+  final Color color;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = rtl
+        ? (Path()
+            ..moveTo(0, 0)
+            ..lineTo(0, h)
+            ..lineTo(w, h))
+        : (Path()
+            ..moveTo(w, 0)
+            ..lineTo(w, h)
+            ..lineTo(0, h));
+    canvas.drawPath(path..close(), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CornerPainter old) =>
+      old.color != color || old.rtl != rtl;
 }
 
 /// A labelled 40px-high button: plain (ghost), or amber when

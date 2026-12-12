@@ -7,6 +7,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
+import '../toolbar_parts.dart';
 import 'pen_silhouette_painter.dart';
 import 'rail_layout.dart';
 import 'rail_prefs.dart';
@@ -95,7 +96,13 @@ class _Slot extends StatelessWidget {
               color: selected
                   ? EncoreColors.amber.withValues(alpha: 0.16)
                   : Colors.transparent,
-              child: Center(child: child),
+              child: Stack(
+                children: [
+                  Center(child: child),
+                  // The pen in hand opens its options when tapped again.
+                  if (selected) const OptionsCue(color: EncoreColors.amber),
+                ],
+              ),
             ),
           ),
         ),

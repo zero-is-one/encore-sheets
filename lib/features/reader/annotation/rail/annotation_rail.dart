@@ -176,6 +176,7 @@ class RailToolButton extends StatelessWidget {
       },
       tooltip: chosen ? l10n.annotationToolOptions(name) : name,
       selected: chosen,
+      hasOptions: chosen,
       onTap: () => session.tapTool(tool),
     );
   }
