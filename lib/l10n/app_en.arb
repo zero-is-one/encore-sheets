@@ -6829,6 +6829,18 @@
   "@ensembleNoCodeInPhoto": {
     "description": "Toast when the photo taken with Scan code has no Ensemble QR code."
   },
+  "ensembleCameraOffTitle": "Camera access is off",
+  "@ensembleCameraOffTitle": {
+    "description": "Ensemble card, Join: title of the notice shown when Scan code was refused the camera."
+  },
+  "ensembleCameraOff": "Allow the camera in system settings to scan a code, or type the code above instead.",
+  "@ensembleCameraOff": {
+    "description": "Ensemble card, Join: notice shown when Scan code was refused the camera."
+  },
+  "ensembleOpenSystemSettings": "Open system settings",
+  "@ensembleOpenSystemSettings": {
+    "description": "Ensemble card, Join: button opening this app’s page in the system settings to allow the camera."
+  },
   "ensembleSessionEnded": "Session ended",
   "@ensembleSessionEnded": {
     "description": "Toast after the leader ended the session."

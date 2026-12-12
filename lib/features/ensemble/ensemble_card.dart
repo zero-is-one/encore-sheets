@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_settings.dart';
 import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
@@ -47,6 +49,9 @@ class _EnsembleCardState extends State<EnsembleCard> {
   late bool _joining = _e.role == EnsembleRole.follow;
   bool _busy = false;
 
+  /// Scan code was refused the camera: a notice says how to allow it.
+  bool _cameraOff = false;
+
   void _toast(String message) => widget.onToast?.call(message);
 
   bool get _locked => Restrictions.shared.locks(Restriction.connections);
@@ -71,13 +76,29 @@ class _EnsembleCardState extends State<EnsembleCard> {
   });
 
   Future<void> _scan() async {
-    final shot = await ImagePicker().pickImage(source: ImageSource.camera);
+    final XFile? shot;
+    try {
+      shot = await ImagePicker().pickImage(source: ImageSource.camera);
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      if (_cameraRefused(e)) return setState(() => _cameraOff = true);
+      return _toast(friendlyError(context.l10n, e));
+    }
+    if (_cameraOff && mounted) setState(() => _cameraOff = false);
     if (shot == null) return;
     final text = readQr(await shot.readAsBytes());
     final code = text == null ? null : ensembleCodeIn(text);
     if (!mounted) return;
     if (code == null) return _toast(context.l10n.ensembleNoCodeInPhoto);
     await _join(code);
+  }
+
+  /// The camera was refused ("camera_access_denied" and the like).
+  static bool _cameraRefused(PlatformException e) {
+    final code = e.code.toLowerCase();
+    return code.contains('denied') ||
+        code.contains('permission') ||
+        code.contains('restricted');
   }
 
   void _remote() {
@@ -161,6 +182,10 @@ class _EnsembleCardState extends State<EnsembleCard> {
               _toast(l10n.ensembleSessionEnded);
             },
           ),
+        if (_joining && _cameraOff && !_busy) ...[
+          const SizedBox(height: 12),
+          _CameraOffNotice(l10n),
+        ],
         if (_joining && missing) ...[
           const SizedBox(height: 12),
           Text(
@@ -246,5 +271,57 @@ class _EnsembleCardState extends State<EnsembleCard> {
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
     child: Text(text, style: EncoreText.label(color: EncoreColors.white(0.45))),
+  );
+}
+
+/// Shown after Scan code was refused the camera: how to allow it, and
+/// that the code can be typed instead.
+class _CameraOffNotice extends StatelessWidget {
+  const _CameraOffNotice(this.l10n);
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: EncoreColors.rose.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: EncoreColors.rose.withValues(alpha: 0.3)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const AppIcon(
+              TablerIcons.camera_off,
+              size: 16,
+              color: EncoreColors.rose,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                l10n.ensembleCameraOffTitle,
+                style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          l10n.ensembleCameraOff,
+          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.7)),
+        ),
+        const SizedBox(height: 10),
+        SoftButton(
+          label: l10n.ensembleOpenSystemSettings,
+          icon: TablerIcons.external_link,
+          height: 40,
+          radius: 12,
+          onTap: () => unawaited(openAppSettings()),
+        ),
+      ],
+    ),
   );
 }
