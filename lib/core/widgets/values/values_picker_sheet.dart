@@ -267,6 +267,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
         Expanded(
           child: TextField(
             controller: _search,
+            autofocus: true,
             autocorrect: false,
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _submit(),

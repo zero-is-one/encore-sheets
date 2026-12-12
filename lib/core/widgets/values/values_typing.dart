@@ -229,7 +229,10 @@ class _ValuesTypingState extends State<ValuesTyping> {
       return AddValueButton(
         onTap: () {
           setState(() => _adding = true);
-          _focus.requestFocus();
+          // The pill's field exists only after this rebuild.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _adding) _focus.requestFocus();
+          });
         },
       );
     }
