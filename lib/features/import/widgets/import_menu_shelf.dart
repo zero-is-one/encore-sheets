@@ -72,7 +72,7 @@ class ImportMenuShelf extends StatelessWidget {
                   l10n.importShelfNote,
                   style: EncoreText.sans(
                     size: 11,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ).copyWith(height: 1.45),
                 ),
               ),
@@ -107,7 +107,7 @@ class ImportMenuMini extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quiet = EncoreColors.textFaint;
+    final quiet = EncoreColors.textMuted;
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
       child: Padding(

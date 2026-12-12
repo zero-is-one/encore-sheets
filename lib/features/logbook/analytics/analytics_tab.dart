@@ -104,7 +104,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                         : l10n.logbookNoSetlistsOnDay,
                     style: EncoreText.sans(
                       size: 13,
-                      color: EncoreColors.textFaint,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ),
@@ -148,7 +148,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
               ),
               Text(
                 l10n.logbookChartSubtitle(widget.logs.length),
-                style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
               ),
             ],
           ),

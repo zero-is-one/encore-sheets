@@ -176,6 +176,9 @@ class GeneralSettings extends ChangeNotifier {
 
   /// Bigger text and controls.
   bool largeText = false;
+
+  /// Brighter secondary text and lines (also on when the system asks).
+  bool highContrast = false;
   bool reduceMotion = false;
 
   PageTransition transition = PageTransition.slide;
@@ -215,6 +218,16 @@ class GeneralSettings extends ChangeNotifier {
     );
   }
 
+  /// The app's MediaQuery with these settings folded in: Larger text
+  /// scales text by 15%, Higher contrast turns on [MediaQueryData.highContrast]
+  /// as the system setting would.
+  MediaQueryData applyTo(MediaQueryData media) => media.copyWith(
+    textScaler: largeText
+        ? TextScaler.linear(media.textScaler.scale(1) * 1.15)
+        : media.textScaler,
+    highContrast: media.highContrast || highContrast,
+  );
+
   void update(VoidCallback change) {
     change();
     EncoreColors.stage = EncoreColors
@@ -228,6 +241,7 @@ class GeneralSettings extends ChangeNotifier {
     autoLock = false;
     statusBar = false;
     largeText = false;
+    highContrast = false;
     reduceMotion = false;
     transition = PageTransition.slide;
     flip = FlipScores.setlists;
@@ -246,6 +260,7 @@ class GeneralSettings extends ChangeNotifier {
     'autoLock': autoLock,
     'showStatusBar': statusBar,
     'largeText': largeText,
+    'highContrast': highContrast,
     'reduceMotion': reduceMotion,
     'transition': transition.name,
     'flip': flip.name,
@@ -270,6 +285,7 @@ class GeneralSettings extends ChangeNotifier {
     // A new key: the old one defaulted to showing it.
     statusBar = j['showStatusBar'] as bool? ?? statusBar;
     largeText = j['largeText'] as bool? ?? largeText;
+    highContrast = j['highContrast'] as bool? ?? highContrast;
     reduceMotion = j['reduceMotion'] as bool? ?? reduceMotion;
     transition = pick(PageTransition.values, j['transition'], transition);
     flip = pick(FlipScores.values, j['flip'], flip);

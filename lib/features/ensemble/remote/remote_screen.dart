@@ -107,7 +107,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
                       l10n.ensembleRemoteWatchHint,
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.textFaint,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ),

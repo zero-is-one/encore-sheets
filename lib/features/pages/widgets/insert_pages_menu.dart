@@ -123,14 +123,14 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                 trailing,
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             if (chevron)
               AppIcon(
                 TablerIcons.chevron_right,
                 size: 13,
-                color: EncoreColors.textFaint,
+                color: EncoreColors.textMuted,
                 directional: true,
               ),
           ],

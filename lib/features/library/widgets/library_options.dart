@@ -84,10 +84,7 @@ class _Section extends StatelessWidget {
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
-        child: Text(
-          context.l10n.libraryHeading,
-          style: EncoreText.label(color: EncoreColors.textFaint),
-        ),
+        child: Text(context.l10n.libraryHeading, style: EncoreText.label()),
       ),
       ...children,
     ],

@@ -73,7 +73,7 @@ class PageEditorHeader extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.textFaint,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ],

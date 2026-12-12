@@ -85,7 +85,7 @@ class ValuesPickerRows extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Text(
               l10n.valuesNoMatches,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
+              style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
             ),
           ),
         );
@@ -152,7 +152,7 @@ class ValuesPickerRows extends StatelessWidget {
                 '$uses',
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
           ],

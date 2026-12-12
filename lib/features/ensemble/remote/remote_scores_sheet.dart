@@ -122,10 +122,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
         for (final g in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text(
-              g.key.toUpperCase(),
-              style: EncoreText.label(color: EncoreColors.textFaint),
-            ),
+            child: Text(g.key.toUpperCase(), style: EncoreText.label()),
           ),
           for (final e in g.value) _row(e),
         ],

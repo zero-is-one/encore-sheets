@@ -144,7 +144,7 @@ class SupportCard extends StatelessWidget {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.textFaint)),
+    child: Text(text, style: EncoreText.label()),
   );
 }
 

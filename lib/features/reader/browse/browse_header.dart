@@ -130,7 +130,7 @@ class _BrowseHeaderState extends State<BrowseHeader> {
             style: EncoreText.sans(
               size: 14,
               weight: FontWeight.w500,
-              color: EncoreColors.iconFaint,
+              color: EncoreColors.textMuted,
             ),
           ),
       ],

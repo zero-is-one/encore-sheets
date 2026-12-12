@@ -69,7 +69,7 @@ class GoalCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 21, top: 2),
               child: Text(
                 goal.summary(l10n),
-                style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
               ),
             ),
             const SizedBox(height: 14),
@@ -130,7 +130,7 @@ class GoalCard extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         goal.term.previous(l10n),
-        style: EncoreText.sans(size: 10.5, color: EncoreColors.textFaint),
+        style: EncoreText.sans(size: 10.5, color: EncoreColors.textMuted),
       ),
     ],
   );

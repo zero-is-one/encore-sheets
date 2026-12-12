@@ -132,7 +132,7 @@ class _GoogleNote extends StatelessWidget {
           AppIcon(
             TablerIcons.info_circle,
             size: 14,
-            color: EncoreColors.textFaint,
+            color: EncoreColors.textMuted,
           ),
           Expanded(
             child: Column(

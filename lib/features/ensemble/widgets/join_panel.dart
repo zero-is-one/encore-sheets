@@ -101,7 +101,7 @@ class _JoinPanelState extends State<JoinPanel> {
                     hintStyle: EncoreText.sans(
                       size: 16,
                       letterSpacing: 4,
-                      color: EncoreColors.iconFaint,
+                      color: EncoreColors.textMuted,
                     ),
                   ).copyWith(counterText: ''),
                 ),

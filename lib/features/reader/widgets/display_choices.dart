@@ -33,7 +33,7 @@ class DisplayGroup extends StatelessWidget {
           height: displayHeadingHeight,
           child: Row(
             children: [
-              Text(label, style: EncoreText.label(size: 11)),
+              Text(label, style: EncoreText.label()),
               if (status case final s?) ...[const SizedBox(width: 8), s],
               const Spacer(),
               ?action,

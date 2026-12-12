@@ -97,7 +97,7 @@ class _PageGridCardState extends State<PageGridCard> {
           children: [
             Text(
               context.l10n.commonPageCount(widget.pages.count).toUpperCase(),
-              style: EncoreText.label(size: 11, color: EncoreColors.textFaint),
+              style: EncoreText.label(),
             ),
             const SizedBox(height: 2),
             Text(

@@ -291,7 +291,7 @@ class _NameFieldState extends State<_NameField> {
               hintText: context.l10n.annotationStampNameHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.iconFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

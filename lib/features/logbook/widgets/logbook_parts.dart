@@ -198,7 +198,7 @@ class LogbookRow extends StatelessWidget {
                     subtitle!,
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.textFaint,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],
@@ -247,6 +247,6 @@ class LogbookCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-    child: Text(text.toUpperCase(), style: EncoreText.label(size: 11)),
+    child: Text(text.toUpperCase(), style: EncoreText.label()),
   );
 }

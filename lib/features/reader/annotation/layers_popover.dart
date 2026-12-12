@@ -133,13 +133,7 @@ class _LayersPopoverState extends State<LayersPopover> {
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 8),
-                child: Text(
-                  l10n.layersTitle,
-                  style: EncoreText.label(
-                    size: 11,
-                    color: EncoreColors.textFaint,
-                  ),
-                ),
+                child: Text(l10n.layersTitle, style: EncoreText.label()),
               ),
               const Spacer(),
               RoundIconButton(
@@ -245,7 +239,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                             size: 14,
                             color: active
                                 ? EncoreColors.amber
-                                : EncoreColors.textFaint,
+                                : EncoreColors.textMuted,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -257,7 +251,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                                 size: 13.5,
                                 color: l.visible
                                     ? Colors.white
-                                    : EncoreColors.textFaint,
+                                    : EncoreColors.textMuted,
                               ),
                             ),
                           ),

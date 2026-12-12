@@ -131,7 +131,7 @@ class _Side extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],

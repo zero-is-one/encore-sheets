@@ -65,7 +65,7 @@ class CloudCheck extends StatelessWidget {
       color: on ? EncoreColors.amber : const Color(0x73000000),
       borderRadius: BorderRadius.circular(size * 0.3),
       border: Border.all(
-        color: on ? EncoreColors.amber : EncoreColors.textFaint,
+        color: on ? EncoreColors.amber : EncoreColors.textMuted,
         width: 1.5,
       ),
     ),

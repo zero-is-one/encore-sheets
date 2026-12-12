@@ -112,7 +112,7 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 11.5, color: EncoreColors.textFaint);
+    final muted = EncoreText.sans(size: 11.5, color: EncoreColors.textMuted);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -120,10 +120,7 @@ class _Field extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                label.toUpperCase(),
-                style: EncoreText.label(color: EncoreColors.textFaint),
-              ),
+              child: Text(label.toUpperCase(), style: EncoreText.label()),
             ),
             if (value != null)
               Text(
@@ -299,10 +296,7 @@ class _TryIt extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(
-            l10n.faceTryIt.toUpperCase(),
-            style: EncoreText.label(color: EncoreColors.textFaint),
-          ),
+          Text(l10n.faceTryIt.toUpperCase(), style: EncoreText.label()),
           Semantics(
             label: l10n.faceLevelSemantics(
               (level * 100).round(),
@@ -325,7 +319,7 @@ class _TryIt extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: over
                             ? EncoreColors.amber
-                            : EncoreColors.textFaint,
+                            : EncoreColors.textMuted,
                         borderRadius: BorderRadius.circular(5),
                       ),
                     ),
@@ -345,7 +339,7 @@ class _TryIt extends StatelessWidget {
           ),
           Text(
             l10n.faceTryItNote,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
           ),
         ],
       ),

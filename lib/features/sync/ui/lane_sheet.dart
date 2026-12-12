@@ -172,7 +172,7 @@ class _LaneSheetState extends State<LaneSheet> {
                                   style: EncoreText.sans(
                                     size: 15,
                                     color: out
-                                        ? EncoreColors.textFaint
+                                        ? EncoreColors.textMuted
                                         : Colors.white,
                                   ),
                                 ),

@@ -37,7 +37,7 @@ class PopoverSearchField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppIcon(TablerIcons.search, size: 13, color: EncoreColors.textFaint),
+          AppIcon(TablerIcons.search, size: 13, color: EncoreColors.textMuted),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -53,7 +53,7 @@ class PopoverSearchField extends StatelessWidget {
                 hintText: hint,
                 hintStyle: EncoreText.sans(
                   size: 14,
-                  color: EncoreColors.iconFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),

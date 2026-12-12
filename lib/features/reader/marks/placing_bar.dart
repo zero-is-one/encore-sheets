@@ -179,7 +179,7 @@ class _Step extends StatelessWidget {
     final color = switch (state) {
       _State.done => EncoreColors.emerald,
       _State.now => EncoreColors.amber,
-      _State.later => EncoreColors.textFaint,
+      _State.later => EncoreColors.textMuted,
     };
     return Row(
       mainAxisSize: MainAxisSize.min,

@@ -84,7 +84,7 @@ class _SyncFieldState extends State<SyncField> {
                 hintText: widget.hint,
                 hintStyle: EncoreText.sans(
                   size: 13.5,
-                  color: EncoreColors.iconFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),

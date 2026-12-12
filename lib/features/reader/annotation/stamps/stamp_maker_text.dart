@@ -59,7 +59,7 @@ class _StampTextEditorState extends State<StampTextEditor> {
               hintText: l10n.annotationStampTextHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.iconFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

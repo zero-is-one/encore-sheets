@@ -30,10 +30,7 @@ class SettingsGroup extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(
-              title,
-              style: EncoreText.label(color: EncoreColors.textFaint),
-            ),
+            child: Text(title, style: EncoreText.label()),
           ),
           if (note case final note?)
             Padding(
@@ -95,7 +92,7 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.textFaint);
+    final muted = EncoreText.sans(size: 13, color: EncoreColors.textMuted);
     final tap = onTap ?? onCycle ?? onToggle;
     final row = SizedBox(
       height: 46,

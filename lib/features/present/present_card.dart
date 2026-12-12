@@ -56,17 +56,11 @@ class _PresentCardState extends State<PresentCard> {
             const SizedBox(height: 10),
             Text(_intro(l10n), style: muted),
             const SizedBox(height: 16),
-            Text(
-              l10n.presentDisplayHeading,
-              style: EncoreText.label(color: EncoreColors.textFaint),
-            ),
+            Text(l10n.presentDisplayHeading, style: EncoreText.label()),
             const SizedBox(height: 8),
             for (final d in _p.displays) _display(l10n, d, chosen),
             const SizedBox(height: 16),
-            Text(
-              l10n.presentShowHeading,
-              style: EncoreText.label(color: EncoreColors.textFaint),
-            ),
+            Text(l10n.presentShowHeading, style: EncoreText.label()),
             const SizedBox(height: 8),
             if (chosen.screen != null)
               Text(l10n.presentShowSecondScreen(chosenName), style: muted)
@@ -171,7 +165,7 @@ class _PresentCardState extends State<PresentCard> {
                 style: EncoreText.sans(
                   size: 12,
                   weight: live ? FontWeight.w600 : FontWeight.w400,
-                  color: live ? EncoreColors.amber : EncoreColors.textFaint,
+                  color: live ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
               ),
             ],

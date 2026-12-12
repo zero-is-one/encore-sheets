@@ -163,7 +163,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
                 child: AppIcon(
                   TablerIcons.grip_vertical,
                   size: 16,
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),
@@ -182,7 +182,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
           ),
           Text(
             l10n.categoriesScores(count),
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.categoriesValueOptions,

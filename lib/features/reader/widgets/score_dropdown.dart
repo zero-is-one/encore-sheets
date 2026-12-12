@@ -204,7 +204,7 @@ class _SetlistLink extends StatelessWidget {
             AppIcon(
               TablerIcons.chevron_right,
               size: 10,
-              color: EncoreColors.textFaint,
+              color: EncoreColors.textMuted,
               directional: true,
             ),
           ],

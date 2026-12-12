@@ -145,7 +145,7 @@ class SortMenu<T extends Object> extends StatelessWidget {
           height: 28,
           child: Text(
             l10n.browseSortBy.toUpperCase(),
-            style: EncoreText.label(color: EncoreColors.textFaint),
+            style: EncoreText.label(),
           ),
         ),
         for (final s in choice.options) choiceItem(s),

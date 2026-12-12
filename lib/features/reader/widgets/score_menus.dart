@@ -57,7 +57,7 @@ class AddToSetlistMenu extends StatelessWidget {
               children: [
                 Text(
                   l10n.scoreMenuAddToSetlistHeading,
-                  style: EncoreText.label(color: EncoreColors.textFaint),
+                  style: EncoreText.label(),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -205,7 +205,7 @@ class _SetlistOption extends StatelessWidget {
                     ),
                     style: EncoreText.sans(
                       size: 11,
-                      color: EncoreColors.textFaint,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ],

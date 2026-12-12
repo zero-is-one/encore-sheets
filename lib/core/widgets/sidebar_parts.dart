@@ -144,7 +144,7 @@ class SidebarNavItem extends StatelessWidget {
                   weight: countHighlight ? FontWeight.w600 : FontWeight.w400,
                   color: countHighlight
                       ? EncoreColors.amber
-                      : EncoreColors.textFaint,
+                      : EncoreColors.textMuted,
                 ),
               ),
               ?trailing,

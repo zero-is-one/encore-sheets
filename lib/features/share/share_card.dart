@@ -106,10 +106,7 @@ class _ShareCardState extends State<ShareCard> {
         const SizedBox(height: 18),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(
-            l10n.shareFormatHeading,
-            style: EncoreText.label(color: EncoreColors.textFaint),
-          ),
+          child: Text(l10n.shareFormatHeading, style: EncoreText.label()),
         ),
         for (final f in _formats) ...[
           ShareOptionRow(

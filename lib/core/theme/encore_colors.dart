@@ -43,25 +43,33 @@ abstract final class EncoreColors {
 
   // Role tokens. UI code picks the role, never an opacity: the white(x)
   // layers of the design reduced to a few steps, so text, fills and lines
-  // stay consistent across screens.
+  // stay consistent across screens. Text never goes below white 50%
+  // (5.3:1 on ink); disabled controls use [disabledText].
+
+  /// Higher contrast: text and lines step up. Set by `HighContrastScope`
+  /// from the system setting or Settings › Accessibility.
+  static bool highContrast = false;
+
+  static Color _step(double normal, double high) =>
+      white(highContrast ? high : normal);
 
   /// Titles and the main text of a row.
-  static Color get textPrimary => white(0.85);
+  static Color get textPrimary => _step(0.85, 1);
 
   /// Body text and the icons beside it.
-  static Color get textSecondary => white(0.7);
+  static Color get textSecondary => _step(0.7, 0.9);
 
   /// Supporting text: subtitles, values, captions.
-  static Color get textTertiary => white(0.6);
+  static Color get textTertiary => _step(0.6, 0.8);
 
-  /// Quiet text: hints, counts, metadata.
-  static Color get textMuted => white(0.5);
+  /// Small uppercase section labels ([EncoreText.label]).
+  static Color get textLabel => _step(0.55, 0.75);
 
-  /// The quietest text: placeholders and secondary metadata.
-  static Color get textFaint => white(0.45);
+  /// The quietest text: hints, counts, metadata, placeholders.
+  static Color get textMuted => _step(0.5, 0.7);
 
   /// Decorative icons and strokes, never text.
-  static Color get iconFaint => white(0.3);
+  static Color get iconFaint => _step(0.3, 0.5);
 
   /// The faintest surface: wells and resting rows.
   static Color get fillFaint => white(0.04);
@@ -79,10 +87,10 @@ abstract final class EncoreColors {
   static Color get fillStrong => white(0.18);
 
   /// Hairlines between rows and around cards.
-  static Color get divider => white(0.08);
+  static Color get divider => _step(0.08, 0.2);
 
   /// Outlines of controls (inputs, outlined buttons).
-  static Color get border => white(0.12);
+  static Color get border => _step(0.12, 0.3);
 
   /// Dims what's behind a dialog or sheet.
   static const scrim = Color(0x99000000);

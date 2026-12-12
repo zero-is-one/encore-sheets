@@ -159,7 +159,7 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
                         size: 13,
-                        color: EncoreColors.textFaint,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ),

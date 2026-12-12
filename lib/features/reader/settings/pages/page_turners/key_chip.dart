@@ -100,7 +100,7 @@ class KeyCap extends StatelessWidget {
                 size: 11.5,
                 weight: FontWeight.w600,
                 color: faint
-                    ? EncoreColors.textFaint
+                    ? EncoreColors.textMuted
                     : EncoreColors.textPrimary,
               ),
             )

@@ -276,7 +276,7 @@ class RailGrip extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.grip_horizontal,
                 size: 16,
-                color: EncoreColors.textFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

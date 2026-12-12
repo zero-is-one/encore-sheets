@@ -117,7 +117,7 @@ class ScrollTurnByRow extends StatelessWidget {
               AppIcon(
                 TablerIcons.world,
                 size: 13,
-                color: EncoreColors.textFaint,
+                color: EncoreColors.textMuted,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -170,7 +170,7 @@ class ScrollTurnByRow extends StatelessWidget {
                     hint,
                     style: EncoreText.sans(
                       size: 11.5,
-                      color: EncoreColors.textFaint,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],

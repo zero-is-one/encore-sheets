@@ -190,7 +190,7 @@ class ActionKeyRow extends StatelessWidget {
       return [
         Text(
           '—',
-          style: EncoreText.sans(size: 13, color: EncoreColors.iconFaint),
+          style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
         ),
       ];
     }

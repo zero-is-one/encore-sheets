@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_theme.dart';
+import '../../core/theme/high_contrast_scope.dart';
 import '../../core/widgets/build_badge.dart';
 import '../../core/window_mode.dart';
 import '../reader/settings/app_prefs.dart';
@@ -65,19 +66,10 @@ class ScoreWindowApp extends StatelessWidget {
       builder: (context, child) => BuildBadge(
         child: ListenableBuilder(
           listenable: GeneralSettings.shared,
-          builder: (context, _) {
-            final media = MediaQuery.of(context);
-            return GeneralSettings.shared.largeText
-                ? MediaQuery(
-                    data: media.copyWith(
-                      textScaler: TextScaler.linear(
-                        media.textScaler.scale(1) * 1.15,
-                      ),
-                    ),
-                    child: child!,
-                  )
-                : child!;
-          },
+          builder: (context, _) => MediaQuery(
+            data: GeneralSettings.shared.applyTo(MediaQuery.of(context)),
+            child: HighContrastScope(child: child!),
+          ),
         ),
       ),
     ),

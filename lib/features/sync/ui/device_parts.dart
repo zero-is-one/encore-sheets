@@ -115,7 +115,7 @@ class Segments<T> extends StatelessWidget {
                               : FontWeight.w400,
                           color: enabled
                               ? Colors.white
-                              : EncoreColors.textFaint,
+                              : EncoreColors.textMuted,
                         ),
                       ),
                     ),

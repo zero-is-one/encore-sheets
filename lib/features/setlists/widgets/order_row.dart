@@ -57,7 +57,7 @@ class OrderRow extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 12,
                   weight: FontWeight.w600,
-                  color: selected ? EncoreColors.amber : EncoreColors.textFaint,
+                  color: selected ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
               ),
             ),
@@ -102,7 +102,7 @@ class OrderRow extends StatelessWidget {
               iconSize: 13,
               icon: TablerIcons.x,
               background: Colors.transparent,
-              foreground: EncoreColors.textFaint,
+              foreground: EncoreColors.textMuted,
               onTap: onRemove,
             ),
             const SizedBox(width: 4),

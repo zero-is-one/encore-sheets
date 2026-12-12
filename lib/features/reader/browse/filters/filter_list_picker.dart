@@ -83,7 +83,7 @@ class _FilterListPickerState<T> extends State<FilterListPicker<T>> {
                   '${widget.options.length}',
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
                 AppIcon(
@@ -208,7 +208,7 @@ class _CheckRow extends StatelessWidget {
                   '$count',
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
             ],

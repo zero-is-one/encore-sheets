@@ -84,7 +84,7 @@ class _AddPageState extends State<AddPage> {
               ),
               Text(
                 '${g.actions.length}',
-                style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
               ),
               const SizedBox(width: 6),
               AppIcon(

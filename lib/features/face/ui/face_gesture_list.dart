@@ -138,7 +138,7 @@ class _Chip extends StatelessWidget {
       style: EncoreText.sans(
         size: 12,
         weight: FontWeight.w500,
-        color: on ? EncoreColors.amber : EncoreColors.textFaint,
+        color: on ? EncoreColors.amber : EncoreColors.textMuted,
       ),
     ),
   );

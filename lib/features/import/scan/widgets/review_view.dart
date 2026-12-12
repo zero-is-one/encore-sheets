@@ -153,7 +153,7 @@ class ReviewView extends StatelessWidget {
           session.count == 0
               ? l10n.scanNoPages
               : l10n.scanPageOf(session.selectedIndex + 1, session.count),
-          style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
         ),
         const SizedBox(width: 12),
       ],

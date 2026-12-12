@@ -80,7 +80,7 @@ class _SavedFieldState extends State<SavedField> {
       hintText: context.l10n.detailsFieldEmpty,
       hintStyle: EncoreText.sans(
         size: widget.size,
-        color: EncoreColors.iconFaint,
+        color: EncoreColors.textMuted,
       ),
     ),
   );

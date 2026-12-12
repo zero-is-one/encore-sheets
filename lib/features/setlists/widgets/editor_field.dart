@@ -44,14 +44,14 @@ class EditorField extends StatelessWidget {
       decoration: InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.iconFaint),
+        hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.textMuted),
         filled: true,
         fillColor: EncoreColors.fill,
         prefixIcon: icon == null
             ? null
             : Padding(
                 padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-                child: AppIcon(icon!, size: 13, color: EncoreColors.textFaint),
+                child: AppIcon(icon!, size: 13, color: EncoreColors.textMuted),
               ),
         prefixIconConstraints: const BoxConstraints(minHeight: 20),
         contentPadding: const EdgeInsets.symmetric(

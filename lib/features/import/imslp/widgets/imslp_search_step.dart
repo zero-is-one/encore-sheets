@@ -183,7 +183,7 @@ class ImslpSearchField extends StatelessWidget {
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.textFaint),
+        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.textMuted),
         Expanded(
           child: TextField(
             controller: controller,
@@ -197,7 +197,7 @@ class ImslpSearchField extends StatelessWidget {
               hintText: context.l10n.imslpSearchHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.iconFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

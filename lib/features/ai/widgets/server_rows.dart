@@ -118,7 +118,7 @@ class AiAddressRow extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           l10n.aiRequests(requests),
-          style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
         ),
         _IconAction(
           icon: TablerIcons.copy,

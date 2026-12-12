@@ -281,7 +281,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     RecentHeading() => _heading(
       Text(
         context.l10n.toolbarBookmarksRecentHeading,
-        style: EncoreText.label(size: 10.5, color: EncoreColors.textFaint),
+        style: EncoreText.label(),
       ),
     ),
     LetterHeading(:final letter) => _heading(
@@ -351,7 +351,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
                           size: 11,
-                          color: EncoreColors.textFaint,
+                          color: EncoreColors.textMuted,
                         ),
                       ),
                   ],
@@ -373,7 +373,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
           ? l10n.toolbarBookmarksNone
           : l10n.toolbarBookmarksRecentEmpty,
       textAlign: TextAlign.center,
-      style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
+      style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
     ),
   );
 

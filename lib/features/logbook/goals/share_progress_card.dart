@@ -63,7 +63,7 @@ class ShareProgressCard extends StatelessWidget {
                               goal.term,
                               result.start,
                             ).toUpperCase(),
-                            style: EncoreText.label(size: 11),
+                            style: EncoreText.label(),
                           ),
                           const SizedBox(height: 16),
                           GoalRing(

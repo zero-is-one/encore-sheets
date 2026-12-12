@@ -71,7 +71,7 @@ class LeadPanel extends StatelessWidget {
             Text(
               l10n.ensembleRemoteControlHint,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
             ),
           ],
         ),
@@ -98,7 +98,7 @@ class LeadPanel extends StatelessWidget {
                 children: [
                   Text(
                     l10n.ensembleSessionCodeHeading,
-                    style: EncoreText.label(color: EncoreColors.textFaint),
+                    style: EncoreText.label(),
                   ),
                   const SizedBox(height: 6),
                   Text(

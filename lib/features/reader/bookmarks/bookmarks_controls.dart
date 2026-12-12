@@ -168,7 +168,7 @@ class BookmarksFooter extends StatelessWidget {
                 c,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
               ),
             ),
           )

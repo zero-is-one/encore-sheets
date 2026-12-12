@@ -94,7 +94,7 @@ class ValuesDropdown extends StatelessWidget {
             AppIcon(
               r.create ? TablerIcons.plus : TablerIcons.tag,
               size: 14,
-              color: r.create ? EncoreColors.amber : EncoreColors.textFaint,
+              color: r.create ? EncoreColors.amber : EncoreColors.textMuted,
             ),
             Expanded(
               child: r.create
@@ -111,7 +111,7 @@ class ValuesDropdown extends StatelessWidget {
                 countLabel?.call(r.count) ?? l10n.valuesScoreCount(r.count),
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
           ],

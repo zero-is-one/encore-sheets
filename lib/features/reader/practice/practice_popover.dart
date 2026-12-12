@@ -95,7 +95,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             tool.label(context.l10n).toUpperCase(),
-            style: EncoreText.label(color: EncoreColors.textFaint),
+            style: EncoreText.label(),
           ),
         ),
         switch (tool) {

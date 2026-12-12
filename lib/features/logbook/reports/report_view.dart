@@ -140,9 +140,7 @@ class ReportView extends StatelessWidget {
     bool header = false,
     double fraction = 0,
   }) {
-    final style = header
-        ? EncoreText.label(size: 11)
-        : EncoreText.sans(size: 13.5);
+    final style = header ? EncoreText.label() : EncoreText.sans(size: 13.5);
     return Container(
       height: header ? 32 : 44,
       decoration: BoxDecoration(

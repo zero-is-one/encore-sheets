@@ -141,7 +141,7 @@ class _SizeDot extends StatelessWidget {
                 // A hairline ring, as on the color swatches, so black and
                 // other dark inks show on the dark strip.
                 border: Border.all(
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                   width: 1,
                   strokeAlign: BorderSide.strokeAlignOutside,
                 ),

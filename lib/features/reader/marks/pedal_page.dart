@@ -40,7 +40,7 @@ class _PedalPageState extends State<PedalPage> {
         if (links.isEmpty)
           Text(
             l10n.marksNoLinks,
-            style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
           )
         else ...[
           ReorderableListView(
@@ -80,7 +80,7 @@ class _PedalPageState extends State<PedalPage> {
               child: AppIcon(
                 TablerIcons.grip_vertical,
                 size: 14,
-                color: EncoreColors.textFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

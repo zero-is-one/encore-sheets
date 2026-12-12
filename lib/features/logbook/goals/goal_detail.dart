@@ -76,7 +76,7 @@ class _GoalDetailState extends State<GoalDetail> {
                       l10n.logbookGoalResults,
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.textFaint,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ),
@@ -152,7 +152,7 @@ class _GoalDetailState extends State<GoalDetail> {
                   size: 10.5,
                   color: i == 0
                       ? EncoreColors.textPrimary
-                      : EncoreColors.textFaint,
+                      : EncoreColors.textMuted,
                 ),
               ),
             ],

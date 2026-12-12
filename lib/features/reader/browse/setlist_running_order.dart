@@ -43,7 +43,7 @@ class SetlistRunningOrder extends StatelessWidget {
           child: Text(
             '${entry.slot + 1}',
             textAlign: TextAlign.end,
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.iconFaint),
+            style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
           ),
         ),
         Expanded(
@@ -63,7 +63,7 @@ class SetlistRunningOrder extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
-              style: EncoreText.sans(size: 11, color: EncoreColors.iconFaint),
+              style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
             ),
           ),
       ],

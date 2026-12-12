@@ -69,7 +69,7 @@ class GestureGuide extends StatelessWidget {
         Text(
           l10n.guideFooter,
           textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 11.5, color: EncoreColors.textFaint),
+          style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
         ),
         const SizedBox(height: 16),
         AmberButton(

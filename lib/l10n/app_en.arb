@@ -867,13 +867,17 @@
   "@settingsLargerText": {
     "description": "Switch in Settings › Accessibility."
   },
+  "settingsHigherContrast": "Higher contrast",
+  "@settingsHigherContrast": {
+    "description": "Switch in Settings › Accessibility: brighter secondary text and lines."
+  },
   "settingsReduceMotion": "Reduce motion",
   "@settingsReduceMotion": {
     "description": "Switch in Settings › Accessibility: turn pages without animation."
   },
-  "settingsAccessibilityNote": "Larger text scales the whole interface by 15%. Reduce motion turns pages without animation.",
+  "settingsAccessibilityNote": "Larger text scales the whole interface by 15%. Higher contrast makes quiet text and lines brighter. Reduce motion turns pages without animation. Your device’s own contrast setting is followed too.",
   "@settingsAccessibilityNote": {
-    "description": "Note in Settings › Accessibility. 'Larger text' and 'Reduce motion' refer to the switches above."
+    "description": "Note in Settings › Accessibility. 'Larger text', 'Higher contrast' and 'Reduce motion' refer to the switches above."
   },
   "settingsGroupTapZones": "TAP ZONES",
   "@settingsGroupTapZones": {

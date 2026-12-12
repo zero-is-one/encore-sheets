@@ -239,7 +239,7 @@ class _PenNameState extends State<_PenName> {
         isDense: true,
         border: InputBorder.none,
         hintText: context.l10n.penName,
-        hintStyle: EncoreText.sans(size: 15, color: EncoreColors.textFaint),
+        hintStyle: EncoreText.sans(size: 15, color: EncoreColors.textMuted),
       ),
       onChanged: (v) {
         final t = ToolSettings.shared;

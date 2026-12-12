@@ -214,7 +214,7 @@ class _SeekBarState extends State<SeekBar> {
                         text: ' / $_count',
                         style: EncoreText.sans(
                           size: 12,
-                          color: EncoreColors.textFaint,
+                          color: EncoreColors.textMuted,
                         ),
                       ),
                     ],

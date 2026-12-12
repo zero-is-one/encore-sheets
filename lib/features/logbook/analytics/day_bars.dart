@@ -44,7 +44,7 @@ class DayBars extends StatelessWidget {
           children: [
             Text(
               top == 0 ? '' : maxLabel(top),
-              style: EncoreText.sans(size: 11, color: EncoreColors.textFaint),
+              style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
             ),
             const SizedBox(height: 4),
             GestureDetector(
@@ -72,7 +72,7 @@ class DayBars extends StatelessWidget {
                               : formatShortMonth(l10n, d),
                           style: EncoreText.sans(
                             size: 11,
-                            color: EncoreColors.textFaint,
+                            color: EncoreColors.textMuted,
                           ),
                         ),
                       ),

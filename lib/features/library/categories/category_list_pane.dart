@@ -137,7 +137,7 @@ class _Row extends StatelessWidget {
                 '${category.values.length}',
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ],

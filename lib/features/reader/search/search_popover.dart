@@ -395,7 +395,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                   hintText: l10n.searchHintAll,
                   hintStyle: EncoreText.sans(
                     size: 15,
-                    color: EncoreColors.iconFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),

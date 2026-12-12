@@ -152,7 +152,7 @@ class _Status extends StatelessWidget {
                   )
           : l10n.tunerMicOff,
       textAlign: TextAlign.center,
-      style: EncoreText.sans(size: 11, color: EncoreColors.textFaint),
+      style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
     );
   }
 }

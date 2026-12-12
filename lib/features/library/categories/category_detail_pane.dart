@@ -125,7 +125,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                   hintText: l10n.categoriesNameHint,
                   hintStyle: EncoreText.serif(
                     size: 24,
-                    color: EncoreColors.iconFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -172,7 +172,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                   l10n.categoriesValuesHint,
                   style: EncoreText.sans(
                     size: 12,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -227,7 +227,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                           hintText: l10n.categoriesAddValue,
                           hintStyle: EncoreText.sans(
                             size: 14,
-                            color: EncoreColors.iconFaint,
+                            color: EncoreColors.textMuted,
                           ),
                         ),
                       ),

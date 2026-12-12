@@ -98,7 +98,7 @@ class _Problem extends StatelessWidget {
           AppIcon(
             TablerIcons.camera_off,
             size: 40,
-            color: EncoreColors.textFaint,
+            color: EncoreColors.textMuted,
           ),
           Text(
             title,

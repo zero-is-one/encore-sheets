@@ -51,7 +51,7 @@ class MidiTriggerRow extends StatelessWidget {
                   color: learning
                       ? EncoreColors.amber
                       : t == null
-                      ? EncoreColors.textFaint
+                      ? EncoreColors.textMuted
                       : Colors.white,
                 ),
               ),
@@ -60,7 +60,7 @@ class MidiTriggerRow extends StatelessWidget {
                   t.hex,
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
             ],

@@ -127,7 +127,7 @@ class ZoneEditorBar extends StatelessWidget {
           child: AppIcon(
             TablerIcons.grip_vertical,
             size: 18,
-            color: EncoreColors.textFaint,
+            color: EncoreColors.textMuted,
           ),
         ),
       ),

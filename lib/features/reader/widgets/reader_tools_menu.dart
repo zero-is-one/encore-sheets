@@ -188,7 +188,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
       Text(
         l10n.toolsPinHint,
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 11.5, color: EncoreColors.iconFaint),
+        style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
       ),
     ];
   }
@@ -200,7 +200,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     onTap: () => _open(t),
     onLongPress: () => togglePin(t),
     trailing: t.locked
-        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textFaint)
+        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textMuted)
         : t == ReaderTool.faceGestures && FaceSettings.shared.on
         ? const FaceOnDot()
         : t == ReaderTool.present && Presenter.shared.on

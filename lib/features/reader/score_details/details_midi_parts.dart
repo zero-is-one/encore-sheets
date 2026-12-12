@@ -17,10 +17,7 @@ class MidiHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 22, bottom: 8),
-      child: Text(
-        text.toUpperCase(),
-        style: EncoreText.label(color: EncoreColors.textFaint),
-      ),
+      child: Text(text.toUpperCase(), style: EncoreText.label()),
     );
   }
 }
@@ -75,7 +72,7 @@ class MidiChip extends StatelessWidget {
             if (detail case final d?)
               Text(
                 d,
-                style: EncoreText.sans(size: 11, color: EncoreColors.textFaint),
+                style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
               ),
           ],
         ),
@@ -123,7 +120,7 @@ class MidiMessageRow extends StatelessWidget {
           ),
           Text(
             message.hex,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
           ),
           const SizedBox(width: 10),
           RoundIconButton(

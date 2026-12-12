@@ -170,7 +170,7 @@ class ScoreListRow extends StatelessWidget {
                   iconSize: 15,
                   icon: TablerIcons.dots,
                   background: Colors.transparent,
-                  foreground: EncoreColors.textFaint,
+                  foreground: EncoreColors.textMuted,
                   onTap: () => onMenu!(rectOf(context)),
                 ),
               ),

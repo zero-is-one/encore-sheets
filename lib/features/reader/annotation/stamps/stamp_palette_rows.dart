@@ -46,7 +46,7 @@ class StampSearchField extends StatelessWidget {
               hintText: context.l10n.annotationStampSearchHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.iconFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

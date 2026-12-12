@@ -189,7 +189,7 @@ PopupMenuItem<_SplitChoice> _item(
                   hint,
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
             ],
@@ -211,7 +211,7 @@ PopupMenuItem<_SplitChoice> _note(
   height: 36,
   child: Row(
     children: [
-      AppIcon(icon, size: 14, color: EncoreColors.textFaint),
+      AppIcon(icon, size: 14, color: EncoreColors.textMuted),
       const SizedBox(width: 8),
       Expanded(
         child: Text(
@@ -226,7 +226,7 @@ PopupMenuItem<_SplitChoice> _note(
       if (trailing != null)
         Text(
           trailing,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
         ),
     ],
   ),

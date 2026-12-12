@@ -110,7 +110,7 @@ class _Label extends StatelessWidget {
                   AppIcon(
                     TablerIcons.chevron_down,
                     size: 11,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ],
               ),
@@ -133,7 +133,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      AppIcon(TablerIcons.books, size: 13, color: EncoreColors.textFaint),
+      AppIcon(TablerIcons.books, size: 13, color: EncoreColors.textMuted),
       for (final (uid, name) in names) ...[
         const SizedBox(width: LibraryPicker._gap),
         _name(uid, name),

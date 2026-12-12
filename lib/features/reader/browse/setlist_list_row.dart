@@ -83,7 +83,7 @@ class SetlistListRow extends StatelessWidget {
                   iconSize: 15,
                   icon: TablerIcons.dots,
                   background: Colors.transparent,
-                  foreground: EncoreColors.textFaint,
+                  foreground: EncoreColors.textMuted,
                   onTap: () => menu(rectOf(context)),
                 ),
               )

@@ -235,7 +235,7 @@ class _EnsembleCardState extends State<EnsembleCard> {
                   l10n.ensembleSpreadHint,
                   style: EncoreText.sans(
                     size: 12,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -270,7 +270,7 @@ class _EnsembleCardState extends State<EnsembleCard> {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.textFaint)),
+    child: Text(text, style: EncoreText.label()),
   );
 }
 

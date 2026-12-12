@@ -20,7 +20,7 @@ Widget tickBox(bool on) => Container(
     color: on ? EncoreColors.amber : Colors.transparent,
     borderRadius: BorderRadius.circular(6),
     border: Border.all(
-      color: on ? EncoreColors.amber : EncoreColors.textFaint,
+      color: on ? EncoreColors.amber : EncoreColors.textMuted,
       width: 1.5,
     ),
   ),

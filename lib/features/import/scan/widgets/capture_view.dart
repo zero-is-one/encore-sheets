@@ -268,7 +268,7 @@ class _CaptureViewState extends State<CaptureView> {
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
         children: [
-          AppIcon(TablerIcons.photo, size: 40, color: EncoreColors.textFaint),
+          AppIcon(TablerIcons.photo, size: 40, color: EncoreColors.textMuted),
           Text(
             context.l10n.scanPhotosTitle,
             textAlign: TextAlign.center,
@@ -277,7 +277,7 @@ class _CaptureViewState extends State<CaptureView> {
           Text(
             context.l10n.scanPhotosHint,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
           ),
         ],
       );

@@ -119,6 +119,12 @@ class AccessibilityPage extends StatelessWidget {
               onToggle: () => g.update(() => g.largeText = !g.largeText),
             ),
             SettingsRow(
+              icon: TablerIcons.contrast,
+              label: l10n.settingsHigherContrast,
+              toggle: g.highContrast,
+              onToggle: () => g.update(() => g.highContrast = !g.highContrast),
+            ),
+            SettingsRow(
               icon: TablerIcons.player_pause,
               label: l10n.settingsReduceMotion,
               toggle: g.reduceMotion,

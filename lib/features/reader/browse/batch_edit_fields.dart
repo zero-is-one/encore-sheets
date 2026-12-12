@@ -86,7 +86,7 @@ class BatchScale extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           context.l10n.browseMixed,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textFaint),
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
         ),
       ],
     ],

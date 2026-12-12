@@ -53,13 +53,7 @@ class ReaderDialog extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (eyebrow case final e?) ...[
-                                Text(
-                                  e,
-                                  style: EncoreText.label(
-                                    size: 11,
-                                    color: EncoreColors.textFaint,
-                                  ),
-                                ),
+                                Text(e, style: EncoreText.label()),
                                 const SizedBox(height: 2),
                               ],
                               Text(title, style: EncoreText.serif(size: 20)),

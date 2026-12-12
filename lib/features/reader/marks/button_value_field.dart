@@ -136,7 +136,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
           style: EncoreText.sans(
             size: 14,
             weight: FontWeight.w600,
-            color: chosen == null ? EncoreColors.textFaint : Colors.white,
+            color: chosen == null ? EncoreColors.textMuted : Colors.white,
           ),
         ),
         const SizedBox(height: 8),
@@ -179,7 +179,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
   /// Learn from a connected device.
   Widget _midi(AppLocalizations l10n) {
     final hub = MidiHub.shared;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textFaint);
+    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textMuted);
     return ListenableBuilder(
       listenable: hub,
       builder: (context, _) => Column(

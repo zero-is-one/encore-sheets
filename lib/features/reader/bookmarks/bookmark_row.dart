@@ -51,7 +51,7 @@ class BookmarkRow extends StatelessWidget {
         : !wide && composer.isNotEmpty
         ? _lit(
             composer,
-            EncoreText.sans(size: 11, color: EncoreColors.textFaint),
+            EncoreText.sans(size: 11, color: EncoreColors.textMuted),
           )
         : b.ownItem && composer.isEmpty
         ? Text(
@@ -102,7 +102,7 @@ class BookmarkRow extends StatelessWidget {
                   width: 130,
                   child: _lit(
                     composer,
-                    EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+                    EncoreText.sans(size: 12, color: EncoreColors.textMuted),
                   ),
                 ),
               ],

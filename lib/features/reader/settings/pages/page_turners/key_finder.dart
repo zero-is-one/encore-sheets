@@ -62,7 +62,7 @@ class KeyFinder extends StatelessWidget {
             AppIcon(
               TablerIcons.keyboard,
               size: 22,
-              color: listening ? amber : EncoreColors.textFaint,
+              color: listening ? amber : EncoreColors.textMuted,
             ),
             const SizedBox(height: 8),
             Text(
@@ -104,7 +104,7 @@ class KeyFinder extends StatelessWidget {
         AppIcon(
           TablerIcons.arrow_right,
           size: 12,
-          color: EncoreColors.textFaint,
+          color: EncoreColors.textMuted,
           directional: true,
         ),
         Text(

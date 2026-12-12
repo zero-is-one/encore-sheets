@@ -262,7 +262,7 @@ class MenuRow extends StatelessWidget {
                 AppIcon(
                   c ? TablerIcons.square_check : TablerIcons.square,
                   size: 18,
-                  color: c ? EncoreColors.amber : EncoreColors.textFaint,
+                  color: c ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
             ],
           ),

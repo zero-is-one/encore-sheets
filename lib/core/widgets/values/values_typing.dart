@@ -292,7 +292,7 @@ class _ValuesTypingState extends State<ValuesTyping> {
       style: EncoreText.sans(size: 12.5),
       decoration: InputDecoration.collapsed(
         hintText: widget.hint,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.iconFaint),
+        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
       ),
     ),
   );

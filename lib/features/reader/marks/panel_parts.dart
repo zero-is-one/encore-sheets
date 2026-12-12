@@ -14,7 +14,7 @@ class PanelLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(2, 16, 2, 8),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.textMuted)),
+    child: Text(text, style: EncoreText.label()),
   );
 }
 
@@ -160,7 +160,7 @@ class _PanelFieldState extends State<PanelField> {
     decoration: InputDecoration(
       isDense: true,
       hintText: widget.hint,
-      hintStyle: EncoreText.sans(size: 14, color: EncoreColors.iconFaint),
+      hintStyle: EncoreText.sans(size: 14, color: EncoreColors.textMuted),
       filled: true,
       fillColor: EncoreColors.fill,
       border: OutlineInputBorder(

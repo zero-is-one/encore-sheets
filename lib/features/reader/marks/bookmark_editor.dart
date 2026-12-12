@@ -69,10 +69,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
-          child: Text(
-            l10n.bookmarkEditTitle,
-            style: EncoreText.label(size: 11, color: EncoreColors.textFaint),
-          ),
+          child: Text(l10n.bookmarkEditTitle, style: EncoreText.label()),
         ),
         TextField(
           controller: _title,

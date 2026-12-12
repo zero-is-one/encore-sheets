@@ -72,12 +72,13 @@ abstract final class EncoreText {
     ),
   );
 
-  /// Small uppercase section label ("LIBRARY", "SETLISTS", "TOOLS").
-  static TextStyle label({Color? color, double size = 10.5}) => sans(
-    size: size,
+  /// Small uppercase section label ("LIBRARY", "SETLISTS", "TOOLS"):
+  /// never below 11 px, so the uppercase stays readable.
+  static TextStyle label({Color? color, double size = 11}) => sans(
+    size: size < 11 ? 11 : size,
     weight: FontWeight.w600,
     letterSpacing: 0.6,
-    color: color ?? EncoreColors.white(0.4),
+    color: color ?? EncoreColors.textLabel,
   );
 }
 

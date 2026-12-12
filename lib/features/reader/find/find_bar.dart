@@ -115,7 +115,7 @@ class _FindBarState extends State<FindBar> {
                       hintText: l10n.findHint,
                       hintStyle: EncoreText.sans(
                         size: 14,
-                        color: EncoreColors.iconFaint,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ),

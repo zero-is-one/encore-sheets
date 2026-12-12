@@ -100,7 +100,7 @@ class PenList extends StatelessWidget {
                   ),
                   style: EncoreText.sans(
                     size: 10.5,
-                    color: EncoreColors.textFaint,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],

@@ -93,7 +93,7 @@ class LaneRow extends StatelessWidget {
 
   Widget _build(BuildContext context, {required bool narrow}) {
     final l10n = context.l10n;
-    final color = on ? laneColor(lane) : EncoreColors.textFaint;
+    final color = on ? laneColor(lane) : EncoreColors.textMuted;
     final name = Semantics(
       toggled: on,
       button: switchable,

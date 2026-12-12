@@ -163,7 +163,7 @@ class RunningOrderPane extends StatelessWidget {
                   ? context.l10n.setlistEmptyOrderDrag
                   : context.l10n.setlistEmptyOrder,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
+              style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
             ),
           ),
         SizedBox(

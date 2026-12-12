@@ -263,7 +263,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 16, color: EncoreColors.textFaint),
+        AppIcon(TablerIcons.search, size: 16, color: EncoreColors.textMuted),
         Expanded(
           child: TextField(
             controller: _search,
@@ -278,7 +278,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
               hintText: widget.only ? l10n.valuesSearchOnly : l10n.valuesSearch,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.iconFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

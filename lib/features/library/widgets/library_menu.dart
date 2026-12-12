@@ -145,7 +145,7 @@ PopupMenuItem<String> _item(
             padding: const EdgeInsetsDirectional.only(start: 12),
             child: Text(
               context.l10n.libraryCount(count),
-              style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
             ),
           ),
         if (manage != null)

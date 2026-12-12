@@ -137,7 +137,7 @@ class _ReportEditorState extends State<ReportEditor> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             l10n.logbookReportEditorFooter,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
           ),
         ),
       ],

@@ -86,7 +86,7 @@ class _ScoreRow extends StatelessWidget {
           ),
           Text(
             score.composerSurname,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
           ),
         ],
       ),

@@ -119,7 +119,7 @@ class _FolderField extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppIcon(TablerIcons.folder, size: 13, color: EncoreColors.textFaint),
+          AppIcon(TablerIcons.folder, size: 13, color: EncoreColors.textMuted),
           const SizedBox(width: 8),
           Expanded(
             child: ValuesField.list(

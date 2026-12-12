@@ -48,7 +48,7 @@ class OtherAppHeading extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 10,
                   weight: FontWeight.w600,
-                  color: EncoreColors.textFaint,
+                  color: EncoreColors.textMuted,
                 ).copyWith(letterSpacing: 1.4),
               ),
               CloudDialogTitle(name),

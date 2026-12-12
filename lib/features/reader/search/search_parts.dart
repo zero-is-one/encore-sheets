@@ -28,7 +28,7 @@ class SearchHeading extends StatelessWidget {
         text.toUpperCase(),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: EncoreText.label(color: EncoreColors.textMuted),
+        style: EncoreText.label(),
       ),
     ),
   );
@@ -45,7 +45,7 @@ class SearchEmpty extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     child: Text(
       text,
-      style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
+      style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
     ),
   );
 }
@@ -108,7 +108,7 @@ class SearchItemRow extends StatelessWidget {
         t.label(l10n),
         t.group?.label(l10n) ?? l10n.toolsTitle,
         t.locked
-            ? AppIcon(TablerIcons.lock, size: 14, color: EncoreColors.textFaint)
+            ? AppIcon(TablerIcons.lock, size: 14, color: EncoreColors.textMuted)
             : null,
         false,
       ),

@@ -139,7 +139,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
           if (s.on)
             Text(
               count == 0 ? l10n.faceNoneSet : l10n.faceCountSet(count),
-              style: EncoreText.sans(size: 12.5, color: EncoreColors.textFaint),
+              style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
             ),
           if (_turner.supported) ...[
             Text(

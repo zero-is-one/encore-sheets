@@ -108,7 +108,7 @@ class _Number extends StatelessWidget {
       style: EncoreText.sans(
         size: 11.5,
         weight: open ? FontWeight.w600 : FontWeight.w400,
-        color: open ? EncoreColors.amber : EncoreColors.textFaint,
+        color: open ? EncoreColors.amber : EncoreColors.textMuted,
       ),
     ),
   );
@@ -133,7 +133,7 @@ class _Grip extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.grip_vertical,
                 size: 15,
-                color: EncoreColors.textFaint,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

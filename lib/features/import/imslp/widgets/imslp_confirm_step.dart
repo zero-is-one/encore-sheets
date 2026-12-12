@@ -207,7 +207,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
       style: EncoreText.sans(size: 12.5),
       decoration: InputDecoration.collapsed(
         hintText: l10n.imslpAddTag,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.iconFaint),
+        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
       ),
     ),
   );

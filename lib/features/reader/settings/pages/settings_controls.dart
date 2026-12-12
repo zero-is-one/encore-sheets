@@ -102,7 +102,7 @@ class SettingsSlider extends StatelessWidget {
               Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
               Text(
                 valueLabel,
-                style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
+                style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
               ),
             ],
           ),
@@ -137,7 +137,7 @@ class SettingsNote extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
+      style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
     ),
   );
 }
@@ -157,10 +157,7 @@ class SettingsBlock extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(
-            title,
-            style: EncoreText.label(color: EncoreColors.textFaint),
-          ),
+          child: Text(title, style: EncoreText.label()),
         ),
         child,
       ],
