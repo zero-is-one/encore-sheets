@@ -83,6 +83,9 @@ dependencies:
   drift: ^2.36.0
   sqlite3: ^3.9.3
   crisp_notation_core: ^0.14.0
+  # IMSLP downloads: its own download page in a web view, where the user
+  # passes IMSLP's human check themselves. Apache-2.0.
+  flutter_inappwebview: ^6.1.5
 
 dev_dependencies:
   flutter_test:

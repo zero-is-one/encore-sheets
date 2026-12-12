@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSLP import · 3 Composer browser</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="imslp.css">
+<style>
+  .d3 .body { flex: 1; padding: 6px 16px 18px; container-type: inline-size; }
+  .d3 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  @container (max-width: 420px) { .d3 .grid { grid-template-columns: 1fr 1fr; } .d3 .cc .life { display: none; } }
+  .d3 .cc { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 12px; background: var(--w03); border: 1px solid var(--w06); width: 100%; }
+  .d3 .cc:hover { border-color: var(--w12); }
+  .d3 .cc b { display: block; font: 600 14px var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d3 .cc span { display: block; font-size: 11px; color: var(--w45); }
+  .d3 .cc .grow { min-width: 0; }
+  .d3 .sect { margin: 16px 0 8px; }
+  .d3 .who { display: flex; gap: 14px; align-items: center; padding: 6px 2px 12px; }
+  .d3 .who .avatar { width: 56px; height: 56px; font-size: 19px; }
+  .d3 .who h3 { margin: 0; font: 600 22px var(--serif); }
+  .d3 .who span { font-size: 12.5px; color: var(--w55); }
+  .d3 .acc { border-radius: 12px; }
+  .d3 .acc.open { background: var(--w03); border: 1px solid var(--w06); margin: 4px 0; }
+  .d3 .acc .wrow { min-height: 50px; }
+  .d3 .acc.open > .wrow .chev { transform: rotate(90deg); }
+  .d3 .best { display: flex; gap: 12px; align-items: center; padding: 4px 10px 10px 10px; }
+  .d3 .best .pg { width: 46px; height: 62px; }
+  .d3 .best .grow { flex: 1; min-width: 0; }
+  .d3 .best .grow b { display: block; font-size: 13px; font-weight: 600; }
+  .d3 .best .grow .meta { font-size: 11.5px; color: var(--w55); margin: 2px 0 5px; }
+  .d3 .more { padding: 0 10px 10px; }
+  .d3 .more button.link { font-size: 12px; color: var(--amber); padding: 4px 0; }
+  .d3 .orow { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--w06); font-size: 12px; }
+  .d3 .orow .grow { flex: 1; min-width: 0; color: var(--w80); }
+  .d3 .orow .grow span { color: var(--w45); }
+  .d3 .seg { margin: 0 16px 10px; }
+  @container (max-width: 420px) { .d3 .best { flex-wrap: wrap; } .d3 .best .addb { margin-left: 58px; } }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All mockups</a><a href="1-drill-down.html">1 Drill-down</a><a href="2-split-view.html">2 Split view</a><a class="here" href="3-composer-browser.html">3 Composer browser</a><a href="4-pages-picker.html">4 Pages picker</a><a href="5-basket.html">5 Basket</a></nav>
+  <div class="num">IMSLP IMPORT · 3 OF 5</div>
+  <h1>Composer browser</h1>
+  <p>Built for browsing as much as searching. Before you type, the popup shows composers and instruments to start from. A composer's page lists their works by genre. Each work opens in place, showing its <b>best file</b>, the most downloaded public-domain full score, with a one-tap Import. Other editions are one more tap away.</p>
+  <p>Try it: open Chopin, Satie or Bach, open a work, import. Search switches between Works and Composers.</p>
+</div>
+<div class="pair">
+  <div><div class="cap">Tablet · desktop</div><div class="stage wide"><div class="pop d3" id="a"></div></div></div>
+  <div><div class="cap">Phone · narrow window</div><div class="stage phone"><div class="pop d3" id="b"></div></div></div>
+</div>
+<div class="pc">
+  <div class="pro"><h4>FOR</h4><ul><li>Good for "what's out there by Satie?", not only "find this one piece".</li><li>The best-file pick makes the usual case one tap: no list of nine editions to judge.</li><li>Lays out well at any width: the grid just gets fewer columns.</li></ul></div>
+  <div class="con"><h4>AGAINST</h4><ul><li>The best-file guess can be wrong (a manuscript, a different arrangement).</li><li>IMSLP has 25,000+ composers: the home grid only shows a handful, chosen by us.</li></ul></div>
+</div>
+<div class="notes">
+  <div><h3>BEST FILE</h3><ul><li>Rule: full score, public domain, most downloads. Ties go to the fewest pages.</li><li>The "Other editions" line keeps every other file one tap away.</li></ul></div>
+  <div><h3>HOME</h3><ul><li>Composers: the ones you already have in your library come first, then IMSLP's most visited.</li><li>Instruments filter every list until cleared.</li></ul></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+function mount(pop) {
+  const st = { q: '', tab: 'works', who: null, instr: null, open: null, more: false, done: new Set() };
+  const instrs = ['Piano', 'Cello', 'Violin', 'Voice', 'Guitar', 'Organ', 'Flute', 'Choir'];
+  const mine = ['Chopin, Frédéric', 'Satie, Erik'];
+
+  const best = w => [...w.files].filter(f => f.kind === 'score' && f.lic !== 'nus').sort((a, b) => b.dl - a.dl)[0] || w.files[0];
+  const card = c => `<button class="cc" data-who="${esc(c.name)}"><div class="avatar">${initials(c.name)}</div><div class="grow"><b>${esc(shortName(c.name))}</b><span class="life">${c.life}</span><span>${c.works} works</span></div></button>`;
+
+  function workRow(w, showComposer) {
+    const open = st.open === w.id, b = best(w), others = w.files.filter(f => f !== b);
+    return `<div class="acc ${open ? 'open' : ''}">
+      <button class="wrow" data-open="${w.id}"><div class="grow"><b>${esc(w.title)}</b><span>${showComposer ? esc(shortName(w.composer)) + ' · ' : ''}${w.cat} · ${w.instr} · ${w.year}</span></div><i class="ti ti-chevron-right chev"></i></button>
+      ${open ? `<div class="best"><div class="pg"></div><div class="grow"><b>${esc(b.name)}</b><div class="meta">${esc(b.ed)} · ${esc(b.pub)} · ${b.pages} pages</div><div class="chips">${lic(b.lic)}<span class="mini"><i class="ti ti-star"></i>Most downloaded</span></div></div>
+        <button class="addb ${st.done.has(b.id) ? 'on' : ''}" data-imp="${b.id}"><i class="ti ti-${st.done.has(b.id) ? 'check' : 'download'}"></i>${st.done.has(b.id) ? 'Imported' : 'Import'}</button></div>
+        ${others.length ? `<div class="more"><button class="link" data-more>${st.more ? 'Hide' : 'Other editions'} (${others.length})</button>
+          ${st.more ? others.map(f => `<div class="orow"><div class="grow">${esc(f.name)} <span>· ${KIND_LABEL[f.kind]} · ${esc(f.ed)} · ${f.pages} p</span></div>${lic(f.lic)}
+            <button class="addb ${st.done.has(f.id) ? 'on' : ''}" data-imp="${f.id}" style="height:28px"><i class="ti ti-${st.done.has(f.id) ? 'check' : 'download'}"></i></button></div>`).join('') : ''}</div>` : ''}` : ''}
+    </div>`;
+  }
+
+  function render() {
+    let head, body;
+    if (st.who) {
+      const c = COMPOSERS.find(x => x.name === st.who);
+      const works = WORKS.filter(w => w.composer === st.who && (!st.instr || w.instr === st.instr));
+      const genres = [...new Set(works.map(w => w.genre))];
+      head = `<div class="phead"><button class="icon-btn" data-back><i class="ti ti-arrow-left"></i></button><h2>${esc(shortName(c.name))}</h2><button class="icon-btn" data-close><i class="ti ti-x"></i></button></div>`;
+      body = `<div class="who"><div class="avatar">${initials(c.name)}</div><div><h3>${esc(shortName(c.name))}</h3><span>${c.life} · ${c.works} works on IMSLP</span></div></div>
+        <div class="chips nowrap" style="margin-bottom:6px">${['Piano', 'Cello', 'Voice'].map(i => `<button class="fc ${st.instr === i ? 'on' : ''}" data-instr="${i}">${i}</button>`).join('')}</div>
+        ${genres.length ? genres.map(g => `<div class="ghead">${g}<span class="count">${works.filter(w => w.genre === g).length}</span></div>` + works.filter(w => w.genre === g).map(w => workRow(w, false)).join('')).join('')
+          : '<div class="note" style="padding:30px 0;text-align:center">In the real popup, this composer\'s works are listed here.</div>'}`;
+    } else {
+      head = `<div class="phead"><div class="mark"><i class="ti ti-books"></i></div><h2>IMSLP</h2><button class="icon-btn" data-close><i class="ti ti-x"></i></button></div>
+        <div style="padding:0 16px 10px;display:flex"><div class="search"><i class="ti ti-search"></i><input placeholder="Search works or composers" value="${esc(st.q)}"></div></div>`;
+      if (!st.q) {
+        const ordered = [...COMPOSERS].sort((a, b) => mine.includes(b.name) - mine.includes(a.name));
+        body = `<div class="sect eyebrow">Composers</div><div class="grid">${ordered.map(card).join('')}</div>
+          <div class="sect eyebrow">Instruments</div><div class="chips">${instrs.map(i => `<button class="fc ${st.instr === i ? 'on' : ''}" data-instr="${i}">${i}</button>`).join('')}</div>
+          <div class="note" style="margin-top:14px">Composers already in your library come first.</div>`;
+      } else {
+        const works = searchWorks(st.q).filter(w => !st.instr || w.instr === st.instr);
+        const fold = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const comps = COMPOSERS.filter(c => fold(c.name).includes(fold(st.q)));
+        head += `<div class="seg"><button class="${st.tab === 'works' ? 'on' : ''}" data-tab="works">Works <span class="count">${works.length}</span></button><button class="${st.tab === 'composers' ? 'on' : ''}" data-tab="composers">Composers <span class="count">${comps.length}</span></button></div>`;
+        body = st.tab === 'works' ? (works.map(w => workRow(w, true)).join('') || '<div class="note" style="padding:30px 0;text-align:center">No works match.</div>')
+          : (comps.length ? `<div class="grid" style="margin-top:6px">${comps.map(card).join('')}</div>` : '<div class="note" style="padding:30px 0;text-align:center">No composers match.</div>');
+      }
+    }
+    pop.innerHTML = `${head}<div class="pbody"><div class="scroll body">${body}</div></div>`;
+    const inp = pop.querySelector('input');
+    if (inp) inp.oninput = () => { st.q = inp.value; st.open = null; render(); const i = pop.querySelector('input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  }
+  pop.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.who) { st.who = d.who; st.open = null; st.more = false; st.instr = null; }
+    else if (d.open) { st.open = st.open === d.open ? null : d.open; st.more = false; }
+    else if ('more' in d) st.more = !st.more;
+    else if (d.instr) st.instr = st.instr === d.instr ? null : d.instr;
+    else if (d.tab) st.tab = d.tab;
+    else if (d.imp) st.done.add(d.imp);
+    else if ('back' in d) { st.who = null; st.instr = null; }
+    else if ('close' in d) { st.who = null; st.q = ''; st.open = null; }
+    else return;
+    render();
+  });
+  render();
+}
+mount(document.getElementById('a'));
+const b = document.getElementById('b');
+mount(b);
+b.querySelector('[data-who="Chopin, Frédéric"]').click();
+b.querySelector('[data-open="chopin-op9"]').click();
+</script>
+</body>
+</html>

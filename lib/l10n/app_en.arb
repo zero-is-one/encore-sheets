@@ -8144,6 +8144,180 @@
   "@importShelfTemplate": {
     "description": "Import menu shelf: compact row that opens the list of blank manuscript templates (staff paper, tab…)."
   },
+  "importShelfImslp": "IMSLP",
+  "@importShelfImslp": {
+    "description": "Import menu shelf: compact row that opens the IMSLP popup (search the free IMSLP / Petrucci Music Library and import its scores). IMSLP is a proper name: keep it as it is."
+  },
+  "importShelfImslpDetail": "free scores",
+  "@importShelfImslpDetail": {
+    "description": "Import menu shelf: quiet words after 'IMSLP' on its row, saying what it is: a library of free sheet music. Lowercase, very short."
+  },
+  "imslpTitle": "IMSLP",
+  "@imslpTitle": {
+    "description": "Title of the IMSLP popup (search and import free scores from IMSLP, the Petrucci Music Library). Proper name: keep as it is."
+  },
+  "imslpSearchHint": "Search works or composers",
+  "@imslpSearchHint": {
+    "description": "IMSLP popup: placeholder of the search field."
+  },
+  "imslpRecent": "Recent searches",
+  "@imslpRecent": {
+    "description": "IMSLP popup, before typing: small heading over the last few searches, shown as chips. Shown in capitals."
+  },
+  "imslpAbout": "Free scores from IMSLP, the Petrucci Music Library: mostly public domain, many first editions. Each file shows its license before you import it.",
+  "@imslpAbout": {
+    "description": "IMSLP popup, before typing: what IMSLP is. 'IMSLP' and 'Petrucci Music Library' are proper names."
+  },
+  "imslpWorks": "Works",
+  "@imslpWorks": {
+    "description": "IMSLP popup: small heading over the search results (musical works). Shown in capitals."
+  },
+  "imslpNoMatch": "No works match “{query}”.",
+  "@imslpNoMatch": {
+    "description": "IMSLP popup: the search found nothing. {query} is what was typed.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "nocturne"
+      }
+    }
+  },
+  "imslpOffline": "Couldn’t reach IMSLP. Check your connection.",
+  "@imslpOffline": {
+    "description": "IMSLP popup: the search or work page couldn't load because the network or IMSLP is unreachable."
+  },
+  "imslpFailed": "IMSLP answered with an error ({status}).",
+  "@imslpFailed": {
+    "description": "IMSLP popup: IMSLP's server answered with an error. {status} is the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "type": "int",
+        "example": "503"
+      }
+    }
+  },
+  "imslpSeeAlso": "This title names several works. Pick one:",
+  "@imslpSeeAlso": {
+    "description": "IMSLP popup: the opened page has no files of its own, only links to several works with the same name; they are listed below."
+  },
+  "imslpKindScore": "Full score",
+  "@imslpKindScore": {
+    "description": "IMSLP popup, work page: tab with the work's complete scores. Keep short."
+  },
+  "imslpKindParts": "Parts",
+  "@imslpKindParts": {
+    "description": "IMSLP popup, work page: tab with the work's instrumental parts (one PDF per instrument). Keep short."
+  },
+  "imslpKindArrangements": "Arrangements",
+  "@imslpKindArrangements": {
+    "description": "IMSLP popup, work page: tab with arrangements and transcriptions of the work for other instruments. Keep short."
+  },
+  "imslpNoFiles": "No files of this kind.",
+  "@imslpNoFiles": {
+    "description": "IMSLP popup, work page: the chosen tab (full score, parts or arrangements) has no PDFs."
+  },
+  "imslpLicensePublicDomain": "Public domain",
+  "@imslpLicensePublicDomain": {
+    "description": "IMSLP popup: small green label on a file: free of copyright."
+  },
+  "imslpLicenseCreativeCommons": "Creative Commons",
+  "@imslpLicenseCreativeCommons": {
+    "description": "IMSLP popup: small blue label on a file: shared under a Creative Commons license."
+  },
+  "imslpLicenseOther": "See license",
+  "@imslpLicenseOther": {
+    "description": "IMSLP popup: small label on a file whose license is something other than public domain or Creative Commons."
+  },
+  "imslpRestricted": "Not free everywhere",
+  "@imslpRestricted": {
+    "description": "IMSLP popup: small red label on a file that is still under copyright in some countries (IMSLP keeps it on a server outside the US)."
+  },
+  "imslpRestrictedWarning": "IMSLP keeps this edition on its {mirror, select, EU{European} CA{Canadian} other{other}} server because it is still under copyright in some countries, such as the United States. Import it only if it is public domain where you live.",
+  "@imslpRestrictedWarning": {
+    "description": "IMSLP popup, import step: warning for an edition that isn't free everywhere. {mirror} is where IMSLP keeps the file: EU (Europe) or CA (Canada).",
+    "placeholders": {
+      "mirror": {
+        "type": "String",
+        "example": "EU"
+      }
+    }
+  },
+  "imslpImportTitle": "Import",
+  "@imslpImportTitle": {
+    "description": "IMSLP popup: title of the last step, where the score's details are checked before importing the chosen file."
+  },
+  "imslpFieldTitle": "Title",
+  "@imslpFieldTitle": {
+    "description": "IMSLP popup, import step: label of the score title field. Shown in capitals."
+  },
+  "imslpFieldComposer": "Composer",
+  "@imslpFieldComposer": {
+    "description": "IMSLP popup, import step: label of the composer field. Shown in capitals."
+  },
+  "imslpFieldKey": "Key",
+  "@imslpFieldKey": {
+    "description": "IMSLP popup, import step: label of the musical key field (e.g. 'B♭ minor'). Shown in capitals."
+  },
+  "imslpFieldPeriod": "Period",
+  "@imslpFieldPeriod": {
+    "description": "IMSLP popup, import step: label of the field for the music's period or style (e.g. 'Romantic', 'Baroque'). Shown in capitals."
+  },
+  "imslpFieldTags": "Tags",
+  "@imslpFieldTags": {
+    "description": "IMSLP popup, import step: label over the tags the score gets (instrument, 'IMSLP'). Shown in capitals."
+  },
+  "imslpAddTag": "Add a tag",
+  "@imslpAddTag": {
+    "description": "IMSLP popup, import step: placeholder of the field that adds another tag."
+  },
+  "imslpSource": "IMSLP #{index} · {name}",
+  "@imslpSource": {
+    "description": "IMSLP popup, import step: which IMSLP file is being imported. {index} is IMSLP's file number, {name} the file's description (e.g. 'Complete Score').",
+    "placeholders": {
+      "index": {
+        "type": "int",
+        "example": "86550",
+        "format": "decimalPattern",
+        "optionalParameters": {
+          "decimalDigits": 0
+        }
+      },
+      "name": {
+        "type": "String",
+        "example": "Complete Score"
+      }
+    }
+  },
+  "imslpImport": "Import",
+  "@imslpImport": {
+    "description": "IMSLP popup, import step: button that downloads the file and adds it to the library."
+  },
+  "imslpDownloadTitle": "Download from IMSLP",
+  "@imslpDownloadTitle": {
+    "description": "IMSLP popup: title of the step that shows IMSLP's own download page."
+  },
+  "imslpDownloadHint": "IMSLP may ask you to show you’re a person and to accept its disclaimer. The score is imported as soon as the PDF arrives.",
+  "@imslpDownloadHint": {
+    "description": "IMSLP popup, download step: note above IMSLP's web page. IMSLP may show a check that you're human, a disclaimer and a short wait; the app catches the file when it comes."
+  },
+  "imslpDownloading": "Downloading the PDF…",
+  "@imslpDownloading": {
+    "description": "IMSLP popup, download step: the PDF was found and is being downloaded."
+  },
+  "imslpDownloadFailed": "The download didn’t work ({detail}).",
+  "@imslpDownloadFailed": {
+    "description": "IMSLP popup, download step: fetching the PDF failed. {detail} is a short technical reason.",
+    "placeholders": {
+      "detail": {
+        "type": "String",
+        "example": "status 403"
+      }
+    }
+  },
+  "imslpNotPdf": "That file isn’t a PDF.",
+  "@imslpNotPdf": {
+    "description": "IMSLP popup, download step: what arrived wasn't a PDF file."
+  },
   "importShelfBackup": "{app} backup",
   "@importShelfBackup": {
     "description": "Small heading of the other-app import dialog: a backup file made by another sheet music app. {app} is the app's name (importOtherAppForScore or importOtherAppMobileSheets).",

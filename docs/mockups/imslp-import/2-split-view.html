@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSLP import · 2 Split view</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="imslp.css">
+<style>
+  .d2 .left { width: 300px; flex: none; border-right: 1px solid var(--w06); display: flex; flex-direction: column; min-height: 0; }
+  .d2 .left .filters { padding: 0 14px 10px; }
+  .d2 .left .list { flex: 1; padding: 4px 8px 12px; }
+  .d2 .right { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; container-type: inline-size; }
+  @container (max-width: 560px) { .d2 .wd { flex-direction: column; gap: 10px; } .d2 .wd .facts { width: auto !important; } }
+  .d2 .wd { padding: 16px 20px 10px; display: flex; gap: 18px; }
+  .d2 .wd h3 { margin: 0; font: 600 22px var(--serif); }
+  .d2 .wd .by { font-size: 13px; color: var(--w60); margin: 2px 0 12px; }
+  .d2 .wd .grow { flex: 1; min-width: 0; }
+  .d2 .pieces { font-size: 12.5px; color: var(--w60); margin-top: 10px; line-height: 1.6; }
+  .d2 .files { flex: 1; padding: 12px 16px 16px; }
+  .d2 .frow { cursor: pointer; align-items: center; }
+  .d2 .frow .thumb { width: 40px; height: 54px; }
+  .d2 .frow.off { opacity: .45; }
+  .d2 .empty { flex: 1; display: grid; place-items: center; text-align: center; color: var(--w45); font-size: 13.5px; }
+  .d2 .empty .ti { font-size: 34px; color: var(--w25); display: block; margin-bottom: 8px; }
+  .d2.narrow .left { width: 100%; border: 0; }
+  .d2.narrow .wd { flex-direction: column; gap: 6px; padding: 4px 18px 10px; }
+  .d2.narrow .wd .facts { display: none; }
+  .d2 .pfoot .note b { color: var(--w80); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All mockups</a><a href="1-drill-down.html">1 Drill-down</a><a class="here" href="2-split-view.html">2 Split view</a><a href="3-composer-browser.html">3 Composer browser</a><a href="4-pages-picker.html">4 Pages picker</a><a href="5-basket.html">5 Basket</a></nav>
+  <div class="num">IMSLP IMPORT · 2 OF 5</div>
+  <h1>Split view</h1>
+  <p>Results on the left, the touched work on the right with its facts and every file at once, grouped by kind. Tick one or more files of the work and import them together. Filters under the search hide what you can't use: <b>Public domain only</b> is on by default.</p>
+  <p>Below 600 px the popup shows one pane at a time: the list, then the work with a back arrow.</p>
+</div>
+<div class="pair">
+  <div><div class="cap">Tablet · desktop</div><div class="stage wide"><div class="pop d2" id="a"></div></div></div>
+  <div><div class="cap">Phone · narrow window</div><div class="stage phone"><div class="pop d2 narrow" id="b"></div></div></div>
+</div>
+<div class="pc">
+  <div class="pro"><h4>FOR</h4><ul><li>Skim works quickly: touching another result swaps the right pane without losing the search.</li><li>All editions of a work are visible at once, easy to compare by pages, publisher and downloads.</li><li>The filters suit IMSLP's long result lists.</li></ul></div>
+  <div class="con"><h4>AGAINST</h4><ul><li>Picks are per work: switching work clears them (or needs a basket, see 5).</li><li>No edit step: titles come from IMSLP as they are and are fixed later in Metadata.</li></ul></div>
+</div>
+<div class="notes">
+  <div><h3>FILTERS</h3><ul><li>Public domain only hides "not PD in US" files, and works that have nothing else.</li><li>Instrument chips come from IMSLP's instrumentation field.</li></ul></div>
+  <div><h3>SEVERAL FILES OF ONE WORK</h3><ul><li>Each ticked file becomes its own score, named "Work · file" (e.g. "Gymnopédies · orchestral parts").</li></ul></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+function mount(pop, narrow) {
+  const st = { q: 'nocturne', pd: true, instr: null, work: narrow ? null : byId('chopin-op9'), picks: new Set(narrow ? [] : ['00412']) };
+  const instrs = ['Piano', 'Cello', 'Voice', 'Guitar'];
+
+  function results() {
+    return searchWorks(st.q).filter(w => (!st.instr || w.instr === st.instr) && (!st.pd || w.files.some(f => f.lic !== 'nus')));
+  }
+  function leftPane() {
+    const hits = results();
+    return `<div class="left">
+      <div class="filters chips nowrap">
+        <button class="fc ${st.pd ? 'on' : ''}" data-pd>${st.pd ? '<i class="ti ti-check"></i>' : ''}Public domain only</button>
+        ${instrs.map(i => `<button class="fc ${st.instr === i ? 'on' : ''}" data-instr="${i}">${i}</button>`).join('')}
+      </div>
+      <div class="scroll list">${hits.length ? `<div class="ghead">Works<span class="count">${hits.length}</span></div>` + hits.map(w => `
+        <button class="wrow ${st.work === w && !narrow ? 'on' : ''}" data-work="${w.id}"><div class="pg thumb"></div>
+          <div class="grow"><b>${esc(w.title)}</b><span>${esc(shortName(w.composer))} · ${w.year}</span><span>${w.instr} · ${w.files.length} files</span></div>
+          ${narrow ? '<i class="ti ti-chevron-right chev"></i>' : ''}</button>`).join('') : '<div class="note" style="text-align:center;padding:40px 10px">No works match.</div>'}
+      </div></div>`;
+  }
+  function rightPane() {
+    const w = st.work;
+    if (!w) return '<div class="right"><div class="empty"><div><i class="ti ti-music"></i>Pick a work to see its files</div></div></div>';
+    const groups = ['score', 'parts', 'arr'].map(k => [k, w.files.filter(f => f.kind === k)]).filter(g => g[1].length);
+    return `<div class="right">
+      <div class="wd"><div class="grow"><h3>${esc(w.title)}</h3><div class="by">${esc(shortName(w.composer))}</div>
+        <div class="chips"><span class="mini">${w.instr}</span><span class="mini">${w.genre}</span><span class="mini">${w.year}</span></div>
+        ${w.pieces.length ? `<div class="pieces">${w.pieces.map(esc).join(' · ')}</div>` : ''}</div>
+        <dl class="facts" style="width:260px;flex:none;align-self:flex-start">
+          <dt>Key</dt><dd>${esc(w.key)}</dd><dt>Catalogue</dt><dd>${esc(w.cat)}</dd><dt>Composed</dt><dd>${w.year}</dd></dl></div>
+      <div class="scroll files">${groups.map(([k, fs]) => `<div class="ghead" style="margin:10px 4px 8px">${KIND_LABEL[k]}<span class="count">${fs.length}</span></div>` + fs.map(f => {
+        const off = st.pd && f.lic === 'nus';
+        return `<div class="frow ${st.picks.has(f.id) ? 'on' : ''} ${off ? 'off' : ''}" data-file="${f.id}">
+          <span class="check ${st.picks.has(f.id) ? 'on' : ''}"></span><div class="pg thumb"></div>
+          <div class="grow"><b>${esc(f.name)}</b><div class="meta">${esc(f.ed)} · ${esc(f.pub)}</div>
+          <div class="chips">${lic(f.lic)}<span class="mini">${f.pages} pages</span><span class="mini">${f.mb} MB</span><span class="mini"><i class="ti ti-download"></i>${fmtDl(f.dl)}</span></div></div></div>`;
+      }).join('')).join('')}</div></div>`;
+  }
+  function foot() {
+    const n = st.picks.size;
+    const pages = [...st.picks].reduce((s, id) => s + fileById(id).f.pages, 0);
+    return `<div class="pfoot"><span class="note">${n ? `<b>${n} file${n > 1 ? 's' : ''}</b> · ${pages} pages` : 'Tick the files to import'}</span>
+      <button class="soft-btn" data-close>Cancel</button><button class="amber-btn" data-import ${n ? '' : 'disabled'}><i class="ti ti-download"></i>Import${n > 1 ? ` ${n}` : ''}</button></div>`;
+  }
+  function render() {
+    const showWork = narrow && st.work;
+    const headLeft = showWork ? '<button class="icon-btn" data-back><i class="ti ti-arrow-left"></i></button>' : '<div class="mark"><i class="ti ti-books"></i></div>';
+    const title = showWork ? `<h2>${esc(st.work.title)}</h2>` : (narrow ? '<h2>IMSLP</h2>' : '<h2 style="flex:none;margin-right:8px">IMSLP</h2>');
+    const search = showWork ? '' : `<div class="search"><i class="ti ti-search"></i><input placeholder="Search works or composers" value="${esc(st.q)}"></div>`;
+    pop.innerHTML = `<div class="phead">${headLeft}${title}${narrow ? '' : search}<button class="icon-btn" data-close><i class="ti ti-x"></i></button></div>
+      ${narrow && !showWork ? `<div style="padding:0 14px 10px;display:flex">${search}</div>` : ''}
+      <div class="pbody" ${narrow && !showWork ? 'style="border:0"' : ''}>${narrow ? (showWork ? rightPane() : leftPane()) : leftPane() + rightPane()}</div>
+      ${!narrow || showWork ? foot() : ''}`;
+    const inp = pop.querySelector('input');
+    if (inp) inp.oninput = () => { st.q = inp.value; render(); const i = pop.querySelector('input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  }
+  pop.addEventListener('click', e => {
+    const t = e.target.closest('button, [data-file]');
+    if (!t) return;
+    if ('pd' in t.dataset) st.pd = !st.pd;
+    else if (t.dataset.instr) st.instr = st.instr === t.dataset.instr ? null : t.dataset.instr;
+    else if (t.dataset.work) { const w = byId(t.dataset.work); if (w !== st.work) st.picks.clear(); st.work = w; }
+    else if (t.dataset.file) { const f = fileById(t.dataset.file).f; if (st.pd && f.lic === 'nus') return; st.picks.has(f.id) ? st.picks.delete(f.id) : st.picks.add(f.id); }
+    else if ('back' in t.dataset) st.work = null;
+    else if ('close' in t.dataset) { st.picks.clear(); }
+    else if ('import' in t.dataset) {
+      const n = st.picks.size; st.picks.clear(); render();
+      const toast = document.createElement('div'); toast.className = 'toast';
+      toast.innerHTML = `<i class="ti ti-circle-check"></i>${n} score${n > 1 ? 's' : ''} imported`;
+      pop.parentElement.appendChild(toast); setTimeout(() => toast.remove(), 2200); return;
+    } else return;
+    render();
+  });
+  render();
+}
+mount(document.getElementById('a'), false);
+mount(document.getElementById('b'), true);
+</script>
+</body>
+</html>

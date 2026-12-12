@@ -23,7 +23,7 @@ enum _View { main, cloud, templates }
 /// scores. This device (files, scan) first, then the services the file
 /// picker reaches ([CloudService.inFilePicker]), connected cloud accounts
 /// and a way to connect one. A quiet shelf holds the rarely used ways in:
-/// blank templates and other apps' backups. It sits beside the list on a
+/// blank templates, IMSLP and other apps' backups. It sits beside the list on a
 /// wide screen and under it on a narrow one. Cloud services and templates
 /// open their lists in place; the cloud list also disconnects accounts.
 class ImportMenu extends StatefulWidget {
@@ -37,6 +37,7 @@ class ImportMenu extends StatefulWidget {
     this.onDisconnect,
     this.onReconnect,
     this.onPickGoogle,
+    this.onImslp,
     this.onOtherApp,
     super.key,
   });
@@ -62,6 +63,9 @@ class ImportMenu extends StatefulWidget {
 
   /// Pick more files in Google Drive's own picker.
   final VoidCallback? onPickGoogle;
+
+  /// Opens the IMSLP popup (free scores); dimmed while offline.
+  final VoidCallback? onImslp;
 
   /// Imports a library from another app's backup file.
   final ValueChanged<OtherApp>? onOtherApp;
@@ -97,6 +101,7 @@ class _ImportMenuState extends State<ImportMenu> {
     final shelf = ImportMenuShelf(
       side: side,
       onTemplates: () => _show(_View.templates),
+      onImslp: widget.offline ? null : widget.onImslp,
       onOtherApp: widget.onOtherApp,
     );
     return FrostedPanel(

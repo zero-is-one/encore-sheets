@@ -8,19 +8,23 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../other_apps/other_app.dart';
 import 'import_menu_row.dart';
 
-/// The Import menu's quiet shelf of rarely used ways in: a blank template
-/// and other apps' backups. Beside the main list when the menu is wide
+/// The Import menu's quiet shelf of rarely used ways in: a blank template,
+/// free scores from IMSLP and other apps' backups. Beside the main list when the menu is wide
 /// ([side]), under it when narrow.
 class ImportMenuShelf extends StatelessWidget {
   const ImportMenuShelf({
     required this.side,
     required this.onTemplates,
+    this.onImslp,
     this.onOtherApp,
     super.key,
   });
 
   final bool side;
   final VoidCallback onTemplates;
+
+  /// Opens the IMSLP popup; null (offline): the row is dimmed.
+  final VoidCallback? onImslp;
 
   /// Imports a backup from another app; null: those rows are dimmed.
   final ValueChanged<OtherApp>? onOtherApp;
@@ -47,6 +51,13 @@ class ImportMenuShelf extends StatelessWidget {
               label: l10n.importShelfTemplate,
               chevron: true,
               onTap: onTemplates,
+            ),
+            ImportMenuMini(
+              icon: TablerIcons.books,
+              label: l10n.importShelfImslp,
+              detail: l10n.importShelfImslpDetail,
+              chevron: true,
+              onTap: onImslp,
             ),
             for (final app in OtherApp.values)
               ImportMenuMini(
@@ -78,6 +89,7 @@ class ImportMenuMini extends StatelessWidget {
   const ImportMenuMini({
     required this.icon,
     required this.label,
+    this.detail,
     this.onTap,
     this.chevron = false,
     super.key,
@@ -85,6 +97,9 @@ class ImportMenuMini extends StatelessWidget {
 
   final IconData icon;
   final String label;
+
+  /// Quieter words after [label] ("free scores").
+  final String? detail;
   final VoidCallback? onTap;
 
   /// Opens a list in place.
@@ -102,8 +117,17 @@ class ImportMenuMini extends StatelessWidget {
           children: [
             AppIcon(icon, size: 14, color: quiet),
             Expanded(
-              child: Text(
-                label,
+              child: Text.rich(
+                TextSpan(
+                  text: label,
+                  children: [
+                    if (detail != null)
+                      TextSpan(
+                        text: '  ${detail!}',
+                        style: EncoreText.sans(size: 10.5, color: quiet),
+                      ),
+                  ],
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
