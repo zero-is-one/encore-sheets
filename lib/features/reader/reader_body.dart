@@ -187,13 +187,7 @@ extension _Body on _ReaderScreenState {
                 onReflowSpeed: _reflowSpeed,
                 onReflowPlayPause: _reflowPlayPause,
                 onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
-                onUnlock: () {
-                  _update(() {
-                    _session.performing = false;
-                    _controls = true;
-                  });
-                  _showToast(context.l10n.readerPerformanceOff);
-                },
+                onUnlock: _leavePerformance,
               ),
             ),
           ),

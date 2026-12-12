@@ -241,17 +241,41 @@ extension _Actions on _ReaderScreenState {
     CornerAction.nothing => null,
   };
 
-  void _escape() => _update(() {
-    _finding = false;
-    _hit = null;
-    _annotating = false;
-    _display = false;
-    _closeEditor();
-    _crop = null;
-    _session.performing = false;
-    _closeCards();
-    _pop = null;
-  });
+  /// Escape closes the top-most layer only, one per press: a popover, then
+  /// a card, Find in score, the Links & Buttons or crop editor, markup,
+  /// and last performance mode (saying so, like the touch unlock).
+  void _escape() {
+    if (_pop != null) return _setChrome(() => _pop = null);
+    if (_cardOpen || _display) {
+      return _update(() {
+        _display = false;
+        _closeCards();
+      });
+    }
+    if (_finding) {
+      return _update(() {
+        _finding = false;
+        _hit = null;
+      });
+    }
+    if (_editor != null || _crop != null) {
+      return _update(() {
+        _closeEditor();
+        _crop = null;
+      });
+    }
+    if (_annotating) return _update(() => _annotating = false);
+    if (_session.performing) _leavePerformance();
+  }
+
+  /// Leaves performance mode with the controls showing, and says so.
+  void _leavePerformance() {
+    _update(() {
+      _session.performing = false;
+      _controls = true;
+    });
+    _showToast(context.l10n.readerPerformanceOff);
+  }
 
   /// Crop Done: saves the box and angle for this page or all pages, or
   /// (Auto all) fits each page to its printed area.
