@@ -26,12 +26,18 @@ class ToolbarPanels extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([session, ToolSettings.shared]),
-      builder: (context, _) => _panel(session) ?? const SizedBox.shrink(),
+      // The ink too: Clear page is gray on an empty page.
+      listenable: Listenable.merge([
+        session,
+        ToolSettings.shared,
+        ?session.ink,
+      ]),
+      builder: (context, _) =>
+          _panel(context, session) ?? const SizedBox.shrink(),
     );
   }
 
-  Widget? _panel(AnnotationSession s) {
+  Widget? _panel(BuildContext context, AnnotationSession s) {
     if (s.layersOpen) {
       return LayersPopover(
         ink: s.ink,
@@ -57,7 +63,9 @@ class ToolbarPanels extends StatelessWidget {
         s.textEdit != null ? null : TextOptions(session: s),
       AnnotationTool.eraser => EraserOptions(
         settings: ToolSettings.shared,
-        onClearPage: () => s.ink?.setPage(page - 1, const []),
+        onClearPage: pageHasInk(s, page)
+            ? () => clearInkPage(context, s, page)
+            : null,
         onPicked: () => s.update(() => s.optionsOpen = false),
       ),
       AnnotationTool.shapes => ShapeOptions(session: s),

@@ -2,6 +2,7 @@ import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/reader/annotation/annotation_toolbar.dart';
 import 'package:encore_sheets/features/reader/annotation/drawing_presets.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/annotation/rail/more_menu.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/rail_prefs.dart';
 import 'package:encore_sheets/features/reader/annotation/rail/tool_settings.dart';
 import 'package:encore_sheets/features/reader/annotation/toolbar_parts.dart';
@@ -99,5 +100,33 @@ void main() {
     expect(ink.on(0), isEmpty);
     expect(_enabled(tester, 'Undo'), isFalse);
     expect(_enabled(tester, 'Redo'), isTrue);
+  });
+
+  testWidgets('Clear page is gray on an empty page; clearing offers Undo', (
+    tester,
+  ) async {
+    final ink = ScoreInk.of(6);
+    final s = await _pump(tester, session: AnnotationSession()..ink = ink);
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    final row = find.ancestor(
+      of: find.text('Clear page'),
+      matching: find.byType(MenuRow),
+    );
+    expect(tester.widget<MenuRow>(row).onTap, isNull);
+
+    ink.add(0, _line);
+    await tester.pump();
+    expect(tester.widget<MenuRow>(row).onTap, isNotNull);
+    await tester.tap(find.text('Clear page'));
+    await tester.pump();
+    expect(ink.on(0), isEmpty);
+    expect(s.moreOpen, isFalse);
+    expect(find.text('Page cleared'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(ink.on(0), hasLength(1));
+    expect(find.text('Page cleared'), findsNothing);
   });
 }

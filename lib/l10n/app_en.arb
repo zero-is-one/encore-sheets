@@ -3459,6 +3459,10 @@
   "@annotationClearPageUndo": {
     "description": "Small note under Clear page in the eraser's options: Undo restores the cleared markup."
   },
+  "annotationPageCleared": "Page cleared",
+  "@annotationPageCleared": {
+    "description": "Toast after Clear page removed all markup from the page; its Undo button brings the markup back."
+  },
   "annotationSelectPrintedCopied": "Copied. Turn to any page and tap where to paste.",
   "@annotationSelectPrintedCopied": {
     "description": "Hint under the markup toolbar after copying a region of printed music with the Select tool."

@@ -21,7 +21,8 @@ class EraserOptions extends StatelessWidget {
 
   final ToolSettings settings;
 
-  final VoidCallback onClearPage;
+  /// Null while the page has no ink: Clear page is gray.
+  final VoidCallback? onClearPage;
 
   /// A mode was picked: the panel closes for erasing.
   final VoidCallback onPicked;
@@ -79,45 +80,50 @@ class EraserOptions extends StatelessWidget {
   }
 }
 
-/// Clear page: a full-width rose outline button.
+/// Clear page: a full-width rose outline button; neutral gray and inert
+/// with no [onTap] (an empty page).
 class _ClearPage extends StatelessWidget {
   const _ClearPage({required this.label, required this.onTap});
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: SizedBox(
-      width: 276,
-      height: 40,
-      child: Tap(
-        onTap: onTap,
-        radius: 10,
-        border: Border.all(color: EncoreColors.rose.withValues(alpha: 0.6)),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const AppIcon(
-              TablerIcons.trash,
-              size: 16,
-              color: EncoreColors.rose,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              label,
-              style: EncoreText.sans(
-                size: 13,
-                weight: FontWeight.w600,
-                color: EncoreColors.rose,
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    final fg = on ? EncoreColors.rose : EncoreColors.disabledText;
+    return Semantics(
+      button: true,
+      enabled: on,
+      label: label,
+      excludeSemantics: true,
+      child: SizedBox(
+        width: 276,
+        height: 40,
+        child: Tap(
+          onTap: onTap,
+          radius: 10,
+          color: on ? Colors.transparent : EncoreColors.disabledFill,
+          border: on
+              ? Border.all(color: EncoreColors.rose.withValues(alpha: 0.6))
+              : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AppIcon(TablerIcons.trash, size: 16, color: fg),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: EncoreText.sans(
+                  size: 13,
+                  weight: FontWeight.w600,
+                  color: fg,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
