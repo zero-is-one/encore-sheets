@@ -1953,11 +1953,11 @@
   },
   "displayTurnNextPage": "Next page",
   "@displayTurnNextPage": {
-    "description": "Display options, Turn by choice: each turn goes to the next page (a page taller than the screen is moved down first). Keep short: segment label."
+    "description": "Display options, Turn by choice: each turn goes to the next page. Shown while the whole page fits on screen; a page taller than the screen shows Whole screen instead. Keep short: segment label."
   },
   "displayTurnWholeScreen": "Whole screen",
   "@displayTurnWholeScreen": {
-    "description": "Display options, Turn by button while pages scroll: the Scroll step is a whole screen. Keep short: button label."
+    "description": "Display options, Turn by: the Scroll step is a whole screen while pages scroll; also the first Turn by choice, in place of Next page, when the page is taller than the screen (each turn moves down a screen, then on to the next page). Keep short: button and segment label."
   },
   "displayStepQuarter": "¼ screen",
   "@displayStepQuarter": {
