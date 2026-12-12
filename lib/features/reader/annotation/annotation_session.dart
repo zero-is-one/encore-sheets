@@ -413,12 +413,15 @@ class AnnotationSession extends ChangeNotifier {
     finishText(select: false);
     colorPickerOpen = false;
     onPickColor = null;
-    // Stamps, Shapes and Select are picked from their options, so those
-    // show straight away.
-    optionsOpen =
-        t == AnnotationTool.stamps ||
-        t == AnnotationTool.shapes ||
-        t == AnnotationTool.select;
+    // Select is picked from its options, so those show straight away;
+    // Stamps' and Shapes' pickers do too, as Settings › Annotation says.
+    final settings = ToolSettings.shared;
+    optionsOpen = switch (t) {
+      AnnotationTool.select => true,
+      AnnotationTool.stamps => settings.stampsOpenPicker,
+      AnnotationTool.shapes => settings.shapesOpenPicker,
+      _ => false,
+    };
     tool = t;
     if (t != AnnotationTool.select) {
       selection = null;

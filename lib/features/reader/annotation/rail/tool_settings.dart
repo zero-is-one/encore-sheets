@@ -131,6 +131,14 @@ class ToolSettings extends ChangeNotifier {
   /// ready to move or resize.
   bool selectAfterCreate = true;
 
+  /// Choosing Stamps opens the stamp picker; off, it takes up the last
+  /// stamp, and tapping Stamps again opens the picker.
+  bool stampsOpenPicker = true;
+
+  /// Choosing Shapes opens the shape picker; off, it takes up the last
+  /// shape, and tapping Shapes again opens the picker.
+  bool shapesOpenPicker = false;
+
   /// Select › Ink draws a freehand lasso; off, a box.
   bool lasso = false;
 
@@ -229,6 +237,8 @@ class ToolSettings extends ChangeNotifier {
       for (final f in textFavourites) {'name': f.name, ...f.look.toJson()},
     ],
     'selectAfterCreate': selectAfterCreate,
+    'stampsOpenPicker': stampsOpenPicker,
+    'shapesOpenPicker': shapesOpenPicker,
     'lasso': lasso,
     'selectHintSeen': selectHintSeen,
     'erase': erase.name,
@@ -272,6 +282,8 @@ class ToolSettings extends ChangeNotifier {
             (name: m['name']! as String, look: TextLook.fromJson(m)),
     ];
     selectAfterCreate = j['selectAfterCreate'] as bool? ?? d.selectAfterCreate;
+    stampsOpenPicker = j['stampsOpenPicker'] as bool? ?? d.stampsOpenPicker;
+    shapesOpenPicker = j['shapesOpenPicker'] as bool? ?? d.shapesOpenPicker;
     lasso = j['lasso'] as bool? ?? d.lasso;
     selectHintSeen = j['selectHintSeen'] as bool? ?? d.selectHintSeen;
     erase = EraseMode.values.asNameMap()[j['erase']] ?? d.erase;

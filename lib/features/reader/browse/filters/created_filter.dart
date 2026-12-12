@@ -1,5 +1,5 @@
-/// The Created filter: a score or setlist added within the last [days],
-/// or between two dates ([from]–[to], whole days, both included).
+/// The Created filter: a score or setlist added today, within the last
+/// [days], or between two dates ([from]–[to], whole days, both included).
 class CreatedFilter {
   const CreatedFilter.lastDays(int this.days) : from = null, to = null;
 
@@ -10,12 +10,16 @@ class CreatedFilter {
 
   /// The quick choices offered beside a custom range.
   static const presets = [
+    today,
     CreatedFilter.lastDays(7),
     CreatedFilter.lastDays(30),
-    CreatedFilter.lastDays(90),
   ];
 
-  /// Added within this many days of now (null: a custom range).
+  /// Added since midnight today.
+  static const today = CreatedFilter.lastDays(0);
+
+  /// Added within this many days of now; 0 means since midnight today
+  /// (null: a custom range).
   final int? days;
 
   /// First and last day of a custom range (midnight, local time).
@@ -29,6 +33,7 @@ class CreatedFilter {
   bool matches(DateTime? at, {required DateTime now}) {
     if (at == null) return false;
     if (days case final d?) {
+      if (d == 0) return !at.isAfter(now) && !at.isBefore(_day(now));
       return !at.isAfter(now) && now.difference(at) <= Duration(days: d);
     }
     final end = DateTime(to!.year, to!.month, to!.day + 1);

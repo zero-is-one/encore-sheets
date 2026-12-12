@@ -705,6 +705,14 @@
   "@settingsSelectAfterCreate": {
     "description": "Switch in Settings › Annotation: after a stamp is placed or a text is finished, the Select tool picks it up, ready to move or resize."
   },
+  "settingsStampsOpenPicker": "Open the stamp picker when choosing Stamps",
+  "@settingsStampsOpenPicker": {
+    "description": "Switch in Settings › Annotation: when on, choosing the Stamps tool on the markup toolbar always opens the panel of stamps to pick from; when off, it takes up the last stamp, and tapping Stamps again opens the panel."
+  },
+  "settingsShapesOpenPicker": "Open the shape picker when choosing Shapes",
+  "@settingsShapesOpenPicker": {
+    "description": "Switch in Settings › Annotation: when on, choosing the Shapes tool on the markup toolbar always opens the panel of shapes to pick from; when off, it takes up the last shape, and tapping Shapes again opens the panel."
+  },
   "penRestoreStarting": "Restore the starting pens",
   "@penRestoreStarting": {
     "description": "Button at the bottom left of the pen manager (the markup toolbar’s Edit pens): replace the saved pens with the original set. Undo brings them back."
@@ -2772,16 +2780,6 @@
   "@supportReleaseNotes": {
     "description": "Row in the Support popup, and title of the release notes dialog."
   },
-  "supportNoWebsite": "{appName} has no website yet. Use Feedback and support to get in touch.",
-  "@supportNoWebsite": {
-    "description": "Text of the Website dialog in Support. 'Feedback and support' is the name of another row in the same popup.",
-    "placeholders": {
-      "appName": {
-        "type": "String",
-        "example": "Encore Sheets"
-      }
-    }
-  },
   "supportFeedbackSubject": "{appName} feedback",
   "@supportFeedbackSubject": {
     "description": "Subject of the feedback message the Support popup's 'Feedback and support' row shares (e.g. by email).",
@@ -2796,37 +2794,49 @@
   "@supportFeedbackPrompt": {
     "description": "First line of the feedback message the user writes; device details follow below it."
   },
-  "helpTurningPages": "Turning pages: tap the right or left edge, swipe, or use a pedal or the arrow keys. Tap the middle to show the controls.",
-  "@helpTurningPages": {
-    "description": "Support › User guide text, paragraph 1 (turning pages)."
+  "supportLinkFailed": "Couldn’t open {address}. Check your connection and try again.",
+  "@supportLinkFailed": {
+    "description": "Dialog text when a Support row that opens a page of the website (Website, Knowledge base) can't open it, e.g. when offline.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "https://encoresheets.com/help"
+      }
+    }
   },
-  "helpMarkingUpFingers": "Marking up: tap the page with two fingers (or touch it with a stylus), pick a tool, then tap Done or tap with two fingers again to finish. Layers keep teacher, fingering and performance markings apart.",
-  "@helpMarkingUpFingers": {
-    "description": "Support › User guide text, paragraph 2 (annotating). 'Done' is the button that finishes annotating."
+  "helpReading": "Reading: tap the left or right edge to turn, tap the middle for the controls, and touch and hold for the display options. Pedals, arrow keys, MIDI and face gestures turn pages too: set them up in Settings › Page turners and Tools › Face gestures.",
+  "@helpReading": {
+    "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 1 (reading and turning pages)."
   },
-  "helpLibrary": "Library: Scores lists everything; import PDFs, images or a scan from Import. Setlists play pieces in order, turning straight into the next one.",
-  "@helpLibrary": {
-    "description": "Support › User guide text, paragraph 3 (library). 'Scores', 'Import' and 'Setlists' are names of places in the app."
+  "helpMarkup": "Marking up: tap with two fingers (or touch the page with a stylus), pick a pen, shape, stamp or text on the rail, then tap with two fingers again or tap Done. Layers keep teacher, fingering and performance markings apart.",
+  "@helpMarkup": {
+    "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 2 (annotating). 'Done' is the button that finishes annotating; the rail is the bar of annotation tools."
   },
-  "helpPractice": "Practice: the metronome button holds the metronome, tuner, recorder, keyboard and a linked recording with page cues.",
-  "@helpPractice": {
-    "description": "Support › User guide text, paragraph 4 (practice tools)."
+  "helpImporting": "Importing: the Import button adds PDFs, images, Word documents and ABC tunes from your files, a camera scan, cloud services or IMSLP, and brings a library over from a MobileSheets or forScore backup.",
+  "@helpImporting": {
+    "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 3 (importing). MobileSheets, forScore and IMSLP are names: don't translate them."
   },
-  "helpSafety": "Safety: Tools › Backup saves your library to a file; a snapshot is taken every day, and deleted scores wait 30 days in Trash.",
-  "@helpSafety": {
-    "description": "Support › User guide text, paragraph 5 (backups). 'Tools › Backup' and 'Trash' are names in the app."
+  "helpOrganizing": "Library: Scores lists everything, with search (including the words printed inside your scores), filters, tags and categories. Setlists play pieces in order, turning straight into the next one.",
+  "@helpOrganizing": {
+    "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 4 (library). 'Scores' and 'Setlists' are names of places in the app."
   },
-  "privacyOnDevice": "Your scores, markings, setlists, recordings and practice log stay on this device.",
-  "@privacyOnDevice": {
-    "description": "Support › Privacy policy text, paragraph 1."
+  "helpPracticeTools": "Practice: Practice tools holds the metronome, tuner, tone, keyboard, recorder and a linked recording with page cues. Tools › Logbook keeps your practice time.",
+  "@helpPracticeTools": {
+    "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 5 (practice tools)."
   },
-  "privacyNothingSent": "Nothing is sent anywhere unless you do it: sharing a file, syncing with a WebDAV folder you set up, or joining an ensemble session on your own network.",
-  "@privacyNothingSent": {
-    "description": "Support › Privacy policy text, paragraph 2."
+  "helpKeepSafe": "Safety: Tools › Sync keeps your devices the same, Tools › Backup saves your library to a file, and deleted scores wait {days} days in Trash.",
+  "@helpKeepSafe": {
+    "description": "Support › User guide text (shown in the app when the online guide can't open), paragraph 6 (sync, backups and Trash). 'Tools › Sync', 'Tools › Backup' and 'Trash' are names in the app.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
   },
-  "privacyNoAccount": "{appName} has no account, no analytics and no advertising.",
-  "@privacyNoAccount": {
-    "description": "Support › Privacy policy text, paragraph 3.",
+  "privacyLocal": "Your scores, markings, setlists, recordings and practice log stay on this device. {appName} has no account, no analytics and no advertising.",
+  "@privacyLocal": {
+    "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 1.",
     "placeholders": {
       "appName": {
         "type": "String",
@@ -2834,33 +2844,53 @@
       }
     }
   },
-  "releaseNotesLibrary": "Your library is saved: import PDFs and images, scan with the camera, or start from blank staff paper.",
-  "@releaseNotesLibrary": {
+  "privacyChosen": "It connects to other services only when you use them: cloud accounts you sign in to for import and sync, IMSLP search, sharing and printing, and ensemble sessions on your own network.",
+  "@privacyChosen": {
+    "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 2."
+  },
+  "privacyAssistants": "Connect an AI runs a server on your network only while it’s on and the app is open. Paired assistants see only what you allow, and may pass what they read to the company that runs them.",
+  "@privacyAssistants": {
+    "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 3. 'Connect an AI' is the name of a tool in the app."
+  },
+  "privacyCamera": "The camera, used for scans and face gestures, is read on this device: face gesture frames are never saved or sent.",
+  "@privacyCamera": {
+    "description": "Support › Privacy policy text (shown in the app when the online policy can't open), paragraph 4."
+  },
+  "releaseNotesImporting": "Import PDFs, images, Word documents and ABC tunes from files, a camera scan, Google Drive, Dropbox, OneDrive, Nextcloud, WebDAV or IMSLP.",
+  "@releaseNotesImporting": {
     "description": "Support › Release notes, version 1.0.0, list item 1."
   },
-  "releaseNotesInk": "Ink: pen, highlighter, eraser, shapes, stamps and text, with layers, undo and stylus pressure.",
-  "@releaseNotesInk": {
-    "description": "Support › Release notes, version 1.0.0, list item 2 (annotation tools)."
+  "releaseNotesOtherApps": "Bring a library over from a MobileSheets or forScore backup.",
+  "@releaseNotesOtherApps": {
+    "description": "Support › Release notes, version 1.0.0, list item 2."
   },
-  "releaseNotesPageEditor": "Page editor, crop and straighten, reflow by systems, and search in the score's text.",
-  "@releaseNotesPageEditor": {
-    "description": "Support › Release notes, version 1.0.0, list item 3. 'Systems' are lines of music on a page."
+  "releaseNotesReading": "Page, scroll and reflow, tabs and score windows, and page turns by touch, pedal, keyboard, MIDI or face gestures.",
+  "@releaseNotesReading": {
+    "description": "Support › Release notes, version 1.0.0, list item 3."
   },
-  "releaseNotesSetlists": "Setlists that save, play in order and share as a list, one PDF or a package.",
-  "@releaseNotesSetlists": {
+  "releaseNotesMarkup": "Saved pens, highlighters, shapes, stamps and text, with select, layers, undo and stylus pressure.",
+  "@releaseNotesMarkup": {
     "description": "Support › Release notes, version 1.0.0, list item 4."
   },
-  "releaseNotesPractice": "Metronome, tuner, recorder, keyboard and linked recordings with page cues.",
-  "@releaseNotesPractice": {
+  "releaseNotesOrganizing": "Search inside scores, filters, tags, categories, bookmarks, and Links & Buttons.",
+  "@releaseNotesOrganizing": {
     "description": "Support › Release notes, version 1.0.0, list item 5."
   },
-  "releaseNotesLogbook": "Logbook of your practice, with goals and PDF reports.",
-  "@releaseNotesLogbook": {
+  "releaseNotesSetlistPlay": "Setlists that play in order, print, and share as a list, one PDF or a package.",
+  "@releaseNotesSetlistPlay": {
     "description": "Support › Release notes, version 1.0.0, list item 6."
   },
-  "releaseNotesBackup": "Backup, snapshots, WebDAV sync and ensemble page turns.",
-  "@releaseNotesBackup": {
+  "releaseNotesPracticeLog": "Metronome, tuner, recorder, keyboard, linked recordings with page cues, and a Logbook with goals.",
+  "@releaseNotesPracticeLog": {
     "description": "Support › Release notes, version 1.0.0, list item 7."
+  },
+  "releaseNotesPerformSync": "Present on a second screen, ensemble page turns, sync through a cloud folder, backups and Trash.",
+  "@releaseNotesPerformSync": {
+    "description": "Support › Release notes, version 1.0.0, list item 8."
+  },
+  "releaseNotesAssistants": "Connect an AI assistant to find scores, read pages and build setlists.",
+  "@releaseNotesAssistants": {
+    "description": "Support › Release notes, version 1.0.0, list item 9."
   },
   "annotationPastedMusic": "Pasted music from p.{page}",
   "@annotationPastedMusic": {
@@ -9323,6 +9353,10 @@
         "example": "7"
       }
     }
+  },
+  "browseFilterToday": "Today",
+  "@browseFilterToday": {
+    "description": "Segment and chip of the Created filter: added since midnight today. Several segments share one narrow row, so keep very short."
   },
   "browseFilterDays": "{days, plural, =1{1 day} other{{days} days}}",
   "@browseFilterDays": {
