@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../annotation/rail/tool_settings.dart';
 import '../reader_models.dart';
 import '../tabs/reader_tabs.dart';
 import 'app_icon/app_icon_choice.dart';
@@ -110,15 +111,15 @@ enum SettingEntry {
   ),
   theme(TablerIcons.palette, SettingsCategory.display, SettingKind.page),
   stylus(TablerIcons.ballpen, SettingsCategory.annotation, SettingKind.page),
-  annotationTools(
-    TablerIcons.tools,
-    SettingsCategory.annotation,
-    SettingKind.page,
-  ),
   variableWidth(
     TablerIcons.signature,
     SettingsCategory.annotation,
     SettingKind.choice,
+  ),
+  selectAfterCreate(
+    TablerIcons.pointer,
+    SettingsCategory.annotation,
+    SettingKind.toggle,
   ),
   accessibility(
     TablerIcons.accessible,
@@ -157,8 +158,8 @@ enum SettingEntry {
     pageAlign => l10n.settingsPageAlign,
     theme => l10n.settingsTheme,
     stylus => l10n.settingsStylus,
-    annotationTools => l10n.settingsAnnotationTools,
     variableWidth => l10n.settingsVariableWidth,
+    selectAfterCreate => l10n.settingsSelectAfterCreate,
     accessibility => l10n.settingsAccessibility,
     restrictions => l10n.settingsRestrictions,
     storage => l10n.settingsSectionStorage,
@@ -166,6 +167,7 @@ enum SettingEntry {
 
   static GeneralSettings get _g => GeneralSettings.shared;
   static ReaderPrefs get _p => ReaderPrefs.shared;
+  static ToolSettings get _t => ToolSettings.shared;
 
   /// A switch's state; null for every other kind.
   bool? get on => switch (this) {
@@ -175,6 +177,7 @@ enum SettingEntry {
     alwaysShowSeek => _p.alwaysShowSeek,
     alwaysShowTabs => _p.alwaysShowTabs,
     autoHide => _p.autoHide,
+    selectAfterCreate => _t.selectAfterCreate,
     _ => null,
   };
 
@@ -213,6 +216,8 @@ enum SettingEntry {
         ReaderTabs.shared.prefsChanged();
       case autoHide:
         _p.autoHide = !_p.autoHide;
+      case selectAfterCreate:
+        _t.set(() => _t.selectAfterCreate = !_t.selectAfterCreate);
       case scrollStep:
         _g.update(
           () => _g.scrollStep = _next(ScrollStep.values, _g.scrollStep),

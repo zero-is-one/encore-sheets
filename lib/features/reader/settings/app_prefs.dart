@@ -158,8 +158,6 @@ class Restrictions extends ChangeNotifier {
 class StylusPrefs extends ChangeNotifier {
   static final shared = StylusPrefs();
 
-  bool pressure = true;
-
   /// Tilting the stylus over makes pen strokes wider and lighter.
   bool tilt = false;
   bool startOnTouch = true;
@@ -169,16 +167,24 @@ class StylusPrefs extends ChangeNotifier {
   int returnDelay = 3;
 
   /// What the stylus's side button does: one of [buttons] (saved as is;
-  /// shown through [buttonLabel]).
+  /// shown through [buttonLabel]). FirstFlatPen and LastFlatPen draw with
+  /// the first or last saved pen with flat ends.
   String button = 'Eraser';
 
-  static const buttons = ['Eraser', 'Highlighter', 'Undo', 'Off'];
+  static const buttons = [
+    'Eraser',
+    'FirstFlatPen',
+    'LastFlatPen',
+    'Undo',
+    'Off',
+  ];
 
   /// The side button choice [value] in the current language.
   static String buttonLabel(AppLocalizations l10n, String value) =>
       switch (value) {
         'Eraser' => l10n.settingsStylusButtonEraser,
-        'Highlighter' => l10n.settingsStylusButtonHighlighter,
+        'FirstFlatPen' => l10n.settingsStylusButtonFirstFlatPen,
+        'LastFlatPen' => l10n.settingsStylusButtonLastFlatPen,
         'Undo' => l10n.settingsStylusButtonUndo,
         'Off' => l10n.commonOff,
         _ => value,
@@ -237,10 +243,10 @@ class Profiles extends ChangeNotifier {
     ),
     SettingsProfile(
       'Teaching',
-      'Two-finger tap to mark up · stylus pressure · seek bar always shown',
+      'Two-finger tap to mark up · variable width · seek bar always shown',
       settings: {
         'reader': {'twoFingerTap': 'markup', 'alwaysShowSeek': true},
-        'stylus': {'pressure': true},
+        'general': {'variableWidth': 'medium'},
       },
     ),
   ];

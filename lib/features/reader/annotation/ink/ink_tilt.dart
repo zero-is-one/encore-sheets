@@ -37,10 +37,11 @@ double? stylusTilt(PointerEvent e) {
   return (e.tilt / (math.pi / 2)).clamp(0.0, 1.0);
 }
 
-/// The stylus pressure of [e] as 0–1 (0.5 when it isn't a stylus or
-/// Settings › Stylus › Pressure is off).
+/// The stylus pressure of [e] as 0–1 (0.5 when it isn't a stylus). How
+/// much it changes the width is Settings › Annotation › Variable width,
+/// and each saved pen can ignore it.
 double stylusPressure(PointerEvent e) {
-  if (e.kind != PointerDeviceKind.stylus || !StylusPrefs.shared.pressure) {
+  if (e.kind != PointerDeviceKind.stylus) {
     return 0.5;
   }
   final range = e.pressureMax - e.pressureMin;

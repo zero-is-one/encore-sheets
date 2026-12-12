@@ -181,6 +181,10 @@ abstract final class PrefsStore {
     if (map(j['general'])['advance'] == 'half') {
       DisplayOptions.everywhere.halfTurns = true;
     }
+    // Stylus › Pressure changes width went; Variable width › Off does it.
+    if (map(j['stylus'])['pressure'] == false) {
+      GeneralSettings.shared.variableWidth = VariableWidth.off;
+    }
   }
 }
 

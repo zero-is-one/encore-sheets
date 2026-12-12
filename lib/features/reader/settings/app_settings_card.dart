@@ -7,7 +7,6 @@ import '../search/recent_searches.dart';
 import '../widgets/reader_dialogs.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
-import 'pages/annotation_tools_page.dart';
 import 'pages/app_icon_page.dart';
 import 'pages/general_pages.dart';
 import 'pages/gestures_page.dart';
@@ -109,7 +108,6 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     SettingEntry.gestures => const GesturesPage(),
     SettingEntry.theme => const ThemePage(),
     SettingEntry.stylus => const StylusPage(),
-    SettingEntry.annotationTools => const AnnotationToolsPage(),
     _ => const SizedBox.shrink(),
   };
 

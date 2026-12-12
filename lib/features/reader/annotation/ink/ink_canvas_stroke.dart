@@ -207,8 +207,8 @@ extension _Stroke on _InkCanvasState {
 
   /// The tool for this touch: an inverted stylus (its eraser end) erases,
   /// and the side button does what Settings › Stylus says.
-  /// The Highlighter button draws with the first flat-ended saved pen
-  /// (the pen in hand when there is none); it sets [_strokePen].
+  /// First flat pen and Last flat pen draw with that flat-ended saved pen
+  /// (the pen in hand when there is none); they set [_strokePen].
   AnnotationTool _toolFor(PointerEvent e) {
     _strokePen = null;
     if (e.kind == PointerDeviceKind.invertedStylus) {
@@ -218,10 +218,15 @@ extension _Stroke on _InkCanvasState {
       switch (StylusPrefs.shared.button) {
         case 'Eraser':
           return AnnotationTool.eraser;
-        case 'Highlighter':
+        case 'FirstFlatPen':
           _strokePen = AnnotationSession.presets
               .where((p) => p.flat)
               .firstOrNull;
+          return AnnotationTool.pencil;
+        case 'LastFlatPen':
+          _strokePen = AnnotationSession.presets
+              .where((p) => p.flat)
+              .lastOrNull;
           return AnnotationTool.pencil;
         case 'Undo':
           _s.undo();

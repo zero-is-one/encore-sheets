@@ -6,9 +6,9 @@ import '../app_prefs.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
 
-/// Settings › Annotation › Stylus: pressure and tilt, starting markup when
-/// the stylus touches the page and returning to reading when it lifts,
-/// the side button, and whether a finger draws.
+/// Settings › Annotation › Stylus: tilt and the side button, starting
+/// markup when the stylus touches the page and returning to reading when
+/// it lifts, and the hand (whether a finger draws, left-handed).
 class StylusPage extends StatelessWidget {
   const StylusPage({super.key});
 
@@ -27,12 +27,6 @@ class StylusPage extends StatelessWidget {
           SettingsGroup(
             title: l10n.settingsGroupPen,
             rows: [
-              SettingsRow(
-                icon: TablerIcons.signature,
-                label: l10n.settingsStylusPressure,
-                toggle: s.pressure,
-                onToggle: () => s.update(() => s.pressure = !s.pressure),
-              ),
               SettingsRow(
                 icon: TablerIcons.angle,
                 label: l10n.settingsStylusTilt,
@@ -79,6 +73,11 @@ class StylusPage extends StatelessWidget {
                             _delays.length],
                   ),
                 ),
+            ],
+          ),
+          SettingsGroup(
+            title: l10n.settingsGroupHand,
+            rows: [
               SettingsRow(
                 icon: TablerIcons.hand_finger,
                 label: l10n.settingsStylusFingerDraws,

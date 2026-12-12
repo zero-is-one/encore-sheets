@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import 'pen_editor.dart';
@@ -24,6 +25,16 @@ class PenManager extends StatelessWidget {
 
   /// Below this width the pens list turns into a row of chips.
   static const _wide = 560.0;
+
+  /// Restore: the starting pens replace the saved ones, with Undo.
+  void _restore(BuildContext context) {
+    final (old, hand) = session.restoreStartingPens();
+    showUndoToast(
+      context,
+      context.l10n.penStartingRestored,
+      () => session.replacePens(old, hand),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,10 +107,7 @@ class PenManager extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(
-                          width: 210,
-                          child: PenList(session: s),
-                        ),
+                        SizedBox(width: 210, child: PenList(session: s)),
                         // The editor is the taller side, so it carries
                         // the line between them.
                         Expanded(
@@ -127,6 +135,15 @@ class PenManager extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                   child: Row(
                     children: [
+                      SoftButton(
+                        icon: TablerIcons.refresh,
+                        label: l10n.penRestoreStarting,
+                        height: 36,
+                        radius: 10,
+                        fontSize: 12.5,
+                        horizontal: 12,
+                        onTap: () => _restore(context),
+                      ),
                       const Spacer(),
                       AmberButton(
                         label: l10n.commonDone,
