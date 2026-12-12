@@ -75,17 +75,32 @@ class AnnotationRail extends StatelessWidget {
                 anchored(e, RailExtraButton(session: s, extra: e)),
             ],
             const RailDivider(),
-            ToolbarButton(
-              icon: TablerIcons.arrow_back_up,
-              directional: true,
-              tooltip: l10n.commonUndo,
-              onTap: s.undo,
-            ),
-            ToolbarButton(
-              icon: TablerIcons.arrow_forward_up,
-              directional: true,
-              tooltip: l10n.commonRedo,
-              onTap: s.redo,
+            // Gray while there's nothing to undo or redo.
+            ListenableBuilder(
+              listenable: Listenable.merge([s, ?s.ink]),
+              builder: (context, _) {
+                final ink = s.ink;
+                // Undo also ends the note being typed.
+                final undo = (ink?.canUndo ?? false) || s.textEdit != null;
+                final redo = ink?.canRedo ?? false;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ToolbarButton(
+                      icon: TablerIcons.arrow_back_up,
+                      directional: true,
+                      tooltip: l10n.commonUndo,
+                      onTap: undo ? s.undo : null,
+                    ),
+                    ToolbarButton(
+                      icon: TablerIcons.arrow_forward_up,
+                      directional: true,
+                      tooltip: l10n.commonRedo,
+                      onTap: redo ? s.redo : null,
+                    ),
+                  ],
+                );
+              },
             ),
             anchored(
               _more,
