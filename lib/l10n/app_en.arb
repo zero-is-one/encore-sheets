@@ -8340,6 +8340,34 @@
   "@importOtherAppMobileSheets": {
     "description": "Name of the MobileSheets sheet music app (product name: keep as it is)."
   },
+  "importOtherExperimentalTitle": "{app} import is experimental",
+  "@importOtherExperimentalTitle": {
+    "description": "Heading of the warning shown before importing a backup from another app whose import is still experimental. {app} is the app's name (importOtherAppMobileSheets or importOtherAppForScore).",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "MobileSheets"
+      }
+    }
+  },
+  "importOtherExperimentalBody": "Encore reads {app} backups from the examples we’ve been able to test, so some details may come in wrong or be missing. Your backup file isn’t changed.\n\nYou can help: share a small example backup on our GitHub issue (a few scores, not your whole library: anything posted there is public).",
+  "@importOtherExperimentalBody": {
+    "description": "Body of the experimental-import warning. Explains the import may be incomplete and asks people to share a small example backup on the project's public GitHub issue. {app} is the app's name (importOtherAppMobileSheets or importOtherAppForScore).",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "MobileSheets"
+      }
+    }
+  },
+  "importOtherExperimentalShare": "Open GitHub issue",
+  "@importOtherExperimentalShare": {
+    "description": "Experimental-import warning: button that opens the project's GitHub issue in the browser, where people can share example backups."
+  },
+  "importOtherExperimentalContinue": "Continue",
+  "@importOtherExperimentalContinue": {
+    "description": "Experimental-import warning: button that goes on with the import."
+  },
   "importOtherPartScores": "Scores and their files",
   "@importOtherPartScores": {
     "description": "Import from another app's backup, review list: the scores and their PDF or image files. Checkbox row with a count beside it."
