@@ -40,7 +40,16 @@ void main() {
   test('the old Half page view reads as Pages turned by half page', () {
     final o = displayFromJson({'halfPage': true, 'fit': 'page'});
     expect(o.view, ViewMode.pages);
-    expect(o.halfTurns, isTrue);
+    expect(o.turnBy, TurnBy.splits);
+  });
+
+  test('Turn by round-trips; older half turns stopped at the splits', () {
+    for (final t in TurnBy.values) {
+      final back = displayFromJson(displayToJson(DisplayOptions()..turnBy = t));
+      expect(back.turnBy, t);
+    }
+    expect(displayFromJson({'halfTurns': true}).turnBy, TurnBy.splits);
+    expect(displayFromJson({}).turnBy, TurnBy.page);
   });
 
   test('hold and finger taps round-trip; an old hold switch carries on', () {

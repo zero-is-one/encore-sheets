@@ -32,6 +32,10 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// Half page view: turns change half a page at a time.
   bool get _halfView;
 
+  /// Turn by Page splits: turns stop at each page's own split line (and
+  /// skip the pages marked to turn whole). Otherwise halves are 50/50.
+  bool get _atSplits;
+
   /// After every page turn (teaches the audio its page turns).
   void _pageTurned();
 
@@ -119,7 +123,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
         half: _half,
         dir: dir,
         count: count,
-        stopsAt: _marks.stopsAt,
+        stopsAt: _atSplits ? _marks.stopsAt : null,
       );
       if (t == null) return _turnPastEnd(dir);
       final full = _turnShowsElsewhere;

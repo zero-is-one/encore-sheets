@@ -232,8 +232,18 @@ void main() {
     expect(find.text('Next page'), findsOneWidget);
     await tester.tap(find.text('Half page'));
     await tester.pump();
-    expect(o.halfTurns, isTrue);
+    expect(o.turnBy, TurnBy.half);
+    expect(
+      find.text('Splits each page 50/50, ignoring split lines'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Page splits'));
+    await tester.pump();
+    expect(o.turnBy, TurnBy.splits);
     expect(find.text('Drag the amber tab to move the split'), findsOneWidget);
+    await tester.tap(find.text('Next page'));
+    await tester.pump();
+    expect(o.turnBy, TurnBy.page);
   });
 
   testWidgets('scrolling pages show the Scroll step and split stops', (

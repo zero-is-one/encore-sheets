@@ -184,20 +184,26 @@ class DisplayOptionsBody extends StatelessWidget {
         action: x.action,
       );
     }
-    final note = !o.halfTurns
-        ? null
-        : runsOn
-        ? l10n.displayHalfTurnsHint
-        : l10n.displayTurnHalfHint;
+    final note = switch (o.turnBy) {
+      TurnBy.page => null,
+      TurnBy.half =>
+        runsOn ? l10n.displayHalfTurnsEvenHint : l10n.displayTurnHalfEvenHint,
+      TurnBy.splits =>
+        runsOn ? l10n.displayHalfTurnsHint : l10n.displayTurnHalfHint,
+    };
     return DisplayRow(
       label: l10n.displayTurnBy,
       note: note,
       status: x.status,
       action: x.action,
       child: DisplaySegments(
-        labels: [l10n.displayTurnNextPage, l10n.displayTurnHalfPage],
-        selected: o.halfTurns ? 1 : 0,
-        onSelect: (i) => _set(() => o.halfTurns = i == 1),
+        labels: [
+          l10n.displayTurnNextPage,
+          l10n.displayTurnHalfPage,
+          l10n.displayTurnPageSplits,
+        ],
+        selected: o.turnBy.index,
+        onSelect: (i) => _set(() => o.turnBy = TurnBy.values[i]),
       ),
     );
   }

@@ -21,6 +21,9 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   bool get _halfView =>
       _opts.halfTurns && !_twoUp && !_scrollMode && !_tallPage;
 
+  @override
+  bool get _atSplits => _opts.turnBy == TurnBy.splits;
+
   /// Pages scroll vertically: the Scroll and Reflow views, and only those.
   bool get _scrollMode => _opts.reflow || _opts.continuous;
 
@@ -85,8 +88,9 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
           opts.twoUp && GeneralSettings.shared.advance == PageAdvance.alternate,
       halfTurns: opts.halfTurns && (scroll || tall) && !opts.reflow,
       tallPage: tall,
-      splitOf: marks.splitOf,
-      stopsAt: marks.stopsAt,
+      // Turn by Half page ignores the split lines: 50/50, every page.
+      splitOf: opts.turnBy == TurnBy.splits ? marks.splitOf : null,
+      stopsAt: opts.turnBy == TurnBy.splits ? marks.stopsAt : null,
     );
   }
 
