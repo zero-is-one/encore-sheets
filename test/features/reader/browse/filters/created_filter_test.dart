@@ -15,6 +15,13 @@ void main() {
     expect(c.matches(null, now: _now), isFalse);
   });
 
+  test('today means since midnight', () {
+    const c = CreatedFilter.today;
+    expect(c.matches(DateTime(2026, 12, 4), now: _now), isTrue);
+    expect(c.matches(DateTime(2026, 12, 3, 23, 59), now: _now), isFalse);
+    expect(c.matches(_now.add(const Duration(hours: 1)), now: _now), isFalse);
+  });
+
   test('a range includes both whole days, either way round', () {
     final c = CreatedFilter.between(
       DateTime(2026, 3, 12),

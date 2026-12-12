@@ -9296,6 +9296,10 @@
       }
     }
   },
+  "browseFilterToday": "Today",
+  "@browseFilterToday": {
+    "description": "Segment and chip of the Created filter: added since midnight today. Several segments share one narrow row, so keep very short."
+  },
   "browseFilterDays": "{days, plural, =1{1 day} other{{days} days}}",
   "@browseFilterDays": {
     "description": "Segment of the Created filter: added within this many days of now. Several share one narrow row, so keep very short.",
