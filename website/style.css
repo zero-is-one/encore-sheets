@@ -84,3 +84,15 @@ details p { margin: 8px 0 0; }
 
 footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
 footer a { color: inherit; }
+
+/* User guide: version picker and the notice on older versions. */
+.guide-version { margin: -16px 0 24px; font-size: 15px; }
+.guide-version select {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px;
+}
+.guide-old {
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 10px 14px; margin: 0 0 24px; font-size: 15px;
+}
