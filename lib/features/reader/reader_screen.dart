@@ -96,6 +96,7 @@ import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
+import 'widgets/pdf_open_failed_notice.dart';
 import 'widgets/reader_overlays.dart';
 import 'widgets/reader_popover_layer.dart';
 import 'widgets/reader_toast.dart';
@@ -478,6 +479,13 @@ class _ReaderScreenState extends State<ReaderScreen>
               null => const Center(
                 child: CircularProgressIndicator(color: EncoreColors.amber),
               ),
+            },
+        // A PDF that won't open says so, with ways out, instead of a
+        // spinner that never ends.
+        errorBuilder: (context, _, retry) =>
+            switch (_pieces?.documentAt(_pieceIndex)) {
+              final document? => _body(document),
+              null => PdfOpenFailedNotice(score: _current, onRetry: retry),
             },
       ),
     );

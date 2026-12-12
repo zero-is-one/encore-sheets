@@ -66,6 +66,48 @@
   "@scorePdfMissingBody": {
     "description": "Explanation under the missing-PDF heading: what happened and how to fix it."
   },
+  "scorePdfWontOpenTitle": "“{title}” won’t open",
+  "@scorePdfWontOpenTitle": {
+    "description": "Heading shown in the reader instead of a score whose PDF file is there but fails to open.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfWontOpenBody": "The PDF may be damaged, password protected, or still copying from another device.",
+  "@scorePdfWontOpenBody": {
+    "description": "Explanation under the heading for a PDF that won't open: the likely reasons."
+  },
+  "scorePdfOpenLibrary": "Open library",
+  "@scorePdfOpenLibrary": {
+    "description": "Button on the notice for a PDF that won't open: leaves it and shows the list of scores in the library. Keep short."
+  },
+  "scorePdfRemove": "Remove from library…",
+  "@scorePdfRemove": {
+    "description": "Red text button on the notice for a PDF that won't open: moves the score to the Trash, after asking."
+  },
+  "scorePdfRemoveTitle": "Remove “{title}”?",
+  "@scorePdfRemoveTitle": {
+    "description": "Title of the confirmation before a score whose PDF won't open is moved to the Trash.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfRemoveBody": "It moves to the Trash, where you can recover it for {days} days.",
+  "@scorePdfRemoveBody": {
+    "description": "Body of the confirmation before a score whose PDF won't open is moved to the Trash.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
   "commonOk": "OK",
   "@commonOk": {
     "description": "Button that acknowledges a message. Keep short."

@@ -14,15 +14,20 @@ import 'page_shape.dart';
 /// would build the whole reader again and again as a score opens. The
 /// pages are measured as background work ([measurePages]), after the
 /// pages on screen are drawn.
+///
+/// A document that fails to open builds [errorBuilder] instead, when given
+/// (without one, [builder] keeps getting null).
 class DocumentBuilder extends StatefulWidget {
   const DocumentBuilder({
     required this.documentRef,
     required this.builder,
+    this.errorBuilder,
     super.key,
   });
 
   final PdfDocumentRef documentRef;
   final PdfDocumentViewBuilderFunction builder;
+  final DocumentErrorBuilder? errorBuilder;
 
   @override
   State<DocumentBuilder> createState() => _DocumentBuilderState();
@@ -35,6 +40,10 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
   int _pageCount = 0;
   bool _measured = false;
   bool _buildScheduled = false;
+
+  /// Opening the document again after it failed: [DocumentBuilder.builder]
+  /// shows meanwhile (with null), not the error.
+  bool _retrying = false;
 
   @override
   void initState() {
@@ -103,7 +112,30 @@ class _DocumentBuilderState extends State<DocumentBuilder> {
     });
   }
 
+  /// Opens the document again after it failed.
+  Future<void> _retry() async {
+    if (_retrying) return;
+    setState(() => _retrying = true);
+    try {
+      await _listenable.load(forceReload: true);
+    } finally {
+      if (mounted) setState(() => _retrying = false);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _listenable.document);
+  Widget build(BuildContext context) {
+    final document = _listenable.document;
+    final error = _listenable.error;
+    final onError = widget.errorBuilder;
+    if (document == null && error != null && onError != null && !_retrying) {
+      return onError(context, error, () => unawaited(_retry()));
+    }
+    return widget.builder(context, document);
+  }
 }
+
+/// Builds in place of a document that failed to open with [error];
+/// [retry] tries to open it again.
+typedef DocumentErrorBuilder =
+    Widget Function(BuildContext context, Object error, VoidCallback retry);
