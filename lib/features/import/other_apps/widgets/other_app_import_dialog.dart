@@ -145,6 +145,9 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
         sourceType: l10n.importOtherCategorySourceType,
         customGroup: l10n.importOtherCategoryGroup,
         collection: l10n.importOtherCategoryCollection,
+        label: l10n.importOtherCategoryLabel,
+        majorKey: l10n.detailsKeyMajor('{note}'),
+        minorKey: l10n.detailsKeyMinor('{note}'),
       ),
     );
     unawaited(
@@ -264,6 +267,11 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
               setState(() => _collectionsOn = !_collectionsOn),
           onCollectionsAs: (a) => setState(() => _collectionsAs = a),
         ),
+        if (_backup.onlyFiles)
+          Text(
+            l10n.importOtherOnlyFiles(_backup.app.label(l10n)),
+            style: _muted,
+          ),
         if (_backup.duplicates > 0 && _chosen.contains(OtherAppPart.scores))
           Text(l10n.importOtherDuplicates(_backup.duplicates), style: _muted),
         _actions(

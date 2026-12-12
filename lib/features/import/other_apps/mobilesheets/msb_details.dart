@@ -47,6 +47,7 @@ class MsDetails {
       MsField.year: choices.names.year,
       MsField.sourceType: choices.names.sourceType,
       MsField.customGroup: choices.names.customGroup,
+      MsField.label: choices.names.label,
     };
     for (final MapEntry(key: field, value: name) in named.entries) {
       final values = song.values(field);

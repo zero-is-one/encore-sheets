@@ -33,6 +33,9 @@ class OtherAppNames {
     this.sourceType = 'Source type',
     this.customGroup = 'Group',
     this.collection = 'Collection',
+    this.label = 'Label',
+    this.majorKey = '{note} major',
+    this.minorKey = '{note} minor',
   });
 
   final String artist;
@@ -41,6 +44,11 @@ class OtherAppNames {
   final String sourceType;
   final String customGroup;
   final String collection;
+  final String label;
+
+  /// How a key is written, `{note}` standing for its tonic ('F♯').
+  final String majorKey;
+  final String minorKey;
 }
 
 /// Where an import is: song [done] of [total], called [name].
@@ -74,6 +82,16 @@ enum OtherAppNote {
 
   /// Password-protected PDFs, left out.
   locked,
+
+  /// Files in the backup that aren't scores (the app's own records,
+  /// audio), left out.
+  otherFiles,
+
+  /// The backup is damaged: whatever comes after the damage was lost.
+  damaged,
+
+  /// Pages with drawings or text Encore can't bring in yet.
+  markedPages,
 }
 
 class OtherAppResult {

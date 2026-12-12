@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'forscore/fsb_source.dart';
 import 'mobilesheets/msb_source.dart';
 import 'other_app.dart';
 import 'widgets/other_app_import_dialog.dart';
@@ -18,19 +19,13 @@ OtherApp? otherAppOf(String name) {
   return null;
 }
 
-/// Backups Encore can read now.
-bool canReadBackup(OtherApp app) => app == OtherApp.mobileSheets;
-
-/// Picks [app]'s backup file, then reviews and imports it. Apps whose
-/// backups can't be read yet show stand-in figures.
+/// Picks [app]'s backup file, then reviews and imports it.
 Future<void> pickOtherAppBackup(BuildContext context, OtherApp app) async {
-  if (!canReadBackup(app)) {
-    return showOtherAppImport(context, OtherAppBackup.placeholder(app));
-  }
+  final l10n = context.l10n;
   final file = await openFile(
     acceptedTypeGroups: [
       XTypeGroup(
-        label: context.l10n.importOtherFileType,
+        label: l10n.importShelfBackup(app.label(l10n)),
         extensions: [app.extension],
         mimeTypes: const ['application/octet-stream'],
         uniformTypeIdentifiers: const ['public.data'],
@@ -56,5 +51,8 @@ Future<OtherAppBackup> _read(XFile file) async {
   final name = file.name.contains('.')
       ? file.name.substring(0, file.name.lastIndexOf('.'))
       : file.name;
-  return openMobileSheetsBackup(path, name: name);
+  return switch (otherAppOf(file.name)) {
+    OtherApp.forScore => openForScoreBackup(path, name: name),
+    OtherApp.mobileSheets || null => openMobileSheetsBackup(path, name: name),
+  };
 }

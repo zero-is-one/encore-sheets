@@ -8428,6 +8428,30 @@
       }
     }
   },
+  "importOtherNoteOtherFiles": "{count, plural, =1{1 file in the backup isn’t a score and was left out} other{{count} files in the backup aren’t scores and were left out}}",
+  "@importOtherNoteOtherFiles": {
+    "description": "Import from another app’s backup, list of what was left out after it finished: files in the backup that are not PDFs (the other app’s own records, audio and the like).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteDamaged": "The backup is damaged: anything stored after the damage couldn’t be read",
+  "@importOtherNoteDamaged": {
+    "description": "Import from another app’s backup, list of what was left out after it finished: the backup file ends early or is corrupt, so the files after that point were lost."
+  },
+  "importOtherOnlyFiles": "This {app} backup’s list of titles and setlists couldn’t be read: each score comes in named after its file.",
+  "@importOtherOnlyFiles": {
+    "description": "Import from another app’s backup, review step: the backup’s list of titles, setlists and other details is missing or damaged, so only the PDF files can come in. {app} is the app’s name (importOtherAppForScore).",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "forScore"
+      }
+    }
+  },
   "importOtherCategoryArtist": "Artist",
   "@importOtherCategoryArtist": {
     "description": "Import from another app's backup: name of a category the import makes for the backup's artist values (singular, like a field label)."
@@ -8448,13 +8472,27 @@
   "@importOtherCategoryGroup": {
     "description": "Import from another app's backup: name of a category the import makes for the backup's group values (singular, like a field label)."
   },
+  "importOtherCategoryLabel": "Label",
+  "@importOtherCategoryLabel": {
+    "description": "Import from another app’s backup: name of a category the import makes for the backup’s label values (forScore labels; singular, like a field label)."
+  },
+  "importOtherNoteMarkedPages": "{count, plural, =1{Drawings and text on 1 page were not imported: Encore can’t read them yet} other{Drawings and text on {count} pages were not imported: Encore can’t read them yet}}",
+  "@importOtherNoteMarkedPages": {
+    "description": "Import from another app’s backup, list of what was left out after it finished: pages with handwritten markings or text boxes that could not be brought in.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
   "importOtherCategoryCollection": "Collection",
   "@importOtherCategoryCollection": {
     "description": "Import from another app's backup: name of a category the import makes for the backup's collection values (singular, like a field label)."
   },
-  "importOtherFileType": "MobileSheets backup",
+  "importOtherFileType": "Backups from other apps",
   "@importOtherFileType": {
-    "description": "File picker: the type of file chosen when importing a MobileSheets library backup (.msb)."
+    "description": "File picker: the type of file chosen when importing a library backup made by another sheet music app (MobileSheets .msb, forScore .4sb)."
   },
   "cloudServiceGoogleDrive": "Google Drive",
   "@cloudServiceGoogleDrive": {

@@ -105,6 +105,36 @@ void main() {
     expect(find.text('Scores and their files'), findsNothing);
   });
 
+  testWidgets('says when only the files can be read', (tester) async {
+    final backup = OtherAppBackup(
+      app: OtherApp.forScore,
+      name: 'Mine',
+      counts: const {OtherAppPart.scores: 2},
+      onlyFiles: true,
+      source: _FakeSource(),
+    );
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showOtherAppImport(context, backup),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('FORSCORE BACKUP'), findsOneWidget);
+    expect(
+      find.textContaining('list of titles and setlists couldn’t be read'),
+      findsOneWidget,
+    );
+    expect(find.text('Import 2 scores'), findsOneWidget);
+  });
+
   testWidgets('shows progress, then what was imported', (tester) async {
     await _open(tester);
     await tester.tap(find.text('Import 395 scores'));
