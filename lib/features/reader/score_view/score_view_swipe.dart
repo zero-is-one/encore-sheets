@@ -302,7 +302,7 @@ extension _Swipe on ScoreViewState {
     // zoom ([own]), offset on the screen: undo the current zoom
     // ([undoZoom]), move, then apply the spread's own.
     Widget at(
-      (PdfDocument, int) key,
+      Object key,
       int first,
       double offset,
       Widget child, {
@@ -354,12 +354,20 @@ extension _Swipe on ScoreViewState {
         final prevFirst = _hasSpread(prev) ? prev : -1;
         final nextFirst = _hasSpread(next) ? next : _pageCount;
         final here = widget.document;
-        final prevKey = _hasSpread(prev) || before == null
+        final hereKey = (here, widget.page);
+        Object prevKey = _hasSpread(prev) || before == null
             ? (here, prev)
             : (before.document, before.first);
-        final nextKey = _hasSpread(next) || after == null
+        Object nextKey = _hasSpread(next) || after == null
             ? (here, next)
             : (after.document, after.first);
+        // A neighbouring piece can open the same document at the same page
+        // (the same score twice, or scores sharing one file): keep the keys
+        // apart, at the cost of drawing that one again as it comes in.
+        if (prevKey == hereKey) prevKey = (#previous, prevKey);
+        if (nextKey == hereKey || nextKey == prevKey) {
+          nextKey = (#next, nextKey);
+        }
         // The neighbours' zooms don't change while the page pans or slides:
         // worked out once here, not every frame.
         final prevZoom = previous == null ? null : ownZoom(prevFirst);
@@ -426,7 +434,7 @@ extension _Swipe on ScoreViewState {
                     undoZoom: undoZoom,
                   ),
                 at(
-                  (here, widget.page),
+                  hereKey,
                   widget.page,
                   x,
                   shown,
