@@ -61,7 +61,8 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   /// A page was zoomed (or back at the fit: [zoom] null): it shows that
-  /// way each time it comes round.
+  /// way each time it comes round. Saved without notifying: the page shows
+  /// it already, so a pinch ending doesn't build the whole reader again.
   void _pageZoomed(int page, PageZoom? zoom) {
     final zooms = _zoomsHere;
     if (zoom == null) {
@@ -69,7 +70,23 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     } else {
       zooms[page] = zoom;
     }
-    _marks.changed();
+    _marks.zoomed();
+  }
+
+  /// Reflow's zones, every page's systems end to end, kept until the marks
+  /// or the score change: worked out again on every build, Reflow would
+  /// see a new list each time.
+  ({Object key, List<({int page, Rect rect})> zones})? _reflowZonesCache;
+
+  List<({int page, Rect rect})> _reflowZones(PdfDocument document, int count) {
+    final key = (document, count, _marks, _marks.revision);
+    if (_reflowZonesCache case final c? when c.key == key) return c.zones;
+    final zones = [
+      for (var p = 0; p < count; p++)
+        for (final r in _marks.zonesOf(p)) (page: p, rect: r),
+    ];
+    _reflowZonesCache = (key: key, zones: zones);
+    return zones;
   }
 
   void _disposeMarks() {

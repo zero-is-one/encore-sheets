@@ -39,6 +39,50 @@ void main() {
     });
   });
 
+  group('maxSide', () {
+    // A 4×2 image whose pixels' red is 10…80, row by row.
+    final bgra = Uint8List.fromList([
+      for (var i = 1; i <= 8; i++) ...[0, 0, i * 10, 255],
+    ]);
+
+    test('takes every nth pixel, keeping the shape', () {
+      final f = bgraToRgb(bgra, width: 4, height: 2, stride: 16, maxSide: 2);
+      expect((f.width, f.height), (2, 1));
+      expect(_reds(f), [10, 30]);
+    });
+
+    test('turned, shrinks the upright picture', () {
+      final f = bgraToRgb(
+        bgra,
+        width: 4,
+        height: 2,
+        stride: 16,
+        turns: 1,
+        maxSide: 2,
+      );
+      expect((f.width, f.height), (1, 2));
+      // Turned clockwise: the bottom-left pixel comes to the top-left.
+      expect(_reds(f), [50, 70]);
+    });
+
+    test('leaves a small enough picture as it is', () {
+      final f = bgraToRgb(bgra, width: 4, height: 2, stride: 16, maxSide: 4);
+      expect(_reds(f), [10, 20, 30, 40, 50, 60, 70, 80]);
+    });
+  });
+
+  test('nv21ToRgb shrinks like bgraToRgb', () {
+    // 4×2 luma, neutral chroma for each 2×2 block.
+    final nv21 = Uint8List.fromList([
+      0, 50, 100, 150, //
+      200, 210, 220, 230,
+      128, 128, 128, 128,
+    ]);
+    final f = nv21ToRgb(nv21, width: 4, height: 2, stride: 4, maxSide: 2);
+    expect((f.width, f.height), (2, 1));
+    expect(_reds(f), [0, 100]);
+  });
+
   test('nv21ToRgb turns grey luma into grey pixels', () {
     // 2×2: luma 0, 100, 200, 255; neutral chroma.
     final nv21 = Uint8List.fromList([0, 100, 200, 255, 128, 128]);

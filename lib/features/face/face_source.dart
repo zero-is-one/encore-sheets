@@ -31,7 +31,7 @@ class FaceSourceException implements Exception {
 @immutable
 class FaceCameraConfig {
   const FaceCameraConfig({
-    this.quality = FaceCameraQuality.medium,
+    this.quality = FaceCameraQuality.low,
     this.frameGap = 80,
     this.processing = FaceProcessing.automatic,
     this.externalCamera = false,
@@ -63,7 +63,8 @@ class FaceCameraConfig {
       frameGap == other.frameGap;
 
   @override
-  int get hashCode => Object.hash(quality, frameGap, processing, externalCamera);
+  int get hashCode =>
+      Object.hash(quality, frameGap, processing, externalCamera);
 }
 
 /// A camera seen as face measurements. The real one is

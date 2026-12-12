@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -65,12 +63,13 @@ class _ReflowBarState extends State<ReflowBar> {
 
   Widget _bar(BuildContext context) {
     final l10n = context.l10n;
+    // A near-solid fill and no backdrop blur: a blur reruns every frame the
+    // strip scrolls under the bar.
     return ClipRect(
-      child: BackdropFilter.grouped(
-        filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+      child: RepaintBoundary(
         child: Container(
           decoration: BoxDecoration(
-            color: EncoreColors.ink.withValues(alpha: 0.9),
+            color: EncoreColors.ink.withValues(alpha: 0.96),
             border: Border(bottom: BorderSide(color: EncoreColors.white(0.1))),
           ),
           child: SafeArea(

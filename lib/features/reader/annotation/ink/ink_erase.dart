@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'ink_model.dart';
@@ -114,6 +115,7 @@ List<InkItem>? eraseAlong(
       at.add(Offset.lerp(a, b, k / steps)!);
     }
   }
+  final trail = _boundsOf(at);
   final kept = <InkItem>[];
   var changed = false;
   for (final item in items) {
@@ -121,13 +123,93 @@ List<InkItem>? eraseAlong(
       kept.add(item);
       continue;
     }
+    // Only the trail's points near the item can touch it (or its pieces,
+    // which lie within it).
+    final near = item
+        .boundsOn(aspect)
+        .inflate(reach + item.width / 1600 + 1e-6);
+    if (!near.overlaps(trail)) {
+      kept.add(item);
+      continue;
+    }
     var left = [item];
     for (final p in at) {
       if (left.isEmpty) break;
+      if (!near.contains(p)) continue;
       left = [for (final i in left) ...eraseFrom(i, p, reach, aspect)];
     }
-    if (left.length != 1 || !identical(left.first, item)) changed = true;
-    kept.addAll(left);
+    if (left.length == 1 && identical(left.first, item)) {
+      kept.add(item);
+      continue;
+    }
+    changed = true;
+    // Cut pieces drop the points filled in to cut them.
+    kept.addAll([for (final i in left) simplifyStroke(i)]);
   }
   return changed ? kept : null;
+}
+
+Rect _boundsOf(List<Offset> pts) {
+  var r = Rect.fromPoints(pts.first, pts.first);
+  for (final p in pts) {
+    r = r.expandToInclude(Rect.fromPoints(p, p));
+  }
+  return r;
+}
+
+/// [item] with the points dropped that lie within [tolerance] (page
+/// fractions) of the line through their neighbours, and whose pressure
+/// and tilt follow it too (Ramer–Douglas–Peucker): the points an erased
+/// stroke's pieces were filled in with, which change nothing drawn.
+/// Strokes of three points or fewer, and anything else, come back as
+/// they were.
+InkItem simplifyStroke(InkItem item, {double tolerance = 1e-4}) {
+  final pts = item.points;
+  if (!item.isStroke || item.style.box || pts.length < 3) return item;
+  final pr = item.pressures.length == pts.length ? item.pressures : null;
+  final tl = item.tilts.length == pts.length ? item.tilts : null;
+  final keep = List.filled(pts.length, false);
+  keep[0] = keep[pts.length - 1] = true;
+  // Pressure and tilt (0–1) may stray this far from a straight blend.
+  const shade = 0.02;
+  final spans = [(0, pts.length - 1)];
+  while (spans.isNotEmpty) {
+    final (a, b) = spans.removeLast();
+    if (b - a < 2) continue;
+    final ab = pts[b] - pts[a];
+    final len2 = ab.distanceSquared;
+    var worst = 0.0;
+    var at = -1;
+    for (var n = a + 1; n < b; n++) {
+      final ap = pts[n] - pts[a];
+      final t = len2 == 0
+          ? 0.0
+          : ((ap.dx * ab.dx + ap.dy * ab.dy) / len2).clamp(0.0, 1.0);
+      var off = (ap - ab * t).distance / tolerance;
+      double strays(List<double> v) =>
+          (v[n] - (v[a] + (v[b] - v[a]) * t)).abs() / shade;
+      if (pr != null) off = math.max(off, strays(pr));
+      if (tl != null) off = math.max(off, strays(tl));
+      if (off > worst) {
+        worst = off;
+        at = n;
+      }
+    }
+    if (worst <= 1) continue;
+    keep[at] = true;
+    spans
+      ..add((a, at))
+      ..add((at, b));
+  }
+  final kept = [
+    for (var n = 0; n < pts.length; n++)
+      if (keep[n]) n,
+  ];
+  if (kept.length == pts.length) return item;
+  return _with(
+    item,
+    [for (final n in kept) pts[n]],
+    pr == null ? const [] : [for (final n in kept) pr[n]],
+    tl == null ? const [] : [for (final n in kept) tl[n]],
+  );
 }

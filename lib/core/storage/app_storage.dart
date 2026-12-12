@@ -7,14 +7,24 @@ import 'package:path_provider/path_provider.dart';
 
 import 'db/docs_db.dart';
 import 'db/library_db.dart' show LibraryDb;
+import 'docs_writes.dart';
+
+export 'docs_writes.dart' show DocsRunner;
 
 /// Where the app keeps its files: JSON documents (settings and the like),
 /// the score PDFs, and the library's database, which holds the library
-/// and the documents of scores ([DocsDb]: marks, ink, practice…). Until [init] runs (as in tests) nothing is
-/// read or written and every document starts empty.
+/// and the documents of scores ([DocsDb]: marks, ink, practice…). Until
+/// [init] runs (as in tests) nothing is read or written and every
+/// document starts empty.
+///
+/// Documents in the database are read here, synchronously, and saved
+/// through the library's background connection ([useRunner]) once the
+/// library is open, so a save never waits on the disk on the UI thread.
 abstract final class AppStorage {
   static Directory? _root;
   static final Map<String, Timer> _pending = {};
+
+  /// Each document's newest unsaved version: a map, or [PendingParts].
   static final Map<String, Object?> _latest = {};
 
   /// Documents being written now (still read from here until they land),
@@ -22,6 +32,9 @@ abstract final class AppStorage {
   /// saves never share its temporary file.
   static final Map<String, Object?> _saving = {};
   static final Map<String, Future<void>> _queue = {};
+
+  /// Documents whose rows are being deleted (read as missing meanwhile).
+  static final Map<String, int> _removing = {};
 
   /// The library folder, or null when running in memory.
   static Directory? get root => _root;
@@ -42,6 +55,7 @@ abstract final class AppStorage {
   }
 
   static DocsDb? _docs;
+  static DocsBatcher? _batcher;
 
   /// Opens the documents kept in the library's database (again after
   /// [closeDatabase]).
@@ -57,6 +71,15 @@ abstract final class AppStorage {
     _docs = null;
   }
 
+  /// Saves documents kept in the database with [run] (the library's
+  /// background connection), saves planned together in one transaction;
+  /// null: here, on this isolate. Waits for saves under way first.
+  static Future<void> useRunner(DocsRunner? run) async {
+    final old = _batcher;
+    _batcher = run == null ? null : DocsBatcher(run);
+    await old?.idle();
+  }
+
   /// Forgets the folder (tests).
   @visibleForTesting
   static void reset() {
@@ -67,8 +90,10 @@ abstract final class AppStorage {
     _latest.clear();
     _saving.clear();
     _queue.clear();
+    _removing.clear();
     beforeFlush.clear();
     flushers.clear();
+    _batcher = null;
     closeDatabase();
     _root = null;
     readOnly = false;
@@ -81,14 +106,20 @@ abstract final class AppStorage {
     return File('${root.path}/$relative');
   }
 
+  /// A pending version of [name] as a map.
+  static Map<String, Object?>? _whole(Object? v) => switch (v) {
+    PendingParts() => v.whole(),
+    _ => v as Map<String, Object?>?,
+  };
+
   /// Reads document [name] ("library" → library.json); null if missing or
   /// unreadable.
   static Map<String, Object?>? read(String name) {
     for (final m in [_latest, _saving]) {
-      if (m.containsKey(name)) return m[name] as Map<String, Object?>?;
+      if (m.containsKey(name)) return _whole(m[name]);
     }
     final root = _root;
-    if (root == null) return null;
+    if (root == null || _removing.containsKey(name)) return null;
     final docs = _docs;
     if (docs != null && DocsDb.handles(name)) {
       try {
@@ -99,6 +130,30 @@ abstract final class AppStorage {
       }
     }
     return _readFile(name);
+  }
+
+  /// Page [page] of score [id]'s ink alone (`ink/<id>`'s `"<page>"`),
+  /// without reading the others; null if it has none.
+  static List<Object?>? readInkPage(int id, int page) {
+    final name = 'ink/$id';
+    for (final m in [_latest, _saving]) {
+      if (!m.containsKey(name)) continue;
+      return switch (m[name]) {
+        final PendingParts p => p.part('$page') as List<Object?>?,
+        final Map<String, Object?> j => j['$page'] as List<Object?>?,
+        _ => null,
+      };
+    }
+    final docs = _docs;
+    if (_root == null || docs == null || _removing.containsKey(name)) {
+      return null;
+    }
+    try {
+      return docs.readInkPage(id, page);
+    } on Object catch (e) {
+      debugPrint('Could not read $name: $e');
+      return null;
+    }
   }
 
   static Map<String, Object?>? _readFile(String name) {
@@ -114,13 +169,35 @@ abstract final class AppStorage {
 
   /// Saves document [name] shortly (writes within half a second collapse
   /// into one).
-  static void write(String name, Map<String, Object?> json) {
+  static void write(String name, Map<String, Object?> json) =>
+      _put(name, json);
+
+  /// Saves document [name] shortly, like [write], when only its parts
+  /// [keys] changed: pages of ink (`"3"`), entries of the map kept a row
+  /// per entry (the logbook's days…). [whole] gives all of it and [part]
+  /// one part, as they are when the save happens: nothing is built
+  /// until then, and only the changed parts are.
+  static void writeParts(
+    String name, {
+    required Map<String, Object?> Function() whole,
+    required Object? Function(String key) part,
+    required Iterable<String> keys,
+  }) => _put(
+    name,
+    PendingParts(
+      whole,
+      part,
+      DocsDb.savesParts(name) ? {...keys} : null,
+    ).after(_latest[name]),
+  );
+
+  static void _put(String name, Object pending) {
     if (_root == null || readOnly) return;
     if (!name.startsWith('sync')) _revision++;
     for (final w in onWrite) {
-      w(name, () => read(name), json);
+      w(name);
     }
-    _latest[name] = json;
+    _latest[name] = pending;
     _pending[name]?.cancel();
     _pending[name] = Timer(
       const Duration(milliseconds: 400),
@@ -142,17 +219,9 @@ abstract final class AppStorage {
   /// can tell whether anything changed since it read.
   static int get revision => _revision;
 
-  /// Told of each [write] before it's taken: the document's name, a way to
-  /// read its version until now (null if none), and the new one. (Sync
-  /// dates the parts of scores this way.)
-  static final List<
-    void Function(
-      String name,
-      Map<String, Object?>? Function() before,
-      Map<String, Object?> after,
-    )
-  >
-  onWrite = [];
+  /// Told of each [write] (or [writeParts]) before it's taken: the
+  /// document's name. (Sync dates the parts of scores this way.)
+  static final List<void Function(String name)> onWrite = [];
 
   /// Told, as each document kept in the database is saved, of the rows
   /// that changed in it (maybe none) (sync dates the parts of scores this way).
@@ -163,8 +232,8 @@ abstract final class AppStorage {
   /// preferences) are written too.
   static final List<void Function()> beforeFlush = [];
 
-  /// Writes every pending document now, and waits for writes already
-  /// under way.
+  /// Writes every pending document now (those in the database in one
+  /// transaction), and waits for writes already under way.
   static Future<void> flush() async {
     for (final f in beforeFlush) {
       f();
@@ -205,22 +274,39 @@ abstract final class AppStorage {
     return done;
   }
 
+  /// Runs [statements] through the background connection when there is
+  /// one, else here.
+  static Future<void> _run(DocsDb docs, List<DocStatement> statements) {
+    final b = _batcher;
+    if (b != null) return b.submit(statements);
+    docs.apply(statements);
+    return Future.value();
+  }
+
   static Future<void> _write(String name) async {
     final root = _root;
     if (root == null || !_latest.containsKey(name)) return;
-    final json = _latest.remove(name);
-    _saving[name] = json;
+    final pending = _latest.remove(name);
+    _saving[name] = pending;
+    final docs = _docs;
     try {
       // Kept in the database (whole, or but for what goes to the file).
-      final docs = _docs;
-      var out = json;
-      if (docs != null && DocsDb.handles(name) && json is Map) {
-        final changes = <DocChange>[];
-        out = docs.write(name, json.cast<String, Object?>(), changes: changes);
+      Map<String, Object?>? out;
+      if (docs != null && DocsDb.handles(name)) {
+        // Planned now, before any wait, so saves flushed together run in
+        // one transaction.
+        final plan = switch (pending) {
+          PendingParts(keys: _?) => docs.planParts(name, pending.parts()),
+          _ => docs.plan(name, _whole(pending)!),
+        };
+        await _run(docs, plan.statements);
         for (final f in [...onSaved]) {
-          f(name, changes);
+          f(name, plan.changes);
         }
+        out = plan.file;
         if (out == null) return;
+      } else {
+        out = _whole(pending);
       }
       final f = File('${root.path}/$name.json');
       await f.parent.create(recursive: true);
@@ -228,11 +314,17 @@ abstract final class AppStorage {
       await tmp.writeAsString(jsonEncode(out));
       await tmp.rename(f.path);
     } on Object {
-      // Keep it for the next write, unless a newer version is waiting.
-      _latest.putIfAbsent(name, () => json);
+      docs?.forget();
+      // Kept for the next write (with what a newer version changes).
+      final newer = _latest[name];
+      if (!_latest.containsKey(name)) {
+        _latest[name] = pending;
+      } else if (newer is PendingParts) {
+        _latest[name] = newer.after(pending);
+      }
       rethrow;
     } finally {
-      if (identical(_saving[name], json)) _saving.remove(name);
+      if (identical(_saving[name], pending)) _saving.remove(name);
     }
   }
 
@@ -244,6 +336,7 @@ abstract final class AppStorage {
     _pending.clear();
     _latest.clear();
     _saving.clear();
+    _removing.clear();
   }
 
   /// Deletes document [name].
@@ -257,7 +350,31 @@ abstract final class AppStorage {
     final f = File('${root.path}/$name.json');
     void delete() {
       if (f.existsSync()) f.deleteSync();
-      if (DocsDb.handles(name)) _docs?.remove(name);
+      final docs = _docs;
+      if (docs == null || !DocsDb.handles(name)) return;
+      final b = _batcher;
+      if (b == null) {
+        docs.remove(name);
+        return;
+      }
+      // Read as missing until the rows are gone.
+      _removing[name] = (_removing[name] ?? 0) + 1;
+      unawaited(
+        b
+            .submit(docs.planRemove(name))
+            .catchError((Object e) {
+              docs.forget();
+              debugPrint('Could not delete $name: $e');
+            })
+            .whenComplete(() {
+              final n = (_removing[name] ?? 1) - 1;
+              if (n <= 0) {
+                _removing.remove(name);
+              } else {
+                _removing[name] = n;
+              }
+            }),
+      );
     }
 
     delete();

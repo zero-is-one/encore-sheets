@@ -76,6 +76,9 @@ class LibraryStore {
     });
   }
 
+  /// The [db.LibraryState] row each save rewrites.
+  static const _savedKey = 'saved';
+
   /// Drops the pending save and closes the database.
   Future<void> close() async {
     _timer?.cancel();
@@ -216,6 +219,16 @@ class LibraryStore {
         }
       }
       _saveStones(b, t.stones, full ? const {} : was.stones);
+      // Tells score windows the library changed (not just a document or
+      // the text index, which share the file).
+      b.insert(
+        base.libraryState,
+        db.LibraryStateCompanion.insert(
+          key: _savedKey,
+          value: '${DateTime.now().microsecondsSinceEpoch}',
+        ),
+        mode: drift.InsertMode.insertOrReplace,
+      );
       if (t.state != was.state || full) {
         b.insert(
           base.libraryState,
@@ -228,7 +241,13 @@ class LibraryStore {
       ..libraries = t.libraries
       ..stones = t.stones
       ..state = t.state;
-    await _dropUnusedValues();
+    // Values can only fall out of use when tags, categories or scores go.
+    if (full ||
+        librariesChanged ||
+        gone.isNotEmpty ||
+        puts.any((p) => !_sameTags(p.$4, p.$1))) {
+      await _dropUnusedValues();
+    }
     _saved = now;
     _full = false;
   }
@@ -429,28 +448,6 @@ class LibraryStore {
               at: at.toIso8601String(),
             ),
       ]);
-    }
-  }
-
-  /// Forgets values no category lists and no score uses.
-  Future<void> _dropUnusedValues() async {
-    final unused = await base
-        .customSelect(
-          'SELECT id, category_uid, name_key FROM category_values '
-          'WHERE position IS NULL '
-          'AND id NOT IN (SELECT value_id FROM score_values)',
-          readsFrom: {base.categoryValues, base.scoreValues},
-        )
-        .get();
-    if (unused.isEmpty) return;
-    await (base.delete(
-          base.categoryValues,
-        )..where((r) => r.id.isIn([for (final u in unused) u.read<int>('id')])))
-        .go();
-    for (final u in unused) {
-      _values[u.read<String>('category_uid')]?.remove(
-        u.read<String>('name_key'),
-      );
     }
   }
 }

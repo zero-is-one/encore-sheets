@@ -10,19 +10,26 @@ import 'page_renders.dart';
 /// The reader changes it only once a pinch or pan settles: while the page
 /// moves it keeps the drawing it has, and the sharper one replaces it when
 /// ready. Only the pages under it build again when it changes.
+///
+/// A [sharpness] given outright (a page beside the one showing, at the
+/// zoom it will show at) stands in for the [notifier]'s value.
 class PageSharpness extends InheritedNotifier<ValueNotifier<double>> {
   const PageSharpness({
     required ValueNotifier<double> super.notifier,
     required super.child,
     this.demand = PageRenderDemand.visible,
+    this.sharpness,
     super.key,
   });
 
   final PageRenderDemand demand;
+  final double? sharpness;
 
   @override
   bool updateShouldNotify(PageSharpness oldWidget) =>
-      oldWidget.demand != demand || super.updateShouldNotify(oldWidget);
+      oldWidget.demand != demand ||
+      oldWidget.sharpness != sharpness ||
+      super.updateShouldNotify(oldWidget);
 
   static PageRenderDemand demandOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PageSharpness>()?.demand ??
@@ -30,12 +37,10 @@ class PageSharpness extends InheritedNotifier<ValueNotifier<double>> {
 
   /// The sharpness for [context]'s pages (1 when none is set), and builds
   /// them again when it changes.
-  static double of(BuildContext context) =>
-      context
-          .dependOnInheritedWidgetOfExactType<PageSharpness>()
-          ?.notifier
-          ?.value ??
-      1;
+  static double of(BuildContext context) {
+    final s = context.dependOnInheritedWidgetOfExactType<PageSharpness>();
+    return s?.sharpness ?? s?.notifier?.value ?? 1;
+  }
 
   /// The steps a zoom is drawn at, so near zooms share one drawing.
   static const steps = [1.0, 1.5, 2.0, 3.0, 4.0];

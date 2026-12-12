@@ -70,6 +70,9 @@ Future<void> reloadAfterRestore(BuildContext context) async {
   );
 }
 
+/// Shown for a size still being measured: a symbol, like the units.
+const backupSizePending = '…';
+
 /// "2.3 MB"-style size, the number written for [locale] (e.g. "2,3 MB"
 /// in German; English when null). Units stay symbols.
 String formatBytes(int bytes, [String? locale]) {

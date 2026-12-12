@@ -74,19 +74,20 @@ class PageMarksLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final look = LinkLook.shared;
     return ListenableBuilder(
-      listenable: Listenable.merge([marks, look, ?zoom, ?editor, ?chrome]),
+      // Not the zoom: a pinch or pan would build every mark again each frame.
+      // Only the circles follow it, keeping their size ([_CounterScale]).
+      listenable: Listenable.merge([marks, look, ?editor, ?chrome]),
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           final size = box.biggest;
           final k = (size.width / 600).clamp(0.6, 1.6);
-          final scale = zoom?.value.getMaxScaleOnAxis() ?? 1;
           return Stack(
             clipBehavior: Clip.none,
             children: [
               if (halfPage) _split(k),
               for (final (i, l) in marks.links.indexed) ...[
-                if (l.to == page) _link(size, l, i, look, scale, landing: true),
-                if (l.from == page) _link(size, l, i, look, scale),
+                if (l.to == page) _link(size, l, i, look, landing: true),
+                if (l.from == page) _link(size, l, i, look),
               ],
               for (final b in marks.buttons)
                 if (b.page == page) _button(context, size, b, k),
@@ -137,8 +138,7 @@ class PageMarksLayer extends StatelessWidget {
     Size size,
     JumpLink l,
     int i,
-    LinkLook look,
-    double scale, {
+    LinkLook look, {
     bool landing = false,
   }) {
     final e = editor;
@@ -153,8 +153,8 @@ class PageMarksLayer extends StatelessWidget {
       marks.moving();
     }
 
-    final marker = Transform.scale(
-      scale: 1 / scale,
+    final marker = _CounterScale(
+      zoom: zoom,
       child: LinkMarker(
         color: l.color,
         number: i + 1,
@@ -174,7 +174,7 @@ class PageMarksLayer extends StatelessWidget {
             ? () => onHold!(l)
             : null,
         onDragStart: e?.record,
-        onDrag: e == null ? null : (d) => move(d / scale),
+        onDrag: e == null ? null : (d) => move(d / _scaleOf(zoom)),
         onDragEnd: e?.changed,
       ),
     );
@@ -217,4 +217,53 @@ class PageMarksLayer extends StatelessWidget {
       ),
     );
   }
+}
+
+double _scaleOf(ValueListenable<Matrix4>? zoom) =>
+    zoom?.value.getMaxScaleOnAxis() ?? 1;
+
+/// [child] shrunk by the [zoom]'s scale, so it keeps its size on screen.
+/// Builds again only when the scale changes, not as a zoomed page pans.
+class _CounterScale extends StatefulWidget {
+  const _CounterScale({required this.zoom, required this.child});
+
+  final ValueListenable<Matrix4>? zoom;
+  final Widget child;
+
+  @override
+  State<_CounterScale> createState() => _CounterScaleState();
+}
+
+class _CounterScaleState extends State<_CounterScale> {
+  late double _scale = _scaleOf(widget.zoom);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.zoom?.addListener(_zoomed);
+  }
+
+  @override
+  void didUpdateWidget(_CounterScale old) {
+    super.didUpdateWidget(old);
+    if (identical(old.zoom, widget.zoom)) return;
+    old.zoom?.removeListener(_zoomed);
+    widget.zoom?.addListener(_zoomed);
+    _scale = _scaleOf(widget.zoom);
+  }
+
+  @override
+  void dispose() {
+    widget.zoom?.removeListener(_zoomed);
+    super.dispose();
+  }
+
+  void _zoomed() {
+    final scale = _scaleOf(widget.zoom);
+    if ((scale - _scale).abs() > 1e-4) setState(() => _scale = scale);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Transform.scale(scale: 1 / _scale, child: widget.child);
 }

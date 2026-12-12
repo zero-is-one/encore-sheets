@@ -64,6 +64,13 @@ class ReflowStripState extends State<ReflowStrip> {
   final _pointers = <int, Offset>{};
   ({double distance, double zoom})? _pinch;
 
+  /// While a pinch moves, the strip is only enlarged where it is, about
+  /// [_focal]: nothing is laid out or built again until the fingers lift,
+  /// when the new zoom ([_pinchZoom]) is laid out once ([ReflowStrip.onZoom]).
+  final _pinchScale = ValueNotifier<double>(1);
+  Offset _focal = Offset.zero;
+  double? _pinchZoom;
+
   /// A finger is on the strip: automatic scrolling waits.
   bool get held => _pointers.isNotEmpty;
 
@@ -93,6 +100,7 @@ class ReflowStripState extends State<ReflowStrip> {
   @override
   void dispose() {
     _scroll.dispose();
+    _pinchScale.dispose();
     super.dispose();
   }
 
@@ -178,11 +186,11 @@ class ReflowStripState extends State<ReflowStrip> {
       return;
     }
     final [a, b] = _pointers.values.toList();
-    final focal = (a.dx + b.dx) / 2;
+    _focal = (a + b) / 2;
     setState(() {
       _pinch = (distance: (a - b).distance, zoom: widget.zoom);
-      _anchorX = focal;
-      _anchor = _layout!.anchorAt(_scroll.position.pixels - _pad + focal);
+      _anchorX = _focal.dx;
+      _anchor = _layout!.anchorAt(_scroll.position.pixels - _pad + _focal.dx);
     });
   }
 
@@ -196,18 +204,24 @@ class ReflowStripState extends State<ReflowStrip> {
       1.0,
       3.0,
     );
-    if ((zoom - widget.zoom).abs() > 0.01) widget.onZoom(zoom);
+    _pinchZoom = zoom;
+    _pinchScale.value = zoom / widget.zoom;
   }
 
   void _up(PointerEvent e) {
     _pointers.remove(e.pointer);
-    if (_pinch != null && _pointers.length < 2) setState(() => _pinch = null);
+    if (_pinch == null || _pointers.length >= 2) return;
+    final zoom = _pinchZoom;
+    _pinchZoom = null;
+    setState(() => _pinch = null);
+    _pinchScale.value = 1;
+    if (zoom != null && (zoom - widget.zoom).abs() > 0.01) widget.onZoom(zoom);
   }
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    _relayout(media.size.shortestSide);
+    _relayout(MediaQuery.sizeOf(context).shortestSide);
+    final top = MediaQuery.paddingOf(context).top;
     final l = _layout!;
     return Listener(
       onPointerDown: _down,
@@ -216,22 +230,36 @@ class ReflowStripState extends State<ReflowStrip> {
       onPointerCancel: _up,
       child: ColoredBox(
         color: widget.paper,
-        child: LayoutBuilder(
-          builder: (context, box) {
-            final strip = SizedBox(height: l.band, child: _line(l));
-            if (l.band <= box.maxHeight) return Center(child: strip);
-            // Taller than the screen: it moves up and down too, and can be
-            // brought out from under the bars.
-            return SingleChildScrollView(
-              physics: widget.enabled
-                  ? null
-                  : const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.only(top: 56 + media.padding.top, bottom: 80),
-              child: strip,
-            );
-          },
+        child: ValueListenableBuilder<double>(
+          valueListenable: _pinchScale,
+          // Always wrapped, so the strip's pages are kept as a pinch starts
+          // and ends.
+          builder: (context, scale, strip) => Transform(
+            transform: Matrix4.identity()
+              ..translateByDouble(_focal.dx, _focal.dy, 0, 1)
+              ..scaleByDouble(scale, scale, 1, 1)
+              ..translateByDouble(-_focal.dx, -_focal.dy, 0, 1),
+            child: strip,
+          ),
+          child: _strip(l, top),
         ),
       ),
+    );
+  }
+
+  Widget _strip(ReflowLayout l, double top) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        final strip = SizedBox(height: l.band, child: _line(l));
+        if (l.band <= box.maxHeight) return Center(child: strip);
+        // Taller than the screen: it moves up and down too, and can be
+        // brought out from under the bars.
+        return SingleChildScrollView(
+          physics: widget.enabled ? null : const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.only(top: 56 + top, bottom: 80),
+          child: strip,
+        );
+      },
     );
   }
 

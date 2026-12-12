@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +49,8 @@ class _BackupCardState extends State<BackupCard> {
   bool _wasRunning = false;
   List<SavedBackup> _saved = const [];
   String _folder = '';
-  late final int _bytes = _measure();
+  /// About how big a full backup is; null until measured.
+  int? _bytes;
 
   @override
   void initState() {
@@ -56,6 +58,7 @@ class _BackupCardState extends State<BackupCard> {
     _wasRunning = _auto.running;
     _auto.addListener(_changed);
     unawaited(_load());
+    unawaited(_measure());
   }
 
   @override
@@ -86,10 +89,28 @@ class _BackupCardState extends State<BackupCard> {
     }
   }
 
-  /// About how big a full backup is: the size of the library's files.
-  static int _measure() {
+  /// Measures [_bytes]: the size of the library's files, added up in a
+  /// background isolate.
+  Future<void> _measure() async {
     final root = AppStorage.root;
-    if (root == null || !root.existsSync()) return 0;
+    if (root == null) {
+      _bytes = 0;
+      return;
+    }
+    try {
+      final bytes = await _sizeIn(root.path);
+      if (mounted) setState(() => _bytes = bytes);
+    } on Object catch (e) {
+      debugPrint('Could not measure the library: $e');
+    }
+  }
+
+  static Future<int> _sizeIn(String path) =>
+      Isolate.run(() => _sizeOf(path));
+
+  static int _sizeOf(String path) {
+    final root = Directory(path);
+    if (!root.existsSync()) return 0;
     var all = 0;
     for (final e in root.listSync(recursive: true)) {
       if (e is File) all += e.lengthSync();
@@ -97,7 +118,9 @@ class _BackupCardState extends State<BackupCard> {
     return all;
   }
 
-  String _size(int bytes) => formatBytes(bytes, context.l10n.localeName);
+  String _size(int? bytes) => bytes == null
+      ? backupSizePending
+      : formatBytes(bytes, context.l10n.localeName);
 
   String get _lastBackup {
     final l10n = context.l10n;

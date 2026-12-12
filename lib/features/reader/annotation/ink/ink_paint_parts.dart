@@ -30,18 +30,34 @@ Path strokePath(List<Offset> pts, InkStyle style) {
 
 /// [path] cut into dashes to suit a line [width] pixels wide (round caps
 /// lengthen each dash by a width, so the gaps leave room for that).
-Path dashed(Path path, double width) {
+Path dashed(Path path, double width) => dashedFrom(path, width).dashes;
+
+/// [path] cut into dashes as [dashed] does, its first contour starting
+/// [phase] pixels into the dash pattern (a stroke dashed a piece at a
+/// time, as it's drawn); [end] is how far into the pattern it ends.
+({Path dashes, double end}) dashedFrom(
+  Path path,
+  double width, [
+  double phase = 0,
+]) {
   final dash = width < 1.5 ? 4.0 : width * 2.5;
   final gap = width < 1.5 ? 3.0 : width * 2.5;
   final out = Path();
+  var end = phase;
   for (final m in path.computeMetrics()) {
-    var d = 0.0;
+    var d = -phase;
     while (d < m.length) {
-      out.addPath(m.extractPath(d, d + dash), Offset.zero);
+      final from = d < 0 ? 0.0 : d;
+      if (d + dash > from) {
+        out.addPath(m.extractPath(from, d + dash), Offset.zero);
+      }
       d += dash + gap;
     }
+    end = (phase + m.length) % (dash + gap);
+    // Each further contour starts the pattern afresh.
+    phase = 0;
   }
-  return out;
+  return (dashes: out, end: end);
 }
 
 /// Maps a note's colors for the paper it's on (night paper inverts them,
@@ -64,7 +80,8 @@ void paintText(
   final s = i.style;
   Color toned(Color c) => tone == null ? c : tone(c);
   Color faded(Color c) => c.withValues(alpha: c.a * i.opacity);
-  final l = layoutInkText(i.text, i.width, toned(color), s, k);
+  // Kept laid out between paints (see `cachedInkText`): not disposed here.
+  final l = cachedInkText(i.text, i.width, toned(color), s, k);
   final rect = at & l.box;
   final radius = Radius.circular(i.width * k * 0.1);
   if (s.fill case final f?) {
@@ -87,7 +104,6 @@ void paintText(
     );
   }
   if (glyphs) l.painter.paint(canvas, at + l.textAt);
-  l.dispose();
 }
 
 /// Text item [i]'s border width in points: its own, or (a note made before

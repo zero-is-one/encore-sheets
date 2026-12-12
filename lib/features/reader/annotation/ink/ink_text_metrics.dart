@@ -141,6 +141,55 @@ typedef InkTextExtent = ({Size box, List<Rect> lines});
 final _extents = <(String, double, InkStyle), InkTextExtent>{};
 var _watchingFonts = false;
 
+/// Goes up each time a face loads, so ink drawn with the old one is drawn
+/// again (see `InkPictureCache`).
+int get inkFontsVersion {
+  _watchFonts();
+  return _fontsVersion;
+}
+
+var _fontsVersion = 0;
+
+void _watchFonts() {
+  if (_watchingFonts) return;
+  _watchingFonts = true;
+  // A face that loads after a note was measured measures differently.
+  PaintingBinding.instance.systemFonts.addListener(() {
+    _fontsVersion++;
+    _extents.clear();
+    _lineHeights.clear();
+    for (final l in _laidOut.values) {
+      l.dispose();
+    }
+    _laidOut.clear();
+  });
+}
+
+/// How many laid-out notes [cachedInkText] keeps (a few pages of notes).
+const _keepLaidOut = 256;
+
+/// Notes laid out for painting, the most recently used last.
+final _laidOut = <(String, double, Color, InkStyle, double), InkTextLayout>{};
+
+/// [layoutInkText], kept between paints so a page of notes isn't laid
+/// out again every frame. The layout belongs to the cache: don't dispose
+/// it.
+InkTextLayout cachedInkText(
+  String text,
+  double size,
+  Color color,
+  InkStyle style,
+  double scale,
+) {
+  _watchFonts();
+  final key = (text, size, color, style, scale);
+  if (_laidOut.remove(key) case final hit?) return _laidOut[key] = hit;
+  if (_laidOut.length >= _keepLaidOut) {
+    _laidOut.remove(_laidOut.keys.first)!.dispose();
+  }
+  return _laidOut[key] = layoutInkText(text, size, color, style, scale);
+}
+
 /// The box and lines of a text note of [text] at [size] points, measured
 /// in its face, so its box fits it in any script (a Chinese character is
 /// about twice a Latin letter's width).
@@ -149,14 +198,7 @@ InkTextExtent inkTextExtent(
   double size, [
   InkStyle style = InkStyle.plain,
 ]) {
-  if (!_watchingFonts) {
-    _watchingFonts = true;
-    // A face that loads after a note was measured measures differently.
-    PaintingBinding.instance.systemFonts.addListener(() {
-      _extents.clear();
-      _lineHeights.clear();
-    });
-  }
+  _watchFonts();
   final key = (text, size, style);
   if (_extents[key] case final e?) return e;
   if (_extents.length > 500) _extents.clear();

@@ -206,6 +206,15 @@ extension _Scroll on ScoreViewState {
 
   double _pageTop(int page) => _pages.topOf(page);
 
+  /// Page [i]'s height in the list with the gap under it (none under the
+  /// last); null past the end.
+  double? _scrollExtent(int i) {
+    final pages = _pages;
+    if (i < 0 || i >= pages.count) return null;
+    final gap = i < pages.count - 1 ? pages.gap : 0.0;
+    return math.max(0.0, pages.heights[i]) + gap;
+  }
+
   /// Space above the first page in the list, clear of the top bar.
   double get _scrollTopPad => 56 + MediaQuery.paddingOf(context).top;
 

@@ -109,11 +109,11 @@ const reflowSpeeds = <double>[60, 45, 34, 26, 20, 15, 11, 8, 6];
 int nextSpeed(int index, int dir) =>
     (index + dir).clamp(0, reflowSpeeds.length - 1);
 
-/// Predictable button turns, long enough that each frame moves the page a
-/// little (a very short slide jumps, and a dropped frame shows); a touch
-/// release can shorten the settle when the finger was already moving
-/// towards its destination. Rapid turns don't queue up: each one lands the
-/// slide before it (the score view's slide turns).
+/// Predictable button turns: quick (about 120 ms a page), so a tap, pedal
+/// or key turn lands at once yet still reads as a slide; a touch release
+/// can shorten the settle when the finger was already moving towards its
+/// destination. Rapid turns don't queue up: each one lands the slide
+/// before it (the score view's slide turns).
 Duration slideSettleDuration({
   required double distance,
   required bool button,
@@ -121,7 +121,7 @@ Duration slideSettleDuration({
 }) {
   if (distance == 0) return Duration.zero;
   final milliseconds = button
-      ? (220 + 80 * distance).round().clamp(220, 300)
+      ? (100 + 20 * distance).round().clamp(100, 140)
       : (180 + 140 * distance).round().clamp(180, 320);
   final duration = speedTowardTarget > 0
       ? math.min(

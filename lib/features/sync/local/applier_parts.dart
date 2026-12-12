@@ -4,10 +4,10 @@ part of 'applier.dart';
 extension on LocalApplier {
   /// Puts [op]'s score in the library. False when a new score can't be
   /// added (its PDF isn't available).
-  Future<bool> _putScore(Library lib, PutScore op, SidePlan plan) async {
+  Future<bool> _putScore(_ScorePuts puts, PutScore op, SidePlan plan) async {
     final incoming = op.score;
-    final existing = lib.scoreByUid(incoming.uid);
-    final id = existing?.id ?? lib.nextScoreId;
+    final existing = puts.byUid(incoming.uid);
+    final id = existing?.id ?? puts.nextId();
     var s =
         existing ??
         Score(
@@ -38,7 +38,7 @@ extension on LocalApplier {
       s = s.stamped([section], v.at.toLocal());
     }
     if (existing == null) s = s.copyWith(title: incoming.title);
-    lib.putSyncedScore(s);
+    puts.put(s);
     return true;
   }
 

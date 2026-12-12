@@ -3,7 +3,13 @@ import 'browse_models.dart';
 import 'index_collation.dart';
 
 export 'index_collation.dart'
-    show compareIndexed, indexLetter, letterOrder, railLetters, sortKey;
+    show
+        compareIndexed,
+        indexLanguage,
+        indexLetter,
+        letterOrder,
+        railLetters,
+        sortKey;
 
 /// The index rail's letters with no scores in other scripts: `#`, the
 /// app language's alphabet, then A–Z ([railLetters]).

@@ -145,7 +145,7 @@ extension _Text on _InkCanvasState {
       return null;
     }
     final n = _s.inkSelection.single;
-    final items = widget.ink.on(widget.page);
+    final items = _pageInk;
     if (n >= items.length || items[n].kind != InkKind.text) return null;
     final fixed = items[n].style.fixedBox;
     return (
@@ -164,7 +164,7 @@ extension _Text on _InkCanvasState {
   List<(Offset, _Handle)> _textHandleSpots(Size size) {
     final h = _textHandles;
     if (h == null) return const [];
-    final b = widget.ink.on(widget.page)[h.n].boundsOn(_aspect);
+    final b = _pageInk[h.n].boundsOn(_aspect);
     final r = Rect.fromLTRB(
       b.left * size.width,
       b.top * size.height,
@@ -202,7 +202,7 @@ extension _Text on _InkCanvasState {
 
   /// Follows the held handle: a fixed box's edges move with it (the text
   /// wrapping again to the new width), and a fitted note's corners scale
-  /// its font about its middle. One drag is one undo step.
+  /// its font about its middle.
   void _textResizeTo(Offset local, Size size) {
     final r = _textResize;
     if (r == null) return;
@@ -246,19 +246,24 @@ extension _Text on _InkCanvasState {
       );
       next = was.scaled(f, b.center);
     }
-    widget.ink.setPage(widget.page, [...items]..[r.n] = next, join: r.started);
-    if (!r.started) {
-      _textResize = (
+    // Shown as it would land; it lands when the handle is let go.
+    _s.inkPreview.value = (page: widget.page, items: [...items]..[r.n] = next);
+    _set(
+      () => _textResize = (
         n: r.n,
         handle: r.handle,
         from: r.from,
         before: r.before,
         started: true,
-      );
-    }
+      ),
+    );
   }
 
-  void _endTextResize() => _set(() => _textResize = null);
+  /// The handle is let go: the note lands as dragged, one undo step.
+  void _endTextResize() {
+    _set(() => _textResize = null);
+    _landPreview();
+  }
 }
 
 /// The selected note's resize handles, at [spots] (pixels).

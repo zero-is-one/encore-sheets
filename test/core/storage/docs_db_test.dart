@@ -86,6 +86,47 @@ void main() {
     expect(docs.read('ink/7'), isNull);
   });
 
+  test('ink saved a page at a time writes only those pages', () {
+    final ink = {
+      '0': [
+        {'k': 'pen', 'l': 0},
+      ],
+      '1': [
+        {'k': 'pen', 'l': 1},
+      ],
+    };
+    docs.write('ink/5', ink);
+    expect(docs.read('ink/5'), ink);
+    final p = docs.planParts('ink/5', {
+      '1': [
+        {'k': 'highlighter', 'l': 0},
+      ],
+      '0': null,
+      '3': null,
+    });
+    // Page 1 rewritten, page 0 deleted, page 3 (never there) left alone.
+    expect(p.statements, hasLength(2));
+    expect(p.changes.single.key, '5');
+    docs.apply(p.statements);
+    expect(docs.read('ink/5'), {
+      '1': [
+        {'k': 'highlighter', 'l': 0},
+      ],
+    });
+    expect(docs.readInkPage(5, 1), [
+      {'k': 'highlighter', 'l': 0},
+    ]);
+    expect(docs.readInkPage(5, 0), isNull);
+    // The same again changes nothing.
+    final again = docs.planParts('ink/5', {
+      '1': [
+        {'k': 'highlighter', 'l': 0},
+      ],
+    });
+    expect(again.statements, isEmpty);
+    expect(again.changes, isEmpty);
+  });
+
   test("midi's scores: rows of their own; the rest goes to the file", () {
     final rest = docs.write('midi', {
       'remembered': ['Pedal'],

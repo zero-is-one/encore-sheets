@@ -6,19 +6,42 @@ import 'encore_colors.dart';
 /// Typography helpers: Work Sans for UI text, EB Garamond for display/serif
 /// text (both bundled under assets/fonts, so they work offline),
 /// Caveat for handwritten annotations.
+///
+/// Each style is made once and kept: lists build hundreds of them per
+/// frame, and google_fonts does real work for each one asked of it.
 abstract final class EncoreText {
+  static final _kept = <Object, TextStyle>{};
+
+  /// Styles kept at most: colors fade in animations, each a new one.
+  static const _keepAtMost = 4000;
+
+  static TextStyle _keep(Object key, TextStyle Function() make) {
+    if (_kept[key] case final style?) return style;
+    if (_kept.length >= _keepAtMost) _kept.clear();
+    return _kept[key] = make();
+  }
+
+  /// The app's fonts are bundled (assets/fonts), so google_fonts never
+  /// needs to download one: call once as the app starts.
+  static void useBundledFonts() {
+    GoogleFonts.config.allowRuntimeFetching = false;
+  }
+
   static TextStyle sans({
     double size = 14,
     FontWeight weight = FontWeight.w400,
     Color? color,
     double? height,
     double? letterSpacing,
-  }) => GoogleFonts.workSans(
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: height,
-    letterSpacing: letterSpacing,
+  }) => _keep(
+    (#sans, size, weight, color, height, letterSpacing),
+    () => GoogleFonts.workSans(
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      letterSpacing: letterSpacing,
+    ),
   );
 
   static TextStyle serif({
@@ -28,19 +51,25 @@ abstract final class EncoreText {
     double? height,
     FontStyle? style,
     double? letterSpacing,
-  }) => GoogleFonts.ebGaramond(
-    fontSize: size,
-    fontWeight: weight,
-    color: color,
-    height: height,
-    fontStyle: style,
-    letterSpacing: letterSpacing,
+  }) => _keep(
+    (#serif, size, weight, color, height, style, letterSpacing),
+    () => GoogleFonts.ebGaramond(
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
+      fontStyle: style,
+      letterSpacing: letterSpacing,
+    ),
   );
 
-  static TextStyle hand({double size = 20, Color? color}) => GoogleFonts.caveat(
-    fontSize: size,
-    fontWeight: FontWeight.w500,
-    color: color,
+  static TextStyle hand({double size = 20, Color? color}) => _keep(
+    (#hand, size, color),
+    () => GoogleFonts.caveat(
+      fontSize: size,
+      fontWeight: FontWeight.w500,
+      color: color,
+    ),
   );
 
   /// Small uppercase section label ("LIBRARY", "SETLISTS", "TOOLS").

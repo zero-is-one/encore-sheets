@@ -50,13 +50,16 @@ class LocalApplier {
     await Backups.snapshot('Before sync');
     return SectionStamper.quietly(() async {
       final lib = Library.shared;
+      final puts = _ScorePuts(lib);
       var changed = 0;
       for (final op in plan.ops) {
+        // Scores put in a row go into the library together.
+        if (op is! PutScore) puts.flush();
         switch (op) {
           case ReUid(:final from, :final to):
             lib.renameScoreUid(from, to);
           case PutScore():
-            if (await _putScore(lib, op, plan)) changed++;
+            if (await _putScore(puts, op, plan)) changed++;
           case TrashScore(:final uid, :final at):
             lib.trashSyncedScore(uid, at);
             changed++;
@@ -81,15 +84,64 @@ class LocalApplier {
             changed++;
         }
       }
+      puts.flush();
       if (_prefsChanged) PrefsStore.save();
       if (_midiChanged) MidiHub.shared.save();
       ScoreMarks.clearCache();
       ScoreInk.clearCache();
       lib.syncApplied();
-      fingerprints.save();
+      await fingerprints.save();
+      // Every document written above lands in one transaction, on the
+      // library's background connection.
       await AppStorage.flush();
       return changed;
     });
+  }
+}
+
+/// Scores sync puts in the library, kept here until [flush] so each put
+/// doesn't copy the library: they're found by uid ([byUid]) and new ones
+/// numbered ([nextId]) as if they were already in.
+class _ScorePuts {
+  _ScorePuts(this.lib);
+
+  final Library lib;
+  final _pending = <int, Score>{};
+  Map<String, Score>? _byUid;
+  int? _next;
+
+  Map<String, Score> get _index {
+    if (_byUid case final m?) return m;
+    // As [LibrarySync.scoreByUid]: the library's first, then the Trash's.
+    final m = <String, Score>{};
+    for (final t in lib.trash) {
+      m.putIfAbsent(t.score.uid, () => t.score);
+    }
+    final live = <String, Score>{};
+    for (final s in lib.scores) {
+      live.putIfAbsent(s.uid, () => s);
+    }
+    return _byUid = m..addAll(live);
+  }
+
+  Score? byUid(String uid) => _index[uid];
+
+  /// The id the next new score gets (taken once it's [put]).
+  int nextId() => _next ??= lib.nextScoreId;
+
+  void put(Score s) {
+    _pending[s.id] = s;
+    _index[s.uid] = s;
+    if (s.id >= nextId()) _next = s.id + 1;
+  }
+
+  /// Puts the scores waiting into the library.
+  void flush() {
+    if (_pending.isEmpty) return;
+    lib.putSyncedScores([..._pending.values]);
+    _pending.clear();
+    _byUid = null;
+    _next = null;
   }
 }
 

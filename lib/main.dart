@@ -62,8 +62,8 @@ Future<void> main() async {
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();
-  // Automatic backups, if turned on: one now if it's due, then checks
-  // while the app stays open.
+  // Automatic backups, if turned on: one a minute after launch if it's
+  // due, then checks while the app stays open.
   unawaited(AutoBackup.shared.start());
   runApp(const EncoreApp());
 }

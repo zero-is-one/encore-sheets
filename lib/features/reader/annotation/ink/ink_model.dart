@@ -211,17 +211,70 @@ class InkItem {
 class ScoreInk extends ChangeNotifier {
   ScoreInk._(this.id);
 
+  /// Loaded ink, least recently asked for first.
   static final _all = <int, ScoreInk>{};
 
-  static ScoreInk of(int id) => _all.putIfAbsent(id, () {
+  /// How many scores' ink stays loaded when nothing uses it.
+  static const _keep = 24;
+
+  static ScoreInk of(int id) {
+    final had = _all.remove(id);
+    if (had != null) return _all[id] = had;
     final ink = ScoreInk._(id);
     final json = AppStorage.read('ink/$id');
     if (json != null) inkFromJson(ink.pages, json);
+    _all[id] = ink;
+    _evict();
     return ink;
-  });
+  }
+
+  /// Forgets the least recently used ink beyond [_keep] that nothing
+  /// holds: not drawn anywhere (no listeners), not opened in a reader
+  /// ([aspectOf]), never edited here (undo), and saved.
+  static void _evict() {
+    var over = _all.length - _keep;
+    if (over <= 0) return;
+    for (final ink in [..._all.values]) {
+      if (over <= 0) break;
+      if (ink.hasListeners ||
+          ink.aspectOf != null ||
+          ink._undo.isNotEmpty ||
+          ink._redo.isNotEmpty) {
+        continue;
+      }
+      _all.remove(ink.id);
+      over--;
+    }
+  }
+
+  /// Page 0's ink for score [id]'s cover: the loaded ink if there is
+  /// some, else a light copy that reads that page alone (kept up to date
+  /// as the score's ink is edited here).
+  static ScoreInk cover(int id) {
+    if (_all[id] case final ink?) return ink;
+    final had = _covers.remove(id);
+    if (had != null) return _covers[id] = had;
+    final ink = ScoreInk._(id);
+    final page = AppStorage.readInkPage(id, 0);
+    if (page != null) inkFromJson(ink.pages, {'0': page});
+    _covers[id] = ink;
+    if (_covers.length > _keepCovers) {
+      for (final c in [..._covers.values]) {
+        if (_covers.length <= _keepCovers) break;
+        if (!c.hasListeners) _covers.remove(c.id);
+      }
+    }
+    return ink;
+  }
+
+  static final _covers = <int, ScoreInk>{};
+  static const _keepCovers = 200;
 
   /// Forgets loaded ink (after a restore).
-  static void clearCache() => _all.clear();
+  static void clearCache() {
+    _all.clear();
+    _covers.clear();
+  }
 
   final int id;
 
@@ -353,11 +406,34 @@ class ScoreInk extends ChangeNotifier {
 
   void _put(int page, List<InkItem> items) {
     pages[page] = items;
-    _save();
+    _save([page]);
   }
 
-  void _save() {
-    AppStorage.write('ink/$id', toJson());
+  /// Page [page] as saved (null: no ink).
+  Object? _pageJson(int page) => inkToJson({page: on(page)})['$page'];
+
+  /// Saves the [changed] pages (all of them when null), as JSON built
+  /// when the save happens.
+  void _save([List<int>? changed]) {
+    if (changed == null) {
+      AppStorage.write('ink/$id', toJson());
+    } else {
+      AppStorage.writeParts(
+        'ink/$id',
+        whole: toJson,
+        part: (k) => _pageJson(int.parse(k)),
+        keys: [for (final p in changed) '$p'],
+      );
+    }
+    // A cover showing page 0 from its own copy.
+    if (_covers[id] case final c? when !identical(c, this)) {
+      if (changed == null || changed.contains(0)) {
+        c.pages
+          ..clear()
+          ..addAll({0: ?pages[0]});
+        c.notifyListeners();
+      }
+    }
     // The library marks scores with ink.
     final s = Library.shared.tryById(id);
     if (s != null && s.annotated == isEmpty) {

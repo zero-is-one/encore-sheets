@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import 'page_render_watch.dart';
 import 'page_renders.dart';
 import 'page_sharpness.dart';
 
@@ -25,7 +26,7 @@ class CachedPageView extends StatefulWidget {
   /// Shown where the page is until it's drawn (the paper, toned).
   final Color blank;
 
-  /// Colour matrix the drawing is painted through (the paper's tone). The
+  /// Color matrix the drawing is painted through (the paper's tone). The
   /// GPU applies it as the page is painted: no second drawing per tone.
   final List<double>? tone;
 
@@ -33,55 +34,8 @@ class CachedPageView extends StatefulWidget {
   State<CachedPageView> createState() => _CachedPageViewState();
 }
 
-class _CachedPageViewState extends State<CachedPageView> {
-  PageRenderKey? _key;
-  ui.Image? _image;
-  VoidCallback? _unwatch;
-  ValueChanged<PageRenderDemand>? _prioritize;
-
-  PageRenders get _renders => PageRenders.shared;
-
-  @override
-  void dispose() {
-    _unwatch?.call();
-    _image?.dispose();
-    super.dispose();
-  }
-
-  void _watch(PageRenderKey key, PageRenderDemand demand) {
-    _unwatch?.call();
-    _unwatch = null;
-    _prioritize = null;
-    final oldKey = _key;
-    _key = key;
-    final samePage =
-        oldKey?.document == key.document && oldKey?.page == key.page;
-    final currentWidth = samePage ? (_image?.width ?? 0) : 0;
-    if (currentWidth >= key.width) return;
-
-    final cached = _renders.take(key);
-    if (!samePage || (cached?.image.width ?? 0) > currentWidth) {
-      _replaceImage(cached?.image);
-    } else {
-      cached?.image.dispose();
-    }
-    if (cached?.sufficient == true) return;
-    final watch = _renders.watch(key, demand, (image) {
-      setState(() => _replaceImage(image));
-    }, hasPreview: _image != null);
-    _unwatch = watch.release;
-    _prioritize = watch.prioritize;
-  }
-
-  void _replaceImage(ui.Image? image) {
-    final old = _image;
-    _image = image;
-    // The old handle may still be painting this frame.
-    if (old != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
-    }
-  }
-
+class _CachedPageViewState extends State<CachedPageView>
+    with PageRenderWatch<CachedPageView> {
   @override
   Widget build(BuildContext context) {
     final pages = widget.document.pages;
@@ -97,26 +51,19 @@ class _CachedPageViewState extends State<CachedPageView> {
       builder: (context, box) {
         final size = box.biggest;
         if (size.isEmpty || !size.isFinite) return const SizedBox.shrink();
-        final pixels = size * dpr;
-
-        final key = (
+        watchPage((
           document: widget.document,
           page: widget.pageNumber,
-          width: PageRenders.widthFor(page, pixels),
-        );
-        if (key != _key) {
-          _watch(key, demand);
-        } else {
-          _prioritize?.call(demand);
-        }
-        final image = _image;
+          width: PageRenders.widthFor(page, size * dpr),
+        ), demand);
+        final image = pageImage;
         return Center(
           child: AspectRatio(
             aspectRatio: page.width / page.height,
             child: image == null
                 ? ColoredBox(color: widget.blank)
                 : CustomPaint(
-                    painter: _PagePainter(image, widget.tone),
+                    painter: PageImagePainter(image, tone: widget.tone),
                     size: Size.infinite,
                   ),
           ),
@@ -126,27 +73,36 @@ class _CachedPageViewState extends State<CachedPageView> {
   }
 }
 
-/// [image] stretched over the box, through the paper's [tone].
-class _PagePainter extends CustomPainter {
-  _PagePainter(this.image, this.tone);
+/// [source] (fractions of the page; the whole page when null) of a page's
+/// drawing [image], stretched over the box, through the paper's [tone].
+class PageImagePainter extends CustomPainter {
+  PageImagePainter(this.image, {this.tone, this.source});
 
   final ui.Image image;
   final List<double>? tone;
+  final Rect? source;
 
   @override
   void paint(Canvas canvas, Size size) {
     final t = tone;
     final paint = Paint()..filterQuality = FilterQuality.medium;
     if (t != null) paint.colorFilter = ColorFilter.matrix(t);
+    final w = image.width.toDouble();
+    final h = image.height.toDouble();
+    final s = source;
     canvas.drawImageRect(
       image,
-      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      s == null
+          ? Rect.fromLTWH(0, 0, w, h)
+          : Rect.fromLTRB(s.left * w, s.top * h, s.right * w, s.bottom * h),
       Offset.zero & size,
       paint,
     );
   }
 
   @override
-  bool shouldRepaint(_PagePainter old) =>
-      !identical(old.image, image) || !identical(old.tone, tone);
+  bool shouldRepaint(PageImagePainter old) =>
+      !identical(old.image, image) ||
+      !identical(old.tone, tone) ||
+      old.source != source;
 }

@@ -33,13 +33,23 @@ extension _Ahead on ScoreViewState {
     final previous = widget.previousPiece;
     final next = widget.nextPiece;
 
-    PageRenderKey? keyFor(PdfDocument doc, int index, Size box) {
+    // Drawn as sharp as each page will show ([PageSharpness]): a page
+    // zoomed to fit the width shows larger than its box, and drawn at the
+    // box's size it would be drawn again on arrival.
+    PageRenderKey? keyFor(PdfDocument doc, int index, Size box, double sharp) {
       if (index < 0 || index >= doc.pages.length || box.isEmpty) return null;
       return (
         document: doc,
         page: index + 1,
-        width: PageRenders.widthFor(doc.pages[index], box * dpr),
+        width: PageRenders.widthFor(doc.pages[index], box * (dpr * sharp)),
       );
+    }
+
+    // Only single pages turned whole keep a zoom ([_keepsZoom]).
+    double sharpAt(int index) {
+      if (scroll) return 1;
+      if (index >= first && index <= last) return _sharp.value;
+      return PageSharpness.forZoom(_zoomFor(index).getMaxScaleOnAxis());
     }
 
     PageRenderKey? at(int index) {
@@ -52,13 +62,22 @@ extension _Ahead on ScoreViewState {
           twoUp: twoUp,
           singleInSpread: twoUp && first == count - 1 && index == first,
         );
-        return keyFor(document, index, wholePageSize(box, crop));
+        return keyFor(
+          document,
+          index,
+          wholePageSize(box, crop),
+          sharpAt(index),
+        );
       }
       final piece = index < 0 ? previous : next;
       if (piece == null) return null;
       final i = index < 0 ? piece.pageCount + index : index - count;
       if (i < 0 || i >= piece.pageCount) return null;
       final crop = piece.pageCrop?.call(i).rect;
+      // The piece's spread nearest this score shows at its own zoom.
+      final sharp = scroll || i != piece.first
+          ? 1.0
+          : PageSharpness.forZoom(_neighbourZoom(piece).getMaxScaleOnAxis());
       return keyFor(
         piece.document,
         i,
@@ -72,6 +91,7 @@ extension _Ahead on ScoreViewState {
           ),
           crop,
         ),
+        sharp,
       );
     }
 

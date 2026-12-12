@@ -77,7 +77,7 @@ class FaceSettings extends ChangeNotifier {
     for (final g in FaceGesture.values) g: FaceGestureSetup(),
   };
 
-  FaceCameraQuality quality = FaceCameraQuality.medium;
+  FaceCameraQuality quality = FaceCameraQuality.low;
 
   /// Least time between checked camera frames, in ms (0 checks every frame).
   int frameGap = 80;
@@ -104,7 +104,9 @@ class FaceSettings extends ChangeNotifier {
 
   Map<String, Object?> toJson() => {
     'on': on,
-    'gestures': {for (final e in gestures.entries) e.key.name: e.value.toJson()},
+    'gestures': {
+      for (final e in gestures.entries) e.key.name: e.value.toJson(),
+    },
     'quality': quality.name,
     'frameGap': frameGap,
     'processing': processing.name,
@@ -122,7 +124,7 @@ class FaceSettings extends ChangeNotifier {
     }
     quality =
         FaceCameraQuality.values.asNameMap()[j['quality']] ??
-        FaceCameraQuality.medium;
+        FaceCameraQuality.low;
     frameGap = ((j['frameGap'] as num?)?.toInt() ?? 80).clamp(0, maxFrameGap);
     processing =
         FaceProcessing.values.asNameMap()[j['processing']] ??

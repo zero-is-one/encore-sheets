@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 
@@ -20,6 +21,7 @@ import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 
 part 'library_categories.dart';
+part 'library_index.dart';
 part 'library_items.dart';
 part 'library_stamps.dart';
 part 'library_json.dart';
@@ -104,7 +106,15 @@ class Library extends ChangeNotifier {
     activePosition: 2,
   );
 
-  static Library shared = Library.sample();
+  /// The library in use. Replacing it (a load, a restore) forgets what
+  /// was found on disk for the old one.
+  static Library get shared => _shared;
+  static set shared(Library l) {
+    _shared = l;
+    invalidateFiles();
+  }
+
+  static Library _shared = Library.sample();
 
   /// Days a trashed score is kept before it's erased.
   static const keepDays = 30;
@@ -141,9 +151,36 @@ class Library extends ChangeNotifier {
   int _batchDepth = 0;
   bool _batchChanged = false;
 
+  /// Inside [batch]: something changed that only needs saving.
+  bool _batchSave = false;
+
+  /// Bumped on every change, saved or not (opening a score too, which
+  /// doesn't rebuild listeners): what's worked out from the library can
+  /// be kept until it moves on.
+  int get revision => _revision;
+  int _revision = 0;
+
+  /// Equal from one look to the next while what the library holds stays
+  /// put: its scores, setlists, libraries, Trash, the current library and
+  /// which setlist is being played ([touch] counts too). Not
+  /// [activePosition]: a listener that doesn't show it can skip the rebuild
+  /// as a setlist moves on a piece.
+  Object get contentKey => (
+    _scores,
+    _setlists,
+    _libraries,
+    _trash.length,
+    _current,
+    activeSetlistId,
+    _touches,
+  );
+
+  final _ix = _Indexes();
+
   /// Scores, most recently opened first.
-  List<Score> get scores => List.unmodifiable(_scores);
-  List<Setlist> get setlists => List.unmodifiable(_setlists);
+  List<Score> get scores => (_ix..scores(_scores)).scoresView;
+
+  List<Setlist> get setlists => (_ix..setlists(_setlists)).setlistsView;
 
   /// Newest first.
   List<TrashedScore> get trash => List.unmodifiable(_trash);
@@ -152,8 +189,11 @@ class Library extends ChangeNotifier {
       _setlists.where((l) => l.id == activeSetlistId).firstOrNull;
 
   Score? tryById(int id) =>
-      _scores.where((s) => s.id == id).firstOrNull ??
+      (_ix..scores(_scores)).byId[id] ??
       _trash.where((t) => t.score.id == id).firstOrNull?.score;
+
+  /// The live score with [uid] (not in the Trash).
+  Score? _liveByUid(String uid) => (_ix..scores(_scores)).byUid[uid];
 
   Score byId(int id) => tryById(id) ?? (throw StateError('No score $id'));
 
@@ -213,6 +253,10 @@ class Library extends ChangeNotifier {
 
   /// Marks [id] open and most recently opened, in the current library's
   /// recents too. (Not an edit: opening doesn't change what syncs.)
+  ///
+  /// Saved, but listeners aren't rebuilt: nothing on screen as a score
+  /// opens shows when it was opened. Lists that do (recent first) see
+  /// [revision] move on and catch up the next time they show.
   void opened(int id) {
     final s = tryById(id);
     openId = id;
@@ -227,18 +271,32 @@ class Library extends ChangeNotifier {
       s.copyWith(openedAt: DateTime.now()),
       ..._scores.where((x) => x.id != id),
     ];
-    _changed();
+    _saveQuietly();
   }
 
   // ── Saving ────────────────────────────────────────────────────────────
 
   void _changed() {
+    _revision++;
+    // Imports, deletions and sync come with files written or removed.
+    invalidateFiles();
     if (_batchDepth > 0) {
       _batchChanged = true;
       return;
     }
     _store?.schedule(this);
     notifyListeners();
+  }
+
+  /// Saves a change nothing listening needs to see at once (see
+  /// [opened]). Inside [batch], the batch's save takes it along.
+  void _saveQuietly() {
+    _revision++;
+    if (_batchDepth > 0) {
+      _batchSave = true;
+      return;
+    }
+    _store?.schedule(this);
   }
 
   /// Runs [changes] (several updates at once) with one save and one
@@ -249,9 +307,15 @@ class Library extends ChangeNotifier {
       changes();
     } finally {
       _batchDepth--;
-      if (_batchDepth == 0 && _batchChanged) {
-        _batchChanged = false;
-        _changed();
+      if (_batchDepth == 0) {
+        final save = _batchSave;
+        _batchSave = false;
+        if (_batchChanged) {
+          _batchChanged = false;
+          _changed();
+        } else if (save) {
+          _store?.schedule(this);
+        }
       }
     }
   }
@@ -281,11 +345,18 @@ class Library extends ChangeNotifier {
       ..addAll(fresh._recents);
     activeSetlistId = fresh.activeSetlistId;
     activePosition = fresh.activePosition;
+    _revision++;
+    Library.invalidateFiles();
     notifyListeners();
   }
 
   /// Rebuilds listeners after an outside change (e.g. ink on a score).
-  void touch() => _changed();
+  void touch() {
+    _touches++;
+    _changed();
+  }
+
+  int _touches = 0;
 
   /// The library as one JSON document (sharing, tests).
   Map<String, Object?> toJson() => _libraryToJson(this);
@@ -331,8 +402,18 @@ class Library extends ChangeNotifier {
       return null;
     }
     final file = AppStorage.file(f);
-    return file.existsSync() ? file.path : null;
+    return _Files.exists(f, file) ? file.path : null;
   }
+
+  /// Bumped by [invalidateFiles]: what's worked out from the PDFs on disk
+  /// (a thumbnail's version) is out of date.
+  static int get filesGeneration => _Files.generation;
+
+  /// Forgets which PDFs were found (kept, see [pathOf] and [isMissing]),
+  /// after files were written, replaced or deleted outside the library's
+  /// own changes (which do this already: imports, deletions, sync, a
+  /// restore, page edits).
+  static void invalidateFiles() => _Files.forget();
 
   /// [s]'s PDF belongs in the library folder but isn't there (deleted,
   /// or an item whose parent left the library): it can't be shown,
@@ -342,7 +423,7 @@ class Library extends ChangeNotifier {
     final f = _fileOf(s);
     if (f == null) return s.isItem;
     if (f.startsWith('asset:')) return false;
-    return !AppStorage.file(f).existsSync();
+    return !_Files.exists(f);
   }
 
   static final _revisions = <int, int>{};
@@ -350,7 +431,10 @@ class Library extends ChangeNotifier {
   /// Bumped each time score [id]'s PDF is rewritten (page edits), so open
   /// views reload it.
   static int revisionOf(int id) => _revisions[id] ?? 0;
-  static void bumpRevision(int id) => _revisions[id] = revisionOf(id) + 1;
+  static void bumpRevision(int id) {
+    _revisions[id] = revisionOf(id) + 1;
+    invalidateFiles();
+  }
 
   /// Asset name of [s]'s PDF when it isn't a file: its own, else the
   /// bundled test score (the sample library's, which has no files). A

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -10,7 +9,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../reader_models.dart';
-import '../score_view/page_motion.dart';
 import '../seek/seek_pages.dart';
 import '../seek/seek_scrub.dart';
 import '../seek/seek_track.dart';
@@ -226,19 +224,14 @@ class _SeekBarState extends State<SeekBar> {
   Widget _bar(String label) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
-      child: ValueListenableBuilder<bool>(
-        valueListenable: pageSliding,
-        // No blur while the page slides under the bar ([pageSliding]).
-        builder: (context, sliding, bar) => BackdropFilter.grouped(
-          enabled: !sliding,
-          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: bar,
-        ),
+      // A near-solid fill and no backdrop blur: a blur reruns every frame
+      // the page moves under the bar.
+      child: RepaintBoundary(
         child: Container(
           height: 48,
           padding: const EdgeInsets.only(left: 6, right: 20),
           decoration: BoxDecoration(
-            color: EncoreColors.ink.withValues(alpha: 0.85),
+            color: EncoreColors.ink.withValues(alpha: 0.95),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: EncoreColors.white(0.1)),
           ),

@@ -79,17 +79,7 @@ class ScoresPopover extends StatefulWidget {
 
 class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   /// The filtered list and its sections, as last worked out.
-  ({List<Score> scores, List<ScoreSection>? sections})? _list;
-
-  /// This build comes from the reader (opening, its controls) and nothing
-  /// here changed: the list is as it was.
-  bool _sameList = false;
-
-  @override
-  void didUpdateWidget(ScoresPopover old) {
-    super.didUpdateWidget(old);
-    _sameList = true;
-  }
+  final _list = FilteredScores();
 
   /// Back as it was left (search, filters, scroll), but out of select
   /// mode and with no menu or panel open.
@@ -102,20 +92,13 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   }
 
   ({List<Score> scores, List<ScoreSection>? sections}) _filtered() {
-    final cached = _list;
-    final same = _sameList;
-    _sameList = false;
-    if (same && cached != null) return cached;
-    final scores = filterScores(
-      filters: _view.filters,
+    final view = _view;
+    return _list.of(
+      filters: view.filters,
       query: _query,
-      sort: _view.sort,
-      ascending: _view.ascending,
-      from: _edits.visible(Library.shared.visibleScores),
-    );
-    return _list = (
-      scores: scores,
-      sections: scoreSections(scores, _view.sort),
+      sort: view.sort,
+      ascending: view.ascending,
+      from: () => _edits.visible(Library.shared.visibleScores),
     );
   }
 
@@ -147,7 +130,9 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
     Library.shared.addListener(_libraryChanged);
   }
 
-  void _libraryChanged() => setState(() {});
+  /// Hidden, it waits to be shown again (the list is worked out afresh
+  /// then, the library having moved on).
+  void _libraryChanged() => rebuildWhenShown();
 
   @override
   void dispose() {

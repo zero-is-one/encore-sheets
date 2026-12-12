@@ -52,7 +52,7 @@ Future<List<ReadUnit>> readUnits(
   if (bytes.any((b) => b.isEmpty)) {
     throw const ImportFailure(ImportProblem.empty);
   }
-  final fingerprint = ImportFingerprints.of(bytes);
+  final fingerprint = await ImportFingerprints.ofAsync(bytes);
   if (unit.kind != ImportKind.notation) {
     return [await _read(unit, bytes, fingerprint, pdfTitles: pdfTitles)];
   }
@@ -106,7 +106,7 @@ Future<ReadUnit> _read(
         chords: unit.kind == ImportKind.chordPro,
       );
       return ReadUnit(
-        pdf: await songSheetPdf(sheet, fallbackTitle: stemOf(unit.name)),
+        pdf: await _songSheetPdf(sheet, stemOf(unit.name)),
         fingerprint: fingerprint,
         title: sheet.title,
         composer: sheet.composer,
@@ -123,7 +123,7 @@ Future<ReadUnit> _read(
         throw const ImportFailure(ImportProblem.empty);
       }
       return ReadUnit(
-        pdf: await docxPdf(doc, await DocxFonts.load()),
+        pdf: await _docxPdf(doc, await DocxFonts.load()),
         fingerprint: fingerprint,
         title: doc.title,
       );
@@ -231,5 +231,23 @@ Future<PdfFacts> inspectPdf(
     return PdfFacts(pages: pages, outline: entries, crops: found);
   } finally {
     await doc.dispose();
+  }
+}
+
+/// [songSheetPdf], made in a background isolate.
+Future<Uint8List> _songSheetPdf(SongSheet sheet, String fallbackTitle) =>
+    _offMain(() => songSheetPdf(sheet, fallbackTitle: fallbackTitle));
+
+/// [docxPdf], made in a background isolate.
+Future<Uint8List> _docxPdf(DocxDocument doc, DocxFonts fonts) =>
+    _offMain(() => docxPdf(doc, fonts));
+
+/// [make] run in a background isolate; here when what it needs can't be
+/// sent there.
+Future<Uint8List> _offMain(Future<Uint8List> Function() make) async {
+  try {
+    return await Isolate.run(make);
+  } on ArgumentError {
+    return make();
   }
 }

@@ -209,6 +209,8 @@ class FaceTurner extends ChangeNotifier {
       if (_panels > 0) continue;
       if (settings[g].action case final a?) _actions.add(a);
     }
-    notifyListeners();
+    // Only the Face gestures panel shows each frame (the face, how far into
+    // each gesture): with none open, nothing builds again ten times a second.
+    if (_panels > 0) notifyListeners();
   }
 }

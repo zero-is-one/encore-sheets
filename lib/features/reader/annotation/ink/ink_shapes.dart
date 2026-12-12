@@ -179,7 +179,7 @@ double _distance(Offset p, Offset a, Offset b) {
 /// what will be rubbed out. [path] is in page fractions and [reach] the
 /// eraser's radius in them too.
 class EraseTrailPainter extends CustomPainter {
-  const EraseTrailPainter(this.path, this.reach, this.count);
+  const EraseTrailPainter(this.path, this.reach, this.count, {super.repaint});
 
   final List<Offset> path;
   final double reach;

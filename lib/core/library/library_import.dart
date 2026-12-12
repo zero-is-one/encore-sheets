@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart' as pw_pdf;
@@ -107,8 +108,12 @@ extension LibraryImport on Library {
 }
 
 /// A PDF with each of [images] on a page of its own shape (a landscape
-/// photo makes a landscape page), its longer side as long as A4's.
-Future<Uint8List> imagesToPdf(List<Uint8List> images) {
+/// photo makes a landscape page), its longer side as long as A4's. Made
+/// in a background isolate.
+Future<Uint8List> imagesToPdf(List<Uint8List> images) =>
+    Isolate.run(() => _imagesToPdf(images));
+
+Future<Uint8List> _imagesToPdf(List<Uint8List> images) {
   final doc = pw.Document();
   for (final bytes in images) {
     final image = pw.MemoryImage(bytes);

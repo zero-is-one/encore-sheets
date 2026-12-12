@@ -3,6 +3,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../library/library.dart';
 import '../models/score.dart';
+import '../pdf/document_builder.dart';
 import 'missing_pdf_notice.dart';
 
 /// Opens [score]'s PDF and builds with it. The document is null while it
@@ -22,10 +23,8 @@ class ScoreDocumentBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Library.isMissing(score)
       ? MissingPdfNotice(score: score)
-      : PdfDocumentViewBuilder(
-          documentRef: scoreDocumentRef(score),
-          builder: builder,
-        );
+      // Not built again for every batch of pages measured.
+      : DocumentBuilder(documentRef: scoreDocumentRef(score), builder: builder);
 }
 
 /// [score]'s PDF belongs in the library folder and isn't there

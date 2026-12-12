@@ -49,6 +49,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// Ticks when only the controls over the page changed (shown, hidden,
   /// the autoscroll transport closed): they build again, the page and
   /// everything else don't ([_setChrome]).
+  @override
   final _chromeTick = ValueNotifier<int>(0);
 
   /// Changes what the controls show without building the page again.

@@ -10,7 +10,7 @@ void main() {
     expect(s.anyAction, isFalse);
     expect(s[FaceGesture.smile].size, 3);
     expect(s[FaceGesture.smile].hold, 0.25);
-    expect(s.quality, FaceCameraQuality.medium);
+    expect(s.quality, FaceCameraQuality.low);
     expect(s.frameGap, 80);
     expect(s.processing, FaceProcessing.automatic);
     expect(s.externalCamera, isFalse);
@@ -47,6 +47,6 @@ void main() {
     expect(s[FaceGesture.smile].size, 6);
     expect(s[FaceGesture.smile].hold, 1.0);
     expect(s.frameGap, FaceSettings.maxFrameGap);
-    expect(s.quality, FaceCameraQuality.medium);
+    expect(s.quality, FaceCameraQuality.low);
   });
 }

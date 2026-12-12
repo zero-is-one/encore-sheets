@@ -192,15 +192,18 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     final editing = _editing;
     if (editing != null) return _withPicker(editing);
     final l10n = context.l10n;
-    final media = MediaQuery.of(context);
+    final screen = MediaQuery.sizeOf(context);
     final room =
-        media.size.height -
+        screen.height -
         widget.top -
-        math.max(media.padding.bottom, media.viewInsets.bottom) -
+        math.max(
+          MediaQuery.paddingOf(context).bottom,
+          MediaQuery.viewInsetsOf(context).bottom,
+        ) -
         16;
     final wide = _marks.bookmarks.length > BookmarksPopover.wideFrom;
     // It hangs from 96 px in from the end edge (under its button).
-    final width = math.min(wide ? 540.0 : 340.0, media.size.width - 108);
+    final width = math.min(wide ? 540.0 : 340.0, screen.width - 108);
     final entries = _entries();
     final shown = entries.whereType<BookmarkRowEntry>().length;
     final indexed =

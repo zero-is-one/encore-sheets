@@ -8,9 +8,16 @@ part of 'reader_screen.dart';
 /// through the whole setlist.
 mixin _SetlistPages on State<ReaderScreen> {
   late final SetlistPieces? _pieces = switch (widget.setlist) {
-    final l? => SetlistPieces(l)..addListener(_piecesOpened),
+    final l? => _openSetlist(l),
     null => null,
   };
+
+  /// The setlist's pieces, this one and those nearest it opening first.
+  SetlistPieces _openSetlist(Setlist setlist) {
+    final pieces = SetlistPieces(setlist)..addListener(_piecesOpened);
+    pieces.focus(math.max(0, _indexIn(pieces)));
+    return pieces;
+  }
 
   /// The piece showing: [ReaderScreen.score] until the reader moves on
   /// through the setlist.
@@ -40,8 +47,43 @@ mixin _SetlistPages on State<ReaderScreen> {
   double _aspectOf(PdfDocument? document, ScoreMarks marks, int page);
   int _lastSpread(int count, {bool? twoUp});
 
+  /// Ticks to build only the controls (the seek bar's setlist-wide pages).
+  ValueNotifier<int> get _chromeTick;
+
+  /// What the page view last showed of the pieces: this one and its
+  /// neighbours, and their lengths.
+  Object? _piecesSeen;
+
+  Object _piecesShown() {
+    final pieces = _pieces!;
+    final i = _pieceIndex;
+    return (
+      pieces.documentAt(i - 1),
+      pieces.documentAt(i),
+      pieces.documentAt(i + 1),
+      pieces.pagesIn(i - 1),
+      pieces.pagesIn(i + 1),
+    );
+  }
+
+  /// Pieces opened or were measured (at most once a frame). Only when this
+  /// piece or its neighbours changed does the whole reader build again;
+  /// otherwise only the seek bar's count of pages changed.
   void _piecesOpened() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    final seen = _piecesShown();
+    if (seen != _piecesSeen) {
+      _piecesSeen = seen;
+      setState(() {});
+    } else {
+      _chromeTick.value++;
+    }
+  }
+
+  /// The pieces nearest the one showing open first ([SetlistPieces.focus]).
+  void _focusPieces() {
+    final i = _pieceIndex;
+    if (i >= 0) _pieces?.focus(i);
   }
 
   void _disposePieces() => _pieces?.dispose();
@@ -52,7 +94,10 @@ mixin _SetlistPages on State<ReaderScreen> {
 
   int _initialPieceIndex() {
     final pieces = _pieces;
-    if (pieces == null) return -1;
+    return pieces == null ? -1 : _indexIn(pieces);
+  }
+
+  int _indexIn(SetlistPieces pieces) {
     final slot = widget.setlistSlot;
     final entry = pieces.entries.indexWhere(
       (entry) => entry.slot == slot && entry.score.id == _current.id,
@@ -69,6 +114,10 @@ mixin _SetlistPages on State<ReaderScreen> {
     final pieces = _pieces;
     final i = _pieceIndex;
     if (pieces == null || i < 0) return null;
+    _focusPieces();
+    // Built with these pieces: a piece opening elsewhere in the setlist
+    // needn't build the page view again ([_piecesOpened]).
+    _piecesSeen = _piecesShown();
     // Settings › Flip between scores › Off: the ends stay ends.
     if (GeneralSettings.shared.flip == FlipScores.off) return null;
     final document = pieces.documentAt(i + dir);
@@ -140,6 +189,7 @@ mixin _SetlistPages on State<ReaderScreen> {
   SeekPages? _setlistSeek(int page) {
     final pieces = _pieces;
     final here = _pieceIndex;
+    if (pieces != null && here >= 0) _focusPieces();
     if (pieces == null || here < 0 || !pieces.ready) return null;
     final start = pieces.startOf(here);
     return SeekPages(

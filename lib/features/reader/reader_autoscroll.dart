@@ -19,7 +19,15 @@ part of 'reader_screen.dart';
 /// next setlist piece") turns into the next piece. Nothing shows over the
 /// music when the controls are hidden.
 mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
+  /// Continuous scrolling moves every frame by the time since the last
+  /// frame ([_onGlide]); turns, steps and countdowns check a timer
+  /// ([_scrollTick]), by the time measured since its last check
+  /// ([_sinceTick]).
   Timer? _scrollTick;
+  bool _gliding = false;
+  int? _glideFrame;
+  Duration? _glideAt;
+  final _sinceTick = Stopwatch();
   Timer? _nextPiece;
 
   /// The transport (by the seek bar) is open.
@@ -46,8 +54,12 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   static const _tick = Duration(milliseconds: 50);
 
+  /// The most one step moves on: after a stall (the app in the background)
+  /// the music carries on from where it was, not leaps ahead.
+  static const _maxStep = 0.2;
+
   void _disposeAutoscroll() {
-    _scrollTick?.cancel();
+    _stopTicking();
     _nextPiece?.cancel();
     _turnCountdown.dispose();
   }
@@ -72,12 +84,11 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     });
     _lastMove = null;
     _restartPageTimer();
-    _scrollTick?.cancel();
-    _scrollTick = Timer.periodic(_tick, (_) => _advance());
+    _startTicking();
   }
 
   void _stopScroll() {
-    _scrollTick?.cancel();
+    _stopTicking();
     _nextPiece?.cancel();
     _restartPageTimer();
     setState(() => _session.scrolling = false);
@@ -87,16 +98,68 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// carries on from the landing.
   void _pauseScrollBriefly() {
     if (!_session.scrolling) return;
-    _scrollTick?.cancel();
+    _stopTicking();
     _scrollTick = Timer(const Duration(milliseconds: 900), () {
       if (!mounted || !_session.scrolling) return;
       _restartPageTimer();
-      _scrollTick = Timer.periodic(_tick, (_) => _advance());
+      _startTicking();
     });
   }
 
-  void _advance() {
-    final dt = _tick.inMilliseconds / 1000;
+  /// Scrolling on without a break: the view moves a little every frame.
+  bool get _glides =>
+      !_autoTurns &&
+      (_reflowScrolls || (!_opts.reflow && _opts.scrollMove.fraction == null));
+
+  void _startTicking() {
+    _stopTicking();
+    if (_glides) {
+      _gliding = true;
+      _glideAt = null;
+      _nextGlide();
+    } else {
+      _sinceTick
+        ..reset()
+        ..start();
+      _scrollTick = Timer.periodic(_tick, (_) => _onTimer());
+    }
+  }
+
+  void _stopTicking() {
+    _scrollTick?.cancel();
+    _scrollTick = null;
+    _gliding = false;
+    if (_glideFrame case final id?) {
+      WidgetsBinding.instance.cancelFrameCallbackWithId(id);
+    }
+    _glideFrame = null;
+  }
+
+  void _nextGlide() =>
+      _glideFrame = WidgetsBinding.instance.scheduleFrameCallback(_onGlide);
+
+  /// A frame while gliding: on by the time since the last one.
+  void _onGlide(Duration now) {
+    _glideFrame = null;
+    final last = _glideAt;
+    _glideAt = now;
+    // The view changed to one that turns or steps.
+    if (!_glides) return _startTicking();
+    if (last != null) {
+      _advance(((now - last).inMicroseconds / 1e6).clamp(0.0, _maxStep));
+    }
+    // Still gliding (not stopped at the end, nor started again).
+    if (_gliding && _glideFrame == null) _nextGlide();
+  }
+
+  void _onTimer() {
+    final dt = _sinceTick.elapsedMicroseconds / 1e6;
+    _sinceTick.reset();
+    if (_glides) return _startTicking();
+    _advance(dt.clamp(0.0, _maxStep));
+  }
+
+  void _advance(double dt) {
     if (_opts.reflow && !_opts.reflowScroll) {
       _pageElapsed += dt;
       if (_pageElapsed < _opts.scrollSeconds / 2) return;
@@ -156,7 +219,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   }
 
   void _reachedEnd() {
-    _scrollTick?.cancel();
+    _stopTicking();
     final hasNext =
         _pieceIndex >= 0 && _pieceIndex + 1 < _pieces!.scores.length;
     if (!_opts.scrollNext || !hasNext) {

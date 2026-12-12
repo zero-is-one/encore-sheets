@@ -1,3 +1,6 @@
+import 'dart:io';
+import 'dart:isolate';
+
 import 'package:crypto/crypto.dart';
 
 import '../../../core/library/library.dart';
@@ -7,7 +10,8 @@ import '../../../core/storage/app_storage.dart';
 /// Finds files already in the library. Each import remembers the SHA-1 of
 /// what it read (`import-sources.json`: fingerprint → score uid), and a
 /// PDF is also matched against library PDFs of the same size, so scores
-/// imported before fingerprints were kept are found too.
+/// imported before fingerprints were kept are found too. Sizes are
+/// measured once per import, and files hashed, in a background isolate.
 class ImportFingerprints {
   ImportFingerprints(this.library) {
     final j = AppStorage.read(_doc) ?? const {};
@@ -21,6 +25,12 @@ class ImportFingerprints {
   final Library library;
   final Map<String, String> _uids = {};
 
+  /// Library PDFs' sizes (path → bytes, -1: unreadable), measured once.
+  Future<Map<String, int>>? _sizes;
+
+  /// Library PDFs' fingerprints, by path, as they're worked out.
+  final Map<String, String> _hashes = {};
+
   /// SHA-1 of [files]' bytes, in order.
   static String of(List<List<int>> files) {
     if (files.length == 1) return sha1.convert(files.single).toString();
@@ -28,29 +38,70 @@ class ImportFingerprints {
     return sha1.convert(all).toString();
   }
 
+  /// [of], worked out in a background isolate when the files are big.
+  static Future<String> ofAsync(List<List<int>> files) async {
+    final size = files.fold<int>(0, (n, f) => n + f.length);
+    if (size < 256 * 1024) return of(files);
+    return Isolate.run(() => of(files));
+  }
+
   /// The score in the library (not in the trash) made from [fingerprint],
-  /// or holding a PDF identical to [pdf] if given.
-  Score? find(String fingerprint, {List<int>? pdf}) {
+  /// as remembered (no files read).
+  Score? known(String fingerprint) {
     if (_uids[fingerprint] case final uid?) {
       final s = library.scoreByUid(uid);
       if (s != null && !library.isTrashed(s.id)) return s;
     }
+    return null;
+  }
+
+  /// [known], or else the score holding a PDF identical to [pdf] if
+  /// given.
+  Future<Score?> find(String fingerprint, {List<int>? pdf}) async {
+    if (known(fingerprint) case final s?) return s;
     if (pdf == null || !AppStorage.persistent) return null;
+    final sizes = await (_sizes ??= _measure());
     for (final s in library.scores) {
       final f = s.file;
       if (s.isItem || f == null || f.startsWith('asset:')) continue;
-      final file = AppStorage.file(f);
+      final path = AppStorage.file(f).path;
+      if (sizes[path] != pdf.length) continue;
       try {
-        if (file.lengthSync() != pdf.length) continue;
-        if (sha1.convert(file.readAsBytesSync()).toString() == fingerprint) {
-          return s;
-        }
+        final hash = _hashes[path] ??= await _hashIn(path);
+        if (hash == fingerprint) return s;
       } on Object {
         continue; // missing or unreadable
       }
     }
     return null;
   }
+
+  /// The size of each library PDF, measured in a background isolate.
+  Future<Map<String, int>> _measure() {
+    final paths = [
+      for (final s in library.scores)
+        if (s.file case final f?
+            when !s.isItem && !f.startsWith('asset:'))
+          AppStorage.file(f).path,
+    ];
+    return _sizesIn(paths);
+  }
+
+  static Future<Map<String, int>> _sizesIn(List<String> paths) =>
+      Isolate.run(() => {
+        for (final p in paths)
+          p: () {
+            try {
+              return File(p).lengthSync();
+            } on Object {
+              return -1;
+            }
+          }(),
+      });
+
+  static Future<String> _hashIn(String path) => Isolate.run(
+    () => sha1.convert(File(path).readAsBytesSync()).toString(),
+  );
 
   /// Remembers that [score] was made from [fingerprint].
   void remember(String fingerprint, Score score) {

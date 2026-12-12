@@ -15,7 +15,34 @@ extension LibraryCategories on Library {
   /// The categories the menus use: [categoriesLibrary]'s. In All
   /// Libraries, every library's, one named like an earlier one merged
   /// into it (its values added, its uid kept as the first one's).
+  ///
+  /// Worked out once while the libraries stay as they are: rows and
+  /// filters ask for it per score.
   List<ScoreCategory> get visibleCategories {
+    _indexCategories();
+    return _ix.visibleCats;
+  }
+
+  /// Rebuilds [visibleCategories] and the uid index once the libraries
+  /// (replaced, never changed in place) or the current one moved on.
+  void _indexCategories() {
+    if (identical(_ix.catsFor, _libraries) && _ix.catsCurrent == _current) {
+      return;
+    }
+    _ix.catsFor = _libraries;
+    _ix.catsCurrent = _current;
+    _ix.visibleCats = _mergedCategories();
+    final byUid = <String, ScoreCategory>{};
+    for (final l in _libraries) {
+      for (final c in l.categories) {
+        byUid.putIfAbsent(c.uid, () => c);
+      }
+    }
+    _ix.catByUid = byUid;
+    _ix.alike = {};
+  }
+
+  List<ScoreCategory> _mergedCategories() {
     if (categoriesLibrary case final l?) return l.categories;
     final out = <ScoreCategory>[];
     for (final l in _libraries) {
@@ -34,7 +61,7 @@ extension LibraryCategories on Library {
         }
       }
     }
-    return out;
+    return List.unmodifiable(out);
   }
 
   /// [s]'s values in visible category [uid]: in All Libraries, also its
@@ -43,18 +70,29 @@ extension LibraryCategories on Library {
     if (categoriesLibrary != null || s.categories.isEmpty) {
       return s.valuesIn(uid);
     }
+    final alike = _alikeUids(uid);
+    if (alike == null) return s.valuesIn(uid);
+    return [for (final c in alike) ...s.valuesIn(c)];
+  }
+
+  /// The uids of every category named like category [uid] (its own
+  /// included), in library order; null when there's no such category.
+  List<String>? _alikeUids(String uid) {
+    _indexCategories();
+    if (_ix.alike[uid] case final kept?) return kept;
     final name = _categoryByUid(uid)?.name;
-    if (name == null) return s.valuesIn(uid);
-    return [
+    if (name == null) return null;
+    return _ix.alike[uid] = [
       for (final l in _libraries)
         for (final c in l.categories)
-          if (sameValue(c.name, name)) ...s.valuesIn(c.uid),
+          if (sameValue(c.name, name)) c.uid,
     ];
   }
 
-  ScoreCategory? _categoryByUid(String uid) => [
-    for (final l in _libraries) ...l.categories,
-  ].where((c) => c.uid == uid).firstOrNull;
+  ScoreCategory? _categoryByUid(String uid) {
+    _indexCategories();
+    return _ix.catByUid[uid];
+  }
 
   /// The scores (not items) in library [uid]: every one while there is
   /// only one library.
@@ -185,10 +223,7 @@ extension LibraryCategories on Library {
     final c = _cat(libraryUid, uid);
     if (c == null || value == into) return;
     _editScores(libraryUid, uid, (vs) => _replaced(vs, value, into));
-    _putCategory(
-      libraryUid,
-      c.copyWith(values: [...c.values]..remove(value)),
-    );
+    _putCategory(libraryUid, c.copyWith(values: [...c.values]..remove(value)));
   });
 
   /// Deletes [value] from category [uid] and from every score that has it.
@@ -196,10 +231,14 @@ extension LibraryCategories on Library {
       batch(() {
         final c = _cat(libraryUid, uid);
         if (c == null) return;
-        _editScores(libraryUid, uid, (vs) => [
-          for (final v in vs)
-            if (!sameValue(v, value)) v,
-        ]);
+        _editScores(
+          libraryUid,
+          uid,
+          (vs) => [
+            for (final v in vs)
+              if (!sameValue(v, value)) v,
+          ],
+        );
         _putCategory(
           libraryUid,
           c.copyWith(values: [...c.values]..remove(value)),
@@ -246,10 +285,10 @@ extension LibraryCategories on Library {
     if (edited.isNotEmpty) updateAll(edited);
   }
 
-  void _putCategory(String libraryUid, ScoreCategory c) =>
-      _putCategories(libraryUid, [
-        for (final x in categoriesOf(libraryUid)) x.uid == c.uid ? c : x,
-      ]);
+  void _putCategory(String libraryUid, ScoreCategory c) => _putCategories(
+    libraryUid,
+    [for (final x in categoriesOf(libraryUid)) x.uid == c.uid ? c : x],
+  );
 
   void _putCategories(String libraryUid, List<ScoreCategory> cats) {
     if (libraryByUid(libraryUid) == null) return;

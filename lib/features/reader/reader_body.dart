@@ -168,12 +168,7 @@ extension _Body on _ReaderScreenState {
                 onCorner: _onCorner,
                 onHold: () => _update(() => _display = true),
                 onTwoFingerTap: _onTwoFingerTap,
-                reflow: _opts.reflow
-                    ? [
-                        for (var p = 0; p < count; p++)
-                          for (final r in _marks.zonesOf(p)) (page: p, rect: r),
-                      ]
-                    : null,
+                reflow: _opts.reflow ? _reflowZones(document, count) : null,
                 reflowZoom: _opts.reflowZoom,
                 reflowScroll: _opts.reflowScroll,
                 onReflowZoom: _reflowZoomed,
