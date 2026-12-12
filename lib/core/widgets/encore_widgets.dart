@@ -95,6 +95,11 @@ class FrostedPanel extends StatelessWidget {
 }
 
 /// Rounded tappable surface with an ink response clipped to its shape.
+///
+/// With no [onTap] (and no [onLongPress]) it is disabled: no ripple, no
+/// hover, and screen readers hear it as a dimmed button. It still swallows
+/// taps so they don't fall through to what's underneath. Callers draw
+/// their own disabled look (see [EncoreColors.disabledText]).
 class Tap extends StatelessWidget {
   const Tap({
     required this.child,
@@ -116,19 +121,22 @@ class Tap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: shape,
-          border: border,
-        ),
-        child: InkWell(
-          onTap: onTap ?? () {},
-          onLongPress: onLongPress,
-          borderRadius: shape,
-          child: child,
+    return Semantics(
+      enabled: onTap != null || onLongPress != null,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: shape,
+            border: border,
+          ),
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            borderRadius: shape,
+            child: child,
+          ),
         ),
       ),
     );
@@ -136,6 +144,8 @@ class Tap extends StatelessWidget {
 }
 
 /// Amber call-to-action button ("Import", "Resume", "Done", "Add scores").
+/// With no [onTap] it's disabled and turns neutral gray
+/// ([EncoreColors.disabledFill] / [EncoreColors.disabledText]), no glow.
 class AmberButton extends StatelessWidget {
   const AmberButton({
     required this.label,
@@ -162,10 +172,12 @@ class AmberButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final fg = enabled ? EncoreColors.ink : EncoreColors.disabledText;
     return Container(
       height: height,
       width: expand ? double.infinity : null,
-      decoration: glow
+      decoration: glow && enabled
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               boxShadow: const [
@@ -180,7 +192,7 @@ class AmberButton extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: radius,
-        color: EncoreColors.amber,
+        color: enabled ? EncoreColors.amber : EncoreColors.disabledFill,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontal),
           child: Row(
@@ -188,7 +200,7 @@ class AmberButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                AppIcon(icon!, size: fontSize - 1, color: EncoreColors.ink),
+                AppIcon(icon!, size: fontSize - 1, color: fg),
                 if (label.isNotEmpty) const SizedBox(width: 8),
               ],
               Flexible(
@@ -199,7 +211,7 @@ class AmberButton extends StatelessWidget {
                   style: EncoreText.sans(
                     size: fontSize,
                     weight: FontWeight.w600,
-                    color: EncoreColors.ink,
+                    color: fg,
                   ),
                 ),
               ),
@@ -212,6 +224,8 @@ class AmberButton extends StatelessWidget {
 }
 
 /// Translucent secondary button (white 7% with a hairline border).
+/// With no [onTap] it's disabled: the same neutral gray as [AmberButton]'s
+/// disabled look, border unchanged.
 class SoftButton extends StatelessWidget {
   const SoftButton({
     this.label,
@@ -238,13 +252,22 @@ class SoftButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? EncoreColors.ink : Colors.white;
+    final enabled = onTap != null;
+    final fg = !enabled
+        ? EncoreColors.disabledText
+        : active
+        ? EncoreColors.ink
+        : Colors.white;
     return SizedBox(
       height: height,
       child: Tap(
         onTap: onTap,
         radius: radius,
-        color: active ? Colors.white : EncoreColors.white(0.07),
+        color: !enabled
+            ? EncoreColors.disabledFill
+            : active
+            ? Colors.white
+            : EncoreColors.white(0.07),
         border: bordered ? Border.all(color: EncoreColors.white(0.1)) : null,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontal),

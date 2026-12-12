@@ -135,12 +135,15 @@ class SelectBarAction extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  /// Null disables the action: gray ([EncoreColors.disabledText]), inert.
+  final VoidCallback? onTap;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? Colors.white;
+    final fg = onTap == null
+        ? EncoreColors.disabledText
+        : color ?? Colors.white;
     return Tap(
       onTap: onTap,
       radius: 10,

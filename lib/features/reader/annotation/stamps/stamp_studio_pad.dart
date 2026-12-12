@@ -147,8 +147,7 @@ class StudioToolStrip extends StatelessWidget {
       icon: icon,
       tooltip: tip,
       directional: dir,
-      color: onTap == null ? EncoreColors.white(0.25) : null,
-      onTap: onTap ?? () {},
+      onTap: onTap,
     );
     return Container(
       padding: const EdgeInsets.all(4),

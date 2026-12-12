@@ -125,14 +125,11 @@ class SetlistPieceSelectBar extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Opacity(
-              opacity: remove == null ? 0.35 : 1,
-              child: SelectBarAction(
-                icon: TablerIcons.playlist_x,
-                label: l10n.commonRemove,
-                color: EncoreColors.rose,
-                onTap: remove ?? () {},
-              ),
+            child: SelectBarAction(
+              icon: TablerIcons.playlist_x,
+              label: l10n.commonRemove,
+              color: EncoreColors.rose,
+              onTap: remove,
             ),
           ),
         ],

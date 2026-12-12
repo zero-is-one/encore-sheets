@@ -25,14 +25,23 @@ class ToolbarButton extends StatelessWidget {
   final bool selected;
   final Color? color;
   final String? tooltip;
-  final VoidCallback onTap;
+
+  /// Null disables the button: it turns gray
+  /// ([EncoreColors.disabledText]) and does nothing.
+  final VoidCallback? onTap;
 
   /// Mirrors [icon] in right-to-left languages (undo / redo arrows).
   final bool directional;
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? (selected ? EncoreColors.amber : Colors.white);
+    final fg =
+        color ??
+        (onTap == null
+            ? EncoreColors.disabledText
+            : selected
+            ? EncoreColors.amber
+            : Colors.white);
     final button = SizedBox.square(
       dimension: 40,
       child: Tap(

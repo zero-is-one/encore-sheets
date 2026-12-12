@@ -107,15 +107,12 @@ class _JoinPanelState extends State<JoinPanel> {
                 ),
               ),
             ),
-            Opacity(
-              opacity: _ready ? 1 : 0.4,
-              child: SoftButton(
-                label: l10n.ensembleJoin,
-                height: 44,
-                radius: 12,
-                active: _ready,
-                onTap: _join,
-              ),
+            SoftButton(
+              label: l10n.ensembleJoin,
+              height: 44,
+              radius: 12,
+              active: _ready,
+              onTap: _ready ? _join : null,
             ),
           ],
         ),

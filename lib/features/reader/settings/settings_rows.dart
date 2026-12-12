@@ -101,7 +101,7 @@ class SettingsRow extends StatelessWidget {
     return SizedBox(
       height: 46,
       child: Tap(
-        onTap: tap ?? () {},
+        onTap: tap,
         radius: 14,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),

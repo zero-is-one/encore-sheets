@@ -34,6 +34,13 @@ abstract final class EncoreColors {
   static const emerald = Color(0xFF34D399);
   static const sky = Color(0xFF38BDF8);
 
+  /// Fill of a disabled button: a neutral gray (white 8%), never amber.
+  /// `AmberButton` and `SoftButton` use it when they have no `onTap`.
+  static const disabledFill = Color(0x14FFFFFF);
+
+  /// Text and icons on a disabled control (white 35%).
+  static const disabledText = Color(0x59FFFFFF);
+
   /// White at the given opacity (the design uses many white/x% layers).
   static Color white(double opacity) => Colors.white.withValues(alpha: opacity);
 }
