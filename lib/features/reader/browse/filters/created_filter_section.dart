@@ -9,13 +9,15 @@ import '../../../../core/widgets/encore_widgets.dart';
 import 'created_filter.dart';
 import 'filter_choices.dart';
 
-/// "Last 7 days", or a custom range ("Mar 3 – Apr 12").
+/// "Today", "Last 7 days", or a custom range ("Mar 3 – Apr 12").
 String createdFilterLabel(
   AppLocalizations l10n,
   CreatedFilter c,
   DateTime now,
 ) {
-  if (c.days case final d?) return l10n.browseFilterLastDays(d);
+  if (c.days case final d?) {
+    return d == 0 ? l10n.browseFilterToday : l10n.browseFilterLastDays(d);
+  }
   String day(DateTime t) =>
       (t.year == now.year
               ? DateFormat.MMMd(l10n.localeName)
@@ -27,7 +29,7 @@ String createdFilterLabel(
 }
 
 /// The Created section of the Scores and Setlists Filters panels: quick
-/// "N days" segments and Range…, a custom range picked on a calendar
+/// Today and "N days" segments and Range…, a custom range picked on a calendar
 /// (shown under the segments, tap to change). Tapping the chosen segment
 /// clears the filter. [added]
 /// are the creation dates of everything offered, to bound the calendar.
@@ -88,7 +90,12 @@ class CreatedFilterSection extends StatelessWidget {
           FilterSegments<Object>(
             options: [
               for (final p in CreatedFilter.presets)
-                (p, l10n.browseFilterDays(p.days!)),
+                (
+                  p,
+                  p.days == 0
+                      ? l10n.browseFilterToday
+                      : l10n.browseFilterDays(p.days!),
+                ),
               (#range, l10n.browseFilterRange),
             ],
             selected: custom ? #range : v,
