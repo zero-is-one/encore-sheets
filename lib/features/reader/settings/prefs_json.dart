@@ -71,7 +71,7 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
   'paper': d.paper.name,
   'fit': d.fit.name,
   'continuous': d.continuous,
-  'halfTurns': d.halfTurns,
+  'turnBy': d.turnBy.name,
   'reflow': d.reflow,
   'reflowZoom': d.reflowZoom,
   'reflowScroll': d.reflowScroll,
@@ -92,8 +92,12 @@ DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   // upright, so it reads as Fit width.
   ..fit = FitMode.values.asNameMap()[j['fit']] ?? FitMode.width
   ..continuous = j['continuous'] as bool? ?? false
-  ..halfTurns =
-      (j['halfTurns'] as bool? ?? false) || (j['halfPage'] as bool? ?? false)
+  // Half page turns of older versions stopped at the split lines.
+  ..turnBy =
+      TurnBy.values.asNameMap()[j['turnBy']] ??
+      ((j['halfTurns'] as bool? ?? false) || (j['halfPage'] as bool? ?? false)
+          ? TurnBy.splits
+          : TurnBy.page)
   ..reflow = j['reflow'] as bool? ?? false
   ..reflowZoom = ((j['reflowZoom'] as num?)?.toDouble() ?? 1.5).clamp(1, 3)
   ..reflowScroll = j['reflowScroll'] as bool? ?? false

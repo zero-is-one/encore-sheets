@@ -254,8 +254,10 @@ extension _ActionButtons on _ReaderScreenState {
         PageMarksLayer(
           marks: _marks,
           page: i,
-          // The split line, where turns stop: not half-way through a turn.
+          // The split line, where turns stop: with Turn by Page splits, and
+          // not half-way through a turn.
           halfPage:
+              _atSplits &&
               (_halfView && !_half || _layout(_marks).halfTurns) &&
               !_annotating,
           zoom: _view.currentState?.zoom,

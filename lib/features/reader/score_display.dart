@@ -24,7 +24,7 @@ enum DisplayPart {
           ..reflowZoom = from.reflowZoom;
       case turnBy:
         to
-          ..halfTurns = from.halfTurns
+          ..turnBy = from.turnBy
           ..reflowScroll = from.reflowScroll;
       case paper:
         to.paper = from.paper;
@@ -39,7 +39,7 @@ enum DisplayPart {
           a.reflow == b.reflow &&
           a.reflowFrom == b.reflowFrom,
     fit => a.fit == b.fit && a.reflowZoom == b.reflowZoom,
-    turnBy => a.halfTurns == b.halfTurns && a.reflowScroll == b.reflowScroll,
+    turnBy => a.turnBy == b.turnBy && a.reflowScroll == b.reflowScroll,
     paper => a.paper == b.paper,
   };
 }

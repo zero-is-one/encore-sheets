@@ -1431,7 +1431,19 @@
   },
   "displayTurnHalfPage": "Half page",
   "@displayTurnHalfPage": {
-    "description": "Display options, Turn by choice: the bottom half of the page turns first, so you can read ahead. Keep short: segment label."
+    "description": "Display options, Turn by choice: the bottom half of the page turns first, so you can read ahead. Always splits the page exactly in two. Keep short: segment label."
+  },
+  "displayTurnPageSplits": "Page splits",
+  "@displayTurnPageSplits": {
+    "description": "Display options, Turn by choice: each turn goes to the page’s own split line (shown on the page, and movable), then to the next page. Keep short: segment label."
+  },
+  "displayTurnHalfEvenHint": "Splits each page 50/50, ignoring split lines",
+  "@displayTurnHalfEvenHint": {
+    "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen: the page always splits exactly in half, whatever split lines were set. One line."
+  },
+  "displayHalfTurnsEvenHint": "Turns stop half-way down each page too",
+  "@displayHalfTurnsEvenHint": {
+    "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen and pages scroll: turns also stop half-way down each page. One line."
   },
   "readerViewReflow": "Reflow",
   "@readerViewReflow": {
@@ -1963,7 +1975,7 @@
   },
   "displayHalfTurnsHint": "Turns stop at each page’s split line too",
   "@displayHalfTurnsHint": {
-    "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen and pages scroll: turns also stop at each page’s split line. One line."
+    "description": "Short note beside the Turn by heading on the Display options card while Page splits is chosen (or Stop at splits in Scroll view) and pages scroll: turns also stop at each page’s split line. One line."
   },
   "displayTurnBy": "TURN BY",
   "@displayTurnBy": {
@@ -2007,7 +2019,7 @@
   },
   "displayTurnHalfHint": "Drag the amber tab to move the split",
   "@displayTurnHalfHint": {
-    "description": "Short note beside the Turn by heading on the Display options card while Half page is chosen: dragging the amber tab on the page moves where it splits. One line."
+    "description": "Short note beside the Turn by heading on the Display options card while Page splits is chosen: dragging the amber tab on the page moves where it splits. One line."
   },
   "displayZoom": "ZOOM",
   "@displayZoom": {

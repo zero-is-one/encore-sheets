@@ -231,6 +231,19 @@ enum ScrollMove {
   };
 }
 
+/// Display options › Turn by, for a single page.
+enum TurnBy {
+  /// A turn shows the next page.
+  page,
+
+  /// A turn goes half a page, split exactly in two whatever the page's
+  /// split line says.
+  half,
+
+  /// A turn goes to each page's split line, which shows and can be moved.
+  splits,
+}
+
 /// The reader's display options (the Display card): one set, [shared] by
 /// every score.
 class DisplayOptions {
@@ -239,9 +252,16 @@ class DisplayOptions {
   FitMode fit = FitMode.width;
   bool continuous = false;
 
-  /// Turn by half a page: a single page shows the next page's top over its
-  /// bottom first, and scrolling pages also stop at each page's split line.
-  bool halfTurns = false;
+  /// How a single page turns: whole, by halves (50/50, ignoring split
+  /// lines), or at each page's split line. Scrolling pages also stop part-way
+  /// down each page unless it is whole.
+  TurnBy turnBy = TurnBy.page;
+
+  /// Turns go part-way down a page ([turnBy] isn't whole pages).
+  bool get halfTurns => turnBy != TurnBy.page;
+
+  /// On stops at the split lines; off turns whole pages.
+  set halfTurns(bool on) => turnBy = on ? TurnBy.splits : TurnBy.page;
 
   /// Reflow: the systems laid end to end in one horizontal line.
   bool reflow = false;
@@ -294,7 +314,7 @@ class DisplayOptions {
     ..paper = paper
     ..fit = fit
     ..continuous = continuous
-    ..halfTurns = halfTurns
+    ..turnBy = turnBy
     ..reflow = reflow
     ..reflowZoom = reflowZoom
     ..reflowScroll = reflowScroll
