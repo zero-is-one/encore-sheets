@@ -7,8 +7,9 @@ import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// The two-way switch at the top of the Display card: All scores (the
-/// defaults) or the open score. The score's side says whether it uses the
-/// defaults or has options of its own, and how many rows it sets ([count]).
+/// defaults) or This score, with the open score's title below. The score's
+/// side turns amber once it has options of its own, and counts the rows it
+/// sets ([count]).
 class DisplayScopeSwitch extends StatelessWidget {
   const DisplayScopeSwitch({
     required this.title,
@@ -51,8 +52,8 @@ class DisplayScopeSwitch extends StatelessWidget {
             onTap: () => onScoreSide(false),
           ),
           _Side(
-            title: title,
-            hint: own ? l10n.displayScopeJustThis : l10n.displayScopeUsesAll,
+            title: l10n.displayScopeThis,
+            hint: title,
             selected: scoreSide,
             amber: own,
             count: count,

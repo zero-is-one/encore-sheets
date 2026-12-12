@@ -2164,13 +2164,9 @@
   "@displayScopeAllHint": {
     "description": "Small grey line under All scores in the Display options switch. Short."
   },
-  "displayScopeUsesAll": "Uses All scores",
-  "@displayScopeUsesAll": {
-    "description": "Small grey line under the open score’s title in the Display options switch, while that score has no display options of its own. Short."
-  },
-  "displayScopeJustThis": "Just this score",
-  "@displayScopeJustThis": {
-    "description": "Small line under the open score’s title in the Display options switch, once that score has display options of its own. Short."
+  "displayScopeThis": "This score",
+  "@displayScopeThis": {
+    "description": "Second choice of the two-way switch at the top of the Display options card: edit the open score’s own options. The score’s title shows on the small line below it. Short."
   },
   "displayScopeCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
   "@displayScopeCount": {
