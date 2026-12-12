@@ -190,7 +190,7 @@ class _PedalPageState extends State<PedalPage> {
   Widget _switchRow(String label, bool value, VoidCallback onTap) => Row(
     children: [
       Expanded(child: Text(label, style: EncoreText.sans(size: 13.5))),
-      EncoreSwitch(value: value, onTap: onTap),
+      EncoreSwitch(value: value, onTap: onTap, label: label),
     ],
   );
 

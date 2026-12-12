@@ -153,13 +153,10 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
                 color: s.on ? EncoreColors.emerald : EncoreColors.white(0.5),
               ),
             ),
-            Semantics(
+            EncoreSwitch(
+              value: s.on,
               label: l10n.settingsFaceGestures,
-              toggled: s.on,
-              child: EncoreSwitch(
-                value: s.on,
-                onTap: s.on ? _turner.disable : _turner.enable,
-              ),
+              onTap: s.on ? _turner.disable : _turner.enable,
             ),
           ],
           RoundIconButton(

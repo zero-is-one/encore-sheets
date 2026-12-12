@@ -123,7 +123,7 @@ class PenSwitchLine extends StatelessWidget {
           children: [
             Expanded(child: Text(label, style: _labelStyle())),
             // The line takes the tap; the switch only shows the state.
-            IgnorePointer(child: EncoreSwitch(value: value, onTap: onTap)),
+            EncoreSwitch(value: value, onTap: onTap, standalone: false),
           ],
         ),
       ),

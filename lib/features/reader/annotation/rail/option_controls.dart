@@ -165,9 +165,7 @@ class OptionSwitchRow extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               // The row takes the tap; the switch only shows the state.
-              IgnorePointer(
-                child: EncoreSwitch(value: value, onTap: onTap),
-              ),
+              EncoreSwitch(value: value, onTap: onTap, standalone: false),
             ],
           ),
         ),

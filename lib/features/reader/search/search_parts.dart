@@ -182,9 +182,7 @@ class SearchItemRow extends StatelessWidget {
   static Widget _settingEnd(BuildContext context, SettingEntry e) {
     if (e.on case final on?) {
       // The row's tap flips it: the switch only shows the state.
-      return IgnorePointer(
-        child: EncoreSwitch(value: on, onTap: () {}),
-      );
+      return EncoreSwitch(value: on, onTap: () {}, standalone: false);
     }
     final value = e.value(context);
     return Row(

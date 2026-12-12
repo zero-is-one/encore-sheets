@@ -98,7 +98,7 @@ class SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.45));
     final tap = onTap ?? onCycle ?? onToggle;
-    return SizedBox(
+    final row = SizedBox(
       height: 46,
       child: Tap(
         onTap: tap,
@@ -114,7 +114,7 @@ class SettingsRow extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
               if (toggle case final on?)
-                EncoreSwitch(value: on, onTap: onToggle ?? () {})
+                EncoreSwitch(value: on, onTap: tap, standalone: false)
               else ...[
                 if (value case final v?) Text(v, style: muted),
                 if (action case final a?)
@@ -144,5 +144,12 @@ class SettingsRow extends StatelessWidget {
         ),
       ),
     );
+    // A switch row reads as one switch: its label, on or off.
+    if (toggle case final on?) {
+      return MergeSemantics(
+        child: Semantics(toggled: on, child: row),
+      );
+    }
+    return row;
   }
 }

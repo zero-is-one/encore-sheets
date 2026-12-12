@@ -90,7 +90,7 @@ class CreateBackupPanel extends StatelessWidget {
                       style: EncoreText.sans(size: 14),
                     ),
                   ),
-                  EncoreSwitch(value: settings, onTap: busy ? () {} : onSettings),
+                  EncoreSwitch(value: settings, onTap: busy ? null : onSettings),
                 ],
               ),
             ),
