@@ -120,6 +120,7 @@ class Tap extends StatelessWidget {
     this.minHit = kMinHit,
     this.tooltip,
     this.semanticLabel,
+    this.selected,
     super.key,
   });
 
@@ -142,15 +143,20 @@ class Tap extends StatelessWidget {
   /// says it already). Either one also marks it as a button.
   final String? semanticLabel;
 
+  /// Tells screen readers whether it is the chosen one of a group (a lit
+  /// tool, the current page); null when it isn't a choice.
+  final bool? selected;
+
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
     final named = tooltip != null || semanticLabel != null;
     final body = Semantics(
       enabled: onTap != null || onLongPress != null,
-      container: named,
-      button: named ? true : null,
+      container: named || selected != null,
+      button: named || selected != null ? true : null,
       label: semanticLabel,
+      selected: selected,
       child: FocusRing(
         radius: radius,
         child: Material(

@@ -8,6 +8,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../color/swatch.dart';
 import 'option_controls.dart';
 
 /// The frame of a tool's options beside the rail: a column of [children],
@@ -176,43 +177,20 @@ class OptionColors extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget dot(Color? c) {
-      final on = c == selected;
-      // Swatches sit flush: the hit area grows only into free space.
-      return HitArea(
-        child: GestureDetector(
-          onTap: () => onPick(c),
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox.square(
-            dimension: 32,
-            child: Center(
-              child: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: c,
-                  border: Border.all(
-                    color: on ? Colors.white : EncoreColors.white(0.3),
-                    width: on ? 2 : 1,
-                  ),
-                ),
-                child: c == null
-                    ? AppIcon(
-                        TablerIcons.ban,
-                        size: 14,
-                        color: EncoreColors.white(0.6),
-                      )
-                    : null,
-              ),
-            ),
-          ),
-        ),
-      );
-    }
+    // Swatches sit flush: the hit area grows only into free space.
+    Widget dot(Color c) => HitArea(
+      child: Swatch(color: c, selected: c == selected, onTap: () => onPick(c)),
+    );
 
     final swatches = [
-      if (none case final n?) Tooltip(message: n, child: dot(null)),
+      if (none case final n?)
+        HitArea(
+          child: _NoneSwatch(
+            label: n,
+            selected: selected == null,
+            onTap: () => onPick(null),
+          ),
+        ),
       for (final c in colors) dot(c),
       if (onCustom case final open?)
         _CustomSwatch(
@@ -229,6 +207,58 @@ class OptionColors extends StatelessWidget {
         ? Row(mainAxisSize: MainAxisSize.min, children: swatches)
         : Wrap(children: swatches);
   }
+}
+
+/// The first swatch of [OptionColors] when it offers no color: a struck
+/// circle, ringed in white when [selected]. [label] is its tooltip.
+class _NoneSwatch extends StatelessWidget {
+  const _NoneSwatch({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox.square(
+          dimension: 32,
+          child: Center(
+            child: Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected ? Colors.white : EncoreColors.white(0.3),
+                  width: selected ? 2 : 1,
+                ),
+              ),
+              child: AppIcon(
+                TablerIcons.ban,
+                size: 14,
+                color: EncoreColors.white(0.6),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The last swatch of [OptionColors]: a rainbow with a + that opens the
@@ -272,6 +302,8 @@ class _CustomSwatch extends StatelessWidget {
       child: Semantics(
         button: true,
         expanded: open,
+        // It holds the chosen color when that isn't one of the row's.
+        selected: c != null,
         label: label,
         excludeSemantics: true,
         child: GestureDetector(

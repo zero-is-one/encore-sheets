@@ -106,6 +106,7 @@ class SidebarNavItem extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         onLongPress: onLongPress,
+        selected: active,
         color: active ? EncoreColors.white(0.09) : Colors.transparent,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),

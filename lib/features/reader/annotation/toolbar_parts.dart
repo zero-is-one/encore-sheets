@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'color/swatch.dart';
 
 /// A 40px toolbar button: an icon (or a text [label], or a drawn [glyph]
 /// given the button's color), highlighted when [selected].
@@ -47,6 +48,9 @@ class ToolbarButton extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 10,
+        tooltip: tooltip,
+        // Only a lit one says so: undo or delete aren't choices.
+        selected: selected ? true : null,
         color: selected
             ? EncoreColors.amber.withValues(alpha: 0.16)
             : Colors.transparent,
@@ -62,8 +66,7 @@ class ToolbarButton extends StatelessWidget {
         ),
       ),
     );
-    final hit = HitArea(child: button);
-    return tooltip == null ? hit : Tooltip(message: tooltip, child: hit);
+    return HitArea(child: button);
   }
 }
 
@@ -113,7 +116,8 @@ class ToolbarPill extends StatelessWidget {
   }
 }
 
-/// A quick colour choice: a filled circle, ringed in white when [selected].
+/// A quick color choice on a toolbar: a [Swatch] 40px high, with a check
+/// mark when [selected].
 class ColorDot extends StatelessWidget {
   const ColorDot({
     required this.color,
@@ -127,30 +131,9 @@ class ColorDot extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 32,
-        height: 40,
-        child: Center(
-          child: Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color,
-              border: Border.all(
-                color: selected ? Colors.white : EncoreColors.white(0.3),
-                width: selected ? 2 : 1,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HitArea(
+    child: Swatch(color: color, selected: selected, onTap: onTap, height: 40),
+  );
 }
 
 /// Thin vertical rule between toolbar groups.

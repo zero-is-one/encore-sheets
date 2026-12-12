@@ -3163,6 +3163,50 @@
   "@colorPickerOpen": {
     "description": "Tooltip of the last (rainbow) color swatch in the pen's options and pen editor: opens or closes the color picker."
   },
+  "colorNameBlack": "Black",
+  "@colorNameBlack": {
+    "description": "Name of the black swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNameGray": "Gray",
+  "@colorNameGray": {
+    "description": "Name of the gray swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNameRed": "Red",
+  "@colorNameRed": {
+    "description": "Name of the red swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNameBlue": "Blue",
+  "@colorNameBlue": {
+    "description": "Name of the blue swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNamePurple": "Purple",
+  "@colorNamePurple": {
+    "description": "Name of the purple swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNameTeal": "Teal",
+  "@colorNameTeal": {
+    "description": "Name of the teal (blue-green) swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNameYellow": "Yellow",
+  "@colorNameYellow": {
+    "description": "Name of the yellow swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNamePink": "Pink",
+  "@colorNamePink": {
+    "description": "Name of the pink swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNameGreen": "Green",
+  "@colorNameGreen": {
+    "description": "Name of the green swatch in the stamp color row, read by screen readers."
+  },
+  "colorNameOrange": "Orange",
+  "@colorNameOrange": {
+    "description": "Name of the orange swatch in the stamp color row, read by screen readers."
+  },
+  "colorNameCustom": "Custom color",
+  "@colorNameCustom": {
+    "description": "Screen-reader name of a color swatch that isn’t one of the named ready colors (one picked from the color picker, or a bookmark color)."
+  },
   "colorPickerGrid": "Grid",
   "@colorPickerGrid": {
     "description": "Color picker view: a grid of ready-made colors. Keep short (one of three segments in a ~250px row)."
