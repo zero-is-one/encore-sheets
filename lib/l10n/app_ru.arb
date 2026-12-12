@@ -870,8 +870,6 @@
   "scanPageDetected": "Страница найдена · не двигайте",
   "scanPagesCaptured": "{count, plural, one{страница снята} few{страницы сняты} many{страниц снято} other{страницы сняты}}",
   "scanCapturePage": "Снять страницу",
-  "scanEmptyTitle": "Нажмите на затвор, чтобы сфотографировать страницу",
-  "scanEmptyHint": "Положите её ровно при хорошем свете; края найдутся сами.",
   "scanReviewTitle": "Проверка скана",
   "scanNoPages": "Нет страниц",
   "scanNoPagesYet": "Страниц пока нет. Добавьте страницу камерой.",

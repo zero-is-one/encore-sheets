@@ -870,8 +870,6 @@
   "scanPageDetected": "ページを検出 · そのまま動かさないで",
   "scanPagesCaptured": "{count, plural, =1{ページ撮影済み} other{ページ撮影済み}}",
   "scanCapturePage": "ページを撮影",
-  "scanEmptyTitle": "シャッターをタップしてページを撮影",
-  "scanEmptyHint": "明るい場所で平らに置いてください。端は自動で検出されます。",
   "scanReviewTitle": "スキャンを確認",
   "scanNoPages": "ページなし",
   "scanNoPagesYet": "まだページがありません。カメラで追加してください。",

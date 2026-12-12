@@ -870,8 +870,6 @@
   "scanPageDetected": "העמוד זוהה · לא לזוז",
   "scanPagesCaptured": "{count, plural, =1{עמוד צולם} other{עמודים צולמו}}",
   "scanCapturePage": "צילום עמוד",
-  "scanEmptyTitle": "הקשה על כפתור הצילום מצלמת עמוד",
-  "scanEmptyHint": "כדאי להניח אותו שטוח באור טוב; הקצוות מזוהים אוטומטית.",
   "scanReviewTitle": "בדיקת הסריקה",
   "scanNoPages": "אין עמודים",
   "scanNoPagesYet": "אין עדיין עמודים. אפשר להוסיף אחד במצלמה.",

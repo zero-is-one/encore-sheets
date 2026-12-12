@@ -870,8 +870,6 @@
   "scanPageDetected": "Página detectada · no te muevas",
   "scanPagesCaptured": "{count, plural, =1{página capturada} other{páginas capturadas}}",
   "scanCapturePage": "Capturar página",
-  "scanEmptyTitle": "Toca el disparador para fotografiar una página",
-  "scanEmptyHint": "Colócala plana y con buena luz; los bordes se detectan solos.",
   "scanReviewTitle": "Revisar escaneo",
   "scanNoPages": "Sin páginas",
   "scanNoPagesYet": "Aún no hay páginas. Añade una con la cámara.",

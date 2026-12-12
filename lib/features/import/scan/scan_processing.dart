@@ -5,10 +5,9 @@ import 'package:image/image.dart' as img;
 
 import 'scan_models.dart';
 
-/// The page's corners in [photo] (fractions, clockwise from top-left):
-/// the paper is the large bright area, and its corners are the bright
-/// points furthest towards each corner of the photo. Falls back to
-/// [detectedCorners] when no page stands out.
+/// The page's corners in [photo] (fractions, clockwise from top-left; see
+/// [pageCorners]). Falls back to [detectedCorners] when no page stands
+/// out.
 Future<List<Offset>> findPageCorners(Uint8List photo) =>
     compute(_findCorners, photo);
 
@@ -18,21 +17,41 @@ List<Offset> _findCorners(Uint8List photo) {
   final small = img.copyResize(img.bakeOrientation(src), width: 240);
   final w = small.width, h = small.height;
   final lum = Float64List(w * h);
-  var sum = 0.0;
   for (var y = 0; y < h; y++) {
     for (var x = 0; x < w; x++) {
       final p = small.getPixel(x, y);
-      final l = img.getLuminanceRgb(p.r, p.g, p.b).toDouble();
-      lum[y * w + x] = l;
-      sum += l;
+      lum[y * w + x] = img.getLuminanceRgb(p.r, p.g, p.b).toDouble();
     }
+  }
+  return pageCorners(lum, w, h) ?? List.of(detectedCorners);
+}
+
+/// The page's corners in an RGB image (3 bytes a pixel, [width]×[height]),
+/// as fractions clockwise from top-left, or null when no page stands out.
+/// For live camera frames, which come small.
+List<Offset>? pageCornersInRgb(Uint8List rgb, int width, int height) {
+  final lum = Float64List(width * height);
+  for (var i = 0; i < lum.length; i++) {
+    final o = i * 3;
+    lum[i] = 0.299 * rgb[o] + 0.587 * rgb[o + 1] + 0.114 * rgb[o + 2];
+  }
+  return pageCorners(lum, width, height);
+}
+
+/// The page's corners in a [w]×[h] grid of luminance values: the paper is
+/// the large bright area, and its corners are the bright points furthest
+/// towards each corner of the image. Null when no page stands out (it
+/// fills the image, or nothing is bright).
+List<Offset>? pageCorners(Float64List lum, int w, int h) {
+  if (w < 2 || h < 2) return null;
+  var sum = 0.0;
+  var maxL = 0.0;
+  for (final l in lum) {
+    sum += l;
+    if (l > maxL) maxL = l;
   }
   // Paper is brighter than the desk round it: well above the average.
   final mean = sum / lum.length;
-  var maxL = 0.0;
-  for (final l in lum) {
-    if (l > maxL) maxL = l;
-  }
   final cut = mean + (maxL - mean) * 0.25;
   var bright = 0;
   double? tl, tr, br, bl;
@@ -52,10 +71,10 @@ List<Offset> _findCorners(Uint8List photo) {
       if (bl == null || fy - fx > bl) (bl, blp) = (fy - fx, p);
     }
   }
-  // No clear page (it fills the photo, or nothing is bright): use the
-  // whole photo, slightly inset.
+  // A flat image has no page; nor has one that is nearly all bright or
+  // nearly all dark.
   final share = bright / lum.length;
-  if (share < 0.15 || share > 0.97) return List.of(detectedCorners);
+  if (maxL - mean < 8 || share < 0.15 || share > 0.97) return null;
   return [tlp, trp, brp, blp];
 }
 

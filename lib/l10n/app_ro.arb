@@ -870,8 +870,6 @@
   "scanPageDetected": "Pagină detectată · ține nemișcat",
   "scanPagesCaptured": "{count, plural, =1{pagină capturată} few{pagini capturate} other{pagini capturate}}",
   "scanCapturePage": "Capturează pagina",
-  "scanEmptyTitle": "Atinge declanșatorul ca să fotografiezi o pagină",
-  "scanEmptyHint": "Așaz-o drept, în lumină bună; marginile sunt găsite automat.",
   "scanReviewTitle": "Verifică scanarea",
   "scanNoPages": "Nicio pagină",
   "scanNoPagesYet": "Încă nicio pagină. Adaugă una cu camera.",

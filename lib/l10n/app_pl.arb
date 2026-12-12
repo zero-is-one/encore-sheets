@@ -870,8 +870,6 @@
   "scanPageDetected": "Wykryto stronę · nie ruszaj",
   "scanPagesCaptured": "{count, plural, one{zrobiona strona} few{zrobione strony} many{zrobionych stron} other{zrobionej strony}}",
   "scanCapturePage": "Zrób zdjęcie strony",
-  "scanEmptyTitle": "Dotknij migawki, żeby sfotografować stronę",
-  "scanEmptyHint": "Połóż ją płasko w dobrym świetle; krawędzie zostaną wykryte automatycznie.",
   "scanReviewTitle": "Przejrzyj skan",
   "scanNoPages": "Brak stron",
   "scanNoPagesYet": "Na razie brak stron. Dodaj stronę aparatem.",

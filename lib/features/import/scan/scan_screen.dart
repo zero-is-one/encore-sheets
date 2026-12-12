@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,6 +11,7 @@ import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../pages/widgets/floating_toast.dart';
 import '../../reader/open_reader.dart';
+import 'scan_camera.dart';
 import 'scan_models.dart';
 import 'scan_processing.dart';
 import 'widgets/capture_view.dart';
@@ -66,18 +68,56 @@ class ScanFlow extends StatefulWidget {
   State<ScanFlow> createState() => _ScanFlowState();
 }
 
-class _ScanFlowState extends State<ScanFlow> {
+class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
   late final _session = ScanSession(sourcePages: widget.sourcePages);
   late final _name = TextEditingController(text: _session.name);
   final _picker = ImagePicker();
+
+  /// The live camera (phones and tablets).
+  late final ScanCamera? _camera = widget.camera && _hasCamera
+      ? ScanCamera()
+      : null;
   var _reviewing = false;
   var _saving = false;
+  var _shooting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_camera?.start());
+  }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _camera?.dispose();
     _session.dispose();
     _name.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final camera = _camera;
+    if (camera == null) return;
+    // Let the camera go while the app is away; open it again on return.
+    // (Not on inactive: the camera's own permission prompt makes the app
+    // inactive.)
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      unawaited(camera.stop());
+    } else if (state == AppLifecycleState.resumed && !_reviewing) {
+      unawaited(camera.start());
+    }
+  }
+
+  /// Reviewing closes the camera; going back to it opens it again.
+  void _review(bool on) {
+    setState(() => _reviewing = on);
+    final camera = _camera;
+    if (camera == null) return;
+    unawaited(on ? camera.stop() : camera.start());
   }
 
   Widget _photo(BuildContext context, int n) =>
@@ -102,19 +142,20 @@ class _ScanFlowState extends State<ScanFlow> {
     }
   }
 
+  /// Takes a photo with the live camera, staying on the camera.
   Future<void> _shoot() async {
+    final camera = _camera;
+    if (camera == null || _shooting) return;
+    _shooting = true;
     try {
-      if (!_hasCamera) return await _pick();
-      final shot = await _picker.pickImage(
-        source: ImageSource.camera,
-        maxWidth: 3000,
-        imageQuality: 90,
-      );
+      final shot = await camera.takePicture();
       if (shot != null) await _add([shot]);
     } on Object catch (e) {
       if (mounted) {
         showFloatingToast(context, context.l10n.scanCameraUnavailable('$e'));
       }
+    } finally {
+      _shooting = false;
     }
   }
 
@@ -179,20 +220,22 @@ class _ScanFlowState extends State<ScanFlow> {
                       page: _page,
                       name: _name,
                       onClose: () => Navigator.of(context).maybePop(),
-                      onAddPage: () => setState(() => _reviewing = false),
+                      onAddPage: () => _review(false),
                       onSave: _saving ? () {} : _save,
                     )
                   : CaptureView(
                       session: _session,
                       page: _page,
-                      onShoot: widget.camera ? _shoot : null,
+                      camera: _camera,
+                      photosOnly: widget.camera && _camera == null,
+                      onShoot: _camera == null ? null : _shoot,
                       onPick: widget.camera ? _pick : null,
                       // With pages captured, closing the camera goes back to
                       // them.
                       onClose: () => _session.count > 0
-                          ? setState(() => _reviewing = true)
+                          ? _review(true)
                           : Navigator.of(context).maybePop(),
-                      onDone: () => setState(() => _reviewing = true),
+                      onDone: () => _review(true),
                     ),
             ),
             if (_saving)

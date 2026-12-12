@@ -870,8 +870,6 @@
   "scanPageDetected": "Pagina rilevata · tieni fermo",
   "scanPagesCaptured": "{count, plural, =1{pagina acquisita} other{pagine acquisite}}",
   "scanCapturePage": "Acquisisci pagina",
-  "scanEmptyTitle": "Tocca l’otturatore per fotografare una pagina",
-  "scanEmptyHint": "Appoggiala in piano con una buona luce; i bordi vengono trovati per te.",
   "scanReviewTitle": "Rivedi scansione",
   "scanNoPages": "Nessuna pagina",
   "scanNoPagesYet": "Ancora nessuna pagina. Aggiungine una con la fotocamera.",

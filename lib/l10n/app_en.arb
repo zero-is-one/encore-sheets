@@ -8992,14 +8992,6 @@
   "@scanCapturePage": {
     "description": "Scan camera step: accessibility label of the round shutter button."
   },
-  "scanEmptyTitle": "Tap the shutter to photograph a page",
-  "@scanEmptyTitle": {
-    "description": "Scan camera step: shown in the viewfinder before the first photo."
-  },
-  "scanEmptyHint": "Lay it flat in good light; the edges are found for you.",
-  "@scanEmptyHint": {
-    "description": "Scan camera step: tip under 'Tap the shutter to photograph a page'."
-  },
   "scanReviewTitle": "Review scan",
   "@scanReviewTitle": {
     "description": "Scan review step: screen title."
@@ -9047,6 +9039,46 @@
   "scanName": "Name",
   "@scanName": {
     "description": "Scan review step: label of the text field for the new score's name."
+  },
+  "scanFindPage": "Point the camera at a page",
+  "@scanFindPage": {
+    "description": "Scan camera: hint over the live camera view while no page is found in it."
+  },
+  "scanPageFound": "Page found",
+  "@scanPageFound": {
+    "description": "Scan camera: hint over the live camera view when a page's edges are found (auto-capture off)."
+  },
+  "scanAutoCapture": "Auto-capture",
+  "@scanAutoCapture": {
+    "description": "Scan camera: label of the switch that takes the photo by itself once the page holds still. Keep short."
+  },
+  "scanCameraDenied": "Allow the camera in system settings to scan here, or add photos you’ve already taken.",
+  "@scanCameraDenied": {
+    "description": "Scan camera: text under 'Encore can’t use the camera' when camera access was refused."
+  },
+  "scanCameraFailedTitle": "The camera didn’t start",
+  "@scanCameraFailedTitle": {
+    "description": "Scan camera: title shown in place of the camera view when it couldn't be opened."
+  },
+  "scanCameraFailed": "Try again, or add photos you’ve already taken.",
+  "@scanCameraFailed": {
+    "description": "Scan camera: text under 'The camera didn’t start'."
+  },
+  "scanTryAgain": "Try again",
+  "@scanTryAgain": {
+    "description": "Scan camera: button that opens the camera again after it failed. Keep short."
+  },
+  "scanAddPhotos": "Add photos",
+  "@scanAddPhotos": {
+    "description": "Scan screen: button that opens the picker to add photos of pages already taken. Keep short."
+  },
+  "scanPhotosTitle": "Add photos of your pages",
+  "@scanPhotosTitle": {
+    "description": "Scan screen on computers (no live camera): title before any photo is added."
+  },
+  "scanPhotosHint": "Photograph each page flat in good light. The page edges are found for you.",
+  "@scanPhotosHint": {
+    "description": "Scan screen on computers: tip under 'Add photos of your pages'."
   },
   "linksScoreMissing": "That score isn't in this library",
   "@linksScoreMissing": {

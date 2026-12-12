@@ -870,8 +870,6 @@
   "scanPageDetected": "Stránka rozpoznána · drž v klidu",
   "scanPagesCaptured": "{count, plural, one{stránka nasnímána} few{stránky nasnímány} many{stránky nasnímáno} other{stránek nasnímáno}}",
   "scanCapturePage": "Nasnímat stránku",
-  "scanEmptyTitle": "Klepnutím na spoušť vyfotíš stránku",
-  "scanEmptyHint": "Polož ji naplocho na dobré světlo; okraje se najdou samy.",
   "scanReviewTitle": "Kontrola skenu",
   "scanNoPages": "Žádné stránky",
   "scanNoPagesYet": "Zatím žádné stránky. Přidej jednu fotoaparátem.",

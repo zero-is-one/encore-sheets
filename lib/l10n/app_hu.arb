@@ -870,8 +870,6 @@
   "scanPageDetected": "Oldal észlelve · tartsd stabilan",
   "scanPagesCaptured": "{count, plural, =1{rögzített oldal} other{rögzített oldal}}",
   "scanCapturePage": "Oldal rögzítése",
-  "scanEmptyTitle": "Koppints az exponáló gombra egy oldal lefényképezéséhez",
-  "scanEmptyHint": "Fektesd le simán, jó fényben; a széleket az alkalmazás megkeresi.",
   "scanReviewTitle": "Szkennelés áttekintése",
   "scanNoPages": "Nincs oldal",
   "scanNoPagesYet": "Még nincs oldal. Adj hozzá egyet a kamerával.",

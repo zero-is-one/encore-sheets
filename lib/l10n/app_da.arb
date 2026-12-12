@@ -870,8 +870,6 @@
   "scanPageDetected": "Side fundet · hold stille",
   "scanPagesCaptured": "{count, plural, =1{side taget} other{sider taget}}",
   "scanCapturePage": "Tag side",
-  "scanEmptyTitle": "Tryk på udløseren for at fotografere en side",
-  "scanEmptyHint": "Læg den fladt i godt lys; kanterne findes automatisk.",
   "scanReviewTitle": "Gennemse scanning",
   "scanNoPages": "Ingen sider",
   "scanNoPagesYet": "Ingen sider endnu. Tilføj en med kameraet.",
