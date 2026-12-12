@@ -4,11 +4,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../setlist_editor_model.dart';
 import 'order_row.dart';
 import 'placeholder_picker.dart';
 import 'program_header.dart';
+
+/// Takes row [key] out of [model]'s order, with a toast whose Undo puts it
+/// back in its place.
+void removeOrderRow(BuildContext context, SetlistEditorModel model, int key) {
+  final undo = model.remove(key);
+  showUndoToast(context, context.l10n.setlistPiecesRemoved(1), undo);
+}
 
 /// The running order: its piece count and length, the play order chips,
 /// numbered rows reordered by their grips, a row to add a placeholder,
@@ -124,7 +132,7 @@ class RunningOrderPane extends StatelessWidget {
             index: i,
             selected: model.selectedKey == entry.key,
             onTap: () => _tapRow(context, entry),
-            onRemove: () => model.remove(entry.key),
+            onRemove: () => removeOrderRow(context, model, entry.key),
           ),
         ],
       ),
