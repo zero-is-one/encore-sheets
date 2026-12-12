@@ -7,8 +7,10 @@ import 'app.dart';
 import 'core/build_info.dart';
 import 'core/device_name.dart';
 import 'core/library/library.dart';
+import 'core/pdf/page_renders.dart';
 import 'core/storage/app_storage.dart';
 import 'core/storage/auto_backup.dart';
+import 'core/theme/encore_colors.dart';
 import 'core/theme/font_licenses.dart';
 import 'features/ai/ai_store.dart';
 import 'features/ai/mcp_server.dart';
@@ -37,11 +39,22 @@ Future<void> main() async {
   // Score windows and Present run engines of their own that share PDFium
   // in this process: every engine takes turns with it.
   Pdfrx.useProcessWidePdfiumGate = true;
-  await pdfrxFlutterInitialize();
-  await AppStorage.init();
-  await BuildInfo.load();
-  unawaited(DeviceName.load());
-  await Library.load();
+  // Paint immediately. No reader, deep links or writes until the complete
+  // library is available, including setlist membership and restored prefs.
+  runApp(
+    const ColoredBox(
+      color: EncoreColors.night,
+      child: Center(
+        child: CircularProgressIndicator(color: EncoreColors.amber),
+      ),
+    ),
+  );
+  await Future.wait([
+    pdfrxFlutterInitialize(),
+    AppStorage.init().then((_) => Library.load()),
+    BuildInfo.load(),
+    PageRenders.shared.configure(),
+  ]);
   PrefsStore.load();
   // Dates each part of a score as it's saved, for sync.
   SectionStamper.install();
@@ -49,11 +62,18 @@ Future<void> main() async {
   registerFontLicenses();
   // Full screen, over the clock and battery, unless Show status bar is on.
   GeneralSettings.shared.applySystemBars();
-  // The assistant (MCP) server, if the user turned it on.
   AiStore.shared.load();
+  MidiHub.shared.load();
+  runApp(const EncoreApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) => _startServices());
+}
+
+void _startServices() {
+  unawaited(DeviceName.load());
+  unawaited(Library.warmFiles(Library.shared.scores));
+  // The assistant (MCP) server, if the user turned it on.
   unawaited(AiServer.shared.startIfEnabled());
   // MIDI devices: reconnects the ones used last time.
-  MidiHub.shared.load();
   unawaited(MidiHub.shared.start());
   // Second screens (HDMI, USB-C, Cast) for Tools › Present.
   unawaited(Presenter.shared.attach());
@@ -65,5 +85,4 @@ Future<void> main() async {
   // Automatic backups, if turned on: one a minute after launch if it's
   // due, then checks while the app stays open.
   unawaited(AutoBackup.shared.start());
-  runApp(const EncoreApp());
 }

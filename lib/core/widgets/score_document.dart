@@ -10,7 +10,7 @@ import 'missing_pdf_notice.dart';
 /// loads, which it doesn't when something already holds it open (as the
 /// reader does for a setlist's other pieces). A PDF that's missing from
 /// the library folder shows [MissingPdfNotice] instead.
-class ScoreDocumentBuilder extends StatelessWidget {
+class ScoreDocumentBuilder extends StatefulWidget {
   const ScoreDocumentBuilder({
     required this.score,
     required this.builder,
@@ -21,10 +21,53 @@ class ScoreDocumentBuilder extends StatelessWidget {
   final PdfDocumentViewBuilderFunction builder;
 
   @override
-  Widget build(BuildContext context) => Library.isMissing(score)
-      ? MissingPdfNotice(score: score)
-      // Not built again for every batch of pages measured.
-      : DocumentBuilder(documentRef: scoreDocumentRef(score), builder: builder);
+  State<ScoreDocumentBuilder> createState() => _ScoreDocumentBuilderState();
+}
+
+class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
+  Future<void>? _checking;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  @override
+  void didUpdateWidget(ScoreDocumentBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.score.id != widget.score.id ||
+        oldWidget.score.file != widget.score.file ||
+        oldWidget.score.parent != widget.score.parent) {
+      _checking = null;
+    }
+    _check();
+  }
+
+  void _check() {
+    if (Library.fileChecked(widget.score)) {
+      _checking = null;
+    } else if (_checking == null) {
+      final check = _checking = Library.warmFiles([widget.score]);
+      check.whenComplete(() {
+        if (mounted && identical(_checking, check)) {
+          setState(() => _checking = null);
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_checking != null) return widget.builder(context, null);
+    final score = widget.score;
+    return Library.isMissing(score)
+        ? MissingPdfNotice(score: score)
+        : DocumentBuilder(
+            documentRef: scoreDocumentRef(score),
+            builder: widget.builder,
+          );
+  }
 }
 
 /// [score]'s PDF belongs in the library folder and isn't there

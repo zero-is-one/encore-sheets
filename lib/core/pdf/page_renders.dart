@@ -5,6 +5,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import 'render_budget.dart';
+
 /// One drawing of a page: which document and page (1-based) and its width
 /// in pixels. The paper's tone isn't part of it: it's applied as the page
 /// is painted ([CachedPageView]), so a drawing serves every tone.
@@ -46,7 +48,22 @@ class PageRenders with WidgetsBindingObserver {
   /// of memory the app has been.
   static const _windows = [(ahead: 5, behind: 3), (ahead: 4, behind: 2)];
   static const _smallest = (ahead: 2, behind: 1);
-  int _squeeze = 0;
+  final _clock = Stopwatch()..start();
+  late RenderBudget _budget = RenderBudget(_pixels);
+  static int get _pixels {
+    final size =
+        WidgetsBinding.instance.platformDispatcher.views.first.physicalSize;
+    return (size.width * size.height).round();
+  }
+
+  Future<void> configure() async {
+    final memory = await RenderBudget.androidMemory();
+    if (_budget.squeeze == 0) {
+      _budget = RenderBudget(_pixels, memoryMiB: memory);
+    }
+  }
+
+  int get _squeeze => _budget.squeeze;
   int get ahead => _window.ahead;
   int get behind => _window.behind;
   ({int ahead, int behind}) get _window =>
@@ -57,7 +74,10 @@ class PageRenders with WidgetsBindingObserver {
 
   /// Cached drawings and those held on screen together. About a two-up
   /// spread's window at tablet sharpness; the window gives way before it.
-  int budgetBytes = 256 << 20;
+  int get budgetBytes => _budget.bytes;
+  final _attempts = <PageRenderKey, int>{};
+  final _failures =
+      <PageRenderKey, Map<ValueChanged<ui.Image>, VoidCallback>>{};
 
   /// Bytes of the drawings in the cache.
   int _bytes = 0;
@@ -172,8 +192,10 @@ class PageRenders with WidgetsBindingObserver {
     PageRenderDemand demand,
     ValueChanged<ui.Image> onImage, {
     bool hasPreview = false,
+    required VoidCallback onFailure,
   }) {
     final consumers = _consumers[key] ??= {};
+    (_failures[key] ??= {})[onImage] = onFailure;
     void updateDemand(PageRenderDemand priority) {
       consumers[onImage] = priority;
       final job = _running;
@@ -199,11 +221,14 @@ class PageRenders with WidgetsBindingObserver {
     updateDemand(demand);
     return (
       release: () {
+        _failures[key]?.remove(onImage);
         consumers.remove(onImage);
         if (consumers.isNotEmpty || !identical(_consumers[key], consumers)) {
           return;
         }
         _consumers.remove(key);
+        _failures.remove(key);
+        _attempts.remove(key);
         _pending.remove(key);
         _cancelObsolete();
       },
@@ -217,6 +242,7 @@ class PageRenders with WidgetsBindingObserver {
     Object reader,
     List<PageRenderKey> Function(int ahead, int behind) plan,
   ) {
+    _budget.recover(_clock.elapsed);
     _windowsByReader[reader] = plan;
     _refreshWindow();
   }
@@ -286,14 +312,22 @@ class PageRenders with WidgetsBindingObserver {
       page = key.document.pages[key.page - 1];
       token = page.createCancellationToken();
     } catch (_) {
-      return _schedulePump(); // the document has closed
+      _failed(key, retry: false);
+      return _schedulePump();
+    }
+    final width = RenderBudget.retryWidth(key.width, _attempts[key] ?? 0);
+    final reserve = RenderBudget.reservation(width, page.height / page.width);
+    final speculative = !_consumers.containsKey(key);
+    _trim(reserve: reserve, protectThrough: speculative ? key : null);
+    if (speculative && _usedBytes + reserve > budgetBytes) {
+      return _schedulePump();
     }
     _running = (key: key, token: token);
     ui.Image? image;
     try {
       image = await page.renderForDisplay(
-        fullWidth: key.width.toDouble(),
-        fullHeight: key.width * page.height / page.width,
+        fullWidth: width.toDouble(),
+        fullHeight: width * page.height / page.width,
         cancellationToken: token,
         priority: rank == PageRenderDemand.nearby
             ? PdfPageRenderPriority.low
@@ -308,12 +342,15 @@ class PageRenders with WidgetsBindingObserver {
     }
     _running = null;
     if (image != null && !token.isCanceled) {
+      _attempts.remove(key);
       _add(key, image);
     } else {
       image?.dispose();
       // Stopped to let a page on screen go first: back to the front of
       // the line, if it's still near.
-      if (token.isCanceled) {
+      if (!token.isCanceled) {
+        _failed(key);
+      } else {
         if (_consumers.containsKey(key)) {
           _pending.add(key);
         } else if (_near.contains(key) && !_ahead.contains(key)) {
@@ -324,14 +361,41 @@ class PageRenders with WidgetsBindingObserver {
     _schedulePump();
   }
 
+  void _failed(PageRenderKey key, {bool retry = true}) {
+    if (!_consumers.containsKey(key)) return;
+    final attempt = _attempts[key] ?? 0;
+    if (retry && attempt < 2) {
+      _attempts[key] = attempt + 1;
+      _pending.add(key);
+      return;
+    }
+    _attempts.remove(key);
+    for (final notify
+        in _failures[key]?.values.toList() ?? const <VoidCallback>[]) {
+      scheduleMicrotask(notify);
+    }
+  }
+
   void _add(PageRenderKey key, ui.Image image) {
-    final old = _images.remove(key);
-    if (old != null) _drop(old);
-    _images[key] = image;
-    _bytes += _sizeOf(image);
-    for (final consumer
-        in _consumers[key]?.keys.toList() ?? const <ValueChanged<ui.Image>>[]) {
-      consumer(_handOut(key, image));
+    // A fallback must never masquerade as a full-resolution cache entry.
+    final actual = (
+      document: key.document,
+      page: key.page,
+      width: math.min(key.width, image.width),
+    );
+    final cached = _images.putIfAbsent(actual, () {
+      _bytes += _sizeOf(image);
+      return image;
+    });
+    if (!identical(cached, image)) image.dispose();
+    // A retry may also satisfy another widget waiting at that exact size.
+    for (final request in {key, actual}) {
+      _attempts.remove(request);
+      final listeners = _consumers[request];
+      if (listeners == null) continue;
+      for (final consumer in listeners.keys.toList()) {
+        consumer(_handOut(actual, cached));
+      }
     }
     _trim();
   }
@@ -346,8 +410,12 @@ class PageRenders with WidgetsBindingObserver {
   /// Prefer keeping the window and live consumers. Enforce the budget even
   /// when it cannot fit the whole window. A drawing held on screen stays:
   /// dropping it would free none of its pixels.
-  void _trim({bool all = false}) {
-    var used = _usedBytes;
+  void _trim({
+    bool all = false,
+    int reserve = 0,
+    PageRenderKey? protectThrough,
+  }) {
+    var used = _usedBytes + reserve;
     if (!all && used <= budgetBytes) return;
     for (final key in _images.keys.toList()) {
       if (!all && used <= budgetBytes) break;
@@ -360,9 +428,17 @@ class PageRenders with WidgetsBindingObserver {
       used -= _sizeOf(image);
       _drop(image);
     }
-    for (final key in _images.keys.toList()) {
+    if (used <= budgetBytes) return;
+    final order = {for (final (i, k) in _near.indexed) k: i};
+    final farthest = _images.keys.toList()
+      ..sort((a, b) => (order[b] ?? 999).compareTo(order[a] ?? 999));
+    for (final key in farthest) {
       if (used <= budgetBytes) break;
       if (_held.containsKey(key)) continue;
+      if (protectThrough != null &&
+          (order[key] ?? 999) <= (order[protectThrough] ?? 999)) {
+        continue;
+      }
       final image = _images.remove(key)!;
       used -= _sizeOf(image);
       _drop(image);
@@ -372,8 +448,7 @@ class PageRenders with WidgetsBindingObserver {
   /// Shrink the window immediately and discard its old cache entries first.
   @override
   void didHaveMemoryPressure() {
-    _squeeze = math.min(_squeeze + 1, _windows.length);
-    budgetBytes = math.max(32 << 20, budgetBytes * 3 ~/ 4);
+    _budget.pressure(_clock.elapsed);
     _refreshWindow();
     _trim(all: true);
   }

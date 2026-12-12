@@ -4,6 +4,8 @@ part of 'library.dart';
 class _Saved {
   Map<int, Score> scores = {};
   Map<int, TrashedScore> trash = {};
+  double firstKey = 0;
+  double firstTrashKey = 0;
   List<int> scoreOrder = [];
   List<int> trashOrder = [];
   Map<int, double> scoreKeys = {};
@@ -28,8 +30,8 @@ typedef _Taken = ({
 });
 
 /// Keeps `library.db` up to date with [Library.shared]: shortly after each
-/// change it writes only the rows that changed, in one transaction, so a
-/// save costs the same however big the library is.
+/// change it writes dirty rows in one transaction. Reconciliation is
+/// reserved for bulk changes and recovery.
 class LibraryStore {
   LibraryStore(this.base);
 
@@ -39,6 +41,7 @@ class LibraryStore {
 
   /// The next save rewrites everything (first save, or after a failure).
   var _full = true;
+  Library? _owner;
 
   /// Value ids by category uid, then folded name ([foldValue]).
   final _values = <String, Map<String, int>>{};
@@ -63,10 +66,19 @@ class LibraryStore {
     final l = _pending;
     _pending = null;
     if (l == null) return _writing;
-    final taken = _take(l);
+    final changes = l._changes;
+    l._changes = _Changes();
+    final incremental = !_full && identical(l, _owner) && !changes.reconcile;
+    final taken = incremental ? null : _take(l);
+    final state = taken?.state ?? _state(l);
+    _owner = l;
     return _writing = _writing.then((_) async {
       try {
-        await base.transaction(() => _save(taken));
+        await base.transaction(() {
+          if (taken != null) return _save(taken);
+          if (_full) return _save(_take(l));
+          return _saveChanges(changes, state);
+        });
       } on Object catch (e) {
         debugPrint('Could not save the library: $e');
         _full = true;
@@ -88,7 +100,7 @@ class LibraryStore {
   }
 
   static _Taken _take(Library l) => (
-    scores: [...l._scores],
+    scores: l._scores,
     trash: [...l._trash],
     setlists: [...l._setlists],
     libraries: [...l._libraries],
@@ -97,13 +109,15 @@ class LibraryStore {
       'setlists': {...l._goneSetlists},
       'libraries': {...l._goneLibraries},
     },
-    state: jsonEncode({
-      'current': l._current,
-      'recents': l._recents,
-      'active': l.activeSetlistId,
-      'position': l.activePosition,
-    }),
+    state: _state(l),
   );
+
+  static String _state(Library l) => jsonEncode({
+    'current': l._current,
+    'recents': l._recents,
+    'active': l.activeSetlistId,
+    'position': l.activePosition,
+  });
 
   Future<void> _save(_Taken t) async {
     final full = _full;
@@ -203,20 +217,7 @@ class LibraryStore {
           }
           continue;
         }
-        // Not a replace: that would delete the setlist's entries too.
-        b.insertAllOnConflictUpdate(base.setlists, [_setlistRow(l, key)]);
-        if (old == null || !_sameOrder(old.scoreIds, l.scoreIds)) {
-          b
-            ..deleteWhere(base.setlistEntries, (r) => r.setlistId.equals(l.id))
-            ..insertAll(base.setlistEntries, [
-              for (final (i, id) in l.scoreIds.indexed)
-                db.SetlistEntriesCompanion.insert(
-                  setlistId: l.id,
-                  position: i,
-                  scoreId: id,
-                ),
-            ]);
-        }
+        _putSetlist(b, l, key, old);
       }
       _saveStones(b, t.stones, full ? const {} : was.stones);
       // Tells score windows the library changed (not just a document or
@@ -248,6 +249,8 @@ class LibraryStore {
         puts.any((p) => !_sameTags(p.$4, p.$1))) {
       await _dropUnusedValues();
     }
+    now.firstTrashKey = now.trashKeys[now.trashOrder.firstOrNull] ?? 0;
+    now.firstKey = now.scoreKeys[now.scoreOrder.firstOrNull] ?? 0;
     _saved = now;
     _full = false;
   }

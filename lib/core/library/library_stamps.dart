@@ -63,9 +63,11 @@ extension LibraryStamps on Library {
   /// saving soon. Doesn't notify: nothing on screen shows these times.
   void stampSections(int id, Iterable<ScoreSection> sections, [DateTime? at]) {
     final list = sections.toList();
-    if (list.isEmpty || !_scores.any((s) => s.id == id)) return;
+    final score = _live(id);
+    if (list.isEmpty || score == null) return;
     final when = at ?? DateTime.now();
-    _scores = [for (final s in _scores) s.id == id ? s.stamped(list, when) : s];
+    _replace(score.stamped(list, when));
+    if (list.contains(ScoreSection.document)) Library.documentChanged?.call(id);
     if (_batchDepth > 0) {
       _batchChanged = true;
       return;

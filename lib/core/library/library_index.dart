@@ -5,6 +5,44 @@ part of 'library.dart';
 /// the menus show. Each list is replaced, never changed in place, so a
 /// new one means what was worked out from it is out of date.
 class _Indexes {
+  // A stable index for random reads. Materialize a new ordered snapshot
+  // only when someone asks for a list, preserving existing views.
+  final _front = <int>{};
+  bool _modified = false;
+  Object? version;
+
+  void replace(Score s, {bool front = false}) {
+    final old = byId[s.id];
+    if (old != null && old.uid != s.uid) byUid.remove(old.uid);
+    byId[s.id] = byUid[s.uid] = s;
+    if (front) {
+      _front.remove(s.id);
+      _front.add(s.id);
+    }
+    _modified = true;
+    version = Object();
+  }
+
+  List<Score> ordered(List<Score> original) {
+    if (!_modified) return original;
+    final ordered = [
+      for (final id in _front.toList().reversed) byId[id]!,
+      for (final s in original)
+        if (!_front.contains(s.id)) byId[s.id]!,
+    ];
+    _front.clear();
+    _modified = false;
+    _scoresFor = ordered;
+    scoresView = UnmodifiableListView(ordered);
+    return ordered;
+  }
+
+  void reset() {
+    _front.clear();
+    _modified = false;
+    version = null;
+  }
+
   List<Score>? _scoresFor;
   List<Score> scoresView = const [];
   Map<int, Score> byId = const {};
@@ -44,24 +82,73 @@ class _Indexes {
   }
 }
 
-/// The PDFs found in the library folder (by their path in it): covers and
-/// the reader ask on every build, and asking the disk each time adds up
-/// over a long list. Only finding one is kept, so a file that arrives
-/// later is seen at once; one that goes is seen after
-/// [Library.invalidateFiles].
+/// Positive entries live until invalidation. A short negative cache avoids
+/// repeating a failed stat for each widget drawing the same missing PDF.
 abstract final class _Files {
   static final _present = <String>{};
+  static final _missing = <String, int>{};
+  static final _clock = Stopwatch()..start();
   static int generation = 0;
+  static int _epoch = 0;
+  static final _versions = <String, int>{};
+  static int version(String? path) => _versions[path] ?? _epoch;
+
+  static void invalidate(String? path) {
+    if (path == null || path.startsWith('asset:')) return;
+    _present.remove(path);
+    _missing.remove(path);
+    _versions[path] = ++generation;
+  }
+
+  static bool? known(String f) {
+    if (_present.contains(f)) return true;
+    if ((_missing[f] ?? 0) > _clock.elapsedMilliseconds) return false;
+    return null;
+  }
+
+  static bool remember(String f, bool there) {
+    if (there) {
+      _present.add(f);
+      _missing.remove(f);
+    } else {
+      _missing[f] = _clock.elapsedMilliseconds + 500;
+    }
+    return there;
+  }
+
+  static Future<void> warm(Iterable<Score> scores) async {
+    if (!AppStorage.persistent) return;
+    final start = generation;
+    final batch = <Future<void>>[];
+    for (final score in scores) {
+      if (generation != start) return;
+      final path = _fileOf(score);
+      if (path == null || path.startsWith('asset:') || known(path) != null) {
+        continue;
+      }
+      // Allow slower total IO to keep file stats off the frame thread.
+      batch.add(
+        // ignore: avoid_slow_async_io
+        AppStorage.file(path).exists().then((found) {
+          if (start == generation) remember(path, found);
+        }, onError: (Object _) {}),
+      );
+      if (batch.length == 12) {
+        await Future.wait(batch);
+        batch.clear();
+      }
+    }
+    await Future.wait(batch);
+  }
 
   static bool exists(String f, [File? file]) {
-    if (_present.contains(f)) return true;
-    final there = (file ?? AppStorage.file(f)).existsSync();
-    if (there) _present.add(f);
-    return there;
+    return known(f) ?? remember(f, (file ?? AppStorage.file(f)).existsSync());
   }
 
   static void forget() {
     _present.clear();
-    generation++;
+    _missing.clear();
+    _versions.clear();
+    _epoch = ++generation;
   }
 }

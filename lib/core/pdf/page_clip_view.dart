@@ -57,7 +57,7 @@ class _PageClipViewState extends State<PageClipView>
     ), PageSharpness.demandOf(context));
     final image = pageImage;
     return image == null
-        ? ColoredBox(color: widget.blank)
+        ? placeholder(widget.blank)
         : CustomPaint(
             painter: PageImagePainter(image, source: widget.source),
             size: Size.infinite,

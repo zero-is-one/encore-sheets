@@ -19,10 +19,42 @@ void main() {
   });
 
   tearDown(() async {
+    PageTextIndex.stop();
     await Library.close();
     AppStorage.reset();
     tmp.deleteSync(recursive: true);
   });
+
+  test(
+    'incremental work waits for performance mode and skips metadata',
+    () async {
+      final lib = Library.shared;
+      final reads = <int>[];
+      Future<List<String>> read(Score s) async {
+        reads.add(s.id);
+        return [s.title];
+      }
+
+      PageTextIndex.start();
+      await PageTextIndex.update(textOf: read);
+      reads.clear();
+      final score = lib.scores.first;
+      lib.update(score.copyWith(title: 'Updated'));
+      await PageTextIndex.update(textOf: read, reconcile: false);
+      expect(reads, isEmpty);
+      final reader = Object();
+      PageTextIndex.performing(reader, true);
+      try {
+        lib.stampSections(score.id, [ScoreSection.document]);
+        await PageTextIndex.update(textOf: read, reconcile: false);
+        expect(reads, isEmpty);
+      } finally {
+        PageTextIndex.performing(reader, false);
+      }
+      await PageTextIndex.update(textOf: read, reconcile: false);
+      expect(reads, [score.id]);
+    },
+  );
 
   test('reads each score once, again when its PDF changes, and drops '
       'erased ones', () async {

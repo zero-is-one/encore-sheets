@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:material_ui/material_ui.dart';
@@ -20,6 +21,7 @@ import '../storage/db/sort_keys.dart';
 import '../theme/category_colors.dart';
 import '../values/value_match.dart';
 
+part 'library_changes.dart';
 part 'library_categories.dart';
 part 'library_index.dart';
 part 'library_items.dart';
@@ -78,7 +80,7 @@ class Library extends ChangeNotifier {
        _recents = {
          for (final e in recents.entries) e.key: [...e.value],
        },
-       _scores = [for (final s in scores) _withUid(s)],
+       _ordered = [for (final s in scores) _withUid(s)],
        _setlists = [
          for (final l in setlists)
            l.uid.isEmpty ? l.copyWith(uid: newUid()) : l,
@@ -112,6 +114,7 @@ class Library extends ChangeNotifier {
   static set shared(Library l) {
     _shared = l;
     invalidateFiles();
+    documentChanged?.call(null);
   }
 
   static Library _shared = Library.sample();
@@ -126,7 +129,27 @@ class Library extends ChangeNotifier {
   static Score _withUid(Score s) =>
       s.uid.isEmpty ? s.copyWith(uid: newUid()) : s;
 
-  List<Score> _scores;
+  List<Score> _ordered;
+  List<Score> get _scores => _ordered = _ix.ordered(_ordered);
+  set _scores(List<Score> next) {
+    _ix.reset();
+    _nextId = null;
+    _ordered = next;
+    _changes.reconcile = true;
+  }
+
+  _Changes _changes = _Changes();
+  Score? _live(int id) => (_ix..scores(_ordered)).byId[id];
+
+  void _replace(Score score, {bool front = false}) {
+    _ix.replace(score, front: front);
+    _changes.scores[score.id] = score;
+    if (front) {
+      _changes.front.remove(score.id);
+      _changes.front.add(score.id);
+    }
+  }
+
   List<Setlist> _setlists;
   final List<TrashedScore> _trash;
   final Map<String, DateTime> _goneScores;
@@ -166,7 +189,7 @@ class Library extends ChangeNotifier {
   /// [activePosition]: a listener that doesn't show it can skip the rebuild
   /// as a setlist moves on a piece.
   Object get contentKey => (
-    _scores,
+    _ix.version ?? _ordered,
     _setlists,
     _libraries,
     _trash.length,
@@ -188,19 +211,21 @@ class Library extends ChangeNotifier {
   Setlist? get activeSetlist =>
       _setlists.where((l) => l.id == activeSetlistId).firstOrNull;
 
+  Score? liveScore(int id) => _live(id);
+
   Score? tryById(int id) =>
-      (_ix..scores(_scores)).byId[id] ??
-      _trash.where((t) => t.score.id == id).firstOrNull?.score;
+      _live(id) ?? _trash.where((t) => t.score.id == id).firstOrNull?.score;
 
   /// The live score with [uid] (not in the Trash).
-  Score? _liveByUid(String uid) => (_ix..scores(_scores)).byUid[uid];
+  Score? _liveByUid(String uid) => (_ix..scores(_ordered)).byUid[uid];
 
   Score byId(int id) => tryById(id) ?? (throw StateError('No score $id'));
 
   Setlist? setlistById(String id) =>
       _setlists.where((l) => l.id == id).firstOrNull;
 
-  int get nextScoreId =>
+  int? _nextId;
+  int get nextScoreId => _nextId ??=
       [
         0,
         for (final s in _scores) s.id,
@@ -222,19 +247,21 @@ class Library extends ChangeNotifier {
   void updateAll(Iterable<Score> changed) {
     final byId = {for (final s in changed) s.id: s};
     final now = DateTime.now();
-    _scores = [
-      for (final s in _scores)
-        if (byId[s.id] case final c?)
-          _edited(
-            (c.uid.isEmpty ? c.copyWith(uid: s.uid) : c).stamped(
-              changedSections(s, c),
-              now,
-            ),
-          )
-        else
-          s,
-    ];
-    _changed();
+    for (final c in byId.values) {
+      final s = _live(c.id);
+      if (s == null) continue;
+      final fields = changedSections(s, c);
+      final updated = _edited(
+        (c.uid.isEmpty ? c.copyWith(uid: s.uid) : c).stamped(fields, now),
+      );
+      _replace(updated);
+      if (fields.contains(ScoreSection.document) || s.file != c.file) {
+        _Files.invalidate(s.file);
+        _Files.invalidate(c.file);
+        documentChanged?.call(s.id);
+      }
+    }
+    _changed(reconcile: false);
   }
 
   /// Adds [score] (a new import goes into the current library).
@@ -243,12 +270,19 @@ class Library extends ChangeNotifier {
     final into = score.libraries.isEmpty && home.isNotEmpty
         ? score.copyWith(libraries: [home])
         : score;
-    _scores = [
-      _edited(into).stamped(ScoreSection.values, DateTime.now()),
-      ..._scores,
-    ];
-    _goneScores.remove(_scores.first.uid);
-    _changed();
+    final added = _edited(into).stamped(ScoreSection.values, DateTime.now());
+    final existing = _live(added.id);
+    if (existing != null ||
+        _changes.erased.containsKey(added.id) ||
+        _goneScores.containsKey(added.uid)) {
+      _changes.reconcile = true;
+    }
+    _goneScores.remove(added.uid);
+    if (_nextId != null && added.id >= _nextId!) _nextId = added.id + 1;
+    _replace(added, front: true);
+    _Files.invalidate(into.file);
+    documentChanged?.call(score.id);
+    _changed(reconcile: false);
   }
 
   /// Marks [id] open and most recently opened, in the current library's
@@ -258,28 +292,26 @@ class Library extends ChangeNotifier {
   /// opens shows when it was opened. Lists that do (recent first) see
   /// [revision] move on and catch up the next time they show.
   void opened(int id) {
-    final s = tryById(id);
+    final s = _live(id);
     openId = id;
-    if (s == null || !_scores.contains(s)) return;
+    if (s == null) return;
     if (_current.isNotEmpty) {
       final recent = _recents.putIfAbsent(_current, () => [])
         ..remove(id)
         ..insert(0, id);
       if (recent.length > 200) recent.removeLast();
     }
-    _scores = [
-      s.copyWith(openedAt: DateTime.now()),
-      ..._scores.where((x) => x.id != id),
-    ];
+    _replace(s.copyWith(openedAt: DateTime.now()), front: true);
     _saveQuietly();
   }
 
   // ── Saving ────────────────────────────────────────────────────────────
 
-  void _changed() {
+  static void Function(int? id)? documentChanged;
+
+  void _changed({bool reconcile = true}) {
+    if (reconcile) _changes.reconcile = true;
     _revision++;
-    // Imports, deletions and sync come with files written or removed.
-    invalidateFiles();
     if (_batchDepth > 0) {
       _batchChanged = true;
       return;
@@ -312,7 +344,7 @@ class Library extends ChangeNotifier {
         _batchSave = false;
         if (_batchChanged) {
           _batchChanged = false;
-          _changed();
+          _changed(reconcile: false);
         } else if (save) {
           _store?.schedule(this);
         }
@@ -353,7 +385,7 @@ class Library extends ChangeNotifier {
   /// Rebuilds listeners after an outside change (e.g. ink on a score).
   void touch() {
     _touches++;
-    _changed();
+    _changed(reconcile: false);
   }
 
   int _touches = 0;
@@ -409,6 +441,17 @@ class Library extends ChangeNotifier {
   /// (a thumbnail's version) is out of date.
   static int get filesGeneration => _Files.generation;
 
+  static int fileVersion(Score score) => _Files.version(_fileOf(score));
+
+  static bool fileChecked(Score score) {
+    if (!AppStorage.persistent) return true;
+    final f = _fileOf(score);
+    return f == null || f.startsWith('asset:') || _Files.known(f) != null;
+  }
+
+  /// Prime the file cache in bounded batches outside widget builds.
+  static Future<void> warmFiles(Iterable<Score> scores) => _Files.warm(scores);
+
   /// Forgets which PDFs were found (kept, see [pathOf] and [isMissing]),
   /// after files were written, replaced or deleted outside the library's
   /// own changes (which do this already: imports, deletions, sync, a
@@ -433,7 +476,8 @@ class Library extends ChangeNotifier {
   static int revisionOf(int id) => _revisions[id] ?? 0;
   static void bumpRevision(int id) {
     _revisions[id] = revisionOf(id) + 1;
-    invalidateFiles();
+    _Files.invalidate(shared._live(id)?.file);
+    documentChanged?.call(id);
   }
 
   /// Asset name of [s]'s PDF when it isn't a file: its own, else the

@@ -179,12 +179,49 @@ class InkPainter extends CustomPainter {
     final k = size.width / 800;
     var n = 0;
     while (n < items.length) {
-      if (items[n].kind != InkKind.highlighter) {
+      final mark = items[n];
+      // A single draw can multiply directly. Overlapping marks and strokes
+      // made of several draws must still composite as one group.
+      if (mark.kind != InkKind.highlighter ||
+          ((n + 1 == items.length ||
+                  items[n + 1].kind != InkKind.highlighter) &&
+              (mark.points.length < 2 ||
+                  mark.style.box ||
+                  strokeParts(mark, size, k, amount).length == 1))) {
         paintItem(canvas, size, items[n++], k, amount, tone: tone);
         continue;
       }
-      canvas.saveLayer(null, Paint()..blendMode = BlendMode.multiply);
-      while (n < items.length && items[n].kind == InkKind.highlighter) {
+      // Preserve compositing order. Bound each group to its actual paths,
+      // including pressure outlines, square caps and mitered joins.
+      var end = n;
+      Rect? bounds;
+      void include(Rect r) => bounds = bounds?.expandToInclude(r) ?? r;
+      while (end < items.length && items[end].kind == InkKind.highlighter) {
+        final item = items[end++];
+        if (item.points.isEmpty) continue;
+        if (item.style.box || item.points.length == 1) {
+          Offset at(Offset p) => Offset(p.dx * size.width, p.dy * size.height);
+          include(
+            Rect.fromPoints(
+              at(item.points.first),
+              at(item.points.last),
+            ).inflate(item.width * k * 2),
+          );
+        } else {
+          for (final part in strokeParts(item, size, k, amount)) {
+            include(part.path.getBounds().inflate((part.width ?? 0) * 3));
+          }
+        }
+      }
+      if (bounds == null) {
+        n = end;
+        continue;
+      }
+      canvas.save();
+      final area = bounds!.inflate(2);
+      canvas.clipRect(area, doAntiAlias: false);
+      canvas.saveLayer(area, Paint()..blendMode = BlendMode.multiply);
+      while (n < end) {
         paintItem(
           canvas,
           size,
@@ -194,6 +231,7 @@ class InkPainter extends CustomPainter {
           blend: BlendMode.srcOver,
         );
       }
+      canvas.restore();
       canvas.restore();
     }
     final aspect = size.width / size.height;

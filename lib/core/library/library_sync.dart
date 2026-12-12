@@ -117,6 +117,8 @@ extension LibrarySync on Library {
   /// Saves and notifies after sync changed the library, filling setlist
   /// slots whose scores have arrived.
   void syncApplied() {
+    Library.invalidateFiles();
+    Library.documentChanged?.call(null);
     fillWaitingSlots();
     _changed();
   }

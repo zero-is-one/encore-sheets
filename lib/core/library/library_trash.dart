@@ -18,15 +18,27 @@ extension LibraryTrash on Library {
         if (s.isItem && parents.contains(s.parent)) s.id,
     ]);
     final now = DateTime.now();
-    _trash.insertAll(0, [
-      for (final s in _scores)
-        if (set.contains(s.id)) (score: s, deletedAt: now),
-    ]);
-    _scores = [
-      for (final s in _scores)
-        if (!set.contains(s.id)) s,
-    ];
-    _changed();
+    for (final id in set) {
+      Library.documentChanged?.call(id);
+    }
+    final moved = <TrashedScore>[];
+    final kept = <Score>[];
+    for (final score in _scores) {
+      if (set.contains(score.id)) {
+        moved.add((score: score, deletedAt: now));
+      } else {
+        kept.add(score);
+      }
+    }
+    _trash.insertAll(0, moved);
+    for (final t in moved.reversed) {
+      _changes.scores.remove(t.score.id);
+      _changes.front.remove(t.score.id);
+      _changes.trash[t.score.id] = t;
+    }
+    _ix.reset();
+    _ordered = kept;
+    _changed(reconcile: false);
   }
 
   /// Brings score [id] back from the Trash (an edit, so it wins over the
@@ -47,6 +59,9 @@ extension LibraryTrash on Library {
           x,
     ];
     _trash.removeWhere(back.contains);
+    for (final t in back) {
+      Library.documentChanged?.call(t.score.id);
+    }
     final now = DateTime.now();
     _scores = [
       ..._scores,
@@ -59,20 +74,26 @@ extension LibraryTrash on Library {
   /// Erases the trashed scores and their files for good.
   void emptyTrash() {
     final gone = [..._trash];
+    final removed = {for (final t in gone) t.score.id};
     _trash.clear();
     _setlists = [
       for (final l in _setlists)
-        l.copyWith(
-          scoreIds: [
-            for (final id in l.scoreIds)
-              if (!gone.any((t) => t.score.id == id)) id,
-          ],
-        ),
+        if (l.scoreIds.any(removed.contains))
+          _changes.lists[l.id] = l.copyWith(
+            scoreIds: [
+              for (final id in l.scoreIds)
+                if (!removed.contains(id)) id,
+            ],
+          )
+        else
+          l,
     ];
     for (final t in gone) {
+      _changes.trash.remove(t.score.id);
+      _changes.erased[t.score.id] = t;
       _erase(t);
     }
-    _changed();
+    _changed(reconcile: false);
   }
 
   /// Erases scores trashed more than [Library.keepDays] ago, and forgets
@@ -97,7 +118,9 @@ extension LibraryTrash on Library {
   }
 
   void _erase(TrashedScore t) {
+    _nextId = null;
     _goneScores[t.score.uid] = t.deletedAt;
+    _Files.invalidate(t.score.file);
     _deleteFiles(t.score);
   }
 

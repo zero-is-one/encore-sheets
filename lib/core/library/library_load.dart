@@ -27,7 +27,7 @@ Future<void> _load() async {
   if (!AppStorage.flushers.contains(_flushStore)) {
     AppStorage.flushers.add(_flushStore);
   }
-  final saved = await store.read();
+  final saved = await _readAtLaunch(store, _dbFile);
   if (AppStorage.readOnly) {
     _seenVersion = await store.base.dataVersion();
     _seenMark = await store.savedMark();
@@ -50,6 +50,36 @@ Future<void> _load() async {
   Library.shared = Library._(scores: const [], setlists: const []);
   Library.shared._changed();
 }
+
+/// Keep the startup animation responsive on large collections. The main
+/// connection performs migration first. Only plain model data crosses back.
+Future<Library?> _readAtLaunch(LibraryStore store, File file) async {
+  final count = await store.base
+      .customSelect('SELECT count(*) AS n FROM scores')
+      .getSingle();
+  if (count.read<int>('n') < 1000) return store.read();
+  final result = await _readSnapshot(file);
+  store._values.addAll(result.values);
+  store._saved = result.saved;
+  store._owner = result.library;
+  store._full = result.library == null;
+  return result.library;
+}
+
+Future<({Library? library, _Saved saved, Map<String, Map<String, int>> values})>
+_readSnapshot(File file) => Isolate.run(() async {
+  final reader = LibraryStore(
+    db.LibraryDb.open(file, readOnly: true, background: false),
+  );
+  try {
+    final library = await reader.read();
+    // Build the id and uid indexes on the same worker.
+    if (library != null) library._ix.scores(library._ordered);
+    return (library: library, saved: reader._saved, values: reader._values);
+  } finally {
+    await reader.close();
+  }
+});
 
 Future<void> _flushStore() => _store?.flush() ?? Future.value();
 
