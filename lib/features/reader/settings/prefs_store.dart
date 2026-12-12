@@ -73,9 +73,14 @@ abstract final class PrefsStore {
     'language': appLanguage.value,
     'profiles': [
       for (final p in Profiles.shared.items)
-        {'name': p.name, 'summary': p.summary, 'settings': p.settings},
+        {
+          'name': p.name,
+          'summary': p.summary,
+          'builtIn': ?p.builtIn?.name,
+          'settings': p.settings,
+        },
     ],
-    'activeProfile': Profiles.shared.active?.name,
+    'activeProfile': Profiles.shared.active?.key,
     'pens': [for (final p in AnnotationSession.presets) p.toJson()],
     'layers': [
       for (final l in AnnotationSession.layers)
@@ -121,15 +126,15 @@ abstract final class PrefsStore {
         ..clear()
         ..addAll([
           for (final p in list.cast<Map<Object?, Object?>>())
-            SettingsProfile(
-              p['name']! as String,
-              p['summary'] as String? ?? '',
-              settings: map(p['settings']),
-            ),
+            profileFromJson(p, map(p['settings'])),
         ]);
       final active = j['activeProfile'];
       Profiles.shared.active = Profiles.shared.items
-          .where((p) => p.name == active)
+          .where(
+            (p) =>
+                p.key == active ||
+                (p.name.isEmpty && p.builtIn?.legacyName == active),
+          )
           .firstOrNull;
     }
     if (j['pens'] case final List<Object?> pens when pens.isNotEmpty) {
@@ -185,6 +190,28 @@ abstract final class PrefsStore {
     if (map(j['stylus'])['pressure'] == false) {
       GeneralSettings.shared.variableWidth = VariableWidth.off;
     }
+  }
+
+  /// A saved preset. Built-in ones saved before their names were
+  /// translated carry their English name and summary: those read as "not
+  /// renamed" and "not updated", so they follow the language.
+  static SettingsProfile profileFromJson(
+    Map<Object?, Object?> p,
+    Map<String, Object?> settings,
+  ) {
+    var name = p['name'] as String? ?? '';
+    var summary = p['summary'] as String? ?? '';
+    var builtIn = BuiltInProfile.values.asNameMap()[p['builtIn']];
+    if (builtIn == null && !p.containsKey('builtIn')) {
+      builtIn = BuiltInProfile.values
+          .where((b) => b.legacyName == name)
+          .firstOrNull;
+    }
+    if (builtIn != null) {
+      if (name == builtIn.legacyName) name = '';
+      if (summary == builtIn.legacySummary) summary = '';
+    }
+    return SettingsProfile(name, summary, settings: settings, builtIn: builtIn);
   }
 }
 

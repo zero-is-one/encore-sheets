@@ -1091,6 +1091,30 @@
   "@settingsBind": {
     "description": "Chip in Settings › Page turners: bind the next key or pedal press to this action. Keep short."
   },
+  "settingsPresetConcert": "Concert",
+  "@settingsPresetConcert": {
+    "description": "Name of a setting preset the app comes with, for performing (until the user renames it)."
+  },
+  "settingsPresetConcertSummary": "Controls hidden · no tap zones or swipes · pedals only",
+  "@settingsPresetConcertSummary": {
+    "description": "What the built-in Concert preset sets, in a line."
+  },
+  "settingsPresetPractice": "Practice",
+  "@settingsPresetPractice": {
+    "description": "Name of a setting preset the app comes with, for practicing (until the user renames it)."
+  },
+  "settingsPresetPracticeSummary": "Controls stay · tap zones and swipes · screen stays on",
+  "@settingsPresetPracticeSummary": {
+    "description": "What the built-in Practice preset sets, in a line."
+  },
+  "settingsPresetTeaching": "Teaching",
+  "@settingsPresetTeaching": {
+    "description": "Name of a setting preset the app comes with, for teaching (until the user renames it)."
+  },
+  "settingsPresetTeachingSummary": "Two-finger tap to mark up · variable width · seek bar always shown",
+  "@settingsPresetTeachingSummary": {
+    "description": "What the built-in Teaching preset sets, in a line."
+  },
   "settingsPresetDefaultName": "My preset",
   "@settingsPresetDefaultName": {
     "description": "Name given to a new setting preset saved with an empty name. The user can rename it."

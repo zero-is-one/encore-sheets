@@ -26,7 +26,9 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final _p = Profiles.shared;
-  late final _name = TextEditingController(text: widget.profile?.name ?? '');
+  late final _name = TextEditingController(
+    text: widget.profile?.nameIn(context.l10n) ?? '',
+  );
 
   @override
   void dispose() {
@@ -73,7 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
               ? l10n.settingsGroupWillSave
               : l10n.settingsGroupSets,
           child: Text(
-            p?.summary ?? l10n.settingsPresetWillSaveSummary,
+            p?.summaryIn(l10n) ?? l10n.settingsPresetWillSaveSummary,
             style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.7)),
           ),
         ),
@@ -95,7 +97,7 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: TablerIcons.check,
             label: _p.active == p
                 ? l10n.settingsPresetApplied
-                : l10n.settingsApplyPreset(p.name),
+                : l10n.settingsApplyPreset(p.nameIn(l10n)),
             height: 44,
             radius: 12,
             expand: true,
@@ -123,15 +125,22 @@ class _ProfilePageState extends State<ProfilePage> {
                 profiles.items.remove(p);
                 if (wasActive) profiles.active = null;
               });
-              showUndoToast(context, l10n.settingsPresetDeleted(p.name), () {
-                if (profiles.items.contains(p)) return;
-                profiles.update(() {
-                  profiles.items.insert(at.clamp(0, profiles.items.length), p);
-                  if (wasActive && profiles.active == null) {
-                    profiles.active = p;
-                  }
-                });
-              });
+              showUndoToast(
+                context,
+                l10n.settingsPresetDeleted(p.nameIn(l10n)),
+                () {
+                  if (profiles.items.contains(p)) return;
+                  profiles.update(() {
+                    profiles.items.insert(
+                      at.clamp(0, profiles.items.length),
+                      p,
+                    );
+                    if (wasActive && profiles.active == null) {
+                      profiles.active = p;
+                    }
+                  });
+                },
+              );
               widget.onDone();
             },
           ),
