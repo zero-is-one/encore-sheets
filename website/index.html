@@ -61,6 +61,10 @@
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
     .card h2 { font-size: 17px; margin: 0 0 6px; }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
+    .switch { padding: 0 0 56px; }
+    .switch h2 { font-size: 22px; margin: 0 0 10px; }
+    .switch p, .switch li { color: var(--muted); font-size: 15px; }
+    .switch ul { margin: 0; padding-left: 20px; }
     footer { border-top: 1px solid var(--line); padding: 24px 0 40px; color: var(--muted); font-size: 14px; }
     footer a { color: inherit; }
   </style>
@@ -83,12 +87,25 @@
     </section>
 
     <section class="grid" aria-label="Features">
-      <div class="card"><h2>Library</h2><p>Import, organize and tag your scores, search the words printed inside them, and build setlists.</p></div>
+      <div class="card"><h2>Library</h2><p>Import, organize and tag your scores, search the words printed inside them, and build setlists. Bring a whole library over from a MobileSheets backup.</p></div>
       <div class="card"><h2>Reader</h2><p>Page, scroll and reflow modes. Turn pages by touch, pedal, keyboard, MIDI or face gestures.</p></div>
       <div class="card"><h2>Markup</h2><p>Pens, highlighters, shapes, stamps and text, with stylus pressure and layers.</p></div>
       <div class="card"><h2>Rehearsal tools</h2><p>Metronome, tuner, recorder, piano, and audio tracks that follow the page.</p></div>
       <div class="card"><h2>Perform</h2><p>Play through a setlist and show a clean page on a second screen.</p></div>
       <div class="card"><h2>Sync and backup</h2><p>WebDAV sync, backups and daily snapshots of your library.</p></div>
+    </section>
+
+    <section class="switch" aria-labelledby="switching">
+      <h2 id="switching">Switching from MobileSheets</h2>
+      <p>Make a backup in MobileSheets, then open the .msb file in Encore Sheets: with MobileSheets backup in the Import menu, from the file picker, or from a cloud folder. Before anything is added you see what the backup holds and choose what comes over.</p>
+      <ul>
+        <li>Songs and their files. A book several songs share comes in once, with each song as its own item.</li>
+        <li>Setlists, and collections as tags, a category or libraries.</li>
+        <li>Composers, genres and keys, plus artists, books and other groupings as categories.</li>
+        <li>Pen, highlighter, shapes, text and stamps, on their layers, with bookmarks, links and crops.</li>
+        <li>Tempo for the metronome, and the first audio track if you want it.</li>
+      </ul>
+      <p>Songs already in your library are found and skipped. Afterwards Encore lists anything it left out. Encore Sheets isn't affiliated with MobileSheets.</p>
     </section>
 
     <footer>

@@ -1,0 +1,204 @@
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../../core/library/library.dart';
+import '../../../../core/library/pdf_pages.dart';
+import '../../../../core/models/score.dart';
+import '../../job/import_fingerprints.dart';
+import '../other_app.dart';
+import 'msb_db.dart';
+import 'msb_file.dart';
+import 'msb_import_job.dart';
+import 'msb_model.dart';
+import 'msb_plan.dart';
+
+/// Reads the MobileSheets backup at [path] (named [name], without its
+/// extension) far enough to show what it holds: its library, where each
+/// file is, which songs the library already has. Throws
+/// [MsbFormatException] for a file that isn't a backup.
+Future<OtherAppBackup> openMobileSheetsBackup(
+  String path, {
+  required String name,
+  Library? library,
+  Directory? temp,
+  bool Function()? cancelled,
+}) async {
+  final lib = library ?? Library.shared;
+  final dir = await (temp ?? await getTemporaryDirectory()).createTemp('msb');
+  MsbDatabase? db;
+  try {
+    final index = await indexMsb(
+      path,
+      databasePath: '${dir.path}${Platform.pathSeparator}library.db',
+      openDatabase: (p) async {
+        db = MsbDatabase.open(p);
+        return db!.slotsOf;
+      },
+      cancelled: cancelled,
+    );
+    final source = MsbSource._(path, dir, index, db!, db!.read(), lib);
+    await source._survey();
+    return source.backup(name);
+  } on Object {
+    db?.close();
+    await _delete(dir);
+    rethrow;
+  }
+}
+
+Future<void> _delete(Directory dir) async {
+  try {
+    await dir.delete(recursive: true);
+  } on FileSystemException {
+    // Temporary anyway.
+  }
+}
+
+/// A MobileSheets backup, read and ready to import.
+class MsbSource implements OtherAppSource {
+  MsbSource._(this.path, this.temp, this.index, this.db, this.ms, this.library);
+
+  final String path;
+  final Directory temp;
+  final MsbIndex index;
+  final MsbDatabase db;
+  final MsLibrary ms;
+  final Library library;
+
+  /// Every score file the backup holds, by Files.Id.
+  final stored = <int, MsStored>{};
+
+  /// Library scores already made from a stored file, by its SHA-1.
+  final existing = <String, Score>{};
+  final plans = <int, MsPlan>{};
+
+  /// Songs the library already has, by song id.
+  final duplicates = <int, Score>{};
+
+  late final fingerprints = ImportFingerprints(library);
+
+  Future<void> _survey() async {
+    final byBlob = <int, MsStored>{};
+    final files = {
+      for (final s in ms.songs)
+        for (final f in s.files) f.id: f,
+    };
+    for (final MapEntry(key: id, value: blob) in index.files.entries) {
+      final file = files[id];
+      if (byBlob[blob.offset] case final known?) {
+        stored[id] = known;
+        continue;
+      }
+      final bytes = await readMsbBlob(path, blob);
+      final sha = sha1.convert(bytes).toString();
+      final pdf = file?.type == MsFileType.pdf;
+      final s = (
+        blob: blob,
+        sha: sha,
+        pages: pdf ? await pdfPageCount(bytes) : 0,
+      );
+      byBlob[blob.offset] = stored[id] = s;
+      if (pdf) {
+        if (fingerprints.find(sha, pdf: bytes) case final score?) {
+          existing[sha] = score;
+        }
+      }
+    }
+    final users = <String, int>{};
+    for (final song in ms.songs) {
+      final shas = {for (final f in songFiles(song)) ?stored[f.id]?.sha};
+      for (final sha in shas) {
+        users[sha] = (users[sha] ?? 0) + 1;
+      }
+    }
+    for (final song in ms.songs) {
+      final plan = plans[song.id] = planSong(song, stored, users);
+      if (_existing(plan) case final score?) duplicates[song.id] = score;
+    }
+  }
+
+  /// The library's score for [plan] if it has one.
+  Score? _existing(MsPlan plan) => switch (plan) {
+    MsMissing() => null,
+    MsWhole(:final stored) => existing[stored.sha],
+    MsItem(:final stored, :final from, :final to) =>
+      switch (existing[stored.sha]) {
+        final parent? =>
+          library
+              .itemsOf(parent)
+              .where(
+                (i) => i.from == from && i.to == to && !library.isTrashed(i.id),
+              )
+              .firstOrNull,
+        null => null,
+      },
+    MsBuilt(:final fingerprint) => fingerprints.find(fingerprint),
+  };
+
+  OtherAppBackup backup(String name) {
+    final songs = [
+      for (final s in ms.songs)
+        if (plans[s.id] is! MsMissing) s,
+    ];
+    final titles = {
+      for (final s in library.scores)
+        if (!library.isTrashed(s.id)) s.title.trim().toLowerCase(),
+    };
+    final same = <String>{
+      for (final s in songs)
+        if (!duplicates.containsKey(s.id) &&
+            s.title.trim().isNotEmpty &&
+            titles.contains(s.title.trim().toLowerCase()))
+          s.title.trim(),
+    };
+    var marks = 0;
+    for (final r in db.rows('SELECT COUNT(*) AS n FROM AnnotationsBase')) {
+      marks = r['n'] as int? ?? 0;
+    }
+    final bookmarks = [
+      for (final s in songs) s.bookmarks.length + s.links.length,
+    ].fold(0, (a, b) => a + b);
+    final fields = {
+      for (final s in songs)
+        for (final e in s.fields.entries)
+          if (e.value.isNotEmpty && e.key != MsField.signature) e.key,
+    };
+    var audioBytes = 0;
+    for (final s in songs) {
+      if (s.audio.isEmpty) continue;
+      audioBytes += index.audio[s.audio.first.id]?.length ?? 0;
+    }
+    return OtherAppBackup(
+      app: OtherApp.mobileSheets,
+      name: name,
+      counts: {
+        OtherAppPart.scores: songs.length,
+        OtherAppPart.setlists: ms.setlists.length,
+        OtherAppPart.markings: marks,
+        OtherAppPart.bookmarks: bookmarks,
+        OtherAppPart.categories: fields.length,
+      },
+      audioBytes: audioBytes,
+      duplicates: duplicates.length,
+      missingFiles: ms.songs.length - songs.length,
+      collections: ms.collections.length,
+      sameTitles: same.toList()..sort(),
+      source: this,
+    );
+  }
+
+  @override
+  Future<OtherAppResult> run(
+    OtherAppChoices choices, {
+    required void Function(OtherAppProgress p) progress,
+    required bool Function() cancelled,
+  }) => MsbImportJob(this, choices).run(progress, cancelled);
+
+  @override
+  Future<void> dispose() async {
+    db.close();
+    await _delete(temp);
+  }
+}

@@ -8235,6 +8235,196 @@
   "@importOtherShowLibrary": {
     "description": "Import from another app's backup: button that closes the dialog once the import has finished."
   },
+  "importOtherReading": "Reading the backup…",
+  "@importOtherReading": {
+    "description": "Import from another app's backup: shown while the picked backup file is read, before the review."
+  },
+  "importOtherUnreadable": "This file isn't a backup Encore can read, or it is damaged.",
+  "@importOtherUnreadable": {
+    "description": "Import from another app's backup: the picked file could not be read."
+  },
+  "importOtherCollections": "{count, plural, =1{1 collection, as} other{{count} collections, as}}",
+  "@importOtherCollections": {
+    "description": "Import from another app's backup, review list: a row with a checkbox, then a menu choosing what the backup's collections become (tags, a category or libraries).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "importOtherCollectionsTags": "Tags",
+  "@importOtherCollectionsTags": {
+    "description": "Import from another app's backup: menu choice, each collection becomes a tag on its scores."
+  },
+  "importOtherCollectionsCategory": "A category",
+  "@importOtherCollectionsCategory": {
+    "description": "Import from another app's backup: menu choice, the collections become the values of one category."
+  },
+  "importOtherCollectionsLibraries": "Libraries",
+  "@importOtherCollectionsLibraries": {
+    "description": "Import from another app's backup: menu choice, each collection becomes a library."
+  },
+  "importOtherSameTitles": "{count, plural, =1{1 title is already in your library} other{{count} titles are already in your library}}",
+  "@importOtherSameTitles": {
+    "description": "Import from another app's backup: heading of the step that asks about scores with the same title as one in the library but a different file.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "importOtherSameTitlesNote": "Their files differ from the scores of the same name here. Ticked ones are imported as well; untick any to leave it out.",
+  "@importOtherSameTitlesNote": {
+    "description": "Import from another app's backup: note under importOtherSameTitles."
+  },
+  "importOtherStop": "Stop",
+  "@importOtherStop": {
+    "description": "Import from another app's backup: button while the import runs. What was imported so far stays."
+  },
+  "importOtherStopped": "Stopped. What was imported so far stays in your library.",
+  "@importOtherStopped": {
+    "description": "Import from another app's backup: note after the user stopped the import part way."
+  },
+  "importOtherDuplicatesJoined": "{count, plural, =1{1 score was already in your library: it joined the imported setlists and collections.} other{{count} scores were already in your library: they joined the imported setlists and collections.}}",
+  "@importOtherDuplicatesJoined": {
+    "description": "Import from another app's backup, after it finished: scores not added again.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "importOtherNoFiles": "{count, plural, =1{1 score had no files in the backup and was left out} other{{count} scores had no files in the backup and were left out}}",
+  "@importOtherNoFiles": {
+    "description": "Import from another app's backup, after it finished.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteOrphanMarks": "{count, plural, =1{1 marking was on a page past the end of its score and was left out} other{{count} markings were on pages past the end of their scores and were left out}}",
+  "@importOtherNoteOrphanMarks": {
+    "description": "Import from another app's backup, list of what was left out after it finished: markings on pages the song does not have.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteReflowedMarks": "{count, plural, =1{1 marking on a text, ChordPro, Word or ABC page was left out: Encore lays those pages out anew} other{{count} markings on text, ChordPro, Word or ABC pages were left out: Encore lays those pages out anew}}",
+  "@importOtherNoteReflowedMarks": {
+    "description": "Import from another app's backup, list of what was left out after it finished: markings on pages Encore lays out itself, so they would not line up.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteUnknownStamps": "{count, plural, =1{1 stamp has no match in Encore and was left out} other{{count} stamps have no match in Encore and were left out}}",
+  "@importOtherNoteUnknownStamps": {
+    "description": "Import from another app's backup, list of what was left out after it finished: stamps with no Encore equivalent.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteUnreadMarks": "{count, plural, =1{1 marking could not be read} other{{count} markings could not be read}}",
+  "@importOtherNoteUnreadMarks": {
+    "description": "Import from another app's backup, list of what was left out after it finished: markings whose data could not be read.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteMidi": "{count, plural, =1{MIDI messages on 1 score were not imported} other{MIDI messages on {count} scores were not imported}}",
+  "@importOtherNoteMidi": {
+    "description": "Import from another app's backup, list of what was left out after it finished: MIDI messages are not brought in.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteNotes": "{count, plural, =1{Notes on 1 score were not imported: Encore has no notes field} other{Notes on {count} scores were not imported: Encore has no notes field}}",
+  "@importOtherNoteNotes": {
+    "description": "Import from another app's backup, list of what was left out after it finished: song notes are not brought in.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteExtraAudio": "{count, plural, =1{1 score had more than one audio track: only the first was imported} other{{count} scores had more than one audio track: only the first was imported}}",
+  "@importOtherNoteExtraAudio": {
+    "description": "Import from another app's backup, list of what was left out after it finished: only the first audio track comes in.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteUnreadFiles": "{count, plural, =1{1 file could not be read} other{{count} files could not be read}}",
+  "@importOtherNoteUnreadFiles": {
+    "description": "Import from another app's backup, list of what was left out after it finished: song files that could not be turned into pages.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherNoteLocked": "{count, plural, =1{1 password-protected PDF was left out} other{{count} password-protected PDFs were left out}}",
+  "@importOtherNoteLocked": {
+    "description": "Import from another app's backup, list of what was left out after it finished: PDFs with a password are not imported.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "importOtherCategoryArtist": "Artist",
+  "@importOtherCategoryArtist": {
+    "description": "Import from another app's backup: name of a category the import makes for the backup's artist values (singular, like a field label)."
+  },
+  "importOtherCategoryBook": "Book",
+  "@importOtherCategoryBook": {
+    "description": "Import from another app's backup: name of a category the import makes for the backup's book values (singular, like a field label)."
+  },
+  "importOtherCategoryYear": "Year",
+  "@importOtherCategoryYear": {
+    "description": "Import from another app's backup: name of a category the import makes for the backup's year values (singular, like a field label)."
+  },
+  "importOtherCategorySourceType": "Source type",
+  "@importOtherCategorySourceType": {
+    "description": "Import from another app's backup: name of a category the import makes for the backup's source type values (singular, like a field label)."
+  },
+  "importOtherCategoryGroup": "Group",
+  "@importOtherCategoryGroup": {
+    "description": "Import from another app's backup: name of a category the import makes for the backup's group values (singular, like a field label)."
+  },
+  "importOtherCategoryCollection": "Collection",
+  "@importOtherCategoryCollection": {
+    "description": "Import from another app's backup: name of a category the import makes for the backup's collection values (singular, like a field label)."
+  },
+  "importOtherFileType": "MobileSheets backup",
+  "@importOtherFileType": {
+    "description": "File picker: the type of file chosen when importing a MobileSheets library backup (.msb)."
+  },
   "cloudServiceGoogleDrive": "Google Drive",
   "@cloudServiceGoogleDrive": {
     "description": "Name of the Google Drive cloud storage service (brand name, keep it as it is unless the service uses a local name)."
