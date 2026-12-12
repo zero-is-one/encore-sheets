@@ -2741,6 +2741,10 @@
       }
     }
   },
+  "readerSeekBar": "Go to page",
+  "@readerSeekBar": {
+    "description": "Screen-reader name of the reader's seek bar (a slider along the score's pages); its value is read after it, e.g. 'Page 3 of 12'."
+  },
   "seekBarPreviewPage": "Page {page} of {count}",
   "@seekBarPreviewPage": {
     "description": "Label under the page preview that floats above the seek bar while scrubbing.",
