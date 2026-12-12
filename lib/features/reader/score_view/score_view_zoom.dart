@@ -13,10 +13,18 @@ extension _Zoom on ScoreViewState {
       widget.reflow == null;
 
   /// Smallest pinch: below the fit only with Settings › Zoom out past fit.
+  /// In Fit width that's the width: a page narrower than the screen
+  /// doesn't pinch back out to the whole page.
   double get _minScale => widget.canvasZoom
       ? 0.25
       : GeneralSettings.shared.zoomOut
       ? 0.5
+      : _fitScale(_scorePage(widget.page).aspect);
+
+  /// The fit's scale for a page of [aspect]: 1, or more for a
+  /// [ScoreLayout.tallPage] made as wide as the screen.
+  double _fitScale(double aspect) => _keepsZoom
+      ? _fitZoom(widget.layout, _viewSize, aspect).getMaxScaleOnAxis()
       : 1;
 
   /// The zoom a page starts at: none, or for a [ScoreLayout.tallPage] as
@@ -123,7 +131,15 @@ extension _Zoom on ScoreViewState {
     final size = _viewSize;
     if (!_keepsZoom) return Matrix4.identity();
     final saved = widget.pageZoom?.call(page);
-    if (saved != null && size != null) return saved.matrix(size);
+    if (saved != null && size != null) {
+      final m = saved.matrix(size);
+      // Kept while Fit screen or Zoom out past fit was on: smaller than
+      // the fit allows now, so it shows at the fit instead.
+      if (GeneralSettings.shared.zoomOut ||
+          m.getMaxScaleOnAxis() >= _fitScale(_aspectAt(page)) - 0.01) {
+        return m;
+      }
+    }
     return page == widget.page
         ? _baseZoom()
         : _fitZoom(widget.layout, size, _aspectAt(page));
