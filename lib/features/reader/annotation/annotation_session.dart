@@ -286,6 +286,24 @@ class AnnotationSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The pen manager's Restore: the starting pens replace the saved ones,
+  /// the first in hand. Returns the old pens and which was in hand, for
+  /// undo through [replacePens].
+  (List<NamedPreset>, int) restoreStartingPens() {
+    final old = ([...presets], penIndex);
+    replacePens(startingPresets(), 0);
+    return old;
+  }
+
+  /// Puts [pens] in place of the saved pens, with pen [hand] in hand.
+  void replacePens(List<NamedPreset> pens, int hand) {
+    presets
+      ..clear()
+      ..addAll(pens);
+    ToolSettings.shared.set(() => ToolSettings.shared.pen = hand);
+    notifyListeners();
+  }
+
   /// Moves saved pen [from] to [to] (an index in the list without it),
   /// keeping the same pen in hand.
   void movePen(int from, int to) {

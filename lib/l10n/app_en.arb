@@ -434,13 +434,9 @@
   "@settingsStylus": {
     "description": "Row in Settings › Annotation that opens stylus (pen) settings; also that page's title."
   },
-  "settingsAnnotationTools": "Annotation tools",
-  "@settingsAnnotationTools": {
-    "description": "Row in Settings › Annotation that opens saved pens and layers; also that page's title."
-  },
   "settingsVariableWidth": "Variable width",
   "@settingsVariableWidth": {
-    "description": "Row in Settings › Annotation; tapping cycles how much pen pressure changes line width (Low, Medium, High, Off)."
+    "description": "Row in Settings › Annotation; tapping cycles how much stylus pressure changes line width (Low, Medium, High, Off). Each saved pen can also ignore pressure."
   },
   "settingsPresetsNote": "Save your current settings under a name, then switch back to them in one tap.",
   "@settingsPresetsNote": {
@@ -705,43 +701,13 @@
   "@settingsAiServerNote": {
     "description": "Note at the bottom of Tools › Connect an AI about the local assistant server."
   },
-  "settingsGroupPlacing": "PLACING",
-  "@settingsGroupPlacing": {
-    "description": "Group title (capitals) in Settings › Annotation tools: what happens after placing a stamp or text."
-  },
   "settingsSelectAfterCreate": "Select stamps and text after creating them",
   "@settingsSelectAfterCreate": {
-    "description": "Switch in Settings › Annotation tools: after a stamp is placed or a text is finished, the Select tool picks it up, ready to move or resize."
+    "description": "Switch in Settings › Annotation: after a stamp is placed or a text is finished, the Select tool picks it up, ready to move or resize."
   },
-  "settingsGroupSavedPens": "SAVED PENS",
-  "@settingsGroupSavedPens": {
-    "description": "Group title (capitals) in Settings › Annotation tools: the pens on the markup bar."
-  },
-  "settingsPenWidth": "{width} pt",
-  "@settingsPenWidth": {
-    "description": "Line width of a saved pen, in points, e.g. '2.5 pt'. Keep short.",
-    "placeholders": {
-      "width": {
-        "type": "String",
-        "example": "2.5"
-      }
-    }
-  },
-  "settingsGroupLayers": "LAYERS",
-  "@settingsGroupLayers": {
-    "description": "Group title (capitals) in Settings › Annotation tools: the annotation layers."
-  },
-  "settingsLayerNewInk": "New ink",
-  "@settingsLayerNewInk": {
-    "description": "Value on the layer row that new drawings go on. Keep short."
-  },
-  "settingsRestorePens": "Restore the starting pens",
-  "@settingsRestorePens": {
-    "description": "Button in Settings › Annotation tools: replace the saved pens with the original set."
-  },
-  "settingsAnnotationToolsNote": "Add or edit pens from the markup bar: tap + beside the pens, or hold a pen to edit it. Layers are shown and hidden from the Layers button there.",
-  "@settingsAnnotationToolsNote": {
-    "description": "Note at the bottom of Settings › Annotation tools."
+  "penRestoreStarting": "Restore the starting pens",
+  "@penRestoreStarting": {
+    "description": "Button at the bottom left of the pen manager (the markup toolbar’s Edit pens): replace the saved pens with the original set. Undo brings them back."
   },
   "settingsAppIconError": "Couldn't change the icon: {error}",
   "@settingsAppIconError": {
@@ -1148,10 +1114,6 @@
   "@settingsGroupPen": {
     "description": "Group title (capitals) in Settings › Stylus."
   },
-  "settingsStylusPressure": "Pressure changes width",
-  "@settingsStylusPressure": {
-    "description": "Switch in Settings › Stylus: pressing harder draws a wider line."
-  },
   "settingsStylusTilt": "Tilt shades like a pencil",
   "@settingsStylusTilt": {
     "description": "Switch in Settings › Stylus: tilting the stylus draws wider, lighter lines."
@@ -1164,9 +1126,13 @@
   "@settingsStylusButtonEraser": {
     "description": "Stylus side button value: the button erases. Keep short."
   },
-  "settingsStylusButtonHighlighter": "Highlighter",
-  "@settingsStylusButtonHighlighter": {
-    "description": "Stylus side button value: the button draws with the highlighter. Keep short."
+  "settingsStylusButtonFirstFlatPen": "First flat pen",
+  "@settingsStylusButtonFirstFlatPen": {
+    "description": "Stylus side button value: the button draws with the first saved pen that has flat ends (the order of the pens on the markup bar). Keep short."
+  },
+  "settingsStylusButtonLastFlatPen": "Last flat pen",
+  "@settingsStylusButtonLastFlatPen": {
+    "description": "Stylus side button value: the button draws with the last saved pen that has flat ends (the order of the pens on the markup bar). Keep short."
   },
   "settingsStylusButtonUndo": "Undo",
   "@settingsStylusButtonUndo": {
@@ -1196,6 +1162,10 @@
         "type": "int"
       }
     }
+  },
+  "settingsGroupHand": "HAND",
+  "@settingsGroupHand": {
+    "description": "Group title (capitals) in Settings › Stylus: whether a finger draws, and left-handed writing."
   },
   "settingsStylusFingerDraws": "Finger draws too",
   "@settingsStylusFingerDraws": {
@@ -3630,6 +3600,10 @@
   "@penDeleted": {
     "description": "Toast after deleting a pen from the markup toolbar, next to an Undo button that brings it back."
   },
+  "penStartingRestored": "Starting pens restored",
+  "@penStartingRestored": {
+    "description": "Toast after Restore in the pen manager put the original set of pens back, next to an Undo button that brings the old pens back."
+  },
   "annotationToolPens": "Pens",
   "@annotationToolPens": {
     "description": "Name of the saved pens on the markup (annotation) toolbar, in Customize toolbar and the More menu. Each saved pen draws in its own color, width and stroke ends."
@@ -4290,12 +4264,20 @@
   "splitMenuTitle": "Page {page} split",
   "@splitMenuTitle": {
     "description": "Heading of the menu that the gear dot on a page's split line opens. The split line is where page turns stop on that page.",
-    "placeholders": {"page": {"type": "int"}}
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
   },
   "splitMenuPercent": "{percent}%",
   "@splitMenuPercent": {
     "description": "How far down the page the split line is, at the right of the split menu's heading.",
-    "placeholders": {"percent": {"type": "int"}}
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "splitSnapToGap": "Snap to the gap between lines",
   "@splitSnapToGap": {
@@ -4312,7 +4294,11 @@
   "splitUseEverywhereHint": "Every page splits at {percent}%",
   "@splitUseEverywhereHint": {
     "description": "Second line of the Use on every page item in the split menu.",
-    "placeholders": {"percent": {"type": "int"}}
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   },
   "splitResetEverywhere": "Reset every page",
   "@splitResetEverywhere": {
@@ -9300,14 +9286,20 @@
   "@categoriesCount": {
     "description": "How many categories the library has, in the Categories popup's subtitle.",
     "placeholders": {
-      "count": {"type": "int", "example": "3"}
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
     }
   },
   "categoriesValueCount": "{count, plural, =0{no values} =1{1 value} other{{count} values}}",
   "@categoriesValueCount": {
     "description": "How many values: in the Categories popup's subtitle (all categories) and beside each category in its list.",
     "placeholders": {
-      "count": {"type": "int", "example": "12"}
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
     }
   },
   "categoriesStart": "Add categories…",
@@ -9362,7 +9354,10 @@
   "@categoriesScores": {
     "description": "How many scores have this value, beside each value in the Categories popup.",
     "placeholders": {
-      "count": {"type": "int", "example": "8"}
+      "count": {
+        "type": "int",
+        "example": "8"
+      }
     }
   },
   "categoriesValueOptions": "Value options",
@@ -9373,7 +9368,10 @@
   "@categoriesMergeInto": {
     "description": "Item in a value's ⋯ menu: every score with this value gets {value} instead, and this value goes.",
     "placeholders": {
-      "value": {"type": "String", "example": "Piano"}
+      "value": {
+        "type": "String",
+        "example": "Piano"
+      }
     }
   },
   "categoriesDeleteValue": "Delete value",
@@ -9384,14 +9382,20 @@
   "@categoriesDeleteValueTitle": {
     "description": "Title of the confirmation before deleting a value that scores have.",
     "placeholders": {
-      "value": {"type": "String", "example": "Tuba"}
+      "value": {
+        "type": "String",
+        "example": "Tuba"
+      }
     }
   },
   "categoriesDeleteValueBody": "{count, plural, =1{1 score loses it.} other{{count} scores lose it.}}",
   "@categoriesDeleteValueBody": {
     "description": "Body of the confirmation before deleting a value: how many scores have it.",
     "placeholders": {
-      "count": {"type": "int", "example": "3"}
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
     }
   },
   "categoriesDelete": "Delete category",
@@ -9402,7 +9406,10 @@
   "@categoriesDeleteTitle": {
     "description": "Title of the confirmation before deleting a category.",
     "placeholders": {
-      "name": {"type": "String", "example": "Instrument"}
+      "name": {
+        "type": "String",
+        "example": "Instrument"
+      }
     }
   },
   "categoriesDeleteBody": "Its values come off every score. This can’t be undone.",

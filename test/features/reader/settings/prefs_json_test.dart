@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/reader/reader_models.dart';
+import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_json.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,5 +65,18 @@ void main() {
   test('Height and Stretch, since removed, read as Fit width', () {
     expect(displayFromJson({'fit': 'height'}).fit, FitMode.width);
     expect(displayFromJson({'fit': 'stretch'}).fit, FitMode.width);
+  });
+
+  test('the side button: Highlighter, since renamed, reads as First flat '
+      'pen; the others round-trip', () {
+    final s = StylusPrefs();
+    stylusFromJson(s, {'button': 'Highlighter'});
+    expect(s.button, 'FirstFlatPen');
+    for (final b in StylusPrefs.buttons) {
+      final t = StylusPrefs()..button = b;
+      final back = StylusPrefs();
+      stylusFromJson(back, stylusToJson(t));
+      expect(back.button, b);
+    }
   });
 }

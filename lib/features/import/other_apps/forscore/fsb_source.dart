@@ -145,7 +145,7 @@ class FsbSource implements OtherAppSource {
         // The same file twice comes in once.
         if (!seen.add(sha)) continue;
         final pdf = FsPdf(r, file, sha, await pdfPageCount(bytes));
-        pdf.existing = fingerprints.find(sha, pdf: bytes);
+        pdf.existing = await fingerprints.find(sha, pdf: bytes);
         pdfs.add(pdf);
       } on Object catch (e) {
         debugPrint('forScore backup: ${r.name} unreadable: $e');

@@ -44,7 +44,6 @@ FingerTapAction? _fingerTap(Object? name) =>
     FingerTapAction.values.asNameMap()[name];
 
 Map<String, Object?> stylusToJson(StylusPrefs s) => {
-  'pressure': s.pressure,
   'tilt': s.tilt,
   'startOnTouch': s.startOnTouch,
   'returnOnLift': s.returnOnLift,
@@ -55,13 +54,15 @@ Map<String, Object?> stylusToJson(StylusPrefs s) => {
 };
 
 void stylusFromJson(StylusPrefs s, Map<String, Object?> j) {
+  // The side button's Highlighter became First flat pen: it drew with
+  // the first flat-ended saved pen.
+  final button = j['button'] as String?;
   s
-    ..pressure = j['pressure'] as bool? ?? s.pressure
     ..tilt = j['tilt'] as bool? ?? s.tilt
     ..startOnTouch = j['startOnTouch'] as bool? ?? s.startOnTouch
     ..returnOnLift = j['returnOnLift'] as bool? ?? s.returnOnLift
     ..returnDelay = j['returnDelay'] as int? ?? s.returnDelay
-    ..button = j['button'] as String? ?? s.button
+    ..button = button == 'Highlighter' ? 'FirstFlatPen' : button ?? s.button
     ..fingerDraws = j['fingerDraws'] as bool? ?? s.fingerDraws
     ..leftHanded = j['leftHanded'] as bool? ?? s.leftHanded;
 }
