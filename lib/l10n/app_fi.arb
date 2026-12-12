@@ -870,8 +870,6 @@
   "scanPageDetected": "Sivu tunnistettu · pidä vakaana",
   "scanPagesCaptured": "{count, plural, =1{sivu kuvattu} other{sivua kuvattu}}",
   "scanCapturePage": "Kuvaa sivu",
-  "scanEmptyTitle": "Kuvaa sivu napauttamalla laukaisinta",
-  "scanEmptyHint": "Aseta sivu tasaiseksi hyvään valoon; reunat tunnistetaan automaattisesti.",
   "scanReviewTitle": "Tarkista skannaus",
   "scanNoPages": "Ei sivuja",
   "scanNoPagesYet": "Ei vielä sivuja. Lisää sivu kameralla.",

@@ -870,8 +870,6 @@
   "scanPageDetected": "Sida hittad · håll stilla",
   "scanPagesCaptured": "{count, plural, =1{sida tagen} other{sidor tagna}}",
   "scanCapturePage": "Ta bild av sidan",
-  "scanEmptyTitle": "Tryck på slutaren för att fotografera en sida",
-  "scanEmptyHint": "Lägg den plant i bra ljus; kanterna hittas åt dig.",
   "scanReviewTitle": "Granska skanning",
   "scanNoPages": "Inga sidor",
   "scanNoPagesYet": "Inga sidor än. Lägg till en med kameran.",

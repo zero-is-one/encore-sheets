@@ -870,8 +870,6 @@
   "scanPageDetected": "اكتُشفت الصفحة · ثبّت الجهاز",
   "scanPagesCaptured": "{count, plural, zero{صفحة ملتقطة} one{صفحة ملتقطة} two{صفحتان ملتقطتان} few{صفحات ملتقطة} many{صفحة ملتقطة} other{صفحة ملتقطة}}",
   "scanCapturePage": "التقاط الصفحة",
-  "scanEmptyTitle": "انقر زر الالتقاط لتصوير صفحة",
-  "scanEmptyHint": "ضعها مسطحة في إضاءة جيدة؛ تُحدَّد الحواف تلقائيًا.",
   "scanReviewTitle": "مراجعة المسح",
   "scanNoPages": "لا صفحات",
   "scanNoPagesYet": "لا توجد صفحات بعد. أضف واحدة بالكاميرا.",

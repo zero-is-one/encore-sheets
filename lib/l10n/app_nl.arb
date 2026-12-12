@@ -870,8 +870,6 @@
   "scanPageDetected": "Pagina gevonden · houd stil",
   "scanPagesCaptured": "{count, plural, =1{pagina vastgelegd} other{pagina’s vastgelegd}}",
   "scanCapturePage": "Leg pagina vast",
-  "scanEmptyTitle": "Tik op de ontspanknop om een pagina te fotograferen",
-  "scanEmptyHint": "Leg hem plat in goed licht; de randen worden voor je gevonden.",
   "scanReviewTitle": "Controleer scan",
   "scanNoPages": "Geen pagina’s",
   "scanNoPagesYet": "Nog geen pagina’s. Voeg er een toe met de camera.",

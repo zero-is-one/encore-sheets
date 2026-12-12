@@ -5,20 +5,27 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../scan_camera.dart';
 import '../scan_models.dart';
+import 'capture_parts.dart';
+import 'live_view.dart';
 import 'scan_photo.dart';
 
-/// Camera step: the shutter opens the camera (or, in tests, a simulated
-/// live view stands in), with the last photo and its detected page
-/// outlined, the number captured so far, a gallery button and "Done (N)"
-/// to review them.
-/// Controls sit below the viewfinder in portrait and beside it in landscape.
+/// Camera step. With a [camera], its live view with the page outlined,
+/// the shutter taking photos in place, and an auto-capture switch. With
+/// [photosOnly] (computers: no live camera), no shutter: photos are added
+/// from files. With neither (tests), a simulated live view stands in.
+/// Beside the shutter: the last photo and the number captured so far, and
+/// "Done (N)" to review them. Controls sit below the viewfinder in
+/// portrait and beside it in landscape.
 class CaptureView extends StatefulWidget {
   const CaptureView({
     required this.session,
     required this.page,
     required this.onClose,
     required this.onDone,
+    this.camera,
+    this.photosOnly = false,
     this.onShoot,
     this.onPick,
     super.key,
@@ -29,8 +36,14 @@ class CaptureView extends StatefulWidget {
   final VoidCallback onClose;
   final VoidCallback onDone;
 
-  /// Takes a real photo (the camera app); without it the shutter adds a
-  /// stand-in page.
+  /// The live camera; null in tests and on computers.
+  final ScanCamera? camera;
+
+  /// No camera: photos come from files.
+  final bool photosOnly;
+
+  /// Takes a photo with [camera]; without it the shutter adds a stand-in
+  /// page.
   final Future<void> Function()? onShoot;
 
   /// Adds photos already taken (the gallery or files).
@@ -43,19 +56,33 @@ class CaptureView extends StatefulWidget {
 class _CaptureViewState extends State<CaptureView> {
   var _flash = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Auto-capture takes the photo as the shutter does.
+    widget.camera?.onHeld = _shoot;
+  }
+
+  @override
+  void dispose() {
+    if (widget.camera?.onHeld == _shoot) widget.camera?.onHeld = null;
+    super.dispose();
+  }
+
   Future<void> _shoot() async {
-    if (widget.onShoot case final shoot?) return shoot();
-    widget.session.capture();
     setState(() => _flash = true);
+    final shot = widget.onShoot?.call();
+    if (shot == null) widget.session.capture();
     await Future<void>.delayed(const Duration(milliseconds: 90));
     if (mounted) setState(() => _flash = false);
+    await shot;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.session;
-    // The live view shows the page the next capture will get.
-    final next = s.count % s.sourcePages + 1;
+    final camera = widget.camera;
+    final pick = widget.onPick;
     return LayoutBuilder(
       builder: (context, c) {
         final wide = c.maxWidth > c.maxHeight;
@@ -64,15 +91,7 @@ class _CaptureViewState extends State<CaptureView> {
             Positioned.fill(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Center(
-                  child: widget.onShoot == null
-                      ? ScanPhoto(
-                          perspective: true,
-                          detectedEdges: true,
-                          page: widget.page(context, next),
-                        )
-                      : _lastPhoto(),
-                ),
+                child: Center(child: _view(camera, pick)),
               ),
             ),
             PositionedDirectional(
@@ -85,13 +104,17 @@ class _CaptureViewState extends State<CaptureView> {
                 iconSize: 16,
               ),
             ),
+            if (camera != null)
+              PositionedDirectional(
+                top: 12,
+                end: 12,
+                child: AutoCaptureSwitch(camera: camera),
+              ),
             Positioned(
-              top: 20,
+              top: 70,
               left: 0,
               right: 0,
-              child: Center(
-                child: widget.onShoot == null || s.count > 0 ? _hint() : null,
-              ),
+              child: Center(child: _hint(camera)),
             ),
             Positioned.fill(
               child: IgnorePointer(
@@ -105,15 +128,32 @@ class _CaptureViewState extends State<CaptureView> {
           ],
         );
         final controls = [
-          if (widget.onPick case final pick?)
+          if (pick != null && !widget.photosOnly)
             RoundIconButton(
               icon: TablerIcons.photo,
               onTap: pick,
               size: 48,
               iconSize: 18,
             ),
-          _count(),
-          _Shutter(onTap: _shoot),
+          CaptureCount(session: s, onTap: s.count == 0 ? null : widget.onDone),
+          if (widget.photosOnly && pick != null)
+            SoftButton(
+              key: const ValueKey('scan-add-photos'),
+              label: context.l10n.scanAddPhotos,
+              icon: TablerIcons.photo_plus,
+              onTap: pick,
+              height: 44,
+              radius: 14,
+            )
+          else if (camera != null)
+            ListenableBuilder(
+              listenable: camera,
+              builder: (context, _) => Shutter(
+                onTap: camera.status == ScanCameraStatus.live ? _shoot : null,
+              ),
+            )
+          else
+            Shutter(onTap: _shoot),
           AmberButton(
             label: context.l10n.scanDoneCount(s.count),
             onTap: s.count == 0 ? null : widget.onDone,
@@ -153,6 +193,20 @@ class _CaptureViewState extends State<CaptureView> {
     );
   }
 
+  Widget _view(ScanCamera? camera, Future<void> Function()? pick) {
+    if (camera != null) {
+      return LiveView(camera: camera, onPick: pick ?? () {});
+    }
+    if (widget.photosOnly) return _lastPhoto();
+    final s = widget.session;
+    // The stand-in live view shows the page the next capture will get.
+    return ScanPhoto(
+      perspective: true,
+      detectedEdges: true,
+      page: widget.page(context, s.count % s.sourcePages + 1),
+    );
+  }
+
   Widget _bar({required Widget child, double? width, double? height}) =>
       Container(
         width: width,
@@ -162,72 +216,47 @@ class _CaptureViewState extends State<CaptureView> {
         child: child,
       );
 
-  Widget _hint() => Container(
+  /// What the camera sees: no page yet, a page found, or (auto-capture)
+  /// hold steady.
+  Widget _hint(ScanCamera? camera) {
+    if (camera == null) {
+      return widget.photosOnly
+          ? const SizedBox()
+          : _pill(context.l10n.scanPageDetected);
+    }
+    return ListenableBuilder(
+      listenable: camera,
+      builder: (context, _) {
+        if (camera.status != ScanCameraStatus.live) return const SizedBox();
+        final l10n = context.l10n;
+        return _pill(
+          camera.corners == null
+              ? l10n.scanFindPage
+              : camera.autoCapture
+              ? l10n.scanPageDetected
+              : l10n.scanPageFound,
+          found: camera.corners != null,
+        );
+      },
+    );
+  }
+
+  Widget _pill(String text, {bool found = true}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
     decoration: BoxDecoration(
       color: const Color(0x99000000),
       borderRadius: BorderRadius.circular(16),
     ),
     child: Text(
-      context.l10n.scanPageDetected,
+      text,
       style: EncoreText.sans(
         size: 12,
         weight: FontWeight.w500,
-        color: EncoreColors.amber,
+        color: found ? EncoreColors.amber : Colors.white,
       ),
     ),
   );
 
-  Widget _count() => SizedBox(
-    width: 96,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          '${widget.session.count}',
-          style: EncoreText.serif(size: 26, color: Colors.white),
-        ),
-        Text(
-          context.l10n.scanPagesCaptured(widget.session.count),
-          style: EncoreText.sans(size: 11, color: EncoreColors.white(0.5)),
-        ),
-      ],
-    ),
-  );
-}
-
-class _Shutter extends StatelessWidget {
-  const _Shutter({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: context.l10n.scanCapturePage,
-    child: GestureDetector(
-      key: const ValueKey('scan-shutter'),
-      onTap: onTap,
-      child: Container(
-        width: 76,
-        height: 76,
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Colors.white, width: 4),
-        ),
-        child: const DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-extension on _CaptureViewState {
   /// The last photo with its page outlined, or how to start.
   Widget _lastPhoto() {
     final s = widget.session;
@@ -237,14 +266,14 @@ extension on _CaptureViewState {
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
         children: [
-          AppIcon(TablerIcons.camera, size: 40, color: EncoreColors.white(0.4)),
+          AppIcon(TablerIcons.photo, size: 40, color: EncoreColors.white(0.4)),
           Text(
-            context.l10n.scanEmptyTitle,
+            context.l10n.scanPhotosTitle,
             textAlign: TextAlign.center,
             style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
           ),
           Text(
-            context.l10n.scanEmptyHint,
+            context.l10n.scanPhotosHint,
             textAlign: TextAlign.center,
             style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
           ),

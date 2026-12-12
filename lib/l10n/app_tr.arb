@@ -870,8 +870,6 @@
   "scanPageDetected": "Sayfa algılandı · sabit tutun",
   "scanPagesCaptured": "{count, plural, =1{sayfa çekildi} other{sayfa çekildi}}",
   "scanCapturePage": "Sayfayı çek",
-  "scanEmptyTitle": "Bir sayfayı çekmek için deklanşöre dokunun",
-  "scanEmptyHint": "İyi ışıkta düz bir yere koyun; kenarlar sizin için bulunur.",
   "scanReviewTitle": "Taramayı gözden geçir",
   "scanNoPages": "Sayfa yok",
   "scanNoPagesYet": "Henüz sayfa yok. Kamerayla bir tane ekleyin.",

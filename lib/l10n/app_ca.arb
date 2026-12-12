@@ -870,8 +870,6 @@
   "scanPageDetected": "Pàgina detectada · no et moguis",
   "scanPagesCaptured": "{count, plural, =1{pàgina capturada} other{pàgines capturades}}",
   "scanCapturePage": "Captura la pàgina",
-  "scanEmptyTitle": "Toca l’obturador per fotografiar una pàgina",
-  "scanEmptyHint": "Posa-la plana i amb bona llum; les vores es detecten automàticament.",
   "scanReviewTitle": "Revisa l’escaneig",
   "scanNoPages": "Cap pàgina",
   "scanNoPagesYet": "Encara no hi ha pàgines. Afegeix-ne una amb la càmera.",

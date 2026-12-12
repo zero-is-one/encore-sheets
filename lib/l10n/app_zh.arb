@@ -870,8 +870,6 @@
   "scanPageDetected": "已检测到页面 · 请保持稳定",
   "scanPagesCaptured": "{count, plural, =1{页已拍摄} other{页已拍摄}}",
   "scanCapturePage": "拍摄页面",
-  "scanEmptyTitle": "点按快门拍摄一页",
-  "scanEmptyHint": "在光线充足处平放；边缘会自动识别。",
   "scanReviewTitle": "检查扫描",
   "scanNoPages": "没有页面",
   "scanNoPagesYet": "还没有页面。用摄像头添加一页。",

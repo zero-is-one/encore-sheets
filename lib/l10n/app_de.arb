@@ -870,8 +870,6 @@
   "scanPageDetected": "Seite erkannt · ruhig halten",
   "scanPagesCaptured": "{count, plural, =1{Seite erfasst} other{Seiten erfasst}}",
   "scanCapturePage": "Seite aufnehmen",
-  "scanEmptyTitle": "Tippe auf den Auslöser, um eine Seite zu fotografieren",
-  "scanEmptyHint": "Leg sie flach in gutes Licht; die Ränder werden automatisch erkannt.",
   "scanReviewTitle": "Scan prüfen",
   "scanNoPages": "Keine Seiten",
   "scanNoPagesYet": "Noch keine Seiten. Füge eine mit der Kamera hinzu.",
