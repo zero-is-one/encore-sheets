@@ -35,22 +35,22 @@ const _pillIconBox = 16 * toolbarIconScale;
 
 /// Text style of a labeled toolbar button.
 TextStyle get toolbarLabelStyle => EncoreText.sans(
-  size: 13,
+  size: TextSize.callout,
   weight: FontWeight.w500,
-  color: EncoreColors.white(0.9),
+  color: EncoreColors.textPrimary,
 );
 
 /// Foreground of a toolbar button: amber while its popover is open (or it
 /// [lit] a running tool), else white.
 Color toolbarForeground({required bool active, bool lit = false}) =>
-    active || lit ? EncoreColors.amber : EncoreColors.white(0.9);
+    active || lit ? EncoreColors.amber : EncoreColors.textPrimary;
 
 /// Background of a toolbar button. [pill] buttons keep a soft fill at rest;
 /// icon buttons are bare until open or [lit].
 Color toolbarFill({required bool active, bool lit = false, bool pill = false}) {
   if (active && lit) return EncoreColors.amber.withValues(alpha: 0.26);
   if (active || lit) return EncoreColors.amber.withValues(alpha: 0.15);
-  return pill ? EncoreColors.white(0.08) : Colors.transparent;
+  return pill ? EncoreColors.fillRaised : Colors.transparent;
 }
 
 /// The amber outline that marks a button whose popover is open.
@@ -69,7 +69,7 @@ class ToolbarDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Container(width: width, height: 20, color: EncoreColors.white(0.14));
+      Container(width: width, height: 20, color: EncoreColors.fillActive);
 }
 
 /// Width a [ToolbarButton] pill needs for [label] at the device's text size:
@@ -121,20 +121,22 @@ class ToolbarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? EncoreColors.amber : EncoreColors.white(0.85);
+    final fg = active ? EncoreColors.amber : EncoreColors.textPrimary;
     final glyph = AppIcon(icon, size: size * toolbarIconScale, color: fg);
     final text = label;
     if (text == null) {
       return Tooltip(
         message: tooltip,
-        child: SizedBox.square(
-          dimension: 40,
-          child: toolbarSurface(
-            instant: instant,
-            onTap: onTap,
-            color: toolbarFill(active: active, pill: filled),
-            border: toolbarBorder(active: active),
-            child: Center(child: glyph),
+        child: HitArea(
+          child: SizedBox.square(
+            dimension: 40,
+            child: toolbarSurface(
+              instant: instant,
+              onTap: onTap,
+              color: toolbarFill(active: active, pill: filled),
+              border: toolbarBorder(active: active),
+              child: Center(child: glyph),
+            ),
           ),
         ),
       );

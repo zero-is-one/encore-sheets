@@ -55,7 +55,7 @@ class SetlistPieceRows extends StatelessWidget {
               color: EncoreColors.amber.withValues(alpha: 0.4),
             ),
             boxShadow: const [
-              BoxShadow(color: Color(0x66000000), blurRadius: 16),
+              BoxShadow(color: EncoreColors.scrimLight, blurRadius: 16),
             ],
           ),
           child: child,
@@ -106,9 +106,9 @@ class _Number extends StatelessWidget {
     child: Text(
       '$number',
       style: EncoreText.sans(
-        size: 11.5,
+        size: TextSize.caption,
         weight: open ? FontWeight.w600 : FontWeight.w400,
-        color: open ? EncoreColors.amber : EncoreColors.white(0.45),
+        color: open ? EncoreColors.amber : EncoreColors.textMuted,
       ),
     ),
   );
@@ -133,7 +133,7 @@ class _Grip extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.grip_vertical,
                 size: 15,
-                color: EncoreColors.white(0.4),
+                color: EncoreColors.textMuted,
               ),
             ),
           ),

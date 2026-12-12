@@ -81,7 +81,10 @@ class _Placeholder extends StatelessWidget {
         textAlign: TextAlign.center,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
-        style: EncoreText.serif(size: 11, color: const Color(0xFF3F3B33)),
+        style: EncoreText.serif(
+          size: TextSize.caption,
+          color: const Color(0xFF3F3B33),
+        ),
       ),
     ];
     return LayoutBuilder(

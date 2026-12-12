@@ -9,16 +9,20 @@ import 'missing_pdf_notice.dart';
 /// Opens [score]'s PDF and builds with it. The document is null while it
 /// loads, which it doesn't when something already holds it open (as the
 /// reader does for a setlist's other pieces). A PDF that's missing from
-/// the library folder shows [MissingPdfNotice] instead.
+/// the library folder shows [MissingPdfNotice] instead. One that fails to
+/// open (damaged, password protected, still copying) builds [errorBuilder]
+/// when given; without one, [builder] keeps getting null.
 class ScoreDocumentBuilder extends StatefulWidget {
   const ScoreDocumentBuilder({
     required this.score,
     required this.builder,
+    this.errorBuilder,
     super.key,
   });
 
   final Score score;
   final PdfDocumentViewBuilderFunction builder;
+  final DocumentErrorBuilder? errorBuilder;
 
   @override
   State<ScoreDocumentBuilder> createState() => _ScoreDocumentBuilderState();
@@ -66,6 +70,7 @@ class _ScoreDocumentBuilderState extends State<ScoreDocumentBuilder> {
         : DocumentBuilder(
             documentRef: scoreDocumentRef(score),
             builder: widget.builder,
+            errorBuilder: widget.errorBuilder,
           );
   }
 }

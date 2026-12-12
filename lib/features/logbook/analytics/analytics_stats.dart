@@ -55,7 +55,7 @@ class _Stat extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.04),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -65,14 +65,17 @@ class _Stat extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 20),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
         ],
       ),

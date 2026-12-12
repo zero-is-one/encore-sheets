@@ -197,7 +197,7 @@ class StampLoupe extends StatelessWidget {
         ),
         shadows: const [
           BoxShadow(
-            color: Color(0x40000000),
+            color: EncoreColors.shadowSoft,
             blurRadius: 14,
             offset: Offset(0, 4),
           ),

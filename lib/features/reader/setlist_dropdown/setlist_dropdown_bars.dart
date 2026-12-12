@@ -23,7 +23,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) => FrostedPanel(
     radius: 14,
     padding: const EdgeInsets.all(6),
-    borderColor: EncoreColors.white(0.14),
+    borderColor: EncoreColors.border,
     child: SizedBox(height: 44, child: child),
   );
 }
@@ -125,14 +125,11 @@ class SetlistPieceSelectBar extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Opacity(
-              opacity: remove == null ? 0.35 : 1,
-              child: SelectBarAction(
-                icon: TablerIcons.playlist_x,
-                label: l10n.commonRemove,
-                color: EncoreColors.rose,
-                onTap: remove ?? () {},
-              ),
+            child: SelectBarAction(
+              icon: TablerIcons.playlist_x,
+              label: l10n.commonRemove,
+              color: EncoreColors.rose,
+              onTap: remove,
             ),
           ),
         ],
@@ -223,7 +220,7 @@ class _StepButton extends StatelessWidget {
             child: Tap(
               onTap: onTap,
               radius: 10,
-              color: primary ? EncoreColors.amber : EncoreColors.white(0.08),
+              color: primary ? EncoreColors.amber : EncoreColors.fillRaised,
               child: text == null
                   ? Center(child: glyph)
                   : Padding(
@@ -238,7 +235,7 @@ class _StepButton extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: EncoreText.sans(
-                                size: 13,
+                                size: TextSize.callout,
                                 weight: FontWeight.w600,
                                 color: fg,
                               ),

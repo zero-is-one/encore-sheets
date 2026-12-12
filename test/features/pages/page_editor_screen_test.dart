@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/features/pages/page_editor_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +31,7 @@ Future<void> _pump(
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  _escapeSavesTest();
 
   testWidgets('shows every page with its position', (tester) async {
     await _pump(tester);
@@ -101,5 +105,43 @@ void main() {
     await _pump(tester, size: const Size(420, 900));
     expect(find.byKey(const ValueKey('pdf-1')), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+}
+
+void _escapeSavesTest() {
+  testWidgets('Escape with changes saves, offers Undo and leaves', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      LocalizedApp(navigatorKey: nav, home: const Text('home')),
+    );
+    unawaited(
+      nav.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => PageEditorScreen(
+            score: sampleScores.first,
+            pageCount: 4,
+            thumbBuilder: (context, page) =>
+                Center(child: Text('pdf $page', key: ValueKey('pdf-$page'))),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pdf-2')));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.text('home'), findsOneWidget);
+    expect(find.text('Page changes saved'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 8));
   });
 }

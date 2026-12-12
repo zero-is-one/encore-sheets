@@ -21,7 +21,7 @@ class SetlistProgressBar extends StatelessWidget {
   static const _height = 4.0;
 
   static final _played = EncoreColors.amber.withValues(alpha: 0.55);
-  static final _ahead = EncoreColors.white(0.12);
+  static final _ahead = EncoreColors.fillActive;
 
   @override
   Widget build(BuildContext context) {

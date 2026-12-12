@@ -34,11 +34,9 @@ class ChoiceChips<T> extends StatelessWidget {
               radius: 17,
               color: o == selected
                   ? EncoreColors.amber.withValues(alpha: 0.16)
-                  : EncoreColors.white(0.06),
+                  : EncoreColors.fill,
               border: Border.all(
-                color: o == selected
-                    ? EncoreColors.amber
-                    : EncoreColors.white(0.1),
+                color: o == selected ? EncoreColors.amber : EncoreColors.border,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -56,11 +54,11 @@ class ChoiceChips<T> extends StatelessWidget {
                     Text(
                       label(o),
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                         color: o == selected
                             ? EncoreColors.amber
-                            : EncoreColors.white(0.8),
+                            : EncoreColors.textPrimary,
                       ),
                     ),
                   ],
@@ -101,12 +99,14 @@ class SettingsSlider extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
+              Expanded(
+                child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+              ),
               Text(
                 valueLabel,
                 style: EncoreText.sans(
-                  size: 13,
-                  color: EncoreColors.white(0.45),
+                  size: TextSize.callout,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ],
@@ -115,7 +115,7 @@ class SettingsSlider extends StatelessWidget {
             data: SliderThemeData(
               activeTrackColor: EncoreColors.amber,
               thumbColor: EncoreColors.amber,
-              inactiveTrackColor: EncoreColors.white(0.15),
+              inactiveTrackColor: EncoreColors.fillStrong,
               overlayShape: SliderComponentShape.noOverlay,
             ),
             child: Slider(
@@ -142,7 +142,10 @@ class SettingsNote extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textMuted,
+      ),
     ),
   );
 }
@@ -162,10 +165,7 @@ class SettingsBlock extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-          child: Text(
-            title,
-            style: EncoreText.label(color: EncoreColors.white(0.45)),
-          ),
+          child: Text(title, style: EncoreText.label()),
         ),
         child,
       ],

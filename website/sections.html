@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encore Sheets: page sections</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="theme.css">
+  <style>
+    /* Page-only helpers for showing the tokens; not part of the theme. */
+    .ks-tag { display: inline-block; margin: 0 0 var(--s-4); padding: 2px 10px; border: 1px dashed var(--w-15); border-radius: var(--r-pill); font: 500 11.5px/1.6 var(--sans); color: var(--w-40); }
+    .ks-part { padding: var(--s-8) 0 var(--s-4); }
+    .ks-block { padding: var(--s-6) 0; border-top: 1px solid var(--w-07); display: grid; gap: var(--s-5); }
+    @media (min-width: 860px) { .ks-block { grid-template-columns: 220px 1fr; } }
+    .ks-block > header p { margin: 6px 0 0; color: var(--w-40); font-size: 14px; }
+    .swatches { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
+    .swatch { border-radius: var(--r-md); border: 1px solid var(--w-10); overflow: hidden; font-size: 12.5px; }
+    .swatch div { height: 64px; background: var(--c); }
+    .swatch p { margin: 0; padding: 8px 10px; background: var(--ink); line-height: 1.4; }
+    .swatch p span { display: block; color: var(--w-40); font-variant-numeric: tabular-nums; }
+    .type-row { display: grid; grid-template-columns: 120px 1fr; gap: var(--s-4); align-items: baseline; padding: var(--s-3) 0; border-bottom: 1px solid var(--w-04); }
+    .type-row .small { line-height: 1.4; }
+    .spaces { display: flex; align-items: flex-end; gap: var(--s-3); flex-wrap: wrap; }
+    .spaces > div > div { background: var(--amber); opacity: .85; border-radius: 3px; }
+    .spaces span, .radii span { display: block; margin-top: 6px; font-size: 12px; color: var(--w-40); text-align: center; }
+    .radii { display: flex; gap: var(--s-4); flex-wrap: wrap; }
+    .radii div { width: 72px; height: 72px; border: 1px solid var(--w-15); background: var(--w-04); }
+    .focus-demo { box-shadow: var(--focus); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 146.12 135.43"><path fill="currentColor" transform="translate(-29.59 -25.36)" d="M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14h7M9 17h4"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-9H6z"/><path d="M9 8l1-3h4l1 3"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.4A4.2 4.2 0 0 1 17 18z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a>
+      <nav class="site-nav" aria-label="Site">
+        <a href="kitchen-sink.html">Design system</a>
+        <a href="sections.html" aria-current="page">Sections</a>
+        <a href="guide/">User guide</a>
+        <a href="news.html">News</a>
+      </nav>
+      <a class="btn btn-amber btn-sm" href="#download">Download</a>
+    </div>
+  </header>
+
+  <main id="sections">
+    <div class="container"><div class="ks-part stack"><p class="label">Kitchen sink · example sections</p><h1 class="h1">Page <em>sections</em></h1><p class="lede">Layouts for the site, modeled on the section patterns of Granola and Minmin, in the Encore theme. Gray tags name the pattern; striped boxes are image placeholders. See the <a href="kitchen-sink.html">design system</a> for tokens and components.</p></div></div>
+
+    <!-- Hero: Minmin's announcement pill and platform buttons, Granola's serif headline -->
+    <section class="hero">
+      <div class="container center stack" style="text-align:center">
+        <a class="pill" href="news.html"><b>New</b>Import your forScore and MobileSheets libraries<svg width="14" height="14"><use href="#i-arrow"/></svg></a>
+        <h1 class="display" style="max-width:17ch;margin-inline:auto">Sheet music, <em>ready</em> when you are</h1>
+        <p class="lede center">A reader and library for musicians. Built for tablets on the stand, with desktop apps for practice at the desk.</p>
+        <div class="row" style="justify-content:center;margin-top:var(--s-6)">
+          <a class="btn btn-amber btn-lg btn-glow" href="#download"><svg><use href="#i-tablet"/></svg>Get it for iPad and Android</a>
+          <a class="btn btn-soft btn-lg" href="#download"><svg><use href="#i-desktop"/></svg>Mac and Windows</a>
+        </div>
+        <p class="platforms" style="justify-content:center">iPad · Android · macOS · Windows</p>
+      </div>
+    </section>
+    <!-- Facts strip under the hero (after Granola) -->
+    <div class="container">
+      <p class="ks-tag">Facts strip · after Granola</p>
+      <div class="strip">
+        <span><svg><use href="#i-page"/></svg>Opens any PDF</span>
+        <span><svg><use href="#i-pedal"/></svg>Works with Bluetooth pedals</span>
+        <span><svg><use href="#i-lock"/></svg>Your library stays on your device</span>
+      </div>
+    </div>
+
+
+    <!-- Product shot in an app window, like Granola's and Minmin's mockups -->
+    <section style="padding-bottom:var(--s-9)">
+      <div class="container">
+        <div class="window">
+          <div class="window-bar"><i></i><i></i><i></i><span>Library</span></div>
+          <div class="app">
+            <aside class="stack">
+              <p class="label">Library</p>
+              <ul class="menu" style="min-width:0">
+                <li class="is-active"><svg width="16" height="16"><use href="#i-page"/></svg>All scores</li>
+                <li><svg width="16" height="16"><use href="#i-list"/></svg>Setlists</li>
+                <li><svg width="16" height="16"><use href="#i-cloud"/></svg>Cloud</li>
+              </ul>
+              <p class="label">Categories</p>
+              <div class="row"><span class="chip" style="--c:var(--cat-emerald)"><i></i>Baroque</span><span class="chip" style="--c:var(--cat-sky)"><i></i>Jazz</span></div>
+            </aside>
+            <main>
+              <div class="app-top"><label class="field" style="flex:1"><svg><use href="#i-search"/></svg><input placeholder="Search" aria-label="Search"></label><a class="btn btn-amber btn-sm" href="#"><svg><use href="#i-plus"/></svg>Import</a></div>
+              <div class="covers">
+                <div class="cover"><b>Cello Suite No. 1</b><span>J. S. Bach</span><i></i></div>
+                <div class="cover sepia"><b>Clair de lune</b><span>C. Debussy</span><i></i></div>
+                <div class="cover"><b>Gymnopédie No. 1</b><span>E. Satie</span><i></i></div>
+                <div class="cover sepia"><b>The Swan</b><span>C. Saint-Saëns</span><i></i></div>
+                <div class="cover"><b>Prelude in E minor</b><span>F. Chopin</span><i></i></div>
+              </div>
+            </main>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Statement with a dimmed lead-in (after Minmin) -->
+    <section class="section">
+      <div class="container stack">
+        <p class="ks-tag">Statement · after Minmin</p>
+        <p class="label">Why Encore</p>
+        <p class="statement"><span class="dim">Paper slides off the stand, binders fill up, pages turn at the wrong bar.</span> One library that keeps up with you.</p>
+      </div>
+    </section>
+
+    <!-- Stat cards on a deep band (after Minmin) -->
+    <section class="section band-deep">
+      <div class="container stack">
+        <p class="ks-tag">Stat cards · after Minmin</p>
+        <div class="stats">
+          <div class="stat"><b>4</b><span>platforms, one library</span></div>
+          <div class="stat"><b>3</b><span>ways to turn a page</span></div>
+          <div class="stat"><b>0</b><span>uploads unless you turn on sync</span></div>
+          <div class="stat"><b>[N]</b><span>placeholder figure</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Before / during / after (after Granola) -->
+    <section class="section">
+      <div class="container stack">
+        <p class="ks-tag">Before, during, after · after Granola</p>
+        <h2 class="h1" style="max-width:18ch">Encore is with you at practice, on stage and <em>after</em> the show</h2>
+        <div class="cols-3" style="margin-top:var(--s-7)">
+          <div class="stack">
+            <div class="ph" style="--ar:4/3">Tablet on a music stand in a practice room</div>
+            <p class="kicker">Before the gig</p>
+            <h3 class="h3-serif">Practice from the right edition</h3>
+            <p class="body">Mark fingerings and cuts once. Every copy you open shows them.</p>
+          </div>
+          <div class="stack">
+            <div class="ph" style="--ar:4/3">Pianist on stage, pedal at their foot</div>
+            <p class="kicker">On stage</p>
+            <h3 class="h3-serif">Hands stay on the instrument</h3>
+            <p class="body">The setlist runs in order and the pedal turns each page.</p>
+          </div>
+          <div class="stack">
+            <div class="ph" style="--ar:4/3">Setlist screen with played songs ticked</div>
+            <p class="kicker">After the show</p>
+            <h3 class="h3-serif">Ready for the next one</h3>
+            <p class="body">Reorder the set, add notes for next time, share it with the band.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature grid -->
+    <section class="section">
+      <div class="container stack">
+        <p class="label">Everything on the stand</p>
+        <h2 class="h2" style="max-width:20ch">A library that stays out of the way of the <em>music</em></h2>
+        <div class="grid" style="margin-top:var(--s-6)">
+          <article class="card"><div class="icon"><svg><use href="#i-page"/></svg></div><h3>Read any PDF</h3><p>Crop margins, split pages and set the reading order once. Every score opens the way you left it.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-pen"/></svg></div><h3>Mark it up</h3><p>Saved pens, stamps from a real music font, shapes and text, in layers you can hide.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-list"/></svg></div><h3>Setlists</h3><p>Build the running order, then play straight through, score to score.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-lock"/></svg></div><h3>Yours, offline</h3><p>Your library lives on your device. Sync only through a cloud service you choose.</p></article>
+        </div>
+      </div>
+    </section>
+    <!-- How it works, numbered steps (after Minmin) -->
+    <section class="section">
+      <div class="container stack">
+        <p class="ks-tag">Numbered steps · after Minmin</p>
+        <p class="label">How it works</p>
+        <h2 class="h2">Import on Monday. <span class="dim">Play by Friday.</span></h2>
+        <div class="cols-3" style="margin-top:var(--s-6)">
+          <div class="stack"><div class="ph" style="--ar:5/4">Import menu with PDFs selected</div><p class="row"><span class="step-num is-on">01</span><b>Bring your scores</b></p><p class="body">Drop in PDFs or a whole folder. Titles and composers fill in for you.</p></div>
+          <div class="stack"><div class="ph" style="--ar:5/4">Setlist editor with scores in running order</div><p class="row"><span class="step-num">02</span><b>Build the set</b></p><p class="body">Drag scores into running order and save it as a setlist.</p></div>
+          <div class="stack"><div class="ph" style="--ar:5/4">Reader, full screen, mid-performance</div><p class="row"><span class="step-num">03</span><b>Play</b></p><p class="body">Press play and turn pages by touch, pedal or keyboard.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Split: numbered list beside a visual -->
+    <section class="section">
+      <div class="container split">
+        <div class="stack">
+          <p class="label">Page turns</p>
+          <h2 class="h2">Turn the page <em>your</em> way</h2>
+          <p class="lede">Every turn works three ways, so the music never waits for your hands.</p>
+          <div style="margin-top:var(--s-5)">
+            <div class="feature-row"><span class="num">1</span><div><h3 class="h3" style="font-size:17px">Touch</h3><p class="body">Tap either edge, or swipe. Half-page turns show the next line early.</p></div></div>
+            <div class="feature-row"><span class="num">2</span><div><h3 class="h3" style="font-size:17px">Pedal</h3><p class="body">Any Bluetooth page turner works, with its keys mapped to the actions you pick.</p></div></div>
+            <div class="feature-row"><span class="num">3</span><div><h3 class="h3" style="font-size:17px">Keyboard</h3><p class="body"><span class="kbd">→</span> <span class="kbd">Space</span> and <span class="kbd">PgDn</span> on desktop.</p></div></div>
+          </div>
+        </div>
+        <div class="window" style="background:var(--stage)">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:28px">
+            <div class="cover" style="aspect-ratio:3/4.2"><b>Clair de lune</b><span>p. 2</span><i style="height:60%"></i></div>
+            <div class="cover" style="aspect-ratio:3/4.2"><b></b><span>p. 3</span><i style="height:80%"></i></div>
+          </div>
+          <div class="row" style="justify-content:center;padding:0 0 24px"><span class="chip"><svg width="14" height="14"><use href="#i-pedal"/></svg>Pedal connected</span></div>
+        </div>
+      </div>
+    </section>
+    <!-- What's new, with tabs (after Minmin) -->
+    <section class="section">
+      <div class="container center stack" style="text-align:center">
+        <p class="ks-tag">Release tabs · after Minmin</p>
+        <p class="small">New in [version]</p>
+        <h2 class="h2">More than a reader</h2>
+        <p class="lede center">Annotations, setlists and imports, all in the same place.</p>
+        <div class="segmented" role="tablist" data-tabs style="margin-top:var(--s-4)">
+          <button aria-pressed="true" data-cap="Saved pens: your favorite pen, highlighter and stamp, one tap away.">Annotate</button>
+          <button aria-pressed="false" data-cap="Setlists that play straight through, score to score.">Setlists</button>
+          <button aria-pressed="false" data-cap="Bring a forScore or MobileSheets library across in one go.">Import</button>
+          <button aria-pressed="false" data-cap="Find any score from the top bar, by title, composer or category.">Search</button>
+        </div>
+        <div class="window" style="margin-top:var(--s-5);text-align:left"><div class="window-bar"><i></i><i></i><i></i><span data-tab-title>Annotate</span></div><div class="ph" style="--ar:16/9;border:0;border-radius:0">App screenshot for the selected tab</div></div>
+        <p class="body" data-tab-cap>Saved pens: your favorite pen, highlighter and stamp, one tap away.</p>
+      </div>
+    </section>
+
+    <!-- Bento of numbered feature cards (after Minmin) -->
+    <section class="section">
+      <div class="container stack">
+        <p class="ks-tag">Feature bento · after Minmin</p>
+        <p class="label">Features</p>
+        <h2 class="h2"><span class="dim">More than pages.</span> Built for the whole rehearsal.</h2>
+        <div class="bento" style="margin-top:var(--s-6)">
+          <article class="card wide"><span class="label">01</span>
+            <div class="mock"><div class="is-on">▶ Clair de lune<small>Now</small></div><div>Gymnopédie No. 1<small>Next</small></div><div>The Swan<small>3</small></div></div>
+            <h3 class="h3">Setlists that keep your place</h3><p class="body">The current score is marked, and the next one is a page turn away.</p></article>
+          <article class="card"><span class="label">02</span>
+            <div class="ph" style="--ar:4/3">Page with pencil markings</div>
+            <h3 class="h3">Ink that stays put</h3><p class="body">Annotations are kept per page, in layers you can hide.</p></article>
+          <article class="card"><span class="label">03</span>
+            <div class="mock"><div>Pedal left<small>Previous page</small></div><div class="is-on">Pedal right<small>Next page</small></div></div>
+            <h3 class="h3">Your pedal, your keys</h3><p class="body">Map each pedal key to any action.</p></article>
+          <article class="card wide"><span class="label">04</span>
+            <div class="row"><span class="chip" style="--c:var(--cat-emerald)"><i></i>Baroque</span><span class="chip is-selected">Recital · May</span><span class="chip" style="--c:var(--cat-sky)"><i></i>Jazz</span><span class="chip" style="--c:var(--cat-violet)"><i></i>Film</span></div>
+            <h3 class="h3">Categories you define</h3><p class="body">Genre, instrument, ensemble, season: make the categories that fit how you play.</p></article>
+        </div>
+        <p class="body center" style="text-align:center;margin-top:var(--s-5)">Plus cropping, half-page turns and night paper. <a href="guide/">Read the user guide →</a></p>
+      </div>
+    </section>
+
+    <!-- Feature list beside a sticky heading (after Granola) -->
+    <section class="section">
+      <div class="container flist">
+        <div class="stack">
+          <p class="ks-tag">Sticky feature list · after Granola</p>
+          <p class="kicker">Features</p>
+          <h2 class="display" style="font-size:clamp(44px,6vw,72px)">Plays wherever <em>you</em> play</h2>
+        </div>
+        <div>
+          <article><h3 class="h3-serif">Tablet first</h3><p class="body">Big touch targets, one-hand menus, and layouts for portrait and landscape.</p><div class="ph">iPad in portrait on a stand</div></article>
+          <article><h3 class="h3-serif">At the desk too</h3><p class="body">Mac and Windows apps with keyboard shortcuts for every page turn.</p><div class="ph">Desktop window beside a keyboard</div></article>
+          <article><h3 class="h3-serif">Dark when the lights go down</h3><p class="body">Night paper and a dim stage color for pit orchestras and late sets.</p><div class="ph">Reader in night mode in a dark room</div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-width amber band (after Granola) -->
+    <section class="section band-amber">
+      <div class="container split">
+        <div class="stack">
+          <p class="ks-tag" style="color:rgba(21,22,27,.6);border-color:rgba(21,22,27,.25)">Accent band · after Granola</p>
+          <p class="label">Search</p>
+          <h2 class="display" style="font-size:clamp(44px,6vw,76px)">Find any score <em>in a beat</em></h2>
+          <p class="body">Search by title, composer, category or setlist from anywhere in the app.</p>
+        </div>
+        <div class="panel" style="padding:var(--s-4);color:var(--white)">
+          <label class="field"><svg><use href="#i-search"/></svg><input value="debussy" aria-label="Search"></label>
+          <ul class="menu" style="margin-top:var(--s-2)"><li class="is-active"><svg width="16" height="16"><use href="#i-page"/></svg>Clair de lune<span class="small" style="margin-left:auto">Score</span></li><li><svg width="16" height="16"><use href="#i-page"/></svg>Arabesque No. 1<span class="small" style="margin-left:auto">Score</span></li><li><svg width="16" height="16"><use href="#i-list"/></svg>French recital<span class="small" style="margin-left:auto">Setlist</span></li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tiles on an ink band, in place of a logo wall (after Granola) -->
+    <section class="section band-ink">
+      <div class="container stack center" style="text-align:center">
+        <p class="ks-tag">Tile wall · after Granola</p>
+        <h2 class="h2">Bring the library <em>you already have</em></h2>
+        <div class="tiles" style="margin-top:var(--s-6)">
+          <div>PDF<small>files and folders</small></div>
+          <div>ABC<small>one score per tune</small></div>
+          <div>forScore<small>backup (.4sb)</small></div>
+          <div>MobileSheets<small>backup (.msb)</small></div>
+          <div>IMSLP<small>public domain scores</small></div>
+          <div>Cloud<small>folders you connect</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonial (after Granola). Placeholder only: use a real, approved quote. -->
+    <section class="section">
+      <div class="container">
+        <p class="ks-tag">Testimonial · after Granola</p>
+        <figure class="testimonial" style="margin:0">
+          <blockquote>“[Placeholder quote from a real musician, used with their permission.]”<footer class="body" style="margin-top:var(--s-5);font:500 15px var(--sans)">[Name]<br><span class="small">[Instrument, ensemble]</span></footer></blockquote>
+          <div class="ph" style="--ar:1/1;max-width:260px;justify-self:end">Portrait, black and white</div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Statement -->
+    <section class="section">
+      <div class="container center" style="text-align:center">
+        <p class="quote center">“Built for the music stand first, the desk second, and never the other way round.”<cite>What guides every screen</cite></p>
+      </div>
+    </section>
+    <!-- Pricing with a billing toggle (after Minmin). Placeholder prices. -->
+    <section class="section">
+      <div class="container stack">
+        <div class="center stack" style="text-align:center">
+          <p class="ks-tag">Pricing · after Minmin</p>
+          <p class="label">Pricing</p>
+          <h2 class="h1">[Pricing headline]</h2>
+          <p class="lede center">[One line on what's free and what a plan adds.]</p>
+          <div class="row" style="justify-content:center"><span class="body">Monthly</span><label class="toggle"><input type="checkbox" checked aria-label="Bill yearly"><span></span></label><span>Yearly</span><span class="badge badge-new">Save [N]%</span></div>
+        </div>
+        <div class="plans" style="margin-top:var(--s-7)">
+          <div class="plan"><div><h3 class="h3">[Free]</h3><p class="small">[Who it's for]</p></div><p class="price">$0</p><ul class="checks"><li>[Feature]</li><li>[Feature]</li><li>[Feature]</li></ul><a class="btn btn-soft" href="#">Start free</a></div>
+          <div class="plan featured"><span class="badge badge-amber">Most popular</span><div><h3 class="h3">[Plan]</h3><p class="small">[Who it's for]</p></div><p class="price">$[X] <small>/ month</small></p><ul class="checks"><li>[Everything in Free]</li><li>[Feature]</li><li>[Feature]</li><li>[Feature]</li></ul><a class="btn btn-amber" href="#">Choose [Plan]</a></div>
+          <div class="plan"><div><h3 class="h3">[Students]</h3><p class="small">[Who it's for]</p></div><p class="price">$[X] <small>/ month</small></p><ul class="checks"><li>[Feature]</li><li>[Feature]</li><li>[Feature]</li></ul><a class="btn btn-soft" href="#">Choose [Students]</a></div>
+        </div>
+        <p class="small center" style="text-align:center">Every plan uses the same download.</p>
+      </div>
+    </section>
+
+    <!-- Download: Minmin-style platform buttons with requirements -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="cta-band stack">
+          <h2 class="h1">Bring your <em>library</em></h2>
+          <p class="lede center">Import PDFs, folders, or a backup from another app. Your first setlist takes a minute.</p>
+          <div class="row" style="justify-content:center;margin-top:var(--s-5)">
+            <a class="btn btn-amber btn-lg btn-glow" href="#"><svg><use href="#i-tablet"/></svg>iPad</a>
+            <a class="btn btn-amber btn-lg" href="#"><svg><use href="#i-tablet"/></svg>Android</a>
+            <a class="btn btn-soft btn-lg" href="#"><svg><use href="#i-desktop"/></svg>macOS</a>
+            <a class="btn btn-soft btn-lg" href="#"><svg><use href="#i-desktop"/></svg>Windows</a>
+          </div>
+          <p class="small">iPadOS 15 or later · Android 9 or later · macOS 12 or later · Windows 10 or 11</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section">
+      <div class="container split" style="align-items:start">
+        <div class="stack"><p class="label">Questions</p><h2 class="h2">Before you <em>switch</em></h2><p class="body">More answers in <a href="help.html">Help</a>.</p></div>
+        <div class="faq">
+          <details open><summary>Can I bring my library from another app?</summary><p>Yes. Import a forScore or MobileSheets backup, or a folder of PDFs, and your setlists and categories come too.</p></details>
+          <details><summary>Does it work without internet?</summary><p>Always. Scores live on your device; the internet is only for sync and cloud imports.</p></details>
+          <details><summary>Which page turners work?</summary><p>Any Bluetooth pedal that acts as a keyboard. Map its keys in Settings.</p></details>
+          <details><summary>Can I use it on stage in the dark?</summary><p>Night paper inverts the page, and the stage color around it stays dim.</p></details>
+        </div>
+      </div>
+    </section>
+    <!-- Final download card with a checklist (after Minmin) -->
+    <section class="section">
+      <div class="container split">
+        <div class="stack">
+          <p class="ks-tag">Download card · after Minmin</p>
+          <p class="label">Download</p>
+          <h2 class="h1">Get Encore Sheets. <span class="dim">Play tonight.</span></h2>
+          <ul class="checks" style="margin-top:var(--s-5)"><li>Reads every PDF you own</li><li>Turns pages by touch, pedal or keyboard</li><li>Your library stays on your device</li></ul>
+        </div>
+        <div class="card stack" style="padding:var(--s-6)">
+          <span class="badge badge-amber" style="justify-self:start;width:max-content">[Plan note]</span>
+          <h3 class="h3">[Short download pitch]</h3>
+          <a class="btn btn-amber btn-glow" href="#" style="width:100%"><svg><use href="#i-tablet"/></svg>iPad and Android</a>
+          <a class="btn btn-soft" href="#" style="width:100%"><svg><use href="#i-desktop"/></svg>Mac and Windows</a>
+          <p class="small" style="text-align:center">iPadOS 15+ · Android 9+ · macOS 12+ · Windows 10 or 11</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Big footer with a wordmark (after both) -->
+  <footer class="mega-footer">
+    <div class="container">
+      <p class="ks-tag">Big footer · after Granola and Minmin</p>
+      <div class="cols">
+        <div class="stack"><a class="brand" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a><p class="small">Sheet music, ready when you are.</p></div>
+        <div><h3>Product</h3><ul><li><a href="index.html">Overview</a></li><li><a href="#download">Download</a></li><li><a href="news.html">What's new</a></li></ul></div>
+        <div><h3>Learn</h3><ul><li><a href="guide/">User guide</a></li><li><a href="help.html">Help</a></li><li><a href="help.html">Switch from another app</a></li></ul></div>
+        <div><h3>About</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="help.html">Contact</a></li></ul></div>
+      </div>
+      <p class="wordmark" aria-hidden="true">Encore Sheets</p>
+      <p class="small">© [Year] Encore Sheets</p>
+    </div>
+  </footer>
+
+  <script>
+    // Segmented control demo: one pressed button per group.
+    document.querySelectorAll('.segmented').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    }));
+    // Release tabs: swap the caption and window title.
+    document.querySelectorAll('[data-tabs]').forEach(g => g.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const s = g.closest('section');
+      s.querySelector('[data-tab-cap]').textContent = b.dataset.cap;
+      s.querySelector('[data-tab-title]').textContent = b.textContent;
+    }));
+  </script>
+</body>
+</html>

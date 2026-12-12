@@ -117,9 +117,9 @@ class PageTile extends StatelessWidget {
           child: Text(
             '$position',
             style: EncoreText.sans(
-              size: 12.5,
+              size: TextSize.footnote,
               weight: FontWeight.w600,
-              color: selected ? EncoreColors.amber : EncoreColors.white(0.55),
+              color: selected ? EncoreColors.amber : EncoreColors.textTertiary,
             ),
           ),
         ),

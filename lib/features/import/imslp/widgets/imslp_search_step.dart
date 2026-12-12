@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -101,7 +102,7 @@ class ImslpSearchStep extends StatelessWidget {
                 Tap(
                   onTap: () => onSearch(q),
                   radius: 15,
-                  color: EncoreColors.white(0.07),
+                  color: EncoreColors.fillRaised,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 11,
@@ -114,9 +115,12 @@ class ImslpSearchStep extends StatelessWidget {
                         AppIcon(
                           TablerIcons.history,
                           size: 11,
-                          color: EncoreColors.white(0.5),
+                          color: EncoreColors.textMuted,
                         ),
-                        Text(q, style: EncoreText.sans(size: 12)),
+                        Text(
+                          q,
+                          style: EncoreText.sans(size: TextSize.footnote),
+                        ),
                       ],
                     ),
                   ),
@@ -128,8 +132,8 @@ class ImslpSearchStep extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: EncoreColors.white(0.03),
-            border: Border.all(color: EncoreColors.white(0.06)),
+            color: EncoreColors.fillFaint,
+            border: Border.all(color: EncoreColors.divider),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -145,8 +149,8 @@ class ImslpSearchStep extends StatelessWidget {
                 child: Text(
                   l10n.imslpAbout,
                   style: EncoreText.sans(
-                    size: 12.5,
-                    color: EncoreColors.white(0.6),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textTertiary,
                   ).copyWith(height: 1.5),
                 ),
               ),
@@ -175,14 +179,14 @@ class ImslpSearchField extends StatelessWidget {
     height: 40,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      color: EncoreColors.fill,
+      border: Border.all(color: EncoreColors.border),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.white(0.45)),
+        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.textMuted),
         Expanded(
           child: TextField(
             controller: controller,
@@ -191,12 +195,12 @@ class ImslpSearchField extends StatelessWidget {
             textInputAction: TextInputAction.search,
             onSubmitted: onSubmit,
             cursorColor: EncoreColors.amber,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration.collapsed(
               hintText: context.l10n.imslpSearchHint,
               hintStyle: EncoreText.sans(
-                size: 14,
-                color: EncoreColors.white(0.3),
+                size: TextSize.body,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),
@@ -221,7 +225,7 @@ class ImslpProblem extends StatelessWidget {
         ? l10n.imslpFailed(e.status)
         : e is ImslpError
         ? l10n.imslpOffline
-        : '$e';
+        : friendlyError(l10n, e);
     return CloudCentered(
       Column(
         mainAxisSize: MainAxisSize.min,

@@ -26,7 +26,7 @@ Future<void> showOtherAppFile(
 Future<void> _show(BuildContext context, Widget view) => showDialog<void>(
   context: context,
   barrierDismissible: false,
-  barrierColor: const Color(0x99000000),
+  barrierColor: EncoreColors.scrim,
   builder: (context) => Dialog(
     backgroundColor: Colors.transparent,
     elevation: 0,
@@ -211,8 +211,10 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
     },
   );
 
-  TextStyle get _muted =>
-      EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+  TextStyle get _muted => EncoreText.sans(
+    size: TextSize.footnote,
+    color: EncoreColors.textTertiary,
+  );
 
   Widget _reading(BuildContext context) => Row(
     spacing: 12,
@@ -227,7 +229,10 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
       Expanded(
         child: Text(
           context.l10n.importOtherReading,
-          style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            weight: FontWeight.w500,
+          ),
         ),
       ),
     ],
@@ -240,7 +245,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
     children: [
       Text(
         context.l10n.importOtherUnreadable,
-        style: EncoreText.sans(size: 13.5),
+        style: EncoreText.sans(size: TextSize.callout),
       ),
       Align(
         alignment: AlignmentDirectional.centerEnd,
@@ -329,7 +334,10 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
             Expanded(
               child: Text(
                 l10n.importOtherImporting,
-                style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
             Text(
@@ -347,7 +355,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
             value: total <= 0 ? null : (_done / total).clamp(0, 1),
             minHeight: 6,
             color: EncoreColors.amber,
-            backgroundColor: EncoreColors.white(0.1),
+            backgroundColor: EncoreColors.fillActive,
           ),
         ),
         Text(l10n.importOtherKeepOpen, style: _muted),

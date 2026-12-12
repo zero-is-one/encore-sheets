@@ -33,11 +33,14 @@ class CreateBackupPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -60,7 +63,10 @@ class CreateBackupPanel extends StatelessWidget {
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -68,7 +74,10 @@ class CreateBackupPanel extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             l10n.backupIntro(size),
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(
@@ -81,16 +90,19 @@ class CreateBackupPanel extends StatelessWidget {
                   AppIcon(
                     TablerIcons.settings,
                     size: 15,
-                    color: EncoreColors.white(0.8),
+                    color: EncoreColors.textPrimary,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       l10n.backupIncludeSettings,
-                      style: EncoreText.sans(size: 14),
+                      style: EncoreText.sans(size: TextSize.body),
                     ),
                   ),
-                  EncoreSwitch(value: settings, onTap: busy ? () {} : onSettings),
+                  EncoreSwitch(
+                    value: settings,
+                    onTap: busy ? null : onSettings,
+                  ),
                 ],
               ),
             ),
@@ -125,13 +137,16 @@ class _Progress extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l10n.backupCreating, style: EncoreText.sans(size: 13)),
+          Text(
+            context.l10n.backupCreating,
+            style: EncoreText.sans(size: TextSize.callout),
+          ),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
               minHeight: 6,
-              backgroundColor: EncoreColors.white(0.1),
+              backgroundColor: EncoreColors.fillActive,
               color: EncoreColors.amber,
             ),
           ),

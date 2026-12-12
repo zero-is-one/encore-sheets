@@ -11,7 +11,7 @@ import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
 import '../run/sync_session.dart';
-import 'merge_summary.dart';
+import 'merge_table.dart';
 import 'shores_view.dart';
 import 'sync_texts.dart';
 
@@ -69,7 +69,10 @@ class DialogPrompter implements SyncPrompter {
             const SizedBox(height: 6),
             Text(
               l10n.syncWhichBody(score.title, l10n.sideName(side, other)),
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.7)),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 10),
             Flexible(
@@ -78,7 +81,10 @@ class DialogPrompter implements SyncPrompter {
                 children: [
                   for (final c in candidates)
                     ListTile(
-                      title: Text(c.title, style: EncoreText.sans(size: 15)),
+                      title: Text(
+                        c.title,
+                        style: EncoreText.sans(size: TextSize.subhead),
+                      ),
                       subtitle: Text(
                         l10n.syncMergePages(
                           ((c.sections[ScoreSection.document]?.data
@@ -87,8 +93,8 @@ class DialogPrompter implements SyncPrompter {
                               0,
                         ),
                         style: EncoreText.sans(
-                          size: 12,
-                          color: EncoreColors.white(0.6),
+                          size: TextSize.footnote,
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                       onTap: () => Navigator.of(context).pop(c.uid),
@@ -118,10 +124,16 @@ class DialogPrompter implements SyncPrompter {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: EncoreColors.ink,
-        title: Text(l10n.syncWarnTitle, style: EncoreText.serif(size: 22)),
+        title: Text(
+          l10n.syncWarnTitle,
+          style: EncoreText.serif(size: TextSize.headline),
+        ),
         content: Text(
           l10n.warningText(w, other),
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.75)),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         actions: [
           TextButton(
@@ -178,38 +190,6 @@ class _MergeDialogState extends State<MergeDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final q = widget.question;
-    Widget column(SyncSide side) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: EncoreColors.row,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: EncoreColors.white(0.1)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.sideName(side, widget.other),
-              style: EncoreText.sans(size: 15, weight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Text(
-                  mergeSummary(l10n, q, side).join('\n'),
-                  style: EncoreText.sans(
-                    size: 13,
-                    height: 1.5,
-                    color: EncoreColors.white(0.8),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -221,30 +201,25 @@ class _MergeDialogState extends State<MergeDialog> {
         CloudDialogTitle(_title(l10n)),
         const SizedBox(height: 12),
         Expanded(
-          // Side by side, or one above the other on narrow screens.
-          child: LayoutBuilder(
-            builder: (context, c) => Flex(
-              direction: c.maxWidth < 560 ? Axis.vertical : Axis.horizontal,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                column(SyncSide.here),
-                const SizedBox(width: 12, height: 10),
-                column(SyncSide.there),
-              ],
-            ),
-          ),
+          child: MergeTable(question: q, other: widget.other),
         ),
         const SizedBox(height: 10),
         Text(
           l10n.syncMergeNote,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         CheckboxListTile(
           value: _all,
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
           activeColor: EncoreColors.amber,
-          title: Text(l10n.syncMergeApplyAll, style: EncoreText.sans(size: 14)),
+          title: Text(
+            l10n.syncMergeApplyAll,
+            style: EncoreText.sans(size: TextSize.body),
+          ),
           onChanged: (v) => setState(() => _all = v ?? false),
         ),
         Wrap(

@@ -93,7 +93,9 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
                 decoration: BoxDecoration(
-                  color: EncoreColors.white(_active == null ? 0 : 0.08),
+                  color: _active == null
+                      ? Colors.transparent
+                      : EncoreColors.fillRaised,
                   borderRadius: BorderRadius.circular(ScoreIndexRail.width),
                 ),
                 child: Column(
@@ -120,13 +122,15 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
       letter ?? '•',
       textAlign: TextAlign.center,
       style: EncoreText.sans(
-        size: 10,
+        size: TextSize.caption,
         weight: FontWeight.w600,
+        // Tight lines: the rail fits a letter every letterHeight px.
+        height: 1,
         color: switch (letter) {
-          null => EncoreColors.white(0.3),
+          null => EncoreColors.iconFaint,
           final l when l == _active => Colors.white,
           final l when widget.available.contains(l) => EncoreColors.amber,
-          _ => EncoreColors.white(0.22),
+          _ => EncoreColors.fillStrong,
         },
       ),
     ),
@@ -139,10 +143,10 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      border: Border.all(color: EncoreColors.border),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x66000000),
+          color: EncoreColors.scrimLight,
           blurRadius: 20,
           offset: Offset(0, 8),
         ),
@@ -150,7 +154,10 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
     ),
     child: Text(
       letter,
-      style: EncoreText.serif(size: 28, color: EncoreColors.amber),
+      style: EncoreText.serif(
+        size: TextSize.display,
+        color: EncoreColors.amber,
+      ),
     ),
   );
 }

@@ -42,7 +42,7 @@ class FaceGestureDetail extends StatelessWidget {
               Expanded(
                 child: Text(
                   gesture.label(l10n),
-                  style: EncoreText.serif(size: 22),
+                  style: EncoreText.serif(size: TextSize.headline),
                 ),
               ),
             ],
@@ -71,7 +71,7 @@ class FaceGestureDetail extends StatelessWidget {
               data: SliderThemeData(
                 activeTrackColor: EncoreColors.amber,
                 thumbColor: EncoreColors.amber,
-                inactiveTrackColor: EncoreColors.white(0.15),
+                inactiveTrackColor: EncoreColors.fillStrong,
                 overlayShape: SliderComponentShape.noOverlay,
               ),
               child: Slider(
@@ -80,9 +80,8 @@ class FaceGestureDetail extends StatelessWidget {
                 max: FaceGestureSetup.maxHold,
                 divisions: 90,
                 label: setup.hold.toStringAsFixed(2),
-                onChanged: (v) => change(
-                  () => setup.hold = (v * 100).roundToDouble() / 100,
-                ),
+                onChanged: (v) =>
+                    change(() => setup.hold = (v * 100).roundToDouble() / 100),
               ),
             ),
           ),
@@ -113,7 +112,10 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 11.5, color: EncoreColors.white(0.45));
+    final muted = EncoreText.sans(
+      size: TextSize.caption,
+      color: EncoreColors.textMuted,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -121,16 +123,13 @@ class _Field extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                label.toUpperCase(),
-                style: EncoreText.label(color: EncoreColors.white(0.45)),
-              ),
+              child: Text(label.toUpperCase(), style: EncoreText.label()),
             ),
             if (value != null)
               Text(
                 value!,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -141,7 +140,10 @@ class _Field extends StatelessWidget {
         if (ends case (final a, final b))
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [Text(a, style: muted), Text(b, style: muted)],
+            children: [
+              Text(a, style: muted),
+              Text(b, style: muted),
+            ],
           ),
       ],
     );
@@ -166,7 +168,7 @@ class _ActionPicker extends StatelessWidget {
       child: Text(
         a?.label(l10n) ?? l10n.faceDoesNothing,
         style: EncoreText.sans(
-          size: 13.5,
+          size: TextSize.callout,
           color: a == value ? EncoreColors.amber : Colors.white,
         ),
       ),
@@ -177,7 +179,7 @@ class _ActionPicker extends StatelessWidget {
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
+        side: BorderSide(color: EncoreColors.border),
       ),
       onSelected: (i) => onPick(i < 0 ? null : ReaderAction.values[i]),
       itemBuilder: (_) => [
@@ -188,9 +190,9 @@ class _ActionPicker extends StatelessWidget {
         height: 42,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.06),
+          color: EncoreColors.fill,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: EncoreColors.white(0.1)),
+          border: Border.all(color: EncoreColors.border),
         ),
         child: Row(
           children: [
@@ -200,16 +202,16 @@ class _ActionPicker extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   weight: FontWeight.w500,
-                  color: value == null ? EncoreColors.white(0.5) : Colors.white,
+                  color: value == null ? EncoreColors.textMuted : Colors.white,
                 ),
               ),
             ),
             AppIcon(
               TablerIcons.chevron_down,
               size: 14,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
           ],
         ),
@@ -237,7 +239,7 @@ class _Sizes extends StatelessWidget {
             child: Tap(
               onTap: () => onPick(n),
               radius: 10,
-              color: n == size ? EncoreColors.amber : EncoreColors.white(0.06),
+              color: n == size ? EncoreColors.amber : EncoreColors.fill,
               child: SizedBox(
                 height: 40,
                 child: Column(
@@ -247,11 +249,11 @@ class _Sizes extends StatelessWidget {
                     Text(
                       '$n',
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: n == size
                             ? EncoreColors.ink
-                            : EncoreColors.white(0.6),
+                            : EncoreColors.textTertiary,
                       ),
                     ),
                     Container(
@@ -260,7 +262,7 @@ class _Sizes extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: n == size
                             ? EncoreColors.ink
-                            : EncoreColors.white(0.6),
+                            : EncoreColors.textTertiary,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -289,18 +291,15 @@ class _TryIt extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.03),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: EncoreColors.white(0.06)),
+        border: Border.all(color: EncoreColors.divider),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text(
-            l10n.faceTryIt.toUpperCase(),
-            style: EncoreText.label(color: EncoreColors.white(0.45)),
-          ),
+          Text(l10n.faceTryIt.toUpperCase(), style: EncoreText.label()),
           Semantics(
             label: l10n.faceLevelSemantics(
               (level * 100).round(),
@@ -314,7 +313,7 @@ class _TryIt extends StatelessWidget {
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        color: EncoreColors.white(0.1),
+                        color: EncoreColors.fillActive,
                         borderRadius: BorderRadius.circular(5),
                       ),
                     ),
@@ -323,7 +322,7 @@ class _TryIt extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: over
                             ? EncoreColors.amber
-                            : EncoreColors.white(0.45),
+                            : EncoreColors.textMuted,
                         borderRadius: BorderRadius.circular(5),
                       ),
                     ),
@@ -343,7 +342,10 @@ class _TryIt extends StatelessWidget {
           ),
           Text(
             l10n.faceTryItNote,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ],
       ),

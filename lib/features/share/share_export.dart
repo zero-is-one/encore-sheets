@@ -226,7 +226,7 @@ Future<void> _paintPrintedMarks(
   int i,
   Size size,
 ) async {
-  final white = Paint()..color = const Color(0xFFFFFFFF);
+  final white = Paint()..color = Colors.white;
   for (final c in marks.cuts) {
     if (c.page != i) continue;
     canvas.drawRect(

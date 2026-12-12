@@ -34,7 +34,7 @@ class PageEditorHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: EncoreColors.ink,
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: LayoutBuilder(
         builder: (context, c) {
@@ -45,12 +45,13 @@ class PageEditorHeader extends StatelessWidget {
                 dimension: 44,
                 child: Tap(
                   onTap: onBack,
+                  tooltip: l10n.commonBack,
                   radius: 8,
                   child: Center(
                     child: AppIcon(
                       TablerIcons.arrow_left,
                       size: 16,
-                      color: EncoreColors.white(0.7),
+                      color: EncoreColors.textSecondary,
                       directional: true,
                     ),
                   ),
@@ -65,14 +66,16 @@ class PageEditorHeader extends StatelessWidget {
                     Text(
                       l10n.pagesEditorTitle,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.serif(size: compact ? 18 : 22),
+                      style: EncoreText.serif(
+                        size: compact ? TextSize.title : TextSize.headline,
+                      ),
                     ),
                     Text(
                       l10n.pagesEditorSubtitle(scoreTitle, pageCount),
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12,
-                        color: EncoreColors.white(0.45),
+                        size: TextSize.footnote,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ],
@@ -82,6 +85,7 @@ class PageEditorHeader extends StatelessWidget {
               SoftButton(
                 icon: TablerIcons.file_plus,
                 label: compact ? null : l10n.pagesInsertPages,
+                tooltip: compact ? l10n.pagesInsertPages : null,
                 active: insertOpen,
                 onTap: onInsert,
                 height: 44,

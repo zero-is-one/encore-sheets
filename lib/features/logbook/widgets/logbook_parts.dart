@@ -23,7 +23,7 @@ class LogbookChoice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -43,11 +43,11 @@ class LogbookChoice extends StatelessWidget {
                     child: Text(
                       label,
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                         color: i == selected
                             ? EncoreColors.ink
-                            : EncoreColors.white(0.7),
+                            : EncoreColors.textSecondary,
                       ),
                     ),
                   ),
@@ -77,7 +77,7 @@ class LogbookPanel extends StatelessWidget {
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: EncoreColors.white(0.06)),
+      border: Border.all(color: EncoreColors.divider),
     ),
     child: child,
   );
@@ -124,7 +124,7 @@ class LogbookSubHeader extends StatelessWidget {
                   Text(
                     back,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       weight: FontWeight.w500,
                       color: EncoreColors.amber,
                     ),
@@ -142,7 +142,7 @@ class LogbookSubHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.serif(size: 24),
+                style: EncoreText.serif(size: TextSize.headline),
               ),
             ),
             ...trailing,
@@ -189,7 +189,7 @@ class LogbookRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 14,
+                    size: TextSize.body,
                     color: selected ? EncoreColors.amber : Colors.white,
                   ),
                 ),
@@ -197,8 +197,8 @@ class LogbookRow extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: EncoreText.sans(
-                      size: 12,
-                      color: EncoreColors.white(0.45),
+                      size: TextSize.footnote,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],
@@ -208,9 +208,9 @@ class LogbookRow extends StatelessWidget {
           Text(
             value,
             style: EncoreText.sans(
-              size: 13,
+              size: TextSize.callout,
               weight: FontWeight.w500,
-              color: EncoreColors.white(0.75),
+              color: EncoreColors.textSecondary,
             ),
           ),
           if (onTap != null) ...[
@@ -219,7 +219,7 @@ class LogbookRow extends StatelessWidget {
               TablerIcons.chevron_right,
               directional: true,
               size: 11,
-              color: EncoreColors.white(0.3),
+              color: EncoreColors.iconFaint,
             ),
           ],
         ],
@@ -247,6 +247,6 @@ class LogbookCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
-    child: Text(text.toUpperCase(), style: EncoreText.label(size: 11)),
+    child: Text(text.toUpperCase(), style: EncoreText.label()),
   );
 }

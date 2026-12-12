@@ -6,7 +6,8 @@ import 'filters/score_filters.dart';
 import 'score_sections.dart';
 import 'score_sort.dart';
 
-/// The library's scores narrowed by [filters] and the search [query], in
+/// The library's scores narrowed by [filters] and the search [query] (each
+/// of its words, in any order, ignoring case and accents), in
 /// [sort] order (flipped unless [ascending], see [sortScores]). [from]
 /// replaces the library (e.g. with in-memory edits applied); [now] is for
 /// the time-based filters.
@@ -23,9 +24,17 @@ List<Score> filterScores({
     final at = now ?? DateTime.now();
     list = list.where((s) => filters.matches(s, now: at)).toList();
   }
-  final q = foldValue(query);
-  if (q.isNotEmpty) {
-    list = list.where((s) => searchText(s).contains(q)).toList();
+  // Every word must be there, in any order: "bach prelude" finds
+  // "Prelude in C — J.S. Bach".
+  final words = foldValue(query)
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+  if (words.isNotEmpty) {
+    list = list.where((s) {
+      final text = searchText(s);
+      return words.every(text.contains);
+    }).toList();
   }
   sortScores(list, sort, ascending: ascending);
   return list;

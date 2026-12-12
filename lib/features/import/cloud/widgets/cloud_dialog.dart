@@ -13,7 +13,7 @@ Future<T?> showCloudDialog<T>(
   double maxHeight = 560,
 }) => showDialog<T>(
   context: context,
-  barrierColor: const Color(0x99000000),
+  barrierColor: EncoreColors.scrim,
   builder: (context) => Dialog(
     backgroundColor: Colors.transparent,
     elevation: 0,
@@ -36,7 +36,7 @@ class CloudDialogTitle extends StatelessWidget {
     text,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: EncoreText.serif(size: 19),
+    style: EncoreText.serif(size: TextSize.title),
   );
 }
 
@@ -47,6 +47,8 @@ class CloudErrorText extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: EncoreText.sans(size: 12.5, color: EncoreColors.rose));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: EncoreText.sans(size: TextSize.footnote, color: EncoreColors.rose),
+  );
 }

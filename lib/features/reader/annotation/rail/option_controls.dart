@@ -26,7 +26,7 @@ class OptionSegments extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
@@ -53,13 +53,13 @@ class OptionSegments extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         weight: i == selected
                             ? FontWeight.w600
                             : FontWeight.w400,
                         color: i == selected
                             ? EncoreColors.ink
-                            : EncoreColors.white(0.8),
+                            : EncoreColors.textPrimary,
                       ),
                     ),
                   ),
@@ -94,11 +94,11 @@ class OptionStepButton extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 8,
-        color: EncoreColors.white(0.07),
+        color: EncoreColors.fillRaised,
         child: SizedBox.square(
           dimension: 26,
           child: Center(
-            child: AppIcon(icon, size: 12, color: EncoreColors.white(0.75)),
+            child: AppIcon(icon, size: 12, color: EncoreColors.textSecondary),
           ),
         ),
       ),
@@ -148,16 +148,16 @@ class OptionSwitchRow extends StatelessWidget {
                     Text(
                       label,
                       style: EncoreText.sans(
-                        size: 13,
-                        color: EncoreColors.white(0.95),
+                        size: TextSize.callout,
+                        color: EncoreColors.textPrimary,
                       ),
                     ),
                     if (hint case final h?)
                       Text(
                         h,
                         style: EncoreText.sans(
-                          size: 11,
-                          color: EncoreColors.white(0.5),
+                          size: TextSize.caption,
+                          color: EncoreColors.textMuted,
                         ),
                       ),
                   ],
@@ -165,9 +165,7 @@ class OptionSwitchRow extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               // The row takes the tap; the switch only shows the state.
-              IgnorePointer(
-                child: EncoreSwitch(value: value, onTap: onTap),
-              ),
+              EncoreSwitch(value: value, onTap: onTap, standalone: false),
             ],
           ),
         ),
@@ -188,9 +186,9 @@ class OptionTray extends StatelessWidget {
     margin: const EdgeInsets.only(top: 10),
     padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.04),
+      color: EncoreColors.fillFaint,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: EncoreColors.white(0.06)),
+      border: Border.all(color: EncoreColors.divider),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,7 +202,7 @@ class OptionTray extends StatelessWidget {
 const _trayLabelWidth = 58.0;
 
 TextStyle _trayLabel() =>
-    EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+    EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textTertiary);
 
 /// A tray row: [label], a slider with − and + buttons, and its value
 /// [shown].
@@ -247,7 +245,7 @@ class OptionStepSlider extends StatelessWidget {
             data: SliderThemeData(
               activeTrackColor: EncoreColors.amber,
               thumbColor: EncoreColors.amber,
-              inactiveTrackColor: EncoreColors.white(0.15),
+              inactiveTrackColor: EncoreColors.fillStrong,
               overlayShape: SliderComponentShape.noOverlay,
             ),
             child: Slider(
@@ -271,7 +269,6 @@ class OptionStepSlider extends StatelessWidget {
     ),
   );
 }
-
 
 /// A tray row: [label] with the [OptionColors] swatches on the same line,
 /// shrunk to fit when the line is short.

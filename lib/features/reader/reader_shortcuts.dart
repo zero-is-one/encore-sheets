@@ -6,11 +6,11 @@ import 'settings/app_prefs.dart';
 /// Keyboard bindings for the reader, from [InputBindings] (pedals send keys
 /// too): each bound key runs [onAction] with its action; Escape closes
 /// modes and popovers; Ctrl+F (Cmd+F) opens Find in score ([onFind]).
-/// Without [pageTurns] (a popover with a text field is open) only Escape
-/// and Ctrl+F are bound, so typing and caret keys reach the field. While
-/// [typing] on the page (a text note), bound keys that don't type or move
-/// the caret (Page Up and Down, and the like pedals often send) still
-/// work; the rest reach the note.
+/// Without [pageTurns] (a card or Find in score is open) only Escape and
+/// Ctrl+F are bound, so typing and caret keys reach its field. While
+/// [typing] (a text note on the page, or a popover with a search field),
+/// bound keys that don't type or move the caret (Page Up and Down, and the
+/// like pedals often send) still work; the rest reach the text.
 Map<ShortcutActivator, VoidCallback> readerShortcuts({
   required ValueChanged<ReaderAction> onAction,
   required VoidCallback onEscape,

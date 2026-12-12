@@ -31,7 +31,7 @@ class DeviceStrip extends StatelessWidget {
   Widget _device(BuildContext context, EnsemblePeer p) {
     final l10n = context.l10n;
     final s = p.status;
-    final colour = p.watched ? EncoreColors.amber : EncoreColors.white(0.75);
+    final colour = p.watched ? EncoreColors.amber : EncoreColors.textSecondary;
     return Semantics(
       button: true,
       selected: p.watched,
@@ -43,7 +43,7 @@ class DeviceStrip extends StatelessWidget {
         radius: 14,
         color: p.watched
             ? EncoreColors.amber.withValues(alpha: 0.14)
-            : EncoreColors.white(0.05),
+            : EncoreColors.fill,
         child: SizedBox(
           width: 96,
           height: 92,
@@ -67,7 +67,7 @@ class DeviceStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     weight: FontWeight.w600,
                     color: colour,
                   ),
@@ -76,8 +76,8 @@ class DeviceStrip extends StatelessWidget {
               Text(
                 s.pages == 0 ? '–' : l10n.ensembleFollowerPage(s.page + 1),
                 style: EncoreText.sans(
-                  size: 11,
-                  color: EncoreColors.white(0.5),
+                  size: TextSize.caption,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ],

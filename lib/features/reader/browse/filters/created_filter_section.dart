@@ -122,7 +122,7 @@ class CreatedFilterSection extends StatelessWidget {
                     Text(
                       createdFilterLabel(l10n, v, DateTime.now()),
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                         color: EncoreColors.amber,
                       ),

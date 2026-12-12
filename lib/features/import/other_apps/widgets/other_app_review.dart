@@ -46,9 +46,9 @@ class OtherAppHeading extends StatelessWidget {
               Text(
                 l10n.importShelfBackup(app.label(l10n)).toUpperCase(),
                 style: EncoreText.sans(
-                  size: 10,
+                  size: TextSize.caption,
                   weight: FontWeight.w600,
-                  color: EncoreColors.white(0.45),
+                  color: EncoreColors.textMuted,
                 ).copyWith(letterSpacing: 1.4),
               ),
               CloudDialogTitle(name),
@@ -88,7 +88,7 @@ class OtherAppPartsList extends StatelessWidget {
     final number = formatCount(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -126,15 +126,19 @@ class OtherAppPartsList extends StatelessWidget {
                     Text(
                       _asLabel(l10n, collectionsAs),
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
-                        color: EncoreColors.white(collectionsOn ? 0.85 : 0.35),
+                        color: collectionsOn
+                            ? EncoreColors.textPrimary
+                            : EncoreColors.disabledText,
                       ),
                     ),
                     AppIcon(
                       TablerIcons.chevron_down,
                       size: 13,
-                      color: EncoreColors.white(collectionsOn ? 0.6 : 0.3),
+                      color: collectionsOn
+                          ? EncoreColors.textTertiary
+                          : EncoreColors.disabledText,
                     ),
                   ],
                 ),
@@ -152,7 +156,10 @@ String _asLabel(AppLocalizations l10n, CollectionsAs a) => switch (a) {
   CollectionsAs.libraries => l10n.importOtherCollectionsLibraries,
 };
 
-final _muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+final _muted = EncoreText.sans(
+  size: TextSize.footnote,
+  color: EncoreColors.textTertiary,
+);
 
 /// Formats counts in the user's language.
 String Function(int) formatCount(BuildContext context) {
@@ -183,14 +190,14 @@ class OtherAppSameTitles extends StatelessWidget {
       children: [
         Text(
           l10n.importOtherSameTitles(titles.length),
-          style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w600),
         ),
         Text(l10n.importOtherSameTitlesNote, style: _muted),
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 300),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: EncoreColors.white(0.05),
+              color: EncoreColors.fill,
               borderRadius: BorderRadius.circular(12),
             ),
             child: ListView(
@@ -247,7 +254,7 @@ class OtherAppCheckRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                   border: chosen
                       ? null
-                      : Border.all(color: EncoreColors.white(0.35), width: 1.5),
+                      : Border.all(color: EncoreColors.iconFaint, width: 1.5),
                 ),
                 child: chosen
                     ? const AppIcon(
@@ -257,7 +264,12 @@ class OtherAppCheckRow extends StatelessWidget {
                       )
                     : null,
               ),
-              Expanded(child: Text(label, style: EncoreText.sans(size: 13))),
+              Expanded(
+                child: Text(
+                  label,
+                  style: EncoreText.sans(size: TextSize.callout),
+                ),
+              ),
               ?trailing,
             ],
           ),

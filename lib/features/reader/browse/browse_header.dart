@@ -123,14 +123,17 @@ class _BrowseHeaderState extends State<BrowseHeader> {
   Widget _title() => Text.rich(
     TextSpan(
       children: [
-        TextSpan(text: widget.title, style: EncoreText.serif(size: 22)),
+        TextSpan(
+          text: widget.title,
+          style: EncoreText.serif(size: TextSize.headline),
+        ),
         if (widget.count != null)
           TextSpan(
             text: '  ${widget.count}',
             style: EncoreText.sans(
-              size: 14,
+              size: TextSize.body,
               weight: FontWeight.w500,
-              color: EncoreColors.white(0.35),
+              color: EncoreColors.textMuted,
             ),
           ),
       ],

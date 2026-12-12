@@ -88,9 +88,8 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// settings or metadata: it doesn't edit.
   List<Widget> _cards(int pageCount) => [
     if (_appSettings && !WindowMode.scoreWindow)
-      Positioned.fill(
-        bottom: _keyboard,
-        child: AppSettingsCard(
+      _card(
+        AppSettingsCard(
           // A new card for each setting it opens at.
           key: ValueKey(_settingAt),
           open: _settingAt,
@@ -101,9 +100,8 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         ),
       ),
     if (_details case final score? when !WindowMode.scoreWindow)
-      Positioned.fill(
-        bottom: _keyboard,
-        child: ScoreDetailsCard(
+      _card(
+        ScoreDetailsCard(
           score: score,
           // The reader's page only means something for the open score.
           page: score.id == _score.id ? _page : null,
@@ -127,8 +125,9 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         ),
       ),
     if (_preview case final score?)
-      Positioned.fill(
-        child: ScorePreviewCard(
+      _card(
+        keyboard: false,
+        ScorePreviewCard(
           key: ValueKey(score.id),
           score: score,
           paper: _opts.paper,
@@ -138,16 +137,20 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         ),
       ),
     if (_support)
-      Positioned.fill(
-        bottom: _keyboard,
-        child: SupportCard(onClose: () => setState(() => _support = false)),
+      _card(
+        SupportCard(
+          onClose: () => setState(() => _support = false),
+          // Support › Touch gestures: the guide shown on first open, again.
+          onGestures: () => setState(() {
+            _support = false;
+            _guide = true;
+          }),
+        ),
       ),
-    if (_toolCard case final card?)
-      Positioned.fill(bottom: _keyboard, child: _toolCardFor(card)),
+    if (_toolCard case final card?) _card(_toolCardFor(card)),
     if (_grid case final pages?)
-      Positioned.fill(
-        bottom: _keyboard,
-        child: PageGridCard(
+      _card(
+        PageGridCard(
           pages: pages,
           title: widget.setlist?.name ?? _score.title,
           paper: _opts.paper,
@@ -155,14 +158,15 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         ),
       ),
     if (_guide)
-      Positioned.fill(
-        bottom: _keyboard,
-        child: GestureGuide(
-          prefs: _prefs,
-          onClose: () => setState(_closeGuide),
-        ),
-      ),
+      _card(GestureGuide(prefs: _prefs, onClose: () => setState(_closeGuide))),
   ];
+
+  /// [child] filling the reader (above the keyboard, unless not
+  /// [keyboard]), holding focus and screen readers while it is open.
+  Widget _card(Widget child, {bool keyboard = true}) => Positioned.fill(
+    bottom: keyboard ? _keyboard : null,
+    child: CardScope(child: child),
+  );
 
   Widget _toolCardFor(ToolCard card) {
     void close() => setState(() => _toolCard = null);

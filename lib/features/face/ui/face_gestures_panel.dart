@@ -62,7 +62,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0x66000000)),
+            child: const ColoredBox(color: EncoreColors.scrimLight),
           ),
         ),
         Center(
@@ -111,7 +111,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
         onSelect: (t) => setState(() => _tab = t),
       ),
     ),
-    Container(height: 1, color: EncoreColors.white(0.06)),
+    Container(height: 1, color: EncoreColors.fill),
     Expanded(
       child: switch (_tab) {
         _Tab.camera => FaceCameraOptions(settings: _turner.settings),
@@ -133,40 +133,38 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
           Expanded(
             child: Text(
               l10n.settingsFaceGestures,
-              style: EncoreText.serif(size: 20),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
           ),
           if (s.on)
             Text(
               count == 0 ? l10n.faceNoneSet : l10n.faceCountSet(count),
               style: EncoreText.sans(
-                size: 12.5,
-                color: EncoreColors.white(0.45),
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
               ),
             ),
           if (_turner.supported) ...[
             Text(
               s.on ? l10n.commonOn : l10n.commonOff,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 weight: FontWeight.w600,
-                color: s.on ? EncoreColors.emerald : EncoreColors.white(0.5),
+                color: s.on ? EncoreColors.emerald : EncoreColors.textMuted,
               ),
             ),
-            Semantics(
+            EncoreSwitch(
+              value: s.on,
               label: l10n.settingsFaceGestures,
-              toggled: s.on,
-              child: EncoreSwitch(
-                value: s.on,
-                onTap: s.on ? _turner.disable : _turner.enable,
-              ),
+              onTap: s.on ? _turner.disable : _turner.enable,
             ),
           ],
           RoundIconButton(
             icon: TablerIcons.x,
+            tooltip: l10n.commonClose,
             size: 36,
             iconSize: 14,
-            background: EncoreColors.white(0.08),
+            background: EncoreColors.fillRaised,
             onTap: widget.onClose,
           ),
         ],
@@ -200,7 +198,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
           ],
         ),
       ),
-      Container(width: 1, color: EncoreColors.white(0.06)),
+      Container(width: 1, color: EncoreColors.fill),
       Expanded(child: SingleChildScrollView(child: _detail())),
     ],
   );
@@ -244,7 +242,10 @@ class _NeedsActionHint extends StatelessWidget {
         Expanded(
           child: Text(
             context.l10n.faceNeedsAction,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.amber),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.amber,
+            ),
           ),
         ),
       ],

@@ -12,7 +12,7 @@ class BackupListRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.action,
-    required this.onAction,
+    this.onAction,
     super.key,
   });
 
@@ -20,7 +20,9 @@ class BackupListRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final String action;
-  final VoidCallback onAction;
+
+  /// Null: the action is grayed out (another one is running).
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,7 @@ class BackupListRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 22,
-            child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
+            child: AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -41,15 +43,15 @@ class BackupListRow extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14),
+                  style: EncoreText.sans(size: TextSize.body),
                 ),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.45),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],
@@ -66,9 +68,11 @@ class BackupListRow extends StatelessWidget {
                   child: Text(
                     action,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       weight: FontWeight.w500,
-                      color: EncoreColors.amber,
+                      color: onAction == null
+                          ? EncoreColors.disabledText
+                          : EncoreColors.amber,
                     ),
                   ),
                 ),

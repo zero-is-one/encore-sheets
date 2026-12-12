@@ -8,6 +8,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/motion.dart';
 import '../../../core/pdf/page_renders.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/pdf/page_sharpness.dart';

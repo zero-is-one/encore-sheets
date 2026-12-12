@@ -243,7 +243,7 @@ class _ImportMenuState extends State<ImportMenu> {
   Widget _chevron(IconData icon) => AppIcon(
     icon,
     size: 14,
-    color: EncoreColors.white(0.55),
+    color: EncoreColors.textTertiary,
     directional: icon == TablerIcons.chevron_right,
   );
 

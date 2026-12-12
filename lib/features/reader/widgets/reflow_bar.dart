@@ -70,7 +70,7 @@ class _ReflowBarState extends State<ReflowBar> {
         child: Container(
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.96),
-            border: Border(bottom: BorderSide(color: EncoreColors.white(0.1))),
+            border: Border(bottom: BorderSide(color: EncoreColors.border)),
           ),
           child: SafeArea(
             bottom: false,
@@ -105,7 +105,7 @@ class _ReflowBarState extends State<ReflowBar> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: EncoreText.sans(
-                              size: 14,
+                              size: TextSize.body,
                               weight: FontWeight.w600,
                             ),
                           ),
@@ -183,7 +183,7 @@ class _ModeSwitch extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(

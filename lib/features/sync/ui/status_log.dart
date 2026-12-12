@@ -82,12 +82,18 @@ class _StatusLogState extends State<StatusLog> {
           children: [
             Text(
               l10n.syncOverall,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textSecondary,
+              ),
             ),
             const Spacer(),
             Text(
               '$pct%',
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -97,7 +103,7 @@ class _StatusLogState extends State<StatusLog> {
           child: LinearProgressIndicator(
             value: widget.progress,
             minHeight: 8,
-            backgroundColor: EncoreColors.white(0.12),
+            backgroundColor: EncoreColors.fillActive,
             color: widget.progress >= 1
                 ? EncoreColors.emerald
                 : EncoreColors.amber,
@@ -110,7 +116,7 @@ class _StatusLogState extends State<StatusLog> {
             decoration: BoxDecoration(
               color: EncoreColors.ink,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: EncoreColors.white(0.08)),
+              border: Border.all(color: EncoreColors.divider),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -120,7 +126,9 @@ class _StatusLogState extends State<StatusLog> {
                     Expanded(
                       child: Text(
                         l10n.syncStatusHeader,
-                        style: EncoreText.label(color: EncoreColors.white(0.6)),
+                        style: EncoreText.label(
+                          color: EncoreColors.textTertiary,
+                        ),
                       ),
                     ),
                     Checkbox(
@@ -133,8 +141,8 @@ class _StatusLogState extends State<StatusLog> {
                         l10n.syncOnlyDifferences,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 13,
-                          color: EncoreColors.white(0.7),
+                          size: TextSize.callout,
+                          color: EncoreColors.textSecondary,
                         ),
                       ),
                     ),
@@ -191,6 +199,6 @@ class _StatusLogState extends State<StatusLog> {
     SyncEventKind.retrying ||
     SyncEventKind.keptParent ||
     SyncEventKind.noPdf => EncoreColors.amber,
-    _ => EncoreColors.white(0.78),
+    _ => EncoreColors.textPrimary,
   };
 }

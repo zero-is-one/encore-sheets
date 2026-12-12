@@ -24,19 +24,26 @@ class CloudFolderTile extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
     radius: 12,
-    color: EncoreColors.white(0.05),
+    color: EncoreColors.fill,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         spacing: 10,
         children: [
-          const AppIcon(TablerIcons.folder_filled, size: 22, color: EncoreColors.amber),
+          const AppIcon(
+            TablerIcons.folder_filled,
+            size: 22,
+            color: EncoreColors.amber,
+          ),
           Expanded(
             child: Text(
               entry.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                weight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -97,11 +104,7 @@ class CloudFileTile extends StatelessWidget {
                       child: _picture(),
                     ),
                   ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: CloudCheck(on: selected),
-                  ),
+                  Positioned(top: 8, right: 8, child: CloudCheck(on: selected)),
                 ],
               ),
             ),
@@ -109,7 +112,7 @@ class CloudFileTile extends StatelessWidget {
               dot > 0 ? name.substring(0, dot) : name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 12.5, height: 1.3),
+              style: EncoreText.sans(size: TextSize.footnote, height: 1.3),
             ),
             if (size != null)
               Text(
@@ -120,8 +123,8 @@ class CloudFileTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 11,
-                  color: EncoreColors.white(0.5),
+                  size: TextSize.caption,
+                  color: EncoreColors.textMuted,
                 ),
               ),
           ],
@@ -151,14 +154,14 @@ class CloudFileTile extends StatelessWidget {
   );
 
   Widget _placeholder({required bool busy}) => ColoredBox(
-    color: EncoreColors.white(0.06),
+    color: EncoreColors.fill,
     child: Center(
       child: busy
           ? SizedBox.square(
               dimension: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
               ),
             )
           : AppIcon(

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../job/import_units.dart';
 import 'cloud_accounts.dart';
@@ -161,4 +162,4 @@ class CloudError implements Exception {
 
 /// The text for anything a cloud request threw.
 String cloudErrorText(AppLocalizations l10n, Object e) =>
-    e is CloudError ? e.message(l10n) : '$e';
+    e is CloudError ? e.message(l10n) : friendlyError(l10n, e);

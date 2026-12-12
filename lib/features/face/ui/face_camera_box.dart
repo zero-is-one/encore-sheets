@@ -76,13 +76,17 @@ class _FaceCameraBoxState extends State<FaceCameraBox> {
           fit: StackFit.expand,
           children: [
             if (preview != null)
-              FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: 320, child: preview))
+              FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(width: 320, child: preview),
+              )
             else
               Center(
                 child: AppIcon(
                   t.running ? TablerIcons.face_id : TablerIcons.camera_off,
                   size: 30,
-                  color: EncoreColors.white(0.3),
+                  color: EncoreColors.iconFaint,
                 ),
               ),
             if (status != null)
@@ -114,12 +118,15 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: const Color(0x80000000),
+      color: EncoreColors.shadow,
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
       text,
-      style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.75)),
+      style: EncoreText.sans(
+        size: TextSize.caption,
+        color: EncoreColors.textSecondary,
+      ),
     ),
   );
 }
@@ -147,7 +154,7 @@ class _Recognized extends StatelessWidget {
           Text(
             gesture.label(context.l10n),
             style: EncoreText.sans(
-              size: 14,
+              size: TextSize.body,
               weight: FontWeight.w600,
               color: EncoreColors.ink,
             ),

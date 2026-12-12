@@ -96,7 +96,7 @@ class _RulerLayerState extends State<RulerLayer> {
                       child: Text(
                         '${_r.degrees}°',
                         style: EncoreText.sans(
-                          size: 15,
+                          size: TextSize.subhead,
                           weight: FontWeight.w700,
                           color: EncoreColors.ink,
                         ),

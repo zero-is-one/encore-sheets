@@ -38,7 +38,7 @@ class DisplayScopeSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
+        color: EncoreColors.fillRaised,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -88,7 +88,7 @@ class _Side extends StatelessWidget {
         ? EncoreColors.amber
         : selected
         ? Colors.white
-        : EncoreColors.white(0.7);
+        : EncoreColors.textSecondary;
     return Expanded(
       child: Semantics(
         button: true,
@@ -100,7 +100,7 @@ class _Side extends StatelessWidget {
               ? Colors.transparent
               : on
               ? EncoreColors.amber.withValues(alpha: 0.16)
-              : EncoreColors.white(0.14),
+              : EncoreColors.fillActive,
           border: on ? Border.all(color: EncoreColors.amber, width: 1.5) : null,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -116,7 +116,7 @@ class _Side extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w600,
                           color: titleColor,
                         ),
@@ -130,8 +130,8 @@ class _Side extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.45),
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],
@@ -166,7 +166,7 @@ class _CountBadge extends StatelessWidget {
         child: Text(
           '$count',
           style: EncoreText.sans(
-            size: 11,
+            size: TextSize.caption,
             weight: FontWeight.w700,
             color: EncoreColors.ink,
           ),
@@ -200,7 +200,7 @@ class DisplayOwnSwitch extends StatelessWidget {
         radius: 14,
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.07),
+            : EncoreColors.fillRaised,
         border: on
             ? Border.all(color: EncoreColors.amber.withValues(alpha: 0.75))
             : null,
@@ -218,13 +218,16 @@ class DisplayOwnSwitch extends StatelessWidget {
                       on ? l10n.displayOwnOn(title) : l10n.displayOwnOff(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                      style: EncoreText.sans(
+                        size: TextSize.body,
+                        weight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       on ? l10n.displayOwnOnHint : l10n.displayOwnOffHint,
                       style: EncoreText.sans(
-                        size: 12,
-                        color: EncoreColors.white(0.55),
+                        size: TextSize.footnote,
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                   ],

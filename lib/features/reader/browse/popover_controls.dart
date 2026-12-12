@@ -31,17 +31,13 @@ class PopoverSearchField extends StatelessWidget {
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
+        color: EncoreColors.fillRaised,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
       ),
       child: Row(
         children: [
-          AppIcon(
-            TablerIcons.search,
-            size: 13,
-            color: EncoreColors.white(0.45),
-          ),
+          AppIcon(TablerIcons.search, size: 13, color: EncoreColors.textMuted),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -52,12 +48,12 @@ class PopoverSearchField extends StatelessWidget {
                 null => null,
               },
               cursorColor: EncoreColors.amber,
-              style: EncoreText.sans(size: 14, color: Colors.white),
+              style: EncoreText.sans(size: TextSize.body, color: Colors.white),
               decoration: InputDecoration.collapsed(
                 hintText: hint,
                 hintStyle: EncoreText.sans(
-                  size: 14,
-                  color: EncoreColors.white(0.35),
+                  size: TextSize.body,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),

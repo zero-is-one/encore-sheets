@@ -14,7 +14,7 @@ class PanelLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(2, 16, 2, 8),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.white(0.5))),
+    child: Text(text, style: EncoreText.label()),
   );
 }
 
@@ -97,7 +97,10 @@ class AddRow extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w600,
+                ),
               ),
               if (hint case final h?)
                 Text(
@@ -105,8 +108,8 @@ class AddRow extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.55),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
             ],
@@ -155,14 +158,17 @@ class _PanelFieldState extends State<PanelField> {
   Widget build(BuildContext context) => TextField(
     controller: _text,
     keyboardType: widget.keyboard,
-    style: EncoreText.sans(size: 14),
+    style: EncoreText.sans(size: TextSize.body),
     onChanged: widget.onChanged,
     decoration: InputDecoration(
       isDense: true,
       hintText: widget.hint,
-      hintStyle: EncoreText.sans(size: 14, color: EncoreColors.white(0.35)),
+      hintStyle: EncoreText.sans(
+        size: TextSize.body,
+        color: EncoreColors.textMuted,
+      ),
       filled: true,
-      fillColor: EncoreColors.white(0.06),
+      fillColor: EncoreColors.fill,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
         borderSide: BorderSide.none,

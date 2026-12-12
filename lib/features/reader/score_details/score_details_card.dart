@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'details_header.dart';
 import 'details_midi.dart';
@@ -87,7 +88,7 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0x80000000)),
+            child: const ColoredBox(color: EncoreColors.shadow),
           ),
         ),
         Center(

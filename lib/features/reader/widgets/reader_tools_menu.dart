@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -33,6 +34,8 @@ class ReaderToolsMenu extends StatefulWidget {
     required this.onSettings,
     required this.onSupport,
     this.onLocked,
+    this.onSearch,
+    this.onImport,
     super.key,
   });
 
@@ -43,6 +46,11 @@ class ReaderToolsMenu extends StatefulWidget {
   final VoidCallback onSettings;
   final VoidCallback onSupport;
   final ValueChanged<ReaderTool>? onLocked;
+
+  /// Search and Import, given when the top bar is too narrow to show them
+  /// (see `ReaderTopBar.folds`): rows at the top of the list.
+  final VoidCallback? onSearch;
+  final VoidCallback? onImport;
 
   @override
   State<ReaderToolsMenu> createState() => _ReaderToolsMenuState();
@@ -69,7 +77,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 1, end: 0),
-      duration: const Duration(milliseconds: 220),
+      duration: motion(context, const Duration(milliseconds: 220)),
       curve: Curves.easeOutCubic,
       builder: (_, t, child) => FractionalTranslation(
         translation: Offset(rtl ? -t : t, 0),
@@ -80,10 +88,10 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         decoration: BoxDecoration(
           color: EncoreColors.ink,
           border: BorderDirectional(
-            start: BorderSide(color: EncoreColors.white(0.1)),
+            start: BorderSide(color: EncoreColors.border),
           ),
           boxShadow: const [
-            BoxShadow(color: Color(0x66000000), blurRadius: 40),
+            BoxShadow(color: EncoreColors.scrimLight, blurRadius: 40),
           ],
         ),
         child: SafeArea(
@@ -153,7 +161,24 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     ];
     bool offered(ReaderToolGroup g) =>
         ReaderTool.values.any((t) => t.group == g && t.available);
+    final folded = [
+      if (widget.onSearch case final onSearch?)
+        SidebarNavItem(
+          icon: TablerIcons.search,
+          label: l10n.commonSearch,
+          count: '',
+          onTap: onSearch,
+        ),
+      if (widget.onImport case final onImport?)
+        SidebarNavItem(
+          icon: TablerIcons.music_plus,
+          label: l10n.browseImport,
+          count: '',
+          onTap: onImport,
+        ),
+    ];
     return [
+      if (folded.isNotEmpty) ...[...folded, const SizedBox(height: 20)],
       ...group(ReaderToolGroup.thisScore),
       for (final g in ReaderToolGroup.values)
         if (g != ReaderToolGroup.thisScore && offered(g)) ...[
@@ -164,7 +189,10 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
       Text(
         l10n.toolsPinHint,
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.35)),
+        style: EncoreText.sans(
+          size: TextSize.caption,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ];
   }
@@ -176,14 +204,14 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     onTap: () => _open(t),
     onLongPress: () => togglePin(t),
     trailing: t.locked
-        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.white(0.45))
+        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textMuted)
         : t == ReaderTool.faceGestures && FaceSettings.shared.on
         ? const FaceOnDot()
         : t == ReaderTool.present && Presenter.shared.on
         ? Text(
             l10n.commonOn,
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: EncoreColors.amber,
             ),
@@ -210,11 +238,11 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     height: 72,
     padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+      border: Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
-        Text(l10n.toolsTitle, style: EncoreText.serif(size: 22)),
+        Text(l10n.toolsTitle, style: EncoreText.serif(size: TextSize.headline)),
         if (Restrictions.shared.any) ...[
           const SizedBox(width: 10),
           Tooltip(
@@ -222,7 +250,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             child: AppIcon(
               TablerIcons.lock,
               size: 14,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
           ),
         ],
@@ -236,7 +264,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 16,
-                color: EncoreColors.white(0.7),
+                color: EncoreColors.textSecondary,
               ),
             ),
           ),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
+
 /// US Letter, portrait.
 const scanPageAspect = 8.5 / 11;
 
@@ -57,7 +59,7 @@ class ScanPhoto extends StatelessWidget {
       decoration: const BoxDecoration(
         boxShadow: [
           BoxShadow(
-            color: Color(0x99000000),
+            color: EncoreColors.scrim,
             blurRadius: 18,
             offset: Offset(4, 8),
           ),
@@ -108,7 +110,7 @@ class _DashedEdgePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFF5B841)
+      ..color = EncoreColors.amber
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke;
     final path = Path()..addRect((Offset.zero & size).inflate(3));
@@ -117,7 +119,7 @@ class _DashedEdgePainter extends CustomPainter {
         canvas.drawPath(metric.extractPath(d, d + 8), paint);
       }
     }
-    final dot = Paint()..color = const Color(0xFFF5B841);
+    final dot = Paint()..color = EncoreColors.amber;
     for (final c in [
       const Offset(-3, -3),
       Offset(size.width + 3, -3),

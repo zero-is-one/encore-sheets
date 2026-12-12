@@ -54,7 +54,7 @@ class TextAlignButtons extends StatelessWidget {
                   radius: 8,
                   color: a == align
                       ? EncoreColors.amber
-                      : EncoreColors.white(0.07),
+                      : EncoreColors.fillRaised,
                   child: Center(
                     child: AppIcon(
                       icon,
@@ -170,7 +170,7 @@ class TextFavourites extends StatelessWidget {
             Tap(
               onTap: onSave,
               radius: 8,
-              color: EncoreColors.white(0.07),
+              color: EncoreColors.fillRaised,
               child: SizedBox(
                 height: 32,
                 child: Padding(
@@ -187,7 +187,7 @@ class TextFavourites extends StatelessWidget {
                       Text(
                         l10n.annotationTextFavouriteSave,
                         style: EncoreText.sans(
-                          size: 12.5,
+                          size: TextSize.footnote,
                           weight: FontWeight.w600,
                         ),
                       ),

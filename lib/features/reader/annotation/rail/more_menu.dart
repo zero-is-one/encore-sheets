@@ -4,11 +4,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../../settings/prefs_store.dart';
 import '../annotation_session.dart';
 import '../toolbar_parts.dart';
 import 'rail_prefs.dart';
+
+/// Whether 1-based [page] has any ink to clear.
+bool pageHasInk(AnnotationSession s, int page) =>
+    s.ink?.on(page - 1).isNotEmpty ?? false;
+
+/// Clears 1-based [page]'s ink as one undoable step, then shows a
+/// "Page cleared" toast whose Undo brings it back.
+void clearInkPage(BuildContext context, AnnotationSession s, int page) {
+  final ink = s.ink;
+  if (ink == null) return;
+  ink.setPage(page - 1, const []);
+  showUndoToast(context, context.l10n.annotationPageCleared, s.undo);
+}
 
 /// The rail's More menu: the tools left off the rail, then Ruler and
 /// Layers (unless they're on the rail), Clear page and Customize toolbar.
@@ -76,10 +90,12 @@ class MoreMenu extends StatelessWidget {
           MenuRow(
             icon: TablerIcons.trash,
             label: l10n.annotationClearPage,
-            onTap: () {
-              s.ink?.setPage(page - 1, const []);
-              s.update(s.closePopovers);
-            },
+            onTap: pageHasInk(s, page)
+                ? () {
+                    clearInkPage(context, s, page);
+                    s.update(s.closePopovers);
+                  }
+                : null,
           ),
           const MenuDivider(),
           MenuRow(
@@ -119,14 +135,20 @@ class CustomizeRail extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
             child: Text(
               l10n.annotationCustomize,
-              style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
             child: Text(
               l10n.annotationCustomizeHint,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textTertiary,
+              ),
             ),
           ),
           for (final t in AnnotationTool.values)
@@ -167,7 +189,8 @@ class CustomizeRail extends StatelessWidget {
 }
 
 /// A row in a rail menu: an icon (or [glyph]), a label, and on the end a
-/// note ([trailing]) or a tick box ([check]).
+/// note ([trailing]) or a tick box ([check]). Gray and inert with no
+/// [onTap].
 class MenuRow extends StatelessWidget {
   const MenuRow({
     required this.label,
@@ -186,11 +209,15 @@ class MenuRow extends StatelessWidget {
   final String? trailing;
   final bool? check;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? EncoreColors.amber : Colors.white;
+    final fg = onTap == null
+        ? EncoreColors.disabledText
+        : selected
+        ? EncoreColors.amber
+        : Colors.white;
     return SizedBox(
       height: 44,
       child: Tap(
@@ -210,7 +237,7 @@ class MenuRow extends StatelessWidget {
                       ? Text(
                           glyph!,
                           style: EncoreText.serif(
-                            size: 20,
+                            size: TextSize.headline,
                             height: 1,
                             color: fg,
                           ),
@@ -223,22 +250,22 @@ class MenuRow extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14, color: fg),
+                  style: EncoreText.sans(size: TextSize.body, color: fg),
                 ),
               ),
               if (trailing case final t?)
                 Text(
                   t,
                   style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.55),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               if (check case final c?)
                 AppIcon(
                   c ? TablerIcons.square_check : TablerIcons.square,
                   size: 18,
-                  color: c ? EncoreColors.amber : EncoreColors.white(0.45),
+                  color: c ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
             ],
           ),
@@ -256,6 +283,6 @@ class MenuDivider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 1,
     margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    color: EncoreColors.white(0.08),
+    color: EncoreColors.fillRaised,
   );
 }

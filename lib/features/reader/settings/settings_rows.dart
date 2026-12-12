@@ -30,10 +30,7 @@ class SettingsGroup extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text(
-              title,
-              style: EncoreText.label(color: EncoreColors.white(0.45)),
-            ),
+            child: Text(title, style: EncoreText.label()),
           ),
           if (note case final note?)
             Padding(
@@ -41,21 +38,20 @@ class SettingsGroup extends StatelessWidget {
               child: Text(
                 note,
                 style: EncoreText.sans(
-                  size: 13,
-                  color: EncoreColors.white(0.6),
+                  size: TextSize.callout,
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             ),
           Container(
             decoration: BoxDecoration(
-              color: EncoreColors.white(0.05),
+              color: EncoreColors.fill,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
               children: [
                 for (final (i, row) in rows.indexed) ...[
-                  if (i > 0)
-                    Divider(height: 1, color: EncoreColors.white(0.06)),
+                  if (i > 0) Divider(height: 1, color: EncoreColors.divider),
                   row,
                 ],
               ],
@@ -96,12 +92,15 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.45));
+    final muted = EncoreText.sans(
+      size: TextSize.callout,
+      color: EncoreColors.textMuted,
+    );
     final tap = onTap ?? onCycle ?? onToggle;
-    return SizedBox(
+    final row = SizedBox(
       height: 46,
       child: Tap(
-        onTap: tap ?? () {},
+        onTap: tap,
         radius: 14,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -109,32 +108,37 @@ class SettingsRow extends StatelessWidget {
             children: [
               SizedBox(
                 width: 22,
-                child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
+                child: AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
               ),
               const SizedBox(width: 12),
-              Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
+              Expanded(
+                child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+              ),
               if (toggle case final on?)
-                EncoreSwitch(value: on, onTap: onToggle ?? () {})
+                EncoreSwitch(value: on, onTap: tap, standalone: false)
               else ...[
                 if (value case final v?) Text(v, style: muted),
                 if (action case final a?)
                   Text(
                     a,
-                    style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+                    style: EncoreText.sans(
+                      size: TextSize.callout,
+                      color: EncoreColors.amber,
+                    ),
                   ),
                 if (onCycle != null) ...[
                   const SizedBox(width: 6),
                   AppIcon(
                     TablerIcons.selector,
                     size: 11,
-                    color: EncoreColors.white(0.35),
+                    color: EncoreColors.iconFaint,
                   ),
                 ] else if (opens) ...[
                   const SizedBox(width: 6),
                   AppIcon(
                     TablerIcons.chevron_right,
                     size: 11,
-                    color: EncoreColors.white(0.3),
+                    color: EncoreColors.iconFaint,
                     directional: true,
                   ),
                 ],
@@ -144,5 +148,12 @@ class SettingsRow extends StatelessWidget {
         ),
       ),
     );
+    // A switch row reads as one switch: its label, on or off.
+    if (toggle case final on?) {
+      return MergeSemantics(
+        child: Semantics(toggled: on, child: row),
+      );
+    }
+    return row;
   }
 }

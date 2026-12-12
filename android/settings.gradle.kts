@@ -24,21 +24,3 @@ plugins {
 }
 
 include(":app")
-
-// AGP 9 removed the default rules requested by flutter_inappwebview_android
-// 1.1.3. Adapt only its build script without editing the shared pub cache.
-findProject(":flutter_inappwebview_android")?.let { plugin ->
-    val source = plugin.projectDir
-    val script = source.resolve("build.gradle").readText()
-    if ("'proguard-android.txt'" in script) {
-        val dir = rootDir.resolve(".gradle/encore-webview")
-        dir.mkdirs()
-        val path = source.invariantSeparatorsPath.replace("'", "\\'")
-        val adapted = script.replace("'proguard-android.txt'", "'proguard-android-optimize.txt'")
-            .replace("'proguard-rules.pro'", "'$path/proguard-rules.pro'") +
-            "\nandroid.sourceSets.main.setRoot('$path/src/main')\n"
-        val file = dir.resolve("build.gradle")
-        if (!file.exists() || file.readText() != adapted) file.writeText(adapted)
-        plugin.projectDir = dir
-    }
-}

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -99,7 +100,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0x66000000)),
+            child: const ColoredBox(color: EncoreColors.scrimLight),
           ),
         ),
         Positioned.fill(
@@ -125,7 +126,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         constraints: BoxConstraints(maxHeight: math.max(200, c.maxHeight - 32)),
         child: SingleChildScrollView(
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 200),
+            duration: motion(context, const Duration(milliseconds: 200)),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: Column(
@@ -173,7 +174,10 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         padding: const EdgeInsets.fromLTRB(2, 8, 2, 16),
         child: Text(
           note,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ),
       if (_scoreSide) ...[

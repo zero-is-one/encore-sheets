@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/motion.dart';
 import '../../core/sample_data/sample_library.dart';
 import 'reader_models.dart';
 import 'reader_screen.dart';
@@ -41,6 +42,7 @@ void replaceReader(
       direction != 0 &&
       !swiped &&
       !g.reduceMotion &&
+      !Motion.reduced &&
       g.transition != PageTransition.off;
   Widget reader(BuildContext _) => ReaderScreen(
     score: score,

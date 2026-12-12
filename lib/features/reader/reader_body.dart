@@ -2,6 +2,15 @@ part of 'reader_screen.dart';
 
 /// The reader's page and everything over it, once the PDF is open.
 extension _Body on _ReaderScreenState {
+  /// The open popover has a text field (a list with its search, or Search):
+  /// keys that type or move the caret go to it, not to the reader.
+  bool get _popTypes => switch (_pop) {
+    ReaderPop.scores || ReaderPop.setlists || ReaderPop.search => true,
+    // In a setlist the title dropdown is a list popover too.
+    ReaderPop.info => widget.setlist != null,
+    _ => false,
+  };
+
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
     final revision = _pieceRevision;
@@ -30,17 +39,26 @@ extension _Body on _ReaderScreenState {
     final safe = MediaQuery.paddingOf(context);
     final editing = _editor != null || _crop != null;
     // Opening a popover builds only the controls ([_togglePop]): the keys,
-    // which a list popover takes for its typing, listen for that too.
+    // which a list popover shares with its search field, listen for that
+    // too.
     return ListenableBuilder(
       listenable: Listenable.merge([_chromeTick, _annotation]),
       builder: (context, child) => CallbackShortcuts(
-        bindings: readerShortcuts(
-          onAction: _onAction,
-          pageTurns: !_listOpen && !_cardOpen && !_finding,
-          typing: _annotation.textEdit != null,
-          onFind: () => _update(() => _finding = true),
-          onEscape: _escape,
-        ),
+        bindings: {
+          // Undo, redo and Delete for the ink, unless a field is open.
+          // First, so they win over a page-turn key bound to the same.
+          if (_annotating && !editing && !_cardOpen && !_finding && !_popTypes)
+            ...annotationShortcuts(_annotation),
+          ...readerShortcuts(
+            onAction: _onAction,
+            pageTurns: !_cardOpen && !_finding,
+            // Keys that type stay with the note or the popover's field;
+            // pedals and Page Up / Down still turn.
+            typing: _annotation.textEdit != null || _popTypes,
+            onFind: () => _update(() => _finding = true),
+            onEscape: _escape,
+          ),
+        },
         child: child!,
       ),
       child: Focus(
@@ -61,6 +79,15 @@ extension _Body on _ReaderScreenState {
         ),
       ),
     );
+  }
+
+  /// "Page 3 of 12", or "Pages 3–4 of 12" two-up, for screen readers.
+  String _pageLabel(int count) {
+    final l10n = context.l10n;
+    final last = _twoUp ? math.min(_page + 2, count) : _page + 1;
+    return last > _page + 1
+        ? l10n.readerPagesShown(_page + 1, last, count)
+        : l10n.readerPageShown(_page + 1, count);
   }
 
   Widget _pageStack(
@@ -99,89 +126,89 @@ extension _Body on _ReaderScreenState {
                 Transform.translate(offset: Offset(0, -lift), child: child),
             child: ListenableBuilder(
               listenable: _turnTick,
-              builder: (context, _) => ScoreView(
-                key: _view,
-                document: document,
-                pieceRevision: revision,
-                page: _page,
-                direction: _direction,
-                twoUp: _twoUp,
-                scrollMode: _scrollMode,
-                layout: _layout(_marks),
-                pageZoom: (p) => _zoomsHere[p],
-                onZoomed: _pageZoomed,
-                paper: _opts.paper,
-                prefs: _prefs,
-                enabled: !_annotating && !_display && !_cardOpen && !editing,
-                annotating: _annotating && !_display && !_cardOpen && !editing,
-                // Marking up or placing links and buttons: the page is a
-                // canvas, zoomed out past the fit and panned with two fingers.
-                canvasZoom: _annotating || _editor != null,
-                performing: _session.performing,
-                controlsHidden: () => !_controls,
-                pageOverlay: (i) => _pageOverlay(i, document),
-                onTurn: (dir) {
-                  if (revision == _pieceRevision) _turn(dir, count);
-                },
-                onPastEnd: (dir) {
-                  if (revision == _pieceRevision) _turnPastEnd(dir);
-                },
-                previousPiece: _neighbour(-1),
-                nextPiece: _neighbour(1),
-                onSwipedPast: (dir) {
-                  if (revision == _pieceRevision) {
-                    _turnPastEnd(dir, swiped: true);
-                  }
-                },
-                still: _still,
-                onPageChanged: (p) {
-                  if (revision != _pieceRevision) return;
-                  final full = _turnShowsElsewhere;
-                  _page = p;
-                  _showTurn(full);
-                },
-                onToggleControls: () {
-                  // Shuts an open popover first; like opening it, that builds
-                  // only the controls and the keys ([_togglePop]).
-                  if (_pop != null) return _setChrome(() => _pop = null);
-                  _setChrome(() {
-                    if (_transport) {
-                      _transport = false;
-                    } else {
-                      _controls = !_controls;
+              // Screen readers hear which page shows ("Page 3 of 12").
+              builder: (context, _) => Semantics(
+                container: true,
+                label: _pageLabel(count),
+                child: ScoreView(
+                  key: _view,
+                  document: document,
+                  pieceRevision: revision,
+                  page: _page,
+                  direction: _direction,
+                  twoUp: _twoUp,
+                  scrollMode: _scrollMode,
+                  layout: _layout(_marks),
+                  pageZoom: (p) => _zoomsHere[p],
+                  onZoomed: _pageZoomed,
+                  paper: _opts.paper,
+                  prefs: _prefs,
+                  enabled: !_annotating && !_display && !_cardOpen && !editing,
+                  annotating:
+                      _annotating && !_display && !_cardOpen && !editing,
+                  // Marking up or placing links and buttons: the page is a
+                  // canvas, zoomed out past the fit and panned with two fingers.
+                  canvasZoom: _annotating || _editor != null,
+                  performing: _session.performing,
+                  controlsHidden: () => !_controls,
+                  pageOverlay: (i) => _pageOverlay(i, document),
+                  onTurn: (dir) {
+                    if (revision == _pieceRevision) _turn(dir, count);
+                  },
+                  onPastEnd: (dir) {
+                    if (revision == _pieceRevision) _turnPastEnd(dir);
+                  },
+                  previousPiece: _neighbour(-1),
+                  nextPiece: _neighbour(1),
+                  onSwipedPast: (dir) {
+                    if (revision == _pieceRevision) {
+                      _turnPastEnd(dir, swiped: true);
                     }
-                  });
-                },
-                onAnnotate: _startAnnotating,
-                onStylusMarkup: () => _byStylus = true,
-                // The page being cropped shows whole, under the handles.
-                geometryRevision: (
-                  _measurementRevision,
-                  _marks,
-                  _marks.revision,
-                  _crop == null ? null : _page,
+                  },
+                  still: _still,
+                  onPageChanged: (p) {
+                    if (revision != _pieceRevision) return;
+                    final full = _turnShowsElsewhere;
+                    _page = p;
+                    _showTurn(full);
+                  },
+                  onToggleControls: () {
+                    // Shuts an open popover first; like opening it, that builds
+                    // only the controls and the keys ([_togglePop]).
+                    if (_pop != null) return _setChrome(() => _pop = null);
+                    _setChrome(() {
+                      if (_transport) {
+                        _transport = false;
+                      } else {
+                        _controls = !_controls;
+                      }
+                    });
+                  },
+                  onAnnotate: _startAnnotating,
+                  onStylusMarkup: () => _byStylus = true,
+                  // The page being cropped shows whole, under the handles.
+                  geometryRevision: (
+                    _measurementRevision,
+                    _marks,
+                    _marks.revision,
+                    _crop == null ? null : _page,
+                  ),
+                  pageCrop: (i) => _crop != null && i == _page
+                      ? (rect: null, angle: _crop!.angle)
+                      : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
+                  linesOf: (p) => _lines.of(document, p),
+                  onCorner: _onCorner,
+                  onHold: () => _update(() => _display = true),
+                  onTwoFingerTap: _onTwoFingerTap,
+                  reflow: _opts.reflow ? _reflowZones(document, count) : null,
+                  reflowZoom: _opts.reflowZoom,
+                  reflowScroll: _opts.reflowScroll,
+                  onReflowZoom: _reflowZoomed,
+                  onReflowSpeed: _reflowSpeed,
+                  onReflowPlayPause: _reflowPlayPause,
+                  onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
+                  onUnlock: _leavePerformance,
                 ),
-                pageCrop: (i) => _crop != null && i == _page
-                    ? (rect: null, angle: _crop!.angle)
-                    : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
-                linesOf: (p) => _lines.of(document, p),
-                onCorner: _onCorner,
-                onHold: () => _update(() => _display = true),
-                onTwoFingerTap: _onTwoFingerTap,
-                reflow: _opts.reflow ? _reflowZones(document, count) : null,
-                reflowZoom: _opts.reflowZoom,
-                reflowScroll: _opts.reflowScroll,
-                onReflowZoom: _reflowZoomed,
-                onReflowSpeed: _reflowSpeed,
-                onReflowPlayPause: _reflowPlayPause,
-                onLockedTaps: () => _showToast(context.l10n.readerUnlockHint),
-                onUnlock: () {
-                  _update(() {
-                    _session.performing = false;
-                    _controls = true;
-                  });
-                  _showToast(context.l10n.readerPerformanceOff);
-                },
               ),
             ),
           ),

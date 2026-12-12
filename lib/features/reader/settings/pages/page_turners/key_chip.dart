@@ -35,7 +35,7 @@ class KeyChip extends StatelessWidget {
         radius: 8,
         color: amber
             ? EncoreColors.amber.withValues(alpha: 0.14)
-            : EncoreColors.white(0.08),
+            : EncoreColors.fillRaised,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
@@ -48,18 +48,14 @@ class KeyChip extends StatelessWidget {
               Text(
                 label,
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: color,
                 ),
               ),
               if (removable) ...[
                 const SizedBox(width: 6),
-                AppIcon(
-                  TablerIcons.x,
-                  size: 10,
-                  color: EncoreColors.white(0.5),
-                ),
+                AppIcon(TablerIcons.x, size: 10, color: EncoreColors.textMuted),
               ],
             ],
           ),
@@ -93,7 +89,7 @@ class KeyCap extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: face == null
-            ? EncoreColors.white(faint ? 0.04 : 0.08)
+            ? (faint ? EncoreColors.fillFaint : EncoreColors.fillRaised)
             : EncoreColors.amber.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(face == null && !faint ? 6 : 11),
       ),
@@ -101,9 +97,11 @@ class KeyCap extends StatelessWidget {
           ? Text(
               label,
               style: EncoreText.sans(
-                size: 11.5,
+                size: TextSize.caption,
                 weight: FontWeight.w600,
-                color: EncoreColors.white(faint ? 0.45 : 0.9),
+                color: faint
+                    ? EncoreColors.textMuted
+                    : EncoreColors.textPrimary,
               ),
             )
           : Row(
@@ -122,7 +120,10 @@ class KeyCap extends StatelessWidget {
     if (face == null) return cap;
     return Tooltip(
       message: label,
-      child: Semantics(label: label, child: ExcludeSemantics(child: cap)),
+      child: Semantics(
+        label: label,
+        child: ExcludeSemantics(child: cap),
+      ),
     );
   }
 }

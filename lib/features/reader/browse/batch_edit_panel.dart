@@ -26,6 +26,7 @@ class BatchEditPanel extends StatefulWidget {
     required this.edits,
     required this.onSave,
     required this.onCancel,
+    this.onDirty,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class BatchEditPanel extends StatefulWidget {
   final ScoreEdits edits;
   final ValueChanged<BatchEdit> onSave;
   final VoidCallback onCancel;
+
+  /// Told whether anything has been changed, after each change.
+  final ValueChanged<bool>? onDirty;
 
   @override
   State<BatchEditPanel> createState() => _BatchEditPanelState();
@@ -72,6 +76,18 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
     return isNoChange(c) ? null : c;
   }
 
+  /// Whether anything differs from how the scores are.
+  bool get _dirty =>
+      _kinds.any((k) => _changed(k) != null) ||
+      (_rating != null && _rating != _rating0) ||
+      (_difficulty != null && _difficulty != _difficulty0);
+
+  /// Makes [change], then tells [BatchEditPanel.onDirty].
+  void _edit(VoidCallback change) {
+    setState(change);
+    widget.onDirty?.call(_dirty);
+  }
+
   void _save() => widget.onSave(
     BatchEdit(
       composers: _changed(ValueKind.composers),
@@ -95,7 +111,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
         vocab: valueVocab(scores, kind.of),
         recentKey: kind.name,
         accent: kind == ValueKind.composers,
-        onChanged: (v) => setState(() => _values[kind] = v),
+        onChanged: (v) => _edit(() => _values[kind] = v),
       ),
     );
   }
@@ -109,7 +125,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
     return FrostedPanel(
       width: width,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      borderColor: EncoreColors.white(0.14),
+      borderColor: EncoreColors.border,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: math.max(200, maxHeight)),
         child: SingleChildScrollView(
@@ -119,14 +135,14 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
             children: [
               Text(
                 l10n.browseBatchEditTitle(n),
-                style: EncoreText.serif(size: 22),
+                style: EncoreText.serif(size: TextSize.headline),
               ),
               const SizedBox(height: 4),
               Text(
                 l10n.browseBatchEditIntro,
                 style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.5),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
                 ),
               ),
               const SizedBox(height: 12),
@@ -148,13 +164,13 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                   value: _difficulty ?? _difficulty0 ?? 0,
                   max: 3,
                   mixed: _difficulty == null && _difficulty0 == null,
-                  onChanged: (v) => setState(() => _difficulty = v),
+                  onChanged: (v) => _edit(() => _difficulty = v),
                   mark: (on) => Container(
                     width: 12,
                     height: 12,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: on ? EncoreColors.amber : EncoreColors.white(0.2),
+                      color: on ? EncoreColors.amber : EncoreColors.fillStrong,
                     ),
                   ),
                 ),
@@ -166,11 +182,11 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                   value: _rating ?? _rating0 ?? 0,
                   max: 5,
                   mixed: _rating == null && _rating0 == null,
-                  onChanged: (v) => setState(() => _rating = v),
+                  onChanged: (v) => _edit(() => _rating = v),
                   mark: (on) => AppIcon(
                     on ? TablerIcons.star_filled : TablerIcons.star,
                     size: 14,
-                    color: on ? EncoreColors.amber : EncoreColors.white(0.25),
+                    color: on ? EncoreColors.amber : EncoreColors.iconFaint,
                   ),
                 ),
               ),

@@ -158,14 +158,17 @@ class _ZoneEditorState extends State<ZoneEditor> {
               children: [
                 Text(
                   l10n.reflowEditZonesTitle,
-                  style: EncoreText.sans(size: 16, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.subhead,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   l10n.reflowEditorHint,
                   textAlign: TextAlign.center,
                   style: EncoreText.sans(
-                    size: 12.5,
-                    color: EncoreColors.white(0.6),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],

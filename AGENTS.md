@@ -15,6 +15,7 @@ Flutter app: digital sheet music reader and library manager. Tablet-first
   the feature's own subfolders.
 - Keep checks fast. After each change, run the smallest check that covers it.
 - The public website lives in `website/`: static HTML and CSS, no build step, published to Cloudflare Pages on push to `main`. It is not part of the Flutter app: `tool/analyze` doesn't cover it, and its text stays in the HTML, not `lib/l10n`. When a change adds, removes or renames a user-facing feature the site describes, update the site in the same PR.
+- When a change alters what users see or do, update the matching user guide section in `website/guide/src/` in the same PR, then run `fvm dart tool/guide/build_guide.dart` and commit its output (see `website/guide/src/README.md`). CI fails a PR that changes `lib/l10n/app_en.arb` without touching the guide, unless its description says "No guide change".
 - To put a build on a device, run `tool/dev.ps1 run -d <device>` (Windows) or `tool/dev.sh run -d <device>` (macOS), never plain `fvm flutter run`; find the id with `fvm flutter devices`. It stamps the branch and commit into the corner label, and from a worktree an Android build installs as its own app named after the worktree, beside the others.
 
 

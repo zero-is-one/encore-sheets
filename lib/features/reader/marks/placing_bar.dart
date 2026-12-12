@@ -83,7 +83,7 @@ class PlacingBar extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 13.5,
+                      size: TextSize.callout,
                       color: EncoreColors.amber,
                     ),
                   ),
@@ -137,23 +137,25 @@ class PlacingBar extends StatelessWidget {
       children: [
         RoundIconButton(
           icon: TablerIcons.chevron_left,
+          tooltip: l10n.settingsActionPrevious,
           size: 44,
           iconSize: 14,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: page > 0 ? () => onStep(-1) : null,
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(
             l10n.readerPagerLabel(page + 1, pageCount),
-            style: EncoreText.sans(size: 12.5),
+            style: EncoreText.sans(size: TextSize.footnote),
           ),
         ),
         RoundIconButton(
           icon: TablerIcons.chevron_right,
+          tooltip: l10n.settingsActionNext,
           size: 44,
           iconSize: 14,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: page < pageCount - 1 ? () => onStep(1) : null,
         ),
       ],
@@ -177,7 +179,7 @@ class _Step extends StatelessWidget {
     final color = switch (state) {
       _State.done => EncoreColors.emerald,
       _State.now => EncoreColors.amber,
-      _State.later => EncoreColors.white(0.45),
+      _State.later => EncoreColors.textMuted,
     };
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -195,7 +197,7 @@ class _Step extends StatelessWidget {
                 : Text(
                     '$n',
                     style: EncoreText.sans(
-                      size: 10.5,
+                      size: TextSize.caption,
                       weight: FontWeight.w700,
                       color: color,
                     ),
@@ -207,7 +209,7 @@ class _Step extends StatelessWidget {
           child: Text(
             label,
             style: EncoreText.sans(
-              size: 13,
+              size: TextSize.callout,
               weight: state == _State.now ? FontWeight.w600 : FontWeight.w500,
               color: color,
             ),

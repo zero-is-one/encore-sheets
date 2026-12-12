@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../stamps/stamp_paint.dart';
@@ -268,7 +269,7 @@ class InkPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = const Color(0xFFF5B841),
+        ..color = EncoreColors.amber,
     );
   }
 

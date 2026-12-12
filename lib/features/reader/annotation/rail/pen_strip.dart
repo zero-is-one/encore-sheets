@@ -37,7 +37,7 @@ class PenStrip extends StatelessWidget {
         child: SizedBox(
           width: 1,
           height: 24,
-          child: ColoredBox(color: EncoreColors.white(0.12)),
+          child: ColoredBox(color: EncoreColors.fillActive),
         ),
       ),
     );
@@ -58,9 +58,7 @@ class PenStrip extends StatelessWidget {
             divider,
             for (final (i, w) in sizesFor(p).indexed)
               _SizeDot(
-                label: l10n.penStripSize(
-                  NumberFormat('0.#', locale).format(w),
-                ),
+                label: l10n.penStripSize(NumberFormat('0.#', locale).format(w)),
                 dot: const [5.0, 9.0, 14.0][i],
                 color: p.color.withValues(
                   alpha: p.opacity < 0.5 ? 0.5 : p.opacity,
@@ -85,7 +83,7 @@ class PenStrip extends StatelessWidget {
                       child: AppIcon(
                         TablerIcons.adjustments_horizontal,
                         size: 18,
-                        color: EncoreColors.white(0.8),
+                        color: EncoreColors.textPrimary,
                       ),
                     ),
                   ),
@@ -129,7 +127,7 @@ class _SizeDot extends StatelessWidget {
       child: Tap(
         radius: 9,
         onTap: onTap,
-        color: on ? EncoreColors.white(0.14) : Colors.transparent,
+        color: on ? EncoreColors.fillActive : Colors.transparent,
         child: SizedBox.square(
           dimension: 32,
           child: Center(
@@ -143,7 +141,7 @@ class _SizeDot extends StatelessWidget {
                 // A hairline ring, as on the color swatches, so black and
                 // other dark inks show on the dark strip.
                 border: Border.all(
-                  color: EncoreColors.white(0.45),
+                  color: EncoreColors.textMuted,
                   width: 1,
                   strokeAlign: BorderSide.strokeAlignOutside,
                 ),

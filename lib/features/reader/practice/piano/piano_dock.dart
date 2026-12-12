@@ -71,8 +71,8 @@ class PianoDock extends StatelessWidget {
         decoration: BoxDecoration(
           color: EncoreColors.ink,
           border: Border(
-            top: BorderSide(color: EncoreColors.white(0.1)),
-            bottom: BorderSide(color: EncoreColors.white(0.06)),
+            top: BorderSide(color: EncoreColors.border),
+            bottom: BorderSide(color: EncoreColors.divider),
           ),
         ),
         child: Row(
@@ -88,7 +88,7 @@ class PianoDock extends StatelessWidget {
                     child: AppIcon(
                       TablerIcons.menu_2,
                       size: 20,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ),

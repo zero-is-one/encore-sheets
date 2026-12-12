@@ -8,7 +8,10 @@ import '../../../../core/widgets/encore_switch.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 
 /// Builds a pop-out's content; [close] shuts it.
-typedef PopOutBuilder = Widget Function(BuildContext context, VoidCallback close);
+typedef PopOutBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback close,
+);
 
 /// An opener that shows a small panel hanging under it, over everything
 /// (the practice popover included). A tap outside, or [close], shuts it.
@@ -116,7 +119,10 @@ class PopOutHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              weight: FontWeight.w600,
+            ),
           ),
         ),
         ?action,
@@ -159,7 +165,7 @@ class PopOutTile extends StatelessWidget {
     radius: 12,
     color: open
         ? EncoreColors.amber.withValues(alpha: 0.16)
-        : EncoreColors.white(0.06),
+        : EncoreColors.fill,
     border: Border.all(
       color: open
           ? EncoreColors.amber.withValues(alpha: 0.5)
@@ -177,7 +183,10 @@ class PopOutTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 11, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textTertiary,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -185,7 +194,7 @@ class PopOutTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EncoreText.sans(
-              size: 13,
+              size: TextSize.callout,
               weight: FontWeight.w600,
               color: highlight ? EncoreColors.amber : Colors.white,
             ),
@@ -244,11 +253,16 @@ class AdjustRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: EncoreText.sans(size: 12.5))),
+              Expanded(
+                child: Text(
+                  label,
+                  style: EncoreText.sans(size: TextSize.footnote),
+                ),
+              ),
               Text(
                 value,
                 style: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   weight: FontWeight.w600,
                   color: highlight ? EncoreColors.amber : Colors.white,
                 ),
@@ -271,7 +285,7 @@ class AdjustRow extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: ColoredBox(
-                  color: EncoreColors.white(0.08),
+                  color: EncoreColors.fillRaised,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -279,7 +293,7 @@ class AdjustRow extends StatelessWidget {
                       SizedBox(
                         width: 1,
                         height: 24,
-                        child: ColoredBox(color: EncoreColors.white(0.12)),
+                        child: ColoredBox(color: EncoreColors.fillActive),
                       ),
                       step(TablerIcons.plus, 1, l10n.audioRaise(label)),
                     ],
@@ -291,7 +305,10 @@ class AdjustRow extends StatelessWidget {
           if (hint case final h?)
             Text(
               h,
-              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.55)),
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                color: EncoreColors.textTertiary,
+              ),
             ),
         ],
       ),
@@ -319,7 +336,7 @@ class AudioSlider extends StatelessWidget {
     data: SliderThemeData(
       trackHeight: 4,
       activeTrackColor: EncoreColors.amber,
-      inactiveTrackColor: EncoreColors.white(0.15),
+      inactiveTrackColor: EncoreColors.fillStrong,
       thumbColor: Colors.white,
       overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
     ),
@@ -355,7 +372,7 @@ class ToggleRow extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 8),
     child: Container(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.04),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -375,7 +392,7 @@ class ToggleRow extends StatelessWidget {
                         Text(
                           title,
                           style: EncoreText.sans(
-                            size: 13,
+                            size: TextSize.callout,
                             weight: FontWeight.w600,
                           ),
                         ),
@@ -383,9 +400,9 @@ class ToggleRow extends StatelessWidget {
                         Text(
                           detail,
                           style: EncoreText.sans(
-                            size: 11,
+                            size: TextSize.caption,
                             height: 1.35,
-                            color: EncoreColors.white(0.6),
+                            color: EncoreColors.textTertiary,
                           ),
                         ),
                       ],

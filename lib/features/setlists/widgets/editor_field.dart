@@ -40,18 +40,21 @@ class EditorField extends StatelessWidget {
       minLines: 1,
       maxLines: maxLines,
       cursorColor: EncoreColors.amber,
-      style: style ?? EncoreText.sans(size: 13.5),
+      style: style ?? EncoreText.sans(size: TextSize.callout),
       decoration: InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.3)),
+        hintStyle: EncoreText.sans(
+          size: TextSize.callout,
+          color: EncoreColors.textMuted,
+        ),
         filled: true,
-        fillColor: EncoreColors.white(0.05),
+        fillColor: EncoreColors.fill,
         prefixIcon: icon == null
             ? null
             : Padding(
                 padding: const EdgeInsetsDirectional.only(start: 12, end: 8),
-                child: AppIcon(icon!, size: 13, color: EncoreColors.white(0.4)),
+                child: AppIcon(icon!, size: 13, color: EncoreColors.textMuted),
               ),
         prefixIconConstraints: const BoxConstraints(minHeight: 20),
         contentPadding: const EdgeInsets.symmetric(

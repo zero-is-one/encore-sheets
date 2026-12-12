@@ -229,16 +229,19 @@ class CropBar extends StatelessWidget {
                 AppIcon(
                   TablerIcons.rotate,
                   size: 14,
-                  color: EncoreColors.white(0.6),
+                  color: EncoreColors.textTertiary,
                 ),
                 const SizedBox(width: 8),
-                Text(l10n.cropStraighten, style: EncoreText.sans(size: 13)),
+                Text(
+                  l10n.cropStraighten,
+                  style: EncoreText.sans(size: TextSize.callout),
+                ),
                 Expanded(
                   child: SliderTheme(
                     data: SliderThemeData(
                       activeTrackColor: EncoreColors.amber,
                       thumbColor: EncoreColors.amber,
-                      inactiveTrackColor: EncoreColors.white(0.15),
+                      inactiveTrackColor: EncoreColors.fillStrong,
                       overlayShape: SliderComponentShape.noOverlay,
                     ),
                     // The page's rotation: physical, minus (anticlockwise)
@@ -260,8 +263,8 @@ class CropBar extends StatelessWidget {
                     l10n.cropAngle(degrees.format(draft.angle)),
                     textAlign: TextAlign.end,
                     style: EncoreText.sans(
-                      size: 12.5,
-                      color: EncoreColors.white(0.6),
+                      size: TextSize.footnote,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ),

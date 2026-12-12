@@ -21,7 +21,7 @@ class SelectCheck extends StatelessWidget {
         shape: BoxShape.circle,
         color: selected ? EncoreColors.amber : Colors.transparent,
         border: Border.all(
-          color: selected ? EncoreColors.amber : EncoreColors.white(0.35),
+          color: selected ? EncoreColors.amber : EncoreColors.iconFaint,
           width: 1.5,
         ),
       ),

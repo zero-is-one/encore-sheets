@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -23,7 +24,10 @@ class AppIconPage extends StatelessWidget {
       g.update(() => g.appIcon = choice);
     } on Object catch (e) {
       if (context.mounted) {
-        showAppToast(context, context.l10n.settingsAppIconError('$e'));
+        showAppToast(
+          context,
+          context.l10n.settingsAppIconError(friendlyError(context.l10n, e)),
+        );
       }
     }
   }
@@ -97,9 +101,7 @@ class _IconTile extends StatelessWidget {
                 color: choice.background,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: selected
-                      ? EncoreColors.amber
-                      : EncoreColors.white(0.12),
+                  color: selected ? EncoreColors.amber : EncoreColors.border,
                   width: selected ? 2.5 : 1,
                 ),
               ),
@@ -118,8 +120,8 @@ class _IconTile extends StatelessWidget {
                 Text(
                   choice.label(context.l10n),
                   style: EncoreText.sans(
-                    size: 13,
-                    color: selected ? Colors.white : EncoreColors.white(0.7),
+                    size: TextSize.callout,
+                    color: selected ? Colors.white : EncoreColors.textSecondary,
                   ),
                 ),
               ],

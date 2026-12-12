@@ -23,7 +23,7 @@ bool sameColor(Color? a, Color? b) =>
 
 /// A see-through checkerboard, behind what may be transparent.
 class CheckerPainter extends CustomPainter {
-  const CheckerPainter({this.cell = 8, this.light = const Color(0xFFFFFFFF)});
+  const CheckerPainter({this.cell = 8, this.light = Colors.white});
 
   final double cell;
   final Color light;
@@ -105,9 +105,9 @@ class GradientSlider extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 10.5,
+                    size: TextSize.caption,
                     weight: FontWeight.w600,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ).copyWith(letterSpacing: 0.5),
                 ),
               ),
@@ -178,7 +178,7 @@ class ColorThumb extends StatelessWidget {
       shape: BoxShape.circle,
       color: Colors.white,
       border: Border.all(color: EncoreColors.ink, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 4)],
+      boxShadow: const [BoxShadow(color: EncoreColors.shadow, blurRadius: 4)],
     ),
   );
 }
@@ -239,7 +239,7 @@ class ToneSquare extends StatelessWidget {
                             gradient: LinearGradient(
                               begin: Alignment.bottomCenter,
                               end: Alignment.topCenter,
-                              colors: [Color(0xFF000000), Color(0x00000000)],
+                              colors: [Colors.black, Color(0x00000000)],
                             ),
                           ),
                         ),

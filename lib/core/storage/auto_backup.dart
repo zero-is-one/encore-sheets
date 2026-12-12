@@ -37,7 +37,7 @@ class AutoBackup extends ChangeNotifier {
   String? _folder;
   DateTime? _lastAutomatic;
   bool _running = false;
-  String? _error;
+  Object? _error;
   Directory? _defaultFolder;
   Timer? _timer;
 
@@ -55,7 +55,7 @@ class AutoBackup extends ChangeNotifier {
   bool get running => _running;
 
   /// Why the last automatic backup failed; null when it worked.
-  String? get error => _error;
+  Object? get error => _error;
 
   /// Whether another folder can be chosen. (Tablets and the sandboxed
   /// macOS app keep backups in the app's own folder.)
@@ -97,7 +97,8 @@ class AutoBackup extends ChangeNotifier {
           'keep': _keep,
           'settings': _settings,
           'folder': ?_folder,
-          if (_lastAutomatic case final t?) 'lastAutomatic': t.toIso8601String(),
+          if (_lastAutomatic case final t?)
+            'lastAutomatic': t.toIso8601String(),
         }),
       );
     } on Object catch (e) {
@@ -233,7 +234,7 @@ class AutoBackup extends ChangeNotifier {
         }
       }
     } on Object catch (e) {
-      _error = '$e';
+      _error = e;
     } finally {
       _running = false;
       _save();

@@ -86,6 +86,26 @@ void main() {
     expect(find.byTooltip('Practice tools'), findsOneWidget);
   });
 
+  testWidgets('folds Search and Import away on the narrowest bar', (
+    tester,
+  ) async {
+    await _pump(tester, 360);
+
+    expect(find.byTooltip('Search'), findsNothing);
+    expect(find.byTooltip('Import'), findsNothing);
+    for (final name in ['Scores', 'Setlists', 'Annotate', 'More']) {
+      expect(find.byTooltip(name), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps Search and Import where four icons fit', (tester) async {
+    await _pump(tester, 640);
+
+    expect(find.byTooltip('Search'), findsOneWidget);
+    expect(find.byTooltip('Import'), findsOneWidget);
+  });
+
   testWidgets('names both sides or neither', (tester) async {
     // Wide enough for the library's names but not the score's.
     await _pump(tester, 1200);

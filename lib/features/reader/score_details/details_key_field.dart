@@ -82,7 +82,7 @@ class _DetailsKeyFieldState extends State<DetailsKeyField> {
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: EncoreColors.white(0.1)),
+            side: BorderSide(color: EncoreColors.border),
           ),
         ),
       ),
@@ -123,15 +123,17 @@ class _DetailsKeyFieldState extends State<DetailsKeyField> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 17,
-                  color: EncoreColors.white(empty ? 0.25 : 0.85),
+                  size: TextSize.title,
+                  color: empty
+                      ? EncoreColors.iconFaint
+                      : EncoreColors.textPrimary,
                 ),
               ),
             ),
             AppIcon(
               TablerIcons.chevron_down,
               size: 14,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
           ],
         ),
@@ -203,7 +205,7 @@ class _KeyGrid extends StatelessWidget {
     children: [
       Text(
         title.toUpperCase(),
-        style: EncoreText.label(color: EncoreColors.white(0.55)),
+        style: EncoreText.label(color: EncoreColors.textTertiary),
       ),
       for (var row = 0; row < notes.length; row += 6)
         Row(
@@ -239,7 +241,7 @@ class _Cell extends StatelessWidget {
       radius: 9,
       color: on
           ? EncoreColors.amber.withValues(alpha: 0.18)
-          : EncoreColors.white(0.06),
+          : EncoreColors.fill,
       child: Container(
         height: 36,
         alignment: Alignment.center,
@@ -249,9 +251,9 @@ class _Cell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: EncoreText.sans(
-            size: 13.5,
+            size: TextSize.callout,
             weight: on ? FontWeight.w600 : FontWeight.w500,
-            color: on ? EncoreColors.amber : EncoreColors.white(0.85),
+            color: on ? EncoreColors.amber : EncoreColors.textPrimary,
           ),
         ),
       ),

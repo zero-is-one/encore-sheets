@@ -8,6 +8,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../color/swatch.dart';
 import 'option_controls.dart';
 
 /// The frame of a tool's options beside the rail: a column of [children],
@@ -53,7 +54,10 @@ class OptionLabel extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8, bottom: 4),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textTertiary,
+      ),
     ),
   );
 }
@@ -69,7 +73,10 @@ class OptionHint extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textPrimary,
+      ),
     ),
   );
 }
@@ -92,7 +99,10 @@ class OptionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = on ? EncoreColors.ink : Colors.white;
-    final base = EncoreText.sans(size: 12.5, weight: FontWeight.w600);
+    final base = EncoreText.sans(
+      size: TextSize.footnote,
+      weight: FontWeight.w600,
+    );
     return Semantics(
       selected: on,
       button: true,
@@ -101,7 +111,7 @@ class OptionChip extends StatelessWidget {
         child: Tap(
           onTap: onTap,
           radius: 8,
-          color: on ? EncoreColors.amber : EncoreColors.white(0.07),
+          color: on ? EncoreColors.amber : EncoreColors.fillRaised,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Center(
@@ -176,10 +186,63 @@ class OptionColors extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget dot(Color? c) {
-      final on = c == selected;
-      return GestureDetector(
-        onTap: () => onPick(c),
+    // Swatches sit flush: the hit area grows only into free space.
+    Widget dot(Color c) => HitArea(
+      child: Swatch(color: c, selected: c == selected, onTap: () => onPick(c)),
+    );
+
+    final swatches = [
+      if (none case final n?)
+        HitArea(
+          child: _NoneSwatch(
+            label: n,
+            selected: selected == null,
+            onTap: () => onPick(null),
+          ),
+        ),
+      for (final c in colors) dot(c),
+      if (onCustom case final open?)
+        _CustomSwatch(
+          label: custom ?? '',
+          open: customOpen,
+          // A color picked outside the row shows in this swatch.
+          color: selected != null && !colors.any((c) => c == selected)
+              ? selected
+              : null,
+          onTap: open,
+        ),
+    ];
+    return oneLine
+        ? Row(mainAxisSize: MainAxisSize.min, children: swatches)
+        : Wrap(children: swatches);
+  }
+}
+
+/// The first swatch of [OptionColors] when it offers no color: a struck
+/// circle, ringed in white when [selected]. [label] is its tooltip.
+class _NoneSwatch extends StatelessWidget {
+  const _NoneSwatch({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: label,
+    child: Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox.square(
           dimension: 32,
@@ -189,43 +252,22 @@ class OptionColors extends StatelessWidget {
               height: 24,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: c,
                 border: Border.all(
-                  color: on ? Colors.white : EncoreColors.white(0.3),
-                  width: on ? 2 : 1,
+                  color: selected ? Colors.white : EncoreColors.iconFaint,
+                  width: selected ? 2 : 1,
                 ),
               ),
-              child: c == null
-                  ? AppIcon(
-                      TablerIcons.ban,
-                      size: 14,
-                      color: EncoreColors.white(0.6),
-                    )
-                  : null,
+              child: AppIcon(
+                TablerIcons.ban,
+                size: 14,
+                color: EncoreColors.textTertiary,
+              ),
             ),
           ),
         ),
-      );
-    }
-
-    final swatches = [
-        if (none case final n?) Tooltip(message: n, child: dot(null)),
-        for (final c in colors) dot(c),
-        if (onCustom case final open?)
-          _CustomSwatch(
-            label: custom ?? '',
-            open: customOpen,
-            // A color picked outside the row shows in this swatch.
-            color: selected != null && !colors.any((c) => c == selected)
-                ? selected
-                : null,
-            onTap: open,
-          ),
-    ];
-    return oneLine
-        ? Row(mainAxisSize: MainAxisSize.min, children: swatches)
-        : Wrap(children: swatches);
-  }
+      ),
+    ),
+  );
 }
 
 /// The last swatch of [OptionColors]: a rainbow with a + that opens the
@@ -269,6 +311,8 @@ class _CustomSwatch extends StatelessWidget {
       child: Semantics(
         button: true,
         expanded: open,
+        // It holds the chosen color when that isn't one of the row's.
+        selected: c != null,
         label: label,
         excludeSemantics: true,
         child: GestureDetector(
@@ -384,7 +428,10 @@ class OptionSlider extends StatelessWidget {
           width: 86,
           child: Text(
             label,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
         if (by != null)
@@ -398,7 +445,7 @@ class OptionSlider extends StatelessWidget {
             data: SliderThemeData(
               activeTrackColor: EncoreColors.amber,
               thumbColor: EncoreColors.amber,
-              inactiveTrackColor: EncoreColors.white(0.15),
+              inactiveTrackColor: EncoreColors.fillStrong,
               overlayShape: SliderComponentShape.noOverlay,
             ),
             child: Slider(
@@ -421,7 +468,10 @@ class OptionSlider extends StatelessWidget {
           child: Text(
             shown,
             textAlign: TextAlign.end,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       ],

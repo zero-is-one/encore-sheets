@@ -28,25 +28,25 @@ class StampSearchField extends StatelessWidget {
     height: 36,
     padding: const EdgeInsets.symmetric(horizontal: 10),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       children: [
-        AppIcon(TablerIcons.search, size: 14, color: EncoreColors.white(0.5)),
+        AppIcon(TablerIcons.search, size: 14, color: EncoreColors.textMuted),
         const SizedBox(width: 8),
         Expanded(
           child: TextField(
             controller: controller,
             onChanged: (_) => onChanged(),
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
               hintText: context.l10n.annotationStampSearchHint,
               hintStyle: EncoreText.sans(
-                size: 14,
-                color: EncoreColors.white(0.35),
+                size: TextSize.body,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),
@@ -60,7 +60,7 @@ class StampSearchField extends StatelessWidget {
             child: AppIcon(
               TablerIcons.x,
               size: 14,
-              color: EncoreColors.white(0.6),
+              color: EncoreColors.textTertiary,
             ),
           ),
       ],
@@ -169,9 +169,9 @@ class StampColorPicker extends StatelessWidget {
     margin: const EdgeInsets.only(top: 10),
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.04),
+      color: EncoreColors.fillFaint,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: EncoreColors.white(0.08)),
+      border: Border.all(color: EncoreColors.divider),
     ),
     child: ListenableBuilder(
       listenable: Listenable.merge([StampPrefs.shared, ToolSettings.shared]),

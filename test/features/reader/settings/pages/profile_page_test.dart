@@ -1,5 +1,6 @@
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/profile_page.dart';
+import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ Future<void> _pump(WidgetTester tester, Widget page) async {
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
+  _builtInTests();
   final p = Profiles.shared;
   final start = [...p.items];
   tearDown(() {
@@ -55,5 +57,33 @@ void main() {
     await tester.tap(find.text('Undo'));
     expect(p.items.first, concert);
     expect(p.active, concert);
+  });
+}
+
+void _builtInTests() {
+  test('built-in presets saved in English follow the language', () {
+    final old = PrefsStore.profileFromJson({
+      'name': 'Concert',
+      'summary': BuiltInProfile.concert.legacySummary,
+    }, const {});
+    expect(old.builtIn, BuiltInProfile.concert);
+    expect(old.name, isEmpty);
+    expect(old.summary, isEmpty);
+
+    final renamed = PrefsStore.profileFromJson({
+      'name': 'Gig',
+      'summary': '',
+      'builtIn': 'practice',
+    }, const {});
+    expect(renamed.builtIn, BuiltInProfile.practice);
+    expect(renamed.name, 'Gig');
+    expect(renamed.key, 'Gig');
+
+    final own = PrefsStore.profileFromJson({
+      'name': 'Rehearsal',
+      'summary': 'Controls stay',
+    }, const {});
+    expect(own.builtIn, isNull);
+    expect(own.name, 'Rehearsal');
   });
 }

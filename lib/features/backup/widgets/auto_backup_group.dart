@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/auto_backup.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -36,7 +37,9 @@ class AutoBackupGroup extends StatelessWidget {
 
   String _note(AppLocalizations l10n) {
     if (auto.running) return l10n.backupAutoRunning;
-    if (auto.error case final e?) return l10n.backupAutoFailed(e);
+    if (auto.error case final e?) {
+      return l10n.backupAutoFailed(friendlyError(l10n, e));
+    }
     final next = auto.nextDue ?? DateTime.now();
     final bytes = backupBytes;
     final size = bytes == null
@@ -49,7 +52,7 @@ class AutoBackupGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final label = EncoreText.sans(size: 14);
+    final label = EncoreText.sans(size: TextSize.body);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -102,7 +105,7 @@ class AutoBackupGroup extends StatelessWidget {
                         key: const ValueKey('keep-count'),
                         textAlign: TextAlign.center,
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w500,
                         ),
                       ),
@@ -131,7 +134,7 @@ class AutoBackupGroup extends StatelessWidget {
                           child: AppIcon(
                             TablerIcons.folder,
                             size: 15,
-                            color: EncoreColors.white(0.8),
+                            color: EncoreColors.textPrimary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -144,8 +147,8 @@ class AutoBackupGroup extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: EncoreText.sans(
-                              size: 13,
-                              color: EncoreColors.white(0.55),
+                              size: TextSize.callout,
+                              color: EncoreColors.textTertiary,
                             ),
                           ),
                         ),
@@ -154,7 +157,7 @@ class AutoBackupGroup extends StatelessWidget {
                           AppIcon(
                             TablerIcons.chevron_right,
                             size: 11,
-                            color: EncoreColors.white(0.3),
+                            color: EncoreColors.iconFaint,
                             directional: true,
                           ),
                         ],
@@ -173,10 +176,10 @@ class AutoBackupGroup extends StatelessWidget {
               _note(l10n),
               key: const ValueKey('auto-note'),
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 color: auto.error != null
                     ? EncoreColors.rose
-                    : EncoreColors.white(0.55),
+                    : EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -206,7 +209,7 @@ class _Step extends StatelessWidget {
           child: Tap(
             onTap: onTap,
             radius: 10,
-            color: EncoreColors.white(0.08),
+            color: EncoreColors.fillRaised,
             child: Center(child: AppIcon(icon, size: 14)),
           ),
         ),

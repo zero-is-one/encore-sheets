@@ -68,7 +68,7 @@ class _IndexButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? EncoreColors.amber : EncoreColors.white(0.6);
+    final fg = selected ? EncoreColors.amber : EncoreColors.textTertiary;
     final s = stamp;
     return Tooltip(
       message: label,
@@ -105,9 +105,9 @@ class StampSectionLabel extends StatelessWidget {
     child: Text(
       text.toUpperCase(),
       style: EncoreText.sans(
-        size: 11,
+        size: TextSize.caption,
         weight: FontWeight.w600,
-        color: EncoreColors.white(0.6),
+        color: EncoreColors.textTertiary,
       ).copyWith(letterSpacing: 0.6),
     ),
   );
@@ -147,7 +147,7 @@ class MakeFromSearch extends StatelessWidget {
     child: Tap(
       onTap: onTap,
       radius: 10,
-      color: EncoreColors.white(0.06),
+      color: EncoreColors.fill,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
@@ -161,7 +161,10 @@ class MakeFromSearch extends StatelessWidget {
             Expanded(
               child: Text(
                 context.l10n.annotationStampMakeFrom(query.trim()),
-                style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
           ],

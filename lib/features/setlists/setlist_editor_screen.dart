@@ -20,7 +20,8 @@ export 'setlist_editor_model.dart'
 /// piece count, length and play order over the running order.
 ///
 /// Rows reorder by their grips; with a row selected, Alt+↑/↓ moves it and
-/// Delete removes it. Leaving it (Back, Done, Play or Share) saves it.
+/// Delete removes it (a toast offers Undo). Leaving it (Back, Done, Play or
+/// Share) saves it.
 class SetlistEditorScreen extends StatefulWidget {
   const SetlistEditorScreen({this.setlist, super.key});
 
@@ -95,7 +96,10 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
     }
     if (key == LogicalKeyboardKey.delete ||
         key == LogicalKeyboardKey.backspace) {
-      _model.remove(selected);
+      // Those keys edit the text while a field (name, notes, search) has
+      // the focus.
+      if (_typing) return KeyEventResult.ignored;
+      removeOrderRow(context, _model, selected);
       return KeyEventResult.handled;
     }
     if (key == LogicalKeyboardKey.escape) {
@@ -103,6 +107,14 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
+  }
+
+  /// Whether a text field has the keyboard focus.
+  bool get _typing {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused == null) return false;
+    return focused.widget is EditableText ||
+        focused.findAncestorWidgetOfExactType<EditableText>() != null;
   }
 
   @override
@@ -162,7 +174,7 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
           // The list's pinned section headers are ink too.
           color: EncoreColors.ink,
           border: BorderDirectional(
-            end: BorderSide(color: EncoreColors.white(0.06)),
+            end: BorderSide(color: EncoreColors.divider),
           ),
         ),
         child: ScorePickerPane(model: _model),

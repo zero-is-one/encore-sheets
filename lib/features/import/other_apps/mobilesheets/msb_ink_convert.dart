@@ -283,7 +283,7 @@ class _Convert {
   ) {
     String? id;
     var size = units(s.size);
-    final color = s.color == null ? const Color(0xFF000000) : msColor(s.color!);
+    final color = s.color == null ? Colors.black : msColor(s.color!);
     if (s.glyph) {
       if (_glyphs[(s.font, s.symbol)] case final name?) {
         id = '$smuflPrefix$name';

@@ -34,7 +34,7 @@ class PitchSpeedPopOut extends StatelessWidget {
           radius: 10,
           color: on ? EncoreColors.amber : Colors.transparent,
           border: Border.all(
-            color: on ? EncoreColors.amber : EncoreColors.white(0.14),
+            color: on ? EncoreColors.amber : EncoreColors.border,
           ),
           child: SizedBox(
             height: 36,
@@ -42,9 +42,9 @@ class PitchSpeedPopOut extends StatelessWidget {
               child: Text(
                 label,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
-                  color: on ? EncoreColors.ink : EncoreColors.white(0.85),
+                  color: on ? EncoreColors.ink : EncoreColors.textPrimary,
                 ),
               ),
             ),
@@ -136,7 +136,10 @@ class LoopPopOut extends StatelessWidget {
             onTap: at == null ? null : () => set(at + by),
             radius: 0,
             child: Center(
-              child: Text(text, style: EncoreText.sans(size: 12)),
+              child: Text(
+                text,
+                style: EncoreText.sans(size: TextSize.footnote),
+              ),
             ),
           ),
         ),
@@ -153,14 +156,14 @@ class LoopPopOut extends StatelessWidget {
                   Text(
                     label,
                     style: EncoreText.sans(
-                      size: 11,
-                      color: EncoreColors.white(0.6),
+                      size: TextSize.caption,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                   Text(
                     time,
                     style: EncoreText.sans(
-                      size: 16,
+                      size: TextSize.subhead,
                       weight: FontWeight.w600,
                       color: EncoreColors.amber,
                     ),
@@ -171,7 +174,7 @@ class LoopPopOut extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: ColoredBox(
-                color: EncoreColors.white(0.08),
+                color: EncoreColors.fillRaised,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -218,15 +221,15 @@ class LoopPopOut extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: EncoreColors.white(0.04),
+            color: EncoreColors.fillFaint,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
             t.looping ? l10n.audioLoopHintOn : l10n.audioLoopHintOff,
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               height: 1.4,
-              color: EncoreColors.white(0.7),
+              color: EncoreColors.textSecondary,
             ),
           ),
         ),
@@ -260,41 +263,47 @@ class VolumePopOut extends StatelessWidget {
         PopOutHeader(title: l10n.audioVolume, onDone: close),
         Row(
           children: [
-            Tooltip(
-              message: l10n.audioQuieter,
-              child: RoundIconButton(
-                icon: TablerIcons.volume_2,
-                size: 40,
-                iconSize: 15,
-                background: EncoreColors.white(0.08),
-                onTap: () => t.setVolume(t.volume - 0.1),
-              ),
+            RoundIconButton(
+              tooltip: l10n.audioQuieter,
+              icon: TablerIcons.volume_2,
+              size: 40,
+              iconSize: 15,
+              background: EncoreColors.fillRaised,
+              onTap: () => t.setVolume(t.volume - 0.1),
             ),
             Expanded(
-              child: AudioSlider(value: t.volume, max: 1, onChanged: t.setVolume),
-            ),
-            Tooltip(
-              message: l10n.audioLouder,
-              child: RoundIconButton(
-                icon: TablerIcons.volume,
-                size: 40,
-                iconSize: 15,
-                background: EncoreColors.white(0.08),
-                onTap: () => t.setVolume(t.volume + 0.1),
+              child: AudioSlider(
+                value: t.volume,
+                max: 1,
+                onChanged: t.setVolume,
               ),
+            ),
+            RoundIconButton(
+              tooltip: l10n.audioLouder,
+              icon: TablerIcons.volume,
+              size: 40,
+              iconSize: 15,
+              background: EncoreColors.fillRaised,
+              onTap: () => t.setVolume(t.volume + 0.1),
             ),
           ],
         ),
         Center(
           child: Text(
             l10n.audioPercent('$percent'),
-            style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              weight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 8),
         Text(
           l10n.audioVolumeDetail,
-          style: EncoreText.sans(size: 11, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(
+            size: TextSize.caption,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ],
     );
@@ -304,7 +313,11 @@ class VolumePopOut extends StatelessWidget {
 /// Staying on the score, turning pages with the audio (with how many turns
 /// it has learnt, and Clear), and playing on across scores.
 class WhilePlayingPopOut extends StatelessWidget {
-  const WhilePlayingPopOut({required this.track, required this.close, super.key});
+  const WhilePlayingPopOut({
+    required this.track,
+    required this.close,
+    super.key,
+  });
 
   final AudioTrack track;
   final VoidCallback close;
@@ -338,7 +351,7 @@ class WhilePlayingPopOut extends StatelessWidget {
                         child: Text(
                           l10n.audioTurnsLearnt(t.cues.length),
                           style: EncoreText.sans(
-                            size: 11.5,
+                            size: TextSize.caption,
                             color: EncoreColors.amber,
                           ),
                         ),

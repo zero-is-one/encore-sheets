@@ -32,9 +32,9 @@ class FilterSection extends StatelessWidget {
     final text = Text(
       title.toUpperCase(),
       style: EncoreText.sans(
-        size: 10.5,
+        size: TextSize.caption,
         weight: FontWeight.w600,
-        color: EncoreColors.white(0.55),
+        color: EncoreColors.textTertiary,
       ).copyWith(letterSpacing: 0.7),
     );
     final label = dot == null
@@ -98,7 +98,7 @@ class FilterChoiceChip extends StatelessWidget {
           radius: 16,
           color: selected ? Colors.white : Colors.transparent,
           border: Border.all(
-            color: selected ? Colors.white : EncoreColors.white(0.14),
+            color: selected ? Colors.white : EncoreColors.border,
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 11),
@@ -107,9 +107,9 @@ class FilterChoiceChip extends StatelessWidget {
               child: Text(
                 label,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
-                  color: selected ? EncoreColors.ink : EncoreColors.white(0.8),
+                  color: selected ? EncoreColors.ink : EncoreColors.textPrimary,
                 ),
               ),
             ),
@@ -185,7 +185,7 @@ class FilterSegments<T> extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -211,11 +211,11 @@ class FilterSegments<T> extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: EncoreText.sans(
-                            size: 12,
+                            size: TextSize.footnote,
                             weight: FontWeight.w500,
                             color: value == selected
                                 ? EncoreColors.ink
-                                : EncoreColors.white(0.78),
+                                : EncoreColors.textPrimary,
                           ),
                         ),
                       ),

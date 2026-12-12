@@ -172,8 +172,8 @@ class _GooglePickViewState extends State<GooglePickView> {
                           progress.$2,
                         ),
                   style: EncoreText.sans(
-                    size: 12.5,
-                    color: EncoreColors.white(0.75),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textSecondary,
                   ),
                 ),
               ),

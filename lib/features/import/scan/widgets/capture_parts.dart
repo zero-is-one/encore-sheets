@@ -60,7 +60,10 @@ class CaptureCount extends StatelessWidget {
     final s = session;
     final label = Text(
       context.l10n.scanPagesCaptured(s.count),
-      style: EncoreText.sans(size: 11, color: EncoreColors.white(0.5)),
+      style: EncoreText.sans(
+        size: TextSize.caption,
+        color: EncoreColors.textMuted,
+      ),
     );
     final last = s.real ? s.pages.lastOrNull : null;
     if (last == null) {
@@ -71,7 +74,10 @@ class CaptureCount extends StatelessWidget {
           children: [
             Text(
               '${s.count}',
-              style: EncoreText.serif(size: 26, color: Colors.white),
+              style: EncoreText.serif(
+                size: TextSize.display,
+                color: Colors.white,
+              ),
             ),
             label,
           ],
@@ -122,7 +128,7 @@ class CaptureCount extends StatelessWidget {
                       '${s.count}',
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         weight: FontWeight.w600,
                         color: EncoreColors.ink,
                       ),
@@ -159,7 +165,7 @@ class AutoCaptureSwitch extends StatelessWidget {
           child: Container(
             padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 8),
             decoration: BoxDecoration(
-              color: const Color(0x99000000),
+              color: EncoreColors.scrim,
               borderRadius: BorderRadius.circular(22),
             ),
             child: Row(
@@ -171,12 +177,12 @@ class AutoCaptureSwitch extends StatelessWidget {
                   size: 16,
                   color: camera.autoCapture
                       ? EncoreColors.amber
-                      : EncoreColors.white(0.7),
+                      : EncoreColors.textSecondary,
                 ),
                 Text(
                   context.l10n.scanAutoCapture,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     weight: FontWeight.w500,
                     color: Colors.white,
                   ),

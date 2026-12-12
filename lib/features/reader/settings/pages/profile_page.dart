@@ -26,7 +26,9 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   final _p = Profiles.shared;
-  late final _name = TextEditingController(text: widget.profile?.name ?? '');
+  late final _name = TextEditingController(
+    text: widget.profile?.nameIn(context.l10n) ?? '',
+  );
 
   @override
   void dispose() {
@@ -50,7 +52,7 @@ class _ProfilePageState extends State<ProfilePage> {
           child: TextField(
             controller: _name,
             autofocus: p == null,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             onChanged: (v) {
               if (p != null && v.trim().isNotEmpty) {
                 _p.update(() => p.name = v.trim());
@@ -60,7 +62,7 @@ class _ProfilePageState extends State<ProfilePage> {
               hintText: l10n.settingsPresetNameHint,
               isDense: true,
               filled: true,
-              fillColor: EncoreColors.white(0.06),
+              fillColor: EncoreColors.fill,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
@@ -73,8 +75,11 @@ class _ProfilePageState extends State<ProfilePage> {
               ? l10n.settingsGroupWillSave
               : l10n.settingsGroupSets,
           child: Text(
-            p?.summary ?? l10n.settingsPresetWillSaveSummary,
-            style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.7)),
+            p?.summaryIn(l10n) ?? l10n.settingsPresetWillSaveSummary,
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ),
         const SizedBox(height: 20),
@@ -95,7 +100,7 @@ class _ProfilePageState extends State<ProfilePage> {
             icon: TablerIcons.check,
             label: _p.active == p
                 ? l10n.settingsPresetApplied
-                : l10n.settingsApplyPreset(p.name),
+                : l10n.settingsApplyPreset(p.nameIn(l10n)),
             height: 44,
             radius: 12,
             expand: true,
@@ -123,15 +128,22 @@ class _ProfilePageState extends State<ProfilePage> {
                 profiles.items.remove(p);
                 if (wasActive) profiles.active = null;
               });
-              showUndoToast(context, l10n.settingsPresetDeleted(p.name), () {
-                if (profiles.items.contains(p)) return;
-                profiles.update(() {
-                  profiles.items.insert(at.clamp(0, profiles.items.length), p);
-                  if (wasActive && profiles.active == null) {
-                    profiles.active = p;
-                  }
-                });
-              });
+              showUndoToast(
+                context,
+                l10n.settingsPresetDeleted(p.nameIn(l10n)),
+                () {
+                  if (profiles.items.contains(p)) return;
+                  profiles.update(() {
+                    profiles.items.insert(
+                      at.clamp(0, profiles.items.length),
+                      p,
+                    );
+                    if (wasActive && profiles.active == null) {
+                      profiles.active = p;
+                    }
+                  });
+                },
+              );
               widget.onDone();
             },
           ),

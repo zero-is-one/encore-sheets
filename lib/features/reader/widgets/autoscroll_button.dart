@@ -49,7 +49,7 @@ class AutoscrollButton extends StatelessWidget {
                 ? EncoreColors.amber
                 : EncoreColors.ink.withValues(alpha: 0.85),
             border: Border.all(
-              color: lit ? EncoreColors.amber : EncoreColors.white(0.1),
+              color: lit ? EncoreColors.amber : EncoreColors.border,
             ),
             child: Center(
               child: AppIcon(
@@ -89,7 +89,7 @@ class CountdownRingPainter extends CustomPainter {
         0,
         math.pi * 2,
         false,
-        paint..color = EncoreColors.white(0.15),
+        paint..color = EncoreColors.fillStrong,
       )
       ..drawArc(
         rect,

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'color/swatch.dart';
 
 /// A 40px toolbar button: an icon (or a text [label], or a drawn [glyph]
 /// given the button's color), highlighted when [selected].
@@ -16,6 +17,7 @@ class ToolbarButton extends StatelessWidget {
     this.color,
     this.tooltip,
     this.directional = false,
+    this.hasOptions = false,
     super.key,
   });
 
@@ -25,36 +27,115 @@ class ToolbarButton extends StatelessWidget {
   final bool selected;
   final Color? color;
   final String? tooltip;
-  final VoidCallback onTap;
+
+  /// Null disables the button: it turns gray
+  /// ([EncoreColors.disabledText]) and does nothing.
+  final VoidCallback? onTap;
 
   /// Mirrors [icon] in right-to-left languages (undo / redo arrows).
   final bool directional;
 
+  /// Marks the corner with an [OptionsCue]: tapping it again shows options.
+  final bool hasOptions;
+
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? (selected ? EncoreColors.amber : Colors.white);
+    final fg =
+        color ??
+        (onTap == null
+            ? EncoreColors.disabledText
+            : selected
+            ? EncoreColors.amber
+            : Colors.white);
     final button = SizedBox.square(
       dimension: 40,
       child: Tap(
         onTap: onTap,
         radius: 10,
+        tooltip: tooltip,
+        // Only a lit one says so: undo or delete aren't choices.
+        selected: selected ? true : null,
         color: selected
             ? EncoreColors.amber.withValues(alpha: 0.16)
             : Colors.transparent,
-        child: Center(
-          child: glyph != null
-              ? glyph!(fg)
-              : label != null
-              ? Text(
-                  label!,
-                  style: EncoreText.serif(size: 22, height: 1, color: fg),
-                )
-              : AppIcon(icon!, size: 16, color: fg, directional: directional),
+        child: Stack(
+          children: [
+            Center(
+              child: glyph != null
+                  ? glyph!(fg)
+                  : label != null
+                  ? Text(
+                      label!,
+                      style: EncoreText.serif(
+                        size: TextSize.headline,
+                        height: 1,
+                        color: fg,
+                      ),
+                    )
+                  : AppIcon(
+                      icon!,
+                      size: 16,
+                      color: fg,
+                      directional: directional,
+                    ),
+            ),
+            if (hasOptions) OptionsCue(color: fg),
+          ],
         ),
       ),
     );
-    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+    return HitArea(child: button);
   }
+}
+
+/// A small triangle tucked into a rail button's bottom end corner, in
+/// [color]: the chosen tool or pen has options, shown by tapping it again.
+class OptionsCue extends StatelessWidget {
+  const OptionsCue({required this.color, super.key});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => PositionedDirectional(
+    end: 4,
+    bottom: 4,
+    child: ExcludeSemantics(
+      child: CustomPaint(
+        size: const Size.square(5),
+        painter: _CornerPainter(
+          color: color,
+          rtl: Directionality.of(context) == TextDirection.rtl,
+        ),
+      ),
+    ),
+  );
+}
+
+class _CornerPainter extends CustomPainter {
+  const _CornerPainter({required this.color, required this.rtl});
+
+  final Color color;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final path = rtl
+        ? (Path()
+            ..moveTo(0, 0)
+            ..lineTo(0, h)
+            ..lineTo(w, h))
+        : (Path()
+            ..moveTo(w, 0)
+            ..lineTo(w, h)
+            ..lineTo(0, h));
+    canvas.drawPath(path..close(), Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_CornerPainter old) =>
+      old.color != color || old.rtl != rtl;
 }
 
 /// A labelled 40px-high button: plain (ghost), or amber when
@@ -81,7 +162,7 @@ class ToolbarPill extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 10,
-        color: primary ? EncoreColors.amber : EncoreColors.white(0.07),
+        color: primary ? EncoreColors.amber : EncoreColors.fillRaised,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -103,7 +184,8 @@ class ToolbarPill extends StatelessWidget {
   }
 }
 
-/// A quick colour choice: a filled circle, ringed in white when [selected].
+/// A quick color choice on a toolbar: a [Swatch] 40px high, with a check
+/// mark when [selected].
 class ColorDot extends StatelessWidget {
   const ColorDot({
     required this.color,
@@ -117,30 +199,9 @@ class ColorDot extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 32,
-        height: 40,
-        child: Center(
-          child: Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: color,
-              border: Border.all(
-                color: selected ? Colors.white : EncoreColors.white(0.3),
-                width: selected ? 2 : 1,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => HitArea(
+    child: Swatch(color: color, selected: selected, onTap: onTap, height: 40),
+  );
 }
 
 /// Thin vertical rule between toolbar groups.
@@ -152,6 +213,6 @@ class ToolbarDivider extends StatelessWidget {
     width: 1,
     height: 26,
     margin: const EdgeInsets.symmetric(horizontal: 6),
-    color: EncoreColors.white(0.1),
+    color: EncoreColors.fillActive,
   );
 }

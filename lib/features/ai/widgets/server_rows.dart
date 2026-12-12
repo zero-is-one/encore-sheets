@@ -22,13 +22,13 @@ class AiRowBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
+      color: EncoreColors.fill,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Column(
       children: [
         for (final (i, row) in rows.indexed) ...[
-          if (i > 0) Divider(height: 1, color: EncoreColors.white(0.06)),
+          if (i > 0) Divider(height: 1, color: EncoreColors.divider),
           row,
         ],
       ],
@@ -72,20 +72,14 @@ class _IconAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: Semantics(
-      button: true,
-      label: tooltip,
-      child: RoundIconButton(
-        icon: icon,
-        size: 36,
-        iconSize: 16,
-        background: Colors.transparent,
-        foreground: EncoreColors.white(0.75),
-        onTap: onTap,
-      ),
-    ),
+  Widget build(BuildContext context) => RoundIconButton(
+    icon: icon,
+    tooltip: tooltip,
+    size: 36,
+    iconSize: 16,
+    background: Colors.transparent,
+    foreground: EncoreColors.textSecondary,
+    onTap: onTap,
   );
 }
 
@@ -118,13 +112,19 @@ class AiAddressRow extends StatelessWidget {
             address,
             maxLines: 1,
             textDirection: TextDirection.ltr,
-            style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           l10n.aiRequests(requests),
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         _IconAction(
           icon: TablerIcons.copy,
@@ -187,11 +187,14 @@ class _AiCodeRowState extends State<AiCodeRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final store = AiStore.shared;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5));
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     final key = AppIcon(
       TablerIcons.key,
       size: 15,
-      color: EncoreColors.white(0.8),
+      color: EncoreColors.textPrimary,
     );
     if (!store.codeValid) {
       final expired = store.code != null;
@@ -202,7 +205,10 @@ class _AiCodeRowState extends State<AiCodeRow> {
           leading: key,
           children: [
             Expanded(
-              child: Text(l10n.aiCodeLabel, style: EncoreText.sans(size: 14)),
+              child: Text(
+                l10n.aiCodeLabel,
+                style: EncoreText.sans(size: TextSize.body),
+              ),
             ),
             if (expired) ...[
               Text(l10n.aiCodeExpired, style: muted),
@@ -210,7 +216,10 @@ class _AiCodeRowState extends State<AiCodeRow> {
             ],
             Text(
               l10n.aiNewCode,
-              style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.amber,
+              ),
             ),
             const SizedBox(width: 8),
           ],
@@ -221,7 +230,7 @@ class _AiCodeRowState extends State<AiCodeRow> {
     return _Row(
       leading: key,
       children: [
-        Text(l10n.aiCodeLabel, style: EncoreText.sans(size: 14)),
+        Text(l10n.aiCodeLabel, style: EncoreText.sans(size: TextSize.body)),
         const SizedBox(width: 10),
         Expanded(
           child: SelectableText(
@@ -229,7 +238,7 @@ class _AiCodeRowState extends State<AiCodeRow> {
             maxLines: 1,
             textDirection: TextDirection.ltr,
             style: EncoreText.sans(
-              size: 16,
+              size: TextSize.subhead,
               weight: FontWeight.w600,
               letterSpacing: 1.5,
             ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),

@@ -33,7 +33,7 @@ class _SearchPillsState extends State<SearchPills> {
   static const _iconSize = 12.0;
 
   static TextStyle get _style =>
-      EncoreText.sans(size: 13, color: EncoreColors.white(0.88));
+      EncoreText.sans(size: TextSize.callout, color: EncoreColors.textPrimary);
 
   String _label(AppLocalizations l10n, RecentPick p) =>
       p.query ?? p.tool?.label(l10n) ?? p.setting!.label(l10n);
@@ -83,8 +83,7 @@ class _SearchPillsState extends State<SearchPills> {
       builder: (context, box) {
         // As many as fit, leaving room for "+N" when some don't.
         final widths = [
-          for (final p in picks)
-            _width(context, _label(l10n, p), dot: _dot(p)),
+          for (final p in picks) _width(context, _label(l10n, p), dot: _dot(p)),
         ];
         var shown = 0;
         var used = 0.0;
@@ -139,8 +138,10 @@ class _Pill extends StatelessWidget {
     return Tap(
       onTap: onTap,
       radius: _SearchPillsState._height / 2,
-      color: search ? Colors.transparent : EncoreColors.white(0.07),
-      border: Border.all(color: EncoreColors.white(search ? 0.14 : 0.1)),
+      color: search ? Colors.transparent : EncoreColors.fillRaised,
+      border: Border.all(
+        color: search ? EncoreColors.fillStrong : EncoreColors.border,
+      ),
       child: SizedBox(
         height: _SearchPillsState._height,
         child: Padding(
@@ -166,7 +167,7 @@ class _Pill extends StatelessWidget {
                 size: _SearchPillsState._iconSize,
                 color: pick.tool != null
                     ? EncoreColors.amber
-                    : EncoreColors.white(0.5),
+                    : EncoreColors.textMuted,
               ),
               const SizedBox(width: _SearchPillsState._iconGap),
               Text(label, maxLines: 1, style: _SearchPillsState._style),
@@ -189,7 +190,7 @@ class _More extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
     radius: _SearchPillsState._height / 2,
-    border: Border.all(color: EncoreColors.white(0.1)),
+    border: Border.all(color: EncoreColors.border),
     child: SizedBox(
       height: _SearchPillsState._height,
       child: Padding(
@@ -200,7 +201,10 @@ class _More extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.clip,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       ),

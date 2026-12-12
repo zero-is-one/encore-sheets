@@ -151,13 +151,15 @@ class _Option extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
-              Expanded(child: Text(title, style: EncoreText.sans(size: 14))),
+              Expanded(
+                child: Text(title, style: EncoreText.sans(size: TextSize.body)),
+              ),
               if (subtitle case final s?)
                 Text(
                   s,
                   style: EncoreText.sans(
-                    size: 12.5,
-                    color: EncoreColors.white(0.45),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               const SizedBox(width: 10),

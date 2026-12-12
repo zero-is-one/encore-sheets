@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_style.dart';
 import 'text_look.dart';
 
@@ -91,7 +92,7 @@ class ToolSettings extends ChangeNotifier {
   int pen = 0;
 
   /// Shapes have their own stroke size, color and opacity.
-  Color shapeColor = const Color(0xFFDC2626);
+  Color shapeColor = InkColors.red;
   double shapeOpacity = 1;
   static const shapeOpacities = (min: 0.1, max: 1.0);
   double shapeSize = 2;
@@ -101,7 +102,7 @@ class ToolSettings extends ChangeNotifier {
   bool shapeTrayOpen = true;
 
   /// How new text looks (see [TextLook] for each).
-  Color textColor = const Color(0xFF111111);
+  Color textColor = InkColors.black;
   double textOpacity = 1;
   String font = InkStyle.plain.font;
   bool bold = false;
@@ -113,7 +114,7 @@ class ToolSettings extends ChangeNotifier {
   Color? textFill;
   bool textBorder = false;
   double textBorderWidth = 1;
-  Color textBorderColor = const Color(0xFF111111);
+  Color textBorderColor = InkColors.black;
   double lineSpacing = 1;
 
   /// Text boxes fit their text; off, a tap gives a box of a standard
@@ -130,6 +131,14 @@ class ToolSettings extends ChangeNotifier {
   /// After placing a stamp or finishing a new text, Select picks it up,
   /// ready to move or resize.
   bool selectAfterCreate = true;
+
+  /// Choosing Stamps opens the stamp picker; off, it takes up the last
+  /// stamp, and tapping Stamps again opens the picker.
+  bool stampsOpenPicker = true;
+
+  /// Choosing Shapes opens the shape picker; off, it takes up the last
+  /// shape, and tapping Shapes again opens the picker.
+  bool shapesOpenPicker = false;
 
   /// Select › Ink draws a freehand lasso; off, a box.
   bool lasso = false;
@@ -229,6 +238,8 @@ class ToolSettings extends ChangeNotifier {
       for (final f in textFavourites) {'name': f.name, ...f.look.toJson()},
     ],
     'selectAfterCreate': selectAfterCreate,
+    'stampsOpenPicker': stampsOpenPicker,
+    'shapesOpenPicker': shapesOpenPicker,
     'lasso': lasso,
     'selectHintSeen': selectHintSeen,
     'erase': erase.name,
@@ -272,6 +283,8 @@ class ToolSettings extends ChangeNotifier {
             (name: m['name']! as String, look: TextLook.fromJson(m)),
     ];
     selectAfterCreate = j['selectAfterCreate'] as bool? ?? d.selectAfterCreate;
+    stampsOpenPicker = j['stampsOpenPicker'] as bool? ?? d.stampsOpenPicker;
+    shapesOpenPicker = j['shapesOpenPicker'] as bool? ?? d.shapesOpenPicker;
     lasso = j['lasso'] as bool? ?? d.lasso;
     selectHintSeen = j['selectHintSeen'] as bool? ?? d.selectHintSeen;
     erase = EraseMode.values.asNameMap()[j['erase']] ?? d.erase;

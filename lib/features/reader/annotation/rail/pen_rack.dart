@@ -7,6 +7,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
+import '../toolbar_parts.dart';
 import 'pen_silhouette_painter.dart';
 import 'rail_layout.dart';
 import 'rail_prefs.dart';
@@ -52,7 +53,7 @@ class PenRack extends StatelessWidget {
           onTap: s.addPen,
           child: CustomPaint(
             size: PenSilhouette.size,
-            painter: _NewPenPainter(color: EncoreColors.white(0.55)),
+            painter: _NewPenPainter(color: EncoreColors.textTertiary),
           ),
         ),
       ],
@@ -83,16 +84,26 @@ class _Slot extends StatelessWidget {
         selected: selected,
         label: label,
         excludeSemantics: true,
-        child: SizedBox(
-          width: 40,
-          height: 32,
-          child: Tap(
-            onTap: onTap,
-            radius: 9,
-            color: selected
-                ? EncoreColors.amber.withValues(alpha: 0.16)
-                : Colors.transparent,
-            child: Center(child: child),
+        // Slots sit flush in a column: the hit area spills only sideways
+        // (within the rack), never onto the next pen.
+        child: HitArea(
+          child: SizedBox(
+            width: 40,
+            height: 32,
+            child: Tap(
+              onTap: onTap,
+              radius: 9,
+              color: selected
+                  ? EncoreColors.amber.withValues(alpha: 0.16)
+                  : Colors.transparent,
+              child: Stack(
+                children: [
+                  Center(child: child),
+                  // The pen in hand opens its options when tapped again.
+                  if (selected) const OptionsCue(color: EncoreColors.amber),
+                ],
+              ),
+            ),
           ),
         ),
       ),

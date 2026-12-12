@@ -66,7 +66,7 @@ class SpotlightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final edge = BorderSide(color: EncoreColors.white(0.12));
+    final edge = BorderSide(color: EncoreColors.border);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -93,7 +93,7 @@ class SpotlightCard extends StatelessWidget {
               Text(
                 noRunt(title),
                 style: EncoreText.serif(
-                  size: 24,
+                  size: TextSize.headline,
                   weight: FontWeight.w500,
                   height: 1.2,
                   color: Colors.white,
@@ -102,9 +102,9 @@ class SpotlightCard extends StatelessWidget {
               Text(
                 noRunt(body),
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   height: 1.5,
-                  color: EncoreColors.white(0.72),
+                  color: EncoreColors.textSecondary,
                 ),
               ),
             ],

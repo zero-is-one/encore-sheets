@@ -66,6 +66,48 @@
   "@scorePdfMissingBody": {
     "description": "Explanation under the missing-PDF heading: what happened and how to fix it."
   },
+  "scorePdfWontOpenTitle": "“{title}” won’t open",
+  "@scorePdfWontOpenTitle": {
+    "description": "Heading shown in the reader instead of a score whose PDF file is there but fails to open.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfWontOpenBody": "The PDF may be damaged, password protected, or still copying from another device.",
+  "@scorePdfWontOpenBody": {
+    "description": "Explanation under the heading for a PDF that won't open: the likely reasons."
+  },
+  "scorePdfOpenLibrary": "Open library",
+  "@scorePdfOpenLibrary": {
+    "description": "Button on the notice for a PDF that won't open: leaves it and shows the list of scores in the library. Keep short."
+  },
+  "scorePdfRemove": "Remove from library…",
+  "@scorePdfRemove": {
+    "description": "Red text button on the notice for a PDF that won't open: moves the score to the Trash, after asking."
+  },
+  "scorePdfRemoveTitle": "Remove “{title}”?",
+  "@scorePdfRemoveTitle": {
+    "description": "Title of the confirmation before a score whose PDF won't open is moved to the Trash.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
+  "scorePdfRemoveBody": "It moves to the Trash, where you can recover it for {days} days.",
+  "@scorePdfRemoveBody": {
+    "description": "Body of the confirmation before a score whose PDF won't open is moved to the Trash.",
+    "placeholders": {
+      "days": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
   "commonOk": "OK",
   "@commonOk": {
     "description": "Button that acknowledges a message. Keep short."
@@ -140,6 +182,50 @@
         "type": "int"
       }
     }
+  },
+  "errorFileMissing": "The file isn’t there any more. It may have been moved, renamed or deleted.",
+  "@errorFileMissing": {
+    "description": "Plain explanation shown when a file couldn’t be found. Ends with what to check."
+  },
+  "errorFileNoAccess": "Encore Sheets isn’t allowed to open this file. Check its permissions, or choose it again.",
+  "@errorFileNoAccess": {
+    "description": "Plain explanation shown when the system denied access to a file."
+  },
+  "errorDiskFull": "The disk is full. Free some space, then try again.",
+  "@errorDiskFull": {
+    "description": "Plain explanation shown when a file couldn’t be written because the device’s storage is full."
+  },
+  "errorFileInUse": "Another app is using the file. Close it there, then try again.",
+  "@errorFileInUse": {
+    "description": "Plain explanation shown when a file is locked by another app."
+  },
+  "errorFileInCloud": "The file is still in the cloud. Download it to this device, or wait for it to sync, then try again.",
+  "@errorFileInCloud": {
+    "description": "Plain explanation shown when a file is a cloud placeholder (OneDrive, iCloud…) that hasn’t been downloaded yet."
+  },
+  "errorFileOther": "The file couldn’t be read or saved. Try again.",
+  "@errorFileOther": {
+    "description": "Plain explanation for any other file problem."
+  },
+  "errorOffline": "Couldn’t reach the internet. Check the connection, then try again.",
+  "@errorOffline": {
+    "description": "Plain explanation shown when a network request failed or timed out."
+  },
+  "errorBadFormat": "The file isn’t in a format Encore Sheets can read. It may be damaged.",
+  "@errorBadFormat": {
+    "description": "Plain explanation shown when a file’s contents couldn’t be understood."
+  },
+  "errorPermissionOff": "Encore Sheets doesn’t have permission for this. Turn it on in the system settings, then try again.",
+  "@errorPermissionOff": {
+    "description": "Plain explanation shown when the system refused a permission (camera, photos, files…)."
+  },
+  "errorUnknown": "Something unexpected went wrong. Try again; if it keeps happening, restart Encore Sheets.",
+  "@errorUnknown": {
+    "description": "Plain explanation shown when an error has no better description."
+  },
+  "errorTechnicalDetails": "Technical details",
+  "@errorTechnicalDetails": {
+    "description": "Collapsed disclosure under a plain error message; opening it shows the raw technical error text."
   },
   "languageSearchHint": "Search languages",
   "@languageSearchHint": {
@@ -705,13 +791,21 @@
   "@settingsSelectAfterCreate": {
     "description": "Switch in Settings › Annotation: after a stamp is placed or a text is finished, the Select tool picks it up, ready to move or resize."
   },
+  "settingsStampsOpenPicker": "Open the stamp picker when choosing Stamps",
+  "@settingsStampsOpenPicker": {
+    "description": "Switch in Settings › Annotation: when on, choosing the Stamps tool on the markup toolbar always opens the panel of stamps to pick from; when off, it takes up the last stamp, and tapping Stamps again opens the panel."
+  },
+  "settingsShapesOpenPicker": "Open the shape picker when choosing Shapes",
+  "@settingsShapesOpenPicker": {
+    "description": "Switch in Settings › Annotation: when on, choosing the Shapes tool on the markup toolbar always opens the panel of shapes to pick from; when off, it takes up the last shape, and tapping Shapes again opens the panel."
+  },
   "penRestoreStarting": "Restore the starting pens",
   "@penRestoreStarting": {
     "description": "Button at the bottom left of the pen manager (the markup toolbar’s Edit pens): replace the saved pens with the original set. Undo brings them back."
   },
-  "settingsAppIconError": "Couldn't change the icon: {error}",
+  "settingsAppIconError": "Couldn’t change the icon. {error}",
   "@settingsAppIconError": {
-    "description": "Toast when the home-screen icon could not be changed. The placeholder is the system's error text.",
+    "description": "Toast when the home-screen icon could not be changed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -773,13 +867,17 @@
   "@settingsLargerText": {
     "description": "Switch in Settings › Accessibility."
   },
+  "settingsHigherContrast": "Higher contrast",
+  "@settingsHigherContrast": {
+    "description": "Switch in Settings › Accessibility: brighter secondary text and lines."
+  },
   "settingsReduceMotion": "Reduce motion",
   "@settingsReduceMotion": {
-    "description": "Switch in Settings › Accessibility: turn pages without animation."
+    "description": "Switch in Settings › Accessibility: turn pages and open panels without animation."
   },
-  "settingsAccessibilityNote": "Larger text scales the whole interface by 15%. Reduce motion turns pages without animation.",
+  "settingsAccessibilityNote": "Larger text scales the whole interface by 15%. Higher contrast makes quiet text and lines brighter. Reduce motion turns pages and opens panels without animation. Your device’s own contrast and motion settings are followed too.",
   "@settingsAccessibilityNote": {
-    "description": "Note in Settings › Accessibility. 'Larger text' and 'Reduce motion' refer to the switches above."
+    "description": "Note in Settings › Accessibility. 'Larger text', 'Higher contrast' and 'Reduce motion' refer to the switches above."
   },
   "settingsGroupTapZones": "TAP ZONES",
   "@settingsGroupTapZones": {
@@ -889,6 +987,21 @@
   "@settingsMidiLearn": {
     "description": "Chip in Settings › MIDI: bind the next MIDI message to this action. Keep short."
   },
+  "settingsMidiRemove": "Remove {trigger}",
+  "@settingsMidiRemove": {
+    "description": "Settings › MIDI: tooltip and screen-reader name of a bound message chip; tapping it removes the message.",
+    "placeholders": {
+      "trigger": {"type": "String", "example": "Note 60"}
+    }
+  },
+  "settingsMidiRemoved": "{trigger} no longer runs {action}",
+  "@settingsMidiRemoved": {
+    "description": "Settings › MIDI: toast after removing a message from an action; has an Undo button.",
+    "placeholders": {
+      "trigger": {"type": "String", "example": "Note 60"},
+      "action": {"type": "String", "example": "Next page"}
+    }
+  },
   "settingsMidiConnectToLearn": "Connect a device above to choose which of its pedals or buttons runs each action.",
   "@settingsMidiConnectToLearn": {
     "description": "Note in Settings › MIDI when no MIDI device is connected, in place of the list of reader actions to bind."
@@ -981,6 +1094,30 @@
   "settingsBind": "Bind…",
   "@settingsBind": {
     "description": "Chip in Settings › Page turners: bind the next key or pedal press to this action. Keep short."
+  },
+  "settingsPresetConcert": "Concert",
+  "@settingsPresetConcert": {
+    "description": "Name of a setting preset the app comes with, for performing (until the user renames it)."
+  },
+  "settingsPresetConcertSummary": "Controls hidden · no tap zones or swipes · pedals only",
+  "@settingsPresetConcertSummary": {
+    "description": "What the built-in Concert preset sets, in a line."
+  },
+  "settingsPresetPractice": "Practice",
+  "@settingsPresetPractice": {
+    "description": "Name of a setting preset the app comes with, for practicing (until the user renames it)."
+  },
+  "settingsPresetPracticeSummary": "Controls stay · tap zones and swipes · screen stays on",
+  "@settingsPresetPracticeSummary": {
+    "description": "What the built-in Practice preset sets, in a line."
+  },
+  "settingsPresetTeaching": "Teaching",
+  "@settingsPresetTeaching": {
+    "description": "Name of a setting preset the app comes with, for teaching (until the user renames it)."
+  },
+  "settingsPresetTeachingSummary": "Two-finger tap to mark up · variable width · seek bar always shown",
+  "@settingsPresetTeachingSummary": {
+    "description": "What the built-in Teaching preset sets, in a line."
   },
   "settingsPresetDefaultName": "My preset",
   "@settingsPresetDefaultName": {
@@ -1258,6 +1395,10 @@
   "readerPageLocked": "Page locked · hold two fingers to unlock",
   "@readerPageLocked": {
     "description": "Reader toast after locking the page from the auto-advance transport (performance mode)."
+  },
+  "readerPageGrid": "All pages",
+  "@readerPageGrid": {
+    "description": "Tooltip and screen-reader name of the grid button at the end of the reader’s seek bar; it opens a grid of every page of the score to jump to."
   },
   "readerPageRange": "{first}–{last}",
   "@readerPageRange": {
@@ -1757,6 +1898,10 @@
   "detailsMidiNothingYet": "Nothing yet",
   "@detailsMidiNothingYet": {
     "description": "Score details › MIDI, shown when no message is sent on open."
+  },
+  "detailsMidiMoveUp": "Move message up",
+  "@detailsMidiMoveUp": {
+    "description": "Tooltip and screen-reader name of the ↑ button beside a MIDI message in a list of messages: moves it one place earlier, so it is sent sooner."
   },
   "detailsMidiAddMessage": "Add message",
   "@detailsMidiAddMessage": {
@@ -2309,6 +2454,14 @@
       }
     }
   },
+  "toolbarTitleMenu": "Score details and options",
+  "@toolbarTitleMenu": {
+    "description": "Tooltip (and screen-reader hint) of the score title in the reader's top bar, which opens a dropdown with the score's details and options."
+  },
+  "toolbarTitleMenuSetlist": "Score and running order",
+  "@toolbarTitleMenuSetlist": {
+    "description": "Tooltip (and screen-reader hint) of the score title in the reader's top bar while reading a setlist: it opens a dropdown with the score's details and the setlist's running order."
+  },
   "toolbarBookmarkDefaultTitle": "Page {page}",
   "@toolbarBookmarkDefaultTitle": {
     "description": "Default title of a new bookmark added from the bookmarks popover: the page it marks. The user can rename it.",
@@ -2648,6 +2801,37 @@
       }
     }
   },
+  "readerPageShown": "Page {page} of {count}",
+  "@readerPageShown": {
+    "description": "Screen-reader label of the score on screen in the reader: the page showing and the page count. Updates as pages turn.",
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerPagesShown": "Pages {first}–{last} of {count}",
+  "@readerPagesShown": {
+    "description": "Screen-reader label of the score on screen in the reader when two pages show side by side: the pages showing and the page count.",
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readerSeekBar": "Go to page",
+  "@readerSeekBar": {
+    "description": "Screen-reader name of the reader's seek bar (a slider along the score's pages); its value is read after it, e.g. 'Page 3 of 12'."
+  },
   "seekBarPreviewPage": "Page {page} of {count}",
   "@seekBarPreviewPage": {
     "description": "Label under the page preview that floats above the seek bar while scrubbing.",
@@ -2743,6 +2927,10 @@
   "supportUserGuide": "User guide",
   "@supportUserGuide": {
     "description": "Row in the Support popup, and title of the help text it opens."
+  },
+  "supportTouchGestures": "Touch gestures",
+  "@supportTouchGestures": {
+    "description": "Row in the Support popup that shows again the guide to the reader's touch gestures (tap the edges, tap the center, hold, two fingers), the one shown the first time a score opens."
   },
   "supportKnowledgeBase": "Knowledge base",
   "@supportKnowledgeBase": {
@@ -3062,6 +3250,50 @@
   "@colorPickerOpen": {
     "description": "Tooltip of the last (rainbow) color swatch in the pen's options and pen editor: opens or closes the color picker."
   },
+  "colorNameBlack": "Black",
+  "@colorNameBlack": {
+    "description": "Name of the black swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNameGray": "Gray",
+  "@colorNameGray": {
+    "description": "Name of the gray swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNameRed": "Red",
+  "@colorNameRed": {
+    "description": "Name of the red swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNameBlue": "Blue",
+  "@colorNameBlue": {
+    "description": "Name of the blue swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNamePurple": "Purple",
+  "@colorNamePurple": {
+    "description": "Name of the purple swatch in the pen, text and stamp color rows, read by screen readers."
+  },
+  "colorNameTeal": "Teal",
+  "@colorNameTeal": {
+    "description": "Name of the teal (blue-green) swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNameYellow": "Yellow",
+  "@colorNameYellow": {
+    "description": "Name of the yellow swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNamePink": "Pink",
+  "@colorNamePink": {
+    "description": "Name of the pink swatch in the pen and text color rows, read by screen readers."
+  },
+  "colorNameGreen": "Green",
+  "@colorNameGreen": {
+    "description": "Name of the green swatch in the stamp color row, read by screen readers."
+  },
+  "colorNameOrange": "Orange",
+  "@colorNameOrange": {
+    "description": "Name of the orange swatch in the stamp color row, read by screen readers."
+  },
+  "colorNameCustom": "Custom color",
+  "@colorNameCustom": {
+    "description": "Screen-reader name of a color swatch that isn’t one of the named ready colors (one picked from the color picker, or a bookmark color)."
+  },
   "colorPickerGrid": "Grid",
   "@colorPickerGrid": {
     "description": "Color picker view: a grid of ready-made colors. Keep short (one of three segments in a ~250px row)."
@@ -3313,6 +3545,10 @@
   "annotationClearPageUndo": "Undo brings it back.",
   "@annotationClearPageUndo": {
     "description": "Small note under Clear page in the eraser's options: Undo restores the cleared markup."
+  },
+  "annotationPageCleared": "Page cleared",
+  "@annotationPageCleared": {
+    "description": "Toast after Clear page removed all markup from the page; its Undo button brings the markup back."
   },
   "annotationSelectPrintedCopied": "Copied. Turn to any page and tap where to paste.",
   "@annotationSelectPrintedCopied": {
@@ -3771,6 +4007,26 @@
   "layersImportInvalid": "That file isn't an Encore layer",
   "@layersImportInvalid": {
     "description": "Note in the Layers popover when the chosen file could not be read as a layer file."
+  },
+  "layersHide": "Hide “{name}”",
+  "@layersHide": {
+    "description": "Tooltip and screen-reader name of the eye button on a visible layer’s row in the Layers popover; tapping it hides the layer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      }
+    }
+  },
+  "layersShow": "Show “{name}”",
+  "@layersShow": {
+    "description": "Tooltip and screen-reader name of the eye button on a hidden layer’s row in the Layers popover; tapping it shows the layer again.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      }
+    }
   },
   "marksButtonLabel": "LABEL",
   "@marksButtonLabel": {
@@ -4402,6 +4658,34 @@
   "@bookmarkEndPage": {
     "description": "Label of the stepper for the bookmark's optional last page (shows None when the bookmark is a single page)."
   },
+  "bookmarkStepEarlier": "{name}: one page earlier",
+  "@bookmarkStepEarlier": {
+    "description": "Tooltip and screen-reader name of the − button of a page stepper in the bookmark editor. {name} is the stepper’s label (Start page, End page).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Start page"
+      }
+    }
+  },
+  "bookmarkStepLater": "{name}: one page later",
+  "@bookmarkStepLater": {
+    "description": "Tooltip and screen-reader name of the + button of a page stepper in the bookmark editor. {name} is the stepper’s label (Start page, End page).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Start page"
+      }
+    }
+  },
+  "marksLinkSmaller": "Smaller link",
+  "@marksLinkSmaller": {
+    "description": "Tooltip and screen-reader name of the − button beside the selected link’s size."
+  },
+  "marksLinkLarger": "Larger link",
+  "@marksLinkLarger": {
+    "description": "Tooltip and screen-reader name of the + button beside the selected link’s size."
+  },
   "bookmarkColor": "Color",
   "@bookmarkColor": {
     "description": "Label over the color swatches in the bookmark editor."
@@ -5023,6 +5307,14 @@
   "@metronomeTapTempo": {
     "description": "Metronome: small button; tapping it repeatedly sets the tempo to the speed of the taps. Keep short."
   },
+  "metronomeSlower": "Slower",
+  "@metronomeSlower": {
+    "description": "Metronome: tooltip and screen-reader name of the − button beside the tempo; lowers it by one beat per minute."
+  },
+  "metronomeFaster": "Faster",
+  "@metronomeFaster": {
+    "description": "Metronome: tooltip and screen-reader name of the + button beside the tempo; raises it by one beat per minute."
+  },
   "metronomeStart": "Start",
   "@metronomeStart": {
     "description": "Metronome: big button that starts the click. Keep short."
@@ -5126,6 +5418,22 @@
         "type": "int"
       }
     }
+  },
+  "tunerOctaveDown": "Octave down",
+  "@tunerOctaveDown": {
+    "description": "Tuner, Tone mode: tooltip and screen-reader name of the − button beside the octave; plays the tone an octave lower."
+  },
+  "tunerOctaveUp": "Octave up",
+  "@tunerOctaveUp": {
+    "description": "Tuner, Tone mode: tooltip and screen-reader name of the + button beside the octave; plays the tone an octave higher."
+  },
+  "tunerPitchDown": "Lower reference pitch",
+  "@tunerPitchDown": {
+    "description": "Tuner: tooltip and screen-reader name of the − button beside the reference pitch (A = 440 Hz); lowers it by 1 Hz."
+  },
+  "tunerPitchUp": "Raise reference pitch",
+  "@tunerPitchUp": {
+    "description": "Tuner: tooltip and screen-reader name of the + button beside the reference pitch (A = 440 Hz); raises it by 1 Hz."
   },
   "tunerPlayTone": "Play tone",
   "@tunerPlayTone": {
@@ -6140,9 +6448,9 @@
   "@backupAutoRunning": {
     "description": "Backup dialog: an automatic backup is being made."
   },
-  "backupAutoFailed": "The last automatic backup failed: {error}",
+  "backupAutoFailed": "The last automatic backup failed. {error}",
   "@backupAutoFailed": {
-    "description": "Backup dialog: the last automatic backup could not be made; error is the reason.",
+    "description": "Backup dialog: the last automatic backup could not be made. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6196,9 +6504,9 @@
       }
     }
   },
-  "backupFailed": "Backup failed: {error}",
+  "backupFailed": "Backup failed. {error}",
   "@backupFailed": {
-    "description": "Toast when making a backup failed.",
+    "description": "Toast when making a backup failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6206,13 +6514,17 @@
       }
     }
   },
+  "backupRestoring": "Restoring library…",
+  "@backupRestoring": {
+    "description": "Backup panel: shown over everything while a backup is being restored."
+  },
   "backupRestored": "Library restored",
   "@backupRestored": {
     "description": "Toast after a backup or snapshot was restored."
   },
-  "backupRestoreFailed": "Restore failed: {error}",
+  "backupRestoreFailed": "Restore failed. {error}",
   "@backupRestoreFailed": {
-    "description": "Toast when restoring a backup failed.",
+    "description": "Toast when restoring a backup failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6515,9 +6827,9 @@
   "@ensembleLockedByRestrictions": {
     "description": "Toast when the Restrictions setting (parental/teacher lock) forbids network connections. 'Restrictions' is the name of a settings section."
   },
-  "ensembleNetworkError": "Network error: {error}",
+  "ensembleNetworkError": "Couldn’t connect. {error}",
   "@ensembleNetworkError": {
-    "description": "Toast when leading or joining a session failed; the error is the system's technical message.",
+    "description": "Toast when leading or joining a session failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6548,6 +6860,18 @@
   "ensembleNoCodeInPhoto": "No session code in that photo",
   "@ensembleNoCodeInPhoto": {
     "description": "Toast when the photo taken with Scan code has no Ensemble QR code."
+  },
+  "ensembleCameraOffTitle": "Camera access is off",
+  "@ensembleCameraOffTitle": {
+    "description": "Ensemble card, Join: title of the notice shown when Scan code was refused the camera."
+  },
+  "ensembleCameraOff": "Allow the camera in system settings to scan a code, or type the code above instead.",
+  "@ensembleCameraOff": {
+    "description": "Ensemble card, Join: notice shown when Scan code was refused the camera."
+  },
+  "ensembleOpenSystemSettings": "Open system settings",
+  "@ensembleOpenSystemSettings": {
+    "description": "Ensemble card, Join: button opening this app’s page in the system settings to allow the camera."
   },
   "ensembleSessionEnded": "Session ended",
   "@ensembleSessionEnded": {
@@ -7352,6 +7676,10 @@
   "@browseSelect": {
     "description": "Text button in the Scores popover heading that enters select mode (checkboxes on each score). Keep short."
   },
+  "browseSelectNone": "Select none",
+  "@browseSelectNone": {
+    "description": "Text button in the Scores or Setlists popover heading, in select mode, shown instead of 'Select all' once everything listed is selected: clears the selection. Keep short."
+  },
   "browseSelectAll": "Select all",
   "@browseSelectAll": {
     "description": "Text button in the Scores popover heading, in select mode: selects every listed score. Keep short."
@@ -7429,9 +7757,77 @@
   "@browseSharingLocked": {
     "description": "Toast when the user tries to share scores while Restrictions (a settings page that locks features) forbids it."
   },
-  "browseShareFailed": "Could not share: {error}",
+  "browseNoScoresMatch": "No scores match “{query}”",
+  "@browseNoScoresMatch": {
+    "description": "Scores popover: shown in place of the list when the search (and any filters) leave no scores. {query} is the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "bach"
+      }
+    }
+  },
+  "browseNoScoresMatchFilters": "No scores match these filters",
+  "@browseNoScoresMatchFilters": {
+    "description": "Scores popover: shown in place of the list when the filters that are on leave no scores (no search typed)."
+  },
+  "browseNoSetlistsMatch": "No setlists match “{query}”",
+  "@browseNoSetlistsMatch": {
+    "description": "Setlists popover: shown in place of the list when the search (and any filters) leave no setlists. {query} is the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "spring"
+      }
+    }
+  },
+  "browseNoSetlistsMatchFilters": "No setlists match these filters",
+  "@browseNoSetlistsMatchFilters": {
+    "description": "Setlists popover: shown in place of the list when the filters that are on leave no setlists (no search typed)."
+  },
+  "browseNoMatchesFilters": "Filters on: {filters}",
+  "@browseNoMatchesFilters": {
+    "description": "Under the 'No scores match' message: the filters that are on, as a comma-separated list.",
+    "placeholders": {
+      "filters": {
+        "type": "String",
+        "example": "Piano, Grade 3"
+      }
+    }
+  },
+  "browseClearSearch": "Clear search",
+  "@browseClearSearch": {
+    "description": "Button under the 'No scores match' message: empties and closes the search. Keep short."
+  },
+  "browseClearFilters": "Clear filters",
+  "@browseClearFilters": {
+    "description": "Button under the 'No scores match' message: turns every filter off. Keep short."
+  },
+  "browseDiscardEditsTitle": "Discard changes?",
+  "@browseDiscardEditsTitle": {
+    "description": "Title of the question shown when tapping beside the Edit details panel (several selected scores) after changing something in it."
+  },
+  "browseDiscardEditsBody": "{count, plural, =1{Your edits to this score won’t be saved.} other{Your edits to these {count} scores won’t be saved.}}",
+  "@browseDiscardEditsBody": {
+    "description": "Body of the 'Discard changes?' question for the Edit details panel of selected scores.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "browseDiscardEdits": "Discard",
+  "@browseDiscardEdits": {
+    "description": "Red button of the 'Discard changes?' question: closes the Edit details panel without saving. Keep short."
+  },
+  "browseKeepEditing": "Keep editing",
+  "@browseKeepEditing": {
+    "description": "Button of the 'Discard changes?' question: goes back to the Edit details panel. Keep short."
+  },
+  "browseShareFailed": "Could not share. {error}",
   "@browseShareFailed": {
-    "description": "Toast when sharing the selected scores' PDFs failed. {error} is the technical error text.",
+    "description": "Toast when sharing the selected scores' PDFs failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -7439,9 +7835,9 @@
       }
     }
   },
-  "browseDuplicateFailed": "Could not duplicate: {error}",
+  "browseDuplicateFailed": "Could not duplicate. {error}",
   "@browseDuplicateFailed": {
-    "description": "Toast when a score's ⋯ › Duplicate failed (e.g. its PDF is missing). {error} is the technical error text.",
+    "description": "Toast when a score's ⋯ › Duplicate failed (e.g. its PDF is missing). The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -7778,9 +8174,9 @@
   "@libraryStartBody": {
     "description": "Line under libraryStartHint on the first-launch card: the ways the Import button adds a score."
   },
-  "libraryImportFailed": "Import failed: {error}",
+  "libraryImportFailed": "Import failed. {error}",
   "@libraryImportFailed": {
-    "description": "Toast when importing scores into the library failed. {error} is the technical error text.",
+    "description": "Toast when importing scores into the library failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -7984,9 +8380,13 @@
       }
     }
   },
-  "pagesSaveFailed": "Could not save the pages: {error}",
+  "pagesChangesSaved": "Page changes saved",
+  "@pagesChangesSaved": {
+    "description": "Toast after leaving the page editor saves its changes; has an Undo button."
+  },
+  "pagesSaveFailed": "Could not save the pages. {error}",
   "@pagesSaveFailed": {
-    "description": "Page editor: toast when writing the edited pages to the PDF failed.",
+    "description": "Page editor: toast when writing the edited pages to the PDF failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -8326,9 +8726,9 @@
   "@imslpDownloading": {
     "description": "IMSLP popup, download step: the PDF was found and is being downloaded."
   },
-  "imslpDownloadFailed": "The download didn’t work ({detail}).",
+  "imslpDownloadFailed": "The download didn’t work. {detail}",
   "@imslpDownloadFailed": {
-    "description": "IMSLP popup, download step: fetching the PDF failed. {detail} is a short technical reason.",
+    "description": "IMSLP popup, download step: fetching the PDF failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "detail": {
         "type": "String",
@@ -8361,6 +8761,34 @@
   "importOtherAppMobileSheets": "MobileSheets",
   "@importOtherAppMobileSheets": {
     "description": "Name of the MobileSheets sheet music app (product name: keep as it is)."
+  },
+  "importOtherExperimentalTitle": "{app} import is experimental",
+  "@importOtherExperimentalTitle": {
+    "description": "Heading of the warning shown before importing a backup from another app whose import is still experimental. {app} is the app's name (importOtherAppMobileSheets or importOtherAppForScore).",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "MobileSheets"
+      }
+    }
+  },
+  "importOtherExperimentalBody": "Encore reads {app} backups from the examples we’ve been able to test, so some details may come in wrong or be missing. Your backup file isn’t changed.\n\nYou can help: share a small example backup on our GitHub issue (a few scores, not your whole library: anything posted there is public).",
+  "@importOtherExperimentalBody": {
+    "description": "Body of the experimental-import warning. Explains the import may be incomplete and asks people to share a small example backup on the project's public GitHub issue. {app} is the app's name (importOtherAppMobileSheets or importOtherAppForScore).",
+    "placeholders": {
+      "app": {
+        "type": "String",
+        "example": "MobileSheets"
+      }
+    }
+  },
+  "importOtherExperimentalShare": "Open GitHub issue",
+  "@importOtherExperimentalShare": {
+    "description": "Experimental-import warning: button that opens the project's GitHub issue in the browser, where people can share example backups."
+  },
+  "importOtherExperimentalContinue": "Continue",
+  "@importOtherExperimentalContinue": {
+    "description": "Experimental-import warning: button that goes on with the import."
   },
   "importOtherPartScores": "Scores and their files",
   "@importOtherPartScores": {
@@ -9027,6 +9455,10 @@
   "@importResultsCancelled": {
     "description": "Import results dialog: note when the import was cancelled part way."
   },
+  "importResultsRetry": "Retry failed",
+  "@importResultsRetry": {
+    "description": "Button on the import results that imports again the files that failed with an error. Keep short."
+  },
   "importResultsAllAdded": "Every file was added.",
   "@importResultsAllAdded": {
     "description": "Import results dialog: shown when no file failed or was skipped."
@@ -9119,9 +9551,9 @@
   "@importFileTypeNotation": {
     "description": "Name of a file type group in the system's file picker: music notation files (MusicXML, MuseScore, ABC, LilyPond), engraved into sheet music on import."
   },
-  "scanCameraUnavailable": "Camera unavailable: {error}",
+  "scanCameraUnavailable": "Camera unavailable. {error}",
   "@scanCameraUnavailable": {
-    "description": "Scan screen: toast when the camera could not be opened.",
+    "description": "Scan screen: toast when the camera could not be opened. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -9129,9 +9561,9 @@
       }
     }
   },
-  "scanPhotosFailed": "Could not open photos: {error}",
+  "scanPhotosFailed": "Could not open photos. {error}",
   "@scanPhotosFailed": {
-    "description": "Scan screen: toast when the photo gallery could not be opened.",
+    "description": "Scan screen: toast when the photo gallery could not be opened. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -9139,9 +9571,9 @@
       }
     }
   },
-  "scanSaveFailed": "Could not save the scan: {error}",
+  "scanSaveFailed": "Could not save the scan. {error}",
   "@scanSaveFailed": {
-    "description": "Scan screen: toast when saving the scanned pages as a score failed.",
+    "description": "Scan screen: toast when saving the scanned pages as a score failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -9617,6 +10049,52 @@
         "example": "Piano"
       }
     }
+  },
+  "categoriesMerged": "Merged “{value}” into “{into}”",
+  "@categoriesMerged": {
+    "description": "Toast after merging one category value into another, next to an Undo button. Short, one line.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Piano"
+      },
+      "into": {
+        "type": "String",
+        "example": "Keyboard"
+      }
+    }
+  },
+  "categoriesMergeTitle": "Merge “{value}” into “{into}”?",
+  "@categoriesMergeTitle": {
+    "description": "Title of the confirmation shown when a category value is renamed to the name of another value of the same category, which would merge the two.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Piano"
+      },
+      "into": {
+        "type": "String",
+        "example": "Keyboard"
+      }
+    }
+  },
+  "categoriesMergeBody": "{count, plural, =0{No scores have it.} =1{1 score gets “{into}” instead.} other{{count} scores get “{into}” instead.}}",
+  "@categoriesMergeBody": {
+    "description": "Body of the confirmation before a rename merges two category values: how many scores have the renamed value.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "into": {
+        "type": "String",
+        "example": "Keyboard"
+      }
+    }
+  },
+  "categoriesMerge": "Merge",
+  "@categoriesMerge": {
+    "description": "Button of the confirmation before a rename merges two category values. Keep short."
   },
   "categoriesDeleteValue": "Delete value",
   "@categoriesDeleteValue": {
@@ -10462,6 +10940,142 @@
   "@syncMergeSkip": {
     "description": "Merge dialog button: leave both as they are."
   },
+  "syncMergeOlder": "Older",
+  "@syncMergeOlder": {
+    "description": "Merge dialog: tag on the side whose version changed first."
+  },
+  "syncMergeRowChanged": "Last changed",
+  "@syncMergeRowChanged": {
+    "description": "Merge dialog table row: when each side last changed it."
+  },
+  "syncMergeUnknown": "Unknown",
+  "@syncMergeUnknown": {
+    "description": "Merge dialog table: this side’s change date isn’t known."
+  },
+  "syncMergeRowPages": "Pages",
+  "@syncMergeRowPages": {
+    "description": "Merge dialog table row: the score’s page count."
+  },
+  "syncMergeRowName": "Name",
+  "@syncMergeRowName": {
+    "description": "Merge dialog table row: the setlist’s or library’s name."
+  },
+  "syncMergeRowScores": "Scores",
+  "@syncMergeRowScores": {
+    "description": "Merge dialog table row: the scores in a setlist or library."
+  },
+  "syncMergeRowInk": "Annotations",
+  "@syncMergeRowInk": {
+    "description": "Merge dialog table row: the ink, text and stamps on the pages."
+  },
+  "syncMergeRowOther": "Other settings",
+  "@syncMergeRowOther": {
+    "description": "Merge dialog table row: settings that differ but have no row of their own."
+  },
+  "syncMergeDifferent": "Different",
+  "@syncMergeDifferent": {
+    "description": "Merge dialog table: this side’s value differs (no details to show)."
+  },
+  "syncMergeRowLinks": "Links",
+  "@syncMergeRowLinks": {
+    "description": "Merge dialog table row: the score’s links."
+  },
+  "syncMergeRowButtons": "Buttons",
+  "@syncMergeRowButtons": {
+    "description": "Merge dialog table row: the score’s action buttons."
+  },
+  "syncMergeRowPdf": "PDF file",
+  "@syncMergeRowPdf": {
+    "description": "Merge dialog table row: the score’s PDF file."
+  },
+  "syncMergeRowMidiOnOpen": "Sent when it opens",
+  "@syncMergeRowMidiOnOpen": {
+    "description": "Merge dialog table row: MIDI messages sent when the score opens."
+  },
+  "syncMergeRowMidiTrigger": "Opens it",
+  "@syncMergeRowMidiTrigger": {
+    "description": "Merge dialog table row: the MIDI message that opens the score."
+  },
+  "syncMergeRowTrack": "Audio track",
+  "@syncMergeRowTrack": {
+    "description": "Merge dialog table row: the linked audio track’s name."
+  },
+  "syncMergeRowCues": "Page cues",
+  "@syncMergeRowCues": {
+    "description": "Merge dialog table row: the audio track’s page cues."
+  },
+  "syncMergeSetUp": "Set up",
+  "@syncMergeSetUp": {
+    "description": "Merge dialog table: this side has the setting (metronome, tuner, trigger…)."
+  },
+  "syncMergeListed": "{count}: {names}",
+  "@syncMergeListed": {
+    "description": "Merge dialog table: a count followed by the first few names, e.g. “3 tags: Piano, Recital, Jazz”.",
+    "placeholders": {
+      "count": {"type": "String", "example": "3 tags"},
+      "names": {"type": "String", "example": "Piano, Recital, Jazz"}
+    }
+  },
+  "syncMergeTagCount": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "@syncMergeTagCount": {
+    "description": "Merge dialog table: how many tags.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeValueCount": "{count, plural, =1{1 value} other{{count} values}}",
+  "@syncMergeValueCount": {
+    "description": "Merge dialog table: how many category values.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeLibraryCount": "{count, plural, =1{1 library} other{{count} libraries}}",
+  "@syncMergeLibraryCount": {
+    "description": "Merge dialog table: how many libraries the score is in.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeBookmarkCount": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
+  "@syncMergeBookmarkCount": {
+    "description": "Merge dialog table: how many bookmarks.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeLinkCount": "{count, plural, =1{1 link} other{{count} links}}",
+  "@syncMergeLinkCount": {
+    "description": "Merge dialog table: how many links.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
+  "@syncMergeButtonCount": {
+    "description": "Merge dialog table: how many action buttons.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeMessageCount": "{count, plural, =1{1 message} other{{count} messages}}",
+  "@syncMergeMessageCount": {
+    "description": "Merge dialog table: how many MIDI messages.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeCueCount": "{count, plural, =1{1 cue} other{{count} cues}}",
+  "@syncMergeCueCount": {
+    "description": "Merge dialog table: how many page cues.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeSettingCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
+  "@syncMergeSettingCount": {
+    "description": "Merge dialog table: how many display options the score sets for itself.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@syncMergeStars": {
+    "description": "Merge dialog table: the score’s rating.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeDifficulty": "{level} of 3",
+  "@syncMergeDifficulty": {
+    "description": "Merge dialog table: the score’s difficulty (1–3).",
+    "placeholders": {"level": {"type": "int"}}
+  },
+  "syncMergeFileSize": "{size} MB",
+  "@syncMergeFileSize": {
+    "description": "Merge dialog table: a file’s size in megabytes.",
+    "placeholders": {"size": {"type": "String", "example": "2.4"}}
+  },
   "syncWhichTitle": "Which score is this?",
   "@syncWhichTitle": {
     "description": "Dialog title when several scores could be the same piece."
@@ -10791,6 +11405,10 @@
   "syncErrAuth": "Sign-in expired. Connect the account again.",
   "@syncErrAuth": {
     "description": "Sync error."
+  },
+  "syncSignInAgain": "Sign in again",
+  "@syncSignInAgain": {
+    "description": "Sync with a cloud folder: button under the error when the account’s sign-in expired; signs that account in again."
   },
   "syncErrFull": "The cloud account is out of space.",
   "@syncErrFull": {

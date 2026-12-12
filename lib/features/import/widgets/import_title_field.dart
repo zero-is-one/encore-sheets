@@ -33,12 +33,15 @@ class ImportTitleField extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.typography,
                 size: 15,
-                color: EncoreColors.white(0.8),
+                color: EncoreColors.textPrimary,
               ),
             ),
             Text(
               l10n.importOptionsTitleField,
-              style: EncoreText.sans(size: 14, color: EncoreColors.white(0.55)),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.textTertiary,
+              ),
             ),
             Expanded(
               child: TextField(
@@ -46,7 +49,7 @@ class ImportTitleField extends StatelessWidget {
                 autocorrect: false,
                 onChanged: onChanged,
                 cursorColor: EncoreColors.amber,
-                style: EncoreText.sans(size: 14),
+                style: EncoreText.sans(size: TextSize.body),
                 decoration: const InputDecoration.collapsed(hintText: ''),
               ),
             ),
@@ -67,7 +70,7 @@ class ImportTitleField extends StatelessWidget {
                           child: AppIcon(
                             TablerIcons.x,
                             size: 14,
-                            color: EncoreColors.white(0.55),
+                            color: EncoreColors.textTertiary,
                           ),
                         ),
                       ),

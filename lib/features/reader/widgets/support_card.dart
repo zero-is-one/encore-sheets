@@ -13,13 +13,17 @@ import 'support_pages.dart';
 
 /// Support popup (Support at the bottom of the Tools menu): the app and
 /// version, a summary of your library, then Support, About and Links
-/// sections: the user guide and help (pages of the website), feedback and
-/// diagnostics (sent through the share sheet with the device details),
-/// device information, release notes, privacy, the website and its news.
+/// sections: the user guide and help (pages of the website), the touch
+/// gestures guide ([onGestures]), feedback and diagnostics (sent through
+/// the share sheet with the device details), device information, release
+/// notes, privacy, the website and its news.
 class SupportCard extends StatelessWidget {
-  const SupportCard({required this.onClose, super.key});
+  const SupportCard({required this.onClose, this.onGestures, super.key});
 
   final VoidCallback onClose;
+
+  /// Touch gestures: shows the gesture guide again (no row without it).
+  final VoidCallback? onGestures;
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +40,14 @@ class SupportCard extends StatelessWidget {
         _label(l10n.supportSectionSupport),
         _Group(
           onTap: (row) => _open(context, row),
-          rows: const [
-            (TablerIcons.book, SupportRow.userGuide, false),
-            (TablerIcons.bulb, SupportRow.knowledgeBase, false),
-            (TablerIcons.mail, SupportRow.feedback, true),
-            (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
-            (TablerIcons.bug, SupportRow.shareDiagnostics, true),
+          rows: [
+            const (TablerIcons.book, SupportRow.userGuide, false),
+            if (onGestures != null)
+              const (TablerIcons.hand_finger, SupportRow.touchGestures, true),
+            const (TablerIcons.bulb, SupportRow.knowledgeBase, false),
+            const (TablerIcons.mail, SupportRow.feedback, true),
+            const (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
+            const (TablerIcons.bug, SupportRow.shareDiagnostics, true),
           ],
         ),
         const SizedBox(height: 20),
@@ -66,12 +72,20 @@ class SupportCard extends StatelessWidget {
     );
   }
 
-  Future<void> _open(BuildContext context, SupportRow row) =>
-      openSupportRow(context, row);
+  Future<void> _open(BuildContext context, SupportRow row) async {
+    if (row == SupportRow.touchGestures) {
+      onGestures?.call();
+      return;
+    }
+    await openSupportRow(context, row);
+  }
 
   /// App mark, name and version, then the library summary.
   Widget _header(AppLocalizations l10n) {
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     final lib = Library.shared;
     final bookmarks = lib.scores.fold(
       0,
@@ -111,14 +125,17 @@ class SupportCard extends StatelessWidget {
             children: [
               Text(
                 l10n.supportVersion('Encore Sheets', BuildInfo.version),
-                style: EncoreText.serif(size: 20),
+                style: EncoreText.serif(size: TextSize.headline),
               ),
               if (BuildInfo.dev.isNotEmpty) Text(BuildInfo.dev, style: muted),
               Text('© 2026 Encore Sheets', style: muted),
               const SizedBox(height: 14),
               Text(
                 l10n.supportYourLibrary,
-                style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.body,
+                  weight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 4),
               stat(l10n.supportStatScores(lib.scores.length), ''),
@@ -133,7 +150,7 @@ class SupportCard extends StatelessWidget {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.white(0.45))),
+    child: Text(text, style: EncoreText.label()),
   );
 }
 
@@ -150,13 +167,13 @@ class _Group extends StatelessWidget {
     final l10n = context.l10n;
     return Container(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: [
           for (final (i, (icon, row, more)) in rows.indexed) ...[
-            if (i > 0) Divider(height: 1, color: EncoreColors.white(0.06)),
+            if (i > 0) Divider(height: 1, color: EncoreColors.divider),
             SizedBox(
               height: 46,
               child: Tap(
@@ -171,20 +188,20 @@ class _Group extends StatelessWidget {
                       Expanded(
                         child: Text(
                           row.label(l10n),
-                          style: EncoreText.sans(size: 14),
+                          style: EncoreText.sans(size: TextSize.body),
                         ),
                       ),
                       if (row.page != null)
                         AppIcon(
                           TablerIcons.external_link,
                           size: 13,
-                          color: EncoreColors.white(0.3),
+                          color: EncoreColors.iconFaint,
                         )
                       else if (more)
                         AppIcon(
                           TablerIcons.chevron_right,
                           size: 11,
-                          color: EncoreColors.white(0.3),
+                          color: EncoreColors.iconFaint,
                           directional: true,
                         ),
                     ],

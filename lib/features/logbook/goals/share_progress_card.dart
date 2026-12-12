@@ -63,7 +63,7 @@ class ShareProgressCard extends StatelessWidget {
                               goal.term,
                               result.start,
                             ).toUpperCase(),
-                            style: EncoreText.label(size: 11),
+                            style: EncoreText.label(),
                           ),
                           const SizedBox(height: 16),
                           GoalRing(
@@ -75,7 +75,9 @@ class ShareProgressCard extends StatelessWidget {
                                 Text(
                                   NumberFormat.percentPattern(l10n.localeName)
                                       .format(f),
-                                  style: EncoreText.serif(size: 30),
+                                  style: EncoreText.serif(
+                                    size: TextSize.display,
+                                  ),
                                 ),
                                 Text(
                                   formatAmount(
@@ -84,8 +86,8 @@ class ShareProgressCard extends StatelessWidget {
                                     goal.measure,
                                   ),
                                   style: EncoreText.sans(
-                                    size: 12,
-                                    color: EncoreColors.white(0.55),
+                                    size: TextSize.footnote,
+                                    color: EncoreColors.textTertiary,
                                   ),
                                 ),
                               ],
@@ -95,7 +97,7 @@ class ShareProgressCard extends StatelessWidget {
                           Text(
                             goal.title(l10n),
                             textAlign: TextAlign.center,
-                            style: EncoreText.serif(size: 18),
+                            style: EncoreText.serif(size: TextSize.title),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -103,10 +105,10 @@ class ShareProgressCard extends StatelessWidget {
                                 ? l10n.logbookGoalMet(goal.summary(l10n))
                                 : goal.summary(l10n),
                             style: EncoreText.sans(
-                              size: 12.5,
+                              size: TextSize.footnote,
                               color: f >= 1
                                   ? EncoreColors.emerald
-                                  : EncoreColors.white(0.5),
+                                  : EncoreColors.textMuted,
                             ),
                           ),
                         ],

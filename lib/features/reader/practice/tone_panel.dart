@@ -26,7 +26,7 @@ class TonePanel extends StatelessWidget {
         Text(
           t.toneName,
           style: EncoreText.serif(
-            size: 56,
+            size: TextSize.hero,
             height: 1,
             color: t.tonePlaying ? EncoreColors.amber : Colors.white,
           ),
@@ -34,7 +34,10 @@ class TonePanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.tunerHz(NumberFormat('0.0', l10n.localeName).format(t.toneHz)),
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(height: 12),
         for (final row in [0, 6])
@@ -52,8 +55,8 @@ class TonePanel extends StatelessWidget {
               child: Text(
                 l10n.tunerOctave(t.toneOctave),
                 style: EncoreText.sans(
-                  size: 12.5,
-                  color: EncoreColors.white(0.7),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textSecondary,
                 ),
               ),
             ),
@@ -66,7 +69,10 @@ class TonePanel extends StatelessWidget {
                 child: RoundIconButton(
                   icon: icon,
                   size: 32,
-                  background: EncoreColors.white(0.08),
+                  background: EncoreColors.fillRaised,
+                  tooltip: delta < 0
+                      ? l10n.tunerOctaveDown
+                      : l10n.tunerOctaveUp,
                   onTap: () => t.setToneOctave(t.toneOctave + delta),
                 ),
               ),
@@ -98,14 +104,14 @@ class TonePanel extends StatelessWidget {
         child: Tap(
           onTap: () => tools.setToneNote(i),
           radius: 8,
-          color: on ? Colors.white : EncoreColors.white(0.06),
+          color: on ? Colors.white : EncoreColors.fill,
           child: Center(
             child: Text(
               PracticeTools.noteNames[i],
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
-                color: on ? EncoreColors.ink : EncoreColors.white(0.75),
+                color: on ? EncoreColors.ink : EncoreColors.textSecondary,
               ),
             ),
           ),
@@ -127,7 +133,10 @@ class ReferencePitchRow extends StatelessWidget {
       Expanded(
         child: Text(
           context.l10n.tunerReference(tools.referencePitch),
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textSecondary,
+          ),
         ),
       ),
       for (final (icon, delta) in [
@@ -139,7 +148,10 @@ class ReferencePitchRow extends StatelessWidget {
           child: RoundIconButton(
             icon: icon,
             size: 32,
-            background: EncoreColors.white(0.08),
+            background: EncoreColors.fillRaised,
+            tooltip: delta < 0
+                ? context.l10n.tunerPitchDown
+                : context.l10n.tunerPitchUp,
             onTap: () => tools.setReferencePitch(tools.referencePitch + delta),
           ),
         ),

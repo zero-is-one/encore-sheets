@@ -39,7 +39,10 @@ class _AddPageState extends State<AddPage> {
       children: [
         Text(
           l10n.marksAddHint,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         PanelLabel(l10n.marksNewLink),
         for (final t in LinkTile.values)
@@ -67,7 +70,7 @@ class _AddPageState extends State<AddPage> {
       Tap(
         onTap: () => setState(() => open ? _open.remove(g) : _open.add(g)),
         radius: 10,
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         child: Container(
           height: 44,
           margin: const EdgeInsets.only(bottom: 4),
@@ -79,21 +82,24 @@ class _AddPageState extends State<AddPage> {
               Expanded(
                 child: Text(
                   g.label(l10n),
-                  style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
               Text(
                 '${g.actions.length}',
                 style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.45),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
                 ),
               ),
               const SizedBox(width: 6),
               AppIcon(
                 open ? TablerIcons.chevron_down : TablerIcons.chevron_right,
                 size: 13,
-                color: EncoreColors.white(0.5),
+                color: EncoreColors.textMuted,
               ),
             ],
           ),

@@ -199,7 +199,10 @@ extension _Swipe on ScoreViewState {
       }
       _landSlide(carry: true);
     }
-    if (_quickSwipe || g.reduceMotion || g.transition == PageTransition.off) {
+    if (_quickSwipe ||
+        g.reduceMotion ||
+        Motion.reduced ||
+        g.transition == PageTransition.off) {
       if (_swipeDx != 0) _settleTo(0);
       return false;
     }
@@ -259,7 +262,7 @@ extension _Swipe on ScoreViewState {
     Duration? duration,
   }) {
     final delta = target - _slide.value;
-    duration = GeneralSettings.shared.reduceMotion
+    duration = GeneralSettings.shared.reduceMotion || Motion.reduced
         ? Duration.zero
         : duration ??
               slideSettleDuration(

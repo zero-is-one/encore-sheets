@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/motion.dart';
+
 /// Positions a control bar in the reader's stack and slides/fades it in from
 /// [from] when [visible].
 class SlideInControls extends StatefulWidget {
@@ -40,24 +42,30 @@ class _SlideInControlsState extends State<SlideInControls> {
       bottom: widget.bottom,
       left: widget.horizontal,
       right: widget.horizontal,
+      // Hidden, it takes no taps, no keyboard focus and isn't read out.
       child: IgnorePointer(
         ignoring: !widget.visible,
-        child: AnimatedSlide(
-          offset: widget.visible ? Offset.zero : widget.from,
-          duration: _duration,
-          curve: Curves.easeOut,
-          child: AnimatedOpacity(
-            opacity: widget.visible ? 1 : 0,
-            duration: _duration,
-            onEnd: () {
-              if (!widget.visible && _builtChild != null) {
-                setState(() => _builtChild = null);
-              }
-            },
-            child: widget.child ?? _builtChild ?? const SizedBox.shrink(),
-          ),
+        child: ExcludeFocus(
+          excluding: !widget.visible,
+          child: ExcludeSemantics(excluding: !widget.visible, child: _slide()),
         ),
       ),
     );
   }
+
+  Widget _slide() => AnimatedSlide(
+    offset: widget.visible ? Offset.zero : widget.from,
+    duration: motion(context, _duration),
+    curve: Curves.easeOut,
+    child: AnimatedOpacity(
+      opacity: widget.visible ? 1 : 0,
+      duration: motion(context, _duration),
+      onEnd: () {
+        if (!widget.visible && _builtChild != null) {
+          setState(() => _builtChild = null);
+        }
+      },
+      child: widget.child ?? _builtChild ?? const SizedBox.shrink(),
+    ),
+  );
 }

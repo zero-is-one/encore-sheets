@@ -252,6 +252,11 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
               onSelectAll: () => setState(
                 () => selected?.addAll([for (final p in pieces) p.slot]),
               ),
+              allSelected:
+                  selected != null &&
+                  pieces.isNotEmpty &&
+                  pieces.every((p) => selected.contains(p.slot)),
+              onSelectNone: () => setState(() => selected?.clear()),
               trailing: [
                 HeaderIconButton(
                   icon: TablerIcons.pencil,

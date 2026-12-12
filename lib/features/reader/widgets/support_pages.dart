@@ -38,6 +38,7 @@ String deviceInformation(BuildContext context) {
 /// The rows of the Support popup.
 enum SupportRow {
   userGuide,
+  touchGestures,
   knowledgeBase,
   deviceInfo,
   shareDiagnostics,
@@ -50,6 +51,7 @@ enum SupportRow {
   /// The row's label, also the title of the page it opens.
   String label(AppLocalizations l10n) => switch (this) {
     userGuide => l10n.supportUserGuide,
+    touchGestures => l10n.supportTouchGestures,
     knowledgeBase => l10n.supportKnowledgeBase,
     deviceInfo => l10n.supportDeviceInfo,
     shareDiagnostics => l10n.supportShareDiagnostics,
@@ -68,7 +70,11 @@ enum SupportRow {
     website => Website.home,
     privacy => Website.privacy,
     latestNews => Website.news,
-    deviceInfo || shareDiagnostics || feedback || releaseNotes => null,
+    touchGestures ||
+    deviceInfo ||
+    shareDiagnostics ||
+    feedback ||
+    releaseNotes => null,
   };
 }
 
@@ -144,6 +150,9 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
       await _showText(context, title, _privacy(l10n));
     case SupportRow.releaseNotes || SupportRow.latestNews:
       await _showText(context, title, _releaseNotes(l10n));
+    // The Support popup shows the gesture guide itself (`SupportCard`).
+    case SupportRow.touchGestures:
+      break;
   }
 }
 
@@ -165,14 +174,14 @@ Future<void> _showText(
   context: context,
   builder: (context) => AlertDialog(
     backgroundColor: EncoreColors.ink,
-    title: Text(title, style: EncoreText.serif(size: 22)),
+    title: Text(title, style: EncoreText.serif(size: TextSize.headline)),
     content: SingleChildScrollView(
       child: SelectableText(
         body,
         style: EncoreText.sans(
-          size: 13.5,
+          size: TextSize.callout,
           height: 1.5,
-          color: EncoreColors.white(0.8),
+          color: EncoreColors.textPrimary,
         ),
       ),
     ),
@@ -182,14 +191,17 @@ Future<void> _showText(
           onPressed: () => Clipboard.setData(ClipboardData(text: copy)),
           child: Text(
             context.l10n.commonCopy,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
           ),
         ),
       TextButton(
         onPressed: () => Navigator.of(context).pop(),
         child: Text(
           context.l10n.commonDone,
-          style: EncoreText.sans(size: 14, color: EncoreColors.amber),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.amber,
+          ),
         ),
       ),
     ],

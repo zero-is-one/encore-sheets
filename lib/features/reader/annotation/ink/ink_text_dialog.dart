@@ -22,14 +22,14 @@ Future<String?> askInkText(
         backgroundColor: EncoreColors.ink,
         title: Text(
           title ?? l10n.annotationTextDialogTitle,
-          style: EncoreText.serif(size: 22),
+          style: EncoreText.serif(size: TextSize.headline),
         ),
         content: TextField(
           controller: text,
           autofocus: true,
           maxLines: 3,
           minLines: 1,
-          style: EncoreText.sans(size: 15),
+          style: EncoreText.sans(size: TextSize.subhead),
           cursorColor: EncoreColors.amber,
           decoration: InputDecoration(
             hintText: hint ?? l10n.annotationTextDialogHint,
@@ -39,13 +39,19 @@ Future<String?> askInkText(
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.commonCancel, style: EncoreText.sans(size: 14)),
+            child: Text(
+              l10n.commonCancel,
+              style: EncoreText.sans(size: TextSize.body),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(text.text),
             child: Text(
               action ?? l10n.commonAdd,
-              style: EncoreText.sans(size: 14, color: EncoreColors.amber),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.amber,
+              ),
             ),
           ),
         ],

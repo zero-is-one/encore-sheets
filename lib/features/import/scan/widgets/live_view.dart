@@ -98,17 +98,20 @@ class _Problem extends StatelessWidget {
           AppIcon(
             TablerIcons.camera_off,
             size: 40,
-            color: EncoreColors.white(0.4),
+            color: EncoreColors.textMuted,
           ),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 15, color: Colors.white),
+            style: EncoreText.sans(size: TextSize.subhead, color: Colors.white),
           ),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
           Wrap(
             alignment: WrapAlignment.center,

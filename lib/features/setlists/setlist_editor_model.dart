@@ -129,10 +129,27 @@ class SetlistEditorModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  void remove(int key) {
-    entries.removeWhere((e) => e.key == key);
+  /// Takes row [key] out of the order. Returns what puts it back where it
+  /// was (for Undo); that does nothing once the editor has closed.
+  VoidCallback remove(int key) {
+    final i = entries.indexWhere((e) => e.key == key);
+    if (i < 0) return () {};
+    final entry = entries.removeAt(i);
     if (selectedKey == key) selectedKey = null;
     notifyListeners();
+    return () {
+      if (_disposed || entries.contains(entry)) return;
+      entries.insert(min(i, entries.length), entry);
+      notifyListeners();
+    };
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   /// Fills placeholder [key] with [scoreId].

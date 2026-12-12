@@ -68,7 +68,7 @@ class PagesFilterSection extends StatelessWidget {
             Text(
               pagesFilterLabel(l10n, v),
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
                 color: EncoreColors.amber,
               ),
@@ -77,7 +77,7 @@ class PagesFilterSection extends StatelessWidget {
               data: SliderThemeData(
                 trackHeight: 4,
                 activeTrackColor: EncoreColors.amber,
-                inactiveTrackColor: EncoreColors.white(0.15),
+                inactiveTrackColor: EncoreColors.fillStrong,
                 thumbColor: Colors.white,
                 overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
                 showValueIndicator: ShowValueIndicator.never,

@@ -229,13 +229,13 @@ class _ImslpBrowserState extends State<ImslpBrowser> {
             height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: EncoreColors.white(0.07),
+              color: EncoreColors.fillRaised,
               borderRadius: BorderRadius.circular(8),
             ),
             child: AppIcon(
               TablerIcons.books,
               size: 14,
-              color: EncoreColors.white(0.8),
+              color: EncoreColors.textPrimary,
             ),
           )
         else

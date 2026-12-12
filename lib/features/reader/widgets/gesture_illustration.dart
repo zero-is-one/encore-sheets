@@ -129,7 +129,7 @@ class GestureIllustration extends StatelessWidget {
           child: Text(
             '$count',
             style: EncoreText.sans(
-              size: 10,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: EncoreColors.amber,
             ),

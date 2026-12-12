@@ -89,7 +89,10 @@ class _WebDavConnectFormState extends State<WebDavConnectForm> {
           CloudDialogTitle(l10n.cloudWebDavTitle),
           Text(
             l10n.cloudWebDavNote,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
           SyncField(
             label: l10n.cloudFieldServer,

@@ -53,5 +53,12 @@ void main() {
     await tester.tap(find.text('CC 64 · ch 1'));
     await tester.pump();
     expect(MidiHub.shared.bindings[ReaderAction.next], isEmpty);
+
+    // The toast's Undo binds it again.
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(find.text('CC 64 · ch 1'), findsOneWidget);
+    expect(MidiHub.shared.bindings[ReaderAction.next]!.single.hex, 'B0 40 7F');
+    await tester.pump(const Duration(seconds: 8));
   });
 }

@@ -138,7 +138,7 @@ class ScoreSectionHeader extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: EncoreText.sans(
-        size: 12,
+        size: TextSize.footnote,
         weight: FontWeight.w600,
         color: EncoreColors.amber,
       ),

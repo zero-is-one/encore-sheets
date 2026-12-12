@@ -47,7 +47,7 @@ class PenManager extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
       child: PenEditor(session: s),
     );
-    final hairline = ColoredBox(color: EncoreColors.white(0.08));
+    final hairline = ColoredBox(color: EncoreColors.fillRaised);
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.escape): s.closePenManager,
@@ -73,7 +73,7 @@ class PenManager extends StatelessWidget {
                       Expanded(
                         child: Text(
                           l10n.annotationToolPens,
-                          style: EncoreText.serif(size: 19),
+                          style: EncoreText.serif(size: TextSize.title),
                         ),
                       ),
                       Tooltip(
@@ -91,7 +91,7 @@ class PenManager extends StatelessWidget {
                                 child: AppIcon(
                                   TablerIcons.x,
                                   size: 18,
-                                  color: EncoreColors.white(0.7),
+                                  color: EncoreColors.textSecondary,
                                 ),
                               ),
                             ),
@@ -114,9 +114,7 @@ class PenManager extends StatelessWidget {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               border: Border(
-                                left: BorderSide(
-                                  color: EncoreColors.white(0.08),
-                                ),
+                                left: BorderSide(color: EncoreColors.divider),
                               ),
                             ),
                             child: editor,

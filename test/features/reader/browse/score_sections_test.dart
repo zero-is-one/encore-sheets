@@ -19,6 +19,15 @@ void main() {
     expect(titles, ['3 Scales', 'Allegro', 'bolero', 'Étude']);
   });
 
+  test('search finds every word, in any order', () {
+    List<int> ids(String q) => [
+      for (final s in filterScores(query: q, sort: ScoreSort.title)) s.id,
+    ];
+    expect(ids('bach prelude'), [2]);
+    expect(ids('  PRELUDE   Bach '), [2]);
+    expect(ids('bach prelude minuet'), isEmpty);
+  });
+
   test('title sort makes one section per letter, in order', () {
     final sections = scoreSections(
       filterScores(query: '', sort: ScoreSort.title),

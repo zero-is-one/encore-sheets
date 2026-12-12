@@ -189,7 +189,7 @@ class _ScoreWindowPickerState extends State<ScoreWindowPicker> {
                   if (_problem case final p?) _ProblemNote(problem: p),
                   Text(
                     l10n.scoreWindowEmpty,
-                    style: EncoreText.serif(size: 22),
+                    style: EncoreText.serif(size: TextSize.headline),
                   ),
                   PopoverSearchField(
                     hint: l10n.scoreWindowSearch,
@@ -220,7 +220,10 @@ class _ScoreWindowPickerState extends State<ScoreWindowPicker> {
               ? l10n.scoreWindowEmptyLibrary
               : l10n.scoreWindowNoMatch(_query),
           textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textMuted,
+          ),
         ),
       );
     }
@@ -237,13 +240,13 @@ class _ScoreWindowPickerState extends State<ScoreWindowPicker> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
-                Text(s.title, style: EncoreText.serif(size: 16)),
+                Text(s.title, style: EncoreText.serif(size: TextSize.subhead)),
                 if (s.composer.isNotEmpty)
                   Text(
                     s.composer,
                     style: EncoreText.sans(
-                      size: 12.5,
-                      color: EncoreColors.white(0.5),
+                      size: TextSize.footnote,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],
@@ -267,9 +270,9 @@ class _ProblemNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EncoreColors.white(0.08)),
+        border: Border.all(color: EncoreColors.divider),
       ),
       child: Row(
         spacing: 12,
@@ -286,13 +289,16 @@ class _ProblemNote extends StatelessWidget {
               children: [
                 Text(
                   l10n.scoreWindowUnavailable,
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   problem.reason(l10n),
                   style: EncoreText.sans(
-                    size: 13,
-                    color: EncoreColors.white(0.6),
+                    size: TextSize.callout,
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],
