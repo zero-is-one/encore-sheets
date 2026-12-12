@@ -40,6 +40,7 @@ class SupportCard extends StatelessWidget {
             (TablerIcons.book, SupportRow.userGuide, false),
             (TablerIcons.bulb, SupportRow.knowledgeBase, false),
             (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
+            (TablerIcons.bug, SupportRow.shareDiagnostics, true),
             (TablerIcons.mail, SupportRow.feedback, true),
           ],
         ),
