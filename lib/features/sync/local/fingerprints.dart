@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 
@@ -83,16 +84,30 @@ class Fingerprints {
     );
   }
 
-  void save() {
+  /// Forgets files no longer here (looked for in a background isolate
+  /// when there are many) and saves the rest.
+  Future<void> save() async {
     final root = AppStorage.root;
-    _known.removeWhere(
-      (rel, _) => root == null || !AppStorage.file(rel).existsSync(),
-    );
+    if (root == null) {
+      _known.clear();
+    } else {
+      final paths = {for (final rel in _known.keys) rel: '${root.path}/$rel'};
+      final gone = paths.length < 64
+          ? _missing(paths)
+          : await Isolate.run(() => _missing(paths));
+      _known.removeWhere((rel, _) => gone.contains(rel));
+    }
     AppStorage.write(_doc, {
       for (final e in _known.entries)
         e.key: {'s': e.value.size, 'm': e.value.modified, 'h': e.value.hash},
     });
   }
+
+  /// The keys of [paths] whose file is missing.
+  static Set<String> _missing(Map<String, String> paths) => {
+    for (final MapEntry(key: rel, value: path) in paths.entries)
+      if (!File(path).existsSync()) rel,
+  };
 
   static String _ext(String path) {
     final name = path.split('/').last;
@@ -101,9 +116,20 @@ class Fingerprints {
   }
 }
 
-/// SHA-1 of [f], read as a stream (large files never sit in memory whole).
-Future<String> hashFile(File f) async =>
-    (await sha1.bind(f.openRead()).first).toString();
+/// SHA-1 of [f], read as a stream (large files never sit in memory whole);
+/// a large one is hashed in a background isolate.
+Future<String> hashFile(File f) async {
+  final path = f.path;
+  if (await f.length() < _hashHere) return _hash(path);
+  return Isolate.run(() => _hash(path));
+}
+
+/// Files smaller than this are hashed on the calling isolate (quicker
+/// than starting another).
+const _hashHere = 256 * 1024;
+
+Future<String> _hash(String path) async =>
+    (await sha1.bind(File(path).openRead()).first).toString();
 
 /// SHA-1 of [bytes].
 String hashBytes(List<int> bytes) => sha1.convert(bytes).toString();

@@ -178,7 +178,7 @@ extension _Stamp on _InkCanvasState {
       () => _resize = (
         centre: b.center,
         from: math.max((local - c).distance, 8),
-        before: [...widget.ink.on(widget.page)],
+        before: [..._pageInk],
         started: false,
       ),
     );
@@ -186,31 +186,31 @@ extension _Stamp on _InkCanvasState {
   }
 
   /// Grows or shrinks the selection as its grip is dragged from or toward
-  /// its middle; one drag is one undo step.
+  /// its middle. It shows as it would land (see `inkPreview`), and lands
+  /// when the grip is let go: one drag, one undo step.
   void _resizeTo(Offset local, Size size) {
     final r = _resize;
     if (r == null) return;
     final c = Offset(r.centre.dx * size.width, r.centre.dy * size.height);
     final f = (local - c).distance / r.from;
-    widget.ink.setPage(
-      widget.page,
-      scaleChosen(
+    _s.inkPreview.value = (
+      page: widget.page,
+      items: scaleChosen(
         r.before,
         _s.inkSelection,
         f,
         aspect: _aspect,
         about: r.centre,
       ),
-      join: r.started,
     );
-    if (!r.started) {
-      _resize = (
+    _set(
+      () => _resize = (
         centre: r.centre,
         from: r.from,
         before: r.before,
         started: true,
-      );
-    }
+      ),
+    );
   }
 
   /// The ghost of the stamp being aimed and the grip.

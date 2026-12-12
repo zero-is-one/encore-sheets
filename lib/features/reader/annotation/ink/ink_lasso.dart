@@ -30,7 +30,7 @@ bool lassoTakes(InkItem i, List<Offset> loop, double aspect) {
 /// The lasso drawn while selecting: its outline so far, closed back to
 /// where it began, over an amber tint.
 class LassoPainter extends CustomPainter {
-  const LassoPainter(this.points, this.count);
+  const LassoPainter(this.points, this.count, {super.repaint});
 
   /// In page fractions.
   final List<Offset> points;

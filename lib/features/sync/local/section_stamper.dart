@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/library/library.dart';
@@ -10,12 +11,22 @@ import '../../../core/storage/db/docs_db.dart' show DocChange;
 /// track (`practice/<id>`), MIDI (`midi`) and display options (`prefs`).
 /// Sync turns it off while it writes ([quietly]), so a synced change keeps
 /// the time it was made.
+///
+/// Dates are gathered for a moment and given in one go, so a run of saves
+/// (a stroke at a time) changes the library, and saves it, once.
 abstract final class SectionStamper {
   static bool _installed = false;
   static int _quiet = 0;
 
+  /// How long dates wait to be given together.
+  static const _gather = Duration(seconds: 1);
+
   /// Starts watching saves (once).
   static void install() {
+    // Ahead of the library's own flush, so the dates are saved with it.
+    if (!AppStorage.flushers.contains(_flush)) {
+      AppStorage.flushers.insert(0, _flush);
+    }
     if (_installed) return;
     _installed = true;
     AppStorage.onWrite.add(_written);
@@ -44,36 +55,60 @@ abstract final class SectionStamper {
 
   /// A document is about to be saved: dated when it lands, unless sync
   /// is writing it.
-  static void _written(
-    String name,
-    Map<String, Object?>? Function() before,
-    Map<String, Object?> after,
-  ) {
+  static void _written(String name) {
     if (_quiet == 0) _loud.add(name);
   }
 
   /// Documents written outside [quietly] and not saved yet.
   static final _loud = <String>{};
 
+  /// Dates waiting to be given: score id → its parts, and when they
+  /// changed.
+  static final _due = <int, ({Set<ScoreSection> sections, DateTime at})>{};
+  static Timer? _timer;
+
+  static void _stamp(int id, Iterable<ScoreSection> sections) {
+    if (sections.isEmpty) return;
+    final now = DateTime.now();
+    _due[id] = (sections: {...?_due[id]?.sections, ...sections}, at: now);
+    _timer ??= Timer(_gather, _apply);
+  }
+
+  /// Gives the waiting dates now.
+  static void _apply() {
+    _timer?.cancel();
+    _timer = null;
+    if (_due.isEmpty) return;
+    final due = {..._due};
+    _due.clear();
+    // One at a time, not in a batch: a batch would notify, and these
+    // dates show nowhere. Saves collapse into one anyway.
+    final lib = Library.shared;
+    for (final MapEntry(key: id, value: d) in due.entries) {
+      lib.stampSections(id, d.sections, d.at);
+    }
+  }
+
+  static Future<void> _flush() async => _apply();
+
   /// Document [name] landed: dates the parts of the scores whose rows
   /// changed ([changes]: by score id, or by entry for MIDI and display).
   static void _saved(String name, List<DocChange> changes) {
     if (!_loud.remove(name) || changes.isEmpty) return;
-    final lib = Library.shared;
     final slash = name.indexOf('/');
     if (slash > 0) {
       final id = int.tryParse(name.substring(slash + 1));
       if (id == null) return;
       switch (name.substring(0, slash)) {
         case 'marks':
-          lib.stampSections(id, [ScoreSection.details]);
+          _stamp(id, [ScoreSection.details]);
         case 'ink':
-          lib.stampSections(id, [ScoreSection.annotations]);
+          _stamp(id, [ScoreSection.annotations]);
         case 'practice':
           final c = changes.single;
           final old = _decode(c.before);
           final now = _decode(c.after);
-          lib.stampSections(id, [
+          _stamp(id, [
             if (_differs(old, now, const ['metronome', 'tuner']))
               ScoreSection.details,
             if (_differs(old, now, const ['track'])) ScoreSection.audio,
@@ -89,7 +124,7 @@ abstract final class SectionStamper {
     if (section == null) return;
     for (final c in changes) {
       final id = int.tryParse(c.key);
-      if (id != null) lib.stampSections(id, [section]);
+      if (id != null) _stamp(id, [section]);
     }
   }
 

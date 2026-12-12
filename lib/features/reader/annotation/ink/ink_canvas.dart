@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../settings/app_prefs.dart';
+import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
 import '../drawing_presets.dart';
 import '../rail/text_look.dart';
@@ -16,6 +17,7 @@ import '../stamps/stamps.dart';
 import 'ink_edit.dart';
 import 'ink_erase.dart';
 import 'ink_lasso.dart';
+import 'ink_live_stroke.dart';
 import 'ink_model.dart';
 import 'ink_painter.dart';
 import 'ink_shapes.dart';
@@ -105,11 +107,33 @@ class _InkCanvasState extends State<InkCanvas> {
   final _loupePortal = OverlayPortalController();
   Rect _pageRect = Rect.zero;
 
+  /// Ticks as the stroke, trail, box or lasso being drawn grows: those
+  /// layers repaint without the canvas being built again.
+  final _drawn = ValueNotifier<int>(0);
+
+  /// The freehand stroke being drawn, painted as it grows.
+  LiveStroke? _liveStroke;
+
   @override
   void dispose() {
     _loupe.dispose();
+    _drawn.dispose();
+    // Dropped mid-resize: what was dragged so far lands, once the tree is
+    // no longer being taken down.
+    if (_resize != null || _textResize != null) {
+      final ink = widget.ink;
+      final page = widget.page;
+      final preview = _s.inkPreview;
+      final shown = preview.value;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (shown == null || !identical(preview.value, shown)) return;
+        preview.value = null;
+        ink.setPage(page, shown.items);
+      });
+    }
     super.dispose();
   }
+
 
   /// The selection's grip is being dragged: the selection's middle (page
   /// fractions), the grip's first distance from it (pixels), the page's
@@ -255,6 +279,7 @@ class _InkCanvasState extends State<InkCanvas> {
       _pressures.clear();
       _tilts.clear();
       _sample(e);
+      _liveStroke = _liveFor();
     });
   }
 
@@ -277,10 +302,15 @@ class _InkCanvasState extends State<InkCanvas> {
       setState(() => _moveBy = at - from);
       return;
     }
-    setState(() {
-      _points.add(at);
-      _sample(e);
-    });
+    _points.add(at);
+    _sample(e);
+    // A second point brings up the box or lasso; after that only the
+    // layers drawing them repaint.
+    if (_points.length == 2) {
+      setState(() {});
+    } else {
+      _drawn.value++;
+    }
   }
 
   /// Fingers landing this close together are one touch.
@@ -299,11 +329,14 @@ class _InkCanvasState extends State<InkCanvas> {
     }
     _finishOnUp = false;
     _pointer = null;
-    setState(() {
-      _points.clear();
-      _pressures.clear();
-      _tilts.clear();
-    });
+    setState(_clearStroke);
+  }
+
+  void _clearStroke() {
+    _points.clear();
+    _pressures.clear();
+    _tilts.clear();
+    _liveStroke = null;
   }
 
   void _up(PointerEvent e) {
@@ -322,6 +355,7 @@ class _InkCanvasState extends State<InkCanvas> {
     }
     if (_resize case final r?) {
       setState(() => _resize = null);
+      _landPreview();
       // A small item's grip covers its middle: a tap there, never dragged,
       // is a tap on the item (for a double tap).
       final box = context.findRenderObject() as RenderBox?;
@@ -358,11 +392,7 @@ class _InkCanvasState extends State<InkCanvas> {
     } else if (item != null) {
       widget.ink.add(widget.page, item);
     }
-    setState(() {
-      _points.clear();
-      _pressures.clear();
-      _tilts.clear();
-    });
+    setState(_clearStroke);
   }
 
   @override
@@ -406,28 +436,43 @@ class _InkCanvasState extends State<InkCanvas> {
                     ),
                   ),
                 ),
-              CustomPaint(
-                painter: InkPainter(
-                  items: const [],
-                  extra: _active == AnnotationTool.select ? null : _current(),
-                ),
+              // The stroke being drawn: its own layer, repainted as it
+              // grows (see `_drawn`).
+              RepaintBoundary(
+                child: CustomPaint(painter: _LivePainter(_paintLive, _drawn)),
               ),
               if (_erasingByDrag)
-                CustomPaint(
-                  painter: EraseTrailPainter(
-                    _points,
-                    ToolSettings.shared.eraserSize.reach,
-                    _points.length,
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: EraseTrailPainter(
+                      _points,
+                      ToolSettings.shared.eraserSize.reach,
+                      _points.length,
+                      repaint: _drawn,
+                    ),
                   ),
                 ),
               if (_boxing && _points.length > 1 && _moveFrom == null)
-                CustomPaint(
-                  painter: SelectionBoxPainter(
-                    Rect.fromPoints(_points.first, _points.last),
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: _LivePainter((canvas, size) {
+                      if (_points.length < 2) return;
+                      SelectionBoxPainter(
+                        Rect.fromPoints(_points.first, _points.last),
+                      ).paint(canvas, size);
+                    }, _drawn),
                   ),
                 ),
               if (_lassoing && _points.length > 1 && _moveFrom == null)
-                CustomPaint(painter: LassoPainter(_points, _points.length)),
+                RepaintBoundary(
+                  child: CustomPaint(
+                    painter: LassoPainter(
+                      _points,
+                      _points.length,
+                      repaint: _drawn,
+                    ),
+                  ),
+                ),
               ..._stampLayers(),
               ..._textLayers(size),
             ],

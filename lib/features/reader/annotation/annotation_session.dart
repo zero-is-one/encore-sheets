@@ -152,6 +152,10 @@ class AnnotationSession extends ChangeNotifier {
   Set<int> inkSelection = {};
   List<InkItem>? copiedInk;
 
+  /// While a selection is being resized: a page's ink as it would land,
+  /// drawn in place of what's saved until the drag ends.
+  final inkPreview = ValueNotifier<({int page, List<InkItem> items})?>(null);
+
   /// The text note open in the inline editor, if one is.
   TextEdit? textEdit;
 
@@ -229,11 +233,7 @@ class AnnotationSession extends ChangeNotifier {
   /// Shapes: their own stroke size, color and opacity.
   ({Color color, double width, double opacity}) get shapePen {
     final t = ToolSettings.shared;
-    return (
-      color: t.shapeColor,
-      width: t.shapeSize,
-      opacity: t.shapeOpacity,
-    );
+    return (color: t.shapeColor, width: t.shapeSize, opacity: t.shapeOpacity);
   }
 
   /// Opens the pen manager (closing the pen strip and other popovers), with

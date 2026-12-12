@@ -38,7 +38,7 @@ class LocalSide {
     final r = await _readInBackground(root.parent.path, onScore);
     _paths.addAll(r.paths);
     fingerprints = Fingerprints.fromJson(r.fingerprints);
-    fingerprints.save();
+    await fingerprints.save();
     return r.snapshot;
   }
 
@@ -49,7 +49,7 @@ class LocalSide {
       return ref;
     }, StampMapper());
     final snap = await snapshotOf(Library.shared, reader, onScore: onScore);
-    fingerprints.save();
+    await fingerprints.save();
     return snap;
   }
 

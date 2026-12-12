@@ -95,7 +95,7 @@ class ImportJob {
     final fresh = options.duplicates == DuplicateRule.skip
         ? [
             for (final r in reads)
-              if (fingerprints.find(
+              if (await fingerprints.find(
                     r.fingerprint,
                     pdf: r.original ? r.pdf : null,
                   ) ==

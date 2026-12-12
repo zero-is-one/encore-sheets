@@ -40,6 +40,14 @@ extension SearchDb on LibraryDb {
     }
   }
 
+  /// Empties the page text index, to be read again from the PDFs (its
+  /// rows from before [pageRowId] can't be found by score).
+  Future<void> resetPageText() async {
+    await customStatement('DROP TABLE IF EXISTS page_text');
+    await customStatement('DROP TABLE IF EXISTS page_text_state');
+    await createSearchTables();
+  }
+
   // ── Scores ───────────────────────────────────────────────────────────
 
   /// Adds to [b]: index score [id]'s fields (again).
@@ -122,28 +130,40 @@ extension SearchDb on LibraryDb {
   /// Puts score [id]'s printed text, a string per 0-based page, for the
   /// version of its PDF dated [document].
   Future<void> putPageText(int id, String document, List<String> pages) =>
-      transaction(() async {
-        await customStatement('DELETE FROM page_text WHERE score_id = ?', [id]);
+      batch((b) {
+        _deletePageText(b, id);
         for (final (p, text) in pages.indexed) {
+          if (p >= maxPages) break;
           if (text.trim().isEmpty) continue;
-          await customStatement(
-            'INSERT INTO page_text (text, score_id, page) VALUES (?, ?, ?)',
-            [text, id, p],
+          b.customStatement(
+            'INSERT INTO page_text (rowid, text, score_id, page) '
+            'VALUES (?, ?, ?, ?)',
+            [pageRowId(id, p), text, id, p],
           );
         }
-        await customStatement(
+        b.customStatement(
           'INSERT OR REPLACE INTO page_text_state (score_id, document) '
           'VALUES (?, ?)',
           [id, document],
         );
       });
 
-  Future<void> dropPageText(int id) => transaction(() async {
-    await customStatement('DELETE FROM page_text WHERE score_id = ?', [id]);
-    await customStatement('DELETE FROM page_text_state WHERE score_id = ?', [
-      id,
-    ]);
+  Future<void> dropPageText(int id) => batch((b) {
+    _deletePageText(b, id);
+    b.customStatement('DELETE FROM page_text_state WHERE score_id = ?', [id]);
   });
+
+  /// Pages indexed per score: a page's row id is its score's id times
+  /// this, plus the page ([pageRowId]), so a score's pages are one range
+  /// of row ids (`score_id` isn't indexed: deleting by it reads them all).
+  static const maxPages = 1 << 20;
+
+  static int pageRowId(int scoreId, int page) => scoreId * maxPages + page;
+
+  static void _deletePageText(Batch b, int id) => b.customStatement(
+    'DELETE FROM page_text WHERE rowid BETWEEN ? AND ?',
+    [pageRowId(id, 0), pageRowId(id, maxPages - 1)],
+  );
 
   /// Pages whose printed text holds [query] (3 letters or more), best
   /// first.

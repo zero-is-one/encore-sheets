@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -321,9 +323,25 @@ class ScoreMarks extends ChangeNotifier {
   /// [changed] when it lets go).
   void moving() => notifyListeners();
 
+  /// A page's zoom ([zooms], [landscapeZooms]) changed: saved shortly,
+  /// once for a run of pinches, without notifying. The view showing the
+  /// page already shows it, and nothing else drawn depends on it, so the
+  /// reader needn't build again.
+  void zoomed() {
+    _zoomSave?.cancel();
+    _zoomSave = Timer(const Duration(milliseconds: 600), () {
+      _zoomSave = null;
+      AppStorage.write('marks/$id', marksToJson(this));
+    });
+  }
+
+  Timer? _zoomSave;
+
   /// Call after changing any mark: saves, brings the library's items in
   /// line with the bookmarks, and notifies.
   void changed() {
+    _zoomSave?.cancel();
+    _zoomSave = null;
     revision++;
     AppStorage.write('marks/$id', marksToJson(this));
     syncBookmarkItems(this);

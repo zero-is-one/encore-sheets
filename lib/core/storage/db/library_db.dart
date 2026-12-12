@@ -65,7 +65,7 @@ class LibraryDb extends _$LibraryDb {
   static const fileName = 'library.db';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -83,6 +83,8 @@ class LibraryDb extends _$LibraryDb {
     onUpgrade: (m, from, to) async {
       // 2: the search indexes (filled as scores are saved and read).
       if (from < 2) await createSearchTables();
+      // 3: page text rows numbered by score and page ([SearchDb.pageRowId]).
+      if (from == 2) await resetPageText();
     },
   );
 

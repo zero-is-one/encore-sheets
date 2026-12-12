@@ -16,12 +16,17 @@ class _Grey {
   bool at(int x, int y) => dark[y * width + x] == 1;
 }
 
-Future<_Grey?> _render(PdfPage page, {int width = 360}) async {
+Future<_Grey?> _render(
+  PdfPage page, {
+  int width = 360,
+  PdfPageRenderPriority? priority,
+}) async {
   final height = (width * page.height / page.width).round();
   final img = await page.render(
     fullWidth: width.toDouble(),
     fullHeight: height.toDouble(),
     backgroundColor: 0xFFFFFFFF,
+    priority: priority,
   );
   if (img == null) return null;
   try {
@@ -81,8 +86,14 @@ Future<Rect> contentBounds(PdfPage page) async {
 /// The systems on [page] (page fractions, top to bottom): bands of music
 /// separated by white space, for Reflow. Thin bands (a title line, page
 /// number, lyrics) join the band below them.
+/// Drawn at low priority: the pages on screen and those drawn ahead go
+/// first.
 Future<List<Rect>> detectSystems(PdfPage page) async {
-  final g = await _render(page, width: 300);
+  final g = await _render(
+    page,
+    width: 300,
+    priority: PdfPageRenderPriority.low,
+  );
   if (g == null) return const [];
   final ink = <bool>[];
   var minX = g.width, maxX = 0;

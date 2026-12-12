@@ -30,7 +30,27 @@ abstract final class ScoreThumbnails {
 
   /// The score and its PDF's version: when the file last changed (page
   /// edits rewrite it), which also holds from one run to the next.
+  ///
+  /// Kept per score until its PDF may have changed (a page edit, or the
+  /// library's files looked at again, see [Library.filesGeneration]):
+  /// every cover asks on every build, and the disk is slow to answer.
   static String _key(Score s) {
+    final revision = Library.revisionOf(s.id);
+    final generation = Library.filesGeneration;
+    final kept = _keys[s];
+    if (kept != null &&
+        kept.revision == revision &&
+        kept.generation == generation) {
+      return kept.key;
+    }
+    final key = _readKey(s);
+    _keys[s] = (revision: revision, generation: generation, key: key);
+    return key;
+  }
+
+  static final _keys = Expando<({int revision, int generation, String key})>();
+
+  static String _readKey(Score s) {
     final path = Library.pathOf(s);
     if (path == null) return '${s.id}-asset';
     try {

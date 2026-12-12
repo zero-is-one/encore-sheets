@@ -25,8 +25,8 @@ class AutoBackupGroup extends StatelessWidget {
 
   final AutoBackup auto;
 
-  /// About how big one backup is.
-  final int backupBytes;
+  /// About how big one backup is (null: still being measured).
+  final int? backupBytes;
 
   /// The backups folder, as shown ("Documents › Encore Backups").
   final String folder;
@@ -38,7 +38,10 @@ class AutoBackupGroup extends StatelessWidget {
     if (auto.running) return l10n.backupAutoRunning;
     if (auto.error case final e?) return l10n.backupAutoFailed(e);
     final next = auto.nextDue ?? DateTime.now();
-    final size = formatBytes(backupBytes * auto.keep, l10n.localeName);
+    final bytes = backupBytes;
+    final size = bytes == null
+        ? backupSizePending
+        : formatBytes(bytes * auto.keep, l10n.localeName);
     return '${l10n.backupAutoNext(DateFormat.MMMEd(l10n.localeName).format(next))} '
         '${l10n.backupAutoKeeps(auto.keep, size)}';
   }

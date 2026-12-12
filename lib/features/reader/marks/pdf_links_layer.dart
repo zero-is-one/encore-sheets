@@ -40,19 +40,33 @@ class _PdfLinksLayerState extends State<PdfLinksLayer> {
     if (old.document != widget.document || old.page != widget.page) _load();
   }
 
+  /// Each document's links, by 0-based page, once read: a page built again
+  /// (turned to, slid in beside) shows them at once, without asking pdfrx.
+  static final _cache = Expando<Map<int, List<PdfLink>>>();
+
   Future<void> _load() async {
     final pages = widget.document.pages;
     if (widget.page < 0 || widget.page >= pages.length) return;
     final (document, page) = (widget.document, widget.page);
+    final known = _cache[document] ??= {};
+    // Called from initState and didUpdateWidget: a build follows anyway.
+    _links = known[page] ?? const [];
+    if (known.containsKey(page)) return;
     List<PdfLink> links;
     try {
       // Only the links the PDF holds: guessing at printed web addresses
-      // would turn bits of the music's text into targets.
-      links = await pages[page].loadLinks(enableAutoLinkDetection: false);
+      // would turn bits of the music's text into targets. Background work:
+      // drawing the pages goes first.
+      links = await Pdfrx.runAsBackgroundWork(
+        () => pages[page].loadLinks(enableAutoLinkDetection: false),
+      );
+      // Not kept until the page is measured: pdfrx has none for it yet.
+      if (pages[page].isLoaded) known[page] = links;
     } on Object {
       links = const [];
     }
     if (!mounted || document != widget.document || page != widget.page) return;
+    if (links.isEmpty && _links.isEmpty) return;
     setState(() => _links = links);
   }
 

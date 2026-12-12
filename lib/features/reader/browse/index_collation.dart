@@ -38,6 +38,10 @@ String get _lang {
   return _language;
 }
 
+/// The language sorting and the index rail follow now: what's sorted for
+/// one is out of date in another.
+String get indexLanguage => _lang;
+
 const _latinAccents = {
   'a': 'àáâãäåāăą',
   'c': 'çćĉċč',
@@ -123,7 +127,8 @@ String sortKey(String text) {
     _keysFor = lang;
   }
   if (_keys[text] case final k?) return k;
-  if (_keys.length > 5000) _keys.clear();
+  // A big library's titles, composers and surnames all fit.
+  if (_keys.length > 50000) _keys.clear();
   return _keys[text] = _buildKey(text, lang);
 }
 
@@ -276,15 +281,30 @@ const _nativeScript = {
 /// language's script, then Latin, then the other scripts.
 int letterOrder(String letter) {
   if (letter == '#' || letter.isEmpty) return 0;
+  final lang = _lang;
+  if (lang != _ordersFor) {
+    _orders.clear();
+    _ordersFor = lang;
+    final native = _nativeScript[lang] ?? _Script.latin;
+    final scripts = [
+      native,
+      for (final s in _Script.values)
+        if (s != native) s,
+    ];
+    _scriptRank = [for (final s in _Script.values) scripts.indexOf(s)];
+  }
+  if (_orders[letter] case final o?) return o;
   final p = _place(letter);
-  if (p == null) return 0;
-  final native = _nativeScript[_lang] ?? _Script.latin;
-  final scripts = [
-    native,
-    for (final s in _Script.values) s != native ? s : null,
-  ].nonNulls.toList();
-  return 1 + scripts.indexOf(p.$1) * 1000 + p.$2;
+  final order = p == null ? 0 : 1 + _scriptRank[p.$1.index] * 1000 + p.$2;
+  if (_orders.length > 5000) _orders.clear();
+  return _orders[letter] = order;
 }
+
+/// [letterOrder]s already worked out, and each script's rank, for one
+/// language: a sort asks for them on every comparison.
+final _orders = <String, int>{};
+String? _ordersFor;
+List<int> _scriptRank = const [];
 
 /// The rail's letters for a list whose sections file under [present]:
 /// `#`, the app language's alphabet, A–Z, and any other script's letters

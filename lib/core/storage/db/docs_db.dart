@@ -11,6 +11,18 @@ typedef _Split = ({String doc, String key});
 /// after (null: none).
 typedef DocChange = ({String key, String? before, String? after});
 
+/// One SQL statement a save runs, and its arguments.
+typedef DocStatement = (String sql, List<Object?> args);
+
+/// What saving a document takes: the [statements] to run (in one
+/// transaction), the rows they change, and what goes to the document's
+/// file ([DocsDb.hasFile]; null: nothing).
+typedef DocsPlan = ({
+  List<DocStatement> statements,
+  List<DocChange> changes,
+  Map<String, Object?>? file,
+});
+
 /// The documents kept in the library's database (`library.db`) instead of
 /// JSON files, read and written through `AppStorage` like the others:
 ///
@@ -21,8 +33,11 @@ typedef DocChange = ({String key, String? before, String? after});
 ///   per score (`doc_entries`); the rest of those stays in their files;
 /// - `logbook`: a row per day, and one for the rest.
 ///
-/// A save writes only the rows whose JSON changed. Synchronous: each call
-/// reads or writes a few small rows by key.
+/// Reads are synchronous, on this isolate: a few small rows by key (WAL
+/// lets them read while another connection writes). A save is planned
+/// here ([plan], [planParts]: only the rows whose JSON changed) and its
+/// statements run elsewhere (`AppStorage` hands them to the library's
+/// background connection), or here with [apply] when there's none.
 class DocsDb {
   DocsDb._(this._db);
 
@@ -32,7 +47,10 @@ class DocsDb {
     final db = sqlite3.open(path)
       ..execute('PRAGMA busy_timeout = 5000')
       ..execute('PRAGMA journal_mode = WAL')
-      ..execute('PRAGMA synchronous = NORMAL');
+      ..execute('PRAGMA synchronous = NORMAL')
+      // Checkpoints are left to the library's background connection, so
+      // a commit here never copies the log on the UI thread.
+      ..execute('PRAGMA wal_autocheckpoint = 0');
     if (readOnly) {
       db.execute('PRAGMA query_only = ON');
     } else {
@@ -43,9 +61,9 @@ class DocsDb {
 
   final Database _db;
 
-  /// Rows as last read or written (key → JSON), by what they belong to
-  /// (`ink/<id>`'s pages, a split map's entries), so a save compares
-  /// without reading them back.
+  /// Rows as last read or planned (key → JSON), by what they belong to
+  /// (`ink/<id>`'s pages, a split map's entries, a whole document under
+  /// its name), so a save compares without reading them back.
   final _seen = <String, Map<String, String>>{};
 
   static const _schema = '''
@@ -85,6 +103,11 @@ CREATE TABLE IF NOT EXISTS docs (
   static bool hasFile(String name) =>
       _splits.containsKey(name) && !_inDb.contains(name);
 
+  /// Whether [planParts] can save [name] a row at a time: ink by page,
+  /// a split map by entry.
+  static bool savesParts(String name) =>
+      _splits.containsKey(name) || _scoreDoc(name)?.$1 == 'ink';
+
   static (String kind, int id)? _scoreDoc(String name) {
     final slash = name.indexOf('/');
     if (slash < 0) return null;
@@ -92,6 +115,8 @@ CREATE TABLE IF NOT EXISTS docs (
     final id = int.tryParse(name.substring(slash + 1));
     return id != null && _perScore.contains(kind) ? (kind, id) : null;
   }
+
+  // ── Reading ──────────────────────────────────────────────────────────
 
   /// Document [name]: its rows here, put together with [file] (what its
   /// file holds, for a document kept in part). Null when there's none.
@@ -114,107 +139,20 @@ CREATE TABLE IF NOT EXISTS docs (
     };
   }
 
-  /// Saves document [name] (only the rows that changed), and returns what
-  /// goes to its file ([hasFile]), else null. [changes] gets the rows
-  /// that changed: for a score's document (`marks/3`), one keyed by its
-  /// id; for a split map (MIDI's scores…), one per entry.
-  Map<String, Object?>? write(
-    String name,
-    Map<String, Object?> json, {
-    List<DocChange>? changes,
-  }) {
-    _db.execute('BEGIN');
-    try {
-      final out = _write(name, json, changes ?? []);
-      _db.execute('COMMIT');
-      return out;
-    } on Object {
-      _db.execute('ROLLBACK');
-      _seen.clear();
-      rethrow;
-    }
+  /// Page [page] of `ink/<id>` alone (a cover needs no other), or null.
+  List<Object?>? readInkPage(int id, int page) {
+    final known = _seen['ink/$id'];
+    final text = known != null
+        ? known['$page']
+        : _db
+                  .select(
+                    'SELECT json FROM ink_pages WHERE score_id = ? AND page = ?',
+                    [id, page],
+                  )
+                  .firstOrNull?['json']
+              as String?;
+    return text == null ? null : jsonDecode(text) as List<Object?>?;
   }
-
-  Map<String, Object?>? _write(
-    String name,
-    Map<String, Object?> json,
-    List<DocChange> changes,
-  ) {
-    if (_scoreDoc(name) case (final kind, final id)) {
-      final mine = <DocChange>[];
-      if (kind == 'ink') {
-        _writeInk(id, json, mine);
-      } else {
-        _put(
-          'score_docs',
-          'score_id = ? AND kind = ?',
-          [id, kind],
-          {'score_id': id, 'kind': kind},
-          json,
-          mine,
-        );
-      }
-      // One change for the score, whichever of its rows changed.
-      if (mine.isNotEmpty) {
-        changes.add((
-          key: '$id',
-          before: mine.length == 1 ? mine.single.before : null,
-          after: mine.length == 1 ? mine.single.after : null,
-        ));
-      }
-      return null;
-    }
-    final split = _splits[name]!;
-    final entries = ((json[split.key] as Map?) ?? const {})
-        .cast<String, Object?>();
-    final rows = {for (final e in entries.entries) e.key: jsonEncode(e.value)};
-    _putRows(
-      'doc_entries',
-      'doc = ?',
-      [_entriesName(split)],
-      'key',
-      rows,
-      (key) => {'doc': _entriesName(split), 'key': key},
-      changes,
-      known: _seen[_entriesName(split)],
-    );
-    _seen[_entriesName(split)] = rows;
-    final rest = {
-      for (final e in json.entries)
-        if (e.key != split.key) e.key: e.value,
-    };
-    if (!_inDb.contains(name)) return rest;
-    _put('docs', 'name = ?', [name], {'name': name}, rest, []);
-    return null;
-  }
-
-  /// Deletes document [name]'s rows (and, for one kept in part, every
-  /// entry).
-  void remove(String name) {
-    if (_scoreDoc(name) case (final kind, final id)) {
-      if (kind == 'ink') {
-        _db.execute('DELETE FROM ink_pages WHERE score_id = ?', [id]);
-        _seen.remove(name);
-      }
-      _db.execute('DELETE FROM score_docs WHERE score_id = ? AND kind = ?', [
-        id,
-        kind,
-      ]);
-      return;
-    }
-    _db.execute('DELETE FROM doc_entries WHERE doc = ?', [
-      _entriesName(_splits[name]!),
-    ]);
-    _seen.remove(_entriesName(_splits[name]!));
-    _db.execute('DELETE FROM docs WHERE name = ?', [name]);
-  }
-
-  void close() {
-    _seen.clear();
-    _db.close();
-  }
-
-  static String _entriesName(_Split s) => '${s.doc}/${s.key}';
 
   static Map<String, Object?>? _decode(Row r) =>
       (jsonDecode(r['json'] as String) as Map?)?.cast<String, Object?>();
@@ -224,12 +162,16 @@ CREATE TABLE IF NOT EXISTS docs (
       'SELECT json FROM score_docs WHERE score_id = ? AND kind = ?',
       [id, kind],
     );
-    return rows.isEmpty ? null : _decode(rows.first);
+    final text = rows.firstOrNull?['json'] as String?;
+    _seen[kind == 'ink' ? 'ink/$id#rest' : '$kind/$id'] = {'': ?text};
+    return text == null ? null : _decode(rows.first);
   }
 
   Map<String, Object?>? _readDoc(String name) {
     final rows = _db.select('SELECT json FROM docs WHERE name = ?', [name]);
-    return rows.isEmpty ? null : _decode(rows.first);
+    final text = rows.firstOrNull?['json'] as String?;
+    _seen['docs/$name'] = {'': ?text};
+    return text == null ? null : _decode(rows.first);
   }
 
   /// Ink: a row per page (`"3": [...]`), and its other keys as the
@@ -250,8 +192,166 @@ CREATE TABLE IF NOT EXISTS docs (
     };
   }
 
-  void _writeInk(int id, Map<String, Object?> json, List<DocChange> changes) {
-    final pages = <String, String>{};
+  // ── Planning saves ───────────────────────────────────────────────────
+
+  /// Plans saving document [name] whole: only the rows that changed.
+  DocsPlan plan(String name, Map<String, Object?> json) {
+    final out = _Plan();
+    if (_scoreDoc(name) case (final kind, final id)) {
+      final mine = <DocChange>[];
+      if (kind == 'ink') {
+        _planInk(out, id, json, mine);
+      } else {
+        _planOne(out, 'score_docs', '$kind/$id', {
+          'score_id': id,
+          'kind': kind,
+        }, json, mine);
+      }
+      _oneChange(out, id, mine);
+      return out.done();
+    }
+    final split = _splits[name]!;
+    final entries = ((json[split.key] as Map?) ?? const {})
+        .cast<String, Object?>();
+    final rows = {for (final e in entries.entries) e.key: jsonEncode(e.value)};
+    _planRows(
+      out,
+      'doc_entries',
+      _entriesName(split),
+      rows,
+      (key) => {'doc': _entriesName(split), 'key': key},
+      whole: true,
+    );
+    final rest = {
+      for (final e in json.entries)
+        if (e.key != split.key) e.key: e.value,
+    };
+    if (!_inDb.contains(name)) return out.done(file: rest);
+    _planOne(out, 'docs', 'docs/$name', {'name': name}, rest, []);
+    return out.done();
+  }
+
+  /// Plans saving only [parts] of document [name] ([savesParts]): pages
+  /// of ink (`"3"`), entries of a split map; null deletes one. The rest
+  /// of the document is left as it is.
+  DocsPlan planParts(String name, Map<String, Object?> parts) {
+    final out = _Plan();
+    final rows = {
+      for (final e in parts.entries)
+        e.key: e.value == null ? null : jsonEncode(e.value),
+    };
+    if (_scoreDoc(name) case ('ink', final id)) {
+      final mine = <DocChange>[];
+      _planRows(
+        out,
+        'ink_pages',
+        'ink/$id',
+        rows,
+        (page) => {'score_id': id, 'page': int.parse(page)},
+        changes: mine,
+      );
+      _oneChange(out, id, mine);
+      return out.done();
+    }
+    final split = _splits[name]!;
+    _planRows(
+      out,
+      'doc_entries',
+      _entriesName(split),
+      rows,
+      (key) => {'doc': _entriesName(split), 'key': key},
+    );
+    return out.done();
+  }
+
+  /// Plans deleting document [name]'s rows (and, for one kept in part,
+  /// every entry).
+  List<DocStatement> planRemove(String name) {
+    if (_scoreDoc(name) case (final kind, final id)) {
+      _seen
+        ..remove(name)
+        ..remove('$name#rest');
+      return [
+        if (kind == 'ink')
+          ('DELETE FROM ink_pages WHERE score_id = ?', <Object?>[id]),
+        (
+          'DELETE FROM score_docs WHERE score_id = ? AND kind = ?',
+          <Object?>[id, kind],
+        ),
+      ];
+    }
+    final entries = _entriesName(_splits[name]!);
+    _seen
+      ..remove(entries)
+      ..remove('docs/$name');
+    return [
+      ('DELETE FROM doc_entries WHERE doc = ?', <Object?>[entries]),
+      ('DELETE FROM docs WHERE name = ?', <Object?>[name]),
+    ];
+  }
+
+  /// Runs [statements] here, in one transaction (when there's no
+  /// background connection to run them).
+  void apply(List<DocStatement> statements) {
+    if (statements.isEmpty) return;
+    _db.execute('BEGIN');
+    try {
+      for (final (sql, args) in statements) {
+        _db.execute(sql, args);
+      }
+      _db.execute('COMMIT');
+    } on Object {
+      _db.execute('ROLLBACK');
+      forget();
+      rethrow;
+    }
+  }
+
+  /// Forgets what was planned (a save failed: compare with the disk next
+  /// time).
+  void forget() => _seen.clear();
+
+  /// Saves document [name] here at once (see [plan]), and returns what
+  /// goes to its file ([hasFile]), else null. [changes] gets the rows
+  /// that changed.
+  Map<String, Object?>? write(
+    String name,
+    Map<String, Object?> json, {
+    List<DocChange>? changes,
+  }) {
+    final p = plan(name, json);
+    apply(p.statements);
+    changes?.addAll(p.changes);
+    return p.file;
+  }
+
+  /// Deletes document [name]'s rows here at once.
+  void remove(String name) => apply(planRemove(name));
+
+  void close() {
+    _seen.clear();
+    _db.close();
+  }
+
+  static String _entriesName(_Split s) => '${s.doc}/${s.key}';
+
+  /// One change for score [id], whichever of its rows changed.
+  static void _oneChange(_Plan out, int id, List<DocChange> mine) {
+    if (mine.isEmpty) return;
+    out.changes.add((
+      key: '$id',
+      before: mine.length == 1 ? mine.single.before : null,
+      after: mine.length == 1 ? mine.single.after : null,
+    ));
+  }
+
+  void _planInk(
+    _Plan out,
+    int id,
+    Map<String, Object?> json,
+    List<DocChange> changes,
+  ) {
+    final pages = <String, String?>{};
     final rest = <String, Object?>{};
     for (final e in json.entries) {
       if (int.tryParse(e.key) != null) {
@@ -260,87 +360,148 @@ CREATE TABLE IF NOT EXISTS docs (
         rest[e.key] = e.value;
       }
     }
-    _putRows(
+    _planRows(
+      out,
       'ink_pages',
-      'score_id = ?',
-      [id],
-      'page',
+      'ink/$id',
       pages,
       (page) => {'score_id': id, 'page': int.parse(page)},
-      changes,
-      known: _seen['ink/$id'],
+      changes: changes,
+      whole: true,
     );
-    _seen['ink/$id'] = pages;
-    _put(
-      'score_docs',
-      'score_id = ? AND kind = ?',
-      [id, 'ink'],
-      {'score_id': id, 'kind': 'ink'},
-      rest,
-      changes,
-    );
+    _planOne(out, 'score_docs', 'ink/$id#rest', {
+      'score_id': id,
+      'kind': 'ink',
+    }, rest, changes);
   }
 
-  /// Writes [json] as the one row of [table] matching [where], unless
-  /// it's already there (else adding it to [changes]).
-  void _put(
+  /// Plans writing [json] as the one row of [table] keyed [key], unless
+  /// it's already there (else adding it to [changes]). [seen] names it
+  /// in [_seen].
+  void _planOne(
+    _Plan out,
     String table,
-    String where,
-    List<Object?> args,
+    String seen,
     Map<String, Object?> key,
     Map<String, Object?> json,
     List<DocChange> changes,
   ) {
     final text = jsonEncode(json);
-    final had = _db.select('SELECT json FROM $table WHERE $where', args);
-    final before = had.isEmpty ? null : had.first['json'] as String;
+    final known = _seen[seen];
+    final before = known != null
+        ? known['']
+        : _db
+                  .select(
+                    'SELECT json FROM $table WHERE ${_where(key)}',
+                    [...key.values],
+                  )
+                  .firstOrNull?['json']
+              as String?;
+    _seen[seen] = {'': text};
     if (before == text) return;
-    _upsert(table, {...key, 'json': text});
+    out.statements.add(_upsert(table, {...key, 'json': text}));
     changes.add((key: '', before: before, after: text));
   }
 
-  /// Makes [table]'s rows matching [where] the [rows] given (key column
-  /// [keyColumn] → JSON), writing only those that differ and deleting
-  /// the others.
-  void _putRows(
+  /// Plans making the rows of [table] that belong to [seen] hold [rows]
+  /// (key → JSON, null: none), writing only those that differ. With
+  /// [whole], [rows] is all of them: the others are deleted.
+  void _planRows(
+    _Plan out,
     String table,
-    String where,
-    List<Object?> args,
-    String keyColumn,
-    Map<String, String> rows,
-    Map<String, Object?> Function(String key) keyOf,
-    List<DocChange> changes, {
-    Map<String, String>? known,
+    String seen,
+    Map<String, String?> rows,
+    Map<String, Object?> Function(String key) keyOf, {
+    List<DocChange>? changes,
+    bool whole = false,
   }) {
-    final had =
-        known ??
-        {
-          for (final r in _db.select(
-            'SELECT $keyColumn AS k, json FROM $table WHERE $where',
-            args,
-          ))
-            '${r['k']}': r['json'] as String,
-        };
-    for (final e in rows.entries) {
-      if (had[e.key] == e.value) continue;
-      _upsert(table, {...keyOf(e.key), 'json': e.value});
-      changes.add((key: e.key, before: had[e.key], after: e.value));
-    }
-    for (final k in had.keys) {
-      if (rows.containsKey(k)) continue;
-      changes.add((key: k, before: had[k], after: null));
+    final known = _seen[seen];
+    String? had(String k) {
+      if (known != null) return known[k];
       final key = keyOf(k);
-      _db.execute(
-        'DELETE FROM $table WHERE '
-        '${[for (final c in key.keys) '$c = ?'].join(' AND ')}',
-        [...key.values],
+      return _db
+              .select(
+                'SELECT json FROM $table WHERE ${_where(key)}',
+                [...key.values],
+              )
+              .firstOrNull?['json']
+          as String?;
+    }
+
+    // Every row, to know what to delete: known, else read.
+    final all = whole && known == null ? _readAll(table, seen, keyOf) : known;
+    final changed = changes ?? out.changes;
+    for (final MapEntry(key: k, value: text) in rows.entries) {
+      final before = all != null ? all[k] : had(k);
+      if (before == text) continue;
+      out.statements.add(
+        text == null
+            ? _delete(table, keyOf(k))
+            : _upsert(table, {...keyOf(k), 'json': text}),
       );
+      changed.add((key: k, before: before, after: text));
+    }
+    if (whole && all != null) {
+      for (final k in all.keys) {
+        if (rows.containsKey(k)) continue;
+        out.statements.add(_delete(table, keyOf(k)));
+        changed.add((key: k, before: all[k], after: null));
+      }
+    }
+    if (whole) {
+      _seen[seen] = {
+        for (final e in rows.entries)
+          if (e.value != null) e.key: e.value!,
+      };
+    } else if (known != null) {
+      for (final MapEntry(key: k, value: text) in rows.entries) {
+        if (text == null) {
+          known.remove(k);
+        } else {
+          known[k] = text;
+        }
+      }
     }
   }
 
-  void _upsert(String table, Map<String, Object?> row) => _db.execute(
+  /// The rows of [table] belonging to [seen] (the key columns [keyOf]
+  /// gives, but for the last, pick them).
+  Map<String, String> _readAll(
+    String table,
+    String seen,
+    Map<String, Object?> Function(String key) keyOf,
+  ) {
+    final key = keyOf('0');
+    final cols = key.keys.toList();
+    final owner = cols.sublist(0, cols.length - 1);
+    return {
+      for (final r in _db.select(
+        'SELECT ${cols.last} AS k, json FROM $table WHERE '
+        '${[for (final c in owner) '$c = ?'].join(' AND ')}',
+        [for (final c in owner) key[c]],
+      ))
+        '${r['k']}': r['json'] as String,
+    };
+  }
+
+  static String _where(Map<String, Object?> key) =>
+      [for (final c in key.keys) '$c = ?'].join(' AND ');
+
+  static DocStatement _delete(String table, Map<String, Object?> key) =>
+      ('DELETE FROM $table WHERE ${_where(key)}', [...key.values]);
+
+  static DocStatement _upsert(String table, Map<String, Object?> row) => (
     'INSERT OR REPLACE INTO $table (${row.keys.join(', ')}) '
-    'VALUES (${[for (final _ in row.keys) '?'].join(', ')})',
+        'VALUES (${[for (final _ in row.keys) '?'].join(', ')})',
     [...row.values],
   );
+}
+
+/// A save being planned.
+class _Plan {
+  final statements = <DocStatement>[];
+  final changes = <DocChange>[];
+
+  DocsPlan done({Map<String, Object?>? file}) =>
+      (statements: statements, changes: changes, file: file);
 }

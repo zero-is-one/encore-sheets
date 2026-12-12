@@ -49,7 +49,7 @@ extension _Layouts on ScoreViewState {
         onHorizontalDragEnd: _onDesktopScrollSwipe,
         child: ColoredBox(
           color: EncoreColors.stage,
-          child: ListView.separated(
+          child: ListView.builder(
             controller: _scroll,
             // Marking up: one finger draws instead of scrolling.
             physics: widget.enabled
@@ -58,8 +58,15 @@ extension _Layouts on ScoreViewState {
             // Start below the reader toolbar and end above the seek bar.
             padding: EdgeInsets.only(top: _scrollTopPad, bottom: 80),
             itemCount: _pageCount,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, i) => _scorePage(i),
+            // Each page's height is known ([_pages]): a jump far down a
+            // long score lays out only the pages it lands on.
+            itemExtentBuilder: (i, _) => _scrollExtent(i),
+            itemBuilder: (_, i) => Padding(
+              padding: EdgeInsets.only(
+                bottom: i < _pageCount - 1 ? _Scroll._pageGap : 0,
+              ),
+              child: _scorePage(i),
+            ),
           ),
         ),
       ),
@@ -140,10 +147,8 @@ extension _Layouts on ScoreViewState {
         // Built once here; a change in whether the zoom may pan builds
         // only the zoom again ([_panTick]), never these pages.
         final pages = _swipeStrip(
-          widget.page == _dragTurnPage
-              ? _spread(widget.page)
-              : _turnAnimation(_spread(widget.page)),
-          _spread,
+          _turning(_spread(widget.page), current: true),
+          (first) => _turning(_spread(first)),
         );
         return ColoredBox(
           color: EncoreColors.stage,
@@ -198,36 +203,40 @@ extension _Layouts on ScoreViewState {
 /// How a page turn animates (Settings › Page transitions; Reduce motion
 /// turns it off).
 extension _Transitions on ScoreViewState {
-  Widget _turnAnimation(Widget content) {
+  PageTransition get _transition {
     final g = GeneralSettings.shared;
-    final kind = g.reduceMotion ? PageTransition.off : g.transition;
-    // Alternate turns change one side only: the other page stays still.
-    if (kind == PageTransition.off || widget.layout.alternate) return content;
-    final dir = widget.direction;
-    return TweenAnimationBuilder<double>(
-      key: ValueKey((widget.document, widget.page, widget.twoUp)),
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: kind == PageTransition.curl ? 380 : 240),
-      curve: const Cubic(0.2, 0.8, 0.2, 1),
-      builder: (context, t, child) => switch (kind) {
-        PageTransition.fade => Opacity(opacity: t, child: child),
-        // A page swinging in from its spine, like turning a leaf.
-        PageTransition.curl => Transform(
-          alignment: dir >= 0 ? Alignment.centerLeft : Alignment.centerRight,
-          transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.0012)
-            ..rotateY((dir >= 0 ? -1 : 1) * (1 - t) * 1.2),
-          child: Opacity(opacity: 0.4 + 0.6 * t, child: child),
-        ),
-        _ => Opacity(
-          opacity: 0.35 + 0.65 * t,
-          child: Transform.translate(
-            offset: Offset(dir * 28 * (1 - t), 0),
-            child: child,
-          ),
-        ),
-      },
-      child: content,
-    );
+    return g.reduceMotion ? PageTransition.off : g.transition;
   }
+
+  /// A new spread showing ([_turnShown]) turns in, unless a swipe already
+  /// brought it ([_dragTurnPage]), transitions are off, or it's an
+  /// alternate turn (one side changes only: the other page stays still).
+  void _syncTurn() {
+    final shown = (widget.document, widget.page, widget.twoUp);
+    if (shown == _turnShown) return;
+    _turnShown = shown;
+    final kind = _transition;
+    if (kind == PageTransition.off ||
+        widget.layout.alternate ||
+        widget.scrollMode ||
+        widget.page == _dragTurnPage) {
+      _turn.value = 1;
+      return;
+    }
+    _turn.duration = Duration(
+      milliseconds: kind == PageTransition.curl ? 380 : 240,
+    );
+    _turn.forward(from: 0);
+  }
+
+  /// [spread] as it turns in ([TurnMotion]); a [current] one follows the
+  /// turn's animation, the others beside it are wrapped alike, still, so
+  /// one keeps its pages as it becomes the current spread.
+  Widget _turning(Widget spread, {bool current = false}) => TurnMotion(
+    animation: current ? _turnCurve : kAlwaysCompleteAnimation,
+    kind: _transition,
+    direction: widget.direction,
+    stage: EncoreColors.stage,
+    child: spread,
+  );
 }

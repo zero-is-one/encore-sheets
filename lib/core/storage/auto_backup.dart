@@ -240,22 +240,28 @@ class AutoBackup extends ChangeNotifier {
     }
   }
 
-  /// Loads the settings, makes a backup if one is due, and checks again
-  /// every half hour.
+  /// Loads the settings, makes a backup if one is due a minute after
+  /// launch (so opening the app goes first), and checks again every half
+  /// hour.
   Future<void> start() async {
     load();
     _timer ??= Timer.periodic(
       const Duration(minutes: 30),
       (_) => unawaited(runIfDue()),
     );
-    await runIfDue();
+    _launch ??= Timer(_afterLaunch, () => unawaited(runIfDue()));
   }
+
+  static const _afterLaunch = Duration(seconds: 60);
+  Timer? _launch;
 
   /// Forgets everything (tests).
   @visibleForTesting
   void reset() {
     _timer?.cancel();
     _timer = null;
+    _launch?.cancel();
+    _launch = null;
     _on = false;
     _every = BackupEvery.week;
     _keep = 3;

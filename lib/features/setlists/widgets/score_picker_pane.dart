@@ -104,6 +104,11 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
     }
   }
 
+  /// The list and its sections, worked out again only when the search,
+  /// filters, sort or library changed: not for a tap, a reorder or a
+  /// layout.
+  final _list = FilteredScores();
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     // Rows pick their layout from the screen width; here that is the
@@ -119,13 +124,13 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
 
   Widget _pane(BuildContext context, Size size) {
     final l10n = context.l10n;
-    final scores = filterScores(
-      filters: _view.filters,
+    final view = _view;
+    final (:scores, :sections) = _list.of(
+      filters: view.filters,
       query: _query,
-      sort: _view.sort,
-      ascending: _view.ascending,
+      sort: view.sort,
+      ascending: view.ascending,
     );
-    final sections = scoreSections(scores, _view.sort);
     final indexed = sections != null && sections.isNotEmpty;
     while (_sectionKeys.length < (sections?.length ?? 0)) {
       _sectionKeys.add(GlobalKey());

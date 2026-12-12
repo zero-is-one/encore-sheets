@@ -5,8 +5,12 @@ part of 'library.dart';
 /// Saves [Library.shared]; null while nothing is saved (as in tests).
 LibraryStore? _store;
 
-/// [db.LibraryDb.dataVersion] when a score window last read the library.
+/// [db.LibraryDb.dataVersion] when a score window last read the library,
+/// and [LibraryStoreRead.savedMark] then: documents and the text index
+/// share the file, so a new data version alone doesn't mean the library
+/// changed.
 int? _seenVersion;
+String? _seenMark;
 
 File get _dbFile => AppStorage.file(db.LibraryDb.fileName);
 
@@ -24,9 +28,23 @@ Future<void> _load() async {
     AppStorage.flushers.add(_flushStore);
   }
   final saved = await store.read();
-  if (AppStorage.readOnly) _seenVersion = await store.base.dataVersion();
+  if (AppStorage.readOnly) {
+    _seenVersion = await store.base.dataVersion();
+    _seenMark = await store.savedMark();
+  } else {
+    // Documents (marks, ink…) save through this connection too: off the
+    // UI isolate, those flushed together in one transaction.
+    await AppStorage.useRunner(
+      (statements) => store.base.batch((b) {
+        for (final (sql, args) in statements) {
+          b.customStatement(sql, args);
+        }
+      }),
+    );
+  }
   if (saved != null) {
     Library.shared = saved..purgeExpired();
+    if (!AppStorage.readOnly) store.indexInBackground(Library.shared);
     return;
   }
   Library.shared = Library._(scores: const [], setlists: const []);
@@ -39,7 +57,9 @@ Future<void> _close() async {
   final store = _store;
   _store = null;
   _seenVersion = null;
+  _seenMark = null;
   if (store == null) return;
+  if (!AppStorage.readOnly) await AppStorage.useRunner(null);
   await store.flush();
   await store.close();
 }
@@ -51,6 +71,9 @@ Future<void> _reloadIfChanged() async {
     final version = await store.base.dataVersion();
     if (version == _seenVersion) return;
     _seenVersion = version;
+    final mark = await store.savedMark();
+    if (mark == _seenMark) return;
+    _seenMark = mark;
     final fresh = await store.read();
     if (fresh != null && identical(store, _store)) {
       Library.shared.adopt(fresh);

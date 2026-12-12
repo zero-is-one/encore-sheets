@@ -75,20 +75,46 @@ class PracticeLog extends ChangeNotifier {
     DateTime? at,
   }) {
     if (!_enabled) return;
+    var all = false;
     if (_sample) {
       _days.clear();
       _sample = false;
+      all = true;
     }
-    final day = _days.putIfAbsent(_key(at ?? DateTime.now()), () => {});
+    final key = _key(at ?? DateTime.now());
+    final day = _days.putIfAbsent(key, () => {});
+    var dirty = false;
     void add(String id, String name) {
-      final t = day.putIfAbsent(id, () => _Tally(name))..title = name;
-      if (seconds >= 5) t.seconds += seconds;
-      if (view) t.views++;
+      final had = day[id];
+      final t = had ?? (day[id] = _Tally(name));
+      if (had == null || t.title != name) dirty = true;
+      t.title = name;
+      if (seconds >= 5) {
+        t.seconds += seconds;
+        dirty = true;
+      }
+      if (view) {
+        t.views++;
+        dirty = true;
+      }
     }
 
     add('s$scoreId', title);
     if (setlistId != null) add('l$setlistId', setlistTitle ?? 'Setlist');
-    changed();
+    // Nothing new (a read too short to count): nothing to save.
+    if (!dirty && !all) return;
+    if (all) {
+      changed();
+      return;
+    }
+    // Only today's row is saved again, built when the save happens.
+    AppStorage.writeParts(
+      'logbook',
+      whole: _toJson,
+      part: (d) => _dayJson(_days[d]),
+      keys: [key],
+    );
+    notifyListeners();
   }
 
   /// The last [days] days, oldest first, ending today: by default every
@@ -188,19 +214,21 @@ class PracticeLog extends ChangeNotifier {
     ]);
   }
 
-  Map<String, Object?> _toJson() => {
-    'enabled': _enabled,
-    'days': {
-      for (final d in _days.entries)
-        d.key: {
-          for (final t in d.value.entries)
+  static Map<String, Object?>? _dayJson(Map<String, _Tally>? day) =>
+      day == null
+      ? null
+      : {
+          for (final t in day.entries)
             t.key: {
               't': t.value.title,
               's': t.value.seconds,
               'v': t.value.views,
             },
-        },
-    },
+        };
+
+  Map<String, Object?> _toJson() => {
+    'enabled': _enabled,
+    'days': {for (final d in _days.entries) d.key: _dayJson(d.value)},
     'goals': [
       for (final g in goals)
         {

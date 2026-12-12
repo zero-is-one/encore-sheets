@@ -259,7 +259,8 @@ class _ReaderScreenState extends State<ReaderScreen>
       ..onStylusUp = _stylusLifted;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
-    Library.shared.addListener(_libraryChanged);
+    _libraryLook = (Library.shared, Library.shared.contentKey);
+    Library.shared.addListener(_libraryContentChanged);
     _marks.addListener(_libraryChanged);
     Presenter.shared.addListener(_libraryChanged);
     ReaderTabs.shared.addListener(_tabsChanged);
@@ -277,12 +278,16 @@ class _ReaderScreenState extends State<ReaderScreen>
       );
       // Patch changes and the like, on every open (setlist moves too).
       MidiHub.shared.scoreOpened(_current.id);
-      final library = Library.shared..opened(_current.id);
-      if (widget.setlist case final l?) {
-        library.play(l.id, _pieceSlot + 1);
-      } else {
-        library.closeSetlist();
-      }
+      // One save and (at most) one rebuild for the lot.
+      final library = Library.shared;
+      library.batch(() {
+        library.opened(_current.id);
+        if (widget.setlist case final l?) {
+          library.play(l.id, _pieceSlot + 1);
+        } else {
+          library.closeSetlist();
+        }
+      });
       if (widget.continuing) _announceArrival();
       _logPractice(view: true);
     });
@@ -301,7 +306,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
     _leaveEnsemble();
-    Library.shared.removeListener(_libraryChanged);
+    Library.shared.removeListener(_libraryContentChanged);
     _marks.removeListener(_libraryChanged);
     Presenter.shared.removeListener(_libraryChanged);
     unawaited(WakelockPlus.disable().catchError((Object _) {}));
@@ -327,6 +332,22 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (mounted) setState(() {});
   }
 
+  /// The library as the reader last built from it ([Library.contentKey]).
+  Object? _libraryLook;
+
+  /// Builds again when what the library holds changed. Not as a setlist
+  /// moves on a piece (only its position changes, which the reader keeps
+  /// itself): the popovers that show it listen on their own.
+  void _libraryContentChanged() {
+    final library = Library.shared;
+    final look = (library, library.contentKey);
+    if (look == _libraryLook) return;
+    _libraryLook = look;
+    _libraryChanged();
+  }
+
+  /// Builds again (the marks, the presenter, and the library once it
+  /// really changed).
   void _libraryChanged() {
     if (mounted) setState(() {});
   }

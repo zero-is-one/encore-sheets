@@ -106,10 +106,50 @@ extension LibraryStoreRead on LibraryStore {
       ..stones = taken.stones
       ..state = taken.state;
     _full = false;
-    if (!AppStorage.readOnly) {
-      await _indexAll([...scores, ...trash.map((t) => t.score)]);
-    }
     return lib;
+  }
+
+  /// What the last save wrote in [LibraryStore._savedKey] (null: none
+  /// yet), so a score window can tell the library changed.
+  Future<String?> savedMark() async => (await (base.select(
+    base.libraryState,
+  )..where((r) => r.key.equals(LibraryStore._savedKey))).getSingleOrNull())
+      ?.value;
+
+  /// Fills the score search index, if it's missing any of [l]'s scores
+  /// (a database from before it existed), after the saves queued: in the
+  /// background, not before the library shows.
+  void indexInBackground(Library l) {
+    final scores = [...l._scores, ...l._trash.map((t) => t.score)];
+    _writing = _writing.then((_) async {
+      try {
+        await _indexAll(scores);
+      } on Object catch (e) {
+        debugPrint('Could not index the library: $e');
+      }
+    });
+  }
+
+  /// Forgets values no category lists and no score uses.
+  Future<void> _dropUnusedValues() async {
+    final unused = await base
+        .customSelect(
+          'SELECT id, category_uid, name_key FROM category_values '
+          'WHERE position IS NULL '
+          'AND id NOT IN (SELECT value_id FROM score_values)',
+          readsFrom: {base.categoryValues, base.scoreValues},
+        )
+        .get();
+    if (unused.isEmpty) return;
+    await (base.delete(
+          base.categoryValues,
+        )..where((r) => r.id.isIn([for (final u in unused) u.read<int>('id')])))
+        .go();
+    for (final u in unused) {
+      _values[u.read<String>('category_uid')]?.remove(
+        u.read<String>('name_key'),
+      );
+    }
   }
 
   /// Fills the score search index when it doesn't hold every score (a

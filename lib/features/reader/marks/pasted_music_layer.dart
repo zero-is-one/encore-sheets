@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/pdf/page_clip_view.dart';
 import '../../../core/pdf/page_shape.dart';
 import '../../../core/theme/encore_colors.dart';
 import 'score_marks.dart';
@@ -111,28 +112,14 @@ class MusicClip extends StatelessWidget {
             ? Border.all(color: EncoreColors.amber.withValues(alpha: 0.6))
             : null,
       ),
-      child: ColoredBox(
-        color: paper,
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.topLeft,
-            minWidth: pageSize.width,
-            maxWidth: pageSize.width,
-            minHeight: pageSize.height,
-            maxHeight: pageSize.height,
-            child: Transform.translate(
-              offset: Offset(
-                -rect.left * pageSize.width,
-                -rect.top * pageSize.height,
-              ),
-              child: PdfPageView(
-                document: document,
-                pageNumber: page + 1,
-                decoration: const BoxDecoration(color: Colors.white),
-              ),
-            ),
-          ),
-        ),
+      // Cut from the page's shared drawing: every system or paste from one
+      // page paints from the one image, never drawing the PDF again.
+      child: PageClipView(
+        document: document,
+        pageNumber: page + 1,
+        source: rect,
+        pageSize: pageSize,
+        blank: paper,
       ),
     );
   }

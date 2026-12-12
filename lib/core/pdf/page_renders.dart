@@ -25,8 +25,11 @@ enum PageRenderDemand { visible, incoming, nearby }
 ///   preferred during eviction, and work for pages no longer near is dropped or
 ///   cancelled. At most [_maxAhead] wait.
 /// - Drawings use at most [budgetBytes]; the least recently used go first.
-///   When the system runs short of memory, or a drawing fails for want of
-///   it, everything outside the window goes and the window narrows a step
+///   The budget counts the drawings on screen too: a page holding a
+///   drawing ([PageRenderWatch]) keeps its pixels alive even once the
+///   cache lets go of it, so dropping it would free nothing. When the
+///   system runs short of memory, or a drawing fails for want of it,
+///   everything outside the window goes and the window narrows a step
 ///   ([ahead], [behind]).
 ///
 /// pdfrx draws every page on one background isolate, so drawing more than
@@ -52,11 +55,48 @@ class PageRenders with WidgetsBindingObserver {
   /// Background drawings waiting at once; further ones are dropped.
   static const _maxAhead = 10;
 
+  /// Cached drawings and those held on screen together. About a two-up
+  /// spread's window at tablet sharpness; the window gives way before it.
   int budgetBytes = 256 << 20;
+
+  /// Bytes of the drawings in the cache.
   int _bytes = 0;
 
   /// Oldest first (map literals keep insertion order).
   final _images = <PageRenderKey, ui.Image>{};
+
+  /// Handles given out ([take], [watch]) and not yet given back, by the
+  /// drawing they share, with its size. Clones share one drawing's pixels.
+  final _held = <PageRenderKey, ({int count, int bytes})>{};
+
+  /// Bytes of drawings held on screen that the cache no longer has.
+  int get _heldElsewhere {
+    var bytes = 0;
+    for (final MapEntry(:key, :value) in _held.entries) {
+      if (!_images.containsKey(key)) bytes += value.bytes;
+    }
+    return bytes;
+  }
+
+  /// Everything the drawings take: the cache and what's held besides.
+  int get _usedBytes => _bytes + _heldElsewhere;
+
+  ui.Image _handOut(PageRenderKey key, ui.Image image) {
+    final held = _held[key];
+    _held[key] = (count: (held?.count ?? 0) + 1, bytes: _sizeOf(image));
+    return image.clone();
+  }
+
+  /// A handle from [take] or [watch] for [key]'s drawing was disposed.
+  void giveBack(PageRenderKey key) {
+    final held = _held[key];
+    if (held == null) return;
+    if (held.count <= 1) {
+      _held.remove(key);
+    } else {
+      _held[key] = (count: held.count - 1, bytes: held.bytes);
+    }
+  }
 
   /// Each reader's plan, recalculated when the memory window changes.
   final _windowsByReader =
@@ -85,8 +125,11 @@ class PageRenders with WidgetsBindingObserver {
   }
 
   /// Use the smallest cached drawing with enough pixels. A smaller
-  /// drawing can stand in while the requested size renders.
-  ({ui.Image image, bool sufficient})? take(PageRenderKey key) {
+  /// drawing can stand in while the requested size renders. The handle is
+  /// the caller's: [giveBack] its [key] once it's disposed.
+  ({ui.Image image, bool sufficient, PageRenderKey key})? take(
+    PageRenderKey key,
+  ) {
     PageRenderKey? best = _images.containsKey(key) ? key : null;
     if (best == null) {
       for (final candidate in _images.keys) {
@@ -105,7 +148,11 @@ class PageRenders with WidgetsBindingObserver {
     if (best == null) return null;
     final image = _images.remove(best)!;
     _images[best] = image;
-    return (image: image.clone(), sufficient: best.width >= key.width);
+    return (
+      image: _handOut(best, image),
+      sufficient: best.width >= key.width,
+      key: best,
+    );
   }
 
   bool _hasEnoughPixels(PageRenderKey key) =>
@@ -117,8 +164,9 @@ class PageRenders with WidgetsBindingObserver {
             other.width >= key.width,
       );
 
-  /// Subscribe to the completed render. The consumer owns its image and
-  /// can change the request's priority without restarting it.
+  /// Subscribe to the completed render. The consumer owns its image (and
+  /// gives [key] back when it disposes it) and can change the request's
+  /// priority without restarting it.
   ({VoidCallback release, ValueChanged<PageRenderDemand> prioritize}) watch(
     PageRenderKey key,
     PageRenderDemand demand,
@@ -283,7 +331,7 @@ class PageRenders with WidgetsBindingObserver {
     _bytes += _sizeOf(image);
     for (final consumer
         in _consumers[key]?.keys.toList() ?? const <ValueChanged<ui.Image>>[]) {
-      consumer(image.clone());
+      consumer(_handOut(key, image));
     }
     _trim();
   }
@@ -295,18 +343,29 @@ class PageRenders with WidgetsBindingObserver {
     image.dispose();
   }
 
-  /// Prefer keeping the window and live consumers. Enforce the cache
-  /// budget even when it cannot fit the whole window.
+  /// Prefer keeping the window and live consumers. Enforce the budget even
+  /// when it cannot fit the whole window. A drawing held on screen stays:
+  /// dropping it would free none of its pixels.
   void _trim({bool all = false}) {
-    if (!all && _bytes <= budgetBytes) return;
+    var used = _usedBytes;
+    if (!all && used <= budgetBytes) return;
     for (final key in _images.keys.toList()) {
-      if (!all && _bytes <= budgetBytes) break;
-      if (_near.contains(key) || _consumers.containsKey(key)) continue;
-      _drop(_images.remove(key)!);
+      if (!all && used <= budgetBytes) break;
+      if (_near.contains(key) ||
+          _consumers.containsKey(key) ||
+          _held.containsKey(key)) {
+        continue;
+      }
+      final image = _images.remove(key)!;
+      used -= _sizeOf(image);
+      _drop(image);
     }
     for (final key in _images.keys.toList()) {
-      if (_bytes <= budgetBytes) break;
-      _drop(_images.remove(key)!);
+      if (used <= budgetBytes) break;
+      if (_held.containsKey(key)) continue;
+      final image = _images.remove(key)!;
+      used -= _sizeOf(image);
+      _drop(image);
     }
   }
 
@@ -321,4 +380,8 @@ class PageRenders with WidgetsBindingObserver {
 
   @visibleForTesting
   int get cachedCount => _images.length;
+
+  /// Pages being drawn or waiting to be: background PDF work (the text
+  /// index) waits while this is true.
+  bool get busy => _running != null || _pending.isNotEmpty;
 }

@@ -71,9 +71,16 @@ class _KeptPopoverState extends State<KeptPopover>
     super.dispose();
   }
 
+  /// The screen as the popover last saw it showing: held still while it's
+  /// hidden, so the keyboard sliding or the window resizing doesn't build
+  /// a popover no one sees (it catches up when it shows again).
+  MediaQueryData? _media;
+
   @override
   Widget build(BuildContext context) {
     final shown = widget.shown;
+    final media = MediaQuery.of(context);
+    if (shown || _media == null) _media = media;
     return Offstage(
       offstage: !shown,
       child: TickerMode(
@@ -97,7 +104,14 @@ class _KeptPopoverState extends State<KeptPopover>
             // Its own layer: opening or scrolling it doesn't repaint the
             // page under it, nor the page it.
             child: RepaintBoundary(
-              child: _Opens(opens: widget.opens, child: widget.child),
+              child: MediaQuery(
+                data: _media!,
+                child: _Opens(
+                  opens: widget.opens,
+                  shown: shown,
+                  child: widget.child,
+                ),
+              ),
             ),
           ),
         ),
@@ -107,26 +121,49 @@ class _KeptPopoverState extends State<KeptPopover>
 }
 
 class _Opens extends InheritedWidget {
-  const _Opens({required this.opens, required super.child});
+  const _Opens({
+    required this.opens,
+    required this.shown,
+    required super.child,
+  });
 
   final int opens;
+  final bool shown;
 
   @override
-  bool updateShouldNotify(_Opens old) => opens != old.opens;
+  bool updateShouldNotify(_Opens old) =>
+      opens != old.opens || shown != old.shown;
 }
 
 /// For a popover's state: [reopened] runs each time a [KeptPopover] shows
-/// it again (not the first time; that is `initState`).
+/// it again (not the first time; that is `initState`), and [popoverShown]
+/// says whether it shows now.
+///
+/// A hidden popover shouldn't build again for what it listens to (the
+/// library changing as scores open, say): [rebuildWhenShown] builds it
+/// now if it shows, else once it shows again.
 mixin ReopenAware<T extends StatefulWidget> on State<T> {
   int? _opens;
+  bool _shown = true;
 
   /// It has just been shown again, as it was left.
   void reopened();
 
+  /// Whether the popover shows (always, outside a [KeptPopover]).
+  bool get popoverShown => _shown;
+
+  /// For a listener: builds again now if it shows, else when it next does
+  /// (showing changes a dependency, which builds it then anyway).
+  void rebuildWhenShown() {
+    if (mounted && _shown) setState(() {});
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final opens = context.dependOnInheritedWidgetOfExactType<_Opens>()?.opens;
+    final at = context.dependOnInheritedWidgetOfExactType<_Opens>();
+    final opens = at?.opens;
+    _shown = at?.shown ?? true;
     if (_opens != null && opens != _opens) reopened();
     _opens = opens;
   }

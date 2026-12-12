@@ -48,12 +48,13 @@ bool pagesMeasured(PdfDocument document) =>
 
 /// Measures every page of [document] (pdfrx opens a PDF knowing only its
 /// first page's size, guessing the rest). Safe to call more than once:
-/// calls while it runs share one measuring.
+/// calls while it runs share one measuring. It runs as background work, so
+/// the pages on screen and those drawn ahead are drawn first.
 Future<void> measurePages(PdfDocument document) {
   if (pagesMeasured(document)) return Future.value();
-  return _measuring[document] ??= document
-      .loadPagesProgressively<void>()
-      .whenComplete(() => _measuring[document] = null);
+  return _measuring[document] ??= Pdfrx.runAsBackgroundWork(
+    () => document.loadPagesProgressively<void>(),
+  ).whenComplete(() => _measuring[document] = null);
 }
 
 final _measuring = Expando<Future<void>>();

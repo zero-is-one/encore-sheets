@@ -72,13 +72,52 @@ extension _Stroke on _InkCanvasState {
           points: shapePoints(_s.shape, _points.first, _points.last),
           // Dashes are a shape of their own, not the pen's setting. Shapes
           // keep their corners sharp: arrowheads, boxes, hairpins.
-          style: InkStyle(
-            dashed: _s.shape == ShapeKind.dashed,
-            straight: true,
-          ),
+          style: InkStyle(dashed: _s.shape == ShapeKind.dashed, straight: true),
         );
       default:
         return null;
+    }
+  }
+
+  /// For a freehand stroke with the Pens: its look, to paint it as it
+  /// grows (see [LiveStroke]); null for other tools, lines and boxes.
+  LiveStroke? _liveFor() {
+    if (_active != AnnotationTool.pencil) return null;
+    final pen = _strokePen ?? _s.pen;
+    if (pen.draws != PenDraws.freehand) return null;
+    final look = InkItem(
+      kind: pen.flat ? InkKind.highlighter : InkKind.pen,
+      layer: AnnotationSession.activeLayerId,
+      color: pen.color,
+      width: pen.width,
+      opacity: pen.opacity,
+      points: const [],
+      style: !pen.flat && pen.dashes
+          ? const InkStyle(dashed: true)
+          : InkStyle.plain,
+    );
+    // A flat-ended pen isn't smoothed (see `_current`).
+    return LiveStroke(look, pen.flat ? 0 : pen.smoothing.reach);
+  }
+
+  /// Paints the stroke being drawn, as it would be saved.
+  void _paintLive(Canvas canvas, Size size) {
+    if (_active == AnnotationTool.select || _points.isEmpty) return;
+    final amount = GeneralSettings.shared.variableWidth.amount;
+    if (_liveStroke case final live? when _points.length > 1) {
+      final pen = _strokePen ?? _s.pen;
+      live.paint(
+        canvas,
+        size,
+        _points,
+        _stylus && pen.pressure ? _pressures : const [],
+        _tilts,
+        amount,
+      );
+      return;
+    }
+    if (_current() case final item?) {
+      paintItem(canvas, size, item, size.width / 800, amount);
     }
   }
 
@@ -190,4 +229,18 @@ extension _Stroke on _InkCanvasState {
     }
     return _s.tool;
   }
+}
+
+/// Paints with [draw], again each time [repaint] ticks.
+class _LivePainter extends CustomPainter {
+  _LivePainter(this.draw, Listenable repaint) : super(repaint: repaint);
+
+  final void Function(Canvas canvas, Size size) draw;
+
+  @override
+  void paint(Canvas canvas, Size size) => draw(canvas, size);
+
+  // Built again when what it draws changed.
+  @override
+  bool shouldRepaint(_LivePainter old) => true;
 }

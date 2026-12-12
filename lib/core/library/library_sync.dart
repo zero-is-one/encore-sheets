@@ -6,7 +6,7 @@ part of 'library.dart';
 extension LibrarySync on Library {
   /// The score with [uid], in the library or the Trash.
   Score? scoreByUid(String uid) =>
-      _scores.where((s) => s.uid == uid).firstOrNull ??
+      _liveByUid(uid) ??
       _trash.where((t) => t.score.uid == uid).firstOrNull?.score;
 
   Setlist? setlistByUid(String uid) =>
@@ -29,9 +29,27 @@ extension LibrarySync on Library {
     }
   }
 
+  /// [putSyncedScore] for each of [list] (distinct ids), in one pass over
+  /// the library: as if put one after another.
+  void putSyncedScores(List<Score> list) {
+    if (list.isEmpty) return;
+    final byId = {for (final s in list) s.id: s};
+    for (final s in list) {
+      _goneScores.remove(s.uid);
+    }
+    _trash.removeWhere((t) => byId.containsKey(t.score.id));
+    final here = {for (final x in _scores) x.id};
+    _scores = [
+      // Each new one went in front of the one before.
+      for (final s in list.reversed)
+        if (!here.contains(s.id)) s,
+      for (final x in _scores) byId[x.id] ?? x,
+    ];
+  }
+
   /// Moves score [uid] to the Trash, as deleted [at].
   void trashSyncedScore(String uid, DateTime at) {
-    final s = _scores.where((x) => x.uid == uid).firstOrNull;
+    final s = _liveByUid(uid);
     if (s == null) return;
     _scores = [
       for (final x in _scores)

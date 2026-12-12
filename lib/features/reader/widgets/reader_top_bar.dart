@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +9,6 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/window_mode.dart';
 import '../practice/practice_tools.dart';
 import '../reader_models.dart';
-import '../score_view/page_motion.dart';
 import 'drag_open_group.dart';
 import 'practice_button.dart';
 import 'reader_title_block.dart';
@@ -76,18 +74,13 @@ class ReaderTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A near-solid fill and no backdrop blur: a blur reruns every frame the
+    // page moves under the bar (scrolling, autoscroll, pinch, pan).
     return ClipRect(
-      child: ValueListenableBuilder<bool>(
-        valueListenable: pageSliding,
-        // No blur while the page slides under the bar ([pageSliding]).
-        builder: (context, sliding, bar) => BackdropFilter.grouped(
-          enabled: !sliding,
-          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: bar,
-        ),
+      child: RepaintBoundary(
         child: Container(
           decoration: BoxDecoration(
-            color: EncoreColors.ink.withValues(alpha: 0.9),
+            color: EncoreColors.ink.withValues(alpha: 0.96),
             border: Border(bottom: BorderSide(color: EncoreColors.white(0.1))),
             boxShadow: const [
               BoxShadow(

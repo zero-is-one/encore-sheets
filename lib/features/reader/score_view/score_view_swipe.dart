@@ -341,12 +341,12 @@ extension _Swipe on ScoreViewState {
         final previous = peek && _hasSpread(prev)
             ? spread(prev)
             : peek && before != null
-            ? _pieceSpread(before)
+            ? _turning(_pieceSpread(before))
             : null;
         final following = peek && _hasSpread(next)
             ? spread(next)
             : peek && after != null
-            ? _pieceSpread(after)
+            ? _turning(_pieceSpread(after))
             : null;
         final prevFirst = _hasSpread(prev) ? prev : -1;
         final nextFirst = _hasSpread(next) ? next : _pageCount;
@@ -361,22 +361,38 @@ extension _Swipe on ScoreViewState {
         // worked out once here, not every frame.
         final prevZoom = previous == null ? null : ownZoom(prevFirst);
         final nextZoom = following == null ? null : ownZoom(nextFirst);
-        // Only the page showing is drawn as sharp as its zoom needs; the
-        // ones beside it as they fit. Every spread is wrapped the same, so
-        // the one swiped in keeps its pages as it becomes the current one.
+        // The page showing follows its zoom as it settles ([_sharp]); the
+        // ones beside it are drawn as sharp as the zoom they'll show at
+        // (as [_Ahead] drew them ahead), so one landing at a fit-width zoom
+        // isn't drawn again. Every spread is wrapped the same, so the one
+        // swiped in keeps its pages as it becomes the current one.
         final shown = PageSharpness(notifier: _sharp, child: current);
-        PageSharpness? preview(Widget? child, PageRenderDemand demand) =>
-            child == null
+        PageSharpness? preview(
+          Widget? child,
+          Matrix4? zoom,
+          PageRenderDemand demand,
+        ) => child == null
             ? null
             : PageSharpness(
                 notifier: _fitSharpness,
                 demand: demand,
+                sharpness: PageSharpness.forZoom(
+                  zoom?.getMaxScaleOnAxis() ?? 1,
+                ),
                 child: child,
               );
-        final prevShown = preview(previous, PageRenderDemand.nearby);
-        final nextShown = preview(following, PageRenderDemand.nearby);
-        final incomingPrev = preview(previous, PageRenderDemand.incoming);
-        final incomingNext = preview(following, PageRenderDemand.incoming);
+        final prevShown = preview(previous, prevZoom, PageRenderDemand.nearby);
+        final nextShown = preview(following, nextZoom, PageRenderDemand.nearby);
+        final incomingPrev = preview(
+          previous,
+          prevZoom,
+          PageRenderDemand.incoming,
+        );
+        final incomingNext = preview(
+          following,
+          nextZoom,
+          PageRenderDemand.incoming,
+        );
         // The spreads above are built once; a swipe, slide or pan only
         // moves them, frame by frame, from here.
         return ListenableBuilder(

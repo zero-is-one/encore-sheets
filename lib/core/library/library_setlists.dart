@@ -84,9 +84,7 @@ extension LibrarySetlists on Library {
         continue;
       }
       final uid = l.waiting[i];
-      final s = uid == null
-          ? null
-          : _scores.where((x) => x.uid == uid).firstOrNull;
+      final s = uid == null ? null : _liveByUid(uid);
       if (s != null) {
         ids.add(s.id);
         changed = true;
@@ -174,6 +172,10 @@ extension LibrarySetlists on Library {
 
   /// Playing setlist [id], at 1-based [position].
   void play(String id, int position) {
+    // Already there (and not starting it again): nothing to tell.
+    if (activeSetlistId == id && activePosition == position && position != 1) {
+      return;
+    }
     activeSetlistId = id;
     activePosition = position;
     final l = setlistById(id);

@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../browse/score_filter.dart' show searchFieldsKey;
 import 'library_search.dart';
+import 'recent_searches.dart';
 import 'search_kind.dart';
 import 'search_parts.dart';
 
@@ -60,6 +63,56 @@ List<SearchItem> sectionItems(List<SearchSection> sections) => [
   for (final s in sections) ...s.items,
 ];
 
+/// A search's results ([searchLibrary], [searchSections], [sectionItems])
+/// as last worked out, kept until what they come from changes: the query,
+/// the library, past searches, the found pages, the search fields or the
+/// language. An arrow key or a drag of the popover's edge leaves them be.
+class KeptSearchResults {
+  Object? _key;
+  ({LibrarySearch found, List<SearchSection> sections, List<SearchItem> items})?
+  _kept;
+
+  /// The results for [query]. [recentTick] moves on as [recent] changes.
+  ({LibrarySearch found, List<SearchSection> sections, List<SearchItem> items})
+  of(
+    String query, {
+    required AppLocalizations l10n,
+    required RecentSearches recent,
+    required int recentTick,
+    required List<SearchItem> pages,
+  }) {
+    final library = Library.shared;
+    final key = (
+      library,
+      library.revision,
+      recent,
+      recentTick,
+      query,
+      pages,
+      l10n,
+      searchFieldsKey(),
+    );
+    if (_kept case final kept? when key == _key) return kept;
+    final found = searchLibrary(
+      query,
+      recent: recent.queries,
+      l10n: l10n,
+      openedSetlists: recent.setlistIds,
+    );
+    final sections = searchSections(
+      found,
+      searching: query.trim().isNotEmpty,
+      pages: pages,
+    );
+    _key = key;
+    return _kept = (
+      found: found,
+      sections: sections,
+      items: sectionItems(sections),
+    );
+  }
+}
+
 /// The popover's list under the field: [sections] under their headings,
 /// the [selected] row tinted. The recents view (nothing typed) puts
 /// scores and setlists side by side when [wide], one above the other
@@ -111,23 +164,41 @@ class SearchResults extends StatelessWidget {
     return _list(context, sections);
   }
 
+  /// Each section's heading, then its rows, built only as they scroll
+  /// into view: a short search can match most of a big library.
   Widget _list(BuildContext context, List<SearchSection> sections) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
-      children: [
-        for (final s in sections) ...[
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 2, 0),
-            child: SearchHeading(_heading(context, s)),
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              for (final s in sections) ...[
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 2, 0),
+                    child: SearchHeading(_heading(context, s)),
+                  ),
+                ),
+                if (s.items.isEmpty)
+                  SliverToBoxAdapter(
+                    child: SearchEmpty(context.l10n.searchNoMatches),
+                  ),
+                SliverList.builder(
+                  itemCount: s.items.length,
+                  itemBuilder: (context, j) {
+                    final item = s.items[j];
+                    return SearchItemRow(
+                      item: item,
+                      selected: item == selected,
+                      onTap: () => onItem(item),
+                    );
+                  },
+                ),
+              ],
+            ],
           ),
-          if (s.items.isEmpty) SearchEmpty(context.l10n.searchNoMatches),
-          for (final item in s.items)
-            SearchItemRow(
-              item: item,
-              selected: item == selected,
-              onTap: () => onItem(item),
-            ),
-        ],
+        ),
       ],
     );
   }

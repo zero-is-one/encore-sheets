@@ -118,14 +118,24 @@ extension _Zoom on ScoreViewState {
     _zoom.value = m.clone()..setTranslationRaw(t.x, y, t.z);
   }
 
-  /// The zoom page [page] shows at: its own, else the fit's.
+  /// The zoom page [page] shows at: its own, else the fit's for its shape.
   Matrix4 _zoomFor(int page) {
     final size = _viewSize;
-    final saved = _keepsZoom ? widget.pageZoom?.call(page) : null;
-    if (saved == null || size == null) return _baseZoom();
-    return saved.matrix(size);
+    if (!_keepsZoom) return Matrix4.identity();
+    final saved = widget.pageZoom?.call(page);
+    if (saved != null && size != null) return saved.matrix(size);
+    return page == widget.page
+        ? _baseZoom()
+        : _fitZoom(widget.layout, size, _aspectAt(page));
   }
 
+  /// Page [page]'s width over height as it shows, cropped.
+  double _aspectAt(int page) => shownAspect(
+    pageAspect(widget.document, page),
+    widget.pageCrop?.call(page).rect,
+  );
+
+  /// The zoom a neighbouring piece's first spread shows at.
   Matrix4 _neighbourZoom(ScoreNeighbour? piece) {
     final size = _viewSize;
     if (piece == null || size == null || piece.twoUp || piece.layout.halfView) {
@@ -146,8 +156,13 @@ extension _Zoom on ScoreViewState {
 
   /// The page showing is drawn as sharp as the zoom it settled at needs
   /// ([PageSharpness]). Not while a pinch or pan is moving it.
-  void _settleSharpness() =>
-      _sharp.value = PageSharpness.forZoom(_zoom.value.getMaxScaleOnAxis());
+  void _settleSharpness() {
+    final sharp = PageSharpness.forZoom(_zoom.value.getMaxScaleOnAxis());
+    if (sharp == _sharp.value) return;
+    _sharp.value = sharp;
+    // The pages showing are planned at their new sharpness too.
+    _scheduleDrawAhead();
+  }
 
   /// Zoomed away from where the page starts.
   bool get _offBase => !_near(_zoom.value, _baseZoom());

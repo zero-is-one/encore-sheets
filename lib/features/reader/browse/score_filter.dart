@@ -3,6 +3,7 @@ import '../../../core/values/value_match.dart';
 import '../settings/general_settings.dart';
 import 'browse_models.dart';
 import 'filters/score_filters.dart';
+import 'score_sections.dart';
 import 'score_sort.dart';
 
 /// The library's scores narrowed by [filters] and the search [query], in
@@ -28,6 +29,63 @@ List<Score> filterScores({
   }
   sortScores(list, sort, ascending: ascending);
   return list;
+}
+
+/// A list's scores and index sections ([filterScores], [scoreSections]),
+/// kept until what they're made from changes: the library, the search,
+/// the filters, the sort, the search fields or the language. A list builds
+/// again for much else (a checkbox, a menu, a drag) that leaves it as it
+/// was.
+class FilteredScores {
+  Object? _key;
+  ({List<Score> scores, List<ScoreSection>? sections})? _value;
+
+  /// The scores for these, from [from] (the library's visible scores, by
+  /// default), worked out again only when one of them changed. [extra]
+  /// stands for anything else [from] depends on.
+  ({List<Score> scores, List<ScoreSection>? sections}) of({
+    required String query,
+    required ScoreFilters filters,
+    required ScoreSort sort,
+    required bool ascending,
+    List<Score> Function()? from,
+    Object? extra,
+  }) {
+    final library = Library.shared;
+    final key = (
+      library,
+      library.revision,
+      query,
+      filters,
+      sort,
+      ascending,
+      searchFieldsKey(),
+      indexLanguage,
+      extra,
+    );
+    if (_value case final kept? when key == _key) return kept;
+    final scores = filterScores(
+      filters: filters,
+      query: query,
+      sort: sort,
+      ascending: ascending,
+      from: from?.call(),
+    );
+    _key = key;
+    return _value = (scores: scores, sections: scoreSections(scores, sort));
+  }
+
+  /// Works it out afresh next time.
+  void clear() => _value = null;
+}
+
+/// The fields chosen in Settings › Search, as one number.
+int searchFieldsKey() {
+  var key = 0;
+  for (final f in GeneralSettings.shared.searchIn) {
+    key |= 1 << f.index;
+  }
+  return key;
 }
 
 /// What the search matches in [s], folded ([foldValue]: case and accents

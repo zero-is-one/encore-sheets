@@ -96,8 +96,8 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
   @override
   void initState() {
     super.initState();
-    _recent.addListener(_changed);
-    Library.shared.addListener(_changed);
+    _recent.addListener(_recentChanged);
+    Library.shared.addListener(_libraryChanged);
     // Asked for outright: `autofocus` gives way to whatever already has
     // focus, and the reader keeps focus for its keys and pedals.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -119,12 +119,25 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
     });
   }
 
-  void _changed() => setState(() {});
+  /// Past searches changed (or the library, which [_results] checks for
+  /// itself): hidden, it waits to be shown again.
+  void _recentChanged() {
+    _recentTick++;
+    rebuildWhenShown();
+  }
+
+  void _libraryChanged() => rebuildWhenShown();
+
+  /// Bumped as past searches change.
+  int _recentTick = 0;
+
+  /// The results, worked out again only when what they come from changed.
+  final _results = KeptSearchResults();
 
   @override
   void dispose() {
-    _recent.removeListener(_changed);
-    Library.shared.removeListener(_changed);
+    _recent.removeListener(_recentChanged);
+    Library.shared.removeListener(_libraryChanged);
     _pageSearch?.cancel();
     _field.dispose();
     _focus.dispose();
@@ -256,17 +269,17 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
 
   @override
   Widget build(BuildContext context) {
-    final media = MediaQuery.of(context);
-    final width = SearchPopover.widthFor(media.size.width);
+    final screen = MediaQuery.sizeOf(context);
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final width = SearchPopover.widthFor(screen.width);
     final searching = _query.trim().isNotEmpty;
-    final found = searchLibrary(
+    final (:found, :sections, :items) = _results.of(
       _query,
-      recent: _recent.queries,
       l10n: context.l10n,
-      openedSetlists: _recent.setlistIds,
+      recent: _recent,
+      recentTick: _recentTick,
+      pages: _pages,
     );
-    final sections = searchSections(found, searching: searching, pages: _pages);
-    final items = sectionItems(sections);
     final at = _selected != null && _selected! < items.length
         ? _selected
         : (searching && items.isNotEmpty ? 0 : null);
@@ -285,7 +298,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
         // to leave it out.
         final room = math.max(
           SearchPopover.minHeight,
-          box.maxHeight - media.viewInsets.bottom,
+          box.maxHeight - keyboard,
         );
         final height = (_dragging ?? _recent.height ?? room).clamp(
           SearchPopover.minHeight,
@@ -295,7 +308,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
           alignment: AlignmentDirectional.topStart,
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-              start: media.size.width < 600 ? 8 : 12,
+              start: screen.width < 600 ? 8 : 12,
             ),
             child: SizedBox(
               width: width,

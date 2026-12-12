@@ -23,8 +23,24 @@ extension _Select on _InkCanvasState {
     });
   }
 
+  /// The page's ink, as a resize being dragged would leave it.
+  List<InkItem> get _pageInk {
+    final p = _s.inkPreview.value;
+    return p != null && p.page == widget.page
+        ? p.items
+        : widget.ink.on(widget.page);
+  }
+
+  /// Ends a resize: the ink lands as it was dragged, one undo step.
+  void _landPreview() {
+    final p = _s.inkPreview.value;
+    if (p == null || p.page != widget.page) return;
+    widget.ink.setPage(widget.page, p.items);
+    _s.inkPreview.value = null;
+  }
+
   Rect _selectionBounds() {
-    final items = widget.ink.on(widget.page);
+    final items = _pageInk;
     Rect? r;
     for (final n in _s.inkSelection) {
       if (n >= items.length) continue;

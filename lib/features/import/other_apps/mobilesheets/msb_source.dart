@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/library/library.dart';
@@ -92,7 +91,7 @@ class MsbSource implements OtherAppSource {
         continue;
       }
       final bytes = await readMsbBlob(path, blob);
-      final sha = sha1.convert(bytes).toString();
+      final sha = await ImportFingerprints.ofAsync([bytes]);
       final pdf = file?.type == MsFileType.pdf;
       final s = (
         blob: blob,
@@ -101,7 +100,7 @@ class MsbSource implements OtherAppSource {
       );
       byBlob[blob.offset] = stored[id] = s;
       if (pdf) {
-        if (fingerprints.find(sha, pdf: bytes) case final score?) {
+        if (await fingerprints.find(sha, pdf: bytes) case final score?) {
           existing[sha] = score;
         }
       }
@@ -134,7 +133,7 @@ class MsbSource implements OtherAppSource {
               .firstOrNull,
         null => null,
       },
-    MsBuilt(:final fingerprint) => fingerprints.find(fingerprint),
+    MsBuilt(:final fingerprint) => fingerprints.known(fingerprint),
   };
 
   OtherAppBackup backup(String name) {

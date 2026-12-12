@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -61,6 +59,10 @@ class FrostedPanel extends StatelessWidget {
   /// Edge color (default: a faint white hairline).
   final Color? borderColor;
 
+  /// No blur behind it: at this [opacity] a blur barely shows, yet it was
+  /// worked out again every frame anything under the panel moved. Half of
+  /// what showed through is filled instead, and the shadow is tighter
+  /// (cheaper to draw) while it still lifts the panel off the page.
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
@@ -71,24 +73,21 @@ class FrostedPanel extends StatelessWidget {
         boxShadow: const [
           BoxShadow(
             color: Color(0x80000000),
-            blurRadius: 50,
-            offset: Offset(0, 20),
+            blurRadius: 24,
+            offset: Offset(0, 10),
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: shape,
-        child: BackdropFilter.grouped(
-          filter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: EncoreColors.ink.withValues(alpha: opacity),
-              borderRadius: shape,
-              border: Border.all(color: borderColor ?? EncoreColors.white(0.1)),
-            ),
-            child: child,
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            color: EncoreColors.ink.withValues(alpha: 1 - (1 - opacity) / 2),
+            borderRadius: shape,
+            border: Border.all(color: borderColor ?? EncoreColors.white(0.1)),
           ),
+          child: child,
         ),
       ),
     );

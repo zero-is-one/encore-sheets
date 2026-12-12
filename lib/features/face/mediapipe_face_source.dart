@@ -159,6 +159,7 @@ class MediaPipeFaceSource implements FaceSource {
             height: image.height,
             stride: plane.bytesPerRow,
             turns: turns,
+            maxSide: faceFrameMaxSide,
           )
         : nv21ToRgb(
             plane.bytes,
@@ -166,6 +167,7 @@ class MediaPipeFaceSource implements FaceSource {
             height: image.height,
             stride: plane.bytesPerRow,
             turns: turns,
+            maxSide: faceFrameMaxSide,
           );
     return VisionImage.fromPixels(
       pixels: frame.rgb,

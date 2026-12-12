@@ -73,4 +73,20 @@ void main() {
     await db.dropPageText(900);
     expect(await db.searchPages('lacrimosa'), isEmpty);
   });
+
+  test("page text: a score's pages are replaced and dropped by row id "
+      'range, the others kept', () async {
+    await db.putPageText(900, 'v1', ['Lacrimosa one', 'Lacrimosa two']);
+    await db.putPageText(901, 'v1', ['Lacrimosa three']);
+    await db.putPageText(900, 'v2', ['Dies irae']);
+    expect(
+      [for (final h in await db.searchPages('lacrimosa')) h.scoreId],
+      [901],
+    );
+    expect((await db.searchPages('dies irae')).single.scoreId, 900);
+    await db.dropPageText(901);
+    expect(await db.searchPages('lacrimosa'), isEmpty);
+    expect(await db.searchPages('dies irae'), hasLength(1));
+    expect(await db.pageTextState(), {900: 'v2'});
+  });
 }

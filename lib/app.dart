@@ -37,6 +37,12 @@ class _EncoreAppState extends State<EncoreApp> {
   late final Widget _home = homeScreen();
 
   @override
+  void initState() {
+    super.initState();
+    EncoreText.useBundledFonts();
+  }
+
+  @override
   void dispose() {
     _lifecycle.dispose();
     _links.dispose();
@@ -75,18 +81,20 @@ class _EncoreAppState extends State<EncoreApp> {
           child: AiHost(
             child: ListenableBuilder(
               listenable: GeneralSettings.shared,
+              // Always the same wrapper, so switching it changes only the
+              // text scale instead of building the whole app afresh.
               builder: (context, _) {
                 final media = MediaQuery.of(context);
-                return GeneralSettings.shared.largeText
-                    ? MediaQuery(
-                        data: media.copyWith(
+                return MediaQuery(
+                  data: GeneralSettings.shared.largeText
+                      ? media.copyWith(
                           textScaler: TextScaler.linear(
                             media.textScaler.scale(1) * 1.15,
                           ),
-                        ),
-                        child: child!,
-                      )
-                    : child!;
+                        )
+                      : media,
+                  child: child!,
+                );
               },
             ),
           ),

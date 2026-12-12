@@ -95,11 +95,42 @@ class Setlist {
   List<Score> get scores => [for (final entry in availableEntries) entry.score];
 
   /// Playable entries and their original slots, including repeated scores.
-  List<({int slot, Score score})> get availableEntries => [
-    for (final (slot, id) in scoreIds.indexed)
-      if (Library.shared.tryById(id) case final score?)
-        (slot: slot, score: score),
-  ];
+  ///
+  /// Worked out once per setlist while the library stays as it is: rows
+  /// ask for it (and [scores], [minutes], [pages]) on every build.
+  List<({int slot, Score score})> get availableEntries {
+    final library = Library.shared;
+    final scores = library.scores;
+    final revision = library.revision;
+    final kept = _entries[this];
+    if (kept != null &&
+        identical(kept.library, library) &&
+        identical(kept.scores, scores) &&
+        kept.revision == revision) {
+      return kept.entries;
+    }
+    final entries = List<({int slot, Score score})>.unmodifiable([
+      for (final (slot, id) in scoreIds.indexed)
+        if (library.tryById(id) case final score?) (slot: slot, score: score),
+    ]);
+    _entries[this] = (
+      library: library,
+      scores: scores,
+      revision: revision,
+      entries: entries,
+    );
+    return entries;
+  }
+
+  static final _entries =
+      Expando<
+        ({
+          Library library,
+          List<Score> scores,
+          int revision,
+          List<({int slot, Score score})> entries,
+        })
+      >();
 
   /// Resume on the stored slot, or the closest remaining entry after it.
   ({int slot, Score score})? get resumeEntry {

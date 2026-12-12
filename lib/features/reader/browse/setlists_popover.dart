@@ -86,7 +86,8 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     Library.shared.addListener(_libraryChanged);
   }
 
-  void _libraryChanged() => setState(() {});
+  /// Hidden, it waits to be shown again.
+  void _libraryChanged() => rebuildWhenShown();
 
   @override
   void dispose() {

@@ -36,11 +36,11 @@ void main() {
   });
 
   test('rapid button turns are capped and a forward flick settles faster', () {
-    expect(slideSettleDuration(distance: 2, button: true).inMilliseconds, 300);
-    // A whole-page button turn is long enough to move evenly.
+    expect(slideSettleDuration(distance: 2, button: true).inMilliseconds, 140);
+    // A whole-page button, pedal or key turn is quick: about 120 ms.
     expect(
       slideSettleDuration(distance: 1, button: true).inMilliseconds,
-      greaterThanOrEqualTo(250),
+      inInclusiveRange(110, 130),
     );
     final released = slideSettleDuration(distance: 0.7, button: false);
     final flung = slideSettleDuration(
