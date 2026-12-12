@@ -2,6 +2,15 @@ part of 'reader_screen.dart';
 
 /// The reader's page and everything over it, once the PDF is open.
 extension _Body on _ReaderScreenState {
+  /// The open popover has a text field (a list with its search, or Search):
+  /// keys that type or move the caret go to it, not to the reader.
+  bool get _popTypes => switch (_pop) {
+    ReaderPop.scores || ReaderPop.setlists || ReaderPop.search => true,
+    // In a setlist the title dropdown is a list popover too.
+    ReaderPop.info => widget.setlist != null,
+    _ => false,
+  };
+
   Widget _body(PdfDocument document) {
     final count = document.pages.length;
     final revision = _pieceRevision;
@@ -30,14 +39,17 @@ extension _Body on _ReaderScreenState {
     final safe = MediaQuery.paddingOf(context);
     final editing = _editor != null || _crop != null;
     // Opening a popover builds only the controls ([_togglePop]): the keys,
-    // which a list popover takes for its typing, listen for that too.
+    // which a list popover shares with its search field, listen for that
+    // too.
     return ListenableBuilder(
       listenable: Listenable.merge([_chromeTick, _annotation]),
       builder: (context, child) => CallbackShortcuts(
         bindings: readerShortcuts(
           onAction: _onAction,
-          pageTurns: !_listOpen && !_cardOpen && !_finding,
-          typing: _annotation.textEdit != null,
+          pageTurns: !_cardOpen && !_finding,
+          // Keys that type stay with the note or the popover's field;
+          // pedals and Page Up / Down still turn.
+          typing: _annotation.textEdit != null || _popTypes,
           onFind: () => _update(() => _finding = true),
           onEscape: _escape,
         ),

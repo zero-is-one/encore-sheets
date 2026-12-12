@@ -158,7 +158,16 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
-  void _onAction(ReaderAction a) => switch (a) {
+  /// Runs [a] (a key, a pedal, MIDI, a face gesture). A turn shuts the
+  /// open popover: the music is what's wanted now.
+  void _onAction(ReaderAction a) {
+    if (_pop != null && _turnActions.contains(a)) {
+      _setChrome(() => _pop = null);
+    }
+    _runAction(a);
+  }
+
+  void _runAction(ReaderAction a) => switch (a) {
     ReaderAction.next => _view.currentState?.step(1),
     ReaderAction.previous => _view.currentState?.step(-1),
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
@@ -272,3 +281,16 @@ extension _Actions on _ReaderScreenState {
     c.dispose();
   }
 }
+
+/// Actions that move to another page (or place on it).
+const _turnActions = {
+  ReaderAction.next,
+  ReaderAction.previous,
+  ReaderAction.jumpOrTurn,
+  ReaderAction.nextLink,
+  ReaderAction.previousLink,
+  ReaderAction.pageTop,
+  ReaderAction.pageBottom,
+  ReaderAction.scoreStart,
+  ReaderAction.scoreEnd,
+};

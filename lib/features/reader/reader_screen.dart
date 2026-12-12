@@ -442,8 +442,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _publishPage();
   }
 
-  /// A list popover is open: it takes the keys for its typing, and the
-  /// seek bar makes way for it.
+  /// A list popover is open: the seek bar makes way for it. (The keys
+  /// turn pages all the same: see `_popTypes`.)
   bool get _listOpen => switch (_pop) {
     ReaderPop.scores ||
     ReaderPop.setlists ||
