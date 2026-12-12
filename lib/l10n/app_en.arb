@@ -8558,7 +8558,7 @@
   "@googlePickNone": {
     "description": "Pick from Google Drive dialog: the user closed Google's picker without choosing files, or Google refused."
   },
-  "importSectionAlso": "Also",
+  "importSectionAlso": "More",
   "@importSectionAlso": {
     "description": "Import menu: small heading over the quiet shelf of less used ways in (a blank template, other apps' backups). Shown in capitals."
   },
@@ -8569,10 +8569,6 @@
   "importShelfImslp": "IMSLP",
   "@importShelfImslp": {
     "description": "Import menu shelf: compact row that opens the IMSLP popup (search the free IMSLP / Petrucci Music Library and import its scores). IMSLP is a proper name: keep it as it is."
-  },
-  "importShelfImslpDetail": "free scores",
-  "@importShelfImslpDetail": {
-    "description": "Import menu shelf: quiet words after 'IMSLP' on its row, saying what it is: a library of free sheet music. Lowercase, very short."
   },
   "imslpTitle": "IMSLP",
   "@imslpTitle": {
