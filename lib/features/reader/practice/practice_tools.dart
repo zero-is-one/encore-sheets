@@ -38,6 +38,7 @@ class PracticeTools extends ChangeNotifier {
     metronome.addListener(notifyListeners);
     audio.addListener(notifyListeners);
     if (scoreId case final id? when AppStorage.persistent) {
+      _open[id] = this;
       _save = () => PracticeStore.save(id, this);
       audio
         ..newTakePath = (() => PracticeStore.newTakePath(id))
@@ -57,6 +58,14 @@ class PracticeTools extends ChangeNotifier {
         ..ensureCurrent();
     }
   }
+
+  /// The tools of each score open in a reader, by score id, so a change
+  /// made elsewhere (an AI assistant) reaches the live settings instead of
+  /// being overwritten by their next save.
+  static final _open = <int, PracticeTools>{};
+
+  /// The tools of score [id], if a reader has it open.
+  static PracticeTools? openFor(int id) => _open[id];
 
   final int? scoreId;
   final metronome = Metronome();
@@ -265,6 +274,7 @@ class PracticeTools extends ChangeNotifier {
 
   @override
   void dispose() {
+    if (_open[scoreId] == this) _open.remove(scoreId);
     metronome.dispose();
     audio.dispose();
     unawaited(_ear.dispose());

@@ -61,6 +61,21 @@ class _AiHostState extends State<AiHost> {
     AiActivityKind.setlistDeleted => l10n.aiDeletedSetlist(a.assistant, a.name),
     AiActivityKind.categoriesChanged => l10n.aiChangedCategories(a.assistant),
     AiActivityKind.backupMade => l10n.aiMadeBackup(a.assistant),
+    AiActivityKind.bookmarksChanged => l10n.aiChangedBookmarks(
+      a.assistant,
+      a.name,
+    ),
+    AiActivityKind.scoresTrashed => l10n.aiTrashedScores(a.assistant, a.count),
+    AiActivityKind.scoresRestored => l10n.aiRestoredScores(
+      a.assistant,
+      a.count,
+    ),
+    AiActivityKind.practiceLogged => l10n.aiLoggedPractice(a.assistant),
+    AiActivityKind.goalsChanged => l10n.aiChangedGoals(a.assistant),
+    AiActivityKind.practiceSettingsChanged => l10n.aiChangedPracticeSettings(
+      a.assistant,
+      a.count,
+    ),
   };
 
   void _arrived() {

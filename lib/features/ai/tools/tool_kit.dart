@@ -13,6 +13,10 @@ class ToolError implements Exception {
   final String message;
 }
 
+/// The key under which a tool's result can carry a PNG (`Uint8List`):
+/// sent as an image content block, and left out of the JSON.
+const toolImage = r'$image';
+
 /// One MCP tool: what tools/list shows of it, and what runs it.
 class McpTool {
   const McpTool({

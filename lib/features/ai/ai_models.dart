@@ -51,10 +51,16 @@ enum AiActivityKind {
   scoresChanged,
   categoriesChanged,
   backupMade,
+  bookmarksChanged,
+  scoresTrashed,
+  scoresRestored,
+  practiceLogged,
+  goalsChanged,
+  practiceSettingsChanged,
 }
 
-/// One thing an assistant did: [name] is the setlist's (empty for the
-/// rest), [count] how many scores changed.
+/// One thing an assistant did: [name] is the setlist's or score's (empty
+/// for the rest), [count] how many scores changed.
 typedef AiActivity = ({
   String assistant,
   AiActivityKind kind,

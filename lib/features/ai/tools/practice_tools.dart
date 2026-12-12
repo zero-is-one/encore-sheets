@@ -29,16 +29,21 @@ abstract final class PracticeTools {
     ),
   ];
 
+  /// Throws unless the user lets [by] use the practice log.
+  static void checkAllowed(AiAssistant by) {
+    if (!by.practice) {
+      throw ToolError(
+        'The user hasn’t let this assistant use the practice log. They '
+        'can allow it in Encore Sheets › Tools › Connect an AI.',
+      );
+    }
+  }
+
   static Map<String, Object?> _practice(
     Map<String, Object?> args,
     AiAssistant by,
   ) {
-    if (!by.practice) {
-      throw ToolError(
-        'The user hasn’t let this assistant read the practice log. They '
-        'can allow it in Encore Sheets › Tools › Connect an AI.',
-      );
-    }
+    checkAllowed(by);
     final log = PracticeLog.shared;
     if (log.isSample) {
       return {
@@ -85,8 +90,9 @@ abstract final class PracticeTools {
       'scores': ranked(LogbookSubject.items),
       'setlists': ranked(LogbookSubject.setlists),
       'goals': [
-        for (final g in log.goals)
+        for (final (i, g) in log.goals.indexed)
           {
+            'index': i,
             'for': g.targetTitle ?? 'All practice',
             'term': g.term.name,
             'target': g.target,
