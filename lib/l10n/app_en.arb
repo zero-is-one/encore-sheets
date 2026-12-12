@@ -9915,6 +9915,52 @@
       }
     }
   },
+  "categoriesMerged": "Merged “{value}” into “{into}”",
+  "@categoriesMerged": {
+    "description": "Toast after merging one category value into another, next to an Undo button. Short, one line.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Piano"
+      },
+      "into": {
+        "type": "String",
+        "example": "Keyboard"
+      }
+    }
+  },
+  "categoriesMergeTitle": "Merge “{value}” into “{into}”?",
+  "@categoriesMergeTitle": {
+    "description": "Title of the confirmation shown when a category value is renamed to the name of another value of the same category, which would merge the two.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "example": "Piano"
+      },
+      "into": {
+        "type": "String",
+        "example": "Keyboard"
+      }
+    }
+  },
+  "categoriesMergeBody": "{count, plural, =0{No scores have it.} =1{1 score gets “{into}” instead.} other{{count} scores get “{into}” instead.}}",
+  "@categoriesMergeBody": {
+    "description": "Body of the confirmation before a rename merges two category values: how many scores have the renamed value.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      },
+      "into": {
+        "type": "String",
+        "example": "Keyboard"
+      }
+    }
+  },
+  "categoriesMerge": "Merge",
+  "@categoriesMerge": {
+    "description": "Button of the confirmation before a rename merges two category values. Keep short."
+  },
   "categoriesDeleteValue": "Delete value",
   "@categoriesDeleteValue": {
     "description": "Item in a value's ⋯ menu: removes the value from the category and from every score that has it."

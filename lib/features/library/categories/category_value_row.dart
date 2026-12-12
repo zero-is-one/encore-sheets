@@ -7,13 +7,15 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/values/value_match.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/color_dot.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// One value of a category in the Categories popup: a handle to drag it
 /// to a new place, its name to rename in place, how many scores have it,
-/// and a ⋯ menu to merge it into another value or delete it.
+/// and a ⋯ menu to merge it into another value (with Undo) or delete it.
 class CategoryValueRow extends StatefulWidget {
   const CategoryValueRow({
     required this.libraryUid,
@@ -46,7 +48,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus) _rename();
+      if (!_focus.hasFocus) unawaited(_rename());
     });
   }
 
@@ -65,17 +67,55 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
     super.dispose();
   }
 
-  void _rename() {
+  /// Renames the value to what was typed. A name the category already has
+  /// would merge the two, so that asks first; declined, the name goes back.
+  Future<void> _rename() async {
     final to = _name.text.trim();
     if (to.isEmpty) {
       _name.text = widget.value;
       return;
+    }
+    if (to == widget.value) return;
+    final other = widget.category.valueLike(to);
+    if (other != null && !sameValue(other, widget.value)) {
+      final l10n = context.l10n;
+      final ok = await confirmDestructive(
+        context,
+        title: l10n.categoriesMergeTitle(widget.value, other),
+        body: l10n.categoriesMergeBody(_count, other),
+        action: l10n.categoriesMerge,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        _name.text = widget.value;
+        return;
+      }
     }
     _lib.renameCategoryValue(
       widget.libraryUid,
       widget.category.uid,
       widget.value,
       to,
+    );
+  }
+
+  /// How many scores have the value.
+  int get _count =>
+      _lib.categoryCount(widget.libraryUid, widget.category.uid, widget.value);
+
+  /// Merges the value into [into] at once, with a toast whose Undo puts
+  /// back every score's values as they were.
+  void _merge(String into) {
+    final undo = _lib.mergeCategoryValue(
+      widget.libraryUid,
+      widget.category.uid,
+      widget.value,
+      into,
+    );
+    showUndoToast(
+      context,
+      context.l10n.categoriesMerged(widget.value, into),
+      undo,
     );
   }
 
@@ -100,11 +140,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final count = _lib.categoryCount(
-      widget.libraryUid,
-      widget.category.uid,
-      widget.value,
-    );
+    final count = _count;
     final others = [
       for (final v in widget.category.values)
         if (v != widget.value) v,
@@ -160,12 +196,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
               for (final v in others)
                 PopupMenuItem(
                   height: 40,
-                  value: () => _lib.mergeCategoryValue(
-                    widget.libraryUid,
-                    widget.category.uid,
-                    widget.value,
-                    v,
-                  ),
+                  value: () => _merge(v),
                   child: Text(
                     l10n.categoriesMergeInto(v),
                     style: EncoreText.sans(size: 13.5),

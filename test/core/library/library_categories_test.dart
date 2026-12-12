@@ -56,6 +56,17 @@ void main() {
     expect(score(1).valuesIn(uid), ['Piano']);
   });
 
+  test('undoing a merge puts every score’s values back', () {
+    final undo = lib.mergeCategoryValue(_my, uid, 'Violin', 'Piano');
+    expect(lib.categoriesOf(_my).single.values, ['Piano', 'Tuba']);
+    expect(score(1).valuesIn(uid), ['Piano']);
+    undo();
+    expect(lib.categoriesOf(_my).single.values, ['Piano', 'Violin', 'Tuba']);
+    expect(score(0).valuesIn(uid), ['Piano', 'Violin']);
+    expect(score(1).valuesIn(uid), ['Violin']);
+    expect(score(2).valuesIn(uid), ['Tuba']);
+  });
+
   test('deleting a value takes it off every score', () {
     lib.deleteCategoryValue(_my, uid, 'Violin');
     expect(lib.categoriesOf(_my).single.values, ['Piano', 'Tuba']);

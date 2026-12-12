@@ -213,18 +213,47 @@ extension LibraryCategories on Library {
   }
 
   /// Takes [value] out of category [uid]: every score that has it gets
-  /// [into] instead.
-  void mergeCategoryValue(
+  /// [into] instead. Returns what puts the category's values and every
+  /// score's values in it back as they were (for Undo).
+  VoidCallback mergeCategoryValue(
     String libraryUid,
     String uid,
     String value,
     String into,
-  ) => batch(() {
+  ) {
     final c = _cat(libraryUid, uid);
-    if (c == null || value == into) return;
-    _editScores(libraryUid, uid, (vs) => _replaced(vs, value, into));
-    _putCategory(libraryUid, c.copyWith(values: [...c.values]..remove(value)));
-  });
+    if (c == null || value == into) return () {};
+    final undo = _categorySnapshot(libraryUid, uid);
+    batch(() {
+      _editScores(libraryUid, uid, (vs) => _replaced(vs, value, into));
+      _putCategory(
+        libraryUid,
+        c.copyWith(values: [...c.values]..remove(value)),
+      );
+    });
+    return undo;
+  }
+
+  /// What puts category [uid]'s values, and every score's values in it,
+  /// back as they are now.
+  VoidCallback _categorySnapshot(String libraryUid, String uid) {
+    final values = [..._cat(libraryUid, uid)!.values];
+    final had = {
+      for (final s in scoresInLibrary(libraryUid))
+        if (s.valuesIn(uid) case final vs when vs.isNotEmpty) s.id: [...vs],
+    };
+    return () => batch(() {
+      final now = _cat(libraryUid, uid);
+      if (now == null) return;
+      final edited = [
+        for (final s in scoresInLibrary(libraryUid))
+          if (had[s.id] case final vs?)
+            if (!_sameList(s.valuesIn(uid), vs)) s.withCategory(uid, vs),
+      ];
+      if (edited.isNotEmpty) updateAll(edited);
+      _putCategory(libraryUid, now.copyWith(values: values));
+    });
+  }
 
   /// Deletes [value] from category [uid] and from every score that has it.
   void deleteCategoryValue(String libraryUid, String uid, String value) =>
