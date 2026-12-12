@@ -13,9 +13,9 @@ import 'support_pages.dart';
 
 /// Support popup (Support at the bottom of the Tools menu): the app and
 /// version, a summary of your library, then Support, About and Links
-/// sections: help, device information, feedback (sent
-/// through the share sheet with the device details), privacy and release
-/// notes.
+/// sections: the user guide and help (pages of the website), feedback and
+/// diagnostics (sent through the share sheet with the device details),
+/// device information, release notes, privacy, the website and its news.
 class SupportCard extends StatelessWidget {
   const SupportCard({required this.onClose, super.key});
 
@@ -39,9 +39,9 @@ class SupportCard extends StatelessWidget {
           rows: const [
             (TablerIcons.book, SupportRow.userGuide, false),
             (TablerIcons.bulb, SupportRow.knowledgeBase, false),
+            (TablerIcons.mail, SupportRow.feedback, true),
             (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
             (TablerIcons.bug, SupportRow.shareDiagnostics, true),
-            (TablerIcons.mail, SupportRow.feedback, true),
           ],
         ),
         const SizedBox(height: 20),
@@ -49,9 +49,8 @@ class SupportCard extends StatelessWidget {
         _Group(
           onTap: (row) => _open(context, row),
           rows: const [
-            (TablerIcons.compass, SupportRow.website, false),
+            (TablerIcons.list_details, SupportRow.releaseNotes, true),
             (TablerIcons.shield_lock, SupportRow.privacy, false),
-            (TablerIcons.news, SupportRow.latestNews, true),
           ],
         ),
         const SizedBox(height: 20),
@@ -59,7 +58,8 @@ class SupportCard extends StatelessWidget {
         _Group(
           onTap: (row) => _open(context, row),
           rows: const [
-            (TablerIcons.list_details, SupportRow.releaseNotes, true),
+            (TablerIcons.compass, SupportRow.website, false),
+            (TablerIcons.news, SupportRow.latestNews, false),
           ],
         ),
       ],
@@ -137,8 +137,8 @@ class SupportCard extends StatelessWidget {
   );
 }
 
-/// Rows in a rounded group, with dividers; a chevron on rows that open
-/// another page.
+/// Rows in a rounded group, with dividers; an arrow out on rows that open
+/// the website, a chevron on rows that open another page.
 class _Group extends StatelessWidget {
   const _Group({required this.rows, required this.onTap});
 
@@ -174,7 +174,13 @@ class _Group extends StatelessWidget {
                           style: EncoreText.sans(size: 14),
                         ),
                       ),
-                      if (more)
+                      if (row.page != null)
+                        AppIcon(
+                          TablerIcons.external_link,
+                          size: 13,
+                          color: EncoreColors.white(0.3),
+                        )
+                      else if (more)
                         AppIcon(
                           TablerIcons.chevron_right,
                           size: 11,
