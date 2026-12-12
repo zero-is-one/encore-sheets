@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMSLP import · 1 Drill-down</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="imslp.css">
+<style>
+  .stage.wide > .pop { max-width: 560px; }
+  .d1 .home { padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .d1 .hint { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--w03); border: 1px solid var(--w06); }
+  .d1 .hint .ti { color: var(--emerald); font-size: 18px; margin-top: 1px; }
+  .d1 .hint p { margin: 0; font-size: 12.5px; color: var(--w60); line-height: 1.5; }
+  .d1 .list { flex: 1; padding: 4px 8px 16px; }
+  .d1 .work-top { padding: 4px 18px 12px; }
+  .d1 .work-top .sub { font-size: 12.5px; color: var(--w55); }
+  .d1 .work-top .chips { margin-top: 8px; }
+  .d1 .files { padding: 12px 14px 16px; flex: 1; }
+  .d1 .frow { cursor: pointer; }
+  .d1 .frow:hover { border-color: var(--w12); }
+  .d1 .frow .thumb { width: 40px; height: 54px; }
+  .d1 .frow .dl { font-size: 11px; color: var(--w45); display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+  .d1 .frow .dl .ti { font-size: 12px; }
+  .d1 .confirm { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .d1 .confirm .top { display: flex; gap: 16px; align-items: flex-start; }
+  .d1 .confirm .top .pg { width: 104px; height: 140px; }
+  .d1 .confirm .top .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .d1 .src { font-size: 11.5px; color: var(--w45); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .d1 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .d1 .seg { margin: 0 14px; }
+  .stage.phone .d1 .confirm .top { flex-direction: column; align-items: center; }
+  .stage.phone .d1 .confirm .top .grow { width: 100%; }
+</style>
+</head>
+<body>
+<div class="intro">
+  <nav><a href="index.html">All mockups</a><a class="here" href="1-drill-down.html">1 Drill-down</a><a href="2-split-view.html">2 Split view</a><a href="3-composer-browser.html">3 Composer browser</a><a href="4-pages-picker.html">4 Pages picker</a><a href="5-basket.html">5 Basket</a></nav>
+  <div class="num">IMSLP IMPORT · 1 OF 5</div>
+  <h1>Drill-down</h1>
+  <p>The smallest popup: one column that moves forward one step at a time, like the cloud browser does today. Search → a work → one of its files → confirm the details → import. A back arrow walks back. It is the same popup on a phone, just full screen.</p>
+  <p>Try it: search <b>nocturne</b>, <b>bach</b> or <b>clair</b>, open a work, pick a file.</p>
+</div>
+<div class="pair">
+  <div><div class="cap">Tablet · desktop</div><div class="stage wide"><div class="pop d1" id="a"></div></div></div>
+  <div><div class="cap">Phone · narrow window</div><div class="stage phone"><div class="pop d1" id="b"></div></div></div>
+</div>
+<div class="pc">
+  <div class="pro"><h4>FOR</h4><ul><li>Small and familiar: it behaves like the cloud browser, so there is little new to learn.</li><li>One file at a time keeps the confirm step simple: every field fits.</li><li>Identical on a phone.</li></ul></div>
+  <div class="con"><h4>AGAINST</h4><ul><li>Importing three files means walking the steps three times.</li><li>You can't compare two editions side by side.</li></ul></div>
+</div>
+<div class="notes">
+  <div><h3>CONFIRM STEP</h3><ul><li>Title, composer, key and tags come from the IMSLP work page; all can be changed before import.</li><li>The IMSLP file number and license are kept on the score as its source.</li></ul></div>
+  <div><h3>LICENSES</h3><ul><li>Green: public domain. Blue: Creative Commons. Red: not public domain in the US (IMSLP hosts it under Canadian law).</li><li>Red files show a warning on the confirm step instead of Import being silent about it.</li></ul></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+function mount(pop) {
+  const st = { step: 'search', q: '', work: null, kind: 'score', file: null };
+  const recent = ['clair de lune', 'cello suites', 'gymnopédie'];
+
+  function head(back, title) {
+    return `<div class="phead">
+      ${back ? '<button class="icon-btn" data-act="back"><i class="ti ti-arrow-left"></i></button>' : '<div class="mark"><i class="ti ti-books"></i></div>'}
+      <h2>${title}</h2>
+      <button class="icon-btn" data-act="close"><i class="ti ti-x"></i></button></div>`;
+  }
+
+  function render() {
+    if (st.step === 'search') {
+      const hits = searchWorks(st.q);
+      pop.innerHTML = head(false, 'IMSLP') +
+        `<div style="padding:0 14px 12px;display:flex"><div class="search"><i class="ti ti-search"></i><input placeholder="Search works or composers" value="${esc(st.q)}"></div></div>
+        <div class="pbody"><div class="scroll" style="flex:1">${!st.q ? `
+          <div class="home">
+            <div><div class="eyebrow" style="margin-bottom:8px">Recent searches</div><div class="chips">${recent.map(r => `<button class="fc" data-q="${r}"><i class="ti ti-history"></i>${r}</button>`).join('')}</div></div>
+            <div class="hint"><i class="ti ti-circle-check"></i><p>Free scores from IMSLP, the Petrucci Music Library: mostly public domain, many first editions. Each file shows its license before you import it.</p></div>
+          </div>` : hits.length ? `<div class="list"><div class="ghead">Works<span class="count">${hits.length}</span></div>${hits.map(w => `
+            <button class="wrow" data-work="${w.id}"><div class="avatar">${initials(w.composer)}</div>
+              <div class="grow"><b>${esc(w.title)}</b><span>${esc(shortName(w.composer))} · ${w.instr} · ${w.year} · ${w.files.length} files</span></div>
+              <i class="ti ti-chevron-right chev"></i></button>`).join('')}</div>`
+          : `<div class="home"><div class="note" style="text-align:center;padding:40px 0">No works match “${esc(st.q)}”.</div></div>`}
+        </div></div>`;
+      const inp = pop.querySelector('input');
+      inp.oninput = () => { st.q = inp.value; render(); const i = pop.querySelector('input'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+    } else if (st.step === 'work') {
+      const w = st.work, kinds = ['score', 'parts', 'arr'];
+      const files = w.files.filter(f => f.kind === st.kind);
+      pop.innerHTML = head(true, esc(w.title)) +
+        `<div class="work-top"><div class="sub">${esc(shortName(w.composer))} · ${w.cat} · ${w.year}</div>
+          <div class="chips"><span class="mini">${w.instr}</span><span class="mini">${w.genre}</span>${w.pieces.length ? `<span class="mini">${w.pieces.length} pieces</span>` : ''}</div></div>
+        <div class="seg">${kinds.map(k => { const n = w.files.filter(f => f.kind === k).length; return `<button data-kind="${k}" class="${k === st.kind ? 'on' : ''}">${KIND_LABEL[k]} <span class="count">${n}</span></button>`; }).join('')}</div>
+        <div class="pbody" style="border:0;margin-top:4px"><div class="scroll files">${files.length ? files.map(f => `
+          <div class="frow" data-file="${f.id}"><div class="pg thumb"></div>
+            <div class="grow"><b>${esc(f.name)}</b><div class="meta">${esc(f.ed)} · ${esc(f.pub)}<br>${f.pages} pages · ${f.mb} MB</div><div class="chips">${lic(f.lic)}<span class="dl"><i class="ti ti-download"></i>${fmtDl(f.dl)}</span></div></div>
+            <i class="ti ti-chevron-right" style="font-size:15px;color:var(--w30);align-self:center"></i></div>`).join('')
+          : '<div class="note" style="text-align:center;padding:40px 0">No files of this kind.</div>'}</div></div>`;
+    } else {
+      const w = st.work, f = st.file;
+      pop.innerHTML = head(true, 'Import') +
+        `<div class="pbody"><div class="scroll confirm">
+          <div class="top"><div class="pg"></div><div class="grow">
+            <div class="field"><label>Title</label><input class="textin" value="${esc(f.name.startsWith('No.2') ? 'Nocturne Op.9 No.2' : w.title)}"></div>
+            <div class="field"><label>Composer</label><input class="textin" value="${esc(shortName(w.composer))}"></div>
+          </div></div>
+          <div class="two"><div class="field"><label>Key</label><input class="textin" value="${esc(w.key.split(' · ')[0])}"></div><div class="field"><label>Catalogue</label><input class="textin" value="${esc(w.cat.split(' ; ')[0])}"></div></div>
+          <div class="field"><label>Tags</label><div class="chips"><span class="fc">${w.instr}</span><span class="fc">${w.genre}</span><span class="fc">IMSLP</span><span class="fc" style="color:var(--w45)"><i class="ti ti-plus"></i>Add</span></div></div>
+          <div class="src">${lic(f.lic)} IMSLP #${f.id} · ${esc(f.name)} · ${esc(f.ed)} · ${f.pages} pages</div>
+          ${f.lic === 'nus' ? '<div class="hint" style="border-color:rgba(251,113,133,.35)"><i class="ti ti-alert-triangle" style="color:var(--rose)"></i><p>This edition is still under copyright in the United States and some other countries. Import it only if it is public domain where you live.</p></div>' : ''}
+        </div></div>
+        <div class="pfoot"><span class="note">Lands in Library · Unsorted</span><button class="soft-btn" data-act="back">Back</button><button class="amber-btn" data-act="import"><i class="ti ti-download"></i>Import</button></div>`;
+    }
+  }
+
+  pop.addEventListener('click', e => {
+    const t = e.target.closest('button, [data-file]');
+    if (!t) return;
+    if (t.dataset.q) { st.q = t.dataset.q; }
+    else if (t.dataset.work) { st.work = byId(t.dataset.work); st.kind = 'score'; st.step = 'work'; }
+    else if (t.dataset.kind) { st.kind = t.dataset.kind; }
+    else if (t.dataset.file) { st.file = fileById(t.dataset.file).f; st.step = 'confirm'; }
+    else if (t.dataset.act === 'back') { st.step = st.step === 'confirm' ? 'work' : 'search'; }
+    else if (t.dataset.act === 'close') { st.step = 'search'; st.q = ''; }
+    else if (t.dataset.act === 'import') {
+      st.step = 'work'; render();
+      const toast = document.createElement('div'); toast.className = 'toast';
+      toast.innerHTML = '<i class="ti ti-circle-check"></i>Imported into your library';
+      pop.parentElement.appendChild(toast); setTimeout(() => toast.remove(), 2200); return;
+    } else return;
+    render();
+  });
+  render();
+}
+mount(document.getElementById('a'));
+const b = document.getElementById('b');
+mount(b);
+// Start the phone on a work page so both steps are visible at once.
+b.querySelector('input').value = 'nocturne'; b.querySelector('input').dispatchEvent(new Event('input'));
+b.querySelector('[data-work="chopin-op9"]').click();
+</script>
+</body>
+</html>

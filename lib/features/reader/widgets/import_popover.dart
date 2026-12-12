@@ -13,6 +13,7 @@ import '../../import/cloud/google/google_picker.dart';
 import '../../import/cloud/widgets/cloud_browser_dialog.dart';
 import '../../import/import_actions.dart';
 import '../../import/import_options.dart';
+import '../../import/imslp/imslp_actions.dart';
 import '../../import/other_apps/other_app.dart';
 import '../../import/other_apps/other_app_actions.dart';
 import '../../import/scan/scan_screen.dart';
@@ -52,8 +53,15 @@ class ImportPopover extends StatelessWidget {
     onDisconnect: (a) => _disconnect(context, a),
     onReconnect: (a) => _reconnect(context, a),
     onPickGoogle: () => _pickGoogle(context),
+    onImslp: () => _imslp(context),
     onOtherApp: (app) => _otherApp(context, app),
   );
+
+  /// Finds a score on IMSLP and imports it.
+  Future<void> _imslp(BuildContext context) async {
+    if (_locked(context)) return;
+    return _imported(context, importFromImslp(context));
+  }
 
   /// Imports a library from [app]'s backup, then closes the menu.
   Future<void> _otherApp(BuildContext context, OtherApp app) async {
