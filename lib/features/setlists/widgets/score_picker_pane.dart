@@ -158,8 +158,8 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
                       l10n.setlistNoMatches(_query),
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
-                        size: 13,
-                        color: EncoreColors.white(0.4),
+                        size: TextSize.callout,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ),
@@ -270,7 +270,10 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
           s.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            weight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -304,16 +307,14 @@ class _AddButton extends StatelessWidget {
     final l10n = context.l10n;
     final at = model.positionOf(score.id);
     if (at == null) {
-      return Tooltip(
-        message: l10n.setlistAddTo,
-        child: RoundIconButton(
-          key: ValueKey('add-${score.id}'),
-          size: 36,
-          iconSize: 14,
-          icon: TablerIcons.plus,
-          background: EncoreColors.white(0.07),
-          onTap: () => model.add(score.id),
-        ),
+      return RoundIconButton(
+        tooltip: l10n.setlistAddTo,
+        key: ValueKey('add-${score.id}'),
+        size: 36,
+        iconSize: 14,
+        icon: TablerIcons.plus,
+        background: EncoreColors.fillRaised,
+        onTap: () => model.add(score.id),
       );
     }
     return Tooltip(
@@ -340,7 +341,7 @@ class _AddButton extends StatelessWidget {
               Text(
                 l10n.setlistPosition(at),
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -361,7 +362,7 @@ Future<void> showScorePickerSheet(
   context: context,
   isScrollControlled: true,
   backgroundColor: Colors.transparent,
-  barrierColor: const Color(0x99000000),
+  barrierColor: EncoreColors.scrim,
   builder: (context) => SizedBox(
     height: MediaQuery.sizeOf(context).height * 0.8,
     child: FrostedPanel(

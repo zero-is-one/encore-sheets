@@ -71,7 +71,10 @@ class _ReportEditorState extends State<ReportEditor> {
                 TextField(
                   controller: _name,
                   textAlign: TextAlign.end,
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration.collapsed(
                     hintText: l10n.logbookReportNameHint,
                   ),
@@ -137,7 +140,10 @@ class _ReportEditorState extends State<ReportEditor> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             l10n.logbookReportEditorFooter,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ),
       ],
@@ -154,7 +160,7 @@ class _ReportEditorState extends State<ReportEditor> {
     decoration: BoxDecoration(
       border: last
           ? null
-          : Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+          : Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
@@ -162,7 +168,10 @@ class _ReportEditorState extends State<ReportEditor> {
           width: 96,
           child: Text(
             label,
-            style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
         if (fill)
@@ -202,7 +211,10 @@ class _ReportEditorState extends State<ReportEditor> {
           child: Text(
             r.period.span(l10n, span),
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 15, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         button(TablerIcons.plus, 1),

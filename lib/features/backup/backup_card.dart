@@ -5,11 +5,14 @@ import 'dart:isolate';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/relative_time.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/auto_backup.dart';
 import '../../core/storage/backup.dart';
+import '../../core/theme/encore_colors.dart';
+import '../../core/theme/encore_theme.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'backup_actions.dart';
 import 'backup_labels.dart';
@@ -22,12 +25,7 @@ import 'widgets/restore_group.dart';
 /// Restore, from a file or a backup in the backups folder. Two columns
 /// when the window is wide enough. (Deleted scores are in Tools › Trash.)
 class BackupCard extends StatefulWidget {
-  const BackupCard({
-    required this.onClose,
-    this.onToast,
-    this.auto,
-    super.key,
-  });
+  const BackupCard({required this.onClose, this.onToast, this.auto, super.key});
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
@@ -45,10 +43,14 @@ class BackupCard extends StatefulWidget {
 class _BackupCardState extends State<BackupCard> {
   late final AutoBackup _auto = widget.auto ?? AutoBackup.shared;
   bool _creating = false;
+
+  /// A restore is running: a blocking overlay says so.
+  bool _restoring = false;
   bool _restoreSettings = true;
   bool _wasRunning = false;
   List<SavedBackup> _saved = const [];
   String _folder = '';
+
   /// About how big a full backup is; null until measured.
   int? _bytes;
 
@@ -105,8 +107,7 @@ class _BackupCardState extends State<BackupCard> {
     }
   }
 
-  static Future<int> _sizeIn(String path) =>
-      Isolate.run(() => _sizeOf(path));
+  static Future<int> _sizeIn(String path) => Isolate.run(() => _sizeOf(path));
 
   static int _sizeOf(String path) {
     final root = Directory(path);
@@ -140,23 +141,27 @@ class _BackupCardState extends State<BackupCard> {
         _toast(l10n.backupCreated(formatBytes(bytes, l10n.localeName)));
       }
     } on Object catch (e) {
-      _toast(l10n.backupFailed('$e'));
+      _toast(l10n.backupFailed(friendlyError(l10n, e)));
     } finally {
       if (mounted) setState(() => _creating = false);
     }
   }
 
   Future<void> _restore(File? file) async {
+    if (_restoring) return;
     final l10n = context.l10n;
     try {
       final f = file ?? await pickBackup();
-      if (f == null) return;
+      if (f == null || !mounted) return;
+      setState(() => _restoring = true);
       await Backups.restoreFile(f, settings: _restoreSettings);
       if (!mounted) return;
       _toast(l10n.backupRestored);
       await reloadAfterRestore(context);
     } on Object catch (e) {
-      _toast(l10n.backupRestoreFailed('$e'));
+      _toast(l10n.backupRestoreFailed(friendlyError(l10n, e)));
+    } finally {
+      if (mounted) setState(() => _restoring = false);
     }
   }
 
@@ -193,12 +198,13 @@ class _BackupCardState extends State<BackupCard> {
       settings: _restoreSettings,
       onSettings: () => setState(() => _restoreSettings = !_restoreSettings),
       onRestore: (f) => unawaited(_restore(f)),
+      busy: _restoring,
     );
-    return ReaderDialog(
+    final dialog = ReaderDialog(
       eyebrow: l10n.backupLibraryEyebrow,
       title: l10n.backupTitle,
       width: wide ? 920 : 500,
-      onClose: widget.onClose,
+      onClose: _restoring ? () {} : widget.onClose,
       children: [
         if (wide)
           Row(
@@ -218,6 +224,39 @@ class _BackupCardState extends State<BackupCard> {
           ...create,
           restore,
         ],
+      ],
+    );
+    if (!_restoring) return dialog;
+    // Restoring replaces the library: nothing else may be touched until
+    // it's done.
+    return Stack(
+      children: [
+        dialog,
+        Positioned.fill(
+          child: AbsorbPointer(
+            child: ColoredBox(
+              color: EncoreColors.scrim,
+              child: Center(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(
+                        color: EncoreColors.amber,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.backupRestoring,
+                        style: EncoreText.sans(size: TextSize.subhead),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

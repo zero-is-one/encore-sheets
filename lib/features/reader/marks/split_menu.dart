@@ -95,7 +95,7 @@ Future<void> showSplitMenu(
     constraints: const BoxConstraints(minWidth: 260, maxWidth: 320),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: EncoreColors.white(0.1)),
+      side: BorderSide(color: EncoreColors.border),
     ),
     items: [
       _note(
@@ -176,20 +176,20 @@ PopupMenuItem<_SplitChoice> _item(
     opacity: enabled ? 1 : 0.4,
     child: Row(
       children: [
-        AppIcon(icon, size: 17, color: EncoreColors.white(0.6)),
+        AppIcon(icon, size: 17, color: EncoreColors.textTertiary),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: EncoreText.sans(size: 13.5)),
+              Text(label, style: EncoreText.sans(size: TextSize.callout)),
               if (hint != null)
                 Text(
                   hint,
                   style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.45),
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
             ],
@@ -211,22 +211,25 @@ PopupMenuItem<_SplitChoice> _note(
   height: 36,
   child: Row(
     children: [
-      AppIcon(icon, size: 14, color: EncoreColors.white(0.45)),
+      AppIcon(icon, size: 14, color: EncoreColors.textMuted),
       const SizedBox(width: 8),
       Expanded(
         child: Text(
           text,
           style: EncoreText.sans(
-            size: strong ? 13 : 11.5,
+            size: strong ? TextSize.callout : TextSize.caption,
             weight: strong ? FontWeight.w600 : FontWeight.w400,
-            color: strong ? Colors.white : EncoreColors.white(0.5),
+            color: strong ? Colors.white : EncoreColors.textMuted,
           ),
         ),
       ),
       if (trailing != null)
         Text(
           trailing,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
     ],
   ),

@@ -368,16 +368,16 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
         height: 44,
         padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.07),
+          color: EncoreColors.fillRaised,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: EncoreColors.white(0.1)),
+          border: Border.all(color: EncoreColors.border),
         ),
         child: Row(
           children: [
             AppIcon(
               TablerIcons.search,
               size: 14,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -390,27 +390,28 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                 onSubmitted: (q) =>
                     selected == null ? _recent.add(q) : _open(selected),
                 cursorColor: EncoreColors.amber,
-                style: EncoreText.sans(size: 15, color: Colors.white),
+                style: EncoreText.sans(
+                  size: TextSize.subhead,
+                  color: Colors.white,
+                ),
                 decoration: InputDecoration.collapsed(
                   hintText: l10n.searchHintAll,
                   hintStyle: EncoreText.sans(
-                    size: 15,
-                    color: EncoreColors.white(0.35),
+                    size: TextSize.subhead,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
             ),
             if (_query.isNotEmpty)
-              Tooltip(
-                message: l10n.commonClear,
-                child: RoundIconButton(
-                  size: 36,
-                  iconSize: 12,
-                  icon: TablerIcons.x,
-                  background: Colors.transparent,
-                  foreground: EncoreColors.white(0.5),
-                  onTap: () => _search(''),
-                ),
+              RoundIconButton(
+                tooltip: l10n.commonClear,
+                size: 36,
+                iconSize: 12,
+                icon: TablerIcons.x,
+                background: Colors.transparent,
+                foreground: EncoreColors.textMuted,
+                onTap: () => _search(''),
               ),
           ],
         ),
@@ -444,13 +445,13 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: EncoreColors.white(0.06))),
+              border: Border(top: BorderSide(color: EncoreColors.divider)),
             ),
             child: Container(
               width: 44,
               height: 5,
               decoration: BoxDecoration(
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),

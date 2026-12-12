@@ -65,7 +65,10 @@ class _JoinPanelState extends State<JoinPanel> {
         const SizedBox(height: 14),
         Text(
           l10n.ensembleTypeCodeHint,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -77,9 +80,9 @@ class _JoinPanelState extends State<JoinPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: AlignmentDirectional.centerStart,
                 decoration: BoxDecoration(
-                  color: EncoreColors.white(0.06),
+                  color: EncoreColors.fill,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: EncoreColors.white(0.1)),
+                  border: Border.all(color: EncoreColors.border),
                 ),
                 child: TextField(
                   controller: _code,
@@ -92,30 +95,27 @@ class _JoinPanelState extends State<JoinPanel> {
                   onSubmitted: (_) => _join(),
                   cursorColor: EncoreColors.amber,
                   style: EncoreText.sans(
-                    size: 16,
+                    size: TextSize.subhead,
                     weight: FontWeight.w600,
                     letterSpacing: 4,
                   ),
                   decoration: InputDecoration.collapsed(
                     hintText: 'K7QM',
                     hintStyle: EncoreText.sans(
-                      size: 16,
+                      size: TextSize.subhead,
                       letterSpacing: 4,
-                      color: EncoreColors.white(0.25),
+                      color: EncoreColors.textMuted,
                     ),
                   ).copyWith(counterText: ''),
                 ),
               ),
             ),
-            Opacity(
-              opacity: _ready ? 1 : 0.4,
-              child: SoftButton(
-                label: l10n.ensembleJoin,
-                height: 44,
-                radius: 12,
-                active: _ready,
-                onTap: _join,
-              ),
+            SoftButton(
+              label: l10n.ensembleJoin,
+              height: 44,
+              radius: 12,
+              active: _ready,
+              onTap: _ready ? _join : null,
             ),
           ],
         ),
@@ -146,13 +146,16 @@ class _JoinPanelState extends State<JoinPanel> {
               children: [
                 Text(
                   l10n.ensembleFollowing(code),
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   l10n.ensembleFollowingSubtitle,
                   style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.55),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],

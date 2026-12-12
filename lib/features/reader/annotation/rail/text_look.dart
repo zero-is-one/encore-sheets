@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_model.dart';
 import '../ink/ink_paint_parts.dart';
 
@@ -11,7 +12,7 @@ import '../ink/ink_paint_parts.dart';
 @immutable
 class TextLook {
   const TextLook({
-    this.color = const Color(0xFF111111),
+    this.color = InkColors.black,
     this.opacity = 1,
     this.size = 18,
     this.font = 'Caveat',
@@ -21,7 +22,7 @@ class TextLook {
     this.fill,
     this.border = false,
     this.borderWidth = 1,
-    this.borderColor = const Color(0xFF111111),
+    this.borderColor = InkColors.black,
     this.autoSize = true,
     this.wrap = true,
     this.lineSpacing = 1,

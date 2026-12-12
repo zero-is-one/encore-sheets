@@ -36,28 +36,34 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
   bool _wholeSetlist = false;
   bool _markings = true;
 
-  void _print() => Navigator.of(
-    context,
-  ).pop((wholeSetlist: _wholeSetlist, markings: _markings));
+  void _print() =>
+      Navigator.of(context)
+          .pop((wholeSetlist: _wholeSetlist, markings: _markings));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scores = widget.setlist.scores;
     final pages = scores.fold(0, (n, s) => n + s.pages);
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    );
     Widget choice(bool whole, String title, String detail) =>
         RadioListTile<bool>(
           value: whole,
           activeColor: EncoreColors.amber,
           contentPadding: EdgeInsets.zero,
-          title: Text(title, style: EncoreText.sans(size: 14)),
+          title: Text(title, style: EncoreText.sans(size: TextSize.body)),
           subtitle: Text(detail, style: muted),
         );
     void toggleMarkings() => setState(() => _markings = !_markings);
     return AlertDialog(
       backgroundColor: EncoreColors.ink,
-      title: Text(l10n.toolsPrint, style: EncoreText.serif(size: 22)),
+      title: Text(
+        l10n.toolsPrint,
+        style: EncoreText.serif(size: TextSize.headline),
+      ),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 380),
         child: Column(
@@ -73,14 +79,14 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
                     false,
                     l10n.printScopeScore,
                     '${widget.score.title} · '
-                        '${l10n.commonPageCount(widget.score.pages)}',
+                    '${l10n.commonPageCount(widget.score.pages)}',
                   ),
                   choice(
                     true,
                     l10n.printScopeSetlist,
                     '${widget.setlist.name} · '
-                        '${l10n.commonScoreCount(scores.length)} · '
-                        '${l10n.commonPageCount(pages)}',
+                    '${l10n.commonScoreCount(scores.length)} · '
+                    '${l10n.commonPageCount(pages)}',
                   ),
                 ],
               ),
@@ -98,7 +104,7 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
                       Expanded(
                         child: Text(
                           l10n.printIncludeMarkings,
-                          style: EncoreText.sans(size: 14),
+                          style: EncoreText.sans(size: TextSize.body),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -114,14 +120,20 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.commonCancel, style: EncoreText.sans(size: 14)),
+          child: Text(
+            l10n.commonCancel,
+            style: EncoreText.sans(size: TextSize.body),
+          ),
         ),
         TextButton(
           autofocus: true,
           onPressed: _print,
           child: Text(
             l10n.printAction,
-            style: EncoreText.sans(size: 14, color: EncoreColors.amber),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.amber,
+            ),
           ),
         ),
       ],

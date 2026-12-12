@@ -72,16 +72,14 @@ class ReaderTabBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Tooltip(
-                message: l10n.tabsNew,
-                child: RoundIconButton(
-                  icon: TablerIcons.plus,
-                  size: 32,
-                  iconSize: 14,
-                  background: EncoreColors.white(0.06),
-                  foreground: EncoreColors.white(0.8),
-                  onTap: onAdd,
-                ),
+              RoundIconButton(
+                tooltip: l10n.tabsNew,
+                icon: TablerIcons.plus,
+                size: 32,
+                iconSize: 14,
+                background: EncoreColors.fill,
+                foreground: EncoreColors.textPrimary,
+                onTap: onAdd,
               ),
             ],
           );
@@ -113,7 +111,7 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? EncoreColors.amber : EncoreColors.white(0.7);
+    final color = active ? EncoreColors.amber : EncoreColors.textSecondary;
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 4, top: 4, bottom: 4),
       child: Semantics(
@@ -124,7 +122,7 @@ class _Tab extends StatelessWidget {
           radius: 10,
           color: active
               ? EncoreColors.amber.withValues(alpha: 0.14)
-              : EncoreColors.white(0.04),
+              : EncoreColors.fillFaint,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(start: 10, end: 2),
             child: Row(
@@ -139,23 +137,21 @@ class _Tab extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       weight: active ? FontWeight.w600 : FontWeight.w400,
                       color: color,
                     ),
                   ),
                 ),
                 if (closable)
-                  Tooltip(
-                    message: closeLabel,
-                    child: RoundIconButton(
-                      icon: TablerIcons.x,
-                      size: 28,
-                      iconSize: 11,
-                      background: Colors.transparent,
-                      foreground: EncoreColors.white(0.55),
-                      onTap: onClose,
-                    ),
+                  RoundIconButton(
+                    tooltip: closeLabel,
+                    icon: TablerIcons.x,
+                    size: 28,
+                    iconSize: 11,
+                    background: Colors.transparent,
+                    foreground: EncoreColors.textTertiary,
+                    onTap: onClose,
                   )
                 else
                   const SizedBox(width: 8),

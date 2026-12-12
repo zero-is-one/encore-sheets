@@ -281,14 +281,14 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     RecentHeading() => _heading(
       Text(
         context.l10n.toolbarBookmarksRecentHeading,
-        style: EncoreText.label(size: 10.5, color: EncoreColors.white(0.45)),
+        style: EncoreText.label(),
       ),
     ),
     LetterHeading(:final letter) => _heading(
       Text(
         letter,
         style: EncoreText.sans(
-          size: 14,
+          size: TextSize.body,
           weight: FontWeight.w600,
           color: EncoreColors.amber,
         ),
@@ -342,7 +342,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                   children: [
                     Text(
                       l10n.toolbarBookmarksGoToPage(page + 1),
-                      style: EncoreText.sans(size: 13.5),
+                      style: EncoreText.sans(size: TextSize.callout),
                     ),
                     if (inside != null)
                       Text(
@@ -350,8 +350,8 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 11,
-                          color: EncoreColors.white(0.45),
+                          size: TextSize.caption,
+                          color: EncoreColors.textMuted,
                         ),
                       ),
                   ],
@@ -373,7 +373,10 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
           ? l10n.toolbarBookmarksNone
           : l10n.toolbarBookmarksRecentEmpty,
       textAlign: TextAlign.center,
-      style: EncoreText.sans(size: 13, color: EncoreColors.white(0.45)),
+      style: EncoreText.sans(
+        size: TextSize.callout,
+        color: EncoreColors.textMuted,
+      ),
     ),
   );
 

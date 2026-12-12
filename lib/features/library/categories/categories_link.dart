@@ -26,11 +26,14 @@ class CategoriesLink extends StatelessWidget {
           AppIcon(
             TablerIcons.category,
             size: 13,
-            color: EncoreColors.white(0.5),
+            color: EncoreColors.textMuted,
           ),
           Text(
             label,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ],
       ),

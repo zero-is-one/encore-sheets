@@ -69,23 +69,21 @@ class _EditorTopBarState extends State<EditorTopBar> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: EncoreColors.ink,
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
-          Tooltip(
-            message: l10n.commonBack,
-            // The back arrow points against the reading direction.
-            child: Transform.flip(
-              flipX: rtl,
-              child: RoundIconButton(
-                icon: TablerIcons.arrow_left,
-                size: 44,
-                iconSize: 16,
-                background: Colors.transparent,
-                foreground: EncoreColors.white(0.8),
-                onTap: widget.onBack,
-              ),
+          // The back arrow points against the reading direction.
+          Transform.flip(
+            flipX: rtl,
+            child: RoundIconButton(
+              icon: TablerIcons.arrow_left,
+              tooltip: l10n.commonBack,
+              size: 44,
+              iconSize: 16,
+              background: Colors.transparent,
+              foreground: EncoreColors.textPrimary,
+              onTap: widget.onBack,
             ),
           ),
           const SizedBox(width: 8),
@@ -95,7 +93,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
                     controller: _name,
                     focusNode: _focus,
                     autofocus: true,
-                    style: EncoreText.serif(size: 19),
+                    style: EncoreText.serif(size: TextSize.title),
                     onSubmitted: (_) => _finish(),
                   )
                 : Tap(
@@ -113,14 +111,14 @@ class _EditorTopBarState extends State<EditorTopBar> {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: EncoreText.serif(size: 22),
+                              style: EncoreText.serif(size: TextSize.headline),
                             ),
                           ),
                           const SizedBox(width: 8),
                           AppIcon(
                             TablerIcons.pencil,
                             size: 13,
-                            color: EncoreColors.white(0.35),
+                            color: EncoreColors.iconFaint,
                           ),
                         ],
                       ),
@@ -128,26 +126,22 @@ class _EditorTopBarState extends State<EditorTopBar> {
                   ),
           ),
           const SizedBox(width: 8),
-          Tooltip(
-            message: l10n.commonShare,
-            child: RoundIconButton(
-              icon: TablerIcons.share,
-              size: 44,
-              iconSize: 15,
-              background: EncoreColors.white(0.07),
-              onTap: widget.onShare,
-            ),
+          RoundIconButton(
+            tooltip: l10n.commonShare,
+            icon: TablerIcons.share,
+            size: 44,
+            iconSize: 15,
+            background: EncoreColors.fillRaised,
+            onTap: widget.onShare,
           ),
           const SizedBox(width: 8),
-          Tooltip(
-            message: l10n.setlistPlay,
-            child: RoundIconButton(
-              icon: TablerIcons.player_play_filled,
-              size: 44,
-              iconSize: 15,
-              background: EncoreColors.white(0.07),
-              onTap: widget.onPlay,
-            ),
+          RoundIconButton(
+            tooltip: l10n.setlistPlay,
+            icon: TablerIcons.player_play_filled,
+            size: 44,
+            iconSize: 15,
+            background: EncoreColors.fillRaised,
+            onTap: widget.onPlay,
           ),
           const SizedBox(width: 8),
           AmberButton(

@@ -43,7 +43,7 @@ class OrderRow extends StatelessWidget {
             ? EncoreColors.amber.withValues(alpha: 0.6)
             : score == null
             ? Colors.transparent
-            : EncoreColors.white(0.06),
+            : EncoreColors.divider,
       ),
       child: SizedBox(
         height: 58,
@@ -55,11 +55,9 @@ class OrderRow extends StatelessWidget {
                 '${index + 1}',
                 textAlign: TextAlign.center,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w600,
-                  color: selected
-                      ? EncoreColors.amber
-                      : EncoreColors.white(0.4),
+                  color: selected ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
               ),
             ),
@@ -74,7 +72,7 @@ class OrderRow extends StatelessWidget {
                     child: AppIcon(
                       TablerIcons.grip_vertical,
                       size: 14,
-                      color: EncoreColors.white(0.35),
+                      color: EncoreColors.iconFaint,
                     ),
                   ),
                 ),
@@ -92,22 +90,20 @@ class OrderRow extends StatelessWidget {
                   context.l10n.setlistRowPages(score.pages),
                 ].join(' · '),
                 style: EncoreText.sans(
-                  size: 12.5,
-                  color: EncoreColors.white(0.55),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             const SizedBox(width: 4),
-            Tooltip(
-              message: context.l10n.commonRemove,
-              child: RoundIconButton(
-                key: ValueKey('remove-${entry.key}'),
-                size: 40,
-                iconSize: 13,
-                icon: TablerIcons.x,
-                background: Colors.transparent,
-                foreground: EncoreColors.white(0.45),
-                onTap: onRemove,
-              ),
+            RoundIconButton(
+              tooltip: context.l10n.commonRemove,
+              key: ValueKey('remove-${entry.key}'),
+              size: 40,
+              iconSize: 13,
+              icon: TablerIcons.x,
+              background: Colors.transparent,
+              foreground: EncoreColors.textMuted,
+              onTap: onRemove,
             ),
             const SizedBox(width: 4),
           ],
@@ -117,7 +113,7 @@ class OrderRow extends StatelessWidget {
     if (score != null) return row;
     return DashedBox(
       radius: 14,
-      color: EncoreColors.white(selected ? 0 : 0.25),
+      color: selected ? Colors.transparent : EncoreColors.iconFaint,
       child: row,
     );
   }
@@ -132,13 +128,16 @@ class OrderRow extends StatelessWidget {
           score.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w600),
         ),
         Text(
           score.composer,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ],
     );
@@ -153,11 +152,14 @@ class OrderRow extends StatelessWidget {
           entry.note,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w500),
         ),
       Text(
         l10n.setlistPlaceholderRow,
-        style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5)),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ],
   );

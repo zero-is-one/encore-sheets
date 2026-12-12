@@ -1,5 +1,6 @@
 import '../../../core/l10n/l10n.dart';
 import '../../../core/models/score.dart';
+import 'import_units.dart';
 
 /// Why a file wasn't imported.
 enum ImportProblem {
@@ -43,6 +44,8 @@ class ImportOutcome {
     this.scores = const [],
     this.problem,
     this.detail = '',
+    this.error,
+    this.unit,
   });
 
   final String name;
@@ -50,7 +53,21 @@ class ImportOutcome {
   final ImportProblem? problem;
   final String detail;
 
+  /// The error behind an [ImportProblem.failed], for a plain explanation
+  /// and its technical details.
+  final Object? error;
+
+  /// The unit this is about, so a failed one can be tried again.
+  final ImportUnit? unit;
+
   bool get added => problem == null;
+
+  /// Something that might work when tried again: an unexpected error or an
+  /// unreadable file (one still downloading, say), not a duplicate or a
+  /// kind of file that can't be imported.
+  bool get retryable =>
+      unit != null &&
+      (problem == ImportProblem.failed || problem == ImportProblem.unreadable);
 }
 
 /// Everything an import did, file by file.
@@ -70,5 +87,10 @@ class ImportReport {
   List<ImportOutcome> get problems => [
     for (final o in outcomes)
       if (!o.added) o,
+  ];
+
+  List<ImportOutcome> get retryable => [
+    for (final o in outcomes)
+      if (o.retryable) o,
   ];
 }

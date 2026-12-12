@@ -41,7 +41,9 @@ class AudioPlayerCard extends StatelessWidget {
               icon,
               size: 15,
               directional: true,
-              color: EncoreColors.white(all.length > 1 ? 0.75 : 0.25),
+              color: all.length > 1
+                  ? EncoreColors.textSecondary
+                  : EncoreColors.disabledText,
             ),
           ),
         ),
@@ -60,7 +62,7 @@ class AudioPlayerCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.04),
+          color: EncoreColors.fillFaint,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -75,8 +77,8 @@ class AudioPlayerCard extends StatelessWidget {
                       Text(
                         l10n.audioSourcePosition(kind, index + 1, all.length),
                         style: EncoreText.sans(
-                          size: 10.5,
-                          color: EncoreColors.white(0.55),
+                          size: TextSize.caption,
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -85,7 +87,10 @@ class AudioPlayerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: EncoreText.serif(size: 20, height: 1.1),
+                        style: EncoreText.serif(
+                          size: TextSize.headline,
+                          height: 1.1,
+                        ),
                       ),
                     ],
                   ),
@@ -136,9 +141,9 @@ class AudioPlayerCard extends StatelessWidget {
   }
 
   static TextStyle _time(bool playing) => EncoreText.sans(
-    size: 11.5,
+    size: TextSize.caption,
     weight: FontWeight.w500,
-    color: playing ? EncoreColors.amber : EncoreColors.white(0.6),
+    color: playing ? EncoreColors.amber : EncoreColors.textTertiary,
   );
 }
 
@@ -194,20 +199,22 @@ class _Transport extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = tools.track;
-    Widget small(IconData icon, String tip, VoidCallback onTap, {bool on = false}) =>
-        Tooltip(
-          message: tip,
-          child: RoundIconButton(
-            icon: icon,
-            size: 40,
-            iconSize: 15,
-            background: on
-                ? EncoreColors.amber.withValues(alpha: 0.18)
-                : EncoreColors.white(0.08),
-            foreground: on ? EncoreColors.amber : Colors.white,
-            onTap: onTap,
-          ),
-        );
+    Widget small(
+      IconData icon,
+      String tip,
+      VoidCallback onTap, {
+      bool on = false,
+    }) => RoundIconButton(
+      tooltip: tip,
+      icon: icon,
+      size: 40,
+      iconSize: 15,
+      background: on
+          ? EncoreColors.amber.withValues(alpha: 0.18)
+          : EncoreColors.fillRaised,
+      foreground: on ? EncoreColors.amber : Colors.white,
+      onTap: onTap,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 12,
@@ -222,18 +229,16 @@ class _Transport extends StatelessWidget {
           l10n.audioBack10,
           () => t.skip(-AudioTrack.skipBy),
         ),
-        Tooltip(
-          message: l10n.audioPlayPause,
-          child: RoundIconButton(
-            icon: t.playing
-                ? TablerIcons.player_pause_filled
-                : TablerIcons.player_play_filled,
-            size: 52,
-            iconSize: 19,
-            background: EncoreColors.amber,
-            foreground: EncoreColors.ink,
-            onTap: tools.toggleTrack,
-          ),
+        RoundIconButton(
+          tooltip: l10n.audioPlayPause,
+          icon: t.playing
+              ? TablerIcons.player_pause_filled
+              : TablerIcons.player_play_filled,
+          size: 52,
+          iconSize: 19,
+          background: EncoreColors.amber,
+          foreground: EncoreColors.ink,
+          onTap: tools.toggleTrack,
         ),
         small(
           TablerIcons.rewind_forward_10,

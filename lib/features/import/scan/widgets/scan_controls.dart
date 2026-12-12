@@ -76,17 +76,17 @@ class ScanControls extends StatelessWidget {
         TextField(
           controller: name,
           onChanged: session.rename,
-          style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w500),
           cursorColor: EncoreColors.amber,
           decoration: InputDecoration(
             isDense: true,
             labelText: l10n.scanName,
             labelStyle: EncoreText.sans(
-              size: 12,
-              color: EncoreColors.white(0.5),
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
             ),
             filled: true,
-            fillColor: EncoreColors.white(0.06),
+            fillColor: EncoreColors.fill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -115,12 +115,19 @@ class ScanControls extends StatelessWidget {
     );
   }
 
-  TextStyle get _body =>
-      EncoreText.sans(size: 13, weight: FontWeight.w500, color: Colors.white);
+  TextStyle get _body => EncoreText.sans(
+    size: TextSize.callout,
+    weight: FontWeight.w500,
+    color: Colors.white,
+  );
 
   Widget _contrast(AppLocalizations l10n) => Row(
     children: [
-      AppIcon(TablerIcons.contrast, size: 15, color: EncoreColors.white(0.7)),
+      AppIcon(
+        TablerIcons.contrast,
+        size: 15,
+        color: EncoreColors.textSecondary,
+      ),
       const SizedBox(width: 8),
       Text(l10n.scanContrast, style: _body),
       Expanded(
@@ -128,7 +135,7 @@ class ScanControls extends StatelessWidget {
           data: SliderThemeData(
             trackHeight: 4,
             activeTrackColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
+            inactiveTrackColor: EncoreColors.fillStrong,
             thumbColor: Colors.white,
             overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
           ),
@@ -145,7 +152,10 @@ class ScanControls extends StatelessWidget {
         child: Text(
           NumberFormat.percentPattern(l10n.localeName).format(session.contrast),
           textAlign: TextAlign.end,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ),
     ],

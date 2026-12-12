@@ -23,6 +23,8 @@ import 'toolbar_button.dart';
 /// are named; otherwise all eight are 40×40 icons with tooltips, so the bar
 /// never mixes sizes. The button whose popover is open turns amber. Sliding
 /// a finger across the library buttons opens each one's popover in turn.
+/// Too narrow for four icons a side ([folds]), Search and Import move into
+/// the More menu.
 ///
 /// With no [score] (an empty library) the title is left out and every
 /// button but Import is dimmed and does nothing.
@@ -72,6 +74,25 @@ class ReaderTopBar extends StatelessWidget {
   static const _pillGap = 6.0;
   static const _iconGap = 4.0;
 
+  /// Below this share of width a side can't hold four 40px icons (plus
+  /// slack): Search and Import fold into the More menu, and each side
+  /// takes only what its buttons need, the title the rest.
+  static const _fourIcons = 4 * 40 + 3 * _iconGap + 8;
+
+  /// Whether a bar [width] px wide (inside its padding) folds Search and
+  /// Import into the More menu.
+  static bool _foldsAt(double width) =>
+      width * _sideFlex / (2 * _sideFlex + _titleFlex) < _fourIcons;
+
+  /// Whether the top bar on this screen folds Search and Import into the
+  /// More menu (a narrow window, or a phone-sized portrait).
+  static bool folds(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    return _foldsAt(
+      MediaQuery.sizeOf(context).width - padding.horizontal - 2 * _padding,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // A near-solid fill and no backdrop blur: a blur reruns every frame the
@@ -81,10 +102,10 @@ class ReaderTopBar extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.96),
-            border: Border(bottom: BorderSide(color: EncoreColors.white(0.1))),
+            border: Border(bottom: BorderSide(color: EncoreColors.border)),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x40000000),
+                color: EncoreColors.shadowSoft,
                 blurRadius: 30,
                 offset: Offset(0, 8),
               ),
@@ -107,15 +128,24 @@ class ReaderTopBar extends StatelessWidget {
                             _sideFlex /
                             (2 * _sideFlex + _titleFlex);
                         final labels = _labelsFit(context, side);
+                        // The empty library keeps Import: it points there.
+                        final fold = score != null && _foldsAt(box.maxWidth);
+                        // Folded, a side is as wide as its buttons.
+                        Widget share(Widget side) => fold
+                            ? side
+                            : Expanded(flex: _sideFlex, child: side);
                         return Row(
                           children: [
-                            Expanded(
-                              flex: _sideFlex,
+                            share(
                               // Sliding across these opens each one's menu.
-                              child: DragOpenGroup<ReaderPop>(
+                              DragOpenGroup<ReaderPop>(
                                 open: openPop,
                                 onToggle: onPop,
-                                child: _side(_places(context, labels), labels),
+                                child: _side(
+                                  _places(context, labels, fold: fold),
+                                  labels,
+                                  fit: fold,
+                                ),
                               ),
                             ),
                             // Fills its share (so the sides stay at the edges)
@@ -140,12 +170,12 @@ class ReaderTopBar extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Expanded(
-                              flex: _sideFlex,
-                              child: _side(
+                            share(
+                              _side(
                                 _tools(context, labels),
                                 labels,
                                 end: true,
+                                fit: fold,
                               ),
                             ),
                           ],
@@ -192,14 +222,26 @@ class ReaderTopBar extends StatelessWidget {
       ? IgnorePointer(child: Opacity(opacity: 0.3, child: button))
       : button;
 
-  Widget _side(List<Widget> buttons, bool labels, {bool end = false}) => Row(
+  /// One side's buttons; [fit]: only as wide as they are.
+  Widget _side(
+    List<Widget> buttons,
+    bool labels, {
+    bool end = false,
+    bool fit = false,
+  }) => Row(
+    mainAxisSize: fit ? MainAxisSize.min : MainAxisSize.max,
     mainAxisAlignment: end ? MainAxisAlignment.end : MainAxisAlignment.start,
     spacing: labels ? _pillGap : _iconGap,
     children: buttons,
   );
 
-  /// The library: Scores, Setlists, Search and Import, all alike.
-  List<Widget> _places(BuildContext context, bool labels) {
+  /// The library: Scores, Setlists, Search and Import, all alike. When the
+  /// bar is too narrow ([fold]), Search and Import live in the More menu.
+  List<Widget> _places(
+    BuildContext context,
+    bool labels, {
+    required bool fold,
+  }) {
     final l10n = context.l10n;
     Widget button(IconData icon, String name, ReaderPop pop) =>
         DragOpenTarget<ReaderPop>(
@@ -218,11 +260,12 @@ class ReaderTopBar extends StatelessWidget {
       for (final b in [
         button(TablerIcons.file_music, l10n.toolbarScores, ReaderPop.scores),
         button(TablerIcons.playlist, l10n.toolbarSetlists, ReaderPop.setlists),
-        button(TablerIcons.search, l10n.commonSearch, ReaderPop.search),
+        if (!fold)
+          button(TablerIcons.search, l10n.commonSearch, ReaderPop.search),
       ])
         _needsScore(b),
       // A score window doesn't import: that's the main app's.
-      if (!WindowMode.scoreWindow)
+      if (!WindowMode.scoreWindow && !fold)
         KeyedSubtree(
           key: importKey,
           child: button(

@@ -26,20 +26,23 @@ class BatchField extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 48),
     padding: const EdgeInsets.symmetric(vertical: 8),
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: EncoreColors.white(0.07))),
+      border: Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
         SizedBox(
           width: 22,
-          child: AppIcon(icon, size: 13, color: EncoreColors.white(0.55)),
+          child: AppIcon(icon, size: 13, color: EncoreColors.textTertiary),
         ),
         const SizedBox(width: 10),
         SizedBox(
           width: 90,
           child: Text(
             label,
-            style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         Expanded(child: child),
@@ -86,7 +89,10 @@ class BatchScale extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           context.l10n.browseMixed,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.4)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ],
     ],

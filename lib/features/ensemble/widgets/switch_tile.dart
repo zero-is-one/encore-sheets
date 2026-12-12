@@ -24,36 +24,45 @@ class SwitchTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tap(
-      onTap: onToggle,
-      radius: 14,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 22,
-              child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: EncoreText.sans(size: 14)),
-                  Text(
-                    subtitle,
-                    style: EncoreText.sans(
-                      size: 12,
-                      color: EncoreColors.white(0.45),
-                    ),
+    return MergeSemantics(
+      child: Semantics(
+        toggled: value,
+        child: Tap(
+          onTap: onToggle,
+          radius: 14,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 22,
+                  child: AppIcon(
+                    icon,
+                    size: 15,
+                    color: EncoreColors.textPrimary,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: EncoreText.sans(size: TextSize.body)),
+                      Text(
+                        subtitle,
+                        style: EncoreText.sans(
+                          size: TextSize.footnote,
+                          color: EncoreColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                EncoreSwitch(value: value, onTap: onToggle, standalone: false),
+              ],
             ),
-            const SizedBox(width: 8),
-            EncoreSwitch(value: value, onTap: onToggle),
-          ],
+          ),
         ),
       ),
     );

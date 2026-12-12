@@ -188,14 +188,20 @@ class _RowMenuState extends State<RowMenu> {
           widget.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+          style: EncoreText.sans(
+            size: TextSize.subhead,
+            weight: FontWeight.w600,
+          ),
         ),
         if (widget.detail.isNotEmpty)
           Text(
             widget.detail,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
       ],
     ),
@@ -293,7 +299,7 @@ class _RowMenuState extends State<RowMenu> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 13.5,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: EncoreColors.ink,
                       ),
@@ -317,12 +323,14 @@ class _RowMenuState extends State<RowMenu> {
                 child: Tap(
                   onTap: () => setState(() => _more = !_more),
                   radius: 10,
-                  color: EncoreColors.white(_more ? 0.14 : 0.07),
+                  color: _more
+                      ? EncoreColors.fillActive
+                      : EncoreColors.fillRaised,
                   child: Center(
                     child: AppIcon(
                       _more ? TablerIcons.chevron_up : TablerIcons.chevron_down,
                       size: 15,
-                      color: EncoreColors.white(0.85),
+                      color: EncoreColors.textPrimary,
                     ),
                   ),
                 ),
@@ -347,10 +355,10 @@ class _RowMenuState extends State<RowMenu> {
       decoration: BoxDecoration(
         color: const Color(0xFF1C1D23),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x99000000),
+            color: EncoreColors.scrim,
             blurRadius: 30,
             offset: Offset(0, 14),
           ),

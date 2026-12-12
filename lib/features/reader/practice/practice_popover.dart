@@ -59,7 +59,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
               margin: const EdgeInsetsDirectional.only(end: 10),
               decoration: BoxDecoration(
                 border: BorderDirectional(
-                  end: BorderSide(color: EncoreColors.white(0.08)),
+                  end: BorderSide(color: EncoreColors.divider),
                 ),
               ),
               child: _rail(),
@@ -95,7 +95,7 @@ class _PracticePopoverState extends State<PracticePopover> with ReopenAware {
           padding: const EdgeInsets.only(bottom: 10),
           child: Text(
             tool.label(context.l10n).toUpperCase(),
-            style: EncoreText.label(color: EncoreColors.white(0.45)),
+            style: EncoreText.label(),
           ),
         ),
         switch (tool) {
@@ -142,7 +142,7 @@ class _RailButton extends StatelessWidget {
                 child: AppIcon(
                   tool.icon,
                   size: 16,
-                  color: selected ? amber : EncoreColors.white(0.7),
+                  color: selected ? amber : EncoreColors.textSecondary,
                 ),
               ),
             ),

@@ -100,12 +100,12 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
     ];
     return [
       if (setlists.isNotEmpty) ...[
-        Divider(height: 1, color: EncoreColors.white(0.08)),
+        Divider(height: 1, color: EncoreColors.divider),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 12, 10, 4),
           child: Text(
             l10n.scoreMenuInSetlists(setlists.length),
-            style: EncoreText.label(color: EncoreColors.white(0.55)),
+            style: EncoreText.label(color: EncoreColors.textTertiary),
           ),
         ),
         for (final l in setlists)
@@ -131,7 +131,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
         height: 44,
         child: DashedBox(
           radius: 12,
-          color: EncoreColors.white(0.22),
+          color: EncoreColors.fillStrong,
           child: Tap(
             onTap: () => setState(() => _adding = true),
             child: Row(
@@ -144,7 +144,7 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
                     l10n.scoreMenuAddToSetlist,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 13),
+                    style: EncoreText.sans(size: TextSize.callout),
                   ),
                 ),
               ],
@@ -190,18 +190,21 @@ class _SetlistLink extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13.5),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
             Text(
               position,
-              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.55)),
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                color: EncoreColors.textTertiary,
+              ),
             ),
             const SizedBox(width: 8),
             AppIcon(
               TablerIcons.chevron_right,
               size: 10,
-              color: EncoreColors.white(0.4),
+              color: EncoreColors.textMuted,
               directional: true,
             ),
           ],

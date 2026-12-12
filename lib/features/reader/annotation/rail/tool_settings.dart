@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_style.dart';
 import 'text_look.dart';
 
@@ -91,7 +92,7 @@ class ToolSettings extends ChangeNotifier {
   int pen = 0;
 
   /// Shapes have their own stroke size, color and opacity.
-  Color shapeColor = const Color(0xFFDC2626);
+  Color shapeColor = InkColors.red;
   double shapeOpacity = 1;
   static const shapeOpacities = (min: 0.1, max: 1.0);
   double shapeSize = 2;
@@ -101,7 +102,7 @@ class ToolSettings extends ChangeNotifier {
   bool shapeTrayOpen = true;
 
   /// How new text looks (see [TextLook] for each).
-  Color textColor = const Color(0xFF111111);
+  Color textColor = InkColors.black;
   double textOpacity = 1;
   String font = InkStyle.plain.font;
   bool bold = false;
@@ -113,7 +114,7 @@ class ToolSettings extends ChangeNotifier {
   Color? textFill;
   bool textBorder = false;
   double textBorderWidth = 1;
-  Color textBorderColor = const Color(0xFF111111);
+  Color textBorderColor = InkColors.black;
   double lineSpacing = 1;
 
   /// Text boxes fit their text; off, a tap gives a box of a standard

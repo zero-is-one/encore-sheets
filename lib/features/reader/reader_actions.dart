@@ -158,7 +158,16 @@ extension _Actions on _ReaderScreenState {
     }
   }
 
-  void _onAction(ReaderAction a) => switch (a) {
+  /// Runs [a] (a key, a pedal, MIDI, a face gesture). A turn shuts the
+  /// open popover: the music is what's wanted now.
+  void _onAction(ReaderAction a) {
+    if (_pop != null && _turnActions.contains(a)) {
+      _setChrome(() => _pop = null);
+    }
+    _runAction(a);
+  }
+
+  void _runAction(ReaderAction a) => switch (a) {
     ReaderAction.next => _view.currentState?.step(1),
     ReaderAction.previous => _view.currentState?.step(-1),
     ReaderAction.controls => _setChrome(() => _controls = !_controls),
@@ -232,17 +241,41 @@ extension _Actions on _ReaderScreenState {
     CornerAction.nothing => null,
   };
 
-  void _escape() => _update(() {
-    _finding = false;
-    _hit = null;
-    _annotating = false;
-    _display = false;
-    _closeEditor();
-    _crop = null;
-    _session.performing = false;
-    _closeCards();
-    _pop = null;
-  });
+  /// Escape closes the top-most layer only, one per press: a popover, then
+  /// a card, Find in score, the Links & Buttons or crop editor, markup,
+  /// and last performance mode (saying so, like the touch unlock).
+  void _escape() {
+    if (_pop != null) return _setChrome(() => _pop = null);
+    if (_cardOpen || _display) {
+      return _update(() {
+        _display = false;
+        _closeCards();
+      });
+    }
+    if (_finding) {
+      return _update(() {
+        _finding = false;
+        _hit = null;
+      });
+    }
+    if (_editor != null || _crop != null) {
+      return _update(() {
+        _closeEditor();
+        _crop = null;
+      });
+    }
+    if (_annotating) return _update(() => _annotating = false);
+    if (_session.performing) _leavePerformance();
+  }
+
+  /// Leaves performance mode with the controls showing, and says so.
+  void _leavePerformance() {
+    _update(() {
+      _session.performing = false;
+      _controls = true;
+    });
+    _showToast(context.l10n.readerPerformanceOff);
+  }
 
   /// Crop Done: saves the box and angle for this page or all pages, or
   /// (Auto all) fits each page to its printed area.
@@ -272,3 +305,16 @@ extension _Actions on _ReaderScreenState {
     c.dispose();
   }
 }
+
+/// Actions that move to another page (or place on it).
+const _turnActions = {
+  ReaderAction.next,
+  ReaderAction.previous,
+  ReaderAction.jumpOrTurn,
+  ReaderAction.nextLink,
+  ReaderAction.previousLink,
+  ReaderAction.pageTop,
+  ReaderAction.pageBottom,
+  ReaderAction.scoreStart,
+  ReaderAction.scoreEnd,
+};

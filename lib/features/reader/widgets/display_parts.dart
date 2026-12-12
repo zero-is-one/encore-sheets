@@ -44,7 +44,7 @@ class PaperPicker extends StatelessWidget {
               onTap: () => onPaper(p),
               radius: 10,
               border: Border.all(
-                color: on ? EncoreColors.amber : EncoreColors.white(0.12),
+                color: on ? EncoreColors.amber : EncoreColors.border,
                 width: 2,
               ),
               child: Padding(
@@ -60,7 +60,7 @@ class PaperPicker extends StatelessWidget {
                     child: Text(
                       '♩',
                       style: EncoreText.serif(
-                        size: 15,
+                        size: TextSize.subhead,
                         color: p == Paper.night
                             ? const Color(0xFFE5E5E5)
                             : const Color(0xFF262626),
@@ -73,8 +73,8 @@ class PaperPicker extends StatelessWidget {
             Text(
               name,
               style: EncoreText.sans(
-                size: 12,
-                color: on ? EncoreColors.amber : EncoreColors.white(0.6),
+                size: TextSize.footnote,
+                color: on ? EncoreColors.amber : EncoreColors.textTertiary,
               ),
             ),
           ],

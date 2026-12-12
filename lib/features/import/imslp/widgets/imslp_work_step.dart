@@ -64,7 +64,10 @@ class ImslpWorkStep extends StatelessWidget {
         if (about.isNotEmpty)
           Text(
             about,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         if (w.instrumentation.isNotEmpty || w.style.isNotEmpty) ...[
           const SizedBox(height: 8),

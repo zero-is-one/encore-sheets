@@ -99,6 +99,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
                 right: 8,
                 child: RoundIconButton(
                   icon: TablerIcons.x,
+                  tooltip: context.l10n.commonClose,
                   size: 36,
                   iconSize: 16,
                   onTap: () => Navigator.of(context).maybePop(),
@@ -124,7 +125,10 @@ class _MirrorScreenState extends State<MirrorScreen> {
             _e.state == null
                 ? l10n.ensembleMirrorWaiting
                 : l10n.ensembleMirrorNoPage,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       );
@@ -190,7 +194,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
             m.label,
             maxLines: 1,
             style: EncoreText.sans(
-              size: 12,
+              size: TextSize.footnote,
               weight: FontWeight.w700,
               color: Colors.black,
             ),

@@ -276,11 +276,11 @@ class _TextHandlePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final fill = Paint()..color = const Color(0xFFF5B841);
+    final fill = Paint()..color = EncoreColors.amber;
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
-      ..color = const Color(0xFFFFFFFF);
+      ..color = Colors.white;
     for (final (c, _) in spots) {
       canvas
         ..drawCircle(c, radius, fill)

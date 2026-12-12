@@ -23,7 +23,7 @@ class StudioColor extends StatelessWidget {
       height: 124,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -71,7 +71,7 @@ class StudioColor extends StatelessWidget {
                   value: (d.penWidth - w.min) / (w.max - w.min),
                   show: (v) => (w.min + v * (w.max - w.min)).toStringAsFixed(1),
                   track: LinearGradient(
-                    colors: [EncoreColors.white(0.15), EncoreColors.white(0.3)],
+                    colors: [EncoreColors.fillStrong, EncoreColors.iconFaint],
                   ),
                   onChanged: (v) =>
                       d.set(() => d.penWidth = w.min + v * (w.max - w.min)),

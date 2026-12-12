@@ -124,7 +124,10 @@ class ZoneBox extends StatelessWidget {
           const AppIcon(TablerIcons.trash, size: 15, color: Colors.white),
           Text(
             context.l10n.commonDelete,
-            style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              weight: FontWeight.w600,
+            ),
           ),
         ],
       ),

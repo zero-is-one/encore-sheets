@@ -61,7 +61,7 @@ class _PageGridCardState extends State<PageGridCard> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0x99000000)),
+            child: const ColoredBox(color: EncoreColors.scrim),
           ),
         ),
         Center(
@@ -97,26 +97,24 @@ class _PageGridCardState extends State<PageGridCard> {
           children: [
             Text(
               context.l10n.commonPageCount(widget.pages.count).toUpperCase(),
-              style: EncoreText.label(
-                size: 11,
-                color: EncoreColors.white(0.45),
-              ),
+              style: EncoreText.label(),
             ),
             const SizedBox(height: 2),
             Text(
               widget.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.serif(size: 20),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
           ],
         ),
       ),
       RoundIconButton(
         icon: TablerIcons.x,
+        tooltip: context.l10n.commonClose,
         size: 36,
         iconSize: 14,
-        background: EncoreColors.white(0.08),
+        background: EncoreColors.fillRaised,
         onTap: widget.onClose,
       ),
     ],
@@ -151,7 +149,7 @@ class _PageGridCardState extends State<PageGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: EncoreColors.amber,
                       ),
@@ -231,7 +229,7 @@ class _PageTile extends StatelessWidget {
                       border: Border.all(
                         color: current
                             ? EncoreColors.amber
-                            : EncoreColors.white(0.1),
+                            : EncoreColors.border,
                         width: current ? 3 : 1,
                       ),
                     ),
@@ -260,9 +258,11 @@ class _PageTile extends StatelessWidget {
               child: Text(
                 '$number',
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: current ? FontWeight.w700 : FontWeight.w500,
-                  color: current ? EncoreColors.amber : EncoreColors.white(0.6),
+                  color: current
+                      ? EncoreColors.amber
+                      : EncoreColors.textTertiary,
                 ),
               ),
             ),

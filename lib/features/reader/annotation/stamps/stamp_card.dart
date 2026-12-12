@@ -208,23 +208,23 @@ class _StampCardState extends State<StampCard> {
                 else
                   Expanded(
                     child: _query.text.trim().isNotEmpty
-                      ? _results()
-                      : Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            StampIndex(
-                              tabs: tabs,
-                              // Mine goes when its last stamp is deleted.
-                              selected: tabs.contains(_current)
-                                  ? _current
-                                  : tabs.first,
-                              onSelect: _jump,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(child: _list(tabs)),
-                          ],
-                        ),
-                ),
+                        ? _results()
+                        : Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              StampIndex(
+                                tabs: tabs,
+                                // Mine goes when its last stamp is deleted.
+                                selected: tabs.contains(_current)
+                                    ? _current
+                                    : tabs.first,
+                                onSelect: _jump,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(child: _list(tabs)),
+                            ],
+                          ),
+                  ),
                 if (_prefs.trayOpen && !picker) tray,
               ],
             ),
@@ -337,8 +337,8 @@ class _StampCardState extends State<StampCard> {
               child: Text(
                 l10n.annotationStampNoMatch(_query.text.trim()),
                 style: EncoreText.sans(
-                  size: 12.5,
-                  color: EncoreColors.white(0.55),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             ),

@@ -3,8 +3,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
+import 'focus_ring.dart';
+import 'hit_area.dart';
 
 export 'dashed_box.dart';
+export 'focus_ring.dart';
+export 'hit_area.dart';
 
 /// Tabler icon ([TablerIcons]) with the design's sizing defaults. [size] is
 /// the visual size: Tabler glyphs sit inside padding on a 24-unit grid, so
@@ -72,7 +76,7 @@ class FrostedPanel extends StatelessWidget {
         borderRadius: shape,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x80000000),
+            color: EncoreColors.shadow,
             blurRadius: 24,
             offset: Offset(0, 10),
           ),
@@ -85,7 +89,7 @@ class FrostedPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 1 - (1 - opacity) / 2),
             borderRadius: shape,
-            border: Border.all(color: borderColor ?? EncoreColors.white(0.1)),
+            border: Border.all(color: borderColor ?? EncoreColors.border),
           ),
           child: child,
         ),
@@ -95,6 +99,16 @@ class FrostedPanel extends StatelessWidget {
 }
 
 /// Rounded tappable surface with an ink response clipped to its shape.
+///
+/// With no [onTap] (and no [onLongPress]) it is disabled: no ripple, no
+/// hover, and screen readers hear it as a dimmed button. It still swallows
+/// taps so they don't fall through to what's underneath. Callers draw
+/// their own disabled look (see [EncoreColors.disabledText]).
+///
+/// Focused from the keyboard it shows a [FocusRing] that follows [radius].
+///
+/// An icon-only Tap needs a name: give [tooltip] (shown on hover or long
+/// press, and read by screen readers) or at least [semanticLabel].
 class Tap extends StatelessWidget {
   const Tap({
     required this.child,
@@ -103,6 +117,10 @@ class Tap extends StatelessWidget {
     this.radius = 12,
     this.color = Colors.transparent,
     this.border,
+    this.minHit = kMinHit,
+    this.tooltip,
+    this.semanticLabel,
+    this.selected,
     super.key,
   });
 
@@ -113,29 +131,65 @@ class Tap extends StatelessWidget {
   final Color color;
   final BoxBorder? border;
 
+  /// The smallest square it takes taps in, around its center, when it's
+  /// drawn smaller (see [HitArea]). Its look and layout don't change.
+  final double minHit;
+
+  /// A short name shown in a [Tooltip] (hover, or long press on touch;
+  /// don't combine with [onLongPress]). Screen readers read it too.
+  final String? tooltip;
+
+  /// What screen readers call it when it shows no text (and no [tooltip]
+  /// says it already). Either one also marks it as a button.
+  final String? semanticLabel;
+
+  /// Tells screen readers whether it is the chosen one of a group (a lit
+  /// tool, the current page); null when it isn't a choice.
+  final bool? selected;
+
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
-    return Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: shape,
-          border: border,
-        ),
-        child: InkWell(
-          onTap: onTap ?? () {},
-          onLongPress: onLongPress,
-          borderRadius: shape,
-          child: child,
+    final named = tooltip != null || semanticLabel != null;
+    final body = Semantics(
+      enabled: onTap != null || onLongPress != null,
+      container: named || selected != null,
+      button: named || selected != null ? true : null,
+      label: semanticLabel,
+      selected: selected,
+      child: FocusRing(
+        radius: radius,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: shape,
+              border: border,
+            ),
+            child: InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              borderRadius: shape,
+              // Keyboard focus shows the [FocusRing], not a wash.
+              focusColor: Colors.transparent,
+              child: child,
+            ),
+          ),
         ),
       ),
+    );
+    final tip = tooltip;
+    return HitArea(
+      minSize: minHit,
+      child: tip == null ? body : Tooltip(message: tip, child: body),
     );
   }
 }
 
 /// Amber call-to-action button ("Import", "Resume", "Done", "Add scores").
+/// With no [onTap] it's disabled and turns neutral gray
+/// ([EncoreColors.disabledFill] / [EncoreColors.disabledText]), no glow.
 class AmberButton extends StatelessWidget {
   const AmberButton({
     required this.label,
@@ -162,10 +216,12 @@ class AmberButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final fg = enabled ? EncoreColors.ink : EncoreColors.disabledText;
     return Container(
       height: height,
       width: expand ? double.infinity : null,
-      decoration: glow
+      decoration: glow && enabled
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
               boxShadow: const [
@@ -180,7 +236,7 @@ class AmberButton extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: radius,
-        color: EncoreColors.amber,
+        color: enabled ? EncoreColors.amber : EncoreColors.disabledFill,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontal),
           child: Row(
@@ -188,7 +244,7 @@ class AmberButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                AppIcon(icon!, size: fontSize - 1, color: EncoreColors.ink),
+                AppIcon(icon!, size: fontSize - 1, color: fg),
                 if (label.isNotEmpty) const SizedBox(width: 8),
               ],
               Flexible(
@@ -199,7 +255,7 @@ class AmberButton extends StatelessWidget {
                   style: EncoreText.sans(
                     size: fontSize,
                     weight: FontWeight.w600,
-                    color: EncoreColors.ink,
+                    color: fg,
                   ),
                 ),
               ),
@@ -212,6 +268,8 @@ class AmberButton extends StatelessWidget {
 }
 
 /// Translucent secondary button (white 7% with a hairline border).
+/// With no [onTap] it's disabled: the same neutral gray as [AmberButton]'s
+/// disabled look, border unchanged.
 class SoftButton extends StatelessWidget {
   const SoftButton({
     this.label,
@@ -223,6 +281,7 @@ class SoftButton extends StatelessWidget {
     this.horizontal = 16,
     this.active = false,
     this.bordered = true,
+    this.tooltip,
     super.key,
   });
 
@@ -236,16 +295,30 @@ class SoftButton extends StatelessWidget {
   final bool active;
   final bool bordered;
 
+  /// Shown on hover or long press and read by screen readers; give one
+  /// whenever there is no [label].
+  final String? tooltip;
+
   @override
   Widget build(BuildContext context) {
-    final fg = active ? EncoreColors.ink : Colors.white;
+    final enabled = onTap != null;
+    final fg = !enabled
+        ? EncoreColors.disabledText
+        : active
+        ? EncoreColors.ink
+        : Colors.white;
     return SizedBox(
       height: height,
       child: Tap(
         onTap: onTap,
+        tooltip: tooltip,
         radius: radius,
-        color: active ? Colors.white : EncoreColors.white(0.07),
-        border: bordered ? Border.all(color: EncoreColors.white(0.1)) : null,
+        color: !enabled
+            ? EncoreColors.disabledFill
+            : active
+            ? Colors.white
+            : EncoreColors.fillRaised,
+        border: bordered ? Border.all(color: EncoreColors.border) : null,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontal),
           child: Row(
@@ -270,20 +343,26 @@ class SoftButton extends StatelessWidget {
   }
 }
 
-/// Circular icon button.
+/// Circular icon button, always with a [tooltip].
 class RoundIconButton extends StatelessWidget {
   const RoundIconButton({
     required this.icon,
+    required this.tooltip,
     this.onTap,
     this.size = 28,
     this.iconSize = 12,
-    this.background = const Color(0x66000000),
+    this.background = EncoreColors.scrimLight,
     this.foreground = Colors.white,
     super.key,
   });
 
   final IconData icon;
   final VoidCallback? onTap;
+
+  /// What it does, in a word or two ("Close", "More"): shown on hover or
+  /// long press and read by screen readers. Required: the icon alone
+  /// names nothing.
+  final String tooltip;
   final double size;
   final double iconSize;
   final Color background;
@@ -291,14 +370,19 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: Tap(
-        onTap: onTap,
-        radius: size / 2,
-        color: background,
-        child: Center(
-          child: AppIcon(icon, size: iconSize, color: foreground),
+    // Drawn [size] big, but takes taps in a 44 × 44 square where there's
+    // room around it.
+    return HitArea(
+      child: SizedBox.square(
+        dimension: size,
+        child: Tap(
+          onTap: onTap,
+          tooltip: tooltip,
+          radius: size / 2,
+          color: background,
+          child: Center(
+            child: AppIcon(icon, size: iconSize, color: foreground),
+          ),
         ),
       ),
     );

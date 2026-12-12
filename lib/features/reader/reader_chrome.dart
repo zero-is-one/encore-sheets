@@ -327,6 +327,7 @@ extension _Chrome on _ReaderScreenState {
       ),
       does: (
         onDismiss: close,
+        onOpenPop: (pop) => _setChrome(() => _pop = pop),
         onPickPiece: (slot) {
           final i =
               _pieces?.entries.indexWhere((entry) => entry.slot == slot) ?? -1;

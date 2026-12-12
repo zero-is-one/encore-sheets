@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -30,7 +31,7 @@ class ReaderDialog extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             onTap: onClose,
-            child: const ColoredBox(color: Color(0x66000000)),
+            child: const ColoredBox(color: EncoreColors.scrimLight),
           ),
         ),
         Center(
@@ -52,24 +53,24 @@ class ReaderDialog extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (eyebrow case final e?) ...[
-                                Text(
-                                  e,
-                                  style: EncoreText.label(
-                                    size: 11,
-                                    color: EncoreColors.white(0.45),
-                                  ),
-                                ),
+                                Text(e, style: EncoreText.label()),
                                 const SizedBox(height: 2),
                               ],
-                              Text(title, style: EncoreText.serif(size: 20)),
+                              Text(
+                                title,
+                                style: EncoreText.serif(
+                                  size: TextSize.headline,
+                                ),
+                              ),
                             ],
                           ),
                         ),
                         RoundIconButton(
                           icon: TablerIcons.x,
+                          tooltip: context.l10n.commonClose,
                           size: 36,
                           iconSize: 14,
-                          background: EncoreColors.white(0.08),
+                          background: EncoreColors.fillRaised,
                           onTap: onClose,
                         ),
                       ],

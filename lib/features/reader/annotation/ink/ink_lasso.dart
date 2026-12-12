@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
 import 'ink_model.dart';
 
 /// Whether [p] lies inside the closed outline [loop] (even-odd rule).
@@ -53,7 +54,7 @@ class LassoPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
           ..strokeJoin = StrokeJoin.round
-          ..color = const Color(0xFFF5B841),
+          ..color = EncoreColors.amber,
       );
   }
 

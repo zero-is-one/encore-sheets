@@ -23,7 +23,7 @@ class _Tag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     decoration: BoxDecoration(
-      color: dot?.withValues(alpha: 0.14) ?? EncoreColors.white(0.07),
+      color: dot?.withValues(alpha: 0.14) ?? EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
@@ -36,7 +36,10 @@ class _Tag extends StatelessWidget {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.65)),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ),
       ],
@@ -148,8 +151,8 @@ class ScoreListRow extends StatelessWidget {
                   context.l10n.browsePagesShort(score.pages),
                   textAlign: TextAlign.end,
                   style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.5),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -161,16 +164,14 @@ class ScoreListRow extends StatelessWidget {
               const SizedBox.square(dimension: 36)
             else
               Builder(
-                builder: (context) => Tooltip(
-                  message: context.l10n.commonMore,
-                  child: RoundIconButton(
-                    size: 36,
-                    iconSize: 15,
-                    icon: TablerIcons.dots,
-                    background: Colors.transparent,
-                    foreground: EncoreColors.white(0.45),
-                    onTap: () => onMenu!(rectOf(context)),
-                  ),
+                builder: (context) => RoundIconButton(
+                  tooltip: context.l10n.commonMore,
+                  size: 36,
+                  iconSize: 15,
+                  icon: TablerIcons.dots,
+                  background: Colors.transparent,
+                  foreground: EncoreColors.textMuted,
+                  onTap: () => onMenu!(rectOf(context)),
                 ),
               ),
           ],
@@ -184,7 +185,7 @@ class ScoreListRow extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 14,
+      size: TextSize.body,
       weight: FontWeight.w600,
       color: tinted ? EncoreColors.amber : null,
     ),
@@ -226,7 +227,10 @@ class ScoreListRow extends StatelessWidget {
           score.composer,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ),
     ],

@@ -57,14 +57,17 @@ class AddToSetlistMenu extends StatelessWidget {
               children: [
                 Text(
                   l10n.scoreMenuAddToSetlistHeading,
-                  style: EncoreText.label(color: EncoreColors.white(0.45)),
+                  style: EncoreText.label(),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   what,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
@@ -120,7 +123,7 @@ class NewSetlistWithThisButton extends StatelessWidget {
                 AppIcon(
                   TablerIcons.plus,
                   size: 12,
-                  color: EncoreColors.white(0.75),
+                  color: EncoreColors.textSecondary,
                 ),
                 const SizedBox(width: 8),
                 Flexible(
@@ -129,8 +132,8 @@ class NewSetlistWithThisButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 13,
-                      color: EncoreColors.white(0.75),
+                      size: TextSize.callout,
+                      color: EncoreColors.textSecondary,
                     ),
                   ),
                 ),
@@ -174,7 +177,7 @@ class _SetlistOption extends StatelessWidget {
               decoration: BoxDecoration(
                 color: setlist.active
                     ? EncoreColors.amber
-                    : EncoreColors.white(0.08),
+                    : EncoreColors.fillRaised,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
@@ -183,7 +186,7 @@ class _SetlistOption extends StatelessWidget {
                   size: 11,
                   color: setlist.active
                       ? EncoreColors.ink
-                      : EncoreColors.white(0.7),
+                      : EncoreColors.textSecondary,
                 ),
               ),
             ),
@@ -196,7 +199,7 @@ class _SetlistOption extends StatelessWidget {
                     setlist.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 13),
+                    style: EncoreText.sans(size: TextSize.callout),
                   ),
                   Text(
                     context.l10n.scoreMenuSetlistMetaPlayed(
@@ -204,8 +207,8 @@ class _SetlistOption extends StatelessWidget {
                       relativeTime(context.l10n, setlist.playedAt),
                     ),
                     style: EncoreText.sans(
-                      size: 11,
-                      color: EncoreColors.white(0.45),
+                      size: TextSize.caption,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ],
@@ -223,7 +226,7 @@ class _SetlistOption extends StatelessWidget {
                     : Colors.transparent,
                 border: all || some
                     ? null
-                    : Border.all(color: EncoreColors.white(0.25)),
+                    : Border.all(color: EncoreColors.iconFaint),
               ),
               child: all || some
                   ? Center(

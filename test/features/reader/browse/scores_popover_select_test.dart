@@ -1,7 +1,9 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
 import 'package:encore_sheets/core/widgets/score_cover.dart';
 import 'package:encore_sheets/features/reader/browse/batch_edit_fields.dart';
+import 'package:encore_sheets/features/reader/browse/batch_edit_panel.dart';
 import 'package:encore_sheets/features/reader/browse/scores_popover.dart';
+import 'package:encore_sheets/features/reader/browse/select_bar.dart';
 import 'package:encore_sheets/features/reader/browse/select_check.dart';
 import 'package:encore_sheets/features/trash/trash.dart';
 import 'package:flutter/services.dart';
@@ -96,7 +98,8 @@ void main() {
     await _pump(tester);
     await tester.longPress(_row(_first));
     await tester.pumpAndSettle();
-    expect(find.text('1 selected'), findsOneWidget);
+    // In the heading and in the bar.
+    expect(find.text('1 selected'), findsNWidgets(2));
     expect(find.text('Edit details'), findsOneWidget);
     // The header's tools step aside in select mode.
     expect(find.byTooltip('Search'), findsNothing);
@@ -116,14 +119,33 @@ void main() {
   testWidgets('selecting two rows shows the count and the bar', (tester) async {
     await _pump(tester);
     await _selectTwo(tester);
-    expect(find.text('2 selected'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SelectBar),
+        matching: find.text('2 selected'),
+      ),
+      findsOneWidget,
+    );
     for (final label in ['Edit details', 'Add to setlist', 'Share']) {
       expect(find.text(label), findsOneWidget);
     }
 
     // Tapping again deselects.
     await _tap(tester, _row(_second));
-    expect(find.text('1 selected'), findsOneWidget);
+    expect(find.text('1 selected'), findsNWidgets(2));
+  });
+
+  testWidgets('Select all turns into Select none once all are selected', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _tap(tester, find.byTooltip('Select'));
+    expect(find.text('Select none'), findsNothing);
+    await _tap(tester, find.text('Select all'));
+    expect(find.text('Select all'), findsNothing);
+    await _tap(tester, find.text('Select none'));
+    expect(find.byType(SelectBar), findsNothing);
+    expect(find.text('Select all'), findsOneWidget);
   });
 
   testWidgets('delete moves the scores to Trash at once, and Undo brings '
@@ -210,4 +232,40 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.windows),
   );
+
+  testWidgets('tapping beside edited details asks before discarding', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await _selectTwo(tester);
+    await _tap(tester, find.text('Edit details'));
+    Future<void> tapBeside() async {
+      final panel = tester.getRect(find.byType(BatchEditPanel));
+      await tester.tapAt(Offset(panel.left - 20, panel.center.dy));
+      await tester.pumpAndSettle();
+    }
+
+    // Nothing changed yet: a tap beside it just closes it.
+    await tapBeside();
+    expect(find.text('Edit 2 scores'), findsNothing);
+
+    await _tap(tester, find.text('Edit details'));
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(BatchEditPanel),
+        matching: find.text('Grade 3'),
+      ),
+    );
+    await tapBeside();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await _tap(tester, find.text('Keep editing'));
+    expect(find.text('Edit 2 scores'), findsOneWidget);
+
+    await tapBeside();
+    await _tap(tester, find.text('Discard'));
+    expect(find.text('Edit 2 scores'), findsNothing);
+    final prelude = Library.shared.scores.firstWhere((s) => s.title == _second);
+    expect(prelude.tags, isNot(contains('Grade 3')));
+  });
 }

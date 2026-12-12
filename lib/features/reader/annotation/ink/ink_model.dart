@@ -391,6 +391,17 @@ class ScoreInk extends ChangeNotifier {
   /// As saved.
   Map<String, Object?> toJson() => inkToJson(pages);
 
+  /// Puts back every page's ink as [json] ([toJson]) has it, e.g. undoing
+  /// a page edit. Clears undo, like [remapPages].
+  void restore(Map<String, Object?> json) {
+    pages.clear();
+    inkFromJson(pages, json);
+    _undo.clear();
+    _redo.clear();
+    _save();
+    notifyListeners();
+  }
+
   /// Moves page indexes after a page edit: [order] lists, for each new
   /// page, the old page it came from (null for an inserted page).
   void remapPages(List<int?> order) {

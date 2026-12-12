@@ -7,6 +7,9 @@ class MainFlutterWindow: NSWindow {
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
+    // The reader's top bar still fits its buttons (Search and Import fold
+    // into the More menu).
+    self.contentMinSize = NSSize(width: 360, height: 480)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
     // Score details › New window.

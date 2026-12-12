@@ -79,7 +79,7 @@ class _Line extends StatelessWidget {
       clipBehavior: Clip.none,
       alignment: Alignment.centerLeft,
       children: [
-        rail(width, EncoreColors.white(0.18)),
+        rail(width, EncoreColors.fillStrong),
         rail(x, Colors.white),
         Positioned(
           left: x - 10,
@@ -147,18 +147,20 @@ class _Segments extends StatelessWidget {
       height: 22,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: current ? on : EncoreColors.white(past ? 0.16 : 0.08),
+        color: current
+            ? on
+            : (past ? EncoreColors.fillStrong : EncoreColors.fillRaised),
         borderRadius: BorderRadius.circular(11),
       ),
       child: Text(
         '${i + 1}',
         maxLines: 1,
         style: EncoreText.sans(
-          size: 11,
+          size: TextSize.caption,
           weight: current ? FontWeight.w600 : FontWeight.w400,
           color: current
               ? EncoreColors.ink
-              : EncoreColors.white(past ? 0.75 : 0.5),
+              : (past ? EncoreColors.textSecondary : EncoreColors.textMuted),
         ),
       ),
     );

@@ -48,8 +48,8 @@ class StudioPad extends StatelessWidget {
                       child: Text(
                         context.l10n.annotationStampDrawHint,
                         style: EncoreText.sans(
-                          size: 13,
-                          color: const Color(0x80000000),
+                          size: TextSize.callout,
+                          color: EncoreColors.shadow,
                         ),
                       ),
                     )
@@ -143,17 +143,12 @@ class StudioToolStrip extends StatelessWidget {
       String tip,
       VoidCallback? onTap, {
       bool dir = false,
-    }) => ToolbarButton(
-      icon: icon,
-      tooltip: tip,
-      directional: dir,
-      color: onTap == null ? EncoreColors.white(0.25) : null,
-      onTap: onTap ?? () {},
-    );
+    }) =>
+        ToolbarButton(icon: icon, tooltip: tip, directional: dir, onTap: onTap);
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: SingleChildScrollView(
@@ -175,7 +170,7 @@ class StudioToolStrip extends StatelessWidget {
               width: 24,
               height: 1,
               margin: const EdgeInsets.symmetric(vertical: 4),
-              color: EncoreColors.white(0.12),
+              color: EncoreColors.fillActive,
             ),
             act(
               TablerIcons.arrow_back_up,

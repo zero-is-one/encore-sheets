@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/net/network_status.dart';
 import '../../../core/sample_data/sample_library.dart';
@@ -165,7 +166,10 @@ class ImportPopover extends StatelessWidget {
       (scores: added, :after) = await imported;
     } on Object catch (e) {
       if (context.mounted) {
-        showAppToast(context, context.l10n.libraryImportFailed('$e'));
+        showAppToast(
+          context,
+          context.l10n.libraryImportFailed(friendlyError(context.l10n, e)),
+        );
       }
       return onDismiss();
     }

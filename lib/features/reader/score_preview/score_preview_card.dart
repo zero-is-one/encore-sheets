@@ -92,7 +92,7 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
           Positioned.fill(
             child: GestureDetector(
               onTap: widget.onClose,
-              child: const ColoredBox(color: Color(0x80000000)),
+              child: const ColoredBox(color: EncoreColors.shadow),
             ),
           ),
           Center(
@@ -147,17 +147,16 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
   /// The scrub bar between a previous and a next arrow, each one page.
   Widget _scrubRow() {
     final l10n = context.l10n;
-    Widget arrow(IconData icon, String tip, int to, bool can) => Tooltip(
-      message: tip,
-      child: RoundIconButton(
-        icon: icon,
-        size: 40,
-        iconSize: 16,
-        background: EncoreColors.white(can ? 0.1 : 0.04),
-        foreground: can ? Colors.white : EncoreColors.white(0.3),
-        onTap: can ? () => _go(to) : null,
-      ),
-    );
+    Widget arrow(IconData icon, String tip, int to, bool can) =>
+        RoundIconButton(
+          tooltip: tip,
+          icon: icon,
+          size: 40,
+          iconSize: 16,
+          background: can ? EncoreColors.fillActive : EncoreColors.fillFaint,
+          foreground: can ? Colors.white : EncoreColors.iconFaint,
+          onTap: can ? () => _go(to) : null,
+        );
     return Row(
       spacing: 12,
       children: [
@@ -190,28 +189,26 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
               widget.score.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.serif(size: 22),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
             if (_count > 0)
               Text(
                 context.l10n.detailsPageOf(_page + 1, _count),
                 style: EncoreText.sans(
-                  size: 12.5,
-                  color: EncoreColors.white(0.6),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textTertiary,
                 ),
               ),
           ],
         ),
       ),
-      Tooltip(
-        message: context.l10n.commonClose,
-        child: RoundIconButton(
-          icon: TablerIcons.x,
-          size: 40,
-          iconSize: 15,
-          background: EncoreColors.white(0.1),
-          onTap: widget.onClose,
-        ),
+      RoundIconButton(
+        tooltip: context.l10n.commonClose,
+        icon: TablerIcons.x,
+        size: 40,
+        iconSize: 15,
+        background: EncoreColors.fillActive,
+        onTap: widget.onClose,
       ),
     ],
   );

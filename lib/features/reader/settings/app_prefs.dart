@@ -204,15 +204,72 @@ class StylusPrefs extends ChangeNotifier {
 /// App language: 'Device' follows the system.
 final appLanguage = ValueNotifier<String>('Device');
 
+/// The presets the app comes with, by [SettingsProfile.builtIn] id. Their
+/// names and summaries come from the current language until renamed or
+/// updated.
+enum BuiltInProfile {
+  concert('Concert', 'Controls hidden · no tap zones or swipes · pedals only'),
+  practice(
+    'Practice',
+    'Controls stay · tap zones and swipes · screen stays on',
+  ),
+  teaching(
+    'Teaching',
+    'Two-finger tap to mark up · variable width · seek bar always shown',
+  );
+
+  const BuiltInProfile(this.legacyName, this.legacySummary);
+
+  /// The English name and summary older versions saved with it, read as
+  /// "not renamed" and "not updated".
+  final String legacyName;
+  final String legacySummary;
+
+  String name(AppLocalizations l10n) => switch (this) {
+    concert => l10n.settingsPresetConcert,
+    practice => l10n.settingsPresetPractice,
+    teaching => l10n.settingsPresetTeaching,
+  };
+
+  String summary(AppLocalizations l10n) => switch (this) {
+    concert => l10n.settingsPresetConcertSummary,
+    practice => l10n.settingsPresetPracticeSummary,
+    teaching => l10n.settingsPresetTeachingSummary,
+  };
+}
+
 /// A named set of reader and drawing settings (Concert, Practice…).
 class SettingsProfile {
-  SettingsProfile(this.name, this.summary, {Map<String, Object?>? settings})
-    : settings = settings ?? {};
+  SettingsProfile(
+    this.name,
+    this.summary, {
+    Map<String, Object?>? settings,
+    this.builtIn,
+  }) : settings = settings ?? {};
 
+  /// The name the user gave it; empty for a built-in preset that keeps
+  /// its own ([nameIn]).
   String name;
 
-  /// What it sets, in a line ('Perform on · paper sepia · no tap zones').
+  /// What it sets, in a line ('Perform on · paper sepia · no tap zones'),
+  /// written when it was saved or updated; empty for a built-in preset
+  /// that still sets what it came with ([summaryIn]).
   String summary;
+
+  /// The preset it came with the app as; null for one the user saved.
+  final BuiltInProfile? builtIn;
+
+  /// Its name in [l10n]'s language unless the user renamed it.
+  String nameIn(AppLocalizations l10n) =>
+      name.isNotEmpty ? name : builtIn?.name(l10n) ?? '';
+
+  /// What it sets, in [l10n]'s language unless it was updated.
+  String summaryIn(AppLocalizations l10n) =>
+      summary.isNotEmpty ? summary : builtIn?.summary(l10n) ?? '';
+
+  /// Tells it apart when saved as the active preset: its name, or the
+  /// built-in id while it keeps its own name.
+  String get key => name.isNotEmpty ? name : '@${builtIn?.name ?? ''}';
 
   /// The settings it applies: `reader`, `general` and `stylus` maps (see
   /// `PrefsStore`), each holding only the values it sets.
@@ -226,24 +283,27 @@ class Profiles extends ChangeNotifier {
 
   final List<SettingsProfile> items = [
     SettingsProfile(
-      'Concert',
-      'Controls hidden · no tap zones or swipes · pedals only',
+      '',
+      '',
+      builtIn: BuiltInProfile.concert,
       settings: {
         'reader': {'autoHide': true, 'tapZones': false, 'swipe': false},
         'general': {'autoLock': false},
       },
     ),
     SettingsProfile(
-      'Practice',
-      'Controls stay · tap zones and swipes · screen stays on',
+      '',
+      '',
+      builtIn: BuiltInProfile.practice,
       settings: {
         'reader': {'autoHide': false, 'tapZones': true, 'swipe': true},
         'general': {'autoLock': false},
       },
     ),
     SettingsProfile(
-      'Teaching',
-      'Two-finger tap to mark up · variable width · seek bar always shown',
+      '',
+      '',
+      builtIn: BuiltInProfile.teaching,
       settings: {
         'reader': {'twoFingerTap': 'markup', 'alwaysShowSeek': true},
         'general': {'variableWidth': 'medium'},

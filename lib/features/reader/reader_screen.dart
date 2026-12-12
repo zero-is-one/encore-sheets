@@ -42,6 +42,7 @@ import '../sync/ui/sync_card.dart';
 import '../trash/trash_card.dart';
 import '../windows/score_windows.dart';
 import 'annotation/annotation_canvas.dart';
+import 'annotation/annotation_shortcuts.dart';
 import 'annotation/annotation_toolbar.dart';
 import 'annotation/ink/ink_model.dart';
 import 'annotation/ink/ink_painter.dart';
@@ -94,8 +95,10 @@ import 'tabs/reader_tab_bar.dart';
 import 'tabs/reader_tabs.dart';
 import 'widgets/autoscroll_button.dart';
 import 'widgets/autoscroll_transport.dart';
+import 'widgets/card_scope.dart';
 import 'widgets/display_options_card.dart';
 import 'widgets/gesture_guide.dart';
+import 'widgets/pdf_open_failed_notice.dart';
 import 'widgets/reader_overlays.dart';
 import 'widgets/reader_popover_layer.dart';
 import 'widgets/reader_toast.dart';
@@ -441,8 +444,8 @@ class _ReaderScreenState extends State<ReaderScreen>
     _publishPage();
   }
 
-  /// A list popover is open: it takes the keys for its typing, and the
-  /// seek bar makes way for it.
+  /// A list popover is open: the seek bar makes way for it. (The keys
+  /// turn pages all the same: see `_popTypes`.)
   bool get _listOpen => switch (_pop) {
     ReaderPop.scores ||
     ReaderPop.setlists ||
@@ -478,6 +481,13 @@ class _ReaderScreenState extends State<ReaderScreen>
               null => const Center(
                 child: CircularProgressIndicator(color: EncoreColors.amber),
               ),
+            },
+        // A PDF that won't open says so, with ways out, instead of a
+        // spinner that never ends.
+        errorBuilder: (context, _, retry) =>
+            switch (_pieces?.documentAt(_pieceIndex)) {
+              final document? => _body(document),
+              null => PdfOpenFailedNotice(score: _current, onRetry: retry),
             },
       ),
     );

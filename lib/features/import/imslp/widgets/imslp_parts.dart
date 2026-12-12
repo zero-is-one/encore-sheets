@@ -20,12 +20,12 @@ class ImslpChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? EncoreColors.white(0.8);
+    final fg = color ?? EncoreColors.textPrimary;
     return Container(
       height: 20,
       padding: const EdgeInsets.symmetric(horizontal: 7),
       decoration: BoxDecoration(
-        color: color?.withValues(alpha: 0.14) ?? EncoreColors.white(0.06),
+        color: color?.withValues(alpha: 0.14) ?? EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -36,7 +36,7 @@ class ImslpChip extends StatelessWidget {
           Text(
             text,
             style: EncoreText.sans(
-              size: 10.5,
+              size: TextSize.caption,
               weight: FontWeight.w500,
               color: fg,
             ),
@@ -149,7 +149,7 @@ class ImslpRow extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.serif(size: 15),
+                    style: EncoreText.serif(size: TextSize.subhead),
                   ),
                   if (detail.isNotEmpty)
                     Text(
@@ -157,8 +157,8 @@ class ImslpRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12,
-                        color: EncoreColors.white(0.5),
+                        size: TextSize.footnote,
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                 ],
@@ -167,7 +167,7 @@ class ImslpRow extends StatelessWidget {
             AppIcon(
               TablerIcons.chevron_right,
               size: 13,
-              color: EncoreColors.white(0.35),
+              color: EncoreColors.iconFaint,
               directional: true,
             ),
           ],
@@ -196,12 +196,15 @@ class ImslpInitials extends StatelessWidget {
       height: 38,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
+        color: EncoreColors.fillRaised,
         shape: BoxShape.circle,
       ),
       child: Text(
         letters,
-        style: EncoreText.serif(size: 13, color: EncoreColors.white(0.8)),
+        style: EncoreText.serif(
+          size: TextSize.callout,
+          color: EncoreColors.textPrimary,
+        ),
       ),
     );
   }
@@ -229,8 +232,8 @@ class ImslpFileRow extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 12,
-        color: EncoreColors.white(0.03),
-        border: Border.all(color: EncoreColors.white(0.06)),
+        color: EncoreColors.fillFaint,
+        border: Border.all(color: EncoreColors.divider),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Row(
@@ -246,7 +249,7 @@ class ImslpFileRow extends StatelessWidget {
                     Text(
                       f.name,
                       style: EncoreText.sans(
-                        size: 13.5,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                       ),
                     ),
@@ -277,7 +280,7 @@ class ImslpFileRow extends StatelessWidget {
                 child: AppIcon(
                   TablerIcons.chevron_right,
                   size: 13,
-                  color: EncoreColors.white(0.35),
+                  color: EncoreColors.iconFaint,
                   directional: true,
                 ),
               ),
@@ -293,8 +296,8 @@ class ImslpFileRow extends StatelessWidget {
     maxLines: lines,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 11.5,
-      color: EncoreColors.white(0.55),
+      size: TextSize.caption,
+      color: EncoreColors.textTertiary,
     ).copyWith(height: 1.4),
   );
 }

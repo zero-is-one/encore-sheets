@@ -44,7 +44,10 @@ class DayBars extends StatelessWidget {
           children: [
             Text(
               top == 0 ? '' : maxLabel(top),
-              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.4)),
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                color: EncoreColors.textMuted,
+              ),
             ),
             const SizedBox(height: 4),
             GestureDetector(
@@ -71,8 +74,8 @@ class DayBars extends StatelessWidget {
                               ? formatShortDay(l10n, d)
                               : formatShortMonth(l10n, d),
                           style: EncoreText.sans(
-                            size: 11,
-                            color: EncoreColors.white(0.4),
+                            size: TextSize.caption,
+                            color: EncoreColors.textMuted,
                           ),
                         ),
                       ),
@@ -96,7 +99,7 @@ class _BarsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final grid = Paint()
-      ..color = EncoreColors.white(0.06)
+      ..color = EncoreColors.fill
       ..strokeWidth = 1;
     for (final f in [0.0, 0.5, 1.0]) {
       final y = size.height * f;

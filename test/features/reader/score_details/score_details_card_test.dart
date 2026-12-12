@@ -183,7 +183,8 @@ void main() {
     await tester.tap(find.text('Add categories…'));
     await tester.pumpAndSettle();
     expect(find.text('New category'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close'));
+    // The popup's Close, over the card's own.
+    await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
 
     final lib = Library.shared;

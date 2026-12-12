@@ -66,7 +66,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             child: Text(
               l10n.ensembleRemoteScoresTitle,
-              style: EncoreText.serif(size: 22),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
           ),
           Padding(
@@ -75,7 +75,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
               controller: _query,
               onChanged: (_) => setState(() {}),
               cursorColor: EncoreColors.amber,
-              style: EncoreText.sans(size: 15),
+              style: EncoreText.sans(size: TextSize.subhead),
               decoration: InputDecoration(
                 prefixIcon: const Icon(TablerIcons.search, size: 18),
                 hintText: l10n.ensembleRemoteSearchHint,
@@ -122,10 +122,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
         for (final g in groups.entries) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Text(
-              g.key.toUpperCase(),
-              style: EncoreText.label(color: EncoreColors.white(0.45)),
-            ),
+            child: Text(g.key.toUpperCase(), style: EncoreText.label()),
           ),
           for (final e in g.value) _row(e),
         ],
@@ -136,12 +133,15 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
   Widget _row(LibraryEntry e) => ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
     leading: const Icon(TablerIcons.music, size: 20),
-    title: Text(e.title, style: EncoreText.sans(size: 15)),
+    title: Text(e.title, style: EncoreText.sans(size: TextSize.subhead)),
     subtitle: e.composer.isEmpty
         ? null
         : Text(
             e.composer,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
     onTap: () => _pick(e),
   );
@@ -157,7 +157,10 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ],
       ),

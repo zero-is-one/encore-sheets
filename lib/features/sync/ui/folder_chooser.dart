@@ -54,12 +54,15 @@ class _AccountPicker extends StatelessWidget {
               for (final a in connected)
                 ListTile(
                   leading: Icon(a.service.icon, color: a.service.tint),
-                  title: Text(a.name, style: EncoreText.sans(size: 15)),
+                  title: Text(
+                    a.name,
+                    style: EncoreText.sans(size: TextSize.subhead),
+                  ),
                   subtitle: Text(
                     a.service.label(l10n),
                     style: EncoreText.sans(
-                      size: 12,
-                      color: EncoreColors.white(0.6),
+                      size: TextSize.footnote,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                   onTap: () => Navigator.of(context).pop(a),
@@ -69,7 +72,7 @@ class _AccountPicker extends StatelessWidget {
                   leading: const Icon(TablerIcons.plus),
                   title: Text(
                     l10n.syncConnectService(s.label(l10n)),
-                    style: EncoreText.sans(size: 15),
+                    style: EncoreText.sans(size: TextSize.subhead),
                   ),
                   onTap: () async {
                     final a = await connectCloud(
@@ -146,7 +149,10 @@ class _FolderBrowserState extends State<_FolderBrowser> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: EncoreColors.ink,
-        title: Text(l10n.syncNewFolder, style: EncoreText.serif(size: 22)),
+        title: Text(
+          l10n.syncNewFolder,
+          style: EncoreText.serif(size: TextSize.headline),
+        ),
         content: TextField(controller: c, autofocus: true),
         actions: [
           TextButton(
@@ -206,8 +212,8 @@ class _FolderBrowserState extends State<_FolderBrowser> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 11.5,
-                      color: EncoreColors.white(0.55),
+                      size: TextSize.caption,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ],
@@ -232,7 +238,10 @@ class _FolderBrowserState extends State<_FolderBrowser> {
         const SizedBox(height: 8),
         Text(
           l10n.syncFolderAdvice,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         const SizedBox(height: 4),
         Flexible(

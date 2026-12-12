@@ -114,17 +114,26 @@ class _HostViewState extends State<HostView> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.syncHostTitle, style: EncoreText.serif(size: 24)),
+        Text(
+          l10n.syncHostTitle,
+          style: EncoreText.serif(size: TextSize.headline),
+        ),
         const SizedBox(height: 8),
         Text(
           l10n.syncHostIntro,
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         if (_host.failure case final f?) ...[
           const SizedBox(height: 10),
           Text(
             l10n.syncError(f),
-            style: EncoreText.sans(size: 13, color: EncoreColors.rose),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.rose,
+            ),
           ),
         ],
         const SizedBox(height: 18),
@@ -156,7 +165,7 @@ class _HostViewState extends State<HostView> {
             Expanded(
               child: Text(
                 l10n.syncHostingAs(DeviceName.current),
-                style: EncoreText.sans(size: 15),
+                style: EncoreText.sans(size: TextSize.subhead),
               ),
             ),
           ],
@@ -164,7 +173,10 @@ class _HostViewState extends State<HostView> {
         const SizedBox(height: 14),
         Text(
           l10n.syncWaitingForDevice,
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         if (_host.addresses.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -172,14 +184,20 @@ class _HostViewState extends State<HostView> {
             l10n.syncHostAddress(
               _host.addresses.map((a) => '$a:${_host.port}').join(', '),
             ),
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ],
         if (_overBluetooth) ...[
           const SizedBox(height: 10),
           Text(
             _visible ? l10n.syncVisibleToOthers : l10n.syncNotVisible,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ],
         const SizedBox(height: 18),
@@ -203,12 +221,15 @@ class _HostViewState extends State<HostView> {
         children: [
           Text(
             l10n.syncWantsToConnect(r.name),
-            style: EncoreText.serif(size: 24),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.syncCheckCode,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 16),
           Center(child: PairingCode(r.code)),

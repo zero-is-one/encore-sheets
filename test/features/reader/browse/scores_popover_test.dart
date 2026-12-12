@@ -142,6 +142,25 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
+  testWidgets('a search with no matches says so and can be cleared', (
+    tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.byTooltip('Search'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'zzqx');
+    await tester.pumpAndSettle();
+    expect(find.byType(ScoreListRow), findsNothing);
+    expect(find.text('No scores match “zzqx”'), findsOneWidget);
+    expect(find.text('Clear filters'), findsNothing);
+
+    await tester.tap(find.text('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.text('No scores match “zzqx”'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(ScoreListRow), findsWidgets);
+  });
+
   testWidgets('Filters narrow the list and show as removable chips', (
     tester,
   ) async {

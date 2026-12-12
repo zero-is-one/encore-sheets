@@ -5,6 +5,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -81,7 +82,7 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
       if (!mounted) return;
       setState(() {
         _fetching = false;
-        _error = l10n.imslpDownloadFailed('$e');
+        _error = l10n.imslpDownloadFailed(friendlyError(l10n, e));
       });
     }
   }
@@ -103,8 +104,8 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
         Text(
           _fetching ? l10n.imslpDownloading : l10n.imslpDownloadHint,
           style: EncoreText.sans(
-            size: 12.5,
-            color: EncoreColors.white(0.6),
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
           ).copyWith(height: 1.45),
         ),
         if (_error != null) CloudErrorText(_error!),

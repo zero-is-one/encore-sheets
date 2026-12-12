@@ -53,15 +53,7 @@ class _SelectOptionsState extends State<SelectOptions> {
     ink.setPage(page, change(ink.on(page)));
   }
 
-  void _remove() {
-    _setPage(
-      (items) => [
-        for (final (n, i) in items.indexed)
-          if (!_s.inkSelection.contains(n)) i,
-      ],
-    );
-    _s.update(() => _s.inkSelection = {});
-  }
+  void _remove() => _s.deleteInkSelection();
 
   void _recolor(Color c) => _setPage(
     (items) => [
@@ -236,7 +228,7 @@ class _Swatch extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       shape: BoxShape.circle,
-      border: Border.all(color: EncoreColors.white(0.6), width: 1.5),
+      border: Border.all(color: EncoreColors.textTertiary, width: 1.5),
     ),
   );
 }
@@ -259,7 +251,10 @@ class _Caption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           text,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textPrimary,
+          ),
         ),
       ),
     ),

@@ -41,14 +41,6 @@ class StampActions extends StatelessWidget {
       s.update(() => s.inkSelection = copies);
     }
 
-    void delete() {
-      ink.setPage(page, [
-        for (final (n, i) in items.indexed)
-          if (!sel.contains(n)) i,
-      ]);
-      s.update(() => s.inkSelection = {});
-    }
-
     final chosen = [
       for (final n in sel)
         if (n < items.length) items[n],
@@ -84,7 +76,7 @@ class StampActions extends StatelessWidget {
                 icon: TablerIcons.trash,
                 tooltip: l10n.commonDelete,
                 color: EncoreColors.rose,
-                onTap: delete,
+                onTap: s.deleteInkSelection,
               ),
               const ToolbarDivider(),
               for (final c in stampColors)
@@ -107,7 +99,10 @@ class StampActions extends StatelessWidget {
           Text(
             l10n.annotationStampChosenHint,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ],
       ),

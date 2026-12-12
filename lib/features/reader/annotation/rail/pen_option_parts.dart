@@ -69,7 +69,7 @@ class PenSamplePainter extends CustomPainter {
 const penLabelWidth = 86.0;
 
 TextStyle _labelStyle() =>
-    EncoreText.sans(size: 12, color: EncoreColors.white(0.6));
+    EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textTertiary);
 
 /// One setting of a saved pen on a single line: its [label], then
 /// [child] (segments, usually).
@@ -123,7 +123,7 @@ class PenSwitchLine extends StatelessWidget {
           children: [
             Expanded(child: Text(label, style: _labelStyle())),
             // The line takes the tap; the switch only shows the state.
-            IgnorePointer(child: EncoreSwitch(value: value, onTap: onTap)),
+            EncoreSwitch(value: value, onTap: onTap, standalone: false),
           ],
         ),
       ),

@@ -85,7 +85,7 @@ class _StampTileState extends State<StampTile> {
           radius: 10,
           color: selected
               ? EncoreColors.amber.withValues(alpha: 0.18)
-              : EncoreColors.white(0.04),
+              : EncoreColors.fillFaint,
           child: Stack(
             children: [
               Container(
@@ -154,7 +154,7 @@ class _StampTileState extends State<StampTile> {
                   _StampAction.delete => l10n.commonDelete,
                 },
                 style: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   color: a == _StampAction.delete
                       ? EncoreColors.rose
                       : Colors.white,

@@ -144,8 +144,8 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
                     if (f.pages != null) l10n.commonPageCount(f.pages!),
                   ].join(' · '),
                   style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.5),
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],
@@ -172,7 +172,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
         TextField(
           controller: c,
           cursorColor: EncoreColors.amber,
-          style: EncoreText.sans(size: 13.5),
+          style: EncoreText.sans(size: TextSize.callout),
           decoration: const InputDecoration.collapsed(hintText: null),
         ),
       ),
@@ -184,8 +184,8 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     alignment: AlignmentDirectional.centerStart,
     padding: const EdgeInsets.symmetric(horizontal: 11),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      color: EncoreColors.fill,
+      border: Border.all(color: EncoreColors.border),
       borderRadius: BorderRadius.circular(10),
     ),
     child: child,
@@ -196,18 +196,21 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     alignment: AlignmentDirectional.centerStart,
     padding: const EdgeInsets.symmetric(horizontal: 11),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      color: EncoreColors.fill,
+      border: Border.all(color: EncoreColors.border),
       borderRadius: BorderRadius.circular(15),
     ),
     child: TextField(
       controller: _tag,
       onSubmitted: _addTag,
       cursorColor: EncoreColors.amber,
-      style: EncoreText.sans(size: 12.5),
+      style: EncoreText.sans(size: TextSize.footnote),
       decoration: InputDecoration.collapsed(
         hintText: l10n.imslpAddTag,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.3)),
+        hintStyle: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ),
   );
@@ -216,13 +219,13 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     height: 30,
     padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(15),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(tag, style: EncoreText.sans(size: 12.5)),
+        Text(tag, style: EncoreText.sans(size: TextSize.footnote)),
         Tooltip(
           message: context.l10n.commonRemove,
           child: Tap(
@@ -233,7 +236,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 10,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -262,8 +265,8 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
           child: Text(
             text,
             style: EncoreText.sans(
-              size: 12.5,
-              color: EncoreColors.white(0.7),
+              size: TextSize.footnote,
+              color: EncoreColors.textSecondary,
             ).copyWith(height: 1.45),
           ),
         ),

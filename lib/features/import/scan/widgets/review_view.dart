@@ -46,8 +46,8 @@ class ReviewView extends StatelessWidget {
                   child: Text(
                     l10n.scanNoPagesYet,
                     style: EncoreText.sans(
-                      size: 13,
-                      color: EncoreColors.white(0.5),
+                      size: TextSize.callout,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 )
@@ -56,7 +56,7 @@ class ReviewView extends StatelessWidget {
         final strip = DecoratedBox(
           decoration: BoxDecoration(
             color: EncoreColors.ink,
-            border: Border(top: BorderSide(color: EncoreColors.white(0.06))),
+            border: Border(top: BorderSide(color: EncoreColors.divider)),
           ),
           child: ScanPageStrip(session: session, page: page, onAdd: onAddPage),
         );
@@ -88,9 +88,7 @@ class ReviewView extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: EncoreColors.ink,
                             border: BorderDirectional(
-                              start: BorderSide(
-                                color: EncoreColors.white(0.06),
-                              ),
+                              start: BorderSide(color: EncoreColors.divider),
                             ),
                           ),
                           child: SingleChildScrollView(
@@ -123,7 +121,7 @@ class ReviewView extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
       color: EncoreColors.ink,
-      border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+      border: Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
@@ -136,7 +134,7 @@ class ReviewView extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.x,
                 size: 16,
-                color: EncoreColors.white(0.7),
+                color: EncoreColors.textSecondary,
               ),
             ),
           ),
@@ -148,14 +146,17 @@ class ReviewView extends StatelessWidget {
           child: Text(
             l10n.scanReviewTitle,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 20),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
         ),
         Text(
           session.count == 0
               ? l10n.scanNoPages
               : l10n.scanPageOf(session.selectedIndex + 1, session.count),
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(width: 12),
       ],

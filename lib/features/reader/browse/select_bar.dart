@@ -10,7 +10,8 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../../core/widgets/open_pill.dart';
 
 /// Action bar pinned to the bottom of the Scores popover while scores are
-/// selected: Edit details, Add to setlist, Share and Delete. Delete moves
+/// selected: how many ("3 selected"), then Edit details, Add to setlist,
+/// Share and Delete. Delete moves
 /// them to the Trash at once, with an Undo toast; Share sends the PDFs.
 class SelectBar extends StatefulWidget {
   const SelectBar({
@@ -71,13 +72,16 @@ class _SelectBarState extends State<SelectBar> {
             child: FrostedPanel(
               radius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Text(toast, style: EncoreText.sans(size: 12.5)),
+              child: Text(
+                toast,
+                style: EncoreText.sans(size: TextSize.footnote),
+              ),
             ),
           ),
         FrostedPanel(
           radius: 14,
           padding: const EdgeInsets.all(6),
-          borderColor: EncoreColors.white(0.14),
+          borderColor: EncoreColors.border,
           child: SizedBox(height: 44, child: _actions(l10n)),
         ),
       ],
@@ -86,6 +90,17 @@ class _SelectBarState extends State<SelectBar> {
 
   Widget _actions(AppLocalizations l10n) => Row(
     children: [
+      Padding(
+        padding: const EdgeInsetsDirectional.only(start: 10, end: 4),
+        child: Text(
+          l10n.browseSelectedCount(widget.count),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            weight: FontWeight.w600,
+            color: EncoreColors.amber,
+          ),
+        ),
+      ),
       Expanded(
         child: SelectBarAction(
           icon: TablerIcons.pencil,
@@ -135,12 +150,16 @@ class SelectBarAction extends StatelessWidget {
 
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+
+  /// Null disables the action: gray ([EncoreColors.disabledText]), inert.
+  final VoidCallback? onTap;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? Colors.white;
+    final fg = onTap == null
+        ? EncoreColors.disabledText
+        : color ?? Colors.white;
     return Tap(
       onTap: onTap,
       radius: 10,
@@ -157,7 +176,7 @@ class SelectBarAction extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w500,
                   color: fg,
                 ),

@@ -133,17 +133,12 @@ class _LayersPopoverState extends State<LayersPopover> {
             children: [
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 8),
-                child: Text(
-                  l10n.layersTitle,
-                  style: EncoreText.label(
-                    size: 11,
-                    color: EncoreColors.white(0.45),
-                  ),
-                ),
+                child: Text(l10n.layersTitle, style: EncoreText.label()),
               ),
               const Spacer(),
               RoundIconButton(
                 icon: TablerIcons.x,
+                tooltip: l10n.commonClose,
                 size: 30,
                 background: Colors.transparent,
                 onTap: widget.onClose,
@@ -159,7 +154,10 @@ class _LayersPopoverState extends State<LayersPopover> {
               padding: const EdgeInsets.all(8),
               child: Text(
                 n,
-                style: EncoreText.sans(size: 12, color: EncoreColors.amber),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.amber,
+                ),
               ),
             ),
           const SizedBox(height: 6),
@@ -205,10 +203,13 @@ class _LayersPopoverState extends State<LayersPopover> {
         children: [
           RoundIconButton(
             icon: l.visible ? TablerIcons.eye : TablerIcons.eye_off,
+            tooltip: l.visible
+                ? context.l10n.layersHide(l.name)
+                : context.l10n.layersShow(l.name),
             size: 34,
             iconSize: 14,
             background: Colors.transparent,
-            foreground: l.visible ? Colors.white : EncoreColors.white(0.35),
+            foreground: l.visible ? Colors.white : EncoreColors.iconFaint,
             onTap: () => setState(() => l.visible = !l.visible),
           ),
           Expanded(
@@ -216,7 +217,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                 ? TextField(
                     autofocus: true,
                     controller: _rename,
-                    style: EncoreText.sans(size: 13.5),
+                    style: EncoreText.sans(size: TextSize.callout),
                     decoration: const InputDecoration(isDense: true),
                     onSubmitted: (v) => setState(() {
                       if (v.trim().isNotEmpty) l.name = v.trim();
@@ -241,7 +242,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                             size: 14,
                             color: active
                                 ? EncoreColors.amber
-                                : EncoreColors.white(0.4),
+                                : EncoreColors.textMuted,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -250,10 +251,10 @@ class _LayersPopoverState extends State<LayersPopover> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: EncoreText.sans(
-                                size: 13.5,
+                                size: TextSize.callout,
                                 color: l.visible
                                     ? Colors.white
-                                    : EncoreColors.white(0.45),
+                                    : EncoreColors.textMuted,
                               ),
                             ),
                           ),
@@ -264,10 +265,11 @@ class _LayersPopoverState extends State<LayersPopover> {
           ),
           RoundIconButton(
             icon: TablerIcons.dots,
+            tooltip: context.l10n.commonMore,
             size: 34,
             iconSize: 14,
             background: Colors.transparent,
-            foreground: EncoreColors.white(0.6),
+            foreground: EncoreColors.textTertiary,
             onTap: () => setState(() => _menu = identical(_menu, l) ? null : l),
           ),
         ],

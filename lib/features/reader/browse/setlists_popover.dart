@@ -16,6 +16,7 @@ import 'filters/setlist_filter_drawer.dart';
 import 'filters/setlist_filters.dart';
 import 'fixed_rows.dart';
 import 'list_popover_panel.dart';
+import 'no_matches.dart';
 import 'popover_controls.dart';
 import 'row_menu.dart';
 import 'row_menu_layer.dart';
@@ -159,6 +160,14 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
 
   void _setFilters(SetlistFilters f) => setState(() => _filters = f);
 
+  /// Bumped to clear the search: the header starts afresh, its field shut.
+  int _searchGeneration = 0;
+
+  void _clearSearch() => setState(() {
+    _query = '';
+    _searchGeneration++;
+  });
+
   void _open(Setlist l) => openSetlist(
     context,
     l,
@@ -171,9 +180,15 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
     final l10n = context.l10n;
     final setlists = _visible;
     final selected = _selected;
+    final active = setlistActiveFilters(
+      l10n: l10n,
+      filters: _filters,
+      onChange: _setFilters,
+    );
     return ListPopoverPanel(
       top: widget.top,
       header: BrowseHeader(
+        key: ValueKey(_searchGeneration),
         above: const LibraryPicker(),
         tools: selected == null,
         title: selected == null
@@ -187,6 +202,11 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           onSelectAll: () => setState(
             () => selected?.addAll([for (final l in setlists) l.id]),
           ),
+          allSelected:
+              selected != null &&
+              setlists.isNotEmpty &&
+              setlists.every((l) => selected.contains(l.id)),
+          onSelectNone: () => setState(() => selected?.clear()),
           trailing: [
             PopoverCreateButton(
               label: l10n.setlistNew,
@@ -198,39 +218,47 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
         onSearch: (q) => setState(() => _query = q),
         onFilters: () => setState(() => _filtersOpen = true),
         filtersOpen: _filtersOpen,
-        activeFilters: setlistActiveFilters(
-          l10n: l10n,
-          filters: _filters,
-          onChange: _setFilters,
-        ),
+        activeFilters: active,
         onClearFilters: () => _setFilters(SetlistFilters.none),
       ),
-      list: SliverPadding(
-        padding: const EdgeInsets.fromLTRB(
-          ListPopoverPanel.pad,
-          0,
-          ListPopoverPanel.pad,
-          20,
-        ),
-        sliver: switch (setlistSections(setlists, _view.sort)) {
-          null => _rows(setlists),
-          final sections => SliverMainAxisGroup(
-            slivers: [
-              for (final section in sections)
-                SliverMainAxisGroup(
+      list: setlists.isEmpty && (_query.isNotEmpty || active.isNotEmpty)
+          ? NoMatches(
+              title: _query.isNotEmpty
+                  ? l10n.browseNoSetlistsMatch(_query)
+                  : l10n.browseNoSetlistsMatchFilters,
+              filters: active,
+              onClearSearch: _query.isEmpty ? null : _clearSearch,
+              onClearFilters: active.isEmpty
+                  ? null
+                  : () => _setFilters(SetlistFilters.none),
+            )
+          : SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                ListPopoverPanel.pad,
+                0,
+                ListPopoverPanel.pad,
+                20,
+              ),
+              sliver: switch (setlistSections(setlists, _view.sort)) {
+                null => _rows(setlists),
+                final sections => SliverMainAxisGroup(
                   slivers: [
-                    PinnedHeaderSliver(
-                      child: ScoreSectionHeader(
-                        label: section.folder ?? l10n.setlistFilterNoFolder,
+                    for (final section in sections)
+                      SliverMainAxisGroup(
+                        slivers: [
+                          PinnedHeaderSliver(
+                            child: ScoreSectionHeader(
+                              label:
+                                  section.folder ?? l10n.setlistFilterNoFolder,
+                            ),
+                          ),
+                          _rows(section.setlists),
+                        ],
                       ),
-                    ),
-                    _rows(section.setlists),
                   ],
                 ),
-            ],
-          ),
-        },
-      ),
+              },
+            ),
       footer: selected == null || selected.isEmpty
           ? null
           : SetlistSelectBar(

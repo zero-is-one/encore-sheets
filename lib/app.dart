@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/l10n.dart';
+import 'core/motion.dart';
 import 'core/sample_data/sample_library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
+import 'core/theme/high_contrast_scope.dart';
 import 'core/widgets/build_badge.dart';
 import 'features/ai/ai_host.dart';
 import 'features/ensemble/ensemble_session.dart';
@@ -71,7 +73,8 @@ class _EncoreAppState extends State<EncoreApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       localeListResolutionCallback: resolveAppLocale,
       home: _home,
-      // Settings › Accessibility › Larger text scales the whole interface.
+      // Settings › Accessibility: Larger text scales the whole interface;
+      // Higher contrast brightens quiet text and lines.
       // AiHost: the assistant server's lifecycle and activity notes.
       // BuildBadge: which build this is, in debug and profile builds.
       // The boundary: a follower being watched sends its screen from it.
@@ -82,20 +85,12 @@ class _EncoreAppState extends State<EncoreApp> {
             child: ListenableBuilder(
               listenable: GeneralSettings.shared,
               // Always the same wrapper, so switching it changes only the
-              // text scale instead of building the whole app afresh.
-              builder: (context, _) {
-                final media = MediaQuery.of(context);
-                return MediaQuery(
-                  data: GeneralSettings.shared.largeText
-                      ? media.copyWith(
-                          textScaler: TextScaler.linear(
-                            media.textScaler.scale(1) * 1.15,
-                          ),
-                        )
-                      : media,
-                  child: child!,
-                );
-              },
+              // text scale or contrast instead of building the whole app
+              // afresh.
+              builder: (context, _) => MediaQuery(
+                data: GeneralSettings.shared.applyTo(MediaQuery.of(context)),
+                child: HighContrastScope(child: MotionScope(child: child!)),
+              ),
             ),
           ),
         ),

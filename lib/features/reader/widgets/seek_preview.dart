@@ -88,14 +88,17 @@ class SeekPreview extends StatelessWidget {
                           count,
                         )
                       : context.l10n.seekBarPreviewPage(index + 1, count),
-                  style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 if (bookmark case final b?)
                   Text(
                     b,
                     style: EncoreText.sans(
-                      size: 10.5,
-                      color: EncoreColors.white(0.55),
+                      size: TextSize.caption,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
               ],

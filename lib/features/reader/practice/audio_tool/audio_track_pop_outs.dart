@@ -20,7 +20,7 @@ Widget tickBox(bool on) => Container(
     color: on ? EncoreColors.amber : Colors.transparent,
     borderRadius: BorderRadius.circular(6),
     border: Border.all(
-      color: on ? EncoreColors.amber : EncoreColors.white(0.4),
+      color: on ? EncoreColors.amber : EncoreColors.textMuted,
       width: 1.5,
     ),
   ),
@@ -72,7 +72,7 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
             );
           },
           radius: 12,
-          border: Border.all(color: EncoreColors.white(0.14)),
+          border: Border.all(color: EncoreColors.border),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
@@ -90,15 +90,15 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
                       Text(
                         l10n.audioChooseFiles,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           weight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         l10n.audioChooseFilesDetail,
                         style: EncoreText.sans(
-                          size: 11,
-                          color: EncoreColors.white(0.55),
+                          size: TextSize.caption,
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                     ],
@@ -115,13 +115,13 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
           height: 36,
           child: TextField(
             onChanged: (v) => setState(() => _query = v),
-            style: EncoreText.sans(size: 12.5),
+            style: EncoreText.sans(size: TextSize.footnote),
             decoration: InputDecoration(
               isDense: true,
               hintText: l10n.audioSearch,
               prefixIcon: const Icon(TablerIcons.search, size: 15),
               filled: true,
-              fillColor: EncoreColors.white(0.06),
+              fillColor: EncoreColors.fill,
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -136,7 +136,10 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
               l10n.audioLibraryEmpty,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textTertiary,
+              ),
             ),
           )
         else
@@ -171,16 +174,16 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
                   },
             radius: 22,
             color: _picked.isEmpty
-                ? EncoreColors.white(0.08)
+                ? EncoreColors.fillRaised
                 : EncoreColors.amber,
             child: Center(
               child: Text(
                 l10n.audioAddCount(_picked.length),
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: _picked.isEmpty
-                      ? EncoreColors.white(0.6)
+                      ? EncoreColors.textTertiary
                       : EncoreColors.ink,
                 ),
               ),
@@ -220,13 +223,13 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
                       a.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: 12.5),
+                      style: EncoreText.sans(size: TextSize.footnote),
                     ),
                     Text(
                       l10n.audioOnScores(a.scores.length),
                       style: EncoreText.sans(
-                        size: 10.5,
-                        color: EncoreColors.white(0.55),
+                        size: TextSize.caption,
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                   ],
@@ -235,8 +238,8 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
               Text(
                 formatDuration(a.length),
                 style: EncoreText.sans(
-                  size: 11.5,
-                  color: EncoreColors.white(0.55),
+                  size: TextSize.caption,
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             ],
@@ -307,13 +310,16 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title, style: EncoreText.sans(size: 13, color: color)),
+                Text(
+                  title,
+                  style: EncoreText.sans(size: TextSize.callout, color: color),
+                ),
                 if (detail != null)
                   Text(
                     detail,
                     style: EncoreText.sans(
-                      size: 11,
-                      color: EncoreColors.white(0.55),
+                      size: TextSize.caption,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
               ],
@@ -363,7 +369,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
             TablerIcons.chevron_right,
             size: 13,
             directional: true,
-            color: EncoreColors.white(0.6),
+            color: EncoreColors.textTertiary,
           ),
         ),
         if (s.path case final path?)
@@ -376,7 +382,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
               );
             },
           ),
-        Divider(height: 9, color: EncoreColors.white(0.08)),
+        Divider(height: 9, color: EncoreColors.divider),
         _item(
           l10n.audioRemoveFromScore,
           detail: inLibrary ? l10n.audioRemoveKeeps : l10n.audioRemoveDeletes,
@@ -406,11 +412,11 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
           controller: _name,
           autofocus: true,
           onSubmitted: (_) => save(),
-          style: EncoreText.sans(size: 13.5),
+          style: EncoreText.sans(size: TextSize.callout),
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: EncoreColors.white(0.06),
+            fillColor: EncoreColors.fill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide.none,
@@ -476,7 +482,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
                                   : s.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: EncoreText.sans(size: 12.5),
+                              style: EncoreText.sans(size: TextSize.footnote),
                             ),
                           ),
                         ],
@@ -490,7 +496,10 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
         const SizedBox(height: 6),
         Text(
           l10n.audioUseWithNote,
-          style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(
+            size: TextSize.caption,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ],
     );

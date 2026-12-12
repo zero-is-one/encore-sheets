@@ -49,7 +49,7 @@ class _PasscodePadState extends State<PasscodePad> {
       padding: const EdgeInsets.only(top: 20),
       child: Column(
         children: [
-          Text(widget.prompt, style: EncoreText.sans(size: 14)),
+          Text(widget.prompt, style: EncoreText.sans(size: TextSize.body)),
           const SizedBox(height: 12),
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -64,7 +64,7 @@ class _PasscodePadState extends State<PasscodePad> {
                     color: i < _code.length
                         ? EncoreColors.amber
                         : Colors.transparent,
-                    border: Border.all(color: EncoreColors.white(0.5)),
+                    border: Border.all(color: EncoreColors.textMuted),
                   ),
                 ),
             ],
@@ -74,7 +74,10 @@ class _PasscodePadState extends State<PasscodePad> {
             child: Center(
               child: Text(
                 widget.error ?? '',
-                style: EncoreText.sans(size: 12, color: EncoreColors.rose),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.rose,
+                ),
               ),
             ),
           ),
@@ -109,15 +112,15 @@ class _PasscodePadState extends State<PasscodePad> {
               )
             : _press(k),
         radius: 26,
-        color: k == '<' ? Colors.transparent : EncoreColors.white(0.08),
+        color: k == '<' ? Colors.transparent : EncoreColors.fillRaised,
         child: Center(
           child: k == '<'
               ? AppIcon(
                   TablerIcons.backspace,
                   size: 16,
-                  color: EncoreColors.white(0.7),
+                  color: EncoreColors.textSecondary,
                 )
-              : Text(k, style: EncoreText.sans(size: 20)),
+              : Text(k, style: EncoreText.sans(size: TextSize.headline)),
         ),
       ),
     );

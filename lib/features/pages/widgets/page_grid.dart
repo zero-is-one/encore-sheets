@@ -128,7 +128,7 @@ class _PageGridState extends State<PageGrid> {
               radius: 6,
               color: candidates.isNotEmpty
                   ? EncoreColors.amber
-                  : EncoreColors.white(0.18),
+                  : EncoreColors.fillStrong,
               child: Tap(
                 onTap: widget.onInsert,
                 radius: 6,
@@ -139,7 +139,7 @@ class _PageGridState extends State<PageGrid> {
                       AppIcon(
                         TablerIcons.plus,
                         size: 18,
-                        color: EncoreColors.white(0.5),
+                        color: EncoreColors.textMuted,
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -147,9 +147,9 @@ class _PageGridState extends State<PageGrid> {
                             ? context.l10n.pagesMoveToEnd
                             : context.l10n.pagesInsertPages,
                         style: EncoreText.sans(
-                          size: 12,
+                          size: TextSize.footnote,
                           weight: FontWeight.w500,
-                          color: EncoreColors.white(0.55),
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                     ],

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../../../../core/theme/ink_colors.dart';
 import '../ink/ink_model.dart';
 import 'custom_stamps.dart';
 import 'stamp_image_prep.dart';
@@ -24,7 +25,7 @@ const drawLineWidths = (min: 1.0, max: 12.0);
 
 /// The pen's colour to start with. A drawing all in it follows the stamp
 /// colour when placed; one with other colours keeps them.
-const drawInk = Color(0xFF111111);
+const drawInk = InkColors.black;
 
 /// One line drawn on the drawing area: its points (the area's pixels),
 /// colour (its alpha is the line's transparency) and width (design

@@ -56,9 +56,9 @@ class _SyncFieldState extends State<SyncField> {
       height: 42,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
       ),
       child: Row(
         children: [
@@ -67,8 +67,8 @@ class _SyncFieldState extends State<SyncField> {
             child: Text(
               widget.label,
               style: EncoreText.sans(
-                size: 12.5,
-                color: EncoreColors.white(0.5),
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),
@@ -82,12 +82,12 @@ class _SyncFieldState extends State<SyncField> {
               autocorrect: false,
               onChanged: widget.onChanged,
               cursorColor: EncoreColors.amber,
-              style: EncoreText.sans(size: 13.5),
+              style: EncoreText.sans(size: TextSize.callout),
               decoration: InputDecoration.collapsed(
                 hintText: widget.hint,
                 hintStyle: EncoreText.sans(
-                  size: 13.5,
-                  color: EncoreColors.white(0.3),
+                  size: TextSize.callout,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),

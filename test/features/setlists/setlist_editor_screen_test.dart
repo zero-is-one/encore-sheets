@@ -1,4 +1,5 @@
 import 'package:encore_sheets/core/sample_data/sample_library.dart';
+import 'package:encore_sheets/core/widgets/app_toast.dart';
 import 'package:encore_sheets/features/setlists/setlist_editor_screen.dart';
 import 'package:encore_sheets/features/setlists/widgets/running_order_pane.dart';
 import 'package:encore_sheets/features/setlists/widgets/score_picker_pane.dart';
@@ -63,8 +64,12 @@ Future<void> _tapInList(WidgetTester tester, Key key) async {
 
 /// The piece count over the running order ("2 pieces", plus " · 9 min"
 /// when every score has a duration).
-Finder _count(String pieces) =>
-    find.textContaining(RegExp('^${RegExp.escape(pieces)}' r'( ·|$)'));
+Finder _count(String pieces) => find.textContaining(
+  RegExp(
+    '^${RegExp.escape(pieces)}'
+    r'( ·|$)',
+  ),
+);
 
 void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
@@ -107,32 +112,39 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
   });
 
-  testWidgets(
-    'Folder suggests the folders setlists already use',
-    (tester) async {
-      Library.shared.saveSetlist(_grade3.copyWith(folder: 'Exams'));
-      addTearDown(() => Library.shared.saveSetlist(_grade3));
-      final results = await _open(tester);
-      await tester.tap(find.text('Add'));
-      await tester.pumpAndSettle();
-      expect(find.text('Exams'), findsOneWidget);
-      expect(find.text('1 setlist'), findsOneWidget);
-      await tester.tap(find.text('Exams'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Play the setlist'));
-      await tester.pumpAndSettle();
-      expect(results.single!.setlist.folder, 'Exams');
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.windows),
-  );
+  testWidgets('Folder suggests the folders setlists already use', (
+    tester,
+  ) async {
+    Library.shared.saveSetlist(_grade3.copyWith(folder: 'Exams'));
+    addTearDown(() => Library.shared.saveSetlist(_grade3));
+    final results = await _open(tester);
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Exams'), findsOneWidget);
+    expect(find.text('1 setlist'), findsOneWidget);
+    await tester.tap(find.text('Exams'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Play the setlist'));
+    await tester.pumpAndSettle();
+    expect(results.single!.setlist.folder, 'Exams');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
-  testWidgets('remove takes a row out of the order', (tester) async {
-    await _open(tester, setlist: _grade3);
+  testWidgets('remove takes a row out of the order; Undo puts it back', (
+    tester,
+  ) async {
+    final results = await _open(tester, setlist: _grade3);
     expect(_count('4 pieces'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('remove-0')));
     await tester.pumpAndSettle();
     expect(_count('3 pieces'), findsOneWidget);
     expect(_inOrder('Minuet in G Major'), findsNothing);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(_count('4 pieces'), findsOneWidget);
+    await tester.tap(find.byTooltip('Play the setlist'));
+    await tester.pumpAndSettle();
+    expect(results.single!.setlist.scoreIds, [1, 7, 8, 9]);
   });
 
   testWidgets('a placeholder is filled by choosing a score', (tester) async {
@@ -216,6 +228,22 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.delete);
     await tester.pumpAndSettle();
     expect(_inOrder('Minuet in G Major'), findsNothing);
+    await tester.pump(undoToastDuration);
+  });
+
+  testWidgets('Delete and Backspace edit a focused field, not the order', (
+    tester,
+  ) async {
+    await _open(tester, setlist: _grade3);
+    await tester.tap(_inOrder('Minuet in G Major'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField).first);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.backspace);
+    await tester.sendKeyEvent(LogicalKeyboardKey.delete);
+    await tester.pumpAndSettle();
+    expect(_inOrder('Minuet in G Major'), findsOneWidget);
+    expect(_count('4 pieces'), findsOneWidget);
   });
 
   testWidgets('narrow windows add scores from a bottom sheet', (tester) async {

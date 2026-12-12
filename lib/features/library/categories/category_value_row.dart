@@ -7,13 +7,15 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/values/value_match.dart';
+import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/color_dot.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
 /// One value of a category in the Categories popup: a handle to drag it
 /// to a new place, its name to rename in place, how many scores have it,
-/// and a ⋯ menu to merge it into another value or delete it.
+/// and a ⋯ menu to merge it into another value (with Undo) or delete it.
 class CategoryValueRow extends StatefulWidget {
   const CategoryValueRow({
     required this.libraryUid,
@@ -46,7 +48,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
   void initState() {
     super.initState();
     _focus.addListener(() {
-      if (!_focus.hasFocus) _rename();
+      if (!_focus.hasFocus) unawaited(_rename());
     });
   }
 
@@ -65,17 +67,55 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
     super.dispose();
   }
 
-  void _rename() {
+  /// Renames the value to what was typed. A name the category already has
+  /// would merge the two, so that asks first; declined, the name goes back.
+  Future<void> _rename() async {
     final to = _name.text.trim();
     if (to.isEmpty) {
       _name.text = widget.value;
       return;
+    }
+    if (to == widget.value) return;
+    final other = widget.category.valueLike(to);
+    if (other != null && !sameValue(other, widget.value)) {
+      final l10n = context.l10n;
+      final ok = await confirmDestructive(
+        context,
+        title: l10n.categoriesMergeTitle(widget.value, other),
+        body: l10n.categoriesMergeBody(_count, other),
+        action: l10n.categoriesMerge,
+      );
+      if (!mounted) return;
+      if (!ok) {
+        _name.text = widget.value;
+        return;
+      }
     }
     _lib.renameCategoryValue(
       widget.libraryUid,
       widget.category.uid,
       widget.value,
       to,
+    );
+  }
+
+  /// How many scores have the value.
+  int get _count =>
+      _lib.categoryCount(widget.libraryUid, widget.category.uid, widget.value);
+
+  /// Merges the value into [into] at once, with a toast whose Undo puts
+  /// back every score's values as they were.
+  void _merge(String into) {
+    final undo = _lib.mergeCategoryValue(
+      widget.libraryUid,
+      widget.category.uid,
+      widget.value,
+      into,
+    );
+    showUndoToast(
+      context,
+      context.l10n.categoriesMerged(widget.value, into),
+      undo,
     );
   }
 
@@ -100,11 +140,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final count = _lib.categoryCount(
-      widget.libraryUid,
-      widget.category.uid,
-      widget.value,
-    );
+    final count = _count;
     final others = [
       for (final v in widget.category.values)
         if (v != widget.value) v,
@@ -113,7 +149,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
       height: 48,
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.04),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -127,7 +163,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
                 child: AppIcon(
                   TablerIcons.grip_vertical,
                   size: 16,
-                  color: EncoreColors.white(0.4),
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),
@@ -139,36 +175,34 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
               controller: _name,
               focusNode: _focus,
               onSubmitted: (_) => _focus.unfocus(),
-              style: EncoreText.sans(size: 14),
+              style: EncoreText.sans(size: TextSize.body),
               cursorColor: EncoreColors.amber,
               decoration: const InputDecoration.collapsed(hintText: ''),
             ),
           ),
           Text(
             l10n.categoriesScores(count),
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textMuted,
+            ),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.categoriesValueOptions,
             color: EncoreColors.ink,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: EncoreColors.white(0.1)),
+              side: BorderSide(color: EncoreColors.border),
             ),
             onSelected: (run) => run(),
             itemBuilder: (context) => [
               for (final v in others)
                 PopupMenuItem(
                   height: 40,
-                  value: () => _lib.mergeCategoryValue(
-                    widget.libraryUid,
-                    widget.category.uid,
-                    widget.value,
-                    v,
-                  ),
+                  value: () => _merge(v),
                   child: Text(
                     l10n.categoriesMergeInto(v),
-                    style: EncoreText.sans(size: 13.5),
+                    style: EncoreText.sans(size: TextSize.callout),
                   ),
                 ),
               if (others.isNotEmpty) const PopupMenuDivider(),
@@ -177,7 +211,10 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
                 value: () => unawaited(_delete(count)),
                 child: Text(
                   l10n.categoriesDeleteValue,
-                  style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    color: EncoreColors.rose,
+                  ),
                 ),
               ),
             ],
@@ -186,7 +223,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
               child: AppIcon(
                 TablerIcons.dots,
                 size: 16,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),

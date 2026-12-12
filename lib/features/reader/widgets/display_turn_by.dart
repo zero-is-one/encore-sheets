@@ -104,7 +104,7 @@ class ScrollTurnByRow extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 240, maxWidth: 310),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
+        side: BorderSide(color: EncoreColors.border),
       ),
       items: [
         for (final s in ScrollStep.values) _item(l10n, s, s == current),
@@ -117,15 +117,15 @@ class ScrollTurnByRow extends StatelessWidget {
               AppIcon(
                 TablerIcons.world,
                 size: 13,
-                color: EncoreColors.white(0.45),
+                color: EncoreColors.textMuted,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   l10n.displayStepEveryScore,
                   style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.5),
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -164,13 +164,16 @@ class ScrollTurnByRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.label(l10n), style: EncoreText.sans(size: 13)),
+                Text(
+                  s.label(l10n),
+                  style: EncoreText.sans(size: TextSize.callout),
+                ),
                 if (hint != null)
                   Text(
                     hint,
                     style: EncoreText.sans(
-                      size: 11.5,
-                      color: EncoreColors.white(0.45),
+                      size: TextSize.caption,
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],
@@ -206,7 +209,7 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = on ? EncoreColors.amber : EncoreColors.white(0.8);
+    final color = on ? EncoreColors.amber : EncoreColors.textPrimary;
     return Semantics(
       button: true,
       toggled: toggle ? on : null,
@@ -218,7 +221,7 @@ class _Segment extends StatelessWidget {
         radius: 10,
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.06),
+            : EncoreColors.fill,
         border: Border.all(
           color: on
               ? EncoreColors.amber.withValues(alpha: 0.5)
@@ -240,7 +243,7 @@ class _Segment extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     weight: FontWeight.w500,
                     color: color,
                   ),

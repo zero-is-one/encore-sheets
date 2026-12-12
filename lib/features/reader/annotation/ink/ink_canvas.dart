@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
 import '../../settings/app_prefs.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
@@ -133,7 +134,6 @@ class _InkCanvasState extends State<InkCanvas> {
     }
     super.dispose();
   }
-
 
   /// The selection's grip is being dragged: the selection's middle (page
   /// fractions), the grip's first distance from it (pixels), the page's

@@ -91,7 +91,7 @@ extension _Scroll on ScoreViewState {
     final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
     final revision = ++_scrollRevision;
     _scrollTarget = target;
-    if (GeneralSettings.shared.reduceMotion) {
+    if (GeneralSettings.shared.reduceMotion || Motion.reduced) {
       // A seek can call this during didUpdateWidget. Publish the jump
       // after layout so its scroll notification can update the reader.
       WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -48,7 +48,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
-        ..color = EncoreColors.white(0.08),
+        ..color = EncoreColors.fillRaised,
     );
     if (fraction <= 0) return;
     canvas.drawArc(

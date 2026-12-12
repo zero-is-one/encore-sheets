@@ -41,7 +41,7 @@ class DisplayRow extends StatelessWidget {
           height: displayHeadingHeight,
           child: Row(
             children: [
-              Text(label, style: EncoreText.label(size: 11)),
+              Text(label, style: EncoreText.label()),
               if (status case final s?) ...[const SizedBox(width: 8), s],
               const SizedBox(width: 12),
               Expanded(
@@ -51,8 +51,8 @@ class DisplayRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.5),
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -110,7 +110,7 @@ class DisplaySegments extends StatelessWidget {
         radius: 10,
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.06),
+            : EncoreColors.fill,
         border: Border.all(
           color: on
               ? EncoreColors.amber.withValues(alpha: 0.5)
@@ -124,9 +124,9 @@ class DisplaySegments extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 weight: FontWeight.w500,
-                color: on ? EncoreColors.amber : EncoreColors.white(0.8),
+                color: on ? EncoreColors.amber : EncoreColors.textPrimary,
               ),
             ),
           ),
@@ -158,19 +158,22 @@ class DisplayInfo extends StatelessWidget {
       height: displayRowHeight,
       padding: const EdgeInsets.only(left: 12, right: 4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.03),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         children: [
-          AppIcon(icon, size: 15, color: EncoreColors.white(0.5)),
+          AppIcon(icon, size: 15, color: EncoreColors.textMuted),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textSecondary,
+              ),
             ),
           ),
           if (action case final a?)
@@ -178,7 +181,10 @@ class DisplayInfo extends StatelessWidget {
               onPressed: onAction,
               child: Text(
                 a,
-                style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.amber,
+                ),
               ),
             ),
         ],

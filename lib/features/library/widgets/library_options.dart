@@ -84,10 +84,7 @@ class _Section extends StatelessWidget {
     children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
-        child: Text(
-          context.l10n.libraryHeading,
-          style: EncoreText.label(color: EncoreColors.white(0.45)),
-        ),
+        child: Text(context.l10n.libraryHeading, style: EncoreText.label()),
       ),
       ...children,
     ],
@@ -125,7 +122,7 @@ class _OptionRow extends StatelessWidget {
             AppIcon(
               TablerIcons.books,
               size: 13,
-              color: EncoreColors.white(0.6),
+              color: EncoreColors.textTertiary,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -133,7 +130,7 @@ class _OptionRow extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
             Container(
@@ -147,7 +144,7 @@ class _OptionRow extends StatelessWidget {
                     : mark == _Mark.some
                     ? EncoreColors.amber.withValues(alpha: 0.3)
                     : Colors.transparent,
-                border: on ? null : Border.all(color: EncoreColors.white(0.25)),
+                border: on ? null : Border.all(color: EncoreColors.iconFaint),
               ),
               child: on
                   ? Center(

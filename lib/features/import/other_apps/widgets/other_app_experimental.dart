@@ -18,7 +18,7 @@ Future<bool> confirmExperimentalImport(
   if (issue == null) return true;
   final go = await showDialog<bool>(
     context: context,
-    barrierColor: const Color(0x99000000),
+    barrierColor: EncoreColors.scrim,
     builder: (context) => Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -62,14 +62,20 @@ class _Warning extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.importOtherExperimentalTitle(name),
-                style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.subhead,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
         Text(
           l10n.importOtherExperimentalBody(name),
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.75)),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
@@ -79,8 +85,7 @@ class _Warning extends StatelessWidget {
             radius: 10,
             fontSize: 12.5,
             horizontal: 12,
-            onTap: () =>
-                launchUrl(issue, mode: LaunchMode.externalApplication),
+            onTap: () => launchUrl(issue, mode: LaunchMode.externalApplication),
           ),
         ),
         Wrap(

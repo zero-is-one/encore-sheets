@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../motion.dart';
 import '../../theme/encore_colors.dart';
 import '../../theme/encore_theme.dart';
 import '../../values/recent_values.dart';
@@ -53,7 +54,7 @@ class ValuesPickerSheet extends StatefulWidget {
         barrierLabel: MaterialLocalizations.of(context)
             .modalBarrierDismissLabel,
         barrierColor: Colors.black54,
-        transitionDuration: const Duration(milliseconds: 180),
+        transitionDuration: motion(context, const Duration(milliseconds: 180)),
         pageBuilder: (_, _, _) => Align(
           alignment: AlignmentDirectional.centerEnd,
           child: SizedBox(
@@ -196,7 +197,10 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
           child: Row(
             children: [
               Expanded(
-                child: Text(widget.title, style: EncoreText.serif(size: 21)),
+                child: Text(
+                  widget.title,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
               ),
               SoftButton(
                 label: l10n.commonDone,
@@ -232,7 +236,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
               ],
             ),
           ),
-        Container(height: 1, color: EncoreColors.white(0.06)),
+        Container(height: 1, color: EncoreColors.fill),
         Expanded(
           child: ValuesPickerRows(
             query: _search.text,
@@ -256,14 +260,14 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
     margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
+      color: EncoreColors.fill,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      border: Border.all(color: EncoreColors.border),
     ),
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 16, color: EncoreColors.white(0.45)),
+        AppIcon(TablerIcons.search, size: 16, color: EncoreColors.textMuted),
         Expanded(
           child: TextField(
             controller: _search,
@@ -273,12 +277,12 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
             onSubmitted: (_) => _submit(),
             onEditingComplete: () {},
             cursorColor: EncoreColors.amber,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration.collapsed(
               hintText: widget.only ? l10n.valuesSearchOnly : l10n.valuesSearch,
               hintStyle: EncoreText.sans(
-                size: 14,
-                color: EncoreColors.white(0.3),
+                size: TextSize.body,
+                color: EncoreColors.textMuted,
               ),
             ),
           ),
@@ -292,7 +296,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 13,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),

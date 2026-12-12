@@ -114,16 +114,16 @@ class _StripPainter extends CustomPainter {
       Offset.zero & size,
       const Radius.circular(8),
     );
-    canvas.drawRRect(track, Paint()..color = EncoreColors.white(0.08));
+    canvas.drawRRect(track, Paint()..color = EncoreColors.fillRaised);
     // The black keys in miniature, and a taller tick at every C.
-    final mark = Paint()..color = EncoreColors.white(0.28);
+    final mark = Paint()..color = EncoreColors.iconFaint;
     for (var i = 1; i < PianoKeys.whiteCount; i++) {
       final midi = PianoKeys.whiteMidi(i);
       final x = i * key;
       if (midi % 12 == 0) {
         canvas.drawRect(
           Rect.fromLTWH(x - 0.5, 4, 1, size.height - 8),
-          Paint()..color = EncoreColors.white(0.18),
+          Paint()..color = EncoreColors.fillStrong,
         );
       }
       if (PianoKeys.isBlack(midi - 1)) {

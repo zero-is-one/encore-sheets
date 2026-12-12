@@ -182,44 +182,111 @@ class _SeekBarState extends State<SeekBar> {
   /// page in the pills, so the count would say it twice. Long scores need
   /// it: neither the line nor the magnifier shows where you are in the
   /// whole book.
+  /// At least 44 × 44; screen readers hear the page too when it shows.
   Widget _gridButton(String label) => Tap(
     onTap: widget.onGrid,
+    tooltip: context.l10n.readerPageGrid,
+    semanticLabel: _scrub.short ? null : _pageLabel(context),
     radius: 18,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppIcon(
-            TablerIcons.layout_grid,
-            size: 13,
-            color: EncoreColors.white(0.75),
-          ),
-          if (!_scrub.short) ...[
-            const SizedBox(width: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 44),
-              child: Text.rich(
-                TextSpan(
-                  text: label,
-                  style: EncoreText.sans(size: 12, weight: FontWeight.w600),
-                  children: [
-                    TextSpan(
-                      text: ' / $_count',
-                      style: EncoreText.sans(
-                        size: 12,
-                        color: EncoreColors.white(0.45),
-                      ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon(
+              TablerIcons.layout_grid,
+              size: 13,
+              color: EncoreColors.textSecondary,
+            ),
+            if (!_scrub.short) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 44),
+                child: Text.rich(
+                  TextSpan(
+                    text: label,
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      weight: FontWeight.w600,
                     ),
-                  ],
+                    children: [
+                      TextSpan(
+                        text: ' / $_count',
+                        style: EncoreText.sans(
+                          size: TextSize.footnote,
+                          color: EncoreColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     ),
   );
+
+  /// One step along the bar: a page, or a spread two-up.
+  int get _step => widget.twoUp ? 2 : 1;
+
+  /// The page [dir] steps from the current one, kept on the bar.
+  int _stepped(int dir) => (_page + dir * _step).clamp(0, _count - 1);
+
+  /// Seeks [dir] steps (arrow keys, a screen reader's swipe).
+  void _seekBy(int dir) {
+    final to = _stepped(dir);
+    if (to != _page) widget.pages.onSeek(to);
+  }
+
+  /// "Page 47 of 212" (or "Pages 47–48 of 212" two-up) for [page].
+  String _pageLabel(BuildContext context, [int? page]) {
+    final l10n = context.l10n;
+    final p = page ?? _page;
+    final last = widget.twoUp ? (p + 2).clamp(1, _count) : p + 1;
+    return last > p + 1
+        ? l10n.readerPagesShown(p + 1, last, _count)
+        : l10n.readerPageShown(p + 1, _count);
+  }
+
+  /// The track as a slider: screen readers step it, and once focused the
+  /// arrow keys move it (and don't turn the page as well).
+  Widget _accessibleTrack(BuildContext context, Widget track) {
+    void step(int dir) => _seekBy(dir);
+    return FocusRing(
+      radius: 8,
+      child: FocusableActionDetector(
+        shortcuts: const {
+          SingleActivator(LogicalKeyboardKey.arrowRight): _SeekIntent(1),
+          SingleActivator(LogicalKeyboardKey.arrowUp): _SeekIntent(1),
+          SingleActivator(LogicalKeyboardKey.arrowLeft): _SeekIntent(-1),
+          SingleActivator(LogicalKeyboardKey.arrowDown): _SeekIntent(-1),
+        },
+        actions: {
+          _SeekIntent: CallbackAction<_SeekIntent>(
+            onInvoke: (intent) {
+              step(intent.dir);
+              return null;
+            },
+          ),
+        },
+        child: Semantics(
+          slider: true,
+          label: context.l10n.readerSeekBar,
+          value: _pageLabel(context),
+          increasedValue: _pageLabel(context, _stepped(1)),
+          decreasedValue: _pageLabel(context, _stepped(-1)),
+          onIncrease: _stepped(1) == _page ? null : () => step(1),
+          onDecrease: _stepped(-1) == _page ? null : () => step(-1),
+          child: track,
+        ),
+      ),
+    );
+  }
 
   Widget _bar(String label) {
     return ClipRRect(
@@ -233,7 +300,7 @@ class _SeekBarState extends State<SeekBar> {
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.95),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: EncoreColors.white(0.1)),
+            border: Border.all(color: EncoreColors.border),
           ),
           child: Row(
             children: [
@@ -243,23 +310,26 @@ class _SeekBarState extends State<SeekBar> {
                 // Raw pointer events: the hold-to-magnify timer needs the
                 // finger's position from the first touch, before any drag
                 // gesture would win.
-                child: Listener(
-                  key: _trackKey,
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: _down,
-                  onPointerMove: _moved,
-                  onPointerUp: _up,
-                  onPointerCancel: _cancel,
-                  // The whole height of the bar takes the touch. The line
-                  // drawn for long scores is only 3 px tall, and sized to
-                  // it, most touches would miss it.
-                  child: SizedBox(
-                    height: 48,
-                    child: Center(
-                      child: SeekTrack(
-                        scrub: _scrub,
-                        page: _scrub.target ?? _page,
-                        twoUp: widget.twoUp,
+                child: _accessibleTrack(
+                  context,
+                  Listener(
+                    key: _trackKey,
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: _down,
+                    onPointerMove: _moved,
+                    onPointerUp: _up,
+                    onPointerCancel: _cancel,
+                    // The whole height of the bar takes the touch. The line
+                    // drawn for long scores is only 3 px tall, and sized to
+                    // it, most touches would miss it.
+                    child: SizedBox(
+                      height: 48,
+                      child: Center(
+                        child: SeekTrack(
+                          scrub: _scrub,
+                          page: _scrub.target ?? _page,
+                          twoUp: widget.twoUp,
+                        ),
                       ),
                     ),
                   ),
@@ -271,4 +341,11 @@ class _SeekBarState extends State<SeekBar> {
       ),
     );
   }
+}
+
+/// Moves the seek bar [dir] steps.
+class _SeekIntent extends Intent {
+  const _SeekIntent(this.dir);
+
+  final int dir;
 }

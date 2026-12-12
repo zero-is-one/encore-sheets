@@ -34,7 +34,7 @@ class MidiTriggerRow extends StatelessWidget {
           child: AppIcon(
             TablerIcons.antenna,
             size: 13,
-            color: learning ? EncoreColors.amber : EncoreColors.white(0.55),
+            color: learning ? EncoreColors.amber : EncoreColors.textTertiary,
           ),
         ),
         const SizedBox(width: 10),
@@ -47,11 +47,11 @@ class MidiTriggerRow extends StatelessWidget {
                     ? l10n.detailsMidiWaiting
                     : t?.triggerLabel(l10n) ?? l10n.detailsMidiNotSet,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   color: learning
                       ? EncoreColors.amber
                       : t == null
-                      ? EncoreColors.white(0.4)
+                      ? EncoreColors.textMuted
                       : Colors.white,
                 ),
               ),
@@ -59,8 +59,8 @@ class MidiTriggerRow extends StatelessWidget {
                 Text(
                   t.hex,
                   style: EncoreText.sans(
-                    size: 11.5,
-                    color: EncoreColors.white(0.45),
+                    size: TextSize.caption,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
             ],
@@ -71,9 +71,10 @@ class MidiTriggerRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 6),
             child: RoundIconButton(
               icon: TablerIcons.x,
+              tooltip: context.l10n.commonClear,
               size: 30,
               iconSize: 11,
-              background: EncoreColors.white(0.07),
+              background: EncoreColors.fillRaised,
               onTap: onClear,
             ),
           ),

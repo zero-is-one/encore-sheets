@@ -54,7 +54,7 @@ class PickerDot extends StatelessWidget {
                     shape: BoxShape.circle,
                     color: color,
                     border: Border.all(
-                      color: on ? Colors.white : EncoreColors.white(0.3),
+                      color: on ? Colors.white : EncoreColors.iconFaint,
                       width: on ? 2 : 1,
                     ),
                   ),
@@ -108,7 +108,7 @@ class ColorGrid extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 border: sameColor(c, selected)
                     ? Border.all(color: Colors.white, width: 2.5)
-                    : Border.all(color: EncoreColors.white(0.12)),
+                    : Border.all(color: EncoreColors.border),
               ),
             ),
           ),

@@ -33,7 +33,7 @@ class DisplayGroup extends StatelessWidget {
           height: displayHeadingHeight,
           child: Row(
             children: [
-              Text(label, style: EncoreText.label(size: 11)),
+              Text(label, style: EncoreText.label()),
               if (status case final s?) ...[const SizedBox(width: 8), s],
               const Spacer(),
               ?action,
@@ -83,7 +83,7 @@ class DisplayChoice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? EncoreColors.amber : EncoreColors.white(0.8);
+    final fg = on ? EncoreColors.amber : EncoreColors.textPrimary;
     return Semantics(
       button: true,
       selected: on,
@@ -92,7 +92,7 @@ class DisplayChoice extends StatelessWidget {
         radius: 12,
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.06),
+            : EncoreColors.fill,
         border: Border.all(
           color: on
               ? EncoreColors.amber.withValues(alpha: 0.5)
@@ -112,7 +112,7 @@ class DisplayChoice extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: fg,
                 ),
@@ -149,7 +149,7 @@ class PageDiagram extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ink = on ? EncoreColors.amber : EncoreColors.white(0.6);
+    final ink = on ? EncoreColors.amber : EncoreColors.textTertiary;
     Widget page(double w, double h) => Container(
       width: w,
       height: h,
@@ -193,9 +193,7 @@ class PageDiagram extends StatelessWidget {
       child: Container(
         width: 56,
         height: 40,
-        color: on
-            ? Colors.black.withValues(alpha: 0.14)
-            : EncoreColors.white(0.06),
+        color: on ? Colors.black.withValues(alpha: 0.14) : EncoreColors.fill,
         alignment: Alignment.center,
         child: pages,
       ),

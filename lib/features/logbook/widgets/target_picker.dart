@@ -31,7 +31,7 @@ class TargetPicker extends StatelessWidget {
       color: EncoreColors.ink,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
+        side: BorderSide(color: EncoreColors.border),
       ),
       position: PopupMenuPosition.under,
       onSelected: (i) => onPicked(i < 0 ? null : targets[i]),
@@ -51,7 +51,7 @@ class TargetPicker extends StatelessWidget {
         height: 36,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.06),
+          color: EncoreColors.fill,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -63,14 +63,17 @@ class TargetPicker extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
             const SizedBox(width: 8),
             AppIcon(
               TablerIcons.selector,
               size: 12,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
           ],
         ),
@@ -84,13 +87,13 @@ class TargetPicker extends StatelessWidget {
         height: 40,
         child: Row(
           children: [
-            AppIcon(icon, size: 13, color: EncoreColors.white(0.55)),
+            AppIcon(icon, size: 13, color: EncoreColors.textTertiary),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
                 text,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13.5),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
           ],

@@ -72,7 +72,10 @@ class _ReportsTabState extends State<ReportsTab> {
       children: [
         Text(
           context.l10n.logbookReportsIntro,
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(height: 16),
         for (final (i, r) in _reports.indexed) ...[
@@ -124,7 +127,7 @@ class _ReportTile extends StatelessWidget {
     onTap: onOpen,
     radius: 14,
     color: EncoreColors.ink,
-    border: Border.all(color: EncoreColors.white(0.06)),
+    border: Border.all(color: EncoreColors.divider),
     child: Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
       child: Row(
@@ -153,7 +156,10 @@ class _ReportTile extends StatelessWidget {
                   report.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14.5, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -161,8 +167,8 @@ class _ReportTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
-                    color: EncoreColors.white(0.45),
+                    size: TextSize.footnote,
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],
@@ -172,6 +178,7 @@ class _ReportTile extends StatelessWidget {
             dimension: 44,
             child: Tap(
               onTap: onEdit,
+              tooltip: context.l10n.commonEdit,
               radius: 22,
               child: const Center(
                 child: AppIcon(

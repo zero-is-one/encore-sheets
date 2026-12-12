@@ -84,8 +84,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
   /// pages never resizes the card; a long page scrolls under its title.
   double _height(BuildContext context) {
     final media = MediaQuery.of(context);
-    final available =
-        media.size.height - media.padding.vertical - _cardChrome;
+    final available = media.size.height - media.padding.vertical - _cardChrome;
     return available.clamp(_minHeight, _maxHeight).toDouble();
   }
 
@@ -108,7 +107,10 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                child: Text(section.title, style: EncoreText.serif(size: 20)),
+                child: Text(
+                  section.title,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
               ),
               Expanded(child: _scrolling(body)),
             ],
@@ -133,7 +135,10 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: Text(page.title, style: EncoreText.serif(size: 20)),
+                child: Text(
+                  page.title,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
               ),
               Expanded(child: _scrolling(page.body)),
             ],
@@ -234,7 +239,7 @@ class SettingsNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? EncoreColors.amber : EncoreColors.white(0.8);
+    final color = selected ? EncoreColors.amber : EncoreColors.textPrimary;
     return SizedBox(
       height: 42,
       child: Tap(
@@ -261,14 +266,14 @@ class SettingsNavItem extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14, color: color),
+                  style: EncoreText.sans(size: TextSize.body, color: color),
                 ),
               ),
               if (opens)
                 AppIcon(
                   TablerIcons.chevron_right,
                   size: 11,
-                  color: EncoreColors.white(0.3),
+                  color: EncoreColors.iconFaint,
                   directional: true,
                 ),
             ],

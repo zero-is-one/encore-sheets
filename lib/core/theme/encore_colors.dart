@@ -34,6 +34,77 @@ abstract final class EncoreColors {
   static const emerald = Color(0xFF34D399);
   static const sky = Color(0xFF38BDF8);
 
-  /// White at the given opacity (the design uses many white/x% layers).
+  /// Fill of a disabled button: a neutral gray (white 8%), never amber.
+  /// `AmberButton` and `SoftButton` use it when they have no `onTap`.
+  static const disabledFill = Color(0x14FFFFFF);
+
+  /// Text and icons on a disabled control (white 35%).
+  static const disabledText = Color(0x59FFFFFF);
+
+  // Role tokens. UI code picks the role, never an opacity: the white(x)
+  // layers of the design reduced to a few steps, so text, fills and lines
+  // stay consistent across screens. Text never goes below white 50%
+  // (5.3:1 on ink); disabled controls use [disabledText].
+
+  /// Higher contrast: text and lines step up. Set by `HighContrastScope`
+  /// from the system setting or Settings › Accessibility.
+  static bool highContrast = false;
+
+  static Color _step(double normal, double high) =>
+      white(highContrast ? high : normal);
+
+  /// Titles and the main text of a row.
+  static Color get textPrimary => _step(0.85, 1);
+
+  /// Body text and the icons beside it.
+  static Color get textSecondary => _step(0.7, 0.9);
+
+  /// Supporting text: subtitles, values, captions.
+  static Color get textTertiary => _step(0.6, 0.8);
+
+  /// Small uppercase section labels ([EncoreText.label]).
+  static Color get textLabel => _step(0.55, 0.75);
+
+  /// The quietest text: hints, counts, metadata, placeholders.
+  static Color get textMuted => _step(0.5, 0.7);
+
+  /// Decorative icons and strokes, never text.
+  static Color get iconFaint => _step(0.3, 0.5);
+
+  /// The faintest surface: wells and resting rows.
+  static Color get fillFaint => white(0.04);
+
+  /// A resting control or card surface.
+  static Color get fill => white(0.06);
+
+  /// A raised surface: hovered rows, chips, inputs.
+  static Color get fillRaised => white(0.08);
+
+  /// A pressed, open or chosen surface.
+  static Color get fillActive => white(0.12);
+
+  /// The strongest neutral fill: tracks, handles, selected chips.
+  static Color get fillStrong => white(0.18);
+
+  /// Hairlines between rows and around cards.
+  static Color get divider => _step(0.08, 0.2);
+
+  /// Outlines of controls (inputs, outlined buttons).
+  static Color get border => _step(0.12, 0.3);
+
+  /// Dims what's behind a dialog or sheet.
+  static const scrim = Color(0x99000000);
+
+  /// A lighter dim, behind popovers and cards.
+  static const scrimLight = Color(0x66000000);
+
+  /// Drop shadow under a floating surface.
+  static const shadow = Color(0x80000000);
+
+  /// A soft drop shadow under small floating controls.
+  static const shadowSoft = Color(0x40000000);
+
+  /// White at the given opacity. Only for the theme and for values that
+  /// animate (a fade), where a role token doesn't fit.
   static Color white(double opacity) => Colors.white.withValues(alpha: opacity);
 }

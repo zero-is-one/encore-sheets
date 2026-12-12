@@ -37,6 +37,29 @@ class ImportJob {
   bool _cancelled = false;
   bool get cancelled => _cancelled;
 
+  /// The setlists [ImportOptions.groups] asked for that this job made.
+  final _madeSetlists = <String>[];
+
+  /// A job that imports [units] again with the same choices: into the
+  /// setlists this one made rather than new ones, and without the typed
+  /// title (that was for the whole import).
+  ImportJob retry(List<ImportUnit> units) {
+    final g = options.groups;
+    return ImportJob(
+      units,
+      options.copyWith(
+        title: '',
+        groups: _madeSetlists.isEmpty
+            ? g
+            : g.copyWith(
+                setlists: [...g.setlists, ..._madeSetlists],
+                newSetlists: const [],
+              ),
+      ),
+      library: library,
+    );
+  }
+
   void cancel() => _cancelled = true;
 
   Future<ImportReport> run() async {
@@ -57,13 +80,23 @@ class ImportJob {
             : await _import(unit, fingerprints);
       } on ImportFailure catch (e) {
         outcomes.add(
-          ImportOutcome(unit.name, problem: e.problem, detail: e.detail),
+          ImportOutcome(
+            unit.name,
+            problem: e.problem,
+            detail: e.detail,
+            unit: unit,
+          ),
         );
         continue;
       } on Object catch (e) {
         debugPrint('Import of ${unit.name} failed: $e');
         outcomes.add(
-          ImportOutcome(unit.name, problem: ImportProblem.failed, detail: '$e'),
+          ImportOutcome(
+            unit.name,
+            problem: ImportProblem.failed,
+            error: e,
+            unit: unit,
+          ),
         );
         continue;
       }
@@ -76,9 +109,10 @@ class ImportJob {
         if (library.setlistById(id) != null) library.addToSetlist(id, added);
       }
       for (final name in options.groups.newSetlists) {
-        library.saveSetlist(
+        final made = library.saveSetlist(
           Setlist(id: 'new', name: name, meta: '', scoreIds: added),
         );
+        _madeSetlists.add(made.id);
       }
     }
     return ImportReport(outcomes, total: units.length, cancelled: _cancelled);

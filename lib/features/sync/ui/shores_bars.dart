@@ -37,7 +37,7 @@ class RulePicker extends StatelessWidget {
               value: r,
               child: Text(
                 l10n.ruleName(r, mode),
-                style: EncoreText.sans(size: 14),
+                style: EncoreText.sans(size: TextSize.body),
               ),
             ),
       ],
@@ -48,7 +48,7 @@ class RulePicker extends StatelessWidget {
           decoration: BoxDecoration(
             color: EncoreColors.ink,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: EncoreColors.white(0.12)),
+            border: Border.all(color: EncoreColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -60,14 +60,14 @@ class RulePicker extends StatelessWidget {
                       TextSpan(
                         text: '${l10n.syncWhenBothChanged}: ',
                         style: EncoreText.sans(
-                          size: 13,
-                          color: EncoreColors.white(0.6),
+                          size: TextSize.callout,
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                       TextSpan(
                         text: l10n.ruleName(value, mode),
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w600,
                         ),
                       ),
@@ -94,10 +94,16 @@ Future<bool> confirmCancelSync(BuildContext context) async {
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: EncoreColors.ink,
-      title: Text(l10n.syncCancelTitle, style: EncoreText.serif(size: 22)),
+      title: Text(
+        l10n.syncCancelTitle,
+        style: EncoreText.serif(size: TextSize.headline),
+      ),
       content: Text(
         l10n.syncCancelBody,
-        style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+        style: EncoreText.sans(
+          size: TextSize.body,
+          color: EncoreColors.textSecondary,
+        ),
       ),
       actions: [
         TextButton(

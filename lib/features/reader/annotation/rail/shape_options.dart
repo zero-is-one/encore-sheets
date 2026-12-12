@@ -53,7 +53,10 @@ class ShapeOptions extends StatelessWidget {
                   s.shape.label(l10n),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.subhead,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
               ToolbarButton(
@@ -201,7 +204,7 @@ class ShapeTile extends StatelessWidget {
           radius: 10,
           color: selected
               ? EncoreColors.amber.withValues(alpha: 0.16)
-              : EncoreColors.white(0.05),
+              : EncoreColors.fill,
           border: Border.all(
             color: selected
                 ? EncoreColors.amber.withValues(alpha: 0.55)
@@ -220,7 +223,7 @@ class ShapeTile extends StatelessWidget {
                     label,
                     maxLines: 1,
                     style: EncoreText.sans(
-                      size: 10.5,
+                      size: TextSize.caption,
                       weight: FontWeight.w500,
                       color: fg,
                     ),

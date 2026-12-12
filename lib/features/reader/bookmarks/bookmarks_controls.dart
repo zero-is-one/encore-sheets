@@ -37,7 +37,7 @@ class BookmarkSortIcons extends StatelessWidget {
               child: AppIcon(
                 glyph,
                 size: 16,
-                color: on ? EncoreColors.ink : EncoreColors.white(0.6),
+                color: on ? EncoreColors.ink : EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -48,7 +48,7 @@ class BookmarkSortIcons extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
+        color: EncoreColors.fillRaised,
         borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
@@ -105,9 +105,9 @@ class BookmarksFooter extends StatelessWidget {
       height: 40,
       child: Row(
         children: [
-          AppIcon(icon, size: 14, color: EncoreColors.white(0.6)),
+          AppIcon(icon, size: 14, color: EncoreColors.textTertiary),
           const SizedBox(width: 10),
-          Text(label, style: EncoreText.sans(size: 13)),
+          Text(label, style: EncoreText.sans(size: TextSize.callout)),
         ],
       ),
     );
@@ -118,7 +118,7 @@ class BookmarksFooter extends StatelessWidget {
       position: PopupMenuPosition.over,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
+        side: BorderSide(color: EncoreColors.border),
       ),
       onSelected: (run) => run(),
       itemBuilder: (_) => [
@@ -138,7 +138,7 @@ class BookmarksFooter extends StatelessWidget {
         height: 38,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.07),
+          color: EncoreColors.fillRaised,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
@@ -147,12 +147,15 @@ class BookmarksFooter extends StatelessWidget {
             AppIcon(
               TablerIcons.file_import,
               size: 14,
-              color: EncoreColors.white(0.7),
+              color: EncoreColors.textSecondary,
             ),
             const SizedBox(width: 6),
             Text(
               l10n.toolbarBookmarksImport,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.8)),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textPrimary,
+              ),
             ),
           ],
         ),
@@ -169,8 +172,8 @@ class BookmarksFooter extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.45),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),

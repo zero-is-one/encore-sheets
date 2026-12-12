@@ -205,7 +205,7 @@ extension _Layouts on ScoreViewState {
 extension _Transitions on ScoreViewState {
   PageTransition get _transition {
     final g = GeneralSettings.shared;
-    return g.reduceMotion ? PageTransition.off : g.transition;
+    return g.reduceMotion || Motion.reduced ? PageTransition.off : g.transition;
   }
 
   /// A new spread showing ([_turnShown]) turns in, unless a swipe already

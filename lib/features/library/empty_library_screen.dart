@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/motion.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../../core/theme/encore_colors.dart';
 import '../reader/open_reader.dart';
@@ -42,7 +43,7 @@ class _EmptyLibraryScreenState extends State<EmptyLibraryScreen>
   @override
   void initState() {
     super.initState();
-    if (GeneralSettings.shared.reduceMotion) {
+    if (GeneralSettings.shared.reduceMotion || Motion.reduced) {
       _draw.value = 1;
     } else {
       Future.delayed(const Duration(milliseconds: 350), () {

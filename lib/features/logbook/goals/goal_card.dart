@@ -37,7 +37,7 @@ class GoalCard extends StatelessWidget {
       onTap: onTap,
       radius: 16,
       color: EncoreColors.ink,
-      border: Border.all(color: EncoreColors.white(0.06)),
+      border: Border.all(color: EncoreColors.divider),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -52,7 +52,7 @@ class GoalCard extends StatelessWidget {
                       ? TablerIcons.music
                       : TablerIcons.playlist,
                   size: 13,
-                  color: EncoreColors.white(0.5),
+                  color: EncoreColors.textMuted,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -60,7 +60,10 @@ class GoalCard extends StatelessWidget {
                     goal.title(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                    style: EncoreText.sans(
+                      size: TextSize.body,
+                      weight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -70,8 +73,8 @@ class GoalCard extends StatelessWidget {
               child: Text(
                 goal.summary(l10n),
                 style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.45),
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
                 ),
               ),
             ),
@@ -120,7 +123,7 @@ class GoalCard extends StatelessWidget {
       ),
       Text(
         formatAmount(l10n, now, goal.measure),
-        style: EncoreText.sans(size: size / 11, color: EncoreColors.white(0.5)),
+        style: EncoreText.sans(size: size / 11, color: EncoreColors.textMuted),
       ),
     ],
   );
@@ -133,7 +136,10 @@ class GoalCard extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         goal.term.previous(l10n),
-        style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.45)),
+        style: EncoreText.sans(
+          size: TextSize.caption,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ],
   );

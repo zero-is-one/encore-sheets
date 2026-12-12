@@ -40,10 +40,10 @@ class ReflowZoomCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x40000000),
+            color: EncoreColors.shadowSoft,
             blurRadius: 24,
             offset: Offset(0, 8),
           ),
@@ -60,7 +60,7 @@ class ReflowZoomCard extends StatelessWidget {
                 min: 1,
                 max: 3,
                 activeColor: EncoreColors.amber,
-                inactiveColor: EncoreColors.white(0.15),
+                inactiveColor: EncoreColors.fillStrong,
                 onChanged: onZoom,
               ),
             ),
@@ -71,7 +71,10 @@ class ReflowZoomCard extends StatelessWidget {
             child: Text(
               l10n.reflowZoomValue(zoom),
               textAlign: TextAlign.end,
-              style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -79,14 +82,12 @@ class ReflowZoomCard extends StatelessWidget {
     );
   }
 
-  Widget _button(IconData icon, String tooltip, int? dir) => Tooltip(
-    message: tooltip,
-    child: RoundIconButton(
-      icon: icon,
-      size: 36,
-      iconSize: 15,
-      background: EncoreColors.white(0.08),
-      onTap: dir == null ? null : () => onZoom(stepped(zoom, dir)),
-    ),
+  Widget _button(IconData icon, String tooltip, int? dir) => RoundIconButton(
+    tooltip: tooltip,
+    icon: icon,
+    size: 36,
+    iconSize: 15,
+    background: EncoreColors.fillRaised,
+    onTap: dir == null ? null : () => onZoom(stepped(zoom, dir)),
   );
 }

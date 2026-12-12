@@ -66,7 +66,7 @@ class SetlistListRow extends StatelessWidget {
                   setlist.scoreIds.length,
                 ),
                 style: EncoreText.sans(
-                  size: 11,
+                  size: TextSize.caption,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -78,11 +78,12 @@ class SetlistListRow extends StatelessWidget {
             else if (onMenu case final menu?)
               Builder(
                 builder: (context) => RoundIconButton(
+                  tooltip: context.l10n.commonMore,
                   size: 36,
                   iconSize: 15,
                   icon: TablerIcons.dots,
                   background: Colors.transparent,
-                  foreground: EncoreColors.white(0.45),
+                  foreground: EncoreColors.textMuted,
                   onTap: () => menu(rectOf(context)),
                 ),
               )
@@ -90,7 +91,7 @@ class SetlistListRow extends StatelessWidget {
               AppIcon(
                 TablerIcons.chevron_right,
                 size: 11,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
                 directional: true,
               ),
           ],
@@ -104,7 +105,7 @@ class SetlistListRow extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 14,
+      size: TextSize.body,
       weight: FontWeight.w600,
       color: setlist.active ? EncoreColors.amber : Colors.white,
     ),
@@ -116,7 +117,7 @@ class SetlistListRow extends StatelessWidget {
   );
 
   TextStyle get _muted =>
-      EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+      EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textMuted);
 
   /// Name, then the summary, on one line.
   Widget _text(AppLocalizations l10n) => Row(

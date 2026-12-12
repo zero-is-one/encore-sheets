@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/theme/ink_colors.dart';
 import 'stamp_draft.dart';
 import 'stamp_maker_parts.dart';
 import 'stamp_studio_pad.dart';
@@ -25,9 +26,9 @@ class StudioPreview extends StatelessWidget {
         child: Text(
           context.l10n.annotationStudioPreview.toUpperCase(),
           style: EncoreText.sans(
-            size: 10.5,
+            size: TextSize.caption,
             weight: FontWeight.w600,
-            color: EncoreColors.white(0.6),
+            color: EncoreColors.textTertiary,
           ).copyWith(letterSpacing: 0.5),
         ),
       ),
@@ -63,7 +64,7 @@ class StudioPreview extends StatelessWidget {
           final p? => Image.memory(
             p.png,
             height: h,
-            color: d.inkOnly ? const Color(0xFF111111) : null,
+            color: d.inkOnly ? InkColors.black : null,
           ),
           null => const SizedBox.shrink(),
         },

@@ -31,10 +31,10 @@ class DisplayPartChip extends StatelessWidget {
           ? TablerIcons.lock
           : TablerIcons.circle_dashed,
       text: changed ? l10n.displayChipThisScore : l10n.displayChipAllScores,
-      color: changed ? EncoreColors.amber : EncoreColors.white(0.55),
+      color: changed ? EncoreColors.amber : EncoreColors.textTertiary,
       background: changed
           ? EncoreColors.amber.withValues(alpha: 0.16)
-          : EncoreColors.white(0.07),
+          : EncoreColors.fillRaised,
     );
   }
 }
@@ -71,7 +71,7 @@ class DisplayChip extends StatelessWidget {
           Text(
             text,
             style: EncoreText.sans(
-              size: 10,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: color,
               letterSpacing: 0.5,
@@ -101,7 +101,7 @@ class UseDefaultLink extends StatelessWidget {
           child: Text(
             context.l10n.displayUseDefault,
             style: EncoreText.sans(
-              size: 12,
+              size: TextSize.footnote,
               weight: FontWeight.w500,
               color: EncoreColors.amber,
             ),
@@ -132,14 +132,15 @@ class DisplayPanelHeader extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 20),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
         ),
         RoundIconButton(
           icon: TablerIcons.x,
+          tooltip: context.l10n.commonClose,
           size: 36,
           iconSize: 14,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: onClose,
         ),
       ],

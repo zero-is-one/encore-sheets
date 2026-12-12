@@ -45,7 +45,7 @@ class ZoneEditorBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x59000000),
@@ -73,7 +73,7 @@ class ZoneEditorBar extends StatelessWidget {
               child: Text(
                 l10n.reflowPageNumber(page + 1),
                 textAlign: TextAlign.center,
-                style: EncoreText.sans(size: 13),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
             _icon(
@@ -104,17 +104,16 @@ class ZoneEditorBar extends StatelessWidget {
     );
   }
 
-  Widget _icon(IconData icon, String tooltip, VoidCallback? onTap) => Tooltip(
-    message: tooltip,
-    child: RoundIconButton(
-      icon: icon,
-      size: 40,
-      iconSize: 16,
-      background: EncoreColors.white(0.08),
-      foreground: onTap == null ? EncoreColors.white(0.3) : Colors.white,
-      onTap: onTap,
-    ),
-  );
+  Widget _icon(IconData icon, String tooltip, VoidCallback? onTap) =>
+      RoundIconButton(
+        tooltip: tooltip,
+        icon: icon,
+        size: 40,
+        iconSize: 16,
+        background: EncoreColors.fillRaised,
+        foreground: onTap == null ? EncoreColors.iconFaint : Colors.white,
+        onTap: onTap,
+      );
 
   Widget _grip(String tooltip) => Tooltip(
     message: tooltip,
@@ -128,7 +127,7 @@ class ZoneEditorBar extends StatelessWidget {
           child: AppIcon(
             TablerIcons.grip_vertical,
             size: 18,
-            color: EncoreColors.white(0.45),
+            color: EncoreColors.textMuted,
           ),
         ),
       ),

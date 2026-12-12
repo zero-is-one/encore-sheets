@@ -254,7 +254,13 @@ void main() {
     expect(find.byType(LayersPopover), findsOneWidget);
 
     // More now offers Shapes, not Ruler or Layers.
-    await tester.tap(find.byTooltip('More'));
+    // The rail's More (the Layers popover's rows have one too).
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AnnotationRail),
+        matching: find.byTooltip('More'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Shapes'), findsOneWidget);
     expect(find.text('Ruler'), findsNothing);

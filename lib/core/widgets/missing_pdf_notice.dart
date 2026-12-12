@@ -37,14 +37,14 @@ class MissingPdfNotice extends StatelessWidget {
                   Text(
                     l10n.scorePdfMissingTitle(score.title),
                     textAlign: TextAlign.center,
-                    style: EncoreText.serif(size: 22),
+                    style: EncoreText.serif(size: TextSize.headline),
                   ),
                   Text(
                     l10n.scorePdfMissingBody,
                     textAlign: TextAlign.center,
                     style: EncoreText.sans(
-                      size: 14,
-                      color: EncoreColors.white(0.6),
+                      size: TextSize.body,
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                   const SizedBox(height: 6),

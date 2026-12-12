@@ -76,7 +76,10 @@ class _DetailsMidiState extends State<DetailsMidi> {
   Widget _content() {
     final names = {for (final d in _hub.connected) d.name, ?_midi.output};
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.4));
+    final muted = EncoreText.sans(
+      size: TextSize.callout,
+      color: EncoreColors.textMuted,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -21,14 +21,14 @@ Future<int?> askPageNumber(BuildContext context) {
         backgroundColor: EncoreColors.ink,
         title: Text(
           l10n.ensembleRemoteGoToPage,
-          style: EncoreText.serif(size: 22),
+          style: EncoreText.serif(size: TextSize.headline),
         ),
         content: TextField(
           controller: text,
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: EncoreText.sans(size: 18),
+          style: EncoreText.sans(size: TextSize.title),
           cursorColor: EncoreColors.amber,
           decoration: InputDecoration(hintText: l10n.ensembleRemotePageHint),
           onSubmitted: (_) => Navigator.of(context).pop(read()),
@@ -36,13 +36,19 @@ Future<int?> askPageNumber(BuildContext context) {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.commonCancel, style: EncoreText.sans(size: 14)),
+            child: Text(
+              l10n.commonCancel,
+              style: EncoreText.sans(size: TextSize.body),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(read()),
             child: Text(
               l10n.ensembleRemoteGo,
-              style: EncoreText.sans(size: 14, color: EncoreColors.amber),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.amber,
+              ),
             ),
           ),
         ],

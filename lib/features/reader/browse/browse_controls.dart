@@ -121,7 +121,7 @@ class SortMenu<T extends Object> extends StatelessWidget {
             Text(
               choice.label(value, l10n),
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: on ? EncoreColors.amber : null,
               ),
             ),
@@ -136,7 +136,7 @@ class SortMenu<T extends Object> extends StatelessWidget {
       position: PopupMenuPosition.under,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
+        side: BorderSide(color: EncoreColors.border),
       ),
       onSelected: choice.onSort,
       itemBuilder: (_) => [
@@ -145,7 +145,7 @@ class SortMenu<T extends Object> extends StatelessWidget {
           height: 28,
           child: Text(
             l10n.browseSortBy.toUpperCase(),
-            style: EncoreText.label(color: EncoreColors.white(0.4)),
+            style: EncoreText.label(),
           ),
         ),
         for (final s in choice.options) choiceItem(s),
@@ -155,20 +155,23 @@ class SortMenu<T extends Object> extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(start: 10, end: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: EncoreColors.white(0.18)),
+          border: Border.all(color: EncoreColors.fillStrong),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               choice.label(choice.current, l10n),
-              style: EncoreText.sans(size: 12, weight: FontWeight.w500),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                weight: FontWeight.w500,
+              ),
             ),
             const SizedBox(width: 6),
             AppIcon(
               TablerIcons.chevron_down,
               size: 11,
-              color: EncoreColors.white(0.55),
+              color: EncoreColors.textTertiary,
             ),
           ],
         ),

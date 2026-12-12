@@ -171,10 +171,7 @@ class _Zone extends StatelessWidget {
               if (!corner)
                 Text(
                   name.toUpperCase(),
-                  style: EncoreText.label(
-                    size: 9.5,
-                    color: ink.withValues(alpha: 0.5),
-                  ),
+                  style: EncoreText.label(color: ink.withValues(alpha: 0.5)),
                 ),
               Text(
                 action,
@@ -182,7 +179,7 @@ class _Zone extends StatelessWidget {
                 maxLines: corner ? 2 : 3,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: corner ? 10 : 12,
+                  size: corner ? TextSize.caption : TextSize.footnote,
                   weight: FontWeight.w600,
                   color: ink,
                 ),
