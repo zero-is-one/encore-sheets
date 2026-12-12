@@ -24,6 +24,18 @@ enum OtherApp {
     mobileSheets => 'msb',
   };
 
+  /// For an import still being tested: the public GitHub issue where
+  /// people can share example backups. A warning linking to it shows
+  /// before each import. Null: the import is not experimental.
+  Uri? get experimentalIssue => switch (this) {
+    forScore => Uri.parse(
+      'https://github.com/zero-is-one/encore-sheets/issues/94',
+    ),
+    mobileSheets => Uri.parse(
+      'https://github.com/zero-is-one/encore-sheets/issues/90',
+    ),
+  };
+
   /// Tells the two apart in the review dialog's tile.
   Color get tint => switch (this) {
     forScore => const Color(0xFFB69CFF),
