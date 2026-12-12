@@ -1,6 +1,9 @@
 import 'dart:ui' as ui;
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/l10n.dart';
 
 import 'page_renders.dart';
 
@@ -11,6 +14,22 @@ import 'page_renders.dart';
 mixin PageRenderWatch<T extends StatefulWidget> on State<T> {
   PageRenderKey? _key;
   ui.Image? _image;
+  bool _failed = false;
+
+  Widget placeholder(Color color) => ColoredBox(
+    color: color,
+    child: !_failed
+        ? null
+        : Center(
+            child: IconButton(
+              tooltip: context.l10n.commonRetry,
+              icon: const Icon(TablerIcons.refresh),
+              onPressed: () => setState(() {
+                _key = null;
+              }),
+            ),
+          ),
+  );
 
   /// The cache entry [_image] came from (may be another size of [_key]).
   PageRenderKey? _imageKey;
@@ -42,6 +61,7 @@ mixin PageRenderWatch<T extends StatefulWidget> on State<T> {
     _prioritize = null;
     final oldKey = _key;
     _key = key;
+    _failed = false;
     final samePage =
         oldKey?.document == key.document && oldKey?.page == key.page;
     final currentWidth = samePage ? (_image?.width ?? 0) : 0;
@@ -59,9 +79,29 @@ mixin PageRenderWatch<T extends StatefulWidget> on State<T> {
       _replaceImage(null, null);
     }
     if (cached?.sufficient == true) return;
-    final watch = _renders.watch(key, demand, (image) {
-      setState(() => _replaceImage(image, key));
-    }, hasPreview: _image != null);
+    final watch = _renders.watch(
+      key,
+      demand,
+      (image) {
+        final actual = (
+          document: key.document,
+          page: key.page,
+          width: image.width < key.width ? image.width : key.width,
+        );
+        if ((_image?.width ?? 0) >= image.width) {
+          image.dispose();
+          _renders.giveBack(actual);
+          return;
+        }
+        setState(() => _replaceImage(image, actual));
+      },
+      hasPreview: _image != null,
+      onFailure: () {
+        if (mounted && _key == key && _image == null) {
+          setState(() => _failed = true);
+        }
+      },
+    );
     _unwatch = watch.release;
     _prioritize = watch.prioritize;
   }

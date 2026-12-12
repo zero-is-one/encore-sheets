@@ -82,6 +82,7 @@ import 'score_view/page_motion.dart';
 import 'score_view/page_turn_math.dart';
 import 'score_view/score_layout.dart';
 import 'score_view/score_view.dart';
+import 'search/page_text_index.dart';
 import 'search/recent_searches.dart';
 import 'seek/page_grid_card.dart';
 import 'seek/seek_pages.dart';
@@ -303,6 +304,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   void dispose() {
+    PageTextIndex.performing(this, false);
     ReaderMemory.lastPage[_current.id] = _page;
     _keepTabPage();
     ReaderTabs.shared.removeListener(_tabsChanged);
@@ -464,6 +466,7 @@ class _ReaderScreenState extends State<ReaderScreen>
 
   @override
   Widget build(BuildContext context) {
+    PageTextIndex.performing(this, _session.performing);
     // The camera stops while marking up (it only queues a change).
     FaceTurner.shared.readerPaused = _annotating;
     return Scaffold(

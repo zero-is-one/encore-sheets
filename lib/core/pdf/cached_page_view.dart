@@ -61,7 +61,7 @@ class _CachedPageViewState extends State<CachedPageView>
           child: AspectRatio(
             aspectRatio: page.width / page.height,
             child: image == null
-                ? ColoredBox(color: widget.blank)
+                ? placeholder(widget.blank)
                 : CustomPaint(
                     painter: PageImagePainter(image, tone: widget.tone),
                     size: Size.infinite,

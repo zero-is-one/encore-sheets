@@ -243,7 +243,7 @@ class OneDriveSyncDrive extends SyncDrive {
         ifRev: ifRev,
       );
     }
-    return _put(path, () => bytes, ifRev: ifRev);
+    return _put(path, bytes, ifRev: ifRev);
   }
 
   @override
@@ -260,7 +260,7 @@ class OneDriveSyncDrive extends SyncDrive {
         await raf.close();
       }
     }
-    return _put(path, source.readAsBytesSync);
+    return _put(path, await source.readAsBytes());
   }
 
   /// [ifRev] as Graph's conflict behaviour and `If-Match`.
@@ -278,11 +278,7 @@ class OneDriveSyncDrive extends SyncDrive {
 
   /// One-request upload (up to 4 MB). Makes the parent folders when Graph
   /// says they aren't there.
-  Future<String> _put(
-    String path,
-    List<int> Function() bytes, {
-    String? ifRev,
-  }) async {
+  Future<String> _put(String path, List<int> bytes, {String? ifRev}) async {
     final (behavior, headers) = _conditions(ifRev);
     final uri = _item(
       path,
@@ -292,7 +288,7 @@ class OneDriveSyncDrive extends SyncDrive {
     Future<http.Response> put() => _call(
       'PUT',
       uri,
-      bytes: bytes(),
+      bytes: bytes,
       headers: {'Content-Type': 'application/octet-stream', ...headers},
     );
     var r = await put();

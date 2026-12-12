@@ -113,8 +113,7 @@ Widget homeScreen() {
       setlistSlot: entry.slot,
     );
   }
-  final recent =
-      library.visibleScores.firstOrNull ?? library.scores.firstOrNull;
+  final recent = library.resumeScore;
   if (recent != null) return ReaderScreen(score: recent);
   return const EmptyLibraryScreen();
 }

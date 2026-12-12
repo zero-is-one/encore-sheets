@@ -27,8 +27,28 @@ abstract final class PageTextIndex {
   /// How long after launch it starts, so opening the app goes first.
   static const _first = Duration(seconds: 10);
 
-  /// How often it looks for scores to read when all are read.
-  static const _every = Duration(seconds: 20);
+  // Recovery for files arriving outside the app. Normal edits enqueue ids.
+  static const _every = Duration(minutes: 30);
+  static final _pending = <int>{};
+  static final _performers = <Object>{};
+  static bool _reconcile = true;
+
+  static void performing(Object reader, bool active) {
+    if (active) {
+      _performers.add(reader);
+    } else if (_performers.remove(reader) && _performers.isEmpty && _started) {
+      _next(_soon);
+    }
+  }
+
+  static void _changed(int? id) {
+    if (id == null) {
+      _reconcile = true;
+    } else {
+      _pending.add(id);
+    }
+    if (!_running && _performers.isEmpty) _next(_soon);
+  }
 
   /// The pause between turns while there are scores left to read.
   static const _soon = Duration(seconds: 2);
@@ -41,19 +61,27 @@ abstract final class PageTextIndex {
   static void start() {
     if (_started || AppStorage.readOnly) return;
     _started = true;
+    _reconcile = true;
+    Library.documentChanged = _changed;
     _next(_first);
   }
 
   static void _next(Duration after) {
     _timer?.cancel();
     _timer = Timer(after, () async {
-      final more = await update(budget: _budget);
-      if (_started) _next(more ? _soon : _every);
+      if (_performers.isNotEmpty) return;
+      if (after == _every) _reconcile = true;
+      final more = await update(budget: _budget, reconcile: false);
+      if (_started && _performers.isEmpty) {
+        _next(more || _pending.isNotEmpty || _reconcile ? _soon : _every);
+      }
     });
   }
 
   @visibleForTesting
   static void stop() {
+    Library.documentChanged = null;
+    _pending.clear();
     _started = false;
     _timer?.cancel();
     _timer = null;
@@ -65,32 +93,55 @@ abstract final class PageTextIndex {
   static Future<bool> update({
     Future<List<String>> Function(Score s)? textOf,
     Duration? budget,
+    bool reconcile = true,
   }) async {
     final db = Library.database;
     if (_running || db == null || AppStorage.readOnly) return false;
     _running = true;
     final clock = Stopwatch()..start();
     try {
-      final done = await db.pageTextState();
-      final scores = Library.shared.scores;
-      final here = {for (final s in scores) s.id};
-      for (final id in done.keys) {
-        if (!here.contains(id)) await db.dropPageText(id);
-      }
-      for (final s in scores) {
-        // Closed (a restore) or swapped while reading: start over later.
+      if (reconcile || _reconcile) {
+        _reconcile = false;
+        final done = await db.pageTextState();
         if (!identical(db, Library.database)) return false;
+        final scores = Library.shared.scores;
+        for (final s in scores) {
+          final version = s.editedAt(ScoreSection.document).toIso8601String();
+          if (done.remove(s.id) != version) _pending.add(s.id);
+        }
+        _pending.addAll(done.keys);
+      }
+      while (_pending.isNotEmpty) {
+        if (_performers.isNotEmpty ||
+            (budget != null && clock.elapsed > budget)) {
+          return true;
+        }
+        if (!identical(db, Library.database)) return false;
+        final id = _pending.first;
+        _pending.remove(id);
+        final s = Library.shared.liveScore(id);
+        if (s == null) {
+          await db.dropPageText(id);
+          continue;
+        }
+        await Library.warmFiles([s]);
+        if (Library.isMissing(s)) continue;
         final version = s.editedAt(ScoreSection.document).toIso8601String();
-        if (done[s.id] == version || Library.isMissing(s)) continue;
-        if (budget != null && clock.elapsed > budget) return true;
         List<String> pages;
         try {
           pages = await (textOf ?? _textOf)(s);
+        } on _Paused {
+          _pending.add(id);
+          return true;
         } on Object catch (e) {
           // Unreadable: indexed as empty, so it isn't tried again until
           // its PDF changes.
           debugPrint('Could not read the text of ${s.title}: $e');
           pages = const [];
+        }
+        if (!identical(db, Library.database)) return false;
+        if (_pending.contains(id) || Library.shared.liveScore(id) == null) {
+          continue;
         }
         await db.putPageText(s.id, version, pages);
         // A breath between scores, for the rest of the app.
@@ -114,6 +165,7 @@ abstract final class PageTextIndex {
           final out = <String>[];
           for (final page in doc.pages) {
             await _giveWay();
+            if (_performers.isNotEmpty) throw const _Paused();
             out.add(await page.loadSearchText(ensureLoaded: true) ?? '');
           }
           return out;
@@ -130,4 +182,8 @@ abstract final class PageTextIndex {
     }
     await Future<void>.delayed(Duration.zero);
   }
+}
+
+class _Paused implements Exception {
+  const _Paused();
 }
