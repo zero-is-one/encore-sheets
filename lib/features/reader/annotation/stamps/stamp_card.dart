@@ -53,6 +53,12 @@ class _StampCardState extends State<StampCard> {
   Object? _listFor;
   var _mineVersion = 0;
 
+  /// How many sections the list has built. Building every stamp at once
+  /// held the card back on opening, so it opens with the sections that
+  /// fill it and builds the rest one a frame.
+  var _built = 0;
+  var _growing = false;
+
   StampPrefs get _prefs => StampPrefs.shared;
 
   @override
@@ -105,7 +111,16 @@ class _StampCardState extends State<StampCard> {
   void _jump(String tab) {
     final ctx = _sections[tab]?.currentContext;
     setState(() => _current = tab);
-    if (ctx == null) return;
+    if (ctx == null) {
+      // Not built yet: build every section, then jump.
+      if (_built < stampTabsFor(_prefs).length) {
+        setState(() => _built = stampTabsFor(_prefs).length);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _sections[tab]?.currentContext != null) _jump(tab);
+        });
+      }
+      return;
+    }
     Scrollable.ensureVisible(
       ctx,
       duration: MediaQuery.disableAnimationsOf(context)
@@ -242,6 +257,14 @@ class _StampCardState extends State<StampCard> {
   /// Every section, one after another; the same widget again while
   /// nothing it shows has changed, so Flutter skips rebuilding it.
   Widget _list(List<String> tabs) {
+    if (_built == 0) _built = _firstSections(tabs);
+    if (_built < tabs.length && !_growing) {
+      _growing = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _growing = false;
+        if (mounted) setState(() => _built++);
+      });
+    }
     final key = (
       tabs.join('\n'),
       _prefs.favourites.join('\n'),
@@ -249,27 +272,50 @@ class _StampCardState extends State<StampCard> {
       _mineVersion,
       Localizations.localeOf(context),
     );
-    if (_listMemo case final memo? when key == _listFor) return memo;
+    final built = _built.clamp(0, tabs.length);
+    if (key != _listFor) _sectionMemo.clear();
+    if (_listMemo case final memo? when key == _listFor && built == _listOf) {
+      return memo;
+    }
     _listFor = key;
-    return _listMemo = _buildList(tabs);
+    _listOf = built;
+    return _listMemo = _buildList(tabs.take(built));
   }
 
-  Widget _buildList(List<String> tabs) {
-    final l10n = context.l10n;
+  /// Each section's widget, kept while what the list shows is unchanged,
+  /// so building one more section doesn't rebuild those above it.
+  final _sectionMemo = <String, Widget>{};
+
+  /// How many sections [_listMemo] has.
+  var _listOf = 0;
+
+  Widget _section(String t) => _sectionMemo[t] ??= Column(
+    key: _key(t),
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      StampSectionLabel(stampTabLabel(context.l10n, t)),
+      RepaintBoundary(child: _tiles(stampsShown(t, '', _prefs))),
+    ],
+  );
+
+  /// How many of [tabs]' sections fill the card when it opens: about as
+  /// many stamps as it shows, and always one.
+  int _firstSections(List<String> tabs) {
+    var n = 0;
+    var stamps = 0;
+    while (n < tabs.length && (n == 0 || stamps < 60)) {
+      stamps += stampsShown(tabs[n++], '', _prefs).length;
+    }
+    return n;
+  }
+
+  Widget _buildList(Iterable<String> tabs) {
     return SingleChildScrollView(
       controller: _scroll,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final t in tabs)
-            Column(
-              key: _key(t),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                StampSectionLabel(stampTabLabel(l10n, t)),
-                RepaintBoundary(child: _tiles(stampsShown(t, '', _prefs))),
-              ],
-            ),
+          for (final t in tabs) _section(t),
           // Room for the last section to scroll to the top.
           const SizedBox(height: 160),
         ],
