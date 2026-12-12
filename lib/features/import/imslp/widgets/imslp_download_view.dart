@@ -152,8 +152,13 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
                     unawaited(_fetch(url));
                     return NavigationResponseAction.CANCEL;
                   },
-                  onDownloadStartRequest: (c, request) =>
-                      unawaited(_fetch(request.url)),
+                  onDownloadStarting: (c, request) {
+                    unawaited(_fetch(request.url));
+                    return DownloadStartResponse(
+                      handled: true,
+                      action: DownloadStartResponseAction.CANCEL,
+                    );
+                  },
                 ),
                 if (_fetching)
                   const ColoredBox(
