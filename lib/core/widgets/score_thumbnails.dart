@@ -25,36 +25,23 @@ abstract final class ScoreThumbnails {
   /// Off in widget tests, where there's no PDF engine to draw with.
   static bool enabled = !Platform.environment.containsKey('FLUTTER_TEST');
 
-  static final _memory = <String, Future<Uint8List?>>{};
+  static final _memory = <(int, int, int), Future<Uint8List?>>{};
+  static final _ready = <(int, int, int), Uint8List>{};
   static Future<void> _queue = Future.value();
 
-  /// The score and its PDF's version: when the file last changed (page
-  /// edits rewrite it), which also holds from one run to the next.
-  ///
-  /// Kept per score until its PDF may have changed (a page edit, or the
-  /// library's files looked at again, see [Library.filesGeneration]):
-  /// every cover asks on every build, and the disk is slow to answer.
-  static String _key(Score s) {
-    final revision = Library.revisionOf(s.id);
-    final generation = Library.filesGeneration;
-    final kept = _keys[s];
-    if (kept != null &&
-        kept.revision == revision &&
-        kept.generation == generation) {
-      return kept.key;
-    }
-    final key = _readKey(s);
-    _keys[s] = (revision: revision, generation: generation, key: key);
-    return key;
-  }
+  // Synchronous lookups during layout use only in-memory revisions.
+  static (int, int, int) _key(Score s) =>
+      (s.id, Library.revisionOf(s.id), Library.fileVersion(s));
 
-  static final _keys = Expando<({int revision, int generation, String key})>();
-
-  static String _readKey(Score s) {
+  static Future<String> _readKey(Score s) async {
+    await Library.warmFiles([s]);
     final path = Library.pathOf(s);
     if (path == null) return '${s.id}-asset';
     try {
-      return '${s.id}-${File(path).lastModifiedSync().millisecondsSinceEpoch}';
+      // A cold cover must not block the reader while the disk responds.
+      // ignore: avoid_slow_async_io
+      final stat = await File(path).stat();
+      return '${s.id}-${stat.modified.millisecondsSinceEpoch}';
     } on FileSystemException {
       return '${s.id}-${Library.revisionOf(s.id)}';
     }
@@ -63,21 +50,37 @@ abstract final class ScoreThumbnails {
   /// [score]'s thumbnail as PNG bytes, or null when it can't be drawn.
   static Future<Uint8List?> of(Score score) {
     if (!enabled) return Future.value();
-    return _memory.putIfAbsent(_key(score), () => _load(score));
+    final key = _key(score);
+    final hit = _memory.remove(key);
+    if (hit != null) return _memory[key] = hit;
+    if (_memory.length >= 256) {
+      final oldest = _memory.keys.first;
+      _memory.remove(oldest);
+      _ready.remove(oldest);
+    }
+    return _memory[key] = _load(score).then((png) {
+      if (_memory.containsKey(key)) {
+        if (png == null) {
+          _memory.remove(key);
+        } else {
+          _ready[key] = png;
+        }
+      }
+      return png;
+    });
   }
 
   /// Already drawn, for a cover to show at once (no flash on rebuild).
   static Uint8List? ready(Score score) => enabled ? _ready[_key(score)] : null;
-  static final _ready = <String, Uint8List>{};
 
   static Future<Uint8List?> _load(Score score) async {
-    final key = _key(score);
+    final key = await _readKey(score);
     final file = AppStorage.persistent
         ? AppStorage.file('thumbs/$key.png')
         : null;
     try {
-      if (file != null && file.existsSync()) {
-        return _ready[key] = await file.readAsBytes();
+      if (file != null) {
+        return await file.readAsBytes();
       }
     } on FileSystemException {
       // Unreadable: draw it again.
@@ -89,7 +92,6 @@ abstract final class ScoreThumbnails {
     });
     final png = await done.future;
     if (png == null) return null;
-    _ready[key] = png;
     if (file != null) unawaited(_save(file, score.id, png));
     return png;
   }

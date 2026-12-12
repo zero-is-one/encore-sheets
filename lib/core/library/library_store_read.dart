@@ -105,16 +105,20 @@ extension LibraryStoreRead on LibraryStore {
       ..libraries = taken.libraries
       ..stones = taken.stones
       ..state = taken.state;
+    saved.firstTrashKey = saved.trashKeys[saved.trashOrder.firstOrNull] ?? 0;
+    saved.firstKey = saved.scoreKeys[saved.scoreOrder.firstOrNull] ?? 0;
+    _owner = lib;
     _full = false;
     return lib;
   }
 
   /// What the last save wrote in [LibraryStore._savedKey] (null: none
   /// yet), so a score window can tell the library changed.
-  Future<String?> savedMark() async => (await (base.select(
-    base.libraryState,
-  )..where((r) => r.key.equals(LibraryStore._savedKey))).getSingleOrNull())
-      ?.value;
+  Future<String?> savedMark() async =>
+      (await (base.select(base.libraryState)
+                ..where((r) => r.key.equals(LibraryStore._savedKey)))
+              .getSingleOrNull())
+          ?.value;
 
   /// Fills the score search index, if it's missing any of [l]'s scores
   /// (a database from before it existed), after the saves queued: in the

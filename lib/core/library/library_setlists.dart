@@ -46,7 +46,8 @@ extension LibrarySetlists on Library {
     } else {
       _setlists[i] = saved;
     }
-    _changed();
+    _changes.lists[saved.id] = saved;
+    _changed(reconcile: false);
     return saved;
   }
 
@@ -185,13 +186,14 @@ extension LibrarySetlists on Library {
           x.id == id ? x.copyWith(playedAt: DateTime.now()) : x,
       ];
     }
-    _changed();
+    if (l != null && position == 1) _changes.lists[id] = setlistById(id)!;
+    _changed(reconcile: false);
   }
 
   /// The reader moved on to a score outside any setlist: none is open.
   void closeSetlist() {
     if (activeSetlistId == null) return;
     activeSetlistId = null;
-    _changed();
+    _changed(reconcile: false);
   }
 }

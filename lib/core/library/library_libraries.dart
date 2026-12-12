@@ -35,6 +35,21 @@ extension LibraryLibraries on Library {
   /// [s] shows in the current library.
   bool inCurrent(Score s) => current.isEmpty || s.libraries.contains(current);
 
+  /// Resume without constructing and sorting the entire visible menu.
+  Score? get resumeScore {
+    final here = current;
+    if (here.isNotEmpty) {
+      for (final id in _recents[here] ?? const <int>[]) {
+        final score = _live(id);
+        if (score != null && score.libraries.contains(here)) return score;
+      }
+      for (final score in _scores) {
+        if (score.libraries.contains(here)) return score;
+      }
+    }
+    return _scores.firstOrNull;
+  }
+
   /// The current library's scores, most recently opened (in it) first.
   List<Score> get visibleScores {
     final here = current;
@@ -70,7 +85,7 @@ extension LibraryLibraries on Library {
     final next = libraryByUid(uid) == null ? '' : uid;
     if (hasOneLibrary || next == _current) return;
     _current = next;
-    _changed();
+    _changed(reconcile: false);
   }
 
   /// Makes a library called [name] and switches to it. Returns it. When

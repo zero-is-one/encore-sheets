@@ -33,6 +33,34 @@ void main() {
     expect(_json(back!), _json(lib));
   }
 
+  test(
+    'queued opens, stamps, metadata and playback keep snapshot order',
+    () async {
+      await savedAndBack();
+      final snapshot = lib.scores;
+      final first = snapshot.first;
+      final last = snapshot.last;
+      lib.opened(last.id);
+      expect(lib.byId(last.id).openedAt, isNot(last.openedAt));
+      expect(lib.scoreByUid(last.uid), same(lib.byId(last.id)));
+      store.schedule(lib);
+      final inFlight = store.flush();
+      lib.opened(first.id);
+      lib.opened(last.id);
+      lib.update(lib.byId(first.id).copyWith(title: 'Edited'));
+      lib.play(lib.setlists.first.id, 1);
+      store.schedule(lib);
+      await Future.wait([inFlight, store.flush()]);
+      expect(snapshot.first, same(first));
+      expect(snapshot.last, same(last));
+      expect(lib.scores.first.id, last.id);
+      expect(lib.scores[1].title, 'Edited');
+      expect(_json((await LibraryStore(db).read())!), _json(lib));
+      lib.trashScores([first.id]);
+      await savedAndBack();
+    },
+  );
+
   test('nothing saved reads as null', () async {
     expect(await store.read(), isNull);
   });
@@ -57,6 +85,26 @@ void main() {
     lib.emptyTrash();
     await savedAndBack();
   });
+
+  test(
+    'mixed additions, repeated trash moves and erasure survive a flush',
+    () async {
+      await savedAndBack();
+      final a = lib.nextScoreId;
+      lib.add(Score(id: a, title: 'New'));
+      final b = lib.nextScoreId;
+      lib.add(Score(id: b, title: 'Newer'));
+      expect(b, a + 1);
+      lib.opened(a);
+      lib.trashScores([b, lib.scores.last.id]);
+      lib.trashScores([a]);
+      await savedAndBack();
+      lib.emptyTrash();
+      await savedAndBack();
+      lib.add(Score(id: lib.nextScoreId, title: 'Reused id'));
+      await savedAndBack();
+    },
+  );
 
   test('categories and their values read back, renames included', () async {
     final c = lib.addCategory(_my, 'Instrument')!;
@@ -107,14 +155,14 @@ void main() {
 
   test('a failed save is written whole with the next one', () async {
     await savedAndBack();
-    await db.customStatement('DROP TABLE tombstones');
+    await db.customStatement(
+      "CREATE TRIGGER fail_edit BEFORE UPDATE ON scores BEGIN SELECT RAISE(ABORT, 'test failure'); END",
+    );
     lib.update(lib.scores.first.copyWith(title: 'Lost?'));
     store.schedule(lib);
     await store.flush();
-    await db.customStatement(
-      'CREATE TABLE tombstones (kind TEXT NOT NULL, uid TEXT NOT NULL, '
-      'at TEXT NOT NULL, PRIMARY KEY (kind, uid))',
-    );
+    await db.customStatement('DROP TRIGGER fail_edit');
+    expect((await LibraryStore(db).read())!.scores.first.title, isNot('Lost?'));
     await savedAndBack();
   });
 }
