@@ -198,7 +198,9 @@ class DisplayOptionsBody extends StatelessWidget {
       action: x.action,
       child: DisplaySegments(
         labels: [
-          l10n.displayTurnNextPage,
+          // A page taller than the screen moves down a screen at a time
+          // before the next page, so say that rather than "Next page".
+          runsOn ? l10n.displayTurnWholeScreen : l10n.displayTurnNextPage,
           l10n.displayTurnHalfPage,
           l10n.displayTurnPageSplits,
         ],
