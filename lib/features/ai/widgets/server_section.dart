@@ -94,7 +94,7 @@ class ServerSection extends StatelessWidget {
               ),
               SettingsRow(
                 icon: TablerIcons.chart_bar,
-                label: l10n.aiPracticeAccess,
+                label: l10n.aiPracticeLogAccess,
                 toggle: a.practice,
                 onToggle: () => store.setPractice(a, on: !a.practice),
               ),

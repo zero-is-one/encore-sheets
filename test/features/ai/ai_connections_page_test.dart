@@ -93,7 +93,7 @@ void main() {
     await openPage(tester);
     expect(a.practice, isFalse);
     await tester.tap(
-      find.widgetWithText(SettingsRow, 'Can read the practice log'),
+      find.widgetWithText(SettingsRow, 'Can read and add to the practice log'),
     );
     await tester.pump();
     expect(a.practice, isTrue);

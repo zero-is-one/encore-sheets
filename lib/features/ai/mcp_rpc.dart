@@ -1,12 +1,15 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'ai_models.dart';
 import 'ai_store.dart';
+import 'mcp_resources.dart';
 import 'mcp_tools.dart';
 
 /// MCP's JSON-RPC methods for one authenticated assistant: initialize,
-/// ping, tools/list and tools/call. [handle] returns the response, or null
-/// for a notification (which gets none).
+/// ping, tools/list, tools/call, and reading resources ([McpResources]).
+/// [handle] returns the response, or null for a notification (which gets
+/// none).
 abstract final class McpRpc {
   /// Protocol versions this server speaks, newest first.
   static const versions = ['2025-11-25', '2025-06-18', '2025-03-26'];
@@ -19,9 +22,12 @@ abstract final class McpRpc {
 
   static const instructions =
       "Encore Sheets is a sheet music library on the user's device. You "
-      "can read its scores' details and setlists, make and change "
-      "setlists, edit scores' details, and back the library up. Changes "
-      'take effect at once.\n'
+      "can read its scores' details and setlists, see pictures of their "
+      'pages (get_page_image), make and change setlists, edit scores\' '
+      'details, bookmarks and practice settings, move scores to the Trash '
+      'and back, and back the library up. With the user\'s leave you can '
+      'also read and add to the practice log. Changes take effect at '
+      'once.\n'
       'Before changing anything already there, call get_backup_status. If '
       "it isn't recent, tell the user and ask whether to back up first "
       '(create_backup). Tools that change things refuse until there is a '
@@ -50,8 +56,24 @@ abstract final class McpRpc {
       'ping' => _result(id, const <String, Object?>{}),
       'tools/list' => _result(id, {'tools': McpTools.definitions}),
       'tools/call' => _result(id, await _call(params, by)),
+      'resources/list' => _result(id, McpResources.list(params)),
+      'resources/templates/list' => _result(id, McpResources.templates),
+      'resources/read' => await _read(id, params, by),
       _ => _error(id, -32601, 'Method not found: $method'),
     };
+  }
+
+  static Future<Map<String, Object?>> _read(
+    Object? id,
+    Map<String, Object?> params,
+    AiAssistant by,
+  ) async {
+    try {
+      return _result(id, await McpResources.read(params, by));
+    } on ToolError catch (e) {
+      // MCP's code for a resource that isn't there.
+      return _error(id, -32002, e.message);
+    }
   }
 
   static Map<String, Object?> _initialize(
@@ -71,6 +93,7 @@ abstract final class McpRpc {
       'protocolVersion': versions.contains(asked) ? asked : versions.first,
       'capabilities': {
         'tools': {'listChanged': false},
+        'resources': {'listChanged': false, 'subscribe': false},
       },
       'serverInfo': serverInfo,
       'instructions': instructions,
@@ -85,10 +108,17 @@ abstract final class McpRpc {
     final args = ((params['arguments'] as Map?) ?? const {})
         .cast<String, Object?>();
     try {
-      final out = await McpTools.call('$name', args, by);
+      final out = {...await McpTools.call('$name', args, by)};
+      final png = out.remove(toolImage);
       return {
         'content': [
           {'type': 'text', 'text': jsonEncode(out)},
+          if (png is Uint8List)
+            {
+              'type': 'image',
+              'data': base64Encode(png),
+              'mimeType': 'image/png',
+            },
         ],
         'structuredContent': out,
         'isError': false,

@@ -394,7 +394,7 @@ void main() {
   test('the practice log stays closed until the user allows it', () async {
     final token = await pair();
     final shut = await client.tool('get_practice', token);
-    expect(shut['error'], contains('AI connections'));
+    expect(shut['error'], contains('Connect an AI'));
     AiStore.shared.setPractice(AiStore.shared.assistantFor(token)!, on: true);
     final open = await client.tool('get_practice', token);
     expect(open['error'], isNull);

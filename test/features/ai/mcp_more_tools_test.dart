@@ -1,0 +1,244 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:encore_sheets/core/library/library.dart';
+import 'package:encore_sheets/features/ai/ai_store.dart';
+import 'package:encore_sheets/features/ai/mcp_server.dart';
+import 'package:encore_sheets/features/logbook/practice_log.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'mcp_test_client.dart';
+
+/// Bookmarks, the Trash, writing to the practice log, practice settings
+/// and resources.
+void main() {
+  late AiServer server;
+  late McpTestClient client;
+
+  setUpAll(() => HttpOverrides.global = null);
+
+  setUp(() async {
+    Library.shared = Library.sample();
+    AiStore.shared = AiStore();
+    server = AiServer(port: 0);
+    await server.start();
+    client = McpTestClient('http://127.0.0.1:${server.boundPort}');
+  });
+
+  tearDown(() async {
+    client.close();
+    await server.stop();
+  });
+
+  Future<String> pair() async {
+    final code = AiStore.shared.newCode();
+    final r = await client.send(
+      'POST',
+      '/pair',
+      body: jsonEncode({'code': code, 'name': 'Test assistant'}),
+    );
+    return (jsonDecode(r.body) as Map)['token'] as String;
+  }
+
+  Future<Map<String, Object?>> rpc(
+    String method,
+    String token, [
+    Map<String, Object?>? params,
+  ]) async {
+    final r = await client.rpc(method, token: token, params: params);
+    return (jsonDecode(r.body) as Map).cast();
+  }
+
+  test('bookmarks: add pieces of a book, list, remove', () async {
+    final token = await pair();
+    final book = Library.shared.scores.firstWhere(
+      (s) => !s.isItem && s.pages >= 2,
+    );
+    final before = Library.shared.scores.length;
+    final tooFar = await client.tool('add_bookmarks', token, {
+      'score_id': book.id,
+      'bookmarks': [
+        {'title': 'Nowhere', 'first_page': book.pages + 1},
+      ],
+    });
+    expect(tooFar['error'], contains('bookmarks[0]'));
+
+    final added = await client.tool('add_bookmarks', token, {
+      'score_id': book.id,
+      'bookmarks': [
+        {
+          'title': 'Blue Tune',
+          'first_page': 1,
+          'last_page': 2,
+          'own_item': true,
+        },
+        {'title': 'Blue Tune', 'first_page': 1},
+      ],
+    });
+    expect(added['added'], 1);
+    expect(added['skipped'], 1);
+    final marks = (added['bookmarks']! as List).cast<Map<String, Object?>>();
+    final mine = marks.singleWhere((b) => b['title'] == 'Blue Tune');
+    expect(mine['last_page'], 2);
+    final itemId = mine['item_id']! as int;
+    expect(Library.shared.scores.length, before + 1);
+    expect(Library.shared.byId(itemId).title, 'Blue Tune');
+
+    final removed = await client.tool('remove_bookmarks', token, {
+      'score_id': book.id,
+      'indexes': [mine['index']],
+      'skip_backup': true,
+    });
+    expect(removed['removed'], 1);
+    expect(Library.shared.isTrashed(itemId), isTrue);
+  });
+
+  test('the Trash: move scores there, list them, bring them back', () async {
+    final token = await pair();
+    final s = Library.shared.scores.firstWhere((s) => !s.isItem);
+    final gone = await client.tool('trash_scores', token, {
+      'ids': [s.id],
+      'skip_backup': true,
+    });
+    expect(gone['trashed'], greaterThanOrEqualTo(1));
+    expect(Library.shared.isTrashed(s.id), isTrue);
+    final trash = await client.tool('list_trash', token);
+    final listed = (trash['scores']! as List).cast<Map<String, Object?>>();
+    expect(listed.map((t) => t['id']), contains(s.id));
+    expect(listed.first['days_left'], Library.keepDays);
+
+    final wrong = await client.tool('restore_scores', token, {
+      'ids': [999999],
+    });
+    expect(wrong['error'], contains('Not in the Trash'));
+    final back = await client.tool('restore_scores', token, {
+      'ids': [s.id],
+    });
+    expect(back['recovered'], greaterThanOrEqualTo(1));
+    expect(Library.shared.isTrashed(s.id), isFalse);
+  });
+
+  test('practice can be logged and goals set, once allowed', () async {
+    final token = await pair();
+    final s = Library.shared.scores.first;
+    final shut = await client.tool('log_practice', token, {
+      'entries': [
+        {'score_id': s.id, 'minutes': 20},
+      ],
+    });
+    expect(shut['error'], contains('Connect an AI'));
+    AiStore.shared.setPractice(AiStore.shared.assistantFor(token)!, on: true);
+
+    final log = PracticeLog.shared;
+    final wasOn = log.enabled;
+    final goalsBefore = log.goals.length;
+    addTearDown(() {
+      log.enabled = wasOn;
+      while (log.goals.length > goalsBefore) {
+        log.goals.removeLast();
+      }
+    });
+    log.enabled = false;
+    final off = await client.tool('log_practice', token, {
+      'entries': [
+        {'score_id': s.id, 'minutes': 20},
+      ],
+    });
+    expect(off['error'], contains('logging is off'));
+    log.enabled = true;
+    final future = await client.tool('log_practice', token, {
+      'entries': [
+        {'score_id': s.id, 'minutes': 20, 'date': '2999-01-01'},
+      ],
+    });
+    expect(future['error'], contains('entries[0]'));
+    final logged = await client.tool('log_practice', token, {
+      'entries': [
+        {'score_id': s.id, 'minutes': 20},
+      ],
+    });
+    expect((logged['logged']! as List), hasLength(1));
+    final practice = await client.tool('get_practice', token, {'days': 1});
+    final scores = (practice['scores']! as List).cast<Map<String, Object?>>();
+    expect(scores.single['minutes'], 20);
+
+    final goal = await client.tool('create_goal', token, {
+      'target': 15,
+      'measure': 'minutes',
+      'term': 'day',
+      'score_id': s.id,
+    });
+    expect(goal['created'], isTrue);
+    expect(log.goals.last.targetId, 's${s.id}');
+    final again = await client.tool('create_goal', token, {
+      'target': 15,
+      'measure': 'minutes',
+      'term': 'day',
+      'score_id': s.id,
+    });
+    expect(again['created'], isFalse);
+    final deleted = await client.tool('delete_goal', token, {
+      'index': goal['index'],
+      'skip_backup': true,
+    });
+    expect(deleted['goals_left'], goalsBefore);
+  });
+
+  test(
+    'practice settings: read defaults; changes need saved storage',
+    () async {
+      final token = await pair();
+      final s = Library.shared.scores.first;
+      final got = await client.tool('get_practice_settings', token, {
+        'score_id': s.id,
+      });
+      expect((got['metronome']! as Map)['bpm'], 120);
+      final bad = await client.tool('update_practice_settings', token, {
+        'changes': [
+          {'id': s.id, 'bpm': 5},
+        ],
+      });
+      expect(bad['error'], contains('changes[0]'));
+    },
+  );
+
+  test('resources: list, templates and read', () async {
+    final token = await pair();
+    final init = await rpc('initialize', token, {
+      'protocolVersion': '2025-11-25',
+    });
+    final caps = ((init['result']! as Map)['capabilities']! as Map);
+    expect(caps['resources'], isNotNull);
+
+    final list = (await rpc('resources/list', token))['result']! as Map;
+    final uris = [
+      for (final r in list['resources']! as List) (r as Map)['uri'],
+    ];
+    expect(uris.first, 'encore://library');
+    final s = Library.shared.scores.first;
+    final l = Library.shared.setlists.first;
+    expect(
+      uris,
+      containsAll(['encore://score/${s.id}', 'encore://setlist/${l.id}']),
+    );
+
+    final templates =
+        (await rpc('resources/templates/list', token))['result']! as Map;
+    expect(templates['resourceTemplates'], hasLength(3));
+
+    Future<Map<String, Object?>> read(String uri) async {
+      final r = await rpc('resources/read', token, {'uri': uri});
+      final content =
+          ((r['result']! as Map)['contents']! as List).single as Map;
+      return (jsonDecode(content['text']! as String) as Map).cast();
+    }
+
+    expect((await read('encore://score/${s.id}'))['title'], s.title);
+    expect((await read('encore://setlist/${l.id}'))['name'], l.name);
+    expect((await read('encore://library')), isNotEmpty);
+    final missing = await rpc('resources/read', token, {
+      'uri': 'encore://score/999999',
+    });
+    expect((missing['error']! as Map)['code'], -32002);
+  });
+}

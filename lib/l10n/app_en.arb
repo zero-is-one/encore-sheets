@@ -5732,9 +5732,9 @@
       }
     }
   },
-  "aiPracticeAccess": "Can read the practice log",
-  "@aiPracticeAccess": {
-    "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score). Off by default."
+  "aiPracticeLogAccess": "Can read and add to the practice log",
+  "@aiPracticeLogAccess": {
+    "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score), log practice in it and set practice goals. Off by default."
   },
   "aiDeletedSetlist": "{assistant} deleted the setlist “{name}”",
   "@aiDeletedSetlist": {
@@ -5767,6 +5767,79 @@
       "assistant": {
         "type": "String",
         "example": "Claude"
+      }
+    }
+  },
+  "aiChangedBookmarks": "{assistant} changed the bookmarks of “{score}”",
+  "@aiChangedBookmarks": {
+    "description": "Short note shown over any screen when an AI assistant adds or removes bookmarks in a score.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "score": {
+        "type": "String",
+        "example": "The Real Book"
+      }
+    }
+  },
+  "aiTrashedScores": "{count, plural, =1{{assistant} moved 1 score to the Trash} other{{assistant} moved {count} scores to the Trash}}",
+  "@aiTrashedScores": {
+    "description": "Short note shown over any screen when an AI assistant moves scores to the Trash (they can still be recovered from there).",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiRestoredScores": "{count, plural, =1{{assistant} recovered 1 score from the Trash} other{{assistant} recovered {count} scores from the Trash}}",
+  "@aiRestoredScores": {
+    "description": "Short note shown over any screen when an AI assistant brings scores back from the Trash.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiLoggedPractice": "{assistant} added practice to your logbook",
+  "@aiLoggedPractice": {
+    "description": "Short note shown over any screen when an AI assistant records practice time in the practice log.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiChangedGoals": "{assistant} changed your practice goals",
+  "@aiChangedGoals": {
+    "description": "Short note shown over any screen when an AI assistant adds or removes a practice goal in the logbook.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiChangedPracticeSettings": "{count, plural, =1{{assistant} changed the practice settings of 1 score} other{{assistant} changed the practice settings of {count} scores}}",
+  "@aiChangedPracticeSettings": {
+    "description": "Short note shown over any screen when an AI assistant changes scores' practice settings (metronome tempo, meter, audio speed or transposition).",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "count": {
+        "type": "int"
       }
     }
   },
