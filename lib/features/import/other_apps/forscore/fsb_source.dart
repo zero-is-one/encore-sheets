@@ -1,0 +1,289 @@
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../../core/library/library.dart';
+import '../../../../core/library/pdf_pages.dart';
+import '../../../../core/models/score.dart';
+import '../../job/import_fingerprints.dart';
+import '../../job/import_units.dart';
+import '../other_app.dart';
+import 'bplist.dart';
+import 'fsb_file.dart';
+import 'fsb_import_job.dart';
+import 'fsb_library.dart';
+import 'unicode_compose.dart';
+
+/// A PDF the backup holds, as read when it was opened.
+class FsPdf {
+  FsPdf(this.record, this.file, this.sha, this.pages);
+
+  final FsbRecord record;
+
+  /// Its file name, composed.
+  final String file;
+  final String sha;
+  final int pages;
+
+  /// What the library list says about it (null: nothing).
+  FsScore? meta;
+
+  /// The library's score holding the same PDF.
+  Score? existing;
+}
+
+/// One score the import makes: a PDF, or an item (a bookmarked range of
+/// one).
+class FsUnit {
+  FsUnit(this.id, this.pdf, this.title, {this.item});
+
+  final int id;
+  final FsPdf pdf;
+  final String title;
+
+  /// The range bookmark the item is made from (null: the whole PDF).
+  final FsBookmark? item;
+
+  /// The library's score this already is.
+  Score? existing;
+}
+
+const _documents = '{%DOCUMENTS_DIR%}/';
+const _aux = '{%AUX_DIR%}/';
+
+/// Reads the forScore backup at [path] (named [name], without its
+/// extension) far enough to show what it holds. Throws
+/// [FsbFormatException] for a file that isn't a forScore backup.
+Future<OtherAppBackup> openForScoreBackup(
+  String path, {
+  required String name,
+  Library? library,
+  Directory? temp,
+  bool Function()? cancelled,
+}) async {
+  final index = await indexFsb(path, cancelled: cancelled);
+  final source = FsbSource._(path, index, library ?? Library.shared, temp);
+  await source._survey(cancelled);
+  return source.backup(name);
+}
+
+/// A forScore backup, read and ready to import.
+class FsbSource implements OtherAppSource {
+  FsbSource._(this.path, this.index, this.library, this.temp);
+
+  final String path;
+  final FsbIndex index;
+  final Library library;
+
+  /// Where audio is unpacked on its way into the library (null: the
+  /// system's temporary folder).
+  final Directory? temp;
+
+  /// The library list (null: none could be read; scores are named after
+  /// their files).
+  FsLibrary? fs;
+
+  final pdfs = <FsPdf>[];
+  final units = <FsUnit>[];
+
+  /// Records that aren't PDFs, by composed file name (audio, among others).
+  final documents = <String, FsbRecord>{};
+
+  /// Pages with drawings, by composed file name.
+  final markedPages = <String, Set<int>>{};
+
+  /// Records that couldn't be read: an unsafe or undecodable name, or
+  /// damaged data.
+  var unread = 0;
+
+  /// Scores the library list names whose PDF the backup doesn't hold.
+  var missing = 0;
+
+  late final fingerprints = ImportFingerprints(library);
+
+  Future<void> _survey(bool Function()? cancelled) async {
+    unread = index.unreadNames;
+    final seen = <String>{};
+    for (final (i, r) in index.records.indexed) {
+      if (cancelled?.call() ?? false) break;
+      if (r.path == null) {
+        unread++;
+        continue;
+      }
+      var name = r.name;
+      if (name.startsWith(_aux) || _isMarking(name)) {
+        name = name.startsWith(_aux) ? name.substring(_aux.length) : name;
+        final bar = name.lastIndexOf('|');
+        final page = int.tryParse(name.substring(bar + 1).split('.').first);
+        if (page != null) {
+          markedPages
+              .putIfAbsent(composeUnicode(name.substring(0, bar)), () => {})
+              .add(page);
+        }
+        continue;
+      }
+      try {
+        final head = await readFsbHead(path, r);
+        if (fs == null && i < 2 && isBplist(head)) {
+          final plist = readBplist(await readFsbRecord(path, r));
+          if (plist is Map<String, Object?>) fs = readFsLibrary(plist);
+          continue;
+        }
+        if (name.startsWith(_documents)) {
+          name = name.substring(_documents.length);
+        } else if (name.endsWith('|pdfData')) {
+          name = name.substring(0, name.length - '|pdfData'.length);
+        }
+        final file = composeUnicode(name.split('/').last);
+        if (!looksLikePdf(head)) {
+          documents[file] = r;
+          continue;
+        }
+        final bytes = await readFsbRecord(path, r);
+        final sha = sha1.convert(bytes).toString();
+        // The same file twice comes in once.
+        if (!seen.add(sha)) continue;
+        final pdf = FsPdf(r, file, sha, await pdfPageCount(bytes));
+        pdf.existing = fingerprints.find(sha, pdf: bytes);
+        pdfs.add(pdf);
+      } on Object catch (e) {
+        debugPrint('forScore backup: ${r.name} unreadable: $e');
+        unread++;
+      }
+    }
+    _plan();
+  }
+
+  static bool _isMarking(String name) =>
+      name.contains('|') &&
+      RegExp(r'\.(png|4se)$', caseSensitive: false).hasMatch(name);
+
+  void _plan() {
+    final scores = fs?.scores ?? const {};
+    final byLower = {for (final s in scores.values) s.file.toLowerCase(): s};
+    for (final pdf in pdfs) {
+      final meta = pdf.meta =
+          scores[pdf.file] ?? byLower[pdf.file.toLowerCase()];
+      final title = meta?.title.isNotEmpty ?? false
+          ? meta!.title
+          : stemOf(pdf.file).trim();
+      units.add(FsUnit(units.length, pdf, title)..existing = pdf.existing);
+      for (final b in meta?.bookmarks ?? const <FsBookmark>[]) {
+        if (!b.isRange || b.first >= pdf.pages) continue;
+        final item = FsUnit(
+          units.length,
+          pdf,
+          b.title.isEmpty ? '$title ${b.first + 1}' : b.title,
+          item: b,
+        );
+        item.existing = _existingItem(pdf.existing, b, pdf.pages);
+        units.add(item);
+      }
+    }
+    final held = {for (final p in pdfs) p.file.toLowerCase()};
+    missing = scores.values
+        .where(
+          (s) =>
+              extensionOf(s.file) == 'pdf' &&
+              !held.contains(s.file.toLowerCase()) &&
+              (s.title.isNotEmpty || s.bookmarks.isNotEmpty),
+        )
+        .length;
+    for (final MapEntry(:key, :value)
+        in fs?.markedPages.entries ?? const <MapEntry<String, Set<int>>>[]) {
+      markedPages.putIfAbsent(key, () => {}).addAll(value);
+    }
+  }
+
+  Score? _existingItem(Score? parent, FsBookmark b, int pages) {
+    if (parent == null) return null;
+    final to = b.last < pages ? b.last : pages - 1;
+    return library
+        .itemsOf(parent)
+        .where(
+          (i) => i.from == b.first && i.to == to && !library.isTrashed(i.id),
+        )
+        .firstOrNull;
+  }
+
+  /// The unit a setlist entry stands for: a bookmark's item when it names
+  /// one, else the whole PDF.
+  FsUnit? unitFor(FsEntry e) {
+    final file = e.file.toLowerCase();
+    final of = units.where((u) => u.pdf.file.toLowerCase() == file).toList();
+    if (of.isEmpty) return null;
+    final title = e.title.toLowerCase();
+    return of
+            .where((u) => u.item != null && u.item!.first == e.first)
+            .firstOrNull ??
+        of
+            .where((u) => u.item != null && u.title.toLowerCase() == title)
+            .firstOrNull ??
+        of.first;
+  }
+
+  OtherAppBackup backup(String name) {
+    final titles = {
+      for (final s in library.scores)
+        if (!library.isTrashed(s.id)) s.title.trim().toLowerCase(),
+    };
+    final same = <String>{
+      for (final u in units)
+        if (u.existing == null && titles.contains(u.title.toLowerCase()))
+          u.title,
+    };
+    final metas = [for (final p in pdfs) ?p.meta];
+    final pageMarks = [
+      for (final m in metas)
+        for (final b in m.bookmarks)
+          if (!b.isRange) b,
+    ].length;
+    final fields = {
+      for (final m in metas) ...[
+        if (m.composer.isNotEmpty) 'composer',
+        if (m.genre.isNotEmpty) 'genre',
+        if (m.key != null) 'key',
+        if (m.labels.isNotEmpty) 'labels',
+        if (m.keywords.isNotEmpty) 'keywords',
+      ],
+    };
+    final setlists = (fs?.setlists ?? const <FsSetlist>[])
+        .where((s) => s.entries.any((e) => unitFor(e) != null))
+        .length;
+    var audioBytes = 0;
+    for (final m in metas) {
+      if (m.tracks.isEmpty) continue;
+      audioBytes += documents[m.tracks.first]?.length ?? 0;
+    }
+    return OtherAppBackup(
+      app: OtherApp.forScore,
+      name: name,
+      counts: {
+        OtherAppPart.scores: units.length,
+        OtherAppPart.setlists: setlists,
+        OtherAppPart.bookmarks: pageMarks,
+        OtherAppPart.categories: fields.length,
+      },
+      audioBytes: audioBytes,
+      duplicates: units.where((u) => u.existing != null).length,
+      missingFiles: missing,
+      collections: {for (final m in metas) ...m.libraries}.length,
+      sameTitles: same.toList()..sort(),
+      onlyFiles: fs == null,
+      source: this,
+    );
+  }
+
+  @override
+  Future<OtherAppResult> run(
+    OtherAppChoices choices, {
+    required void Function(OtherAppProgress p) progress,
+    required bool Function() cancelled,
+  }) => FsbImportJob(this, choices).run(progress, cancelled);
+
+  /// Nothing is unpacked ahead: each file is read from the backup when
+  /// it's needed.
+  @override
+  Future<void> dispose() async {}
+}

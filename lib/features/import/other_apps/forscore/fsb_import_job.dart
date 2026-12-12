@@ -1,0 +1,251 @@
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../../core/library/library.dart';
+import '../../../../core/library/library_import.dart';
+import '../../../../core/models/score.dart';
+import '../../../../core/storage/app_storage.dart';
+import '../../../../core/theme/encore_colors.dart';
+import '../../../reader/marks/score_marks.dart';
+import '../../../reader/practice/audio_library.dart';
+import '../../job/import_units.dart';
+import '../mobilesheets/msb_details.dart';
+import '../mobilesheets/msb_marks.dart';
+import '../mobilesheets/msb_model.dart';
+import '../other_app.dart';
+import 'fsb_file.dart';
+import 'fsb_library.dart';
+import 'fsb_source.dart';
+
+/// Brings a read forScore backup into the library, score by score, then
+/// its setlists and libraries. Details go through the same steps as a
+/// MobileSheets import ([MsDetails]).
+class FsbImportJob {
+  FsbImportJob(this.source, this.choices)
+    : details = MsDetails(source.library, choices);
+
+  final FsbSource source;
+  final OtherAppChoices choices;
+  final MsDetails details;
+  final result = OtherAppResult();
+
+  /// Scores made from (or found for) each PDF, by SHA-1.
+  final _parents = <String, Score>{};
+
+  /// Unit id → the score it became.
+  final _ids = <int, int>{};
+  Directory? _audioDir;
+
+  Future<OtherAppResult> run(
+    void Function(OtherAppProgress p) progress,
+    bool Function() cancelled,
+  ) async {
+    final library = source.library;
+    final units = source.units;
+    result
+      ..missing = source.missing
+      ..note(OtherAppNote.unreadFiles, source.unread)
+      ..note(OtherAppNote.damaged, source.index.damaged ? 1 : 0)
+      ..note(OtherAppNote.markedPages, _markedPages());
+    for (final (i, u) in units.indexed) {
+      if (cancelled()) {
+        result.cancelled = true;
+        break;
+      }
+      progress((done: i, total: units.length, name: u.title));
+      if (u.existing case final had?) {
+        result.duplicates++;
+        _ids[u.id] = had.id;
+        if (u.item == null) _parents[u.pdf.sha] = had;
+        continue;
+      }
+      if (!choices.has(OtherAppPart.scores) ||
+          choices.skipTitles.contains(u.title)) {
+        continue;
+      }
+      try {
+        final score = u.item == null ? await _whole(u) : await _item(u);
+        if (score != null) {
+          _ids[u.id] = score.id;
+          result.scores++;
+        }
+      } on Object catch (e) {
+        debugPrint('forScore import of ${u.title} failed: $e');
+        result.note(OtherAppNote.unreadFiles);
+      }
+    }
+    progress((done: units.length, total: units.length, name: ''));
+    library.batch(() => result.setlists = details.addGroups(_groups(), _ids));
+    result.note(OtherAppNote.otherFiles, _otherFiles());
+    await _deleteAudioDir();
+    await AppStorage.flush();
+    return result;
+  }
+
+  Future<Score> _parent(FsPdf pdf, {String? title}) async {
+    if (_parents[pdf.sha] case final p?) return p;
+    final bytes = await readFsbRecord(source.path, pdf.record);
+    final score = await source.library.importPdf(
+      bytes,
+      fileName: extensionOf(pdf.file) == 'pdf' ? pdf.file : '${pdf.file}.pdf',
+      title: title,
+      pages: pdf.pages,
+    );
+    source.fingerprints.remember(pdf.sha, score);
+    return _parents[pdf.sha] = score;
+  }
+
+  Future<Score?> _whole(FsUnit u) async {
+    final score = await _parent(u.pdf, title: u.title);
+    final meta = u.pdf.meta;
+    if (meta == null) return score;
+    final song = _song(u, meta);
+    final library = source.library;
+    library.update(details.apply(library.byId(score.id), song));
+    if (choices.has(OtherAppPart.bookmarks)) {
+      final marks = ScoreMarks.of(score.id);
+      for (final b in meta.bookmarks) {
+        if (b.isRange || b.first >= u.pdf.pages) continue;
+        marks.bookmarks.add(
+          Bookmark(
+            title: b.title.isEmpty ? u.title : b.title,
+            start: b.first,
+            color: EncoreColors.amber,
+          ),
+        );
+      }
+      marks.changed();
+    }
+    final (audioId, audio) = await _audio(meta, score.id);
+    addPractice(song, score.id, audioId: audioId, audio: audio);
+    return score;
+  }
+
+  Future<Score?> _item(FsUnit u) async {
+    final b = u.item!;
+    final parent = await _parent(u.pdf);
+    final last = b.last < u.pdf.pages ? b.last : u.pdf.pages - 1;
+    final mark = Bookmark(
+      title: u.title,
+      start: b.first,
+      end: last,
+      color: EncoreColors.amber,
+      ownItem: true,
+    );
+    final marks = ScoreMarks.of(parent.id)..bookmarks.add(mark);
+    marks.changed();
+    final library = source.library;
+    final item = library.scoreByUid(mark.item);
+    if (item == null) return null;
+    final song = _song(u, u.pdf.meta);
+    library.update(details.apply(library.byId(item.id), song));
+    addPractice(song, item.id);
+    return item;
+  }
+
+  /// [u]'s details in the shape [MsDetails] takes. An item has its
+  /// bookmark's own details, falling back to the PDF's.
+  MsSong _song(FsUnit u, FsScore? meta) {
+    final b = u.item;
+    String pick(String own, String? whole) =>
+        own.isNotEmpty ? own : whole ?? '';
+    final composer = pick(b?.composer ?? '', meta?.composer);
+    final genre = pick(b?.genre ?? '', meta?.genre);
+    final key = b?.key ?? meta?.key;
+    final signature = pick(b?.signature ?? '', meta?.signature);
+    final names = choices.names;
+    return MsSong(
+      id: u.id,
+      title: u.title,
+      keywords: pick(b?.keywords ?? '', meta?.keywords),
+      stars: b == null ? meta?.rating ?? 0 : 0,
+      difficulty: b == null ? meta?.difficulty ?? 0 : 0,
+      tempo: b?.bpm ?? meta?.bpm,
+      fields: {
+        if (composer.isNotEmpty) MsField.composer: [composer],
+        if (genre.isNotEmpty) MsField.genre: [genre],
+        if (key != null)
+          MsField.key: [
+            (key.minor ? names.minorKey : names.majorKey).replaceAll(
+              '{note}',
+              key.note,
+            ),
+          ],
+        if (signature.isNotEmpty) MsField.signature: [signature],
+        if (meta != null && meta.labels.isNotEmpty) MsField.label: meta.labels,
+      },
+    );
+  }
+
+  /// The backup's setlists and libraries, by unit id.
+  MsLibrary _groups() {
+    final setlists = [
+      for (final s in source.fs?.setlists ?? const <FsSetlist>[])
+        MsGroup(s.name, [for (final e in s.entries) ?source.unitFor(e)?.id]),
+    ];
+    final libraries = <String, List<int>>{};
+    for (final u in source.units) {
+      if (u.item != null) continue;
+      for (final name in u.pdf.meta?.libraries ?? const <String>[]) {
+        libraries.putIfAbsent(name, () => []).add(u.id);
+      }
+    }
+    return MsLibrary(
+      setlists: setlists,
+      collections: [
+        for (final MapEntry(:key, :value) in libraries.entries)
+          MsGroup(key, value),
+      ],
+    );
+  }
+
+  /// The first audio track of [meta], added to the audio library on score
+  /// [id] (nulls when there's none, or audio wasn't chosen).
+  Future<(String?, MsAudio?)> _audio(FsScore meta, int id) async {
+    if (!choices.has(OtherAppPart.audio) || meta.tracks.isEmpty) {
+      return (null, null);
+    }
+    if (meta.tracks.length > 1) result.note(OtherAppNote.extraAudio);
+    final name = meta.tracks.first;
+    final record = source.documents[name];
+    if (record == null) return (null, null);
+    _audioDir ??= await (source.temp ?? await getTemporaryDirectory())
+        .createTemp('fsb');
+    final file = File('${_audioDir!.path}${Platform.pathSeparator}$name');
+    await copyFsbRecord(source.path, record, file.path);
+    try {
+      final added = await AudioLibrary.shared.importFile(
+        XFile(file.path, name: name),
+        score: id,
+      );
+      _imported.add(name);
+      return (added.id, MsAudio(id: 0, title: name, path: name));
+    } finally {
+      await file.delete();
+    }
+  }
+
+  final _imported = <String>{};
+
+  Future<void> _deleteAudioDir() async {
+    try {
+      await _audioDir?.delete(recursive: true);
+    } on FileSystemException {
+      // Temporary anyway.
+    }
+  }
+
+  /// Records left out that aren't audio brought in or listed as a track.
+  int _otherFiles() {
+    final tracks = {for (final p in source.pdfs) ...?p.meta?.tracks};
+    return source.documents.keys
+        .where((n) => !_imported.contains(n) && !tracks.contains(n))
+        .length;
+  }
+
+  int _markedPages() =>
+      source.markedPages.values.fold(0, (n, pages) => n + pages.length);
+}

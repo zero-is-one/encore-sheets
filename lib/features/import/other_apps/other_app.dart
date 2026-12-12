@@ -66,6 +66,7 @@ class OtherAppBackup {
     this.missingFiles = 0,
     this.collections = 0,
     this.sameTitles = const [],
+    this.onlyFiles = false,
     this.source,
   });
 
@@ -107,6 +108,10 @@ class OtherAppBackup {
   /// Titles of scores to import that the library already has a score of
   /// the same name for (a different file), each asked about.
   final List<String> sameTitles;
+
+  /// Only the score files can be read, not what the app kept about them
+  /// (titles, setlists, markings): each score is named after its file.
+  final bool onlyFiles;
 
   /// Runs the import (null for stand-in figures).
   final OtherAppSource? source;

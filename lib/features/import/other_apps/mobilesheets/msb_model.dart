@@ -39,6 +39,9 @@ enum MsField {
   year,
   sourceType,
   customGroup,
+
+  /// forScore labels.
+  label,
 }
 
 class MsSong {

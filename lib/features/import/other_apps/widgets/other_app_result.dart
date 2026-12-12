@@ -98,4 +98,7 @@ String _note(AppLocalizations l10n, OtherAppNote n, int count) => switch (n) {
   OtherAppNote.extraAudio => l10n.importOtherNoteExtraAudio(count),
   OtherAppNote.unreadFiles => l10n.importOtherNoteUnreadFiles(count),
   OtherAppNote.locked => l10n.importOtherNoteLocked(count),
+  OtherAppNote.otherFiles => l10n.importOtherNoteOtherFiles(count),
+  OtherAppNote.damaged => l10n.importOtherNoteDamaged,
+  OtherAppNote.markedPages => l10n.importOtherNoteMarkedPages(count),
 };
