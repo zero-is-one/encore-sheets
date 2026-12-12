@@ -8321,6 +8321,10 @@
       }
     }
   },
+  "pagesChangesSaved": "Page changes saved",
+  "@pagesChangesSaved": {
+    "description": "Toast after leaving the page editor saves its changes; has an Undo button."
+  },
   "pagesSaveFailed": "Could not save the pages. {error}",
   "@pagesSaveFailed": {
     "description": "Page editor: toast when writing the edited pages to the PDF failed. The placeholder is a plain sentence saying what went wrong and what to do next.",

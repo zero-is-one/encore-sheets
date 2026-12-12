@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -7,6 +10,7 @@ import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
 import '../../core/pdf/page_shape.dart';
 import '../../core/theme/encore_colors.dart';
+import '../../core/widgets/app_toast.dart';
 import '../../core/widgets/score_document.dart';
 import '../reader/marks/page_markings.dart';
 import 'page_editor_actions.dart';
@@ -165,20 +169,53 @@ class _PageEditorBodyState extends State<PageEditorBody> {
     }
   });
 
-  /// Done: writes the pages back to the score (if anything changed).
+  /// Done, Back, Android Back and Escape: writes the pages back to the
+  /// score (if anything changed), offers Undo, and leaves.
   Future<void> _done() async {
+    if (_busy) return;
     if (!_model.changed) {
-      await Navigator.of(context).maybePop();
+      Navigator.of(context).pop();
       return;
     }
     await _run(() async {
-      if (widget.writes) await savePageEdits(widget.score, _model, _files);
-      if (mounted) await Navigator.of(context).maybePop();
+      final score = widget.score;
+      final before = widget.writes
+          ? await pageEditsBefore(score, widget.pageCount)
+          : null;
+      if (widget.writes) await savePageEdits(score, _model, _files);
+      if (!mounted) return;
+      showUndoToast(context, context.l10n.pagesChangesSaved, () {
+        if (before != null) unawaited(restorePageEdits(score, before));
+      });
+      Navigator.of(context).pop();
     });
+  }
+
+  /// Escape closes the insert menu first, then leaves like Back.
+  void _escape() {
+    if (_insertOpen) {
+      setState(() => _insertOpen = false);
+    } else {
+      unawaited(_done());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    // Every way out saves first (it can be undone from the toast).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(_done());
+      },
+      child: CallbackShortcuts(
+        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _escape},
+        child: Focus(autofocus: true, child: _body(context)),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     return SafeArea(
       child: ListenableBuilder(
         listenable: _model,
@@ -192,9 +229,9 @@ class _PageEditorBodyState extends State<PageEditorBody> {
                     scoreTitle: widget.score.title,
                     pageCount: _model.pages.length,
                     insertOpen: _insertOpen,
-                    onBack: () => Navigator.of(context).maybePop(),
+                    onBack: _done,
                     onInsert: () => setState(() => _insertOpen = !_insertOpen),
-                    onDone: _busy ? () {} : _done,
+                    onDone: _done,
                   ),
                   Expanded(
                     child: PageGrid(

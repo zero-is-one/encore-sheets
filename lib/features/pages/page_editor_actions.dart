@@ -7,6 +7,7 @@ import '../../core/library/pdf_pages.dart';
 import '../../core/sample_data/sample_library.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/marks/score_marks.dart';
+import '../reader/marks/score_marks_json.dart';
 import 'page_editor_model.dart';
 
 /// PDF files picked with Insert › From a file, by source key.
@@ -25,6 +26,39 @@ Future<Score> savePageEdits(
   ScoreInk.of(score.id).remapPages(order);
   ScoreMarks.of(score.id).remapPages(order);
   return updated;
+}
+
+/// A score's pages, ink and marks as they were before a page edit, to put
+/// back with [restorePageEdits].
+typedef PageEditsBefore = ({
+  Uint8List pdf,
+  Map<String, Object?> ink,
+  ScoreMarks marks,
+});
+
+/// What [savePageEdits] is about to replace in [score], which has
+/// [pageCount] pages in the editor.
+Future<PageEditsBefore> pageEditsBefore(Score score, int pageCount) async {
+  final marks = ScoreMarks.of(score.id);
+  return (
+    pdf: await assemblePdf(score, [
+      for (var p = 1; p <= pageCount; p++)
+        (source: 'self', page: p, quarterTurns: 0),
+    ]),
+    ink: ScoreInk.of(score.id).toJson(),
+    marks: marksFromJson(score.id, marksToJson(marks)),
+  );
+}
+
+/// Undoes a page edit: the score's PDF, ink and marks as [before] has them.
+Future<void> restorePageEdits(Score score, PageEditsBefore before) async {
+  final now = Library.shared.tryById(score.id);
+  if (now == null) return;
+  await Library.shared.replacePdf(now, before.pdf);
+  ScoreInk.of(score.id).restore(before.ink);
+  ScoreMarks.of(score.id)
+    ..copyFrom(before.marks)
+    ..changed();
 }
 
 /// Makes a new score of the selected pages, named [model.extractName].
