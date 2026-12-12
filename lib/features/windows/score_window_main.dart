@@ -4,6 +4,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/build_info.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
+import '../../core/motion.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/theme/encore_theme.dart';
 import '../../core/theme/high_contrast_scope.dart';
@@ -68,7 +69,7 @@ class ScoreWindowApp extends StatelessWidget {
           listenable: GeneralSettings.shared,
           builder: (context, _) => MediaQuery(
             data: GeneralSettings.shared.applyTo(MediaQuery.of(context)),
-            child: HighContrastScope(child: child!),
+            child: HighContrastScope(child: MotionScope(child: child!)),
           ),
         ),
       ),

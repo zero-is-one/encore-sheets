@@ -76,7 +76,8 @@ extension _VerticalPan on ScoreViewState {
   /// Let go at [speed] (px/s down): coast on and slow to a stop, or stop
   /// at the page's top or bottom. The page keeps the zoom it ends at.
   void _coastFrom(double speed) {
-    if (speed.abs() < 50 || GeneralSettings.shared.reduceMotion) {
+    if (speed.abs() < 50 ||
+        (GeneralSettings.shared.reduceMotion || Motion.reduced)) {
       return _saveZoom();
     }
     final start = _zoom.value.getTranslation().y;

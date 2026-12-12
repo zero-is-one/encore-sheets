@@ -219,13 +219,15 @@ class GeneralSettings extends ChangeNotifier {
   }
 
   /// The app's MediaQuery with these settings folded in: Larger text
-  /// scales text by 15%, Higher contrast turns on [MediaQueryData.highContrast]
-  /// as the system setting would.
+  /// scales text by 15%; Higher contrast and Reduce motion turn on
+  /// [MediaQueryData.highContrast] and [MediaQueryData.disableAnimations]
+  /// as the system settings would.
   MediaQueryData applyTo(MediaQueryData media) => media.copyWith(
     textScaler: largeText
         ? TextScaler.linear(media.textScaler.scale(1) * 1.15)
         : media.textScaler,
     highContrast: media.highContrast || highContrast,
+    disableAnimations: media.disableAnimations || reduceMotion,
   );
 
   void update(VoidCallback change) {

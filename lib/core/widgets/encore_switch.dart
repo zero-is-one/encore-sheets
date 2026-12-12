@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion.dart';
 import '../theme/encore_colors.dart';
 import 'focus_ring.dart';
 
@@ -34,7 +35,7 @@ class EncoreSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = onTap != null;
     final track = AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: motion(context, const Duration(milliseconds: 150)),
       width: 44,
       height: 24,
       padding: const EdgeInsets.all(2),
@@ -43,7 +44,7 @@ class EncoreSwitch extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: AnimatedAlign(
-        duration: const Duration(milliseconds: 150),
+        duration: motion(context, const Duration(milliseconds: 150)),
         alignment: value
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,

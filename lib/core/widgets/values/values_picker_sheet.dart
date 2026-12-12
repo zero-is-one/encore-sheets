@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../motion.dart';
 import '../../theme/encore_colors.dart';
 import '../../theme/encore_theme.dart';
 import '../../values/recent_values.dart';
@@ -53,7 +54,7 @@ class ValuesPickerSheet extends StatefulWidget {
         barrierLabel: MaterialLocalizations.of(context)
             .modalBarrierDismissLabel,
         barrierColor: Colors.black54,
-        transitionDuration: const Duration(milliseconds: 180),
+        transitionDuration: motion(context, const Duration(milliseconds: 180)),
         pageBuilder: (_, _, _) => Align(
           alignment: AlignmentDirectional.centerEnd,
           child: SizedBox(

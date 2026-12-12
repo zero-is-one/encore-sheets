@@ -101,7 +101,9 @@ extension _Zoom on ScoreViewState {
   void _glideTall(double target) {
     _coast.stop();
     _stopTallStep();
-    if (GeneralSettings.shared.reduceMotion) return _setTallY(-target);
+    if (GeneralSettings.shared.reduceMotion || Motion.reduced) {
+      return _setTallY(-target);
+    }
     _tallMove = (from: _zoom.value.getTranslation().y, to: -target);
     _tallStep.forward(from: 0);
   }

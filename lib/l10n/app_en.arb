@@ -873,9 +873,9 @@
   },
   "settingsReduceMotion": "Reduce motion",
   "@settingsReduceMotion": {
-    "description": "Switch in Settings › Accessibility: turn pages without animation."
+    "description": "Switch in Settings › Accessibility: turn pages and open panels without animation."
   },
-  "settingsAccessibilityNote": "Larger text scales the whole interface by 15%. Higher contrast makes quiet text and lines brighter. Reduce motion turns pages without animation. Your device’s own contrast setting is followed too.",
+  "settingsAccessibilityNote": "Larger text scales the whole interface by 15%. Higher contrast makes quiet text and lines brighter. Reduce motion turns pages and opens panels without animation. Your device’s own contrast and motion settings are followed too.",
   "@settingsAccessibilityNote": {
     "description": "Note in Settings › Accessibility. 'Larger text', 'Higher contrast' and 'Reduce motion' refer to the switches above."
   },

@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../motion.dart';
 import '../theme/encore_colors.dart';
 import 'focus_ring.dart';
 import 'hit_area.dart';
@@ -90,9 +91,12 @@ class _PressTapState extends State<PressTap> {
               onPointerCancel: _up,
               // Lights almost at once on the press, eases off a little slower.
               child: AnimatedContainer(
-                duration: _pressed
-                    ? const Duration(milliseconds: 50)
-                    : const Duration(milliseconds: 90),
+                duration: motion(
+                  context,
+                  _pressed
+                      ? const Duration(milliseconds: 50)
+                      : const Duration(milliseconds: 90),
+                ),
                 decoration: BoxDecoration(
                   color: _fill,
                   borderRadius: BorderRadius.circular(widget.radius),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion.dart';
+
 /// A popover kept built between opens (hidden while shut), so it opens
 /// again at once. While hidden it doesn't paint, take taps or focus, run
 /// animations, or build again; [opens] counts its openings, so what should
@@ -57,7 +59,7 @@ class _KeptPopoverState extends State<KeptPopover>
   }
 
   void _show() {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    if (motion(context, KeptPopover.enter) == Duration.zero) {
       _enter.value = 1;
     } else {
       _enter.forward(from: 0);

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'core/l10n/l10n.dart';
+import 'core/motion.dart';
 import 'core/sample_data/sample_library.dart';
 import 'core/storage/app_storage.dart';
 import 'core/theme/encore_theme.dart';
@@ -88,7 +89,7 @@ class _EncoreAppState extends State<EncoreApp> {
               // afresh.
               builder: (context, _) => MediaQuery(
                 data: GeneralSettings.shared.applyTo(MediaQuery.of(context)),
-                child: HighContrastScope(child: child!),
+                child: HighContrastScope(child: MotionScope(child: child!)),
               ),
             ),
           ),

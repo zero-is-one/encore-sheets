@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -76,7 +77,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 1, end: 0),
-      duration: const Duration(milliseconds: 220),
+      duration: motion(context, const Duration(milliseconds: 220)),
       curve: Curves.easeOutCubic,
       builder: (_, t, child) => FractionalTranslation(
         translation: Offset(rtl ? -t : t, 0),

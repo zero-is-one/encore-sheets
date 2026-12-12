@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/motion.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -125,7 +126,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         constraints: BoxConstraints(maxHeight: math.max(200, c.maxHeight - 32)),
         child: SingleChildScrollView(
           child: AnimatedSize(
-            duration: const Duration(milliseconds: 200),
+            duration: motion(context, const Duration(milliseconds: 200)),
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             child: Column(
