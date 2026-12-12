@@ -8,13 +8,15 @@ import '../../../core/widgets/encore_widgets.dart';
 import 'filters/filter_header_controls.dart';
 
 /// Right end of the Scores and Setlists popovers' heading: the Select icon
-/// after [trailing] (the create button); in select mode, "Select all" and
-/// "Cancel" in their place.
+/// after [trailing] (the create button); in select mode, "Select all" (or
+/// "Select none" once [allSelected]) and "Cancel" in their place.
 class SelectHeaderActions extends StatelessWidget {
   const SelectHeaderActions({
     required this.selecting,
     required this.onSelect,
     required this.onSelectAll,
+    this.allSelected = false,
+    this.onSelectNone,
     this.trailing = const [],
     super.key,
   });
@@ -24,6 +26,12 @@ class SelectHeaderActions extends StatelessWidget {
   /// Enters (true) or leaves (false) select mode.
   final ValueChanged<bool> onSelect;
   final VoidCallback onSelectAll;
+
+  /// Every listed item is selected: [onSelectNone] takes Select all's place.
+  final bool allSelected;
+
+  /// Clears the selection, staying in select mode.
+  final VoidCallback? onSelectNone;
 
   /// Shown after the Select icon outside select mode.
   final List<Widget> trailing;
@@ -36,7 +44,10 @@ class SelectHeaderActions extends StatelessWidget {
       spacing: selecting ? 6 : 0,
       children: selecting
           ? [
-              _TextButton(label: l10n.browseSelectAll, onTap: onSelectAll),
+              if (allSelected && onSelectNone != null)
+                _TextButton(label: l10n.browseSelectNone, onTap: onSelectNone!)
+              else
+                _TextButton(label: l10n.browseSelectAll, onTap: onSelectAll),
               _TextButton(
                 label: l10n.commonCancel,
                 strong: true,

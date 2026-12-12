@@ -247,6 +247,11 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
           onSelect: _setSelecting,
           onSelectAll: () =>
               setState(() => selected?.addAll([for (final s in scores) s.id])),
+          allSelected:
+              selected != null &&
+              scores.isNotEmpty &&
+              scores.every((s) => selected.contains(s.id)),
+          onSelectNone: () => setState(() => selected?.clear()),
         ),
         searchHint: l10n.browseSearchScoresHint,
         onSearch: (q) => setState(() => _query = q),

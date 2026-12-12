@@ -202,6 +202,11 @@ class _SetlistsPopoverState extends State<SetlistsPopover> with ReopenAware {
           onSelectAll: () => setState(
             () => selected?.addAll([for (final l in setlists) l.id]),
           ),
+          allSelected:
+              selected != null &&
+              setlists.isNotEmpty &&
+              setlists.every((l) => selected.contains(l.id)),
+          onSelectNone: () => setState(() => selected?.clear()),
           trailing: [
             PopoverCreateButton(
               label: l10n.setlistNew,

@@ -7617,6 +7617,10 @@
   "@browseSelect": {
     "description": "Text button in the Scores popover heading that enters select mode (checkboxes on each score). Keep short."
   },
+  "browseSelectNone": "Select none",
+  "@browseSelectNone": {
+    "description": "Text button in the Scores or Setlists popover heading, in select mode, shown instead of 'Select all' once everything listed is selected: clears the selection. Keep short."
+  },
   "browseSelectAll": "Select all",
   "@browseSelectAll": {
     "description": "Text button in the Scores popover heading, in select mode: selects every listed score. Keep short."
