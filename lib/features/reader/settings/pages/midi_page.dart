@@ -15,7 +15,7 @@ import '../app_prefs.dart';
 import '../settings_rows.dart';
 import 'settings_controls.dart';
 
-/// Settings › General › MIDI: devices (connect, disconnect, scan for
+/// Settings › Page turning › MIDI: devices (connect, disconnect, scan for
 /// Bluetooth MIDI), then every reader action with the MIDI messages bound
 /// to it. Learn waits for the next press on any device; tapping a message
 /// (or its ×) removes it, with Undo.

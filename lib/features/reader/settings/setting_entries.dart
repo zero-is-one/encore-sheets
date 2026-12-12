@@ -60,7 +60,6 @@ enum SettingEntry {
   language(TablerIcons.language, SettingsCategory.general, SettingKind.page),
   search(TablerIcons.search, SettingsCategory.general, SettingKind.page),
   devices(TablerIcons.devices, SettingsCategory.general, SettingKind.page),
-  midi(TablerIcons.plug_connected, SettingsCategory.general, SettingKind.page),
   appIcon(TablerIcons.square, SettingsCategory.general, SettingKind.page),
   gestures(
     TablerIcons.hand_finger,
@@ -69,6 +68,11 @@ enum SettingEntry {
   ),
   pageTurners(
     TablerIcons.command,
+    SettingsCategory.pageTurning,
+    SettingKind.page,
+  ),
+  midi(
+    TablerIcons.plug_connected,
     SettingsCategory.pageTurning,
     SettingKind.page,
   ),
