@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -221,7 +222,7 @@ class ImslpProblem extends StatelessWidget {
         ? l10n.imslpFailed(e.status)
         : e is ImslpError
         ? l10n.imslpOffline
-        : '$e';
+        : friendlyError(l10n, e);
     return CloudCentered(
       Column(
         mainAxisSize: MainAxisSize.min,

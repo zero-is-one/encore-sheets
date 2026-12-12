@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/library/library_import.dart';
 import '../../../core/sample_data/sample_library.dart';
@@ -152,7 +153,10 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       if (shot != null) await _add([shot]);
     } on Object catch (e) {
       if (mounted) {
-        showFloatingToast(context, context.l10n.scanCameraUnavailable('$e'));
+        showFloatingToast(
+          context,
+          context.l10n.scanCameraUnavailable(friendlyError(context.l10n, e)),
+        );
       }
     } finally {
       _shooting = false;
@@ -164,7 +168,10 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       await _add(await _picker.pickMultiImage(maxWidth: 3000));
     } on Object catch (e) {
       if (mounted) {
-        showFloatingToast(context, context.l10n.scanPhotosFailed('$e'));
+        showFloatingToast(
+          context,
+          context.l10n.scanPhotosFailed(friendlyError(context.l10n, e)),
+        );
       }
     }
   }
@@ -199,7 +206,10 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
       replaceReader(context, score);
     } on Object catch (e) {
       if (mounted) {
-        showFloatingToast(context, context.l10n.scanSaveFailed('$e'));
+        showFloatingToast(
+          context,
+          context.l10n.scanSaveFailed(friendlyError(context.l10n, e)),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);

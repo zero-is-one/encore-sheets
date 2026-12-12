@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/score.dart';
 import '../../core/pdf/measured_pages.dart';
@@ -147,7 +148,10 @@ class _PageEditorBodyState extends State<PageEditorBody> {
       await work();
     } on Object catch (e) {
       if (mounted) {
-        showFloatingToast(context, context.l10n.pagesSaveFailed('$e'));
+        showFloatingToast(
+          context,
+          context.l10n.pagesSaveFailed(friendlyError(context.l10n, e)),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);

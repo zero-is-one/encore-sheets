@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/friendly_error.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
@@ -23,7 +24,10 @@ class AppIconPage extends StatelessWidget {
       g.update(() => g.appIcon = choice);
     } on Object catch (e) {
       if (context.mounted) {
-        showAppToast(context, context.l10n.settingsAppIconError('$e'));
+        showAppToast(
+          context,
+          context.l10n.settingsAppIconError(friendlyError(context.l10n, e)),
+        );
       }
     }
   }

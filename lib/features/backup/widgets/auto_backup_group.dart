@@ -2,6 +2,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/friendly_error.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/auto_backup.dart';
 import '../../../core/theme/encore_colors.dart';
@@ -36,7 +37,9 @@ class AutoBackupGroup extends StatelessWidget {
 
   String _note(AppLocalizations l10n) {
     if (auto.running) return l10n.backupAutoRunning;
-    if (auto.error case final e?) return l10n.backupAutoFailed(e);
+    if (auto.error case final e?) {
+      return l10n.backupAutoFailed(friendlyError(l10n, e));
+    }
     final next = auto.nextDue ?? DateTime.now();
     final bytes = backupBytes;
     final size = bytes == null

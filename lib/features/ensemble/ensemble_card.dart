@@ -4,6 +4,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/encore_colors.dart';
 import '../../core/theme/encore_theme.dart';
@@ -57,7 +58,7 @@ class _EnsembleCardState extends State<EnsembleCard> {
     try {
       await work();
     } on Object catch (e) {
-      _toast(l10n.ensembleNetworkError('$e'));
+      _toast(l10n.ensembleNetworkError(friendlyError(l10n, e)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

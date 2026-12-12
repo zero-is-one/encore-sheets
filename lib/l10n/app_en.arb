@@ -183,6 +183,50 @@
       }
     }
   },
+  "errorFileMissing": "The file isn’t there any more. It may have been moved, renamed or deleted.",
+  "@errorFileMissing": {
+    "description": "Plain explanation shown when a file couldn’t be found. Ends with what to check."
+  },
+  "errorFileNoAccess": "Encore Sheets isn’t allowed to open this file. Check its permissions, or choose it again.",
+  "@errorFileNoAccess": {
+    "description": "Plain explanation shown when the system denied access to a file."
+  },
+  "errorDiskFull": "The disk is full. Free some space, then try again.",
+  "@errorDiskFull": {
+    "description": "Plain explanation shown when a file couldn’t be written because the device’s storage is full."
+  },
+  "errorFileInUse": "Another app is using the file. Close it there, then try again.",
+  "@errorFileInUse": {
+    "description": "Plain explanation shown when a file is locked by another app."
+  },
+  "errorFileInCloud": "The file is still in the cloud. Download it to this device, or wait for it to sync, then try again.",
+  "@errorFileInCloud": {
+    "description": "Plain explanation shown when a file is a cloud placeholder (OneDrive, iCloud…) that hasn’t been downloaded yet."
+  },
+  "errorFileOther": "The file couldn’t be read or saved. Try again.",
+  "@errorFileOther": {
+    "description": "Plain explanation for any other file problem."
+  },
+  "errorOffline": "Couldn’t reach the internet. Check the connection, then try again.",
+  "@errorOffline": {
+    "description": "Plain explanation shown when a network request failed or timed out."
+  },
+  "errorBadFormat": "The file isn’t in a format Encore Sheets can read. It may be damaged.",
+  "@errorBadFormat": {
+    "description": "Plain explanation shown when a file’s contents couldn’t be understood."
+  },
+  "errorPermissionOff": "Encore Sheets doesn’t have permission for this. Turn it on in the system settings, then try again.",
+  "@errorPermissionOff": {
+    "description": "Plain explanation shown when the system refused a permission (camera, photos, files…)."
+  },
+  "errorUnknown": "Something unexpected went wrong. Try again; if it keeps happening, restart Encore Sheets.",
+  "@errorUnknown": {
+    "description": "Plain explanation shown when an error has no better description."
+  },
+  "errorTechnicalDetails": "Technical details",
+  "@errorTechnicalDetails": {
+    "description": "Collapsed disclosure under a plain error message; opening it shows the raw technical error text."
+  },
   "languageSearchHint": "Search languages",
   "@languageSearchHint": {
     "description": "Placeholder of the search field at the top of Settings › General › Language."
@@ -759,9 +803,9 @@
   "@penRestoreStarting": {
     "description": "Button at the bottom left of the pen manager (the markup toolbar’s Edit pens): replace the saved pens with the original set. Undo brings them back."
   },
-  "settingsAppIconError": "Couldn't change the icon: {error}",
+  "settingsAppIconError": "Couldn’t change the icon. {error}",
   "@settingsAppIconError": {
-    "description": "Toast when the home-screen icon could not be changed. The placeholder is the system's error text.",
+    "description": "Toast when the home-screen icon could not be changed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6361,9 +6405,9 @@
   "@backupAutoRunning": {
     "description": "Backup dialog: an automatic backup is being made."
   },
-  "backupAutoFailed": "The last automatic backup failed: {error}",
+  "backupAutoFailed": "The last automatic backup failed. {error}",
   "@backupAutoFailed": {
-    "description": "Backup dialog: the last automatic backup could not be made; error is the reason.",
+    "description": "Backup dialog: the last automatic backup could not be made. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6417,9 +6461,9 @@
       }
     }
   },
-  "backupFailed": "Backup failed: {error}",
+  "backupFailed": "Backup failed. {error}",
   "@backupFailed": {
-    "description": "Toast when making a backup failed.",
+    "description": "Toast when making a backup failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6431,9 +6475,9 @@
   "@backupRestored": {
     "description": "Toast after a backup or snapshot was restored."
   },
-  "backupRestoreFailed": "Restore failed: {error}",
+  "backupRestoreFailed": "Restore failed. {error}",
   "@backupRestoreFailed": {
-    "description": "Toast when restoring a backup failed.",
+    "description": "Toast when restoring a backup failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -6736,9 +6780,9 @@
   "@ensembleLockedByRestrictions": {
     "description": "Toast when the Restrictions setting (parental/teacher lock) forbids network connections. 'Restrictions' is the name of a settings section."
   },
-  "ensembleNetworkError": "Network error: {error}",
+  "ensembleNetworkError": "Couldn’t connect. {error}",
   "@ensembleNetworkError": {
-    "description": "Toast when leading or joining a session failed; the error is the system's technical message.",
+    "description": "Toast when leading or joining a session failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -7650,9 +7694,9 @@
   "@browseSharingLocked": {
     "description": "Toast when the user tries to share scores while Restrictions (a settings page that locks features) forbids it."
   },
-  "browseShareFailed": "Could not share: {error}",
+  "browseShareFailed": "Could not share. {error}",
   "@browseShareFailed": {
-    "description": "Toast when sharing the selected scores' PDFs failed. {error} is the technical error text.",
+    "description": "Toast when sharing the selected scores' PDFs failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -7660,9 +7704,9 @@
       }
     }
   },
-  "browseDuplicateFailed": "Could not duplicate: {error}",
+  "browseDuplicateFailed": "Could not duplicate. {error}",
   "@browseDuplicateFailed": {
-    "description": "Toast when a score's ⋯ › Duplicate failed (e.g. its PDF is missing). {error} is the technical error text.",
+    "description": "Toast when a score's ⋯ › Duplicate failed (e.g. its PDF is missing). The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -7999,9 +8043,9 @@
   "@libraryStartBody": {
     "description": "Line under libraryStartHint on the first-launch card: the ways the Import button adds a score."
   },
-  "libraryImportFailed": "Import failed: {error}",
+  "libraryImportFailed": "Import failed. {error}",
   "@libraryImportFailed": {
-    "description": "Toast when importing scores into the library failed. {error} is the technical error text.",
+    "description": "Toast when importing scores into the library failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -8205,9 +8249,9 @@
       }
     }
   },
-  "pagesSaveFailed": "Could not save the pages: {error}",
+  "pagesSaveFailed": "Could not save the pages. {error}",
   "@pagesSaveFailed": {
-    "description": "Page editor: toast when writing the edited pages to the PDF failed.",
+    "description": "Page editor: toast when writing the edited pages to the PDF failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -8547,9 +8591,9 @@
   "@imslpDownloading": {
     "description": "IMSLP popup, download step: the PDF was found and is being downloaded."
   },
-  "imslpDownloadFailed": "The download didn’t work ({detail}).",
+  "imslpDownloadFailed": "The download didn’t work. {detail}",
   "@imslpDownloadFailed": {
-    "description": "IMSLP popup, download step: fetching the PDF failed. {detail} is a short technical reason.",
+    "description": "IMSLP popup, download step: fetching the PDF failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "detail": {
         "type": "String",
@@ -9276,6 +9320,10 @@
   "@importResultsCancelled": {
     "description": "Import results dialog: note when the import was cancelled part way."
   },
+  "importResultsRetry": "Retry failed",
+  "@importResultsRetry": {
+    "description": "Button on the import results that imports again the files that failed with an error. Keep short."
+  },
   "importResultsAllAdded": "Every file was added.",
   "@importResultsAllAdded": {
     "description": "Import results dialog: shown when no file failed or was skipped."
@@ -9368,9 +9416,9 @@
   "@importFileTypeNotation": {
     "description": "Name of a file type group in the system's file picker: music notation files (MusicXML, MuseScore, ABC, LilyPond), engraved into sheet music on import."
   },
-  "scanCameraUnavailable": "Camera unavailable: {error}",
+  "scanCameraUnavailable": "Camera unavailable. {error}",
   "@scanCameraUnavailable": {
-    "description": "Scan screen: toast when the camera could not be opened.",
+    "description": "Scan screen: toast when the camera could not be opened. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -9378,9 +9426,9 @@
       }
     }
   },
-  "scanPhotosFailed": "Could not open photos: {error}",
+  "scanPhotosFailed": "Could not open photos. {error}",
   "@scanPhotosFailed": {
-    "description": "Scan screen: toast when the photo gallery could not be opened.",
+    "description": "Scan screen: toast when the photo gallery could not be opened. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -9388,9 +9436,9 @@
       }
     }
   },
-  "scanSaveFailed": "Could not save the scan: {error}",
+  "scanSaveFailed": "Could not save the scan. {error}",
   "@scanSaveFailed": {
-    "description": "Scan screen: toast when saving the scanned pages as a score failed.",
+    "description": "Scan screen: toast when saving the scanned pages as a score failed. The placeholder is a plain sentence saying what went wrong and what to do next.",
     "placeholders": {
       "error": {
         "type": "String",

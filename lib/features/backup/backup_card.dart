@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:file_selector/file_selector.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/l10n/friendly_error.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/models/relative_time.dart';
 import '../../core/storage/app_storage.dart';
@@ -22,12 +23,7 @@ import 'widgets/restore_group.dart';
 /// Restore, from a file or a backup in the backups folder. Two columns
 /// when the window is wide enough. (Deleted scores are in Tools › Trash.)
 class BackupCard extends StatefulWidget {
-  const BackupCard({
-    required this.onClose,
-    this.onToast,
-    this.auto,
-    super.key,
-  });
+  const BackupCard({required this.onClose, this.onToast, this.auto, super.key});
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
@@ -49,6 +45,7 @@ class _BackupCardState extends State<BackupCard> {
   bool _wasRunning = false;
   List<SavedBackup> _saved = const [];
   String _folder = '';
+
   /// About how big a full backup is; null until measured.
   int? _bytes;
 
@@ -105,8 +102,7 @@ class _BackupCardState extends State<BackupCard> {
     }
   }
 
-  static Future<int> _sizeIn(String path) =>
-      Isolate.run(() => _sizeOf(path));
+  static Future<int> _sizeIn(String path) => Isolate.run(() => _sizeOf(path));
 
   static int _sizeOf(String path) {
     final root = Directory(path);
@@ -140,7 +136,7 @@ class _BackupCardState extends State<BackupCard> {
         _toast(l10n.backupCreated(formatBytes(bytes, l10n.localeName)));
       }
     } on Object catch (e) {
-      _toast(l10n.backupFailed('$e'));
+      _toast(l10n.backupFailed(friendlyError(l10n, e)));
     } finally {
       if (mounted) setState(() => _creating = false);
     }
@@ -156,7 +152,7 @@ class _BackupCardState extends State<BackupCard> {
       _toast(l10n.backupRestored);
       await reloadAfterRestore(context);
     } on Object catch (e) {
-      _toast(l10n.backupRestoreFailed('$e'));
+      _toast(l10n.backupRestoreFailed(friendlyError(l10n, e)));
     }
   }
 

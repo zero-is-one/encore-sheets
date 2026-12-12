@@ -42,7 +42,8 @@ extension _RowMenu on _ScoresPopoverState {
     try {
       await duplicateScore(s, title: l10n.scoreCopyTitle(s.title));
     } on Object catch (e) {
-      if (mounted) showAppToast(context, l10n.browseDuplicateFailed('$e'));
+      if (!mounted) return;
+      showAppToast(context, l10n.browseDuplicateFailed(friendlyError(l10n, e)));
     }
   }
 }
