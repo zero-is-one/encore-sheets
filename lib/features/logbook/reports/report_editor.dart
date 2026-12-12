@@ -71,7 +71,10 @@ class _ReportEditorState extends State<ReportEditor> {
                 TextField(
                   controller: _name,
                   textAlign: TextAlign.end,
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w500,
+                  ),
                   decoration: InputDecoration.collapsed(
                     hintText: l10n.logbookReportNameHint,
                   ),
@@ -137,7 +140,10 @@ class _ReportEditorState extends State<ReportEditor> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             l10n.logbookReportEditorFooter,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ),
       ],
@@ -163,7 +169,7 @@ class _ReportEditorState extends State<ReportEditor> {
           child: Text(
             label,
             style: EncoreText.sans(
-              size: 13.5,
+              size: TextSize.callout,
               color: EncoreColors.textTertiary,
             ),
           ),
@@ -205,7 +211,10 @@ class _ReportEditorState extends State<ReportEditor> {
           child: Text(
             r.period.span(l10n, span),
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 15, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         button(TablerIcons.plus, 1),

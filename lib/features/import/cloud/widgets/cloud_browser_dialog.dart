@@ -198,7 +198,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textTertiary,
                 ),
               ),
@@ -321,7 +321,10 @@ class _CloudBrowserState extends State<CloudBrowser> {
     final l10n = context.l10n;
     final count = _picked.length;
     final bytes = _picked.values.fold<int>(0, (s, f) => s + (f.size ?? 0));
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    );
     final Widget info;
     if (_busy) {
       info = Text(
@@ -350,7 +353,7 @@ class _CloudBrowserState extends State<CloudBrowser> {
               child: Text(
                 l10n.commonClear,
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: EncoreColors.amber,
                 ),

@@ -105,7 +105,7 @@ class GradientSlider extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 10.5,
+                    size: TextSize.caption,
                     weight: FontWeight.w600,
                     color: EncoreColors.textTertiary,
                   ).copyWith(letterSpacing: 0.5),

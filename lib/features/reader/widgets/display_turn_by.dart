@@ -124,7 +124,7 @@ class ScrollTurnByRow extends StatelessWidget {
                 child: Text(
                   l10n.displayStepEveryScore,
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -164,12 +164,15 @@ class ScrollTurnByRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(s.label(l10n), style: EncoreText.sans(size: 13)),
+                Text(
+                  s.label(l10n),
+                  style: EncoreText.sans(size: TextSize.callout),
+                ),
                 if (hint != null)
                   Text(
                     hint,
                     style: EncoreText.sans(
-                      size: 11.5,
+                      size: TextSize.caption,
                       color: EncoreColors.textMuted,
                     ),
                   ),
@@ -240,7 +243,7 @@ class _Segment extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     weight: FontWeight.w500,
                     color: color,
                   ),

@@ -60,7 +60,10 @@ class GoalCard extends StatelessWidget {
                     goal.title(l10n),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                    style: EncoreText.sans(
+                      size: TextSize.body,
+                      weight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -69,7 +72,10 @@ class GoalCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 21, top: 2),
               child: Text(
                 goal.summary(l10n),
-                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
+                ),
               ),
             ),
             const SizedBox(height: 14),
@@ -130,7 +136,10 @@ class GoalCard extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         goal.term.previous(l10n),
-        style: EncoreText.sans(size: 10.5, color: EncoreColors.textMuted),
+        style: EncoreText.sans(
+          size: TextSize.caption,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ],
   );

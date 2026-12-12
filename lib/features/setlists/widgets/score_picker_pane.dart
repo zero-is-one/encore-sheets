@@ -158,7 +158,7 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
                       l10n.setlistNoMatches(_query),
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         color: EncoreColors.textMuted,
                       ),
                     ),
@@ -270,7 +270,10 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
           s.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            weight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -338,7 +341,7 @@ class _AddButton extends StatelessWidget {
               Text(
                 l10n.setlistPosition(at),
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),

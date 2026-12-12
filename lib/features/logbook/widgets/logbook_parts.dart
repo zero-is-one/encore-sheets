@@ -43,7 +43,7 @@ class LogbookChoice extends StatelessWidget {
                     child: Text(
                       label,
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                         color: i == selected
                             ? EncoreColors.ink
@@ -124,7 +124,7 @@ class LogbookSubHeader extends StatelessWidget {
                   Text(
                     back,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       weight: FontWeight.w500,
                       color: EncoreColors.amber,
                     ),
@@ -142,7 +142,7 @@ class LogbookSubHeader extends StatelessWidget {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.serif(size: 24),
+                style: EncoreText.serif(size: TextSize.headline),
               ),
             ),
             ...trailing,
@@ -189,7 +189,7 @@ class LogbookRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 14,
+                    size: TextSize.body,
                     color: selected ? EncoreColors.amber : Colors.white,
                   ),
                 ),
@@ -197,7 +197,7 @@ class LogbookRow extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: EncoreText.sans(
-                      size: 12,
+                      size: TextSize.footnote,
                       color: EncoreColors.textMuted,
                     ),
                   ),
@@ -208,7 +208,7 @@ class LogbookRow extends StatelessWidget {
           Text(
             value,
             style: EncoreText.sans(
-              size: 13,
+              size: TextSize.callout,
               weight: FontWeight.w500,
               color: EncoreColors.textSecondary,
             ),

@@ -65,7 +65,7 @@ class RunningOrderPane extends StatelessWidget {
                         context.l10n.setlistMinutes((s / 60).round()),
                     ].join(' · '),
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       weight: FontWeight.w500,
                       color: EncoreColors.textSecondary,
                     ),
@@ -163,7 +163,10 @@ class RunningOrderPane extends StatelessWidget {
                   ? context.l10n.setlistEmptyOrderDrag
                   : context.l10n.setlistEmptyOrder,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         SizedBox(
@@ -183,7 +186,7 @@ class RunningOrderPane extends StatelessWidget {
                 Text(
                   context.l10n.setlistAddPlaceholder,
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     color: EncoreColors.textTertiary,
                   ),
                 ),

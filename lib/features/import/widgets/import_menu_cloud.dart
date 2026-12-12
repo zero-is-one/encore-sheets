@@ -117,7 +117,10 @@ class _GoogleNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = EncoreText.sans(size: 11.5, color: EncoreColors.textTertiary);
+    final style = EncoreText.sans(
+      size: TextSize.caption,
+      color: EncoreColors.textTertiary,
+    );
     return Container(
       margin: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 8),
       padding: const EdgeInsets.all(10),

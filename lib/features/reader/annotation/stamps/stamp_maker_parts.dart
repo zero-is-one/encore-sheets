@@ -18,7 +18,10 @@ class MakerLabel extends StatelessWidget {
     padding: const EdgeInsets.only(top: 10, bottom: 5),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textTertiary,
+      ),
     ),
   );
 }
@@ -55,7 +58,7 @@ class MakerChoices<T> extends StatelessWidget {
             child: Text(
               label,
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w600,
                 color: value == selected
                     ? EncoreColors.ink

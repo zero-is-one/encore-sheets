@@ -208,12 +208,15 @@ class _SeekBarState extends State<SeekBar> {
                 child: Text.rich(
                   TextSpan(
                     text: label,
-                    style: EncoreText.sans(size: 12, weight: FontWeight.w600),
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      weight: FontWeight.w600,
+                    ),
                     children: [
                       TextSpan(
                         text: ' / $_count',
                         style: EncoreText.sans(
-                          size: 12,
+                          size: TextSize.footnote,
                           color: EncoreColors.textMuted,
                         ),
                       ),

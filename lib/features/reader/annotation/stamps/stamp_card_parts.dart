@@ -105,7 +105,7 @@ class StampSectionLabel extends StatelessWidget {
     child: Text(
       text.toUpperCase(),
       style: EncoreText.sans(
-        size: 11,
+        size: TextSize.caption,
         weight: FontWeight.w600,
         color: EncoreColors.textTertiary,
       ).copyWith(letterSpacing: 0.6),
@@ -161,7 +161,10 @@ class MakeFromSearch extends StatelessWidget {
             Expanded(
               child: Text(
                 context.l10n.annotationStampMakeFrom(query.trim()),
-                style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
           ],

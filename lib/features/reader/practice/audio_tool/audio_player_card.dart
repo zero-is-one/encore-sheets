@@ -77,7 +77,7 @@ class AudioPlayerCard extends StatelessWidget {
                       Text(
                         l10n.audioSourcePosition(kind, index + 1, all.length),
                         style: EncoreText.sans(
-                          size: 10.5,
+                          size: TextSize.caption,
                           color: EncoreColors.textTertiary,
                         ),
                       ),
@@ -87,7 +87,10 @@ class AudioPlayerCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
-                        style: EncoreText.serif(size: 20, height: 1.1),
+                        style: EncoreText.serif(
+                          size: TextSize.headline,
+                          height: 1.1,
+                        ),
                       ),
                     ],
                   ),
@@ -138,7 +141,7 @@ class AudioPlayerCard extends StatelessWidget {
   }
 
   static TextStyle _time(bool playing) => EncoreText.sans(
-    size: 11.5,
+    size: TextSize.caption,
     weight: FontWeight.w500,
     color: playing ? EncoreColors.amber : EncoreColors.textTertiary,
   );

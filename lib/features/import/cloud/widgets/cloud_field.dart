@@ -66,7 +66,10 @@ class _SyncFieldState extends State<SyncField> {
             width: 72,
             child: Text(
               widget.label,
-              style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
           Expanded(
@@ -79,11 +82,11 @@ class _SyncFieldState extends State<SyncField> {
               autocorrect: false,
               onChanged: widget.onChanged,
               cursorColor: EncoreColors.amber,
-              style: EncoreText.sans(size: 13.5),
+              style: EncoreText.sans(size: TextSize.callout),
               decoration: InputDecoration.collapsed(
                 hintText: widget.hint,
                 hintStyle: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   color: EncoreColors.textMuted,
                 ),
               ),

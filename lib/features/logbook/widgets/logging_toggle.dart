@@ -45,7 +45,7 @@ class LoggingToggle extends StatelessWidget {
                       Text(
                         context.l10n.logbookLoggingTitle,
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w500,
                         ),
                       ),
@@ -54,7 +54,7 @@ class LoggingToggle extends StatelessWidget {
                             ? context.l10n.logbookLoggingOn
                             : context.l10n.logbookLoggingOff,
                         style: EncoreText.sans(
-                          size: 12,
+                          size: TextSize.footnote,
                           color: on
                               ? EncoreColors.textMuted
                               : EncoreColors.amber,

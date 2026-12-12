@@ -75,7 +75,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           controller: _title,
           autofocus: true,
           onSubmitted: (_) => _save(),
-          style: EncoreText.sans(size: 14),
+          style: EncoreText.sans(size: TextSize.body),
           decoration: InputDecoration(
             isDense: true,
             filled: true,
@@ -124,13 +124,13 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
                   children: [
                     Text(
                       l10n.bookmarkOwnItem,
-                      style: EncoreText.sans(size: 13),
+                      style: EncoreText.sans(size: TextSize.callout),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       l10n.bookmarkOwnItemHint,
                       style: EncoreText.sans(
-                        size: 11.5,
+                        size: TextSize.caption,
                         color: EncoreColors.textMuted,
                       ),
                     ),
@@ -192,7 +192,7 @@ class _Stepper extends StatelessWidget {
             child: Text(
               label,
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -209,7 +209,10 @@ class _Stepper extends StatelessWidget {
             child: Text(
               value,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
           RoundIconButton(

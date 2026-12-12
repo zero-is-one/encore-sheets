@@ -64,7 +64,10 @@ class AddToSetlistMenu extends StatelessWidget {
                   what,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
@@ -129,7 +132,7 @@ class NewSetlistWithThisButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       color: EncoreColors.textSecondary,
                     ),
                   ),
@@ -196,7 +199,7 @@ class _SetlistOption extends StatelessWidget {
                     setlist.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 13),
+                    style: EncoreText.sans(size: TextSize.callout),
                   ),
                   Text(
                     context.l10n.scoreMenuSetlistMetaPlayed(
@@ -204,7 +207,7 @@ class _SetlistOption extends StatelessWidget {
                       relativeTime(context.l10n, setlist.playedAt),
                     ),
                     style: EncoreText.sans(
-                      size: 11,
+                      size: TextSize.caption,
                       color: EncoreColors.textMuted,
                     ),
                   ),

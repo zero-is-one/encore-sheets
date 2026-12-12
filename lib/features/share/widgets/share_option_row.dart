@@ -63,7 +63,10 @@ class ShareOptionRow extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                    style: EncoreText.sans(
+                      size: TextSize.body,
+                      weight: FontWeight.w500,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -71,7 +74,7 @@ class ShareOptionRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 12,
+                      size: TextSize.footnote,
                       color: EncoreColors.textMuted,
                     ),
                   ),

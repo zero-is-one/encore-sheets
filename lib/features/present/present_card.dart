@@ -41,7 +41,10 @@ class _PresentCardState extends State<PresentCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    );
     return ListenableBuilder(
       listenable: _p,
       builder: (context, _) {
@@ -158,12 +161,15 @@ class _PresentCardState extends State<PresentCard> {
               AppIcon(d.icon, size: 16, color: EncoreColors.textPrimary),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(d.label(l10n), style: EncoreText.sans(size: 14)),
+                child: Text(
+                  d.label(l10n),
+                  style: EncoreText.sans(size: TextSize.body),
+                ),
               ),
               Text(
                 live ? l10n.presentPresenting : d.via(l10n),
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: live ? FontWeight.w600 : FontWeight.w400,
                   color: live ? EncoreColors.amber : EncoreColors.textMuted,
                 ),

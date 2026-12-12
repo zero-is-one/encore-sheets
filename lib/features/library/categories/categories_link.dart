@@ -30,7 +30,10 @@ class CategoriesLink extends StatelessWidget {
           ),
           Text(
             label,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ],
       ),

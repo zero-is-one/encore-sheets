@@ -52,7 +52,7 @@ class MetronomePanel extends StatelessWidget {
                   Text(
                     '${m.bpm}',
                     style: EncoreText.sans(
-                      size: 44,
+                      size: TextSize.numeral,
                       weight: FontWeight.w600,
                       height: 1,
                     ),
@@ -61,7 +61,7 @@ class MetronomePanel extends StatelessWidget {
                   Text(
                     l10n.metronomeBpmTempo(m.tempoName),
                     style: EncoreText.sans(
-                      size: 11.5,
+                      size: TextSize.caption,
                       color: EncoreColors.textMuted,
                     ),
                   ),
@@ -200,7 +200,7 @@ class _Chip extends StatelessWidget {
         child: Text(
           label,
           style: EncoreText.sans(
-            size: 12,
+            size: TextSize.footnote,
             weight: FontWeight.w500,
             color: on ? EncoreColors.ink : EncoreColors.textSecondary,
           ),
@@ -263,13 +263,16 @@ class _Setting extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w500,
+                  ),
                 ),
                 if (detail case final d?)
                   Text(
                     d,
                     style: EncoreText.sans(
-                      size: 11,
+                      size: TextSize.caption,
                       color: EncoreColors.textMuted,
                     ),
                   ),

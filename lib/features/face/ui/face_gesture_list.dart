@@ -99,7 +99,10 @@ class _Row extends StatelessWidget {
               Expanded(
                 child: Text(
                   gesture.label(l10n),
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ),
               Flexible(
@@ -136,7 +139,7 @@ class _Chip extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: EncoreText.sans(
-        size: 12,
+        size: TextSize.footnote,
         weight: FontWeight.w500,
         color: on ? EncoreColors.amber : EncoreColors.textMuted,
       ),

@@ -162,7 +162,7 @@ class _KeysPainter extends CustomPainter {
       text: TextSpan(
         text: PianoKeys.name(midi),
         style: EncoreText.sans(
-          size: 11,
+          size: TextSize.caption,
           weight: c ? FontWeight.w700 : FontWeight.w500,
           color: c ? EncoreColors.textPrimary : EncoreColors.textMuted,
         ),

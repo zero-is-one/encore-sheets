@@ -35,7 +35,7 @@ const _pillIconBox = 16 * toolbarIconScale;
 
 /// Text style of a labeled toolbar button.
 TextStyle get toolbarLabelStyle => EncoreText.sans(
-  size: 13,
+  size: TextSize.callout,
   weight: FontWeight.w500,
   color: EncoreColors.textPrimary,
 );

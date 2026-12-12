@@ -68,7 +68,7 @@ class DetailsHeader extends StatelessWidget {
                   s.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.serif(size: 26, height: 1.1),
+                  style: EncoreText.serif(size: TextSize.display, height: 1.1),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -76,7 +76,7 @@ class DetailsHeader extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     color: EncoreColors.textTertiary,
                   ),
                 ),
@@ -201,7 +201,10 @@ class DetailsTabs extends StatelessWidget {
     ),
     child: Text(
       '$n',
-      style: EncoreText.sans(size: 11, color: EncoreColors.textPrimary),
+      style: EncoreText.sans(
+        size: TextSize.caption,
+        color: EncoreColors.textPrimary,
+      ),
     ),
   );
 }
@@ -245,7 +248,7 @@ class _Tab extends StatelessWidget {
               Text(
                 label,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   weight: on ? FontWeight.w600 : FontWeight.w500,
                   color: on ? EncoreColors.amber : EncoreColors.textSecondary,
                 ),
@@ -333,7 +336,10 @@ class _EndButton extends StatelessWidget {
           AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
           Text(
             label,
-            style: EncoreText.sans(size: 13, color: EncoreColors.textPrimary),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textPrimary,
+            ),
           ),
         ],
       ),

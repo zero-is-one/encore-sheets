@@ -251,7 +251,10 @@ class _Caption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           text,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textPrimary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textPrimary,
+          ),
         ),
       ),
     ),

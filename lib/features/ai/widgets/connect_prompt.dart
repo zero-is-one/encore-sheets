@@ -34,7 +34,7 @@ class ConnectPromptCard extends StatelessWidget {
         children: [
           Text(
             l10n.aiConnectPromptTitle,
-            style: EncoreText.label(color: EncoreColors.amber, size: 11),
+            style: EncoreText.label(color: EncoreColors.amber),
           ),
           const SizedBox(height: 6),
           Row(
@@ -43,7 +43,7 @@ class ConnectPromptCard extends StatelessWidget {
               Expanded(
                 child: SelectableText(
                   prompt,
-                  style: EncoreText.sans(size: 14, height: 1.45),
+                  style: EncoreText.sans(size: TextSize.body, height: 1.45),
                 ),
               ),
               const SizedBox(width: 10),

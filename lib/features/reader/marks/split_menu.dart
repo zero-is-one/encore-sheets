@@ -183,12 +183,12 @@ PopupMenuItem<_SplitChoice> _item(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: EncoreText.sans(size: 13.5)),
+              Text(label, style: EncoreText.sans(size: TextSize.callout)),
               if (hint != null)
                 Text(
                   hint,
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -217,7 +217,7 @@ PopupMenuItem<_SplitChoice> _note(
         child: Text(
           text,
           style: EncoreText.sans(
-            size: strong ? 13 : 11.5,
+            size: strong ? TextSize.callout : TextSize.caption,
             weight: strong ? FontWeight.w600 : FontWeight.w400,
             color: strong ? Colors.white : EncoreColors.textMuted,
           ),
@@ -226,7 +226,10 @@ PopupMenuItem<_SplitChoice> _note(
       if (trailing != null)
         Text(
           trailing,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
     ],
   ),

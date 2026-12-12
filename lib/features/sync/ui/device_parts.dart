@@ -29,7 +29,7 @@ class PairingCode extends StatelessWidget {
               child: Text(
                 d,
                 style: EncoreText.sans(
-                  size: 30,
+                  size: TextSize.display,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -109,7 +109,7 @@ class Segments<T> extends StatelessWidget {
                       child: Text(
                         label(v),
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: v == value
                               ? FontWeight.w600
                               : FontWeight.w400,

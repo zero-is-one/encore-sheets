@@ -142,7 +142,7 @@ class ActionButtonsPanel extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 19),
+            style: EncoreText.serif(size: TextSize.title),
           ),
         ),
         if (list) ...[

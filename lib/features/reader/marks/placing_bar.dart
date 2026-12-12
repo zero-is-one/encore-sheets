@@ -83,7 +83,7 @@ class PlacingBar extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 13.5,
+                      size: TextSize.callout,
                       color: EncoreColors.amber,
                     ),
                   ),
@@ -147,7 +147,7 @@ class PlacingBar extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Text(
             l10n.readerPagerLabel(page + 1, pageCount),
-            style: EncoreText.sans(size: 12.5),
+            style: EncoreText.sans(size: TextSize.footnote),
           ),
         ),
         RoundIconButton(
@@ -197,7 +197,7 @@ class _Step extends StatelessWidget {
                 : Text(
                     '$n',
                     style: EncoreText.sans(
-                      size: 10.5,
+                      size: TextSize.caption,
                       weight: FontWeight.w700,
                       color: color,
                     ),
@@ -209,7 +209,7 @@ class _Step extends StatelessWidget {
           child: Text(
             label,
             style: EncoreText.sans(
-              size: 13,
+              size: TextSize.callout,
               weight: state == _State.now ? FontWeight.w600 : FontWeight.w500,
               color: color,
             ),

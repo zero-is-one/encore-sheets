@@ -43,7 +43,7 @@ class BookmarkRow extends StatelessWidget {
         ? Text(
             l10n.toolbarBookmarksHere,
             style: EncoreText.sans(
-              size: 10.5,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: EncoreColors.amber,
             ),
@@ -51,12 +51,18 @@ class BookmarkRow extends StatelessWidget {
         : !wide && composer.isNotEmpty
         ? _lit(
             composer,
-            EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+            EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textMuted,
+            ),
           )
         : b.ownItem && composer.isEmpty
         ? Text(
             l10n.toolbarBookmarkOwnItem,
-            style: EncoreText.sans(size: 10.5, color: EncoreColors.amber),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.amber,
+            ),
           )
         : null;
     return SizedBox(
@@ -88,7 +94,7 @@ class BookmarkRow extends StatelessWidget {
                     _lit(
                       b.title,
                       EncoreText.sans(
-                        size: 13.5,
+                        size: TextSize.callout,
                         weight: here ? FontWeight.w600 : FontWeight.w400,
                       ),
                     ),
@@ -102,7 +108,10 @@ class BookmarkRow extends StatelessWidget {
                   width: 130,
                   child: _lit(
                     composer,
-                    EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+                    EncoreText.sans(
+                      size: TextSize.footnote,
+                      color: EncoreColors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -110,7 +119,7 @@ class BookmarkRow extends StatelessWidget {
               Text(
                 b.pages(l10n),
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textMuted,
                 ),
               ),

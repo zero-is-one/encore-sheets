@@ -105,7 +105,7 @@ class _ReflowBarState extends State<ReflowBar> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: EncoreText.sans(
-                              size: 14,
+                              size: TextSize.body,
                               weight: FontWeight.w600,
                             ),
                           ),

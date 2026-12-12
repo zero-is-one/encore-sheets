@@ -45,7 +45,10 @@ class SearchEmpty extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     child: Text(
       text,
-      style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+      style: EncoreText.sans(
+        size: TextSize.callout,
+        color: EncoreColors.textMuted,
+      ),
     ),
   );
 }
@@ -191,7 +194,10 @@ class SearchItemRow extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         const SizedBox(width: 4),
@@ -268,7 +274,10 @@ class _IconTile extends StatelessWidget {
 /// A page hit's lines: the score's title, then the page and the words
 /// around the match, the match in amber.
 Widget _hitTexts(String title, String page, TextHit hit) {
-  final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
+  final muted = EncoreText.sans(
+    size: TextSize.footnote,
+    color: EncoreColors.textMuted,
+  );
   final spans = <TextSpan>[TextSpan(text: '$page · ')];
   for (final (i, part) in hit.snippet.split(hitStart).indexed) {
     if (i == 0) {
@@ -308,7 +317,7 @@ Widget _texts(String title, String sub, {bool lit = false}) => Column(
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: EncoreText.sans(
-        size: 14,
+        size: TextSize.body,
         weight: FontWeight.w500,
         color: lit ? EncoreColors.amber : Colors.white,
       ),
@@ -318,7 +327,10 @@ Widget _texts(String title, String sub, {bool lit = false}) => Column(
         sub,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textMuted,
+        ),
       ),
   ],
 );

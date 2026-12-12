@@ -74,7 +74,7 @@ class LandingPicker extends StatelessWidget {
       Text(
         label,
         style: EncoreText.sans(
-          size: 13.5,
+          size: TextSize.callout,
           weight: FontWeight.w600,
           color: on ? EncoreColors.amber : EncoreColors.textSecondary,
         ),

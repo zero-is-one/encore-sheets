@@ -189,13 +189,13 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
               widget.score.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.serif(size: 22),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
             if (_count > 0)
               Text(
                 context.l10n.detailsPageOf(_page + 1, _count),
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   color: EncoreColors.textTertiary,
                 ),
               ),

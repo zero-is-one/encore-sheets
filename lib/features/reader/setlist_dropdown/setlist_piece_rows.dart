@@ -106,7 +106,7 @@ class _Number extends StatelessWidget {
     child: Text(
       '$number',
       style: EncoreText.sans(
-        size: 11.5,
+        size: TextSize.caption,
         weight: open ? FontWeight.w600 : FontWeight.w400,
         color: open ? EncoreColors.amber : EncoreColors.textMuted,
       ),

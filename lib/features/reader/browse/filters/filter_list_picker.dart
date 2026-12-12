@@ -71,7 +71,7 @@ class _FilterListPickerState<T> extends State<FilterListPicker<T>> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       weight: on.isEmpty ? FontWeight.w400 : FontWeight.w500,
                       color: on.isEmpty
                           ? EncoreColors.textTertiary
@@ -82,7 +82,7 @@ class _FilterListPickerState<T> extends State<FilterListPicker<T>> {
                 Text(
                   '${widget.options.length}',
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -198,7 +198,7 @@ class _CheckRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     color: EncoreColors.textPrimary,
                   ),
                 ),
@@ -207,7 +207,7 @@ class _CheckRow extends StatelessWidget {
                 Text(
                   '$count',
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),

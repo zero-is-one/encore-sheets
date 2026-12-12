@@ -18,24 +18,30 @@ Future<bool> confirmDestructive(
     context: context,
     builder: (context) => AlertDialog(
       backgroundColor: EncoreColors.ink,
-      title: Text(title, style: EncoreText.serif(size: 22)),
+      title: Text(title, style: EncoreText.serif(size: TextSize.headline)),
       content: Text(
         body,
-        style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
+        style: EncoreText.sans(
+          size: TextSize.body,
+          color: EncoreColors.textSecondary,
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(
             cancel ?? context.l10n.commonCancel,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
           ),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
             action,
-            style: EncoreText.sans(size: 14, color: EncoreColors.rose),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.rose,
+            ),
           ),
         ),
       ],

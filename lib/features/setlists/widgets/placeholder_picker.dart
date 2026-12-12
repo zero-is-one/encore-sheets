@@ -39,7 +39,7 @@ Future<int?> pickPlaceholderScore(BuildContext context, {String note = ''}) =>
                       note.isEmpty
                           ? context.l10n.setlistChooseScore
                           : context.l10n.setlistChooseFor(note),
-                      style: EncoreText.serif(size: 17),
+                      style: EncoreText.serif(size: TextSize.title),
                     ),
                   ),
                   // As tall as its rows, up to the room the dialog has.
@@ -81,12 +81,15 @@ class _ScoreRow extends StatelessWidget {
               score.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13.5),
+              style: EncoreText.sans(size: TextSize.callout),
             ),
           ),
           Text(
             score.composerSurname,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ],
       ),

@@ -88,7 +88,7 @@ class _StampPicturePaneState extends State<StampPicturePane> {
                           : l10n.annotationStampPictureHint,
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         color: EncoreColors.scrim,
                       ),
                     ),
@@ -139,7 +139,10 @@ class _StampPicturePaneState extends State<StampPicturePane> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               l10n.annotationStampColourHint,
-              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
       ],

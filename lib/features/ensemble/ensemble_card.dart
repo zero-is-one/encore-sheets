@@ -190,7 +190,10 @@ class _EnsembleCardState extends State<EnsembleCard> {
           const SizedBox(height: 12),
           Text(
             l10n.ensembleNoCopyHere(_e.state!.title),
-            style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
           const SizedBox(height: 8),
           SoftButton(
@@ -234,7 +237,7 @@ class _EnsembleCardState extends State<EnsembleCard> {
                 child: Text(
                   l10n.ensembleSpreadHint,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -303,7 +306,10 @@ class _CameraOffNotice extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.ensembleCameraOffTitle,
-                style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.body,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -311,7 +317,10 @@ class _CameraOffNotice extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           l10n.ensembleCameraOff,
-          style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         const SizedBox(height: 10),
         SoftButton(

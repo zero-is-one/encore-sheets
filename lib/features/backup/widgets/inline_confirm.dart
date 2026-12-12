@@ -38,7 +38,7 @@ class InlineConfirm extends StatelessWidget {
         runSpacing: 8,
         spacing: 8,
         children: [
-          Text(message, style: EncoreText.sans(size: 13)),
+          Text(message, style: EncoreText.sans(size: TextSize.callout)),
           Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
@@ -63,7 +63,7 @@ class InlineConfirm extends StatelessWidget {
                       child: Text(
                         confirmLabel,
                         style: EncoreText.sans(
-                          size: 12.5,
+                          size: TextSize.footnote,
                           weight: FontWeight.w600,
                           color: EncoreColors.ink,
                         ),

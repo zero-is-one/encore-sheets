@@ -337,7 +337,7 @@ class _StampCardState extends State<StampCard> {
               child: Text(
                 l10n.annotationStampNoMatch(_query.text.trim()),
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   color: EncoreColors.textTertiary,
                 ),
               ),

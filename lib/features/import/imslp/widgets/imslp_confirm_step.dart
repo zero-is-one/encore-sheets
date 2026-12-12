@@ -144,7 +144,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
                     if (f.pages != null) l10n.commonPageCount(f.pages!),
                   ].join(' · '),
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -172,7 +172,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
         TextField(
           controller: c,
           cursorColor: EncoreColors.amber,
-          style: EncoreText.sans(size: 13.5),
+          style: EncoreText.sans(size: TextSize.callout),
           decoration: const InputDecoration.collapsed(hintText: null),
         ),
       ),
@@ -204,10 +204,13 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
       controller: _tag,
       onSubmitted: _addTag,
       cursorColor: EncoreColors.amber,
-      style: EncoreText.sans(size: 12.5),
+      style: EncoreText.sans(size: TextSize.footnote),
       decoration: InputDecoration.collapsed(
         hintText: l10n.imslpAddTag,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+        hintStyle: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ),
   );
@@ -222,7 +225,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(tag, style: EncoreText.sans(size: 12.5)),
+        Text(tag, style: EncoreText.sans(size: TextSize.footnote)),
         Tooltip(
           message: context.l10n.commonRemove,
           child: Tap(
@@ -262,7 +265,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
           child: Text(
             text,
             style: EncoreText.sans(
-              size: 12.5,
+              size: TextSize.footnote,
               color: EncoreColors.textSecondary,
             ).copyWith(height: 1.45),
           ),

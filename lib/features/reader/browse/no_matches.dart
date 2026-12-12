@@ -43,7 +43,10 @@ class NoMatches extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.subhead,
+                weight: FontWeight.w600,
+              ),
             ),
             if (filters.isNotEmpty)
               Text(
@@ -52,7 +55,7 @@ class NoMatches extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   color: EncoreColors.textTertiary,
                 ),
               ),

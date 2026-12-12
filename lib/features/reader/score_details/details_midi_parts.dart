@@ -64,7 +64,7 @@ class MidiChip extends StatelessWidget {
             Text(
               label,
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
                 color: fg,
               ),
@@ -72,7 +72,10 @@ class MidiChip extends StatelessWidget {
             if (detail case final d?)
               Text(
                 d,
-                style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.caption,
+                  color: EncoreColors.textMuted,
+                ),
               ),
           ],
         ),
@@ -115,12 +118,15 @@ class MidiMessageRow extends StatelessWidget {
               message.label(context.l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13.5),
+              style: EncoreText.sans(size: TextSize.callout),
             ),
           ),
           Text(
             message.hex,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
           const SizedBox(width: 10),
           RoundIconButton(

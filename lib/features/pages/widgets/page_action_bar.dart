@@ -56,7 +56,7 @@ class PageActionBar extends StatelessWidget {
               child: Text(
                 l10n.pagesSelectedCount(count),
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),

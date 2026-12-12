@@ -137,7 +137,7 @@ PopupMenuItem<String> _item(
           child: Text(
             label,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 13, color: color),
+            style: EncoreText.sans(size: TextSize.callout, color: color),
           ),
         ),
         if (count != null)
@@ -145,7 +145,10 @@ PopupMenuItem<String> _item(
             padding: const EdgeInsetsDirectional.only(start: 12),
             child: Text(
               context.l10n.libraryCount(count),
-              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         if (manage != null)

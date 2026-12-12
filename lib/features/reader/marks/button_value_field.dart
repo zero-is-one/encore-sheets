@@ -134,7 +134,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
         Text(
           chosen?.title ?? l10n.marksValueNoScore,
           style: EncoreText.sans(
-            size: 14,
+            size: TextSize.body,
             weight: FontWeight.w600,
             color: chosen == null ? EncoreColors.textMuted : Colors.white,
           ),
@@ -156,7 +156,10 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
             radius: 8,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
-              child: Text(s.title, style: EncoreText.sans(size: 13.5)),
+              child: Text(
+                s.title,
+                style: EncoreText.sans(size: TextSize.callout),
+              ),
             ),
           ),
         if (chosen != null) ...[
@@ -179,7 +182,10 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
   /// Learn from a connected device.
   Widget _midi(AppLocalizations l10n) {
     final hub = MidiHub.shared;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textMuted);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     return ListenableBuilder(
       listenable: hub,
       builder: (context, _) => Column(

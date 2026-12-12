@@ -52,7 +52,10 @@ class TunerPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(tools.heardNote, style: EncoreText.serif(size: 56, height: 1)),
+        Text(
+          tools.heardNote,
+          style: EncoreText.serif(size: TextSize.hero, height: 1),
+        ),
         const SizedBox(height: 4),
         Text(
           inTune
@@ -61,7 +64,7 @@ class TunerPanel extends StatelessWidget {
               ? l10n.tunerCentsSharp(signed)
               : l10n.tunerCentsFlat(signed),
           style: EncoreText.sans(
-            size: 12,
+            size: TextSize.footnote,
             color: inTune ? EncoreColors.emerald : EncoreColors.amber,
           ),
         ),
@@ -152,7 +155,10 @@ class _Status extends StatelessWidget {
                   )
           : l10n.tunerMicOff,
       textAlign: TextAlign.center,
-      style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+      style: EncoreText.sans(
+        size: TextSize.caption,
+        color: EncoreColors.textMuted,
+      ),
     );
   }
 }

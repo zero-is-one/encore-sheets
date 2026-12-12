@@ -32,7 +32,7 @@ class FilterSection extends StatelessWidget {
     final text = Text(
       title.toUpperCase(),
       style: EncoreText.sans(
-        size: 10.5,
+        size: TextSize.caption,
         weight: FontWeight.w600,
         color: EncoreColors.textTertiary,
       ).copyWith(letterSpacing: 0.7),
@@ -107,7 +107,7 @@ class FilterChoiceChip extends StatelessWidget {
               child: Text(
                 label,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: selected ? EncoreColors.ink : EncoreColors.textPrimary,
                 ),
@@ -211,7 +211,7 @@ class FilterSegments<T> extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: EncoreText.sans(
-                            size: 12,
+                            size: TextSize.footnote,
                             weight: FontWeight.w500,
                             color: value == selected
                                 ? EncoreColors.ink

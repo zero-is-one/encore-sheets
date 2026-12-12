@@ -54,7 +54,10 @@ class OptionLabel extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8, bottom: 4),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textTertiary,
+      ),
     ),
   );
 }
@@ -70,7 +73,10 @@ class OptionHint extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12.5, color: EncoreColors.textPrimary),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textPrimary,
+      ),
     ),
   );
 }
@@ -93,7 +99,10 @@ class OptionChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = on ? EncoreColors.ink : Colors.white;
-    final base = EncoreText.sans(size: 12.5, weight: FontWeight.w600);
+    final base = EncoreText.sans(
+      size: TextSize.footnote,
+      weight: FontWeight.w600,
+    );
     return Semantics(
       selected: on,
       button: true,
@@ -419,7 +428,10 @@ class OptionSlider extends StatelessWidget {
           width: 86,
           child: Text(
             label,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
         if (by != null)
@@ -456,7 +468,10 @@ class OptionSlider extends StatelessWidget {
           child: Text(
             shown,
             textAlign: TextAlign.end,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       ],

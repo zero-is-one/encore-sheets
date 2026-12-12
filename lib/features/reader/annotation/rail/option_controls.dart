@@ -53,7 +53,7 @@ class OptionSegments extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         weight: i == selected
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -148,7 +148,7 @@ class OptionSwitchRow extends StatelessWidget {
                     Text(
                       label,
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         color: EncoreColors.textPrimary,
                       ),
                     ),
@@ -156,7 +156,7 @@ class OptionSwitchRow extends StatelessWidget {
                       Text(
                         h,
                         style: EncoreText.sans(
-                          size: 11,
+                          size: TextSize.caption,
                           color: EncoreColors.textMuted,
                         ),
                       ),
@@ -202,7 +202,7 @@ class OptionTray extends StatelessWidget {
 const _trayLabelWidth = 58.0;
 
 TextStyle _trayLabel() =>
-    EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
+    EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textTertiary);
 
 /// A tray row: [label], a slider with − and + buttons, and its value
 /// [shown].

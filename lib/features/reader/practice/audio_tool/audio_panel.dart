@@ -62,7 +62,10 @@ class AudioPanel extends StatelessWidget {
             child: Text(
               l10n.practiceRecorderMicDenied,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 11.5, color: EncoreColors.amber),
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                color: EncoreColors.amber,
+              ),
             ),
           ),
         if (a.current != null) ...[
@@ -130,7 +133,7 @@ class AudioPanel extends StatelessWidget {
                   l10n.audioNothingYet,
                   textAlign: TextAlign.center,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     color: EncoreColors.textTertiary,
                   ),
                 ),
@@ -215,7 +218,13 @@ class _RecordingRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        Text(text, style: EncoreText.sans(size: 13, color: EncoreColors.rose)),
+        Text(
+          text,
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.rose,
+          ),
+        ),
       ],
     ),
   );
@@ -265,7 +274,7 @@ class _SourceRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           weight: here ? FontWeight.w600 : FontWeight.w400,
                         ),
                       ),
@@ -273,7 +282,7 @@ class _SourceRow extends StatelessWidget {
                     Text(
                       formatDuration(s.length),
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textTertiary,
                       ),
                     ),
@@ -364,7 +373,7 @@ class _RecordButton extends StatelessWidget {
             Text(
               l10n.audioRecordingStop(formatDuration(length)),
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 weight: FontWeight.w600,
                 color: EncoreColors.ink,
               ),
@@ -415,7 +424,10 @@ class _PairButton extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
         ],

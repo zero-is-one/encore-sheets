@@ -84,7 +84,7 @@ class _Pill extends StatelessWidget {
     final text = Text(
       message,
       textAlign: TextAlign.center,
-      style: EncoreText.sans(size: 12.5, weight: FontWeight.w500),
+      style: EncoreText.sans(size: TextSize.footnote, weight: FontWeight.w500),
     );
     return Material(
       type: MaterialType.transparency,
@@ -116,7 +116,7 @@ class _Pill extends StatelessWidget {
                     child: Text(
                       action!,
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: EncoreColors.amber,
                       ),

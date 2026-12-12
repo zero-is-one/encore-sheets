@@ -135,12 +135,15 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
             children: [
               Text(
                 l10n.browseBatchEditTitle(n),
-                style: EncoreText.serif(size: 22),
+                style: EncoreText.serif(size: TextSize.headline),
               ),
               const SizedBox(height: 4),
               Text(
                 l10n.browseBatchEditIntro,
-                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
+                ),
               ),
               const SizedBox(height: 12),
               _list(

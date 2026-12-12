@@ -82,7 +82,7 @@ class _Tile extends StatelessWidget {
               maxLines: 2,
               textAlign: TextAlign.center,
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 weight: FontWeight.w600,
                 color: Colors.white,
               ),

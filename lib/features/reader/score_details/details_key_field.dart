@@ -123,7 +123,7 @@ class _DetailsKeyFieldState extends State<DetailsKeyField> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 17,
+                  size: TextSize.title,
                   color: empty
                       ? EncoreColors.iconFaint
                       : EncoreColors.textPrimary,
@@ -251,7 +251,7 @@ class _Cell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: EncoreText.sans(
-            size: 13.5,
+            size: TextSize.callout,
             weight: on ? FontWeight.w600 : FontWeight.w500,
             color: on ? EncoreColors.amber : EncoreColors.textPrimary,
           ),

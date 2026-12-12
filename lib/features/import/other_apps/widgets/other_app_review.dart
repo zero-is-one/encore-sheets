@@ -46,7 +46,7 @@ class OtherAppHeading extends StatelessWidget {
               Text(
                 l10n.importShelfBackup(app.label(l10n)).toUpperCase(),
                 style: EncoreText.sans(
-                  size: 10,
+                  size: TextSize.caption,
                   weight: FontWeight.w600,
                   color: EncoreColors.textMuted,
                 ).copyWith(letterSpacing: 1.4),
@@ -126,7 +126,7 @@ class OtherAppPartsList extends StatelessWidget {
                     Text(
                       _asLabel(l10n, collectionsAs),
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                         color: collectionsOn
                             ? EncoreColors.textPrimary
@@ -156,7 +156,10 @@ String _asLabel(AppLocalizations l10n, CollectionsAs a) => switch (a) {
   CollectionsAs.libraries => l10n.importOtherCollectionsLibraries,
 };
 
-final _muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
+final _muted = EncoreText.sans(
+  size: TextSize.footnote,
+  color: EncoreColors.textTertiary,
+);
 
 /// Formats counts in the user's language.
 String Function(int) formatCount(BuildContext context) {
@@ -187,7 +190,7 @@ class OtherAppSameTitles extends StatelessWidget {
       children: [
         Text(
           l10n.importOtherSameTitles(titles.length),
-          style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w600),
         ),
         Text(l10n.importOtherSameTitlesNote, style: _muted),
         ConstrainedBox(
@@ -261,7 +264,12 @@ class OtherAppCheckRow extends StatelessWidget {
                       )
                     : null,
               ),
-              Expanded(child: Text(label, style: EncoreText.sans(size: 13))),
+              Expanded(
+                child: Text(
+                  label,
+                  style: EncoreText.sans(size: TextSize.callout),
+                ),
+              ),
               ?trailing,
             ],
           ),

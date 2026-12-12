@@ -148,7 +148,10 @@ class StampStudio extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Text(
               l10n.commonCancel,
-              style: EncoreText.sans(size: 14, color: EncoreColors.textPrimary),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -156,7 +159,10 @@ class StampStudio extends StatelessWidget {
           child: Text(
             l10n.annotationStampNew,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              weight: FontWeight.w600,
+            ),
           ),
         ),
         AmberButton(
@@ -229,7 +235,10 @@ class StampStudio extends StatelessWidget {
         // The other way in: saving marks already on the page.
         Text(
           l10n.annotationStampMineEmpty,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ],
     );
@@ -274,7 +283,7 @@ class _NameFieldState extends State<_NameField> {
         Text(
           context.l10n.annotationStudioName.toUpperCase(),
           style: EncoreText.sans(
-            size: 10.5,
+            size: TextSize.caption,
             weight: FontWeight.w600,
             color: EncoreColors.textTertiary,
           ).copyWith(letterSpacing: 0.5),
@@ -284,13 +293,13 @@ class _NameFieldState extends State<_NameField> {
           child: TextField(
             controller: _name,
             onChanged: (t) => widget.draft.name = t,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
               hintText: context.l10n.annotationStampNameHint,
               hintStyle: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textMuted,
               ),
             ),

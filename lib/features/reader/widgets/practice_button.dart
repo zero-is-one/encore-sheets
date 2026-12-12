@@ -212,7 +212,7 @@ class PracticeButton extends StatelessWidget {
             face.text!,
             maxLines: 1,
             style: EncoreText.sans(
-              size: 12,
+              size: TextSize.footnote,
               weight: FontWeight.w600,
               color: face.color,
             ),

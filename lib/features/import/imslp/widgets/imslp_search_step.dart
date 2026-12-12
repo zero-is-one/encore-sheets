@@ -117,7 +117,10 @@ class ImslpSearchStep extends StatelessWidget {
                           size: 11,
                           color: EncoreColors.textMuted,
                         ),
-                        Text(q, style: EncoreText.sans(size: 12)),
+                        Text(
+                          q,
+                          style: EncoreText.sans(size: TextSize.footnote),
+                        ),
                       ],
                     ),
                   ),
@@ -146,7 +149,7 @@ class ImslpSearchStep extends StatelessWidget {
                 child: Text(
                   l10n.imslpAbout,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     color: EncoreColors.textTertiary,
                   ).copyWith(height: 1.5),
                 ),
@@ -192,11 +195,11 @@ class ImslpSearchField extends StatelessWidget {
             textInputAction: TextInputAction.search,
             onSubmitted: onSubmit,
             cursorColor: EncoreColors.amber,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration.collapsed(
               hintText: context.l10n.imslpSearchHint,
               hintStyle: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textMuted,
               ),
             ),

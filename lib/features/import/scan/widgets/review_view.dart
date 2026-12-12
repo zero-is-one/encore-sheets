@@ -46,7 +46,7 @@ class ReviewView extends StatelessWidget {
                   child: Text(
                     l10n.scanNoPagesYet,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       color: EncoreColors.textMuted,
                     ),
                   ),
@@ -146,14 +146,17 @@ class ReviewView extends StatelessWidget {
           child: Text(
             l10n.scanReviewTitle,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 20),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
         ),
         Text(
           session.count == 0
               ? l10n.scanNoPages
               : l10n.scanPageOf(session.selectedIndex + 1, session.count),
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(width: 12),
       ],

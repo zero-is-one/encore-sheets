@@ -47,11 +47,11 @@ class SwitchTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(label, style: EncoreText.sans(size: 14)),
+                      Text(label, style: EncoreText.sans(size: TextSize.body)),
                       Text(
                         subtitle,
                         style: EncoreText.sans(
-                          size: 12,
+                          size: TextSize.footnote,
                           color: EncoreColors.textMuted,
                         ),
                       ),

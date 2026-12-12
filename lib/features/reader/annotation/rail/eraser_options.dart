@@ -73,7 +73,7 @@ class EraserOptions extends StatelessWidget {
             l10n.annotationClearPageUndo,
             textAlign: TextAlign.center,
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               color: EncoreColors.textTertiary,
             ),
           ),
@@ -118,7 +118,7 @@ class _ClearPage extends StatelessWidget {
               Text(
                 label,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: fg,
                 ),

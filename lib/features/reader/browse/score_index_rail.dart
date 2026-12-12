@@ -122,8 +122,10 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
       letter ?? '•',
       textAlign: TextAlign.center,
       style: EncoreText.sans(
-        size: 10,
+        size: TextSize.caption,
         weight: FontWeight.w600,
+        // Tight lines: the rail fits a letter every letterHeight px.
+        height: 1,
         color: switch (letter) {
           null => EncoreColors.iconFaint,
           final l when l == _active => Colors.white,
@@ -152,7 +154,10 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
     ),
     child: Text(
       letter,
-      style: EncoreText.serif(size: 28, color: EncoreColors.amber),
+      style: EncoreText.serif(
+        size: TextSize.display,
+        color: EncoreColors.amber,
+      ),
     ),
   );
 }

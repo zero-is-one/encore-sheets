@@ -93,7 +93,7 @@ class SpotlightCard extends StatelessWidget {
               Text(
                 noRunt(title),
                 style: EncoreText.serif(
-                  size: 24,
+                  size: TextSize.headline,
                   weight: FontWeight.w500,
                   height: 1.2,
                   color: Colors.white,
@@ -102,7 +102,7 @@ class SpotlightCard extends StatelessWidget {
               Text(
                 noRunt(body),
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   height: 1.5,
                   color: EncoreColors.textSecondary,
                 ),

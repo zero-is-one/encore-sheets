@@ -54,7 +54,7 @@ class RowMenuItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 13.5,
+                    size: TextSize.callout,
                     color: danger ? EncoreColors.rose : null,
                   ),
                 ),
@@ -68,7 +68,7 @@ class RowMenuItem extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
                     style: EncoreText.sans(
-                      size: 12,
+                      size: TextSize.footnote,
                       color: EncoreColors.textMuted,
                     ),
                   ),

@@ -38,7 +38,7 @@ class SettingsGroup extends StatelessWidget {
               child: Text(
                 note,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   color: EncoreColors.textTertiary,
                 ),
               ),
@@ -92,7 +92,10 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.textMuted);
+    final muted = EncoreText.sans(
+      size: TextSize.callout,
+      color: EncoreColors.textMuted,
+    );
     final tap = onTap ?? onCycle ?? onToggle;
     final row = SizedBox(
       height: 46,
@@ -108,7 +111,9 @@ class SettingsRow extends StatelessWidget {
                 child: AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
               ),
               const SizedBox(width: 12),
-              Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
+              Expanded(
+                child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+              ),
               if (toggle case final on?)
                 EncoreSwitch(value: on, onTap: tap, standalone: false)
               else ...[
@@ -116,7 +121,10 @@ class SettingsRow extends StatelessWidget {
                 if (action case final a?)
                   Text(
                     a,
-                    style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+                    style: EncoreText.sans(
+                      size: TextSize.callout,
+                      color: EncoreColors.amber,
+                    ),
                   ),
                 if (onCycle != null) ...[
                   const SizedBox(width: 6),

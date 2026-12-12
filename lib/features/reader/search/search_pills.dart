@@ -33,7 +33,7 @@ class _SearchPillsState extends State<SearchPills> {
   static const _iconSize = 12.0;
 
   static TextStyle get _style =>
-      EncoreText.sans(size: 13, color: EncoreColors.textPrimary);
+      EncoreText.sans(size: TextSize.callout, color: EncoreColors.textPrimary);
 
   String _label(AppLocalizations l10n, RecentPick p) =>
       p.query ?? p.tool?.label(l10n) ?? p.setting!.label(l10n);
@@ -201,7 +201,10 @@ class _More extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.clip,
-            style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       ),

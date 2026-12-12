@@ -133,19 +133,22 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
           Expanded(
             child: Text(
               l10n.settingsFaceGestures,
-              style: EncoreText.serif(size: 20),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
           ),
           if (s.on)
             Text(
               count == 0 ? l10n.faceNoneSet : l10n.faceCountSet(count),
-              style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
           if (_turner.supported) ...[
             Text(
               s.on ? l10n.commonOn : l10n.commonOff,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 weight: FontWeight.w600,
                 color: s.on ? EncoreColors.emerald : EncoreColors.textMuted,
               ),
@@ -239,7 +242,10 @@ class _NeedsActionHint extends StatelessWidget {
         Expanded(
           child: Text(
             context.l10n.faceNeedsAction,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.amber),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.amber,
+            ),
           ),
         ),
       ],

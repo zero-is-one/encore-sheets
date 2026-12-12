@@ -89,7 +89,7 @@ class ImportMenuRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     weight: FontWeight.w500,
                     color: accent ? EncoreColors.amber : null,
                   ),
@@ -100,7 +100,7 @@ class ImportMenuRow extends StatelessWidget {
                     maxLines: detailLines,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 11,
+                      size: TextSize.caption,
                       color: detailColor ?? EncoreColors.textTertiary,
                     ),
                   ),
@@ -133,7 +133,7 @@ class ImportMenuHeading extends StatelessWidget {
           child: Text(
             text.toUpperCase(),
             style: EncoreText.sans(
-              size: 11,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: EncoreColors.textTertiary,
             ).copyWith(letterSpacing: 0.6),
@@ -177,7 +177,7 @@ class ImportMenuTextAction extends StatelessWidget {
       child: Text(
         text,
         style: EncoreText.sans(
-          size: 11,
+          size: TextSize.caption,
           weight: FontWeight.w500,
           color: color ?? EncoreColors.textTertiary,
         ),
@@ -208,7 +208,10 @@ class ImportMenuBadge extends StatelessWidget {
           AppIcon(icon!, size: 10, color: EncoreColors.textSecondary),
         Text(
           text,
-          style: EncoreText.sans(size: 10, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.caption,
+            color: EncoreColors.textSecondary,
+          ),
         ),
       ],
     ),

@@ -26,8 +26,7 @@ class LibraryPicker extends StatelessWidget {
   /// Books icon and the ⋯ button, with their gaps.
   static const _chrome = 13 + _gap + 30.0;
 
-  static TextStyle _style(Color color) =>
-      EncoreText.label(size: 11, color: color);
+  static TextStyle _style(Color color) => EncoreText.label(color: color);
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(

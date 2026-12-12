@@ -126,7 +126,10 @@ class LaneRow extends StatelessWidget {
                     l10n.laneName(lane),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                    style: EncoreText.sans(
+                      size: TextSize.body,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 if (leftOut > 0) ...[
@@ -219,7 +222,11 @@ class _Badge extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, weight: FontWeight.w600, color: color),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        weight: FontWeight.w600,
+        color: color,
+      ),
     ),
   );
 }
@@ -244,7 +251,11 @@ class _Flow extends StatelessWidget {
     final l10n = context.l10n;
     final count = Text(
       items.isEmpty ? '–' : '${items.length}',
-      style: EncoreText.sans(size: 18, weight: FontWeight.w600, color: color),
+      style: EncoreText.sans(
+        size: TextSize.title,
+        weight: FontWeight.w600,
+        color: color,
+      ),
     );
     final arrow = Icon(
       toLeft ? TablerIcons.arrow_left : TablerIcons.arrow_right,
@@ -275,7 +286,7 @@ class _Flow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 12,
+                      size: TextSize.footnote,
                       color: EncoreColors.textPrimary,
                     ),
                   ),

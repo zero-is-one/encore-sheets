@@ -69,7 +69,7 @@ class PenSamplePainter extends CustomPainter {
 const penLabelWidth = 86.0;
 
 TextStyle _labelStyle() =>
-    EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
+    EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textTertiary);
 
 /// One setting of a saved pen on a single line: its [label], then
 /// [child] (segments, usually).

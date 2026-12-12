@@ -107,7 +107,10 @@ class _ImportRunViewState extends State<ImportRunView> {
             _stopping ? l10n.importProgressStopping : p.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -142,7 +145,10 @@ class _ImportRunViewState extends State<ImportRunView> {
   Widget _results(BuildContext context, ImportReport r) {
     final l10n = context.l10n;
     final problems = r.problems;
-    final note = EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary);
+    final note = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -85,7 +85,10 @@ class ValuesPickerRows extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Text(
               l10n.valuesNoMatches,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         );
@@ -144,14 +147,17 @@ class ValuesPickerRows extends StatelessWidget {
                 ),
                 child: Text(
                   l10n.valuesPartOf(c, of),
-                  style: EncoreText.sans(size: 11, color: EncoreColors.amber),
+                  style: EncoreText.sans(
+                    size: TextSize.caption,
+                    color: EncoreColors.amber,
+                  ),
                 ),
               ),
             if (uses > 0)
               Text(
                 '$uses',
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textMuted,
                 ),
               ),
@@ -183,7 +189,10 @@ class ValuesPickerRows extends StatelessWidget {
               l10n.valuesAddNew(q),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 14, color: EncoreColors.amber),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.amber,
+              ),
             ),
           ),
         ],

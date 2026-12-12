@@ -66,13 +66,15 @@ class PageEditorHeader extends StatelessWidget {
                     Text(
                       l10n.pagesEditorTitle,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.serif(size: compact ? 18 : 22),
+                      style: EncoreText.serif(
+                        size: compact ? TextSize.title : TextSize.headline,
+                      ),
                     ),
                     Text(
                       l10n.pagesEditorSubtitle(scoreTitle, pageCount),
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textMuted,
                       ),
                     ),

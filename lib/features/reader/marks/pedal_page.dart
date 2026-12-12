@@ -40,7 +40,10 @@ class _PedalPageState extends State<PedalPage> {
         if (links.isEmpty)
           Text(
             l10n.marksNoLinks,
-            style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textMuted,
+            ),
           )
         else ...[
           ReorderableListView(
@@ -95,7 +98,10 @@ class _PedalPageState extends State<PedalPage> {
             child: Center(
               child: Text(
                 '${i + 1}',
-                style: EncoreText.sans(size: 11, weight: FontWeight.w700),
+                style: EncoreText.sans(
+                  size: TextSize.caption,
+                  weight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -105,7 +111,7 @@ class _PedalPageState extends State<PedalPage> {
               l.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13.5),
+              style: EncoreText.sans(size: TextSize.callout),
             ),
           ),
           if (next)
@@ -114,7 +120,7 @@ class _PedalPageState extends State<PedalPage> {
               child: Text(
                 l10n.marksLinkNext,
                 style: EncoreText.sans(
-                  size: 11,
+                  size: TextSize.caption,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -124,7 +130,10 @@ class _PedalPageState extends State<PedalPage> {
             padding: const EdgeInsetsDirectional.only(end: 10),
             child: Text(
               l10n.marksLinkRoute(l.from + 1, l.to + 1),
-              style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         ],
@@ -172,7 +181,7 @@ class _PedalPageState extends State<PedalPage> {
         child: Text(
           label,
           style: EncoreText.sans(
-            size: 12.5,
+            size: TextSize.footnote,
             color: on ? EncoreColors.amber : EncoreColors.textPrimary,
           ),
         ),
@@ -182,7 +191,9 @@ class _PedalPageState extends State<PedalPage> {
 
   Widget _switchRow(String label, bool value, VoidCallback onTap) => Row(
     children: [
-      Expanded(child: Text(label, style: EncoreText.sans(size: 13.5))),
+      Expanded(
+        child: Text(label, style: EncoreText.sans(size: TextSize.callout)),
+      ),
       EncoreSwitch(value: value, onTap: onTap, label: label),
     ],
   );

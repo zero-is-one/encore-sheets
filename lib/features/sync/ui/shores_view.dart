@@ -172,7 +172,9 @@ class _ShoresViewState extends State<ShoresView> {
       children: [
         Text(
           running ? l10n.syncSyncingTitle : l10n.syncWhatCrosses,
-          style: EncoreText.serif(size: small ? 24 : 30),
+          style: EncoreText.serif(
+            size: small ? TextSize.headline : TextSize.display,
+          ),
         ),
         if (!running && widget.mode != SyncMode.backup)
           DirectionSwitch(
@@ -208,7 +210,7 @@ class _ShoresViewState extends State<ShoresView> {
                   child: Text(
                     l10n.syncLanesHint,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       color: EncoreColors.textTertiary,
                     ),
                   ),
@@ -248,7 +250,10 @@ class _ShoresViewState extends State<ShoresView> {
         children: [
           Text(
             context.l10n.syncReadingBoth,
-            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -345,7 +350,10 @@ class _ShoresViewState extends State<ShoresView> {
         if (waiting > 0)
           Text(
             l10n.syncWaitingAnswers(waiting),
-            style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.amber,
+            ),
           ),
         SoftButton(
           label: l10n.syncOptionsButton,
@@ -396,7 +404,10 @@ class _ShoresViewState extends State<ShoresView> {
           if (_s.report case final r? when _s.phase == SyncPhase.done)
             Text(
               l10n.syncDoneSummary(r.here, r.there),
-              style: EncoreText.sans(size: 14, color: EncoreColors.emerald),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.emerald,
+              ),
             ),
           AmberButton(
             label: l10n.syncAgain,

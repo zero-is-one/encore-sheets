@@ -44,7 +44,10 @@ class PagePill extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 12, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.footnote,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ),
               if (lead case final l?)
@@ -52,7 +55,7 @@ class PagePill extends StatelessWidget {
                   '  ·  $l',
                   maxLines: 1,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     weight: FontWeight.w500,
                     color: EncoreColors.amber,
                   ),

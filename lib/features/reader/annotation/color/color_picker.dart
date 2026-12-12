@@ -89,7 +89,10 @@ class _ColorPickerState extends State<ColorPicker> {
             Expanded(
               child: Text(
                 l10n.annotationOptionColor,
-                style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.body,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
             Container(
@@ -185,7 +188,10 @@ class _ColorPickerState extends State<ColorPicker> {
       children: [
         Text(
           '#',
-          style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         const SizedBox(width: 4),
         Expanded(
@@ -196,7 +202,10 @@ class _ColorPickerState extends State<ColorPicker> {
             inputFormatters: [
               FilteringTextInputFormatter.allow(RegExp('[#0-9a-fA-F]')),
             ],
-            style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              weight: FontWeight.w500,
+            ),
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,

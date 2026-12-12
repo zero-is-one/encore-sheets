@@ -73,7 +73,7 @@ class PenManager extends StatelessWidget {
                       Expanded(
                         child: Text(
                           l10n.annotationToolPens,
-                          style: EncoreText.serif(size: 19),
+                          style: EncoreText.serif(size: TextSize.title),
                         ),
                       ),
                       Tooltip(

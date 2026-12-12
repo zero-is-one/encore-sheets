@@ -112,7 +112,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                 label,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   weight: bold ? FontWeight.w600 : FontWeight.w500,
                   color: Colors.white,
                 ),
@@ -122,7 +122,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
               Text(
                 trailing,
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textMuted,
                 ),
               ),

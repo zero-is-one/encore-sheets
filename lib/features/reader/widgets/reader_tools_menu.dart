@@ -188,7 +188,10 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
       Text(
         l10n.toolsPinHint,
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
+        style: EncoreText.sans(
+          size: TextSize.caption,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ];
   }
@@ -207,7 +210,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         ? Text(
             l10n.commonOn,
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: EncoreColors.amber,
             ),
@@ -238,7 +241,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     ),
     child: Row(
       children: [
-        Text(l10n.toolsTitle, style: EncoreText.serif(size: 22)),
+        Text(l10n.toolsTitle, style: EncoreText.serif(size: TextSize.headline)),
         if (Restrictions.shared.any) ...[
           const SizedBox(width: 10),
           Tooltip(

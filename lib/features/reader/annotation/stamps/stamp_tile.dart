@@ -154,7 +154,7 @@ class _StampTileState extends State<StampTile> {
                   _StampAction.delete => l10n.commonDelete,
                 },
                 style: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   color: a == _StampAction.delete
                       ? EncoreColors.rose
                       : Colors.white,

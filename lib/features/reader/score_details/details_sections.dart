@@ -131,7 +131,10 @@ class DetailsEmpty extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             title,
-            style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              weight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(
@@ -139,7 +142,10 @@ class DetailsEmpty extends StatelessWidget {
             child: Text(
               body,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         ],
@@ -186,12 +192,12 @@ class _CheckRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: EncoreText.sans(size: 13.5)),
+                Text(title, style: EncoreText.sans(size: TextSize.callout)),
                 if (subtitle case final subtitle?)
                   Text(
                     subtitle,
                     style: EncoreText.sans(
-                      size: 11.5,
+                      size: TextSize.caption,
                       color: EncoreColors.textMuted,
                     ),
                   ),

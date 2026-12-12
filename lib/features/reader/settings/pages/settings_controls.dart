@@ -54,7 +54,7 @@ class ChoiceChips<T> extends StatelessWidget {
                     Text(
                       label(o),
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                         color: o == selected
                             ? EncoreColors.amber
@@ -99,10 +99,15 @@ class SettingsSlider extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
+              Expanded(
+                child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+              ),
               Text(
                 valueLabel,
-                style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.textMuted,
+                ),
               ),
             ],
           ),
@@ -137,7 +142,10 @@ class SettingsNote extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+      style: EncoreText.sans(
+        size: TextSize.footnote,
+        color: EncoreColors.textMuted,
+      ),
     ),
   );
 }

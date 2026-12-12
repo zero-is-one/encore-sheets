@@ -163,7 +163,7 @@ class _TextPreview extends StatelessWidget {
         maxLines: 6,
         overflow: TextOverflow.ellipsis,
         style: EncoreText.sans(
-          size: 12,
+          size: TextSize.footnote,
           height: 1.6,
           color: EncoreColors.textSecondary,
         ),

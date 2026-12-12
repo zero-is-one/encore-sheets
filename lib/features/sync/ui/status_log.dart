@@ -83,7 +83,7 @@ class _StatusLogState extends State<StatusLog> {
             Text(
               l10n.syncOverall,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: EncoreColors.textSecondary,
               ),
             ),
@@ -91,7 +91,7 @@ class _StatusLogState extends State<StatusLog> {
             Text(
               '$pct%',
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: EncoreColors.textSecondary,
               ),
             ),
@@ -141,7 +141,7 @@ class _StatusLogState extends State<StatusLog> {
                         l10n.syncOnlyDifferences,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           color: EncoreColors.textSecondary,
                         ),
                       ),

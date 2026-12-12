@@ -47,7 +47,10 @@ class PenList extends StatelessWidget {
         ),
         title: Text(
           l10n.penNew,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ),
       children: [
@@ -88,7 +91,7 @@ class PenList extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     weight: FontWeight.w500,
                     color: i == hand ? EncoreColors.amber : Colors.white,
                   ),
@@ -99,7 +102,7 @@ class PenList extends StatelessWidget {
                     p.end.label(l10n),
                   ),
                   style: EncoreText.sans(
-                    size: 10.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -220,7 +223,7 @@ class PenChips extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         color: i == hand ? EncoreColors.amber : Colors.white,
                       ),
                     ),

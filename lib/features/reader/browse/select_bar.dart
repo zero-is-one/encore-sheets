@@ -72,7 +72,10 @@ class _SelectBarState extends State<SelectBar> {
             child: FrostedPanel(
               radius: 12,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              child: Text(toast, style: EncoreText.sans(size: 12.5)),
+              child: Text(
+                toast,
+                style: EncoreText.sans(size: TextSize.footnote),
+              ),
             ),
           ),
         FrostedPanel(
@@ -92,7 +95,7 @@ class _SelectBarState extends State<SelectBar> {
         child: Text(
           l10n.browseSelectedCount(widget.count),
           style: EncoreText.sans(
-            size: 13,
+            size: TextSize.callout,
             weight: FontWeight.w600,
             color: EncoreColors.amber,
           ),
@@ -173,7 +176,7 @@ class SelectBarAction extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w500,
                   color: fg,
                 ),

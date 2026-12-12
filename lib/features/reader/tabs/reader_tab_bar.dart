@@ -137,7 +137,7 @@ class _Tab extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       weight: active ? FontWeight.w600 : FontWeight.w400,
                       color: color,
                     ),

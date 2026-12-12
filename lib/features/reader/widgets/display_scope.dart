@@ -116,7 +116,7 @@ class _Side extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w600,
                           color: titleColor,
                         ),
@@ -130,7 +130,7 @@ class _Side extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -166,7 +166,7 @@ class _CountBadge extends StatelessWidget {
         child: Text(
           '$count',
           style: EncoreText.sans(
-            size: 11,
+            size: TextSize.caption,
             weight: FontWeight.w700,
             color: EncoreColors.ink,
           ),
@@ -218,12 +218,15 @@ class DisplayOwnSwitch extends StatelessWidget {
                       on ? l10n.displayOwnOn(title) : l10n.displayOwnOff(title),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                      style: EncoreText.sans(
+                        size: TextSize.body,
+                        weight: FontWeight.w600,
+                      ),
                     ),
                     Text(
                       on ? l10n.displayOwnOnHint : l10n.displayOwnOffHint,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textTertiary,
                       ),
                     ),

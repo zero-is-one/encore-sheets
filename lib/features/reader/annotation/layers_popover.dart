@@ -154,7 +154,10 @@ class _LayersPopoverState extends State<LayersPopover> {
               padding: const EdgeInsets.all(8),
               child: Text(
                 n,
-                style: EncoreText.sans(size: 12, color: EncoreColors.amber),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.amber,
+                ),
               ),
             ),
           const SizedBox(height: 6),
@@ -214,7 +217,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                 ? TextField(
                     autofocus: true,
                     controller: _rename,
-                    style: EncoreText.sans(size: 13.5),
+                    style: EncoreText.sans(size: TextSize.callout),
                     decoration: const InputDecoration(isDense: true),
                     onSubmitted: (v) => setState(() {
                       if (v.trim().isNotEmpty) l.name = v.trim();
@@ -248,7 +251,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: EncoreText.sans(
-                                size: 13.5,
+                                size: TextSize.callout,
                                 color: l.visible
                                     ? Colors.white
                                     : EncoreColors.textMuted,

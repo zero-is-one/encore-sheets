@@ -222,7 +222,10 @@ class AnnotationStatusChip extends StatelessWidget {
             child: Text(
               l10n.annotationStatus(page, layer),
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textPrimary),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 6),

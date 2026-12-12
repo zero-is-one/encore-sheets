@@ -25,12 +25,12 @@ class MergeTable extends StatelessWidget {
     final rows = mergeRows(l10n, question);
     final older = olderSide(question);
     final value = EncoreText.sans(
-      size: 13,
+      size: TextSize.callout,
       height: 1.4,
       color: EncoreColors.textPrimary,
     );
     final label = EncoreText.sans(
-      size: 13,
+      size: TextSize.callout,
       height: 1.4,
       color: EncoreColors.textTertiary,
     );
@@ -41,7 +41,7 @@ class MergeTable extends StatelessWidget {
       children: [
         Text(
           l10n.sideName(side, other),
-          style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w600),
         ),
         if (older == side) _OlderTag(l10n.syncMergeOlder),
       ],
@@ -105,7 +105,7 @@ class _OlderTag extends StatelessWidget {
     child: Text(
       text,
       style: EncoreText.sans(
-        size: 11,
+        size: TextSize.caption,
         weight: FontWeight.w600,
         color: EncoreColors.textSecondary,
       ),

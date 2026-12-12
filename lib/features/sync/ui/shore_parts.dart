@@ -51,7 +51,7 @@ class Shore extends StatelessWidget {
             textAlign: text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 18, height: 1.15),
+            style: EncoreText.serif(size: TextSize.title, height: 1.15),
           ),
           Text(
             [
@@ -61,7 +61,10 @@ class Shore extends StatelessWidget {
             textAlign: text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ],
       );
@@ -83,20 +86,29 @@ class Shore extends StatelessWidget {
           textAlign: text,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.serif(size: compact ? 19 : 26, height: 1.1),
+          style: EncoreText.serif(
+            size: compact ? TextSize.title : TextSize.display,
+            height: 1.1,
+          ),
         ),
         const SizedBox(height: 6),
         Text(
           l10n.syncShoreCounts(scores, setlists),
           textAlign: text,
-          style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         if (gets != null) ...[
           const SizedBox(height: 6),
           Text(
             l10n.syncShoreGets(gets!),
             textAlign: text,
-            style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ],
       ],

@@ -41,7 +41,7 @@ class OpenPill extends StatelessWidget {
           Text(
             context.l10n.coreOpenPill,
             style: EncoreText.sans(
-              size: compact ? 9.5 : 10,
+              size: compact ? TextSize.caption : TextSize.caption,
               weight: FontWeight.w700,
               color: EncoreColors.ink,
             ),

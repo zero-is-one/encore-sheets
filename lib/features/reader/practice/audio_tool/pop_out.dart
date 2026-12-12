@@ -119,7 +119,10 @@ class PopOutHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              weight: FontWeight.w600,
+            ),
           ),
         ),
         ?action,
@@ -180,7 +183,10 @@ class PopOutTile extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 11, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textTertiary,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
@@ -188,7 +194,7 @@ class PopOutTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EncoreText.sans(
-              size: 13,
+              size: TextSize.callout,
               weight: FontWeight.w600,
               color: highlight ? EncoreColors.amber : Colors.white,
             ),
@@ -247,11 +253,16 @@ class AdjustRow extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: EncoreText.sans(size: 12.5))),
+              Expanded(
+                child: Text(
+                  label,
+                  style: EncoreText.sans(size: TextSize.footnote),
+                ),
+              ),
               Text(
                 value,
                 style: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   weight: FontWeight.w600,
                   color: highlight ? EncoreColors.amber : Colors.white,
                 ),
@@ -295,7 +306,7 @@ class AdjustRow extends StatelessWidget {
             Text(
               h,
               style: EncoreText.sans(
-                size: 11,
+                size: TextSize.caption,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -381,7 +392,7 @@ class ToggleRow extends StatelessWidget {
                         Text(
                           title,
                           style: EncoreText.sans(
-                            size: 13,
+                            size: TextSize.callout,
                             weight: FontWeight.w600,
                           ),
                         ),
@@ -389,7 +400,7 @@ class ToggleRow extends StatelessWidget {
                         Text(
                           detail,
                           style: EncoreText.sans(
-                            size: 11,
+                            size: TextSize.caption,
                             height: 1.35,
                             color: EncoreColors.textTertiary,
                           ),

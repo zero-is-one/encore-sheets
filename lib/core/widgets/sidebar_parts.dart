@@ -131,7 +131,7 @@ class SidebarNavItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 13.5,
+                    size: TextSize.callout,
                     weight: active ? FontWeight.w500 : FontWeight.w400,
                     color: fg,
                   ),
@@ -140,7 +140,7 @@ class SidebarNavItem extends StatelessWidget {
               Text(
                 count,
                 style: EncoreText.sans(
-                  size: 11,
+                  size: TextSize.caption,
                   weight: countHighlight ? FontWeight.w600 : FontWeight.w400,
                   color: countHighlight
                       ? EncoreColors.amber

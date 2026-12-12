@@ -144,7 +144,7 @@ class TextFormatBar extends StatelessWidget {
                     child: Text(
                       l10n.commonDone,
                       style: EncoreText.sans(
-                        size: 13.5,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: EncoreColors.ink,
                       ),
@@ -364,8 +364,11 @@ class _SizeStepper extends StatelessWidget {
                 child: Center(
                   child: Text(
                     NumberFormat('0.#', locale).format(size),
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w600)
-                        .copyWith(
+                    style:
+                        EncoreText.sans(
+                          size: TextSize.body,
+                          weight: FontWeight.w600,
+                        ).copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                   ),

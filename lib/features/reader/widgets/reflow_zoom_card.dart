@@ -71,7 +71,10 @@ class ReflowZoomCard extends StatelessWidget {
             child: Text(
               l10n.reflowZoomValue(zoom),
               textAlign: TextAlign.end,
-              style: EncoreText.sans(size: 13, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
         ],

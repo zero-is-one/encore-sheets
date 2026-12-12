@@ -63,7 +63,10 @@ class TargetPicker extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -90,7 +93,7 @@ class TargetPicker extends StatelessWidget {
               child: Text(
                 text,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13.5),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
           ],

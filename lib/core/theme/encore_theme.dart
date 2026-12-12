@@ -28,7 +28,7 @@ abstract final class EncoreText {
   }
 
   static TextStyle sans({
-    double size = 14,
+    double size = TextSize.body,
     FontWeight weight = FontWeight.w400,
     Color? color,
     double? height,
@@ -80,6 +80,41 @@ abstract final class EncoreText {
     letterSpacing: 0.6,
     color: color ?? EncoreColors.textLabel,
   );
+}
+
+/// The type scale: every UI text size is one of these roles. Pick by role
+/// (what the text is), not by pixel; a test keeps literal sizes out of
+/// EncoreText calls outside lib/core/theme.
+abstract final class TextSize {
+  /// Badges, counts, timestamps, the smallest readable text.
+  static const caption = 11.0;
+
+  /// Secondary lines: subtitles, hints, metadata.
+  static const footnote = 12.0;
+
+  /// Compact body text: list rows, menus, chips.
+  static const callout = 13.0;
+
+  /// Body text and buttons.
+  static const body = 14.0;
+
+  /// Emphasized rows and short headings.
+  static const subhead = 15.0;
+
+  /// Card and dialog titles.
+  static const title = 18.0;
+
+  /// Screen and section headings.
+  static const headline = 22.0;
+
+  /// Large display headings.
+  static const display = 30.0;
+
+  /// Big readouts: tempo, join codes.
+  static const numeral = 44.0;
+
+  /// The largest readout: a note name in the tuner and tone panels.
+  static const hero = 56.0;
 }
 
 ThemeData buildEncoreTheme() {

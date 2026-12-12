@@ -63,7 +63,7 @@ class _Tile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               color: on ? Colors.white : EncoreColors.textPrimary,
             ),
           ),

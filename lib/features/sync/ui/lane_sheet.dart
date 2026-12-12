@@ -121,7 +121,7 @@ class _LaneSheetState extends State<LaneSheet> {
                 child: Text(
                   l10n.syncLaneShown(items.length),
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     color: EncoreColors.textTertiary,
                   ),
                 ),
@@ -146,7 +146,7 @@ class _LaneSheetState extends State<LaneSheet> {
                     child: Text(
                       l10n.syncLaneNothing,
                       style: EncoreText.sans(
-                        size: 14,
+                        size: TextSize.body,
                         color: EncoreColors.textTertiary,
                       ),
                     ),
@@ -170,7 +170,7 @@ class _LaneSheetState extends State<LaneSheet> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: EncoreText.sans(
-                                    size: 15,
+                                    size: TextSize.subhead,
                                     color: out
                                         ? EncoreColors.textMuted
                                         : Colors.white,
@@ -234,7 +234,7 @@ class _Questions extends StatelessWidget {
               side: BorderSide(color: EncoreColors.fillStrong),
             ),
             onPressed: () => pick(side),
-            child: Text(label, style: EncoreText.sans(size: 13)),
+            child: Text(label, style: EncoreText.sans(size: TextSize.callout)),
           ),
       ],
     );
@@ -252,12 +252,18 @@ class _Questions extends StatelessWidget {
         children: [
           Text(
             l10n.syncWaitingAnswers(asks.length),
-            style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              weight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             l10n.syncLaneAnswerAll,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 6),
           choices((s) => unawaited(session.answerLane(lane, s))),
@@ -272,7 +278,10 @@ class _Questions extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(q.title, style: EncoreText.sans(size: 14)),
+                        Text(
+                          q.title,
+                          style: EncoreText.sans(size: TextSize.body),
+                        ),
                         const SizedBox(height: 4),
                         choices((s) => unawaited(session.answer(q, s))),
                       ],

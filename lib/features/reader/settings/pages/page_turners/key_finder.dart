@@ -70,13 +70,19 @@ class KeyFinder extends StatelessWidget {
                   ? l10n.settingsKeyFinderPress
                   : l10n.settingsKeyFinderTapFirst,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.subhead,
+                weight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               l10n.settingsKeyFinderHint,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
             if (hit case final key?) ...[
               const SizedBox(height: 14),
@@ -110,7 +116,7 @@ class KeyFinder extends StatelessWidget {
         Text(
           action?.label(l10n) ?? l10n.settingsKeyNotSet,
           style: EncoreText.sans(
-            size: 14,
+            size: TextSize.body,
             weight: FontWeight.w500,
             color: action == null ? EncoreColors.textMuted : null,
           ),
@@ -131,7 +137,10 @@ class KeyFinder extends StatelessWidget {
       Text(
         l10n.settingsKeyPick(keyName(hit!)),
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textTertiary,
+        ),
       ),
       const SizedBox(height: 8),
       Wrap(

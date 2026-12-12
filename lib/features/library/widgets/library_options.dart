@@ -130,7 +130,7 @@ class _OptionRow extends StatelessWidget {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 13),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
             Container(

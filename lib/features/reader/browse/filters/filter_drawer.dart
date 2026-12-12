@@ -96,7 +96,7 @@ class FilterDrawer extends StatelessWidget {
                 Expanded(
                   child: Text(
                     l10n.browseFilters,
-                    style: EncoreText.serif(size: 18),
+                    style: EncoreText.serif(size: TextSize.title),
                   ),
                 ),
                 Opacity(
@@ -113,7 +113,7 @@ class FilterDrawer extends StatelessWidget {
                           child: Text(
                             l10n.commonReset,
                             style: EncoreText.sans(
-                              size: 12.5,
+                              size: TextSize.footnote,
                               weight: FontWeight.w500,
                               color: EncoreColors.textSecondary,
                             ),

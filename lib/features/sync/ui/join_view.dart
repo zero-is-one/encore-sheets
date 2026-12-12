@@ -124,7 +124,10 @@ class _JoinViewState extends State<JoinView> {
                   children: [
                     const CircularProgressIndicator(color: EncoreColors.amber),
                     const SizedBox(width: 16),
-                    Text(l10n.syncConnecting, style: EncoreText.sans(size: 15)),
+                    Text(
+                      l10n.syncConnecting,
+                      style: EncoreText.sans(size: TextSize.subhead),
+                    ),
                   ],
                 ),
               ),
@@ -144,11 +147,17 @@ class _JoinViewState extends State<JoinView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.syncJoinTitle, style: EncoreText.serif(size: 24)),
+          Text(
+            l10n.syncJoinTitle,
+            style: EncoreText.serif(size: TextSize.headline),
+          ),
           const SizedBox(height: 8),
           Text(
             l10n.syncJoinIntro,
-            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -165,7 +174,7 @@ class _JoinViewState extends State<JoinView> {
               Text(
                 l10n.syncSearching,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   color: EncoreColors.textTertiary,
                 ),
               ),
@@ -176,13 +185,16 @@ class _JoinViewState extends State<JoinView> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(TablerIcons.device_tablet),
-              title: Text(h.name, style: EncoreText.sans(size: 15)),
+              title: Text(
+                h.name,
+                style: EncoreText.sans(size: TextSize.subhead),
+              ),
               subtitle: h.compatible
                   ? null
                   : Text(
                       l10n.syncErrVersion,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.rose,
                       ),
                     ),
@@ -214,12 +226,15 @@ class _JoinViewState extends State<JoinView> {
       children: [
         Text(
           l10n.syncPairingWith(_j.hostName),
-          style: EncoreText.serif(size: 24),
+          style: EncoreText.serif(size: TextSize.headline),
         ),
         const SizedBox(height: 8),
         Text(
           l10n.syncPairingHint(_j.hostName),
-          style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         const SizedBox(height: 16),
         Center(child: PairingCode(_j.code)),
@@ -240,11 +255,14 @@ class _JoinViewState extends State<JoinView> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.syncFailedTitle, style: EncoreText.serif(size: 24)),
+        Text(
+          l10n.syncFailedTitle,
+          style: EncoreText.serif(size: TextSize.headline),
+        ),
         const SizedBox(height: 8),
         Text(
           _j.failure == null ? '' : l10n.syncError(_j.failure!),
-          style: EncoreText.sans(size: 14, color: EncoreColors.rose),
+          style: EncoreText.sans(size: TextSize.body, color: EncoreColors.rose),
         ),
         const SizedBox(height: 18),
         Align(
@@ -264,7 +282,7 @@ class _JoinViewState extends State<JoinView> {
           _j.phase == JoinPhase.done
               ? l10n.syncDoneWith(_j.hostName)
               : l10n.syncFollowing(_j.hostName),
-          style: EncoreText.serif(size: 28),
+          style: EncoreText.serif(size: TextSize.display),
         ),
         if (_j.asking case final title? when _j.phase == JoinPhase.syncing) ...[
           const SizedBox(height: 10),
@@ -277,7 +295,7 @@ class _JoinViewState extends State<JoinView> {
             ),
             child: Text(
               l10n.syncHostAsking(_j.hostName, title),
-              style: EncoreText.sans(size: 14),
+              style: EncoreText.sans(size: TextSize.body),
             ),
           ),
         ],

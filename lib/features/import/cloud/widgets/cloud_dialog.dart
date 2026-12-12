@@ -36,7 +36,7 @@ class CloudDialogTitle extends StatelessWidget {
     text,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: EncoreText.serif(size: 19),
+    style: EncoreText.serif(size: TextSize.title),
   );
 }
 
@@ -47,6 +47,8 @@ class CloudErrorText extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) =>
-      Text(text, style: EncoreText.sans(size: 12.5, color: EncoreColors.rose));
+  Widget build(BuildContext context) => Text(
+    text,
+    style: EncoreText.sans(size: TextSize.footnote, color: EncoreColors.rose),
+  );
 }

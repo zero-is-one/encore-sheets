@@ -93,7 +93,7 @@ class CountBadge extends StatelessWidget {
       child: Text(
         '$count',
         style: EncoreText.sans(
-          size: 11,
+          size: TextSize.caption,
           weight: FontWeight.w600,
           color: EncoreColors.ink,
         ),
@@ -135,7 +135,7 @@ class ActiveFilterBar extends StatelessWidget {
                 child: Text(
                   context.l10n.browseFilterClearAll,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     weight: FontWeight.w500,
                     color: EncoreColors.textTertiary,
                   ),
@@ -176,7 +176,7 @@ class ActiveFilterChip extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: text,
                 ),

@@ -65,7 +65,10 @@ class _JoinPanelState extends State<JoinPanel> {
         const SizedBox(height: 14),
         Text(
           l10n.ensembleTypeCodeHint,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         const SizedBox(height: 8),
         Row(
@@ -92,14 +95,14 @@ class _JoinPanelState extends State<JoinPanel> {
                   onSubmitted: (_) => _join(),
                   cursorColor: EncoreColors.amber,
                   style: EncoreText.sans(
-                    size: 16,
+                    size: TextSize.subhead,
                     weight: FontWeight.w600,
                     letterSpacing: 4,
                   ),
                   decoration: InputDecoration.collapsed(
                     hintText: 'K7QM',
                     hintStyle: EncoreText.sans(
-                      size: 16,
+                      size: TextSize.subhead,
                       letterSpacing: 4,
                       color: EncoreColors.textMuted,
                     ),
@@ -143,12 +146,15 @@ class _JoinPanelState extends State<JoinPanel> {
               children: [
                 Text(
                   l10n.ensembleFollowing(code),
-                  style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   l10n.ensembleFollowingSubtitle,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     color: EncoreColors.textTertiary,
                   ),
                 ),

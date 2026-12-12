@@ -121,7 +121,7 @@ class SortMenu<T extends Object> extends StatelessWidget {
             Text(
               choice.label(value, l10n),
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: on ? EncoreColors.amber : null,
               ),
             ),
@@ -162,7 +162,10 @@ class SortMenu<T extends Object> extends StatelessWidget {
           children: [
             Text(
               choice.label(choice.current, l10n),
-              style: EncoreText.sans(size: 12, weight: FontWeight.w500),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                weight: FontWeight.w500,
+              ),
             ),
             const SizedBox(width: 6),
             AppIcon(

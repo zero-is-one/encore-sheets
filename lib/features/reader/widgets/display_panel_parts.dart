@@ -71,7 +71,7 @@ class DisplayChip extends StatelessWidget {
           Text(
             text,
             style: EncoreText.sans(
-              size: 10,
+              size: TextSize.caption,
               weight: FontWeight.w600,
               color: color,
               letterSpacing: 0.5,
@@ -101,7 +101,7 @@ class UseDefaultLink extends StatelessWidget {
           child: Text(
             context.l10n.displayUseDefault,
             style: EncoreText.sans(
-              size: 12,
+              size: TextSize.footnote,
               weight: FontWeight.w500,
               color: EncoreColors.amber,
             ),
@@ -132,7 +132,7 @@ class DisplayPanelHeader extends StatelessWidget {
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.serif(size: 20),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
         ),
         RoundIconButton(

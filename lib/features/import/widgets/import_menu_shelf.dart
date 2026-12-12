@@ -71,7 +71,7 @@ class ImportMenuShelf extends StatelessWidget {
                 child: Text(
                   l10n.importShelfNote,
                   style: EncoreText.sans(
-                    size: 11,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ).copyWith(height: 1.45),
                 ),
@@ -124,14 +124,17 @@ class ImportMenuMini extends StatelessWidget {
                     if (detail != null)
                       TextSpan(
                         text: '  ${detail!}',
-                        style: EncoreText.sans(size: 10.5, color: quiet),
+                        style: EncoreText.sans(
+                          size: TextSize.caption,
+                          color: quiet,
+                        ),
                       ),
                   ],
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   color: EncoreColors.textSecondary,
                 ),
               ),

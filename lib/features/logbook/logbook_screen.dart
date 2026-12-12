@@ -135,12 +135,15 @@ class _LogbookScreenState extends State<LogbookScreen> {
         Expanded(
           child: Text(
             context.l10n.logbookTitle,
-            style: EncoreText.serif(size: 22),
+            style: EncoreText.serif(size: TextSize.headline),
           ),
         ),
         Text(
           context.l10n.logbookLastDays(_recent.length),
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(width: 12),
         SizedBox.square(

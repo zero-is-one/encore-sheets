@@ -76,7 +76,7 @@ class ReaderTitleBlock extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 11.5,
+      size: TextSize.caption,
       height: 16 / 11.5,
       color: EncoreColors.textMuted,
     ),
@@ -89,7 +89,7 @@ class ReaderTitleBlock extends StatelessWidget {
         .toUpperCase(),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: EncoreText.label(size: 10, color: EncoreColors.amber),
+    style: EncoreText.label(color: EncoreColors.amber),
   );
 
   /// The title, with a chevron for the dropdown it opens.
@@ -103,7 +103,7 @@ class ReaderTitleBlock extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
           style: EncoreText.serif(
-            size: 18,
+            size: TextSize.title,
             weight: FontWeight.w500,
             height: 22 / 18,
           ),

@@ -119,7 +119,7 @@ class _NewGoalTile extends StatelessWidget {
             Text(
               context.l10n.logbookNewGoal,
               style: EncoreText.sans(
-                size: 13.5,
+                size: TextSize.callout,
                 weight: FontWeight.w500,
                 color: EncoreColors.textSecondary,
               ),

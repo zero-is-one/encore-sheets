@@ -85,7 +85,7 @@ class ActionKeyRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 14,
+                        size: TextSize.body,
                         color: highlighted ? EncoreColors.amber : null,
                         weight: highlighted ? FontWeight.w600 : FontWeight.w400,
                       ),
@@ -163,7 +163,10 @@ class ActionKeyRow extends StatelessWidget {
     children: [
       Text(
         l10n.settingsFaceGesturePick,
-        style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textTertiary,
+        ),
       ),
       Wrap(
         spacing: 6,
@@ -190,7 +193,10 @@ class ActionKeyRow extends StatelessWidget {
       return [
         Text(
           '—',
-          style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ];
     }

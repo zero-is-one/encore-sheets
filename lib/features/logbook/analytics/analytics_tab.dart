@@ -103,7 +103,7 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                         ? l10n.logbookNoScoresOnDay
                         : l10n.logbookNoSetlistsOnDay,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       color: EncoreColors.textMuted,
                     ),
                   ),
@@ -144,11 +144,17 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
                 focus?.title ?? all,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 15, weight: FontWeight.w500),
+                style: EncoreText.sans(
+                  size: TextSize.subhead,
+                  weight: FontWeight.w500,
+                ),
               ),
               Text(
                 l10n.logbookChartSubtitle(widget.logs.length),
-                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
+                ),
               ),
             ],
           ),

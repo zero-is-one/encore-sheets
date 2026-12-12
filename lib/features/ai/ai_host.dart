@@ -118,7 +118,7 @@ class _AiHostState extends State<AiHost> {
                       _text(context.l10n, p),
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
-                        size: 12.5,
+                        size: TextSize.footnote,
                         weight: FontWeight.w500,
                       ),
                     ),

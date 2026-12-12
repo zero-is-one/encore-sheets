@@ -28,7 +28,10 @@ class _TrashCardState extends State<TrashCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.textTertiary);
+    final muted = EncoreText.sans(
+      size: TextSize.callout,
+      color: EncoreColors.textTertiary,
+    );
     return ListenableBuilder(
       listenable: _trash,
       builder: (context, _) => ReaderDialog(
@@ -95,7 +98,10 @@ class _TrashCardState extends State<TrashCard> {
                 onPressed: () => setState(() => _confirmEmpty = true),
                 child: Text(
                   l10n.trashEmpty,
-                  style: EncoreText.sans(size: 13, color: EncoreColors.rose),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    color: EncoreColors.rose,
+                  ),
                 ),
               ),
             ),

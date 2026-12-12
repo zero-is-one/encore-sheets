@@ -189,7 +189,7 @@ class _DropboxConnectViewState extends State<DropboxConnectView> {
                 child: Text(
                   l10n.dropboxWaiting,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     color: EncoreColors.textSecondary,
                   ),
                 ),

@@ -56,7 +56,12 @@ class ReaderDialog extends StatelessWidget {
                                 Text(e, style: EncoreText.label()),
                                 const SizedBox(height: 2),
                               ],
-                              Text(title, style: EncoreText.serif(size: 20)),
+                              Text(
+                                title,
+                                style: EncoreText.serif(
+                                  size: TextSize.headline,
+                                ),
+                              ),
                             ],
                           ),
                         ),

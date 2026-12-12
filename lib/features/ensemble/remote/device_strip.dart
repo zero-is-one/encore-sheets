@@ -67,7 +67,7 @@ class DeviceStrip extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     weight: FontWeight.w600,
                     color: colour,
                   ),
@@ -75,7 +75,10 @@ class DeviceStrip extends StatelessWidget {
               ),
               Text(
                 s.pages == 0 ? '–' : l10n.ensembleFollowerPage(s.page + 1),
-                style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.caption,
+                  color: EncoreColors.textMuted,
+                ),
               ),
             ],
           ),

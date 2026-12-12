@@ -235,7 +235,7 @@ class _StepButton extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: EncoreText.sans(
-                                size: 13,
+                                size: TextSize.callout,
                                 weight: FontWeight.w600,
                                 color: fg,
                               ),

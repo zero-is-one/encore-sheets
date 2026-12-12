@@ -189,7 +189,7 @@ class PlayOrderPicker extends StatelessWidget {
               Text(
                 o.label(l10n),
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: on ? FontWeight.w600 : FontWeight.w400,
                   color: fg,
                 ),

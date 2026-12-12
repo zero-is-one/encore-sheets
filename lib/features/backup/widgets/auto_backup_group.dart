@@ -52,7 +52,7 @@ class AutoBackupGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final label = EncoreText.sans(size: 14);
+    final label = EncoreText.sans(size: TextSize.body);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -105,7 +105,7 @@ class AutoBackupGroup extends StatelessWidget {
                         key: const ValueKey('keep-count'),
                         textAlign: TextAlign.center,
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w500,
                         ),
                       ),
@@ -147,7 +147,7 @@ class AutoBackupGroup extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: EncoreText.sans(
-                              size: 13,
+                              size: TextSize.callout,
                               color: EncoreColors.textTertiary,
                             ),
                           ),
@@ -176,7 +176,7 @@ class AutoBackupGroup extends StatelessWidget {
               _note(l10n),
               key: const ValueKey('auto-note'),
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 color: auto.error != null
                     ? EncoreColors.rose
                     : EncoreColors.textTertiary,

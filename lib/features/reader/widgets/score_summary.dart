@@ -33,11 +33,14 @@ class ScoreSummary extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 3,
                 children: [
-                  Text(s.title, style: EncoreText.serif(size: 20)),
+                  Text(
+                    s.title,
+                    style: EncoreText.serif(size: TextSize.headline),
+                  ),
                   Text(
                     s.composer,
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       color: EncoreColors.textTertiary,
                     ),
                   ),
@@ -46,7 +49,7 @@ class ScoreSummary extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
-                      size: 11.5,
+                      size: TextSize.caption,
                       color: EncoreColors.textTertiary,
                     ),
                   ),
@@ -84,7 +87,10 @@ class _Chip extends StatelessWidget {
     ),
     child: Text(
       label,
-      style: EncoreText.sans(size: 11.5, color: EncoreColors.textSecondary),
+      style: EncoreText.sans(
+        size: TextSize.caption,
+        color: EncoreColors.textSecondary,
+      ),
     ),
   );
 }

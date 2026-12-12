@@ -390,11 +390,14 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                 onSubmitted: (q) =>
                     selected == null ? _recent.add(q) : _open(selected),
                 cursorColor: EncoreColors.amber,
-                style: EncoreText.sans(size: 15, color: Colors.white),
+                style: EncoreText.sans(
+                  size: TextSize.subhead,
+                  color: Colors.white,
+                ),
                 decoration: InputDecoration.collapsed(
                   hintText: l10n.searchHintAll,
                   hintStyle: EncoreText.sans(
-                    size: 15,
+                    size: TextSize.subhead,
                     color: EncoreColors.textMuted,
                   ),
                 ),

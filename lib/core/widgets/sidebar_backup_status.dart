@@ -63,7 +63,7 @@ class SidebarBackupStatus extends StatelessWidget {
                   text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13, color: fg),
+                  style: EncoreText.sans(size: TextSize.callout, color: fg),
                 ),
               ),
               if (!auto.running)

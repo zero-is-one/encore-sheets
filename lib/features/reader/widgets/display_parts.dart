@@ -60,7 +60,7 @@ class PaperPicker extends StatelessWidget {
                     child: Text(
                       '♩',
                       style: EncoreText.serif(
-                        size: 15,
+                        size: TextSize.subhead,
                         color: p == Paper.night
                             ? const Color(0xFFE5E5E5)
                             : const Color(0xFF262626),
@@ -73,7 +73,7 @@ class PaperPicker extends StatelessWidget {
             Text(
               name,
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 color: on ? EncoreColors.amber : EncoreColors.textTertiary,
               ),
             ),

@@ -68,7 +68,10 @@ class ReportView extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           report.subtitle(l10n),
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(height: 16),
         Row(
@@ -124,10 +127,13 @@ class ReportView extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
           const SizedBox(height: 4),
-          Text(value, style: EncoreText.serif(size: 20)),
+          Text(value, style: EncoreText.serif(size: TextSize.headline)),
         ],
       ),
     ),
@@ -140,7 +146,9 @@ class ReportView extends StatelessWidget {
     bool header = false,
     double fraction = 0,
   }) {
-    final style = header ? EncoreText.label() : EncoreText.sans(size: 13.5);
+    final style = header
+        ? EncoreText.label()
+        : EncoreText.sans(size: TextSize.callout);
     return Container(
       height: header ? 32 : 44,
       decoration: BoxDecoration(

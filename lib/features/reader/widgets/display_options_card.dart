@@ -173,7 +173,10 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         padding: const EdgeInsets.fromLTRB(2, 8, 2, 16),
         child: Text(
           note,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ),
       if (_scoreSide) ...[

@@ -211,8 +211,10 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
     },
   );
 
-  TextStyle get _muted =>
-      EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
+  TextStyle get _muted => EncoreText.sans(
+    size: TextSize.footnote,
+    color: EncoreColors.textTertiary,
+  );
 
   Widget _reading(BuildContext context) => Row(
     spacing: 12,
@@ -227,7 +229,10 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
       Expanded(
         child: Text(
           context.l10n.importOtherReading,
-          style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            weight: FontWeight.w500,
+          ),
         ),
       ),
     ],
@@ -240,7 +245,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
     children: [
       Text(
         context.l10n.importOtherUnreadable,
-        style: EncoreText.sans(size: 13.5),
+        style: EncoreText.sans(size: TextSize.callout),
       ),
       Align(
         alignment: AlignmentDirectional.centerEnd,
@@ -329,7 +334,10 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
             Expanded(
               child: Text(
                 l10n.importOtherImporting,
-                style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  weight: FontWeight.w500,
+                ),
               ),
             ),
             Text(

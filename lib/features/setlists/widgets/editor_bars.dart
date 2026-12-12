@@ -93,7 +93,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
                     controller: _name,
                     focusNode: _focus,
                     autofocus: true,
-                    style: EncoreText.serif(size: 19),
+                    style: EncoreText.serif(size: TextSize.title),
                     onSubmitted: (_) => _finish(),
                   )
                 : Tap(
@@ -111,7 +111,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: EncoreText.serif(size: 22),
+                              style: EncoreText.serif(size: TextSize.headline),
                             ),
                           ),
                           const SizedBox(width: 8),

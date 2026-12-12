@@ -145,7 +145,10 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
           CloudDialogTitle(l10n.nextcloudConnectTitle),
           Text(
             l10n.nextcloudConnectNote,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
           if (page == null)
             SyncField(
@@ -170,7 +173,7 @@ class _NextcloudConnectViewState extends State<NextcloudConnectView> {
                   child: Text(
                     l10n.nextcloudConnectWaiting,
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       color: EncoreColors.textSecondary,
                     ),
                   ),

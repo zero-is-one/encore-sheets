@@ -107,7 +107,7 @@ class BookmarksFooter extends StatelessWidget {
         children: [
           AppIcon(icon, size: 14, color: EncoreColors.textTertiary),
           const SizedBox(width: 10),
-          Text(label, style: EncoreText.sans(size: 13)),
+          Text(label, style: EncoreText.sans(size: TextSize.callout)),
         ],
       ),
     );
@@ -152,7 +152,10 @@ class BookmarksFooter extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               l10n.toolbarBookmarksImport,
-              style: EncoreText.sans(size: 13, color: EncoreColors.textPrimary),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textPrimary,
+              ),
             ),
           ],
         ),
@@ -168,7 +171,10 @@ class BookmarksFooter extends StatelessWidget {
                 c,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
+                ),
               ),
             ),
           )

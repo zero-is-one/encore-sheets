@@ -72,7 +72,10 @@ class _ReportsTabState extends State<ReportsTab> {
       children: [
         Text(
           context.l10n.logbookReportsIntro,
-          style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(height: 16),
         for (final (i, r) in _reports.indexed) ...[
@@ -153,7 +156,10 @@ class _ReportTile extends StatelessWidget {
                   report.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14.5, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.body,
+                    weight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -161,7 +167,7 @@ class _ReportTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     color: EncoreColors.textMuted,
                   ),
                 ),

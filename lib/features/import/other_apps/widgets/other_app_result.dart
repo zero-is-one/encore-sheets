@@ -42,7 +42,10 @@ class OtherAppResultView extends StatelessWidget {
           _note(l10n, key, value),
       ],
     ];
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,7 +67,10 @@ class OtherAppResultView extends StatelessWidget {
                 children: [
                   Text(
                     l10n.importOtherDone(scores, setlists),
-                    style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                    style: EncoreText.sans(
+                      size: TextSize.body,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                   for (final line in lines) Text(line, style: muted),
                 ],

@@ -40,11 +40,14 @@ class EditorField extends StatelessWidget {
       minLines: 1,
       maxLines: maxLines,
       cursorColor: EncoreColors.amber,
-      style: style ?? EncoreText.sans(size: 13.5),
+      style: style ?? EncoreText.sans(size: TextSize.callout),
       decoration: InputDecoration(
         isDense: true,
         hintText: hint,
-        hintStyle: EncoreText.sans(size: 13.5, color: EncoreColors.textMuted),
+        hintStyle: EncoreText.sans(
+          size: TextSize.callout,
+          color: EncoreColors.textMuted,
+        ),
         filled: true,
         fillColor: EncoreColors.fill,
         prefixIcon: icon == null

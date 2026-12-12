@@ -60,7 +60,7 @@ class ImportValuesField extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textTertiary,
               ),
             ),

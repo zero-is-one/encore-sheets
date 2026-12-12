@@ -187,7 +187,7 @@ class TextFavourites extends StatelessWidget {
                       Text(
                         l10n.annotationTextFavouriteSave,
                         style: EncoreText.sans(
-                          size: 12.5,
+                          size: TextSize.footnote,
                           weight: FontWeight.w600,
                         ),
                       ),

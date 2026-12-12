@@ -82,7 +82,10 @@ class SupportCard extends StatelessWidget {
 
   /// App mark, name and version, then the library summary.
   Widget _header(AppLocalizations l10n) {
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     final lib = Library.shared;
     final bookmarks = lib.scores.fold(
       0,
@@ -122,14 +125,17 @@ class SupportCard extends StatelessWidget {
             children: [
               Text(
                 l10n.supportVersion('Encore Sheets', BuildInfo.version),
-                style: EncoreText.serif(size: 20),
+                style: EncoreText.serif(size: TextSize.headline),
               ),
               if (BuildInfo.dev.isNotEmpty) Text(BuildInfo.dev, style: muted),
               Text('© 2026 Encore Sheets', style: muted),
               const SizedBox(height: 14),
               Text(
                 l10n.supportYourLibrary,
-                style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.body,
+                  weight: FontWeight.w600,
+                ),
               ),
               const SizedBox(height: 4),
               stat(l10n.supportStatScores(lib.scores.length), ''),
@@ -182,7 +188,7 @@ class _Group extends StatelessWidget {
                       Expanded(
                         child: Text(
                           row.label(l10n),
-                          style: EncoreText.sans(size: 14),
+                          style: EncoreText.sans(size: TextSize.body),
                         ),
                       ),
                       if (row.page != null)

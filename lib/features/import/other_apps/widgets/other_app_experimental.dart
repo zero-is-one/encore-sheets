@@ -62,14 +62,20 @@ class _Warning extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.importOtherExperimentalTitle(name),
-                style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+                style: EncoreText.sans(
+                  size: TextSize.subhead,
+                  weight: FontWeight.w600,
+                ),
               ),
             ),
           ],
         ),
         Text(
           l10n.importOtherExperimentalBody(name),
-          style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,

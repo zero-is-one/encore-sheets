@@ -80,7 +80,7 @@ class CategoryListPane extends StatelessWidget {
                     Text(
                       l10n.categoriesNew,
                       style: EncoreText.sans(
-                        size: 14,
+                        size: TextSize.body,
                         color: EncoreColors.amber,
                       ),
                     ),
@@ -128,7 +128,7 @@ class _Row extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 14,
+                    size: TextSize.body,
                     color: picked ? Colors.white : EncoreColors.textPrimary,
                   ),
                 ),
@@ -136,7 +136,7 @@ class _Row extends StatelessWidget {
               Text(
                 '${category.values.length}',
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textMuted,
                 ),
               ),

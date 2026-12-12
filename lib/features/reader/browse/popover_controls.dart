@@ -48,11 +48,11 @@ class PopoverSearchField extends StatelessWidget {
                 null => null,
               },
               cursorColor: EncoreColors.amber,
-              style: EncoreText.sans(size: 14, color: Colors.white),
+              style: EncoreText.sans(size: TextSize.body, color: Colors.white),
               decoration: InputDecoration.collapsed(
                 hintText: hint,
                 hintStyle: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   color: EncoreColors.textMuted,
                 ),
               ),

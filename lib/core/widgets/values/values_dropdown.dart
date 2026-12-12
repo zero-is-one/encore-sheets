@@ -102,7 +102,7 @@ class ValuesDropdown extends StatelessWidget {
                       l10n.valuesAddNew(r.value!),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: 13.5, color: fg),
+                      style: EncoreText.sans(size: TextSize.callout, color: fg),
                     )
                   : MatchText(r.value!, query),
             ),
@@ -110,7 +110,7 @@ class ValuesDropdown extends StatelessWidget {
               Text(
                 countLabel?.call(r.count) ?? l10n.valuesScoreCount(r.count),
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textMuted,
                 ),
               ),

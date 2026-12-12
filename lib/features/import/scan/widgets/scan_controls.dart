@@ -76,13 +76,13 @@ class ScanControls extends StatelessWidget {
         TextField(
           controller: name,
           onChanged: session.rename,
-          style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w500),
           cursorColor: EncoreColors.amber,
           decoration: InputDecoration(
             isDense: true,
             labelText: l10n.scanName,
             labelStyle: EncoreText.sans(
-              size: 12,
+              size: TextSize.footnote,
               color: EncoreColors.textMuted,
             ),
             filled: true,
@@ -115,8 +115,11 @@ class ScanControls extends StatelessWidget {
     );
   }
 
-  TextStyle get _body =>
-      EncoreText.sans(size: 13, weight: FontWeight.w500, color: Colors.white);
+  TextStyle get _body => EncoreText.sans(
+    size: TextSize.callout,
+    weight: FontWeight.w500,
+    color: Colors.white,
+  );
 
   Widget _contrast(AppLocalizations l10n) => Row(
     children: [
@@ -149,7 +152,10 @@ class ScanControls extends StatelessWidget {
         child: Text(
           NumberFormat.percentPattern(l10n.localeName).format(session.contrast),
           textAlign: TextAlign.end,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ),
     ],

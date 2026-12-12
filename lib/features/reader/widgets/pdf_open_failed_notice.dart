@@ -81,13 +81,13 @@ class PdfOpenFailedNotice extends StatelessWidget {
                   Text(
                     l10n.scorePdfWontOpenTitle(score.title),
                     textAlign: TextAlign.center,
-                    style: EncoreText.serif(size: 22),
+                    style: EncoreText.serif(size: TextSize.headline),
                   ),
                   Text(
                     l10n.scorePdfWontOpenBody,
                     textAlign: TextAlign.center,
                     style: EncoreText.sans(
-                      size: 14,
+                      size: TextSize.body,
                       color: EncoreColors.textTertiary,
                     ),
                   ),
@@ -126,7 +126,7 @@ class PdfOpenFailedNotice extends StatelessWidget {
                       child: Text(
                         l10n.scorePdfRemove,
                         style: EncoreText.sans(
-                          size: 14,
+                          size: TextSize.body,
                           weight: FontWeight.w500,
                           color: EncoreColors.rose,
                         ),

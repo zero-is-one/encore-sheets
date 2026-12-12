@@ -107,7 +107,10 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-                child: Text(section.title, style: EncoreText.serif(size: 20)),
+                child: Text(
+                  section.title,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
               ),
               Expanded(child: _scrolling(body)),
             ],
@@ -132,7 +135,10 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: Text(page.title, style: EncoreText.serif(size: 20)),
+                child: Text(
+                  page.title,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
               ),
               Expanded(child: _scrolling(page.body)),
             ],
@@ -260,7 +266,7 @@ class SettingsNavItem extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14, color: color),
+                  style: EncoreText.sans(size: TextSize.body, color: color),
                 ),
               ),
               if (opens)

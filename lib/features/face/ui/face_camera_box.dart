@@ -123,7 +123,10 @@ class _Tag extends StatelessWidget {
     ),
     child: Text(
       text,
-      style: EncoreText.sans(size: 11.5, color: EncoreColors.textSecondary),
+      style: EncoreText.sans(
+        size: TextSize.caption,
+        color: EncoreColors.textSecondary,
+      ),
     ),
   );
 }
@@ -151,7 +154,7 @@ class _Recognized extends StatelessWidget {
           Text(
             gesture.label(context.l10n),
             style: EncoreText.sans(
-              size: 14,
+              size: TextSize.body,
               weight: FontWeight.w600,
               color: EncoreColors.ink,
             ),

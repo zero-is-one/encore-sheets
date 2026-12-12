@@ -45,7 +45,7 @@ class LeadPanel extends StatelessWidget {
             Text(
               l10n.ensembleLeadIntro,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -71,7 +71,10 @@ class LeadPanel extends StatelessWidget {
             Text(
               l10n.ensembleRemoteControlHint,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.footnote,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ],
         ),
@@ -104,7 +107,7 @@ class LeadPanel extends StatelessWidget {
                   Text(
                     code,
                     style: EncoreText.sans(
-                      size: 44,
+                      size: TextSize.numeral,
                       weight: FontWeight.w700,
                       letterSpacing: 6,
                       color: EncoreColors.amber,
@@ -114,7 +117,7 @@ class LeadPanel extends StatelessWidget {
                   Text(
                     l10n.ensembleSessionCodeHint,
                     style: EncoreText.sans(
-                      size: 12,
+                      size: TextSize.footnote,
                       color: EncoreColors.textMuted,
                     ),
                   ),

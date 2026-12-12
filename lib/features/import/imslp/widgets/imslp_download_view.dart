@@ -104,7 +104,7 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
         Text(
           _fetching ? l10n.imslpDownloading : l10n.imslpDownloadHint,
           style: EncoreText.sans(
-            size: 12.5,
+            size: TextSize.footnote,
             color: EncoreColors.textTertiary,
           ).copyWith(height: 1.45),
         ),

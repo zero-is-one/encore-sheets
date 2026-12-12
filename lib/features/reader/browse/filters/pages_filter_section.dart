@@ -68,7 +68,7 @@ class PagesFilterSection extends StatelessWidget {
             Text(
               pagesFilterLabel(l10n, v),
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
                 color: EncoreColors.amber,
               ),

@@ -144,7 +144,7 @@ class _MidiPageState extends State<MidiPage> {
               width: 130,
               child: Text(
                 a.label(context.l10n),
-                style: EncoreText.sans(size: 14),
+                style: EncoreText.sans(size: TextSize.body),
               ),
             ),
           ),
@@ -216,7 +216,7 @@ class _Chip extends StatelessWidget {
             Text(
               label,
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
                 color: amber ? EncoreColors.amber : Colors.white,
               ),

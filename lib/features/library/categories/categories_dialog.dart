@@ -116,7 +116,10 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
       child: Text(
         context.l10n.categoriesEmpty,
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 14, color: EncoreColors.textTertiary),
+        style: EncoreText.sans(
+          size: TextSize.body,
+          color: EncoreColors.textTertiary,
+        ),
       ),
     ),
   );
@@ -176,7 +179,10 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
-                Text(l10n.categoriesTitle, style: EncoreText.serif(size: 21)),
+                Text(
+                  l10n.categoriesTitle,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
                 Text(
                   [
                     library,
@@ -186,7 +192,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12.5,
+                    size: TextSize.footnote,
                     color: EncoreColors.textMuted,
                   ),
                 ),

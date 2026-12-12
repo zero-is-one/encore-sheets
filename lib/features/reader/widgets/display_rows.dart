@@ -51,7 +51,7 @@ class DisplayRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -124,7 +124,7 @@ class DisplaySegments extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 weight: FontWeight.w500,
                 color: on ? EncoreColors.amber : EncoreColors.textPrimary,
               ),
@@ -171,7 +171,7 @@ class DisplayInfo extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: EncoreColors.textSecondary,
               ),
             ),
@@ -181,7 +181,10 @@ class DisplayInfo extends StatelessWidget {
               onPressed: onAction,
               child: Text(
                 a,
-                style: EncoreText.sans(size: 13, color: EncoreColors.amber),
+                style: EncoreText.sans(
+                  size: TextSize.callout,
+                  color: EncoreColors.amber,
+                ),
               ),
             ),
         ],

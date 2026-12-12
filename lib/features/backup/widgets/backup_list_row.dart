@@ -43,14 +43,14 @@ class BackupListRow extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14),
+                  style: EncoreText.sans(size: TextSize.body),
                 ),
                 Text(
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -68,7 +68,7 @@ class BackupListRow extends StatelessWidget {
                   child: Text(
                     action,
                     style: EncoreText.sans(
-                      size: 13,
+                      size: TextSize.callout,
                       weight: FontWeight.w500,
                       color: onAction == null
                           ? EncoreColors.disabledText

@@ -135,7 +135,10 @@ class CustomizeRail extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
             child: Text(
               l10n.annotationCustomize,
-              style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                weight: FontWeight.w600,
+              ),
             ),
           ),
           Padding(
@@ -143,7 +146,7 @@ class CustomizeRail extends StatelessWidget {
             child: Text(
               l10n.annotationCustomizeHint,
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -234,7 +237,7 @@ class MenuRow extends StatelessWidget {
                       ? Text(
                           glyph!,
                           style: EncoreText.serif(
-                            size: 20,
+                            size: TextSize.headline,
                             height: 1,
                             color: fg,
                           ),
@@ -247,14 +250,14 @@ class MenuRow extends StatelessWidget {
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 14, color: fg),
+                  style: EncoreText.sans(size: TextSize.body, color: fg),
                 ),
               ),
               if (trailing case final t?)
                 Text(
                   t,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     color: EncoreColors.textTertiary,
                   ),
                 ),

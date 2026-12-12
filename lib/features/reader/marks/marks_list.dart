@@ -56,7 +56,10 @@ class MarksList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Text(
           l10n.marksNothingYet,
-          style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.callout,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       );
     }
@@ -132,7 +135,7 @@ class MarksList extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   color: e.landing ? EncoreColors.textSecondary : Colors.white,
                 ),
               ),
@@ -144,7 +147,7 @@ class MarksList extends StatelessWidget {
                   t,
                   maxLines: 1,
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -167,7 +170,7 @@ class MarksList extends StatelessWidget {
       child: Text(
         '$n',
         style: EncoreText.sans(
-          size: 11,
+          size: TextSize.caption,
           weight: FontWeight.w700,
           color: landing ? c : Colors.white,
         ),

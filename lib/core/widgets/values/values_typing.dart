@@ -289,10 +289,13 @@ class _ValuesTypingState extends State<ValuesTyping> {
       // Enter keeps the pill open for the next value.
       onEditingComplete: () {},
       cursorColor: EncoreColors.amber,
-      style: EncoreText.sans(size: 12.5),
+      style: EncoreText.sans(size: TextSize.footnote),
       decoration: InputDecoration.collapsed(
         hintText: widget.hint,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+        hintStyle: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ),
   );

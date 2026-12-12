@@ -90,14 +90,14 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
                       Text(
                         l10n.audioChooseFiles,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           weight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         l10n.audioChooseFilesDetail,
                         style: EncoreText.sans(
-                          size: 11,
+                          size: TextSize.caption,
                           color: EncoreColors.textTertiary,
                         ),
                       ),
@@ -115,7 +115,7 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
           height: 36,
           child: TextField(
             onChanged: (v) => setState(() => _query = v),
-            style: EncoreText.sans(size: 12.5),
+            style: EncoreText.sans(size: TextSize.footnote),
             decoration: InputDecoration(
               isDense: true,
               hintText: l10n.audioSearch,
@@ -137,7 +137,7 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
             child: Text(
               l10n.audioLibraryEmpty,
               style: EncoreText.sans(
-                size: 12,
+                size: TextSize.footnote,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -180,7 +180,7 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
               child: Text(
                 l10n.audioAddCount(_picked.length),
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: _picked.isEmpty
                       ? EncoreColors.textTertiary
@@ -223,12 +223,12 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
                       a.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: 12.5),
+                      style: EncoreText.sans(size: TextSize.footnote),
                     ),
                     Text(
                       l10n.audioOnScores(a.scores.length),
                       style: EncoreText.sans(
-                        size: 10.5,
+                        size: TextSize.caption,
                         color: EncoreColors.textTertiary,
                       ),
                     ),
@@ -238,7 +238,7 @@ class _AddTrackPopOutState extends State<AddTrackPopOut> {
               Text(
                 formatDuration(a.length),
                 style: EncoreText.sans(
-                  size: 11.5,
+                  size: TextSize.caption,
                   color: EncoreColors.textTertiary,
                 ),
               ),
@@ -310,12 +310,15 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title, style: EncoreText.sans(size: 13, color: color)),
+                Text(
+                  title,
+                  style: EncoreText.sans(size: TextSize.callout, color: color),
+                ),
                 if (detail != null)
                   Text(
                     detail,
                     style: EncoreText.sans(
-                      size: 11,
+                      size: TextSize.caption,
                       color: EncoreColors.textTertiary,
                     ),
                   ),
@@ -409,7 +412,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
           controller: _name,
           autofocus: true,
           onSubmitted: (_) => save(),
-          style: EncoreText.sans(size: 13.5),
+          style: EncoreText.sans(size: TextSize.callout),
           decoration: InputDecoration(
             isDense: true,
             filled: true,
@@ -479,7 +482,7 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
                                   : s.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: EncoreText.sans(size: 12.5),
+                              style: EncoreText.sans(size: TextSize.footnote),
                             ),
                           ),
                         ],
@@ -493,7 +496,10 @@ class _SourceMenuPopOutState extends State<SourceMenuPopOut> {
         const SizedBox(height: 6),
         Text(
           l10n.audioUseWithNote,
-          style: EncoreText.sans(size: 10.5, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.caption,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ],
     );

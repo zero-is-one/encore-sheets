@@ -252,7 +252,7 @@ class _CaptureViewState extends State<CaptureView> {
     child: Text(
       text,
       style: EncoreText.sans(
-        size: 12,
+        size: TextSize.footnote,
         weight: FontWeight.w500,
         color: found ? EncoreColors.amber : Colors.white,
       ),
@@ -272,12 +272,18 @@ class _CaptureViewState extends State<CaptureView> {
           Text(
             context.l10n.scanPhotosTitle,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           Text(
             context.l10n.scanPhotosHint,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ],
       );

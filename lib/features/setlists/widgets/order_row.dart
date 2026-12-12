@@ -55,7 +55,7 @@ class OrderRow extends StatelessWidget {
                 '${index + 1}',
                 textAlign: TextAlign.center,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w600,
                   color: selected ? EncoreColors.amber : EncoreColors.textMuted,
                 ),
@@ -90,7 +90,7 @@ class OrderRow extends StatelessWidget {
                   context.l10n.setlistRowPages(score.pages),
                 ].join(' · '),
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   color: EncoreColors.textTertiary,
                 ),
               ),
@@ -128,13 +128,16 @@ class OrderRow extends StatelessWidget {
           score.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w600),
         ),
         Text(
           score.composer,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ],
     );
@@ -149,11 +152,14 @@ class OrderRow extends StatelessWidget {
           entry.note,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 14, weight: FontWeight.w500),
+          style: EncoreText.sans(size: TextSize.body, weight: FontWeight.w500),
         ),
       Text(
         l10n.setlistPlaceholderRow,
-        style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+        style: EncoreText.sans(
+          size: TextSize.footnote,
+          color: EncoreColors.textMuted,
+        ),
       ),
     ],
   );

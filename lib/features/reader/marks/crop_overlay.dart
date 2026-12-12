@@ -232,7 +232,10 @@ class CropBar extends StatelessWidget {
                   color: EncoreColors.textTertiary,
                 ),
                 const SizedBox(width: 8),
-                Text(l10n.cropStraighten, style: EncoreText.sans(size: 13)),
+                Text(
+                  l10n.cropStraighten,
+                  style: EncoreText.sans(size: TextSize.callout),
+                ),
                 Expanded(
                   child: SliderTheme(
                     data: SliderThemeData(
@@ -260,7 +263,7 @@ class CropBar extends StatelessWidget {
                     l10n.cropAngle(degrees.format(draft.angle)),
                     textAlign: TextAlign.end,
                     style: EncoreText.sans(
-                      size: 12.5,
+                      size: TextSize.footnote,
                       color: EncoreColors.textTertiary,
                     ),
                   ),

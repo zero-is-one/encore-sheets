@@ -33,7 +33,10 @@ class CreateBackupPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -60,7 +63,10 @@ class CreateBackupPanel extends StatelessWidget {
                   textAlign: TextAlign.end,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w500,
+                  ),
                 ),
               ),
             ],
@@ -68,7 +74,10 @@ class CreateBackupPanel extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             l10n.backupIntro(size),
-            style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textSecondary,
+            ),
           ),
           const SizedBox(height: 6),
           SizedBox(
@@ -87,7 +96,7 @@ class CreateBackupPanel extends StatelessWidget {
                   Expanded(
                     child: Text(
                       l10n.backupIncludeSettings,
-                      style: EncoreText.sans(size: 14),
+                      style: EncoreText.sans(size: TextSize.body),
                     ),
                   ),
                   EncoreSwitch(
@@ -128,7 +137,10 @@ class _Progress extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(context.l10n.backupCreating, style: EncoreText.sans(size: 13)),
+          Text(
+            context.l10n.backupCreating,
+            style: EncoreText.sans(size: TextSize.callout),
+          ),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(3),

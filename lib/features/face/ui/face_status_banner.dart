@@ -135,14 +135,14 @@ class FaceStatusBanner extends StatelessWidget {
                       Text(
                         title,
                         style: EncoreText.sans(
-                          size: 15,
+                          size: TextSize.subhead,
                           weight: FontWeight.w600,
                         ),
                       ),
                       Text(
                         text,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           color: EncoreColors.textTertiary,
                         ),
                       ),

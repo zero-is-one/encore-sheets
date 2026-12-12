@@ -52,13 +52,13 @@ class _StampTextEditorState extends State<StampTextEditor> {
             controller: _text,
             autofocus: d.text.isEmpty,
             onChanged: (t) => d.set(() => d.text = t),
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
               hintText: l10n.annotationStampTextHint,
               hintStyle: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textMuted,
               ),
             ),

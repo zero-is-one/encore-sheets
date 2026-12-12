@@ -156,7 +156,7 @@ class _Segments extends StatelessWidget {
         '${i + 1}',
         maxLines: 1,
         style: EncoreText.sans(
-          size: 11,
+          size: TextSize.caption,
           weight: current ? FontWeight.w600 : FontWeight.w400,
           color: current
               ? EncoreColors.ink

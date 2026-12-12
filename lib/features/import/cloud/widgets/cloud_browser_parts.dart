@@ -86,7 +86,7 @@ class CloudBreadcrumbs extends StatelessWidget {
                 child: Text(
                   names[i],
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     weight: i == names.length - 1
                         ? FontWeight.w500
                         : FontWeight.w400,
@@ -128,7 +128,7 @@ class CloudSectionHeading extends StatelessWidget {
               child: Text(
                 action!,
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: EncoreColors.amber,
                 ),
@@ -169,11 +169,11 @@ class CloudFilterField extends StatelessWidget {
             onChanged: onChanged,
             autocorrect: false,
             cursorColor: EncoreColors.amber,
-            style: EncoreText.sans(size: 13.5),
+            style: EncoreText.sans(size: TextSize.callout),
             decoration: InputDecoration.collapsed(
               hintText: context.l10n.cloudBrowseFilter,
               hintStyle: EncoreText.sans(
-                size: 13.5,
+                size: TextSize.callout,
                 color: EncoreColors.textMuted,
               ),
             ),
@@ -227,7 +227,10 @@ class CloudMuted extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     textAlign: TextAlign.center,
-    style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
+    style: EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    ),
   );
 }
 

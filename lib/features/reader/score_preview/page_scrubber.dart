@@ -137,7 +137,10 @@ class _PageScrubberState extends State<PageScrubber> {
                   ),
                   child: Text(
                     '${widget.page + 1}',
-                    style: EncoreText.sans(size: 12, weight: FontWeight.w600),
+                    style: EncoreText.sans(
+                      size: TextSize.footnote,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),

@@ -36,7 +36,10 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
       if (outcome.detail.isNotEmpty) outcome.detail,
       if (error != null) technicalError(error),
     ].join('\n');
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textTertiary,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -60,7 +63,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                   outcome.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: EncoreText.sans(size: 13.5),
+                  style: EncoreText.sans(size: TextSize.callout),
                 ),
                 Text(reason, style: muted),
                 if (technical.isNotEmpty) ...[
@@ -90,7 +93,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                     SelectableText(
                       technical,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textMuted,
                       ),
                     ),

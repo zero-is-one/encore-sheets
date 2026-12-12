@@ -196,7 +196,10 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
           child: Row(
             children: [
               Expanded(
-                child: Text(widget.title, style: EncoreText.serif(size: 21)),
+                child: Text(
+                  widget.title,
+                  style: EncoreText.serif(size: TextSize.headline),
+                ),
               ),
               SoftButton(
                 label: l10n.commonDone,
@@ -273,11 +276,11 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
             onSubmitted: (_) => _submit(),
             onEditingComplete: () {},
             cursorColor: EncoreColors.amber,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration.collapsed(
               hintText: widget.only ? l10n.valuesSearchOnly : l10n.valuesSearch,
               hintStyle: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textMuted,
               ),
             ),

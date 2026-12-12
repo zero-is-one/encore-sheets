@@ -91,7 +91,7 @@ class _LinkDetailsState extends State<LinkDetails> {
           Text(
             l10n.marksLinkRouteLong(_l.from + 1, _l.to + 1),
             style: EncoreText.sans(
-              size: 12.5,
+              size: TextSize.footnote,
               color: EncoreColors.textTertiary,
             ),
           ),
@@ -163,7 +163,10 @@ class _LinkDetailsState extends State<LinkDetails> {
                 child: Text(
                   '${size.round()}',
                   textAlign: TextAlign.center,
-                  style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.subhead,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
               RoundIconButton(
@@ -202,7 +205,10 @@ class _LinkDetailsState extends State<LinkDetails> {
           const SizedBox(height: 8),
           Text(
             l10n.marksLinkSizeApply,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
           const SizedBox(height: 6),
           Wrap(

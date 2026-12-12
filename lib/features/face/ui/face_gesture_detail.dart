@@ -42,7 +42,7 @@ class FaceGestureDetail extends StatelessWidget {
               Expanded(
                 child: Text(
                   gesture.label(l10n),
-                  style: EncoreText.serif(size: 22),
+                  style: EncoreText.serif(size: TextSize.headline),
                 ),
               ),
             ],
@@ -112,7 +112,10 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 11.5, color: EncoreColors.textMuted);
+    final muted = EncoreText.sans(
+      size: TextSize.caption,
+      color: EncoreColors.textMuted,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
@@ -126,7 +129,7 @@ class _Field extends StatelessWidget {
               Text(
                 value!,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -165,7 +168,7 @@ class _ActionPicker extends StatelessWidget {
       child: Text(
         a?.label(l10n) ?? l10n.faceDoesNothing,
         style: EncoreText.sans(
-          size: 13.5,
+          size: TextSize.callout,
           color: a == value ? EncoreColors.amber : Colors.white,
         ),
       ),
@@ -199,7 +202,7 @@ class _ActionPicker extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   weight: FontWeight.w500,
                   color: value == null ? EncoreColors.textMuted : Colors.white,
                 ),
@@ -246,7 +249,7 @@ class _Sizes extends StatelessWidget {
                     Text(
                       '$n',
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: n == size
                             ? EncoreColors.ink
@@ -339,7 +342,10 @@ class _TryIt extends StatelessWidget {
           ),
           Text(
             l10n.faceTryItNote,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ],
       ),

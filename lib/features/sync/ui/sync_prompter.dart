@@ -70,7 +70,7 @@ class DialogPrompter implements SyncPrompter {
             Text(
               l10n.syncWhichBody(score.title, l10n.sideName(side, other)),
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 color: EncoreColors.textSecondary,
               ),
             ),
@@ -81,7 +81,10 @@ class DialogPrompter implements SyncPrompter {
                 children: [
                   for (final c in candidates)
                     ListTile(
-                      title: Text(c.title, style: EncoreText.sans(size: 15)),
+                      title: Text(
+                        c.title,
+                        style: EncoreText.sans(size: TextSize.subhead),
+                      ),
                       subtitle: Text(
                         l10n.syncMergePages(
                           ((c.sections[ScoreSection.document]?.data
@@ -90,7 +93,7 @@ class DialogPrompter implements SyncPrompter {
                               0,
                         ),
                         style: EncoreText.sans(
-                          size: 12,
+                          size: TextSize.footnote,
                           color: EncoreColors.textTertiary,
                         ),
                       ),
@@ -121,10 +124,16 @@ class DialogPrompter implements SyncPrompter {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: EncoreColors.ink,
-        title: Text(l10n.syncWarnTitle, style: EncoreText.serif(size: 22)),
+        title: Text(
+          l10n.syncWarnTitle,
+          style: EncoreText.serif(size: TextSize.headline),
+        ),
         content: Text(
           l10n.warningText(w, other),
-          style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.textSecondary,
+          ),
         ),
         actions: [
           TextButton(
@@ -197,14 +206,20 @@ class _MergeDialogState extends State<MergeDialog> {
         const SizedBox(height: 10),
         Text(
           l10n.syncMergeNote,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         CheckboxListTile(
           value: _all,
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
           activeColor: EncoreColors.amber,
-          title: Text(l10n.syncMergeApplyAll, style: EncoreText.sans(size: 14)),
+          title: Text(
+            l10n.syncMergeApplyAll,
+            style: EncoreText.sans(size: TextSize.body),
+          ),
           onChanged: (v) => setState(() => _all = v ?? false),
         ),
         Wrap(

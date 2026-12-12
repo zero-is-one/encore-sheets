@@ -65,7 +65,7 @@ class ImslpWorkStep extends StatelessWidget {
           Text(
             about,
             style: EncoreText.sans(
-              size: 12.5,
+              size: TextSize.footnote,
               color: EncoreColors.textTertiary,
             ),
           ),

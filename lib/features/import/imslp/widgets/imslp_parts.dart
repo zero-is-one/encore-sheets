@@ -36,7 +36,7 @@ class ImslpChip extends StatelessWidget {
           Text(
             text,
             style: EncoreText.sans(
-              size: 10.5,
+              size: TextSize.caption,
               weight: FontWeight.w500,
               color: fg,
             ),
@@ -149,7 +149,7 @@ class ImslpRow extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.serif(size: 15),
+                    style: EncoreText.serif(size: TextSize.subhead),
                   ),
                   if (detail.isNotEmpty)
                     Text(
@@ -157,7 +157,7 @@ class ImslpRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textMuted,
                       ),
                     ),
@@ -201,7 +201,10 @@ class ImslpInitials extends StatelessWidget {
       ),
       child: Text(
         letters,
-        style: EncoreText.serif(size: 13, color: EncoreColors.textPrimary),
+        style: EncoreText.serif(
+          size: TextSize.callout,
+          color: EncoreColors.textPrimary,
+        ),
       ),
     );
   }
@@ -246,7 +249,7 @@ class ImslpFileRow extends StatelessWidget {
                     Text(
                       f.name,
                       style: EncoreText.sans(
-                        size: 13.5,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                       ),
                     ),
@@ -293,7 +296,7 @@ class ImslpFileRow extends StatelessWidget {
     maxLines: lines,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 11.5,
+      size: TextSize.caption,
       color: EncoreColors.textTertiary,
     ).copyWith(height: 1.4),
   );

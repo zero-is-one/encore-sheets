@@ -42,7 +42,7 @@ class PitchSpeedPopOut extends StatelessWidget {
               child: Text(
                 label,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   weight: FontWeight.w600,
                   color: on ? EncoreColors.ink : EncoreColors.textPrimary,
                 ),
@@ -135,7 +135,12 @@ class LoopPopOut extends StatelessWidget {
           child: Tap(
             onTap: at == null ? null : () => set(at + by),
             radius: 0,
-            child: Center(child: Text(text, style: EncoreText.sans(size: 12))),
+            child: Center(
+              child: Text(
+                text,
+                style: EncoreText.sans(size: TextSize.footnote),
+              ),
+            ),
           ),
         ),
       );
@@ -151,14 +156,14 @@ class LoopPopOut extends StatelessWidget {
                   Text(
                     label,
                     style: EncoreText.sans(
-                      size: 11,
+                      size: TextSize.caption,
                       color: EncoreColors.textTertiary,
                     ),
                   ),
                   Text(
                     time,
                     style: EncoreText.sans(
-                      size: 16,
+                      size: TextSize.subhead,
                       weight: FontWeight.w600,
                       color: EncoreColors.amber,
                     ),
@@ -222,7 +227,7 @@ class LoopPopOut extends StatelessWidget {
           child: Text(
             t.looping ? l10n.audioLoopHintOn : l10n.audioLoopHintOff,
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               height: 1.4,
               color: EncoreColors.textSecondary,
             ),
@@ -286,13 +291,19 @@ class VolumePopOut extends StatelessWidget {
         Center(
           child: Text(
             l10n.audioPercent('$percent'),
-            style: EncoreText.sans(size: 14, weight: FontWeight.w600),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              weight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 8),
         Text(
           l10n.audioVolumeDetail,
-          style: EncoreText.sans(size: 11, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.caption,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       ],
     );
@@ -340,7 +351,7 @@ class WhilePlayingPopOut extends StatelessWidget {
                         child: Text(
                           l10n.audioTurnsLearnt(t.cues.length),
                           style: EncoreText.sans(
-                            size: 11.5,
+                            size: TextSize.caption,
                             color: EncoreColors.amber,
                           ),
                         ),

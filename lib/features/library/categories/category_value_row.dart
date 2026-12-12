@@ -175,14 +175,17 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
               controller: _name,
               focusNode: _focus,
               onSubmitted: (_) => _focus.unfocus(),
-              style: EncoreText.sans(size: 14),
+              style: EncoreText.sans(size: TextSize.body),
               cursorColor: EncoreColors.amber,
               decoration: const InputDecoration.collapsed(hintText: ''),
             ),
           ),
           Text(
             l10n.categoriesScores(count),
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textMuted,
+            ),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.categoriesValueOptions,
@@ -199,7 +202,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
                   value: () => _merge(v),
                   child: Text(
                     l10n.categoriesMergeInto(v),
-                    style: EncoreText.sans(size: 13.5),
+                    style: EncoreText.sans(size: TextSize.callout),
                   ),
                 ),
               if (others.isNotEmpty) const PopupMenuDivider(),
@@ -208,7 +211,10 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
                 value: () => unawaited(_delete(count)),
                 child: Text(
                   l10n.categoriesDeleteValue,
-                  style: EncoreText.sans(size: 13.5, color: EncoreColors.rose),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    color: EncoreColors.rose,
+                  ),
                 ),
               ),
             ],

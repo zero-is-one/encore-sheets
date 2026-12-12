@@ -90,7 +90,10 @@ class _CloudPanelState extends State<CloudPanel> {
                     folderLabel(l10n, a, f),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(size: 16, weight: FontWeight.w600),
+                    style: EncoreText.sans(
+                      size: TextSize.subhead,
+                      weight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 SoftButton(
@@ -150,7 +153,10 @@ class _CloudPanelState extends State<CloudPanel> {
             Text(
               l10n.syncError(e),
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 14, color: EncoreColors.rose),
+              style: EncoreText.sans(
+                size: TextSize.body,
+                color: EncoreColors.rose,
+              ),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -188,12 +194,15 @@ class _CloudPanelState extends State<CloudPanel> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l10n.syncCloudTitle, style: EncoreText.serif(size: 24)),
+              Text(
+                l10n.syncCloudTitle,
+                style: EncoreText.serif(size: TextSize.headline),
+              ),
               const SizedBox(height: 8),
               Text(
                 l10n.syncCloudIntro,
                 style: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   color: EncoreColors.textSecondary,
                 ),
               ),
@@ -201,7 +210,7 @@ class _CloudPanelState extends State<CloudPanel> {
               Text(
                 l10n.syncFolderAdvice,
                 style: EncoreText.sans(
-                  size: 13,
+                  size: TextSize.callout,
                   color: EncoreColors.textTertiary,
                 ),
               ),

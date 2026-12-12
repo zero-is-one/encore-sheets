@@ -72,7 +72,10 @@ class DetailsFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
+    style: EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textSecondary,
+    ),
   );
 }
 

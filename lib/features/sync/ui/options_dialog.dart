@@ -215,7 +215,7 @@ class _Radios<T> extends StatelessWidget {
             value: v,
             activeColor: EncoreColors.amber,
             contentPadding: EdgeInsets.zero,
-            title: Text(label(v), style: EncoreText.sans(size: 14)),
+            title: Text(label(v), style: EncoreText.sans(size: TextSize.body)),
           ),
       ],
     ),
@@ -265,12 +265,12 @@ class _ToggleRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(label, style: EncoreText.sans(size: 14)),
+                  Text(label, style: EncoreText.sans(size: TextSize.body)),
                   if (note != null)
                     Text(
                       note!,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textTertiary,
                       ),
                     ),

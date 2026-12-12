@@ -188,14 +188,20 @@ class _RowMenuState extends State<RowMenu> {
           widget.title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 15, weight: FontWeight.w600),
+          style: EncoreText.sans(
+            size: TextSize.subhead,
+            weight: FontWeight.w600,
+          ),
         ),
         if (widget.detail.isNotEmpty)
           Text(
             widget.detail,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textTertiary,
+            ),
           ),
       ],
     ),
@@ -293,7 +299,7 @@ class _RowMenuState extends State<RowMenu> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 13.5,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: EncoreColors.ink,
                       ),

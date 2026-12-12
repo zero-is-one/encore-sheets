@@ -106,7 +106,7 @@ class _RemoteScreenState extends State<RemoteScreen> {
                     child: Text(
                       l10n.ensembleRemoteWatchHint,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textMuted,
                       ),
                     ),
@@ -149,13 +149,13 @@ class _RemoteScreenState extends State<RemoteScreen> {
               textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.serif(size: 20),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
           ),
           Text(
             _e.code ?? '····',
             style: EncoreText.sans(
-              size: 16,
+              size: TextSize.subhead,
               weight: FontWeight.w700,
               letterSpacing: 3,
               color: EncoreColors.amber,
@@ -179,7 +179,10 @@ class _RemoteScreenState extends State<RemoteScreen> {
           child: Text(
             l10n.ensembleRemoteNoFollowers(_e.code ?? '····'),
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 15, color: EncoreColors.textTertiary),
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       );
@@ -215,7 +218,10 @@ class _RemoteScreenState extends State<RemoteScreen> {
         ),
         null => Text(
           l10n.ensembleRemoteWaitingScreen(p.name),
-          style: EncoreText.sans(size: 14, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.body,
+            color: EncoreColors.textTertiary,
+          ),
         ),
       },
     ),

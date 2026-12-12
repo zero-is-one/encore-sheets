@@ -75,7 +75,7 @@ class _GoalDetailState extends State<GoalDetail> {
                     child: Text(
                       l10n.logbookGoalResults,
                       style: EncoreText.sans(
-                        size: 12,
+                        size: TextSize.footnote,
                         color: EncoreColors.textMuted,
                       ),
                     ),
@@ -149,7 +149,7 @@ class _GoalDetailState extends State<GoalDetail> {
                 label,
                 maxLines: 1,
                 style: EncoreText.sans(
-                  size: 10.5,
+                  size: TextSize.caption,
                   color: i == 0
                       ? EncoreColors.textPrimary
                       : EncoreColors.textMuted,

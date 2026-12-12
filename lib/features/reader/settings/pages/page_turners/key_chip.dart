@@ -48,7 +48,7 @@ class KeyChip extends StatelessWidget {
               Text(
                 label,
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   weight: FontWeight.w500,
                   color: color,
                 ),
@@ -97,7 +97,7 @@ class KeyCap extends StatelessWidget {
           ? Text(
               label,
               style: EncoreText.sans(
-                size: 11.5,
+                size: TextSize.caption,
                 weight: FontWeight.w600,
                 color: faint
                     ? EncoreColors.textMuted

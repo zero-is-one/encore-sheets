@@ -26,7 +26,7 @@ void showFloatingToast(BuildContext context, String message) {
               message,
               textAlign: TextAlign.center,
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
                 color: Colors.white,
               ),

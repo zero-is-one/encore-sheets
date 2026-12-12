@@ -66,7 +66,7 @@ class SetlistSelectBar extends StatelessWidget {
             Text(
               label,
               style: EncoreText.sans(
-                size: 13,
+                size: TextSize.callout,
                 weight: FontWeight.w500,
                 color: fg,
               ),

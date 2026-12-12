@@ -47,7 +47,7 @@ class MidiTriggerRow extends StatelessWidget {
                     ? l10n.detailsMidiWaiting
                     : t?.triggerLabel(l10n) ?? l10n.detailsMidiNotSet,
                 style: EncoreText.sans(
-                  size: 13.5,
+                  size: TextSize.callout,
                   color: learning
                       ? EncoreColors.amber
                       : t == null
@@ -59,7 +59,7 @@ class MidiTriggerRow extends StatelessWidget {
                 Text(
                   t.hex,
                   style: EncoreText.sans(
-                    size: 11.5,
+                    size: TextSize.caption,
                     color: EncoreColors.textMuted,
                   ),
                 ),

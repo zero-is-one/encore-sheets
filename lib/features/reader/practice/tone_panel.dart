@@ -26,7 +26,7 @@ class TonePanel extends StatelessWidget {
         Text(
           t.toneName,
           style: EncoreText.serif(
-            size: 56,
+            size: TextSize.hero,
             height: 1,
             color: t.tonePlaying ? EncoreColors.amber : Colors.white,
           ),
@@ -34,7 +34,10 @@ class TonePanel extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           l10n.tunerHz(NumberFormat('0.0', l10n.localeName).format(t.toneHz)),
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
         const SizedBox(height: 12),
         for (final row in [0, 6])
@@ -52,7 +55,7 @@ class TonePanel extends StatelessWidget {
               child: Text(
                 l10n.tunerOctave(t.toneOctave),
                 style: EncoreText.sans(
-                  size: 12.5,
+                  size: TextSize.footnote,
                   color: EncoreColors.textSecondary,
                 ),
               ),
@@ -106,7 +109,7 @@ class TonePanel extends StatelessWidget {
             child: Text(
               PracticeTools.noteNames[i],
               style: EncoreText.sans(
-                size: 12.5,
+                size: TextSize.footnote,
                 weight: FontWeight.w500,
                 color: on ? EncoreColors.ink : EncoreColors.textSecondary,
               ),
@@ -130,7 +133,10 @@ class ReferencePitchRow extends StatelessWidget {
       Expanded(
         child: Text(
           context.l10n.tunerReference(tools.referencePitch),
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textSecondary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textSecondary,
+          ),
         ),
       ),
       for (final (icon, delta) in [

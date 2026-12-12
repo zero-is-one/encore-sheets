@@ -39,7 +39,10 @@ class BatchField extends StatelessWidget {
           width: 90,
           child: Text(
             label,
-            style: EncoreText.sans(size: 13.5, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         Expanded(child: child),
@@ -86,7 +89,10 @@ class BatchScale extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           context.l10n.browseMixed,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ],
     ],

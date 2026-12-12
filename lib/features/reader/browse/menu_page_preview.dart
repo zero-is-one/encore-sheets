@@ -104,7 +104,7 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
         : Text(
             l10n.menuPreviewPageShort(page + 1, _count),
             style: EncoreText.sans(
-              size: 11.5,
+              size: TextSize.caption,
               color: EncoreColors.textSecondary,
             ),
           );

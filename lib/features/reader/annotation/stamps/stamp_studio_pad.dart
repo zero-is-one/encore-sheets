@@ -48,7 +48,7 @@ class StudioPad extends StatelessWidget {
                       child: Text(
                         context.l10n.annotationStampDrawHint,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           color: EncoreColors.shadow,
                         ),
                       ),

@@ -207,7 +207,10 @@ class _PinFace extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 11, color: EncoreColors.textPrimary),
+          style: EncoreText.sans(
+            size: TextSize.caption,
+            color: EncoreColors.textPrimary,
+          ),
         ),
       ],
     ),
@@ -285,7 +288,7 @@ class PinTrash extends StatelessWidget {
               Text(
                 context.l10n.toolsUnpin,
                 style: EncoreText.sans(
-                  size: 14,
+                  size: TextSize.body,
                   weight: FontWeight.w600,
                   color: color,
                 ),

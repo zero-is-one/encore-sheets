@@ -104,7 +104,7 @@ class _PageGridCardState extends State<PageGridCard> {
               widget.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.serif(size: 20),
+              style: EncoreText.serif(size: TextSize.headline),
             ),
           ],
         ),
@@ -149,7 +149,7 @@ class _PageGridCardState extends State<PageGridCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: EncoreText.sans(
-                        size: 13,
+                        size: TextSize.callout,
                         weight: FontWeight.w600,
                         color: EncoreColors.amber,
                       ),
@@ -258,7 +258,7 @@ class _PageTile extends StatelessWidget {
               child: Text(
                 '$number',
                 style: EncoreText.sans(
-                  size: 12,
+                  size: TextSize.footnote,
                   weight: current ? FontWeight.w700 : FontWeight.w500,
                   color: current
                       ? EncoreColors.amber

@@ -72,7 +72,10 @@ class _SyncCardState extends State<SyncCard> {
                           onPressed: _close,
                           icon: const Icon(TablerIcons.chevron_left),
                         ),
-                        Text(l10n.syncTitle, style: EncoreText.serif(size: 32)),
+                        Text(
+                          l10n.syncTitle,
+                          style: EncoreText.serif(size: TextSize.display),
+                        ),
                         if (libraryName != null && libraryName.isNotEmpty) ...[
                           const SizedBox(width: 12),
                           Container(
@@ -87,7 +90,7 @@ class _SyncCardState extends State<SyncCard> {
                             child: Text(
                               libraryName,
                               style: EncoreText.sans(
-                                size: 13,
+                                size: TextSize.callout,
                                 color: EncoreColors.textSecondary,
                               ),
                             ),
@@ -115,7 +118,7 @@ class _SyncCardState extends State<SyncCard> {
                     ? Center(
                         child: Text(
                           l10n.syncLocked,
-                          style: EncoreText.sans(size: 15),
+                          style: EncoreText.sans(size: TextSize.subhead),
                         ),
                       )
                     : switch (_prefs.mode) {

@@ -147,7 +147,7 @@ class _PageGridState extends State<PageGrid> {
                             ? context.l10n.pagesMoveToEnd
                             : context.l10n.pagesInsertPages,
                         style: EncoreText.sans(
-                          size: 12,
+                          size: TextSize.footnote,
                           weight: FontWeight.w500,
                           color: EncoreColors.textTertiary,
                         ),

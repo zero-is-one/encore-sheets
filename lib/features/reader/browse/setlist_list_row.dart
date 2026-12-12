@@ -66,7 +66,7 @@ class SetlistListRow extends StatelessWidget {
                   setlist.scoreIds.length,
                 ),
                 style: EncoreText.sans(
-                  size: 11,
+                  size: TextSize.caption,
                   weight: FontWeight.w600,
                   color: EncoreColors.amber,
                 ),
@@ -105,7 +105,7 @@ class SetlistListRow extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 14,
+      size: TextSize.body,
       weight: FontWeight.w600,
       color: setlist.active ? EncoreColors.amber : Colors.white,
     ),
@@ -117,7 +117,7 @@ class SetlistListRow extends StatelessWidget {
   );
 
   TextStyle get _muted =>
-      EncoreText.sans(size: 12, color: EncoreColors.textMuted);
+      EncoreText.sans(size: TextSize.footnote, color: EncoreColors.textMuted);
 
   /// Name, then the summary, on one line.
   Widget _text(AppLocalizations l10n) => Row(

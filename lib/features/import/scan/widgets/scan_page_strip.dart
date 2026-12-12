@@ -116,7 +116,7 @@ class ScanPageStrip extends StatelessWidget {
   );
 
   TextStyle _label(bool on) => EncoreText.sans(
-    size: 11,
+    size: TextSize.caption,
     weight: FontWeight.w600,
     color: on ? EncoreColors.amber : EncoreColors.textMuted,
   );

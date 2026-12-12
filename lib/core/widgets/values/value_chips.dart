@@ -49,13 +49,19 @@ class ValueChip extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 4),
             child: ColorDot(color: c),
           ),
-        Text(value, style: EncoreText.sans(size: 12.5, color: fg)),
+        Text(
+          value,
+          style: EncoreText.sans(size: TextSize.footnote, color: fg),
+        ),
         if (part case final p?)
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),
             child: Text(
               p,
-              style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+              style: EncoreText.sans(
+                size: TextSize.caption,
+                color: EncoreColors.textMuted,
+              ),
             ),
           ),
         Tooltip(
@@ -131,7 +137,7 @@ class AddValueButton extends StatelessWidget {
           Text(
             context.l10n.detailsFieldEmpty,
             style: EncoreText.sans(
-              size: 12.5,
+              size: TextSize.footnote,
               color: EncoreColors.textSecondary,
             ),
           ),
@@ -173,10 +179,13 @@ class HintChip extends StatelessWidget {
             size: 12,
             color: EncoreColors.sky,
           ),
-          Text(value, style: EncoreText.sans(size: 12.5)),
+          Text(value, style: EncoreText.sans(size: TextSize.footnote)),
           Text(
             why,
-            style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              color: EncoreColors.textMuted,
+            ),
           ),
         ],
       ),

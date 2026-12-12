@@ -40,7 +40,10 @@ class CloudFolderTile extends StatelessWidget {
               entry.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                weight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -109,7 +112,7 @@ class CloudFileTile extends StatelessWidget {
               dot > 0 ? name.substring(0, dot) : name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 12.5, height: 1.3),
+              style: EncoreText.sans(size: TextSize.footnote, height: 1.3),
             ),
             if (size != null)
               Text(
@@ -119,7 +122,10 @@ class CloudFileTile extends StatelessWidget {
                 ].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.caption,
+                  color: EncoreColors.textMuted,
+                ),
               ),
           ],
         ),

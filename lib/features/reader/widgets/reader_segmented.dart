@@ -55,7 +55,7 @@ class ReaderSegmented extends StatelessWidget {
                       Text(
                         options[i].$2,
                         style: EncoreText.sans(
-                          size: 13,
+                          size: TextSize.callout,
                           weight: FontWeight.w500,
                           color: i == selected
                               ? EncoreColors.ink

@@ -122,7 +122,10 @@ class PianoSettingsPanel extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: EncoreText.sans(size: 14, color: EncoreColors.textPrimary),
+            style: EncoreText.sans(
+              size: TextSize.body,
+              color: EncoreColors.textPrimary,
+            ),
           ),
         ),
         control,

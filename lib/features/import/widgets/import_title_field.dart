@@ -39,7 +39,7 @@ class ImportTitleField extends StatelessWidget {
             Text(
               l10n.importOptionsTitleField,
               style: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -49,7 +49,7 @@ class ImportTitleField extends StatelessWidget {
                 autocorrect: false,
                 onChanged: onChanged,
                 cursorColor: EncoreColors.amber,
-                style: EncoreText.sans(size: 14),
+                style: EncoreText.sans(size: TextSize.body),
                 decoration: const InputDecoration.collapsed(hintText: ''),
               ),
             ),

@@ -120,7 +120,7 @@ class _IconTile extends StatelessWidget {
                 Text(
                   choice.label(context.l10n),
                   style: EncoreText.sans(
-                    size: 13,
+                    size: TextSize.callout,
                     color: selected ? Colors.white : EncoreColors.textSecondary,
                   ),
                 ),

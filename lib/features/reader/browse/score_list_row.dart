@@ -37,7 +37,7 @@ class _Tag extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: EncoreText.sans(
-              size: 10.5,
+              size: TextSize.caption,
               color: EncoreColors.textSecondary,
             ),
           ),
@@ -151,7 +151,7 @@ class ScoreListRow extends StatelessWidget {
                   context.l10n.browsePagesShort(score.pages),
                   textAlign: TextAlign.end,
                   style: EncoreText.sans(
-                    size: 12,
+                    size: TextSize.footnote,
                     color: EncoreColors.textMuted,
                   ),
                 ),
@@ -185,7 +185,7 @@ class ScoreListRow extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: EncoreText.sans(
-      size: 14,
+      size: TextSize.body,
       weight: FontWeight.w600,
       color: tinted ? EncoreColors.amber : null,
     ),
@@ -227,7 +227,10 @@ class ScoreListRow extends StatelessWidget {
           score.composer,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textMuted,
+          ),
         ),
       ),
     ],

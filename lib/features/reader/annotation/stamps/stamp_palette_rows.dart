@@ -39,13 +39,13 @@ class StampSearchField extends StatelessWidget {
           child: TextField(
             controller: controller,
             onChanged: (_) => onChanged(),
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
               hintText: context.l10n.annotationStampSearchHint,
               hintStyle: EncoreText.sans(
-                size: 14,
+                size: TextSize.body,
                 color: EncoreColors.textMuted,
               ),
             ),

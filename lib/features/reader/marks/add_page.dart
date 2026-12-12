@@ -39,7 +39,10 @@ class _AddPageState extends State<AddPage> {
       children: [
         Text(
           l10n.marksAddHint,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
+          style: EncoreText.sans(
+            size: TextSize.footnote,
+            color: EncoreColors.textTertiary,
+          ),
         ),
         PanelLabel(l10n.marksNewLink),
         for (final t in LinkTile.values)
@@ -79,12 +82,18 @@ class _AddPageState extends State<AddPage> {
               Expanded(
                 child: Text(
                   g.label(l10n),
-                  style: EncoreText.sans(size: 13.5, weight: FontWeight.w600),
+                  style: EncoreText.sans(
+                    size: TextSize.callout,
+                    weight: FontWeight.w600,
+                  ),
                 ),
               ),
               Text(
                 '${g.actions.length}',
-                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
+                style: EncoreText.sans(
+                  size: TextSize.footnote,
+                  color: EncoreColors.textMuted,
+                ),
               ),
               const SizedBox(width: 6),
               AppIcon(

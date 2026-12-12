@@ -130,7 +130,7 @@ class CloudEntryRow extends StatelessWidget {
                       entry.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: EncoreText.sans(size: 13.5),
+                      style: EncoreText.sans(size: TextSize.callout),
                     ),
                     if (detail.isNotEmpty)
                       Text(
@@ -138,7 +138,7 @@ class CloudEntryRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
-                          size: 11.5,
+                          size: TextSize.caption,
                           color: EncoreColors.textMuted,
                         ),
                       ),

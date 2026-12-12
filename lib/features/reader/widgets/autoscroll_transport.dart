@@ -104,10 +104,7 @@ class AutoscrollTransport extends StatelessWidget {
       on: true,
       size: timed ? 36 : 44,
     );
-    final heading = EncoreText.label(
-      size: 11,
-      color: EncoreColors.textTertiary,
-    );
+    final heading = EncoreText.label(color: EncoreColors.textTertiary);
     return Container(
       width: 320,
       padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 14),
@@ -156,7 +153,10 @@ class AutoscrollTransport extends StatelessWidget {
                         ? l10n.autoscrollSecondsPerPage(seconds)
                         : l10n.autoscrollSecondsPerScreen(seconds),
                     textAlign: TextAlign.center,
-                    style: EncoreText.sans(size: 13, weight: FontWeight.w500),
+                    style: EncoreText.sans(
+                      size: TextSize.callout,
+                      weight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 button(TablerIcons.plus, l10n.autoscrollFaster, onFaster),
@@ -199,7 +199,7 @@ class AutoscrollTransport extends StatelessWidget {
                     Expanded(
                       child: Text(
                         l10n.autoscrollContinueNext,
-                        style: EncoreText.sans(size: 14),
+                        style: EncoreText.sans(size: TextSize.body),
                       ),
                     ),
                     EncoreSwitch(value: next, onTap: tap),
@@ -250,12 +250,12 @@ class _LockButton extends StatelessWidget {
                   children: [
                     Text(
                       l10n.autoscrollLockTitle,
-                      style: EncoreText.sans(size: 14),
+                      style: EncoreText.sans(size: TextSize.body),
                     ),
                     Text(
                       l10n.autoscrollLockBody,
                       style: EncoreText.sans(
-                        size: 11.5,
+                        size: TextSize.caption,
                         color: EncoreColors.textTertiary,
                       ),
                     ),

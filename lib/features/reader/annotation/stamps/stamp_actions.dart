@@ -99,7 +99,10 @@ class StampActions extends StatelessWidget {
           Text(
             l10n.annotationStampChosenHint,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
+            style: EncoreText.sans(
+              size: TextSize.footnote,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ],
       ),

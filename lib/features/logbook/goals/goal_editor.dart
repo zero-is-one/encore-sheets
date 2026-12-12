@@ -102,7 +102,7 @@ class GoalEditor extends StatelessWidget {
             child: Text(
               label,
               style: EncoreText.sans(
-                size: 13.5,
+                size: TextSize.callout,
                 color: EncoreColors.textTertiary,
               ),
             ),
@@ -140,7 +140,10 @@ class GoalEditor extends StatelessWidget {
                 ? formatMinutes(l10n, goal.target)
                 : l10n.logbookViewCount(goal.target),
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 15, weight: FontWeight.w500),
+            style: EncoreText.sans(
+              size: TextSize.subhead,
+              weight: FontWeight.w500,
+            ),
           ),
         ),
         button(TablerIcons.plus, _step),

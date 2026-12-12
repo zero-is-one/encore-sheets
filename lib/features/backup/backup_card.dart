@@ -248,7 +248,7 @@ class _BackupCardState extends State<BackupCard> {
                       const SizedBox(height: 16),
                       Text(
                         l10n.backupRestoring,
-                        style: EncoreText.sans(size: 15),
+                        style: EncoreText.sans(size: TextSize.subhead),
                       ),
                     ],
                   ),

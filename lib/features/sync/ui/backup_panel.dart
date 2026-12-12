@@ -99,12 +99,15 @@ class _BackupPanelState extends State<BackupPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.syncBackupTitle, style: EncoreText.serif(size: 24)),
+                  Text(
+                    l10n.syncBackupTitle,
+                    style: EncoreText.serif(size: TextSize.headline),
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     l10n.syncBackupIntro,
                     style: EncoreText.sans(
-                      size: 14,
+                      size: TextSize.body,
                       color: EncoreColors.textSecondary,
                     ),
                   ),
@@ -143,7 +146,7 @@ class _BackupPanelState extends State<BackupPanel> {
                           leading: const Icon(TablerIcons.history),
                           title: Text(
                             s.reason,
-                            style: EncoreText.sans(size: 15),
+                            style: EncoreText.sans(size: TextSize.subhead),
                           ),
                           subtitle: Text(
                             l10n.syncSnapshotLine(
@@ -151,7 +154,7 @@ class _BackupPanelState extends State<BackupPanel> {
                               s.scores,
                             ),
                             style: EncoreText.sans(
-                              size: 12,
+                              size: TextSize.footnote,
                               color: EncoreColors.textTertiary,
                             ),
                           ),

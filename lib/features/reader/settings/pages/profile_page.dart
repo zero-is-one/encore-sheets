@@ -52,7 +52,7 @@ class _ProfilePageState extends State<ProfilePage> {
           child: TextField(
             controller: _name,
             autofocus: p == null,
-            style: EncoreText.sans(size: 14),
+            style: EncoreText.sans(size: TextSize.body),
             onChanged: (v) {
               if (p != null && v.trim().isNotEmpty) {
                 _p.update(() => p.name = v.trim());
@@ -77,7 +77,7 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Text(
             p?.summaryIn(l10n) ?? l10n.settingsPresetWillSaveSummary,
             style: EncoreText.sans(
-              size: 13.5,
+              size: TextSize.callout,
               color: EncoreColors.textSecondary,
             ),
           ),

@@ -73,7 +73,7 @@ class ZoneEditorBar extends StatelessWidget {
               child: Text(
                 l10n.reflowPageNumber(page + 1),
                 textAlign: TextAlign.center,
-                style: EncoreText.sans(size: 13),
+                style: EncoreText.sans(size: TextSize.callout),
               ),
             ),
             _icon(

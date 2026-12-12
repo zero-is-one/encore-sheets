@@ -82,7 +82,10 @@ class _FindBarState extends State<FindBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
+    final muted = EncoreText.sans(
+      size: TextSize.footnote,
+      color: EncoreColors.textMuted,
+    );
     final query = _field.text.trim();
     return FrostedPanel(
       width: 460,
@@ -108,13 +111,13 @@ class _FindBarState extends State<FindBar> {
                     controller: _field,
                     focusNode: _focus,
                     onChanged: _search,
-                    style: EncoreText.sans(size: 14),
+                    style: EncoreText.sans(size: TextSize.body),
                     decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
                       hintText: l10n.findHint,
                       hintStyle: EncoreText.sans(
-                        size: 14,
+                        size: TextSize.body,
                         color: EncoreColors.textMuted,
                       ),
                     ),
@@ -181,7 +184,7 @@ class _FindBarState extends State<FindBar> {
               h.snippet,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13.5),
+              style: EncoreText.sans(size: TextSize.callout),
             ),
           ),
           Text(h.source.label(l10n), style: muted),
