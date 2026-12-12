@@ -11,7 +11,7 @@ import '../model/snapshot.dart';
 import '../model/sync_plan.dart';
 import '../run/sync_peer.dart';
 import '../run/sync_session.dart';
-import 'merge_summary.dart';
+import 'merge_table.dart';
 import 'shores_view.dart';
 import 'sync_texts.dart';
 
@@ -178,38 +178,6 @@ class _MergeDialogState extends State<MergeDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final q = widget.question;
-    Widget column(SyncSide side) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: EncoreColors.row,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: EncoreColors.white(0.1)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.sideName(side, widget.other),
-              style: EncoreText.sans(size: 15, weight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Text(
-                  mergeSummary(l10n, q, side).join('\n'),
-                  style: EncoreText.sans(
-                    size: 13,
-                    height: 1.5,
-                    color: EncoreColors.white(0.8),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -221,18 +189,7 @@ class _MergeDialogState extends State<MergeDialog> {
         CloudDialogTitle(_title(l10n)),
         const SizedBox(height: 12),
         Expanded(
-          // Side by side, or one above the other on narrow screens.
-          child: LayoutBuilder(
-            builder: (context, c) => Flex(
-              direction: c.maxWidth < 560 ? Axis.vertical : Axis.horizontal,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                column(SyncSide.here),
-                const SizedBox(width: 12, height: 10),
-                column(SyncSide.there),
-              ],
-            ),
-          ),
+          child: MergeTable(question: q, other: widget.other),
         ),
         const SizedBox(height: 10),
         Text(

@@ -10877,6 +10877,142 @@
   "@syncMergeSkip": {
     "description": "Merge dialog button: leave both as they are."
   },
+  "syncMergeOlder": "Older",
+  "@syncMergeOlder": {
+    "description": "Merge dialog: tag on the side whose version changed first."
+  },
+  "syncMergeRowChanged": "Last changed",
+  "@syncMergeRowChanged": {
+    "description": "Merge dialog table row: when each side last changed it."
+  },
+  "syncMergeUnknown": "Unknown",
+  "@syncMergeUnknown": {
+    "description": "Merge dialog table: this side’s change date isn’t known."
+  },
+  "syncMergeRowPages": "Pages",
+  "@syncMergeRowPages": {
+    "description": "Merge dialog table row: the score’s page count."
+  },
+  "syncMergeRowName": "Name",
+  "@syncMergeRowName": {
+    "description": "Merge dialog table row: the setlist’s or library’s name."
+  },
+  "syncMergeRowScores": "Scores",
+  "@syncMergeRowScores": {
+    "description": "Merge dialog table row: the scores in a setlist or library."
+  },
+  "syncMergeRowInk": "Annotations",
+  "@syncMergeRowInk": {
+    "description": "Merge dialog table row: the ink, text and stamps on the pages."
+  },
+  "syncMergeRowOther": "Other settings",
+  "@syncMergeRowOther": {
+    "description": "Merge dialog table row: settings that differ but have no row of their own."
+  },
+  "syncMergeDifferent": "Different",
+  "@syncMergeDifferent": {
+    "description": "Merge dialog table: this side’s value differs (no details to show)."
+  },
+  "syncMergeRowLinks": "Links",
+  "@syncMergeRowLinks": {
+    "description": "Merge dialog table row: the score’s links."
+  },
+  "syncMergeRowButtons": "Buttons",
+  "@syncMergeRowButtons": {
+    "description": "Merge dialog table row: the score’s action buttons."
+  },
+  "syncMergeRowPdf": "PDF file",
+  "@syncMergeRowPdf": {
+    "description": "Merge dialog table row: the score’s PDF file."
+  },
+  "syncMergeRowMidiOnOpen": "Sent when it opens",
+  "@syncMergeRowMidiOnOpen": {
+    "description": "Merge dialog table row: MIDI messages sent when the score opens."
+  },
+  "syncMergeRowMidiTrigger": "Opens it",
+  "@syncMergeRowMidiTrigger": {
+    "description": "Merge dialog table row: the MIDI message that opens the score."
+  },
+  "syncMergeRowTrack": "Audio track",
+  "@syncMergeRowTrack": {
+    "description": "Merge dialog table row: the linked audio track’s name."
+  },
+  "syncMergeRowCues": "Page cues",
+  "@syncMergeRowCues": {
+    "description": "Merge dialog table row: the audio track’s page cues."
+  },
+  "syncMergeSetUp": "Set up",
+  "@syncMergeSetUp": {
+    "description": "Merge dialog table: this side has the setting (metronome, tuner, trigger…)."
+  },
+  "syncMergeListed": "{count}: {names}",
+  "@syncMergeListed": {
+    "description": "Merge dialog table: a count followed by the first few names, e.g. “3 tags: Piano, Recital, Jazz”.",
+    "placeholders": {
+      "count": {"type": "String", "example": "3 tags"},
+      "names": {"type": "String", "example": "Piano, Recital, Jazz"}
+    }
+  },
+  "syncMergeTagCount": "{count, plural, =1{1 tag} other{{count} tags}}",
+  "@syncMergeTagCount": {
+    "description": "Merge dialog table: how many tags.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeValueCount": "{count, plural, =1{1 value} other{{count} values}}",
+  "@syncMergeValueCount": {
+    "description": "Merge dialog table: how many category values.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeLibraryCount": "{count, plural, =1{1 library} other{{count} libraries}}",
+  "@syncMergeLibraryCount": {
+    "description": "Merge dialog table: how many libraries the score is in.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeBookmarkCount": "{count, plural, =1{1 bookmark} other{{count} bookmarks}}",
+  "@syncMergeBookmarkCount": {
+    "description": "Merge dialog table: how many bookmarks.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeLinkCount": "{count, plural, =1{1 link} other{{count} links}}",
+  "@syncMergeLinkCount": {
+    "description": "Merge dialog table: how many links.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeButtonCount": "{count, plural, =1{1 button} other{{count} buttons}}",
+  "@syncMergeButtonCount": {
+    "description": "Merge dialog table: how many action buttons.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeMessageCount": "{count, plural, =1{1 message} other{{count} messages}}",
+  "@syncMergeMessageCount": {
+    "description": "Merge dialog table: how many MIDI messages.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeCueCount": "{count, plural, =1{1 cue} other{{count} cues}}",
+  "@syncMergeCueCount": {
+    "description": "Merge dialog table: how many page cues.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeSettingCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
+  "@syncMergeSettingCount": {
+    "description": "Merge dialog table: how many display options the score sets for itself.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeStars": "{count, plural, =1{1 star} other{{count} stars}}",
+  "@syncMergeStars": {
+    "description": "Merge dialog table: the score’s rating.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "syncMergeDifficulty": "{level} of 3",
+  "@syncMergeDifficulty": {
+    "description": "Merge dialog table: the score’s difficulty (1–3).",
+    "placeholders": {"level": {"type": "int"}}
+  },
+  "syncMergeFileSize": "{size} MB",
+  "@syncMergeFileSize": {
+    "description": "Merge dialog table: a file’s size in megabytes.",
+    "placeholders": {"size": {"type": "String", "example": "2.4"}}
+  },
   "syncWhichTitle": "Which score is this?",
   "@syncWhichTitle": {
     "description": "Dialog title when several scores could be the same piece."
