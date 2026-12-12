@@ -178,30 +178,33 @@ class OptionColors extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget dot(Color? c) {
       final on = c == selected;
-      return GestureDetector(
-        onTap: () => onPick(c),
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox.square(
-          dimension: 32,
-          child: Center(
-            child: Container(
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: c,
-                border: Border.all(
-                  color: on ? Colors.white : EncoreColors.white(0.3),
-                  width: on ? 2 : 1,
+      // Swatches sit flush: the hit area grows only into free space.
+      return HitArea(
+        child: GestureDetector(
+          onTap: () => onPick(c),
+          behavior: HitTestBehavior.opaque,
+          child: SizedBox.square(
+            dimension: 32,
+            child: Center(
+              child: Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: c,
+                  border: Border.all(
+                    color: on ? Colors.white : EncoreColors.white(0.3),
+                    width: on ? 2 : 1,
+                  ),
                 ),
+                child: c == null
+                    ? AppIcon(
+                        TablerIcons.ban,
+                        size: 14,
+                        color: EncoreColors.white(0.6),
+                      )
+                    : null,
               ),
-              child: c == null
-                  ? AppIcon(
-                      TablerIcons.ban,
-                      size: 14,
-                      color: EncoreColors.white(0.6),
-                    )
-                  : null,
             ),
           ),
         ),
@@ -209,18 +212,18 @@ class OptionColors extends StatelessWidget {
     }
 
     final swatches = [
-        if (none case final n?) Tooltip(message: n, child: dot(null)),
-        for (final c in colors) dot(c),
-        if (onCustom case final open?)
-          _CustomSwatch(
-            label: custom ?? '',
-            open: customOpen,
-            // A color picked outside the row shows in this swatch.
-            color: selected != null && !colors.any((c) => c == selected)
-                ? selected
-                : null,
-            onTap: open,
-          ),
+      if (none case final n?) Tooltip(message: n, child: dot(null)),
+      for (final c in colors) dot(c),
+      if (onCustom case final open?)
+        _CustomSwatch(
+          label: custom ?? '',
+          open: customOpen,
+          // A color picked outside the row shows in this swatch.
+          color: selected != null && !colors.any((c) => c == selected)
+              ? selected
+              : null,
+          onTap: open,
+        ),
     ];
     return oneLine
         ? Row(mainAxisSize: MainAxisSize.min, children: swatches)

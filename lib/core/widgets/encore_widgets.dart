@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/encore_colors.dart';
 import '../theme/encore_theme.dart';
 import 'focus_ring.dart';
+import 'hit_area.dart';
 
 export 'dashed_box.dart';
 export 'focus_ring.dart';
+export 'hit_area.dart';
 
 /// Tabler icon ([TablerIcons]) with the design's sizing defaults. [size] is
 /// the visual size: Tabler glyphs sit inside padding on a 24-unit grid, so
@@ -112,6 +114,7 @@ class Tap extends StatelessWidget {
     this.radius = 12,
     this.color = Colors.transparent,
     this.border,
+    this.minHit = kMinHit,
     super.key,
   });
 
@@ -122,28 +125,35 @@ class Tap extends StatelessWidget {
   final Color color;
   final BoxBorder? border;
 
+  /// The smallest square it takes taps in, around its center, when it's
+  /// drawn smaller (see [HitArea]). Its look and layout don't change.
+  final double minHit;
+
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
-    return Semantics(
-      enabled: onTap != null || onLongPress != null,
-      child: FocusRing(
-        radius: radius,
-        child: Material(
-          color: Colors.transparent,
-          child: Ink(
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: shape,
-              border: border,
-            ),
-            child: InkWell(
-              onTap: onTap,
-              onLongPress: onLongPress,
-              borderRadius: shape,
-              // Keyboard focus shows the [FocusRing], not a wash.
-              focusColor: Colors.transparent,
-              child: child,
+    return HitArea(
+      minSize: minHit,
+      child: Semantics(
+        enabled: onTap != null || onLongPress != null,
+        child: FocusRing(
+          radius: radius,
+          child: Material(
+            color: Colors.transparent,
+            child: Ink(
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: shape,
+                border: border,
+              ),
+              child: InkWell(
+                onTap: onTap,
+                onLongPress: onLongPress,
+                borderRadius: shape,
+                // Keyboard focus shows the [FocusRing], not a wash.
+                focusColor: Colors.transparent,
+                child: child,
+              ),
             ),
           ),
         ),
@@ -323,14 +333,18 @@ class RoundIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: size,
-      child: Tap(
-        onTap: onTap,
-        radius: size / 2,
-        color: background,
-        child: Center(
-          child: AppIcon(icon, size: iconSize, color: foreground),
+    // Drawn [size] big, but takes taps in a 44 × 44 square where there's
+    // room around it.
+    return HitArea(
+      child: SizedBox.square(
+        dimension: size,
+        child: Tap(
+          onTap: onTap,
+          radius: size / 2,
+          color: background,
+          child: Center(
+            child: AppIcon(icon, size: iconSize, color: foreground),
+          ),
         ),
       ),
     );

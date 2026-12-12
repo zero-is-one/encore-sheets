@@ -17,26 +17,53 @@ class SidebarSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = Text(text, style: EncoreText.label());
+    final add = onAdd;
+    if (add == null) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 8),
+        child: Row(children: [Expanded(child: label)]),
+      );
+    }
+    // The + is drawn 24 × 24, but the row takes in the gap under it and
+    // beside it, so its hit area can spill into them (see [HitArea]).
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 8),
+      padding: const EdgeInsetsDirectional.only(start: 12),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(text, style: EncoreText.label())),
-          if (onAdd != null)
-            SizedBox.square(
-              dimension: 24,
-              child: Tap(
-                onTap: onAdd,
-                radius: 6,
-                child: Center(
-                  child: AppIcon(
-                    TablerIcons.plus,
-                    size: 11,
-                    color: EncoreColors.white(0.5),
+          Expanded(
+            child: SizedBox(
+              height: 24,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: label,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 28,
+            height: 32,
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: HitArea(
+                child: SizedBox.square(
+                  dimension: 24,
+                  child: Tap(
+                    onTap: add,
+                    radius: 6,
+                    child: Center(
+                      child: AppIcon(
+                        TablerIcons.plus,
+                        size: 11,
+                        color: EncoreColors.white(0.5),
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
+          ),
         ],
       ),
     );

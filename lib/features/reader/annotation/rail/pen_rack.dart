@@ -83,16 +83,20 @@ class _Slot extends StatelessWidget {
         selected: selected,
         label: label,
         excludeSemantics: true,
-        child: SizedBox(
-          width: 40,
-          height: 32,
-          child: Tap(
-            onTap: onTap,
-            radius: 9,
-            color: selected
-                ? EncoreColors.amber.withValues(alpha: 0.16)
-                : Colors.transparent,
-            child: Center(child: child),
+        // Slots sit flush in a column: the hit area spills only sideways
+        // (within the rack), never onto the next pen.
+        child: HitArea(
+          child: SizedBox(
+            width: 40,
+            height: 32,
+            child: Tap(
+              onTap: onTap,
+              radius: 9,
+              color: selected
+                  ? EncoreColors.amber.withValues(alpha: 0.16)
+                  : Colors.transparent,
+              child: Center(child: child),
+            ),
           ),
         ),
       ),

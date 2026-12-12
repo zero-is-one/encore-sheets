@@ -62,7 +62,8 @@ class ToolbarButton extends StatelessWidget {
         ),
       ),
     );
-    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+    final hit = HitArea(child: button);
+    return tooltip == null ? hit : Tooltip(message: tooltip, child: hit);
   }
 }
 

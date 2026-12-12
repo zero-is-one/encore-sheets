@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/encore_colors.dart';
 import 'focus_ring.dart';
+import 'hit_area.dart';
 
 /// A tappable surface that acts the moment it is pressed, not when the
 /// finger lifts, and lights within a few milliseconds instead of growing
@@ -17,6 +18,7 @@ class PressTap extends StatefulWidget {
     this.radius = 8,
     this.color = Colors.transparent,
     this.border,
+    this.minHit = kMinHit,
     super.key,
   });
 
@@ -25,6 +27,10 @@ class PressTap extends StatefulWidget {
   final double radius;
   final Color color;
   final BoxBorder? border;
+
+  /// The smallest square it takes presses in, around its center, when
+  /// it is drawn smaller (see [HitArea]). Its look and layout don't change.
+  final double minHit;
 
   @override
   State<PressTap> createState() => _PressTapState();
@@ -59,38 +65,41 @@ class _PressTapState extends State<PressTap> {
 
   @override
   Widget build(BuildContext context) {
-    return FocusRing(
-      radius: widget.radius,
-      child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (on) => setState(() => _hovered = on),
-        actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(
-            onInvoke: (_) {
-              widget.onPress();
-              return null;
-            },
-          ),
-        },
-        child: Semantics(
-          button: true,
-          onTap: widget.onPress,
-          child: Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: _down,
-            onPointerUp: _up,
-            onPointerCancel: _up,
-            // Lights almost at once on the press, eases off a little slower.
-            child: AnimatedContainer(
-              duration: _pressed
-                  ? const Duration(milliseconds: 50)
-                  : const Duration(milliseconds: 90),
-              decoration: BoxDecoration(
-                color: _fill,
-                borderRadius: BorderRadius.circular(widget.radius),
-                border: widget.border,
+    return HitArea(
+      minSize: widget.minHit,
+      child: FocusRing(
+        radius: widget.radius,
+        child: FocusableActionDetector(
+          mouseCursor: SystemMouseCursors.click,
+          onShowHoverHighlight: (on) => setState(() => _hovered = on),
+          actions: {
+            ActivateIntent: CallbackAction<ActivateIntent>(
+              onInvoke: (_) {
+                widget.onPress();
+                return null;
+              },
+            ),
+          },
+          child: Semantics(
+            button: true,
+            onTap: widget.onPress,
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _down,
+              onPointerUp: _up,
+              onPointerCancel: _up,
+              // Lights almost at once on the press, eases off a little slower.
+              child: AnimatedContainer(
+                duration: _pressed
+                    ? const Duration(milliseconds: 50)
+                    : const Duration(milliseconds: 90),
+                decoration: BoxDecoration(
+                  color: _fill,
+                  borderRadius: BorderRadius.circular(widget.radius),
+                  border: widget.border,
+                ),
+                child: widget.child,
               ),
-              child: widget.child,
             ),
           ),
         ),

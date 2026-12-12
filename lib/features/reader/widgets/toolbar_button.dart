@@ -127,14 +127,16 @@ class ToolbarButton extends StatelessWidget {
     if (text == null) {
       return Tooltip(
         message: tooltip,
-        child: SizedBox.square(
-          dimension: 40,
-          child: toolbarSurface(
-            instant: instant,
-            onTap: onTap,
-            color: toolbarFill(active: active, pill: filled),
-            border: toolbarBorder(active: active),
-            child: Center(child: glyph),
+        child: HitArea(
+          child: SizedBox.square(
+            dimension: 40,
+            child: toolbarSurface(
+              instant: instant,
+              onTap: onTap,
+              color: toolbarFill(active: active, pill: filled),
+              border: toolbarBorder(active: active),
+              child: Center(child: glyph),
+            ),
           ),
         ),
       );
