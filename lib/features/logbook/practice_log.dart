@@ -47,6 +47,10 @@ class PracticeLog extends ChangeNotifier {
   /// Whether the reader's visits are recorded. Off by default, also for
   /// logbooks saved before this setting existed.
   bool get enabled => _enabled;
+
+  /// Shows made-up days (nothing saved yet, or no storage): not the
+  /// player's own practice.
+  bool get isSample => _sample;
   set enabled(bool on) {
     if (on == _enabled) return;
     _enabled = on;

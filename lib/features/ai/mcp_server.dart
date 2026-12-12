@@ -49,7 +49,7 @@ class AiServer extends ChangeNotifier {
 
   static bool get locked => Restrictions.shared.locks(Restriction.connections);
 
-  /// Fires when the server, the assistants and proposals, or the
+  /// Fires when the server, the assistants, or the
   /// restrictions change (for the settings page).
   static Listenable get changes =>
       Listenable.merge([shared, AiStore.shared, Restrictions.shared]);
@@ -198,7 +198,7 @@ class AiServer extends ChangeNotifier {
     } on FormatException {
       return sendJson(req, 400, McpRpc.parseError());
     }
-    final reply = McpRpc.handle(message, who);
+    final reply = await McpRpc.handle(message, who);
     if (reply == null) return sendEmpty(req, 202);
     await sendJson(req, 200, reply);
   }

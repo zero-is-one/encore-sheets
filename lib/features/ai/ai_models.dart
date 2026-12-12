@@ -9,6 +9,7 @@ class AiAssistant {
     required this.token,
     required this.connectedAt,
     this.lastSeen,
+    this.practice = false,
   });
 
   factory AiAssistant.fromJson(Map<String, Object?> j) => AiAssistant(
@@ -17,6 +18,7 @@ class AiAssistant {
     connectedAt:
         DateTime.tryParse(j['connectedAt'] as String? ?? '') ?? DateTime.now(),
     lastSeen: DateTime.tryParse(j['lastSeen'] as String? ?? ''),
+    practice: j['practice'] as bool? ?? false,
   );
 
   String name;
@@ -24,68 +26,41 @@ class AiAssistant {
   final DateTime connectedAt;
   DateTime? lastSeen;
 
+  /// The user lets it read the practice log (off until they allow it).
+  bool practice;
+
+  /// When the user, through it, chose to go on without a backup: changes
+  /// aren't held up again for a while ([AiStore.backupWindow]). Not
+  /// saved.
+  DateTime? skippedBackupAt;
+
   Map<String, Object?> toJson() => {
     'name': name,
     'token': token,
     'connectedAt': connectedAt.toIso8601String(),
     'lastSeen': lastSeen?.toIso8601String(),
+    if (practice) 'practice': true,
   };
 }
 
-enum ProposalStatus { pending, approved, discarded }
-
-/// A setlist an assistant proposed. It only becomes a setlist when the
-/// user approves it.
-class SetlistProposal {
-  SetlistProposal({
-    required this.id,
-    required this.name,
-    required this.scoreIds,
-    required this.assistant,
-    required this.createdAt,
-    this.note = '',
-    this.status = ProposalStatus.pending,
-    this.setlistId,
-  });
-
-  factory SetlistProposal.fromJson(Map<String, Object?> j) => SetlistProposal(
-    id: j['id']! as String,
-    name: j['name'] as String? ?? 'Setlist',
-    scoreIds: [...?(j['scoreIds'] as List?)?.cast<int>()],
-    assistant: j['assistant'] as String? ?? 'Assistant',
-    createdAt:
-        DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
-    note: j['note'] as String? ?? '',
-    status:
-        ProposalStatus.values.asNameMap()[j['status']] ??
-        ProposalStatus.pending,
-    setlistId: j['setlistId'] as String?,
-  );
-
-  final String id;
-  final String name;
-  final List<int> scoreIds;
-
-  /// Name of the assistant that proposed it.
-  final String assistant;
-  final DateTime createdAt;
-  final String note;
-  ProposalStatus status;
-
-  /// The setlist made from it, once approved.
-  String? setlistId;
-
-  Map<String, Object?> toJson() => {
-    'id': id,
-    'name': name,
-    'scoreIds': scoreIds,
-    'assistant': assistant,
-    'createdAt': createdAt.toIso8601String(),
-    'note': note,
-    'status': status.name,
-    'setlistId': setlistId,
-  };
+/// What an assistant just did, for the note shown over the app.
+enum AiActivityKind {
+  setlistMade,
+  setlistChanged,
+  setlistDeleted,
+  scoresChanged,
+  categoriesChanged,
+  backupMade,
 }
+
+/// One thing an assistant did: [name] is the setlist's (empty for the
+/// rest), [count] how many scores changed.
+typedef AiActivity = ({
+  String assistant,
+  AiActivityKind kind,
+  String name,
+  int count,
+});
 
 final _random = Random.secure();
 

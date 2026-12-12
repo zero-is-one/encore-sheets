@@ -676,15 +676,6 @@
       }
     }
   },
-  "settingsAiPendingCount": "{count, plural, other{{count} to approve}}",
-  "@settingsAiPendingCount": {
-    "description": "Value on the Connect an AI row: number of setlists proposed by an AI assistant waiting for approval. Keep short.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "settingsAiConnectedCount": "{count, plural, other{{count} connected}}",
   "@settingsAiConnectedCount": {
     "description": "Value on the Connect an AI row: number of paired AI assistants. Keep short.",
@@ -706,8 +697,8 @@
   "@settingsDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
-  "settingsAiIntro": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, and propose setlists. It never sees your PDFs, markings or recordings, and never changes anything on its own: you approve each proposal here. Encore Sheets itself sends nothing to the cloud.",
-  "@settingsAiIntro": {
+  "settingsAiAbout": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, make setlists, and back up your library. It never sees your PDFs, markings or recordings, and is asked to suggest a backup before it changes anything. Encore Sheets itself sends nothing to the cloud.",
+  "@settingsAiAbout": {
     "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
   "settingsAiServerNote": "The server runs only while Encore Sheets is open, and stops when it goes to the background.",
@@ -5700,107 +5691,9 @@
       }
     }
   },
-  "aiProposalsTitle": "WAITING FOR YOUR APPROVAL",
-  "@aiProposalsTitle": {
-    "description": "Section header (all caps) in Connect an AI, above setlists an AI assistant proposed that the user can approve or discard."
-  },
-  "aiPieceCount": "{count, plural, =1{1 piece} other{{count} pieces}}",
-  "@aiPieceCount": {
-    "description": "Number of pieces (scores) in a setlist an AI assistant proposed. Used inside aiProposalSummary.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "aiProposalFrom": "From {assistant}",
-  "@aiProposalFrom": {
-    "description": "Connect an AI, proposed setlist card: first part of the line under the setlist name (followed by ' · 5 pieces · 23 pages').",
-    "placeholders": {
-      "assistant": {
-        "type": "String",
-        "example": "Claude"
-      }
-    }
-  },
-  "aiProposalMinutes": "{minutes} min",
-  "@aiProposalMinutes": {
-    "description": "Connect an AI, proposed setlist card: total playing time, last part of the line under the setlist name. Shown only when every piece has a duration set. 'min' = minutes.",
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "aiProposalNotOpenedLately": "{count, plural, =1{1 piece not opened in the last month} other{{count} pieces not opened in the last month}}",
-  "@aiProposalNotOpenedLately": {
-    "description": "Connect an AI, proposed setlist card: warning line under the summary, counting pieces the user hasn't opened for 30 days or more (or ever), so they may need practice.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "aiProposalItem": "{index}. {title}",
-  "@aiProposalItem": {
-    "description": "Connect an AI, proposed setlist card: one numbered entry of the setlist (score without a composer).",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "title": {
-        "type": "String",
-        "example": "Minuet in G Major"
-      }
-    }
-  },
-  "aiProposalItemWithComposer": "{index}. {title} — {composer}",
-  "@aiProposalItemWithComposer": {
-    "description": "Connect an AI, proposed setlist card: one numbered entry of the setlist, with its composer.",
-    "placeholders": {
-      "index": {
-        "type": "int"
-      },
-      "title": {
-        "type": "String",
-        "example": "Minuet in G Major"
-      },
-      "composer": {
-        "type": "String",
-        "example": "J. S. Bach"
-      }
-    }
-  },
-  "aiProposalMore": "and {count} more",
-  "@aiProposalMore": {
-    "description": "Connect an AI, proposed setlist card: after the first 8 entries, how many more pieces the setlist has.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "aiApprove": "Approve",
-  "@aiApprove": {
-    "description": "Button on a setlist proposed by an AI assistant: creates the setlist. Keep short."
-  },
-  "aiDiscard": "Discard",
-  "@aiDiscard": {
-    "description": "Button on a setlist proposed by an AI assistant: throws the proposal away. Keep short."
-  },
-  "aiSetlistCreated": "Setlist “{name}” created",
-  "@aiSetlistCreated": {
-    "description": "Toast after approving a setlist an AI assistant proposed.",
-    "placeholders": {
-      "name": {
-        "type": "String",
-        "example": "Sunday recital"
-      }
-    }
-  },
-  "aiProposalArrived": "{assistant} proposed “{name}”. Approve it in Tools › Connect an AI.",
-  "@aiProposalArrived": {
-    "description": "Short note shown over any screen when an AI assistant proposes a setlist. 'Tools › Connect an AI' is the path to the page in this app: use the same names as those pages.",
+  "aiMadeSetlist": "{assistant} made the setlist “{name}”",
+  "@aiMadeSetlist": {
+    "description": "Short note shown over any screen when an AI assistant creates a setlist.",
     "placeholders": {
       "assistant": {
         "type": "String",
@@ -5809,6 +5702,71 @@
       "name": {
         "type": "String",
         "example": "Sunday recital"
+      }
+    }
+  },
+  "aiChangedSetlist": "{assistant} changed the setlist “{name}”",
+  "@aiChangedSetlist": {
+    "description": "Short note shown over any screen when an AI assistant changes a setlist (its name, notes or running order).",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "name": {
+        "type": "String",
+        "example": "Sunday recital"
+      }
+    }
+  },
+  "aiChangedScores": "{count, plural, =1{{assistant} edited 1 score} other{{assistant} edited {count} scores}}",
+  "@aiChangedScores": {
+    "description": "Short note shown over any screen when an AI assistant edits scores' details (title, composer, tags…).",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiPracticeAccess": "Can read the practice log",
+  "@aiPracticeAccess": {
+    "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score). Off by default."
+  },
+  "aiDeletedSetlist": "{assistant} deleted the setlist “{name}”",
+  "@aiDeletedSetlist": {
+    "description": "Short note shown over any screen when an AI assistant deletes a setlist.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      },
+      "name": {
+        "type": "String",
+        "example": "Sunday recital"
+      }
+    }
+  },
+  "aiChangedCategories": "{assistant} changed your categories",
+  "@aiChangedCategories": {
+    "description": "Short note shown over any screen when an AI assistant makes a category (like Instrument) or adds values to one.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
+      }
+    }
+  },
+  "aiMadeBackup": "{assistant} backed up your library",
+  "@aiMadeBackup": {
+    "description": "Short note shown over any screen when an AI assistant makes a backup of the library.",
+    "placeholders": {
+      "assistant": {
+        "type": "String",
+        "example": "Claude"
       }
     }
   },
@@ -5902,13 +5860,13 @@
   "@aiNoAssistants": {
     "description": "Connect an AI: row shown when no assistant is paired."
   },
+  "aiIntroSummary": "Assistants on your network can read titles, make setlists and back up.",
+  "@aiIntroSummary": {
+    "description": "One-line intro at the top of Tools › Connect an AI, followed by a More link. Keep short."
+  },
   "aiAddressCopied": "Address copied",
   "@aiAddressCopied": {
     "description": "Toast after the server address was copied to the clipboard."
-  },
-  "aiIntroShort": "Assistants on your network can read titles and propose setlists.",
-  "@aiIntroShort": {
-    "description": "Tools › Connect an AI: one-line summary at the top, followed by a More link that shows the full explanation."
   },
   "aiRequests": "{count, plural, =1{1 request} other{{count} requests}}",
   "@aiRequests": {

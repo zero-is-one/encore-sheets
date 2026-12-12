@@ -14,7 +14,8 @@ import '../mcp_server.dart';
 import 'server_rows.dart';
 
 /// One box with the server switch, its address and the connection code;
-/// then the paired assistants with Revoke, and a line on how to connect.
+/// then the paired assistants with Revoke and whether each may read the
+/// practice log, and a line on how to connect.
 class ServerSection extends StatelessWidget {
   const ServerSection({super.key});
 
@@ -67,7 +68,7 @@ class ServerSection extends StatelessWidget {
         SettingsGroup(
           title: l10n.aiAssistantsTitle,
           rows: [
-            for (final a in store.assistants)
+            for (final a in store.assistants) ...[
               SettingsRow(
                 icon: TablerIcons.sparkles,
                 label: switch (a.lastSeen) {
@@ -91,6 +92,13 @@ class ServerSection extends StatelessWidget {
                   if (ok) store.revoke(a);
                 },
               ),
+              SettingsRow(
+                icon: TablerIcons.chart_bar,
+                label: l10n.aiPracticeAccess,
+                toggle: a.practice,
+                onToggle: () => store.setPractice(a, on: !a.practice),
+              ),
+            ],
             if (store.assistants.isEmpty)
               SettingsRow(
                 icon: TablerIcons.plug_connected_x,

@@ -66,7 +66,7 @@ class _EncoreAppState extends State<EncoreApp> {
       localeListResolutionCallback: resolveAppLocale,
       home: _home,
       // Settings › Accessibility › Larger text scales the whole interface.
-      // AiHost: the assistant server's lifecycle and proposal notes.
+      // AiHost: the assistant server's lifecycle and activity notes.
       // BuildBadge: which build this is, in debug and profile builds.
       // The boundary: a follower being watched sends its screen from it.
       builder: (context, child) => RepaintBoundary(

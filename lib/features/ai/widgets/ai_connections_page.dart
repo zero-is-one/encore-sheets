@@ -7,14 +7,12 @@ import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/widgets/reader_dialogs.dart';
 import '../mcp_server.dart';
 import 'connect_prompt.dart';
-import 'proposals_section.dart';
 import 'server_section.dart';
 
-/// Tools › Connect an AI: setlists waiting for approval; then, while the
-/// server runs, the sentence to tell an assistant so it connects, else a
-/// one-line intro (More shows the whole of it); then the assistant (MCP)
-/// server this device runs on the local network with its connection code,
-/// and the paired assistants.
+/// Tools › Connect an AI: while the server runs, the sentence to tell an
+/// assistant so it connects, else a one-line intro (More shows the whole
+/// of it); then the assistant (MCP) server this device runs on the local
+/// network with its connection code, and the paired assistants.
 class AiConnectionsPage extends StatelessWidget {
   const AiConnectionsPage({super.key});
 
@@ -24,7 +22,6 @@ class AiConnectionsPage extends StatelessWidget {
     builder: (context, _) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ProposalsSection(),
         switch (AiServer.shared.address) {
           final address? => ConnectPromptCard(address: address),
           null => const _Intro(),
@@ -56,12 +53,12 @@ class _IntroState extends State<_Intro> {
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
       child: _open
           ? Text(
-              '${l10n.settingsAiIntro}\n\n${l10n.settingsAiServerNote}',
+              '${l10n.settingsAiAbout}\n\n${l10n.settingsAiServerNote}',
               style: muted,
             )
           : Row(
               children: [
-                Flexible(child: Text(l10n.aiIntroShort, style: muted)),
+                Flexible(child: Text(l10n.aiIntroSummary, style: muted)),
                 Tap(
                   onTap: () => setState(() => _open = true),
                   radius: 6,

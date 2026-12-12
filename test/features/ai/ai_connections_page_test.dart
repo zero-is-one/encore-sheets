@@ -86,29 +86,16 @@ void main() {
     expect(AiStore.shared.assistants, isEmpty);
   });
 
-  testWidgets('a pending proposal can be approved or discarded', (
+  testWidgets('each assistant may read the practice log once allowed', (
     tester,
   ) async {
-    final ids = [for (final s in Library.shared.scores.take(2)) s.id];
-    AiStore.shared
-      ..propose(name: 'Gala', scoreIds: ids, assistant: 'Claude')
-      ..propose(name: 'Matinee', scoreIds: ids, assistant: 'Claude');
+    final a = AiStore.shared.addAssistant('Claude');
     await openPage(tester);
-    expect(find.text('WAITING FOR YOUR APPROVAL'), findsOneWidget);
-    expect(find.text('Approve'), findsNWidgets(2));
-    expect(find.text('Discard'), findsNWidgets(2));
-
-    // Newest first: Matinee, then Gala.
-    await tester.tap(find.text('Approve').first);
-    await tester.pump();
-    expect(
-      Library.shared.setlists.where((l) => l.name == 'Matinee').single.scoreIds,
-      ids,
+    expect(a.practice, isFalse);
+    await tester.tap(
+      find.widgetWithText(SettingsRow, 'Can read the practice log'),
     );
-    await tester.tap(find.text('Discard'));
     await tester.pump();
-    expect(find.text('WAITING FOR YOUR APPROVAL'), findsNothing);
-    expect(Library.shared.setlists.where((l) => l.name == 'Gala'), isEmpty);
-    await tester.pump(const Duration(seconds: 3));
+    expect(a.practice, isTrue);
   });
 }
