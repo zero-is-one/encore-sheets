@@ -7694,6 +7694,52 @@
   "@browseSharingLocked": {
     "description": "Toast when the user tries to share scores while Restrictions (a settings page that locks features) forbids it."
   },
+  "browseNoScoresMatch": "No scores match “{query}”",
+  "@browseNoScoresMatch": {
+    "description": "Scores popover: shown in place of the list when the search (and any filters) leave no scores. {query} is the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "bach"
+      }
+    }
+  },
+  "browseNoScoresMatchFilters": "No scores match these filters",
+  "@browseNoScoresMatchFilters": {
+    "description": "Scores popover: shown in place of the list when the filters that are on leave no scores (no search typed)."
+  },
+  "browseNoSetlistsMatch": "No setlists match “{query}”",
+  "@browseNoSetlistsMatch": {
+    "description": "Setlists popover: shown in place of the list when the search (and any filters) leave no setlists. {query} is the search text.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "spring"
+      }
+    }
+  },
+  "browseNoSetlistsMatchFilters": "No setlists match these filters",
+  "@browseNoSetlistsMatchFilters": {
+    "description": "Setlists popover: shown in place of the list when the filters that are on leave no setlists (no search typed)."
+  },
+  "browseNoMatchesFilters": "Filters on: {filters}",
+  "@browseNoMatchesFilters": {
+    "description": "Under the 'No scores match' message: the filters that are on, as a comma-separated list.",
+    "placeholders": {
+      "filters": {
+        "type": "String",
+        "example": "Piano, Grade 3"
+      }
+    }
+  },
+  "browseClearSearch": "Clear search",
+  "@browseClearSearch": {
+    "description": "Button under the 'No scores match' message: empties and closes the search. Keep short."
+  },
+  "browseClearFilters": "Clear filters",
+  "@browseClearFilters": {
+    "description": "Button under the 'No scores match' message: turns every filter off. Keep short."
+  },
   "browseShareFailed": "Could not share. {error}",
   "@browseShareFailed": {
     "description": "Toast when sharing the selected scores' PDFs failed. The placeholder is a plain sentence saying what went wrong and what to do next.",

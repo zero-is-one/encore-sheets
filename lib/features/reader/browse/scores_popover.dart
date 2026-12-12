@@ -21,6 +21,7 @@ import 'filters/filter_drawer.dart';
 import 'filters/score_filter_drawer.dart';
 import 'filters/score_filters.dart';
 import 'list_popover_panel.dart';
+import 'no_matches.dart';
 import 'score_filter.dart';
 import 'score_index_rail.dart';
 import 'score_list.dart';
@@ -109,6 +110,14 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
   }
 
   String _query = '';
+
+  /// Bumped to clear the search: the header starts afresh, its field shut.
+  int _searchGeneration = 0;
+
+  void _clearSearch() => setState(() {
+    _query = '';
+    _searchGeneration++;
+  });
 
   /// Filters and sort: the current library's, kept per library.
   ScoreBrowse get _view => ScoreBrowse.of(Library.shared.current);
@@ -205,6 +214,11 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
       _sectionKeys.add(GlobalKey());
     }
     final selected = _selected;
+    final active = scoreActiveFilters(
+      l10n: l10n,
+      filters: _view.filters,
+      onChange: _setFilters,
+    );
     return ListPopoverPanel(
       top: widget.top,
       controller: _scroll,
@@ -220,6 +234,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
             )
           : null,
       header: BrowseHeader(
+        key: ValueKey(_searchGeneration),
         above: const LibraryPicker(),
         tools: selected == null,
         title: selected == null
@@ -237,41 +252,48 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         onSearch: (q) => setState(() => _query = q),
         onFilters: () => setState(() => _filtersOpen = true),
         filtersOpen: _filtersOpen,
-        activeFilters: scoreActiveFilters(
-          l10n: l10n,
-          filters: _view.filters,
-          onChange: _setFilters,
-        ),
+        activeFilters: active,
         onClearFilters: () => _setFilters(ScoreFilters.none),
       ),
-      list: ScoreList(
-        scores: scores,
-        padding: ListPopoverPanel.pad,
-        sections: sections,
-        sectionKeys: _sectionKeys,
-        endInset: indexed ? 10 : 0,
-        openId: widget.inSetlist ? null : widget.current.id,
-        selected: selected,
-        onOpen: _open,
-        onLongPress: selected != null
-            ? null
-            : widget.onNewTab == null
-            ? (s, _) => _setSelecting(true, s)
-            : (s, r) => setState(
+      list: scores.isEmpty && (_query.isNotEmpty || active.isNotEmpty)
+          ? NoMatches(
+              title: _query.isNotEmpty
+                  ? l10n.browseNoScoresMatch(_query)
+                  : l10n.browseNoScoresMatchFilters,
+              filters: active,
+              onClearSearch: _query.isEmpty ? null : _clearSearch,
+              onClearFilters: active.isEmpty
+                  ? null
+                  : () => _setFilters(ScoreFilters.none),
+            )
+          : ScoreList(
+              scores: scores,
+              padding: ListPopoverPanel.pad,
+              sections: sections,
+              sectionKeys: _sectionKeys,
+              endInset: indexed ? 10 : 0,
+              openId: widget.inSetlist ? null : widget.current.id,
+              selected: selected,
+              onOpen: _open,
+              onLongPress: selected != null
+                  ? null
+                  : widget.onNewTab == null
+                  ? (s, _) => _setSelecting(true, s)
+                  : (s, r) => setState(
+                      () => _menu = (
+                        anchor: r,
+                        scoreIds: [s.id],
+                        kind: ScoresMenuKind.actions,
+                      ),
+                    ),
+              onMenu: (s, r) => setState(
                 () => _menu = (
                   anchor: r,
                   scoreIds: [s.id],
                   kind: ScoresMenuKind.actions,
                 ),
               ),
-        onMenu: (s, r) => setState(
-          () => _menu = (
-            anchor: r,
-            scoreIds: [s.id],
-            kind: ScoresMenuKind.actions,
-          ),
-        ),
-      ),
+            ),
       footer: selected == null || selected.isEmpty
           ? null
           : SelectBar(
