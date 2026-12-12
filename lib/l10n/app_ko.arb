@@ -264,7 +264,6 @@
   "detailsFieldKey": "조성",
   "detailsFieldEmpty": "추가",
   "detailsNoSetlists": "아직 세트리스트가 없어요",
-  "detailsNoSetlistsBody": "도구 막대의 세트리스트 버튼에서 만들어 보세요.",
   "detailsSetlistPosition": "{index}/{count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{악보 1개} other{악보 {count}개}} · {meta}",
   "detailsMidiOutput": "출력",

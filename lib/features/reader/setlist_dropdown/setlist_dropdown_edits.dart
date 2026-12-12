@@ -133,6 +133,7 @@ extension _Edits on _SetlistDropdownState {
       height: size.height,
       onClose: _closeMenu,
       onAddTo: (_) => switchTo(ScoresMenuKind.addTo),
+      onNewSetlist: widget.onEditSetlist,
       onLibraries: (_) => switchTo(ScoresMenuKind.libraries),
       onEditMetadata: (id) {
         _closeMenu();

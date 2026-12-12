@@ -264,7 +264,6 @@
   "detailsFieldKey": "Sävellaji",
   "detailsFieldEmpty": "Lisää",
   "detailsNoSetlists": "Ei vielä settilistoja",
-  "detailsNoSetlistsBody": "Luo sellainen työkalupalkin Settilistat-painikkeella.",
   "detailsSetlistPosition": "{index}/{count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 nuotti} other{{count} nuottia}} · {meta}",
   "detailsMidiOutput": "Lähtö",

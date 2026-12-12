@@ -264,7 +264,6 @@
   "detailsFieldKey": "Toneart",
   "detailsFieldEmpty": "Legg til",
   "detailsNoSetlists": "Ingen settlister ennå",
-  "detailsNoSetlistsBody": "Lag en med Settlister-knappen i verktøylinjen.",
   "detailsSetlistPosition": "{index} av {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 noteark} other{{count} noteark}} · {meta}",
   "detailsMidiOutput": "Utgang",

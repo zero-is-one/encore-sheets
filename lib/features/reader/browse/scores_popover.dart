@@ -42,6 +42,7 @@ class ScoresPopover extends StatefulWidget {
     required this.top,
     required this.onDismiss,
     required this.onEditMetadata,
+    this.onEditSetlist,
     this.onNewTab,
     this.onNewWindow,
     this.inSetlist = false,
@@ -62,6 +63,10 @@ class ScoresPopover extends StatefulWidget {
   /// A row's ⋯ › Edit metadata: the reader closes this popover and opens
   /// the score's Metadata popup.
   final ValueChanged<Score> onEditMetadata;
+
+  /// Add to setlist › New setlist with this: the reader closes this
+  /// popover and opens the new setlist in the setlist editor.
+  final ValueChanged<Setlist>? onEditSetlist;
 
   /// A row's menu › New tab: the reader opens the score in a new tab.
   /// Given, holding a row opens its menu (New tab, Select); without it,
@@ -321,6 +326,7 @@ class _ScoresPopoverState extends State<ScoresPopover> with ReopenAware {
         ),
       ),
       onEditMetadata: (id) => widget.onEditMetadata(scoreById(id)),
+      onNewSetlist: widget.onEditSetlist,
       // Open always starts on the first page; the preview is to look.
       onOpen: (id) => replaceReader(context, scoreById(id), page: 0),
       onNewTab: switch (widget.onNewTab) {

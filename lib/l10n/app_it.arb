@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonalità",
   "detailsFieldEmpty": "Aggiungi",
   "detailsNoSetlists": "Ancora nessuna scaletta",
-  "detailsNoSetlistsBody": "Creane una dal pulsante Scalette nella barra degli strumenti.",
   "detailsSetlistPosition": "{index} di {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 spartito} other{{count} spartiti}} · {meta}",
   "detailsMidiOutput": "Uscita",

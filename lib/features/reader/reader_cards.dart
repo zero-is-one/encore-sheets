@@ -40,6 +40,9 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// score).
   void _openInTab(Score score);
 
+  /// Opens [setlist] in the setlist editor.
+  void _openSetlistEditor(Setlist setlist);
+
   /// A card is open (page taps and page-turn keys are off).
   bool get _cardOpen =>
       _appSettings ||
@@ -117,6 +120,10 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
                 }
               : null,
           onPreview: () => setState(() => _preview = score),
+          onEditSetlist: (l) {
+            setState(() => _details = null);
+            _openSetlistEditor(l);
+          },
         ),
       ),
     if (_preview case final score?)

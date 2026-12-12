@@ -69,6 +69,7 @@ extension _SetlistMenu on _SetlistsPopoverState {
           except: setlist.id,
           libraries: false,
           onDone: _closeMenu,
+          onCreated: widget.onEdit,
         ),
       ),
       SetlistsMenuKind.libraries => (
@@ -113,7 +114,11 @@ extension _SetlistMenu on _SetlistsPopoverState {
       onAddTo: () => _openMenu(anchor, setlist, SetlistsMenuKind.addTo),
       onLibrary: () => _openMenu(anchor, setlist, SetlistsMenuKind.libraries),
       onShare: then(widget.onShare),
-      onDuplicate: then(Library.shared.duplicateSetlist),
+      // The copy opens in the setlist editor, to rename and change.
+      onDuplicate: then((l) {
+        final copy = Library.shared.duplicateSetlist(l);
+        widget.onEdit?.call(copy);
+      }),
       onSelect: () => _setSelecting(true, setlist),
       onDelete: then((l) => deleteSetlistsWithUndo(context, [l.id])),
     );

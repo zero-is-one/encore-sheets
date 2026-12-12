@@ -40,6 +40,7 @@ class ScoreDetailsCard extends StatefulWidget {
     this.onNewTab,
     this.onNewWindow,
     this.onPreview,
+    this.onEditSetlist,
     this.page,
     this.pageCount,
     super.key,
@@ -64,6 +65,10 @@ class ScoreDetailsCard extends StatefulWidget {
   /// The eye button over the header's cover: a look through the score's
   /// pages. Without it the cover is just a picture.
   final VoidCallback? onPreview;
+
+  /// Setlists › New setlist with this: the reader closes the card and
+  /// opens the new setlist in the setlist editor.
+  final ValueChanged<Setlist>? onEditSetlist;
 
   @override
   State<ScoreDetailsCard> createState() => _ScoreDetailsCardState();
@@ -137,7 +142,10 @@ class _ScoreDetailsCardState extends State<ScoreDetailsCard> {
       key: ValueKey(widget.score.id),
       score: widget.score,
     ),
-    DetailsSection.setlists => DetailsSetlists(score: widget.score),
+    DetailsSection.setlists => DetailsSetlists(
+      score: widget.score,
+      onCreated: widget.onEditSetlist,
+    ),
     DetailsSection.libraries => DetailsLibraries(score: widget.score),
     DetailsSection.midi => DetailsMidi(scoreId: widget.score.id),
   };

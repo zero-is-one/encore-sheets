@@ -7,13 +7,17 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../library/library_actions.dart';
+import '../widgets/score_menus.dart';
 
 /// Setlists pane: every setlist, checked when it contains the score; tap
-/// one to add the score to it (at the end) or take it out.
+/// one to add the score to it (at the end) or take it out. Under them,
+/// New setlist with this makes one holding the score and gives it to
+/// [onCreated] (the reader opens it in the setlist editor).
 class DetailsSetlists extends StatelessWidget {
-  const DetailsSetlists({required this.score, super.key});
+  const DetailsSetlists({required this.score, this.onCreated, super.key});
 
   final Score score;
+  final ValueChanged<Setlist>? onCreated;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,7 @@ class DetailsSetlists extends StatelessWidget {
           DetailsEmpty(
             icon: TablerIcons.playlist,
             title: l10n.detailsNoSetlists,
-            body: l10n.detailsNoSetlistsBody,
+            body: l10n.detailsNoSetlistsMakeOne,
           ),
         for (final l in library.visibleSetlists)
           _CheckRow(
@@ -49,6 +53,19 @@ class DetailsSetlists extends StatelessWidget {
                 : l10n.detailsSetlistSummary(l.scoreIds.length, l.meta),
             checked: l.scoreIds.contains(score.id),
           ),
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            width: 280,
+            child: NewSetlistWithThisButton(
+              onTap: () {
+                final saved = newSetlistWith([score.id]);
+                onCreated?.call(saved);
+              },
+            ),
+          ),
+        ),
       ],
     );
   }

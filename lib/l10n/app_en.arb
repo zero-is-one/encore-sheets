@@ -1705,9 +1705,9 @@
   "@detailsNoSetlists": {
     "description": "Score details › Setlists, title shown when there are no setlists."
   },
-  "detailsNoSetlistsBody": "Make one from the Setlists button in the toolbar.",
-  "@detailsNoSetlistsBody": {
-    "description": "Score details › Setlists, text under 'No setlists yet'."
+  "detailsNoSetlistsMakeOne": "Make one with this score below.",
+  "@detailsNoSetlistsMakeOne": {
+    "description": "Score details › Setlists, text under 'No setlists yet'; the 'New setlist with this' button is below it."
   },
   "detailsSetlistPosition": "{index} of {count} · {meta}",
   "@detailsSetlistPosition": {

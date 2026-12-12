@@ -264,7 +264,6 @@
   "detailsFieldKey": "المقام",
   "detailsFieldEmpty": "إضافة",
   "detailsNoSetlists": "لا توجد قوائم عزف بعد",
-  "detailsNoSetlistsBody": "أنشئ واحدة من زر قوائم العزف في شريط الأدوات.",
   "detailsSetlistPosition": "{index} من {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, zero{{count} نوتة} one{نوتة واحدة} two{نوتتان} few{{count} نوتات} many{{count} نوتة} other{{count} نوتة}} · {meta}",
   "detailsMidiOutput": "المخرج",

@@ -358,6 +358,9 @@ class _ReaderScreenState extends State<ReaderScreen>
   @override
   void _openInTab(Score score) => _newTab(score);
 
+  @override
+  void _openSetlistEditor(Setlist setlist) => unawaited(_editSetlist(setlist));
+
   /// Opens the Reflow zone editor.
   void _editZones() => setState(() {
     _display = false;

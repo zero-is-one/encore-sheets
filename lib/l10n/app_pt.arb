@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonalidade",
   "detailsFieldEmpty": "Adicionar",
   "detailsNoSetlists": "Nenhuma setlist ainda",
-  "detailsNoSetlistsBody": "Crie uma pelo botão Setlists na barra de ferramentas.",
   "detailsSetlistPosition": "{index} de {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 partitura} other{{count} partituras}} · {meta}",
   "detailsMidiOutput": "Saída",

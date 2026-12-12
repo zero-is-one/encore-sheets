@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonalitate",
   "detailsFieldEmpty": "Adaugă",
   "detailsNoSetlists": "Încă niciun setlist",
-  "detailsNoSetlistsBody": "Creează unul din butonul Setlisturi din bara de instrumente.",
   "detailsSetlistPosition": "{index} din {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 partitură} few{{count} partituri} other{{count} de partituri}} · {meta}",
   "detailsMidiOutput": "Ieșire",

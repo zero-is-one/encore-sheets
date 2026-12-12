@@ -28,7 +28,8 @@ typedef ScoresMenu = ({Rect anchor, List<int> scoreIds, ScoresMenuKind kind});
 /// ([ScoreRowMenu]) is the wide one, with the score's pages, where that
 /// fits in the popover's frame [box] and [height]; else the narrow one,
 /// inside the panel ([width]). Each action is given the score's id; one
-/// left out has no item.
+/// left out has no item. [onNewSetlist] gets a setlist made from the
+/// Add to setlist picker.
 List<Widget> scoresMenuLayer({
   required ScoresMenu menu,
   required RenderBox box,
@@ -46,6 +47,7 @@ List<Widget> scoresMenuLayer({
   ValueChanged<int>? onSelect,
   ValueChanged<int>? onRemove,
   ValueChanged<int>? onDelete,
+  ValueChanged<Setlist>? onNewSetlist,
 }) {
   final scoreIds = menu.scoreIds;
   final scoreId = scoreIds.first;
@@ -77,7 +79,11 @@ List<Widget> scoresMenuLayer({
     ),
     ScoresMenuKind.addTo => (
       const Size(280, 330),
-      AddToSetlistMenu(scoreIds: scoreIds, onDone: onClose),
+      AddToSetlistMenu(
+        scoreIds: scoreIds,
+        onDone: onClose,
+        onCreated: onNewSetlist,
+      ),
     ),
     ScoresMenuKind.libraries => (
       const Size(RowMenuLibraries.width, RowMenuLibraries.height),

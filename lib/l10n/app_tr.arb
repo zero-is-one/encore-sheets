@@ -264,7 +264,6 @@
   "detailsFieldKey": "Ton",
   "detailsFieldEmpty": "Ekle",
   "detailsNoSetlists": "Henüz set listesi yok",
-  "detailsNoSetlistsBody": "Araç çubuğundaki Set listeleri düğmesinden bir tane oluşturun.",
   "detailsSetlistPosition": "{index} / {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 nota} other{{count} nota}} · {meta}",
   "detailsMidiOutput": "Çıkış",

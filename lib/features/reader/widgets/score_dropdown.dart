@@ -26,6 +26,7 @@ class ScoreDropdown extends StatefulWidget {
     this.tabs,
     this.reading,
     this.onReading,
+    this.onEditSetlist,
     super.key,
   });
 
@@ -42,6 +43,10 @@ class ScoreDropdown extends StatefulWidget {
   final VoidCallback onEdit;
   final VoidCallback onDismiss;
 
+  /// Opens a setlist in the setlist editor (one made with New setlist
+  /// with this).
+  final ValueChanged<Setlist>? onEditSetlist;
+
   @override
   State<ScoreDropdown> createState() => _ScoreDropdownState();
 }
@@ -54,7 +59,11 @@ class _ScoreDropdownState extends State<ScoreDropdown> {
   Widget build(BuildContext context) {
     final s = widget.score;
     if (_adding) {
-      return AddToSetlistMenu(scoreIds: [s.id], onDone: widget.onDismiss);
+      return AddToSetlistMenu(
+        scoreIds: [s.id],
+        onDone: widget.onDismiss,
+        onCreated: widget.onEditSetlist,
+      );
     }
     return FrostedPanel(
       // As wide as the Setlist tab's panel, in a setlist or not.

@@ -263,6 +263,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
         top: top,
         onDismiss: does.onDismiss,
         onEditMetadata: does.onEditMetadata,
+        onEditSetlist: does.onEditSetlist,
         onNewTab: does.onNewTab,
         onNewWindow: does.onNewWindow,
       ),
@@ -300,6 +301,7 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
           score: at.score,
           onEdit: () => does.onEditMetadata(at.score),
           onDismiss: does.onDismiss,
+          onEditSetlist: does.onEditSetlist,
         ),
       },
       ReaderPop.bookmarks => BookmarksPopover(
