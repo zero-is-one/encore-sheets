@@ -5,20 +5,33 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../reader/widgets/reader_dialogs.dart';
+import '../mcp_server.dart';
+import 'connect_prompt.dart';
 import 'proposals_section.dart';
 import 'server_section.dart';
 
-/// Tools › AI connections: setlists waiting for approval, then a one-line
-/// intro (More shows the whole of it), the assistant (MCP) server this
-/// device runs on the local network with its connection code, and the
-/// paired assistants.
+/// Tools › Connect an AI: setlists waiting for approval; then, while the
+/// server runs, the sentence to tell an assistant so it connects, else a
+/// one-line intro (More shows the whole of it); then the assistant (MCP)
+/// server this device runs on the local network with its connection code,
+/// and the paired assistants.
 class AiConnectionsPage extends StatelessWidget {
   const AiConnectionsPage({super.key});
 
   @override
-  Widget build(BuildContext context) => const Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [ProposalsSection(), _Intro(), ServerSection()],
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: AiServer.changes,
+    builder: (context, _) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ProposalsSection(),
+        switch (AiServer.shared.address) {
+          final address? => ConnectPromptCard(address: address),
+          null => const _Intro(),
+        },
+        const ServerSection(),
+      ],
+    ),
   );
 }
 
@@ -69,7 +82,7 @@ class _IntroState extends State<_Intro> {
   }
 }
 
-/// Tools › AI connections: [AiConnectionsPage] in its own panel.
+/// Tools › Connect an AI: [AiConnectionsPage] in its own panel.
 class AiConnectionsCard extends StatelessWidget {
   const AiConnectionsCard({required this.onClose, super.key});
 

@@ -98,11 +98,6 @@ class ServerSection extends StatelessWidget {
               ),
           ],
         ),
-        if (address != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-            child: Text(l10n.aiConnectHint, style: muted),
-          ),
       ],
     );
   }
