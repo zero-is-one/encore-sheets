@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonart",
   "detailsFieldEmpty": "Lägg till",
   "detailsNoSetlists": "Inga setlistor än",
-  "detailsNoSetlistsBody": "Skapa en med knappen Setlistor i verktygsfältet.",
   "detailsSetlistPosition": "{index} av {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 notblad} other{{count} notblad}} · {meta}",
   "detailsMidiOutput": "Utgång",

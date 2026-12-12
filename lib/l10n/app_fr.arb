@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonalité",
   "detailsFieldEmpty": "Ajouter",
   "detailsNoSetlists": "Aucune setlist",
-  "detailsNoSetlistsBody": "Créez-en une avec le bouton Setlists de la barre d’outils.",
   "detailsSetlistPosition": "{index} sur {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 partition} other{{count} partitions}} · {meta}",
   "detailsMidiOutput": "Sortie",

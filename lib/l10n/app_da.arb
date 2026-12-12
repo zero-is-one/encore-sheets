@@ -264,7 +264,6 @@
   "detailsFieldKey": "Toneart",
   "detailsFieldEmpty": "Tilføj",
   "detailsNoSetlists": "Ingen setlister endnu",
-  "detailsNoSetlistsBody": "Opret en med knappen Setlister i værktøjslinjen.",
   "detailsSetlistPosition": "{index} af {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 partitur} other{{count} partiturer}} · {meta}",
   "detailsMidiOutput": "Output",

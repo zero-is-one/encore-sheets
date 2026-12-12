@@ -16,6 +16,7 @@ class AddToSetlistMenu extends StatelessWidget {
   const AddToSetlistMenu({
     required this.scoreIds,
     required this.onDone,
+    this.onCreated,
     this.except,
     this.libraries = true,
     super.key,
@@ -23,6 +24,10 @@ class AddToSetlistMenu extends StatelessWidget {
 
   final List<int> scoreIds;
   final VoidCallback onDone;
+
+  /// New setlist with this: given the saved setlist, after [onDone]. The
+  /// reader opens it in the setlist editor.
+  final ValueChanged<Setlist>? onCreated;
   final String? except;
   final bool libraries;
 
@@ -67,54 +72,72 @@ class AddToSetlistMenu extends StatelessWidget {
           for (final l in Library.shared.visibleSetlists)
             if (l.id != except) _SetlistOption(setlist: l, scoreIds: scoreIds),
           const SizedBox(height: 4),
-          SizedBox(
-            height: 40,
-            child: DashedBox(
-              radius: 12,
-              child: Tap(
-                onTap: () {
-                  final title = scoreIds.length == 1
-                      ? scoreById(scoreIds.first).title
-                      : 'New setlist';
-                  Library.shared.saveSetlist(
-                    Setlist(
-                      id: 'new',
-                      name: title,
-                      meta: 'Setlist',
-                      scoreIds: scoreIds,
-                    ),
-                  );
-                  onDone();
-                },
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppIcon(
-                        TablerIcons.plus,
-                        size: 12,
-                        color: EncoreColors.white(0.75),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          l10n.scoreMenuNewSetlistWithThis,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: EncoreText.sans(
-                            size: 13,
-                            color: EncoreColors.white(0.75),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+          NewSetlistWithThisButton(
+            onTap: () {
+              final saved = newSetlistWith(scoreIds);
+              onDone();
+              onCreated?.call(saved);
+            },
           ),
           if (libraries) ScoreLibraryOptions(scoreIds: scoreIds),
         ],
+      ),
+    );
+  }
+}
+
+/// Saves a new setlist holding [scoreIds], named after the score when
+/// there is one, and returns it.
+Setlist newSetlistWith(List<int> scoreIds) => Library.shared.saveSetlist(
+  Setlist(
+    id: 'new',
+    name: scoreIds.length == 1
+        ? scoreById(scoreIds.first).title
+        : 'New setlist',
+    meta: 'Setlist',
+    scoreIds: scoreIds,
+  ),
+);
+
+/// The dashed "+ New setlist with this" button.
+class NewSetlistWithThisButton extends StatelessWidget {
+  const NewSetlistWithThisButton({required this.onTap, super.key});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: DashedBox(
+        radius: 12,
+        child: Tap(
+          onTap: onTap,
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppIcon(
+                  TablerIcons.plus,
+                  size: 12,
+                  color: EncoreColors.white(0.75),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    context.l10n.scoreMenuNewSetlistWithThis,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: 13,
+                      color: EncoreColors.white(0.75),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

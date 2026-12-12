@@ -264,7 +264,6 @@
   "detailsFieldKey": "Hangnem",
   "detailsFieldEmpty": "Hozzáadás",
   "detailsNoSetlists": "Még nincs setlista",
-  "detailsNoSetlistsBody": "Készíts egyet az eszköztár Setlisták gombjával.",
   "detailsSetlistPosition": "{index}/{count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 kotta} other{{count} kotta}} · {meta}",
   "detailsMidiOutput": "Kimenet",

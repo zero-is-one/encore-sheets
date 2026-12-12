@@ -264,7 +264,6 @@
   "detailsFieldKey": "סולם",
   "detailsFieldEmpty": "הוספה",
   "detailsNoSetlists": "אין עדיין סטליסטים",
-  "detailsNoSetlistsBody": "אפשר ליצור סטליסט מכפתור הסטליסטים בסרגל הכלים.",
   "detailsSetlistPosition": "{index} מתוך {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{יצירה אחת} two{שתי יצירות} other{{count} יצירות}} · {meta}",
   "detailsMidiOutput": "פלט",

@@ -264,7 +264,6 @@
   "detailsFieldKey": "调性",
   "detailsFieldEmpty": "添加",
   "detailsNoSetlists": "还没有曲目单",
-  "detailsNoSetlistsBody": "可通过工具栏中的“曲目单”按钮创建。",
   "detailsSetlistPosition": "第 {index}/{count} 首 · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 份乐谱} other{{count} 份乐谱}} · {meta}",
   "detailsMidiOutput": "输出",

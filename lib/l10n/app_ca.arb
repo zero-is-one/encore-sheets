@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonalitat",
   "detailsFieldEmpty": "Afegeix",
   "detailsNoSetlists": "Encara no hi ha repertoris",
-  "detailsNoSetlistsBody": "Crea’n un amb el botó Repertoris de la barra d’eines.",
   "detailsSetlistPosition": "{index} de {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{1 partitura} other{{count} partitures}} · {meta}",
   "detailsMidiOutput": "Sortida",

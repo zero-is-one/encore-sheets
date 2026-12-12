@@ -264,7 +264,6 @@
   "detailsFieldKey": "Тональність",
   "detailsFieldEmpty": "Додати",
   "detailsNoSetlists": "Сет-листів ще немає",
-  "detailsNoSetlistsBody": "Створіть його кнопкою «Сет-листи» на панелі.",
   "detailsSetlistPosition": "{index} з {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, one{{count} партитура} few{{count} партитури} many{{count} партитур} other{{count} партитури}} · {meta}",
   "detailsMidiOutput": "Вихід",

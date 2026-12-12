@@ -112,6 +112,7 @@ class _TitleDropdownState extends State<TitleDropdown> {
               onReading: () => _show(score: false),
               onEdit: () => widget.onEditScore(widget.score),
               onDismiss: widget.onDismiss,
+              onEditSetlist: widget.onEditSetlist,
             ),
           ),
       ],

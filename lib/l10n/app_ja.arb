@@ -264,7 +264,6 @@
   "detailsFieldKey": "調",
   "detailsFieldEmpty": "追加",
   "detailsNoSetlists": "セットリストはまだありません",
-  "detailsNoSetlistsBody": "ツールバーのセットリストボタンから作成できます。",
   "detailsSetlistPosition": "{index}/{count} · {meta}",
   "detailsSetlistSummary": "{count, plural, =1{楽譜 1 件} other{楽譜 {count} 件}} · {meta}",
   "detailsMidiOutput": "出力先",

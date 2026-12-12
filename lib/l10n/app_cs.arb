@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tónina",
   "detailsFieldEmpty": "Přidat",
   "detailsNoSetlists": "Zatím žádné setlisty",
-  "detailsNoSetlistsBody": "Vytvoř ho tlačítkem Setlisty na liště.",
   "detailsSetlistPosition": "{index} z {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, one{{count} partitura} few{{count} partitury} many{{count} partitury} other{{count} partitur}} · {meta}",
   "detailsMidiOutput": "Výstup",

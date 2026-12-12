@@ -264,7 +264,6 @@
   "detailsFieldKey": "Tonacja",
   "detailsFieldEmpty": "Dodaj",
   "detailsNoSetlists": "Brak setlist",
-  "detailsNoSetlistsBody": "Utwórz ją przyciskiem Setlisty na pasku narzędzi.",
   "detailsSetlistPosition": "{index} z {count} · {meta}",
   "detailsSetlistSummary": "{count, plural, one{{count} partytura} few{{count} partytury} many{{count} partytur} other{{count} partytury}} · {meta}",
   "detailsMidiOutput": "Wyjście",
