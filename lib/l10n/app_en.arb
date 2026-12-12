@@ -2367,6 +2367,14 @@
       }
     }
   },
+  "toolbarTitleMenu": "Score details and options",
+  "@toolbarTitleMenu": {
+    "description": "Tooltip (and screen-reader hint) of the score title in the reader's top bar, which opens a dropdown with the score's details and options."
+  },
+  "toolbarTitleMenuSetlist": "Score and running order",
+  "@toolbarTitleMenuSetlist": {
+    "description": "Tooltip (and screen-reader hint) of the score title in the reader's top bar while reading a setlist: it opens a dropdown with the score's details and the setlist's running order."
+  },
   "toolbarBookmarkDefaultTitle": "Page {page}",
   "@toolbarBookmarkDefaultTitle": {
     "description": "Default title of a new bookmark added from the bookmarks popover: the page it marks. The user can rename it.",

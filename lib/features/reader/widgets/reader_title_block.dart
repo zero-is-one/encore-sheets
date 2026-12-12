@@ -14,7 +14,8 @@ import '../reader_models.dart';
 /// and page count sit under it; in a setlist an amber eyebrow sits above it
 /// ("SPRING RECITAL · 2 OF 5"). The whole block is one tap target opening
 /// the title dropdown ([ReaderPop.info]): the score, plus its setlist when
-/// reading one.
+/// reading one. A chevron beside the title, a tooltip and a hover fill
+/// show that it opens something.
 class ReaderTitleBlock extends StatelessWidget {
   const ReaderTitleBlock({
     required this.score,
@@ -34,26 +35,37 @@ class ReaderTitleBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = setlist;
+    final l10n = context.l10n;
+    final tip = l == null ? l10n.toolbarTitleMenu : l10n.toolbarTitleMenuSetlist;
     // One target with one highlight shape, so the eyebrow and the title
     // never draw separate, overlapping ink.
     // Opens on press, like the toolbar buttons beside it.
-    return Semantics(
-      button: true,
-      child: PressTap(
-        onPress: () => onPop(ReaderPop.info),
-        color: openPop == ReaderPop.info
-            ? EncoreColors.white(0.06)
-            : Colors.transparent,
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: l == null ? 4 : 3,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: l == null
-                ? [_title(), _byline(context)]
-                : [_eyebrow(context, l), const SizedBox(height: 1), _title()],
+    return Tooltip(
+      message: tip,
+      excludeFromSemantics: true,
+      child: Semantics(
+        button: true,
+        hint: tip,
+        child: PressTap(
+          onPress: () => onPop(ReaderPop.info),
+          color: openPop == ReaderPop.info
+              ? EncoreColors.white(0.06)
+              : Colors.transparent,
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: 10,
+              vertical: l == null ? 4 : 3,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: l == null
+                  ? [_title(), _byline(context)]
+                  : [
+                      _eyebrow(context, l),
+                      const SizedBox(height: 1),
+                      _title(),
+                    ],
+            ),
           ),
         ),
       ),
@@ -72,40 +84,39 @@ class ReaderTitleBlock extends StatelessWidget {
     ),
   );
 
-  /// In a setlist: its name and position, with a chevron for the dropdown.
-  Widget _eyebrow(BuildContext context, Setlist l) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text(
-            context.l10n
-                .toolbarSetlistEyebrow(
-                  l.name,
-                  setlistSlot + 1,
-                  l.scoreIds.length,
-                )
-                .toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: EncoreText.label(size: 10, color: EncoreColors.amber),
-          ),
-        ),
-        const SizedBox(width: 5),
-        const AppIcon(
-          TablerIcons.chevron_down,
-          size: 8,
-          color: EncoreColors.amber,
-        ),
-      ],
-    );
-  }
-
-  Widget _title() => Text(
-    score.title,
+  /// In a setlist: its name and position.
+  Widget _eyebrow(BuildContext context, Setlist l) => Text(
+    context.l10n
+        .toolbarSetlistEyebrow(l.name, setlistSlot + 1, l.scoreIds.length)
+        .toUpperCase(),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    textAlign: TextAlign.center,
-    style: EncoreText.serif(size: 18, weight: FontWeight.w500, height: 22 / 18),
+    style: EncoreText.label(size: 10, color: EncoreColors.amber),
+  );
+
+  /// The title, with a chevron for the dropdown it opens.
+  Widget _title() => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Flexible(
+        child: Text(
+          score.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: EncoreText.serif(
+            size: 18,
+            weight: FontWeight.w500,
+            height: 22 / 18,
+          ),
+        ),
+      ),
+      const SizedBox(width: 6),
+      AppIcon(
+        TablerIcons.chevron_down,
+        size: 13,
+        color: setlist == null ? EncoreColors.white(0.6) : EncoreColors.amber,
+      ),
+    ],
   );
 }
