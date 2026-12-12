@@ -6486,6 +6486,10 @@
       }
     }
   },
+  "backupRestoring": "Restoring library…",
+  "@backupRestoring": {
+    "description": "Backup panel: shown over everything while a backup is being restored."
+  },
   "backupRestored": "Library restored",
   "@backupRestored": {
     "description": "Toast after a backup or snapshot was restored."

@@ -11,6 +11,8 @@ import '../../core/models/relative_time.dart';
 import '../../core/storage/app_storage.dart';
 import '../../core/storage/auto_backup.dart';
 import '../../core/storage/backup.dart';
+import '../../core/theme/encore_colors.dart';
+import '../../core/theme/encore_theme.dart';
 import '../reader/widgets/reader_dialogs.dart';
 import 'backup_actions.dart';
 import 'backup_labels.dart';
@@ -41,6 +43,9 @@ class BackupCard extends StatefulWidget {
 class _BackupCardState extends State<BackupCard> {
   late final AutoBackup _auto = widget.auto ?? AutoBackup.shared;
   bool _creating = false;
+
+  /// A restore is running: a blocking overlay says so.
+  bool _restoring = false;
   bool _restoreSettings = true;
   bool _wasRunning = false;
   List<SavedBackup> _saved = const [];
@@ -143,16 +148,20 @@ class _BackupCardState extends State<BackupCard> {
   }
 
   Future<void> _restore(File? file) async {
+    if (_restoring) return;
     final l10n = context.l10n;
     try {
       final f = file ?? await pickBackup();
-      if (f == null) return;
+      if (f == null || !mounted) return;
+      setState(() => _restoring = true);
       await Backups.restoreFile(f, settings: _restoreSettings);
       if (!mounted) return;
       _toast(l10n.backupRestored);
       await reloadAfterRestore(context);
     } on Object catch (e) {
       _toast(l10n.backupRestoreFailed(friendlyError(l10n, e)));
+    } finally {
+      if (mounted) setState(() => _restoring = false);
     }
   }
 
@@ -189,12 +198,13 @@ class _BackupCardState extends State<BackupCard> {
       settings: _restoreSettings,
       onSettings: () => setState(() => _restoreSettings = !_restoreSettings),
       onRestore: (f) => unawaited(_restore(f)),
+      busy: _restoring,
     );
-    return ReaderDialog(
+    final dialog = ReaderDialog(
       eyebrow: l10n.backupLibraryEyebrow,
       title: l10n.backupTitle,
       width: wide ? 920 : 500,
-      onClose: widget.onClose,
+      onClose: _restoring ? () {} : widget.onClose,
       children: [
         if (wide)
           Row(
@@ -214,6 +224,39 @@ class _BackupCardState extends State<BackupCard> {
           ...create,
           restore,
         ],
+      ],
+    );
+    if (!_restoring) return dialog;
+    // Restoring replaces the library: nothing else may be touched until
+    // it's done.
+    return Stack(
+      children: [
+        dialog,
+        Positioned.fill(
+          child: AbsorbPointer(
+            child: ColoredBox(
+              color: const Color(0x99000000),
+              child: Center(
+                child: Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(
+                        color: EncoreColors.amber,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        l10n.backupRestoring,
+                        style: EncoreText.sans(size: 15),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

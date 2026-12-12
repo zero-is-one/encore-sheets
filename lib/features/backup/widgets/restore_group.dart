@@ -19,6 +19,7 @@ class RestoreGroup extends StatefulWidget {
     required this.settings,
     required this.onSettings,
     required this.onRestore,
+    this.busy = false,
     super.key,
   });
 
@@ -30,6 +31,9 @@ class RestoreGroup extends StatefulWidget {
 
   /// Restores a backup file; with null, asks for one first.
   final ValueChanged<File?> onRestore;
+
+  /// A restore is running: the rows are grayed out.
+  final bool busy;
 
   @override
   State<RestoreGroup> createState() => _RestoreGroupState();
@@ -57,23 +61,23 @@ class _RestoreGroupState extends State<RestoreGroup> {
             confirmLabel: l10n.backupChooseFile,
             onCancel: () => setState(() => _confirm = null),
             onConfirm: () => _done(null),
+            destructive: true,
           )
         else
           SettingsRow(
             icon: TablerIcons.upload,
             label: l10n.backupRestoreFromFile,
             opens: true,
-            onTap: () => setState(() => _confirm = -1),
+            onTap: widget.busy ? null : () => setState(() => _confirm = -1),
           ),
         for (final (i, b) in widget.saved.indexed)
           if (_confirm == i)
             InlineConfirm(
-              message: l10n.backupRestoreSavedConfirm(
-                backupTime(l10n, b.made),
-              ),
+              message: l10n.backupRestoreSavedConfirm(backupTime(l10n, b.made)),
               confirmLabel: l10n.backupRestore,
               onCancel: () => setState(() => _confirm = null),
               onConfirm: () => _done(b.file),
+              destructive: true,
             )
           else
             BackupListRow(
@@ -84,13 +88,13 @@ class _RestoreGroupState extends State<RestoreGroup> {
                 formatBytes(b.bytes, l10n.localeName),
               ),
               action: l10n.backupRestore,
-              onAction: () => setState(() => _confirm = i),
+              onAction: widget.busy ? null : () => setState(() => _confirm = i),
             ),
         SettingsRow(
           icon: TablerIcons.settings,
           label: l10n.backupRestoreSettings,
           toggle: widget.settings,
-          onToggle: widget.onSettings,
+          onToggle: widget.busy ? null : widget.onSettings,
         ),
       ],
     );

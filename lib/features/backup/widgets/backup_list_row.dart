@@ -12,7 +12,7 @@ class BackupListRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.action,
-    required this.onAction,
+    this.onAction,
     super.key,
   });
 
@@ -20,7 +20,9 @@ class BackupListRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final String action;
-  final VoidCallback onAction;
+
+  /// Null: the action is grayed out (another one is running).
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +70,9 @@ class BackupListRow extends StatelessWidget {
                     style: EncoreText.sans(
                       size: 13,
                       weight: FontWeight.w500,
-                      color: EncoreColors.amber,
+                      color: onAction == null
+                          ? EncoreColors.disabledText
+                          : EncoreColors.amber,
                     ),
                   ),
                 ),
