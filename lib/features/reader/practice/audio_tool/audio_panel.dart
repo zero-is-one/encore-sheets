@@ -123,7 +123,7 @@ class AudioPanel extends StatelessWidget {
                 AppIcon(
                   TablerIcons.headphones,
                   size: 26,
-                  color: EncoreColors.white(0.3),
+                  color: EncoreColors.iconFaint,
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -131,20 +131,20 @@ class AudioPanel extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],
             ),
           ),
         const SizedBox(height: 12),
-        Divider(height: 1, color: EncoreColors.white(0.08)),
+        Divider(height: 1, color: EncoreColors.divider),
         if (sources.isNotEmpty || a.recording != null) ...[
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 4, 6),
             child: Text(
               l10n.audioOnThisScore.toUpperCase(),
-              style: EncoreText.label(color: EncoreColors.white(0.55)),
+              style: EncoreText.label(color: EncoreColors.textTertiary),
             ),
           ),
           if (a.recording case final length?)
@@ -242,7 +242,7 @@ class _SourceRow extends StatelessWidget {
             child: Tap(
               onTap: () => a.choose(s),
               radius: 8,
-              color: here ? EncoreColors.white(0.07) : Colors.transparent,
+              color: here ? EncoreColors.fillRaised : Colors.transparent,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Row(
@@ -274,7 +274,7 @@ class _SourceRow extends StatelessWidget {
                       formatDuration(s.length),
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.white(0.55),
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                   ],
@@ -302,7 +302,7 @@ class _SourceRow extends StatelessWidget {
                       size: 14,
                       color: open
                           ? EncoreColors.amber
-                          : EncoreColors.white(0.6),
+                          : EncoreColors.textTertiary,
                     ),
                   ),
                 ),
@@ -403,7 +403,7 @@ class _PairButton extends StatelessWidget {
       border: Border.all(
         color: open
             ? EncoreColors.amber.withValues(alpha: 0.6)
-            : EncoreColors.white(0.14),
+            : EncoreColors.border,
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

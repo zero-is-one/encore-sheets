@@ -61,7 +61,7 @@ class Shore extends StatelessWidget {
             textAlign: text,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.65)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
           ),
         ],
       );
@@ -89,14 +89,14 @@ class Shore extends StatelessWidget {
         Text(
           l10n.syncShoreCounts(scores, setlists),
           textAlign: text,
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+          style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
         ),
         if (gets != null) ...[
           const SizedBox(height: 6),
           Text(
             l10n.syncShoreGets(gets!),
             textAlign: text,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.65)),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
           ),
         ],
       ],
@@ -108,12 +108,10 @@ class Shore extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF17181D),
         border: Border(
-          left: end
-              ? BorderSide(color: EncoreColors.white(0.08))
-              : BorderSide.none,
+          left: end ? BorderSide(color: EncoreColors.divider) : BorderSide.none,
           right: end
               ? BorderSide.none
-              : BorderSide(color: EncoreColors.white(0.08)),
+              : BorderSide(color: EncoreColors.divider),
         ),
       ),
       child: Align(alignment: Alignment.topCenter, child: body),
@@ -158,7 +156,7 @@ class DirectionSwitch extends StatelessWidget {
                 child: Icon(
                   icon,
                   size: 22,
-                  color: on ? EncoreColors.ink : EncoreColors.white(0.7),
+                  color: on ? EncoreColors.ink : EncoreColors.textSecondary,
                 ),
               ),
             ),
@@ -172,7 +170,7 @@ class DirectionSwitch extends StatelessWidget {
       decoration: BoxDecoration(
         color: EncoreColors.ink,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

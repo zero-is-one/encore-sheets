@@ -84,8 +84,7 @@ class _SettingsSplitViewState extends State<SettingsSplitView> {
   /// pages never resizes the card; a long page scrolls under its title.
   double _height(BuildContext context) {
     final media = MediaQuery.of(context);
-    final available =
-        media.size.height - media.padding.vertical - _cardChrome;
+    final available = media.size.height - media.padding.vertical - _cardChrome;
     return available.clamp(_minHeight, _maxHeight).toDouble();
   }
 
@@ -234,7 +233,7 @@ class SettingsNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? EncoreColors.amber : EncoreColors.white(0.8);
+    final color = selected ? EncoreColors.amber : EncoreColors.textPrimary;
     return SizedBox(
       height: 42,
       child: Tap(
@@ -268,7 +267,7 @@ class SettingsNavItem extends StatelessWidget {
                 AppIcon(
                   TablerIcons.chevron_right,
                   size: 11,
-                  color: EncoreColors.white(0.3),
+                  color: EncoreColors.iconFaint,
                   directional: true,
                 ),
             ],

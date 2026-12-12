@@ -20,7 +20,7 @@ void showFloatingToast(BuildContext context, String message) {
             decoration: BoxDecoration(
               color: EncoreColors.ink.withValues(alpha: 0.95),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: EncoreColors.white(0.1)),
+              border: Border.all(color: EncoreColors.border),
             ),
             child: Text(
               message,

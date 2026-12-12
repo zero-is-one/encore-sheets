@@ -54,7 +54,7 @@ class OptionLabel extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8, bottom: 4),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+      style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
     ),
   );
 }
@@ -70,7 +70,7 @@ class OptionHint extends StatelessWidget {
     padding: const EdgeInsets.only(top: 8),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
+      style: EncoreText.sans(size: 12.5, color: EncoreColors.textPrimary),
     ),
   );
 }
@@ -102,7 +102,7 @@ class OptionChip extends StatelessWidget {
         child: Tap(
           onTap: onTap,
           radius: 8,
-          color: on ? EncoreColors.amber : EncoreColors.white(0.07),
+          color: on ? EncoreColors.amber : EncoreColors.fillRaised,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Center(
@@ -244,14 +244,14 @@ class _NoneSwatch extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: selected ? Colors.white : EncoreColors.white(0.3),
+                  color: selected ? Colors.white : EncoreColors.iconFaint,
                   width: selected ? 2 : 1,
                 ),
               ),
               child: AppIcon(
                 TablerIcons.ban,
                 size: 14,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -419,7 +419,7 @@ class OptionSlider extends StatelessWidget {
           width: 86,
           child: Text(
             label,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
           ),
         ),
         if (by != null)
@@ -433,7 +433,7 @@ class OptionSlider extends StatelessWidget {
             data: SliderThemeData(
               activeTrackColor: EncoreColors.amber,
               thumbColor: EncoreColors.amber,
-              inactiveTrackColor: EncoreColors.white(0.15),
+              inactiveTrackColor: EncoreColors.fillStrong,
               overlayShape: SliderComponentShape.noOverlay,
             ),
             child: Slider(
@@ -456,7 +456,7 @@ class OptionSlider extends StatelessWidget {
           child: Text(
             shown,
             textAlign: TextAlign.end,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
           ),
         ),
       ],

@@ -79,7 +79,7 @@ class _OneDriveConnectViewState extends State<OneDriveConnectView> {
                   l10n.onedriveWaiting,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.7),
+                    color: EncoreColors.textSecondary,
                   ),
                 ),
               ),

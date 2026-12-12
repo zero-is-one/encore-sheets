@@ -32,7 +32,7 @@ class SettingsGroup extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Text(
               title,
-              style: EncoreText.label(color: EncoreColors.white(0.45)),
+              style: EncoreText.label(color: EncoreColors.textFaint),
             ),
           ),
           if (note case final note?)
@@ -42,20 +42,19 @@ class SettingsGroup extends StatelessWidget {
                 note,
                 style: EncoreText.sans(
                   size: 13,
-                  color: EncoreColors.white(0.6),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             ),
           Container(
             decoration: BoxDecoration(
-              color: EncoreColors.white(0.05),
+              color: EncoreColors.fill,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
               children: [
                 for (final (i, row) in rows.indexed) ...[
-                  if (i > 0)
-                    Divider(height: 1, color: EncoreColors.white(0.06)),
+                  if (i > 0) Divider(height: 1, color: EncoreColors.divider),
                   row,
                 ],
               ],
@@ -96,7 +95,7 @@ class SettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.45));
+    final muted = EncoreText.sans(size: 13, color: EncoreColors.textFaint);
     final tap = onTap ?? onCycle ?? onToggle;
     final row = SizedBox(
       height: 46,
@@ -109,7 +108,7 @@ class SettingsRow extends StatelessWidget {
             children: [
               SizedBox(
                 width: 22,
-                child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
+                child: AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
               ),
               const SizedBox(width: 12),
               Expanded(child: Text(label, style: EncoreText.sans(size: 14))),
@@ -127,14 +126,14 @@ class SettingsRow extends StatelessWidget {
                   AppIcon(
                     TablerIcons.selector,
                     size: 11,
-                    color: EncoreColors.white(0.35),
+                    color: EncoreColors.iconFaint,
                   ),
                 ] else if (opens) ...[
                   const SizedBox(width: 6),
                   AppIcon(
                     TablerIcons.chevron_right,
                     size: 11,
-                    color: EncoreColors.white(0.3),
+                    color: EncoreColors.iconFaint,
                     directional: true,
                   ),
                 ],

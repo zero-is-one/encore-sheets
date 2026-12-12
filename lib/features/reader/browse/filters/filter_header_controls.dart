@@ -49,7 +49,7 @@ class HeaderIconButton extends StatelessWidget {
             size: 15,
             color: active
                 ? EncoreColors.amber
-                : color ?? EncoreColors.white(0.8),
+                : color ?? EncoreColors.textPrimary,
           ),
         ),
       ),
@@ -137,7 +137,7 @@ class ActiveFilterBar extends StatelessWidget {
                   style: EncoreText.sans(
                     size: 12.5,
                     weight: FontWeight.w500,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ),

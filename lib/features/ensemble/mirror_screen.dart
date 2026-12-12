@@ -125,7 +125,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
             _e.state == null
                 ? l10n.ensembleMirrorWaiting
                 : l10n.ensembleMirrorNoPage,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textTertiary),
           ),
         ),
       );

@@ -83,7 +83,7 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = amber ? EncoreColors.amber : EncoreColors.white(0.55);
+    final color = amber ? EncoreColors.amber : EncoreColors.textTertiary;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Tooltip(
@@ -110,7 +110,7 @@ class _Label extends StatelessWidget {
                   AppIcon(
                     TablerIcons.chevron_down,
                     size: 11,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ],
               ),
@@ -133,7 +133,7 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      AppIcon(TablerIcons.books, size: 13, color: EncoreColors.white(0.45)),
+      AppIcon(TablerIcons.books, size: 13, color: EncoreColors.textFaint),
       for (final (uid, name) in names) ...[
         const SizedBox(width: LibraryPicker._gap),
         _name(uid, name),
@@ -150,7 +150,7 @@ class _Row extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.dots,
                 size: 13,
-                color: EncoreColors.white(0.55),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -178,7 +178,7 @@ class _Row extends StatelessWidget {
           name,
           maxLines: 1,
           style: LibraryPicker._style(
-            on ? EncoreColors.amber : EncoreColors.white(0.5),
+            on ? EncoreColors.amber : EncoreColors.textMuted,
           ),
         ),
       ),

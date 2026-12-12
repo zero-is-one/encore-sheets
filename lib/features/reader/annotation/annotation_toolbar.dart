@@ -68,8 +68,7 @@ class _AnnotationToolbarLayerState extends State<AnnotationToolbarLayer>
   /// The room the rail's corner moves in, or null before the first layout.
   Size? get _room {
     final area = _area;
-    final rail = (_rail.currentContext?.findRenderObject() as RenderBox?)
-        ?.size;
+    final rail = (_rail.currentContext?.findRenderObject() as RenderBox?)?.size;
     if (area == null || rail == null) return null;
     return RailLayout.room(area, _insets, rail);
   }
@@ -223,7 +222,7 @@ class AnnotationStatusChip extends StatelessWidget {
             child: Text(
               l10n.annotationStatus(page, layer),
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.9)),
+              style: EncoreText.sans(size: 13, color: EncoreColors.textPrimary),
             ),
           ),
           const SizedBox(width: 6),

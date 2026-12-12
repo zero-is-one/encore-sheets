@@ -13,7 +13,7 @@ Future<T?> showCloudDialog<T>(
   double maxHeight = 560,
 }) => showDialog<T>(
   context: context,
-  barrierColor: const Color(0x99000000),
+  barrierColor: EncoreColors.scrim,
   builder: (context) => Dialog(
     backgroundColor: Colors.transparent,
     elevation: 0,

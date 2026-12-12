@@ -45,7 +45,7 @@ class ZoneEditorBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x59000000),
@@ -110,8 +110,8 @@ class ZoneEditorBar extends StatelessWidget {
         icon: icon,
         size: 40,
         iconSize: 16,
-        background: EncoreColors.white(0.08),
-        foreground: onTap == null ? EncoreColors.white(0.3) : Colors.white,
+        background: EncoreColors.fillRaised,
+        foreground: onTap == null ? EncoreColors.iconFaint : Colors.white,
         onTap: onTap,
       );
 
@@ -127,7 +127,7 @@ class ZoneEditorBar extends StatelessWidget {
           child: AppIcon(
             TablerIcons.grip_vertical,
             size: 18,
-            color: EncoreColors.white(0.45),
+            color: EncoreColors.textFaint,
           ),
         ),
       ),

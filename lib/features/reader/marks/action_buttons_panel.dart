@@ -128,7 +128,7 @@ class ActionButtonsPanel extends StatelessWidget {
           tooltip: tip,
           size: 36,
           iconSize: 15,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: onTap,
         );
     return Row(

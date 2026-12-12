@@ -66,7 +66,7 @@ class _Tile extends StatelessWidget {
       radius: 10,
       color: on
           ? EncoreColors.amber.withValues(alpha: 0.12)
-          : EncoreColors.white(0.07),
+          : EncoreColors.fillRaised,
       border: Border.all(
         color: on ? EncoreColors.amber : Colors.transparent,
         width: 2,
@@ -75,10 +75,7 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(4, 10, 4, 8),
         child: Column(
           children: [
-            CustomPaint(
-              size: const Size(60, 40),
-              painter: _ModePicture(mode),
-            ),
+            CustomPaint(size: const Size(60, 40), painter: _ModePicture(mode)),
             const SizedBox(height: 6),
             Text(
               label,
@@ -129,11 +126,13 @@ class _ModePicture extends CustomPainter {
       case EraseMode.box:
         canvas
           ..drawCircle(const Offset(20, 20), 7, line(_red, 2.5))
-          ..drawLine(const Offset(36, 26), const Offset(48, 14), line(_blue, 2.5));
-        final box = Path()
-          ..addRRect(
-            RRect.fromLTRBR(8, 6, 52, 34, const Radius.circular(3)),
+          ..drawLine(
+            const Offset(36, 26),
+            const Offset(48, 14),
+            line(_blue, 2.5),
           );
+        final box = Path()
+          ..addRRect(RRect.fromLTRBR(8, 6, 52, 34, const Radius.circular(3)));
         final dash = line(Colors.white, 1.5)..strokeCap = StrokeCap.butt;
         for (final m in box.computeMetrics()) {
           for (var d = 0.0; d < m.length; d += 7) {
@@ -191,7 +190,7 @@ class EraserSizeDots extends StatelessWidget {
                   radius: 22,
                   color: s == selected
                       ? EncoreColors.amber.withValues(alpha: 0.12)
-                      : EncoreColors.white(0.07),
+                      : EncoreColors.fillRaised,
                   border: s == selected
                       ? Border.all(color: EncoreColors.amber, width: 2)
                       : null,

@@ -28,7 +28,7 @@ class SearchHeading extends StatelessWidget {
         text.toUpperCase(),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: EncoreText.label(color: EncoreColors.white(0.5)),
+        style: EncoreText.label(color: EncoreColors.textMuted),
       ),
     ),
   );
@@ -45,7 +45,7 @@ class SearchEmpty extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
     child: Text(
       text,
-      style: EncoreText.sans(size: 13, color: EncoreColors.white(0.4)),
+      style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
     ),
   );
 }
@@ -108,11 +108,7 @@ class SearchItemRow extends StatelessWidget {
         t.label(l10n),
         t.group?.label(l10n) ?? l10n.toolsTitle,
         t.locked
-            ? AppIcon(
-                TablerIcons.lock,
-                size: 14,
-                color: EncoreColors.white(0.45),
-              )
+            ? AppIcon(TablerIcons.lock, size: 14, color: EncoreColors.textFaint)
             : null,
         false,
       ),
@@ -195,7 +191,7 @@ class SearchItemRow extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
             ),
           ),
         const SizedBox(width: 4),
@@ -203,7 +199,7 @@ class SearchItemRow extends StatelessWidget {
           TablerIcons.chevron_right,
           size: 14,
           directional: true,
-          color: EncoreColors.white(0.35),
+          color: EncoreColors.iconFaint,
         ),
       ],
     );
@@ -226,7 +222,7 @@ class ScoreProgressBar extends StatelessWidget {
     height: 4,
     alignment: AlignmentDirectional.centerStart,
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.1),
+      color: EncoreColors.fillActive,
       borderRadius: BorderRadius.circular(2),
     ),
     child: FractionallySizedBox(
@@ -257,14 +253,14 @@ class _IconTile extends StatelessWidget {
     decoration: BoxDecoration(
       color: amber
           ? EncoreColors.amber.withValues(alpha: 0.14)
-          : EncoreColors.white(0.07),
+          : EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(8),
     ),
     alignment: Alignment.center,
     child: AppIcon(
       icon,
       size: 15,
-      color: amber ? EncoreColors.amber : EncoreColors.white(0.75),
+      color: amber ? EncoreColors.amber : EncoreColors.textSecondary,
     ),
   );
 }
@@ -272,7 +268,7 @@ class _IconTile extends StatelessWidget {
 /// A page hit's lines: the score's title, then the page and the words
 /// around the match, the match in amber.
 Widget _hitTexts(String title, String page, TextHit hit) {
-  final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+  final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
   final spans = <TextSpan>[TextSpan(text: '$page · ')];
   for (final (i, part) in hit.snippet.split(hitStart).indexed) {
     if (i == 0) {
@@ -322,7 +318,7 @@ Widget _texts(String title, String sub, {bool lit = false}) => Column(
         sub,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+        style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
       ),
   ],
 );

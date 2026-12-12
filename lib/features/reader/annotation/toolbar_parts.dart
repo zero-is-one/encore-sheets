@@ -158,7 +158,7 @@ class ToolbarPill extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 10,
-        color: primary ? EncoreColors.amber : EncoreColors.white(0.07),
+        color: primary ? EncoreColors.amber : EncoreColors.fillRaised,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -209,6 +209,6 @@ class ToolbarDivider extends StatelessWidget {
     width: 1,
     height: 26,
     margin: const EdgeInsets.symmetric(horizontal: 6),
-    color: EncoreColors.white(0.1),
+    color: EncoreColors.fillActive,
   );
 }

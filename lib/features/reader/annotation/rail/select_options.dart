@@ -228,7 +228,7 @@ class _Swatch extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       shape: BoxShape.circle,
-      border: Border.all(color: EncoreColors.white(0.6), width: 1.5),
+      border: Border.all(color: EncoreColors.textTertiary, width: 1.5),
     ),
   );
 }
@@ -251,7 +251,7 @@ class _Caption extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Text(
           text,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.8)),
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.textPrimary),
         ),
       ),
     ),

@@ -84,7 +84,7 @@ enum CloudService {
     googleDrive => EncoreColors.emerald,
     dropbox => EncoreColors.sky,
     oneDrive => EncoreColors.sky,
-    iCloudDrive => EncoreColors.white(0.85),
+    iCloudDrive => EncoreColors.textPrimary,
     nextcloud => EncoreColors.sky,
     webDav => EncoreColors.amber,
   };

@@ -30,7 +30,7 @@ class ArrowPad extends StatelessWidget {
         child: Material(
           color: big
               ? EncoreColors.amber.withValues(alpha: 0.18)
-              : EncoreColors.white(0.07),
+              : EncoreColors.fillRaised,
           shape: const CircleBorder(),
           child: InkWell(
             customBorder: const CircleBorder(),

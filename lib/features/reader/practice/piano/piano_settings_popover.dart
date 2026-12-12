@@ -122,7 +122,7 @@ class PianoSettingsPanel extends StatelessWidget {
         Expanded(
           child: Text(
             label,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.85)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textPrimary),
           ),
         ),
         control,
@@ -142,14 +142,14 @@ class _Stepper extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 36,
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.08),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         _button(TablerIcons.minus, onMinus),
-        Container(width: 1, height: 18, color: EncoreColors.white(0.12)),
+        Container(width: 1, height: 18, color: EncoreColors.fillActive),
         _button(TablerIcons.plus, onPlus),
       ],
     ),
@@ -165,7 +165,9 @@ class _Stepper extends StatelessWidget {
         child: AppIcon(
           icon,
           size: 16,
-          color: EncoreColors.white(onTap == null ? 0.25 : 0.9),
+          color: onTap == null
+              ? EncoreColors.disabledText
+              : EncoreColors.textPrimary,
         ),
       ),
     ),
@@ -202,7 +204,7 @@ class PianoToolbarIcon extends StatelessWidget {
           child: AppIcon(
             icon,
             size: 20,
-            color: active ? EncoreColors.amber : EncoreColors.white(0.8),
+            color: active ? EncoreColors.amber : EncoreColors.textPrimary,
           ),
         ),
       ),

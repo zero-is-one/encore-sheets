@@ -44,7 +44,7 @@ class MissingPdfNotice extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: EncoreText.sans(
                       size: 14,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                   const SizedBox(height: 6),

@@ -47,7 +47,7 @@ class _IntroState extends State<_Intro> {
     final l10n = context.l10n;
     final muted = EncoreText.sans(
       size: 12.5,
-      color: EncoreColors.white(0.55),
+      color: EncoreColors.textTertiary,
     ).copyWith(height: 1.45);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),

@@ -48,7 +48,7 @@ class RulePicker extends StatelessWidget {
           decoration: BoxDecoration(
             color: EncoreColors.ink,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: EncoreColors.white(0.12)),
+            border: Border.all(color: EncoreColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -61,7 +61,7 @@ class RulePicker extends StatelessWidget {
                         text: '${l10n.syncWhenBothChanged}: ',
                         style: EncoreText.sans(
                           size: 13,
-                          color: EncoreColors.white(0.6),
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                       TextSpan(
@@ -97,7 +97,7 @@ Future<bool> confirmCancelSync(BuildContext context) async {
       title: Text(l10n.syncCancelTitle, style: EncoreText.serif(size: 22)),
       content: Text(
         l10n.syncCancelBody,
-        style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+        style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
       ),
       actions: [
         TextButton(

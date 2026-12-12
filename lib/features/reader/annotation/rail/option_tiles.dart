@@ -55,7 +55,7 @@ class _Tile extends StatelessWidget {
             size: const Size(36, 18),
             painter: TileGlyphPainter(
               tile.glyph,
-              on ? EncoreColors.amber : EncoreColors.white(0.55),
+              on ? EncoreColors.amber : EncoreColors.textTertiary,
             ),
           ),
           Text(
@@ -64,7 +64,7 @@ class _Tile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: EncoreText.sans(
               size: 11.5,
-              color: EncoreColors.white(on ? 0.95 : 0.8),
+              color: on ? Colors.white : EncoreColors.textPrimary,
             ),
           ),
         ],
@@ -80,7 +80,7 @@ class _Tile extends StatelessWidget {
         radius: 10,
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.14)
-            : EncoreColors.white(0.07),
+            : EncoreColors.fillRaised,
         border: on
             ? Border.all(
                 color: EncoreColors.amber.withValues(alpha: 0.65),

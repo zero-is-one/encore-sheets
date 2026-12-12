@@ -105,7 +105,7 @@ class _ImslpDownloadViewState extends State<ImslpDownloadView> {
           _fetching ? l10n.imslpDownloading : l10n.imslpDownloadHint,
           style: EncoreText.sans(
             size: 12.5,
-            color: EncoreColors.white(0.6),
+            color: EncoreColors.textTertiary,
           ).copyWith(height: 1.45),
         ),
         if (_error != null) CloudErrorText(_error!),

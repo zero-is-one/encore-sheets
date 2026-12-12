@@ -140,7 +140,7 @@ class PlacingBar extends StatelessWidget {
           tooltip: l10n.settingsActionPrevious,
           size: 44,
           iconSize: 14,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: page > 0 ? () => onStep(-1) : null,
         ),
         Padding(
@@ -155,7 +155,7 @@ class PlacingBar extends StatelessWidget {
           tooltip: l10n.settingsActionNext,
           size: 44,
           iconSize: 14,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: page < pageCount - 1 ? () => onStep(1) : null,
         ),
       ],
@@ -179,7 +179,7 @@ class _Step extends StatelessWidget {
     final color = switch (state) {
       _State.done => EncoreColors.emerald,
       _State.now => EncoreColors.amber,
-      _State.later => EncoreColors.white(0.45),
+      _State.later => EncoreColors.textFaint,
     };
     return Row(
       mainAxisSize: MainAxisSize.min,

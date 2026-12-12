@@ -68,7 +68,7 @@ class ScanPageStrip extends StatelessWidget {
                       child: AppIcon(
                         TablerIcons.camera_plus,
                         size: 18,
-                        color: EncoreColors.white(0.55),
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                   ),
@@ -118,7 +118,7 @@ class ScanPageStrip extends StatelessWidget {
   TextStyle _label(bool on) => EncoreText.sans(
     size: 11,
     weight: FontWeight.w600,
-    color: on ? EncoreColors.amber : EncoreColors.white(0.5),
+    color: on ? EncoreColors.amber : EncoreColors.textMuted,
   );
 
   Widget _image(BuildContext context, ScanPage p) => RotatedBox(
@@ -149,9 +149,7 @@ class ScanPageStrip extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
-                          color: on
-                              ? EncoreColors.amber
-                              : EncoreColors.white(0.1),
+                          color: on ? EncoreColors.amber : EncoreColors.border,
                           width: on ? 2.5 : 1,
                         ),
                       ),

@@ -127,7 +127,7 @@ class DetailsEmpty extends StatelessWidget {
       padding: const EdgeInsets.only(top: 48),
       child: Column(
         children: [
-          AppIcon(icon, size: 28, color: EncoreColors.white(0.25)),
+          AppIcon(icon, size: 28, color: EncoreColors.iconFaint),
           const SizedBox(height: 14),
           Text(
             title,
@@ -139,7 +139,7 @@ class DetailsEmpty extends StatelessWidget {
             child: Text(
               body,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.5)),
+              style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
             ),
           ),
         ],
@@ -172,13 +172,13 @@ class _CheckRow extends StatelessWidget {
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.07))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
           SizedBox(
             width: 22,
-            child: AppIcon(icon, size: 13, color: EncoreColors.white(0.55)),
+            child: AppIcon(icon, size: 13, color: EncoreColors.textTertiary),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -192,7 +192,7 @@ class _CheckRow extends StatelessWidget {
                     subtitle,
                     style: EncoreText.sans(
                       size: 11.5,
-                      color: EncoreColors.white(0.45),
+                      color: EncoreColors.textFaint,
                     ),
                   ),
               ],
@@ -201,7 +201,7 @@ class _CheckRow extends StatelessWidget {
           AppIcon(
             checked ? TablerIcons.circle_check_filled : TablerIcons.circle,
             size: 16,
-            color: checked ? EncoreColors.amber : EncoreColors.white(0.25),
+            color: checked ? EncoreColors.amber : EncoreColors.iconFaint,
           ),
         ],
       ),

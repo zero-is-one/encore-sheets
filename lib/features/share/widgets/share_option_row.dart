@@ -28,9 +28,9 @@ class ShareOptionRow extends StatelessWidget {
     return Tap(
       onTap: onTap,
       radius: 14,
-      color: selected ? EncoreColors.white(0.08) : EncoreColors.white(0.04),
+      color: selected ? EncoreColors.fillRaised : EncoreColors.fillFaint,
       border: Border.all(
-        color: selected ? EncoreColors.amber : EncoreColors.white(0.06),
+        color: selected ? EncoreColors.amber : EncoreColors.divider,
         width: selected ? 1.5 : 1,
       ),
       child: Padding(
@@ -43,7 +43,7 @@ class ShareOptionRow extends StatelessWidget {
               decoration: BoxDecoration(
                 color: selected
                     ? EncoreColors.amber.withValues(alpha: 0.15)
-                    : EncoreColors.white(0.06),
+                    : EncoreColors.fill,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Center(
@@ -52,7 +52,7 @@ class ShareOptionRow extends StatelessWidget {
                   size: 15,
                   color: selected
                       ? EncoreColors.amber
-                      : EncoreColors.white(0.8),
+                      : EncoreColors.textPrimary,
                 ),
               ),
             ),
@@ -72,7 +72,7 @@ class ShareOptionRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ],
@@ -82,7 +82,7 @@ class ShareOptionRow extends StatelessWidget {
             AppIcon(
               selected ? TablerIcons.circle_check_filled : TablerIcons.circle,
               size: 16,
-              color: selected ? EncoreColors.amber : EncoreColors.white(0.25),
+              color: selected ? EncoreColors.amber : EncoreColors.iconFaint,
             ),
           ],
         ),

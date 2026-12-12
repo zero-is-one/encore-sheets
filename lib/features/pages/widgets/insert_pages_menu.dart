@@ -103,7 +103,7 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
             AppIcon(
               icon,
               size: 15,
-              color: EncoreColors.white(0.7),
+              color: EncoreColors.textSecondary,
               directional: directionalIcon,
             ),
             const SizedBox(width: 12),
@@ -123,14 +123,14 @@ class _InsertPagesMenuState extends State<InsertPagesMenu> {
                 trailing,
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.white(0.4),
+                  color: EncoreColors.textFaint,
                 ),
               ),
             if (chevron)
               AppIcon(
                 TablerIcons.chevron_right,
                 size: 13,
-                color: EncoreColors.white(0.4),
+                color: EncoreColors.textFaint,
                 directional: true,
               ),
           ],

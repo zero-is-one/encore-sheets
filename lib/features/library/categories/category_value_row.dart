@@ -149,7 +149,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
       height: 48,
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.04),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -163,7 +163,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
                 child: AppIcon(
                   TablerIcons.grip_vertical,
                   size: 16,
-                  color: EncoreColors.white(0.4),
+                  color: EncoreColors.textFaint,
                 ),
               ),
             ),
@@ -182,14 +182,14 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
           ),
           Text(
             l10n.categoriesScores(count),
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(size: 11.5, color: EncoreColors.textFaint),
           ),
           PopupMenuButton<VoidCallback>(
             tooltip: l10n.categoriesValueOptions,
             color: EncoreColors.ink,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
-              side: BorderSide(color: EncoreColors.white(0.1)),
+              side: BorderSide(color: EncoreColors.border),
             ),
             onSelected: (run) => run(),
             itemBuilder: (context) => [
@@ -217,7 +217,7 @@ class _CategoryValueRowState extends State<CategoryValueRow> {
               child: AppIcon(
                 TablerIcons.dots,
                 size: 16,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/ink_colors.dart';
 import 'drawing_presets.dart';
 import 'ink/ink_model.dart';
 import 'ink/ink_paint_parts.dart';
@@ -9,11 +10,7 @@ import 'rail/tool_settings.dart';
 import 'ruler/ruler_guide.dart';
 
 /// The bar's three quick colors.
-const quickColors = <Color>[
-  Color(0xFF111111),
-  Color(0xFFDC2626),
-  Color(0xFF2563EB),
-];
+const quickColors = <Color>[InkColors.black, InkColors.red, InkColors.blue];
 
 /// What the Shapes tool draws, in the order its options show them.
 enum ShapeKind {

@@ -54,7 +54,7 @@ class SyncBox extends StatelessWidget {
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: EncoreColors.white(0.08)),
+      border: Border.all(color: EncoreColors.divider),
     ),
     child: child,
   );
@@ -83,7 +83,7 @@ class Segments<T> extends StatelessWidget {
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: EncoreColors.white(0.08)),
+      border: Border.all(color: EncoreColors.divider),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -115,7 +115,7 @@ class Segments<T> extends StatelessWidget {
                               : FontWeight.w400,
                           color: enabled
                               ? Colors.white
-                              : EncoreColors.white(0.4),
+                              : EncoreColors.textFaint,
                         ),
                       ),
                     ),

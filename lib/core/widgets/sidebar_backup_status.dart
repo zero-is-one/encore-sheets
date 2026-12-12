@@ -23,11 +23,7 @@ class SidebarBackupStatus extends StatelessWidget {
     final l10n = context.l10n;
     final failed = !auto.running && auto.error != null;
     final (icon, iconColor, text) = auto.running
-        ? (
-            TablerIcons.refresh,
-            EncoreColors.amber,
-            l10n.coreSidebarBackingUp,
-          )
+        ? (TablerIcons.refresh, EncoreColors.amber, l10n.coreSidebarBackingUp)
         : failed
         ? (
             TablerIcons.alert_circle,
@@ -37,7 +33,7 @@ class SidebarBackupStatus extends StatelessWidget {
         : auto.lastAutomatic == null
         ? (
             TablerIcons.clock,
-            EncoreColors.white(0.6),
+            EncoreColors.textTertiary,
             l10n.coreSidebarNoBackupYet,
           )
         : (
@@ -45,23 +41,21 @@ class SidebarBackupStatus extends StatelessWidget {
             EncoreColors.emerald,
             l10n.coreSidebarBackedUp(relativeTime(l10n, auto.lastAutomatic)),
           );
-    final fg = failed ? _failedText : EncoreColors.white(0.8);
+    final fg = failed ? _failedText : EncoreColors.textPrimary;
     return SizedBox(
       height: 44,
       child: Tap(
         onTap: onTap,
         color: failed
             ? EncoreColors.rose.withValues(alpha: 0.1)
-            : EncoreColors.white(0.04),
+            : EncoreColors.fillFaint,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
             children: [
               SizedBox(
                 width: 16,
-                child: Center(
-                  child: AppIcon(icon, size: 14, color: iconColor),
-                ),
+                child: Center(child: AppIcon(icon, size: 14, color: iconColor)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -76,7 +70,7 @@ class SidebarBackupStatus extends StatelessWidget {
                 AppIcon(
                   TablerIcons.chevron_right,
                   size: 12,
-                  color: failed ? _failedText : EncoreColors.white(0.5),
+                  color: failed ? _failedText : EncoreColors.textMuted,
                 ),
             ],
           ),

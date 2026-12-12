@@ -104,7 +104,7 @@ class ScrollTurnByRow extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 240, maxWidth: 310),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: EncoreColors.white(0.1)),
+        side: BorderSide(color: EncoreColors.border),
       ),
       items: [
         for (final s in ScrollStep.values) _item(l10n, s, s == current),
@@ -117,7 +117,7 @@ class ScrollTurnByRow extends StatelessWidget {
               AppIcon(
                 TablerIcons.world,
                 size: 13,
-                color: EncoreColors.white(0.45),
+                color: EncoreColors.textFaint,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -125,7 +125,7 @@ class ScrollTurnByRow extends StatelessWidget {
                   l10n.displayStepEveryScore,
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.white(0.5),
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),
@@ -170,7 +170,7 @@ class ScrollTurnByRow extends StatelessWidget {
                     hint,
                     style: EncoreText.sans(
                       size: 11.5,
-                      color: EncoreColors.white(0.45),
+                      color: EncoreColors.textFaint,
                     ),
                   ),
               ],
@@ -206,7 +206,7 @@ class _Segment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = on ? EncoreColors.amber : EncoreColors.white(0.8);
+    final color = on ? EncoreColors.amber : EncoreColors.textPrimary;
     return Semantics(
       button: true,
       toggled: toggle ? on : null,
@@ -218,7 +218,7 @@ class _Segment extends StatelessWidget {
         radius: 10,
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.06),
+            : EncoreColors.fill,
         border: Border.all(
           color: on
               ? EncoreColors.amber.withValues(alpha: 0.5)

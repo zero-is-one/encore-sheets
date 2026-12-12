@@ -44,7 +44,10 @@ class LeadPanel extends StatelessWidget {
           children: [
             Text(
               l10n.ensembleLeadIntro,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+              style: EncoreText.sans(
+                size: 13,
+                color: EncoreColors.textTertiary,
+              ),
             ),
             const SizedBox(height: 12),
             AmberButton(
@@ -68,7 +71,7 @@ class LeadPanel extends StatelessWidget {
             Text(
               l10n.ensembleRemoteControlHint,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+              style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
             ),
           ],
         ),
@@ -81,7 +84,7 @@ class LeadPanel extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: EncoreColors.white(0.05),
+            color: EncoreColors.fill,
             borderRadius: BorderRadius.circular(16),
           ),
           child: Wrap(
@@ -95,7 +98,7 @@ class LeadPanel extends StatelessWidget {
                 children: [
                   Text(
                     l10n.ensembleSessionCodeHeading,
-                    style: EncoreText.label(color: EncoreColors.white(0.45)),
+                    style: EncoreText.label(color: EncoreColors.textFaint),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -112,7 +115,7 @@ class LeadPanel extends StatelessWidget {
                     l10n.ensembleSessionCodeHint,
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ],

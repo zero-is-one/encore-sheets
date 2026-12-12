@@ -122,7 +122,7 @@ class _LaneSheetState extends State<LaneSheet> {
                   l10n.syncLaneShown(items.length),
                   style: EncoreText.sans(
                     size: 13,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ),
@@ -147,7 +147,7 @@ class _LaneSheetState extends State<LaneSheet> {
                       l10n.syncLaneNothing,
                       style: EncoreText.sans(
                         size: 14,
-                        color: EncoreColors.white(0.6),
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                   )
@@ -172,7 +172,7 @@ class _LaneSheetState extends State<LaneSheet> {
                                   style: EncoreText.sans(
                                     size: 15,
                                     color: out
-                                        ? EncoreColors.white(0.45)
+                                        ? EncoreColors.textFaint
                                         : Colors.white,
                                   ),
                                 ),
@@ -231,7 +231,7 @@ class _Questions extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               minimumSize: const Size(44, 40),
               foregroundColor: Colors.white,
-              side: BorderSide(color: EncoreColors.white(0.2)),
+              side: BorderSide(color: EncoreColors.fillStrong),
             ),
             onPressed: () => pick(side),
             child: Text(label, style: EncoreText.sans(size: 13)),
@@ -257,7 +257,7 @@ class _Questions extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             l10n.syncLaneAnswerAll,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.65)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
           ),
           const SizedBox(height: 6),
           choices((s) => unawaited(session.answerLane(lane, s))),

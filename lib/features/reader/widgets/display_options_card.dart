@@ -99,7 +99,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0x66000000)),
+            child: const ColoredBox(color: EncoreColors.scrimLight),
           ),
         ),
         Positioned.fill(
@@ -173,7 +173,7 @@ class _DisplayOptionsCardState extends State<DisplayOptionsCard> {
         padding: const EdgeInsets.fromLTRB(2, 8, 2, 16),
         child: Text(
           note,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
         ),
       ),
       if (_scoreSide) ...[

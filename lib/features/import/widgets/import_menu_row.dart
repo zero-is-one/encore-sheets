@@ -73,7 +73,7 @@ class ImportMenuRow extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: tint == Colors.white
-                    ? EncoreColors.white(0.08)
+                    ? EncoreColors.fillRaised
                     : tint.withValues(alpha: 0.16),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -101,7 +101,7 @@ class ImportMenuRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: 11,
-                      color: detailColor ?? EncoreColors.white(0.55),
+                      color: detailColor ?? EncoreColors.textTertiary,
                     ),
                   ),
               ],
@@ -135,7 +135,7 @@ class ImportMenuHeading extends StatelessWidget {
             style: EncoreText.sans(
               size: 11,
               weight: FontWeight.w600,
-              color: EncoreColors.white(0.55),
+              color: EncoreColors.textTertiary,
             ).copyWith(letterSpacing: 0.6),
           ),
         ),
@@ -153,7 +153,7 @@ class ImportMenuDivider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 1,
     margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-    color: EncoreColors.white(0.08),
+    color: EncoreColors.fillRaised,
   );
 }
 
@@ -179,7 +179,7 @@ class ImportMenuTextAction extends StatelessWidget {
         style: EncoreText.sans(
           size: 11,
           weight: FontWeight.w500,
-          color: color ?? EncoreColors.white(0.6),
+          color: color ?? EncoreColors.textTertiary,
         ),
       ),
     ),
@@ -197,7 +197,7 @@ class ImportMenuBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.08),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Row(
@@ -205,10 +205,10 @@ class ImportMenuBadge extends StatelessWidget {
       spacing: 4,
       children: [
         if (icon != null)
-          AppIcon(icon!, size: 10, color: EncoreColors.white(0.7)),
+          AppIcon(icon!, size: 10, color: EncoreColors.textSecondary),
         Text(
           text,
-          style: EncoreText.sans(size: 10, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(size: 10, color: EncoreColors.textSecondary),
         ),
       ],
     ),

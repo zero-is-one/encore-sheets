@@ -85,7 +85,7 @@ class ShareProgressCard extends StatelessWidget {
                                   ),
                                   style: EncoreText.sans(
                                     size: 12,
-                                    color: EncoreColors.white(0.55),
+                                    color: EncoreColors.textTertiary,
                                   ),
                                 ),
                               ],
@@ -106,7 +106,7 @@ class ShareProgressCard extends StatelessWidget {
                               size: 12.5,
                               color: f >= 1
                                   ? EncoreColors.emerald
-                                  : EncoreColors.white(0.5),
+                                  : EncoreColors.textMuted,
                             ),
                           ),
                         ],

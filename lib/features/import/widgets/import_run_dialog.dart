@@ -20,7 +20,7 @@ Future<ImportReport> runImportDialog(
   final report = await showDialog<ImportReport>(
     context: context,
     barrierDismissible: false,
-    barrierColor: const Color(0x99000000),
+    barrierColor: EncoreColors.scrim,
     builder: (context) => Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -107,7 +107,7 @@ class _ImportRunViewState extends State<ImportRunView> {
             _stopping ? l10n.importProgressStopping : p.name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textSecondary),
           ),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -115,7 +115,7 @@ class _ImportRunViewState extends State<ImportRunView> {
               value: p.total == 0 ? null : (p.index + 0.5) / p.total,
               minHeight: 6,
               color: EncoreColors.amber,
-              backgroundColor: EncoreColors.white(0.1),
+              backgroundColor: EncoreColors.fillActive,
             ),
           ),
           Align(
@@ -142,7 +142,7 @@ class _ImportRunViewState extends State<ImportRunView> {
   Widget _results(BuildContext context, ImportReport r) {
     final l10n = context.l10n;
     final problems = r.problems;
-    final note = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.6));
+    final note = EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

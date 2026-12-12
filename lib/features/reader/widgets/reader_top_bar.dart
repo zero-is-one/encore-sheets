@@ -102,10 +102,10 @@ class ReaderTopBar extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.96),
-            border: Border(bottom: BorderSide(color: EncoreColors.white(0.1))),
+            border: Border(bottom: BorderSide(color: EncoreColors.border)),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x40000000),
+                color: EncoreColors.shadowSoft,
                 blurRadius: 30,
                 offset: Offset(0, 8),
               ),

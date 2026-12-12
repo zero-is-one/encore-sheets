@@ -174,7 +174,7 @@ class _SetlistEditorScreenState extends State<SetlistEditorScreen> {
           // The list's pinned section headers are ink too.
           color: EncoreColors.ink,
           border: BorderDirectional(
-            end: BorderSide(color: EncoreColors.white(0.06)),
+            end: BorderSide(color: EncoreColors.divider),
           ),
         ),
         child: ScorePickerPane(model: _model),

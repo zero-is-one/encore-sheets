@@ -114,7 +114,7 @@ class _PageStripState extends State<PageStrip> {
               style: EncoreText.sans(
                 size: 11.5,
                 weight: on ? FontWeight.w700 : FontWeight.w500,
-                color: on ? EncoreColors.amber : EncoreColors.white(0.6),
+                color: on ? EncoreColors.amber : EncoreColors.textTertiary,
               ),
             ),
           ],

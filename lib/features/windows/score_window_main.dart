@@ -48,7 +48,7 @@ class ScoreWindowApp extends StatelessWidget {
     valueListenable: ScoreWindowHost.released,
     // Closing: nothing shows, so the reader and its PDFs go.
     builder: (context, released, _) =>
-        released ? const ColoredBox(color: Color(0xFF000000)) : _app(),
+        released ? const ColoredBox(color: Colors.black) : _app(),
   );
 
   Widget _app() => ValueListenableBuilder(

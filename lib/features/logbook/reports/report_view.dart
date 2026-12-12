@@ -68,7 +68,7 @@ class ReportView extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           report.subtitle(l10n),
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
         ),
         const SizedBox(height: 16),
         Row(
@@ -114,7 +114,7 @@ class ReportView extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.04),
+        color: EncoreColors.fillFaint,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -124,7 +124,7 @@ class ReportView extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
           ),
           const SizedBox(height: 4),
           Text(value, style: EncoreText.serif(size: 20)),
@@ -147,7 +147,7 @@ class ReportView extends StatelessWidget {
       height: header ? 32 : 44,
       decoration: BoxDecoration(
         border: header
-            ? Border(bottom: BorderSide(color: EncoreColors.white(0.08)))
+            ? Border(bottom: BorderSide(color: EncoreColors.divider))
             : null,
       ),
       child: Row(

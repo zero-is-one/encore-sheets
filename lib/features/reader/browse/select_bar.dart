@@ -78,7 +78,7 @@ class _SelectBarState extends State<SelectBar> {
         FrostedPanel(
           radius: 14,
           padding: const EdgeInsets.all(6),
-          borderColor: EncoreColors.white(0.14),
+          borderColor: EncoreColors.border,
           child: SizedBox(height: 44, child: _actions(l10n)),
         ),
       ],

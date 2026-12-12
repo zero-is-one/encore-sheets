@@ -62,7 +62,7 @@ class _ProfilePageState extends State<ProfilePage> {
               hintText: l10n.settingsPresetNameHint,
               isDense: true,
               filled: true,
-              fillColor: EncoreColors.white(0.06),
+              fillColor: EncoreColors.fill,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
@@ -76,7 +76,10 @@ class _ProfilePageState extends State<ProfilePage> {
               : l10n.settingsGroupSets,
           child: Text(
             p?.summaryIn(l10n) ?? l10n.settingsPresetWillSaveSummary,
-            style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(
+              size: 13.5,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ),
         const SizedBox(height: 20),

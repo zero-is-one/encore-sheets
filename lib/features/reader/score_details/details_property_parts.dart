@@ -17,7 +17,7 @@ class DetailsTile extends StatelessWidget {
     height: 72,
     padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.045),
+      color: EncoreColors.fillFaint,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Column(
@@ -26,7 +26,7 @@ class DetailsTile extends StatelessWidget {
       children: [
         Text(
           label.toUpperCase(),
-          style: EncoreText.label(color: EncoreColors.white(0.6)),
+          style: EncoreText.label(color: EncoreColors.textTertiary),
         ),
         child,
       ],
@@ -53,9 +53,9 @@ class DetailsBoxField extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.05),
+          color: EncoreColors.fill,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: EncoreColors.white(0.08)),
+          border: Border.all(color: EncoreColors.divider),
         ),
         child: child,
       ),
@@ -72,7 +72,7 @@ class DetailsFieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text,
-    style: EncoreText.sans(size: 12, color: EncoreColors.white(0.65)),
+    style: EncoreText.sans(size: 12, color: EncoreColors.textSecondary),
   );
 }
 

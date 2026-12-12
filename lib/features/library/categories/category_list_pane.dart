@@ -37,11 +37,8 @@ class CategoryListPane extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
           sliver: SliverReorderableList(
             itemCount: categories.length,
-            onReorderItem: (from, to) => Library.shared.moveCategory(
-              libraryUid,
-              from,
-              to,
-            ),
+            onReorderItem: (from, to) =>
+                Library.shared.moveCategory(libraryUid, from, to),
             proxyDecorator: (child, _, _) =>
                 Material(color: Colors.transparent, child: child),
             itemBuilder: (context, i) {
@@ -116,7 +113,7 @@ class _Row extends StatelessWidget {
     child: Tap(
       onTap: onTap,
       radius: 12,
-      color: picked ? EncoreColors.white(0.10) : Colors.transparent,
+      color: picked ? EncoreColors.fillActive : Colors.transparent,
       child: SizedBox(
         height: 48,
         child: Padding(
@@ -132,7 +129,7 @@ class _Row extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
                     size: 14,
-                    color: picked ? Colors.white : EncoreColors.white(0.8),
+                    color: picked ? Colors.white : EncoreColors.textPrimary,
                   ),
                 ),
               ),
@@ -140,7 +137,7 @@ class _Row extends StatelessWidget {
                 '${category.values.length}',
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.white(0.45),
+                  color: EncoreColors.textFaint,
                 ),
               ),
             ],

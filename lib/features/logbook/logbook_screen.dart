@@ -122,7 +122,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
     padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
       color: EncoreColors.ink,
-      border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+      border: Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
@@ -140,7 +140,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
         ),
         Text(
           context.l10n.logbookLastDays(_recent.length),
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
         ),
         const SizedBox(width: 12),
         SizedBox.square(
@@ -153,7 +153,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 16,
-                color: EncoreColors.white(0.7),
+                color: EncoreColors.textSecondary,
               ),
             ),
           ),
@@ -167,9 +167,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
     padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
     decoration: BoxDecoration(
       color: EncoreColors.ink,
-      border: BorderDirectional(
-        end: BorderSide(color: EncoreColors.white(0.06)),
-      ),
+      border: BorderDirectional(end: BorderSide(color: EncoreColors.divider)),
     ),
     child: Column(
       spacing: 2,

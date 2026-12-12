@@ -104,10 +104,10 @@ class FaceStatusBanner extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(18, 2, 18, 8),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: tint?.withValues(alpha: 0.1) ?? EncoreColors.white(0.06),
+        color: tint?.withValues(alpha: 0.1) ?? EncoreColors.fill,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: tint?.withValues(alpha: 0.35) ?? EncoreColors.white(0.1),
+          color: tint?.withValues(alpha: 0.35) ?? EncoreColors.border,
         ),
       ),
       child: Wrap(
@@ -125,7 +125,7 @@ class FaceStatusBanner extends StatelessWidget {
                 AppIcon(
                   icon,
                   size: 24,
-                  color: tint ?? EncoreColors.white(0.7),
+                  color: tint ?? EncoreColors.textSecondary,
                 ),
                 Flexible(
                   child: Column(
@@ -143,7 +143,7 @@ class FaceStatusBanner extends StatelessWidget {
                         text,
                         style: EncoreText.sans(
                           size: 13,
-                          color: EncoreColors.white(0.6),
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                     ],

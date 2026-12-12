@@ -22,13 +22,13 @@ class AiRowBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
+      color: EncoreColors.fill,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Column(
       children: [
         for (final (i, row) in rows.indexed) ...[
-          if (i > 0) Divider(height: 1, color: EncoreColors.white(0.06)),
+          if (i > 0) Divider(height: 1, color: EncoreColors.divider),
           row,
         ],
       ],
@@ -78,7 +78,7 @@ class _IconAction extends StatelessWidget {
     size: 36,
     iconSize: 16,
     background: Colors.transparent,
-    foreground: EncoreColors.white(0.75),
+    foreground: EncoreColors.textSecondary,
     onTap: onTap,
   );
 }
@@ -118,7 +118,7 @@ class AiAddressRow extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           l10n.aiRequests(requests),
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
         ),
         _IconAction(
           icon: TablerIcons.copy,
@@ -181,11 +181,11 @@ class _AiCodeRowState extends State<AiCodeRow> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final store = AiStore.shared;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5));
+    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textMuted);
     final key = AppIcon(
       TablerIcons.key,
       size: 15,
-      color: EncoreColors.white(0.8),
+      color: EncoreColors.textPrimary,
     );
     if (!store.codeValid) {
       final expired = store.code != null;

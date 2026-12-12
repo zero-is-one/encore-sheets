@@ -124,7 +124,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
             child: Text(
               g.key.toUpperCase(),
-              style: EncoreText.label(color: EncoreColors.white(0.45)),
+              style: EncoreText.label(color: EncoreColors.textFaint),
             ),
           ),
           for (final e in g.value) _row(e),
@@ -141,7 +141,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
         ? null
         : Text(
             e.composer,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
           ),
     onTap: () => _pick(e),
   );
@@ -157,7 +157,7 @@ class _RemoteScoresSheetState extends State<RemoteScoresSheet> {
           Text(
             text,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textTertiary),
           ),
         ],
       ),

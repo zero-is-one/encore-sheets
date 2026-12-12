@@ -182,11 +182,16 @@ class RailToolButton extends StatelessWidget {
       label: tool.icon == null ? '♭' : null,
       glyph: switch (tool) {
         // The Eraser shows how it's set to erase.
-        AnnotationTool.eraser =>
-          (c) => EraserGlyph(mode: ToolSettings.shared.erase, color: c),
+        AnnotationTool.eraser => (c) => EraserGlyph(
+          mode: ToolSettings.shared.erase,
+          color: c,
+        ),
         // Shapes shows the shape it draws.
-        AnnotationTool.shapes =>
-          (c) => ShapeGlyph(kind: session.shape, color: c, size: 19.2),
+        AnnotationTool.shapes => (c) => ShapeGlyph(
+          kind: session.shape,
+          color: c,
+          size: 19.2,
+        ),
         _ => null,
       },
       tooltip: chosen ? l10n.annotationToolOptions(name) : name,
@@ -271,7 +276,7 @@ class RailGrip extends StatelessWidget {
               child: AppIcon(
                 TablerIcons.grip_horizontal,
                 size: 16,
-                color: EncoreColors.white(0.45),
+                color: EncoreColors.textFaint,
               ),
             ),
           ),
@@ -290,6 +295,6 @@ class RailDivider extends StatelessWidget {
     width: 26,
     height: 1,
     margin: const EdgeInsets.symmetric(vertical: 6),
-    color: EncoreColors.white(0.1),
+    color: EncoreColors.fillActive,
   );
 }

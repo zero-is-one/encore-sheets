@@ -34,7 +34,7 @@ class MidiTriggerRow extends StatelessWidget {
           child: AppIcon(
             TablerIcons.antenna,
             size: 13,
-            color: learning ? EncoreColors.amber : EncoreColors.white(0.55),
+            color: learning ? EncoreColors.amber : EncoreColors.textTertiary,
           ),
         ),
         const SizedBox(width: 10),
@@ -51,7 +51,7 @@ class MidiTriggerRow extends StatelessWidget {
                   color: learning
                       ? EncoreColors.amber
                       : t == null
-                      ? EncoreColors.white(0.4)
+                      ? EncoreColors.textFaint
                       : Colors.white,
                 ),
               ),
@@ -60,7 +60,7 @@ class MidiTriggerRow extends StatelessWidget {
                   t.hex,
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
             ],
@@ -74,7 +74,7 @@ class MidiTriggerRow extends StatelessWidget {
               tooltip: context.l10n.commonClear,
               size: 30,
               iconSize: 11,
-              background: EncoreColors.white(0.07),
+              background: EncoreColors.fillRaised,
               onTap: onClear,
             ),
           ),

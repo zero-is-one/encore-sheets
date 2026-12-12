@@ -220,7 +220,7 @@ class _ScoreWindowPickerState extends State<ScoreWindowPicker> {
               ? l10n.scoreWindowEmptyLibrary
               : l10n.scoreWindowNoMatch(_query),
           textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(size: 13, color: EncoreColors.textMuted),
         ),
       );
     }
@@ -243,7 +243,7 @@ class _ScoreWindowPickerState extends State<ScoreWindowPicker> {
                     s.composer,
                     style: EncoreText.sans(
                       size: 12.5,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],
@@ -267,9 +267,9 @@ class _ProblemNote extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: EncoreColors.white(0.08)),
+        border: Border.all(color: EncoreColors.divider),
       ),
       child: Row(
         spacing: 12,
@@ -292,7 +292,7 @@ class _ProblemNote extends StatelessWidget {
                   problem.reason(l10n),
                   style: EncoreText.sans(
                     size: 13,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],

@@ -251,7 +251,7 @@ class _ScanFlowState extends State<ScanFlow> with WidgetsBindingObserver {
             if (_saving)
               const Positioned.fill(
                 child: ColoredBox(
-                  color: Color(0x99000000),
+                  color: EncoreColors.scrim,
                   child: Center(
                     child: CircularProgressIndicator(color: EncoreColors.amber),
                   ),

@@ -75,7 +75,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
                 mark: (on) => AppIcon(
                   on ? TablerIcons.star_filled : TablerIcons.star,
                   size: 15,
-                  color: on ? EncoreColors.amber : EncoreColors.white(0.25),
+                  color: on ? EncoreColors.amber : EncoreColors.iconFaint,
                 ),
               ),
             ),
@@ -91,7 +91,7 @@ class _DetailsPropertiesState extends State<DetailsProperties> {
                   margin: const EdgeInsets.all(1),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: on ? EncoreColors.amber : EncoreColors.white(0.2),
+                    color: on ? EncoreColors.amber : EncoreColors.fillStrong,
                   ),
                 ),
               ),

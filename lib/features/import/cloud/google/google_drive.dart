@@ -237,7 +237,7 @@ class _GoogleConnectWaitState extends State<GoogleConnectWait> {
                   l10n.googleDriveConnectWaiting,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.75),
+                    color: EncoreColors.textSecondary,
                   ),
                 ),
               ),
@@ -247,7 +247,7 @@ class _GoogleConnectWaitState extends State<GoogleConnectWait> {
           CloudErrorText(l10n.googleDriveConnectFailed),
         Text(
           l10n.googleDriveConnectNote,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,

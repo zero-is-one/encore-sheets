@@ -157,7 +157,7 @@ class _Option extends StatelessWidget {
                   s,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
               const SizedBox(width: 10),

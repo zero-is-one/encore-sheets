@@ -38,7 +38,7 @@ class NoMatches extends StatelessWidget {
             AppIcon(
               TablerIcons.search,
               size: 22,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
             Text(
               title,
@@ -53,7 +53,7 @@ class NoMatches extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: EncoreText.sans(
                   size: 13,
-                  color: EncoreColors.white(0.6),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             const SizedBox(height: 4),

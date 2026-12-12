@@ -125,7 +125,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
     return FrostedPanel(
       width: width,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-      borderColor: EncoreColors.white(0.14),
+      borderColor: EncoreColors.border,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: math.max(200, maxHeight)),
         child: SingleChildScrollView(
@@ -140,10 +140,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
               const SizedBox(height: 4),
               Text(
                 l10n.browseBatchEditIntro,
-                style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.5),
-                ),
+                style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
               ),
               const SizedBox(height: 12),
               _list(
@@ -170,7 +167,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                     height: 12,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: on ? EncoreColors.amber : EncoreColors.white(0.2),
+                      color: on ? EncoreColors.amber : EncoreColors.fillStrong,
                     ),
                   ),
                 ),
@@ -186,7 +183,7 @@ class _BatchEditPanelState extends State<BatchEditPanel> {
                   mark: (on) => AppIcon(
                     on ? TablerIcons.star_filled : TablerIcons.star,
                     size: 14,
-                    color: on ? EncoreColors.amber : EncoreColors.white(0.25),
+                    color: on ? EncoreColors.amber : EncoreColors.iconFaint,
                   ),
                 ),
               ),

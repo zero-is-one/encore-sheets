@@ -43,7 +43,7 @@ class PenSilhouettePainter extends CustomPainter {
     if (!lit) {
       canvas.saveLayer(
         null,
-        Paint()..color = const Color(0xFF000000).withValues(alpha: 0.8),
+        Paint()..color = Colors.black.withValues(alpha: 0.8),
       );
     }
     if (flat) {

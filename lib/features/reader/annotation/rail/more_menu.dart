@@ -142,7 +142,10 @@ class CustomizeRail extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 0, 10, 6),
             child: Text(
               l10n.annotationCustomizeHint,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+              style: EncoreText.sans(
+                size: 12,
+                color: EncoreColors.textTertiary,
+              ),
             ),
           ),
           for (final t in AnnotationTool.values)
@@ -252,14 +255,14 @@ class MenuRow extends StatelessWidget {
                   t,
                   style: EncoreText.sans(
                     size: 12,
-                    color: EncoreColors.white(0.55),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               if (check case final c?)
                 AppIcon(
                   c ? TablerIcons.square_check : TablerIcons.square,
                   size: 18,
-                  color: c ? EncoreColors.amber : EncoreColors.white(0.45),
+                  color: c ? EncoreColors.amber : EncoreColors.textFaint,
                 ),
             ],
           ),
@@ -277,6 +280,6 @@ class MenuDivider extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     height: 1,
     margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    color: EncoreColors.white(0.08),
+    color: EncoreColors.fillRaised,
   );
 }

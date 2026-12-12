@@ -10,8 +10,7 @@ import '../annotation_session.dart';
 import 'pen_rack.dart';
 import 'tool_settings.dart';
 
-void _hold(int i) =>
-    ToolSettings.shared.set(() => ToolSettings.shared.pen = i);
+void _hold(int i) => ToolSettings.shared.set(() => ToolSettings.shared.pen = i);
 
 /// The pen manager's list of saved pens: each with its silhouette, name,
 /// size and ends; tap one to put it in hand (and edit it), drag its grip
@@ -32,10 +31,8 @@ class PenList extends StatelessWidget {
       shrinkWrap: true,
       buildDefaultDragHandles: false,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-      proxyDecorator: (child, _, _) => Material(
-        color: Colors.transparent,
-        child: child,
-      ),
+      proxyDecorator: (child, _, _) =>
+          Material(color: Colors.transparent, child: child),
       onReorderItem: session.movePen,
       footer: _Row(
         label: l10n.penNew,
@@ -45,12 +42,12 @@ class PenList extends StatelessWidget {
           child: AppIcon(
             TablerIcons.plus,
             size: 16,
-            color: EncoreColors.white(0.6),
+            color: EncoreColors.textTertiary,
           ),
         ),
         title: Text(
           l10n.penNew,
-          style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
         ),
       ),
       children: [
@@ -73,7 +70,7 @@ class PenList extends StatelessWidget {
                       child: AppIcon(
                         TablerIcons.grip_vertical,
                         size: 14,
-                        color: EncoreColors.white(0.3),
+                        color: EncoreColors.iconFaint,
                       ),
                     ),
                   ),
@@ -103,7 +100,7 @@ class PenList extends StatelessWidget {
                   ),
                   style: EncoreText.sans(
                     size: 10.5,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
               ],
@@ -190,7 +187,7 @@ class PenChips extends StatelessWidget {
           onTap: onTap,
           color: selected
               ? EncoreColors.amber.withValues(alpha: 0.16)
-              : EncoreColors.white(0.06),
+              : EncoreColors.fill,
           child: SizedBox(
             height: 40,
             child: Padding(
@@ -237,7 +234,7 @@ class PenChips extends StatelessWidget {
             child: AppIcon(
               TablerIcons.plus,
               size: 16,
-              color: EncoreColors.white(0.7),
+              color: EncoreColors.textSecondary,
             ),
           ),
         ],

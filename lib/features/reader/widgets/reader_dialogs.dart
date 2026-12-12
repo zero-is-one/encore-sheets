@@ -31,7 +31,7 @@ class ReaderDialog extends StatelessWidget {
         Positioned.fill(
           child: GestureDetector(
             onTap: onClose,
-            child: const ColoredBox(color: Color(0x66000000)),
+            child: const ColoredBox(color: EncoreColors.scrimLight),
           ),
         ),
         Center(
@@ -57,7 +57,7 @@ class ReaderDialog extends StatelessWidget {
                                   e,
                                   style: EncoreText.label(
                                     size: 11,
-                                    color: EncoreColors.white(0.45),
+                                    color: EncoreColors.textFaint,
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -71,7 +71,7 @@ class ReaderDialog extends StatelessWidget {
                           tooltip: context.l10n.commonClose,
                           size: 36,
                           iconSize: 14,
-                          background: EncoreColors.white(0.08),
+                          background: EncoreColors.fillRaised,
                           onTap: onClose,
                         ),
                       ],

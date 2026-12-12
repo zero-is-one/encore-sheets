@@ -23,7 +23,7 @@ class LogbookChoice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -47,7 +47,7 @@ class LogbookChoice extends StatelessWidget {
                         weight: FontWeight.w500,
                         color: i == selected
                             ? EncoreColors.ink
-                            : EncoreColors.white(0.7),
+                            : EncoreColors.textSecondary,
                       ),
                     ),
                   ),
@@ -77,7 +77,7 @@ class LogbookPanel extends StatelessWidget {
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: EncoreColors.white(0.06)),
+      border: Border.all(color: EncoreColors.divider),
     ),
     child: child,
   );
@@ -198,7 +198,7 @@ class LogbookRow extends StatelessWidget {
                     subtitle!,
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.white(0.45),
+                      color: EncoreColors.textFaint,
                     ),
                   ),
               ],
@@ -210,7 +210,7 @@ class LogbookRow extends StatelessWidget {
             style: EncoreText.sans(
               size: 13,
               weight: FontWeight.w500,
-              color: EncoreColors.white(0.75),
+              color: EncoreColors.textSecondary,
             ),
           ),
           if (onTap != null) ...[
@@ -219,7 +219,7 @@ class LogbookRow extends StatelessWidget {
               TablerIcons.chevron_right,
               directional: true,
               size: 11,
-              color: EncoreColors.white(0.3),
+              color: EncoreColors.iconFaint,
             ),
           ],
         ],

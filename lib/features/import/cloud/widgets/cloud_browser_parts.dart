@@ -36,7 +36,7 @@ class CloudIconButton extends StatelessWidget {
         child: AppIcon(
           icon,
           size: 16,
-          color: active ? EncoreColors.amber : EncoreColors.white(0.8),
+          color: active ? EncoreColors.amber : EncoreColors.textPrimary,
         ),
       ),
     ),
@@ -73,7 +73,7 @@ class CloudBreadcrumbs extends StatelessWidget {
               AppIcon(
                 TablerIcons.chevron_right,
                 size: 12,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
                 directional: true,
               ),
             Tap(
@@ -82,10 +82,7 @@ class CloudBreadcrumbs extends StatelessWidget {
                   : () => onGo!(i),
               radius: 7,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 7,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
                 child: Text(
                   names[i],
                   style: EncoreText.sans(
@@ -95,7 +92,7 @@ class CloudBreadcrumbs extends StatelessWidget {
                         : FontWeight.w400,
                     color: i == names.length - 1
                         ? Colors.white
-                        : EncoreColors.white(0.6),
+                        : EncoreColors.textTertiary,
                   ),
                 ),
               ),
@@ -159,13 +156,13 @@ class CloudFilterField extends StatelessWidget {
     height: 38,
     padding: const EdgeInsets.only(left: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.06),
+      color: EncoreColors.fill,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.white(0.45)),
+        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.textFaint),
         Expanded(
           child: TextField(
             controller: controller,
@@ -177,7 +174,7 @@ class CloudFilterField extends StatelessWidget {
               hintText: context.l10n.cloudBrowseFilter,
               hintStyle: EncoreText.sans(
                 size: 13.5,
-                color: EncoreColors.white(0.35),
+                color: EncoreColors.iconFaint,
               ),
             ),
           ),
@@ -197,7 +194,7 @@ class CloudFilterField extends StatelessWidget {
                     child: AppIcon(
                       TablerIcons.x,
                       size: 13,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ),
@@ -230,7 +227,7 @@ class CloudMuted extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     textAlign: TextAlign.center,
-    style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55)),
+    style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
   );
 }
 

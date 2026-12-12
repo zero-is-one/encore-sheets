@@ -96,7 +96,7 @@ class _Scale extends StatelessWidget {
                 child: Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: EncoreColors.white(0.08),
+                    color: EncoreColors.fillRaised,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -152,7 +152,7 @@ class _Status extends StatelessWidget {
                   )
           : l10n.tunerMicOff,
       textAlign: TextAlign.center,
-      style: EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
+      style: EncoreText.sans(size: 11, color: EncoreColors.textFaint),
     );
   }
 }

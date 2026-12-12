@@ -57,7 +57,7 @@ class SidebarSectionLabel extends StatelessWidget {
                       child: AppIcon(
                         TablerIcons.plus,
                         size: 11,
-                        color: EncoreColors.white(0.5),
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ),
@@ -100,14 +100,14 @@ class SidebarNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = active ? Colors.white : EncoreColors.white(0.7);
+    final fg = active ? Colors.white : EncoreColors.textSecondary;
     return SizedBox(
       height: 40,
       child: Tap(
         onTap: onTap,
         onLongPress: onLongPress,
         selected: active,
-        color: active ? EncoreColors.white(0.09) : Colors.transparent,
+        color: active ? EncoreColors.fillRaised : Colors.transparent,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(
@@ -144,7 +144,7 @@ class SidebarNavItem extends StatelessWidget {
                   weight: countHighlight ? FontWeight.w600 : FontWeight.w400,
                   color: countHighlight
                       ? EncoreColors.amber
-                      : EncoreColors.white(0.4),
+                      : EncoreColors.textFaint,
                 ),
               ),
               ?trailing,
@@ -178,7 +178,7 @@ class SidebarFooter extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: EncoreColors.white(0.06))),
+        border: Border(top: BorderSide(color: EncoreColors.divider)),
       ),
       child: Column(
         children: [

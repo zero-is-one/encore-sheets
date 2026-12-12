@@ -25,7 +25,7 @@ class LoggingToggle extends StatelessWidget {
           onTap: toggle,
           radius: 14,
           color: on
-              ? EncoreColors.white(0.04)
+              ? EncoreColors.fillFaint
               : EncoreColors.amber.withValues(alpha: 0.1),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -34,7 +34,7 @@ class LoggingToggle extends StatelessWidget {
                 AppIcon(
                   on ? TablerIcons.clock_record : TablerIcons.clock_pause,
                   size: 18,
-                  color: on ? EncoreColors.white(0.8) : EncoreColors.amber,
+                  color: on ? EncoreColors.textPrimary : EncoreColors.amber,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -56,7 +56,7 @@ class LoggingToggle extends StatelessWidget {
                         style: EncoreText.sans(
                           size: 12,
                           color: on
-                              ? EncoreColors.white(0.5)
+                              ? EncoreColors.textMuted
                               : EncoreColors.amber,
                         ),
                       ),

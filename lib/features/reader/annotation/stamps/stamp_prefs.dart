@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../../../../core/theme/ink_colors.dart';
 import 'stamp_kinds.dart';
 import 'stamps.dart' show stampById;
 
@@ -31,7 +32,7 @@ class StampPrefs extends ChangeNotifier {
 
   /// The color new stamps get.
   Color color = defaultColor;
-  static const defaultColor = Color(0xFF111111);
+  static const defaultColor = InkColors.black;
 
   /// The stamps card shows its tray: size, opacity, colour, New stamp.
   bool trayOpen = false;
@@ -120,10 +121,10 @@ class StampPrefs extends ChangeNotifier {
 /// The colours stamps can be given: the bar's three, then green, purple
 /// and orange.
 const stampColors = <Color>[
-  Color(0xFF111111),
-  Color(0xFFDC2626),
-  Color(0xFF2563EB),
-  Color(0xFF16A34A),
-  Color(0xFF7C3AED),
-  Color(0xFFEA580C),
+  InkColors.black,
+  InkColors.red,
+  InkColors.blue,
+  InkColors.green,
+  InkColors.violet,
+  InkColors.orange,
 ];

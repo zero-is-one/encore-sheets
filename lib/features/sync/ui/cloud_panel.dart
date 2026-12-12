@@ -194,7 +194,7 @@ class _CloudPanelState extends State<CloudPanel> {
                 l10n.syncCloudIntro,
                 style: EncoreText.sans(
                   size: 14,
-                  color: EncoreColors.white(0.7),
+                  color: EncoreColors.textSecondary,
                 ),
               ),
               const SizedBox(height: 8),
@@ -202,7 +202,7 @@ class _CloudPanelState extends State<CloudPanel> {
                 l10n.syncFolderAdvice,
                 style: EncoreText.sans(
                   size: 13,
-                  color: EncoreColors.white(0.55),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
               const SizedBox(height: 18),

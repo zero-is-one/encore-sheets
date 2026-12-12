@@ -34,7 +34,7 @@ class PitchSpeedPopOut extends StatelessWidget {
           radius: 10,
           color: on ? EncoreColors.amber : Colors.transparent,
           border: Border.all(
-            color: on ? EncoreColors.amber : EncoreColors.white(0.14),
+            color: on ? EncoreColors.amber : EncoreColors.border,
           ),
           child: SizedBox(
             height: 36,
@@ -44,7 +44,7 @@ class PitchSpeedPopOut extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 13,
                   weight: FontWeight.w600,
-                  color: on ? EncoreColors.ink : EncoreColors.white(0.85),
+                  color: on ? EncoreColors.ink : EncoreColors.textPrimary,
                 ),
               ),
             ),
@@ -152,7 +152,7 @@ class LoopPopOut extends StatelessWidget {
                     label,
                     style: EncoreText.sans(
                       size: 11,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                   Text(
@@ -169,7 +169,7 @@ class LoopPopOut extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: ColoredBox(
-                color: EncoreColors.white(0.08),
+                color: EncoreColors.fillRaised,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -216,7 +216,7 @@ class LoopPopOut extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: EncoreColors.white(0.04),
+            color: EncoreColors.fillFaint,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Text(
@@ -224,7 +224,7 @@ class LoopPopOut extends StatelessWidget {
             style: EncoreText.sans(
               size: 11.5,
               height: 1.4,
-              color: EncoreColors.white(0.7),
+              color: EncoreColors.textSecondary,
             ),
           ),
         ),
@@ -263,7 +263,7 @@ class VolumePopOut extends StatelessWidget {
               icon: TablerIcons.volume_2,
               size: 40,
               iconSize: 15,
-              background: EncoreColors.white(0.08),
+              background: EncoreColors.fillRaised,
               onTap: () => t.setVolume(t.volume - 0.1),
             ),
             Expanded(
@@ -278,7 +278,7 @@ class VolumePopOut extends StatelessWidget {
               icon: TablerIcons.volume,
               size: 40,
               iconSize: 15,
-              background: EncoreColors.white(0.08),
+              background: EncoreColors.fillRaised,
               onTap: () => t.setVolume(t.volume + 0.1),
             ),
           ],
@@ -292,7 +292,7 @@ class VolumePopOut extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           l10n.audioVolumeDetail,
-          style: EncoreText.sans(size: 11, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(size: 11, color: EncoreColors.textTertiary),
         ),
       ],
     );

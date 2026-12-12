@@ -101,9 +101,7 @@ class _IconTile extends StatelessWidget {
                 color: choice.background,
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: selected
-                      ? EncoreColors.amber
-                      : EncoreColors.white(0.12),
+                  color: selected ? EncoreColors.amber : EncoreColors.border,
                   width: selected ? 2.5 : 1,
                 ),
               ),
@@ -123,7 +121,7 @@ class _IconTile extends StatelessWidget {
                   choice.label(context.l10n),
                   style: EncoreText.sans(
                     size: 13,
-                    color: selected ? Colors.white : EncoreColors.white(0.7),
+                    color: selected ? Colors.white : EncoreColors.textSecondary,
                   ),
                 ),
               ],

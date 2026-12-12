@@ -209,7 +209,7 @@ class _ShoresViewState extends State<ShoresView> {
                     l10n.syncLanesHint,
                     style: EncoreText.sans(
                       size: 13,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ),
@@ -248,7 +248,7 @@ class _ShoresViewState extends State<ShoresView> {
         children: [
           Text(
             context.l10n.syncReadingBoth,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
           ),
           const SizedBox(height: 12),
           ClipRRect(
@@ -256,7 +256,7 @@ class _ShoresViewState extends State<ShoresView> {
             child: LinearProgressIndicator(
               value: _s.progress == 0 ? null : (_s.progress / 0.2).clamp(0, 1),
               minHeight: 6,
-              backgroundColor: EncoreColors.white(0.12),
+              backgroundColor: EncoreColors.fillActive,
               color: EncoreColors.amber,
             ),
           ),

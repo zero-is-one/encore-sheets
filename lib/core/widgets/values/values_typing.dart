@@ -276,7 +276,7 @@ class _ValuesTypingState extends State<ValuesTyping> {
     alignment: AlignmentDirectional.centerStart,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
+      color: EncoreColors.fill,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: EncoreColors.amber.withValues(alpha: 0.5)),
     ),
@@ -292,7 +292,7 @@ class _ValuesTypingState extends State<ValuesTyping> {
       style: EncoreText.sans(size: 12.5),
       decoration: InputDecoration.collapsed(
         hintText: widget.hint,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.3)),
+        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.iconFaint),
       ),
     ),
   );

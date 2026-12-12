@@ -137,7 +137,7 @@ class _ReportEditorState extends State<ReportEditor> {
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
             l10n.logbookReportEditorFooter,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
           ),
         ),
       ],
@@ -154,7 +154,7 @@ class _ReportEditorState extends State<ReportEditor> {
     decoration: BoxDecoration(
       border: last
           ? null
-          : Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+          : Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
@@ -162,7 +162,10 @@ class _ReportEditorState extends State<ReportEditor> {
           width: 96,
           child: Text(
             label,
-            style: EncoreText.sans(size: 13.5, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: 13.5,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
         if (fill)

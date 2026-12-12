@@ -74,7 +74,7 @@ class _FilterListPickerState<T> extends State<FilterListPicker<T>> {
                       size: 12.5,
                       weight: on.isEmpty ? FontWeight.w400 : FontWeight.w500,
                       color: on.isEmpty
-                          ? EncoreColors.white(0.55)
+                          ? EncoreColors.textTertiary
                           : EncoreColors.amber,
                     ),
                   ),
@@ -83,13 +83,13 @@ class _FilterListPickerState<T> extends State<FilterListPicker<T>> {
                   '${widget.options.length}',
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.white(0.4),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
                 AppIcon(
                   _open ? TablerIcons.chevron_up : TablerIcons.chevron_down,
                   size: 13,
-                  color: EncoreColors.white(0.5),
+                  color: EncoreColors.textMuted,
                 ),
               ],
             ),
@@ -179,7 +179,7 @@ class _CheckRow extends StatelessWidget {
                     width: 1.5,
                     color: selected
                         ? EncoreColors.amber
-                        : EncoreColors.white(0.3),
+                        : EncoreColors.iconFaint,
                   ),
                 ),
                 child: selected
@@ -199,7 +199,7 @@ class _CheckRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
                     size: 13,
-                    color: EncoreColors.white(0.88),
+                    color: EncoreColors.textPrimary,
                   ),
                 ),
               ),
@@ -208,7 +208,7 @@ class _CheckRow extends StatelessWidget {
                   '$count',
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
             ],

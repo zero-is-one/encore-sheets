@@ -85,7 +85,7 @@ class _StampTileState extends State<StampTile> {
           radius: 10,
           color: selected
               ? EncoreColors.amber.withValues(alpha: 0.18)
-              : EncoreColors.white(0.04),
+              : EncoreColors.fillFaint,
           child: Stack(
             children: [
               Container(

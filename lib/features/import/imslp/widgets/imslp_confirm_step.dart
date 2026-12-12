@@ -145,7 +145,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
                   ].join(' · '),
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.white(0.5),
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],
@@ -184,8 +184,8 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     alignment: AlignmentDirectional.centerStart,
     padding: const EdgeInsets.symmetric(horizontal: 11),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      color: EncoreColors.fill,
+      border: Border.all(color: EncoreColors.border),
       borderRadius: BorderRadius.circular(10),
     ),
     child: child,
@@ -196,8 +196,8 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     alignment: AlignmentDirectional.centerStart,
     padding: const EdgeInsets.symmetric(horizontal: 11),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      color: EncoreColors.fill,
+      border: Border.all(color: EncoreColors.border),
       borderRadius: BorderRadius.circular(15),
     ),
     child: TextField(
@@ -207,7 +207,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
       style: EncoreText.sans(size: 12.5),
       decoration: InputDecoration.collapsed(
         hintText: l10n.imslpAddTag,
-        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.3)),
+        hintStyle: EncoreText.sans(size: 12.5, color: EncoreColors.iconFaint),
       ),
     ),
   );
@@ -216,7 +216,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
     height: 30,
     padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(15),
     ),
     child: Row(
@@ -233,7 +233,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 10,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -263,7 +263,7 @@ class _ImslpConfirmStepState extends State<ImslpConfirmStep> {
             text,
             style: EncoreText.sans(
               size: 12.5,
-              color: EncoreColors.white(0.7),
+              color: EncoreColors.textSecondary,
             ).copyWith(height: 1.45),
           ),
         ),

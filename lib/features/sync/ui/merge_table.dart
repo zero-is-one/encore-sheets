@@ -27,12 +27,12 @@ class MergeTable extends StatelessWidget {
     final value = EncoreText.sans(
       size: 13,
       height: 1.4,
-      color: EncoreColors.white(0.85),
+      color: EncoreColors.textPrimary,
     );
     final label = EncoreText.sans(
       size: 13,
       height: 1.4,
-      color: EncoreColors.white(0.6),
+      color: EncoreColors.textTertiary,
     );
     Widget head(SyncSide side) => Wrap(
       spacing: 6,
@@ -50,12 +50,12 @@ class MergeTable extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
       child: child,
     );
-    final line = BorderSide(color: EncoreColors.white(0.08));
+    final line = BorderSide(color: EncoreColors.divider);
     return Container(
       decoration: BoxDecoration(
         color: EncoreColors.row,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: SingleChildScrollView(
@@ -99,7 +99,7 @@ class _OlderTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.08),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
@@ -107,7 +107,7 @@ class _OlderTag extends StatelessWidget {
       style: EncoreText.sans(
         size: 11,
         weight: FontWeight.w600,
-        color: EncoreColors.white(0.7),
+        color: EncoreColors.textSecondary,
       ),
     ),
   );

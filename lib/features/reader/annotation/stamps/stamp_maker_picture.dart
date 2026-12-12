@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import 'stamp_draft.dart';
 import 'stamp_image_prep.dart';
@@ -73,7 +74,7 @@ class _StampPicturePaneState extends State<StampPicturePane> {
                   padding: const EdgeInsets.all(10),
                   child: Image.memory(
                     picture.png,
-                    color: _d.inkOnly ? const Color(0xFF111111) : null,
+                    color: _d.inkOnly ? InkColors.black : null,
                     colorBlendMode: BlendMode.srcIn,
                     gaplessPlayback: true,
                   ),
@@ -88,7 +89,7 @@ class _StampPicturePaneState extends State<StampPicturePane> {
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
                         size: 12.5,
-                        color: const Color(0x99000000),
+                        color: EncoreColors.scrim,
                       ),
                     ),
                   ),
@@ -138,7 +139,7 @@ class _StampPicturePaneState extends State<StampPicturePane> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               l10n.annotationStampColourHint,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+              style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
             ),
           ),
       ],

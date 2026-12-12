@@ -246,7 +246,7 @@ class _CaptureViewState extends State<CaptureView> {
   Widget _pill(String text, {bool found = true}) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
     decoration: BoxDecoration(
-      color: const Color(0x99000000),
+      color: EncoreColors.scrim,
       borderRadius: BorderRadius.circular(16),
     ),
     child: Text(
@@ -268,16 +268,16 @@ class _CaptureViewState extends State<CaptureView> {
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
         children: [
-          AppIcon(TablerIcons.photo, size: 40, color: EncoreColors.white(0.4)),
+          AppIcon(TablerIcons.photo, size: 40, color: EncoreColors.textFaint),
           Text(
             context.l10n.scanPhotosTitle,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
           ),
           Text(
             context.l10n.scanPhotosHint,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
           ),
         ],
       );

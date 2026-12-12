@@ -98,7 +98,7 @@ class _Pill extends StatelessWidget {
         decoration: BoxDecoration(
           color: EncoreColors.ink.withValues(alpha: 0.94),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: EncoreColors.white(0.1)),
+          border: Border.all(color: EncoreColors.border),
         ),
         child: action == null
             ? text

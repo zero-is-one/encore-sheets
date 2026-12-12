@@ -125,7 +125,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                   hintText: l10n.categoriesNameHint,
                   hintStyle: EncoreText.serif(
                     size: 24,
-                    color: EncoreColors.white(0.3),
+                    color: EncoreColors.iconFaint,
                   ),
                 ),
               ),
@@ -139,8 +139,11 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                     _Swatch(
                       color: categoryColors[i],
                       on: _c.color % categoryColors.length == i,
-                      onTap: () =>
-                          _lib.editCategory(widget.libraryUid, _c.uid, color: i),
+                      onTap: () => _lib.editCategory(
+                        widget.libraryUid,
+                        _c.uid,
+                        color: i,
+                      ),
                     ),
                 ],
               ),
@@ -169,7 +172,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                   l10n.categoriesValuesHint,
                   style: EncoreText.sans(
                     size: 12,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
               ),
@@ -180,12 +183,8 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           sliver: SliverReorderableList(
             itemCount: _c.values.length,
-            onReorderItem: (from, to) => _lib.moveCategoryValue(
-              widget.libraryUid,
-              _c.uid,
-              from,
-              to,
-            ),
+            onReorderItem: (from, to) =>
+                _lib.moveCategoryValue(widget.libraryUid, _c.uid, from, to),
             proxyDecorator: (child, _, _) =>
                 Material(color: Colors.transparent, child: child),
             itemBuilder: (context, i) => CategoryValueRow(
@@ -207,7 +206,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: EncoreColors.white(0.12)),
+                  border: Border.all(color: EncoreColors.border),
                 ),
                 child: Row(
                   spacing: 10,
@@ -215,7 +214,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                     AppIcon(
                       TablerIcons.plus,
                       size: 15,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                     Expanded(
                       child: TextField(
@@ -228,7 +227,7 @@ class _CategoryDetailPaneState extends State<CategoryDetailPane> {
                           hintText: l10n.categoriesAddValue,
                           hintStyle: EncoreText.sans(
                             size: 14,
-                            color: EncoreColors.white(0.35),
+                            color: EncoreColors.iconFaint,
                           ),
                         ),
                       ),

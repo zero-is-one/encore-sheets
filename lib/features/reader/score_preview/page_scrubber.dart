@@ -86,7 +86,7 @@ class _PageScrubberState extends State<PageScrubber> {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: ColoredBox(color: EncoreColors.white(0.12)),
+                      child: ColoredBox(color: EncoreColors.fillActive),
                     ),
                     Positioned(
                       left: 0,
@@ -102,7 +102,9 @@ class _PageScrubberState extends State<PageScrubber> {
                           top: 0,
                           bottom: 0,
                           width: 1,
-                          child: const ColoredBox(color: Color(0x66000000)),
+                          child: const ColoredBox(
+                            color: EncoreColors.scrimLight,
+                          ),
                         ),
                   ],
                 ),
@@ -130,7 +132,7 @@ class _PageScrubberState extends State<PageScrubber> {
                   height: 24,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: EncoreColors.white(0.14),
+                    color: EncoreColors.fillActive,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(

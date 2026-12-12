@@ -32,7 +32,7 @@ class BackupListRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 22,
-            child: AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
+            child: AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -51,7 +51,7 @@ class BackupListRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
                     size: 12,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
               ],

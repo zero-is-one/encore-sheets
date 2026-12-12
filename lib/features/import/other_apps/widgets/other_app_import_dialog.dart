@@ -26,7 +26,7 @@ Future<void> showOtherAppFile(
 Future<void> _show(BuildContext context, Widget view) => showDialog<void>(
   context: context,
   barrierDismissible: false,
-  barrierColor: const Color(0x99000000),
+  barrierColor: EncoreColors.scrim,
   builder: (context) => Dialog(
     backgroundColor: Colors.transparent,
     elevation: 0,
@@ -212,7 +212,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
   );
 
   TextStyle get _muted =>
-      EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+      EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
 
   Widget _reading(BuildContext context) => Row(
     spacing: 12,
@@ -347,7 +347,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
             value: total <= 0 ? null : (_done / total).clamp(0, 1),
             minHeight: 6,
             color: EncoreColors.amber,
-            backgroundColor: EncoreColors.white(0.1),
+            backgroundColor: EncoreColors.fillActive,
           ),
         ),
         Text(l10n.importOtherKeepOpen, style: _muted),

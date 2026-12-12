@@ -69,7 +69,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: EncoreColors.ink,
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
@@ -82,7 +82,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
               size: 44,
               iconSize: 16,
               background: Colors.transparent,
-              foreground: EncoreColors.white(0.8),
+              foreground: EncoreColors.textPrimary,
               onTap: widget.onBack,
             ),
           ),
@@ -118,7 +118,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
                           AppIcon(
                             TablerIcons.pencil,
                             size: 13,
-                            color: EncoreColors.white(0.35),
+                            color: EncoreColors.iconFaint,
                           ),
                         ],
                       ),
@@ -131,7 +131,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
             icon: TablerIcons.share,
             size: 44,
             iconSize: 15,
-            background: EncoreColors.white(0.07),
+            background: EncoreColors.fillRaised,
             onTap: widget.onShare,
           ),
           const SizedBox(width: 8),
@@ -140,7 +140,7 @@ class _EditorTopBarState extends State<EditorTopBar> {
             icon: TablerIcons.player_play_filled,
             size: 44,
             iconSize: 15,
-            background: EncoreColors.white(0.07),
+            background: EncoreColors.fillRaised,
             onTap: widget.onPlay,
           ),
           const SizedBox(width: 8),

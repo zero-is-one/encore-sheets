@@ -368,16 +368,16 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
         height: 44,
         padding: const EdgeInsetsDirectional.only(start: 14, end: 4),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.07),
+          color: EncoreColors.fillRaised,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: EncoreColors.white(0.1)),
+          border: Border.all(color: EncoreColors.border),
         ),
         child: Row(
           children: [
             AppIcon(
               TablerIcons.search,
               size: 14,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -395,7 +395,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                   hintText: l10n.searchHintAll,
                   hintStyle: EncoreText.sans(
                     size: 15,
-                    color: EncoreColors.white(0.35),
+                    color: EncoreColors.iconFaint,
                   ),
                 ),
               ),
@@ -407,7 +407,7 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
                 iconSize: 12,
                 icon: TablerIcons.x,
                 background: Colors.transparent,
-                foreground: EncoreColors.white(0.5),
+                foreground: EncoreColors.textMuted,
                 onTap: () => _search(''),
               ),
           ],
@@ -442,13 +442,13 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
             height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: EncoreColors.white(0.06))),
+              border: Border(top: BorderSide(color: EncoreColors.divider)),
             ),
             child: Container(
               width: 44,
               height: 5,
               decoration: BoxDecoration(
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),

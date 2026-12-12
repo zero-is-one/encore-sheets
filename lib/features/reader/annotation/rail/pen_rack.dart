@@ -53,7 +53,7 @@ class PenRack extends StatelessWidget {
           onTap: s.addPen,
           child: CustomPaint(
             size: PenSilhouette.size,
-            painter: _NewPenPainter(color: EncoreColors.white(0.55)),
+            painter: _NewPenPainter(color: EncoreColors.textTertiary),
           ),
         ),
       ],

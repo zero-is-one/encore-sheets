@@ -92,7 +92,7 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
           Positioned.fill(
             child: GestureDetector(
               onTap: widget.onClose,
-              child: const ColoredBox(color: Color(0x80000000)),
+              child: const ColoredBox(color: EncoreColors.shadow),
             ),
           ),
           Center(
@@ -153,8 +153,8 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
           icon: icon,
           size: 40,
           iconSize: 16,
-          background: EncoreColors.white(can ? 0.1 : 0.04),
-          foreground: can ? Colors.white : EncoreColors.white(0.3),
+          background: can ? EncoreColors.fillActive : EncoreColors.fillFaint,
+          foreground: can ? Colors.white : EncoreColors.iconFaint,
           onTap: can ? () => _go(to) : null,
         );
     return Row(
@@ -196,7 +196,7 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
                 context.l10n.detailsPageOf(_page + 1, _count),
                 style: EncoreText.sans(
                   size: 12.5,
-                  color: EncoreColors.white(0.6),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
           ],
@@ -207,7 +207,7 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
         icon: TablerIcons.x,
         size: 40,
         iconSize: 15,
-        background: EncoreColors.white(0.1),
+        background: EncoreColors.fillActive,
         onTap: widget.onClose,
       ),
     ],

@@ -68,7 +68,7 @@ class _Row extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 12,
-        color: selected ? EncoreColors.white(0.06) : Colors.transparent,
+        color: selected ? EncoreColors.fill : Colors.transparent,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: selected
@@ -85,14 +85,14 @@ class _Row extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: EncoreColors.white(0.06),
+                  color: EncoreColors.fill,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: AppIcon(
                     gesture.icon,
                     size: 16,
-                    color: EncoreColors.white(0.8),
+                    color: EncoreColors.textPrimary,
                   ),
                 ),
               ),
@@ -128,7 +128,7 @@ class _Chip extends StatelessWidget {
     decoration: BoxDecoration(
       color: on
           ? EncoreColors.amber.withValues(alpha: 0.16)
-          : EncoreColors.white(0.06),
+          : EncoreColors.fill,
       borderRadius: BorderRadius.circular(999),
     ),
     child: Text(
@@ -138,7 +138,7 @@ class _Chip extends StatelessWidget {
       style: EncoreText.sans(
         size: 12,
         weight: FontWeight.w500,
-        color: on ? EncoreColors.amber : EncoreColors.white(0.45),
+        color: on ? EncoreColors.amber : EncoreColors.textFaint,
       ),
     ),
   );

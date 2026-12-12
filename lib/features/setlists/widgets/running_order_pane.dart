@@ -67,7 +67,7 @@ class RunningOrderPane extends StatelessWidget {
                     style: EncoreText.sans(
                       size: 12.5,
                       weight: FontWeight.w500,
-                      color: EncoreColors.white(0.7),
+                      color: EncoreColors.textSecondary,
                     ),
                   ),
                   if (onAddScores != null) ...[
@@ -163,7 +163,7 @@ class RunningOrderPane extends StatelessWidget {
                   ? context.l10n.setlistEmptyOrderDrag
                   : context.l10n.setlistEmptyOrder,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.4)),
+              style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
             ),
           ),
         SizedBox(
@@ -178,13 +178,13 @@ class RunningOrderPane extends StatelessWidget {
                 AppIcon(
                   TablerIcons.plus,
                   size: 13,
-                  color: EncoreColors.white(0.55),
+                  color: EncoreColors.textTertiary,
                 ),
                 Text(
                   context.l10n.setlistAddPlaceholder,
                   style: EncoreText.sans(
                     size: 13,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],

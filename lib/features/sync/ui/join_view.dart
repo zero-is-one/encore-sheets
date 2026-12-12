@@ -148,7 +148,7 @@ class _JoinViewState extends State<JoinView> {
           const SizedBox(height: 8),
           Text(
             l10n.syncJoinIntro,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
           ),
           const SizedBox(height: 14),
           Row(
@@ -166,7 +166,7 @@ class _JoinViewState extends State<JoinView> {
                 l10n.syncSearching,
                 style: EncoreText.sans(
                   size: 13,
-                  color: EncoreColors.white(0.6),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             ],
@@ -219,7 +219,7 @@ class _JoinViewState extends State<JoinView> {
         const SizedBox(height: 8),
         Text(
           l10n.syncPairingHint(_j.hostName),
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
         ),
         const SizedBox(height: 16),
         Center(child: PairingCode(_j.code)),

@@ -93,7 +93,9 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 120),
                 decoration: BoxDecoration(
-                  color: EncoreColors.white(_active == null ? 0 : 0.08),
+                  color: _active == null
+                      ? Colors.transparent
+                      : EncoreColors.fillRaised,
                   borderRadius: BorderRadius.circular(ScoreIndexRail.width),
                 ),
                 child: Column(
@@ -123,10 +125,10 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
         size: 10,
         weight: FontWeight.w600,
         color: switch (letter) {
-          null => EncoreColors.white(0.3),
+          null => EncoreColors.iconFaint,
           final l when l == _active => Colors.white,
           final l when widget.available.contains(l) => EncoreColors.amber,
-          _ => EncoreColors.white(0.22),
+          _ => EncoreColors.fillStrong,
         },
       ),
     ),
@@ -139,10 +141,10 @@ class _ScoreIndexRailState extends State<ScoreIndexRail> {
     decoration: BoxDecoration(
       color: EncoreColors.ink,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      border: Border.all(color: EncoreColors.border),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x66000000),
+          color: EncoreColors.scrimLight,
           blurRadius: 20,
           offset: Offset(0, 8),
         ),

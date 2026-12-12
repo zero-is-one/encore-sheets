@@ -36,7 +36,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
       if (outcome.detail.isNotEmpty) outcome.detail,
       if (error != null) technicalError(error),
     ].join('\n');
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.6));
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -48,7 +48,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
             child: AppIcon(
               skipped ? TablerIcons.copy : TablerIcons.alert_triangle,
               size: 14,
-              color: skipped ? EncoreColors.white(0.55) : EncoreColors.rose,
+              color: skipped ? EncoreColors.textTertiary : EncoreColors.rose,
             ),
           ),
           Expanded(
@@ -78,7 +78,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                                 ? TablerIcons.chevron_down
                                 : TablerIcons.chevron_right,
                             size: 12,
-                            color: EncoreColors.white(0.6),
+                            color: EncoreColors.textTertiary,
                             directional: !_details,
                           ),
                           Text(l10n.errorTechnicalDetails, style: muted),
@@ -91,7 +91,7 @@ class _ImportProblemRowState extends State<ImportProblemRow> {
                       technical,
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.white(0.5),
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                 ],

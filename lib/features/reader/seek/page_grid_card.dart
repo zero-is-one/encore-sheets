@@ -61,7 +61,7 @@ class _PageGridCardState extends State<PageGridCard> {
         Positioned.fill(
           child: GestureDetector(
             onTap: widget.onClose,
-            child: const ColoredBox(color: Color(0x99000000)),
+            child: const ColoredBox(color: EncoreColors.scrim),
           ),
         ),
         Center(
@@ -97,10 +97,7 @@ class _PageGridCardState extends State<PageGridCard> {
           children: [
             Text(
               context.l10n.commonPageCount(widget.pages.count).toUpperCase(),
-              style: EncoreText.label(
-                size: 11,
-                color: EncoreColors.white(0.45),
-              ),
+              style: EncoreText.label(size: 11, color: EncoreColors.textFaint),
             ),
             const SizedBox(height: 2),
             Text(
@@ -117,7 +114,7 @@ class _PageGridCardState extends State<PageGridCard> {
         tooltip: context.l10n.commonClose,
         size: 36,
         iconSize: 14,
-        background: EncoreColors.white(0.08),
+        background: EncoreColors.fillRaised,
         onTap: widget.onClose,
       ),
     ],
@@ -232,7 +229,7 @@ class _PageTile extends StatelessWidget {
                       border: Border.all(
                         color: current
                             ? EncoreColors.amber
-                            : EncoreColors.white(0.1),
+                            : EncoreColors.border,
                         width: current ? 3 : 1,
                       ),
                     ),
@@ -263,7 +260,9 @@ class _PageTile extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 12,
                   weight: current ? FontWeight.w700 : FontWeight.w500,
-                  color: current ? EncoreColors.amber : EncoreColors.white(0.6),
+                  color: current
+                      ? EncoreColors.amber
+                      : EncoreColors.textTertiary,
                 ),
               ),
             ),

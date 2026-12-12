@@ -79,7 +79,7 @@ class FilterDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final hairline = BorderSide(color: EncoreColors.white(0.08));
+    final hairline = BorderSide(color: EncoreColors.divider);
     return Container(
       decoration: BoxDecoration(
         color: EncoreColors.ink,
@@ -115,7 +115,7 @@ class FilterDrawer extends StatelessWidget {
                             style: EncoreText.sans(
                               size: 12.5,
                               weight: FontWeight.w500,
-                              color: EncoreColors.white(0.75),
+                              color: EncoreColors.textSecondary,
                             ),
                           ),
                         ),
@@ -135,7 +135,7 @@ class FilterDrawer extends StatelessWidget {
                         child: AppIcon(
                           TablerIcons.x,
                           size: 14,
-                          color: EncoreColors.white(0.7),
+                          color: EncoreColors.textSecondary,
                         ),
                       ),
                     ),
@@ -164,7 +164,7 @@ class FilterDrawer extends StatelessWidget {
                 itemCount: sections.length,
                 separatorBuilder: (_, _) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Divider(height: 1, color: EncoreColors.white(0.06)),
+                  child: Divider(height: 1, color: EncoreColors.divider),
                 ),
                 itemBuilder: (_, i) => sections[i],
               ),

@@ -98,7 +98,7 @@ class _ColorPickerState extends State<ColorPicker> {
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: EncoreColors.white(0.3)),
+                border: Border.all(color: EncoreColors.iconFaint),
               ),
             ),
             if (widget.onClose case final close?) ...[
@@ -144,7 +144,7 @@ class _ColorPickerState extends State<ColorPicker> {
               onTap: () => t.keepColor(color.withAlpha(255)),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: EncoreColors.white(0.5)),
+                border: Border.all(color: EncoreColors.textMuted),
               ),
               child: const AppIcon(
                 TablerIcons.plus,
@@ -178,14 +178,14 @@ class _ColorPickerState extends State<ColorPicker> {
     height: 40,
     padding: const EdgeInsets.symmetric(horizontal: 10),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       children: [
         Text(
           '#',
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
         ),
         const SizedBox(width: 4),
         Expanded(

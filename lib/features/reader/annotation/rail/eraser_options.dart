@@ -62,7 +62,7 @@ class EraserOptions extends StatelessWidget {
           child: SizedBox(
             width: 276,
             height: 1,
-            child: ColoredBox(color: EncoreColors.white(0.1)),
+            child: ColoredBox(color: EncoreColors.fillActive),
           ),
         ),
         _ClearPage(label: l10n.annotationClearPage, onTap: onClearPage),
@@ -72,7 +72,10 @@ class EraserOptions extends StatelessWidget {
           child: Text(
             l10n.annotationClearPageUndo,
             textAlign: TextAlign.center,
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(
+              size: 11.5,
+              color: EncoreColors.textTertiary,
+            ),
           ),
         ),
       ],

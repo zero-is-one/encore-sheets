@@ -178,7 +178,7 @@ class _Fonts extends StatelessWidget {
               radius: 9,
               color: f == font
                   ? EncoreColors.amber.withValues(alpha: 0.16)
-                  : EncoreColors.white(0.05),
+                  : EncoreColors.fill,
               border: Border.all(
                 color: f == font ? EncoreColors.amber : Colors.transparent,
               ),

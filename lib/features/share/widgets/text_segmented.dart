@@ -25,7 +25,7 @@ class TextSegmented extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(11),
       ),
       child: Row(
@@ -51,7 +51,7 @@ class TextSegmented extends StatelessWidget {
                             weight: FontWeight.w500,
                             color: i == selected
                                 ? EncoreColors.ink
-                                : EncoreColors.white(0.75),
+                                : EncoreColors.textSecondary,
                           ),
                         ),
                       ),

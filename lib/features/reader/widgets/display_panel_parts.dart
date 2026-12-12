@@ -31,10 +31,10 @@ class DisplayPartChip extends StatelessWidget {
           ? TablerIcons.lock
           : TablerIcons.circle_dashed,
       text: changed ? l10n.displayChipThisScore : l10n.displayChipAllScores,
-      color: changed ? EncoreColors.amber : EncoreColors.white(0.55),
+      color: changed ? EncoreColors.amber : EncoreColors.textTertiary,
       background: changed
           ? EncoreColors.amber.withValues(alpha: 0.16)
-          : EncoreColors.white(0.07),
+          : EncoreColors.fillRaised,
     );
   }
 }
@@ -140,7 +140,7 @@ class DisplayPanelHeader extends StatelessWidget {
           tooltip: context.l10n.commonClose,
           size: 36,
           iconSize: 14,
-          background: EncoreColors.white(0.08),
+          background: EncoreColors.fillRaised,
           onTap: onClose,
         ),
       ],

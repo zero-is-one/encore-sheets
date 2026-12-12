@@ -77,12 +77,7 @@ class _ShareCardState extends State<ShareCard> {
     final l10n = context.l10n;
     setState(() => _busy = true);
     try {
-      await shareFormat(
-        _format,
-        l10n: l10n,
-        score: _score,
-        setlist: _setlist,
-      );
+      await shareFormat(_format, l10n: l10n, score: _score, setlist: _setlist);
       widget.onClose();
     } on Object {
       widget.onToast?.call(l10n.shareCouldNotShare);
@@ -113,7 +108,7 @@ class _ShareCardState extends State<ShareCard> {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: Text(
             l10n.shareFormatHeading,
-            style: EncoreText.label(color: EncoreColors.white(0.45)),
+            style: EncoreText.label(color: EncoreColors.textFaint),
           ),
         ),
         for (final f in _formats) ...[
@@ -164,7 +159,7 @@ class _TextPreview extends StatelessWidget {
       decoration: BoxDecoration(
         color: EncoreColors.night,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: EncoreColors.white(0.06)),
+        border: Border.all(color: EncoreColors.divider),
       ),
       child: Text(
         text,
@@ -173,7 +168,7 @@ class _TextPreview extends StatelessWidget {
         style: EncoreText.sans(
           size: 12,
           height: 1.6,
-          color: EncoreColors.white(0.7),
+          color: EncoreColors.textSecondary,
         ),
       ),
     );

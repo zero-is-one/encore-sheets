@@ -41,7 +41,7 @@ class _PresentCardState extends State<PresentCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55));
+    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary);
     return ListenableBuilder(
       listenable: _p,
       builder: (context, _) {
@@ -58,14 +58,14 @@ class _PresentCardState extends State<PresentCard> {
             const SizedBox(height: 16),
             Text(
               l10n.presentDisplayHeading,
-              style: EncoreText.label(color: EncoreColors.white(0.45)),
+              style: EncoreText.label(color: EncoreColors.textFaint),
             ),
             const SizedBox(height: 8),
             for (final d in _p.displays) _display(l10n, d, chosen),
             const SizedBox(height: 16),
             Text(
               l10n.presentShowHeading,
-              style: EncoreText.label(color: EncoreColors.white(0.45)),
+              style: EncoreText.label(color: EncoreColors.textFaint),
             ),
             const SizedBox(height: 8),
             if (chosen.screen != null)
@@ -153,7 +153,7 @@ class _PresentCardState extends State<PresentCard> {
         radius: 12,
         color: selected
             ? EncoreColors.amber.withValues(alpha: 0.1)
-            : EncoreColors.white(0.05),
+            : EncoreColors.fill,
         border: Border.all(
           color: selected ? EncoreColors.amber : Colors.transparent,
         ),
@@ -161,7 +161,7 @@ class _PresentCardState extends State<PresentCard> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              AppIcon(d.icon, size: 16, color: EncoreColors.white(0.8)),
+              AppIcon(d.icon, size: 16, color: EncoreColors.textPrimary),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(d.label(l10n), style: EncoreText.sans(size: 14)),
@@ -171,7 +171,7 @@ class _PresentCardState extends State<PresentCard> {
                 style: EncoreText.sans(
                   size: 12,
                   weight: live ? FontWeight.w600 : FontWeight.w400,
-                  color: live ? EncoreColors.amber : EncoreColors.white(0.45),
+                  color: live ? EncoreColors.amber : EncoreColors.textFaint,
                 ),
               ),
             ],

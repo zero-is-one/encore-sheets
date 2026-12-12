@@ -29,7 +29,7 @@ class OpenPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: compact
             ? null
-            : const [BoxShadow(color: Color(0x40000000), blurRadius: 4)],
+            : const [BoxShadow(color: EncoreColors.shadowSoft, blurRadius: 4)],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

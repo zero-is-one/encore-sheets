@@ -159,7 +159,7 @@ class _ScorePickerPaneState extends State<ScorePickerPane> {
                       textAlign: TextAlign.center,
                       style: EncoreText.sans(
                         size: 13,
-                        color: EncoreColors.white(0.4),
+                        color: EncoreColors.textFaint,
                       ),
                     ),
                   ),
@@ -310,7 +310,7 @@ class _AddButton extends StatelessWidget {
         size: 36,
         iconSize: 14,
         icon: TablerIcons.plus,
-        background: EncoreColors.white(0.07),
+        background: EncoreColors.fillRaised,
         onTap: () => model.add(score.id),
       );
     }
@@ -359,7 +359,7 @@ Future<void> showScorePickerSheet(
   context: context,
   isScrollControlled: true,
   backgroundColor: Colors.transparent,
-  barrierColor: const Color(0x99000000),
+  barrierColor: EncoreColors.scrim,
   builder: (context) => SizedBox(
     height: MediaQuery.sizeOf(context).height * 0.8,
     child: FrostedPanel(

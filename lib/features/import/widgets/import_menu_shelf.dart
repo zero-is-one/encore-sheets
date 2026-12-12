@@ -32,11 +32,11 @@ class ImportMenuShelf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final edge = BorderSide(color: EncoreColors.white(0.06));
+    final edge = BorderSide(color: EncoreColors.divider);
     final pick = onOtherApp;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.03),
+        color: EncoreColors.fillFaint,
         border: side ? BorderDirectional(start: edge) : Border(top: edge),
       ),
       child: Padding(
@@ -72,7 +72,7 @@ class ImportMenuShelf extends StatelessWidget {
                   l10n.importShelfNote,
                   style: EncoreText.sans(
                     size: 11,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ).copyWith(height: 1.45),
                 ),
               ),
@@ -107,7 +107,7 @@ class ImportMenuMini extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quiet = EncoreColors.white(0.45);
+    final quiet = EncoreColors.textFaint;
     final row = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 40),
       child: Padding(
@@ -132,7 +132,7 @@ class ImportMenuMini extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
                   size: 12,
-                  color: EncoreColors.white(0.7),
+                  color: EncoreColors.textSecondary,
                 ),
               ),
             ),

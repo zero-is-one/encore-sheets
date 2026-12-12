@@ -105,7 +105,7 @@ class _BackupPanelState extends State<BackupPanel> {
                     l10n.syncBackupIntro,
                     style: EncoreText.sans(
                       size: 14,
-                      color: EncoreColors.white(0.7),
+                      color: EncoreColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -134,7 +134,7 @@ class _BackupPanelState extends State<BackupPanel> {
                         child: Text(
                           l10n.syncSnapshotsHeader,
                           style: EncoreText.label(
-                            color: EncoreColors.white(0.55),
+                            color: EncoreColors.textTertiary,
                           ),
                         ),
                       ),
@@ -152,7 +152,7 @@ class _BackupPanelState extends State<BackupPanel> {
                             ),
                             style: EncoreText.sans(
                               size: 12,
-                              color: EncoreColors.white(0.6),
+                              color: EncoreColors.textTertiary,
                             ),
                           ),
                           onTap: () => _use(

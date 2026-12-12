@@ -24,13 +24,17 @@ class CloudFolderTile extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
     radius: 12,
-    color: EncoreColors.white(0.05),
+    color: EncoreColors.fill,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         spacing: 10,
         children: [
-          const AppIcon(TablerIcons.folder_filled, size: 22, color: EncoreColors.amber),
+          const AppIcon(
+            TablerIcons.folder_filled,
+            size: 22,
+            color: EncoreColors.amber,
+          ),
           Expanded(
             child: Text(
               entry.name,
@@ -97,11 +101,7 @@ class CloudFileTile extends StatelessWidget {
                       child: _picture(),
                     ),
                   ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: CloudCheck(on: selected),
-                  ),
+                  Positioned(top: 8, right: 8, child: CloudCheck(on: selected)),
                 ],
               ),
             ),
@@ -119,10 +119,7 @@ class CloudFileTile extends StatelessWidget {
                 ].join(' · '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: EncoreText.sans(
-                  size: 11,
-                  color: EncoreColors.white(0.5),
-                ),
+                style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
               ),
           ],
         ),
@@ -151,14 +148,14 @@ class CloudFileTile extends StatelessWidget {
   );
 
   Widget _placeholder({required bool busy}) => ColoredBox(
-    color: EncoreColors.white(0.06),
+    color: EncoreColors.fill,
     child: Center(
       child: busy
           ? SizedBox.square(
               dimension: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
               ),
             )
           : AppIcon(

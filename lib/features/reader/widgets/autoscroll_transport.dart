@@ -87,7 +87,7 @@ class AutoscrollTransport extends StatelessWidget {
       icon: icon,
       size: size,
       iconSize: 14,
-      background: on ? EncoreColors.amber : EncoreColors.white(0.06),
+      background: on ? EncoreColors.amber : EncoreColors.fill,
       foreground: on ? EncoreColors.ink : Colors.white,
       onTap: onTap,
     );
@@ -104,14 +104,17 @@ class AutoscrollTransport extends StatelessWidget {
       on: true,
       size: timed ? 36 : 44,
     );
-    final heading = EncoreText.label(size: 11, color: EncoreColors.white(0.6));
+    final heading = EncoreText.label(
+      size: 11,
+      color: EncoreColors.textTertiary,
+    );
     return Container(
       width: 320,
       padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 14),
       decoration: BoxDecoration(
         color: EncoreColors.ink.withValues(alpha: 0.96),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: EncoreColors.white(0.1)),
+        border: Border.all(color: EncoreColors.border),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -206,7 +209,7 @@ class AutoscrollTransport extends StatelessWidget {
             ),
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(0, 14, 8, 10),
-            child: Divider(height: 1, color: EncoreColors.white(0.08)),
+            child: Divider(height: 1, color: EncoreColors.divider),
           ),
           Text(l10n.autoscrollHeadingPerform, style: heading),
           const SizedBox(height: 8),
@@ -234,7 +237,7 @@ class _LockButton extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 12,
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(
@@ -253,7 +256,7 @@ class _LockButton extends StatelessWidget {
                       l10n.autoscrollLockBody,
                       style: EncoreText.sans(
                         size: 11.5,
-                        color: EncoreColors.white(0.55),
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                   ],

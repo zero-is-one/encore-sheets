@@ -99,7 +99,7 @@ Future<T?> _show<T>(BuildContext anchor, List<PopupMenuEntry<T>> items) {
     constraints: const BoxConstraints(minWidth: 220, maxWidth: 300),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: EncoreColors.white(0.1)),
+      side: BorderSide(color: EncoreColors.border),
     ),
     items: items,
   );
@@ -145,7 +145,7 @@ PopupMenuItem<String> _item(
             padding: const EdgeInsetsDirectional.only(start: 12),
             child: Text(
               context.l10n.libraryCount(count),
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.4)),
+              style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
             ),
           ),
         if (manage != null)
@@ -159,7 +159,7 @@ PopupMenuItem<String> _item(
                 child: AppIcon(
                   TablerIcons.dots,
                   size: 14,
-                  color: EncoreColors.white(0.55),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             ),

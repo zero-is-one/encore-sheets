@@ -201,7 +201,7 @@ class ShapeTile extends StatelessWidget {
           radius: 10,
           color: selected
               ? EncoreColors.amber.withValues(alpha: 0.16)
-              : EncoreColors.white(0.05),
+              : EncoreColors.fill,
           border: Border.all(
             color: selected
                 ? EncoreColors.amber.withValues(alpha: 0.55)

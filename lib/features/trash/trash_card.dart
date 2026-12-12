@@ -28,7 +28,7 @@ class _TrashCardState extends State<TrashCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 13, color: EncoreColors.white(0.6));
+    final muted = EncoreText.sans(size: 13, color: EncoreColors.textTertiary);
     return ListenableBuilder(
       listenable: _trash,
       builder: (context, _) => ReaderDialog(
@@ -58,14 +58,13 @@ class _TrashCardState extends State<TrashCard> {
           Container(
             margin: const EdgeInsets.only(top: 8),
             decoration: BoxDecoration(
-              color: EncoreColors.white(0.05),
+              color: EncoreColors.fill,
               borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
               children: [
                 for (final (i, t) in _trash.items.indexed) ...[
-                  if (i > 0)
-                    Divider(height: 1, color: EncoreColors.white(0.06)),
+                  if (i > 0) Divider(height: 1, color: EncoreColors.divider),
                   BackupListRow(
                     icon: TablerIcons.file_music,
                     title: t.score.title,

@@ -98,7 +98,7 @@ class ImportCloudList extends StatelessWidget {
                   ? TablerIcons.external_link
                   : TablerIcons.chevron_right,
               size: 14,
-              color: EncoreColors.white(0.55),
+              color: EncoreColors.textTertiary,
               directional: !s.opensFilePicker,
             ),
           ),
@@ -117,12 +117,12 @@ class _GoogleNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = EncoreText.sans(size: 11.5, color: EncoreColors.white(0.6));
+    final style = EncoreText.sans(size: 11.5, color: EncoreColors.textTertiary);
     return Container(
       margin: const EdgeInsetsDirectional.fromSTEB(10, 0, 10, 8),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -132,7 +132,7 @@ class _GoogleNote extends StatelessWidget {
           AppIcon(
             TablerIcons.info_circle,
             size: 14,
-            color: EncoreColors.white(0.45),
+            color: EncoreColors.textFaint,
           ),
           Expanded(
             child: Column(

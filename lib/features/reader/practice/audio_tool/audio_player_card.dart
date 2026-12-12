@@ -41,7 +41,9 @@ class AudioPlayerCard extends StatelessWidget {
               icon,
               size: 15,
               directional: true,
-              color: EncoreColors.white(all.length > 1 ? 0.75 : 0.25),
+              color: all.length > 1
+                  ? EncoreColors.textSecondary
+                  : EncoreColors.disabledText,
             ),
           ),
         ),
@@ -60,7 +62,7 @@ class AudioPlayerCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(6, 8, 6, 10),
         decoration: BoxDecoration(
-          color: EncoreColors.white(0.04),
+          color: EncoreColors.fillFaint,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
@@ -76,7 +78,7 @@ class AudioPlayerCard extends StatelessWidget {
                         l10n.audioSourcePosition(kind, index + 1, all.length),
                         style: EncoreText.sans(
                           size: 10.5,
-                          color: EncoreColors.white(0.55),
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -138,7 +140,7 @@ class AudioPlayerCard extends StatelessWidget {
   static TextStyle _time(bool playing) => EncoreText.sans(
     size: 11.5,
     weight: FontWeight.w500,
-    color: playing ? EncoreColors.amber : EncoreColors.white(0.6),
+    color: playing ? EncoreColors.amber : EncoreColors.textTertiary,
   );
 }
 
@@ -206,7 +208,7 @@ class _Transport extends StatelessWidget {
       iconSize: 15,
       background: on
           ? EncoreColors.amber.withValues(alpha: 0.18)
-          : EncoreColors.white(0.08),
+          : EncoreColors.fillRaised,
       foreground: on ? EncoreColors.amber : Colors.white,
       onTap: onTap,
     );

@@ -238,7 +238,7 @@ class _ValuesFieldState extends State<ValuesField> {
     children: [
       Text(
         l10n.valuesSuggested,
-        style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.5)),
+        style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
       ),
       for (final h in hints)
         HintChip(

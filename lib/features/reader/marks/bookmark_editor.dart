@@ -71,7 +71,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
           child: Text(
             l10n.bookmarkEditTitle,
-            style: EncoreText.label(size: 11, color: EncoreColors.white(0.45)),
+            style: EncoreText.label(size: 11, color: EncoreColors.textFaint),
           ),
         ),
         TextField(
@@ -82,7 +82,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
           decoration: InputDecoration(
             isDense: true,
             filled: true,
-            fillColor: EncoreColors.white(0.06),
+            fillColor: EncoreColors.fill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: BorderSide.none,
@@ -134,7 +134,7 @@ class _BookmarkEditorState extends State<BookmarkEditor> {
                       l10n.bookmarkOwnItemHint,
                       style: EncoreText.sans(
                         size: 11.5,
-                        color: EncoreColors.white(0.5),
+                        color: EncoreColors.textMuted,
                       ),
                     ),
                   ],
@@ -194,14 +194,17 @@ class _Stepper extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+              style: EncoreText.sans(
+                size: 12,
+                color: EncoreColors.textTertiary,
+              ),
             ),
           ),
           RoundIconButton(
             icon: TablerIcons.minus,
             tooltip: context.l10n.bookmarkStepEarlier(label),
             size: 30,
-            background: EncoreColors.white(0.08),
+            background: EncoreColors.fillRaised,
             onTap: () => onStep(-1),
           ),
           SizedBox(
@@ -216,7 +219,7 @@ class _Stepper extends StatelessWidget {
             icon: TablerIcons.plus,
             tooltip: context.l10n.bookmarkStepLater(label),
             size: 30,
-            background: EncoreColors.white(0.08),
+            background: EncoreColors.fillRaised,
             onTap: () => onStep(1),
           ),
         ],

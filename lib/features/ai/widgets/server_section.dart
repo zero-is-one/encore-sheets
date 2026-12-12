@@ -29,7 +29,7 @@ class ServerSection extends StatelessWidget {
     final server = AiServer.shared;
     final store = AiStore.shared;
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.white(0.55));
+    final muted = EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary);
     final address = server.address;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

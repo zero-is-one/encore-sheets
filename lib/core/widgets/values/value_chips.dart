@@ -55,7 +55,7 @@ class ValueChip extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 4),
             child: Text(
               p,
-              style: EncoreText.sans(size: 11, color: EncoreColors.white(0.5)),
+              style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
             ),
           ),
         Tooltip(
@@ -83,7 +83,7 @@ class ValueChip extends StatelessWidget {
             ? Colors.transparent
             : accent
             ? EncoreColors.amber.withValues(alpha: 0.16)
-            : EncoreColors.white(0.07),
+            : EncoreColors.fillRaised,
         borderRadius: BorderRadius.circular(16),
         border: armed ? Border.all(color: EncoreColors.rose, width: 1.5) : null,
       ),
@@ -97,7 +97,7 @@ class ValueChip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: DashedBox(
           radius: 16,
-          color: EncoreColors.white(0.3),
+          color: EncoreColors.iconFaint,
           child: body,
         ),
       ),
@@ -115,7 +115,7 @@ class AddValueButton extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
     radius: 16,
-    border: Border.all(color: EncoreColors.white(0.25)),
+    border: Border.all(color: EncoreColors.iconFaint),
     child: Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -123,10 +123,17 @@ class AddValueButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
-          AppIcon(TablerIcons.plus, size: 11, color: EncoreColors.white(0.7)),
+          AppIcon(
+            TablerIcons.plus,
+            size: 11,
+            color: EncoreColors.textSecondary,
+          ),
           Text(
             context.l10n.detailsFieldEmpty,
-            style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(
+              size: 12.5,
+              color: EncoreColors.textSecondary,
+            ),
           ),
         ],
       ),
@@ -169,7 +176,7 @@ class HintChip extends StatelessWidget {
           Text(value, style: EncoreText.sans(size: 12.5)),
           Text(
             why,
-            style: EncoreText.sans(size: 11, color: EncoreColors.white(0.5)),
+            style: EncoreText.sans(size: 11, color: EncoreColors.textMuted),
           ),
         ],
       ),

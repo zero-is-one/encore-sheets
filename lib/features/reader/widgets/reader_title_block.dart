@@ -36,7 +36,9 @@ class ReaderTitleBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = setlist;
     final l10n = context.l10n;
-    final tip = l == null ? l10n.toolbarTitleMenu : l10n.toolbarTitleMenuSetlist;
+    final tip = l == null
+        ? l10n.toolbarTitleMenu
+        : l10n.toolbarTitleMenuSetlist;
     // One target with one highlight shape, so the eyebrow and the title
     // never draw separate, overlapping ink.
     // Opens on press, like the toolbar buttons beside it.
@@ -49,7 +51,7 @@ class ReaderTitleBlock extends StatelessWidget {
         child: PressTap(
           onPress: () => onPop(ReaderPop.info),
           color: openPop == ReaderPop.info
-              ? EncoreColors.white(0.06)
+              ? EncoreColors.fill
               : Colors.transparent,
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -60,11 +62,7 @@ class ReaderTitleBlock extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: l == null
                   ? [_title(), _byline(context)]
-                  : [
-                      _eyebrow(context, l),
-                      const SizedBox(height: 1),
-                      _title(),
-                    ],
+                  : [_eyebrow(context, l), const SizedBox(height: 1), _title()],
             ),
           ),
         ),
@@ -80,7 +78,7 @@ class ReaderTitleBlock extends StatelessWidget {
     style: EncoreText.sans(
       size: 11.5,
       height: 16 / 11.5,
-      color: EncoreColors.white(0.5),
+      color: EncoreColors.textMuted,
     ),
   );
 
@@ -115,7 +113,7 @@ class ReaderTitleBlock extends StatelessWidget {
       AppIcon(
         TablerIcons.chevron_down,
         size: 13,
-        color: setlist == null ? EncoreColors.white(0.6) : EncoreColors.amber,
+        color: setlist == null ? EncoreColors.textTertiary : EncoreColors.amber,
       ),
     ],
   );

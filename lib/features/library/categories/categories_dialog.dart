@@ -15,7 +15,7 @@ import 'category_list_pane.dart';
 Future<void> showCategoriesDialog(BuildContext context, String libraryUid) =>
     showDialog<void>(
       context: context,
-      barrierColor: const Color(0x99000000),
+      barrierColor: EncoreColors.scrim,
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -78,7 +78,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _header(libraryName(context.l10n, library), cats),
-          Divider(height: 1, color: EncoreColors.white(0.06)),
+          Divider(height: 1, color: EncoreColors.divider),
           Expanded(
             child: LayoutBuilder(
               builder: (context, box) => box.maxWidth >= 640
@@ -116,7 +116,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
       child: Text(
         context.l10n.categoriesEmpty,
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 14, color: EncoreColors.white(0.55)),
+        style: EncoreText.sans(size: 14, color: EncoreColors.textTertiary),
       ),
     ),
   );
@@ -125,7 +125,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       SizedBox(width: 250, child: _list(cats, picked)),
-      VerticalDivider(width: 1, color: EncoreColors.white(0.06)),
+      VerticalDivider(width: 1, color: EncoreColors.divider),
       Expanded(child: picked == null ? _empty() : _detail(picked)),
     ],
   );
@@ -187,7 +187,7 @@ class _CategoriesPanelState extends State<CategoriesPanel> {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.5),
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ],

@@ -39,7 +39,7 @@ class SwitchTile extends StatelessWidget {
                   child: AppIcon(
                     icon,
                     size: 15,
-                    color: EncoreColors.white(0.8),
+                    color: EncoreColors.textPrimary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -52,7 +52,7 @@ class SwitchTile extends StatelessWidget {
                         subtitle,
                         style: EncoreText.sans(
                           size: 12,
-                          color: EncoreColors.white(0.45),
+                          color: EncoreColors.textFaint,
                         ),
                       ),
                     ],

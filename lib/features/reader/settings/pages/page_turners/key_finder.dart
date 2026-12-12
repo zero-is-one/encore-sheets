@@ -62,7 +62,7 @@ class KeyFinder extends StatelessWidget {
             AppIcon(
               TablerIcons.keyboard,
               size: 22,
-              color: listening ? amber : EncoreColors.white(0.45),
+              color: listening ? amber : EncoreColors.textFaint,
             ),
             const SizedBox(height: 8),
             Text(
@@ -76,7 +76,7 @@ class KeyFinder extends StatelessWidget {
             Text(
               l10n.settingsKeyFinderHint,
               textAlign: TextAlign.center,
-              style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5)),
+              style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
             ),
             if (hit case final key?) ...[
               const SizedBox(height: 14),
@@ -104,7 +104,7 @@ class KeyFinder extends StatelessWidget {
         AppIcon(
           TablerIcons.arrow_right,
           size: 12,
-          color: EncoreColors.white(0.4),
+          color: EncoreColors.textFaint,
           directional: true,
         ),
         Text(
@@ -112,7 +112,7 @@ class KeyFinder extends StatelessWidget {
           style: EncoreText.sans(
             size: 14,
             weight: FontWeight.w500,
-            color: action == null ? EncoreColors.white(0.5) : null,
+            color: action == null ? EncoreColors.textMuted : null,
           ),
         ),
         KeyChip(
@@ -131,7 +131,7 @@ class KeyFinder extends StatelessWidget {
       Text(
         l10n.settingsKeyPick(keyName(hit!)),
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.6)),
+        style: EncoreText.sans(size: 12.5, color: EncoreColors.textTertiary),
       ),
       const SizedBox(height: 8),
       Wrap(

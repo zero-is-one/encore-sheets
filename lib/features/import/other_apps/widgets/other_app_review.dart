@@ -48,7 +48,7 @@ class OtherAppHeading extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 10,
                   weight: FontWeight.w600,
-                  color: EncoreColors.white(0.45),
+                  color: EncoreColors.textFaint,
                 ).copyWith(letterSpacing: 1.4),
               ),
               CloudDialogTitle(name),
@@ -88,7 +88,7 @@ class OtherAppPartsList extends StatelessWidget {
     final number = formatCount(context);
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -128,13 +128,17 @@ class OtherAppPartsList extends StatelessWidget {
                       style: EncoreText.sans(
                         size: 12.5,
                         weight: FontWeight.w500,
-                        color: EncoreColors.white(collectionsOn ? 0.85 : 0.35),
+                        color: collectionsOn
+                            ? EncoreColors.textPrimary
+                            : EncoreColors.disabledText,
                       ),
                     ),
                     AppIcon(
                       TablerIcons.chevron_down,
                       size: 13,
-                      color: EncoreColors.white(collectionsOn ? 0.6 : 0.3),
+                      color: collectionsOn
+                          ? EncoreColors.textTertiary
+                          : EncoreColors.disabledText,
                     ),
                   ],
                 ),
@@ -152,7 +156,7 @@ String _asLabel(AppLocalizations l10n, CollectionsAs a) => switch (a) {
   CollectionsAs.libraries => l10n.importOtherCollectionsLibraries,
 };
 
-final _muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+final _muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
 
 /// Formats counts in the user's language.
 String Function(int) formatCount(BuildContext context) {
@@ -190,7 +194,7 @@ class OtherAppSameTitles extends StatelessWidget {
           constraints: const BoxConstraints(maxHeight: 300),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: EncoreColors.white(0.05),
+              color: EncoreColors.fill,
               borderRadius: BorderRadius.circular(12),
             ),
             child: ListView(
@@ -247,7 +251,7 @@ class OtherAppCheckRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(5),
                   border: chosen
                       ? null
-                      : Border.all(color: EncoreColors.white(0.35), width: 1.5),
+                      : Border.all(color: EncoreColors.iconFaint, width: 1.5),
                 ),
                 child: chosen
                     ? const AppIcon(

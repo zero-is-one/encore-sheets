@@ -69,7 +69,7 @@ class GestureGuide extends StatelessWidget {
         Text(
           l10n.guideFooter,
           textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.45)),
+          style: EncoreText.sans(size: 11.5, color: EncoreColors.textFaint),
         ),
         const SizedBox(height: 16),
         AmberButton(
@@ -107,7 +107,7 @@ class _Tile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -124,7 +124,7 @@ class _Tile extends StatelessWidget {
             textAlign: TextAlign.center,
             style: EncoreText.sans(
               size: 11.5,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
               height: 1.35,
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/sample_data/sample_library.dart';
+import '../../../core/theme/encore_colors.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import 'batch_edit_panel.dart';
 import 'score_selection.dart';
@@ -70,7 +71,7 @@ class _BatchEditScrimState extends State<_BatchEditScrim> {
       onTap: () => unawaited(_tapOutside()),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0x99000000),
+          color: EncoreColors.scrim,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Center(

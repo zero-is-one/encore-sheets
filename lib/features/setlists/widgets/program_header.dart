@@ -66,7 +66,7 @@ class _ProgramHeaderState extends State<ProgramHeader> {
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
       decoration: BoxDecoration(
         color: EncoreColors.ink,
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,16 +114,12 @@ class _FolderField extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 42),
       padding: const EdgeInsetsDirectional.fromSTEB(12, 5, 6, 5),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          AppIcon(
-            TablerIcons.folder,
-            size: 13,
-            color: EncoreColors.white(0.4),
-          ),
+          AppIcon(TablerIcons.folder, size: 13, color: EncoreColors.textFaint),
           const SizedBox(width: 8),
           Expanded(
             child: ValuesField.list(
@@ -176,13 +172,13 @@ class PlayOrderPicker extends StatelessWidget {
 
   Widget _chip(AppLocalizations l10n, PlayOrder o) {
     final on = o == selected;
-    final fg = on ? EncoreColors.ink : EncoreColors.white(0.75);
+    final fg = on ? EncoreColors.ink : EncoreColors.textSecondary;
     return SizedBox(
       height: 32,
       child: Tap(
         onTap: () => onSelect(o),
         radius: 16,
-        color: on ? EncoreColors.amber : EncoreColors.white(0.06),
+        color: on ? EncoreColors.amber : EncoreColors.fill,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Row(

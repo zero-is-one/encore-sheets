@@ -94,7 +94,7 @@ class _TextButton extends StatelessWidget {
               style: EncoreText.sans(
                 size: 13.5,
                 weight: FontWeight.w600,
-                color: strong ? EncoreColors.amber : EncoreColors.white(0.85),
+                color: strong ? EncoreColors.amber : EncoreColors.textPrimary,
               ),
             ),
           ),

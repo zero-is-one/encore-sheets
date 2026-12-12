@@ -45,7 +45,7 @@ class _StampTextEditorState extends State<StampTextEditor> {
           height: 38,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: EncoreColors.white(0.07),
+            color: EncoreColors.fillRaised,
             borderRadius: BorderRadius.circular(10),
           ),
           child: TextField(
@@ -59,7 +59,7 @@ class _StampTextEditorState extends State<StampTextEditor> {
               hintText: l10n.annotationStampTextHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.white(0.35),
+                color: EncoreColors.iconFaint,
               ),
             ),
           ),
@@ -90,7 +90,7 @@ class _StampTextEditorState extends State<StampTextEditor> {
           data: SliderThemeData(
             activeTrackColor: EncoreColors.amber,
             thumbColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
+            inactiveTrackColor: EncoreColors.fillStrong,
             overlayShape: SliderComponentShape.noOverlay,
           ),
           child: Slider(

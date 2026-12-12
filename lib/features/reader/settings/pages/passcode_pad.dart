@@ -64,7 +64,7 @@ class _PasscodePadState extends State<PasscodePad> {
                     color: i < _code.length
                         ? EncoreColors.amber
                         : Colors.transparent,
-                    border: Border.all(color: EncoreColors.white(0.5)),
+                    border: Border.all(color: EncoreColors.textMuted),
                   ),
                 ),
             ],
@@ -109,13 +109,13 @@ class _PasscodePadState extends State<PasscodePad> {
               )
             : _press(k),
         radius: 26,
-        color: k == '<' ? Colors.transparent : EncoreColors.white(0.08),
+        color: k == '<' ? Colors.transparent : EncoreColors.fillRaised,
         child: Center(
           child: k == '<'
               ? AppIcon(
                   TablerIcons.backspace,
                   size: 16,
-                  color: EncoreColors.white(0.7),
+                  color: EncoreColors.textSecondary,
                 )
               : Text(k, style: EncoreText.sans(size: 20)),
         ),

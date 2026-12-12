@@ -230,7 +230,10 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(0, 18, 0, 6),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.white(0.55))),
+    child: Text(
+      text,
+      style: EncoreText.label(color: EncoreColors.textTertiary),
+    ),
   );
 }
 
@@ -268,7 +271,7 @@ class _ToggleRow extends StatelessWidget {
                       note!,
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.white(0.55),
+                        color: EncoreColors.textTertiary,
                       ),
                     ),
                 ],

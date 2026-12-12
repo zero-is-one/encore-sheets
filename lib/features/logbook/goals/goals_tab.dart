@@ -105,19 +105,23 @@ class _NewGoalTile extends StatelessWidget {
     radius: 16,
     child: DashedBox(
       radius: 16,
-      color: EncoreColors.white(0.2),
+      color: EncoreColors.fillStrong,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AppIcon(TablerIcons.plus, size: 18, color: EncoreColors.white(0.6)),
+            AppIcon(
+              TablerIcons.plus,
+              size: 18,
+              color: EncoreColors.textTertiary,
+            ),
             const SizedBox(height: 8),
             Text(
               context.l10n.logbookNewGoal,
               style: EncoreText.sans(
                 size: 13.5,
                 weight: FontWeight.w500,
-                color: EncoreColors.white(0.7),
+                color: EncoreColors.textSecondary,
               ),
             ),
           ],

@@ -102,7 +102,7 @@ class ImslpSearchStep extends StatelessWidget {
                 Tap(
                   onTap: () => onSearch(q),
                   radius: 15,
-                  color: EncoreColors.white(0.07),
+                  color: EncoreColors.fillRaised,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 11,
@@ -115,7 +115,7 @@ class ImslpSearchStep extends StatelessWidget {
                         AppIcon(
                           TablerIcons.history,
                           size: 11,
-                          color: EncoreColors.white(0.5),
+                          color: EncoreColors.textMuted,
                         ),
                         Text(q, style: EncoreText.sans(size: 12)),
                       ],
@@ -129,8 +129,8 @@ class ImslpSearchStep extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: EncoreColors.white(0.03),
-            border: Border.all(color: EncoreColors.white(0.06)),
+            color: EncoreColors.fillFaint,
+            border: Border.all(color: EncoreColors.divider),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -147,7 +147,7 @@ class ImslpSearchStep extends StatelessWidget {
                   l10n.imslpAbout,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ).copyWith(height: 1.5),
                 ),
               ),
@@ -176,14 +176,14 @@ class ImslpSearchField extends StatelessWidget {
     height: 40,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      color: EncoreColors.fill,
+      border: Border.all(color: EncoreColors.border),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.white(0.45)),
+        AppIcon(TablerIcons.search, size: 15, color: EncoreColors.textFaint),
         Expanded(
           child: TextField(
             controller: controller,
@@ -197,7 +197,7 @@ class ImslpSearchField extends StatelessWidget {
               hintText: context.l10n.imslpSearchHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
               ),
             ),
           ),

@@ -75,12 +75,12 @@ class _SavedFieldState extends State<SavedField> {
     autofocus: widget.autofocus,
     onSubmitted: (_) => _commit(),
     cursorColor: EncoreColors.amber,
-    style: EncoreText.sans(size: widget.size, color: EncoreColors.white(0.85)),
+    style: EncoreText.sans(size: widget.size, color: EncoreColors.textPrimary),
     decoration: InputDecoration.collapsed(
       hintText: context.l10n.detailsFieldEmpty,
       hintStyle: EncoreText.sans(
         size: widget.size,
-        color: EncoreColors.white(0.25),
+        color: EncoreColors.iconFaint,
       ),
     ),
   );

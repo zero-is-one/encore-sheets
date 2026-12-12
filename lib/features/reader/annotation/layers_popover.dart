@@ -137,7 +137,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                   l10n.layersTitle,
                   style: EncoreText.label(
                     size: 11,
-                    color: EncoreColors.white(0.45),
+                    color: EncoreColors.textFaint,
                   ),
                 ),
               ),
@@ -212,7 +212,7 @@ class _LayersPopoverState extends State<LayersPopover> {
             size: 34,
             iconSize: 14,
             background: Colors.transparent,
-            foreground: l.visible ? Colors.white : EncoreColors.white(0.35),
+            foreground: l.visible ? Colors.white : EncoreColors.iconFaint,
             onTap: () => setState(() => l.visible = !l.visible),
           ),
           Expanded(
@@ -245,7 +245,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                             size: 14,
                             color: active
                                 ? EncoreColors.amber
-                                : EncoreColors.white(0.4),
+                                : EncoreColors.textFaint,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -257,7 +257,7 @@ class _LayersPopoverState extends State<LayersPopover> {
                                 size: 13.5,
                                 color: l.visible
                                     ? Colors.white
-                                    : EncoreColors.white(0.45),
+                                    : EncoreColors.textFaint,
                               ),
                             ),
                           ),
@@ -272,7 +272,7 @@ class _LayersPopoverState extends State<LayersPopover> {
             size: 34,
             iconSize: 14,
             background: Colors.transparent,
-            foreground: EncoreColors.white(0.6),
+            foreground: EncoreColors.textTertiary,
             onTap: () => setState(() => _menu = identical(_menu, l) ? null : l),
           ),
         ],

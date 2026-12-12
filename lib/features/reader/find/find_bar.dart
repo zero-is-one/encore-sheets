@@ -82,7 +82,7 @@ class _FindBarState extends State<FindBar> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
     final query = _field.text.trim();
     return FrostedPanel(
       width: 460,
@@ -98,7 +98,7 @@ class _FindBarState extends State<FindBar> {
               AppIcon(
                 TablerIcons.search,
                 size: 14,
-                color: EncoreColors.white(0.5),
+                color: EncoreColors.textMuted,
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -115,7 +115,7 @@ class _FindBarState extends State<FindBar> {
                       hintText: l10n.findHint,
                       hintStyle: EncoreText.sans(
                         size: 14,
-                        color: EncoreColors.white(0.35),
+                        color: EncoreColors.iconFaint,
                       ),
                     ),
                   ),
@@ -145,7 +145,7 @@ class _FindBarState extends State<FindBar> {
             ],
           ),
           if (_hits.isNotEmpty) ...[
-            Divider(height: 12, color: EncoreColors.white(0.08)),
+            Divider(height: 12, color: EncoreColors.divider),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 200),
               child: ListView(
@@ -197,7 +197,7 @@ class _FindBarState extends State<FindBar> {
         size: 34,
         iconSize: 13,
         background: Colors.transparent,
-        foreground: EncoreColors.white(0.75),
+        foreground: EncoreColors.textSecondary,
         onTap: onTap,
       );
 }

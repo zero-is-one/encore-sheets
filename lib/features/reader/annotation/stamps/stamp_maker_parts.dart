@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
+import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/encore_widgets.dart';
 import 'stamp_draw.dart';
 import 'stamps.dart';
@@ -17,7 +18,7 @@ class MakerLabel extends StatelessWidget {
     padding: const EdgeInsets.only(top: 10, bottom: 5),
     child: Text(
       text,
-      style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+      style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
     ),
   );
 }
@@ -46,7 +47,7 @@ class MakerChoices<T> extends StatelessWidget {
           radius: 15,
           color: value == selected
               ? EncoreColors.amber
-              : EncoreColors.white(0.07),
+              : EncoreColors.fillRaised,
           child: Container(
             height: 30,
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -58,7 +59,7 @@ class MakerChoices<T> extends StatelessWidget {
                 weight: FontWeight.w600,
                 color: value == selected
                     ? EncoreColors.ink
-                    : EncoreColors.white(0.75),
+                    : EncoreColors.textSecondary,
               ),
             ),
           ),
@@ -117,7 +118,7 @@ class _IdPainter extends CustomPainter {
       box.center(Offset.zero),
       id,
       size * fit,
-      const Color(0xFF111111),
+      InkColors.black,
     );
   }
 

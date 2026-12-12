@@ -83,10 +83,10 @@ class ScanControls extends StatelessWidget {
             labelText: l10n.scanName,
             labelStyle: EncoreText.sans(
               size: 12,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
             filled: true,
-            fillColor: EncoreColors.white(0.06),
+            fillColor: EncoreColors.fill,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide.none,
@@ -120,7 +120,11 @@ class ScanControls extends StatelessWidget {
 
   Widget _contrast(AppLocalizations l10n) => Row(
     children: [
-      AppIcon(TablerIcons.contrast, size: 15, color: EncoreColors.white(0.7)),
+      AppIcon(
+        TablerIcons.contrast,
+        size: 15,
+        color: EncoreColors.textSecondary,
+      ),
       const SizedBox(width: 8),
       Text(l10n.scanContrast, style: _body),
       Expanded(
@@ -128,7 +132,7 @@ class ScanControls extends StatelessWidget {
           data: SliderThemeData(
             trackHeight: 4,
             activeTrackColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
+            inactiveTrackColor: EncoreColors.fillStrong,
             thumbColor: Colors.white,
             overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
           ),
@@ -145,7 +149,7 @@ class ScanControls extends StatelessWidget {
         child: Text(
           NumberFormat.percentPattern(l10n.localeName).format(session.contrast),
           textAlign: TextAlign.end,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
         ),
       ),
     ],

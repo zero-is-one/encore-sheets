@@ -76,7 +76,7 @@ class FrostedPanel extends StatelessWidget {
         borderRadius: shape,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x80000000),
+            color: EncoreColors.shadow,
             blurRadius: 24,
             offset: Offset(0, 10),
           ),
@@ -89,7 +89,7 @@ class FrostedPanel extends StatelessWidget {
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 1 - (1 - opacity) / 2),
             borderRadius: shape,
-            border: Border.all(color: borderColor ?? EncoreColors.white(0.1)),
+            border: Border.all(color: borderColor ?? EncoreColors.border),
           ),
           child: child,
         ),
@@ -317,8 +317,8 @@ class SoftButton extends StatelessWidget {
             ? EncoreColors.disabledFill
             : active
             ? Colors.white
-            : EncoreColors.white(0.07),
-        border: bordered ? Border.all(color: EncoreColors.white(0.1)) : null,
+            : EncoreColors.fillRaised,
+        border: bordered ? Border.all(color: EncoreColors.border) : null,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontal),
           child: Row(
@@ -351,7 +351,7 @@ class RoundIconButton extends StatelessWidget {
     this.onTap,
     this.size = 28,
     this.iconSize = 12,
-    this.background = const Color(0x66000000),
+    this.background = EncoreColors.scrimLight,
     this.foreground = Colors.white,
     super.key,
   });

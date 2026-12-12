@@ -83,7 +83,7 @@ class SetlistListRow extends StatelessWidget {
                   iconSize: 15,
                   icon: TablerIcons.dots,
                   background: Colors.transparent,
-                  foreground: EncoreColors.white(0.45),
+                  foreground: EncoreColors.textFaint,
                   onTap: () => menu(rectOf(context)),
                 ),
               )
@@ -91,7 +91,7 @@ class SetlistListRow extends StatelessWidget {
               AppIcon(
                 TablerIcons.chevron_right,
                 size: 11,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
                 directional: true,
               ),
           ],
@@ -117,7 +117,7 @@ class SetlistListRow extends StatelessWidget {
   );
 
   TextStyle get _muted =>
-      EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+      EncoreText.sans(size: 12, color: EncoreColors.textMuted);
 
   /// Name, then the summary, on one line.
   Widget _text(AppLocalizations l10n) => Row(

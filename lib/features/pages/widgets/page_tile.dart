@@ -119,7 +119,7 @@ class PageTile extends StatelessWidget {
             style: EncoreText.sans(
               size: 12.5,
               weight: FontWeight.w600,
-              color: selected ? EncoreColors.amber : EncoreColors.white(0.55),
+              color: selected ? EncoreColors.amber : EncoreColors.textTertiary,
             ),
           ),
         ),

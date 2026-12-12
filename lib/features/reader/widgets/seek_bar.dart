@@ -199,7 +199,7 @@ class _SeekBarState extends State<SeekBar> {
             AppIcon(
               TablerIcons.layout_grid,
               size: 13,
-              color: EncoreColors.white(0.75),
+              color: EncoreColors.textSecondary,
             ),
             if (!_scrub.short) ...[
               const SizedBox(width: 8),
@@ -214,7 +214,7 @@ class _SeekBarState extends State<SeekBar> {
                         text: ' / $_count',
                         style: EncoreText.sans(
                           size: 12,
-                          color: EncoreColors.white(0.45),
+                          color: EncoreColors.textFaint,
                         ),
                       ),
                     ],
@@ -297,7 +297,7 @@ class _SeekBarState extends State<SeekBar> {
           decoration: BoxDecoration(
             color: EncoreColors.ink.withValues(alpha: 0.95),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: EncoreColors.white(0.1)),
+            border: Border.all(color: EncoreColors.border),
           ),
           child: Row(
             children: [

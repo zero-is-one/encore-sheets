@@ -51,7 +51,7 @@ class BookmarkRow extends StatelessWidget {
         : !wide && composer.isNotEmpty
         ? _lit(
             composer,
-            EncoreText.sans(size: 11, color: EncoreColors.white(0.45)),
+            EncoreText.sans(size: 11, color: EncoreColors.textFaint),
           )
         : b.ownItem && composer.isEmpty
         ? Text(
@@ -102,7 +102,7 @@ class BookmarkRow extends StatelessWidget {
                   width: 130,
                   child: _lit(
                     composer,
-                    EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+                    EncoreText.sans(size: 12, color: EncoreColors.textFaint),
                   ),
                 ),
               ],
@@ -111,7 +111,7 @@ class BookmarkRow extends StatelessWidget {
                 b.pages(l10n),
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.white(0.5),
+                  color: EncoreColors.textMuted,
                 ),
               ),
               SizedBox.square(
@@ -123,7 +123,7 @@ class BookmarkRow extends StatelessWidget {
                     child: AppIcon(
                       TablerIcons.dots,
                       size: 13,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ),

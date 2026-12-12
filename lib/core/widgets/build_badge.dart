@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../build_info.dart';
+import '../theme/encore_colors.dart';
 
 /// In debug and profile builds, a small label in the bottom corner with
 /// the version, branch, commit and build time, so a device shows at a
@@ -29,7 +30,7 @@ class BuildBadge extends StatelessWidget {
                 margin: const EdgeInsets.all(4),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0x99000000),
+                  color: EncoreColors.scrim,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(

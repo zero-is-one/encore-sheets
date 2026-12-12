@@ -93,7 +93,7 @@ class GoalEditor extends StatelessWidget {
       decoration: BoxDecoration(
         border: last
             ? null
-            : Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+            : Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
@@ -103,7 +103,7 @@ class GoalEditor extends StatelessWidget {
               label,
               style: EncoreText.sans(
                 size: 13.5,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),

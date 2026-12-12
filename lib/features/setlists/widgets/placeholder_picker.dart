@@ -18,7 +18,7 @@ const _rowHeight = 51.0;
 Future<int?> pickPlaceholderScore(BuildContext context, {String note = ''}) =>
     showDialog<int>(
       context: context,
-      barrierColor: const Color(0x99000000),
+      barrierColor: EncoreColors.scrim,
       builder: (context) {
         final scores = Library.shared.visibleScores;
         return Dialog(
@@ -86,7 +86,7 @@ class _ScoreRow extends StatelessWidget {
           ),
           Text(
             score.composerSurname,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
           ),
         ],
       ),

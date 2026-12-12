@@ -164,7 +164,7 @@ class _KeysPainter extends CustomPainter {
         style: EncoreText.sans(
           size: 11,
           weight: c ? FontWeight.w700 : FontWeight.w500,
-          color: EncoreColors.white(c ? 0.9 : 0.5),
+          color: c ? EncoreColors.textPrimary : EncoreColors.textMuted,
         ),
       ),
       textDirection: TextDirection.ltr,

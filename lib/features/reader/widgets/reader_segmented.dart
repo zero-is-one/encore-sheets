@@ -25,7 +25,7 @@ class ReaderSegmented extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.06),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -48,7 +48,7 @@ class ReaderSegmented extends StatelessWidget {
                           size: 13,
                           color: i == selected
                               ? EncoreColors.ink
-                              : EncoreColors.white(0.75),
+                              : EncoreColors.textSecondary,
                         ),
                         const SizedBox(width: 8),
                       ],
@@ -59,7 +59,7 @@ class ReaderSegmented extends StatelessWidget {
                           weight: FontWeight.w500,
                           color: i == selected
                               ? EncoreColors.ink
-                              : EncoreColors.white(0.75),
+                              : EncoreColors.textSecondary,
                         ),
                       ),
                     ],

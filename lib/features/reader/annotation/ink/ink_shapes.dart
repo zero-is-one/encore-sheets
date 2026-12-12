@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
 import '../annotation_session.dart';
 import 'ink_model.dart';
 import 'ink_text_metrics.dart';
@@ -128,7 +129,7 @@ class SelectionBoxPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5
-          ..color = const Color(0xFFF5B841),
+          ..color = EncoreColors.amber,
       );
   }
 

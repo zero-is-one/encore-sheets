@@ -69,7 +69,10 @@ class DialogPrompter implements SyncPrompter {
             const SizedBox(height: 6),
             Text(
               l10n.syncWhichBody(score.title, l10n.sideName(side, other)),
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.7)),
+              style: EncoreText.sans(
+                size: 13,
+                color: EncoreColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 10),
             Flexible(
@@ -88,7 +91,7 @@ class DialogPrompter implements SyncPrompter {
                         ),
                         style: EncoreText.sans(
                           size: 12,
-                          color: EncoreColors.white(0.6),
+                          color: EncoreColors.textTertiary,
                         ),
                       ),
                       onTap: () => Navigator.of(context).pop(c.uid),
@@ -121,7 +124,7 @@ class DialogPrompter implements SyncPrompter {
         title: Text(l10n.syncWarnTitle, style: EncoreText.serif(size: 22)),
         content: Text(
           l10n.warningText(w, other),
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.75)),
+          style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
         ),
         actions: [
           TextButton(
@@ -194,7 +197,7 @@ class _MergeDialogState extends State<MergeDialog> {
         const SizedBox(height: 10),
         Text(
           l10n.syncMergeNote,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
         ),
         CheckboxListTile(
           value: _all,

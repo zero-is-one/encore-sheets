@@ -23,7 +23,7 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) => FrostedPanel(
     radius: 14,
     padding: const EdgeInsets.all(6),
-    borderColor: EncoreColors.white(0.14),
+    borderColor: EncoreColors.border,
     child: SizedBox(height: 44, child: child),
   );
 }
@@ -220,7 +220,7 @@ class _StepButton extends StatelessWidget {
             child: Tap(
               onTap: onTap,
               radius: 10,
-              color: primary ? EncoreColors.amber : EncoreColors.white(0.08),
+              color: primary ? EncoreColors.amber : EncoreColors.fillRaised,
               child: text == null
                   ? Center(child: glyph)
                   : Padding(

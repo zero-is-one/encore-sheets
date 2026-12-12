@@ -39,7 +39,7 @@ class EncoreSwitch extends StatelessWidget {
       height: 24,
       padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        color: value ? EncoreColors.amber : EncoreColors.white(0.15),
+        color: value ? EncoreColors.amber : EncoreColors.fillStrong,
         borderRadius: BorderRadius.circular(12),
       ),
       child: AnimatedAlign(

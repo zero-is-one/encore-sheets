@@ -40,7 +40,7 @@ class _PedalPageState extends State<PedalPage> {
         if (links.isEmpty)
           Text(
             l10n.marksNoLinks,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
           )
         else ...[
           ReorderableListView(
@@ -68,7 +68,7 @@ class _PedalPageState extends State<PedalPage> {
       height: 44,
       margin: const EdgeInsets.only(bottom: 4),
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -80,7 +80,7 @@ class _PedalPageState extends State<PedalPage> {
               child: AppIcon(
                 TablerIcons.grip_vertical,
                 size: 14,
-                color: EncoreColors.white(0.4),
+                color: EncoreColors.textFaint,
               ),
             ),
           ),
@@ -124,10 +124,7 @@ class _PedalPageState extends State<PedalPage> {
             padding: const EdgeInsetsDirectional.only(end: 10),
             child: Text(
               l10n.marksLinkRoute(l.from + 1, l.to + 1),
-              style: EncoreText.sans(
-                size: 11.5,
-                color: EncoreColors.white(0.5),
-              ),
+              style: EncoreText.sans(size: 11.5, color: EncoreColors.textMuted),
             ),
           ),
         ],
@@ -166,12 +163,8 @@ class _PedalPageState extends State<PedalPage> {
   Widget _pick(String label, bool on, VoidCallback onTap) => Tap(
     onTap: onTap,
     radius: 15,
-    color: on
-        ? EncoreColors.amber.withValues(alpha: 0.18)
-        : EncoreColors.white(0.06),
-    border: Border.all(
-      color: on ? EncoreColors.amber : EncoreColors.white(0.1),
-    ),
+    color: on ? EncoreColors.amber.withValues(alpha: 0.18) : EncoreColors.fill,
+    border: Border.all(color: on ? EncoreColors.amber : EncoreColors.border),
     child: SizedBox(
       width: 44,
       height: 36,
@@ -180,7 +173,7 @@ class _PedalPageState extends State<PedalPage> {
           label,
           style: EncoreText.sans(
             size: 12.5,
-            color: on ? EncoreColors.amber : EncoreColors.white(0.8),
+            color: on ? EncoreColors.amber : EncoreColors.textPrimary,
           ),
         ),
       ),

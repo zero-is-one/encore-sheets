@@ -65,7 +65,7 @@ class _JoinPanelState extends State<JoinPanel> {
         const SizedBox(height: 14),
         Text(
           l10n.ensembleTypeCodeHint,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
         ),
         const SizedBox(height: 8),
         Row(
@@ -77,9 +77,9 @@ class _JoinPanelState extends State<JoinPanel> {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: AlignmentDirectional.centerStart,
                 decoration: BoxDecoration(
-                  color: EncoreColors.white(0.06),
+                  color: EncoreColors.fill,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: EncoreColors.white(0.1)),
+                  border: Border.all(color: EncoreColors.border),
                 ),
                 child: TextField(
                   controller: _code,
@@ -101,7 +101,7 @@ class _JoinPanelState extends State<JoinPanel> {
                     hintStyle: EncoreText.sans(
                       size: 16,
                       letterSpacing: 4,
-                      color: EncoreColors.white(0.25),
+                      color: EncoreColors.iconFaint,
                     ),
                   ).copyWith(counterText: ''),
                 ),
@@ -149,7 +149,7 @@ class _JoinPanelState extends State<JoinPanel> {
                   l10n.ensembleFollowingSubtitle,
                   style: EncoreText.sans(
                     size: 12,
-                    color: EncoreColors.white(0.55),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],

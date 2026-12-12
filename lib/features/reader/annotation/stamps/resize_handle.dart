@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/encore_colors.dart';
+
 /// A round grip at a selection's bottom-right corner (page fractions,
 /// [box]), dragged to resize it. [radius] is in logical pixels.
 class ResizeHandlePainter extends CustomPainter {
@@ -18,14 +20,14 @@ class ResizeHandlePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = at(box, size);
     canvas
-      ..drawCircle(c, radius, Paint()..color = const Color(0xFFF5B841))
+      ..drawCircle(c, radius, Paint()..color = EncoreColors.amber)
       ..drawCircle(
         c,
         radius,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color = const Color(0xFFFFFFFF),
+          ..color = Colors.white,
       );
   }
 

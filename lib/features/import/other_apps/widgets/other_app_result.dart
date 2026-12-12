@@ -42,7 +42,7 @@ class OtherAppResultView extends StatelessWidget {
           _note(l10n, key, value),
       ],
     ];
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

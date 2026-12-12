@@ -232,7 +232,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
               ],
             ),
           ),
-        Container(height: 1, color: EncoreColors.white(0.06)),
+        Container(height: 1, color: EncoreColors.fill),
         Expanded(
           child: ValuesPickerRows(
             query: _search.text,
@@ -256,14 +256,14 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
     margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.05),
+      color: EncoreColors.fill,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: EncoreColors.white(0.12)),
+      border: Border.all(color: EncoreColors.border),
     ),
     child: Row(
       spacing: 8,
       children: [
-        AppIcon(TablerIcons.search, size: 16, color: EncoreColors.white(0.45)),
+        AppIcon(TablerIcons.search, size: 16, color: EncoreColors.textFaint),
         Expanded(
           child: TextField(
             controller: _search,
@@ -278,7 +278,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
               hintText: widget.only ? l10n.valuesSearchOnly : l10n.valuesSearch,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.white(0.3),
+                color: EncoreColors.iconFaint,
               ),
             ),
           ),
@@ -292,7 +292,7 @@ class _ValuesPickerSheetState extends State<ValuesPickerSheet> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 13,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ),
           ),

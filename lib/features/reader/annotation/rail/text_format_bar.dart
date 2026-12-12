@@ -206,7 +206,7 @@ class _BarButton extends StatelessWidget {
           color: on
               ? EncoreColors.amber.withValues(alpha: 0.2)
               : open ?? false
-              ? EncoreColors.white(0.14)
+              ? EncoreColors.fillActive
               : Colors.transparent,
           child: IconTheme.merge(
             data: IconThemeData(color: on ? EncoreColors.amber : Colors.white),
@@ -239,8 +239,8 @@ class _Swatched extends StatelessWidget {
           borderRadius: BorderRadius.circular(2),
           border: Border.all(
             color: color == null
-                ? EncoreColors.white(0.35)
-                : EncoreColors.white(0.25),
+                ? EncoreColors.iconFaint
+                : EncoreColors.fillStrong,
             width: 0.5,
           ),
         ),
@@ -273,7 +273,7 @@ class _FontButton extends StatelessWidget {
       child: Tap(
         onTap: onTap,
         radius: 9,
-        color: EncoreColors.white(open ? 0.14 : 0.07),
+        color: open ? EncoreColors.fillActive : EncoreColors.fillRaised,
         child: Padding(
           padding: const EdgeInsets.only(left: 10, right: 6),
           child: Row(
@@ -289,7 +289,7 @@ class _FontButton extends StatelessWidget {
               AppIcon(
                 TablerIcons.chevron_down,
                 size: 14,
-                color: EncoreColors.white(0.6),
+                color: EncoreColors.textTertiary,
               ),
             ],
           ),
@@ -342,7 +342,7 @@ class _SizeStepper extends StatelessWidget {
     return Container(
       height: 36,
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.07),
+        color: EncoreColors.fillRaised,
         borderRadius: BorderRadius.circular(9),
       ),
       child: Row(
@@ -360,7 +360,7 @@ class _SizeStepper extends StatelessWidget {
               child: Tap(
                 onTap: onOpen,
                 radius: 6,
-                color: open ? EncoreColors.white(0.14) : Colors.transparent,
+                color: open ? EncoreColors.fillActive : Colors.transparent,
                 child: Center(
                   child: Text(
                     NumberFormat('0.#', locale).format(size),

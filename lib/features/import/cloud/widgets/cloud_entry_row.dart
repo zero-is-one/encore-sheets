@@ -28,7 +28,7 @@ Color cloudEntryColor(CloudEntry entry) {
     ImportKind.pdf => EncoreColors.rose,
     ImportKind.package => EncoreColors.sky,
     ImportKind.image => EncoreColors.emerald,
-    _ => EncoreColors.white(0.8),
+    _ => EncoreColors.textPrimary,
   };
 }
 
@@ -65,7 +65,7 @@ class CloudCheck extends StatelessWidget {
       color: on ? EncoreColors.amber : const Color(0x73000000),
       borderRadius: BorderRadius.circular(size * 0.3),
       border: Border.all(
-        color: on ? EncoreColors.amber : EncoreColors.white(0.45),
+        color: on ? EncoreColors.amber : EncoreColors.textFaint,
         width: 1.5,
       ),
     ),
@@ -111,7 +111,7 @@ class CloudEntryRow extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: EncoreColors.white(0.06),
+                  color: EncoreColors.fill,
                   borderRadius: BorderRadius.circular(9),
                 ),
                 alignment: Alignment.center,
@@ -139,7 +139,7 @@ class CloudEntryRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: EncoreText.sans(
                           size: 11.5,
-                          color: EncoreColors.white(0.5),
+                          color: EncoreColors.textMuted,
                         ),
                       ),
                   ],
@@ -149,7 +149,7 @@ class CloudEntryRow extends StatelessWidget {
                 AppIcon(
                   TablerIcons.chevron_right,
                   size: 14,
-                  color: EncoreColors.white(0.5),
+                  color: EncoreColors.textMuted,
                   directional: true,
                 ),
             ],

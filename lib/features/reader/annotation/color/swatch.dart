@@ -68,7 +68,7 @@ class Swatch extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: color,
                 border: Border.all(
-                  color: selected ? Colors.white : EncoreColors.white(0.3),
+                  color: selected ? Colors.white : EncoreColors.iconFaint,
                   width: selected ? 2 : 1,
                 ),
               ),

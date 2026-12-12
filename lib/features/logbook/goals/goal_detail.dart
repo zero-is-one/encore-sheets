@@ -76,7 +76,7 @@ class _GoalDetailState extends State<GoalDetail> {
                       l10n.logbookGoalResults,
                       style: EncoreText.sans(
                         size: 12,
-                        color: EncoreColors.white(0.45),
+                        color: EncoreColors.textFaint,
                       ),
                     ),
                   ),
@@ -139,7 +139,7 @@ class _GoalDetailState extends State<GoalDetail> {
         child: Tap(
           onTap: () => setState(() => _sharing = r),
           radius: 10,
-          color: i == 0 ? EncoreColors.white(0.06) : Colors.transparent,
+          color: i == 0 ? EncoreColors.fill : Colors.transparent,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -150,7 +150,9 @@ class _GoalDetailState extends State<GoalDetail> {
                 maxLines: 1,
                 style: EncoreText.sans(
                   size: 10.5,
-                  color: EncoreColors.white(i == 0 ? 0.85 : 0.45),
+                  color: i == 0
+                      ? EncoreColors.textPrimary
+                      : EncoreColors.textFaint,
                 ),
               ),
             ],

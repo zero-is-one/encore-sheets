@@ -118,7 +118,7 @@ class _HostViewState extends State<HostView> {
         const SizedBox(height: 8),
         Text(
           l10n.syncHostIntro,
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
         ),
         if (_host.failure case final f?) ...[
           const SizedBox(height: 10),
@@ -164,7 +164,7 @@ class _HostViewState extends State<HostView> {
         const SizedBox(height: 14),
         Text(
           l10n.syncWaitingForDevice,
-          style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+          style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
         ),
         if (_host.addresses.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -172,14 +172,14 @@ class _HostViewState extends State<HostView> {
             l10n.syncHostAddress(
               _host.addresses.map((a) => '$a:${_host.port}').join(', '),
             ),
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
           ),
         ],
         if (_overBluetooth) ...[
           const SizedBox(height: 10),
           Text(
             _visible ? l10n.syncVisibleToOthers : l10n.syncNotVisible,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.6)),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
           ),
         ],
         const SizedBox(height: 18),
@@ -208,7 +208,7 @@ class _HostViewState extends State<HostView> {
           const SizedBox(height: 8),
           Text(
             l10n.syncCheckCode,
-            style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+            style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
           ),
           const SizedBox(height: 16),
           Center(child: PairingCode(r.code)),

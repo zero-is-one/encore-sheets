@@ -90,7 +90,7 @@ class _Handle extends StatelessWidget {
       color: EncoreColors.amber,
       shape: BoxShape.circle,
       border: Border.all(color: Colors.white, width: 2.5),
-      boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 6)],
+      boxShadow: const [BoxShadow(color: EncoreColors.shadow, blurRadius: 6)],
     ),
   );
 }

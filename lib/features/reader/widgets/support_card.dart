@@ -82,7 +82,7 @@ class SupportCard extends StatelessWidget {
 
   /// App mark, name and version, then the library summary.
   Widget _header(AppLocalizations l10n) {
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.5));
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.textMuted);
     final lib = Library.shared;
     final bookmarks = lib.scores.fold(
       0,
@@ -144,7 +144,7 @@ class SupportCard extends StatelessWidget {
 
   Widget _label(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-    child: Text(text, style: EncoreText.label(color: EncoreColors.white(0.45))),
+    child: Text(text, style: EncoreText.label(color: EncoreColors.textFaint)),
   );
 }
 
@@ -161,13 +161,13 @@ class _Group extends StatelessWidget {
     final l10n = context.l10n;
     return Container(
       decoration: BoxDecoration(
-        color: EncoreColors.white(0.05),
+        color: EncoreColors.fill,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: [
           for (final (i, (icon, row, more)) in rows.indexed) ...[
-            if (i > 0) Divider(height: 1, color: EncoreColors.white(0.06)),
+            if (i > 0) Divider(height: 1, color: EncoreColors.divider),
             SizedBox(
               height: 46,
               child: Tap(
@@ -189,13 +189,13 @@ class _Group extends StatelessWidget {
                         AppIcon(
                           TablerIcons.external_link,
                           size: 13,
-                          color: EncoreColors.white(0.3),
+                          color: EncoreColors.iconFaint,
                         )
                       else if (more)
                         AppIcon(
                           TablerIcons.chevron_right,
                           size: 11,
-                          color: EncoreColors.white(0.3),
+                          color: EncoreColors.iconFaint,
                           directional: true,
                         ),
                     ],

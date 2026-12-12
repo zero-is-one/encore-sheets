@@ -36,16 +36,16 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
   bool _wholeSetlist = false;
   bool _markings = true;
 
-  void _print() => Navigator.of(
-    context,
-  ).pop((wholeSetlist: _wholeSetlist, markings: _markings));
+  void _print() =>
+      Navigator.of(context)
+          .pop((wholeSetlist: _wholeSetlist, markings: _markings));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scores = widget.setlist.scores;
     final pages = scores.fold(0, (n, s) => n + s.pages);
-    final muted = EncoreText.sans(size: 12, color: EncoreColors.white(0.55));
+    final muted = EncoreText.sans(size: 12, color: EncoreColors.textTertiary);
     Widget choice(bool whole, String title, String detail) =>
         RadioListTile<bool>(
           value: whole,
@@ -73,14 +73,14 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
                     false,
                     l10n.printScopeScore,
                     '${widget.score.title} · '
-                        '${l10n.commonPageCount(widget.score.pages)}',
+                    '${l10n.commonPageCount(widget.score.pages)}',
                   ),
                   choice(
                     true,
                     l10n.printScopeSetlist,
                     '${widget.setlist.name} · '
-                        '${l10n.commonScoreCount(scores.length)} · '
-                        '${l10n.commonPageCount(pages)}',
+                    '${l10n.commonScoreCount(scores.length)} · '
+                    '${l10n.commonPageCount(pages)}',
                   ),
                 ],
               ),

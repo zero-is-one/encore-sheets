@@ -93,7 +93,7 @@ class LaneRow extends StatelessWidget {
 
   Widget _build(BuildContext context, {required bool narrow}) {
     final l10n = context.l10n;
-    final color = on ? laneColor(lane) : EncoreColors.white(0.45);
+    final color = on ? laneColor(lane) : EncoreColors.textFaint;
     final name = Semantics(
       toggled: on,
       button: switchable,
@@ -102,7 +102,7 @@ class LaneRow extends StatelessWidget {
         color: EncoreColors.ink,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: EncoreColors.white(0.12)),
+          side: BorderSide(color: EncoreColors.border),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -116,7 +116,7 @@ class LaneRow extends StatelessWidget {
                   width: 8,
                   height: 8,
                   decoration: BoxDecoration(
-                    color: on ? color : EncoreColors.white(0.25),
+                    color: on ? color : EncoreColors.iconFaint,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -133,7 +133,10 @@ class LaneRow extends StatelessWidget {
                   const SizedBox(width: 8),
                   Tooltip(
                     message: l10n.syncLeftOutCount(leftOut),
-                    child: _Badge('-$leftOut', color: EncoreColors.white(0.6)),
+                    child: _Badge(
+                      '-$leftOut',
+                      color: EncoreColors.textTertiary,
+                    ),
                   ),
                 ],
                 if (asks > 0) ...[
@@ -145,7 +148,7 @@ class LaneRow extends StatelessWidget {
                   Icon(
                     TablerIcons.message_question,
                     size: 15,
-                    color: EncoreColors.white(0.5),
+                    color: EncoreColors.textMuted,
                   ),
                 ],
               ],
@@ -164,7 +167,7 @@ class LaneRow extends StatelessWidget {
       color: on ? EncoreColors.row : Colors.transparent,
       borderRadius: BorderRadius.circular(14),
       border: Border.all(
-        color: on ? EncoreColors.white(0.08) : EncoreColors.white(0.15),
+        color: on ? EncoreColors.divider : EncoreColors.fillStrong,
       ),
     );
     return Opacity(
@@ -246,7 +249,7 @@ class _Flow extends StatelessWidget {
     final arrow = Icon(
       toLeft ? TablerIcons.arrow_left : TablerIcons.arrow_right,
       size: 18,
-      color: items.isEmpty ? EncoreColors.white(0.25) : color,
+      color: items.isEmpty ? EncoreColors.iconFaint : color,
     );
     final chips = Flexible(
       child: ClipRect(
@@ -264,7 +267,7 @@ class _Flow extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: EncoreColors.white(0.08),
+                    color: EncoreColors.fillRaised,
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
@@ -273,7 +276,7 @@ class _Flow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.white(0.8),
+                      color: EncoreColors.textPrimary,
                     ),
                   ),
                 ),

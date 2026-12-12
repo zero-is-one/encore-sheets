@@ -87,10 +87,10 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
         decoration: BoxDecoration(
           color: EncoreColors.ink,
           border: BorderDirectional(
-            start: BorderSide(color: EncoreColors.white(0.1)),
+            start: BorderSide(color: EncoreColors.border),
           ),
           boxShadow: const [
-            BoxShadow(color: Color(0x66000000), blurRadius: 40),
+            BoxShadow(color: EncoreColors.scrimLight, blurRadius: 40),
           ],
         ),
         child: SafeArea(
@@ -188,7 +188,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
       Text(
         l10n.toolsPinHint,
         textAlign: TextAlign.center,
-        style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.35)),
+        style: EncoreText.sans(size: 11.5, color: EncoreColors.iconFaint),
       ),
     ];
   }
@@ -200,7 +200,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     onTap: () => _open(t),
     onLongPress: () => togglePin(t),
     trailing: t.locked
-        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.white(0.45))
+        ? AppIcon(TablerIcons.lock, size: 12, color: EncoreColors.textFaint)
         : t == ReaderTool.faceGestures && FaceSettings.shared.on
         ? const FaceOnDot()
         : t == ReaderTool.present && Presenter.shared.on
@@ -234,7 +234,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
     height: 72,
     padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: EncoreColors.white(0.06))),
+      border: Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
@@ -246,7 +246,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
             child: AppIcon(
               TablerIcons.lock,
               size: 14,
-              color: EncoreColors.white(0.5),
+              color: EncoreColors.textMuted,
             ),
           ),
         ],
@@ -260,7 +260,7 @@ class _ReaderToolsMenuState extends State<ReaderToolsMenu> {
               child: AppIcon(
                 TablerIcons.x,
                 size: 16,
-                color: EncoreColors.white(0.7),
+                color: EncoreColors.textSecondary,
               ),
             ),
           ),

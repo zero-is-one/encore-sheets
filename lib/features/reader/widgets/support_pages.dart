@@ -181,7 +181,7 @@ Future<void> _showText(
         style: EncoreText.sans(
           size: 13.5,
           height: 1.5,
-          color: EncoreColors.white(0.8),
+          color: EncoreColors.textPrimary,
         ),
       ),
     ),

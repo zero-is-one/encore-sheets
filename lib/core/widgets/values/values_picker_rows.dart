@@ -85,7 +85,7 @@ class ValuesPickerRows extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             child: Text(
               l10n.valuesNoMatches,
-              style: EncoreText.sans(size: 13, color: EncoreColors.white(0.45)),
+              style: EncoreText.sans(size: 13, color: EncoreColors.textFaint),
             ),
           ),
         );
@@ -119,12 +119,12 @@ class ValuesPickerRows extends StatelessWidget {
                 color: all
                     ? EncoreColors.amber
                     : some
-                    ? EncoreColors.white(0.25)
+                    ? EncoreColors.iconFaint
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(6),
                 border: all || some
                     ? null
-                    : Border.all(color: EncoreColors.white(0.3), width: 1.5),
+                    : Border.all(color: EncoreColors.iconFaint, width: 1.5),
               ),
               child: all || some
                   ? AppIcon(
@@ -152,7 +152,7 @@ class ValuesPickerRows extends StatelessWidget {
                 '$uses',
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.white(0.45),
+                  color: EncoreColors.textFaint,
                 ),
               ),
           ],

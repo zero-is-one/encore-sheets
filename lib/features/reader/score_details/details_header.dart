@@ -77,7 +77,7 @@ class DetailsHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.62),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],
@@ -89,7 +89,7 @@ class DetailsHeader extends StatelessWidget {
             tooltip: context.l10n.commonClose,
             size: 36,
             iconSize: 14,
-            background: EncoreColors.white(0.08),
+            background: EncoreColors.fillRaised,
             onTap: onClose,
           ),
         ],
@@ -136,7 +136,7 @@ class DetailsTabs extends StatelessWidget {
     final midi = MidiHub.shared.scores[score.id]?.isEmpty == false;
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.08))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
@@ -196,12 +196,12 @@ class DetailsTabs extends StatelessWidget {
   Widget _count(int n) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.1),
+      color: EncoreColors.fillActive,
       borderRadius: BorderRadius.circular(9),
     ),
     child: Text(
       '$n',
-      style: EncoreText.sans(size: 11, color: EncoreColors.white(0.8)),
+      style: EncoreText.sans(size: 11, color: EncoreColors.textPrimary),
     ),
   );
 }
@@ -247,7 +247,7 @@ class _Tab extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 13.5,
                   weight: on ? FontWeight.w600 : FontWeight.w500,
-                  color: on ? EncoreColors.amber : EncoreColors.white(0.72),
+                  color: on ? EncoreColors.amber : EncoreColors.textSecondary,
                 ),
               ),
               ?badge,
@@ -288,7 +288,7 @@ class _PreviewCover extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xB3000000),
                   shape: BoxShape.circle,
-                  border: Border.all(color: EncoreColors.white(0.3)),
+                  border: Border.all(color: EncoreColors.iconFaint),
                 ),
                 child: const Center(
                   child: AppIcon(
@@ -322,7 +322,7 @@ class _EndButton extends StatelessWidget {
   Widget build(BuildContext context) => Tap(
     onTap: onTap,
     radius: 16,
-    border: Border.all(color: EncoreColors.white(0.2)),
+    border: Border.all(color: EncoreColors.fillStrong),
     child: Container(
       height: 32,
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -330,10 +330,10 @@ class _EndButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          AppIcon(icon, size: 15, color: EncoreColors.white(0.8)),
+          AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
           Text(
             label,
-            style: EncoreText.sans(size: 13, color: EncoreColors.white(0.85)),
+            style: EncoreText.sans(size: 13, color: EncoreColors.textPrimary),
           ),
         ],
       ),

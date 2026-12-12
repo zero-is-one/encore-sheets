@@ -146,7 +146,7 @@ class SearchResults extends StatelessWidget {
           Container(
             width: 1,
             margin: const EdgeInsets.symmetric(vertical: 12),
-            color: EncoreColors.white(0.07),
+            color: EncoreColors.fillRaised,
           ),
           Expanded(child: _list(context, [sections[1]])),
         ],

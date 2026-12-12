@@ -85,7 +85,7 @@ class PageActionBar extends StatelessWidget {
               onTap: onClear,
               size: 40,
               iconSize: 14,
-              background: EncoreColors.white(0.07),
+              background: EncoreColors.fillRaised,
             ),
           ],
         ),

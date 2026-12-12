@@ -165,7 +165,7 @@ class _ZoneEditorState extends State<ZoneEditor> {
                   textAlign: TextAlign.center,
                   style: EncoreText.sans(
                     size: 12.5,
-                    color: EncoreColors.white(0.6),
+                    color: EncoreColors.textTertiary,
                   ),
                 ),
               ],

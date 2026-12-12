@@ -235,7 +235,7 @@ class _BackupCardState extends State<BackupCard> {
         Positioned.fill(
           child: AbsorbPointer(
             child: ColoredBox(
-              color: const Color(0x99000000),
+              color: EncoreColors.scrim,
               child: Center(
                 child: Semantics(
                   liveRegion: true,

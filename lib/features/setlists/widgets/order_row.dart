@@ -43,7 +43,7 @@ class OrderRow extends StatelessWidget {
             ? EncoreColors.amber.withValues(alpha: 0.6)
             : score == null
             ? Colors.transparent
-            : EncoreColors.white(0.06),
+            : EncoreColors.divider,
       ),
       child: SizedBox(
         height: 58,
@@ -57,9 +57,7 @@ class OrderRow extends StatelessWidget {
                 style: EncoreText.sans(
                   size: 12,
                   weight: FontWeight.w600,
-                  color: selected
-                      ? EncoreColors.amber
-                      : EncoreColors.white(0.4),
+                  color: selected ? EncoreColors.amber : EncoreColors.textFaint,
                 ),
               ),
             ),
@@ -74,7 +72,7 @@ class OrderRow extends StatelessWidget {
                     child: AppIcon(
                       TablerIcons.grip_vertical,
                       size: 14,
-                      color: EncoreColors.white(0.35),
+                      color: EncoreColors.iconFaint,
                     ),
                   ),
                 ),
@@ -93,7 +91,7 @@ class OrderRow extends StatelessWidget {
                 ].join(' · '),
                 style: EncoreText.sans(
                   size: 12.5,
-                  color: EncoreColors.white(0.55),
+                  color: EncoreColors.textTertiary,
                 ),
               ),
             const SizedBox(width: 4),
@@ -104,7 +102,7 @@ class OrderRow extends StatelessWidget {
               iconSize: 13,
               icon: TablerIcons.x,
               background: Colors.transparent,
-              foreground: EncoreColors.white(0.45),
+              foreground: EncoreColors.textFaint,
               onTap: onRemove,
             ),
             const SizedBox(width: 4),
@@ -115,7 +113,7 @@ class OrderRow extends StatelessWidget {
     if (score != null) return row;
     return DashedBox(
       radius: 14,
-      color: EncoreColors.white(selected ? 0 : 0.25),
+      color: selected ? Colors.transparent : EncoreColors.iconFaint,
       child: row,
     );
   }
@@ -136,7 +134,7 @@ class OrderRow extends StatelessWidget {
           score.composer,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
         ),
       ],
     );
@@ -155,7 +153,7 @@ class OrderRow extends StatelessWidget {
         ),
       Text(
         l10n.setlistPlaceholderRow,
-        style: EncoreText.sans(size: 12.5, color: EncoreColors.white(0.5)),
+        style: EncoreText.sans(size: 12.5, color: EncoreColors.textMuted),
       ),
     ],
   );

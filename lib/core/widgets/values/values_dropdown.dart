@@ -49,7 +49,7 @@ class ValuesDropdown extends StatelessWidget {
       width: width,
       radius: 14,
       padding: const EdgeInsets.all(6),
-      borderColor: EncoreColors.white(0.12),
+      borderColor: EncoreColors.border,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 360),
         child: SingleChildScrollView(
@@ -77,7 +77,7 @@ class ValuesDropdown extends StatelessWidget {
     return Tap(
       onTap: () => onPick(r),
       radius: 9,
-      color: on ? EncoreColors.white(0.07) : Colors.transparent,
+      color: on ? EncoreColors.fillRaised : Colors.transparent,
       child: Container(
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -94,7 +94,7 @@ class ValuesDropdown extends StatelessWidget {
             AppIcon(
               r.create ? TablerIcons.plus : TablerIcons.tag,
               size: 14,
-              color: r.create ? EncoreColors.amber : EncoreColors.white(0.45),
+              color: r.create ? EncoreColors.amber : EncoreColors.textFaint,
             ),
             Expanded(
               child: r.create
@@ -111,7 +111,7 @@ class ValuesDropdown extends StatelessWidget {
                 countLabel?.call(r.count) ?? l10n.valuesScoreCount(r.count),
                 style: EncoreText.sans(
                   size: 11.5,
-                  color: EncoreColors.white(0.45),
+                  color: EncoreColors.textFaint,
                 ),
               ),
           ],

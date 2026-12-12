@@ -56,7 +56,7 @@ class MarksList extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Text(
           l10n.marksNothingYet,
-          style: EncoreText.sans(size: 13, color: EncoreColors.white(0.55)),
+          style: EncoreText.sans(size: 13, color: EncoreColors.textTertiary),
         ),
       );
     }
@@ -117,7 +117,7 @@ class MarksList extends StatelessWidget {
         }
       },
       radius: 10,
-      color: e.page == page ? EncoreColors.white(0.05) : Colors.transparent,
+      color: e.page == page ? EncoreColors.fill : Colors.transparent,
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         margin: const EdgeInsets.only(bottom: 4),
@@ -133,7 +133,7 @@ class MarksList extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: EncoreText.sans(
                   size: 13.5,
-                  color: e.landing ? EncoreColors.white(0.7) : Colors.white,
+                  color: e.landing ? EncoreColors.textSecondary : Colors.white,
                 ),
               ),
             ),
@@ -145,7 +145,7 @@ class MarksList extends StatelessWidget {
                   maxLines: 1,
                   style: EncoreText.sans(
                     size: 11.5,
-                    color: EncoreColors.white(0.5),
+                    color: EncoreColors.textMuted,
                   ),
                 ),
               ),

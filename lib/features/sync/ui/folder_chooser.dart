@@ -59,7 +59,7 @@ class _AccountPicker extends StatelessWidget {
                     a.service.label(l10n),
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.white(0.6),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                   onTap: () => Navigator.of(context).pop(a),
@@ -207,7 +207,7 @@ class _FolderBrowserState extends State<_FolderBrowser> {
                     overflow: TextOverflow.ellipsis,
                     style: EncoreText.sans(
                       size: 11.5,
-                      color: EncoreColors.white(0.55),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
                 ],
@@ -232,7 +232,7 @@ class _FolderBrowserState extends State<_FolderBrowser> {
         const SizedBox(height: 8),
         Text(
           l10n.syncFolderAdvice,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.6)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textTertiary),
         ),
         const SizedBox(height: 4),
         Flexible(

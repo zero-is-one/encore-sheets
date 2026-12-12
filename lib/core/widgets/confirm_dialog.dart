@@ -21,7 +21,7 @@ Future<bool> confirmDestructive(
       title: Text(title, style: EncoreText.serif(size: 22)),
       content: Text(
         body,
-        style: EncoreText.sans(size: 14, color: EncoreColors.white(0.7)),
+        style: EncoreText.sans(size: 14, color: EncoreColors.textSecondary),
       ),
       actions: [
         TextButton(

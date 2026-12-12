@@ -81,14 +81,14 @@ class _SyncCardState extends State<SyncCard> {
                               vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: EncoreColors.white(0.08),
+                              color: EncoreColors.fillRaised,
                               borderRadius: BorderRadius.circular(99),
                             ),
                             child: Text(
                               libraryName,
                               style: EncoreText.sans(
                                 size: 13,
-                                color: EncoreColors.white(0.7),
+                                color: EncoreColors.textSecondary,
                               ),
                             ),
                           ),
@@ -109,7 +109,7 @@ class _SyncCardState extends State<SyncCard> {
                   ],
                 ),
               ),
-              Divider(height: 1, color: EncoreColors.white(0.08)),
+              Divider(height: 1, color: EncoreColors.divider),
               Expanded(
                 child: _locked
                     ? Center(

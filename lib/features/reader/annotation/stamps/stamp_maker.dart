@@ -106,9 +106,9 @@ class StampStudio extends StatelessWidget {
             decoration: BoxDecoration(
               color: EncoreColors.ink,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: EncoreColors.white(0.08)),
+              border: Border.all(color: EncoreColors.divider),
               boxShadow: const [
-                BoxShadow(color: Color(0x99000000), blurRadius: 60),
+                BoxShadow(color: EncoreColors.scrim, blurRadius: 60),
               ],
             ),
             child: ListenableBuilder(
@@ -137,7 +137,7 @@ class StampStudio extends StatelessWidget {
     height: 54,
     padding: const EdgeInsets.symmetric(horizontal: 8),
     decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: EncoreColors.white(0.08))),
+      border: Border(bottom: BorderSide(color: EncoreColors.divider)),
     ),
     child: Row(
       children: [
@@ -148,7 +148,7 @@ class StampStudio extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Text(
               l10n.commonCancel,
-              style: EncoreText.sans(size: 14, color: EncoreColors.white(0.8)),
+              style: EncoreText.sans(size: 14, color: EncoreColors.textPrimary),
             ),
           ),
         ),
@@ -229,7 +229,7 @@ class StampStudio extends StatelessWidget {
         // The other way in: saving marks already on the page.
         Text(
           l10n.annotationStampMineEmpty,
-          style: EncoreText.sans(size: 12, color: EncoreColors.white(0.5)),
+          style: EncoreText.sans(size: 12, color: EncoreColors.textMuted),
         ),
       ],
     );
@@ -266,7 +266,7 @@ class _NameFieldState extends State<_NameField> {
     height: 40,
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: EncoreColors.white(0.07),
+      color: EncoreColors.fillRaised,
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
@@ -276,7 +276,7 @@ class _NameFieldState extends State<_NameField> {
           style: EncoreText.sans(
             size: 10.5,
             weight: FontWeight.w600,
-            color: EncoreColors.white(0.6),
+            color: EncoreColors.textTertiary,
           ).copyWith(letterSpacing: 0.5),
         ),
         const SizedBox(width: 10),
@@ -291,7 +291,7 @@ class _NameFieldState extends State<_NameField> {
               hintText: context.l10n.annotationStampNameHint,
               hintStyle: EncoreText.sans(
                 size: 14,
-                color: EncoreColors.white(0.35),
+                color: EncoreColors.iconFaint,
               ),
             ),
           ),

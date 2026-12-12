@@ -96,14 +96,17 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
                     shape: BoxShape.circle,
                     color: i == page
                         ? EncoreColors.amber
-                        : EncoreColors.white(0.3),
+                        : EncoreColors.iconFaint,
                   ),
                 ),
             ],
           )
         : Text(
             l10n.menuPreviewPageShort(page + 1, _count),
-            style: EncoreText.sans(size: 11.5, color: EncoreColors.white(0.65)),
+            style: EncoreText.sans(
+              size: 11.5,
+              color: EncoreColors.textSecondary,
+            ),
           );
     return Semantics(
       label: label,
@@ -133,13 +136,13 @@ class _MenuPagePreviewState extends State<MenuPagePreview> {
                 height: 28,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: EncoreColors.white(can ? 0.07 : 0.03),
+                  color: can ? EncoreColors.fillRaised : EncoreColors.fillFaint,
                 ),
                 child: Center(
                   child: AppIcon(
                     icon,
                     size: 14,
-                    color: can ? Colors.white : EncoreColors.white(0.3),
+                    color: can ? Colors.white : EncoreColors.iconFaint,
                   ),
                 ),
               ),

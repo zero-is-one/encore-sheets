@@ -134,7 +134,7 @@ class AutoBackupGroup extends StatelessWidget {
                           child: AppIcon(
                             TablerIcons.folder,
                             size: 15,
-                            color: EncoreColors.white(0.8),
+                            color: EncoreColors.textPrimary,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -148,7 +148,7 @@ class AutoBackupGroup extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: EncoreText.sans(
                               size: 13,
-                              color: EncoreColors.white(0.55),
+                              color: EncoreColors.textTertiary,
                             ),
                           ),
                         ),
@@ -157,7 +157,7 @@ class AutoBackupGroup extends StatelessWidget {
                           AppIcon(
                             TablerIcons.chevron_right,
                             size: 11,
-                            color: EncoreColors.white(0.3),
+                            color: EncoreColors.iconFaint,
                             directional: true,
                           ),
                         ],
@@ -179,7 +179,7 @@ class AutoBackupGroup extends StatelessWidget {
                 size: 12,
                 color: auto.error != null
                     ? EncoreColors.rose
-                    : EncoreColors.white(0.55),
+                    : EncoreColors.textTertiary,
               ),
             ),
           ),
@@ -209,7 +209,7 @@ class _Step extends StatelessWidget {
           child: Tap(
             onTap: onTap,
             radius: 10,
-            color: EncoreColors.white(0.08),
+            color: EncoreColors.fillRaised,
             child: Center(child: AppIcon(icon, size: 14)),
           ),
         ),

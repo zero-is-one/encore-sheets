@@ -19,7 +19,7 @@ class MidiHeading extends StatelessWidget {
       padding: const EdgeInsets.only(top: 22, bottom: 8),
       child: Text(
         text.toUpperCase(),
-        style: EncoreText.label(color: EncoreColors.white(0.45)),
+        style: EncoreText.label(color: EncoreColors.textFaint),
       ),
     );
   }
@@ -45,17 +45,17 @@ class MidiChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = on ? EncoreColors.amber : EncoreColors.white(0.8);
+    final fg = on ? EncoreColors.amber : EncoreColors.textPrimary;
     return Tap(
       onTap: onTap,
       radius: 16,
       color: on
           ? EncoreColors.amber.withValues(alpha: 0.16)
-          : EncoreColors.white(0.06),
+          : EncoreColors.fill,
       border: Border.all(
         color: on
             ? EncoreColors.amber.withValues(alpha: 0.4)
-            : EncoreColors.white(0.08),
+            : EncoreColors.divider,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -75,10 +75,7 @@ class MidiChip extends StatelessWidget {
             if (detail case final d?)
               Text(
                 d,
-                style: EncoreText.sans(
-                  size: 11,
-                  color: EncoreColors.white(0.4),
-                ),
+                style: EncoreText.sans(size: 11, color: EncoreColors.textFaint),
               ),
           ],
         ),
@@ -103,7 +100,7 @@ class MidiMessageRow extends StatelessWidget {
     return Container(
       height: 52,
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: EncoreColors.white(0.07))),
+        border: Border(bottom: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
@@ -112,7 +109,7 @@ class MidiMessageRow extends StatelessWidget {
             child: AppIcon(
               TablerIcons.send,
               size: 13,
-              color: EncoreColors.white(0.55),
+              color: EncoreColors.textTertiary,
             ),
           ),
           const SizedBox(width: 10),
@@ -126,7 +123,7 @@ class MidiMessageRow extends StatelessWidget {
           ),
           Text(
             message.hex,
-            style: EncoreText.sans(size: 12, color: EncoreColors.white(0.45)),
+            style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
           ),
           const SizedBox(width: 10),
           RoundIconButton(
@@ -134,7 +131,7 @@ class MidiMessageRow extends StatelessWidget {
             tooltip: context.l10n.commonRemove,
             size: 30,
             iconSize: 11,
-            background: EncoreColors.white(0.07),
+            background: EncoreColors.fillRaised,
             onTap: onRemove,
           ),
         ],

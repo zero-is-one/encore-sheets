@@ -45,7 +45,7 @@ class RowMenuItem extends StatelessWidget {
               AppIcon(
                 icon,
                 size: 15,
-                color: danger ? EncoreColors.rose : EncoreColors.white(0.8),
+                color: danger ? EncoreColors.rose : EncoreColors.textPrimary,
               ),
               Expanded(
                 flex: 3,
@@ -69,7 +69,7 @@ class RowMenuItem extends StatelessWidget {
                     textAlign: TextAlign.end,
                     style: EncoreText.sans(
                       size: 12,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ),
@@ -77,7 +77,7 @@ class RowMenuItem extends StatelessWidget {
                 AppIcon(
                   TablerIcons.chevron_right,
                   size: 12,
-                  color: EncoreColors.white(0.3),
+                  color: EncoreColors.iconFaint,
                   directional: true,
                 ),
             ],
@@ -97,7 +97,7 @@ class RowMenuDivider extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
     child: SizedBox(
       height: 1,
-      child: ColoredBox(color: EncoreColors.white(0.07)),
+      child: ColoredBox(color: EncoreColors.fillRaised),
     ),
   );
 }

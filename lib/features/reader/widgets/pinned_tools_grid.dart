@@ -138,7 +138,7 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
         childWhenDragging: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: EncoreColors.white(0.18)),
+            border: Border.all(color: EncoreColors.fillStrong),
           ),
         ),
         child: Semantics(
@@ -166,7 +166,7 @@ class _PinnedToolsGridState extends State<PinnedToolsGrid> {
             child: Tap(
               onTap: () => widget.onOpen(t),
               radius: 10,
-              color: EncoreColors.white(0.07),
+              color: EncoreColors.fillRaised,
               child: face,
             ),
           ),
@@ -198,11 +198,7 @@ class _PinFace extends StatelessWidget {
               color: Colors.white,
             ),
             if (tool == ReaderTool.faceGestures && FaceSettings.shared.on)
-              const PositionedDirectional(
-                top: -2,
-                end: -6,
-                child: FaceOnDot(),
-              ),
+              const PositionedDirectional(top: -2, end: -6, child: FaceOnDot()),
           ],
         ),
         const SizedBox(height: 6),
@@ -211,7 +207,7 @@ class _PinFace extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: EncoreText.sans(size: 11, color: EncoreColors.white(0.8)),
+          style: EncoreText.sans(size: 11, color: EncoreColors.textPrimary),
         ),
       ],
     ),
@@ -235,7 +231,7 @@ class _Lifted extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFF2A2B31),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: EncoreColors.white(0.16)),
+        border: Border.all(color: EncoreColors.fillStrong),
         boxShadow: const [
           BoxShadow(
             color: Color(0x88000000),
@@ -261,7 +257,7 @@ class PinTrash extends StatelessWidget {
     onAcceptWithDetails: (d) => togglePin(d.data),
     builder: (context, candidates, _) {
       final over = candidates.isNotEmpty;
-      final color = over ? EncoreColors.rose : EncoreColors.white(0.6);
+      final color = over ? EncoreColors.rose : EncoreColors.textTertiary;
       return AnimatedScale(
         scale: over ? 1.02 : 1,
         duration: const Duration(milliseconds: 120),
@@ -278,7 +274,7 @@ class PinTrash extends StatelessWidget {
                 : EncoreColors.ink,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: over ? EncoreColors.rose : EncoreColors.white(0.25),
+              color: over ? EncoreColors.rose : EncoreColors.iconFaint,
             ),
           ),
           child: Column(

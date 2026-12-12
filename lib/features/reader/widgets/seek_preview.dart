@@ -95,7 +95,7 @@ class SeekPreview extends StatelessWidget {
                     b,
                     style: EncoreText.sans(
                       size: 10.5,
-                      color: EncoreColors.white(0.55),
+                      color: EncoreColors.textTertiary,
                     ),
                   ),
               ],

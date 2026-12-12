@@ -197,7 +197,7 @@ class _IconButton extends StatelessWidget {
         child: SizedBox.square(
           dimension: 36,
           child: Center(
-            child: AppIcon(icon, size: 17, color: EncoreColors.white(0.55)),
+            child: AppIcon(icon, size: 17, color: EncoreColors.textTertiary),
           ),
         ),
       ),
@@ -239,7 +239,7 @@ class _PenNameState extends State<_PenName> {
         isDense: true,
         border: InputBorder.none,
         hintText: context.l10n.penName,
-        hintStyle: EncoreText.sans(size: 15, color: EncoreColors.white(0.45)),
+        hintStyle: EncoreText.sans(size: 15, color: EncoreColors.textFaint),
       ),
       onChanged: (v) {
         final t = ToolSettings.shared;

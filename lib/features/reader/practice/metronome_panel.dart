@@ -36,7 +36,7 @@ class MetronomePanel extends StatelessWidget {
       icon: icon,
       tooltip: delta < 0 ? l10n.metronomeSlower : l10n.metronomeFaster,
       size: 40,
-      background: EncoreColors.white(0.08),
+      background: EncoreColors.fillRaised,
       onTap: () => m.setBpm(m.bpm + delta),
     );
     return Column(
@@ -62,7 +62,7 @@ class MetronomePanel extends StatelessWidget {
                     l10n.metronomeBpmTempo(m.tempoName),
                     style: EncoreText.sans(
                       size: 11.5,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                   ),
                 ],
@@ -75,7 +75,7 @@ class MetronomePanel extends StatelessWidget {
           data: SliderThemeData(
             trackHeight: 4,
             activeTrackColor: EncoreColors.amber,
-            inactiveTrackColor: EncoreColors.white(0.15),
+            inactiveTrackColor: EncoreColors.fillStrong,
             thumbColor: Colors.white,
             overlayColor: EncoreColors.amber.withValues(alpha: 0.15),
           ),
@@ -130,7 +130,7 @@ class MetronomePanel extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: m.running && i == m.beat
                       ? EncoreColors.amber
-                      : EncoreColors.white(0.2),
+                      : EncoreColors.fillStrong,
                 ),
               ),
           ],
@@ -194,7 +194,7 @@ class _Chip extends StatelessWidget {
     return Tap(
       onTap: onTap,
       radius: 14,
-      color: on ? Colors.white : EncoreColors.white(0.06),
+      color: on ? Colors.white : EncoreColors.fill,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
         child: Text(
@@ -202,7 +202,7 @@ class _Chip extends StatelessWidget {
           style: EncoreText.sans(
             size: 12,
             weight: FontWeight.w500,
-            color: on ? EncoreColors.ink : EncoreColors.white(0.75),
+            color: on ? EncoreColors.ink : EncoreColors.textSecondary,
           ),
         ),
       ),
@@ -238,9 +238,9 @@ class _Setting extends StatelessWidget {
         child: Tap(
           onTap: () => onStep!(d),
           radius: 14,
-          color: EncoreColors.white(0.07),
+          color: EncoreColors.fillRaised,
           child: Center(
-            child: AppIcon(icon, size: 10, color: EncoreColors.white(0.75)),
+            child: AppIcon(icon, size: 10, color: EncoreColors.textSecondary),
           ),
         ),
       ),
@@ -248,13 +248,13 @@ class _Setting extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 9),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: EncoreColors.white(0.07))),
+        border: Border(top: BorderSide(color: EncoreColors.divider)),
       ),
       child: Row(
         children: [
           SizedBox(
             width: 22,
-            child: AppIcon(icon, size: 13, color: EncoreColors.white(0.65)),
+            child: AppIcon(icon, size: 13, color: EncoreColors.textSecondary),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -270,7 +270,7 @@ class _Setting extends StatelessWidget {
                     d,
                     style: EncoreText.sans(
                       size: 11,
-                      color: EncoreColors.white(0.5),
+                      color: EncoreColors.textMuted,
                     ),
                   ),
               ],

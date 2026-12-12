@@ -204,7 +204,7 @@ class _Chip extends StatelessWidget {
       tooltip: removeLabel,
       color: amber
           ? EncoreColors.amber.withValues(alpha: 0.14)
-          : EncoreColors.white(0.08),
+          : EncoreColors.fillRaised,
       child: Padding(
         padding: EdgeInsetsDirectional.only(
           start: 12,
@@ -223,7 +223,11 @@ class _Chip extends StatelessWidget {
             ),
             if (removeLabel != null) ...[
               const SizedBox(width: 6),
-              AppIcon(TablerIcons.x, size: 14, color: EncoreColors.white(0.6)),
+              AppIcon(
+                TablerIcons.x,
+                size: 14,
+                color: EncoreColors.textTertiary,
+              ),
             ],
           ],
         ),

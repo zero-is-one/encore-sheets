@@ -37,7 +37,7 @@ class GoalCard extends StatelessWidget {
       onTap: onTap,
       radius: 16,
       color: EncoreColors.ink,
-      border: Border.all(color: EncoreColors.white(0.06)),
+      border: Border.all(color: EncoreColors.divider),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -52,7 +52,7 @@ class GoalCard extends StatelessWidget {
                       ? TablerIcons.music
                       : TablerIcons.playlist,
                   size: 13,
-                  color: EncoreColors.white(0.5),
+                  color: EncoreColors.textMuted,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -69,10 +69,7 @@ class GoalCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 21, top: 2),
               child: Text(
                 goal.summary(l10n),
-                style: EncoreText.sans(
-                  size: 12,
-                  color: EncoreColors.white(0.45),
-                ),
+                style: EncoreText.sans(size: 12, color: EncoreColors.textFaint),
               ),
             ),
             const SizedBox(height: 14),
@@ -120,7 +117,7 @@ class GoalCard extends StatelessWidget {
       ),
       Text(
         formatAmount(l10n, now, goal.measure),
-        style: EncoreText.sans(size: size / 11, color: EncoreColors.white(0.5)),
+        style: EncoreText.sans(size: size / 11, color: EncoreColors.textMuted),
       ),
     ],
   );
@@ -133,7 +130,7 @@ class GoalCard extends StatelessWidget {
       const SizedBox(height: 4),
       Text(
         goal.term.previous(l10n),
-        style: EncoreText.sans(size: 10.5, color: EncoreColors.white(0.45)),
+        style: EncoreText.sans(size: 10.5, color: EncoreColors.textFaint),
       ),
     ],
   );
