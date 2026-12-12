@@ -258,7 +258,7 @@
   },
   "settingsSectionStorage": "Storage",
   "@settingsSectionStorage": {
-    "description": "Settings category in the sidebar holding the cache and Share diagnostics. Keep short."
+    "description": "Settings category in the sidebar holding the cache. Keep short."
   },
   "settingsAutoLock": "Auto-lock",
   "@settingsAutoLock": {
@@ -689,12 +689,12 @@
   "@settingsCache": {
     "description": "Row in Settings › Storage: size of generated sounds and page images, with a Clear action."
   },
-  "settingsShareDiagnostics": "Share diagnostics",
-  "@settingsShareDiagnostics": {
-    "description": "Row in Settings › Storage: share device details for support."
+  "supportShareDiagnostics": "Share diagnostics",
+  "@supportShareDiagnostics": {
+    "description": "Row in the Support popup that shares the device and library details through the share sheet, for support."
   },
-  "settingsDiagnosticsSubject": "Encore Sheets diagnostics",
-  "@settingsDiagnosticsSubject": {
+  "supportDiagnosticsSubject": "Encore Sheets diagnostics",
+  "@supportDiagnosticsSubject": {
     "description": "Subject of the shared diagnostics message (e.g. email subject). 'Encore Sheets' is the app name: don't translate it."
   },
   "settingsAiAbout": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, make setlists, and back up your library. It never sees your PDFs, markings or recordings, and is asked to suggest a backup before it changes anything. Encore Sheets itself sends nothing to the cloud.",

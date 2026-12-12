@@ -43,7 +43,7 @@ extension _Sections on _AppSettingsCardState {
           ),
           SettingsCategory.storage => section(
             c,
-            rows: const [CacheRow(), DiagnosticsRow()],
+            rows: const [CacheRow()],
           ),
           _ => section(c, rows: entries(c)),
         },

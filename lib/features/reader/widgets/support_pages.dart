@@ -38,6 +38,7 @@ enum SupportRow {
   userGuide,
   knowledgeBase,
   deviceInfo,
+  shareDiagnostics,
   feedback,
   website,
   privacy,
@@ -49,6 +50,7 @@ enum SupportRow {
     userGuide => l10n.supportUserGuide,
     knowledgeBase => l10n.supportKnowledgeBase,
     deviceInfo => l10n.supportDeviceInfo,
+    shareDiagnostics => l10n.supportShareDiagnostics,
     feedback => l10n.supportFeedback,
     website => l10n.supportWebsite,
     privacy => l10n.supportPrivacy,
@@ -97,6 +99,13 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
     case SupportRow.deviceInfo:
       final info = deviceInformation(context);
       await _showText(context, title, info, copy: info);
+    case SupportRow.shareDiagnostics:
+      await SharePlus.instance.share(
+        ShareParams(
+          subject: l10n.supportDiagnosticsSubject,
+          text: deviceInformation(context),
+        ),
+      );
     case SupportRow.feedback:
       final info = deviceInformation(context);
       await SharePlus.instance.share(
