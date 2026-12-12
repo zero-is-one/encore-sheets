@@ -13,13 +13,17 @@ import 'support_pages.dart';
 
 /// Support popup (Support at the bottom of the Tools menu): the app and
 /// version, a summary of your library, then Support, About and Links
-/// sections: the user guide and help (pages of the website), feedback and
-/// diagnostics (sent through the share sheet with the device details),
-/// device information, release notes, privacy, the website and its news.
+/// sections: the user guide and help (pages of the website), the touch
+/// gestures guide ([onGestures]), feedback and diagnostics (sent through
+/// the share sheet with the device details), device information, release
+/// notes, privacy, the website and its news.
 class SupportCard extends StatelessWidget {
-  const SupportCard({required this.onClose, super.key});
+  const SupportCard({required this.onClose, this.onGestures, super.key});
 
   final VoidCallback onClose;
+
+  /// Touch gestures: shows the gesture guide again (no row without it).
+  final VoidCallback? onGestures;
 
   @override
   Widget build(BuildContext context) {
@@ -36,12 +40,14 @@ class SupportCard extends StatelessWidget {
         _label(l10n.supportSectionSupport),
         _Group(
           onTap: (row) => _open(context, row),
-          rows: const [
-            (TablerIcons.book, SupportRow.userGuide, false),
-            (TablerIcons.bulb, SupportRow.knowledgeBase, false),
-            (TablerIcons.mail, SupportRow.feedback, true),
-            (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
-            (TablerIcons.bug, SupportRow.shareDiagnostics, true),
+          rows: [
+            const (TablerIcons.book, SupportRow.userGuide, false),
+            if (onGestures != null)
+              const (TablerIcons.hand_finger, SupportRow.touchGestures, true),
+            const (TablerIcons.bulb, SupportRow.knowledgeBase, false),
+            const (TablerIcons.mail, SupportRow.feedback, true),
+            const (TablerIcons.device_tablet, SupportRow.deviceInfo, true),
+            const (TablerIcons.bug, SupportRow.shareDiagnostics, true),
           ],
         ),
         const SizedBox(height: 20),
@@ -66,8 +72,13 @@ class SupportCard extends StatelessWidget {
     );
   }
 
-  Future<void> _open(BuildContext context, SupportRow row) =>
-      openSupportRow(context, row);
+  Future<void> _open(BuildContext context, SupportRow row) async {
+    if (row == SupportRow.touchGestures) {
+      onGestures?.call();
+      return;
+    }
+    await openSupportRow(context, row);
+  }
 
   /// App mark, name and version, then the library summary.
   Widget _header(AppLocalizations l10n) {

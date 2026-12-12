@@ -38,6 +38,7 @@ String deviceInformation(BuildContext context) {
 /// The rows of the Support popup.
 enum SupportRow {
   userGuide,
+  touchGestures,
   knowledgeBase,
   deviceInfo,
   shareDiagnostics,
@@ -50,6 +51,7 @@ enum SupportRow {
   /// The row's label, also the title of the page it opens.
   String label(AppLocalizations l10n) => switch (this) {
     userGuide => l10n.supportUserGuide,
+    touchGestures => l10n.supportTouchGestures,
     knowledgeBase => l10n.supportKnowledgeBase,
     deviceInfo => l10n.supportDeviceInfo,
     shareDiagnostics => l10n.supportShareDiagnostics,
@@ -68,7 +70,11 @@ enum SupportRow {
     website => Website.home,
     privacy => Website.privacy,
     latestNews => Website.news,
-    deviceInfo || shareDiagnostics || feedback || releaseNotes => null,
+    touchGestures ||
+    deviceInfo ||
+    shareDiagnostics ||
+    feedback ||
+    releaseNotes => null,
   };
 }
 
@@ -144,6 +150,9 @@ Future<void> openSupportRow(BuildContext context, SupportRow row) async {
       await _showText(context, title, _privacy(l10n));
     case SupportRow.releaseNotes || SupportRow.latestNews:
       await _showText(context, title, _releaseNotes(l10n));
+    // The Support popup shows the gesture guide itself (`SupportCard`).
+    case SupportRow.touchGestures:
+      break;
   }
 }
 

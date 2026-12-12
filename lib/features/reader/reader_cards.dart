@@ -137,7 +137,16 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         ),
       ),
     if (_support)
-      _card(SupportCard(onClose: () => setState(() => _support = false))),
+      _card(
+        SupportCard(
+          onClose: () => setState(() => _support = false),
+          // Support › Touch gestures: the guide shown on first open, again.
+          onGestures: () => setState(() {
+            _support = false;
+            _guide = true;
+          }),
+        ),
+      ),
     if (_toolCard case final card?) _card(_toolCardFor(card)),
     if (_grid case final pages?)
       _card(

@@ -2841,6 +2841,10 @@
   "@supportUserGuide": {
     "description": "Row in the Support popup, and title of the help text it opens."
   },
+  "supportTouchGestures": "Touch gestures",
+  "@supportTouchGestures": {
+    "description": "Row in the Support popup that shows again the guide to the reader's touch gestures (tap the edges, tap the center, hold, two fingers), the one shown the first time a score opens."
+  },
   "supportKnowledgeBase": "Knowledge base",
   "@supportKnowledgeBase": {
     "description": "Row in the Support popup, and title of the help text it opens."
