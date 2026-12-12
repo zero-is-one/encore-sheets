@@ -1267,6 +1267,10 @@
   "@readerPageLocked": {
     "description": "Reader toast after locking the page from the auto-advance transport (performance mode)."
   },
+  "readerPageGrid": "All pages",
+  "@readerPageGrid": {
+    "description": "Tooltip and screen-reader name of the grid button at the end of the reader’s seek bar; it opens a grid of every page of the score to jump to."
+  },
   "readerPageRange": "{first}–{last}",
   "@readerPageRange": {
     "description": "Page numbers shown in two-page view: the left and right page of the spread.",
@@ -1765,6 +1769,10 @@
   "detailsMidiNothingYet": "Nothing yet",
   "@detailsMidiNothingYet": {
     "description": "Score details › MIDI, shown when no message is sent on open."
+  },
+  "detailsMidiMoveUp": "Move message up",
+  "@detailsMidiMoveUp": {
+    "description": "Tooltip and screen-reader name of the ↑ button beside a MIDI message in a list of messages: moves it one place earlier, so it is sent sooner."
   },
   "detailsMidiAddMessage": "Add message",
   "@detailsMidiAddMessage": {
@@ -3780,6 +3788,26 @@
   "@layersImportInvalid": {
     "description": "Note in the Layers popover when the chosen file could not be read as a layer file."
   },
+  "layersHide": "Hide “{name}”",
+  "@layersHide": {
+    "description": "Tooltip and screen-reader name of the eye button on a visible layer’s row in the Layers popover; tapping it hides the layer.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      }
+    }
+  },
+  "layersShow": "Show “{name}”",
+  "@layersShow": {
+    "description": "Tooltip and screen-reader name of the eye button on a hidden layer’s row in the Layers popover; tapping it shows the layer again.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Fingering"
+      }
+    }
+  },
   "marksButtonLabel": "LABEL",
   "@marksButtonLabel": {
     "description": "Small all-caps section heading in the on-page buttons editor: the text shown on the button."
@@ -4410,6 +4438,34 @@
   "@bookmarkEndPage": {
     "description": "Label of the stepper for the bookmark's optional last page (shows None when the bookmark is a single page)."
   },
+  "bookmarkStepEarlier": "{name}: one page earlier",
+  "@bookmarkStepEarlier": {
+    "description": "Tooltip and screen-reader name of the − button of a page stepper in the bookmark editor. {name} is the stepper’s label (Start page, End page).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Start page"
+      }
+    }
+  },
+  "bookmarkStepLater": "{name}: one page later",
+  "@bookmarkStepLater": {
+    "description": "Tooltip and screen-reader name of the + button of a page stepper in the bookmark editor. {name} is the stepper’s label (Start page, End page).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Start page"
+      }
+    }
+  },
+  "marksLinkSmaller": "Smaller link",
+  "@marksLinkSmaller": {
+    "description": "Tooltip and screen-reader name of the − button beside the selected link’s size."
+  },
+  "marksLinkLarger": "Larger link",
+  "@marksLinkLarger": {
+    "description": "Tooltip and screen-reader name of the + button beside the selected link’s size."
+  },
   "bookmarkColor": "Color",
   "@bookmarkColor": {
     "description": "Label over the color swatches in the bookmark editor."
@@ -5031,6 +5087,14 @@
   "@metronomeTapTempo": {
     "description": "Metronome: small button; tapping it repeatedly sets the tempo to the speed of the taps. Keep short."
   },
+  "metronomeSlower": "Slower",
+  "@metronomeSlower": {
+    "description": "Metronome: tooltip and screen-reader name of the − button beside the tempo; lowers it by one beat per minute."
+  },
+  "metronomeFaster": "Faster",
+  "@metronomeFaster": {
+    "description": "Metronome: tooltip and screen-reader name of the + button beside the tempo; raises it by one beat per minute."
+  },
   "metronomeStart": "Start",
   "@metronomeStart": {
     "description": "Metronome: big button that starts the click. Keep short."
@@ -5134,6 +5198,22 @@
         "type": "int"
       }
     }
+  },
+  "tunerOctaveDown": "Octave down",
+  "@tunerOctaveDown": {
+    "description": "Tuner, Tone mode: tooltip and screen-reader name of the − button beside the octave; plays the tone an octave lower."
+  },
+  "tunerOctaveUp": "Octave up",
+  "@tunerOctaveUp": {
+    "description": "Tuner, Tone mode: tooltip and screen-reader name of the + button beside the octave; plays the tone an octave higher."
+  },
+  "tunerPitchDown": "Lower reference pitch",
+  "@tunerPitchDown": {
+    "description": "Tuner: tooltip and screen-reader name of the − button beside the reference pitch (A = 440 Hz); lowers it by 1 Hz."
+  },
+  "tunerPitchUp": "Raise reference pitch",
+  "@tunerPitchUp": {
+    "description": "Tuner: tooltip and screen-reader name of the + button beside the reference pitch (A = 440 Hz); raises it by 1 Hz."
   },
   "tunerPlayTone": "Play tone",
   "@tunerPlayTone": {

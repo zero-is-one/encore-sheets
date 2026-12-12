@@ -147,17 +147,16 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
   /// The scrub bar between a previous and a next arrow, each one page.
   Widget _scrubRow() {
     final l10n = context.l10n;
-    Widget arrow(IconData icon, String tip, int to, bool can) => Tooltip(
-      message: tip,
-      child: RoundIconButton(
-        icon: icon,
-        size: 40,
-        iconSize: 16,
-        background: EncoreColors.white(can ? 0.1 : 0.04),
-        foreground: can ? Colors.white : EncoreColors.white(0.3),
-        onTap: can ? () => _go(to) : null,
-      ),
-    );
+    Widget arrow(IconData icon, String tip, int to, bool can) =>
+        RoundIconButton(
+          tooltip: tip,
+          icon: icon,
+          size: 40,
+          iconSize: 16,
+          background: EncoreColors.white(can ? 0.1 : 0.04),
+          foreground: can ? Colors.white : EncoreColors.white(0.3),
+          onTap: can ? () => _go(to) : null,
+        );
     return Row(
       spacing: 12,
       children: [
@@ -203,15 +202,13 @@ class _ScorePreviewCardState extends State<ScorePreviewCard> {
           ],
         ),
       ),
-      Tooltip(
-        message: context.l10n.commonClose,
-        child: RoundIconButton(
-          icon: TablerIcons.x,
-          size: 40,
-          iconSize: 15,
-          background: EncoreColors.white(0.1),
-          onTap: widget.onClose,
-        ),
+      RoundIconButton(
+        tooltip: context.l10n.commonClose,
+        icon: TablerIcons.x,
+        size: 40,
+        iconSize: 15,
+        background: EncoreColors.white(0.1),
+        onTap: widget.onClose,
       ),
     ],
   );

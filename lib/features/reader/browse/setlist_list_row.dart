@@ -78,6 +78,7 @@ class SetlistListRow extends StatelessWidget {
             else if (onMenu case final menu?)
               Builder(
                 builder: (context) => RoundIconButton(
+                  tooltip: context.l10n.commonMore,
                   size: 36,
                   iconSize: 15,
                   icon: TablerIcons.dots,

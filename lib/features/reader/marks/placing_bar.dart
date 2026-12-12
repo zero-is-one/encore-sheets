@@ -137,6 +137,7 @@ class PlacingBar extends StatelessWidget {
       children: [
         RoundIconButton(
           icon: TablerIcons.chevron_left,
+          tooltip: l10n.settingsActionPrevious,
           size: 44,
           iconSize: 14,
           background: EncoreColors.white(0.08),
@@ -151,6 +152,7 @@ class PlacingBar extends StatelessWidget {
         ),
         RoundIconButton(
           icon: TablerIcons.chevron_right,
+          tooltip: l10n.settingsActionNext,
           size: 44,
           iconSize: 14,
           background: EncoreColors.white(0.08),

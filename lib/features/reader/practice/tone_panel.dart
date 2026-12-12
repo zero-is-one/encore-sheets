@@ -67,6 +67,9 @@ class TonePanel extends StatelessWidget {
                   icon: icon,
                   size: 32,
                   background: EncoreColors.white(0.08),
+                  tooltip: delta < 0
+                      ? l10n.tunerOctaveDown
+                      : l10n.tunerOctaveUp,
                   onTap: () => t.setToneOctave(t.toneOctave + delta),
                 ),
               ),
@@ -140,6 +143,9 @@ class ReferencePitchRow extends StatelessWidget {
             icon: icon,
             size: 32,
             background: EncoreColors.white(0.08),
+            tooltip: delta < 0
+                ? context.l10n.tunerPitchDown
+                : context.l10n.tunerPitchUp,
             onTap: () => tools.setReferencePitch(tools.referencePitch + delta),
           ),
         ),

@@ -82,16 +82,14 @@ class AutoscrollTransport extends StatelessWidget {
       VoidCallback onTap, {
       bool on = false,
       double size = 40,
-    }) => Tooltip(
-      message: tip,
-      child: RoundIconButton(
-        icon: icon,
-        size: size,
-        iconSize: 14,
-        background: on ? EncoreColors.amber : EncoreColors.white(0.06),
-        foreground: on ? EncoreColors.ink : Colors.white,
-        onTap: onTap,
-      ),
+    }) => RoundIconButton(
+      tooltip: tip,
+      icon: icon,
+      size: size,
+      iconSize: 14,
+      background: on ? EncoreColors.amber : EncoreColors.white(0.06),
+      foreground: on ? EncoreColors.ink : Colors.white,
+      onTap: onTap,
     );
     final l10n = context.l10n;
     final timed = paged && running;

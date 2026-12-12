@@ -184,6 +184,7 @@ class _SeekBarState extends State<SeekBar> {
   /// whole book.
   Widget _gridButton(String label) => Tap(
     onTap: widget.onGrid,
+    tooltip: context.l10n.readerPageGrid,
     radius: 18,
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

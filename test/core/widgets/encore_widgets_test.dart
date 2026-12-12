@@ -27,6 +27,30 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('an icon-only button is named for screen readers', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(
+      tester,
+      Tap(
+        onTap: () {},
+        semanticLabel: 'Add',
+        child: const SizedBox.square(dimension: 24),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Add')),
+      isSemantics(label: 'Add', isButton: true),
+    );
+    await _pump(
+      tester,
+      RoundIconButton(icon: Icons.close, tooltip: 'Close', onTap: () {}),
+    );
+    expect(find.byTooltip('Close'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('a disabled AmberButton turns neutral gray', (tester) async {
     await _pump(tester, const AmberButton(label: 'Import'));
     final text = tester.widget<Text>(find.text('Import'));

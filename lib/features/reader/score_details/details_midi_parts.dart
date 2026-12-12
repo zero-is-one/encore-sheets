@@ -131,6 +131,7 @@ class MidiMessageRow extends StatelessWidget {
           const SizedBox(width: 10),
           RoundIconButton(
             icon: TablerIcons.x,
+            tooltip: context.l10n.commonRemove,
             size: 30,
             iconSize: 11,
             background: EncoreColors.white(0.07),

@@ -34,6 +34,7 @@ class MetronomePanel extends StatelessWidget {
     final m = metronome;
     Widget step(IconData icon, int delta) => RoundIconButton(
       icon: icon,
+      tooltip: delta < 0 ? l10n.metronomeSlower : l10n.metronomeFaster,
       size: 40,
       background: EncoreColors.white(0.08),
       onTap: () => m.setBpm(m.bpm + delta),

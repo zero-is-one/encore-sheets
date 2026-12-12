@@ -72,20 +72,14 @@ class _IconAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
-    child: Semantics(
-      button: true,
-      label: tooltip,
-      child: RoundIconButton(
-        icon: icon,
-        size: 36,
-        iconSize: 16,
-        background: Colors.transparent,
-        foreground: EncoreColors.white(0.75),
-        onTap: onTap,
-      ),
-    ),
+  Widget build(BuildContext context) => RoundIconButton(
+    icon: icon,
+    tooltip: tooltip,
+    size: 36,
+    iconSize: 16,
+    background: Colors.transparent,
+    foreground: EncoreColors.white(0.75),
+    onTap: onTap,
   );
 }
 

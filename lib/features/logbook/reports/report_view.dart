@@ -47,6 +47,7 @@ class ReportView extends StatelessWidget {
           trailing: [
             SoftButton(
               icon: TablerIcons.pencil,
+              tooltip: l10n.commonEdit,
               height: 36,
               radius: 10,
               horizontal: 12,

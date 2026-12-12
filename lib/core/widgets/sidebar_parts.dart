@@ -51,6 +51,7 @@ class SidebarSectionLabel extends StatelessWidget {
                   dimension: 24,
                   child: Tap(
                     onTap: add,
+                    tooltip: context.l10n.commonAdd,
                     radius: 6,
                     child: Center(
                       child: AppIcon(

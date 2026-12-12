@@ -45,6 +45,7 @@ class PageEditorHeader extends StatelessWidget {
                 dimension: 44,
                 child: Tap(
                   onTap: onBack,
+                  tooltip: l10n.commonBack,
                   radius: 8,
                   child: Center(
                     child: AppIcon(
@@ -82,6 +83,7 @@ class PageEditorHeader extends StatelessWidget {
               SoftButton(
                 icon: TablerIcons.file_plus,
                 label: compact ? null : l10n.pagesInsertPages,
+                tooltip: compact ? l10n.pagesInsertPages : null,
                 active: insertOpen,
                 onTap: onInsert,
                 height: 44,

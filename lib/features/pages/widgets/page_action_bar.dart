@@ -79,15 +79,13 @@ class PageActionBar extends StatelessWidget {
               fontSize: 12.5,
               horizontal: 12,
             ),
-            Tooltip(
-              message: l10n.pagesClearSelection,
-              child: RoundIconButton(
-                icon: TablerIcons.x,
-                onTap: onClear,
-                size: 40,
-                iconSize: 14,
-                background: EncoreColors.white(0.07),
-              ),
+            RoundIconButton(
+              icon: TablerIcons.x,
+              tooltip: l10n.pagesClearSelection,
+              onTap: onClear,
+              size: 40,
+              iconSize: 14,
+              background: EncoreColors.white(0.07),
             ),
           ],
         ),

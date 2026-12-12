@@ -99,6 +99,7 @@ class _CaptureViewState extends State<CaptureView> {
               start: 12,
               child: RoundIconButton(
                 icon: TablerIcons.x,
+                tooltip: context.l10n.commonClose,
                 onTap: widget.onClose,
                 size: 44,
                 iconSize: 16,
@@ -131,6 +132,7 @@ class _CaptureViewState extends State<CaptureView> {
           if (pick != null && !widget.photosOnly)
             RoundIconButton(
               icon: TablerIcons.photo,
+              tooltip: context.l10n.scanAddPhotos,
               onTap: pick,
               size: 48,
               iconSize: 18,

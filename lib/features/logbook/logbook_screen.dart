@@ -147,6 +147,7 @@ class _LogbookScreenState extends State<LogbookScreen> {
           dimension: 44,
           child: Tap(
             onTap: () => Navigator.of(context).maybePop(),
+            tooltip: context.l10n.commonClose,
             radius: 8,
             child: Center(
               child: AppIcon(

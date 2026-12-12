@@ -104,17 +104,16 @@ class ZoneEditorBar extends StatelessWidget {
     );
   }
 
-  Widget _icon(IconData icon, String tooltip, VoidCallback? onTap) => Tooltip(
-    message: tooltip,
-    child: RoundIconButton(
-      icon: icon,
-      size: 40,
-      iconSize: 16,
-      background: EncoreColors.white(0.08),
-      foreground: onTap == null ? EncoreColors.white(0.3) : Colors.white,
-      onTap: onTap,
-    ),
-  );
+  Widget _icon(IconData icon, String tooltip, VoidCallback? onTap) =>
+      RoundIconButton(
+        tooltip: tooltip,
+        icon: icon,
+        size: 40,
+        iconSize: 16,
+        background: EncoreColors.white(0.08),
+        foreground: onTap == null ? EncoreColors.white(0.3) : Colors.white,
+        onTap: onTap,
+      );
 
   Widget _grip(String tooltip) => Tooltip(
     message: tooltip,

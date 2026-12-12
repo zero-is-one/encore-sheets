@@ -304,16 +304,14 @@ class _AddButton extends StatelessWidget {
     final l10n = context.l10n;
     final at = model.positionOf(score.id);
     if (at == null) {
-      return Tooltip(
-        message: l10n.setlistAddTo,
-        child: RoundIconButton(
-          key: ValueKey('add-${score.id}'),
-          size: 36,
-          iconSize: 14,
-          icon: TablerIcons.plus,
-          background: EncoreColors.white(0.07),
-          onTap: () => model.add(score.id),
-        ),
+      return RoundIconButton(
+        tooltip: l10n.setlistAddTo,
+        key: ValueKey('add-${score.id}'),
+        size: 36,
+        iconSize: 14,
+        icon: TablerIcons.plus,
+        background: EncoreColors.white(0.07),
+        onTap: () => model.add(score.id),
       );
     }
     return Tooltip(

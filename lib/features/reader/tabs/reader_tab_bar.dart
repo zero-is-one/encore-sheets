@@ -72,16 +72,14 @@ class ReaderTabBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 4),
-              Tooltip(
-                message: l10n.tabsNew,
-                child: RoundIconButton(
-                  icon: TablerIcons.plus,
-                  size: 32,
-                  iconSize: 14,
-                  background: EncoreColors.white(0.06),
-                  foreground: EncoreColors.white(0.8),
-                  onTap: onAdd,
-                ),
+              RoundIconButton(
+                tooltip: l10n.tabsNew,
+                icon: TablerIcons.plus,
+                size: 32,
+                iconSize: 14,
+                background: EncoreColors.white(0.06),
+                foreground: EncoreColors.white(0.8),
+                onTap: onAdd,
               ),
             ],
           );
@@ -146,16 +144,14 @@ class _Tab extends StatelessWidget {
                   ),
                 ),
                 if (closable)
-                  Tooltip(
-                    message: closeLabel,
-                    child: RoundIconButton(
-                      icon: TablerIcons.x,
-                      size: 28,
-                      iconSize: 11,
-                      background: Colors.transparent,
-                      foreground: EncoreColors.white(0.55),
-                      onTap: onClose,
-                    ),
+                  RoundIconButton(
+                    tooltip: closeLabel,
+                    icon: TablerIcons.x,
+                    size: 28,
+                    iconSize: 11,
+                    background: Colors.transparent,
+                    foreground: EncoreColors.white(0.55),
+                    onTap: onClose,
                   )
                 else
                   const SizedBox(width: 8),

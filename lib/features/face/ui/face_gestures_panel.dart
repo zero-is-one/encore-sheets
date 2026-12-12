@@ -161,6 +161,7 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
           ],
           RoundIconButton(
             icon: TablerIcons.x,
+            tooltip: l10n.commonClose,
             size: 36,
             iconSize: 14,
             background: EncoreColors.white(0.08),

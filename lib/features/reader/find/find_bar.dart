@@ -190,17 +190,16 @@ class _FindBarState extends State<FindBar> {
     ),
   );
 
-  Widget _button(IconData icon, String tip, VoidCallback onTap) => Tooltip(
-    message: tip,
-    child: RoundIconButton(
-      icon: icon,
-      size: 34,
-      iconSize: 13,
-      background: Colors.transparent,
-      foreground: EncoreColors.white(0.75),
-      onTap: onTap,
-    ),
-  );
+  Widget _button(IconData icon, String tip, VoidCallback onTap) =>
+      RoundIconButton(
+        icon: icon,
+        tooltip: tip,
+        size: 34,
+        iconSize: 13,
+        background: Colors.transparent,
+        foreground: EncoreColors.white(0.75),
+        onTap: onTap,
+      );
 }
 
 /// Amber outline around a match on the page, fading out after a moment.

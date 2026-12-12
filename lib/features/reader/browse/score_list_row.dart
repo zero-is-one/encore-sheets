@@ -161,16 +161,14 @@ class ScoreListRow extends StatelessWidget {
               const SizedBox.square(dimension: 36)
             else
               Builder(
-                builder: (context) => Tooltip(
-                  message: context.l10n.commonMore,
-                  child: RoundIconButton(
-                    size: 36,
-                    iconSize: 15,
-                    icon: TablerIcons.dots,
-                    background: Colors.transparent,
-                    foreground: EncoreColors.white(0.45),
-                    onTap: () => onMenu!(rectOf(context)),
-                  ),
+                builder: (context) => RoundIconButton(
+                  tooltip: context.l10n.commonMore,
+                  size: 36,
+                  iconSize: 15,
+                  icon: TablerIcons.dots,
+                  background: Colors.transparent,
+                  foreground: EncoreColors.white(0.45),
+                  onTap: () => onMenu!(rectOf(context)),
                 ),
               ),
           ],

@@ -194,20 +194,22 @@ class _Transport extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = tools.track;
-    Widget small(IconData icon, String tip, VoidCallback onTap, {bool on = false}) =>
-        Tooltip(
-          message: tip,
-          child: RoundIconButton(
-            icon: icon,
-            size: 40,
-            iconSize: 15,
-            background: on
-                ? EncoreColors.amber.withValues(alpha: 0.18)
-                : EncoreColors.white(0.08),
-            foreground: on ? EncoreColors.amber : Colors.white,
-            onTap: onTap,
-          ),
-        );
+    Widget small(
+      IconData icon,
+      String tip,
+      VoidCallback onTap, {
+      bool on = false,
+    }) => RoundIconButton(
+      tooltip: tip,
+      icon: icon,
+      size: 40,
+      iconSize: 15,
+      background: on
+          ? EncoreColors.amber.withValues(alpha: 0.18)
+          : EncoreColors.white(0.08),
+      foreground: on ? EncoreColors.amber : Colors.white,
+      onTap: onTap,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 12,
@@ -222,18 +224,16 @@ class _Transport extends StatelessWidget {
           l10n.audioBack10,
           () => t.skip(-AudioTrack.skipBy),
         ),
-        Tooltip(
-          message: l10n.audioPlayPause,
-          child: RoundIconButton(
-            icon: t.playing
-                ? TablerIcons.player_pause_filled
-                : TablerIcons.player_play_filled,
-            size: 52,
-            iconSize: 19,
-            background: EncoreColors.amber,
-            foreground: EncoreColors.ink,
-            onTap: tools.toggleTrack,
-          ),
+        RoundIconButton(
+          tooltip: l10n.audioPlayPause,
+          icon: t.playing
+              ? TablerIcons.player_pause_filled
+              : TablerIcons.player_play_filled,
+          size: 52,
+          iconSize: 19,
+          background: EncoreColors.amber,
+          foreground: EncoreColors.ink,
+          onTap: tools.toggleTrack,
         ),
         small(
           TablerIcons.rewind_forward_10,

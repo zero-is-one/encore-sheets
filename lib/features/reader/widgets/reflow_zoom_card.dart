@@ -79,14 +79,12 @@ class ReflowZoomCard extends StatelessWidget {
     );
   }
 
-  Widget _button(IconData icon, String tooltip, int? dir) => Tooltip(
-    message: tooltip,
-    child: RoundIconButton(
-      icon: icon,
-      size: 36,
-      iconSize: 15,
-      background: EncoreColors.white(0.08),
-      onTap: dir == null ? null : () => onZoom(stepped(zoom, dir)),
-    ),
+  Widget _button(IconData icon, String tooltip, int? dir) => RoundIconButton(
+    tooltip: tooltip,
+    icon: icon,
+    size: 36,
+    iconSize: 15,
+    background: EncoreColors.white(0.08),
+    onTap: dir == null ? null : () => onZoom(stepped(zoom, dir)),
   );
 }

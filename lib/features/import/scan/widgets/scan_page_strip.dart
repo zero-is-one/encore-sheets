@@ -167,6 +167,7 @@ class ScanPageStrip extends StatelessWidget {
                     child: RoundIconButton(
                       key: ValueKey('scan-remove-${p.id}'),
                       icon: TablerIcons.x,
+                      tooltip: context.l10n.commonRemove,
                       onTap: () => session.remove(p.id),
                       size: 24,
                       iconSize: 10,

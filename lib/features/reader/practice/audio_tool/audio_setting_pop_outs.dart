@@ -135,9 +135,7 @@ class LoopPopOut extends StatelessWidget {
           child: Tap(
             onTap: at == null ? null : () => set(at + by),
             radius: 0,
-            child: Center(
-              child: Text(text, style: EncoreText.sans(size: 12)),
-            ),
+            child: Center(child: Text(text, style: EncoreText.sans(size: 12))),
           ),
         ),
       );
@@ -260,28 +258,28 @@ class VolumePopOut extends StatelessWidget {
         PopOutHeader(title: l10n.audioVolume, onDone: close),
         Row(
           children: [
-            Tooltip(
-              message: l10n.audioQuieter,
-              child: RoundIconButton(
-                icon: TablerIcons.volume_2,
-                size: 40,
-                iconSize: 15,
-                background: EncoreColors.white(0.08),
-                onTap: () => t.setVolume(t.volume - 0.1),
-              ),
+            RoundIconButton(
+              tooltip: l10n.audioQuieter,
+              icon: TablerIcons.volume_2,
+              size: 40,
+              iconSize: 15,
+              background: EncoreColors.white(0.08),
+              onTap: () => t.setVolume(t.volume - 0.1),
             ),
             Expanded(
-              child: AudioSlider(value: t.volume, max: 1, onChanged: t.setVolume),
-            ),
-            Tooltip(
-              message: l10n.audioLouder,
-              child: RoundIconButton(
-                icon: TablerIcons.volume,
-                size: 40,
-                iconSize: 15,
-                background: EncoreColors.white(0.08),
-                onTap: () => t.setVolume(t.volume + 0.1),
+              child: AudioSlider(
+                value: t.volume,
+                max: 1,
+                onChanged: t.setVolume,
               ),
+            ),
+            RoundIconButton(
+              tooltip: l10n.audioLouder,
+              icon: TablerIcons.volume,
+              size: 40,
+              iconSize: 15,
+              background: EncoreColors.white(0.08),
+              onTap: () => t.setVolume(t.volume + 0.1),
             ),
           ],
         ),
@@ -304,7 +302,11 @@ class VolumePopOut extends StatelessWidget {
 /// Staying on the score, turning pages with the audio (with how many turns
 /// it has learnt, and Clear), and playing on across scores.
 class WhilePlayingPopOut extends StatelessWidget {
-  const WhilePlayingPopOut({required this.track, required this.close, super.key});
+  const WhilePlayingPopOut({
+    required this.track,
+    required this.close,
+    super.key,
+  });
 
   final AudioTrack track;
   final VoidCallback close;

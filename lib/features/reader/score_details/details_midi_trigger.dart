@@ -71,6 +71,7 @@ class MidiTriggerRow extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(end: 6),
             child: RoundIconButton(
               icon: TablerIcons.x,
+              tooltip: context.l10n.commonClear,
               size: 30,
               iconSize: 11,
               background: EncoreColors.white(0.07),

@@ -401,16 +401,14 @@ class _SearchPopoverState extends State<SearchPopover> with ReopenAware {
               ),
             ),
             if (_query.isNotEmpty)
-              Tooltip(
-                message: l10n.commonClear,
-                child: RoundIconButton(
-                  size: 36,
-                  iconSize: 12,
-                  icon: TablerIcons.x,
-                  background: Colors.transparent,
-                  foreground: EncoreColors.white(0.5),
-                  onTap: () => _search(''),
-                ),
+              RoundIconButton(
+                tooltip: l10n.commonClear,
+                size: 36,
+                iconSize: 12,
+                icon: TablerIcons.x,
+                background: Colors.transparent,
+                foreground: EncoreColors.white(0.5),
+                onTap: () => _search(''),
               ),
           ],
         ),

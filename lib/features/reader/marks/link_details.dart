@@ -147,6 +147,7 @@ class _LinkDetailsState extends State<LinkDetails> {
               const SizedBox(width: 8),
               RoundIconButton(
                 icon: TablerIcons.minus,
+                tooltip: l10n.marksLinkSmaller,
                 size: 32,
                 iconSize: 12,
                 background: EncoreColors.white(0.08),
@@ -164,6 +165,7 @@ class _LinkDetailsState extends State<LinkDetails> {
               ),
               RoundIconButton(
                 icon: TablerIcons.plus,
+                tooltip: l10n.marksLinkLarger,
                 size: 32,
                 iconSize: 12,
                 background: EncoreColors.white(0.08),

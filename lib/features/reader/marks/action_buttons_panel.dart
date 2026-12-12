@@ -122,17 +122,19 @@ class ActionButtonsPanel extends StatelessWidget {
         PanelView.pedal => l10n.marksPedalTitle,
       };
     }
-    RoundIconButton round(IconData icon, VoidCallback onTap) => RoundIconButton(
-      icon: icon,
-      size: 36,
-      iconSize: 15,
-      background: EncoreColors.white(0.08),
-      onTap: onTap,
-    );
+    RoundIconButton round(IconData icon, String tip, VoidCallback onTap) =>
+        RoundIconButton(
+          icon: icon,
+          tooltip: tip,
+          size: 36,
+          iconSize: 15,
+          background: EncoreColors.white(0.08),
+          onTap: onTap,
+        );
     return Row(
       children: [
         if (!list) ...[
-          round(TablerIcons.arrow_left, e.back),
+          round(TablerIcons.arrow_left, l10n.commonBack, e.back),
           const SizedBox(width: 10),
         ],
         Expanded(
@@ -144,11 +146,15 @@ class ActionButtonsPanel extends StatelessWidget {
           ),
         ),
         if (list) ...[
-          round(TablerIcons.dots, () => e.show(PanelView.pedal)),
+          round(
+            TablerIcons.dots,
+            l10n.marksPedalTitle,
+            () => e.show(PanelView.pedal),
+          ),
           const SizedBox(width: 8),
         ],
         if (e.canUndo) ...[
-          round(TablerIcons.arrow_back_up, e.undo),
+          round(TablerIcons.arrow_back_up, l10n.commonUndo, e.undo),
           const SizedBox(width: 8),
         ],
         AmberButton(

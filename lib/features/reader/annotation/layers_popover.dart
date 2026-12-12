@@ -144,6 +144,7 @@ class _LayersPopoverState extends State<LayersPopover> {
               const Spacer(),
               RoundIconButton(
                 icon: TablerIcons.x,
+                tooltip: l10n.commonClose,
                 size: 30,
                 background: Colors.transparent,
                 onTap: widget.onClose,
@@ -205,6 +206,9 @@ class _LayersPopoverState extends State<LayersPopover> {
         children: [
           RoundIconButton(
             icon: l.visible ? TablerIcons.eye : TablerIcons.eye_off,
+            tooltip: l.visible
+                ? context.l10n.layersHide(l.name)
+                : context.l10n.layersShow(l.name),
             size: 34,
             iconSize: 14,
             background: Colors.transparent,
@@ -264,6 +268,7 @@ class _LayersPopoverState extends State<LayersPopover> {
           ),
           RoundIconButton(
             icon: TablerIcons.dots,
+            tooltip: context.l10n.commonMore,
             size: 34,
             iconSize: 14,
             background: Colors.transparent,

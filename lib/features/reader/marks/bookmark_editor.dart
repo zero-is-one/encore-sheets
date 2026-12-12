@@ -199,6 +199,7 @@ class _Stepper extends StatelessWidget {
           ),
           RoundIconButton(
             icon: TablerIcons.minus,
+            tooltip: context.l10n.bookmarkStepEarlier(label),
             size: 30,
             background: EncoreColors.white(0.08),
             onTap: () => onStep(-1),
@@ -213,6 +214,7 @@ class _Stepper extends StatelessWidget {
           ),
           RoundIconButton(
             icon: TablerIcons.plus,
+            tooltip: context.l10n.bookmarkStepLater(label),
             size: 30,
             background: EncoreColors.white(0.08),
             onTap: () => onStep(1),

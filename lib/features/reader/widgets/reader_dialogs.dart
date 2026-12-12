@@ -1,6 +1,7 @@
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
@@ -67,6 +68,7 @@ class ReaderDialog extends StatelessWidget {
                         ),
                         RoundIconButton(
                           icon: TablerIcons.x,
+                          tooltip: context.l10n.commonClose,
                           size: 36,
                           iconSize: 14,
                           background: EncoreColors.white(0.08),

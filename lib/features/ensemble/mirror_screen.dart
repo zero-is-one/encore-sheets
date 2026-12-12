@@ -99,6 +99,7 @@ class _MirrorScreenState extends State<MirrorScreen> {
                 right: 8,
                 child: RoundIconButton(
                   icon: TablerIcons.x,
+                  tooltip: context.l10n.commonClose,
                   size: 36,
                   iconSize: 16,
                   onTap: () => Navigator.of(context).maybePop(),

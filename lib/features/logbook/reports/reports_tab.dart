@@ -172,6 +172,7 @@ class _ReportTile extends StatelessWidget {
             dimension: 44,
             child: Tap(
               onTap: onEdit,
+              tooltip: context.l10n.commonEdit,
               radius: 22,
               child: const Center(
                 child: AppIcon(

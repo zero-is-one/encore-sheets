@@ -106,6 +106,9 @@ class FrostedPanel extends StatelessWidget {
 /// their own disabled look (see [EncoreColors.disabledText]).
 ///
 /// Focused from the keyboard it shows a [FocusRing] that follows [radius].
+///
+/// An icon-only Tap needs a name: give [tooltip] (shown on hover or long
+/// press, and read by screen readers) or at least [semanticLabel].
 class Tap extends StatelessWidget {
   const Tap({
     required this.child,
@@ -115,6 +118,8 @@ class Tap extends StatelessWidget {
     this.color = Colors.transparent,
     this.border,
     this.minHit = kMinHit,
+    this.tooltip,
+    this.semanticLabel,
     super.key,
   });
 
@@ -129,35 +134,49 @@ class Tap extends StatelessWidget {
   /// drawn smaller (see [HitArea]). Its look and layout don't change.
   final double minHit;
 
+  /// A short name shown in a [Tooltip] (hover, or long press on touch;
+  /// don't combine with [onLongPress]). Screen readers read it too.
+  final String? tooltip;
+
+  /// What screen readers call it when it shows no text (and no [tooltip]
+  /// says it already). Either one also marks it as a button.
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
-    return HitArea(
-      minSize: minHit,
-      child: Semantics(
-        enabled: onTap != null || onLongPress != null,
-        child: FocusRing(
-          radius: radius,
-          child: Material(
-            color: Colors.transparent,
-            child: Ink(
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: shape,
-                border: border,
-              ),
-              child: InkWell(
-                onTap: onTap,
-                onLongPress: onLongPress,
-                borderRadius: shape,
-                // Keyboard focus shows the [FocusRing], not a wash.
-                focusColor: Colors.transparent,
-                child: child,
-              ),
+    final named = tooltip != null || semanticLabel != null;
+    final body = Semantics(
+      enabled: onTap != null || onLongPress != null,
+      container: named,
+      button: named ? true : null,
+      label: semanticLabel,
+      child: FocusRing(
+        radius: radius,
+        child: Material(
+          color: Colors.transparent,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: shape,
+              border: border,
+            ),
+            child: InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              borderRadius: shape,
+              // Keyboard focus shows the [FocusRing], not a wash.
+              focusColor: Colors.transparent,
+              child: child,
             ),
           ),
         ),
       ),
+    );
+    final tip = tooltip;
+    return HitArea(
+      minSize: minHit,
+      child: tip == null ? body : Tooltip(message: tip, child: body),
     );
   }
 }
@@ -256,6 +275,7 @@ class SoftButton extends StatelessWidget {
     this.horizontal = 16,
     this.active = false,
     this.bordered = true,
+    this.tooltip,
     super.key,
   });
 
@@ -269,6 +289,10 @@ class SoftButton extends StatelessWidget {
   final bool active;
   final bool bordered;
 
+  /// Shown on hover or long press and read by screen readers; give one
+  /// whenever there is no [label].
+  final String? tooltip;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
@@ -281,6 +305,7 @@ class SoftButton extends StatelessWidget {
       height: height,
       child: Tap(
         onTap: onTap,
+        tooltip: tooltip,
         radius: radius,
         color: !enabled
             ? EncoreColors.disabledFill
@@ -312,10 +337,11 @@ class SoftButton extends StatelessWidget {
   }
 }
 
-/// Circular icon button.
+/// Circular icon button, always with a [tooltip].
 class RoundIconButton extends StatelessWidget {
   const RoundIconButton({
     required this.icon,
+    required this.tooltip,
     this.onTap,
     this.size = 28,
     this.iconSize = 12,
@@ -326,6 +352,11 @@ class RoundIconButton extends StatelessWidget {
 
   final IconData icon;
   final VoidCallback? onTap;
+
+  /// What it does, in a word or two ("Close", "More"): shown on hover or
+  /// long press and read by screen readers. Required: the icon alone
+  /// names nothing.
+  final String tooltip;
   final double size;
   final double iconSize;
   final Color background;
@@ -340,6 +371,7 @@ class RoundIconButton extends StatelessWidget {
         dimension: size,
         child: Tap(
           onTap: onTap,
+          tooltip: tooltip,
           radius: size / 2,
           color: background,
           child: Center(

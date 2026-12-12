@@ -114,6 +114,7 @@ class _PageGridCardState extends State<PageGridCard> {
       ),
       RoundIconButton(
         icon: TablerIcons.x,
+        tooltip: context.l10n.commonClose,
         size: 36,
         iconSize: 14,
         background: EncoreColors.white(0.08),

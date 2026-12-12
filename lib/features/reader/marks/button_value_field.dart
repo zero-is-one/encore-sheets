@@ -197,6 +197,7 @@ class _ButtonValueFieldState extends State<ButtonValueField> {
                 if (i > 0)
                   RoundIconButton(
                     icon: TablerIcons.arrow_up,
+                    tooltip: l10n.detailsMidiMoveUp,
                     size: 28,
                     iconSize: 11,
                     background: Colors.transparent,
