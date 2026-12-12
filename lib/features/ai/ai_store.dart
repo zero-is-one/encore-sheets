@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/storage/app_storage.dart';
 import 'ai_models.dart';
 
-/// AI connections: whether the MCP server should run, the paired
+/// Connect an AI: whether the MCP server should run, the paired
 /// assistants and their tokens and what each may see, and the one-time
 /// connection code. Saved to `ai.json`.
 class AiStore extends ChangeNotifier {

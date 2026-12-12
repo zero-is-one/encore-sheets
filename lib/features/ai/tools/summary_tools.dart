@@ -12,9 +12,9 @@ abstract final class SummaryTools {
       title: 'Library summary',
       description:
           'An overview of the library: how many scores, setlists and '
-          'pages, total playing time, the most common composers, genres '
-          'and tags, and how many scores lack a composer, genre, key or '
-          'length. A good first call.',
+          'pages, total playing time of the scores with a length set, the '
+          'most common composers, genres and tags, and how many scores '
+          'lack a composer, genre, key or length. A good first call.',
       readOnly: true,
       run: (_, _) => _summary(),
     ),
@@ -35,7 +35,7 @@ abstract final class SummaryTools {
         'libraries': [for (final l in library.libraries) libraryName(l)],
       'pages': own.fold<int>(0, (sum, s) => sum + s.pages),
       'playing_hours':
-          (scores.fold<int>(0, (sum, s) => sum + s.lengthSeconds) / 360)
+          (scores.fold<int>(0, (sum, s) => sum + (s.seconds ?? 0)) / 360)
               .round() /
           10,
       'top_composers': top('composer'),

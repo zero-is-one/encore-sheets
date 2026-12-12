@@ -14,8 +14,9 @@ abstract final class LibraryTools {
       title: 'List scores',
       description:
           'Lists scores in the Encore Sheets library: id, title, composer, '
-          'genre, key, pages, length, tags, categories, rating (1–5), '
-          'difficulty (1–3), when last opened. Filters combine; use '
+          'genre, key, pages, length in seconds (only when the user has set '
+          'it), tags, categories, rating (1–5), difficulty (1–3), when last '
+          'opened. Filters combine; use '
           'list_values and list_categories for the values in use. Results '
           'come a page at a time: pass offset to get the next.',
       properties: {

@@ -36,7 +36,7 @@ abstract final class PracticeTools {
     if (!by.practice) {
       throw ToolError(
         'The user hasn’t let this assistant read the practice log. They '
-        'can allow it in Encore Sheets › Tools › AI connections.',
+        'can allow it in Encore Sheets › Tools › Connect an AI.',
       );
     }
     final log = PracticeLog.shared;

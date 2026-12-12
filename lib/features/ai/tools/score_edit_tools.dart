@@ -40,7 +40,7 @@ abstract final class ScoreEditTools {
               'rating': Schema.integer('0 clears it', min: 0, max: 5),
               'difficulty': Schema.integer('0 clears it', min: 0, max: 3),
               'length_seconds': Schema.integer(
-                'Performance length; 0 goes back to the estimate',
+                'Performance length; 0 clears it',
                 min: 0,
               ),
               'tags': Schema.strings,

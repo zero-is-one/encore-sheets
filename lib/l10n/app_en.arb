@@ -462,7 +462,7 @@
   "@settingsAppIcon": {
     "description": "Row in Settings › General that opens the home-screen icon picker; also that page's title."
   },
-  "settingsAiConnections": "AI connections",
+  "settingsAiConnections": "Connect an AI",
   "@settingsAiConnections": {
     "description": "Tools menu entry that opens the AI assistant (MCP server) panel; also that panel's title."
   },
@@ -678,7 +678,7 @@
   },
   "settingsAiConnectedCount": "{count, plural, other{{count} connected}}",
   "@settingsAiConnectedCount": {
-    "description": "Value on the AI connections row: number of paired AI assistants. Keep short.",
+    "description": "Value on the Connect an AI row: number of paired AI assistants. Keep short.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -699,11 +699,11 @@
   },
   "settingsAiAbout": "Turn on the server and an AI assistant on the same network can see your scores’ and setlists’ titles and composers, make setlists, and back up your library. It never sees your PDFs, markings or recordings, and is asked to suggest a backup before it changes anything. Encore Sheets itself sends nothing to the cloud.",
   "@settingsAiAbout": {
-    "description": "Full explanation in Tools › AI connections, shown after tapping More. 'Encore Sheets' is the app name."
+    "description": "Full explanation in Tools › Connect an AI, shown after tapping More. 'Encore Sheets' is the app name."
   },
   "settingsAiServerNote": "The server runs only while Encore Sheets is open, and stops when it goes to the background.",
   "@settingsAiServerNote": {
-    "description": "Note at the bottom of Settings › AI connections about the local assistant server."
+    "description": "Note at the bottom of Tools › Connect an AI about the local assistant server."
   },
   "settingsGroupPlacing": "PLACING",
   "@settingsGroupPlacing": {
@@ -5734,7 +5734,7 @@
   },
   "aiPracticeAccess": "Can read the practice log",
   "@aiPracticeAccess": {
-    "description": "Switch row under a connected AI assistant in Tools › AI connections: lets that assistant read the practice log (time spent on each score). Off by default."
+    "description": "Switch row under a connected AI assistant in Tools › Connect an AI: lets that assistant read the practice log (time spent on each score). Off by default."
   },
   "aiDeletedSetlist": "{assistant} deleted the setlist “{name}”",
   "@aiDeletedSetlist": {
@@ -5772,23 +5772,23 @@
   },
   "aiServerTitle": "SERVER",
   "@aiServerTitle": {
-    "description": "Section header (all caps) in AI connections, above the switch for the assistant server."
+    "description": "Section header (all caps) in Connect an AI, above the switch for the assistant server."
   },
   "aiServerLocked": "Restrictions lock external connections.",
   "@aiServerLocked": {
-    "description": "AI connections, Server section: note shown when the app's Restrictions (parental/stage lock settings) forbid external connections."
+    "description": "Connect an AI, Server section: note shown when the app's Restrictions (parental/stage lock settings) forbid external connections."
   },
   "aiServerToggle": "Assistant server",
   "@aiServerToggle": {
-    "description": "AI connections: label of the switch that runs the local server AI assistants connect to."
+    "description": "Connect an AI: label of the switch that runs the local server AI assistants connect to."
   },
   "aiServerNoNetwork": "Not on a network: connect to Wi-Fi.",
   "@aiServerNoNetwork": {
-    "description": "AI connections: error under the server switch when the device has no local network address."
+    "description": "Connect an AI: error under the server switch when the device has no local network address."
   },
   "aiServerPortInUse": "Port {port} is in use by another app.",
   "@aiServerPortInUse": {
-    "description": "AI connections: error when the server's network port is taken.",
+    "description": "Connect an AI: error when the server's network port is taken.",
     "placeholders": {
       "port": {
         "type": "String",
@@ -5798,7 +5798,7 @@
   },
   "aiServerStartFailed": "Couldn't start the server: {error}",
   "@aiServerStartFailed": {
-    "description": "AI connections: error when the server could not start.",
+    "description": "Connect an AI: error when the server could not start.",
     "placeholders": {
       "error": {
         "type": "String",
@@ -5808,11 +5808,11 @@
   },
   "aiAssistantsTitle": "CONNECTED ASSISTANTS",
   "@aiAssistantsTitle": {
-    "description": "Section header (all caps) in AI connections, above the list of paired AI assistants."
+    "description": "Section header (all caps) in Connect an AI, above the list of paired AI assistants."
   },
   "aiAssistantPaired": "{name} · paired {time}",
   "@aiAssistantPaired": {
-    "description": "AI connections: row for a paired assistant that has not made a request yet. time is a lowercased relative time.",
+    "description": "Connect an AI: row for a paired assistant that has not made a request yet. time is a lowercased relative time.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -5826,7 +5826,7 @@
   },
   "aiAssistantSeen": "{name} · seen {time}",
   "@aiAssistantSeen": {
-    "description": "AI connections: row for a paired assistant, with when it last made a request. time is a lowercased relative time.",
+    "description": "Connect an AI: row for a paired assistant, with when it last made a request. time is a lowercased relative time.",
     "placeholders": {
       "name": {
         "type": "String",
@@ -5840,7 +5840,7 @@
   },
   "aiRevoke": "Revoke",
   "@aiRevoke": {
-    "description": "AI connections: action on a paired assistant's row that disconnects it. Keep short."
+    "description": "Connect an AI: action on a paired assistant's row that disconnects it. Keep short."
   },
   "aiRevokeTitle": "Revoke {name}?",
   "@aiRevokeTitle": {
@@ -5858,11 +5858,11 @@
   },
   "aiNoAssistants": "None connected",
   "@aiNoAssistants": {
-    "description": "AI connections: row shown when no assistant is paired."
+    "description": "Connect an AI: row shown when no assistant is paired."
   },
   "aiIntroSummary": "Assistants on your network can read titles, make setlists and back up.",
   "@aiIntroSummary": {
-    "description": "One-line intro at the top of Tools › AI connections, followed by a More link. Keep short."
+    "description": "One-line intro at the top of Tools › Connect an AI, followed by a More link. Keep short."
   },
   "aiAddressCopied": "Address copied",
   "@aiAddressCopied": {
@@ -5870,7 +5870,7 @@
   },
   "aiRequests": "{count, plural, =1{1 request} other{{count} requests}}",
   "@aiRequests": {
-    "description": "AI connections: short count beside the server address, of requests answered since the server started.",
+    "description": "Connect an AI: short count beside the server address, of requests answered since the server started.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -5879,11 +5879,11 @@
   },
   "aiCodeLabel": "Code",
   "@aiCodeLabel": {
-    "description": "AI connections: label of the row showing the one-time six-digit connection code an assistant needs to connect. Keep short."
+    "description": "Connect an AI: label of the row showing the one-time six-digit connection code an assistant needs to connect. Keep short."
   },
   "aiCodeExpiresIn": "Expires in {time}. Works once.",
   "@aiCodeExpiresIn": {
-    "description": "AI connections: tooltip on the countdown beside the connection code.",
+    "description": "Connect an AI: tooltip on the countdown beside the connection code.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -5893,15 +5893,29 @@
   },
   "aiCodeExpired": "Expired",
   "@aiCodeExpired": {
-    "description": "AI connections: shown in the code row once the connection code ran out of time."
+    "description": "Connect an AI: shown in the code row once the connection code ran out of time."
   },
   "aiNewCode": "New code",
   "@aiNewCode": {
-    "description": "AI connections: button (and tooltip of the refresh icon) that makes a new connection code, replacing the current one."
+    "description": "Connect an AI: button (and tooltip of the refresh icon) that makes a new connection code, replacing the current one."
   },
-  "aiConnectHint": "Paste the address into your assistant’s chat, then type the code in the page it opens.",
-  "@aiConnectHint": {
-    "description": "AI connections: one-line how-to under the connected assistants. Assistant means any AI assistant app."
+  "aiConnectPromptTitle": "TELL YOUR ASSISTANT",
+  "@aiConnectPromptTitle": {
+    "description": "Tools › Connect an AI: label (all caps) of the card at the top, above the sentence the user pastes into an AI assistant's chat to connect it."
+  },
+  "aiConnectPrompt": "Connect to Encore Sheets: add the MCP server at {address}",
+  "@aiConnectPrompt": {
+    "description": "Tools › Connect an AI: the sentence the user copies into an AI assistant's chat so it connects. Written as an instruction to the AI. 'Encore Sheets' is the app name; keep 'MCP server' as is (a technical term assistants know).",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "http://192.168.1.20:47330/mcp"
+      }
+    }
+  },
+  "aiConnectPromptCopied": "Copied: paste it into your assistant’s chat",
+  "@aiConnectPromptCopied": {
+    "description": "Toast after copying the connect sentence in Tools › Connect an AI."
   },
   "syncTitle": "Sync",
   "@syncTitle": {

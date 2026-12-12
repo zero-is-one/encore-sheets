@@ -19,8 +19,9 @@ abstract final class SetlistTools {
       name: 'list_setlists',
       title: 'List setlists',
       description:
-          'Lists saved setlists: id, name, label, folder, length, and when '
-          'last played.',
+          'Lists saved setlists: id, name, label, folder, length in minutes '
+          '(only when every score in it has a length set), and when last '
+          'played.',
       readOnly: true,
       run: (_, _) => {
         'setlists': [for (final l in Library.shared.setlists) setlistJson(l)],
