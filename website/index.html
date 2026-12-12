@@ -6,60 +6,206 @@
   <title>Encore Sheets</title>
   <meta name="description" content="A digital sheet music reader and library manager for musicians. Built for tablets first, plus macOS and Windows.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146.12 135.43'%3E%3Cpath fill='%23F5B841' transform='translate(-29.59 -25.36)' d='M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="home" href="./" aria-label="Encore Sheets home">
-        <svg viewBox="0 0 146.12 135.43" aria-hidden="true">
-          <path fill="currentColor" transform="translate(-29.59 -25.36)" d="M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z"/>
-        </svg>
-        <strong>Encore Sheets</strong>
-      </a>
-      <nav aria-label="Site">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo" viewBox="0 0 146.12 135.43"><path fill="currentColor" transform="translate(-29.59 -25.36)" d="M168.42 25.36c-.16 0-.3.3-.75 1.13-1.78 3.29-3.58 4.89-7.94 7.04-16.83 8.3-43.32 8.8-55.65 9.57-9.12.57-17.4 6.6-19.27 15.48l-7.68 36.69C85.88 81.6 92.14 79.23 110.8 78.7l50.98-1.43c10.98-.5 15.48-23.02 13.46-35.7-.93-5.84-4.06-13.54-6.49-15.96q-.21-.25-.33-.26m-92 39.31c-2.77 0-10.44 1.3-12.26 10L46.14 160.8l54.63-.04 49.45-.03c4.65 0 7.08-3.03 8.27-6.63l7.43-22.36c.34-1.3.43-2.18-1.77-2.18H85.76c-16.07 0-24.56 14.16-24.21 12.47L77.43 64.8c.02-.06-.36-.14-1-.14M56.9 82.91c-4.94-.3-11.74 1.8-13.25 9.26L29.6 160.71h11.38zm33.45 8.54c-10.11 0-13.9 7.36-16.24 18.53-.35 1.29-3.87 17.56-4.17 20.02 7.64-8.45 12.7-11.62 25.27-11.62h52.96c4.16 0 6.15-4.24 6.8-6.22l6.3-19.36c.32-.95-.37-1.35-1.8-1.35z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-desktop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-tablet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+    <symbol id="i-page" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14h7M9 17h4"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-pedal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16l-2-9H6z"/><path d="M9 8l1-3h4l1 3"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6-1.4A4.2 4.2 0 0 1 17 18z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-metronome" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l4 18H5z"/><path d="M12 16l5-9M7 15h10"/></symbol>
+    <symbol id="i-screens" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="12" height="9" rx="1.5"/><rect x="9.5" y="10" width="12" height="9" rx="1.5"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4.5M4 13a8 8 0 0 0 14.5 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7z"/></symbol>
+    <symbol id="i-keys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15a4.5 4.5 0 0 0 7 0"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a5 5 0 0 1-4.2-2.3L4 15.5a1.5 1.5 0 0 1 2.4-1.8L8 15"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./" aria-label="Encore Sheets home"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a>
+      <nav class="site-nav" aria-label="Site">
         <a href="guide.html">User guide</a>
         <a href="help.html">Help</a>
         <a href="news.html">News</a>
         <a href="privacy.html">Privacy</a>
-        <a href="https://github.com/zero-is-one/encore-sheets">GitHub</a>
       </nav>
-    </header>
+      <a class="btn btn-soft btn-sm" href="https://github.com/zero-is-one/encore-sheets">GitHub</a>
+    </div>
+  </header>
 
+  <main>
     <section class="hero">
-      <span class="badge">Coming soon</span>
-      <h1>Your sheet music,<br>ready on stage.</h1>
-      <p class="lede">A digital sheet music reader and library manager for musicians. Built for tablets first.</p>
-      <p class="platforms">Android · iPad · macOS · Windows</p>
+      <div class="container stack" style="text-align:center">
+        <a class="pill" href="news.html"><b>Coming soon</b>See what's new<svg width="14" height="14" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <h1 class="display" style="max-width:15ch;margin-inline:auto">Your sheet music, <em>ready</em> on stage</h1>
+        <p class="lede center">A digital sheet music reader and library manager for musicians. Built for tablets first.</p>
+        <div class="row" style="justify-content:center;margin-top:var(--s-6)">
+          <a class="btn btn-amber btn-lg btn-glow" href="guide.html">Read the user guide</a>
+          <a class="btn btn-soft btn-lg" href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a>
+        </div>
+        <p class="platforms" style="justify-content:center">Android · iPad · macOS · Windows</p>
+      </div>
     </section>
 
-    <section class="grid" aria-label="Features">
-      <div class="card"><h2>Library</h2><p>Import PDFs, images, Word documents and ABC tunes from your files, a camera scan, or Google Drive, Dropbox, OneDrive, Nextcloud and WebDAV. Organize and tag your scores, search the words printed inside them, and build setlists. Find free public-domain scores on IMSLP and import them with their details filled in. Bring a whole library over from a MobileSheets or forScore backup.</p></div>
-      <div class="card"><h2>Reader</h2><p>Page, scroll and reflow modes. Turn pages by touch, pedal, keyboard, MIDI or face gestures.</p></div>
-      <div class="card"><h2>Markup</h2><p>Pens, highlighters, shapes, stamps and text, with stylus pressure and layers.</p></div>
-      <div class="card"><h2>Rehearsal tools</h2><p>Metronome, tuner, recorder, piano, and audio tracks that follow the page.</p></div>
-      <div class="card"><h2>Perform</h2><p>Play through a setlist, open a score in its own window, show a clean page on a second screen, and turn pages together with your ensemble.</p></div>
-      <div class="card"><h2>Sync and backup</h2><p>Sync your library through Google Drive, Dropbox, OneDrive or WebDAV, with backups and automatic snapshots.</p></div>
-      <div class="card"><h2>Connect an AI</h2><p>Let an AI assistant you pair with the app find scores, read pages and build setlists, over your own network.</p></div>
+    <div class="container">
+      <div class="strip">
+        <span><svg aria-hidden="true"><use href="#i-page"/></svg>PDFs, images, Word and ABC</span>
+        <span><svg aria-hidden="true"><use href="#i-pedal"/></svg>Turn by touch, pedal, keys, MIDI or face</span>
+        <span><svg aria-hidden="true"><use href="#i-cloud"/></svg>Sync through your own cloud</span>
+      </div>
+    </div>
+
+    <section style="padding:var(--s-8) 0 var(--s-9)">
+      <div class="container">
+        <div class="window" role="img" aria-label="The Encore Sheets library">
+          <div class="window-bar"><i></i><i></i><i></i><span>Library</span></div>
+          <div class="app">
+            <aside class="stack">
+              <p class="label">Library</p>
+              <ul class="menu" style="min-width:0">
+                <li class="is-active"><svg width="16" height="16"><use href="#i-page"/></svg>All scores</li>
+                <li><svg width="16" height="16"><use href="#i-list"/></svg>Setlists</li>
+                <li><svg width="16" height="16"><use href="#i-cloud"/></svg>Cloud</li>
+              </ul>
+              <p class="label">Categories</p>
+              <div class="row"><span class="chip" style="--c:var(--cat-emerald)"><i></i>Baroque</span><span class="chip" style="--c:var(--cat-sky)"><i></i>Jazz</span></div>
+            </aside>
+            <div class="app-main">
+              <div class="app-top"><span class="field" style="flex:1"><svg><use href="#i-search"/></svg>Search</span><span class="btn btn-amber btn-sm"><svg><use href="#i-plus"/></svg>Import</span></div>
+              <div class="covers">
+                <div class="cover"><b>Cello Suite No. 1</b><span>J. S. Bach</span><i></i></div>
+                <div class="cover sepia"><b>Clair de lune</b><span>C. Debussy</span><i></i></div>
+                <div class="cover"><b>Gymnopédie No. 1</b><span>E. Satie</span><i></i></div>
+                <div class="cover sepia"><b>The Swan</b><span>C. Saint-Saëns</span><i></i></div>
+                <div class="cover"><b>Prelude in E minor</b><span>F. Chopin</span><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="switch" aria-labelledby="switching">
-      <h2 id="switching">Switching from MobileSheets or forScore</h2>
-      <p>Make a backup in MobileSheets, then open the .msb file in Encore Sheets: with MobileSheets backup in the Import menu, from the file picker, or from a cloud folder. Before anything is added you see what the backup holds and choose what comes over.</p>
-      <ul>
-        <li>Songs and their files. A book several songs share comes in once, with each song as its own item.</li>
-        <li>Setlists, and collections as tags, a category or libraries.</li>
-        <li>Composers, genres and keys, plus artists, books and other groupings as categories.</li>
-        <li>Pen, highlighter, shapes, text and stamps, on their layers, with bookmarks, links and crops.</li>
-        <li>Tempo for the metronome, and the first audio track if you want it.</li>
-      </ul>
-      <p>Songs already in your library are found and skipped. Afterwards Encore lists anything it left out. A forScore backup (.4sb) comes in the same way. Encore Sheets isn't affiliated with MobileSheets or forScore.</p>
-      <p>Both imports are still experimental: some details may come in wrong or be missing. You can help by sharing a small example backup on our GitHub issue for <a href="https://github.com/zero-is-one/encore-sheets/issues/90">MobileSheets</a> or <a href="https://github.com/zero-is-one/encore-sheets/issues/94">forScore</a>.</p>
+    <section class="section">
+      <div class="container">
+        <p class="statement"><span class="dim">Binders, loose pages and a page turn in the wrong bar.</span> One library that keeps up with you.</p>
+      </div>
     </section>
 
-    <footer>
-      © 2026 Encore Sheets · <a href="guide.html">User guide</a> · <a href="help.html">Help</a> · <a href="news.html">News</a> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a>
-    </footer>
-  </div>
+    <section class="section">
+      <div class="container stack">
+        <p class="label">Everything on the stand</p>
+        <h2 class="h1" style="max-width:18ch">From the practice room to the <em>stage</em></h2>
+        <div class="grid" style="margin-top:var(--s-6);grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))">
+          <article class="card"><div class="icon"><svg><use href="#i-page"/></svg></div><h3>Library</h3><p>Import PDFs, images, Word documents and ABC tunes from your files, a camera scan, or Google Drive, Dropbox, OneDrive, Nextcloud and WebDAV. Organize and tag your scores, search the words printed inside them, and build setlists.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-hand"/></svg></div><h3>Reader</h3><p>Page, scroll and reflow modes. Turn pages by touch, pedal, keyboard, MIDI or face gestures.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-pen"/></svg></div><h3>Markup</h3><p>Pens, highlighters, shapes, stamps and text, with stylus pressure and layers.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-metronome"/></svg></div><h3>Rehearsal tools</h3><p>Metronome, tuner, recorder, piano, and audio tracks that follow the page.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-screens"/></svg></div><h3>Perform</h3><p>Play through a setlist, open a score in its own window, show a clean page on a second screen, and turn pages together with your ensemble.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-sync"/></svg></div><h3>Sync and backup</h3><p>Sync your library through Google Drive, Dropbox, OneDrive or WebDAV, with backups and automatic snapshots.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-spark"/></svg></div><h3>Connect an AI</h3><p>Let an AI assistant you pair with the app find scores, read pages and build setlists, over your own network.</p></article>
+          <article class="card"><div class="icon"><svg><use href="#i-search"/></svg></div><h3>IMSLP</h3><p>Find free public-domain scores on IMSLP and import them with their details filled in.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container split">
+        <div class="stack">
+          <p class="label">Page turns</p>
+          <h2 class="h2">Turn the page <em>your</em> way</h2>
+          <p class="lede">The music never has to wait for your hands.</p>
+          <div style="margin-top:var(--s-5)">
+            <div class="feature-row"><span class="num">1</span><div><h3 class="h3" style="font-size:17px">Touch</h3><p class="body">Tap or swipe the page.</p></div></div>
+            <div class="feature-row"><span class="num">2</span><div><h3 class="h3" style="font-size:17px">Pedal and MIDI</h3><p class="body">A Bluetooth page turner, or a MIDI pedal.</p></div></div>
+            <div class="feature-row"><span class="num">3</span><div><h3 class="h3" style="font-size:17px">Keyboard</h3><p class="body"><span class="kbd">→</span> <span class="kbd">Space</span> <span class="kbd">PgDn</span> on desktop.</p></div></div>
+            <div class="feature-row"><span class="num">4</span><div><h3 class="h3" style="font-size:17px">Face gestures</h3><p class="body">Turn with a face gesture when both hands are busy.</p></div></div>
+          </div>
+        </div>
+        <div class="ph" style="--ar:4/3">Tablet on a music stand with a pedal at the player's foot</div>
+      </div>
+    </section>
+
+    <section class="section band-ink">
+      <div class="container stack" style="text-align:center">
+        <h2 class="h2">Bring the library <em>you already have</em></h2>
+        <div class="tiles" style="margin-top:var(--s-6)">
+          <div>PDF<small>and images</small></div>
+          <div>Word<small>documents</small></div>
+          <div>ABC<small>tunes</small></div>
+          <div>IMSLP<small>public domain</small></div>
+          <div>MobileSheets<small>backup (.msb)</small></div>
+          <div>forScore<small>backup (.4sb)</small></div>
+          <div>Cloud<small>Drive, Dropbox, OneDrive, Nextcloud, WebDAV</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="switching">
+      <div class="container flist">
+        <div class="stack">
+          <p class="kicker">Switching</p>
+          <h2 class="h1" id="switching">From MobileSheets or <em>forScore</em></h2>
+          <p class="body">Make a backup in MobileSheets, then open the .msb file in Encore Sheets: with MobileSheets backup in the Import menu, from the file picker, or from a cloud folder. Before anything is added you see what the backup holds and choose what comes over.</p>
+        </div>
+        <div>
+          <article>
+            <h3 class="h3-serif">What comes over</h3>
+            <ul class="checks">
+              <li>Songs and their files. A book several songs share comes in once, with each song as its own item.</li>
+              <li>Setlists, and collections as tags, a category or libraries.</li>
+              <li>Composers, genres and keys, plus artists, books and other groupings as categories.</li>
+              <li>Pen, highlighter, shapes, text and stamps, on their layers, with bookmarks, links and crops.</li>
+              <li>Tempo for the metronome, and the first audio track if you want it.</li>
+            </ul>
+          </article>
+          <article>
+            <h3 class="h3-serif">Nothing twice</h3>
+            <p class="body">Songs already in your library are found and skipped. Afterwards Encore lists anything it left out. A forScore backup (.4sb) comes in the same way. Encore Sheets isn't affiliated with MobileSheets or forScore.</p>
+          </article>
+          <article>
+            <p><span class="badge badge-warn">Experimental</span></p>
+            <p class="body">Both imports are still experimental: some details may come in wrong or be missing. You can help by sharing a small example backup on our GitHub issue for <a href="https://github.com/zero-is-one/encore-sheets/issues/90">MobileSheets</a> or <a href="https://github.com/zero-is-one/encore-sheets/issues/94">forScore</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band stack">
+          <p class="label">Coming soon</p>
+          <h2 class="h1">Get ready for <em>encore</em></h2>
+          <p class="lede center">Encore Sheets is on its way to Android, iPad, macOS and Windows. Follow along as it comes together.</p>
+          <div class="row" style="justify-content:center;margin-top:var(--s-5)">
+            <a class="btn btn-amber btn-lg btn-glow" href="news.html">See what's new</a>
+            <a class="btn btn-soft btn-lg" href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mega-footer">
+    <div class="container">
+      <div class="cols">
+        <div class="stack"><a class="brand" href="./"><svg aria-hidden="true"><use href="#logo"/></svg>Encore Sheets</a><p class="small">Your sheet music, ready on stage.</p></div>
+        <div><h3>Learn</h3><ul><li><a href="guide.html">User guide</a></li><li><a href="help.html">Help</a></li><li><a href="news.html">News</a></li></ul></div>
+        <div><h3>About</h3><ul><li><a href="privacy.html">Privacy</a></li><li><a href="https://github.com/zero-is-one/encore-sheets">Source on GitHub</a></li></ul></div>
+      </div>
+      <p class="wordmark" aria-hidden="true">Encore Sheets</p>
+      <p class="small">© 2026 Encore Sheets</p>
+    </div>
+  </footer>
 </body>
 </html>
