@@ -11374,6 +11374,10 @@
   "@syncErrAuth": {
     "description": "Sync error."
   },
+  "syncSignInAgain": "Sign in again",
+  "@syncSignInAgain": {
+    "description": "Sync with a cloud folder: button under the error when the account’s sign-in expired; signs that account in again."
+  },
   "syncErrFull": "The cloud account is out of space.",
   "@syncErrFull": {
     "description": "Sync error."

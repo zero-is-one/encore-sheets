@@ -8,6 +8,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../../import/cloud/cloud_accounts.dart';
+import '../../import/cloud/cloud_connect.dart';
 import '../../import/cloud/cloud_service.dart';
 import '../cloud/cloud_peer.dart';
 import '../cloud/sync_drive.dart';
@@ -106,14 +107,7 @@ class _CloudPanelState extends State<CloudPanel> {
           child: FutureBuilder<(SyncSession, SyncDrive)>(
             future: _session,
             builder: (context, snap) {
-              if (snap.hasError) {
-                return Center(
-                  child: Text(
-                    l10n.syncError(snap.error!),
-                    style: EncoreText.sans(size: 14, color: EncoreColors.rose),
-                  ),
-                );
-              }
+              if (snap.error case final e?) return _failed(l10n, e, a);
               final s = snap.data;
               if (s == null) {
                 return const Center(
@@ -134,6 +128,54 @@ class _CloudPanelState extends State<CloudPanel> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Signs [a] in again after its sign-in expired, then tries again.
+  Future<void> _signIn(CloudAccount a) async {
+    final back = await reconnectCloud(context, a);
+    if (back != null && mounted) setState(() => _session = null);
+  }
+
+  /// Opening the folder failed: what went wrong, Try again, and for an
+  /// expired sign-in, Sign in again for that account.
+  Widget _failed(AppLocalizations l10n, Object e, CloudAccount a) {
+    final auth = e is DriveError && e.problem == DriveProblem.auth;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.syncError(e),
+              textAlign: TextAlign.center,
+              style: EncoreText.sans(size: 14, color: EncoreColors.rose),
+            ),
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                SoftButton(
+                  label: l10n.commonRetry,
+                  icon: TablerIcons.refresh,
+                  height: 44,
+                  onTap: () => setState(() => _session = null),
+                ),
+                if (auth)
+                  AmberButton(
+                    label: l10n.syncSignInAgain,
+                    icon: TablerIcons.login,
+                    height: 44,
+                    onTap: () => unawaited(_signIn(a)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 
