@@ -12,7 +12,8 @@ After editing, rebuild and commit the output with the source:
 
     fvm dart tool/guide/build_guide.dart
 
-CI fails a pull request whose `website/guide/index.html` doesn't match.
+The CI check that fails a pull request whose `website/guide/index.html`
+doesn't match is turned off for now (`.github/workflows/guide.yml`).
 
 ## Markdown
 

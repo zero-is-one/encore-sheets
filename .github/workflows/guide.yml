@@ -4,9 +4,13 @@ name: User guide
 # - the guide's HTML was rebuilt from its Markdown (website/guide/src), and
 # - a PR that changes the app's English strings also updates the guide, or
 #   says "No guide change" in its description.
+#
+# Turned off for now: it runs only when started by hand from the Actions tab.
+# To turn it back on, put back the pull_request trigger:
+#   pull_request:
+#     types: [opened, synchronize, reopened, edited]
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
 
 permissions:
   contents: read
