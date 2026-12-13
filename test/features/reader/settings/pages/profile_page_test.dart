@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/profile_page.dart';
 import 'package:encore_sheets/features/reader/settings/prefs_store.dart';
@@ -85,5 +87,15 @@ void _builtInTests() {
     }, const {});
     expect(own.builtIn, isNull);
     expect(own.name, 'Rehearsal');
+  });
+
+  test('built-in presets save by their id, and the prefs encode', () {
+    final concert = PrefsStore.profileFromJson({
+      'name': '',
+      'summary': '',
+      'builtIn': 'concert',
+    }, const {});
+    expect(concert.key, '@concert');
+    expect(() => jsonEncode(PrefsStore.toJson()), returnsNormally);
   });
 }

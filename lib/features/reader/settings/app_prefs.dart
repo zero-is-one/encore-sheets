@@ -225,7 +225,7 @@ enum BuiltInProfile {
   final String legacyName;
   final String legacySummary;
 
-  String name(AppLocalizations l10n) => switch (this) {
+  String label(AppLocalizations l10n) => switch (this) {
     concert => l10n.settingsPresetConcert,
     practice => l10n.settingsPresetPractice,
     teaching => l10n.settingsPresetTeaching,
@@ -261,7 +261,7 @@ class SettingsProfile {
 
   /// Its name in [l10n]'s language unless the user renamed it.
   String nameIn(AppLocalizations l10n) =>
-      name.isNotEmpty ? name : builtIn?.name(l10n) ?? '';
+      name.isNotEmpty ? name : builtIn?.label(l10n) ?? '';
 
   /// What it sets, in [l10n]'s language unless it was updated.
   String summaryIn(AppLocalizations l10n) =>

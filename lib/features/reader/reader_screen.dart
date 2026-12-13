@@ -390,6 +390,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     required bool swiped,
     required bool controls,
     bool turn = false,
+    bool half = false,
   }) => _moveToPiece(
     index,
     page: page,
@@ -397,6 +398,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     swiped: swiped,
     controls: controls,
     turn: turn,
+    half: half,
   );
 
   @override
