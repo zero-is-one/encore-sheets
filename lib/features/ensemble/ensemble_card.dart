@@ -13,32 +13,27 @@ import '../../core/theme/encore_theme.dart';
 import '../../core/widgets/encore_widgets.dart';
 import '../reader/settings/app_prefs.dart';
 import '../reader/widgets/reader_dialogs.dart';
-import '../reader/widgets/reader_segmented.dart';
-import '../share/widgets/text_segmented.dart';
 import 'ensemble_peer.dart';
 import 'ensemble_session.dart';
 import 'mirror_screen.dart';
 import 'remote/remote_screen.dart';
+import 'widgets/doors_panel.dart';
+import 'widgets/follow_panel.dart';
 import 'widgets/join_panel.dart';
 import 'widgets/lead_panel.dart';
 import 'widgets/qr_pattern.dart';
-import 'widgets/switch_tile.dart';
 
-/// Ensemble (from Tools): lead a session (code and QR) or join one (scan
-/// or type), then follow mode and two-device spread. Devices find each
-/// other on the same Wi-Fi network ([Ensemble]).
+/// Ensemble (from Tools), one screen per state. Not in a session: what
+/// will this device do? Lead from this score, Join someone (scan or type
+/// the code), or Be the remote. Leading: the code, who follows, End.
+/// Following: what this tablet takes from the leader, being the other
+/// page of its spread, Leave. Devices find each other on the same Wi-Fi
+/// network ([Ensemble]).
 class EnsembleCard extends StatefulWidget {
   const EnsembleCard({required this.onClose, this.onToast, super.key});
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
-
-  /// The follow-mode choices, by [Ensemble.followMode] index.
-  static List<String> followModes(AppLocalizations l10n) => [
-    l10n.ensembleFollowPageTurns,
-    l10n.ensembleFollowScoreChanges,
-    l10n.ensembleFollowBoth,
-  ];
 
   @override
   State<EnsembleCard> createState() => _EnsembleCardState();
@@ -46,7 +41,8 @@ class EnsembleCard extends StatefulWidget {
 
 class _EnsembleCardState extends State<EnsembleCard> {
   final _e = Ensemble.shared;
-  late bool _joining = _e.role == EnsembleRole.follow;
+  /// Not in a session: the Join someone step is open (else the doors).
+  bool _joinStep = false;
   bool _busy = false;
 
   /// Scan code was refused the camera: a notice says how to allow it.
@@ -138,23 +134,37 @@ class _EnsembleCardState extends State<EnsembleCard> {
   }
 
   Widget _card(AppLocalizations l10n) {
+    final leading = _e.role == EnsembleRole.lead;
     final following = _e.role == EnsembleRole.follow;
-    final missing = following && _e.state != null && _e.leaderScore == null;
+    final joinStep = _joinStep && !leading && !following;
+    final (eyebrow, title) = leading
+        ? (l10n.ensembleYouLead, l10n.ensembleSessionTitle(_e.code ?? '····'))
+        : following
+        ? (l10n.ensembleYouFollow, _e.leaderName ?? _e.code ?? '')
+        : joinStep
+        ? (l10n.ensembleEyebrow, l10n.ensembleJoinDoor)
+        : (l10n.ensembleEyebrow, l10n.ensembleTitle);
     return ReaderDialog(
-      eyebrow: l10n.ensembleEyebrow,
-      title: l10n.ensembleTitle,
+      eyebrow: eyebrow,
+      title: title,
       width: 480,
       onClose: widget.onClose,
+      onBack: joinStep && !_busy
+          ? () => setState(() {
+              _joinStep = false;
+              _cameraOff = false;
+            })
+          : null,
       children: [
-        const SizedBox(height: 20),
-        ReaderSegmented(
-          options: [
-            (TablerIcons.broadcast, l10n.ensembleLead),
-            (TablerIcons.users, l10n.ensembleJoin),
-          ],
-          selected: _joining ? 1 : 0,
-          onSelect: (i) => setState(() => _joining = i == 1),
-        ),
+        if (following && _e.code != null)
+          Text(
+            l10n.ensembleSessionTitle(_e.code!),
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
+          ),
+        const SizedBox(height: 12),
         if (_busy)
           const Padding(
             padding: EdgeInsets.all(20),
@@ -162,119 +172,60 @@ class _EnsembleCardState extends State<EnsembleCard> {
               child: CircularProgressIndicator(color: EncoreColors.amber),
             ),
           )
-        else if (_joining)
-          JoinPanel(
-            following: _e.role == EnsembleRole.follow ? _e.code : null,
-            onScan: () => unawaited(_scan()),
-            onJoin: (code) => unawaited(_join(code)),
-            onLeave: () => unawaited(_e.leave()),
-          )
-        else
+        else if (leading)
           LeadPanel(
             code: _e.code ?? '····',
-            live: _e.role == EnsembleRole.lead,
             followers: _e.peers,
-            onStart: () => unawaited(_run(_e.lead)),
-            onRemote: _remote,
             onSendCopy: (p) => unawaited(_sendCopy(p)),
             onEnd: () {
               unawaited(_e.leave());
               _toast(l10n.ensembleSessionEnded);
             },
+          )
+        else if (following)
+          _followPanel()
+        else if (joinStep) ...[
+          JoinPanel(
+            onScan: () => unawaited(_scan()),
+            onJoin: (code) => unawaited(_join(code)),
           ),
-        if (_joining && _cameraOff && !_busy) ...[
-          const SizedBox(height: 12),
-          _CameraOffNotice(l10n),
-        ],
-        if (_joining && missing) ...[
-          const SizedBox(height: 12),
-          Text(
-            l10n.ensembleNoCopyHere(_e.state!.title),
-            style: EncoreText.sans(
-              size: TextSize.callout,
-              color: EncoreColors.textTertiary,
-            ),
+          if (_cameraOff) ...[
+            const SizedBox(height: 12),
+            _CameraOffNotice(l10n),
+          ],
+        ] else
+          DoorsPanel(
+            onLead: () => unawaited(_run(_e.lead)),
+            onJoin: () => setState(() => _joinStep = true),
+            onRemote: _remote,
           ),
-          const SizedBox(height: 8),
-          SoftButton(
-            label: l10n.ensembleAskForCopy,
-            icon: TablerIcons.file_download,
-            height: 40,
-            radius: 12,
-            onTap: _askForCopy,
-          ),
-        ],
-        _label(
-          _joining
-              ? l10n.ensembleFollowHeading
-              : l10n.ensembleOthersFollowHeading,
-        ),
-        TextSegmented(
-          options: EnsembleCard.followModes(l10n),
-          selected: _e.followMode,
-          onSelect: (i) => _e.update(() => _e.followMode = i),
-        ),
-        _label(l10n.ensembleSpreadHeading),
-        Container(
-          decoration: BoxDecoration(
-            color: EncoreColors.fill,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SwitchTile(
-                icon: TablerIcons.book_2,
-                label: l10n.ensembleSpread,
-                subtitle: _e.rightPage
-                    ? l10n.ensembleSpreadShowsRight
-                    : l10n.ensembleSpreadShowsLeft,
-                value: _e.spread,
-                onToggle: _toggleSpread,
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                child: Text(
-                  l10n.ensembleSpreadHint,
-                  style: EncoreText.sans(
-                    size: TextSize.footnote,
-                    color: EncoreColors.textMuted,
-                  ),
-                ),
-              ),
-              if (_e.spread)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  child: TextSegmented(
-                    options: [l10n.ensembleLeftPage, l10n.ensembleRightPage],
-                    selected: _e.rightPage ? 1 : 0,
-                    onSelect: (i) => _e
-                      ..rightPage = i == 1
-                      ..reportSpread(),
-                  ),
-                ),
-              if (_e.spread && following)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  child: SoftButton(
-                    label: l10n.ensembleShowSpread,
-                    icon: TablerIcons.book_2,
-                    height: 40,
-                    radius: 12,
-                    onTap: _showSpread,
-                  ),
-                ),
-            ],
-          ),
-        ),
       ],
     );
   }
 
-  Widget _label(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
-    child: Text(text, style: EncoreText.label()),
-  );
+  Widget _followPanel() {
+    final st = _e.state;
+    return FollowPanel(
+      leader: _e.leaderName ?? '',
+      pages: _e.followsPages,
+      scores: _e.followsScores,
+      spread: _e.spread,
+      rightPage: _e.rightPage,
+      missingTitle: st != null && _e.leaderScore == null ? st.title : null,
+      onPages: () => _e.update(() => _e.followsPages = !_e.followsPages),
+      onScores: () => _e.update(() => _e.followsScores = !_e.followsScores),
+      onSpread: _toggleSpread,
+      onSide: (right) => _e
+        ..rightPage = right
+        ..reportSpread(),
+      onShowPage: _showSpread,
+      onAskForCopy: _askForCopy,
+      onLeave: () {
+        _joinStep = false;
+        unawaited(_e.leave());
+      },
+    );
+  }
 }
 
 /// Shown after Scan code was refused the camera: how to allow it, and

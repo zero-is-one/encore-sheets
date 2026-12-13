@@ -65,8 +65,11 @@ class Ensemble extends ChangeNotifier {
   bool get leadsSpread =>
       role == EnsembleRole.lead && !remote && peers.any((p) => p.status.spread);
 
-  /// 0 page turns, 1 score changes, 2 both.
-  int followMode = 2;
+  /// Following: what this device takes from the leader, its page turns
+  /// and its score changes. Either can be off (both off: only connected,
+  /// for a spread or the remote's commands).
+  bool followsPages = true;
+  bool followsScores = true;
 
   /// Two-device spread: this tablet shows the right-hand page of the
   /// leader's spread (or the left), as the leader draws it ([mirror]).
@@ -101,9 +104,6 @@ class Ensemble extends ChangeNotifier {
   LanBeacon? _beacon;
   final List<EnsemblePeer> _followers = [];
   EnsembleLink? _leader;
-
-  bool get followsPages => followMode != 1;
-  bool get followsScores => followMode != 0;
 
   void update(VoidCallback change) {
     change();
