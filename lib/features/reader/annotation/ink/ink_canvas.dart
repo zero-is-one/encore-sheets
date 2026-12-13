@@ -101,8 +101,8 @@ class _InkCanvasState extends State<InkCanvas> {
   /// The stamp being aimed, as it would land at [_aim].
   List<InkItem> _aimInk = const [];
 
-  /// The stamp magnifier: on for this aim (a finger, a small stamp), the
-  /// landing point it shows (global) and the page's rectangle (global).
+  /// The stamp magnifier: on for this aim or drag (a finger, small stamps),
+  /// the landing point it shows (global) and the page's rectangle (global).
   bool _loupeOn = false;
   final _loupe = ValueNotifier<Offset?>(null);
   final _loupePortal = OverlayPortalController();
@@ -299,7 +299,9 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_moveFrom case final from?) {
+      if (_moveBy == Offset.zero) _loupeOn = _wantsMoveLoupe(e, size);
       setState(() => _moveBy = at - from);
+      if (_loupeOn) _showLoupe(_selectionBounds().center + _moveBy, size);
       return;
     }
     _points.add(at);
@@ -369,6 +371,7 @@ class _InkCanvasState extends State<InkCanvas> {
       return;
     }
     if (_moveFrom case final from?) {
+      _hideLoupe();
       final moved = _commitMove();
       _dropGrabbed(moved: moved);
       if (!moved && e is! PointerCancelEvent) _selectTap(from, e.timeStamp);
