@@ -14,7 +14,8 @@ import 'below_header.dart';
 /// takes [sizeOf]'s width at the left, and the space beside it lets menus
 /// open to the panel's right and still receive taps. An optional [footer]
 /// (e.g. the select bar) is pinned to the panel's bottom edge, under the
-/// overlays.
+/// overlays. With [pinHeader] the header stays put too, and only the list
+/// between it and the footer scrolls.
 class ListPopoverPanel extends StatefulWidget {
   const ListPopoverPanel({
     required this.top,
@@ -25,6 +26,7 @@ class ListPopoverPanel extends StatefulWidget {
     this.controller,
     this.rail,
     this.railWidth = 0,
+    this.pinHeader = false,
     super.key,
   });
 
@@ -43,6 +45,9 @@ class ListPopoverPanel extends StatefulWidget {
   final ScrollController? controller;
   final Widget? rail;
   final double railWidth;
+
+  /// Keep the header in place while the list scrolls under it.
+  final bool pinHeader;
 
   /// About half the screen wide (never narrower than the header needs),
   /// at most reaching down to just above the bottom edge, or the keyboard while
@@ -76,34 +81,58 @@ class _ListPopoverPanelState extends State<ListPopoverPanel> {
     const pad = ListPopoverPanel.pad;
     final size = ListPopoverPanel.sizeOf(context, widget.top);
     final rail = widget.rail;
+    final header = ReportHeaderHeight(
+      into: _headerHeight,
+      child: widget.header,
+    );
+    // Shrink-wrapped: a short list ends the panel under its last row, a
+    // long one scrolls inside [sizeOf]'s height.
+    Widget scroll(List<Widget> slivers) => CustomScrollView(
+      controller: widget.controller,
+      shrinkWrap: true,
+      slivers: [
+        ...slivers,
+        if (widget.footer != null)
+          const SliverToBoxAdapter(
+            child: SizedBox(height: ListPopoverPanel.footerSpace),
+          ),
+      ],
+    );
     final panel = Stack(
       children: [
         FrostedPanel(
           padding: EdgeInsets.zero,
           // Amber edge ties it to the amber button that opened it.
           borderColor: EncoreColors.amber.withValues(alpha: 0.45),
-          // Shrink-wrapped: a short list ends the panel under its last row,
-          // a long one scrolls inside [sizeOf]'s height.
-          child: CustomScrollView(
-            controller: widget.controller,
-            shrinkWrap: true,
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(pad, _headerTop, pad, 16),
-                sliver: SliverToBoxAdapter(
-                  child: ReportHeaderHeight(
-                    into: _headerHeight,
-                    child: widget.header,
+          child: widget.pinHeader
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        pad,
+                        _headerTop,
+                        pad,
+                        16,
+                      ),
+                      child: header,
+                    ),
+                    Flexible(child: scroll([widget.list])),
+                  ],
+                )
+              : scroll([
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(
+                      pad,
+                      _headerTop,
+                      pad,
+                      16,
+                    ),
+                    sliver: SliverToBoxAdapter(child: header),
                   ),
-                ),
-              ),
-              widget.list,
-              if (widget.footer != null)
-                const SliverToBoxAdapter(
-                  child: SizedBox(height: ListPopoverPanel.footerSpace),
-                ),
-            ],
-          ),
+                  widget.list,
+                ]),
         ),
         if (widget.footer case final footer?)
           Positioned(left: 10, right: 10, bottom: 10, child: footer),
