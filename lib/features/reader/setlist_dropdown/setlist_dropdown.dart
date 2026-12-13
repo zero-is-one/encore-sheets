@@ -279,15 +279,21 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
       onClearFilters: () => _setFilters(ScoreFilters.none),
     );
     final tabs = widget.tabs;
+    // Tabs, header and progress stay at the top, Previous / Next at the
+    // bottom; a long running order scrolls between them.
     return ListPopoverPanel(
       top: widget.top,
-      header: tabs == null
-          ? header
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 14,
-              children: [tabs, header],
-            ),
+      pinHeader: true,
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          ?tabs,
+          header,
+          if (selected == null && !narrowed && open >= 0)
+            SetlistProgressBar(count: all.length, index: open),
+        ],
+      ),
       list: SliverPadding(
         padding: const EdgeInsets.fromLTRB(
           ListPopoverPanel.pad,
@@ -297,13 +303,6 @@ class _SetlistDropdownState extends State<SetlistDropdown> with ReopenAware {
         ),
         sliver: SliverMainAxisGroup(
           slivers: [
-            if (selected == null && !narrowed && open >= 0)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: SetlistProgressBar(count: all.length, index: open),
-                ),
-              ),
             SetlistPieceRows(
               pieces: pieces,
               openSlot: _openSlot,
