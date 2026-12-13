@@ -8,8 +8,8 @@ import '../../../core/widgets/open_pill.dart';
 import 'filters/filter_header_controls.dart';
 
 /// Full-width search field under the heading of the reader's Scores and
-/// Setlists popovers.
-class PopoverSearchField extends StatelessWidget {
+/// Setlists popovers. With [autofocus] it takes focus as soon as it shows.
+class PopoverSearchField extends StatefulWidget {
   const PopoverSearchField({
     required this.hint,
     required this.onSearch,
@@ -24,6 +24,30 @@ class PopoverSearchField extends StatelessWidget {
 
   /// Enter in the field.
   final VoidCallback? onSubmitted;
+
+  @override
+  State<PopoverSearchField> createState() => _PopoverSearchFieldState();
+}
+
+class _PopoverSearchFieldState extends State<PopoverSearchField> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.autofocus) return;
+    // Asked for outright: `autofocus` gives way to whatever already has
+    // focus, and the reader keeps focus for its keys and pedals.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,16 +65,16 @@ class PopoverSearchField extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
-              autofocus: autofocus,
-              onChanged: (q) => onSearch(q.trim()),
-              onSubmitted: switch (onSubmitted) {
+              focusNode: _focus,
+              onChanged: (q) => widget.onSearch(q.trim()),
+              onSubmitted: switch (widget.onSubmitted) {
                 final submit? => (_) => submit(),
                 null => null,
               },
               cursorColor: EncoreColors.amber,
               style: EncoreText.sans(size: TextSize.body, color: Colors.white),
               decoration: InputDecoration.collapsed(
-                hintText: hint,
+                hintText: widget.hint,
                 hintStyle: EncoreText.sans(
                   size: TextSize.body,
                   color: EncoreColors.textMuted,
