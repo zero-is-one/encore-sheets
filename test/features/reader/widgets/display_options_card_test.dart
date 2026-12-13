@@ -70,7 +70,7 @@ void main() {
 
   /// Picks the score's side and gives it options of its own.
   Future<void> turnOn(WidgetTester tester) async {
-    await tapText(tester, 'Ave Maria');
+    await tapText(tester, 'This score');
     await tapText(tester, 'Give Ave Maria its own options');
   }
 
@@ -79,7 +79,8 @@ void main() {
   ) async {
     await pumpCard(tester, DisplayOptions(), score: score);
     expect(find.text('All scores'), findsOneWidget);
-    expect(find.text('Uses All scores'), findsOneWidget);
+    expect(find.text('This score'), findsOneWidget);
+    expect(find.text('Ave Maria'), findsOneWidget);
     expect(
       find.text('Changes here reach every score that doesn’t set its own.'),
       findsOneWidget,
@@ -92,7 +93,7 @@ void main() {
   ) async {
     final o = DisplayOptions();
     await pumpCard(tester, o, score: score);
-    await tapText(tester, 'Ave Maria');
+    await tapText(tester, 'This score');
     expect(find.text('Ave Maria uses All scores for everything.'), findsOne);
     expect(find.text('ALL SCORES'), findsNWidgets(4));
     await tester.tap(find.text('Sepia').last, warnIfMissed: false);
@@ -108,7 +109,6 @@ void main() {
     await turnOn(tester);
     expect(ScoreDisplays.byScore[7], isNotNull);
     expect(find.text('Ave Maria has its own options'), findsOneWidget);
-    expect(find.text('Just this score'), findsOneWidget);
     expect(find.text('Change any row to set it for Ave Maria only.'), findsOne);
     expect(find.text('ALL SCORES'), findsNWidgets(4));
     expect(find.text('Use default'), findsNothing);
@@ -148,7 +148,7 @@ void main() {
     await turnOn(tester);
     await tapText(tester, 'All scores');
     await tapText(tester, 'Night');
-    await tapText(tester, 'Ave Maria');
+    await tapText(tester, 'This score');
     expect(ScoreDisplays.byScore[7]!.values.paper, Paper.night);
     expect(find.text('THIS SCORE'), findsNothing);
   });
