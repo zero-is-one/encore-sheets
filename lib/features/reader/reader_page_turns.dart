@@ -118,14 +118,21 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
 
   void _turn(int dir, int count) {
     if (_halfView) {
+      // In a setlist the next piece's top shows over the last page's
+      // bottom before the turn goes on into it.
+      final follows = !_audioHoldsScore && _hasNeighbour(1);
       final t = halfTurn(
         _page,
         half: _half,
         dir: dir,
         count: count,
         stopsAt: _atSplits ? _marks.stopsAt : null,
+        nextPiece: follows,
       );
-      if (t == null) return _turnPastEnd(dir);
+      if (t == null) {
+        // Back past the top: half-way into the previous piece's last page.
+        return _turnPastEnd(dir, half: dir < 0 && !_half);
+      }
       final full = _turnShowsElsewhere;
       _page = t.page;
       _half = t.half;
@@ -157,8 +164,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// A turn past the first/last page: in a setlist it opens the previous /
   /// next piece; outside one (or at the setlist's ends) it shows a toast.
   /// A setlist piece opens on the page next to this one: the previous
-  /// piece on its last page. [swiped]: the swipe already brought it in.
-  void _turnPastEnd(int dir, {bool swiped = false}) {
+  /// piece on its last page, half-way through it with [half] (half-page
+  /// turns). [swiped]: the swipe already brought it in.
+  void _turnPastEnd(int dir, {bool swiped = false, bool half = false}) {
     final l10n = context.l10n;
     final edge = dir > 0 ? l10n.readerScoreEnd : l10n.readerScoreStart;
     // Audio playing with "Stay on this score": no moving on.
@@ -186,6 +194,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
         edge: true,
       );
     }
-    _openPiece(i, page: dir > 0 ? 0 : -1, direction: dir, swiped: swiped);
+    _openPiece(
+      i,
+      page: dir > 0 ? 0 : -1,
+      direction: dir,
+      swiped: swiped,
+      half: half,
+    );
   }
 }

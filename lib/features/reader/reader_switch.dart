@@ -16,6 +16,7 @@ extension _PieceSwitch on _ReaderScreenState {
     required int direction,
     required bool swiped,
     required bool controls,
+    bool half = false,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
@@ -48,7 +49,19 @@ extension _PieceSwitch on _ReaderScreenState {
           : _twoUp && page > 0
           ? page - page % 2
           : page;
-      _half = false;
+      // Back from the next piece's top: half-way through the last page,
+      // where its split stops the turn, if it does.
+      _half =
+          half &&
+          page < 0 &&
+          _opts.halfTurns &&
+          !_twoUp &&
+          !_scrollMode &&
+          !_isTallPage(
+            _opts,
+            _aspectOf(pieces.documentAt(index), _marks, _page),
+          ) &&
+          (!_atSplits || _marks.stopsAt(_page));
       _direction = direction;
       _controls = controls;
       // What was open was about the last piece.

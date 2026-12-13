@@ -143,19 +143,26 @@ List<int> spreadPages(int first, int count, {required bool alternate}) {
 
 /// Half-page turns: where a turn in direction [dir] goes from [page],
 /// [half] (the next page's top showing over this one's bottom), in a score
-/// [count] pages long. A page [stopsAt] says no to turns whole. Null when
-/// it goes past the first or last page.
+/// [count] pages long. A page [stopsAt] says no to turns whole. With
+/// [nextPiece] another score follows (a setlist): the last page stops
+/// half-way too, the next score's first page showing over its bottom.
+/// Null when it goes past the first or last page.
 ({int page, bool half})? halfTurn(
   int page, {
   required bool half,
   required int dir,
   required int count,
   bool Function(int page)? stopsAt,
+  bool nextPiece = false,
 }) {
   bool stops(int p) => stopsAt?.call(p) ?? true;
   if (dir > 0) {
+    if (page + 1 >= count) {
+      return nextPiece && !half && stops(page)
+          ? (page: page, half: true)
+          : null;
+    }
     if (half) return (page: page + 1, half: false);
-    if (page + 1 >= count) return null;
     return stops(page)
         ? (page: page, half: true)
         : (page: page + 1, half: false);
