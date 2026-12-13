@@ -14,6 +14,7 @@ class ReaderDialog extends StatelessWidget {
     required this.width,
     required this.onClose,
     required this.children,
+    this.onBack,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class ReaderDialog extends StatelessWidget {
   final double width;
   final VoidCallback onClose;
   final List<Widget> children;
+
+  /// A back arrow before the title, when given (a step inside the card).
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +52,17 @@ class ReaderDialog extends StatelessWidget {
                   children: [
                     Row(
                       children: [
+                        if (onBack case final back?) ...[
+                          RoundIconButton(
+                            icon: TablerIcons.arrow_left,
+                            tooltip: context.l10n.commonBack,
+                            size: 36,
+                            iconSize: 14,
+                            background: EncoreColors.fillRaised,
+                            onTap: back,
+                          ),
+                          const SizedBox(width: 12),
+                        ],
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

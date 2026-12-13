@@ -11,75 +11,25 @@ import 'qr_pattern.dart';
 
 /// Leading a session: the code and a QR to scan, who's following (each
 /// with its page, or the score it asks for: [onSendCopy]), and End
-/// session. When [live] is false, Start session and Remote control.
+/// session.
 class LeadPanel extends StatelessWidget {
   const LeadPanel({
     required this.code,
-    required this.live,
-    required this.onStart,
     required this.onEnd,
-    required this.onRemote,
     required this.onSendCopy,
     this.followers = const [],
     super.key,
   });
 
   final List<EnsemblePeer> followers;
-  final VoidCallback onRemote;
   final ValueChanged<EnsemblePeer> onSendCopy;
 
   final String code;
-  final bool live;
-  final VoidCallback onStart;
   final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (!live) {
-      return Padding(
-        padding: const EdgeInsets.only(top: 16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.ensembleLeadIntro,
-              style: EncoreText.sans(
-                size: TextSize.callout,
-                color: EncoreColors.textTertiary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            AmberButton(
-              label: l10n.ensembleStartSession,
-              icon: TablerIcons.broadcast,
-              height: 44,
-              radius: 12,
-              fontSize: 14,
-              expand: true,
-              onTap: onStart,
-            ),
-            const SizedBox(height: 10),
-            SoftButton(
-              label: l10n.ensembleRemoteControl,
-              icon: TablerIcons.device_remote,
-              height: 44,
-              radius: 12,
-              onTap: onRemote,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.ensembleRemoteControlHint,
-              textAlign: TextAlign.center,
-              style: EncoreText.sans(
-                size: TextSize.footnote,
-                color: EncoreColors.textMuted,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

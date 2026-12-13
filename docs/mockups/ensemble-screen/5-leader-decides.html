@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble · 5 · Leader decides</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { font: 600 10.5px var(--sans); letter-spacing: .1em; color: var(--w45); text-align: center; padding: 0 4px 8px; }
+  th:first-child { text-align: left; padding-left: 12px; }
+  td { padding: 8px 4px; text-align: center; border-top: 1px solid var(--w06); }
+  td:first-child { text-align: left; padding-left: 12px; }
+  tr.all td { background: var(--w03); }
+  td .nm { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  td .nm small { display: block; font-weight: 400; color: var(--w45); font-size: 11.5px; }
+  .tick { width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; background: var(--w06); color: var(--w25); }
+  .tick.on { background: var(--amber-soft); color: var(--amber); }
+  .lr { display: inline-flex; background: var(--w06); border-radius: 8px; padding: 2px; }
+  .lr button { width: 28px; height: 24px; border-radius: 6px; font-size: 11px; font-weight: 600; color: var(--w45); }
+  .lr button.on { background: var(--w10); color: #fff; }
+  .tablewrap { background: var(--w06); border-radius: 14px; padding: 10px 0 2px; }
+  .rules { margin: 0; padding: 0; list-style: none; }
+  .rules li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--w06); font-size: 14px; }
+  .rules li:first-child { border-top: 0; }
+  .rules .ti { color: var(--emerald); }
+  .rules .off .ti { color: var(--w25); }
+  .rules .off { color: var(--w45); }
+  .portrait .card.wide { width: 560px; }
+</style>
+</head>
+<body>
+<div id="intro" class="intro"></div>
+<div id="mockbar" class="mockbar"></div>
+<div class="frame"><div class="tablet" id="tablet"></div></div>
+<div class="notes">
+  <div><h3>WHAT'S CLEARER</h3><ul><li>Today both sides see the same follow and spread settings, and it's not obvious whose choice counts. Here one person sets up the session: the leader.</li><li>A follower only does two things: join and leave. Its card says, in plain words, what the leader has set for it.</li></ul></div>
+  <div><h3>ONE TABLE FOR THE LEADER</h3><ul><li>Each tablet is a row: its page, whether it follows Pages and Scores, and whether it's the L or R page of the spread. An “Everyone” row sets all at once.</li><li>Copy requests show in the row (“Send copy”).</li><li>Remote control is not a separate start button: “This tablet shows Score · Remote” switches the leader's own screen at any time.</li></ul></div>
+  <div><h3>TRADE-OFF</h3><ul><li>A player can't stop following without asking the leader or leaving. A “Pause following” button on the follower could fill that gap.</li><li>Portrait: the table drops the Page column.</li></ul></div>
+</div>
+<script src="mock.js"></script>
+<script>
+const tick = (on, k, i) => `<button class="tick ${on ? 'on' : ''}" data-k="${k}" data-i="${i}"><i class="ti ti-check"></i></button>`;
+function setAll(key, v) { S.peers.forEach((p) => { p[key] = v; }); }
+function leadHTML() {
+  const all = (key) => S.peers.length && S.peers.every((p) => p[key] !== false);
+  const rows = S.peers.map((p, i) => `<tr><td><div class="nm">${devIcon(p)}<span>${p.name}${p.wants ? `<small style="color:var(--amber)">Needs ${p.wants}</small>` : ''}</span></div></td>
+      ${S.portrait ? '' : `<td class="hint">p.${p.page}</td>`}
+      <td>${tick(p.pages !== false, 'tp', i)}</td><td>${tick(p.scores !== false, 'ts', i)}</td>
+      <td><span class="lr"><button class="${!p.side ? 'on' : ''}" data-k="sp" data-i="${i}" data-v="">—</button><button class="${p.side === 'L' ? 'on' : ''}" data-k="sp" data-i="${i}" data-v="L">L</button><button class="${p.side === 'R' ? 'on' : ''}" data-k="sp" data-i="${i}" data-v="R">R</button></span></td>
+      <td>${p.wants ? `<button class="btn sm amber" data-k="send-copy" data-i="${i}">Send copy</button>` : `<button class="iconb" style="width:30px;height:30px"><i class="ti ti-eye"></i></button>`}</td></tr>`).join('');
+  return `<div class="head"><span class="livedot" style="margin-top:12px"></span><div class="tt"><small>YOU LEAD</small><h2>Session ${S.code}</h2></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    <div class="codebox" style="justify-content:flex-start;gap:20px;padding:12px 16px"><div class="qr" style="width:80px;height:80px;padding:6px">${qrSVG()}</div><div><div class="code">${S.code}</div><div class="hint">On each tablet: Tools › Ensemble › Join, then scan or type this.</div></div></div>
+    <div class="eyebrow">This tablet shows</div>
+    <div class="seg"><button class="${S.role === 'lead' ? 'on' : ''}" data-k="mode" data-v="lead"><i class="ti ti-music"></i>Score</button><button class="${S.role === 'remote' ? 'on' : ''}" data-k="mode" data-v="remote"><i class="ti ti-device-remote"></i>Remote control</button></div>
+    <div class="eyebrow">Tablets in the session</div>
+    <div class="tablewrap">${S.peers.length ? `<table><tr><th>TABLET</th>${S.portrait ? '' : '<th>ON</th>'}<th>PAGES</th><th>SCORES</th><th>SPREAD</th><th></th></tr>
+      <tr class="all"><td><div class="nm"><i class="ti ti-users"></i>Everyone</div></td>${S.portrait ? '' : '<td></td>'}<td>${tick(all('pages'), 'ap', 0)}</td><td>${tick(all('scores'), 'as', 0)}</td><td></td><td></td></tr>${rows}</table>`
+      : `<div class="row" style="padding-bottom:10px"><span class="ic"><i class="ti ti-wifi"></i></span><span class="tx"><b>Waiting for tablets</b><small>They appear here as they join.</small></span></div>`}</div>
+    <div class="hint" style="margin:8px 4px 0">Spread: a tablet set to L or R shows the page beside yours, with your markings.</div>
+    <button class="btn danger wide mt2" data-k="end"><i class="ti ti-x"></i>End session</button>`;
+}
+function followHTML() {
+  const li = (on, icon, t) => `<li class="${on ? '' : 'off'}"><i class="ti ${on ? 'ti-circle-check' : 'ti-circle-minus'}"></i>${t}</li>`;
+  return `<div class="head"><span class="livedot" style="margin-top:12px"></span><div class="tt"><small>IN SESSION ${S.code}</small><h2>Maria leads</h2><p>Maria chooses how this tablet follows.</p></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    ${S.missing ? `<div class="banner warn" style="margin-bottom:12px"><i class="ti ti-file-unknown"></i><div class="tx"><b>Maria is on Ave Maria</b>It isn't in this library.</div><button class="btn sm amber" data-k="ask-copy">Ask for a copy</button></div>` : ''}
+    <div class="group" style="padding:4px 14px"><ul class="rules">
+      ${li(true, '', 'Pages turn when Maria turns')}
+      ${li(true, '', 'Scores open when Maria opens one')}
+      ${li(true, '', 'This tablet is the <b>right-hand page</b> beside Maria’s')}
+    </ul></div>
+    <div class="btns mt2"><button class="btn"><i class="ti ti-player-pause"></i>Pause following</button><button class="btn danger" data-k="end"><i class="ti ti-logout"></i>Leave</button></div>`;
+}
+function homeHTML() {
+  return `<div class="head"><div class="tt"><small>TOOLS</small><h2>Ensemble</h2><p>Turn pages together with tablets on this Wi-Fi. The leader sets up the session; everyone else just joins.</p></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    <div class="eyebrow" style="margin-top:0">Join a session</div>
+    <div style="display:flex;gap:8px"><button class="btn amber" data-k="scan"><i class="ti ti-scan"></i>Scan</button><label class="field"><input maxlength="4" placeholder="K7QM"></label><button class="btn" data-k="join">Join</button></div>
+    ${S.cameraOff ? `<div class="banner bad mt"><i class="ti ti-camera-off"></i><div class="tx"><b>Camera access is off</b>Allow it in system settings, or type the code.</div></div>` : ''}
+    <div class="eyebrow mt2">Or lead one</div>
+    <button class="btn wide" data-k="lead"><i class="ti ti-broadcast"></i>Start a session</button>`;
+}
+init({
+  num: 'CONCEPT 5', title: 'Leader decides',
+  desc: 'One person sets up the session. The leader gets a table of tablets with Pages, Scores and spread side per tablet; followers only join and leave, and their card says what the leader has set. Remote control becomes a switch on the leader’s own screen.',
+  steps: ['Start a session and simulate four tablets joining.', 'Untick Scores for Ana, set Viola to R.', 'Switch “This tablet shows” to Remote control.', 'Start over and Join: see the follower’s read-only card.'],
+}, {
+  backdrop() { return S.role === 'remote' ? remoteBackdrop() : null; },
+  ui() {
+    if (!S.open) return '';
+    const b = S.role === 'lead' || S.role === 'remote' ? leadHTML() : S.role === 'follow' ? followHTML() : homeHTML();
+    return `<div class="scrim" data-k="close"></div><div class="frosted card ${S.role === 'lead' || S.role === 'remote' ? 'wide' : ''}">${b}</div>`;
+  },
+  click(k, el) {
+    const done = () => { render(); return true; };
+    const p = S.peers[+el.dataset.i];
+    if (k === 'tp') { p.pages = p.pages === false; return done(); }
+    if (k === 'ts') { p.scores = p.scores === false; return done(); }
+    if (k === 'ap') { setAll('pages', !S.peers.every((q) => q.pages !== false)); return done(); }
+    if (k === 'as') { setAll('scores', !S.peers.every((q) => q.scores !== false)); return done(); }
+    if (k === 'sp') { const v = el.dataset.v; if (v) S.peers.forEach((q) => { if (q.side === v) q.side = ''; }); p.side = v; return done(); }
+    if (k === 'mode') { S.role = el.dataset.v; return done(); }
+    if (k === 'lead') { S.role = 'lead'; return done(); }
+    if (k === 'scan' && S.cameraOff) return true;
+    if (k === 'scan' || k === 'join') { S.role = 'follow'; toast('Joined Maria’s session'); return true; }
+    if (k === 'end') { S.role = null; S.peers = []; S.missing = false; S.open = true; toast('Session ended'); return true; }
+    return false;
+  },
+});
+</script>
+</body>
+</html>

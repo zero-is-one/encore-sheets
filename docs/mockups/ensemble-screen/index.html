@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble: five redesigns</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .list { max-width: 1194px; margin: 0 auto 30px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .list a { display: block; text-decoration: none; color: #fff; background: var(--w03); border: 1px solid var(--w06); border-radius: 16px; padding: 18px; }
+  .list a:hover { border-color: var(--amber-line); }
+  .list b { display: block; font: 600 19px var(--serif); margin: 4px 0 6px; }
+  .list span { color: var(--w60); font-size: 13.5px; line-height: 1.5; }
+  .list .num { color: var(--amber); font-weight: 600; font-size: 12px; }
+  h2.sec { max-width: 1194px; margin: 26px auto 10px; padding: 0 24px; font: 600 12px var(--sans); letter-spacing: .12em; color: var(--w45); }
+</style>
+</head>
+<body>
+<div class="intro">
+  <div class="num">ENCORE · READER · TOOLS › ENSEMBLE</div>
+  <h1>Ensemble: five redesigns</h1>
+  <p>Today's card has <b>Lead | Join</b> tabs, then the same <b>Follow</b> (Page turns · Score changes · Both) and <b>Spread mode</b> sections under both tabs, shown even before there's a session. On Lead the follow control means “what others follow”; on Join it means “what I follow”. Spread mode (switch + Left/Right + hint + Show the page) only matters to a follower but sits under Lead too. Remote control, really a third role, is a grey button under Start session.</p>
+  <p>Each mockup is clickable, with portrait/landscape and “simulate” buttons (a device joins, a device needs a copy, the leader opens a score you don't have, camera refused).</p>
+</div>
+<h2 class="sec">THE FIVE REDESIGNS</h2>
+<div class="list">
+  <a href="1-three-doors.html"><span class="num">1</span><b>Three doors</b><span>First ask what this tablet will do: Lead, Join someone, Be the remote. Each opens a screen with only that role's controls, worded from this tablet's side. Closest to today; least new to build.</span></a>
+  <a href="2-nearby.html"><span class="num">2</span><b>Nearby sessions</b><span>Join by tapping a name: the card lists who's leading on this Wi-Fi, with Follow or Be the other page. Codes fold away as a fallback. Spread becomes a way to join.</span></a>
+  <a href="3-stand-map.html"><span class="num">3</span><b>Stand map</b><span>The card draws the room: the leader's tablet on a stand, followers below with their page. The two places beside the leader are the spread: put a tablet there.</span></a>
+  <a href="4-session-pill.html"><span class="num">4</span><b>Session pill</b><span>Ensemble leaves Tools for the top bar. In a session it's a green pill that always says what's going on, with a small popover per state. Requests arrive as a strip.</span></a>
+  <a href="5-leader-decides.html"><span class="num">5</span><b>Leader decides</b><span>Only the leader sets things up, in one table of tablets: Pages, Scores, spread side. Followers just join and leave. Remote control is a switch on the leader's screen.</span></a>
+</div>
+<div class="notes">
+  <div><h3>FIXED IN ALL FIVE</h3><ul><li>No follow or spread settings before a session exists.</li><li>One meaning per control: the leader sets what followers get, or the follower sets what it takes, never the same widget for both.</li><li>Remote control is its own role, not a secondary button.</li></ul></div>
+  <div><h3>MIX AND MATCH</h3><ul><li>2's nearby list fits into 1's “Join someone” door, or 4's Join row.</li><li>4's top-bar pill and request strip work with any of the others as the “in a session” status.</li><li>3's stand picture can replace the side picker in 1 and 2.</li></ul></div>
+  <div><h3>OPEN QUESTIONS</h3><ul><li>2 needs session names visible on the network (device names are already sent).</li><li>5 moves follow settings to per-tablet ones set by the leader: a protocol change.</li></ul></div>
+</div>
+</body>
+</html>

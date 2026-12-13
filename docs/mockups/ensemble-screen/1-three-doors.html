@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ensemble · 1 · Three doors</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .door { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 16px; border-radius: 16px; background: var(--w06); border: 1px solid transparent; }
+  .door:hover { border-color: var(--amber-line); }
+  .door + .door { margin-top: 10px; }
+  .door .big { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: var(--amber-soft); color: var(--amber); flex: none; }
+  .door .big .ti { font-size: 24px; }
+  .door b { display: block; font-size: 16px; }
+  .door small { display: block; color: var(--w60); font-size: 13px; margin-top: 3px; line-height: 1.4; }
+  .door .chev { color: var(--w45); margin-left: auto; }
+</style>
+</head>
+<body>
+<div id="intro" class="intro"></div>
+<div id="mockbar" class="mockbar"></div>
+<div class="frame"><div class="tablet" id="tablet"></div></div>
+<div class="notes">
+  <div><h3>WHAT'S CLEARER</h3><ul><li>The first screen asks one question: what will <em>this</em> device do? Three answers, each a plain sentence. Remote control is a door of its own, not a grey button under Lead.</li><li>Nothing about following or spreads shows until you're in a session, so there's nothing to set that doesn't apply yet.</li></ul></div>
+  <div><h3>WORDS FROM THIS DEVICE'S SIDE</h3><ul><li>“Follow / Others follow” with a 3-way Page turns · Score changes · Both becomes two switches written as what happens: “Turn pages with the leader”, “Open the leader's scores”.</li><li>“Two-device spread” becomes “Be the other page”, with a small picture of which side.</li></ul></div>
+  <div><h3>ONE SCREEN PER STATE</h3><ul><li>Not in a session: three doors. Leading: code, who's here, what they follow, End. Following: who you follow, what you take from them, Leave.</li><li>Back arrow on Join returns to the doors; a session can only be left with End/Leave.</li></ul></div>
+</div>
+<script src="mock.js"></script>
+<script>
+function doorsHTML() {
+  return `<div class="head"><div class="tt"><small>TOOLS</small><h2>Ensemble</h2><p>Turn pages together on tablets on the same Wi-Fi.</p></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    <button class="door" data-k="lead"><span class="big"><i class="ti ti-broadcast"></i></span><span><b>Lead from this score</b><small>Others turn pages when you turn.</small></span><i class="ti ti-chevron-right chev"></i></button>
+    <button class="door" data-k="join"><span class="big"><i class="ti ti-users"></i></span><span><b>Join someone</b><small>This tablet follows another one.</small></span><i class="ti ti-chevron-right chev"></i></button>
+    <button class="door" data-k="remote"><span class="big"><i class="ti ti-device-remote"></i></span><span><b>Be the remote</b><small>No score here: turn pages and pick scores for everyone.</small></span><i class="ti ti-chevron-right chev"></i></button>`;
+}
+function joinHTML() {
+  return `<div class="head"><button class="iconb" data-k="back"><i class="ti ti-arrow-left"></i></button><div class="tt"><small>ENSEMBLE</small><h2>Join someone</h2><p>Use the code on the leader's screen.</p></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    <button class="btn amber wide" data-k="scan"><i class="ti ti-scan"></i>Scan the code</button>
+    ${S.cameraOff ? `<div class="banner bad mt"><i class="ti ti-camera-off"></i><div class="tx"><b>Camera access is off</b>Allow it in system settings, or type the code below.</div><button class="btn sm">Settings</button></div>` : ''}
+    <div class="eyebrow">Or type it</div>
+    <div style="display:flex;gap:8px"><label class="field"><input id="code" maxlength="4" placeholder="K7QM" value="K7QM"></label><button class="btn" data-k="do-join">Join</button></div>`;
+}
+function leadHTML() {
+  const rows = S.peers.length ? S.peers.map((p, i) => p.wants
+    ? `<div class="row"><span class="ic" style="color:var(--amber)"><i class="ti ti-file-download"></i></span><span class="tx"><b>${p.name}</b><small>Doesn't have ${p.wants}</small></span><button class="btn sm amber" data-k="send-copy" data-i="${i}">Send copy</button></div>`
+    : `<div class="row"><span class="ic">${devIcon(p)}</span><span class="tx"><b>${p.name}</b></span><span class="end">Page ${p.page}</span></div>`).join('')
+    : `<div class="row"><span class="ic"><i class="ti ti-wifi"></i></span><span class="tx"><b>Waiting for others</b><small>On their tablet: Tools › Ensemble › Join someone</small></span></div>`;
+  return `<div class="head"><span class="livedot" style="margin-top:12px"></span><div class="tt"><small>${S.role === 'remote' ? 'REMOTE CONTROL' : 'YOU LEAD'}</small><h2>Session ${S.code}</h2></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    <div class="codebox"><div class="center"><div class="code">${S.code}</div><div class="hint">Scan or type on the other tablets</div></div><div class="qr">${qrSVG()}</div></div>
+    <div class="eyebrow">${S.peers.length} following</div><div class="group">${rows}</div>
+    <div class="eyebrow">They follow your</div>
+    <div class="group">
+      <div class="row"><span class="ic"><i class="ti ti-book-2"></i></span><span class="tx"><b>Page turns</b></span>${sw(S.pages, 'pages')}</div>
+      <div class="row"><span class="ic"><i class="ti ti-music"></i></span><span class="tx"><b>Score changes</b><small>When you open another score, they do too</small></span>${sw(S.scores, 'scores')}</div>
+    </div>
+    <button class="btn danger wide mt2" data-k="end"><i class="ti ti-x"></i>End session</button>`;
+}
+function followHTML() {
+  return `<div class="head"><span class="livedot" style="margin-top:12px"></span><div class="tt"><small>YOU FOLLOW</small><h2>Maria's iPad</h2><p>Session ${S.code} · on Clair de Lune, page 3</p></div><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></div>
+    ${S.missing ? `<div class="banner warn"><i class="ti ti-file-unknown"></i><div class="tx"><b>Maria is on Ave Maria</b>It isn't in this library.</div><button class="btn sm amber" data-k="ask-copy">Ask for a copy</button></div>` : ''}
+    <div class="eyebrow">On this tablet</div>
+    <div class="group">
+      <div class="row"><span class="ic"><i class="ti ti-book-2"></i></span><span class="tx"><b>Turn pages with Maria</b></span>${sw(S.pages, 'pages')}</div>
+      <div class="row"><span class="ic"><i class="ti ti-music"></i></span><span class="tx"><b>Open Maria's scores</b></span>${sw(S.scores, 'scores')}</div>
+      <div class="row"><span class="ic"><i class="ti ti-columns-2"></i></span><span class="tx"><b>Be the other page</b><small>Sit beside Maria's tablet: together you show two pages, with her markings</small></span>${sw(S.spread, 'spread')}</div>
+      ${S.spread ? `<div class="row" style="gap:14px"><span class="tx">${sideHTML()}</span></div>` : ''}
+    </div>
+    ${S.spread ? `<button class="btn amber wide mt" data-k="close"><i class="ti ti-columns-2"></i>Show my page</button>` : ''}
+    <button class="btn danger wide mt2" data-k="leave"><i class="ti ti-logout"></i>Leave session</button>`;
+}
+function sideHTML() { return sidePicker('Maria'); }
+init({
+  num: 'CONCEPT 1', title: 'Three doors',
+  desc: 'The first screen only asks what this tablet will do: lead, join, or be the remote. Each answer opens a screen with just what that role needs. Settings appear once you are in a session, worded from this tablet’s side.',
+  steps: ['Tap Tools, then pick a door.', 'Lead: simulate a device joining, then Send copy to the Piano.', 'Start over, Join someone, Join, then turn on “Be the other page”.', 'Try “Be the remote”: the session card opens from the Session button there.'],
+}, {
+  backdrop() { return S.role === 'remote' ? remoteBackdrop() : null; },
+  ui() {
+    if (!S.open) return '';
+    let body;
+    if (S.role === 'lead' || S.role === 'remote') body = leadHTML();
+    else if (S.role === 'follow') body = followHTML();
+    else if (S.view === 'join') body = joinHTML();
+    else body = doorsHTML();
+    return `<div class="scrim" data-k="close"></div><div class="frosted card">${body}</div>`;
+  },
+  click(k, el) {
+    if (k === 'lead') { S.role = 'lead'; toast('Session K7QM started'); return true; }
+    if (k === 'remote') { S.role = 'remote'; S.open = false; render(); return true; }
+    if (k === 'join') S.view = 'join';
+    else if (k === 'back') S.view = 'home';
+    else if (k === 'scan') { if (S.cameraOff) return true; S.role = 'follow'; toast('Following Maria’s iPad'); return true; }
+    else if (k === 'do-join') { S.role = 'follow'; toast('Following Maria’s iPad'); return true; }
+    else if (k === 'pages') S.pages = !S.pages;
+    else if (k === 'scores') S.scores = !S.scores;
+    else if (k === 'spread') S.spread = !S.spread;
+    else if (k === 'side') S.rightPage = el.dataset.r === '1';
+    else if (k === 'end' || k === 'leave') { S.role = null; S.view = 'home'; S.peers = []; S.spread = false; S.missing = false; S.open = true; toast(k === 'end' ? 'Session ended' : 'Left the session'); return true; }
+    else return false;
+    render(); return true;
+  },
+});
+</script>
+</body>
+</html>

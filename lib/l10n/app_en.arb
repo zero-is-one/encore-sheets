@@ -6809,13 +6809,103 @@
   "@ensembleTitle": {
     "description": "Ensemble card title: several devices on the same Wi-Fi turn pages together (one leads, others follow)."
   },
-  "ensembleLead": "Lead",
-  "@ensembleLead": {
-    "description": "Ensemble card: segmented choice to lead a session (others follow this device). Keep short: segment."
+  "ensembleIntro": "Turn pages together with tablets on the same Wi-Fi.",
+  "@ensembleIntro": {
+    "description": "Ensemble card, first screen: one line under the title saying what Ensemble does."
+  },
+  "ensembleLeadDoor": "Lead from this score",
+  "@ensembleLeadDoor": {
+    "description": "Ensemble card, first screen: choice that starts a session this device leads from the open score."
+  },
+  "ensembleLeadDoorHint": "Others turn pages when you turn.",
+  "@ensembleLeadDoorHint": {
+    "description": "Ensemble card: line under “Lead from this score”."
+  },
+  "ensembleJoinDoor": "Join someone",
+  "@ensembleJoinDoor": {
+    "description": "Ensemble card, first screen: choice that opens the screen for joining another device’s session; also that screen’s title."
+  },
+  "ensembleJoinDoorHint": "This tablet follows another one.",
+  "@ensembleJoinDoorHint": {
+    "description": "Ensemble card: line under “Join someone”."
+  },
+  "ensembleRemoteDoor": "Be the remote",
+  "@ensembleRemoteDoor": {
+    "description": "Ensemble card, first screen: choice that opens the remote control (this device leads without showing a score)."
+  },
+  "ensembleRemoteDoorHint": "No score here: turn pages and pick scores for everyone.",
+  "@ensembleRemoteDoorHint": {
+    "description": "Ensemble card: line under “Be the remote”."
+  },
+  "ensembleJoinIntro": "Scan or type the code on the leader’s screen.",
+  "@ensembleJoinIntro": {
+    "description": "Ensemble card, Join someone screen: line under the title."
+  },
+  "ensembleTypeCode": "OR TYPE IT",
+  "@ensembleTypeCode": {
+    "description": "Ensemble card, Join someone screen: heading over the code field, under the Scan code button."
+  },
+  "ensembleYouLead": "YOU LEAD",
+  "@ensembleYouLead": {
+    "description": "Ensemble card while leading: small caps line above “Session K7QM”."
+  },
+  "ensembleSessionTitle": "Session {code}",
+  "@ensembleSessionTitle": {
+    "description": "Ensemble card: title while leading, and the line under the leader’s name while following. The code is a 4-character session code.",
+    "placeholders": {
+      "code": {
+        "type": "String",
+        "example": "K7QM"
+      }
+    }
+  },
+  "ensembleYouFollow": "YOU FOLLOW",
+  "@ensembleYouFollow": {
+    "description": "Ensemble card while following: small caps line above the leader’s device name."
+  },
+  "ensembleOnThisTablet": "ON THIS TABLET",
+  "@ensembleOnThisTablet": {
+    "description": "Ensemble card while following: heading over what this device takes from the leader."
+  },
+  "ensembleTurnPagesWithLeader": "Turn pages with the leader",
+  "@ensembleTurnPagesWithLeader": {
+    "description": "Ensemble card while following: switch; on, this device turns when the leader turns."
+  },
+  "ensembleOpenLeaderScores": "Open the leader’s scores",
+  "@ensembleOpenLeaderScores": {
+    "description": "Ensemble card while following: switch; on, this device opens the score the leader opens."
+  },
+  "ensembleBeOtherPage": "Be the other page",
+  "@ensembleBeOtherPage": {
+    "description": "Ensemble card while following: switch for two-device spread; this tablet shows the page beside the leader’s."
+  },
+  "ensembleBeOtherPageHint": "Set this tablet beside the leader’s: together they show two pages, with the leader’s markings. Tap or swipe either one to turn both.",
+  "@ensembleBeOtherPageHint": {
+    "description": "Ensemble card: line under “Be the other page”."
+  },
+  "ensembleThisTablet": "This tablet",
+  "@ensembleThisTablet": {
+    "description": "Ensemble card: label on the picture of this device beside the leader’s, when choosing a side. Keep short."
+  },
+  "ensembleOnTheLeft": "I’m on the left",
+  "@ensembleOnTheLeft": {
+    "description": "Ensemble card: choice, this tablet sits to the left of the leader’s and shows the left-hand page."
+  },
+  "ensembleOnTheRight": "I’m on the right",
+  "@ensembleOnTheRight": {
+    "description": "Ensemble card: choice, this tablet sits to the right of the leader’s and shows the right-hand page."
+  },
+  "ensembleShowMyPage": "Show my page",
+  "@ensembleShowMyPage": {
+    "description": "Ensemble card while being the other page: button that opens the page this tablet shows."
+  },
+  "ensembleLeaveSession": "Leave session",
+  "@ensembleLeaveSession": {
+    "description": "Ensemble card while following: button that stops following."
   },
   "ensembleJoin": "Join",
   "@ensembleJoin": {
-    "description": "Ensemble card: segmented choice to join a session, and the button that joins with the typed code. Keep short."
+    "description": "Ensemble card, Join someone screen: the button that joins with the typed code. Keep short."
   },
   "ensembleLockedByRestrictions": "Connections are locked by Restrictions",
   "@ensembleLockedByRestrictions": {
@@ -6871,73 +6961,13 @@
   "@ensembleSessionEnded": {
     "description": "Toast after the leader ended the session."
   },
-  "ensembleFollowHeading": "FOLLOW",
-  "@ensembleFollowHeading": {
-    "description": "Ensemble card (joining): all-caps heading above the choice of what this device follows."
-  },
-  "ensembleOthersFollowHeading": "OTHERS FOLLOW",
-  "@ensembleOthersFollowHeading": {
-    "description": "Ensemble card (leading): all-caps heading above the choice of what the other devices follow."
-  },
-  "ensembleFollowPageTurns": "Page turns",
-  "@ensembleFollowPageTurns": {
-    "description": "Ensemble card follow mode: follow the leader's page turns only. Keep short: segment."
-  },
-  "ensembleFollowScoreChanges": "Score changes",
-  "@ensembleFollowScoreChanges": {
-    "description": "Ensemble card follow mode: follow when the leader opens another score. Keep short: segment."
-  },
-  "ensembleFollowBoth": "Both",
-  "@ensembleFollowBoth": {
-    "description": "Ensemble card follow mode: follow both page turns and score changes. Keep short: segment."
-  },
-  "ensembleSpreadHeading": "SPREAD MODE",
-  "@ensembleSpreadHeading": {
-    "description": "Ensemble card: all-caps heading of the two-device spread section."
-  },
-  "ensembleSpread": "Two-device spread",
-  "@ensembleSpread": {
-    "description": "Ensemble card: switch that shows a two-page spread across two devices side by side."
-  },
-  "ensembleSpreadShowsLeft": "This tablet shows the left-hand page",
-  "@ensembleSpreadShowsLeft": {
-    "description": "Ensemble card: subtitle of 'Two-device spread' when this device shows the left page of the spread."
-  },
-  "ensembleSpreadShowsRight": "This tablet shows the right-hand page",
-  "@ensembleSpreadShowsRight": {
-    "description": "Ensemble card: subtitle of 'Two-device spread' when this device shows the right page of the spread."
-  },
-  "ensembleLeftPage": "Left page",
-  "@ensembleLeftPage": {
-    "description": "Ensemble card: segmented choice, this device shows the left page of the two-device spread. Keep short."
-  },
-  "ensembleRightPage": "Right page",
-  "@ensembleRightPage": {
-    "description": "Ensemble card: segmented choice, this device shows the right page of the two-device spread. Keep short."
-  },
   "ensembleScanCode": "Scan code",
   "@ensembleScanCode": {
     "description": "Ensemble card (joining): button that opens the camera to scan the leader's QR code."
   },
-  "ensembleTypeCodeHint": "Or type the code on the leader’s screen",
-  "@ensembleTypeCodeHint": {
-    "description": "Ensemble card (joining): text above the field for typing the 4-character session code."
-  },
-  "ensembleFollowingSubtitle": "Pages turn when the leader turns",
-  "@ensembleFollowingSubtitle": {
-    "description": "Ensemble card: subtitle in the box shown while following a session."
-  },
   "ensembleLeave": "Leave",
   "@ensembleLeave": {
     "description": "Ensemble card: button that stops following the session. Keep short: small button."
-  },
-  "ensembleLeadIntro": "Lead a session and other devices turn pages with you.",
-  "@ensembleLeadIntro": {
-    "description": "Ensemble card (leading, not started): explanation above Start session."
-  },
-  "ensembleStartSession": "Start session",
-  "@ensembleStartSession": {
-    "description": "Ensemble card: button that starts leading a session."
   },
   "ensembleSessionCodeHeading": "SESSION CODE",
   "@ensembleSessionCodeHeading": {
@@ -6968,14 +6998,6 @@
         "type": "int"
       }
     }
-  },
-  "ensembleRemoteControl": "Remote control",
-  "@ensembleRemoteControl": {
-    "description": "Ensemble card (leading): button that opens the remote control screen."
-  },
-  "ensembleRemoteControlHint": "Turn pages and choose scores for every follower from this device",
-  "@ensembleRemoteControlHint": {
-    "description": "Ensemble card: line under the Remote control button."
   },
   "ensembleRemoteTitle": "Remote control",
   "@ensembleRemoteTitle": {
@@ -7138,14 +7160,6 @@
   "ensembleCopyAsked": "Asked the leader for a copy",
   "@ensembleCopyAsked": {
     "description": "Toast after asking the leader for a score copy."
-  },
-  "ensembleShowSpread": "Show the page",
-  "@ensembleShowSpread": {
-    "description": "Ensemble card (following, spread on): opens the full-screen page the leader sends."
-  },
-  "ensembleSpreadHint": "The leader sends this page with its markings. Tap or swipe either screen to turn both.",
-  "@ensembleSpreadHint": {
-    "description": "Ensemble card: line under the two-device spread switch."
   },
   "ensembleMirrorWaiting": "Waiting for the leader’s page…",
   "@ensembleMirrorWaiting": {

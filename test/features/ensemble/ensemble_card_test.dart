@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/ensemble/ensemble_card.dart';
+import 'package:encore_sheets/features/ensemble/widgets/follow_panel.dart';
 import 'package:encore_sheets/features/ensemble/widgets/qr_pattern.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,28 +23,60 @@ void main() {
     await tester.pumpWidget(_host(card));
   }
 
-  testWidgets('starts with no session: Start session, and Join', (
+  testWidgets('starts with three doors; Join someone opens the code', (
     tester,
   ) async {
     await pump(tester, EnsembleCard(onClose: () {}));
-    expect(find.text('Start session'), findsOneWidget);
-    await tester.tap(find.text('Join'));
+    expect(find.text('Lead from this score'), findsOneWidget);
+    expect(find.text('Be the remote'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Join someone'));
     await tester.pump();
     expect(find.byType(TextField), findsOneWidget);
+    expect(find.text('Scan code'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pump();
+    expect(find.text('Lead from this score'), findsOneWidget);
   });
 
-  testWidgets('spread mode picks a side', (tester) async {
-    await pump(tester, EnsembleCard(onClose: () {}));
-    expect(find.text('Left page'), findsNothing);
-    await tester.tap(find.text('Two-device spread'));
+  testWidgets('following: be the other page, on a chosen side', (
+    tester,
+  ) async {
+    var spread = false;
+    var right = true;
+    late StateSetter set;
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          set = setState;
+          return SingleChildScrollView(
+            child: FollowPanel(
+              leader: 'Maria',
+              pages: true,
+              scores: true,
+              spread: spread,
+              rightPage: right,
+              onPages: () {},
+              onScores: () {},
+              onSpread: () => set(() => spread = !spread),
+              onSide: (r) => set(() => right = r),
+              onShowPage: () {},
+              onAskForCopy: () {},
+              onLeave: () {},
+            ),
+          );
+        },
+      ),
+    );
+    expect(find.text('Turn pages with the leader'), findsOneWidget);
+    expect(find.text('I’m on the left'), findsNothing);
+    await tester.tap(find.text('Be the other page'));
     await tester.pump();
-    expect(find.text('This tablet shows the right-hand page'), findsOneWidget);
-    await tester.tap(find.text('Left page'));
+    expect(find.text('Show my page'), findsOneWidget);
+    await tester.tap(find.text('I’m on the left'));
     await tester.pump();
-    expect(find.text('This tablet shows the left-hand page'), findsOneWidget);
-    // Back as it was for other tests.
-    await tester.tap(find.text('Two-device spread'));
-    await tester.pump();
+    expect(right, isFalse);
   });
 
   test('session codes are read from the QR link or typed', () {

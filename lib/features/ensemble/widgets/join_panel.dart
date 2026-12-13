@@ -7,21 +7,15 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Joining a session: Scan code, or type the 4-character code and Join.
-/// Once [following] is set, shows it with Leave.
+/// Join someone: Scan code, or type the 4-character code and Join.
 class JoinPanel extends StatefulWidget {
   const JoinPanel({
-    required this.following,
     required this.onJoin,
-    required this.onLeave,
     required this.onScan,
     super.key,
   });
 
-  /// The code of the session being followed, or null.
-  final String? following;
   final ValueChanged<String> onJoin;
-  final VoidCallback onLeave;
   final VoidCallback onScan;
 
   @override
@@ -48,11 +42,19 @@ class _JoinPanelState extends State<JoinPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (widget.following case final code?) return _followingBox(l10n, code);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 16),
+          child: Text(
+            l10n.ensembleJoinIntro,
+            style: EncoreText.sans(
+              size: TextSize.callout,
+              color: EncoreColors.textTertiary,
+            ),
+          ),
+        ),
         AmberButton(
           label: l10n.ensembleScanCode,
           icon: TablerIcons.scan,
@@ -62,15 +64,13 @@ class _JoinPanelState extends State<JoinPanel> {
           expand: true,
           onTap: widget.onScan,
         ),
-        const SizedBox(height: 14),
-        Text(
-          l10n.ensembleTypeCodeHint,
-          style: EncoreText.sans(
-            size: TextSize.footnote,
-            color: EncoreColors.textTertiary,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 8),
+          child: Text(
+            l10n.ensembleTypeCode,
+            style: EncoreText.label(),
           ),
         ),
-        const SizedBox(height: 8),
         Row(
           spacing: 8,
           children: [
@@ -122,55 +122,4 @@ class _JoinPanelState extends State<JoinPanel> {
       ],
     );
   }
-
-  Widget _followingBox(AppLocalizations l10n, String code) => Padding(
-    padding: const EdgeInsets.only(top: 16),
-    child: Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
-      decoration: BoxDecoration(
-        color: EncoreColors.emerald.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: EncoreColors.emerald.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          const AppIcon(
-            TablerIcons.antenna,
-            size: 16,
-            color: EncoreColors.emerald,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.ensembleFollowing(code),
-                  style: EncoreText.sans(
-                    size: TextSize.body,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                Text(
-                  l10n.ensembleFollowingSubtitle,
-                  style: EncoreText.sans(
-                    size: TextSize.footnote,
-                    color: EncoreColors.textTertiary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SoftButton(
-            label: l10n.ensembleLeave,
-            height: 34,
-            radius: 10,
-            fontSize: 12.5,
-            horizontal: 12,
-            onTap: widget.onLeave,
-          ),
-        ],
-      ),
-    ),
-  );
 }
