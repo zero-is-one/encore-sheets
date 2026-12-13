@@ -60,26 +60,47 @@ extension _Pieces on ScoreViewState {
 
   /// The neighbouring piece's spread nearest this score: the next piece's
   /// first, or the previous piece's last.
-  Widget _pieceSpread(ScoreNeighbour n) {
-    ScorePage page(int index, {bool shadow = false}) {
-      final crop = n.pageCrop?.call(index);
-      return ScorePage(
-        document: n.document,
-        pageNumber: index + 1,
-        paper: n.paper,
-        shadow: shadow,
-        overlay: n.pageOverlay?.call(index),
-        crop: crop?.rect,
-        angle: crop?.angle ?? 0,
-      );
-    }
+  Widget _pieceSpread(ScoreNeighbour n) => _spreadOf(
+    n.first,
+    n.pageCount,
+    (index, {shadow = false}) => _piecePage(n, index, shadow: shadow),
+    twoUp: n.twoUp,
+    layout: n.layout,
+  );
 
-    return _spreadOf(
-      n.first,
-      n.pageCount,
-      page,
-      twoUp: n.twoUp,
-      layout: n.layout,
+  /// Page [index] (0-based) of the neighbouring piece [n].
+  ScorePage _piecePage(ScoreNeighbour n, int index, {bool shadow = false}) {
+    final crop = n.pageCrop?.call(index);
+    return ScorePage(
+      document: n.document,
+      pageNumber: index + 1,
+      paper: n.paper,
+      shadow: shadow,
+      overlay: n.pageOverlay?.call(index),
+      crop: crop?.rect,
+      angle: crop?.angle ?? 0,
+    );
+  }
+
+  /// Alternate sides, two-up: past the last spread, this score's last page
+  /// stays on its side while the next piece's first page takes the other,
+  /// before the turn goes on into it. Null when that doesn't apply.
+  Widget? _bridgeSpread(int first) {
+    final l = widget.layout;
+    final next = widget.nextPiece;
+    if (!widget.twoUp || !l.alternate || next == null || !next.twoUp) {
+      return null;
+    }
+    if (_pageCount < 2 || first != _pageCount - 1) return null;
+    final last = _scorePage(first, shadow: true);
+    final incoming = _piecePage(next, 0, shadow: true);
+    return Padding(
+      padding: const EdgeInsets.all(_spreadPadding),
+      child: SpreadRow(
+        pages: incomingOnLeft(first) ? [incoming, last] : [last, incoming],
+        gap: _spreadGap,
+        alignment: GeneralSettings.shared.pageAlign.alignment,
+      ),
     );
   }
 }

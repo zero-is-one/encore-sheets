@@ -4,9 +4,11 @@ part of 'reader_screen.dart';
 /// new reader for the next piece used to do, done in place. This piece is
 /// left as closing the reader leaves it (its page remembered, its reading
 /// time logged, its practice tools closed); the next piece's marks, ink
-/// and practice tools take over, and it's announced as an opened score
-/// is. The session (Perform, auto-advance), the controls and the page view
-/// carry on: the page view takes the next piece's document as one more
+/// and practice tools take over (a running metronome goes on in them), and
+/// it's announced as an opened score is. The session (Perform,
+/// auto-advance), the controls, marking up, Links & Buttons, crop and the
+/// Display card carry on, as through a score's own pages; the page view
+/// takes the next piece's document as one more
 /// stretch of the same strip, still when a swipe has already brought its
 /// page in, so a swipe can run on from one piece into the next.
 extension _PieceSwitch on _ReaderScreenState {
@@ -16,6 +18,7 @@ extension _PieceSwitch on _ReaderScreenState {
     required int direction,
     required bool swiped,
     required bool controls,
+    bool turn = false,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
@@ -24,14 +27,26 @@ extension _PieceSwitch on _ReaderScreenState {
     if (index == _pieceIndex) return _goTo(page < 0 ? 0 : page);
     _view.currentState?.preparePieceChange(keepSlide: swiped);
 
-    // Leave this piece.
+    // Leave this piece. A note being typed is done, and what's picked up
+    // with Select was on its pages.
     ReaderMemory.lastPage[_current.id] = _page;
     _logPractice();
+    _annotation.finishText(select: false);
+    _annotation.update(() {
+      _annotation
+        ..selection = null
+        ..copied = null
+        ..inkPage = null
+        ..inkSelection = {};
+    });
     _marks.removeListener(_libraryChanged);
+    // A metronome counting (and turning pages) keeps going in the next
+    // piece, at that piece's own tempo.
+    final ticking = _practice.metronome.running;
     _practice.dispose();
     _backTimer?.cancel();
     _nextPiece?.cancel();
-    _crop?.dispose();
+    final editing = _editor != null;
 
     _update(() {
       _current = next;
@@ -41,24 +56,36 @@ extension _PieceSwitch on _ReaderScreenState {
       _ink.removeListener(_inkChanged);
       _ink = ScoreInk.of(next.id)..addListener(_inkChanged);
       _annotation.ink = _ink;
+      // Marking up goes on in this piece: Discard changes goes back to
+      // where it arrived.
+      _annotation.startedAt = _ink.checkpoint();
       _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
       _still = swiped;
+      _fromEnd = page < 0;
       _page = page < 0 && count != null
-          ? _lastSpread(count)
+          // Back from the next piece: its last page, beside the next
+          // piece's first when Alternate sides shares a spread.
+          ? (direction < 0 && _bridgesOn(index)
+                ? count - 1
+                : _lastSpread(count))
           : _twoUp && page > 0
           ? page - page % 2
           : page;
       _half = false;
       _direction = direction;
       _controls = controls;
-      // What was open was about the last piece.
-      _annotating = false;
-      _pop = null;
-      _display = false;
+      // Marking up, Links & Buttons, crop and the Display card stay open,
+      // as they do through a score's own pages; a popover too when the
+      // move was a page turn (a pick or a seek shuts it, as a jump does).
+      if (!turn) _pop = null;
+      if (editing) {
+        _closeEditor();
+        _editor = ActionButtonsEditor(_marks);
+      }
+      // A card (page turns are off under one) or Find was about the last
+      // piece.
       _toolCard = null;
       _grid = null;
-      _crop = null;
-      _closeEditor();
       _linkRun.reset();
       _buttonCursor = -1;
       _finding = false;
@@ -66,9 +93,11 @@ extension _PieceSwitch on _ReaderScreenState {
       _text = null;
       _textRead = false;
       _backTo = null;
+      _backPiece = null;
       _zonesFor = null;
     });
     _marks.addListener(_libraryChanged);
+    if (ticking) _practice.metronome.toggle();
     _tab = ReaderTabs.shared.showing(
       next,
       setlist: widget.setlist,

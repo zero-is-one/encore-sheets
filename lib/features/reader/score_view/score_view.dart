@@ -39,6 +39,7 @@ part 'score_view_layouts.dart';
 part 'score_view_pan.dart';
 part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
+part 'score_view_scroll_pieces.dart';
 part 'score_view_steps.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
@@ -93,6 +94,14 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   double? _scrollTarget;
   int _scrollRevision = 0;
   bool _drawAheadScheduled = false;
+
+  /// Scrolled on into the next piece ([_ScrollPieces]): how far down its
+  /// first page the list is to stand once that piece is here.
+  double? _scrollCarry;
+
+  /// This drag's pull past the list's end, and whether it has moved on.
+  double _pulled = 0;
+  bool _pullMoved = false;
 
   /// Paged swipe: how far the page is pulled sideways; [_settle] animates
   /// it on release. [_swipeAxis]: 0 undecided, 1 sideways, -1 up or down.
@@ -252,10 +261,19 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
       cancelPageSlide(keepQueued: true);
     }
     _awaitingPiece = false;
+    // Scrolled on into this piece: its first page stays where the last
+    // piece's tail had it ([_ScrollPieces]). Set before the list lays out
+    // again, so no frame shows it anywhere else.
+    final carry = _scrollCarry;
+    _scrollCarry = null;
+    if (carry != null && widget.scrollMode && _scroll.hasClients) {
+      _scroll.position.correctPixels(carry);
+    }
+    _pullMoved = true;
     _applyZoom();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _awaitingPiece) return;
-      _restoreScrollPage();
+      if (carry == null) _restoreScrollPage(arrived: true);
       if (_queuedSwipeEnd case final velocity?) {
         _queuedSwipeEnd = null;
         _updateSwipeOffset();

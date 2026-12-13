@@ -189,7 +189,14 @@ class _ReaderPopoverLayerState extends State<ReaderPopoverLayer> {
   /// below the bar, the tools menu down the whole side.
   Widget _place(ReaderPop pop, Widget child) {
     final top = widget.top;
-    final key = ValueKey(pop);
+    // One about the score (its bookmarks, its practice tools) starts
+    // afresh when a page turn moves on into the next setlist piece; a
+    // list keeps its place.
+    final key = switch (pop) {
+      ReaderPop.bookmarks ||
+      ReaderPop.practice => ValueKey((pop, widget.at.score.id)),
+      _ => ValueKey(pop),
+    };
     return switch (pop) {
       // Both list popovers open from the bar's start edge, under the
       // Scores and Setlists buttons (whose width depends on their labels).

@@ -145,7 +145,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
         ? 2
         : 1;
     final target = _page + dir * step;
-    final last = _alternate ? _lastSpread(count) : count - 1;
+    // Alternate sides in a setlist: past the last spread, the last page
+    // and the next piece's first share one ([_bridgesOn]) before the turn
+    // goes on into it, so still only one side changes at a time.
+    final bridge =
+        _alternate && step == 1 && !_audioHoldsScore && _bridgesOn(_pieceIndex);
+    final last = _alternate && !bridge ? _lastSpread(count) : count - 1;
     if (target < 0 || target > last) return _turnPastEnd(dir);
     final full = _turnShowsElsewhere;
     _page = target;
@@ -186,6 +191,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
         edge: true,
       );
     }
-    _openPiece(i, page: dir > 0 ? 0 : -1, direction: dir, swiped: swiped);
+    _openPiece(
+      i,
+      page: dir > 0 ? 0 : -1,
+      direction: dir,
+      swiped: swiped,
+      turn: true,
+    );
   }
 }

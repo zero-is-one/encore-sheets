@@ -98,7 +98,14 @@ extension _RunButtons on _ReaderScreenState {
     if (score.id == _current.id) return _jumpTo(at.page);
     final i = widget.setlist == null ? -1 : _pieces?.indexOf(score) ?? -1;
     if (i >= 0) {
-      return _openPiece(i, page: at.page, direction: i > _pieceIndex ? 1 : -1);
+      // Another piece of this setlist: with a Back pill, as a jump within
+      // a score has.
+      final from = (piece: _pieceIndex, page: _page);
+      _openPiece(i, page: at.page, direction: i > _pieceIndex ? 1 : -1);
+      if (_pieceIndex == i && from.piece != i) {
+        _showBack(from.page, piece: from.piece);
+      }
+      return;
     }
     replaceReader(context, score, page: at.page);
   }

@@ -164,15 +164,34 @@ extension _Chrome on _ReaderScreenState {
         PositionedDirectional(
           start: 16,
           bottom: 16 + safe.bottom,
-          child: AmberButton(
-            icon: TablerIcons.arrow_back_up,
-            label: l10n.readerBackToPage(back + 1),
-            height: 40,
-            radius: 20,
-            onTap: () {
-              _goTo(back);
-              _update(() => _backTo = null);
-            },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: AmberButton(
+              icon: TablerIcons.arrow_back_up,
+              label: switch (_backPiece) {
+                // Back into the piece a button left.
+                final piece? when piece != _pieceIndex =>
+                  l10n.readerBackToScore(_pieces!.scores[piece].title),
+                _ => l10n.readerBackToPage(back + 1),
+              },
+              height: 40,
+              radius: 20,
+              onTap: () {
+                final piece = _backPiece;
+                _update(() {
+                  _backTo = null;
+                  _backPiece = null;
+                });
+                if (piece != null && piece != _pieceIndex) {
+                  return _openPiece(
+                    piece,
+                    page: back,
+                    direction: piece > _pieceIndex ? 1 : -1,
+                  );
+                }
+                _goTo(back);
+              },
+            ),
           ),
         ),
       // While a tap places a link or button the panel folds into a bar at

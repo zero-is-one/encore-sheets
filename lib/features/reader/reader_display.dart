@@ -104,6 +104,8 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
 
   Widget _displayCard() => Positioned.fill(
     child: DisplayOptionsCard(
+      // Its own for each setlist piece a turn moves on into.
+      key: ValueKey(_current.id),
       options: DisplayOptions.shared,
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,

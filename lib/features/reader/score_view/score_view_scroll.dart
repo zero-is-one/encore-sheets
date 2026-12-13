@@ -36,7 +36,7 @@ extension _Scroll on ScoreViewState {
     final target = _turnTarget(
       offset: offset,
       viewport: p.viewportDimension,
-      max: p.maxScrollExtent,
+      max: _ownMax(p),
       stops: _pages.nearbyStops(
         offset,
         splitOf: widget.layout.halfTurns ? widget.layout.stopOf : null,
@@ -47,7 +47,11 @@ extension _Scroll on ScoreViewState {
       dir: dir,
       lines: () => _scrollLines(offset, p.viewportDimension),
     );
-    if (target == null) return widget.onPastEnd(dir);
+    if (target == null) {
+      // The next piece hangs under the last page: it scrolls up as a page.
+      if (dir > 0 && _scrollIntoTail()) return;
+      return widget.onPastEnd(dir);
+    }
     _scrollTo(target, duration: const Duration(milliseconds: 190));
   }
 
@@ -72,15 +76,19 @@ extension _Scroll on ScoreViewState {
     _setTallY(-y);
   }
 
-  void _restoreScrollPage() {
+  /// The list back on [ScoreView.page]'s top; just [arrived] in this
+  /// setlist piece turning back ([ScoreView.fromEnd]), at its end.
+  void _restoreScrollPage({bool arrived = false}) {
     if (!mounted ||
         _awaitingPiece ||
         !widget.scrollMode ||
         !_scroll.hasClients) {
       return;
     }
+    final p = _scroll.position;
+    final end = arrived && widget.fromEnd && widget.page >= _pageCount - 1;
     _scroll.jumpTo(
-      _pageTop(widget.page).clamp(0.0, _scroll.position.maxScrollExtent),
+      (end ? _ownMax(p) : _pageTop(widget.page)).clamp(0.0, p.maxScrollExtent),
     );
   }
 
@@ -148,11 +156,10 @@ extension _Scroll on ScoreViewState {
     }
     if (!widget.scrollMode || !_scroll.hasClients) return false;
     final p = _scroll.position;
-    if (p.pixels >= p.maxScrollExtent - 1) return false;
+    final max = _ownMax(p);
+    if (p.pixels >= max - 1) return false;
     _clearScrollTarget();
-    _scroll.jumpTo(
-      (p.pixels + p.viewportDimension * fraction).clamp(0.0, p.maxScrollExtent),
-    );
+    _scroll.jumpTo((p.pixels + p.viewportDimension * fraction).clamp(0.0, max));
     return true;
   }
 
