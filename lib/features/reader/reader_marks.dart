@@ -53,6 +53,10 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   int? _backTo;
   Timer? _backTimer;
 
+  /// After a jump into another piece of the setlist: the piece [_backTo]
+  /// is in. Null for a jump within this piece.
+  int? _backPiece;
+
   /// The page zooms for how the reader is held now (the window's shape on
   /// a desktop).
   Map<int, PageZoom> get _zoomsHere {
@@ -109,12 +113,20 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _showBack(from);
   }
 
-  void _showBack(int from) {
+  /// The Back pill, to page [from] of this piece, or of setlist piece
+  /// [piece] when the jump left it.
+  void _showBack(int from, {int? piece}) {
     _backTimer?.cancel();
-    setState(() => _backTo = from);
+    setState(() {
+      _backTo = from;
+      _backPiece = piece;
+    });
     _backTimer = Timer(
       const Duration(seconds: 5),
-      () => setState(() => _backTo = null),
+      () => setState(() {
+        _backTo = null;
+        _backPiece = null;
+      }),
     );
   }
 

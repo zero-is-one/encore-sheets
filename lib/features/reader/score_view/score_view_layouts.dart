@@ -23,9 +23,11 @@ extension _Layouts on ScoreViewState {
   }
 
   Widget _scrollList() {
+    final tail = _scrollTail;
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.depth != 0) return false;
+        _scrollNotified(n);
         if ((n is ScrollStartNotification && n.dragDetails != null) ||
             (n is UserScrollNotification &&
                 n.direction != ScrollDirection.idle)) {
@@ -56,17 +58,26 @@ extension _Layouts on ScoreViewState {
                 ? null
                 : const NeverScrollableScrollPhysics(),
             // Start below the reader toolbar and end above the seek bar.
-            padding: EdgeInsets.only(top: _scrollTopPad, bottom: 80),
-            itemCount: _pageCount,
+            padding: EdgeInsets.only(
+              top: _scrollTopPad,
+              bottom: _scrollBottomPad,
+            ),
+            // In a setlist the next piece's first page hangs under the
+            // last ([_ScrollPieces]).
+            itemCount: _pageCount + (tail == null ? 0 : 1),
             // Each page's height is known ([_pages]): a jump far down a
             // long score lays out only the pages it lands on.
-            itemExtentBuilder: (i, _) => _scrollExtent(i),
-            itemBuilder: (_, i) => Padding(
-              padding: EdgeInsets.only(
-                bottom: i < _pageCount - 1 ? _Scroll._pageGap : 0,
-              ),
-              child: _scorePage(i),
-            ),
+            itemExtentBuilder: (i, _) => tail != null && i == _pageCount
+                ? _tailExtent
+                : _scrollExtent(i),
+            itemBuilder: (_, i) => tail != null && i == _pageCount
+                ? _tailPage(tail)
+                : Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i < _pageCount - 1 ? _Scroll._pageGap : 0,
+                    ),
+                    child: _scorePage(i),
+                  ),
           ),
         ),
       ),
@@ -96,6 +107,7 @@ extension _Layouts on ScoreViewState {
         ),
       );
     }
+    if (_bridgeSpread(first) case final bridge?) return bridge;
     return _spreadOf(
       first,
       _pageCount,

@@ -166,6 +166,7 @@ extension _Body on _ReaderScreenState {
                     }
                   },
                   still: _still,
+                  fromEnd: _fromEnd,
                   onPageChanged: (p) {
                     if (revision != _pieceRevision) return;
                     final full = _turnShowsElsewhere;

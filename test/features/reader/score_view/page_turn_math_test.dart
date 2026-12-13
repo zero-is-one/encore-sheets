@@ -59,6 +59,13 @@ void main() {
     expect(spreadPages(4, 5, alternate: false), [4]);
   });
 
+  test('into the next piece, the last page keeps its side', () {
+    // 4 pages: the last (3) is on the right, so the next piece's first
+    // page takes the left; 5 pages: the last (4) is on the left.
+    expect(incomingOnLeft(3), isTrue);
+    expect(incomingOnLeft(4), isFalse);
+  });
+
   test('halfTurn goes through each half, then past the ends', () {
     expect(halfTurn(0, half: false, dir: 1, count: 2), (page: 0, half: true));
     expect(halfTurn(0, half: true, dir: 1, count: 2), (page: 1, half: false));

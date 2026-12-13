@@ -125,7 +125,8 @@ extension _Steps on ScoreViewState {
     }
     final p = _scroll.position;
     final offset = _scrollTarget ?? p.pixels;
-    final max = p.maxScrollExtent;
+    // This score's own pages: auto-scroll's end is the reader's to handle.
+    final max = _ownMax(p);
     final viewport = p.viewportDimension;
     if (offset >= max - 1 || viewport <= 0) return null;
     final pages = _pages;

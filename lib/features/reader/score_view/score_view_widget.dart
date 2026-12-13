@@ -54,6 +54,7 @@ class ScoreView extends StatefulWidget {
     this.nextPiece,
     this.onSwipedPast,
     this.still = false,
+    this.fromEnd = false,
     this.annotating = false,
     this.canvasZoom = false,
     this.layout = const ScoreLayout(),
@@ -73,6 +74,10 @@ class ScoreView extends StatefulWidget {
   /// Arrived by a swipe from the neighbouring piece: the page is already in
   /// place, so it shows without a turn animation.
   final bool still;
+
+  /// Arrived turning back from the next piece: the scrolling pages start
+  /// at the end of the last one, where the music left off.
+  final bool fromEnd;
 
   /// Annotating on the page (with nothing open over it): only a very fast
   /// sideways swipe turns ([fastSwipeTurn]), as in scroll mode.

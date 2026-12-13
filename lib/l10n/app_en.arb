@@ -1433,6 +1433,16 @@
       }
     }
   },
+  "readerBackToScore": "Back to {title}",
+  "@readerBackToScore": {
+    "description": "Button shown for a few seconds after a button opened another score in the setlist being played: returns to the score (title) and page you came from. Keep short.",
+    "placeholders": {
+      "title": {
+        "type": "String",
+        "example": "Clair de lune"
+      }
+    }
+  },
   "readerPagerLabel": "p. {page} / {count}",
   "@readerPagerLabel": {
     "description": "Pager pill while placing a jump link: current page over the page count. 'p.' abbreviates page. Keep short.",

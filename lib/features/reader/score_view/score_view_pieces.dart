@@ -81,4 +81,26 @@ extension _Pieces on ScoreViewState {
       angle: crop?.angle ?? 0,
     );
   }
+
+  /// Alternate sides, two-up: past the last spread, this score's last page
+  /// stays on its side while the next piece's first page takes the other,
+  /// before the turn goes on into it. Null when that doesn't apply.
+  Widget? _bridgeSpread(int first) {
+    final l = widget.layout;
+    final next = widget.nextPiece;
+    if (!widget.twoUp || !l.alternate || next == null || !next.twoUp) {
+      return null;
+    }
+    if (_pageCount < 2 || first != _pageCount - 1) return null;
+    final last = _scorePage(first, shadow: true);
+    final incoming = _piecePage(next, 0, shadow: true);
+    return Padding(
+      padding: const EdgeInsets.all(_spreadPadding),
+      child: SpreadRow(
+        pages: incomingOnLeft(first) ? [incoming, last] : [last, incoming],
+        gap: _spreadGap,
+        alignment: GeneralSettings.shared.pageAlign.alignment,
+      ),
+    );
+  }
 }

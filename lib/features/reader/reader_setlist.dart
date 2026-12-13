@@ -34,8 +34,13 @@ mixin _SetlistPages on State<ReaderScreen> {
     required int direction,
     required bool swiped,
     required bool controls,
+    bool turn = false,
     bool half = false,
   });
+
+  /// Turned back into this piece from the next: a scrolling view starts
+  /// at the end of its last page, not the top.
+  bool _fromEnd = false;
 
   bool get _twoUp;
   DisplayOptions get _opts;
@@ -109,6 +114,28 @@ mixin _SetlistPages on State<ReaderScreen> {
   int get _pieceSlot =>
       _pieceIndex < 0 ? -1 : _pieces!.entries[_pieceIndex].slot;
 
+  /// Alternate sides: piece [index]'s last page can show beside the first
+  /// page of the piece after it (the score view's bridge spread), both
+  /// two-up and in pages, not scrolling.
+  bool _bridgesOn(int index) {
+    final pieces = _pieces;
+    if (pieces == null || index < 0 || index + 1 >= pieces.scores.length) {
+      return false;
+    }
+    if (GeneralSettings.shared.advance != PageAdvance.alternate) return false;
+    if (GeneralSettings.shared.flip == FlipScores.off) return false;
+    final here = pieces.documentAt(index);
+    final next = pieces.documentAt(index + 1);
+    if (here == null || here.pages.length < 2) return false;
+    if (next == null || next.pages.isEmpty) return false;
+    bool paged(int i) {
+      final o = ScoreDisplays.of(pieces.scores[i].id);
+      return o.twoUp && !o.continuous && !o.reflow;
+    }
+
+    return paged(index) && paged(index + 1);
+  }
+
   /// The score view has the piece [dir] steps to ([_neighbour]): it is
   /// open and can show beside this one.
   bool _hasNeighbour(int dir) {
@@ -178,7 +205,8 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// Opens piece [index] of the setlist in place of this one, on [page]
   /// (-1: its last page). [direction] is the way the turn went, for the
   /// page animation; [swiped] means the swipe has already brought the page
-  /// in, so it shows still. [controls] keeps the controls showing. [half]
+  /// in, so it shows still. [controls] keeps the controls showing. [turn]:
+  /// a page turn ran on into it, so an open popover stays open. [half]
   /// lands half-way through its last page, where its split stops a turn,
   /// with the top of the piece after it showing.
   void _openPiece(
@@ -187,6 +215,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     int direction = 0,
     bool swiped = false,
     bool controls = false,
+    bool turn = false,
     bool half = false,
   }) {
     final pieces = _pieces;
@@ -197,6 +226,7 @@ mixin _SetlistPages on State<ReaderScreen> {
       direction: direction,
       swiped: swiped,
       controls: controls,
+      turn: turn,
       half: half,
     );
   }

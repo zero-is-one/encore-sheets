@@ -141,6 +141,12 @@ List<int> spreadPages(int first, int count, {required bool alternate}) {
   return alternate && first.isOdd ? pages.reversed.toList() : pages;
 }
 
+/// Alternate sides in a setlist: the spread of a score's [last] page
+/// (0-based) with the next piece's first page. The last page keeps its
+/// side ([spreadPages]: even left, odd right), so the incoming page takes
+/// the left when [last] is odd.
+bool incomingOnLeft(int last) => last.isOdd;
+
 /// Half-page turns: where a turn in direction [dir] goes from [page],
 /// [half] (the next page's top showing over this one's bottom), in a score
 /// [count] pages long. A page [stopsAt] says no to turns whole. With
