@@ -2302,13 +2302,13 @@
       },
       "annotating": {
         "type": "String",
-        "example": "Undo while marking up."
+        "example": "Tap again to stop."
       }
     }
   },
-  "guideFinishBody": "Finish while marking up.",
+  "guideFinishBody": "Tap again to stop.",
   "@guideFinishBody": {
-    "description": "Gesture guide sentence: a two-finger tap while annotating finishes it."
+    "description": "Gesture guide sentence after the two-finger tap action (e.g. 'Mark up.'): a second two-finger tap while marking up leaves markup mode. Keep short."
   },
   "guideFooter": "Pedals and arrow keys turn pages too.",
   "@guideFooter": {
