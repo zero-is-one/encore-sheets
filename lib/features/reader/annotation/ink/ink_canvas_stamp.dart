@@ -59,6 +59,34 @@ extension _Stamp on _InkCanvasState {
     for (final i in ink.skip(1)) {
       b = b.expandToInclude(i.boundsOn(_aspect));
     }
+    return _smallOnScreen(b, size, box);
+  }
+
+  /// A finger dragging placed stamps gets the magnifier too, when they're
+  /// small on screen (the Stamps tool, or Select holding only stamps).
+  bool _wantsMoveLoupe(PointerEvent e, Size size) {
+    if (e.kind != PointerDeviceKind.touch ||
+        Overlay.maybeOf(context) == null ||
+        !_loupeTool) {
+      return false;
+    }
+    final items = _pageInk;
+    final sel = _s.inkSelection;
+    if (sel.isEmpty ||
+        sel.any((n) => n >= items.length || items[n].kind != InkKind.stamp)) {
+      return false;
+    }
+    final box = context.findRenderObject() as RenderBox?;
+    return box != null && _smallOnScreen(_selectionBounds(), size, box);
+  }
+
+  /// The tools the magnifier shows with.
+  bool get _loupeTool =>
+      _s.tool == AnnotationTool.stamps || _s.tool == AnnotationTool.select;
+
+  /// [b] (page fractions) is smaller than [loupeMaxStamp] on screen, both
+  /// ways.
+  bool _smallOnScreen(Rect b, Size size, RenderBox box) {
     final onScreen = MatrixUtils.transformRect(
       box.getTransformTo(null),
       Rect.fromLTRB(
@@ -99,7 +127,7 @@ extension _Stamp on _InkCanvasState {
   Widget _loupeLayer(BuildContext context) => ValueListenableBuilder(
     valueListenable: _loupe,
     builder: (context, spot, _) {
-      if (spot == null || _s.tool != AnnotationTool.stamps) {
+      if (spot == null || !_loupeTool) {
         return const SizedBox.shrink();
       }
       final media = MediaQuery.of(context);
