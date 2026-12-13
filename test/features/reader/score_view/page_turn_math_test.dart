@@ -87,6 +87,37 @@ void main() {
     ));
     expect(halfTurn(2, half: false, dir: 1, count: 3, stopsAt: stops), isNull);
   });
+
+  test('halfTurn stops half-way into the next piece', () {
+    // The last page shows the next piece's top, then turns past the end.
+    expect(halfTurn(1, half: false, dir: 1, count: 2, nextPiece: true), (
+      page: 1,
+      half: true,
+    ));
+    expect(halfTurn(1, half: true, dir: 1, count: 2, nextPiece: true), isNull);
+    // Back from there: this page whole again.
+    expect(halfTurn(1, half: true, dir: -1, count: 2, nextPiece: true), (
+      page: 1,
+      half: false,
+    ));
+    // A one-page score stops too.
+    expect(halfTurn(0, half: false, dir: 1, count: 1, nextPiece: true), (
+      page: 0,
+      half: true,
+    ));
+    // A last page set to turn whole goes straight on.
+    expect(
+      halfTurn(
+        1,
+        half: false,
+        dir: 1,
+        count: 2,
+        nextPiece: true,
+        stopsAt: (p) => p != 1,
+      ),
+      isNull,
+    );
+  });
 }
 
 void zoomedDragTests() {

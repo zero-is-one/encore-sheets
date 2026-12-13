@@ -60,26 +60,25 @@ extension _Pieces on ScoreViewState {
 
   /// The neighbouring piece's spread nearest this score: the next piece's
   /// first, or the previous piece's last.
-  Widget _pieceSpread(ScoreNeighbour n) {
-    ScorePage page(int index, {bool shadow = false}) {
-      final crop = n.pageCrop?.call(index);
-      return ScorePage(
-        document: n.document,
-        pageNumber: index + 1,
-        paper: n.paper,
-        shadow: shadow,
-        overlay: n.pageOverlay?.call(index),
-        crop: crop?.rect,
-        angle: crop?.angle ?? 0,
-      );
-    }
+  Widget _pieceSpread(ScoreNeighbour n) => _spreadOf(
+    n.first,
+    n.pageCount,
+    (index, {shadow = false}) => _piecePage(n, index, shadow: shadow),
+    twoUp: n.twoUp,
+    layout: n.layout,
+  );
 
-    return _spreadOf(
-      n.first,
-      n.pageCount,
-      page,
-      twoUp: n.twoUp,
-      layout: n.layout,
+  /// Page [index] (0-based) of the neighbouring piece [n].
+  ScorePage _piecePage(ScoreNeighbour n, int index, {bool shadow = false}) {
+    final crop = n.pageCrop?.call(index);
+    return ScorePage(
+      document: n.document,
+      pageNumber: index + 1,
+      paper: n.paper,
+      shadow: shadow,
+      overlay: n.pageOverlay?.call(index),
+      crop: crop?.rect,
+      angle: crop?.angle ?? 0,
     );
   }
 }

@@ -34,6 +34,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     required int direction,
     required bool swiped,
     required bool controls,
+    bool half = false,
   });
 
   bool get _twoUp;
@@ -108,6 +109,18 @@ mixin _SetlistPages on State<ReaderScreen> {
   int get _pieceSlot =>
       _pieceIndex < 0 ? -1 : _pieces!.entries[_pieceIndex].slot;
 
+  /// The score view has the piece [dir] steps to ([_neighbour]): it is
+  /// open and can show beside this one.
+  bool _hasNeighbour(int dir) {
+    final pieces = _pieces;
+    final i = _pieceIndex;
+    if (pieces == null || i < 0) return false;
+    if (GeneralSettings.shared.flip == FlipScores.off) return false;
+    final document = pieces.documentAt(i + dir);
+    if (document == null || document.pages.isEmpty) return false;
+    return !ScoreDisplays.of(pieces.scores[i + dir].id).reflow;
+  }
+
   /// The open piece [dir] steps from this one (+1 next, -1 previous), as
   /// the score view shows it beside this score's ends.
   ScoreNeighbour? _neighbour(int dir) {
@@ -165,13 +178,16 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// Opens piece [index] of the setlist in place of this one, on [page]
   /// (-1: its last page). [direction] is the way the turn went, for the
   /// page animation; [swiped] means the swipe has already brought the page
-  /// in, so it shows still. [controls] keeps the controls showing.
+  /// in, so it shows still. [controls] keeps the controls showing. [half]
+  /// lands half-way through its last page, where its split stops a turn,
+  /// with the top of the piece after it showing.
   void _openPiece(
     int index, {
     int page = 0,
     int direction = 0,
     bool swiped = false,
     bool controls = false,
+    bool half = false,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
@@ -181,6 +197,7 @@ mixin _SetlistPages on State<ReaderScreen> {
       direction: direction,
       swiped: swiped,
       controls: controls,
+      half: half,
     );
   }
 

@@ -74,14 +74,23 @@ extension _Layouts on ScoreViewState {
   }
 
   /// The spread starting at page [first]: one page, or two side by side.
-  /// Half-way through a half-page turn, the halves of two pages.
+  /// Half-way through a half-page turn, the halves of two pages: on the
+  /// last page, the next piece's first page over it.
   Widget _spread(int first) {
     final l = widget.layout;
-    if (l.halfView && l.half && first + 1 < _pageCount) {
+    final next = widget.nextPiece;
+    final top = !l.halfView || !l.half
+        ? null
+        : first + 1 < _pageCount
+        ? _scorePage(first + 1)
+        : first == _pageCount - 1 && next != null
+        ? _piecePage(next, 0)
+        : null;
+    if (top != null) {
       return Align(
         alignment: GeneralSettings.shared.pageAlign.alignment,
         child: HalfSpread(
-          top: _scorePage(first + 1),
+          top: top,
           bottom: _scorePage(first),
           split: l.split(first),
         ),
