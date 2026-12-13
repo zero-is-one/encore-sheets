@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/encore_colors.dart';
 
-/// Over one page while the Links & Buttons panel places a link or button:
+/// Over one page while the Buttons editor places a jump:
 /// where a finger lifts is the spot, reported to [onPlace] in page
 /// fractions. While the finger is down a loupe shows the spot magnified
 /// above it, so a small sign under the fingertip can still be hit; sliding

@@ -2666,9 +2666,9 @@
   "@toolsFind": {
     "description": "Tool name in the Tools menu: search the score's text."
   },
-  "toolsActionButtons": "Links & Buttons",
+  "toolsActionButtons": "Buttons",
   "@toolsActionButtons": {
-    "description": "Tool name in the Tools menu and title of its panel: the score’s links (jumps for repeats and codas) and on-page buttons. Keep short."
+    "description": "Tool name in the Tools menu: places buttons on the score’s pages that do something when tapped, including jumps (repeats, D.S., codas). Keep short."
   },
   "toolsRearrange": "Rearrange",
   "@toolsRearrange": {
@@ -4146,19 +4146,6 @@
   "@marksSizeLarge": {
     "description": "Size of an on-page button."
   },
-  "marksPlaceButton": "Tap the page where “{action}” goes.",
-  "@marksPlaceButton": {
-    "description": "Hint in the Links & Buttons panel while placing a button.",
-    "placeholders": {
-      "action": {
-        "type": "String"
-      }
-    }
-  },
-  "marksNewLink": "NEW LINK",
-  "@marksNewLink": {
-    "description": "Heading over the link tiles in the Links & Buttons panel."
-  },
   "marksLinkTileRepeat": "Repeat back",
   "@marksLinkTileRepeat": {
     "description": "Link tile: a jump back for a repeat."
@@ -4167,7 +4154,7 @@
   "@marksLinkTileCoda": {
     "description": "Link tile: a jump on to the coda."
   },
-  "marksLinkTileAnywhere": "Any place",
+  "marksLinkTileAnywhere": "Go to",
   "@marksLinkTileAnywhere": {
     "description": "Link tile: a jump to any page and spot."
   },
@@ -4211,7 +4198,7 @@
   "@marksLinkHintCoda": {
     "description": "Add page: where a To Coda link lands."
   },
-  "marksLinkHintAnywhere": "Any two places",
+  "marksLinkHintAnywhere": "Any place or page you tap",
   "@marksLinkHintAnywhere": {
     "description": "Add page: a link from any spot to any other."
   },
@@ -4239,27 +4226,45 @@
   "@marksGroupOpen": {
     "description": "Add page and button settings: group of actions that open a score, website or file, or send MIDI."
   },
-  "marksAdd": "Add a link or button",
-  "@marksAdd": {
-    "description": "Links & Buttons panel: button under the list that opens the Add page."
-  },
-  "marksAddTitle": "Add",
-  "@marksAddTitle": {
-    "description": "Links & Buttons panel: title of the Add page."
-  },
-  "marksAddHint": "Tap one, then tap the page where it goes. Or drag it onto the page.",
-  "@marksAddHint": {
-    "description": "Add page: how to place a link or button."
-  },
   "marksPedalTitle": "Pedal and looks",
   "@marksPedalTitle": {
     "description": "Links & Buttons panel: title of the page with the pedal order and how link circles look."
   },
-  "marksPedalOrder": "THE PEDAL FOLLOWS LINKS IN THIS ORDER",
+  "marksSpotTitle": "What happens when you tap here?",
+  "@marksSpotTitle": {
+    "description": "Title of the menu that opens where the user tapped an empty spot of the page while editing buttons. It lists jumps and actions; the one picked becomes a button at that spot."
+  },
+  "marksGoSomewhere": "GO SOMEWHERE",
+  "@marksGoSomewhere": {
+    "description": "Small uppercase heading over the jump choices (Repeat, D.S., D.C., To Coda, Go to) in the buttons menu."
+  },
+  "marksDoSomething": "DO SOMETHING",
+  "@marksDoSomething": {
+    "description": "Small uppercase heading over the action choices (metronome, track, pages…) in the buttons menu."
+  },
+  "marksEditorHint": "Tap the music where a button goes. Tap a button to change it.",
+  "@marksEditorHint": {
+    "description": "Hint in the bar across the top while editing a score’s buttons."
+  },
+  "marksChange": "Change",
+  "@marksChange": {
+    "description": "Button on a selected button’s card that opens the list of what tapping it can do. Keep short."
+  },
+  "marksAll": "All {count}",
+  "@marksAll": {
+    "description": "Button in the buttons editor’s bar that lists every button in the score; count is how many there are. Keep short.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "marksPedalOrder": "THE PEDAL FOLLOWS JUMPS IN THIS ORDER",
   "@marksPedalOrder": {
     "description": "Pedal and looks page: heading over the links, drag to reorder."
   },
-  "marksNothingYet": "Nothing here yet. Add a link to jump, say, from a D.S. back to its sign, or a button to tap while playing.",
+  "marksNothingYet": "Nothing here yet. Tap the music where a button goes: a Repeat that jumps back, a tempo, a track to play.",
   "@marksNothingYet": {
     "description": "Links & Buttons list when the score has no links or buttons."
   },
@@ -4335,7 +4340,7 @@
       }
     }
   },
-  "marksNoLinks": "No links yet.",
+  "marksNoLinks": "No jumps yet.",
   "@marksNoLinks": {
     "description": "Shown when the score has no links."
   },
@@ -4367,15 +4372,15 @@
       }
     }
   },
-  "marksPedalNext": "THE PEDAL’S NEXT LINK",
+  "marksPedalNext": "THE PEDAL’S NEXT JUMP",
   "@marksPedalNext": {
     "description": "Heading over the numbers picking which link “next link” takes first."
   },
-  "marksIgnoreLinks": "Ignore links this time (pedals just turn)",
+  "marksIgnoreLinks": "Ignore jumps this time (pedals just turn)",
   "@marksIgnoreLinks": {
     "description": "Switch: link pedal actions just turn pages until the score changes."
   },
-  "marksLinkLook": "HOW LINKS LOOK",
+  "marksLinkLook": "HOW JUMPS LOOK",
   "@marksLinkLook": {
     "description": "Heading of the link appearance settings (all scores)."
   },
@@ -4394,15 +4399,6 @@
   "marksLinkDefaultSize": "Default size",
   "@marksLinkDefaultSize": {
     "description": "Slider: the size new and unsized links are drawn at."
-  },
-  "marksSelectedLink": "LINK {number}",
-  "@marksSelectedLink": {
-    "description": "Heading over the selected link’s settings.",
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
   },
   "marksLinkNameHint": "Name",
   "@marksLinkNameHint": {
@@ -4424,7 +4420,7 @@
   "@marksLinkSizeDefault": {
     "description": "Button: new and unsized links use this size."
   },
-  "marksLinkSizeApply": "Give this size to every link in:",
+  "marksLinkSizeApply": "Give this size to every jump in:",
   "@marksLinkSizeApply": {
     "description": "Above the choice of which links get the size."
   },
@@ -4440,7 +4436,7 @@
   "@marksSizeScopeAll": {
     "description": "Which links get a size: every score."
   },
-  "marksSizeApplied": "{count, plural, =0{No links to resize} =1{1 link resized} other{{count} links resized}}",
+  "marksSizeApplied": "{count, plural, =0{No jumps to resize} =1{1 jump resized} other{{count} jumps resized}}",
   "@marksSizeApplied": {
     "description": "Toast after giving a size to many links.",
     "placeholders": {
@@ -4449,11 +4445,7 @@
       }
     }
   },
-  "marksLinkDelete": "Delete link",
-  "@marksLinkDelete": {
-    "description": "Button deleting the selected link."
-  },
-  "marksLinkPlaced": "Link added: page {from} → page {to}",
+  "marksLinkPlaced": "Jump added: page {from} → page {to}",
   "@marksLinkPlaced": {
     "description": "Toast after placing a link.",
     "placeholders": {
@@ -4464,10 +4456,6 @@
         "type": "int"
       }
     }
-  },
-  "marksNewButton": "NEW BUTTON",
-  "@marksNewButton": {
-    "description": "Heading over the button tiles in the Links & Buttons panel."
   },
   "marksButtonSetting": "SETTING",
   "@marksButtonSetting": {
@@ -4684,11 +4672,11 @@
       }
     }
   },
-  "marksLinkSmaller": "Smaller link",
+  "marksLinkSmaller": "Smaller jump",
   "@marksLinkSmaller": {
     "description": "Tooltip and screen-reader name of the − button beside the selected link’s size."
   },
-  "marksLinkLarger": "Larger link",
+  "marksLinkLarger": "Larger jump",
   "@marksLinkLarger": {
     "description": "Tooltip and screen-reader name of the + button beside the selected link’s size."
   },

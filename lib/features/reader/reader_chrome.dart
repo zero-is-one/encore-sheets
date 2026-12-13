@@ -2,7 +2,7 @@ part of 'reader_screen.dart';
 
 /// The controls over the score in [ReaderScreen]: top bar, popovers, seek
 /// bar, corner pills, toast, the Back pill after a jump, and the on-page
-/// editors' panels and bars (Links & Buttons, crop).
+/// editors' panels and bars (Buttons, crop).
 extension _Chrome on _ReaderScreenState {
   Widget _seekControls(PdfDocument document) {
     final setlistSeek = _setlistSeek(_page);
@@ -194,61 +194,81 @@ extension _Chrome on _ReaderScreenState {
             ),
           ),
         ),
-      // While a tap places a link or button the panel folds into a bar at
-      // the top, out of the page's way, and comes back once it's placed.
+      // The Buttons editor: its bar, and the menu or card beside a tap.
+      // While a tap places a jump's landing they fold into the placing bar
+      // at the top, out of the page's way, and come back once it's placed.
       if (_editor case final e?)
         Positioned.fill(
-          child: ListenableBuilder(
-            listenable: e,
-            builder: (context, _) => Stack(
-              children: [
-                if (e.placing == Placing.nothing)
-                  _actionButtonsPanel(e, safe)
-                else ...[
-                  if (_sideBySide(e))
-                    Positioned.fill(child: _landingPicker(e, document, safe)),
-                  Positioned(
-                    top: 16 + safe.top,
-                    left: 12 + safe.left,
-                    right: 12 + safe.right,
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 640),
-                        child: PlacingBar(
-                          editor: e,
-                          page: _page,
-                          pageCount: count,
-                          onStep: (d) => _view.currentState?.step(d),
-                          // At the page's own shape, so its markings line
-                          // up with it.
-                          thumb: (context, i) => Center(
-                            child: AspectRatio(
-                              aspectRatio: pageAspect(document, i),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  PdfPageView(
-                                    document: document,
-                                    pageNumber: i + 1,
-                                  ),
-                                  PageMarkings(
-                                    scoreId: _ink.id,
-                                    document: document,
-                                    page: i,
-                                  ),
-                                ],
+          // Where each finger or click lands, on the page or the bar, so a
+          // menu or card opens beside it. It takes nothing from what's
+          // under it.
+          child: Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (d) => e.pointer = d.position,
+            child: ListenableBuilder(
+              listenable: e,
+              builder: (context, _) => Stack(
+                children: [
+                  if (e.placing == Placing.nothing)
+                    Positioned.fill(
+                      child: ButtonsEditorLayer(
+                        editor: e,
+                        page: _page,
+                        run: _linkRun,
+                        inSetlist: widget.setlist != null,
+                        onGoTo: _goTo,
+                        onDone: () => _update(_closeEditor),
+                        onPick: _placeAtSpot,
+                        onChange: _changeMark,
+                        onApplySize: _applyLinkSize,
+                      ),
+                    )
+                  else ...[
+                    if (_sideBySide(e))
+                      Positioned.fill(child: _landingPicker(e, document, safe)),
+                    Positioned(
+                      top: 16 + safe.top,
+                      left: 12 + safe.left,
+                      right: 12 + safe.right,
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 640),
+                          child: PlacingBar(
+                            editor: e,
+                            page: _page,
+                            pageCount: count,
+                            onStep: (d) => _view.currentState?.step(d),
+                            // At the page's own shape, so its markings line
+                            // up with it.
+                            thumb: (context, i) => Center(
+                              child: AspectRatio(
+                                aspectRatio: pageAspect(document, i),
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    PdfPageView(
+                                      document: document,
+                                      pageNumber: i + 1,
+                                    ),
+                                    PageMarkings(
+                                      scoreId: _ink.id,
+                                      document: document,
+                                      page: i,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
+                            // Side by side the right-hand page follows the
+                            // strip; otherwise the reader turns to it.
+                            onPickPage: _sideBySide(e) ? null : _goTo,
                           ),
-                          // Side by side the right-hand page follows the
-                          // strip; otherwise the reader turns to it.
-                          onPickPage: _sideBySide(e) ? null : _goTo,
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -290,39 +310,6 @@ extension _Chrome on _ReaderScreenState {
           child: ReaderToast(message: _toast!),
         ),
     ];
-  }
-
-  /// The Links & Buttons panel: down the side of a wide screen, across the
-  /// bottom half of a narrow (portrait) one. It stops above the keyboard
-  /// while a field is being typed in.
-  Widget _actionButtonsPanel(ActionButtonsEditor e, EdgeInsets safe) {
-    final size = MediaQuery.sizeOf(context);
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    final panel = ActionButtonsPanel(
-      editor: e,
-      page: _page,
-      run: _linkRun,
-      inSetlist: widget.setlist != null,
-      onGoTo: _goTo,
-      onApplySize: _applyLinkSize,
-      onDone: () => _update(_closeEditor),
-    );
-    if (size.width >= 720) {
-      return PositionedDirectional(
-        end: 16,
-        top: 16 + safe.top,
-        bottom: 16 + safe.bottom + keyboard,
-        width: 360,
-        child: Align(alignment: AlignmentDirectional.topEnd, child: panel),
-      );
-    }
-    return Positioned(
-      left: 8 + safe.left,
-      right: 8 + safe.right,
-      bottom: 8 + math.max(safe.bottom, keyboard),
-      height: math.min(size.height * 0.5, size.height - keyboard - 24),
-      child: panel,
-    );
   }
 
   Widget _popovers(PdfDocument document, double safeTop) {

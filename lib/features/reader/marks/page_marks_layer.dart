@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/encore_colors.dart';
 import 'action_buttons_editor.dart';
 import 'link_look.dart';
 import 'link_marker.dart';
@@ -20,7 +21,7 @@ typedef MarkFlash = ({Object? mark, int tick});
 /// [onButton]) and, with [halfPage], the half-page split line. Circles keep
 /// their size on screen whatever the [zoom].
 ///
-/// With an [editor] (the Links & Buttons panel is open), tapping a mark
+/// With an [editor] (the Buttons editor is open), tapping a mark
 /// selects it and dragging moves it (a link's start or landing). Without
 /// one, holding a mark asks to edit it ([onHold]).
 class PageMarksLayer extends StatelessWidget {
@@ -91,6 +92,9 @@ class PageMarksLayer extends StatelessWidget {
               ],
               for (final b in marks.buttons)
                 if (b.page == page) _button(context, size, b, k),
+              // The empty spot the editor's menu is asking about.
+              if (editor?.spot case final s? when s.page == page)
+                _at(size, s.at, const IgnorePointer(child: _SpotRing())),
             ],
           );
         },
@@ -217,6 +221,22 @@ class PageMarksLayer extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The ring on the spot the editor's menu is asking about.
+class _SpotRing extends StatelessWidget {
+  const _SpotRing();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 22,
+    height: 22,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: EncoreColors.amber.withValues(alpha: 0.25),
+      border: Border.all(color: EncoreColors.amber, width: 2.5),
+    ),
+  );
 }
 
 double _scaleOf(ValueListenable<Matrix4>? zoom) =>

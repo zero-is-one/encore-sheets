@@ -1,7 +1,7 @@
 part of 'reader_screen.dart';
 
 /// The state behind what's drawn on the pages of [ReaderScreen]: the
-/// current piece's marks and ink, the Links & Buttons panel's editor, where
+/// current piece's marks and ink, the Buttons editor's editor, where
 /// a performance is in the score's links, crop and Find, and the Back pill
 /// after a jump. What's drawn, and what jumps and buttons do, is in
 /// `reader_action_buttons.dart`.
@@ -12,7 +12,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   late ScoreInk _ink = ScoreInk.of(_current.id);
   late final _annotation = AnnotationSession()..ink = _ink;
 
-  /// The Links & Buttons panel is open (Tools › Links & Buttons).
+  /// The Buttons editor is open (Tools › Buttons).
   ActionButtonsEditor? _editor;
 
   /// Where "next link" stands in this piece's links (pedals and keys).
@@ -100,7 +100,7 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _crop?.dispose();
   }
 
-  /// Closes the Links & Buttons panel.
+  /// Closes the Buttons editor.
   void _closeEditor() {
     _editor?.dispose();
     _editor = null;

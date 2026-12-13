@@ -6,7 +6,7 @@ part of 'reader_screen.dart';
 /// time logged, its practice tools closed); the next piece's marks, ink
 /// and practice tools take over (a running metronome goes on in them), and
 /// it's announced as an opened score is. The session (Perform,
-/// auto-advance), the controls, marking up, Links & Buttons, crop and the
+/// auto-advance), the controls, marking up, Buttons, crop and the
 /// Display card carry on, as through a score's own pages; the page view
 /// takes the next piece's document as one more
 /// stretch of the same strip, still when a swipe has already brought its
@@ -87,7 +87,7 @@ extension _PieceSwitch on _ReaderScreenState {
           (!_atSplits || _marks.stopsAt(_page));
       _direction = direction;
       _controls = controls;
-      // Marking up, Links & Buttons, crop and the Display card stay open,
+      // Marking up, Buttons, crop and the Display card stay open,
       // as they do through a score's own pages; a popover too when the
       // move was a page turn (a pick or a seek shuts it, as a jump does).
       if (!turn) _pop = null;

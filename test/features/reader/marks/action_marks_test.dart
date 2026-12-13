@@ -55,13 +55,13 @@ void main() {
     expect(m.buttons.single.page, 1);
   });
 
-  group('the Links & Buttons editor', () {
+  group('the Buttons editor', () {
     test('a link: tap its start, then where it lands', () {
       final m = ScoreMarks.empty(1);
       final e = ActionButtonsEditor(m)..startLink('To Coda');
-      expect(e.tapPage(2, const Offset(0.8, 0.9), buttonLabel: ''), isNull);
+      expect(e.tapPage(2, const Offset(0.8, 0.9)), isNull);
       expect(e.placing, Placing.linkLanding);
-      final l = e.tapPage(4, const Offset(0.1, 0.2), buttonLabel: '')!;
+      final l = e.tapPage(4, const Offset(0.1, 0.2))!;
       expect((l.from, l.to, l.label), (2, 4, 'To Coda'));
       expect(l.color, linkColors[0]);
       expect(e.selectedLink, l);
@@ -78,7 +78,7 @@ void main() {
       final m = ScoreMarks.empty(1)..links.add(l);
       ActionButtonsEditor(m)
         ..reaimLink(l)
-        ..tapPage(1, const Offset(0.2, 0.4), buttonLabel: '');
+        ..tapPage(1, const Offset(0.2, 0.4));
       expect(
         (l.from, l.at, l.to, l.landing),
         (3, const Offset(0.5, 0.5), 1, const Offset(0.2, 0.4)),
@@ -89,8 +89,12 @@ void main() {
       final m = ScoreMarks.empty(1);
       final e = ActionButtonsEditor(m)
         ..placeButton(ButtonAction.tempo, 0, Offset.zero, label: 'Tempo');
-      e.armButton(ButtonAction.metronome);
-      e.tapPage(1, const Offset(0.5, 0.5), buttonLabel: '');
+      e.placeButton(
+        ButtonAction.metronome,
+        1,
+        const Offset(0.5, 0.5),
+        label: '',
+      );
       expect(m.buttons, hasLength(2));
       e.undo();
       expect(m.buttons.single.label, 'Tempo');
