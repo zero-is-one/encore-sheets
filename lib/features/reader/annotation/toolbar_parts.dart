@@ -4,6 +4,7 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import 'color/swatch.dart';
+import 'rail/rail_prefs.dart';
 
 /// A 40px toolbar button: an icon (or a text [label], or a drawn [glyph]
 /// given the button's color), highlighted when [selected].
@@ -88,54 +89,59 @@ class ToolbarButton extends StatelessWidget {
   }
 }
 
-/// A small triangle tucked into a rail button's bottom end corner, in
-/// [color]: the chosen tool or pen has options, shown by tapping it again.
+/// A small triangle in a rail button's bottom corner, in [color]: the
+/// chosen tool or pen has options, shown by tapping it again. It sits on
+/// the side the options panel opens and points that way: left while the
+/// rail is in the right half ([RailPrefs.right]), else right. Like the
+/// panel's, the side is on screen, whatever the reading direction.
 class OptionsCue extends StatelessWidget {
   const OptionsCue({required this.color, super.key});
 
   final Color color;
 
   @override
-  Widget build(BuildContext context) => PositionedDirectional(
-    end: 4,
-    bottom: 4,
-    child: ExcludeSemantics(
-      child: CustomPaint(
-        size: const Size.square(5),
-        painter: _CornerPainter(
-          color: color,
-          rtl: Directionality.of(context) == TextDirection.rtl,
+  Widget build(BuildContext context) {
+    final left = RailPrefs.shared.right;
+    return Positioned(
+      left: left ? 3 : null,
+      right: left ? null : 3,
+      bottom: 4,
+      child: ExcludeSemantics(
+        child: CustomPaint(
+          size: const Size(4, 6),
+          painter: _ArrowPainter(color: color, left: left),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-class _CornerPainter extends CustomPainter {
-  const _CornerPainter({required this.color, required this.rtl});
+/// A solid triangle pointing [left], or else right.
+class _ArrowPainter extends CustomPainter {
+  const _ArrowPainter({required this.color, required this.left});
 
   final Color color;
-  final bool rtl;
+  final bool left;
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final path = rtl
+    final path = left
         ? (Path()
-            ..moveTo(0, 0)
-            ..lineTo(0, h)
+            ..moveTo(w, 0)
+            ..lineTo(0, h / 2)
             ..lineTo(w, h))
         : (Path()
-            ..moveTo(w, 0)
-            ..lineTo(w, h)
+            ..moveTo(0, 0)
+            ..lineTo(w, h / 2)
             ..lineTo(0, h));
     canvas.drawPath(path..close(), Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_CornerPainter old) =>
-      old.color != color || old.rtl != rtl;
+  bool shouldRepaint(_ArrowPainter old) =>
+      old.color != color || old.left != left;
 }
 
 /// A labelled 40px-high button: plain (ghost), or amber when
