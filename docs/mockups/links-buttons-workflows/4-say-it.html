@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links & Buttons · 4 · Say what it does</title>
+<meta name="claude:search" content="Clickable tablet mockups of five ways to add tap-able buttons and jumps (repeats, D.S., coda) to sheet music in a reader app. Tap, hold, drag or type to place buttons on a score page, then switch to playing to try them. Dark app UI with a white score page.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .cmd { left: 50%; transform: translateX(-50%); bottom: 60px; width: 540px; padding: 10px; }
+  .portrait .cmd { width: 600px; }
+  .cmd .field { height: 48px; }
+  .cmd .field input { font-size: 16px; }
+  .cmd .where { font-size: 12px; color: var(--w45); margin: 0 4px 8px; display: flex; gap: 6px; align-items: center; }
+  .cmd .where b { color: var(--amber); font-weight: 600; }
+  .cmd .res { max-height: 330px; margin-bottom: 8px; }
+  .cmd .row .tx b em { font-style: normal; color: var(--amber); }
+  .cmd .row.hi { background: var(--w06); outline: 1px solid var(--amber-line); }
+  .cmd .ex { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 2px 8px; }
+  .cmd .ex button { font-size: 12px; padding: 5px 9px; border-radius: 8px; background: var(--w06); color: var(--w80); }
+  .pop4 { width: 380px; padding: 14px; max-height: 620px; }
+</style>
+</head>
+<body>
+<div id="intro" class="intro"></div>
+<div id="mockbar" class="mockbar"></div>
+<div class="frame"><div class="tablet" id="tablet"></div></div>
+<div class="notes">
+  <div><h3>WHY IT'S SIMPLER</h3><ul><li>Nobody has to know which section an action lives in. You say what should happen: “repeat”, “coda”, “tempo 120”, “page 3”.</li><li>A jump to a page needs no second tap: “repeat to 1” lands at the top of page 1. Tap a spot only when you want it exact.</li></ul></div>
+  <div><h3>WHAT IT UNDERSTANDS</h3><ul><li>Any action's name or a word for it (“click” finds Metronome, “url” finds Website).</li><li>A number becomes the setting: tempo, page, time.</li><li>A note name (A4, Bb3) becomes a tuning-note button.</li><li>Empty, it shows the actions you used last, then all of them.</li></ul></div>
+  <div><h3>TOUCH AND KEYS</h3><ul><li>On a tablet the suggestions are big rows: you can add without typing at all.</li><li><kbd>/</kbd> opens it, <kbd>↑</kbd><kbd>↓</kbd> <kbd>Enter</kbd> picks, <kbd>Esc</kbd> closes.</li><li>The same box could later run actions while reading (a command palette).</li></ul></div>
+</div>
+<script src="mock.js"></script>
+<script>
+let q = '', hi = 0, results = [];
+const STOP = new Set(['to', 'p', 'p.', 'page', 'at', 'the', 'a', 'on', 'go']);
+function parse(raw) {
+  const t = raw.trim().toLowerCase();
+  const out = [];
+  if (!t) return ['repeat', 'tempo', 'metronome', 'coda', 'ds', 'dc', 'audio', 'goto'].map((a) => ({ a }));
+  const pm = t.match(/(?:^|\s)(?:to|page|p\.?)\s*(\d+)\b/) ?? t.match(/^(\d)$/);
+  const pg = pm && +pm[1] >= 1 && +pm[1] <= PAGES ? +pm[1] - 1 : null;
+  const num = t.match(/\b(\d{2,3})\b/)?.[1];
+  const note = t.match(/\b([a-g](?:#|b)?\d)\b/i)?.[1];
+  const time = t.match(/\b(\d{1,2}:\d{2})\b/)?.[1];
+  const words = t.split(/\s+/).filter((w) => w && !STOP.has(w) && !/^\d/.test(w) && w !== note?.toLowerCase());
+  if (note) out.push({ a: 'pitch', value: note[0].toUpperCase() + note.slice(1) });
+  for (const a of ACTIONS) {
+    const hay = `${a.label} ${a.words}`.toLowerCase().split(/[\s.]+/);
+    const ok = words.every((w) => hay.some((h) => h.startsWith(w.replace(/\./g, ''))));
+    if (!ok) continue;
+    if (!words.length && !(pg !== null && a.g === 'jump')) continue;
+    const r = { a: a.id };
+    if (a.g === 'jump' && a.land === 'tap' && pg !== null) r.to = { page: pg, x: 0.5, y: 0.05 };
+    if (a.id === 'tempo' && num) r.value = num;
+    if (a.id === 'audioFrom' && time) r.value = time;
+    if (a.id === 'pitch' && note) continue;
+    r.score = (a.label.toLowerCase().startsWith(words[0] ?? '~') ? 0 : 1) + (a.g === 'jump' && pg !== null ? -1 : 0);
+    out.push(r);
+  }
+  return out.sort((x, y) => (x.score ?? -2) - (y.score ?? -2)).slice(0, 7);
+}
+function rowHTML(r, i) {
+  const a = act(r.a);
+  let title = a.label, sub = a.hint;
+  if (r.value) title = a.unit ? `${a.label} <em>${a.unit} ${r.value}</em>` : `${a.label} <em>${r.value}</em>`;
+  if (r.to) { title = `${a.label} <em>→ top of page ${r.to.page + 1}</em>`; sub = 'No second tap needed'; } else if (a.land === 'tap') sub = `${a.hint}, after this`;
+  const col = a.g === 'jump' ? 'var(--amber)' : 'var(--sky)';
+  return `<button class="row ${i === hi ? 'hi' : ''}" data-k="res" data-i="${i}"><span class="ic"><i class="ti ${a.icon}" style="color:${col}"></i></span><span class="tx"><b>${title}</b><small>${sub}</small></span>${i === hi ? '<kbd>Enter</kbd>' : ''}</button>`;
+}
+function resHTML() {
+  results = parse(q);
+  if (hi >= results.length) hi = 0;
+  if (!results.length) return `<div class="hint" style="padding:10px">Nothing matches “${q}”. Try a word like repeat, tempo, track, page 3.</div>`;
+  return (q ? '' : '<div class="eyebrow" style="margin:4px 4px 2px">Used lately</div>') + results.map(rowHTML).join('');
+}
+function choose(i) {
+  const r = results[i];
+  if (!r) return;
+  const spot = S.dot ?? { page: S.page, x: 0.5, y: 0.45 };
+  const m = create(r.a, spot.page, spot.x, spot.y);
+  if (r.value) m.value = r.value;
+  if (r.to) { m.to = r.to; S.placing = null; }
+  if (!S.dot) toast('Placed in the middle. Drag it where it goes.', 3000);
+  S.dot = null; q = ''; hi = 0;
+  render();
+}
+init({
+  num: 'CONCEPT 4',
+  title: 'Say what it does',
+  desc: 'One box, like a command palette: “What should a tap here do?” Tap a spot (or don’t), then type or pick. Jumps and actions come back in one ranked list. “repeat to 1” makes a jump that lands at the top of page 1 with no second tap; “tempo 120” sets the value as it adds it.',
+  steps: ['Tap the end-repeat on page 2. The box opens with suggestions.', 'Type “repeat to 1” and press Enter. Done, no landing tap.', 'Try “tempo 120”, “bb3”, “click”, “coda”, or just “3”.', 'Without tapping first, press / and type: it lands mid-page to drag.'],
+}, {
+  keepUIOnTurn: false,
+  sheetTap(pt) { S.sel = null; S.cardPick = false; S.dot = pt; render(); },
+  markTap(m) { S.dot = null; S.sel = m.id; S.cardPick = false; render(); },
+  click(k, el) {
+    if (k === 'res') { choose(+el.dataset.i); return true; }
+    if (k === 'ex') { q = el.dataset.q; hi = 0; render(); return true; }
+    if (k === 'close') { S.dot = null; }
+    return false;
+  },
+  input(e) {
+    if (e.target.id !== 'cmd') return;
+    q = e.target.value; hi = 0;
+    document.getElementById('res').innerHTML = resHTML();
+  },
+  key(e) {
+    if (S.mode === 'edit' && e.key === '/' && !e.target.matches('input')) { e.preventDefault(); document.getElementById('cmd')?.focus(); return true; }
+    if (e.target.id !== 'cmd') return false;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % Math.max(1, results.length);
+      document.getElementById('res').innerHTML = resHTML();
+      return true;
+    }
+    if (e.key === 'Enter') { e.preventDefault(); choose(hi); return true; }
+    if (e.key === 'Escape') { q = ''; S.dot = null; render(); return true; }
+    return false;
+  },
+  ui() {
+    if (S.mode !== 'edit') return '';
+    if (S.placing) return landingBarHTML();
+    if (selSpot()) return `<div class="frosted pop4 scroll" id="pop">${cardHTML(sel(), { extraFoot: '<button class="btn amber" data-k="close">OK</button>' })}</div>`;
+    const where = S.dot ? `<i class="ti ti-map-pin" style="color:var(--amber)"></i>At the spot you tapped on <b>page ${S.dot.page + 1}</b>` : '<i class="ti ti-hand-finger"></i>Tap the music to choose the spot first, or just type';
+    const ex = ['repeat to 1', 'tempo 120', 'coda', 'bb3', 'page 3', 'play track'];
+    return `<div class="frosted cmd"><div class="scroll res" id="res">${resHTML()}</div>
+      ${q ? '' : `<div class="ex">${ex.map((x) => `<button data-k="ex" data-q="${x}">${x}</button>`).join('')}</div>`}
+      <div class="where">${where}</div>
+      <div class="field"><i class="ti ti-sparkles"></i><input id="cmd" value="${q}" placeholder="What should a tap here do?" autocomplete="off"><kbd>/</kbd></div></div>`;
+  },
+  after() {
+    if (selSpot()) anchor('pop', selSpot().x, selSpot().y);
+    const c = document.getElementById('cmd');
+    if (c && (S.dot || q)) { c.focus(); c.setSelectionRange(q.length, q.length); }
+  },
+});
+</script>
+</body>
+</html>

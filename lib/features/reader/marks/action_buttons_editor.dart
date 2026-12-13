@@ -1,96 +1,37 @@
-import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
+import 'mark_choice.dart';
 import 'score_marks.dart';
 import 'score_marks_json.dart';
 
-/// Which page of the Links & Buttons panel shows when nothing is
-/// selected: everything in the score, the Add page, or the pedal and how
-/// links look. A selected link or button shows its settings instead.
-enum PanelView { list, add, pedal }
+export 'mark_choice.dart';
 
-/// The kinds of link the Add page offers: what each is called at first
-/// and where it lands.
-enum LinkTile {
-  repeat(TablerIcons.repeat),
-  sign(TablerIcons.corner_up_left),
-  dc(TablerIcons.arrow_bar_to_up),
-  coda(TablerIcons.circle_plus),
-  anywhere(TablerIcons.arrows_split);
+/// What hangs under the Buttons editor's bar: nothing, everything in the
+/// score, or the pedal and how jumps look.
+enum EditorDrawer { none, list, pedal }
 
-  const LinkTile(this.icon);
-
-  final IconData icon;
-
-  /// D.C. goes back to the top of the first page, so it needs no second
-  /// tap.
-  bool get landsAtStart => this == dc;
-
-  String label(AppLocalizations l10n) => switch (this) {
-    repeat => l10n.marksLinkTileRepeat,
-    sign => l10n.marksLinkTileDs,
-    dc => l10n.marksLinkTileDc,
-    coda => l10n.marksLinkTileCoda,
-    anywhere => l10n.marksLinkTileAnywhere,
-  };
-
-  /// Where a link of this kind lands, under its name on the Add page.
-  String hint(AppLocalizations l10n) => switch (this) {
-    repeat => l10n.marksLinkHintRepeat,
-    sign => l10n.marksLinkHintDs,
-    dc => l10n.marksLinkHintDc,
-    coda => l10n.marksLinkHintCoda,
-    anywhere => l10n.marksLinkHintAnywhere,
-  };
-
-  /// The first name of a link made from this tile.
-  String defaultName(AppLocalizations l10n) => switch (this) {
-    repeat => l10n.marksLinkNameRepeat,
-    sign => l10n.marksLinkNameSign,
-    dc => l10n.marksLinkNameDc,
-    coda => l10n.marksLinkNameCoda,
-    anywhere => l10n.marksLinkNameAnywhere,
-  };
-}
-
-/// Where a link that lands at the start of the score lands: the top
+/// Where a jump that lands at the start of the score lands: the top
 /// corner of the first page.
 const scoreStartLanding = Offset(0.06, 0.05);
 
-/// What a tap on the page does while the panel is open.
+/// What a tap on the page does while a jump is being placed.
 enum Placing {
   nothing,
 
-  /// A new link's start (or a link being placed again).
+  /// A jump's start (one being placed again).
   linkStart,
 
-  /// Where a link lands: a new one, one placed again, or one re-aimed.
+  /// Where a jump lands: a new one, one placed again, or one re-aimed.
   linkLanding,
-
-  /// A new button with [ActionButtonsEditor.arming]'s action.
-  button,
 }
 
-/// What can be dragged from the Add page onto the page.
-sealed class TileDrop {
-  const TileDrop();
-}
-
-class LinkTileDrop extends TileDrop {
-  const LinkTileDrop(this.tile);
-  final LinkTile tile;
-}
-
-class ButtonTileDrop extends TileDrop {
-  const ButtonTileDrop(this.action);
-  final ButtonAction action;
-}
-
-/// The Links & Buttons panel's state (opened from Tools): which page of
-/// it shows, what a tap on the page places, the selected link or button,
-/// and undo for everything changed since it opened. Links and buttons
-/// live in [marks].
+/// The Buttons editor's state (Tools › Buttons). Editing makes the page a
+/// target: a tap on an empty spot opens a menu there ([spot]) asking what
+/// a tap should do; a jump then asks where it lands ([placing]). A tap on
+/// a mark selects it and opens its card. Undo covers everything changed
+/// since it opened. Jumps ([JumpLink]) and buttons ([PageButton]) live in
+/// [marks]; to the user both are buttons.
 class ActionButtonsEditor extends ChangeNotifier {
   ActionButtonsEditor(this.marks) : _opened = _snapshot(marks);
 
@@ -98,38 +39,50 @@ class ActionButtonsEditor extends ChangeNotifier {
   final Map<String, Object?> _opened;
   final List<Map<String, Object?>> _undo = [];
 
-  PanelView view = PanelView.list;
+  EditorDrawer drawer = EditorDrawer.none;
   Placing placing = Placing.nothing;
 
-  /// The new button's action while [placing] a button.
-  ButtonAction? arming;
-
-  /// A new link's name, from its tile.
+  /// A new jump's name, from its kind.
   String linkName = '';
 
-  /// The new link lands at the start of the score (D.C.): its start is
+  /// The new jump lands at the start of the score (D.C.): its start is
   /// the only tap.
   bool landsAtStart = false;
 
-  /// A new (or re-placed) link's start, once tapped.
+  /// A new (or re-placed) jump's start, once known.
   ({int page, Offset at})? linkStart;
 
   /// The page offered for the landing while [Placing.linkLanding]: the
   /// start's page at first, then the one picked in the page strip.
   int landingPage = 0;
 
-  /// The link being placed again or re-aimed (null: a new one).
+  /// The jump being placed again or re-aimed (null: a new one).
   JumpLink? target;
 
   JumpLink? selectedLink;
   PageButton? selectedButton;
 
+  /// An empty spot tapped on page `page` at `at` (page fractions): the
+  /// menu there asks what a tap should do.
+  ({int page, Offset at})? spot;
+
+  /// Where a finger or click last went down on a page, on screen.
+  Offset? pointer;
+
+  /// Where the open menu or card sits beside, on screen (the tap that
+  /// opened it); null: under the bar.
+  Offset? anchor;
+
+  /// Cancelling the landing takes back the change that started it (a
+  /// button turned into a jump), and finishing it adds no second undo step.
+  bool _converting = false;
+
   bool get canUndo => _undo.isNotEmpty;
 
-  /// Something changed since the panel opened.
+  /// Something changed since the editor opened.
   bool get edited => canUndo;
 
-  /// A link or button is selected: the panel shows its settings.
+  /// A jump or button is selected: its card shows.
   bool get hasSelection => selectedLink != null || selectedButton != null;
 
   void update(VoidCallback change) {
@@ -137,52 +90,85 @@ class ActionButtonsEditor extends ChangeNotifier {
     notifyListeners();
   }
 
-  void show(PanelView v) => update(() {
-    view = v;
-    cancelPlacing();
+  void _deselect() {
     selectedLink = null;
     selectedButton = null;
+  }
+
+  /// Opens drawer [d] under the bar, or shuts it if it's open.
+  void toggleDrawer(EditorDrawer d) => update(() {
+    drawer = drawer == d ? EditorDrawer.none : d;
+    cancelPlacing();
+    spot = null;
+    _deselect();
   });
 
-  /// The panel's back arrow: from a selection's settings, or the Add or
-  /// pedal page, to the list.
-  void back() => show(PanelView.list);
+  /// Shuts the spot menu, the selected mark's card and any drawer.
+  void close() => update(() {
+    spot = null;
+    drawer = EditorDrawer.none;
+    _deselect();
+  });
 
   void cancelPlacing() {
     placing = Placing.nothing;
-    arming = null;
     linkStart = null;
     target = null;
     landsAtStart = false;
+    _converting = false;
   }
 
-  /// A link kind picked: the next tap on the page is the link's start.
+  /// The placing bar's Cancel: also takes back a button that was being
+  /// turned into a jump.
+  void cancelByUser() {
+    if (_converting) return undo();
+    update(cancelPlacing);
+  }
+
+  /// An empty spot tapped: the menu opens there.
+  void tapSpot(int page, Offset at) => update(() {
+    cancelPlacing();
+    _deselect();
+    drawer = EditorDrawer.none;
+    spot = (page: page, at: at);
+    anchor = pointer;
+  });
+
+  /// [choice] picked in the spot menu: placed at the spot and selected. A
+  /// jump then asks where it lands, unless it's D.C. Returns the jump when
+  /// this finished one.
+  JumpLink? placeAtSpot(MarkChoice choice, AppLocalizations l10n) {
+    final s = spot;
+    if (s == null) return null;
+    spot = null;
+    switch (choice) {
+      case JumpChoice(:final tile):
+        startLink(tile.defaultName(l10n), landsAtStart: tile.landsAtStart);
+        return tapPage(s.page, s.at);
+      case ActionChoice(:final action):
+        placeButton(action, s.page, s.at, label: '');
+        return null;
+    }
+  }
+
+  /// A jump of this name is placed next: the next tap on the page is its
+  /// start.
   void startLink(String name, {bool landsAtStart = false}) => update(() {
     cancelPlacing();
     linkName = name;
     this.landsAtStart = landsAtStart;
     placing = Placing.linkStart;
-    selectedButton = null;
+    _deselect();
   });
 
-  /// A button action picked: the next tap on the page places it.
-  void armButton(ButtonAction a) => update(() {
-    final again = placing == Placing.button && arming == a;
-    cancelPlacing();
-    if (again) return;
-    arming = a;
-    placing = Placing.button;
-    selectedLink = null;
-  });
-
-  /// Place the selected link again: its start, then where it lands.
+  /// Place the selected jump again: its start, then where it lands.
   void replaceLink(JumpLink l) => update(() {
     cancelPlacing();
     target = l;
     placing = Placing.linkStart;
   });
 
-  /// Choose where the selected link lands again, keeping its start.
+  /// Choose where the selected jump lands again, keeping its start.
   void reaimLink(JumpLink l) => update(() {
     cancelPlacing();
     target = l;
@@ -195,18 +181,110 @@ class ActionButtonsEditor extends ChangeNotifier {
   void showLanding(int p) => update(() => landingPage = p);
 
   void selectLink(JumpLink? l) => update(() {
+    _deselect();
     selectedLink = l;
-    selectedButton = null;
+    _openCard(l != null);
   });
 
   void selectButton(PageButton? b) => update(() {
+    _deselect();
     selectedButton = b;
-    selectedLink = null;
+    _openCard(b != null);
   });
 
+  /// A card opens beside the tap that selected its mark.
+  void _openCard(bool open) {
+    if (!open) return;
+    spot = null;
+    drawer = EditorDrawer.none;
+    anchor = pointer;
+  }
+
+  /// The selected mark's Change: what tapping it does. A jump stays a
+  /// jump (with the new kind's name; D.C. lands at the start), a button
+  /// stays a button with another action. Across the two the mark is saved
+  /// as the other kind at the same spot, and a button turned into a jump
+  /// then asks where it lands. Returns the jump when this finished one.
+  JumpLink? changeTo(MarkChoice choice, AppLocalizations l10n) {
+    if (selectedLink case final l?) {
+      switch (choice) {
+        case JumpChoice(:final tile):
+          record();
+          final was = LinkTile.named(l.label, l10n);
+          if (l.label.isEmpty || was != null) l.label = tile.defaultName(l10n);
+          if (tile.landsAtStart) {
+            l
+              ..to = 0
+              ..landing = scoreStartLanding;
+          }
+          changed();
+          if (was == LinkTile.dc && !tile.landsAtStart) reaimLink(l);
+        case ActionChoice(:final action):
+          record();
+          marks.links.remove(l);
+          final b = PageButton(
+            page: l.from,
+            at: l.at,
+            label: '',
+            action: action,
+            color: l.color,
+          );
+          marks.buttons.add(b);
+          update(() {
+            _deselect();
+            selectedButton = b;
+          });
+          marks.changed();
+      }
+      return null;
+    }
+    final b = selectedButton;
+    if (b == null) return null;
+    switch (choice) {
+      case ActionChoice(:final action):
+        if (action == b.action) return null;
+        record();
+        b.action = action;
+        changed();
+        return null;
+      case JumpChoice(:final tile):
+        record();
+        marks.buttons.remove(b);
+        final start = (page: b.page, at: b.at);
+        if (tile.landsAtStart) {
+          final l = JumpLink(
+            label: tile.defaultName(l10n),
+            from: start.page,
+            at: start.at,
+            to: 0,
+            landing: scoreStartLanding,
+            color: b.color,
+          );
+          marks.links.add(l);
+          update(() {
+            _deselect();
+            selectedLink = l;
+          });
+          marks.changed();
+          return l;
+        }
+        update(() {
+          cancelPlacing();
+          _deselect();
+          linkName = tile.defaultName(l10n);
+          linkStart = start;
+          landingPage = start.page;
+          placing = Placing.linkLanding;
+          _converting = true;
+        });
+        marks.changed();
+        return null;
+    }
+  }
+
   /// A tap on page [page] at [at] (page fractions) while placing. Returns
-  /// the link just finished, if this tap finished one.
-  JumpLink? tapPage(int page, Offset at, {required String buttonLabel}) {
+  /// the jump just finished, if this tap finished one.
+  JumpLink? tapPage(int page, Offset at) {
     switch (placing) {
       case Placing.nothing:
         return null;
@@ -222,15 +300,11 @@ class ActionButtonsEditor extends ChangeNotifier {
         return null;
       case Placing.linkLanding:
         return _finishLink(linkStart!, page, at);
-      case Placing.button:
-        final a = arming!;
-        placeButton(a, page, at, label: buttonLabel);
-        return null;
     }
   }
 
   JumpLink _finishLink(({int page, Offset at}) start, int page, Offset at) {
-    record();
+    if (!_converting) record();
     final JumpLink l;
     if (target case final t?) {
       l = t
@@ -251,9 +325,10 @@ class ActionButtonsEditor extends ChangeNotifier {
     }
     update(() {
       cancelPlacing();
-      view = PanelView.list;
+      _deselect();
       selectedLink = l;
-      selectedButton = null;
+      // The card opens beside the tap that finished it.
+      anchor = pointer;
     });
     marks.changed();
     return l;
@@ -271,27 +346,14 @@ class ActionButtonsEditor extends ChangeNotifier {
     marks.buttons.add(b);
     update(() {
       cancelPlacing();
-      view = PanelView.list;
+      _deselect();
       selectedButton = b;
-      selectedLink = null;
     });
     marks.changed();
     return b;
   }
 
-  /// A link kind dropped on the page: its start is where it landed.
-  /// Returns the link, when that finished it (D.C.).
-  JumpLink? dropLinkTile(
-    String name,
-    int page,
-    Offset at, {
-    bool landsAtStart = false,
-  }) {
-    startLink(name, landsAtStart: landsAtStart);
-    return tapPage(page, at, buttonLabel: '');
-  }
-
-  /// Keeps the current links and buttons for Undo; call before a change.
+  /// Keeps the current jumps and buttons for Undo; call before a change.
   void record() {
     _undo.add(_snapshot(marks));
     if (_undo.length > 50) _undo.removeAt(0);
@@ -309,7 +371,7 @@ class ActionButtonsEditor extends ChangeNotifier {
     _restore(_undo.removeLast());
   }
 
-  /// Everything back as it was when the panel opened.
+  /// Everything back as it was when the editor opened.
   void discard() {
     _undo.clear();
     _restore(_opened);
@@ -318,18 +380,18 @@ class ActionButtonsEditor extends ChangeNotifier {
   void deleteLink(JumpLink l) {
     record();
     marks.links.remove(l);
-    update(() => selectedLink = null);
+    update(_deselect);
     marks.changed();
   }
 
   void deleteButton(PageButton b) {
     record();
     marks.buttons.remove(b);
-    update(() => selectedButton = null);
+    update(_deselect);
     marks.changed();
   }
 
-  /// Moves the link at [from] to [to] (its place once it's taken out).
+  /// Moves the jump at [from] to [to] (its place once it's taken out).
   void moveLink(int from, int to) {
     if (from == to) return;
     record();
@@ -347,8 +409,8 @@ class ActionButtonsEditor extends ChangeNotifier {
       ..addAll(m.buttons);
     update(() {
       cancelPlacing();
-      selectedLink = null;
-      selectedButton = null;
+      spot = null;
+      _deselect();
     });
     marks.changed();
   }

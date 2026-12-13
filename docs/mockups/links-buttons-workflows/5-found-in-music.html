@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links & Buttons · 5 · Found in the music</title>
+<meta name="claude:search" content="Clickable tablet mockups of five ways to add tap-able buttons and jumps (repeats, D.S., coda) to sheet music in a reader app. Tap, hold, drag or type to place buttons on a score page, then switch to playing to try them. Dark app UI with a white score page.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="mock.css">
+<style>
+  .editing { --panel: 360px; }
+  .portrait.editing { --panel: 0px; --panel-b: 400px; }
+  .side { right: 12px; top: 72px; bottom: 12px; width: 336px; padding: 14px; }
+  .portrait .side { left: 12px; right: 12px; top: auto; bottom: 12px; width: auto; height: 380px; }
+  .side h2 { font: 600 18px var(--serif); margin: 0 0 4px; display: flex; gap: 8px; align-items: center; }
+  .side h2 .sp { flex: 1; }
+  .found { border: 1px dashed var(--amber-line); border-radius: 14px; padding: 6px; margin: 8px 0 4px; }
+  .found .row { cursor: default; }
+  .found .row:hover { background: none; }
+  .found .ok, .found .no { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--w06); }
+  .found .ok { color: var(--emerald); }
+  .found .no { color: var(--w45); }
+  .found .row .tx b { display: flex; gap: 6px; align-items: center; }
+  .found .row .tx b .ti { font-size: 15px; }
+  .layer .ghost { opacity: .95; }
+  .layer .ghost:hover { background: var(--c); color: var(--ink); }
+  .gland { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; border: 2px dashed var(--c); color: var(--c); display: grid; place-items: center; background: rgba(255,255,255,.6); pointer-events: none; }
+  .gland .ti { font-size: 13px; }
+  .spin { display: inline-block; animation: sp 1s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .pop5 { width: 380px; padding: 14px; max-height: 620px; }
+  .pop5 h2 { font: 600 17px var(--serif); margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
+  .pop5 h2 .sp { flex: 1; }
+  .order { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: var(--w60); margin: 6px 2px 2px; }
+  .order b { background: var(--w06); border-radius: 6px; padding: 2px 6px; color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="intro" class="intro"></div>
+<div id="mockbar" class="mockbar"></div>
+<div class="frame"><div class="tablet" id="tablet"></div></div>
+<div class="notes">
+  <div><h3>WHY IT'S SIMPLER</h3><ul><li>Most links are already printed in the score: repeat signs, D.S., D.C., To Coda, the tempo. Reading them turns the common case into ✓ ✓ ✓.</li><li>Found jumps and found actions are one list, because to the player they're the same: “things to tap on this score”.</li></ul></div>
+  <div><h3>WHAT IT READS</h3><ul><li>Repeat barlines (start and end), segno and coda signs, “D.S.”, “D.C.”, “To Coda”, “Fine”, and printed tempos.</li><li>From these it also knows the playing order, which the pedal can follow, with no setup.</li><li>Runs on import and when the editor opens; never adds anything by itself.</li></ul></div>
+  <div><h3>EVERYTHING ELSE</h3><ul><li>“Add your own” is concept 1: tap the music, then pick from the same one menu.</li><li>Dismissed suggestions stay gone; “Read the music again” brings them back.</li><li>Scanned PDFs and handwritten parts will be hit and miss, so this can only be a helper on top of one of the other four.</li></ul></div>
+</div>
+<script src="mock.js"></script>
+<script>
+let scanning = true;
+let found = [
+  { id: 'f1', a: 'tempo', page: 0, x: 0.2, y: 0.135, value: '96', why: '“♩ = 96” printed at the top' },
+  { id: 'f2', a: 'repeat', page: 1, x: 0.9, y: 0.41, to: { page: 0, x: 0.31, y: 0.515 }, why: 'End-repeat, page 2 → start-repeat, page 1' },
+  { id: 'f3', a: 'coda', page: 1, x: 0.72, y: 0.72, to: { page: 2, x: 0.093, y: 0.55 }, why: '“To Coda”, page 2 → the coda, page 3' },
+  { id: 'f4', a: 'ds', page: 2, x: 0.86, y: 0.22, to: { page: 1, x: 0.51, y: 0.205 }, why: '“D.S. al Coda”, page 3 → the sign, page 2' },
+];
+const colorFor = (f) => COLORS[['f2', 'f3', 'f4', 'f1'].indexOf(f.id)];
+function accept(id) {
+  const f = found.find((x) => x.id === id);
+  if (!f) return;
+  snap();
+  const m = mark(f.a, f.page, f.x, f.y, { value: f.value ?? act(f.a).value ?? '', to: f.to ?? null, color: colorFor(f) });
+  S.marks.push(m);
+  found = found.filter((x) => x !== f);
+}
+function foundHTML() {
+  if (scanning) return '<div class="found"><div class="row"><i class="ti ti-loader-2 spin" style="color:var(--amber)"></i><span class="tx"><b>Reading the music…</b><small>Repeats, signs, codas, tempos</small></span></div></div>';
+  if (!found.length) return '';
+  return `<div class="eyebrow" style="margin-top:10px">Found in the music · ${found.length}</div><div class="found">${found.map((f) => {
+    const a = act(f.a);
+    return `<div class="row"><span class="tx"><b><i class="ti ${a.icon}" style="color:${colorFor(f)}"></i>${a.unit ? `${a.unit} ${f.value}` : a.label}</b><small>${f.why}</small></span>
+      <button class="no" data-k="dismiss" data-f="${f.id}" title="Not this one"><i class="ti ti-x"></i></button><button class="ok" data-k="accept" data-f="${f.id}" title="Add it"><i class="ti ti-check"></i></button></div>`;
+  }).join('')}<button class="btn amber wide" data-k="all" style="margin-top:6px"><i class="ti ti-checks"></i>Add all ${found.length}</button></div>`;
+}
+function orderHTML() {
+  const has = (a) => S.marks.some((m) => m.a === a);
+  if (!(has('repeat') && has('coda') && has('ds'))) return '';
+  return '<div class="eyebrow">Playing order the pedal follows</div><div class="order"><b>1</b>→<b>2</b>↺<b>1</b>→<b>2</b>⇢<b>3</b>↺<b>2</b>⇢<b>3</b> <span>Fine</span></div>';
+}
+init({
+  num: 'CONCEPT 5',
+  title: 'Found in the music',
+  empty: true,
+  desc: 'Opening the editor reads the printed score and offers what it finds: the repeat, the D.S., the To Coda and the tempo, each already wired to where it lands. Tick the ones you want (or Add all). Anything it missed, you add by tapping the music, from the same one menu.',
+  steps: ['Wait a moment while it reads the music.', 'Tap ✓ on a suggestion, or tap its dashed chip on the page. Or Add all.', 'Tap Done and play: tap Repeat on page 2, To Coda, then D.S.', 'Tap the music to add your own (Metronome, Play track…).'],
+}, {
+  sheetTap(pt) { S.sel = null; S.cardPick = false; S.dot = pt; render(); },
+  markTap(m) { S.dot = null; S.sel = m.id; S.cardPick = false; render(); },
+  layer() {
+    if (S.mode !== 'edit' || scanning) return '';
+    let s = '';
+    for (const f of found) {
+      const a = act(f.a), c = colorFor(f);
+      if (f.page === S.page) s += `<button class="chip ghost" data-k="accept" data-f="${f.id}" title="Tap to add" style="left:${f.x * 100}%;top:${f.y * 100}%;--c:${c}"><i class="ti ${a.icon}"></i>${a.unit ? `${a.unit} ${f.value}` : a.label}<i class="ti ti-plus" style="font-size:13px"></i></button>`;
+      if (f.to && f.to.page === S.page) s += `<span class="gland" style="left:${f.to.x * 100}%;top:${f.to.y * 100}%;--c:${c}"><i class="ti ti-flag-3"></i></span>`;
+    }
+    return s;
+  },
+  click(k, el) {
+    if (k === 'accept') { accept(el.dataset.f); render(); return true; }
+    if (k === 'dismiss') { found = found.filter((f) => f.id !== el.dataset.f); render(); return true; }
+    if (k === 'all') { for (const f of [...found]) accept(f.id); render(); toast(`<i class="ti ti-checks" style="color:var(--emerald)"></i> Added. Tap Done and try them.`); return true; }
+    if (k === 'pick') { const d = S.dot; create(el.dataset.a, d.page, d.x, d.y); return true; }
+    if (k === 'close') { S.dot = null; }
+    return false;
+  },
+  ui() {
+    if (S.mode !== 'edit') return '';
+    if (S.placing) return landingBarHTML('margin-left:-180px');
+    let s = '<div class="frosted side scroll">';
+    if (sel()) {
+      s += `<h2><button class="iconb" data-k="close"><i class="ti ti-arrow-left"></i></button>${nameOf(sel())}<span class="sp"></span></h2>${cardHTML(sel())}`;
+    } else {
+      s += '<h2>Buttons<span class="sp"></span></h2><div class="hint">Everything you can tap in this score: jumps and actions alike.</div>';
+      s += foundHTML();
+      s += `<div class="eyebrow" style="margin-top:14px">In this score</div>${listHTML()}`;
+      s += orderHTML();
+      s += '<div class="eyebrow" style="margin-top:14px">Add your own</div><div class="hint"><i class="ti ti-hand-finger"></i> Tap the music where it goes.</div>';
+    }
+    s += '</div>';
+    if (S.dot && S.dot.page === S.page) s += `<div class="frosted pop5 scroll" id="pop"><h2>What happens when you tap here?<span class="sp"></span><button class="iconb" data-k="close"><i class="ti ti-x"></i></button></h2>${pickerHTML('pick')}</div>`;
+    return s;
+  },
+  after() { if (S.dot) anchor('pop', S.dot.x, S.dot.y); },
+});
+setTimeout(() => { scanning = false; render(); }, 1300);
+</script>
+</body>
+</html>

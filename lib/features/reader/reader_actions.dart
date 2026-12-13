@@ -242,8 +242,9 @@ extension _Actions on _ReaderScreenState {
   };
 
   /// Escape closes the top-most layer only, one per press: a popover, then
-  /// a card, Find in score, the Links & Buttons or crop editor, markup,
-  /// and last performance mode (saying so, like the touch unlock).
+  /// a card, Find in score, a jump being placed, the Buttons editor's menu,
+  /// card or drawer, the Buttons or crop editor, markup, and last
+  /// performance mode (saying so, like the touch unlock).
   void _escape() {
     if (_pop != null) return _setChrome(() => _pop = null);
     if (_cardOpen || _display) {
@@ -257,6 +258,12 @@ extension _Actions on _ReaderScreenState {
         _finding = false;
         _hit = null;
       });
+    }
+    if (_editor case final e?) {
+      if (e.placing != Placing.nothing) return e.cancelByUser();
+      if (e.spot != null || e.hasSelection || e.drawer != EditorDrawer.none) {
+        return e.close();
+      }
     }
     if (_editor != null || _crop != null) {
       return _update(() {

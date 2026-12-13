@@ -2,11 +2,11 @@ part of 'reader_screen.dart';
 
 /// Links and on-page buttons in [ReaderScreen]: everything drawn over a
 /// page (pasted music, ink, the PDF's own links, link circles, buttons,
-/// the Links & Buttons panel's taps and drops, crop, Find and markup),
+/// the Buttons editor's taps, crop, Find and markup),
 /// following a link, the pedal and key actions that step through links
 /// and buttons, and the panel's own calls.
 extension _ActionButtons on _ReaderScreenState {
-  /// Opens the Links & Buttons panel, with [select] (a [JumpLink] or a
+  /// Opens the Buttons editor, with [select] (a [JumpLink] or a
   /// [PageButton]) chosen in it.
   void _openActionButtons({Object? select}) {
     if (Restrictions.shared.locks(Restriction.annotations)) {
@@ -121,36 +121,20 @@ extension _ActionButtons on _ReaderScreenState {
     _showToast(l10n.marksSizeApplied(n));
   }
 
-  /// A tap on page [i] at [at] (page fractions) while the panel places.
-  void _tapPage(int i, Offset at) {
-    final e = _editor;
-    if (e == null) return;
-    final l10n = context.l10n;
-    final done = e.tapPage(i, at, buttonLabel: '');
-    if (done != null) {
-      _showToast(l10n.marksLinkPlaced(done.from + 1, done.to + 1));
-    }
-  }
+  /// A tap on page [i] at [at] (page fractions) while a jump is placed.
+  void _tapPage(int i, Offset at) => _placed(_editor?.tapPage(i, at));
 
-  /// A tile dropped on page [i] at [at].
-  void _dropTile(TileDrop d, int i, Offset at) {
-    final e = _editor;
-    if (e == null) return;
-    final l10n = context.l10n;
-    switch (d) {
-      case LinkTileDrop(:final tile):
-        final done = e.dropLinkTile(
-          tile.defaultName(l10n),
-          i,
-          at,
-          landsAtStart: tile.landsAtStart,
-        );
-        if (done != null) {
-          _showToast(l10n.marksLinkPlaced(done.from + 1, done.to + 1));
-        }
-      case ButtonTileDrop(:final action):
-        e.placeButton(action, i, at, label: '');
-    }
+  /// Picked in the menu on an empty spot: placed there.
+  void _placeAtSpot(MarkChoice c) =>
+      _placed(_editor?.placeAtSpot(c, context.l10n));
+
+  /// Picked under the selected mark's Change.
+  void _changeMark(MarkChoice c) => _placed(_editor?.changeTo(c, context.l10n));
+
+  /// Says where a jump just finished goes.
+  void _placed(JumpLink? done) {
+    if (done == null) return;
+    _showToast(context.l10n.marksLinkPlaced(done.from + 1, done.to + 1));
   }
 
   /// Choosing where a link lands in a wide landscape window: both pages
@@ -251,6 +235,9 @@ extension _ActionButtons on _ReaderScreenState {
           IgnorePointer(
             child: ColoredBox(color: Colors.black.withValues(alpha: 0.2)),
           ),
+        // Editing: a tap on an empty spot opens the menu there. Under the
+        // marks, which take their own taps.
+        if (e != null) SpotCatcher(onSpot: (at) => e.tapSpot(i, at)),
         PageMarksLayer(
           marks: _marks,
           page: i,
@@ -273,8 +260,7 @@ extension _ActionButtons on _ReaderScreenState {
           lines: () => _splitLines(document, i),
           onSplitsOff: _stopAtSplitsOff,
         ),
-        if (e != null) _dropTarget(i),
-        // Choosing a tile changes only the editor, not the reader: the
+        // Picking a jump changes only the editor, not the reader: the
         // catcher for the next tap listens to it.
         if (e != null)
           ListenableBuilder(
@@ -296,27 +282,4 @@ extension _ActionButtons on _ReaderScreenState {
       ],
     );
   }
-
-  /// Takes tiles dragged from the panel onto page [i]. It lets taps
-  /// through to the marks under it.
-  Widget _dropTarget(int i) => Builder(
-    builder: (context) => DragTarget<TileDrop>(
-      onAcceptWithDetails: (d) {
-        final box = context.findRenderObject();
-        if (box is! RenderBox || !box.hasSize) return;
-        final local = box.globalToLocal(d.offset);
-        _dropTile(
-          d.data,
-          i,
-          Offset(
-            (local.dx / box.size.width).clamp(0.02, 0.98),
-            (local.dy / box.size.height).clamp(0.02, 0.98),
-          ),
-        );
-      },
-      builder: (context, candidates, _) => candidates.isEmpty
-          ? const SizedBox.expand()
-          : ColoredBox(color: EncoreColors.amber.withValues(alpha: 0.08)),
-    ),
-  );
 }

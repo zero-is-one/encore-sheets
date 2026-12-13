@@ -9,13 +9,12 @@ import 'action_buttons_editor.dart';
 import 'page_strip.dart';
 import 'score_marks.dart';
 
-/// The Links & Buttons panel folded into a bar while a tap on the page
-/// places something, so the page stays clear. For a link it names both
-/// taps up front (where it starts, then where it lands) and lights the
-/// one to do; while choosing the landing, a strip of the score's pages
-/// (with [thumb]) picks the page instead of turning one by one. For a
-/// button it says what to tap and turns pages. Cancel either way. The
-/// panel comes back once it's placed.
+/// The Buttons editor folded into a bar while taps on the page place a
+/// jump, so the page stays clear. It names both taps up front (where it
+/// starts, then where it lands) and lights the one to do; while choosing
+/// the landing, a strip of the score's pages (with [thumb]) picks the page
+/// instead of turning one by one. Cancel takes it back. The editor comes
+/// back once it's placed.
 class PlacingBar extends StatelessWidget {
   const PlacingBar({
     required this.editor,
@@ -44,7 +43,6 @@ class PlacingBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final e = editor;
-    final link = e.placing != Placing.button;
     final landing = e.placing == Placing.linkLanding;
     final strip = landing && thumb != null;
     final bar = FrostedPanel(
@@ -54,39 +52,29 @@ class PlacingBar extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: link
-                ? Wrap(
-                    spacing: 10,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      _Step(
-                        n: 1,
-                        label: l10n.marksStepStart,
-                        state: landing ? _State.done : _State.now,
-                      ),
-                      _Step(
-                        n: 2,
-                        label: e.landsAtStart
-                            ? l10n.marksStepLandsAtStart
-                            : l10n.marksStepLanding,
-                        state: e.landsAtStart
-                            ? _State.done
-                            : landing
-                            ? _State.now
-                            : _State.later,
-                      ),
-                    ],
-                  )
-                : Text(
-                    l10n.marksPlaceButton(e.arming?.label(l10n) ?? ''),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: EncoreText.sans(
-                      size: TextSize.callout,
-                      color: EncoreColors.amber,
-                    ),
-                  ),
+            child: Wrap(
+              spacing: 10,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _Step(
+                  n: 1,
+                  label: l10n.marksStepStart,
+                  state: landing ? _State.done : _State.now,
+                ),
+                _Step(
+                  n: 2,
+                  label: e.landsAtStart
+                      ? l10n.marksStepLandsAtStart
+                      : l10n.marksStepLanding,
+                  state: e.landsAtStart
+                      ? _State.done
+                      : landing
+                      ? _State.now
+                      : _State.later,
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 8),
           if (!strip) ...[_pager(l10n), const SizedBox(width: 8)],
@@ -95,7 +83,7 @@ class PlacingBar extends StatelessWidget {
             height: 44,
             radius: 22,
             fontSize: 13,
-            onTap: () => e.update(e.cancelPlacing),
+            onTap: e.cancelByUser,
           ),
         ],
       ),
