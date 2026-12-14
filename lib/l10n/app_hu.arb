@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 másodperc a következő oldalig} other{{seconds} másodperc a következő oldalig}}",
   "autoscrollSlower": "Lassabb",
   "autoscrollFaster": "Gyorsabb",
-  "autoscrollSecondsPerPage": "{seconds} mp / oldal",
-  "autoscrollSecondsPerScreen": "{seconds} mp / képernyő",
   "autoscrollAddTime": "+5 mp ezen az oldalon",
   "autoscrollContinueNext": "Tovább a következő darabra",
   "autoscrollLockTitle": "Oldal zárolása",

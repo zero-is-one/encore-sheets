@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto-turn speed: five ways to stop − and + reading backwards</title>
+<style>
+/* Fonts the app bundles (SIL OFL), read from the repo when the file is opened there. */
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url('../../../assets/fonts/worksans/WorkSans-Regular.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 500; src: url('../../../assets/fonts/worksans/WorkSans-Medium.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 600; src: url('../../../assets/fonts/worksans/WorkSans-SemiBold.ttf'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 600; src: url('../../../assets/fonts/ebgaramond/EBGaramond-SemiBold.ttf'); }
+
+/* EncoreColors (lib/core/theme/encore_colors.dart) */
+:root {
+  --amber: #F5B841; --amber18: rgba(245,184,65,.18); --amber25: rgba(245,184,65,.25);
+  --ink: #15161B; --night: #0F1014; --stage: #24252B;
+  --rose: #FB7185; --emerald: #34D399;
+  --text-primary: rgba(255,255,255,.85); --text-secondary: rgba(255,255,255,.7);
+  --text-tertiary: rgba(255,255,255,.6); --text-label: rgba(255,255,255,.55); --text-muted: rgba(255,255,255,.5);
+  --fill-faint: rgba(255,255,255,.04); --fill: rgba(255,255,255,.06); --fill-raised: rgba(255,255,255,.08);
+  --fill-active: rgba(255,255,255,.12); --fill-strong: rgba(255,255,255,.18);
+  --divider: rgba(255,255,255,.08); --border: rgba(255,255,255,.12);
+  --sans: 'Work Sans', system-ui, sans-serif; --serif: 'EB Garamond', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--text-primary); font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
+code { font: 12px ui-monospace, Consolas, monospace; color: var(--text-secondary); background: var(--fill); padding: 1px 5px; border-radius: 5px; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 0 0 10px; color: #fff; }
+h2 { font: 600 26px/1.2 var(--serif); margin: 0; color: #fff; }
+.kicker { font: 600 11px var(--sans); letter-spacing: .6px; text-transform: uppercase; color: var(--amber); }
+.lede { color: var(--text-secondary); font-size: 15px; max-width: 820px; margin: 0 0 8px; }
+section { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--divider); }
+.sec-head { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+.badge { font: 600 13px var(--sans); width: 30px; height: 30px; border-radius: 15px; display: inline-grid; place-items: center; background: var(--amber); color: var(--ink); flex: none; transform: translateY(-3px); }
+.badge.bad { background: var(--rose); }
+.tradeoff { margin: 14px 0 0; padding: 12px 14px; border-left: 3px solid var(--amber); background: var(--fill-faint); border-radius: 0 10px 10px 0; max-width: 900px; }
+.tradeoff b { color: var(--amber); font-weight: 600; }
+
+/* Each option: the card on a stage, notes beside it; stacks when narrow. */
+.row { display: grid; grid-template-columns: 380px 1fr; gap: 24px; margin-top: 18px; align-items: start; }
+@media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
+.stagebox { background: var(--stage); border-radius: 18px; padding: 30px 30px; display: grid; place-items: center; }
+.notes { font-size: 14px; color: var(--text-secondary); }
+.notes ul { margin: 6px 0 0; padding-left: 18px; }
+.notes li { margin: 4px 0; }
+.notes b { color: var(--text-primary); font-weight: 600; }
+.good { color: var(--emerald); } .bad { color: var(--rose); }
+
+/* The play card (lib/features/reader/widgets/autoscroll_transport.dart). */
+.card { width: 320px; padding: 8px 8px 14px 16px; background: rgba(21,22,27,.96); border: 1px solid var(--border); border-radius: 18px; }
+.head { font: 600 11px var(--sans); letter-spacing: .6px; color: var(--text-tertiary); padding: 6px 0 10px; }
+.line { display: flex; align-items: center; gap: 8px; padding-right: 8px; }
+.btn { flex: none; width: 40px; height: 40px; border-radius: 20px; border: 0; background: var(--fill); color: #fff; display: grid; place-items: center; cursor: pointer; font: 500 13px var(--sans); }
+.btn:hover { background: var(--fill-active); }
+.btn.play { width: 44px; height: 44px; border-radius: 22px; background: var(--amber); color: var(--ink); }
+.btn.wide { width: auto; padding: 0 12px; gap: 6px; display: inline-flex; align-items: center; }
+.btn svg { width: 16px; height: 16px; }
+.val { flex: 1; text-align: center; font: 500 15px var(--sans); color: var(--text-primary); }
+.val small { display: block; font-size: 11px; color: var(--text-tertiary); font-weight: 400; line-height: 1.2; }
+.sub { padding: 12px 8px 0 0; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+.sub .grow { flex: 1; }
+.divider { height: 1px; background: var(--divider); margin: 14px 8px 10px 0; }
+.lock { margin-right: 8px; background: var(--fill); border-radius: 12px; padding: 10px 12px; display: flex; gap: 12px; align-items: center; }
+.lock b { display: block; font-weight: 400; font-size: 14px; }
+.lock span { font-size: 12px; color: var(--text-tertiary); }
+.lock svg { width: 18px; height: 18px; flex: none; }
+.pill { font: 500 12px var(--sans); padding: 6px 10px; border-radius: 16px; border: 0; background: var(--fill); color: #fff; cursor: pointer; }
+.pill:hover { background: var(--fill-active); }
+.pill.on { background: var(--amber); color: var(--ink); }
+
+/* Option 3: slider with named ends. */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 2px; background: var(--fill-strong); margin: 0; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 11px; background: var(--amber); border: 0; cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 11px; background: var(--amber); border: 0; cursor: pointer; }
+.ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-tertiary); margin-top: 6px; }
+
+/* Option 5: the speed meter. */
+.meter { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
+.meter i { width: 6px; height: 10px; border-radius: 2px; background: var(--fill-strong); }
+.meter i.on { background: var(--amber); }
+</style>
+</head>
+<body>
+<main>
+<div class="kicker">Reader · auto-turn card</div>
+<h1>Auto-turn speed: − and + read backwards</h1>
+<p class="lede">The card shows <b>seconds a page</b>, but its buttons are named for <b>speed</b>. Tapping <b>+</b> (Faster) makes the number go <i>down</i>, and tapping <b>−</b> (Slower) makes it go <i>up</i>. Next to + there's also a <b>+5 s</b> button, where + means more time. Below are five ways to make the buttons and the number agree. Every card on this page works: tap its buttons.</p>
+
+<section>
+  <div class="sec-head"><span class="badge bad">!</span><h2>Today</h2></div>
+  <div class="row">
+    <div class="stagebox"><div class="card" id="c0"></div></div>
+    <div class="notes">
+      <ul>
+        <li>Tap <b>+</b>: 20 s becomes 19 s. <span class="bad">The plus made the number smaller.</span></li>
+        <li>The <b>+5 s</b> button sits right next to it and <span class="bad">adds time</span>, so the two plus buttons do opposite things.</li>
+        <li>The "Slower" and "Faster" names only show as tooltips, so on a tablet nobody sees them.</li>
+        <li>Auto-scroll has the same problem with <code>s / screen</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><span class="badge">1</span><h2>Count the seconds: + means more time</h2></div>
+  <div class="row">
+    <div class="stagebox"><div class="card" id="c1"></div></div>
+    <div class="notes">
+      Keep the seconds and the − and + icons, but make them change the number the way they look: <b>+ adds a second, − takes one off</b>. The row gets a heading, "Time on each page", so it's clear the number is time, not speed.
+      <ul>
+        <li class="good">Smallest change: swap the two callbacks and their tooltips.</li>
+        <li class="good">Now agrees with "+5 s this page", which moves to its own row under the stepper and is named in full.</li>
+        <li class="bad">+ now makes it slower, which may still trip up someone thinking "+ = faster".</li>
+      </ul>
+    </div>
+  </div>
+  <p class="tradeoff"><b>Trade-off:</b> the number and the sign agree, but the sign and the speed don't.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="badge">2</span><h2>Name the buttons: Slower · Faster</h2></div>
+  <div class="row">
+    <div class="stagebox"><div class="card" id="c2"></div></div>
+    <div class="notes">
+      Drop the − and + icons altogether. Show the words <b>Slower</b> and <b>Faster</b> on the buttons, each with an arrow. The seconds stay in the middle as the result, with "a page" underneath.
+      <ul>
+        <li class="good">No sign to read backwards: the button says what it does.</li>
+        <li class="good">The only + left is on "+5 s this page", where it does mean more time.</li>
+        <li class="bad">Wider buttons; the number gets less room (it still fits "120 s").</li>
+      </ul>
+    </div>
+  </div>
+  <p class="tradeoff"><b>Trade-off:</b> it's clear in any language and needs no learning, but takes more room and means translating two button labels.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="badge">3</span><h2>A slider from Slow to Fast</h2></div>
+  <div class="row">
+    <div class="stagebox"><div class="card" id="c3"></div></div>
+    <div class="notes">
+      Replace the stepper with a slider. Its left end is labelled <b>Slow</b> (120 s) and its right end <b>Fast</b> (2 s), and the seconds at the top change as you drag. Small − and + buttons at each end still nudge it one second at a time, for pedals and keyboards.
+      <ul>
+        <li class="good">Direction reads from the layout: right is faster, as on any speed control.</li>
+        <li class="good">You can get from 10 s to 60 s in one drag, not 50 taps.</li>
+        <li class="bad">The scale isn't even: it spaces short times wider (2–30 s takes half the track) so small changes are easy where they matter.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="tradeoff"><b>Trade-off:</b> it's quick for big changes and the ends are clear, but less precise by touch, so the nudge buttons stay.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="badge">4</span><h2>Pick a time: no − or + at all</h2></div>
+  <div class="row">
+    <div class="stagebox"><div class="card" id="c4"></div></div>
+    <div class="notes">
+      Show a row of common times as chips: <b>5 · 10 · 15 · 20 · 30 · 45 · 60 s</b>. Tap one to choose it. The <b>Other…</b> chip opens a small number field for anything in between. The question becomes "how long?", not "faster or slower?".
+      <ul>
+        <li class="good">Nothing to read backwards: you choose the number you want.</li>
+        <li class="good">One tap to the time you want, and the chosen time is easy to see from a distance.</li>
+        <li class="bad">Fine-tuning by a second or two needs "Other…", and pedals can't step through the times.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="tradeoff"><b>Trade-off:</b> it's the clearest option, but the slowest for small changes.</p>
+</section>
+
+<section>
+  <div class="sec-head"><span class="badge">5</span><h2>Show speed, not seconds</h2></div>
+  <div class="row">
+    <div class="stagebox"><div class="card" id="c5"></div></div>
+    <div class="notes">
+      Keep − and +, but make the big number a <b>speed</b>, so + makes it go up. It shows as a step from 1 to 10 with a bar that fills as it gets faster. The seconds are still there, small, underneath: "Speed 5 · 15 s a page".
+      <ul>
+        <li class="good">+ means faster, the number goes up and the bar grows: all three agree.</li>
+        <li class="good">Works the same way for auto-scroll and Reflow, which already have a speed.</li>
+        <li class="bad">It's coarse: 10 steps (2, 4, 6, 8, 10, 15, 20, 30, 45, 60 s) instead of every second, and "Speed 5" means nothing until you read the seconds.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="tradeoff"><b>Trade-off:</b> the buttons, number and bar all agree, but the number is an abstract scale rather than the time you think in.</p>
+</section>
+</main>
+
+<script>
+// Small original line icons (stroke paths, drawn for this mockup).
+const ic = {
+  play: '<svg viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>',
+  minus: '<svg viewBox="0 0 16 16"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  plus: '<svg viewBox="0 0 16 16"><path d="M3 8h10M8 3v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  clockPlus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="8" r="5"/><path d="M7 5.5V8l1.5 1.2M12.5 2.5v3M11 4h3"/></svg>',
+  slower: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4L6 8l4 4"/></svg>',
+  faster: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l4 4-4 4M9 4l4 4-4 4"/></svg>',
+  lock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></svg>',
+};
+const clamp = (v) => Math.max(2, Math.min(120, v));
+const play = '<button class="btn play" title="Start turning pages">' + ic.play + '</button>';
+const lock = '<div class="divider"></div><div class="head" style="padding:0 0 8px">PERFORM</div>' +
+  '<div class="lock">' + ic.lock + '<div><b>Lock the page</b><span>Only edges, swipes and pedals turn pages. Hold two fingers to unlock.</span></div></div>';
+const card = (body) => '<div class="head">AUTO-TURN</div>' + body + lock;
+
+// One card per option: render(state) returns its HTML; buttons carry data-d (seconds change) or data-s (set).
+const options = {
+  c0: { s: 20, render: (s) => card(
+    '<div class="line">' + play +
+    '<button class="btn" data-d="1" title="Slower">' + ic.minus + '</button>' +
+    '<div class="val">' + s + ' s / page</div>' +
+    '<button class="btn" data-d="-1" title="Faster">' + ic.plus + '</button>' +
+    '<button class="btn" data-d="5" title="+5 s this page">' + ic.clockPlus + '</button></div>') },
+
+  c1: { s: 20, render: (s) => card(
+    '<div class="head" style="padding:0 0 6px;margin-left:52px">TIME ON EACH PAGE</div>' +
+    '<div class="line">' + play +
+    '<button class="btn" data-d="-1" title="1 second less">' + ic.minus + '</button>' +
+    '<div class="val">' + s + ' s</div>' +
+    '<button class="btn" data-d="1" title="1 second more">' + ic.plus + '</button></div>' +
+    '<div class="sub"><span class="grow">This page only</span><button class="btn wide" data-d="5">' + ic.clockPlus + '+5 s</button></div>') },
+
+  c2: { s: 20, render: (s) => card(
+    '<div class="line">' + play +
+    '<button class="btn wide" data-d="1">' + ic.slower + 'Slower</button>' +
+    '<div class="val">' + s + ' s<small>a page</small></div>' +
+    '<button class="btn wide" data-d="-1">Faster' + ic.faster + '</button></div>' +
+    '<div class="sub"><span class="grow">This page only</span><button class="btn wide" data-d="5">' + ic.clockPlus + '+5 s</button></div>') },
+
+  // Slider position 0..100 → seconds 120..2, spaced wider at short times.
+  c3: { s: 20, render: (s) => card(
+    '<div class="line">' + play + '<div class="val" style="text-align:left;padding-left:6px">' + s + ' s<small>on each page</small></div>' +
+    '<button class="btn wide" data-d="5">' + ic.clockPlus + '+5 s</button></div>' +
+    '<div style="padding:16px 8px 0 0"><div class="line" style="padding:0;gap:10px">' +
+    '<button class="btn" style="width:30px;height:30px" data-d="1" title="Slower">' + ic.minus + '</button>' +
+    '<input type="range" min="0" max="100" value="' + toPos(s) + '">' +
+    '<button class="btn" style="width:30px;height:30px" data-d="-1" title="Faster">' + ic.plus + '</button></div>' +
+    '<div class="ends" style="padding:0 40px"><span>Slow</span><span>Fast</span></div></div>') },
+
+  c4: { s: 20, render: (s) => card(
+    '<div class="line">' + play + '<div class="val" style="text-align:left;padding-left:6px">' + s + ' s<small>on each page</small></div>' +
+    '<button class="btn wide" data-d="5">' + ic.clockPlus + '+5 s</button></div>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:6px;padding:14px 8px 0 0">' +
+    [5, 10, 15, 20, 30, 45, 60].map((v) => '<button class="pill' + (v === s ? ' on' : '') + '" data-s="' + v + '">' + v + ' s</button>').join('') +
+    '<button class="pill' + ([5, 10, 15, 20, 30, 45, 60].includes(s) ? '' : ' on') + '" data-other>Other…</button></div>') },
+
+  c5: { s: 15, render: (s) => {
+    const step = speedOf(s);
+    return card(
+      '<div class="line">' + play +
+      '<button class="btn" data-v="-1" title="Slower">' + ic.minus + '</button>' +
+      '<div class="val">Speed ' + (step + 1) + '<small>' + s + ' s a page</small>' +
+      '<div class="meter">' + STEPS.map((_, i) => '<i class="' + (i <= step ? 'on' : '') + '"></i>').join('') + '</div></div>' +
+      '<button class="btn" data-v="1" title="Faster">' + ic.plus + '</button></div>' +
+      '<div class="sub"><span class="grow">This page only</span><button class="btn wide" data-d="5">' + ic.clockPlus + '+5 s</button></div>');
+  } },
+};
+
+// Option 3's uneven scale: position p (0..100) → seconds, short times get more track.
+function toSecs(p) { return clamp(Math.round(120 * Math.pow(2 / 120, p / 100))); }
+function toPos(s) { return Math.round(100 * Math.log(s / 120) / Math.log(2 / 120)); }
+// Option 5's speed steps, slowest first.
+const STEPS = [60, 45, 30, 20, 15, 10, 8, 6, 4, 2];
+function speedOf(s) { let best = 0; STEPS.forEach((v, i) => { if (Math.abs(v - s) < Math.abs(STEPS[best] - s)) best = i; }); return best; }
+
+function draw(id) {
+  const o = options[id], el = document.getElementById(id);
+  el.innerHTML = o.render(o.s);
+  el.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { o.s = clamp(o.s + +b.dataset.d); draw(id); });
+  el.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { o.s = +b.dataset.s; draw(id); });
+  el.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => {
+    o.s = STEPS[Math.max(0, Math.min(STEPS.length - 1, speedOf(o.s) + +b.dataset.v))]; draw(id);
+  });
+  el.querySelectorAll('[data-other]').forEach((b) => b.onclick = () => {
+    const v = parseInt(prompt('Seconds on each page (2–120)', o.s), 10);
+    if (v) { o.s = clamp(v); draw(id); }
+  });
+  const r = el.querySelector('input[type=range]');
+  if (r) r.oninput = () => { o.s = toSecs(+r.value); el.querySelector('.val').firstChild.textContent = o.s + ' s'; };
+  if (r) r.onchange = () => draw(id);
+}
+Object.keys(options).forEach(draw);
+</script>
+</body>
+</html>

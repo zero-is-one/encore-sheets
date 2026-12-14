@@ -46,10 +46,12 @@ void main() {
     tester,
   ) async {
     final calls = await pump(tester, setlist: true);
-    expect(find.text('18 s / screen'), findsOneWidget);
+    expect(find.text('18 s'), findsOneWidget);
+    expect(find.text('a screen'), findsOneWidget);
+    expect(find.text('This page only'), findsNothing);
     await tester.tap(find.byTooltip('Start scrolling'));
-    await tester.tap(find.byTooltip('Slower'));
-    await tester.tap(find.byTooltip('Faster'));
+    await tester.tap(find.text('Slower'));
+    await tester.tap(find.text('Faster'));
     await tester.tap(find.text('Continue into next piece'));
     await tester.tap(find.text('Lock the page'));
     expect(calls, ['play', 'slower', 'faster', 'next', 'lock']);
@@ -66,7 +68,9 @@ void main() {
     tester,
   ) async {
     final calls = await pump(tester, paged: true, running: true);
-    expect(find.text('12 s / page'), findsOneWidget);
+    expect(find.text('12 s'), findsOneWidget);
+    expect(find.text('a page'), findsOneWidget);
+    expect(find.text('This page only'), findsOneWidget);
     expect(find.bySemanticsLabel('6 seconds to the next page'), findsOneWidget);
     await tester.tap(find.byTooltip('+5 s this page'));
     expect(calls, ['add']);

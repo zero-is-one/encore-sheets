@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 δευτερόλεπτο ως την επόμενη σελίδα} other{{seconds} δευτερόλεπτα ως την επόμενη σελίδα}}",
   "autoscrollSlower": "Πιο αργά",
   "autoscrollFaster": "Πιο γρήγορα",
-  "autoscrollSecondsPerPage": "{seconds} δευτ./σελ.",
-  "autoscrollSecondsPerScreen": "{seconds} δευτ./οθόνη",
   "autoscrollAddTime": "+5 δευτ. σε αυτή τη σελίδα",
   "autoscrollContinueNext": "Συνέχεια στο επόμενο κομμάτι",
   "autoscrollLockTitle": "Κλείδωμα σελίδας",

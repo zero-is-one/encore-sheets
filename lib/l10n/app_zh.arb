@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 秒后翻到下一页} other{{seconds} 秒后翻到下一页}}",
   "autoscrollSlower": "更慢",
   "autoscrollFaster": "更快",
-  "autoscrollSecondsPerPage": "{seconds} 秒/页",
-  "autoscrollSecondsPerScreen": "{seconds} 秒/屏",
   "autoscrollAddTime": "本页 +5 秒",
   "autoscrollContinueNext": "继续下一首",
   "autoscrollLockTitle": "锁定页面",

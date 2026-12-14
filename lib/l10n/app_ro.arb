@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 secundă până la pagina următoare} few{{seconds} secunde până la pagina următoare} other{{seconds} de secunde până la pagina următoare}}",
   "autoscrollSlower": "Mai încet",
   "autoscrollFaster": "Mai repede",
-  "autoscrollSecondsPerPage": "{seconds} s / pagină",
-  "autoscrollSecondsPerScreen": "{seconds} s / ecran",
   "autoscrollAddTime": "+5 s la această pagină",
   "autoscrollContinueNext": "Continuă cu piesa următoare",
   "autoscrollLockTitle": "Blochează pagina",

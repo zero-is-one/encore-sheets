@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 segon per a la pàgina següent} other{{seconds} segons per a la pàgina següent}}",
   "autoscrollSlower": "Més lent",
   "autoscrollFaster": "Més ràpid",
-  "autoscrollSecondsPerPage": "{seconds} s / pàgina",
-  "autoscrollSecondsPerScreen": "{seconds} s / pantalla",
   "autoscrollAddTime": "+5 s aquesta pàgina",
   "autoscrollContinueNext": "Continua amb la peça següent",
   "autoscrollLockTitle": "Bloqueja la pàgina",

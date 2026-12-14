@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 sekunti seuraavaan sivuun} other{{seconds} sekuntia seuraavaan sivuun}}",
   "autoscrollSlower": "Hitaammin",
   "autoscrollFaster": "Nopeammin",
-  "autoscrollSecondsPerPage": "{seconds} s/sivu",
-  "autoscrollSecondsPerScreen": "{seconds} s/näyttö",
   "autoscrollAddTime": "+5 s tälle sivulle",
   "autoscrollContinueNext": "Jatka seuraavaan kappaleeseen",
   "autoscrollLockTitle": "Lukitse sivu",

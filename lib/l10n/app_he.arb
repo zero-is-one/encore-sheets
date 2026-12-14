@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{שנייה אחת לעמוד הבא} two{שתי שניות לעמוד הבא} other{{seconds} שניות לעמוד הבא}}",
   "autoscrollSlower": "לאט יותר",
   "autoscrollFaster": "מהר יותר",
-  "autoscrollSecondsPerPage": "{seconds} שנ׳ / עמוד",
-  "autoscrollSecondsPerScreen": "{seconds} שנ׳ / מסך",
   "autoscrollAddTime": "+5 שנ׳ לעמוד הזה",
   "autoscrollContinueNext": "המשך ליצירה הבאה",
   "autoscrollLockTitle": "נעילת העמוד",
