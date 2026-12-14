@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflow progress: five options · Encore Sheets mockup</title>
+<style>
+/* The app's bundled fonts (OFL), loaded from the repo; system fonts otherwise. */
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url('../../../assets/fonts/worksans/WorkSans-Regular.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 500; src: url('../../../assets/fonts/worksans/WorkSans-Medium.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 600; src: url('../../../assets/fonts/worksans/WorkSans-SemiBold.ttf'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 600; src: url('../../../assets/fonts/ebgaramond/EBGaramond-SemiBold.ttf'); }
+
+/* Tokens from lib/core/theme/encore_colors.dart */
+:root {
+  --amber: #F5B841; --amber16: rgba(245,184,65,.16); --amber50: rgba(245,184,65,.5);
+  --ink: #15161B; --night: #0F1014; --stage: #24252B;
+  --sky: #38BDF8; --sky16: rgba(56,189,248,.16); --emerald: #34D399;
+  --textPrimary: rgba(255,255,255,.85); --textSecondary: rgba(255,255,255,.7); --textTertiary: rgba(255,255,255,.6);
+  --textLabel: rgba(255,255,255,.55); --textMuted: rgba(255,255,255,.5); --iconFaint: rgba(255,255,255,.3);
+  --fillFaint: rgba(255,255,255,.04); --fill: rgba(255,255,255,.06); --fillRaised: rgba(255,255,255,.08);
+  --fillActive: rgba(255,255,255,.12); --divider: rgba(255,255,255,.08); --border: rgba(255,255,255,.12);
+  --paper: #FDFCF8;
+  --sans: 'Work Sans', system-ui, sans-serif; --serif: 'EB Garamond', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--textPrimary); font-family: var(--sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.frame { margin: 0 auto; padding: 24px 24px 60px; max-width: 1360px; }
+.ctl { position: sticky; top: 0; z-index: 5; background: rgba(15,16,20,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--divider); padding: 8px 24px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--textMuted); }
+.ctl button, .ctl a { font: 500 12px var(--sans); color: var(--textSecondary); background: var(--fill); border: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+.ctl button.on { background: var(--amber16); color: var(--amber); }
+.ctl .sp { flex: 1; }
+h1 { font: 600 34px/1.15 var(--serif); margin: 6px 0 10px; color: #fff; }
+h2 { font: 600 26px/1.2 var(--serif); margin: 0 0 6px; color: #fff; }
+.kicker { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); text-transform: uppercase; }
+p.lede { color: var(--textTertiary); font-size: 15px; line-height: 1.55; max-width: 900px; margin: 0 0 8px; }
+p.lede b { color: var(--textPrimary); }
+ul.facts { margin: 12px 0 0; padding-left: 18px; max-width: 900px; color: var(--textMuted); font-size: 13px; line-height: 1.6; }
+ul.facts b { color: var(--sky); font-weight: 600; }
+section { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--divider); }
+.tradeoff { margin: 14px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--fillFaint); border-left: 3px solid var(--amber); color: var(--textSecondary); line-height: 1.5; max-width: 900px; }
+.tradeoff b { color: var(--textPrimary); }
+
+.pair { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+@media (max-width: 820px) { .pair { grid-template-columns: 1fr; } }
+.cap { font-size: 12px; color: var(--textMuted); margin: 0 0 8px; }
+
+/* ---------- the reader ---------- */
+.reader { position: relative; background: var(--stage); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); }
+.land .reader { aspect-ratio: 4 / 3; --sh: 74px; }
+.port .reader { aspect-ratio: 3 / 4.3; --sh: 58px; }
+.bar { position: absolute; inset: 0 0 auto 0; height: 50px; background: rgba(21,22,27,.96); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; padding: 0 10px; z-index: 3; }
+.bar .ib { height: 30px; min-width: 30px; padding: 0 6px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--textSecondary); font: 500 12px var(--sans); white-space: nowrap; }
+.bar .mid { flex: 1; min-width: 0; text-align: center; }
+.bar .tt { font: 600 16px var(--serif); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .st { font-size: 11px; color: var(--textMuted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 14px; transition: opacity .3s; }
+.bar .st.amber { color: var(--amber); } .bar .st.ok { color: var(--emerald); }
+.bar .segs { display: inline-flex; background: var(--fill); border-radius: 9px; padding: 2px; }
+.bar .segs span { padding: 5px 9px; border-radius: 7px; font: 500 12px var(--sans); color: var(--textSecondary); }
+.bar .segs span.on { background: var(--amber16); color: var(--amber); }
+.port .bar .wide { display: none; }
+.bar .prog { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--amber); transition: width .25s linear, opacity .4s; }
+
+/* the strip: systems end to end */
+.strip { position: absolute; inset: 50px 0 0 0; display: flex; align-items: center; overflow: hidden; }
+.line { display: flex; gap: 0; padding-left: 14px; transition: opacity .35s, filter .35s; }
+.sys { flex: none; height: var(--sh); width: calc(var(--sh) * var(--r)); background: var(--paper); padding: calc(var(--sh) * .16) 10px 0 10px; position: relative; border-right: 1px solid #e8e5dc; }
+.sys i { display: block; height: calc(var(--sh) * .24); margin-bottom: calc(var(--sh) * .14); border-left: 2px solid #555;
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), rgba(60,60,60,.7) calc(25% - 1px) 25%),
+    repeating-linear-gradient(to bottom, rgba(60,60,60,.75) 0 1px, transparent 1px 25%);
+  background-size: 100% 92%, 100% 100%; }
+.sys b { position: absolute; width: 6px; height: 5px; border-radius: 50%; background: #333; transform: rotate(-20deg); }
+.sys .pn { position: absolute; top: 3px; left: 6px; font: 500 8px var(--sans); color: #999; }
+.sys.new { animation: drop .5s ease-out; }
+@keyframes drop { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.wait { flex: none; height: var(--sh); width: calc(var(--sh) * 2.4); background: repeating-linear-gradient(-45deg, rgba(253,252,248,.07) 0 8px, rgba(253,252,248,.03) 8px 16px); border: 1px dashed rgba(255,255,255,.18); display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--textMuted); font-size: 11px; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.18); border-top-color: var(--amber); animation: spin .8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* whole pages (Pages view, the blocked state) */
+.pages { position: absolute; inset: 50px 0 0 0; display: flex; gap: 10px; justify-content: center; align-items: center; padding: 14px; }
+.page { height: 92%; aspect-ratio: 1 / 1.3; background: var(--paper); border-radius: 2px; padding: 9% 7% 0; display: flex; flex-direction: column; gap: 7%; box-shadow: 0 4px 14px rgba(0,0,0,.4); position: relative; }
+.port .page { height: auto; width: 92%; }
+.page i { display: block; height: 8%; border-left: 2px solid #777; background: repeating-linear-gradient(to bottom, rgba(60,60,60,.5) 0 1px, transparent 1px 25%); }
+
+/* overlays */
+.dim .line, .dim .pages { filter: blur(3px) brightness(.45); }
+.pill { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; display: inline-flex; align-items: center; gap: 9px; padding: 0 6px 0 12px; height: 38px; border-radius: 19px; background: #2b2c33; border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0,0,0,.45); font-size: 12.5px; color: var(--textPrimary); white-space: nowrap; }
+.pill .x { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: var(--textMuted); }
+.pill .go { height: 28px; padding: 0 12px; border-radius: 14px; background: var(--amber); color: #1a1405; font-weight: 600; display: inline-flex; align-items: center; }
+.ring { width: 20px; height: 20px; border-radius: 50%; flex: none; background: conic-gradient(var(--amber) calc(var(--p) * 1%), rgba(255,255,255,.14) 0); -webkit-mask: radial-gradient(circle, transparent 6px, #000 6.5px); mask: radial-gradient(circle, transparent 6px, #000 6.5px); }
+
+.card { position: absolute; z-index: 4; background: var(--ink); border: 1px solid var(--border); border-radius: 20px; padding: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.55); }
+.card .t { font: 600 20px var(--serif); color: #fff; }
+.card .s { font-size: 12px; color: var(--textMuted); margin-top: 3px; }
+.mbar { height: 6px; border-radius: 3px; background: var(--fillActive); margin: 14px 0 8px; overflow: hidden; }
+.mbar div { height: 100%; background: var(--amber); border-radius: 3px; transition: width .25s linear; }
+.meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--textSecondary); }
+.thumbs { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; margin-top: 12px; }
+.port .thumbs { grid-template-columns: repeat(8, 1fr); }
+.th { aspect-ratio: 1 / 1.3; border-radius: 3px; background: rgba(253,252,248,.14); position: relative; }
+.th.done { background: rgba(253,252,248,.85); }
+.th.done::after { content: ''; position: absolute; right: -3px; top: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
+.th.now { background: rgba(253,252,248,.45); outline: 1.5px solid var(--amber); animation: pulse .8s ease-in-out infinite alternate; }
+@keyframes pulse { to { outline-color: transparent; } }
+.btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.btn { height: 34px; padding: 0 13px; border-radius: 10px; display: inline-flex; gap: 6px; align-items: center; font: 600 13px var(--sans); background: var(--fill); color: var(--textPrimary); white-space: nowrap; }
+
+/* 3: the workbench */
+.bench { position: absolute; right: 12px; top: 64px; bottom: 14px; width: 27%; z-index: 3; background: rgba(21,22,27,.94); border: 1px solid var(--border); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; transition: opacity .4s, transform .4s; }
+.port .bench { width: auto; left: 12px; top: auto; height: 46%; flex-direction: row; }
+.bench .hd { font-size: 11px; color: var(--textMuted); display: flex; justify-content: space-between; }
+.port .bench .hd { flex-direction: column; justify-content: flex-start; gap: 6px; width: 40%; }
+.bench .hd b { color: var(--textPrimary); font-weight: 600; }
+.bench .scan { flex: 1; min-height: 0; aspect-ratio: 1 / 1.3; margin: 0 auto; background: var(--paper); border-radius: 2px; position: relative; padding: 9% 7% 0; display: flex; flex-direction: column; gap: 7%; overflow: hidden; }
+.bench .scan i { display: block; height: 8%; border-left: 2px solid #777; background: repeating-linear-gradient(to bottom, rgba(60,60,60,.55) 0 1px, transparent 1px 25%); position: relative; }
+.bench .scan i.hit { outline: 1.5px solid var(--sky); outline-offset: 5px; background-color: rgba(56,189,248,.1); }
+.bench .scan .beam { position: absolute; left: 0; right: 0; height: 18px; background: linear-gradient(to bottom, transparent, rgba(56,189,248,.35), transparent); border-bottom: 1.5px solid var(--sky); }
+.gone { opacity: 0; transform: translateX(16px); pointer-events: none; }
+
+/* 4: Display card */
+.dcard { right: 10px; top: 58px; width: 300px; }
+.port .dcard { left: 10px; right: 10px; width: auto; }
+.lbl { font: 600 11px var(--sans); letter-spacing: .6px; color: var(--textLabel); text-transform: uppercase; margin: 14px 0 6px; }
+.vt-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vt { height: 58px; border-radius: 12px; background: var(--fill); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 500 11.5px var(--sans); color: var(--textPrimary); position: relative; }
+.vt .d { display: flex; gap: 2px; height: 16px; } .vt .d b { width: 10px; background: currentColor; opacity: .35; border-radius: 1px; }
+.vt.on { background: var(--amber16); border-color: var(--amber50); color: var(--amber); }
+.vt .ring { position: absolute; top: 5px; right: 5px; width: 16px; height: 16px; -webkit-mask: radial-gradient(circle, transparent 4.5px, #000 5px); mask: radial-gradient(circle, transparent 4.5px, #000 5px); }
+.vt small { font-size: 10px; color: var(--amber); }
+
+/* 5: page track */
+.track { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(21,22,27,.92); border: 1px solid var(--border); font-size: 11.5px; color: var(--textMuted); white-space: nowrap; transition: opacity .5s; }
+.track .cells { flex: 1; display: flex; gap: 2px; position: relative; height: 10px; }
+.track .cells span { flex: 1; border-radius: 2px; background: var(--fillActive); transition: background .3s; }
+.track .cells span.done { background: var(--amber50); }
+.track .cells span.here { background: var(--amber); box-shadow: 0 0 0 2px rgba(245,184,65,.35); }
+.port .track .lab { display: none; }
+</style>
+</head>
+<body>
+<div class="ctl">
+  <span>Jump to</span>
+  <a href="#o1">1 · Line under the bar</a><a href="#o2">2 · Building card</a><a href="#o3">3 · Watch it build</a><a href="#o4">4 · Ready in the background</a><a href="#o5">5 · Your page first</a>
+  <span class="sp"></span>
+  <span>Score length</span>
+  <button data-n="8">8 pages</button><button data-n="24" class="on">24 pages</button><button data-n="60">60 pages</button>
+  <button id="pause">Pause</button>
+</div>
+<div class="frame">
+  <div class="kicker">Mockup · Reader · Reflow</div>
+  <h1>Showing progress while Reflow finds the systems</h1>
+  <p class="lede">Picking <b>Reflow</b> in the Display card makes the app look for the systems on every page (<code>ScoreMarks.detectZones</code>, about a third of a second a page). Today nothing shows while it works: the strip opens on a <b>guess of five even bands a page</b>, then jumps when the last page is done. On a long score that's several seconds of wrong music with no sign anything is happening.</p>
+  <p class="lede">Five ways to show it. Each plays on a loop, landscape tablet on the left and portrait on the right. Use <b>Score length</b> above to see a short and a long score.</p>
+  <ul class="facts">
+    <li><b>Every option</b> needs <code>detectZones</code> to report each page as it finishes, not only at the end, so the strip can fill in as it goes.</li>
+    <li><b>Only once a score.</b> The zones are saved with the score's marks, so the wait happens the first time Reflow opens it (or after Edit zones › Reset). Every option shows nothing on later opens.</li>
+    <li><b>Never the guessed bands.</b> A page not read yet shows as a "Reading…" gap (or not at all), never as five even bands that later jump.</li>
+  </ul>
+
+  <section id="o1">
+    <div class="kicker">Option 1</div>
+    <h2>A line under the Reflow bar</h2>
+    <p class="lede">The smallest change. The strip opens at once with the pages already read; a thin <b>amber line</b> fills along the bottom of the Reflow bar and the title gets a second line: <b>"Finding systems · 9 of 24 pages"</b>. When it's done the line reads "Ready" for a moment and fades. If you play past the last page read, a <b>Reading…</b> gap holds its place.</p>
+    <div class="pair"><div class="land"><p class="cap">Tablet landscape</p><div class="demo" data-o="1"></div></div><div class="port"><p class="cap">Tablet portrait</p><div class="demo" data-o="1"></div></div></div>
+    <div class="tradeoff"><b>Trade-off:</b> quiet and never in the way, but easy to miss: the bar hides in Scroll mode while it plays, and there's no "about how long".</div>
+  </section>
+
+  <section id="o2">
+    <div class="kicker">Option 2</div>
+    <h2>A building card</h2>
+    <p class="lede">Reflow waits until it's ready. The pages dim behind a card: <b>"Building the flow"</b>, a progress bar, a row of page thumbnails that tick off one by one, and <b>"Page 9 of 24 · about 5 s left"</b>. <b>Back to pages</b> cancels and leaves you where you were. The card only appears if the work takes longer than half a second, so a short score just opens.</p>
+    <div class="pair"><div class="land"><p class="cap">Tablet landscape</p><div class="demo" data-o="2"></div></div><div class="port"><p class="cap">Tablet portrait</p><div class="demo" data-o="2"></div></div></div>
+    <div class="tradeoff"><b>Trade-off:</b> unmistakable and honest about the time, and the strip never changes under you. But you can't read anything until the whole score is done, which on 60 pages is around 20 seconds.</div>
+  </section>
+
+  <section id="o3">
+    <div class="kicker">Option 3</div>
+    <h2>Watch it build</h2>
+    <p class="lede">A small <b>workbench</b> docks beside the strip (under it in portrait) showing the page being read: a sky line sweeps down it and boxes each system it finds, then those systems <b>drop into the strip</b>. You can already read and turn through what's there. The workbench slides away when the last page is done; × closes it early and the work goes on.</p>
+    <div class="pair"><div class="land"><p class="cap">Tablet landscape</p><div class="demo" data-o="3"></div></div><div class="port"><p class="cap">Tablet portrait</p><div class="demo" data-o="3"></div></div></div>
+    <div class="tradeoff"><b>Trade-off:</b> explains what Reflow does (and so why Edit zones exists) the first time you see it. It takes room from the music while it runs, most of all in portrait.</div>
+  </section>
+
+  <section id="o4">
+    <div class="kicker">Option 4</div>
+    <h2>Ready in the background</h2>
+    <p class="lede">Picking Reflow doesn't switch yet. The Reflow tile shows a <b>filling ring</b> and "Preparing", the card can close, and you keep reading in Pages. A pill at the bottom counts up, <b>"Preparing Reflow · 42%"</b>, then becomes <b>"Reflow is ready · Switch"</b>. A score already read switches at once, as today.</p>
+    <div class="pair"><div class="land"><p class="cap">Tablet landscape</p><div class="demo" data-o="4"></div></div><div class="port"><p class="cap">Tablet portrait</p><div class="demo" data-o="4"></div></div></div>
+    <div class="tradeoff"><b>Trade-off:</b> you never stare at a wait, and Reflow is complete when it opens. But it takes a second tap, and the pill over the music is easy to tap by mistake on stage.</div>
+  </section>
+
+  <section id="o5">
+    <div class="kicker">Option 5</div>
+    <h2>Your page first</h2>
+    <p class="lede">Reading starts at <b>the page you're on</b> and works forward, then goes back for the pages before it. The strip opens almost at once on your page, and the work keeps ahead of you. A <b>page track</b> along the bottom fills each page as it's read (your page brighter) and fades when it's all done. A page you reach before it's read shows <b>Reading…</b>.</p>
+    <div class="pair"><div class="land"><p class="cap">Tablet landscape</p><div class="demo" data-o="5"></div></div><div class="port"><p class="cap">Tablet portrait</p><div class="demo" data-o="5"></div></div></div>
+    <div class="tradeoff"><b>Trade-off:</b> the shortest wait to music, and it works on top of any of the others (it's a change to the order, not to the looks). The track takes the seek bar's spot while it runs.</div>
+  </section>
+</div>
+
+<script>
+const I = {
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  edit: '<svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  zoom: '<svg class="i" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m20 20-5.5-5.5M8 10h4M10 8v4"/></svg>',
+  disp: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16"/></svg>',
+  back: '<svg class="i" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>',
+};
+const TITLE = 'Nocturne in E-flat';
+const SYS_PER_PAGE = 4;
+let N = 24, t = 0, paused = false;
+const HOLD = 10;
+
+// A stable width for system s of page p.
+const ratio = (p, s) => 2.7 + ((p * 7 + s * 13) % 9) / 10;
+function sys(p, s, fresh) {
+  const r = ratio(p, s);
+  let notes = '';
+  for (let k = 0; k < 7; k++) notes += `<b style="left:${10 + k * 12 + ((p + s + k) % 3) * 2}%;top:${18 + ((p * 3 + s + k * 5) % 6) * 4 + (k % 2 ? 36 : 0)}%"></b>`;
+  return `<div class="sys${fresh ? ' new' : ''}" style="--r:${r}">${s === 0 ? `<span class="pn">p. ${p + 1}</span>` : ''}<i></i><i></i>${notes}</div>`;
+}
+const wait = (label = 'Reading…') => `<div class="wait"><span class="spin"></span>${label}</div>`;
+// Systems of [pages] in order; a page not in [done] is a Reading gap and ends the line.
+function line(pages, done, fresh, limit = 9) {
+  let h = '', n = 0;
+  for (const p of pages) {
+    if (n >= limit) break;
+    if (!done.has(p)) { h += wait(); break; }
+    for (let s = 0; s < SYS_PER_PAGE && n < limit; s++, n++) h += sys(p, s, p === fresh);
+  }
+  return `<div class="line">${h}</div>`;
+}
+const bar = (sub = '', subCls = '', prog = null) => `<div class="bar">
+  <span class="ib">${I.x}<span class="wide">Exit</span></span><span class="ib">${I.edit}<span class="wide">Edit</span></span>
+  <div class="mid"><div class="tt">${TITLE}</div><div class="st ${subCls}" style="opacity:${sub ? 1 : 0}">${sub || '&nbsp;'}</div></div>
+  <span class="ib">${I.zoom}</span><span class="segs"><span class="on">Page</span><span>Scroll</span></span>
+  ${prog === null ? '' : `<div class="prog" style="width:${prog * 100}%;opacity:${prog >= 1 ? 0 : 1}"></div>`}
+</div>`;
+const pagesBar = () => `<div class="bar"><span class="ib">${I.back}</span><div class="mid"><div class="tt">${TITLE}</div></div><span class="ib">${I.disp}</span></div>`;
+const wholePages = (two) => `<div class="pages"><div class="page">${'<i></i>'.repeat(6)}</div>${two ? `<div class="page">${'<i></i>'.repeat(6)}</div>` : ''}</div>`;
+const range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i);
+const secs = (left) => Math.max(1, Math.round(left * 0.33));
+
+function render(o, port) {
+  const k = Math.min(t, N);           // pages read
+  const done = new Set(range(0, k));
+  const busy = t < N;
+  const order = range(0, N);
+  switch (o) {
+    case '1': {
+      const sub = busy ? `Finding systems · ${k} of ${N} pages` : (t < N + 5 ? 'Ready' : '');
+      return bar(sub, busy ? 'amber' : 'ok', busy ? k / N : (t < N + 1 ? 1 : null)) +
+        `<div class="strip">${line(order, done, k - 1)}</div>`;
+    }
+    case '2': {
+      if (!busy) return bar() + `<div class="strip">${line(order, done, -1)}</div>`;
+      const cells = Math.min(N, port ? 16 : 24);
+      let th = '';
+      for (let i = 0; i < cells; i++) {
+        const pg = Math.floor(i * N / cells);
+        th += `<div class="th ${pg < k ? 'done' : pg === k ? 'now' : ''}"></div>`;
+      }
+      const w = port ? 'left:12px;right:12px;top:30%' : 'left:18%;right:18%;top:24%';
+      return `<div class="dim">${pagesBar()}${wholePages(!port)}</div>
+        <div class="card" style="${w}">
+          <div class="t">Building the flow</div>
+          <div class="s">Finding the systems on each page. This happens once a score.</div>
+          <div class="mbar"><div style="width:${k / N * 100}%"></div></div>
+          <div class="meta"><span>Page ${k + 1} of ${N}</span><span>about ${secs(N - k)} s left</span></div>
+          <div class="thumbs">${th}</div>
+          <div class="btns"><span class="btn">Back to pages</span></div>
+        </div>`;
+    }
+    case '3': {
+      const scanY = ((t * 37) % 100);
+      const hits = Math.floor(scanY / 17);
+      let rows = '';
+      for (let r = 0; r < 6; r++) rows += `<i class="${r < hits ? 'hit' : ''}"></i>`;
+      return bar() + `<div class="strip">${line(order, done, k - 1)}</div>
+        <div class="bench ${busy ? '' : 'gone'}">
+          <div class="hd"><span>Reading <b>page ${Math.min(k + 1, N)}</b> of ${N}</span><span style="display:flex;gap:6px;align-items:center">${hits} found ${I.x}</span></div>
+          <div class="scan">${rows}<div class="beam" style="top:calc(${scanY}% - 18px)"></div></div>
+        </div>`;
+    }
+    case '4': {
+      const tt = t - 3;                       // card open for the first ticks
+      const kk = Math.max(0, Math.min(tt, N));
+      const pct = Math.round(kk / N * 100);
+      if (tt < 0) {
+        return pagesBar() + wholePages(!port) + `<div class="card dcard">
+          <div class="t">Display</div>
+          <div class="lbl">View</div>
+          <div class="vt-row">
+            <div class="vt"><span class="d"><b></b></span>Pages</div>
+            <div class="vt"><span class="d"><b></b><b></b></span>Two</div>
+            <div class="vt"><span class="d"><b style="width:8px"></b><b style="width:8px"></b><b style="width:8px"></b></span>Scroll</div>
+            <div class="vt on" style="--p:${tt === -3 ? 0 : 4}"><span class="ring"></span><span class="d"><b style="width:22px;height:8px;margin-top:4px"></b></span>Reflow<small>Preparing</small></div>
+          </div>
+          <div class="lbl">Fit</div><div class="vt-row" style="grid-template-columns:1fr 1fr 1fr"><div class="vt on" style="height:36px">Page</div><div class="vt" style="height:36px">Width</div><div class="vt" style="height:36px">Height</div></div>
+        </div>`;
+      }
+      if (tt < N) return pagesBar() + wholePages(!port) + `<div class="pill" style="--p:${pct}"><span class="ring"></span>Preparing Reflow · ${pct}%<span class="x">${I.x}</span></div>`;
+      if (tt < N + 6) return pagesBar() + wholePages(!port) + `<div class="pill"><span style="color:var(--emerald)">●</span>Reflow is ready<span class="go">Switch</span><span class="x">${I.x}</span></div>`;
+      return bar() + `<div class="strip">${line(order, new Set(order), -1)}</div>`;
+    }
+    case '5': {
+      const here = Math.min(Math.floor(N / 3), N - 1);
+      const ord5 = [...range(here, N), ...range(0, here)];
+      const d5 = new Set(ord5.slice(0, k));
+      const fresh = ord5[k - 1];
+      let cells = '';
+      for (let p = 0; p < N; p++) cells += `<span class="${p === here && d5.has(p) ? 'here' : d5.has(p) ? 'done' : ''}"></span>`;
+      return bar() + `<div class="strip">${line(range(here, N), d5, fresh)}</div>
+        <div class="track" style="opacity:${t < N + 3 ? 1 : 0}"><span class="lab">${busy ? `Finding systems · ${k} of ${N}` : 'All pages ready'}</span><div class="cells">${cells}</div><span>p. ${here + 1}</span></div>`;
+    }
+  }
+}
+
+const demos = [...document.querySelectorAll('.demo')];
+function draw() {
+  for (const d of demos) {
+    const port = !!d.closest('.port');
+    d.innerHTML = `<div class="reader">${render(d.dataset.o, port)}</div>`;
+  }
+}
+function tick() {
+  if (!paused) { t = (t + 1) % (N + HOLD + 3); draw(); }
+}
+draw();
+setInterval(tick, 330);
+document.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-n]').forEach(x => x.classList.toggle('on', x === b));
+  N = +b.dataset.n; t = 0; draw();
+});
+document.getElementById('pause').onclick = (e) => {
+  paused = !paused; e.target.textContent = paused ? 'Play' : 'Pause'; e.target.classList.toggle('on', paused);
+};
+</script>
+</body>
+</html>

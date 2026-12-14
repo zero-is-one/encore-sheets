@@ -15,6 +15,7 @@ extension _Reflow on _ReaderScreenState {
     onExit: _exitReflow,
     onEdit: _editZones,
     onZoom: _reflowZoomed,
+    search: _marks.zoneSearch,
     onScroll: (on) {
       if (_session.scrolling) _stopScroll();
       _opts.reflowScroll = on;

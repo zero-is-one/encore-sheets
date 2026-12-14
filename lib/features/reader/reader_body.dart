@@ -31,10 +31,11 @@ extension _Body on _ReaderScreenState {
         }),
       );
     }
-    // Reflow: find the systems on pages that have none yet.
+    // Reflow: find the systems on pages that have none yet, this one
+    // first.
     if (_opts.reflow && !identical(_zonesFor, document)) {
       _zonesFor = document;
-      unawaited(_marks.detectZones(document));
+      unawaited(_marks.detectZones(document, from: _page));
     }
     final safe = MediaQuery.paddingOf(context);
     final editing = _editor != null || _crop != null;
@@ -215,6 +216,7 @@ extension _Body on _ReaderScreenState {
                   onHold: () => _update(() => _display = true),
                   onTwoFingerTap: _onTwoFingerTap,
                   reflow: _opts.reflow ? _reflowZones(document, count) : null,
+                  reflowFinding: _opts.reflow && _reflowMore(document, count),
                   reflowZoom: _opts.reflowZoom,
                   reflowScroll: _opts.reflowScroll,
                   onReflowZoom: _reflowZoomed,

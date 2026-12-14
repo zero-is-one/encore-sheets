@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
@@ -182,27 +183,87 @@ class ScoreMarks extends ChangeNotifier {
   final Map<int, Rect> crops = {};
   final Map<int, double> angles = {};
 
-  List<Rect> zonesOf(int page) => zones.putIfAbsent(
-    page,
-    () => [
-      for (var i = 0; i < 5; i++)
-        Rect.fromLTWH(0.05, 0.13 + i * 0.165, 0.9, 0.15),
-    ],
-  );
+  /// Five even bands: a page's zones until its systems are found.
+  static final _guess = [
+    for (var i = 0; i < 5; i++)
+      Rect.fromLTWH(0.05, 0.13 + i * 0.165, 0.9, 0.15),
+  ];
 
-  /// Finds the systems on every page of [doc] that has no zones yet
-  /// (Reflow), or on all pages with [redo].
-  Future<void> detectZones(PdfDocument doc, {bool redo = false}) async {
-    var found = false;
-    for (final (p, page) in doc.pages.indexed) {
-      if (!redo && zones.containsKey(p)) continue;
-      final systems = await detectSystems(page);
-      if (systems.isNotEmpty) {
-        zones[p] = systems;
-        found = true;
+  /// [page]'s zones, stored (the even guess when it has none) so the zone
+  /// editor can change them in place.
+  List<Rect> zonesOf(int page) => zones.putIfAbsent(page, () => [..._guess]);
+
+  /// [page]'s zones to show, the even guess when it has none. Unlike
+  /// [zonesOf] it stores nothing, so [detectZones] still looks at the page.
+  List<Rect> shownZonesOf(int page) => zones[page] ?? _guess;
+
+  /// Reflow's search for systems ([detectZones]): how many of the pages it
+  /// is looking at are done, while it runs; null otherwise.
+  final zoneSearch = ValueNotifier<({int done, int total})?>(null);
+
+  /// Pages [detectZones] hasn't reached yet: Reflow leaves them out.
+  final Set<int> _zonesPending = {};
+
+  /// Pages looked at since the app started where no systems were found:
+  /// not looked at again until the next start.
+  final Set<int> _noSystems = {};
+
+  bool zonesPending(int page) => _zonesPending.contains(page);
+
+  /// Some page after [page] is still waiting for [detectZones].
+  bool zonesPendingAfter(int page) => _zonesPending.any((p) => p > page);
+
+  /// A search for systems is running ([detectZones]).
+  bool get findingZones => _zonesPending.isNotEmpty;
+
+  /// No systems found or set for [page] yet. A stored even guess counts as
+  /// none: older versions stored it before the page was looked at.
+  bool _needsZones(int page) => switch (zones[page]) {
+    _ when _noSystems.contains(page) => false,
+    null => true,
+    final z => listEquals(z, _guess),
+  };
+
+  /// Finds the systems on every page of [doc] that has none yet (Reflow):
+  /// page [from] first, then on to the end, then the pages before it, so
+  /// the music where the reader is shows first. Reports each page as it's
+  /// done ([zoneSearch], and a new [revision]) and saves once at the end.
+  /// Does nothing while a search is already running.
+  Future<void> detectZones(PdfDocument doc, {int from = 0}) async {
+    final n = doc.pages.length;
+    if (findingZones || n == 0) return;
+    final start = from.clamp(0, n - 1);
+    final todo = [
+      for (var i = 0; i < n; i++)
+        if (_needsZones((start + i) % n)) (start + i) % n,
+    ];
+    if (todo.isEmpty) return;
+    _zonesPending.addAll(todo);
+    // Called while the reader builds: a new revision, so what it shows
+    // leaves these pages out, but no notice.
+    revision++;
+    zoneSearch.value = (done: 0, total: todo.length);
+    try {
+      for (final (i, p) in todo.indexed) {
+        final systems = await detectSystems(doc.pages[p]);
+        if (!_needsZones(p)) {
+          // Set by hand in the zone editor meanwhile: kept.
+        } else if (systems.isEmpty) {
+          zones.remove(p);
+          _noSystems.add(p);
+        } else {
+          zones[p] = systems;
+        }
+        _zonesPending.remove(p);
+        zoneSearch.value = (done: i + 1, total: todo.length);
+        revision++;
+        notifyListeners();
       }
+    } finally {
+      _zonesPending.clear();
+      zoneSearch.value = null;
+      changed();
     }
-    if (found) changed();
   }
 
   /// Reset in the zone editor: drops [page]'s zones and looks for its
@@ -355,8 +416,7 @@ class ScoreMarks extends ChangeNotifier {
   /// Where a score window hands its bookmark edits, for the main app to
   /// save (`ScoreWindowLink`); null in the main app. [songbook] holds the
   /// details for the items a songbook index adds, by bookmark index.
-  static void Function(ScoreMarks marks, {Map<int, IndexRow>? songbook})?
-  relay;
+  static void Function(ScoreMarks marks, {Map<int, IndexRow>? songbook})? relay;
 
   /// Call after changing [bookmarks]: [changed], and in a score window,
   /// hands them to the main app ([relay]).

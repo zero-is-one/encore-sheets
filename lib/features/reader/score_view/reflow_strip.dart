@@ -4,7 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/pdf/page_shape.dart';
+import '../../../core/theme/encore_colors.dart';
+import '../../../core/theme/encore_theme.dart';
 import '../marks/pasted_music_layer.dart';
 import 'page_turn_math.dart';
 import 'reflow_layout.dart';
@@ -27,6 +30,7 @@ class ReflowStrip extends StatefulWidget {
     required this.onPageChanged,
     required this.onZoom,
     this.fromEnd = false,
+    this.finding = false,
     super.key,
   });
 
@@ -41,6 +45,11 @@ class ReflowStrip extends StatefulWidget {
   /// Opened at its very end, not at [page]'s start: turned back into
   /// this setlist piece from the next.
   final bool fromEnd;
+
+  /// Systems are still being found ([ScoreMarks.detectZones]): a Reading
+  /// gap ends the strip, and turns and scrolling wait there instead of
+  /// going past the end.
+  final bool finding;
 
   /// False while marking up or a card is open: the strip stays still.
   final bool enabled;
@@ -128,7 +137,8 @@ class ReflowStripState extends State<ReflowStrip> {
       max: p.maxScrollExtent,
       dir: dir,
     );
-    if (target == null) return false;
+    // At the end while more music is being found: it waits there.
+    if (target == null) return widget.finding;
     _scroll.animateTo(
       target,
       duration: const Duration(milliseconds: 280),
@@ -142,7 +152,7 @@ class ReflowStripState extends State<ReflowStrip> {
   bool scrollBy(double fraction) {
     if (!_scroll.hasClients) return true;
     final p = _scroll.position;
-    if (p.pixels >= p.maxScrollExtent - 1) return false;
+    if (p.pixels >= p.maxScrollExtent - 1) return widget.finding;
     if (held) return true;
     _scroll.jumpTo(
       (p.pixels + p.viewportDimension * fraction).clamp(0, p.maxScrollExtent),
@@ -158,7 +168,7 @@ class ReflowStripState extends State<ReflowStrip> {
         listEquals(b.zones, widget.zones)) {
       return;
     }
-    final had = _layout != null;
+    final old = _layout;
     _built = (zoom: widget.zoom, side: side, zones: widget.zones);
     _layout = layoutReflow(
       zones: widget.zones,
@@ -166,11 +176,27 @@ class ReflowStripState extends State<ReflowStrip> {
       shortSide: side,
       aspectOf: (p) => pageAspect(widget.document, p),
     );
-    final anchor = _anchor;
-    if (!had || anchor == null) return;
+    if (old == null) return;
+    // New zones (systems found on more pages, some before this music):
+    // the anchor follows its zone to where it is in the new list.
+    var anchor = _anchor;
+    if (anchor != null && !listEquals(old.zones, widget.zones)) {
+      final i = anchor.index < old.zones.length
+          ? widget.zones.indexOf(old.zones[anchor.index])
+          : -1;
+      anchor = i < 0 ? null : (index: i, t: anchor.t);
+      _anchor = anchor;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
-      _scroll.jumpTo(_clamp(_layout!.xOf(anchor) + _pad - _anchorX));
+      // Not moved yet, or its zone is gone: the page being read.
+      _scroll.jumpTo(
+        _clamp(
+          anchor == null
+              ? _layout!.xOfPage(_reported)
+              : _layout!.xOf(anchor) + _pad - _anchorX,
+        ),
+      );
     });
   }
 
@@ -260,7 +286,11 @@ class ReflowStripState extends State<ReflowStrip> {
   Widget _strip(ReflowLayout l, double top) {
     return LayoutBuilder(
       builder: (context, box) {
-        final strip = SizedBox(height: l.band, child: _line(l));
+        // Tall enough for the Reading gap before any music is found.
+        final strip = SizedBox(
+          height: widget.finding ? math.max(l.band, 60) : l.band,
+          child: _line(l),
+        );
         if (l.band <= box.maxHeight) return Center(child: strip);
         // Taller than the screen: it moves up and down too, and can be
         // brought out from under the bars.
@@ -273,6 +303,45 @@ class ReflowStripState extends State<ReflowStrip> {
     );
   }
 
+  /// The Reading gap at the end while systems are still being found, a
+  /// page's gap after the last zone.
+  static const _readingWidth = 48.0 + 200;
+
+  Widget _reading(ReflowLayout l) => Padding(
+    padding: EdgeInsetsDirectional.only(start: l.isEmpty ? 0 : 48),
+    // A dark pill, to read on any paper.
+    child: Center(
+      child: Container(
+        height: 36,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: EncoreColors.ink,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 10,
+          children: [
+            const SizedBox.square(
+              dimension: 14,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: EncoreColors.amber,
+              ),
+            ),
+            Text(
+              context.l10n.reflowReading,
+              style: EncoreText.sans(
+                size: TextSize.callout,
+                color: EncoreColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
   Widget _line(ReflowLayout l) {
     return NotificationListener<ScrollUpdateNotification>(
       onNotification: (n) => n.depth == 0 && _onScroll(n.metrics),
@@ -283,10 +352,14 @@ class ReflowStripState extends State<ReflowStrip> {
             ? null
             : const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.symmetric(horizontal: _pad),
-        itemCount: l.zones.length,
-        itemExtentBuilder: (i, _) =>
-            i < l.extents.length ? math.max(l.extents[i], 1) : null,
+        itemCount: l.zones.length + (widget.finding ? 1 : 0),
+        itemExtentBuilder: (i, _) => i < l.extents.length
+            ? math.max(l.extents[i], 1)
+            : i == l.zones.length && widget.finding
+            ? _readingWidth
+            : null,
         itemBuilder: (_, i) {
+          if (i == l.zones.length) return _reading(l);
           final z = l.zones[i];
           return Align(
             alignment: Alignment.centerLeft,
