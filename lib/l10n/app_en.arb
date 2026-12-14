@@ -442,6 +442,10 @@
   "@scoreWindowFailed": {
     "description": "Brief message in the reader when New window could not open a window."
   },
+  "scoreWindowNotSaved": "Not saved: the main window didn’t answer. The change shows in this window only.",
+  "@scoreWindowNotSaved": {
+    "description": "Toast in a score window (a score opened in its own window) after a bookmark or Display change: the main app, which saves for it, could not be reached, so the change was not saved and is kept only in this window until it closes."
+  },
   "scoreWindowUnavailable": "Score unavailable",
   "@scoreWindowUnavailable": {
     "description": "Heading in a score window when the score it was opened with cannot be shown."

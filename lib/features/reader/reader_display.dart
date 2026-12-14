@@ -100,6 +100,17 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       _half = false;
     });
     PrefsStore.save();
+    // A score window saves nothing: the main app saves it.
+    ScoreDisplays.relay?.call(_current.id);
+  }
+
+  /// Display options changed in another window ([ScoreDisplays.received]).
+  void _displayReceived() {
+    if (!mounted) return;
+    setState(() {
+      if (_twoUp) _page -= _page % 2;
+      _half = false;
+    });
   }
 
   Widget _displayCard() => Positioned.fill(
