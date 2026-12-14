@@ -11,7 +11,8 @@ import 'pop_out.dart';
 
 /// The loaded track or take: previous / next, its name, a progress bar
 /// you can drag (the loop shown under it), and skip back (to the loop's
-/// start while looping), −10 s, play, +10 s and loop on/off. Space plays
+/// start while looping), −10 s, play, +10 s and loop (mark its start,
+/// then its end, then on/off). Space plays
 /// and pauses while it has focus.
 class AudioPlayerCard extends StatelessWidget {
   const AudioPlayerCard({required this.tools, super.key});
@@ -157,8 +158,9 @@ class _LoopBand extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = track;
     final total = t.length.inMilliseconds;
-    if (!t.hasLoopPoints || total <= 0) return const SizedBox(height: 4);
+    if (t.loopA == null || total <= 0) return const SizedBox(height: 4);
     final a = t.loopA!.inMilliseconds / total;
+    if (!t.hasLoopPoints) return _StartMark(at: a);
     final b = t.loopB!.inMilliseconds / total;
     return Padding(
       // The slider's track is inset by its overlay.
@@ -190,6 +192,42 @@ class _LoopBand extends StatelessWidget {
   }
 }
 
+/// The loop's start alone, while the Loop button waits for its end.
+class _StartMark extends StatelessWidget {
+  const _StartMark({required this.at});
+
+  /// Where the start is, 0–1 along the bar.
+  final double at;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    // The slider's track is inset by its overlay.
+    padding: const EdgeInsets.symmetric(horizontal: 24),
+    child: SizedBox(
+      height: 4,
+      child: LayoutBuilder(
+        builder: (context, c) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: c.maxWidth * at - 1,
+              width: 2,
+              top: -3,
+              bottom: -3,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: EncoreColors.amber,
+                  borderRadius: BorderRadius.circular(1),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _Transport extends StatelessWidget {
   const _Transport({required this.tools});
 
@@ -199,22 +237,15 @@ class _Transport extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final t = tools.track;
-    Widget small(
-      IconData icon,
-      String tip,
-      VoidCallback onTap, {
-      bool on = false,
-    }) => RoundIconButton(
-      tooltip: tip,
-      icon: icon,
-      size: 40,
-      iconSize: 15,
-      background: on
-          ? EncoreColors.amber.withValues(alpha: 0.18)
-          : EncoreColors.fillRaised,
-      foreground: on ? EncoreColors.amber : Colors.white,
-      onTap: onTap,
-    );
+    Widget small(IconData icon, String tip, VoidCallback onTap) =>
+        RoundIconButton(
+          tooltip: tip,
+          icon: icon,
+          size: 40,
+          iconSize: 15,
+          background: EncoreColors.fillRaised,
+          onTap: onTap,
+        );
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 12,
@@ -245,11 +276,70 @@ class _Transport extends StatelessWidget {
           l10n.audioForward10,
           () => t.skip(AudioTrack.skipBy),
         ),
-        small(
-          TablerIcons.repeat,
-          l10n.audioLoopToggle,
-          () => t.setLoopOn(!t.loopOn),
-          on: t.loopOn && t.hasLoopPoints,
+        _LoopButton(track: t),
+      ],
+    );
+  }
+}
+
+/// Loop: with no loop, a tap marks its start at the play head, the next
+/// its end (a "B" badge shows it's waiting for one); then it switches the
+/// loop on and off, keeping the points.
+class _LoopButton extends StatelessWidget {
+  const _LoopButton({required this.track});
+
+  final AudioTrack track;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final t = track;
+    final waitingForEnd = t.loopA != null && !t.hasLoopPoints;
+    final on = t.looping;
+    final button = RoundIconButton(
+      tooltip: t.hasLoopPoints
+          ? l10n.audioLoopToggle
+          : waitingForEnd
+          ? l10n.audioLoopSetEnd
+          : l10n.audioLoopSetStart,
+      icon: TablerIcons.repeat,
+      size: 40,
+      iconSize: 15,
+      background: on
+          ? EncoreColors.amber.withValues(alpha: 0.18)
+          : EncoreColors.fillRaised,
+      foreground: on || waitingForEnd ? EncoreColors.amber : Colors.white,
+      onTap: t.tapLoop,
+    );
+    if (!waitingForEnd) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        button,
+        PositionedDirectional(
+          end: -3,
+          bottom: -3,
+          child: IgnorePointer(
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 16),
+              height: 16,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: EncoreColors.amber,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                l10n.audioLoopBadgeEnd,
+                style: EncoreText.sans(
+                  size: 10,
+                  weight: FontWeight.w700,
+                  color: EncoreColors.ink,
+                  height: 1,
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
