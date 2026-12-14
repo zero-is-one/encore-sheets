@@ -6,27 +6,33 @@ import '../../../core/models/setlist.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
+import '../print_prefs.dart';
 
 /// What to print: the whole setlist or just the score, and with markings
 /// or clean.
 typedef PrintChoice = ({bool wholeSetlist, bool markings});
 
-/// Asks whether to print [score] or all of [setlist] (which contains it),
-/// with or without markings; null when cancelled.
+/// Asks whether to print with or without markings (the last answer is
+/// remembered) and, given [setlist] (which contains [score]), whether to
+/// print just [score] or all of it; null when cancelled.
 Future<PrintChoice?> askPrintChoice(
   BuildContext context, {
   required Score score,
-  required Setlist setlist,
-}) => showDialog<PrintChoice>(
-  context: context,
-  builder: (_) => _PrintChoiceDialog(score: score, setlist: setlist),
-);
+  Setlist? setlist,
+}) async {
+  final choice = await showDialog<PrintChoice>(
+    context: context,
+    builder: (_) => _PrintChoiceDialog(score: score, setlist: setlist),
+  );
+  if (choice != null) PrintPrefs.markings = choice.markings;
+  return choice;
+}
 
 class _PrintChoiceDialog extends StatefulWidget {
-  const _PrintChoiceDialog({required this.score, required this.setlist});
+  const _PrintChoiceDialog({required this.score, this.setlist});
 
   final Score score;
-  final Setlist setlist;
+  final Setlist? setlist;
 
   @override
   State<_PrintChoiceDialog> createState() => _PrintChoiceDialogState();
@@ -34,16 +40,15 @@ class _PrintChoiceDialog extends StatefulWidget {
 
 class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
   bool _wholeSetlist = false;
-  bool _markings = true;
+  bool _markings = PrintPrefs.markings;
 
-  void _print() =>
-      Navigator.of(context)
-          .pop((wholeSetlist: _wholeSetlist, markings: _markings));
+  void _print() => Navigator.of(
+    context,
+  ).pop((wholeSetlist: _wholeSetlist, markings: _markings));
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scores = widget.setlist.scores;
+  /// This score or the whole [setlist].
+  Widget _scope(AppLocalizations l10n, Setlist setlist) {
+    final scores = setlist.scores;
     final pages = scores.fold(0, (n, s) => n + s.pages);
     final muted = EncoreText.sans(
       size: TextSize.footnote,
@@ -57,6 +62,33 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
           title: Text(title, style: EncoreText.sans(size: TextSize.body)),
           subtitle: Text(detail, style: muted),
         );
+    return RadioGroup<bool>(
+      groupValue: _wholeSetlist,
+      onChanged: (v) => setState(() => _wholeSetlist = v ?? false),
+      child: Column(
+        children: [
+          choice(
+            false,
+            l10n.printScopeScore,
+            '${widget.score.title} · '
+            '${l10n.commonPageCount(widget.score.pages)}',
+          ),
+          choice(
+            true,
+            l10n.printScopeSetlist,
+            '${setlist.name} · '
+            '${l10n.commonScoreCount(scores.length)} · '
+            '${l10n.commonPageCount(pages)}',
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final setlist = widget.setlist;
     void toggleMarkings() => setState(() => _markings = !_markings);
     return AlertDialog(
       backgroundColor: EncoreColors.ink,
@@ -70,28 +102,10 @@ class _PrintChoiceDialogState extends State<_PrintChoiceDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            RadioGroup<bool>(
-              groupValue: _wholeSetlist,
-              onChanged: (v) => setState(() => _wholeSetlist = v ?? false),
-              child: Column(
-                children: [
-                  choice(
-                    false,
-                    l10n.printScopeScore,
-                    '${widget.score.title} · '
-                    '${l10n.commonPageCount(widget.score.pages)}',
-                  ),
-                  choice(
-                    true,
-                    l10n.printScopeSetlist,
-                    '${widget.setlist.name} · '
-                    '${l10n.commonScoreCount(scores.length)} · '
-                    '${l10n.commonPageCount(pages)}',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 4),
+            if (setlist != null) ...[
+              _scope(l10n, setlist),
+              const SizedBox(height: 4),
+            ],
             Semantics(
               toggled: _markings,
               label: l10n.printIncludeMarkings,

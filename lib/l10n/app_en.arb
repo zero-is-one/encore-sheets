@@ -2700,7 +2700,7 @@
   },
   "printIncludeMarkings": "Include markings",
   "@printIncludeMarkings": {
-    "description": "Switch in the print choice: print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
+    "description": "Switch in the print choice (always shown; remembers the last answer): print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
   },
   "printAction": "Print…",
   "@printAction": {
