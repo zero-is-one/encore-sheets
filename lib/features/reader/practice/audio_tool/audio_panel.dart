@@ -90,8 +90,10 @@ class AudioPanel extends StatelessWidget {
               ),
               tile(
                 label: l10n.audioLoop,
-                value: !t.hasLoopPoints
+                value: t.loopA == null
                     ? l10n.audioLoopNotSet
+                    : !t.hasLoopPoints
+                    ? l10n.audioLoopStartOnly(formatDuration(t.loopA!))
                     : t.loopOn
                     ? l10n.audioLoopRange(
                         formatDuration(t.loopA!),

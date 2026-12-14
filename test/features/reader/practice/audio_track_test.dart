@@ -106,6 +106,33 @@ void main() {
     expect(t.loopB, const Duration(seconds: 82));
   });
 
+  test('the Loop button marks A, then B, then switches the loop', () {
+    // An "off" from before (the old button flipped it with no points)
+    // can't keep a new loop from playing.
+    final t = track()
+      ..setLoopOn(false)
+      ..seek(const Duration(seconds: 20))
+      ..tapLoop();
+    expect(t.loopA, const Duration(seconds: 20));
+    expect(t.loopB, isNull);
+    // Not after A: A moves instead.
+    t
+      ..seek(const Duration(seconds: 15))
+      ..tapLoop();
+    expect(t.loopA, const Duration(seconds: 15));
+    expect(t.loopB, isNull);
+    t
+      ..seek(const Duration(seconds: 40))
+      ..tapLoop();
+    expect(t.loopB, const Duration(seconds: 40));
+    expect(t.looping, isTrue);
+    t.tapLoop();
+    expect(t.looping, isFalse);
+    expect(t.hasLoopPoints, isTrue);
+    t.tapLoop();
+    expect(t.looping, isTrue);
+  });
+
   test('page turns are learnt while playing, once per page', () {
     final t = track()..clearCues();
     t.addCue(2); // Not playing: ignored.

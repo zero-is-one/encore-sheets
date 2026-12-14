@@ -4943,6 +4943,18 @@
   "@audioLoopToggle": {
     "description": "Audio tool: tooltip of the button that switches the A–B loop on or off (its points are kept)."
   },
+  "audioLoopSetStart": "Set loop start",
+  "@audioLoopSetStart": {
+    "description": "Audio tool: tooltip of the loop button before any loop is set; a tap marks the loop's start (A) at the play head."
+  },
+  "audioLoopSetEnd": "Set loop end",
+  "@audioLoopSetEnd": {
+    "description": "Audio tool: tooltip of the loop button once the loop's start is set; a tap marks its end (B) at the play head and starts looping."
+  },
+  "audioLoopBadgeEnd": "B",
+  "@audioLoopBadgeEnd": {
+    "description": "Audio tool: one-letter badge on the loop button while it waits for the loop's end (point B). Keep it to one letter."
+  },
   "audioRemaining": "−{time}",
   "@audioRemaining": {
     "description": "Audio tool: time left to play, under the end of the progress bar.",
@@ -4986,6 +4998,16 @@
       "end": {
         "type": "String",
         "example": "1:22"
+      }
+    }
+  },
+  "audioLoopStartOnly": "{start} – …",
+  "@audioLoopStartOnly": {
+    "description": "Audio tool: the Loop button's value when only the loop's start is set, waiting for its end.",
+    "placeholders": {
+      "start": {
+        "type": "String",
+        "example": "0:12"
       }
     }
   },
