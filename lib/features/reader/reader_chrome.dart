@@ -356,11 +356,10 @@ extension _Chrome on _ReaderScreenState {
           _pop = null;
           _appSettings = true;
         }),
-        onSettingAt: (e) => _update(() {
+        onSettingAt: (e) {
           _pop = null;
-          _appSettings = true;
-          _settingAt = e;
-        }),
+          _openSettingAt(e);
+        },
         onSupport: () => _update(() {
           _pop = null;
           _support = true;
