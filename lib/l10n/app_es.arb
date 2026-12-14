@@ -515,7 +515,6 @@
   "metronomeClickSound": "Sonido de clic",
   "metronomeFlashBorder": "Destellar el borde",
   "metronomeCountIn": "Entrada",
-  "metronomeCountInDetail": "{bars, plural, =1{Para tras 1 compás} other{Para tras {bars} compases}}",
   "metronomeAutoturn": "Paso automático",
   "metronomeAutoturnDetail": "{beats, plural, =1{Página siguiente cada 1 pulso} other{Página siguiente cada {beats} pulsos}}",
   "practiceToolTone": "Tono",

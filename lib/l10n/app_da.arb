@@ -515,7 +515,6 @@
   "metronomeClickSound": "Kliklyd",
   "metronomeFlashBorder": "Blink med sidekanten",
   "metronomeCountIn": "Indtælling",
-  "metronomeCountInDetail": "{bars, plural, =1{Stopper efter 1 takt} other{Stopper efter {bars} takter}}",
   "metronomeAutoturn": "Autobladring",
   "metronomeAutoturnDetail": "{beats, plural, =1{Næste side efter hvert slag} other{Næste side for hvert {beats}. slag}}",
   "practiceToolTone": "Tone",

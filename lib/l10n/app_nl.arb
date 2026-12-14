@@ -515,7 +515,6 @@
   "metronomeClickSound": "Kliktoon",
   "metronomeFlashBorder": "Laat paginarand flitsen",
   "metronomeCountIn": "Aftellen",
-  "metronomeCountInDetail": "{bars, plural, =1{Stopt na 1 maat} other{Stopt na {bars} maten}}",
   "metronomeAutoturn": "Automatisch omslaan",
   "metronomeAutoturnDetail": "{beats, plural, =1{Volgende pagina elke tel} other{Volgende pagina elke {beats} tellen}}",
   "practiceToolTone": "Toon",

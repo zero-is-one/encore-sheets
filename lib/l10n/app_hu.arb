@@ -515,7 +515,6 @@
   "metronomeClickSound": "Kattintó hang",
   "metronomeFlashBorder": "Oldalkeret villogtatása",
   "metronomeCountIn": "Beszámolás",
-  "metronomeCountInDetail": "{bars, plural, =1{1 ütem után leáll} other{{bars} ütem után leáll}}",
   "metronomeAutoturn": "Automatikus lapozás",
   "metronomeAutoturnDetail": "{beats, plural, =1{Következő oldal minden ütésre} other{Következő oldal {beats} ütésenként}}",
   "practiceToolTone": "Hang",

@@ -515,7 +515,6 @@
   "metronomeClickSound": "클릭 소리",
   "metronomeFlashBorder": "페이지 테두리 깜빡임",
   "metronomeCountIn": "카운트인",
-  "metronomeCountInDetail": "{bars, plural, =1{1마디 후 멈춤} other{{bars}마디 후 멈춤}}",
   "metronomeAutoturn": "자동 넘기기",
   "metronomeAutoturnDetail": "{beats, plural, =1{1박마다 다음 페이지} other{{beats}박마다 다음 페이지}}",
   "practiceToolTone": "기준음",

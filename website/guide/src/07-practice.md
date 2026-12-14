@@ -2,6 +2,11 @@
 
 The **Practice tools** button holds the metronome, tuner, tone generator, piano keyboard, recorder and a linked audio track with page cues, so the music follows the page. The **Logbook** keeps time spent on each score, with goals and PDF reports.
 
+### Metronome
+
+- **Count in** clicks the set number of bars before the music when you tap **Start**, then keeps going. While it counts in, the beat lights turn blue and show which bar it's on. A metronome that carries on into the next setlist piece doesn't count in again.
+- **Autoturn** turns to the next page every set number of beats, counted from the end of the count-in. Its − and + move a whole bar at a time.
+
 ### Audio
 
 **While playing** holds three switches for a track or take:

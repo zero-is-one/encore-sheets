@@ -515,7 +515,6 @@
   "metronomeClickSound": "Звук щелчка",
   "metronomeFlashBorder": "Мигать рамкой страницы",
   "metronomeCountIn": "Отсчёт",
-  "metronomeCountInDetail": "{bars, plural, one{Остановится через {bars} такт} few{Остановится через {bars} такта} many{Остановится через {bars} тактов} other{Остановится через {bars} такта}}",
   "metronomeAutoturn": "Автолистание",
   "metronomeAutoturnDetail": "{beats, plural, one{Следующая страница каждую {beats} долю} few{Следующая страница каждые {beats} доли} many{Следующая страница каждые {beats} долей} other{Следующая страница каждые {beats} доли}}",
   "practiceToolTone": "Тон",

@@ -515,7 +515,6 @@
   "metronomeClickSound": "Son du clic",
   "metronomeFlashBorder": "Faire clignoter le bord",
   "metronomeCountIn": "Décompte",
-  "metronomeCountInDetail": "{bars, plural, =1{S’arrête après 1 mesure} other{S’arrête après {bars} mesures}}",
   "metronomeAutoturn": "Tourne auto",
   "metronomeAutoturnDetail": "{beats, plural, =1{Page suivante à chaque temps} other{Page suivante tous les {beats} temps}}",
   "practiceToolTone": "Son",

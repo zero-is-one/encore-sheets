@@ -515,7 +515,6 @@
   "metronomeClickSound": "クリック音",
   "metronomeFlashBorder": "ページの枠を点滅",
   "metronomeCountIn": "カウントイン",
-  "metronomeCountInDetail": "{bars, plural, =1{1 小節で停止} other{{bars} 小節で停止}}",
   "metronomeAutoturn": "自動めくり",
   "metronomeAutoturnDetail": "{beats, plural, =1{1 拍ごとに次のページ} other{{beats} 拍ごとに次のページ}}",
   "practiceToolTone": "基準音",

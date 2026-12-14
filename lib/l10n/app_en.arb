@@ -5365,14 +5365,28 @@
   },
   "metronomeCountIn": "Count in",
   "@metronomeCountIn": {
-    "description": "Metronome: switch row title; plays a few bars before the music starts, then stops."
+    "description": "Metronome: switch row title; when the metronome starts, it clicks a few lead-in bars before the music begins, then keeps going."
   },
-  "metronomeCountInDetail": "{bars, plural, =1{Stops after 1 bar} other{Stops after {bars} bars}}",
+  "metronomeCountInDetail": "{bars, plural, =1{1 bar before the music} other{{bars} bars before the music}}",
   "@metronomeCountInDetail": {
-    "description": "Metronome: detail under 'Count in': how many bars (measures) the count-in lasts before the metronome stops.",
+    "description": "Metronome: detail under 'Count in': how many lead-in bars (measures) it clicks on starting, before the music begins; it keeps going after them.",
     "placeholders": {
       "bars": {
         "type": "int"
+      }
+    }
+  },
+  "metronomeCountingIn": "Counting in · bar {bar} of {bars}",
+  "@metronomeCountingIn": {
+    "description": "Metronome: shown above the beat lights while it clicks the count-in's lead-in bars.",
+    "placeholders": {
+      "bar": {
+        "type": "int",
+        "example": "1"
+      },
+      "bars": {
+        "type": "int",
+        "example": "2"
       }
     }
   },

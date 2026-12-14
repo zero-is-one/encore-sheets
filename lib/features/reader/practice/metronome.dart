@@ -7,10 +7,10 @@ import 'audio/wav.dart';
 
 /// Metronome state: tempo, time signature, Start / Stop, how it keeps time
 /// ([sound] clicks and / or [flash] of the page border), tap tempo, count
-/// in (stop after N bars) and autoturn (turn the page every N beats, via
-/// [onAutoTurn]). The audio engine plays each beat's click on its exact
-/// sample, so the clicks keep steady time; the beat counter follows a timer
-/// started with them.
+/// in (N lead-in bars before the music, then on as normal) and autoturn
+/// (turn the page every N beats of the music, via [onAutoTurn]). The audio
+/// engine plays each beat's click on its exact sample, so the clicks keep
+/// steady time; the beat counter follows a timer started with them.
 class Metronome extends ChangeNotifier {
   static const minBpm = 30;
   static const maxBpm = 240;
@@ -29,11 +29,24 @@ class Metronome extends ChangeNotifier {
   /// 0-based beat within the bar while running.
   int beat = 0;
 
-  /// Beats since it started (for count in and autoturn).
+  /// Beats since it started, the count-in's included.
   int beatsCounted = 0;
 
+  /// Start with [countInBars] bars of lead-in clicks.
   bool countIn = false;
   int countInBars = 2;
+
+  /// Beats of count-in in this run, fixed as it starts.
+  int _leadIn = 0;
+
+  /// Running and still clicking the count-in's lead-in bars.
+  bool get countingIn => running && beatsCounted < _leadIn;
+
+  /// The bar of the count-in being clicked, from 1.
+  int get countInBar => beatsCounted ~/ beatsPerBar + 1;
+
+  /// Bars in this run's count-in.
+  int get countInLength => _leadIn ~/ beatsPerBar;
 
   bool autoturn = false;
 
@@ -113,6 +126,12 @@ class Metronome extends ChangeNotifier {
     _tick?.cancel();
     _stopClicks();
     beat = 0;
+    // Back to beat one mid count-in (a new tempo or metre): the count-in
+    // starts again, so it ends on a bar line.
+    if (countingIn) {
+      beatsCounted = 0;
+      _leadIn = countInBars * beatsPerBar;
+    }
     if (running) unawaited(_begin(run));
   }
 
@@ -168,10 +187,12 @@ class Metronome extends ChangeNotifier {
     _changed();
   }
 
-  /// Starts from the first beat, or stops.
-  void toggle() {
+  /// Starts from the first beat (of the count-in, when it's on and
+  /// [withCountIn]), or stops.
+  void toggle({bool withCountIn = true}) {
     running = !running;
     beatsCounted = 0;
+    _leadIn = running && countIn && withCountIn ? countInBars * beatsPerBar : 0;
     _click();
     notifyListeners();
   }
@@ -215,6 +236,17 @@ class Metronome extends ChangeNotifier {
     _changed();
   }
 
+  /// Autoturn's − / +: [bars] bar lines down or up, so it always lands on
+  /// whole bars (64 beats in 3/4 steps up to 66, down to 63).
+  void stepAutoturnBars(int bars) {
+    final bar = beatsPerBar;
+    final whole = bars > 0
+        ? beatsPerPage ~/ bar + bars
+        : (beatsPerPage - 1) ~/ bar + 1 + bars;
+    final most = 999 ~/ bar;
+    setAutoturn(beats: whole.clamp(1, most) * bar);
+  }
+
   void _startTicking() {
     _tick?.cancel();
     _tick = Timer.periodic(
@@ -226,8 +258,11 @@ class Metronome extends ChangeNotifier {
   void _onBeat() {
     beat = (beat + 1) % beatsPerBar;
     beatsCounted++;
-    if (autoturn && beatsCounted % beatsPerPage == 0) onAutoTurn?.call();
-    if (countIn && beatsCounted >= countInBars * beatsPerBar) return toggle();
+    // Autoturn counts the music's beats, from the end of the count-in.
+    final played = beatsCounted - _leadIn;
+    if (autoturn && played > 0 && played % beatsPerPage == 0) {
+      onAutoTurn?.call();
+    }
     notifyListeners();
   }
 

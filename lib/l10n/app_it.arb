@@ -515,7 +515,6 @@
   "metronomeClickSound": "Suono del clic",
   "metronomeFlashBorder": "Lampeggia il bordo pagina",
   "metronomeCountIn": "Battute d’attacco",
-  "metronomeCountInDetail": "{bars, plural, =1{Si ferma dopo 1 battuta} other{Si ferma dopo {bars} battute}}",
   "metronomeAutoturn": "Voltapagina auto",
   "metronomeAutoturnDetail": "{beats, plural, =1{Pagina successiva ogni battito} other{Pagina successiva ogni {beats} battiti}}",
   "practiceToolTone": "Nota",

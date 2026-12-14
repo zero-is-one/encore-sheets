@@ -515,7 +515,6 @@
   "metronomeClickSound": "Klickton",
   "metronomeFlashBorder": "Seitenrand blinkt",
   "metronomeCountIn": "Einzählen",
-  "metronomeCountInDetail": "{bars, plural, =1{Stoppt nach 1 Takt} other{Stoppt nach {bars} Takten}}",
   "metronomeAutoturn": "Auto-Umblättern",
   "metronomeAutoturnDetail": "{beats, plural, =1{Nächste Seite nach jedem Schlag} other{Nächste Seite alle {beats} Schläge}}",
   "practiceToolTone": "Ton",

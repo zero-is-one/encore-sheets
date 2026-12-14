@@ -515,7 +515,6 @@
   "metronomeClickSound": "Dźwięk kliknięcia",
   "metronomeFlashBorder": "Migająca ramka strony",
   "metronomeCountIn": "Odliczanie",
-  "metronomeCountInDetail": "{bars, plural, one{Zatrzymuje się po {bars} takcie} few{Zatrzymuje się po {bars} taktach} many{Zatrzymuje się po {bars} taktach} other{Zatrzymuje się po {bars} taktach}}",
   "metronomeAutoturn": "Autoprzewracanie",
   "metronomeAutoturnDetail": "{beats, plural, one{Następna strona co {beats} miarę} few{Następna strona co {beats} miary} many{Następna strona co {beats} miar} other{Następna strona co {beats} miary}}",
   "practiceToolTone": "Ton",

@@ -118,7 +118,8 @@ extension _PieceSwitch on _ReaderScreenState {
       _zonesFor = null;
     });
     _marks.addListener(_libraryChanged);
-    if (ticking) _practice.metronome.toggle();
+    // Already counting: no count-in.
+    if (ticking) _practice.metronome.toggle(withCountIn: false);
     _tab = ReaderTabs.shared.showing(
       next,
       setlist: widget.setlist,

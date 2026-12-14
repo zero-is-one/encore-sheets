@@ -515,7 +515,6 @@
   "metronomeClickSound": "צליל נקישה",
   "metronomeFlashBorder": "הבהוב מסגרת העמוד",
   "metronomeCountIn": "ספירה מקדימה",
-  "metronomeCountInDetail": "{bars, plural, =1{נעצר אחרי תיבה אחת} two{נעצר אחרי שתי תיבות} other{נעצר אחרי {bars} תיבות}}",
   "metronomeAutoturn": "דפדוף אוטומטי",
   "metronomeAutoturnDetail": "{beats, plural, =1{העמוד הבא בכל פעמה} two{העמוד הבא כל שתי פעמות} other{העמוד הבא כל {beats} פעמות}}",
   "practiceToolTone": "צליל",

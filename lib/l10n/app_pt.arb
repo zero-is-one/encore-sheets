@@ -515,7 +515,6 @@
   "metronomeClickSound": "Som de clique",
   "metronomeFlashBorder": "Piscar borda da página",
   "metronomeCountIn": "Contagem inicial",
-  "metronomeCountInDetail": "{bars, plural, =1{Para depois de 1 compasso} other{Para depois de {bars} compassos}}",
   "metronomeAutoturn": "Virada automática",
   "metronomeAutoturnDetail": "{beats, plural, =1{Próxima página a cada tempo} other{Próxima página a cada {beats} tempos}}",
   "practiceToolTone": "Tom",

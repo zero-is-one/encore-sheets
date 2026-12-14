@@ -515,7 +515,6 @@
   "metronomeClickSound": "Ήχος κλικ",
   "metronomeFlashBorder": "Αναβόσβημα περιγράμματος σελίδας",
   "metronomeCountIn": "Εισαγωγικό μέτρημα",
-  "metronomeCountInDetail": "{bars, plural, =1{Σταματά μετά από 1 μέτρο} other{Σταματά μετά από {bars} μέτρα}}",
   "metronomeAutoturn": "Αυτόματο γύρισμα",
   "metronomeAutoturnDetail": "{beats, plural, =1{Επόμενη σελίδα κάθε 1 χτύπο} other{Επόμενη σελίδα κάθε {beats} χτύπους}}",
   "practiceToolTone": "Τόνος",

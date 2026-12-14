@@ -515,7 +515,6 @@
   "metronomeClickSound": "Звук клацання",
   "metronomeFlashBorder": "Блимати рамкою сторінки",
   "metronomeCountIn": "Відлік",
-  "metronomeCountInDetail": "{bars, plural, one{Зупиняється після {bars} такту} few{Зупиняється після {bars} тактів} many{Зупиняється після {bars} тактів} other{Зупиняється після {bars} такту}}",
   "metronomeAutoturn": "Автогортання",
   "metronomeAutoturnDetail": "{beats, plural, one{Наступна сторінка кожну {beats} долю} few{Наступна сторінка кожні {beats} долі} many{Наступна сторінка кожні {beats} доль} other{Наступна сторінка кожні {beats} долі}}",
   "practiceToolTone": "Тон",

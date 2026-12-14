@@ -515,7 +515,6 @@
   "metronomeClickSound": "Sunet de clic",
   "metronomeFlashBorder": "Marginea paginii clipește",
   "metronomeCountIn": "Numărătoare inițială",
-  "metronomeCountInDetail": "{bars, plural, =1{Se oprește după 1 măsură} few{Se oprește după {bars} măsuri} other{Se oprește după {bars} de măsuri}}",
   "metronomeAutoturn": "Întoarcere automată",
   "metronomeAutoturnDetail": "{beats, plural, =1{Pagina următoare la fiecare bătaie} few{Pagina următoare la fiecare {beats} bătăi} other{Pagina următoare la fiecare {beats} de bătăi}}",
   "practiceToolTone": "Ton",
