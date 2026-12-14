@@ -189,6 +189,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _zoom.addListener(_boundWidthPan);
     _slide.addListener(_slideMoved);
     // Opened on a remembered page: start the scroll view there.
     _scrollPage = widget.page;

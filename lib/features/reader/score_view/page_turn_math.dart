@@ -211,6 +211,19 @@ DragAxis dragAxis(Offset moved, {double slop = 8, double ratio = 1}) {
   return DragAxis.vertical;
 }
 
+/// A centred page can move sideways only by the width it overflows
+/// after a pinch. At fit width both edges stay on screen.
+double clampWidthPan(
+  double x, {
+  required double viewport,
+  required double paperWidth,
+  required double scale,
+}) {
+  final center = viewport * (1 - scale) / 2;
+  final travel = math.max(0.0, paperWidth * scale - viewport) / 2;
+  return x.clamp(center - travel, center + travel);
+}
+
 /// Clamp the zoom translation using the paper's untransformed bounds.
 /// When the paper fits, keep its current position within the viewport.
 double clampPanY(

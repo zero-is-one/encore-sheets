@@ -2,6 +2,7 @@
 
 - **Tap the left or right edge** to turn back or forward.
 - **Tap the middle** to show or hide the controls.
+- In **View › Pages › Fit › Fit width**, drag two fingers up or down to read a tall page. Both edges stay visible unless you pinch to zoom in.
 - **Touch and hold** to open the display options: page, scroll or reflow, and what a turn moves by (a page, half a page, page splits or a scroll step). They belong to the **display mode** in use, named at the top of the card, and every score shares them.
 - There are three display modes: **Portrait**, **Landscape** and **Big screen** (a desktop monitor). The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two. Tap the mode's name on the card to pick another by hand; it stays until you pick **Automatic**. **Edit display modes…** at the end of that menu opens the modes in Settings.
 - **Settings** › **Display** › **Display modes** changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose **Turns on** matches is used. **Settings** › **Display** › **Paper** sets White, Sepia or Night for every mode.
