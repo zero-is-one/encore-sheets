@@ -277,8 +277,7 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
             l10n.importOtherOnlyFiles(_backup.app.label(l10n)),
             style: _muted,
           ),
-        if (_backup.duplicates > 0 && _chosen.contains(OtherAppPart.scores))
-          Text(l10n.importOtherDuplicates(_backup.duplicates), style: _muted),
+        if (_scoresNote(l10n) case final note?) Text(note, style: _muted),
         _actions(
           _button(l10n.commonCancel, _close),
           _total > 0
@@ -288,6 +287,18 @@ class _OtherAppImportViewState extends State<OtherAppImportView> {
         ),
       ],
     );
+  }
+
+  /// What happens to scores the library already has: with Scores ticked,
+  /// they aren't added again; unticked, the other parts go onto them and
+  /// the rest are skipped.
+  String? _scoresNote(AppLocalizations l10n) {
+    final dupes = _backup.duplicates;
+    if (_chosen.contains(OtherAppPart.scores)) {
+      return dupes > 0 ? l10n.importOtherDuplicates(dupes) : null;
+    }
+    final perScore = _chosen.any(OtherAppChoices.perScoreParts.contains);
+    return perScore ? l10n.importOtherScoresOff(dupes) : null;
   }
 
   Widget _titles(BuildContext context) {

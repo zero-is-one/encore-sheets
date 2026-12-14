@@ -229,5 +229,41 @@ void main() {
     );
     expect(second.duplicates, 4);
     expect(lib.scores.length, before);
+
+    // Scores off: bookmarks and details go onto the scores already here,
+    // without doubling what they have.
+    lib.update(lib.byId(waltz.id).copyWith(rating: 1));
+    final onto = await openForScoreBackup(path, name: 'Archive', temp: _dir);
+    final third = await onto.source!.run(
+      const OtherAppChoices(
+        parts: {OtherAppPart.bookmarks, OtherAppPart.categories},
+      ),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    expect(third.scores, 0);
+    expect(third.addedTo, 4);
+    expect(third.notes[OtherAppNote.notInLibrary], isNull);
+    expect(lib.scores.length, before);
+    expect(ScoreMarks.of(waltz.id).bookmarks, hasLength(1));
+    expect(lib.byId(waltz.id).rating, 1); // its own stays
+
+    // Its PDF now has another number of pages: bookmarks are left out.
+    ScoreMarks.of(waltz.id)
+      ..bookmarks.clear()
+      ..changed();
+    lib.update(lib.byId(waltz.id).copyWith(pages: 2));
+    final changed = await openForScoreBackup(
+      path,
+      name: 'Archive',
+      temp: _dir,
+    );
+    final fourth = await changed.source!.run(
+      const OtherAppChoices(parts: {OtherAppPart.bookmarks}),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    expect(fourth.notes[OtherAppNote.pagesDiffer], 1);
+    expect(ScoreMarks.of(waltz.id).bookmarks, isEmpty);
   });
 }

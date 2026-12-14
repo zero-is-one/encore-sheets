@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/storage/app_storage.dart';
 import '../../../../core/theme/encore_colors.dart';
 import '../../../reader/annotation/annotation_session.dart';
+import '../../../reader/annotation/ink/ink_json.dart';
 import '../../../reader/annotation/ink/ink_model.dart';
 import '../../../reader/marks/score_marks.dart';
+import '../../../reader/practice/audio_library.dart';
 import '../other_app.dart';
 import 'msb_ink.dart';
 import 'msb_ink_convert.dart';
@@ -19,32 +23,38 @@ typedef MsTarget = ({
   List<({double width, double height})> sizes,
 });
 
-/// Saves [song]'s bookmarks, links and crops on score [t].
+/// Saves [song]'s bookmarks, links and crops on score [t]. Ones the score
+/// already has (an earlier import of the same backup) aren't added again,
+/// and a page it has its own crop for keeps it.
 void addSongMarks(MsSong song, MsTarget t, {required bool bookmarks}) {
   final marks = ScoreMarks.of(t.scoreId);
   if (bookmarks) {
     for (final b in song.bookmarks) {
       final page = t.layout[b.page];
       if (page == null) continue;
-      marks.bookmarks.add(
-        Bookmark(
-          title: b.name.isEmpty ? song.title : b.name,
-          start: page,
-          color: EncoreColors.amber,
-        ),
-      );
+      addPageBookmark(marks, b.name.isEmpty ? song.title : b.name, page);
     }
     for (final (i, l) in song.links.indexed) {
       final from = t.layout[l.fromPage];
       final to = t.layout[l.toPage];
       if (from == null || to == null) continue;
+      final at = _fraction(t, from, l.fromX, l.fromY);
+      final landing = _fraction(t, to, l.toX, l.toY);
+      final had = marks.links.any(
+        (k) =>
+            k.from == from &&
+            k.to == to &&
+            (k.at - at).distance < 0.001 &&
+            (k.landing - landing).distance < 0.001,
+      );
+      if (had) continue;
       marks.links.add(
         JumpLink(
           label: '${i + 1}',
           from: from,
-          at: _fraction(t, from, l.fromX, l.fromY),
+          at: at,
           to: to,
-          landing: _fraction(t, to, l.toX, l.toY),
+          landing: landing,
         ),
       );
     }
@@ -52,6 +62,7 @@ void addSongMarks(MsSong song, MsTarget t, {required bool bookmarks}) {
   for (final MapEntry(key: songPage, value: c) in song.crops.entries) {
     final page = t.layout[songPage];
     if (page == null || c.none || page >= t.sizes.length) continue;
+    if (marks.crops.containsKey(page)) continue;
     final size = t.sizes[page];
     final r = Rect.fromLTRB(
       c.left / size.width,
@@ -65,6 +76,18 @@ void addSongMarks(MsSong song, MsTarget t, {required bool bookmarks}) {
     marks.crops[page] = r;
   }
   marks.changed();
+}
+
+/// Adds a bookmark called [title] on [page] to [marks], unless it has one
+/// of that name there already.
+void addPageBookmark(ScoreMarks marks, String title, int page) {
+  final had = marks.bookmarks.any(
+    (b) => !b.ownItem && b.start == page && b.end == null && b.title == title,
+  );
+  if (had) return;
+  marks.bookmarks.add(
+    Bookmark(title: title, start: page, color: EncoreColors.amber),
+  );
 }
 
 Offset _fraction(MsTarget t, int page, double x, double y) {
@@ -128,9 +151,21 @@ void addSongInk(
   if (pages.isEmpty) return;
   final ink = ScoreInk.of(t.scoreId);
   for (final MapEntry(key: page, value: items) in pages.entries) {
-    ink.setPage(page, [...ink.on(page), ...items]);
+    // Marks the page already has (an earlier import of the same backup)
+    // aren't added again.
+    final had = {for (final i in ink.on(page)) _inkKey(i)};
+    final fresh = [
+      for (final i in items)
+        if (!had.contains(_inkKey(i))) i,
+    ];
+    if (fresh.isEmpty) continue;
+    ink.setPage(page, [...ink.on(page), ...fresh]);
   }
 }
+
+/// [i] as it's saved, so a mark read back from storage matches the same
+/// mark made again.
+String _inkKey(InkItem i) => jsonEncode(inkToJson({0: [i]})['0']);
 
 /// Encore's layer for MobileSheets layers called [name]: the first
 /// (default) layer for the usual single layer, else one of the same name,
@@ -150,17 +185,27 @@ int encoreLayer(String name) {
 }
 
 /// Saves [song]'s tempo and time signature as score [id]'s metronome,
-/// and its first track's player settings.
-void addPractice(MsSong song, int id, {String? audioId, MsAudio? audio}) {
+/// and its first track's player settings. [existing]: the score was
+/// already in the library; a tempo or meter it has stays.
+void addPractice(
+  MsSong song,
+  int id, {
+  String? audioId,
+  MsAudio? audio,
+  bool existing = false,
+}) {
   final meter = _beats(song.values(MsField.signature).firstOrNull ?? '');
   if (song.tempo == null && meter == null && audioId == null) return;
   final doc = 'practice/$id';
   final had = AppStorage.read(doc) ?? const <String, Object?>{};
-  final metronome = {
-    ...?(had['metronome'] as Map?)?.cast<String, Object?>(),
+  final kept = (had['metronome'] as Map?)?.cast<String, Object?>() ?? {};
+  final read = {
     if (song.tempo case final bpm?) 'bpm': bpm.clamp(20, 400),
     'meter': ?meter,
   };
+  // Later entries win: the backup's over what's kept, or the other way
+  // round for a score that was already here.
+  final metronome = existing ? {...read, ...kept} : {...kept, ...read};
   AppStorage.write(doc, {
     ...had,
     if (metronome.isNotEmpty) 'metronome': metronome,
@@ -178,6 +223,14 @@ void addPractice(MsSong song, int id, {String? audioId, MsAudio? audio}) {
       },
   });
 }
+
+/// The id of a track called [name] already on score [id] (an earlier
+/// import of the same backup), or null.
+String? audioOnScore(int id, String name) => AudioLibrary.shared
+    .onScore(id)
+    .where((a) => a.name == name)
+    .firstOrNull
+    ?.id;
 
 /// Beats in a bar of time signature [sig] ("3/4" → 3), or null.
 int? _beats(String sig) {

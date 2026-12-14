@@ -10,3 +10,9 @@ Tap the **Import** button (the music note with a plus) in the top bar.
 - **From another app:** open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.
 
 Import settings decide what new scores are called and which setlists, tags and categories they join. Scores you've already imported are recognized and skipped.
+
+### Markings for scores you already have
+
+When a backup's score is already in your library, it isn't added again, but the markings, bookmarks, audio and categories you tick are added to it. Anything it already has, such as markings from an earlier import of the same backup, isn't added twice, and its own title, rating, composer, genre and key stay.
+
+To bring over only markings and the like, untick **Scores and their files**. They then go onto the matching scores in your library, and scores your library doesn't have are skipped and listed when the import finishes. If your copy of a score has a different number of pages from the backup's, its markings and bookmarks are skipped too, so nothing lands on the wrong page.

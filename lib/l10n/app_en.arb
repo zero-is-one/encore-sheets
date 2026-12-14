@@ -8818,9 +8818,9 @@
   "@importOtherPartAudio": {
     "description": "Import from another app's backup, review list: audio files attached to scores. Checkbox row with their total size beside it."
   },
-  "importOtherDuplicates": "{count, plural, =1{1 score is already in your library and will be skipped.} other{{count} scores are already in your library and will be skipped.}}",
+  "importOtherDuplicates": "{count, plural, =1{1 score is already in your library: it won’t be added again, but the parts you chose are added to it.} other{{count} scores are already in your library: they won’t be added again, but the parts you chose are added to them.}}",
   "@importOtherDuplicates": {
-    "description": "Import from another app's backup, under the review list: scores found in both libraries are not added again.",
+    "description": "Import from another app's backup, under the review list: scores found in both libraries are not added again, but the ticked markings, bookmarks, audio and categories are put on the copy already in the library.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -9109,6 +9109,46 @@
       "count": {
         "type": "int",
         "example": "12"
+      }
+    }
+  },
+  "importOtherNoteNotInLibrary": "{count, plural, =1{1 score isn’t in your library and was skipped} other{{count} scores aren’t in your library and were skipped}}",
+  "@importOtherNoteNotInLibrary": {
+    "description": "Import from another app’s backup with “Scores and their files” unticked, list of what was left out after it finished: scores with no matching score in the library to put their markings, bookmarks, audio and categories on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "importOtherNotePagesDiffer": "{count, plural, =1{Markings and bookmarks of 1 score were skipped: the copy in your library has a different number of pages} other{Markings and bookmarks of {count} scores were skipped: the copies in your library have a different number of pages}}",
+  "@importOtherNotePagesDiffer": {
+    "description": "Import from another app’s backup, list of what was left out after it finished: scores already in the library whose page count no longer matches the backup, so markings and bookmarks were not put on them (they could land on the wrong pages).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "importOtherAddedToExisting": "{count, plural, =1{1 score was already in your library: the parts you chose were added to it, leaving out any it already had.} other{{count} scores were already in your library: the parts you chose were added to them, leaving out any they already had.}}",
+  "@importOtherAddedToExisting": {
+    "description": "Import from another app’s backup, after it finished: scores that were already in the library got the ticked markings, bookmarks, audio and categories; ones they already had (from an earlier import) were not added twice.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "importOtherScoresOff": "{count, plural, =0{With Scores off, nothing comes in: none of these scores are in your library yet.} =1{With Scores off, the parts you chose go onto the 1 matching score in your library; the rest are skipped.} other{With Scores off, the parts you chose go onto the {count} matching scores in your library; the rest are skipped.}}",
+  "@importOtherScoresOff": {
+    "description": "Import from another app’s backup, a one-line note under the review list when “Scores and their files” is unticked: the other parts are added to the matching scores the library already has; scores it doesn’t have are skipped. {count} is how many of the backup’s scores the library has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
       }
     }
   },

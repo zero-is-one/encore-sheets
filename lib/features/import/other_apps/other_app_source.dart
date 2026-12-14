@@ -22,6 +22,17 @@ class OtherAppChoices {
   final OtherAppNames names;
 
   bool has(OtherAppPart p) => parts.contains(p);
+
+  /// A part that goes on each score (not setlists or collections) is
+  /// chosen: it's added to the scores the library already has, too.
+  bool get perScore => parts.any(perScoreParts.contains);
+
+  static const perScoreParts = {
+    OtherAppPart.markings,
+    OtherAppPart.bookmarks,
+    OtherAppPart.audio,
+    OtherAppPart.categories,
+  };
 }
 
 /// Names of the categories an import makes, in the user's language.
@@ -92,6 +103,15 @@ enum OtherAppNote {
 
   /// Pages with drawings or text Encore can't bring in yet.
   markedPages,
+
+  /// Scores left out with Scores unticked: the library has no match to
+  /// add their markings, bookmarks, audio and categories to.
+  notInLibrary,
+
+  /// Scores the library has with a different number of pages: their
+  /// markings and bookmarks were left out rather than put on the wrong
+  /// pages.
+  pagesDiffer,
 }
 
 class OtherAppResult {
@@ -100,6 +120,10 @@ class OtherAppResult {
   var scores = 0;
   var setlists = 0;
   var duplicates = 0;
+
+  /// Of [duplicates], those the chosen markings, bookmarks, audio or
+  /// categories were added to.
+  var addedTo = 0;
   var missing = 0;
   var cancelled = false;
   final notes = <OtherAppNote, int>{};
