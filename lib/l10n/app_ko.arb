@@ -211,7 +211,6 @@
   "readerScoreStart": "악보 처음",
   "readerSetlistEnd": "세트리스트 끝",
   "readerSetlistStart": "세트리스트 처음",
-  "readerNextPieceIn": "{seconds}초 후 다음 곡",
   "readerUnlockHint": "잠금을 해제하려면 두 손가락으로 페이지를 길게 누르세요",
   "readerPerformanceOff": "공연 모드 꺼짐",
   "readerPageLocked": "페이지 잠김 · 두 손가락으로 길게 눌러 해제",

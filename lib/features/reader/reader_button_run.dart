@@ -44,7 +44,7 @@ extension _RunButtons on _ReaderScreenState {
       case ButtonAction.scoreStart:
         _goTo(0);
       case ButtonAction.scoreEnd:
-        _goTo(_lastSpread(count));
+        _goTo(_endSpread(count));
       case ButtonAction.halfForward:
         _halfStep(1);
       case ButtonAction.halfBack:

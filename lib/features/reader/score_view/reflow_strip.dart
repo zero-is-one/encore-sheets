@@ -26,6 +26,7 @@ class ReflowStrip extends StatefulWidget {
     required this.enabled,
     required this.onPageChanged,
     required this.onZoom,
+    this.fromEnd = false,
     super.key,
   });
 
@@ -36,6 +37,10 @@ class ReflowStrip extends StatefulWidget {
 
   /// 0-based page to show.
   final int page;
+
+  /// Opened at its very end, not at [page]'s start: turned back into
+  /// this setlist piece from the next.
+  final bool fromEnd;
 
   /// False while marking up or a card is open: the strip stays still.
   final bool enabled;
@@ -79,7 +84,12 @@ class ReflowStripState extends State<ReflowStrip> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scroll.hasClients && _layout != null) {
-        _scroll.jumpTo(_clamp(_layout!.xOfPage(widget.page)));
+        final p = _scroll.position;
+        _scroll.jumpTo(
+          widget.fromEnd
+              ? p.maxScrollExtent
+              : _clamp(_layout!.xOfPage(widget.page)),
+        );
       }
     });
   }

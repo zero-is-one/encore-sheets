@@ -44,14 +44,6 @@ mixin _SetlistPages on State<ReaderScreen> {
 
   bool get _twoUp;
   DisplayOptions get _opts;
-  ScoreLayout _layoutFor(
-    DisplayOptions opts,
-    ScoreMarks marks,
-    bool half, {
-    required double aspect,
-  });
-  double _aspectOf(PdfDocument? document, ScoreMarks marks, int page);
-  int _lastSpread(int count, {bool? twoUp});
 
   /// Ticks to build only the controls (the seek bar's setlist-wide pages).
   ValueNotifier<int> get _chromeTick;
@@ -119,7 +111,8 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// Two pages: piece [index]'s last page, when it would show alone, shows
   /// beside the first page of the piece after it instead (the score view's
   /// bridge spread), in pages, not scrolling. With Alternate sides, only a
-  /// piece of two pages or more (its last page keeps its side).
+  /// piece of two pages or more (its last page keeps its side). The same
+  /// with an Ensemble spread, the facing page on another device.
   bool _bridgesOn(int index) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index + 1 >= pieces.scores.length) {
@@ -132,13 +125,11 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (next == null || next.pages.isEmpty) return false;
     // Every piece is read with the same display mode.
     final o = _opts;
-    if (!o.twoUp || o.continuous || o.reflow) return false;
+    if (o.continuous || o.reflow) return false;
+    // Ensemble spread: the facing page shows on another device.
+    if (!o.twoUp) return Ensemble.shared.leadsSpread;
     return o.advance != PageAdvance.alternate || here.pages.length >= 2;
   }
-
-  /// The page the piece [dir] steps to opens on, turning past this one's
-  /// end: -1 for its last spread ([_PageTurns._pageAcross]).
-  int _pageAcross(int dir);
 
   /// The score view has the piece [dir] steps to ([_neighbour]): it is
   /// open and can show beside this one.
@@ -150,92 +141,6 @@ mixin _SetlistPages on State<ReaderScreen> {
     final document = pieces.documentAt(i + dir);
     if (document == null || document.pages.isEmpty) return false;
     return !_opts.reflow;
-  }
-
-  /// The open piece [dir] steps from this one (+1 next, -1 previous), as
-  /// the score view shows it beside this score's ends.
-  ScoreNeighbour? _neighbour(int dir) {
-    final pieces = _pieces;
-    final i = _pieceIndex;
-    if (pieces == null || i < 0) return null;
-    _focusPieces();
-    // Built with these pieces: a piece opening elsewhere in the setlist
-    // needn't build the page view again ([_piecesOpened]).
-    _piecesSeen = _piecesShown();
-    // Settings › Flip between scores › Off: the ends stay ends.
-    if (GeneralSettings.shared.flip == FlipScores.off) return null;
-    final document = pieces.documentAt(i + dir);
-    if (document == null) return null;
-    final opts = _opts;
-    if (opts.reflow || document.pages.isEmpty) return null;
-    final count = document.pages.length;
-    final across = _pageAcross(dir);
-    final first = across >= 0 ? across : _lastSpread(count, twoUp: opts.twoUp);
-    final index = i + dir;
-    return _pieceShown(
-      index,
-      document,
-      first,
-      // Its last page shares a spread with this score's first.
-      bridge:
-          dir < 0 &&
-          opts.advance != PageAdvance.alternate &&
-          first == count - 1 &&
-          _bridgesOn(i - 1),
-      // Its spread starts on its last page, which shares a spread with the
-      // first page of the piece after it, as it will once turned to: slid
-      // in alone, the page would show twice the size, then shrink.
-      onward: dir > 0 && first == count - 1 && _bridgesOn(index)
-          ? _pieceShown(index + 1, pieces.documentAt(index + 1)!, 0)
-          : null,
-    );
-  }
-
-  /// Setlist piece [index] ([document]) as the score view shows it beside
-  /// this one, from page [first].
-  ScoreNeighbour _pieceShown(
-    int index,
-    PdfDocument document,
-    int first, {
-    bool bridge = false,
-    ScoreNeighbour? onward,
-  }) {
-    final id = _pieces!.scores[index].id;
-    final opts = _opts;
-    final marks = ScoreMarks.of(id);
-    final layout = _layoutFor(
-      opts,
-      marks,
-      false,
-      aspect: _aspectOf(document, marks, first),
-    );
-    final size = MediaQuery.sizeOf(context);
-    final zooms = marks.zoomsFor(landscape: size.width > size.height);
-    final ink = ScoreInk.of(id);
-    return ScoreNeighbour(
-      document: document,
-      first: first,
-      twoUp: opts.twoUp && !opts.continuous,
-      continuous: opts.continuous,
-      layout: layout,
-      paper: opts.paper,
-      zoom: zooms[first],
-      pageOverlay: (p) => Stack(
-        fit: StackFit.expand,
-        children: [
-          PastedMusicLayer(
-            marks: marks,
-            document: document,
-            page: p,
-            paper: opts.paper.color,
-          ),
-          if (!Presenter.shared.hidesMarkings) InkLayer(ink: ink, page: p),
-        ],
-      ),
-      pageCrop: (p) => (rect: marks.crops[p], angle: marks.angles[p] ?? 0),
-      bridge: bridge,
-      onward: onward,
-    );
   }
 
   /// Opens piece [index] of the setlist in place of this one, on [page]

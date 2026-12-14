@@ -68,7 +68,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   bool get _editingCrop;
 
   /// Page [page]'s width over height as it shows in [document].
-  @override
   double _aspectOf(
     PdfDocument? document,
     ScoreMarks marks,
@@ -96,7 +95,6 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   ScoreLayout _layout(ScoreMarks marks) =>
       _layoutFor(_opts, marks, _half, aspect: _currentAspect);
 
-  @override
   ScoreLayout _layoutFor(
     DisplayOptions opts,
     ScoreMarks marks,

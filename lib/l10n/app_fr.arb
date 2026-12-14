@@ -211,7 +211,6 @@
   "readerScoreStart": "Début de la partition",
   "readerSetlistEnd": "Fin de la setlist",
   "readerSetlistStart": "Début de la setlist",
-  "readerNextPieceIn": "Morceau suivant dans {seconds} s",
   "readerUnlockHint": "Maintenez deux doigts sur la page pour déverrouiller",
   "readerPerformanceOff": "Mode concert désactivé",
   "readerPageLocked": "Page verrouillée · maintenez deux doigts pour déverrouiller",

@@ -22,8 +22,13 @@ extension _Layouts on ScoreViewState {
     );
   }
 
+  /// The space over the scrolling list's first page, where offset 0 is:
+  /// the room for the previous piece's page hung over it comes before.
+  static const _scrollStart = ValueKey('scrollStart');
+
   Widget _scrollList() {
     final tail = _scrollTail;
+    final head = _scrollHead;
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
         if (n.depth != 0) return false;
@@ -51,33 +56,50 @@ extension _Layouts on ScoreViewState {
         onHorizontalDragEnd: _onDesktopScrollSwipe,
         child: ColoredBox(
           color: EncoreColors.stage,
-          child: ListView.builder(
+          child: CustomScrollView(
             controller: _scroll,
+            // Offset 0 stays the first page's top, with the previous
+            // piece's page laid out above it (below 0).
+            center: _scrollStart,
             // Marking up: one finger draws instead of scrolling.
             physics: widget.enabled
                 ? null
                 : const NeverScrollableScrollPhysics(),
-            // Start below the reader toolbar and end above the seek bar.
-            padding: EdgeInsets.only(
-              top: _scrollTopPad,
-              bottom: _scrollBottomPad,
-            ),
-            // In a setlist the next piece's first page hangs under the
-            // last ([_ScrollPieces]).
-            itemCount: _pageCount + (tail == null ? 0 : 1),
-            // Each page's height is known ([_pages]): a jump far down a
-            // long score lays out only the pages it lands on.
-            itemExtentBuilder: (i, _) => tail != null && i == _pageCount
-                ? _tailExtent
-                : _scrollExtent(i),
-            itemBuilder: (_, i) => tail != null && i == _pageCount
-                ? _tailPage(tail)
-                : Padding(
-                    padding: EdgeInsets.only(
-                      bottom: i < _pageCount - 1 ? _Scroll._pageGap : 0,
-                    ),
-                    child: _scorePage(i),
-                  ),
+            slivers: [
+              // In a setlist the previous piece's last page hangs over the
+              // first ([_ScrollPieces]): drawn by the space under it, so
+              // it shows whenever that does; this only makes room for it.
+              if (head != null)
+                SliverToBoxAdapter(child: SizedBox(height: _headExtent)),
+              // Start below the reader toolbar.
+              SliverToBoxAdapter(
+                key: _scrollStart,
+                child: SizedBox(
+                  height: _scrollTopPad,
+                  child: head == null ? null : _headPage(head),
+                ),
+              ),
+              SliverVariedExtentList.builder(
+                // In a setlist the next piece's first page hangs under the
+                // last ([_ScrollPieces]).
+                itemCount: _pageCount + (tail == null ? 0 : 1),
+                // Each page's height is known ([_pages]): a jump far down a
+                // long score lays out only the pages it lands on.
+                itemExtentBuilder: (i, _) => tail != null && i == _pageCount
+                    ? _tailExtent
+                    : _scrollExtent(i),
+                itemBuilder: (_, i) => tail != null && i == _pageCount
+                    ? _tailPage(tail)
+                    : Padding(
+                        padding: EdgeInsets.only(
+                          bottom: i < _pageCount - 1 ? _Scroll._pageGap : 0,
+                        ),
+                        child: _scorePage(i),
+                      ),
+              ),
+              // End above the seek bar.
+              SliverToBoxAdapter(child: SizedBox(height: _scrollBottomPad)),
+            ],
           ),
         ),
       ),

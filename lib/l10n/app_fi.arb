@@ -211,7 +211,6 @@
   "readerScoreStart": "Nuotin alku",
   "readerSetlistEnd": "Settilistan loppu",
   "readerSetlistStart": "Settilistan alku",
-  "readerNextPieceIn": "Seuraava kappale {seconds} s kuluttua",
   "readerUnlockHint": "Avaa lukitus pitämällä kahta sormea sivulla",
   "readerPerformanceOff": "Esitystila pois",
   "readerPageLocked": "Sivu lukittu · avaa pitämällä kahta sormea",

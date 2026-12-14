@@ -43,6 +43,9 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   /// ends are held back.
   bool get _audioHoldsScore;
 
+  /// The controls (top bar, seek bar) show over the page.
+  bool get _controls;
+
   /// The score's marks: which pages stop at their split.
   ScoreMarks get _marks;
 
@@ -85,6 +88,21 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     const shown = Duration(milliseconds: 1800);
     _pieceTimer?.cancel();
     setState(() => _piecePill = true);
+    // Screen readers hear it too: the page label alone only says the
+    // count started again.
+    if (widget.setlist case final l?) {
+      final where = context.l10n.readerSetlistPosition(
+        _pieceSlot + 1,
+        l.scoreIds.length,
+      );
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          '${_score.title}, $where',
+          Directionality.of(context),
+        ),
+      );
+    }
     _pieceTimer = Timer(shown, () => setState(() => _piecePill = false));
   }
 
@@ -104,10 +122,14 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   bool get _alternate => _twoUp && _opts.advance == PageAdvance.alternate;
 
   /// The first page of the last spread of a score [count] pages long.
-  @override
   int _lastSpread(int count, {bool? twoUp}) {
     final last = count - 1;
-    if (!(twoUp ?? _twoUp)) return last;
+    if (!(twoUp ?? _twoUp)) {
+      // Ensemble spread: another device shows the facing page.
+      final spread =
+          Ensemble.shared.leadsSpread && !_opts.continuous && !_opts.reflow;
+      return spread ? last - last % 2 : last;
+    }
     return switch (_opts.advance) {
       PageAdvance.alternate => math.max(0, count - 2),
       PageAdvance.single => last,
@@ -115,19 +137,37 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     };
   }
 
-  /// Two-up turning a whole spread at a time (Page advance's default).
-  bool get _spreadTurns =>
-      _twoUp &&
-      _opts.advance != PageAdvance.single &&
-      _opts.advance != PageAdvance.alternate;
+  /// This piece's last spread, its spreads paired as they are now: after
+  /// a turn on from the piece before, they can start on its second page
+  /// ([_pageAcross]).
+  int _endSpread(int count) {
+    if (!_spreadTurns) return _lastSpread(count);
+    final last = count - 1;
+    return math.max(0, last - (last - _page % 2) % 2);
+  }
 
-  /// Two-up in a setlist, the spreads run on through the pieces as
-  /// through one score. A piece's last page, showing alone, shares its
-  /// spread with the next piece's first ([_bridgesOn]), so the turn on
-  /// from there opens the next piece at its second page; and turning back
-  /// shows the pages just before, the bridge again from a second page.
-  /// The page the piece [dir] steps to opens on: -1 for its last spread.
-  @override
+  /// [page] moved to the start of its spread, keeping the spreads paired
+  /// as they are now (see [_endSpread]). Alternate sides keeps even pages
+  /// on the left.
+  int _alignSpread(int page) {
+    if (_spreadTurns) return math.max(0, page - (page - _page % 2) % 2);
+    return _twoUp ? page - page % 2 : page;
+  }
+
+  /// Turns go a whole spread at a time: two-up by Page advance's default,
+  /// or with another device showing the facing page (Ensemble spread).
+  bool get _spreadTurns =>
+      (_twoUp &&
+          _opts.advance != PageAdvance.single &&
+          _opts.advance != PageAdvance.alternate) ||
+      Ensemble.shared.leadsSpread;
+
+  /// Spreads in a setlist run on through the pieces as through one
+  /// score. A piece's last page, showing alone, shares its spread with
+  /// the next piece's first ([_bridgesOn]), so the turn on from there
+  /// opens the next piece at its second page; and turning back shows the
+  /// pages just before, the bridge again from a second page. The page the
+  /// piece [dir] steps to opens on: -1 for its last spread.
   int _pageAcross(int dir) {
     final pieces = _pieces;
     final i = _pieceIndex;
@@ -136,11 +176,14 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     if (dir > 0) {
       final count = pieces.documentAt(i)?.pages.length ?? 0;
       final next = pieces.documentAt(i + 1)?.pages.length ?? 0;
-      return _page == count - 1 && next > 1 && _bridgesOn(i) ? 1 : 0;
+      // Not from the last spread (a Buttons "next piece"): its start.
+      if (next == 0 || _page < count - 2 || !_bridgesOn(i)) return 0;
+      // A spread on from here, as in one long score.
+      return (_page + 2 - count).clamp(0, next - 1);
     }
     final before = pieces.documentAt(i - 1)?.pages.length ?? 0;
-    if (!_bridgesOn(i - 1)) return -1;
-    return _page == 1 ? before - 1 : math.max(0, before - 2);
+    if (before == 0 || _page > 1 || !_bridgesOn(i - 1)) return -1;
+    return (before + _page - 2).clamp(0, before - 1);
   }
 
   void _turn(int dir, int count) {
@@ -170,14 +213,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     // Page advance: two-up turns a whole spread unless set to single pages
     // or alternate sides. With another device showing the facing page
     // (Ensemble spread), two pages at a time, like a book.
-    final advance = _opts.advance;
-    final step =
-        (_twoUp &&
-                advance != PageAdvance.single &&
-                advance != PageAdvance.alternate) ||
-            Ensemble.shared.leadsSpread
-        ? 2
-        : 1;
+    final step = _spreadTurns ? 2 : 1;
     final target = _page + dir * step;
     // Alternate sides in a setlist: past the last spread, the last page
     // and the next piece's first share one ([_bridgesOn]) before the turn
@@ -218,8 +254,12 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
       return replaceReader(context, all[i], continuing: true, direction: dir);
     }
     if (_pieceIndex < 0) return _showToast(edge, edge: true);
-    final i = _pieceIndex + dir;
-    if (i < 0 || i >= _pieces!.scores.length) {
+    // A piece whose PDF won't open is passed over, as a missing one is.
+    var i = _pieceIndex + dir;
+    while (_pieces!.failed(i)) {
+      i += dir;
+    }
+    if (i < 0 || i >= _pieces.scores.length) {
       // The setlist itself has run out, not only this score.
       return _showToast(
         dir > 0 ? l10n.readerSetlistEnd : l10n.readerSetlistStart,
@@ -228,9 +268,15 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     }
     _openPiece(
       i,
-      page: half ? -1 : _pageAcross(dir),
+      page: half
+          ? -1
+          : i == _pieceIndex + dir
+          ? _pageAcross(dir)
+          : (dir > 0 ? 0 : -1),
       direction: dir,
       swiped: swiped,
+      // The controls stay as they were, as through a score's own pages.
+      controls: _controls,
       turn: true,
       half: half,
     );

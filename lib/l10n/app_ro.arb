@@ -211,7 +211,6 @@
   "readerScoreStart": "Începutul partiturii",
   "readerSetlistEnd": "Sfârșitul setlistului",
   "readerSetlistStart": "Începutul setlistului",
-  "readerNextPieceIn": "Piesa următoare în {seconds} s",
   "readerUnlockHint": "Ține două degete pe pagină pentru deblocare",
   "readerPerformanceOff": "Modul concert dezactivat",
   "readerPageLocked": "Pagină blocată · ține două degete pentru deblocare",

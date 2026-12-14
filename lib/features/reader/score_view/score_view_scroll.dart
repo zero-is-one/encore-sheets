@@ -33,25 +33,28 @@ extension _Scroll on ScoreViewState {
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
     final offset = _scrollTarget ?? p.pixels;
+    // In a setlist the neighbouring pieces' pages hung over the first page
+    // and under the last are turned into as pages are: once there, the
+    // reader moves on into their piece ([_ScrollPieces]).
     final target = _turnTarget(
       offset: offset,
       viewport: p.viewportDimension,
-      max: _ownMax(p),
-      stops: _pages.nearbyStops(
-        offset,
-        splitOf: widget.layout.halfTurns ? widget.layout.stopOf : null,
-        // A split lands just under the top bar, or at the very top of the
-        // screen while the bars are hidden.
-        splitShift: _barsHidden ? _scrollTopPad : 0,
-      ),
+      min: _ownMin,
+      max: _onwardMax(p),
+      stops: [
+        ..._pages.nearbyStops(
+          offset,
+          splitOf: widget.layout.halfTurns ? widget.layout.stopOf : null,
+          // A split lands just under the top bar, or at the very top of
+          // the screen while the bars are hidden.
+          splitShift: _barsHidden ? _scrollTopPad : 0,
+        ),
+        for (final h in _hungPages()) h.top,
+      ],
       dir: dir,
       lines: () => _scrollLines(offset, p.viewportDimension),
     );
-    if (target == null) {
-      // The next piece hangs under the last page: it scrolls up as a page.
-      if (dir > 0 && _scrollIntoTail()) return;
-      return widget.onPastEnd(dir);
-    }
+    if (target == null) return widget.onPastEnd(dir);
     _scrollTo(target, duration: const Duration(milliseconds: 190));
   }
 
@@ -96,7 +99,9 @@ extension _Scroll on ScoreViewState {
     double offset, {
     Duration duration = const Duration(milliseconds: 280),
   }) {
-    final target = offset.clamp(0.0, _scroll.position.maxScrollExtent);
+    // Down to the head over the first page, in a setlist.
+    final p = _scroll.position;
+    final target = offset.clamp(p.minScrollExtent, p.maxScrollExtent);
     final revision = ++_scrollRevision;
     _scrollTarget = target;
     if (GeneralSettings.shared.reduceMotion || Motion.reduced) {
@@ -107,7 +112,8 @@ extension _Scroll on ScoreViewState {
           return;
         }
         _clearScrollTarget();
-        _scroll.jumpTo(target.clamp(0.0, _scroll.position.maxScrollExtent));
+        final now = _scroll.position;
+        _scroll.jumpTo(target.clamp(now.minScrollExtent, now.maxScrollExtent));
       });
       WidgetsBinding.instance.ensureVisualUpdate();
       return;
@@ -150,21 +156,30 @@ extension _Scroll on ScoreViewState {
     });
   }
 
-  bool _scrollBy(double fraction) {
+  /// Automatic scrolling ([ScoreViewState.scrollBy]). With [onward] it
+  /// runs on into the next piece's page hung under the last, and the move
+  /// into that piece happens as it reaches the top ([_ScrollPieces]).
+  bool _scrollBy(double fraction, {bool onward = false}) {
     if (widget.reflow != null) {
       return _strip.currentState?.scrollBy(fraction) ?? true;
     }
     if (!widget.scrollMode || !_scroll.hasClients) return false;
+    // Moving on into the next piece: the pages hold still till it's here.
+    if (_awaitingPiece) return true;
     final p = _scroll.position;
-    final max = _ownMax(p);
+    final max = onward ? _onwardMax(p) : _ownMax(p);
     if (p.pixels >= max - 1) return false;
     _clearScrollTarget();
-    _scroll.jumpTo((p.pixels + p.viewportDimension * fraction).clamp(0.0, max));
+    _scroll.jumpTo(
+      (p.pixels + p.viewportDimension * fraction).clamp(p.minScrollExtent, max),
+    );
     return true;
   }
 
   Widget _reflowStrip(List<ReflowZone> zones) => ReflowStrip(
     key: _strip,
+    // Turned back into this setlist piece: at the end of its music.
+    fromEnd: widget.fromEnd && widget.page >= _pageCount - 1,
     zones: zones,
     document: widget.document,
     paper: widget.paper.color,

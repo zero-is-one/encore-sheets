@@ -55,6 +55,18 @@ extension _EnsembleReader on _ReaderScreenState {
       if (match == null) {
         return _showToast(context.l10n.readerLeaderOn(st.title));
       }
+      // A piece of the setlist this reader is playing: on to it in place,
+      // the setlist going on, as a turn into it would.
+      final index = _pieces?.indexOf(match) ?? -1;
+      if (index >= 0) {
+        return _openPiece(
+          index,
+          page: e.followsPages ? st.page : 0,
+          direction: index > _pieceIndex ? 1 : -1,
+          controls: _controls,
+          turn: true,
+        );
+      }
       return replaceReader(context, match, continuing: true);
     }
     if (!e.followsPages) return;
@@ -95,14 +107,17 @@ extension _EnsembleReader on _ReaderScreenState {
   /// a link or button.
   void _followerTapped(int page, Offset at) {
     if (!mounted) return;
-    final aspect = _aspectOf(_shownDocument, _marks, page, cropped: false);
+    final shown = _spreadPageAt(page);
+    if (shown == null) return;
+    final (:index, :document, page: p, :marks, ink: _) = shown;
+    final aspect = _aspectOf(document, marks, p, cropped: false);
     final links = [
-      for (final l in _marks.links)
-        if (l.from == page) l,
+      for (final l in marks.links)
+        if (l.from == p) l,
     ];
     final buttons = [
-      for (final b in _marks.buttons)
-        if (b.page == page) b,
+      for (final b in marks.buttons)
+        if (b.page == p) b,
     ];
     final hit = hitMark(
       [for (final l in links) l.at, for (final b in buttons) b.at],
@@ -110,8 +125,48 @@ extension _EnsembleReader on _ReaderScreenState {
       aspect,
     );
     if (hit == null) return;
-    if (hit < links.length) return _jump(links[hit]);
-    _runButton(buttons[hit - links.length]);
+    void run() => hit < links.length
+        ? _jump(links[hit])
+        : _runButton(buttons[hit - links.length]);
+    // On the neighbouring piece's page: on into it, then run it there.
+    if (index != _pieceIndex) return _intoPiece(index, run);
+    run();
+  }
+
+  /// Page [page] of this score as a spread follower shows it; past its
+  /// ends, in a setlist, the neighbouring piece's page there, as in one
+  /// long score ([_bridgesOn]). Null past those.
+  ({int index, PdfDocument document, int page, ScoreMarks marks, ScoreInk ink})?
+  _spreadPageAt(int page) {
+    final doc = _shownDocument;
+    if (doc == null) return null;
+    final count = doc.pages.length;
+    if (page >= 0 && page < count) {
+      return (
+        index: _pieceIndex,
+        document: doc,
+        page: page,
+        marks: _marks,
+        ink: _ink,
+      );
+    }
+    final pieces = _pieces;
+    final i = _pieceIndex;
+    if (pieces == null || i < 0) return null;
+    final index = page < 0 ? i - 1 : i + 1;
+    if (!_bridgesOn(page < 0 ? i - 1 : i)) return null;
+    final other = pieces.documentAt(index);
+    if (other == null) return null;
+    final at = page < 0 ? other.pages.length + page : page - count;
+    if (at < 0 || at >= other.pages.length) return null;
+    final id = pieces.scores[index].id;
+    return (
+      index: index,
+      document: other,
+      page: at,
+      marks: ScoreMarks.of(id),
+      ink: ScoreInk.of(id),
+    );
   }
 
   void _copyWanted(String device, String title) {
@@ -119,22 +174,24 @@ extension _EnsembleReader on _ReaderScreenState {
   }
 
   /// Leading: page [page] for a spread follower, with its ink, links and
-  /// buttons. Null past the score's ends.
+  /// buttons; past the score's ends in a setlist, the neighbouring
+  /// piece's ([_spreadPageAt]). Null past those.
   Future<MirrorFrame?> _drawForSpread(int page) async {
-    final doc = _shownDocument;
-    if (doc == null || page < 0 || page >= doc.pages.length) return null;
-    final png = await pageWithInk(doc.pages[page], _ink, page, dpi: 110);
-    final p = doc.pages[page];
+    final shown = _spreadPageAt(page);
+    if (shown == null) return null;
+    final (index: _, :document, page: at, :marks, :ink) = shown;
+    final p = document.pages[at];
+    final png = await pageWithInk(p, ink, at, dpi: 110);
     return MirrorFrame(
       page: page,
       png: png,
       aspect: p.width / p.height,
       marks: [
-        for (final l in _marks.links)
-          if (l.from == page)
+        for (final l in marks.links)
+          if (l.from == at)
             MirrorMark(at: l.at, label: l.label, color: l.color, button: false),
-        for (final b in _marks.buttons)
-          if (b.page == page)
+        for (final b in marks.buttons)
+          if (b.page == at)
             MirrorMark(at: b.at, label: b.label, color: b.color, button: true),
       ],
     );
@@ -167,6 +224,8 @@ extension _EnsembleReader on _ReaderScreenState {
     _halfView,
     Ensemble.shared.role,
     Presenter.shared.screens.length,
+    // The next setlist piece opened, to share the last page's spread.
+    _bridgesOn(_pieceIndex),
   );
 
   void _sendPage() {
@@ -198,8 +257,27 @@ extension _EnsembleReader on _ReaderScreenState {
           asset: path == null ? Library.assetOf(_score) : null,
           twoUp: _twoUp,
           paper: _opts.paper,
+          beside: _presentBeside(),
         ),
       );
     }
+  }
+
+  /// Two-up on this piece's last page in a setlist: the next piece's
+  /// first page, which shares the spread ([_bridgesOn]), for the second
+  /// screen.
+  PresentPage? _presentBeside() {
+    final count = _shownDocument?.pages.length ?? 0;
+    if (!_twoUp || _page != count - 1 || !_bridgesOn(_pieceIndex)) {
+      return null;
+    }
+    final next = _pieces!.scores[_pieceIndex + 1];
+    if (Library.isMissing(next)) return null;
+    final path = Library.pathOf(next);
+    return PresentPage(
+      page: next.isItem ? next.from : 0,
+      path: path,
+      asset: path == null ? Library.assetOf(next) : null,
+    );
   }
 }

@@ -29,6 +29,7 @@ class SeekBar extends StatefulWidget {
     required this.pages,
     required this.twoUp,
     required this.paper,
+    this.snapSpreads = true,
     this.onScrubbing,
     this.onGrid,
     super.key,
@@ -40,6 +41,11 @@ class SeekBar extends StatefulWidget {
   final SeekPages pages;
   final bool twoUp;
   final Paper paper;
+
+  /// Scrubbing lands on the first page of a spread, two-up. Off in a
+  /// setlist: [pages] runs through every piece, and a piece's spreads
+  /// can start on any page of it.
+  final bool snapSpreads;
 
   /// A finger went down on the track (true) or lifted (false).
   final ValueChanged<bool>? onScrubbing;
@@ -63,12 +69,17 @@ class _SeekBarState extends State<SeekBar> {
   int get _count => widget.pages.count;
   int get _page => widget.pages.page;
 
-  SeekScrub _newScrub() => SeekScrub(count: _count, step: widget.twoUp ? 2 : 1);
+  SeekScrub _newScrub() => SeekScrub(
+    count: _count,
+    step: widget.twoUp && widget.snapSpreads ? 2 : 1,
+  );
 
   @override
   void didUpdateWidget(SeekBar old) {
     super.didUpdateWidget(old);
-    if (old.twoUp != widget.twoUp || old.pages.count != widget.pages.count) {
+    if (old.twoUp != widget.twoUp ||
+        old.snapSpreads != widget.snapSpreads ||
+        old.pages.count != widget.pages.count) {
       _hold?.cancel();
       _scrub = _newScrub();
     }

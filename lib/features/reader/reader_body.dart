@@ -85,9 +85,18 @@ extension _Body on _ReaderScreenState {
   String _pageLabel(int count) {
     final l10n = context.l10n;
     final last = _twoUp ? math.min(_page + 2, count) : _page + 1;
-    return last > _page + 1
+    final label = last > _page + 1
         ? l10n.readerPagesShown(_page + 1, last, count)
         : l10n.readerPageShown(_page + 1, count);
+    // In a setlist the last page can share its spread with the next
+    // piece's first: that page is named too.
+    if (!_twoUp || _page != count - 1 || !_bridgesOn(_pieceIndex)) {
+      return label;
+    }
+    final next = _pieces!;
+    final i = _pieceIndex + 1;
+    final shown = l10n.readerPageShown(1, next.pagesIn(i));
+    return '$label; ${next.scores[i].title}, $shown';
   }
 
   Widget _pageStack(

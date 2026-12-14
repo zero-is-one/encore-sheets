@@ -14,6 +14,17 @@ void main() {
     expect(p.source, 'asset:assets/test_scores/a.pdf');
   });
 
+  test("the next setlist piece's page beside it goes along", () {
+    const p = PresentPage(
+      page: 7,
+      path: '/scores/a.pdf',
+      twoUp: true,
+      beside: PresentPage(page: 0, path: '/scores/b.pdf'),
+    );
+    expect(PresentPage.fromMap(p.toMap()), p);
+    expect(PresentPage.fromMap(p.toMap())?.beside?.source, '/scores/b.pdf');
+  });
+
   test('anything else is no page', () {
     expect(PresentPage.fromMap(null), isNull);
     expect(PresentPage.fromMap({'page': 'x'}), isNull);

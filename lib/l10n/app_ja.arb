@@ -211,7 +211,6 @@
   "readerScoreStart": "楽譜の始め",
   "readerSetlistEnd": "セットリストの終わり",
   "readerSetlistStart": "セットリストの始め",
-  "readerNextPieceIn": "{seconds} 秒後に次の曲",
   "readerUnlockHint": "2 本の指でページを長押しするとロックを解除します",
   "readerPerformanceOff": "演奏モードをオフにしました",
   "readerPageLocked": "ページをロックしました · 2 本指で長押しすると解除",

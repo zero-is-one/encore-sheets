@@ -15,6 +15,7 @@ class ScoreNeighbour {
     this.pageCrop,
     this.bridge = false,
     this.onward,
+    this.linesOf,
   });
 
   final PdfDocument document;
@@ -39,6 +40,10 @@ class ScoreNeighbour {
   /// the first page of [onward], the piece after it, as they'll show once
   /// turned to.
   final ScoreNeighbour? onward;
+
+  /// The lines of music found on a page (0-based), as
+  /// [ScoreView.linesOf] gives them: for Line by line turns into it.
+  final List<Rect>? Function(int page)? linesOf;
 
   int get pageCount => document.pages.length;
 

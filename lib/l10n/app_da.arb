@@ -211,7 +211,6 @@
   "readerScoreStart": "Start på partituret",
   "readerSetlistEnd": "Slut på setlisten",
   "readerSetlistStart": "Start på setlisten",
-  "readerNextPieceIn": "Næste stykke om {seconds} s",
   "readerUnlockHint": "Hold to fingre på siden for at låse op",
   "readerPerformanceOff": "Koncerttilstand fra",
   "readerPageLocked": "Siden er låst · hold to fingre for at låse op",

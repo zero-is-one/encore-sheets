@@ -96,8 +96,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   bool _drawAheadScheduled = false;
 
   /// Scrolled on into the next piece ([_ScrollPieces]): how far down its
-  /// first page the list is to stand once that piece is here.
-  double? _scrollCarry;
+  /// first page the list is to stand once that piece is here; back into
+  /// the previous one ([fromEnd]), how far before the end of its pages.
+  ({double by, bool fromEnd})? _scrollCarry;
 
   /// This drag's pull past the list's end, and whether it has moved on.
   double _pulled = 0;
@@ -262,12 +263,15 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     }
     _awaitingPiece = false;
     // Scrolled on into this piece: its first page stays where the last
-    // piece's tail had it ([_ScrollPieces]). Set before the list lays out
-    // again, so no frame shows it anywhere else.
+    // piece's tail had it, or (scrolled back) its last page where the
+    // next piece's head had it ([_ScrollPieces]). Set before the list
+    // lays out again, so no frame shows it anywhere else.
     final carry = _scrollCarry;
     _scrollCarry = null;
     if (carry != null && widget.scrollMode && _scroll.hasClients) {
-      _scroll.position.correctPixels(carry);
+      _scroll.position.correctPixels(
+        carry.fromEnd ? _pages.end + carry.by : carry.by,
+      );
     }
     _pullMoved = true;
     _applyZoom();
@@ -337,13 +341,24 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// page top (or split line) if it's on screen, else most of a screen.
   void step(int dir) => _step(dir);
 
-  /// Automatic scrolling: moves the pages up by [fraction] of the screen.
-  /// False once the end is reached (or when not in scroll mode).
-  bool scrollBy(double fraction) => _scrollBy(fraction);
+  /// Automatic scrolling: moves the pages up by [fraction] of the screen,
+  /// and with [onward] on into the next setlist piece's first page, hung
+  /// under the last. False once the end is reached (or when not in scroll
+  /// mode).
+  bool scrollBy(double fraction, {bool onward = false}) =>
+      _scrollBy(fraction, onward: onward);
 
   /// Top of this page ([dir] -1) or bottom (1); stepped auto-scroll.
   void pageEdge(int dir) => _pageEdge(dir);
-  double? scrollMove(double fraction) => _scrollMove(fraction);
+  double? scrollMove(double fraction, {bool onward = false}) =>
+      _scrollMove(fraction, onward: onward);
+
+  /// A turn on still has some of this page to show: a tall page not yet
+  /// at its bottom.
+  bool get moreOnPage {
+    final tall = _tallExtent();
+    return tall != null && tall.offset < tall.max - 1;
+  }
 
   /// Reflow's timed turn: half a screen on. False at the end.
   bool turnReflow() => _strip.currentState?.step(1) ?? false;

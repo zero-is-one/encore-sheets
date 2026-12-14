@@ -16,17 +16,18 @@ const scrollStepFraction = 0.7;
 /// A stop a little past the step is taken too, rather than leaving a
 /// sliver for the next turn: up to one screen at the default step, and
 /// as much further for other steps (so a whole screen at most).
-/// Null at the end (the turn goes past it). [max] is the largest scroll
-/// offset.
+/// Null at the end (the turn goes past it). [min] and [max] are the
+/// smallest and largest scroll offsets.
 double? scrollTurnTarget({
   required double offset,
   required double viewport,
   required double max,
+  double min = 0,
   required List<double> stops,
   required int dir,
   double step = scrollStepFraction,
 }) {
-  if (dir > 0 ? offset >= max - 1 : offset <= 1) return null;
+  if (dir > 0 ? offset >= max - 1 : offset <= min + 1) return null;
   double? stop;
   for (final s in stops) {
     final ahead = dir > 0 ? s > offset + 1 : s < offset - 1;
@@ -38,7 +39,7 @@ double? scrollTurnTarget({
   final target = stop != null && (stop - offset).abs() <= reach
       ? stop
       : offset + dir * viewport * step;
-  return target.clamp(0.0, max);
+  return target.clamp(min, max);
 }
 
 /// Space left above a line of music that a line-by-line turn brings to
@@ -56,16 +57,18 @@ const lineTurnMargin = 12.0;
 ///
 /// Null when lines don't help, and the caller takes an ordinary step: at
 /// either end, when the move would be shorter than [minMove] (a line
-/// taller than the screen), or when no line fits.
+/// taller than the screen), or when no line fits. [min] is the smallest
+/// scroll offset.
 double? lineTurnTarget({
   required double offset,
   required double viewport,
   required double max,
+  double min = 0,
   required List<({double top, double bottom})> lines,
   required int dir,
   double minMove = 48,
 }) {
-  if (dir > 0 ? offset >= max - 1 : offset <= 1) return null;
+  if (dir > 0 ? offset >= max - 1 : offset <= min + 1) return null;
   if (dir > 0) {
     final bottom = offset + viewport;
     final cut = lines.where((l) => l.bottom > bottom + 1).firstOrNull;
@@ -73,7 +76,7 @@ double? lineTurnTarget({
     if (cut == null) return max;
     final target = math.min(cut.top - lineTurnMargin, bottom);
     if (target - offset < minMove) return null;
-    return target.clamp(0.0, max);
+    return target.clamp(min, max);
   }
   final atTop = lines
       .where((l) => l.top < offset - 1 && l.bottom > offset + 1)
@@ -83,7 +86,7 @@ double? lineTurnTarget({
     (l) => l.top < offset - 1 && l.top - lineTurnMargin >= keep - viewport,
   );
   if (fits.isEmpty) return null;
-  final target = math.max(0.0, fits.first.top - lineTurnMargin);
+  final target = math.max(min, fits.first.top - lineTurnMargin);
   if (offset - target < minMove) return null;
   return target;
 }

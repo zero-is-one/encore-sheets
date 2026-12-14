@@ -34,6 +34,16 @@ extension _PieceSwitch on _ReaderScreenState {
     ReaderMemory.lastPage[_current.id] = _page;
     _logPractice();
     _annotation.finishText(select: false);
+    // Printed music cut and not pasted yet can't be pasted in another
+    // piece (a paste is of this PDF's pages): the cut is put back rather
+    // than the music lost.
+    if (_annotation.copied case final c?) {
+      final cut = _marks.cuts.indexWhere((x) => identical(x, c));
+      if (cut >= 0) {
+        _marks.cuts.removeAt(cut);
+        _marks.changed();
+      }
+    }
     _annotation.update(() {
       _annotation
         ..selection = null
@@ -49,8 +59,7 @@ extension _PieceSwitch on _ReaderScreenState {
     // page turns were this piece's: it no longer turns pages.
     final playing = _practice.handOnPlaying();
     _practice.dispose();
-    _backTimer?.cancel();
-    _nextPiece?.cancel();
+    final from = _pieceIndex;
     final editing = _editor != null;
 
     _update(() {
@@ -115,8 +124,9 @@ extension _PieceSwitch on _ReaderScreenState {
       _hit = null;
       _text = null;
       _textRead = false;
-      _backTo = null;
-      _backPiece = null;
+      // A Back pill showing stays, as it does through a score's own
+      // pages: back to the page in the piece it was in.
+      if (_backTo != null) _backPiece ??= from;
       _zonesFor = null;
     });
     _marks.addListener(_libraryChanged);
@@ -129,7 +139,12 @@ extension _PieceSwitch on _ReaderScreenState {
       page: _page,
     );
     _wirePractice();
-    if (_session.scrolling) _restartPageTimer();
+    // Auto-advance goes on in this piece (it stopped ticking at the last
+    // one's end).
+    if (_session.scrolling) {
+      _restartPageTimer();
+      _startTicking();
+    }
     // Named at once, so quick swipes through pieces show each in turn.
     _announceArrival();
 

@@ -211,7 +211,6 @@
   "readerScoreStart": "بداية النوتة",
   "readerSetlistEnd": "نهاية قائمة العزف",
   "readerSetlistStart": "بداية قائمة العزف",
-  "readerNextPieceIn": "القطعة التالية بعد {seconds} ث",
   "readerUnlockHint": "اضغط بإصبعين على الصفحة لفتح القفل",
   "readerPerformanceOff": "وضع الأداء متوقف",
   "readerPageLocked": "الصفحة مقفلة · اضغط بإصبعين لفتح القفل",

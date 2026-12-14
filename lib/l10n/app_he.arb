@@ -211,7 +211,6 @@
   "readerScoreStart": "תחילת היצירה",
   "readerSetlistEnd": "סוף הסטליסט",
   "readerSetlistStart": "תחילת הסטליסט",
-  "readerNextPieceIn": "היצירה הבאה בעוד {seconds} שנ׳",
   "readerUnlockHint": "לחיצה ארוכה בשתי אצבעות על העמוד לביטול הנעילה",
   "readerPerformanceOff": "מצב הופעה כבוי",
   "readerPageLocked": "העמוד נעול · לחיצה ארוכה בשתי אצבעות לביטול",

@@ -211,7 +211,6 @@
   "readerScoreStart": "Inici de la partitura",
   "readerSetlistEnd": "Final del repertori",
   "readerSetlistStart": "Inici del repertori",
-  "readerNextPieceIn": "Peça següent en {seconds} s",
   "readerUnlockHint": "Mantén dos dits a la pàgina per desbloquejar",
   "readerPerformanceOff": "Mode concert desactivat",
   "readerPageLocked": "Pàgina bloquejada · mantén dos dits per desbloquejar",
