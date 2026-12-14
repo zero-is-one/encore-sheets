@@ -102,7 +102,6 @@ const _literalsLeft = <String, int>{
   'features/reader/score_view/page_shadow.dart': 1,
   'features/reader/seek/seek_track.dart': 1,
   'features/reader/settings/pages/zone_diagram.dart': 3,
-  'features/reader/widgets/display_parts.dart': 2,
   'features/reader/widgets/gesture_illustration.dart': 2,
   'features/reader/widgets/pinned_tools_grid.dart': 2,
   'features/reader/widgets/reader_popover_layer.dart': 1,

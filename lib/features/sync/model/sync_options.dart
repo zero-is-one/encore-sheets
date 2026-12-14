@@ -64,7 +64,6 @@ class SyncOptions {
     this.midi = true,
     this.groups = true,
     this.notes = true,
-    this.display = true,
     this.audio = AudioMode.transfer,
     this.keepScreenOn = true,
     this.onlyDifferences = false,
@@ -86,7 +85,6 @@ class SyncOptions {
       midi: b('midi', d.midi),
       groups: b('groups', d.groups),
       notes: b('notes', d.notes),
-      display: b('display', d.display),
       audio: AudioMode.values.asNameMap()[j['audio']] ?? d.audio,
       keepScreenOn: b('keepScreenOn', d.keepScreenOn),
       onlyDifferences: b('onlyDifferences', d.onlyDifferences),
@@ -104,7 +102,6 @@ class SyncOptions {
   final bool midi;
   final bool groups;
   final bool notes;
-  final bool display;
   final AudioMode audio;
   final bool keepScreenOn;
   final bool onlyDifferences;
@@ -121,7 +118,6 @@ class SyncOptions {
     bool? midi,
     bool? groups,
     bool? notes,
-    bool? display,
     AudioMode? audio,
     bool? keepScreenOn,
     bool? onlyDifferences,
@@ -137,7 +133,6 @@ class SyncOptions {
     midi: midi ?? this.midi,
     groups: groups ?? this.groups,
     notes: notes ?? this.notes,
-    display: display ?? this.display,
     audio: audio ?? this.audio,
     keepScreenOn: keepScreenOn ?? this.keepScreenOn,
     onlyDifferences: onlyDifferences ?? this.onlyDifferences,
@@ -155,7 +150,6 @@ class SyncOptions {
     'midi': midi,
     'groups': groups,
     'notes': notes,
-    'display': display,
     'audio': audio.name,
     'keepScreenOn': keepScreenOn,
     'onlyDifferences': onlyDifferences,

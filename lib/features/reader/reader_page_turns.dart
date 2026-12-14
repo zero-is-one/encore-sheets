@@ -101,15 +101,14 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
   }
 
   /// Two pages turned one side at a time (Page advance › Alternate sides).
-  bool get _alternate =>
-      _twoUp && GeneralSettings.shared.advance == PageAdvance.alternate;
+  bool get _alternate => _twoUp && _opts.advance == PageAdvance.alternate;
 
   /// The first page of the last spread of a score [count] pages long.
   @override
   int _lastSpread(int count, {bool? twoUp}) {
     final last = count - 1;
     if (!(twoUp ?? _twoUp)) return last;
-    return switch (GeneralSettings.shared.advance) {
+    return switch (_opts.advance) {
       PageAdvance.alternate => math.max(0, count - 2),
       PageAdvance.single => last,
       _ => last - last % 2,
@@ -143,7 +142,7 @@ mixin _PageTurns on State<ReaderScreen>, _SetlistPages {
     // Page advance: two-up turns a whole spread unless set to single pages
     // or alternate sides. With another device showing the facing page
     // (Ensemble spread), two pages at a time, like a book.
-    final advance = GeneralSettings.shared.advance;
+    final advance = _opts.advance;
     final step =
         (_twoUp &&
                 advance != PageAdvance.single &&

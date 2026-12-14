@@ -1,7 +1,7 @@
+import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
 import 'package:encore_sheets/features/reader/search/recent_searches.dart';
 import 'package:encore_sheets/features/reader/settings/app_settings_card.dart';
-import 'package:encore_sheets/features/reader/settings/general_settings.dart';
 import 'package:encore_sheets/features/reader/settings/setting_entries.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -71,17 +71,28 @@ void main() {
     expect(find.text('Always show seek bar'), findsOneWidget);
   });
 
-  testWidgets('Page turning › Scroll step steps through its sizes', (
+  testWidgets('Display › Paper steps through its tones', (tester) async {
+    addTearDown(DisplayModes.reset);
+    await _pump(tester, open: SettingEntry.paper);
+    expect(find.text('White'), findsOneWidget);
+    await tester.tap(find.text('Paper'));
+    await tester.pump();
+    expect(DisplayModes.live.paper, Paper.sepia);
+    expect(find.text('Sepia'), findsOneWidget);
+  });
+
+  testWidgets('Display › Display modes lists the built-in modes', (
     tester,
   ) async {
-    final g = GeneralSettings.shared;
-    addTearDown(() => g.scrollStep = ScrollStep.most);
-    await _pump(tester, open: SettingEntry.scrollStep);
-    expect(find.text('Most of the screen'), findsOneWidget);
-    await tester.tap(find.text('Scroll step'));
-    await tester.pump();
-    expect(g.scrollStep, ScrollStep.screen);
-    expect(find.text('A whole screen'), findsOneWidget);
+    addTearDown(DisplayModes.reset);
+    await _pump(tester, open: SettingEntry.displayModes);
+    expect(find.text('Big screen'), findsOneWidget);
+    expect(find.text('Landscape'), findsOneWidget);
+    expect(find.text('Portrait'), findsOneWidget);
+    await tester.tap(find.text('New mode'));
+    await tester.pumpAndSettle();
+    expect(DisplayModes.all.first.name, 'My mode');
+    expect(find.text('TURNS ON'), findsOneWidget);
   });
 
   testWidgets('a setting used here joins the search recents', (tester) async {

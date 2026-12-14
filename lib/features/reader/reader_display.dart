@@ -1,13 +1,38 @@
 part of 'reader_screen.dart';
 
 /// Display options for [ReaderScreen] ([DisplayOptions]: the view, fit,
-/// turn by, paper) and their card, opened by touching and holding the page
-/// or from the Tools menu. The defaults ([DisplayOptions.shared]) serve every
-/// score that doesn't override them ([ScoreDisplays]): a change on the
-/// card shows at once and is saved.
+/// turn by) and their card, opened by touching and holding the page or
+/// from the Tools menu. They come from the display mode in use
+/// ([DisplayModes]): Portrait or Landscape by the window's shape, Big
+/// screen on a big window, a mode of the user's own when its When
+/// matches, or the one pinned on the card. Every score reads the same.
 mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
   @override
-  DisplayOptions get _opts => ScoreDisplays.of(_current.id);
+  DisplayOptions get _opts =>
+      DisplayModes.resolve(inSetlist: widget.setlist != null);
+
+  /// The mode this reader last laid pages out for.
+  DisplayMode? _modeShown;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Turning the tablet or resizing the window can change the mode.
+    MediaQuery.sizeOf(context);
+    _modeMaybeChanged();
+  }
+
+  /// After the mode in use may have changed: two pages start on an even
+  /// page, and a half-page turn starts over.
+  void _modeMaybeChanged() {
+    _opts;
+    final mode = DisplayModes.inUse;
+    if (_modeShown != null && !identical(mode, _modeShown)) {
+      if (_twoUp) _page -= _page % 2;
+      _half = false;
+    }
+    _modeShown = mode;
+  }
 
   /// Performance mode and auto-advance, for this reader only.
   final _session = ReaderSession();
@@ -84,10 +109,11 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       fit: opts.fit,
       halfView: opts.halfTurns && !opts.twoUp && !scroll && !tall,
       half: half,
-      alternate:
-          opts.twoUp && GeneralSettings.shared.advance == PageAdvance.alternate,
+      alternate: opts.twoUp && opts.advance == PageAdvance.alternate,
       halfTurns: opts.halfTurns && (scroll || tall) && !opts.reflow,
       tallPage: tall,
+      advance: opts.advance,
+      scrollStep: opts.scrollStep,
       // Turn by Half page ignores the split lines: 50/50, every page.
       splitOf: opts.turnBy == TurnBy.splits ? marks.splitOf : null,
       stopsAt: opts.turnBy == TurnBy.splits ? marks.stopsAt : null,
@@ -99,29 +125,30 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       if (_twoUp) _page -= _page % 2;
       _half = false;
     });
+    _modeMaybeChanged();
     PrefsStore.save();
     // A score window saves nothing: the main app saves it.
-    ScoreDisplays.relay?.call(_current.id);
+    DisplayModes.relay?.call();
   }
 
-  /// Display options changed in another window ([ScoreDisplays.received]).
+  /// Display modes changed outside this reader ([DisplayModes.changed]):
+  /// in Settings, or in another window.
   void _displayReceived() {
     if (!mounted) return;
     setState(() {
       if (_twoUp) _page -= _page % 2;
       _half = false;
     });
+    _modeMaybeChanged();
   }
 
   Widget _displayCard() => Positioned.fill(
     child: DisplayOptionsCard(
-      // Its own for each setlist piece a turn moves on into.
-      key: ValueKey(_current.id),
-      options: DisplayOptions.shared,
+      options: _opts,
+      inSetlist: widget.setlist != null,
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
       onClose: () => setState(() => _display = false),
-      score: (id: _current.id, title: _current.title),
     ),
   );
 }

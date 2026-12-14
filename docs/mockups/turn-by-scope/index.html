@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turn by: whose setting is it? · Encore Sheets mockup</title>
+<style>
+/* Fonts are the app's own bundled ones (OFL), loaded from the repo. */
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url('../../../assets/fonts/worksans/WorkSans-Regular.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 500; src: url('../../../assets/fonts/worksans/WorkSans-Medium.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 600; src: url('../../../assets/fonts/worksans/WorkSans-SemiBold.ttf'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 600; src: url('../../../assets/fonts/ebgaramond/EBGaramond-SemiBold.ttf'); }
+
+/* Tokens from lib/core/theme/encore_colors.dart */
+:root {
+  --amber: #F5B841; --amber16: rgba(245,184,65,.16); --amber50: rgba(245,184,65,.5);
+  --ink: #15161B; --night: #0F1014; --stage: #24252B;
+  --rose: #FB7185; --emerald: #34D399; --sky: #38BDF8;
+  --sky16: rgba(56,189,248,.16); --emerald16: rgba(52,211,153,.14); --rose16: rgba(251,113,133,.14);
+  --textPrimary: rgba(255,255,255,.85); --textSecondary: rgba(255,255,255,.7);
+  --textTertiary: rgba(255,255,255,.6); --textLabel: rgba(255,255,255,.55); --textMuted: rgba(255,255,255,.5);
+  --iconFaint: rgba(255,255,255,.3);
+  --fillFaint: rgba(255,255,255,.04); --fill: rgba(255,255,255,.06); --fillRaised: rgba(255,255,255,.08);
+  --fillActive: rgba(255,255,255,.12); --divider: rgba(255,255,255,.08); --border: rgba(255,255,255,.12);
+  --sans: 'Work Sans', system-ui, sans-serif; --serif: 'EB Garamond', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--textPrimary); font-family: var(--sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- page frame ---------- */
+.frame { margin: 0 auto; padding: 28px 24px 60px; max-width: var(--frame, 1440px); transition: max-width .25s; }
+.widthbar { position: sticky; top: 0; z-index: 5; background: rgba(15,16,20,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--divider); padding: 8px 24px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--textMuted); }
+.widthbar button { font: 500 12px var(--sans); color: var(--textSecondary); background: var(--fill); border: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.widthbar button.on { background: var(--amber16); color: var(--amber); }
+.widthbar .legend { margin-left: auto; display: flex; gap: 12px; flex-wrap: wrap; }
+.lg { display: inline-flex; gap: 6px; align-items: center; }
+.lg i { width: 12px; height: 12px; border-radius: 4px; border: 2px dashed; }
+.lg.per i { border-color: var(--emerald); } .lg.shared i { border-color: var(--sky); } .lg.bad i { border-color: var(--rose); border-style: solid; }
+
+h1 { font: 600 34px/1.15 var(--serif); margin: 6px 0 10px; color: #fff; }
+h2 { font: 600 26px/1.2 var(--serif); margin: 0 0 6px; color: #fff; }
+.kicker { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); text-transform: uppercase; }
+p.lede { color: var(--textTertiary); font-size: 15px; line-height: 1.55; max-width: 860px; margin: 0 0 8px; }
+code { font: 12px ui-monospace, Consolas, monospace; background: var(--fill); padding: 1px 5px; border-radius: 5px; color: var(--textSecondary); }
+section { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--divider); }
+.tradeoff { margin: 16px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--fillFaint); border-left: 3px solid var(--amber); color: var(--textSecondary); line-height: 1.5; max-width: 900px; }
+.tradeoff b { color: var(--textPrimary); }
+.extra { margin-top: 10px; color: var(--textMuted); font-size: 13px; line-height: 1.5; max-width: 900px; }
+
+/* ---------- the four views ---------- */
+.views { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); margin-top: 18px; }
+.vcol h3 { margin: 0 0 8px; font: 600 11px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--textLabel); }
+.card { background: var(--ink); border: 1px solid var(--border); border-radius: 16px; padding: 14px 14px 16px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.card .ctitle { font: 600 18px var(--serif); color: #fff; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.card .ctitle .x { color: var(--textMuted); font: 400 16px var(--sans); }
+
+/* VIEW tiles, shrunk to a strip */
+.vstrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 6px 0 16px; }
+.vt { height: 46px; border-radius: 10px; background: var(--fill); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 11px var(--sans); color: var(--textPrimary); border: 1px solid transparent; }
+.vt .d { display: flex; gap: 2px; height: 14px; align-items: stretch; }
+.vt .d b { width: 9px; background: currentColor; opacity: .35; border-radius: 1px; }
+.vt.on { background: var(--amber16); border-color: var(--amber50); color: var(--amber); }
+.vt.clash { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+/* DisplayRow */
+.row { margin-top: 14px; position: relative; }
+.head { height: 22px; display: flex; align-items: center; gap: 8px; }
+.lbl { font: 600 11px var(--sans); letter-spacing: .6px; color: var(--textLabel); text-transform: uppercase; white-space: nowrap; }
+.note { flex: 1; text-align: right; font-size: 11px; color: var(--textMuted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { height: 20px; padding: 0 7px; border-radius: 10px; display: inline-flex; gap: 4px; align-items: center; font: 600 10.5px var(--sans); letter-spacing: .5px; white-space: nowrap; flex: none; }
+.chip svg.i { width: 10px; height: 10px; }
+.chip.this { color: var(--amber); background: var(--amber16); }
+.chip.all { color: var(--textTertiary); background: var(--fillRaised); }
+.chip.every { color: var(--sky); background: var(--sky16); }
+.usedef { font: 500 12px var(--sans); color: var(--amber); white-space: nowrap; }
+.body { margin-top: 6px; }
+.segs { display: flex; gap: 6px; height: 40px; }
+.seg { flex: 1; min-width: 0; border-radius: 10px; background: var(--fill); border: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font: 500 13px var(--sans); color: var(--textPrimary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seg span { overflow: hidden; text-overflow: ellipsis; }
+.seg.on { background: var(--amber16); border-color: var(--amber50); color: var(--amber); }
+.seg.menu { justify-content: flex-start; }
+.seg.menu .grow { flex: 1; }
+.seg.off { opacity: .35; }
+.info { height: 40px; border-radius: 10px; background: var(--fillFaint); display: flex; align-items: center; gap: 10px; padding: 0 4px 0 12px; color: var(--textSecondary); font-size: 13px; }
+.info svg.i { color: var(--textMuted); }
+.info span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.info a { color: var(--amber); text-decoration: none; padding: 0 8px; white-space: nowrap; font-size: 13px; }
+.link1 { margin-top: 8px; display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--textMuted); }
+.link1 a { color: var(--amber); text-decoration: none; white-space: nowrap; }
+.link1 span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag { font: 600 9.5px var(--sans); letter-spacing: .4px; color: var(--sky); background: var(--sky16); padding: 2px 5px; border-radius: 6px; display: inline-flex; gap: 3px; align-items: center; flex: none; }
+.tag svg.i { width: 9px; height: 9px; }
+.dim { opacity: .4; }
+
+/* Callout marks */
+.mk { position: relative; border-radius: 12px; outline-offset: 3px; }
+.mk.per { outline: 2px dashed var(--emerald); }
+.mk.shared { outline: 2px dashed var(--sky); }
+.mk.bad { outline: 2px solid var(--rose); }
+.pin { position: absolute; top: -10px; right: -10px; z-index: 2; width: 19px; height: 19px; border-radius: 50%; font: 700 11px/19px var(--sans); text-align: center; color: #0F1014; }
+.pin.per { background: var(--emerald); } .pin.shared { background: var(--sky); } .pin.bad { background: var(--rose); }
+.pin.l { right: auto; left: -10px; }
+ol.callouts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+ol.callouts li { display: grid; grid-template-columns: 19px 1fr; gap: 8px; font-size: 12.5px; line-height: 1.45; color: var(--textSecondary); }
+ol.callouts li .pin { position: static; }
+
+/* Settings mini panel (options B and C) */
+.settings { margin-top: 18px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.spanel { background: var(--ink); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.spanel .crumb { font-size: 12px; color: var(--textMuted); margin-bottom: 6px; }
+.spanel .stitle { font: 600 18px var(--serif); color: #fff; margin-bottom: 8px; }
+.srow { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--divider); }
+.srow .t { flex: 1; min-width: 0; }
+.srow .t b { display: block; font: 500 14px var(--sans); color: var(--textPrimary); }
+.srow .t small { display: block; font-size: 12px; color: var(--textMuted); margin-top: 2px; }
+.srow .v { color: var(--textTertiary); font-size: 13px; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.srow.new { background: linear-gradient(90deg, var(--amber16), transparent 70%); margin: 0 -16px; padding: 11px 16px; }
+.spanel .foot { font-size: 12px; color: var(--textMuted); margin-top: 8px; line-height: 1.45; }
+
+/* Compare table */
+.cmp { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.cmp th, .cmp td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--divider); vertical-align: top; line-height: 1.45; }
+.cmp th { font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--textLabel); }
+.cmp td:first-child { color: var(--textTertiary); width: 22%; }
+.tablewrap { overflow-x: auto; }
+.ask { margin-top: 24px; padding: 16px 18px; background: var(--amber16); border: 1px solid var(--amber50); border-radius: 14px; color: var(--textPrimary); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="widthbar">
+  <span>Width:</span>
+  <button data-w="834px">Tablet portrait · 834</button>
+  <button data-w="1194px">Tablet landscape · 1194</button>
+  <button data-w="1440px" class="on">Desktop · 1440</button>
+  <button data-w="100%">Fill window</button>
+  <span class="legend">
+    <span class="lg per"><i></i>This score's setting</span>
+    <span class="lg shared"><i></i>Shared by every score</span>
+    <span class="lg bad"><i></i>Problem</span>
+  </span>
+</div>
+
+<div class="frame" id="frame">
+  <div class="kicker">Mockup · Reader › Tools › Display</div>
+  <h1>Turn by: whose setting is it?</h1>
+  <p class="lede">The Display card's <b>Turn by</b> row changes its meaning with the view. In Pages it's this score's own choice. In Two pages it's a setting every score shares. In Scroll it's half of each. In Reflow it's really auto-scroll on or off. Its chip still says <b>THIS SCORE</b> or <b>ALL SCORES</b> as if the whole row were one per-score setting.</p>
+  <p class="lede">Code: <code>_turnBy</code> in <code>display_options_body.dart</code>, <code>ScrollTurnByRow</code> in <code>display_turn_by.dart</code>, <code>DisplayPart.turnBy.same</code> in <code>score_display.dart</code>. The cards below show a score's own side of the card, with the score's own options turned on.</p>
+
+  <section id="today">
+    <div class="kicker">Today</div>
+    <h2>One row, four meanings</h2>
+    <div class="views" id="v-today"></div>
+    <p class="extra">Also: <code>DisplayPart.turnBy.same</code> compares only <code>turnBy</code> and <code>reflowScroll</code>. It never looks at <code>advance</code> or <code>scrollStep</code>, so the chip can't tell when the shared parts differ. In Two pages view the chip says ALL SCORES or THIS SCORE depending on a Pages-view choice you can't see.</p>
+  </section>
+
+  <section id="a">
+    <div class="kicker">Option A</div>
+    <h2>Keep the rows, tag the shared parts</h2>
+    <p class="lede">One Turn by row per view, as now. Every part that every score shares gets a small sky <b>EVERY SCORE</b> tag where it sits. The row's chip only counts this score's own parts, so it's left off when the row has none. Reflow's choice becomes its own <b>Auto-scroll</b> row.</p>
+    <div class="views" id="v-a"></div>
+    <p class="extra">About the wording: the brief asked for an "All scores" tag, but the card's gray chip already says <b>ALL SCORES</b> to mean "this score follows the defaults". The mock uses <b>EVERY SCORE</b> with a globe, matching the step menu's existing line "For every score, also in Settings › Page turning", so the two words don't collide.</p>
+    <p class="tradeoff"><b>Trade-off:</b> nothing moves and no stored data changes, but one row still mixes two kinds of setting, and players have to notice a small tag to know that a tap reaches every score.</p>
+  </section>
+
+  <section id="b">
+    <div class="kicker">Option B</div>
+    <h2>Make Page advance and Scroll step per score</h2>
+    <p class="lede"><code>advance</code> and <code>scrollStep</code> move into <code>DisplayOptions</code>, so they follow the card's chip and Use default like every other row. <code>DisplayPart.turnBy.copy</code> and <code>same</code> cover them too. The app-wide values become the defaults in Settings › Page turning.</p>
+    <div class="views" id="v-b"></div>
+    <div class="settings">
+      <div class="spanel">
+        <div class="crumb">Settings › Page turning</div>
+        <div class="stitle">Page turning</div>
+        <div class="srow new"><div class="t"><b>Page advance</b><small>Default for two pages side by side. A score can set its own in Display.</small></div><div class="v">Alternate sides ›</div></div>
+        <div class="srow new"><div class="t"><b>Scroll step</b><small>Default for Scroll view. A score can set its own in Display.</small></div><div class="v">Most · 70% ›</div></div>
+        <div class="foot">Same rows as today. Only the subtitles change, to say these are now defaults.</div>
+      </div>
+    </div>
+    <p class="tradeoff"><b>Trade-off:</b> the chip is finally true everywhere, but it's the biggest change (two new fields in stored and synced options), and a player who changes Page advance for one score won't see it change anywhere else.</p>
+  </section>
+
+  <section id="c">
+    <div class="kicker">Option C</div>
+    <h2>Move the shared settings to Settings</h2>
+    <p class="lede">Page advance and Scroll step live only in Settings › Page turning. The card shows only this score's choices. Where a shared setting decides how the page turns, the card shows one line naming it, with a link to Settings.</p>
+    <div class="views" id="v-c"></div>
+    <div class="settings">
+      <div class="spanel">
+        <div class="crumb">Settings › Page turning</div>
+        <div class="stitle">Page turning</div>
+        <div class="srow"><div class="t"><b>Page advance</b><small>Two pages side by side, every score</small></div><div class="v">Alternate sides ›</div></div>
+        <div class="srow"><div class="t"><b>Scroll step</b><small>Scroll view, every score</small></div><div class="v">Most · 70% ›</div></div>
+        <div class="foot">The Display card's link opens here, with the matching row highlighted.</div>
+      </div>
+    </div>
+    <p class="tradeoff"><b>Trade-off:</b> the card becomes honest and simpler, but changing the step or the advance while reading now takes a trip into Settings, and in Two pages view the Turn by row has nothing left to tap.</p>
+  </section>
+
+  <section id="compare">
+    <div class="kicker">Side by side</div>
+    <h2>What each option costs</h2>
+    <div class="tablewrap">
+    <table class="cmp">
+      <tr><th></th><th>A · Tag shared parts</th><th>B · All per score</th><th>C · Shared to Settings</th></tr>
+      <tr><td>Chip tells the truth</td><td>Yes, but only for the parts it counts</td><td>Yes, for the whole row</td><td>Yes, nothing shared on the card</td></tr>
+      <tr><td>Change step while reading</td><td>One tap, as now</td><td>One tap, this score only</td><td>Settings, a few taps</td></tr>
+      <tr><td>Stored data</td><td>No change</td><td>Two new <code>DisplayOptions</code> fields; <code>same</code>/<code>copy</code> grow</td><td>No change</td></tr>
+      <tr><td>Reflow "Scroll" clash</td><td colspan="3">Fixed the same way in all three: Reflow gets its own <b>Auto-scroll</b> row, and Turn by in Reflow just says "Half a screen at a time".</td></tr>
+      <tr><td>User guide and site</td><td>Note the tag</td><td>Rewrite Display and Page turning sections</td><td>Rewrite Display; point to Settings</td></tr>
+    </table>
+    </div>
+    <div class="ask">Which one do you want: <b>A</b>, <b>B</b> or <b>C</b>? A mix works too, for example C for Page advance and A for Scroll step.</div>
+  </section>
+</div>
+
+<script>
+/* Icons: simple original strokes. */
+const I = {
+  world: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>',
+  dot: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg>',
+  dashed: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>',
+  updown: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>',
+  chev: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  box: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
+  cols: '<svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>',
+  half: '<svg class="i" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 12h14"/></svg>',
+  gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+};
+
+const chip = k => k === 'this' ? `<span class="chip this">${I.dot}THIS SCORE</span>`
+  : k === 'all' ? `<span class="chip all">${I.dashed}ALL SCORES</span>`
+  : k === 'every' ? `<span class="chip every">${I.world}EVERY SCORE</span>` : '';
+const tag = () => `<span class="tag">${I.world}EVERY SCORE</span>`;
+const pin = (n, kind, left) => n ? `<span class="pin ${kind}${left ? ' l' : ''}">${n}</span>` : '';
+const mark = (html, kind, n, left) => kind ? `<div class="mk ${kind}">${pin(n, kind, left)}${html}</div>` : html;
+const segs = (labels, sel) => `<div class="segs">${labels.map((l, i) => `<div class="seg${i === sel ? ' on' : ''}"><span>${l}</span></div>`).join('')}</div>`;
+const info = (icon, text, link) => `<div class="info">${I[icon]}<span>${text}</span>${link ? `<a href="#">${link}</a>` : ''}</div>`;
+
+/* One DisplayRow: heading (label, chip, note, Use default) over a body. */
+function row({ label = 'Turn by', chip: c, chipMark, note = '', usedef, body, headMark }) {
+  let chipHtml = chip(c);
+  if (chipMark) chipHtml = `<span class="mk ${chipMark[0]}" style="display:inline-flex">${pin(chipMark[1], chipMark[0])}${chipHtml}</span>`;
+  const head = `<div class="head"><span class="lbl">${label}</span>${chipHtml}<span class="note">${note}</span>${usedef ? '<span class="usedef">Use default</span>' : ''}</div>`;
+  return `<div class="row">${head}<div class="body">${body}</div></div>`;
+}
+
+/* Scroll view's two buttons. */
+function scrollSegs({ stepMark, splitMark, stepTag, own }) {
+  const step = `<div class="seg menu on" style="flex:3">${I.updown}<span class="grow">Most · 70%</span>${stepTag ? tag() : ''}${I.chev}</div>`;
+  const split = `<div class="seg on" style="flex:2">${I.check}<span>Stop at splits</span></div>`;
+  const wrap = (h, m, flex) => m ? `<div class="mk ${m[0]}" style="flex:${flex};display:flex">${pin(m[1], m[0])}${h.replace(/style="flex:\d"/, 'style="flex:1"')}</div>` : h;
+  return `<div class="segs">${wrap(step, stepMark, 3)}${wrap(split, splitMark, 2)}</div>`;
+}
+
+const VIEWS = [['pages', 'Pages', [1]], ['two', 'Two pages', [1, 1]], ['scroll', 'Scroll', [1]], ['reflow', 'Reflow', [1, 1, 1]]];
+function strip(view, clash) {
+  return `<div class="row" style="margin-top:0"><div class="head"><span class="lbl">View</span>${chip('this')}</div>
+    <div class="vstrip">${VIEWS.map(([k, l, d]) => `<div class="vt${k === view ? ' on' : ''}${clash && k === 'scroll' ? ' clash' : ''}"><div class="d">${d.map(() => '<b></b>').join('')}</div>${l}</div>`).join('')}</div></div>`;
+}
+const fitRow = { pages: row({ label: 'Fit', chip: 'all', body: segs(['Fit screen', 'Fit width'], 0) }),
+  two: row({ label: 'Fit', chip: 'all', body: info('cols', 'Both pages fit the screen') }),
+  scroll: row({ label: 'Fit', chip: 'all', body: info('updown', 'Pages fill the width') }),
+  reflow: row({ label: 'Zoom', chip: 'all', body: segs(['1×', '1.5×', '2×', '3×'], 1) }) };
+
+function card(view, rows, callouts, clash) {
+  const name = VIEWS.find(v => v[0] === view)[1];
+  return `<div class="vcol"><h3>${name} view</h3><div class="card">
+    <div class="ctitle">Display options <span class="x">✕</span></div>
+    ${strip(view, clash)}${fitRow[view].replace('<div class="row">', '<div class="row dim" style="margin-top:0">')}
+    ${rows.join('')}
+  </div>${callouts ? `<ol class="callouts">${callouts.map(([n, k, t]) => `<li>${pin(n, k)}<span>${t}</span></li>`).join('')}</ol>` : ''}</div>`;
+}
+const put = (id, html) => document.getElementById(id).innerHTML = html.join('');
+
+/* ---------- Today ---------- */
+put('v-today', [
+  card('pages', [row({ chip: 'this', usedef: true, note: 'Drag the amber tab to move the split',
+      body: mark(segs(['Next page', 'Half page', 'Page splits'], 2), 'per', 1) })],
+    [[1, 'per', 'This score\'s own <code>turnBy</code>. The chip is right here.']]),
+  card('two', [row({ chip: 'this', chipMark: ['bad', 2], usedef: true,
+      body: mark(segs(['Both pages', 'Single page', 'Alternate sides'], 2), 'shared', 1) })],
+    [[1, 'shared', '<code>GeneralSettings.advance</code>: every score shares it. A tap here changes all of them.'],
+     [2, 'bad', 'The chip says THIS SCORE because of the Pages-view choice, which isn\'t even shown. "Use default" doesn\'t undo Page advance.']]),
+  card('scroll', [row({ chip: 'this', chipMark: ['bad', 3], usedef: true, note: 'Turns stop at each page\'s split line too',
+      body: scrollSegs({ stepMark: ['shared', 1], splitMark: ['per', 2] }) })],
+    [[1, 'shared', 'Scroll step (<code>scrollStep</code>) is shared by every score. Only the menu\'s last line says so.'],
+     [2, 'per', 'Stop at splits (<code>halfTurns</code>) is this score\'s own.'],
+     [3, 'bad', 'One chip for two settings with different owners. <code>same</code> never compares <code>scrollStep</code>.']]),
+  card('reflow', [row({ chip: 'this', usedef: true, note: 'Scrolls on by itself',
+      body: mark(segs(['Page', 'Scroll'], 1), 'bad', 1) })],
+    [[1, 'bad', '"Scroll" here means auto-scroll on (<code>reflowScroll</code>). Just above it, the Scroll tile means a different view. "Page" is just as unclear.']], true),
+]);
+
+/* ---------- Auto-scroll row, shared by A, B and C ---------- */
+const reflowFix = (n) => [
+  row({ chip: 'all', body: info('half', 'Half a screen at a time') }),
+  row({ label: 'Auto-scroll', chip: 'this', usedef: true, note: 'Scrolls on by itself',
+    body: mark(segs(['Off', 'On'], 1), 'per', n) }),
+];
+
+/* ---------- Option A ---------- */
+put('v-a', [
+  card('pages', [row({ chip: 'this', usedef: true, note: 'Drag the amber tab to move the split',
+      body: mark(segs(['Next page', 'Half page', 'Page splits'], 2), 'per', 1) })],
+    [[1, 'per', 'Unchanged.']]),
+  card('two', [row({ chip: 'every', note: 'Page advance',
+      body: mark(segs(['Both pages', 'Single page', 'Alternate sides'], 2), 'shared', 1) })],
+    [[1, 'shared', 'All shared, so the row takes the EVERY SCORE tag instead of THIS SCORE / ALL SCORES, and has no Use default.']]),
+  card('scroll', [row({ chip: 'this', usedef: true, note: 'Use default resets Stop at splits',
+      body: scrollSegs({ stepMark: ['shared', 1], splitMark: ['per', 2], stepTag: true }) })],
+    [[1, 'shared', 'The step button carries its own EVERY SCORE tag.'],
+     [2, 'per', 'The chip and Use default count only Stop at splits.']]),
+  card('reflow', reflowFix(1),
+    [[1, 'per', 'Its own row, named for what it does. Turn by in Reflow just says how far a turn goes.']]),
+]);
+
+/* ---------- Option B ---------- */
+put('v-b', [
+  card('pages', [row({ chip: 'this', usedef: true, note: 'Drag the amber tab to move the split',
+      body: mark(segs(['Next page', 'Half page', 'Page splits'], 2), 'per', 1) })],
+    [[1, 'per', 'Unchanged.']]),
+  card('two', [row({ chip: 'this', usedef: true,
+      body: mark(segs(['Both pages', 'Single page', 'Alternate sides'], 2), 'per', 1) })],
+    [[1, 'per', 'Page advance is this score\'s own. Use default returns it to the Settings default.']]),
+  card('scroll', [row({ chip: 'this', usedef: true, note: 'Turns stop at each page\'s split line too',
+      body: scrollSegs({ stepMark: ['per', 1], splitMark: ['per', 2] }) })],
+    [[1, 'per', 'Scroll step is this score\'s own. The menu\'s "For every score" line goes.'],
+     [2, 'per', 'Unchanged.']]),
+  card('reflow', reflowFix(1), [[1, 'per', 'Same Auto-scroll row as A.']]),
+]);
+
+/* ---------- Option C ---------- */
+put('v-c', [
+  card('pages', [row({ chip: 'this', usedef: true, note: 'Drag the amber tab to move the split',
+      body: mark(segs(['Next page', 'Half page', 'Page splits'], 2), 'per', 1) })],
+    [[1, 'per', 'Unchanged.']]),
+  card('two', [row({ body: mark(info('cols', 'Alternate sides, every score', 'Settings ›'), 'shared', 1) })],
+    [[1, 'shared', 'No choice left here. It names the setting and links to Settings › Page turning. No chip.']]),
+  card('scroll', [row({ chip: 'this', usedef: true, note: 'Turns stop at each page\'s split line too',
+      body: mark(segs([`Stop at splits`], 0).replace('<span>', I.check + '<span>'), 'per', 1)
+        + mark(`<div class="link1">${I.updown}<span>Scroll step: Most · 70%, every score</span><a href="#">Settings ›</a></div>`, 'shared', 2) })],
+    [[1, 'per', 'Only this score\'s choice is left on the row.'],
+     [2, 'shared', 'One line for the step, with a link to change it.']]),
+  card('reflow', reflowFix(1), [[1, 'per', 'Same Auto-scroll row as A.']]),
+]);
+
+/* Shown inline in a thread: the dark page sits in its own rounded box. */
+if (window.self !== window.top) { document.body.style.background = "transparent"; const f = document.getElementById("frame"); f.style.background = "var(--night)"; f.style.padding = "16px"; f.style.borderRadius = "var(--radius, 12px)"; document.querySelector(".widthbar").style.display = "none"; }
+/* Width presets */
+document.querySelectorAll('.widthbar button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.widthbar button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('frame').style.setProperty('--frame', b.dataset.w);
+});
+</script>
+</body>
+</html>

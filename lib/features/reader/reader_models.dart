@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/library/library.dart';
 import '../../core/theme/encore_colors.dart';
+import 'settings/general_settings.dart';
 
 /// Which toolbar popover is open.
 /// [info] is the title dropdown (score, plus its setlist when reading one).
@@ -25,6 +25,13 @@ enum Paper {
 
   const Paper(this.color);
   final Color color;
+
+  /// Its name in Settings › Display › Paper.
+  String label(AppLocalizations l10n) => switch (this) {
+    white => l10n.displayPaperWhite,
+    sepia => l10n.displayPaperSepia,
+    night => l10n.displayPaperNight,
+  };
 
   /// Filter applied to the rendered PDF page (null = untouched).
   ColorFilter? get filter => switch (matrix) {
@@ -244,13 +251,20 @@ enum TurnBy {
   splits,
 }
 
-/// The reader's display options (the Display card): one set, [shared] by
-/// every score.
+/// The reader's display options. A display mode (`DisplayMode`) holds the
+/// view, fit and turn ones; [paper] and auto-advance's timing are one
+/// setting for every mode (`DisplayModes.live`).
 class DisplayOptions {
   bool twoUp = false;
   Paper paper = Paper.white;
   FitMode fit = FitMode.width;
   bool continuous = false;
+
+  /// Two pages side by side: a turn moves both, or one at a time.
+  PageAdvance advance = PageAdvance.visible;
+
+  /// How far a turn scrolls where the music runs past the screen.
+  ScrollStep scrollStep = ScrollStep.most;
 
   /// How a single page turns: whole, by halves (50/50, ignoring split
   /// lines), or at each page's split line. Scrolling pages also stop part-way
@@ -314,6 +328,8 @@ class DisplayOptions {
     ..paper = paper
     ..fit = fit
     ..continuous = continuous
+    ..advance = advance
+    ..scrollStep = scrollStep
     ..turnBy = turnBy
     ..reflow = reflow
     ..reflowZoom = reflowZoom
@@ -324,29 +340,6 @@ class DisplayOptions {
     ..scrollSeconds = scrollSeconds
     ..scrollMove = scrollMove
     ..scrollNext = scrollNext;
-
-  /// The options of All Libraries, and of each library (by uid), saved
-  /// with the preferences.
-  static DisplayOptions everywhere = DisplayOptions();
-  static final Map<String, DisplayOptions> byLibrary = {};
-
-  /// The options every score uses in the current library: its own set,
-  /// which starts as a copy of All Libraries'.
-  static DisplayOptions get shared {
-    final lib = Library.shared.current;
-    return lib.isEmpty
-        ? everywhere
-        : byLibrary.putIfAbsent(lib, everywhere.copy);
-  }
-
-  static set shared(DisplayOptions options) {
-    final lib = Library.shared.current;
-    if (lib.isEmpty) {
-      everywhere = options;
-    } else {
-      byLibrary[lib] = options;
-    }
-  }
 }
 
 /// What one reader is doing right now, never saved: performance mode, and

@@ -2078,7 +2078,151 @@
   },
   "displayTitle": "Display options",
   "@displayTitle": {
-    "description": "Title of the reader’s Display options card (view, fit, turn by, paper). Sentence case."
+    "description": "Title of the reader’s Display options card (the display mode in use, and its view, fit and turn by). Sentence case."
+  },
+  "displayModePortrait": "Portrait",
+  "@displayModePortrait": {
+    "description": "Name of the built-in display mode used when the screen is taller than wide (Display options card, Settings › Display › Display modes). Keep short."
+  },
+  "displayModeLandscape": "Landscape",
+  "@displayModeLandscape": {
+    "description": "Name of the built-in display mode used when the screen is wider than tall. Keep short."
+  },
+  "displayModeBigScreen": "Big screen",
+  "@displayModeBigScreen": {
+    "description": "Name of the built-in display mode used on a big window (a desktop monitor). Keep short."
+  },
+  "displayWhenPortrait": "When the screen is portrait",
+  "@displayWhenPortrait": {
+    "description": "A display mode’s When: it turns on by itself when the screen is taller than wide. Shown under a mode’s name in the mode menu and in Settings."
+  },
+  "displayWhenLandscape": "When the screen is landscape",
+  "@displayWhenLandscape": {
+    "description": "A display mode’s When: it turns on by itself when the screen is wider than tall."
+  },
+  "displayWhenBigScreen": "On a big screen",
+  "@displayWhenBigScreen": {
+    "description": "A display mode’s When: it turns on by itself on a big window, such as a desktop monitor."
+  },
+  "displayWhenSetlist": "When playing a setlist",
+  "@displayWhenSetlist": {
+    "description": "A display mode’s When: it turns on by itself while a setlist is being played."
+  },
+  "displayWhenManual": "Only when picked by hand",
+  "@displayWhenManual": {
+    "description": "A display mode’s When: it never turns on by itself, only when picked from the Display options card."
+  },
+  "displayBecausePortrait": "Because the screen is portrait",
+  "@displayBecausePortrait": {
+    "description": "Line under the display mode’s name at the top of the Display options card: why this mode is in use."
+  },
+  "displayBecauseLandscape": "Because the screen is landscape",
+  "@displayBecauseLandscape": {
+    "description": "Line under the display mode’s name on the Display options card: why this mode is in use."
+  },
+  "displayBecauseBigScreen": "Because the screen is big",
+  "@displayBecauseBigScreen": {
+    "description": "Line under the display mode’s name on the Display options card: why this mode is in use (a big window)."
+  },
+  "displayBecauseSetlist": "Because you’re playing a setlist",
+  "@displayBecauseSetlist": {
+    "description": "Line under the display mode’s name on the Display options card: why this mode is in use."
+  },
+  "displayBecausePicked": "Picked by hand",
+  "@displayBecausePicked": {
+    "description": "Line under the display mode’s name on the Display options card when the mode was picked from its menu, overriding the automatic choice."
+  },
+  "displayModeLineSemantics": "Display mode: {mode}. {reason}. Double tap to change.",
+  "@displayModeLineSemantics": {
+    "description": "Screen reader label of the display mode line at the top of the Display options card.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Landscape"
+      },
+      "reason": {
+        "type": "String",
+        "example": "Because the screen is landscape"
+      }
+    }
+  },
+  "displayModeAutomatic": "Automatic",
+  "@displayModeAutomatic": {
+    "description": "First item of the display mode menu on the Display options card: each mode’s When decides again, nothing is picked by hand."
+  },
+  "displayModeAutomaticHint": "Follows the screen: {mode} now",
+  "@displayModeAutomaticHint": {
+    "description": "Second line of the Automatic item in the display mode menu: the mode it would use now.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Landscape"
+      }
+    }
+  },
+  "displayAutoScroll": "AUTO-SCROLL",
+  "@displayAutoScroll": {
+    "description": "Heading of the Display options card row that turns Reflow’s auto-scroll on or off (in place of Turn by in Reflow view). Uppercase, like the other row headings."
+  },
+  "splitTurnOffInMode": "In {mode} mode",
+  "@splitTurnOffInMode": {
+    "description": "Second line of the Turn off Stop at splits item in the split menu: the display mode it changes.",
+    "placeholders": {
+      "mode": {
+        "type": "String",
+        "example": "Landscape"
+      }
+    }
+  },
+  "settingsDisplayModes": "Display modes",
+  "@settingsDisplayModes": {
+    "description": "Settings › Display row that opens the list of display modes (Portrait, Landscape, Big screen and the user’s own)."
+  },
+  "settingsPaper": "Paper",
+  "@settingsPaper": {
+    "description": "Settings › Display row: the paper tone of every page (White, Sepia, Night), for every display mode."
+  },
+  "displayModesNote": "The first mode whose When matches is used. Drag a mode by its handle to change the order. A mode picked on the Display card wins until you pick Automatic again.",
+  "@displayModesNote": {
+    "description": "Note at the top of Settings › Display › Display modes."
+  },
+  "displayModesYours": "YOUR MODES",
+  "@displayModesYours": {
+    "description": "Heading of the group holding New mode in Settings › Display › Display modes. Uppercase."
+  },
+  "displayModeNew": "New mode",
+  "@displayModeNew": {
+    "description": "Row in Settings › Display › Display modes: makes a new display mode, a copy of the one in use."
+  },
+  "displayModeNewName": "My mode",
+  "@displayModeNewName": {
+    "description": "Name a new display mode starts with, before the user renames it."
+  },
+  "displayModeInUse": "In use",
+  "@displayModeInUse": {
+    "description": "Label at the end of a display mode’s row in Settings: the reader is using this mode now."
+  },
+  "displayModeWhen": "TURNS ON",
+  "@displayModeWhen": {
+    "description": "Heading above the When choices on a display mode’s page in Settings. Uppercase."
+  },
+  "displayModeBuiltInNote": "{when}. Built-in modes can’t be renamed or deleted, but you can change how they show the music.",
+  "@displayModeBuiltInNote": {
+    "description": "Note at the top of a built-in display mode’s page in Settings.",
+    "placeholders": {
+      "when": {
+        "type": "String",
+        "example": "When the screen is portrait"
+      }
+    }
+  },
+  "displayModeDeleteGroup": "DELETE",
+  "@displayModeDeleteGroup": {
+    "description": "Heading of the group holding Delete mode on a display mode’s page in Settings. Uppercase."
+  },
+  "displayModeDelete": "Delete this mode",
+  "@displayModeDelete": {
+    "description": "Row on a display mode’s page in Settings that deletes the mode."
   },
   "displayView": "VIEW",
   "@displayView": {
@@ -2087,10 +2231,6 @@
   "displayFit": "FIT",
   "@displayFit": {
     "description": "Small all-caps heading of the fit choices (Page, Width, Best) on the Display options card. Keep short."
-  },
-  "displayPaper": "PAPER",
-  "@displayPaper": {
-    "description": "Small all-caps heading of the paper colour swatches on the Display options card. Keep short."
   },
   "displayPaperWhite": "White",
   "@displayPaperWhite": {
@@ -2103,16 +2243,6 @@
   "displayPaperNight": "Night",
   "@displayPaperNight": {
     "description": "Label under the night (dark, inverted) paper swatch on the Display options card. Keep short (~8 characters)."
-  },
-  "displayPaperSwatch": "{paper, select, white{White paper} sepia{Sepia paper} other{Night paper}}",
-  "@displayPaperSwatch": {
-    "description": "Screen-reader name of a paper colour swatch on the Display options card. 'paper' is the swatch's internal id: white, sepia or night.",
-    "placeholders": {
-      "paper": {
-        "type": "String",
-        "example": "sepia"
-      }
-    }
   },
   "displayHalfTurnsHint": "Turns stop at each page’s split line too",
   "@displayHalfTurnsHint": {
@@ -2141,10 +2271,6 @@
   "displayStepMost": "Most · 70%",
   "@displayStepMost": {
     "description": "Display options, Turn by button while pages scroll: the Scroll step is most (70%) of the screen. Keep short: button label."
-  },
-  "displayStepEveryScore": "For every score, also in Settings › Page turning",
-  "@displayStepEveryScore": {
-    "description": "Footer of the Scroll step menu on the Display options card: the step is one setting for all scores."
   },
   "displayStopAtSplits": "Stop at splits",
   "@displayStopAtSplits": {
@@ -2181,106 +2307,6 @@
   "displayFitScroll": "Pages fill the width",
   "@displayFitScroll": {
     "description": "Display options, Fit line for the Scroll view: pages are as wide as the screen."
-  },
-  "displayScopeAll": "All scores",
-  "@displayScopeAll": {
-    "description": "First choice of the two-way switch at the top of the Display options card: edit the defaults every score uses. Short."
-  },
-  "displayScopeAllHint": "The default",
-  "@displayScopeAllHint": {
-    "description": "Small grey line under All scores in the Display options switch. Short."
-  },
-  "displayScopeThis": "This score",
-  "@displayScopeThis": {
-    "description": "Second choice of the two-way switch at the top of the Display options card: edit the open score’s own options. The score’s title shows on the small line below it. Short."
-  },
-  "displayScopeCount": "{count, plural, =1{1 setting of its own} other{{count} settings of its own}}",
-  "@displayScopeCount": {
-    "description": "Screen reader label for the amber number beside the score’s title in the Display options switch: how many rows the score sets itself.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "displayNoteAll": "Changes here reach every score that doesn’t set its own.",
-  "@displayNoteAll": {
-    "description": "Line under the Display options switch while All scores is chosen and a score is open."
-  },
-  "displayNoteUsesAll": "{title} uses All scores for everything.",
-  "@displayNoteUsesAll": {
-    "description": "Line under the Display options switch on the open score’s side, while it has no options of its own. All scores names the switch’s other choice.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Ave Maria"
-      }
-    }
-  },
-  "displayNoteOwn": "{count, plural, =0{Change any row to set it for {title} only.} =1{Follows All scores, except 1 setting of its own.} other{Follows All scores, except {count} settings of its own.}}",
-  "@displayNoteOwn": {
-    "description": "Line under the Display options switch on the open score’s side, once it has options of its own: how many rows it sets itself. All scores names the switch’s other choice.",
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      },
-      "title": {
-        "type": "String",
-        "example": "Ave Maria"
-      }
-    }
-  },
-  "displayOwnOff": "Give {title} its own options",
-  "@displayOwnOff": {
-    "description": "Switch row on the open score’s side of the Display options card, while off: turning it on lets this score set display options of its own.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Ave Maria"
-      }
-    }
-  },
-  "displayOwnOffHint": "Starts as a copy of All scores",
-  "@displayOwnOffHint": {
-    "description": "Small line under “Give … its own options”: the score’s own options begin the same as the defaults."
-  },
-  "displayOwnOn": "{title} has its own options",
-  "@displayOwnOn": {
-    "description": "Switch row on the open score’s side of the Display options card, while on: this score sets display options of its own.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Ave Maria"
-      }
-    }
-  },
-  "displayOwnOnHint": "Turn off to go back to All scores",
-  "@displayOwnOnHint": {
-    "description": "Small line under “… has its own options”: switching it off drops the score’s own options."
-  },
-  "displayChipAllScores": "ALL SCORES",
-  "@displayChipAllScores": {
-    "description": "Grey chip beside a row heading (View, Fit…) on the open score’s side of the Display options card: this row follows the defaults. Very short; uppercase where the script has case."
-  },
-  "displayChipThisScore": "THIS SCORE",
-  "@displayChipThisScore": {
-    "description": "Amber chip beside a row heading on the open score’s side of the Display options card: this score sets the row itself. Very short; uppercase where the script has case."
-  },
-  "displayUseDefault": "Use default",
-  "@displayUseDefault": {
-    "description": "Link at the end of a row heading marked THIS SCORE on the Display options card: puts that row back to the default."
-  },
-  "displaySetBy": "SET BY {title}",
-  "@displaySetBy": {
-    "description": "Chip beside a row heading on the All scores side of the Display options card: the open score sets this row itself, so this default doesn’t reach it. Uppercase label text; the title stays as written.",
-    "placeholders": {
-      "title": {
-        "type": "String",
-        "example": "Ave Maria"
-      }
-    }
   },
   "guideEyebrow": "GESTURES",
   "@guideEyebrow": {
@@ -4626,11 +4652,7 @@
   },
   "splitTurnOff": "Turn off Stop at splits",
   "@splitTurnOff": {
-    "description": "Split menu item: turns off Stop at splits (the Display card's Turn by option) for this score."
-  },
-  "splitTurnOffHint": "For this score",
-  "@splitTurnOffHint": {
-    "description": "Second line of the Turn off Stop at splits item in the split menu."
+    "description": "Split menu item: turns off Stop at splits (the Display card's Turn by option) in the display mode in use."
   },
   "splitDragHint": "Drag the tab at the right edge to move it",
   "@splitDragHint": {
@@ -10652,14 +10674,6 @@
   "syncOptNotes": "Notes",
   "@syncOptNotes": {
     "description": "Sync option: setlist notes and empty-slot notes."
-  },
-  "syncOptDisplay": "Display options of each score",
-  "@syncOptDisplay": {
-    "description": "Sync option: display options a score has of its own (each device’s defaults never change)."
-  },
-  "syncOptDisplayNote": "Each device keeps its own defaults.",
-  "@syncOptDisplayNote": {
-    "description": "Sync option note under display options."
   },
   "syncOptCheckChanged": "Check for files replaced in the folder",
   "@syncOptCheckChanged": {

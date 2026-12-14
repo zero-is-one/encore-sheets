@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import '../display_modes.dart';
 import 'score_marks.dart';
 
 /// Lines of music on a page, top to bottom, as fractions of its height.
@@ -139,7 +140,10 @@ Future<void> showSplitMenu(
           _SplitChoice.turnOff,
           TablerIcons.square,
           l10n.splitTurnOff,
-          hint: l10n.splitTurnOffHint,
+          hint: switch (DisplayModes.inUse) {
+            final m? => l10n.splitTurnOffInMode(m.title(l10n)),
+            null => null,
+          },
         ),
       _note(TablerIcons.grip_horizontal, l10n.splitDragHint),
     ],

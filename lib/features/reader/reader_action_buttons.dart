@@ -187,13 +187,10 @@ extension _ActionButtons on _ReaderScreenState {
     ];
   }
 
-  /// The split menu's Turn off Stop at splits: this score stops turning
-  /// by halves, whatever the defaults say.
+  /// The split menu's Turn off Stop at splits: the display mode in use
+  /// stops turning by halves.
   void _stopAtSplitsOff() {
-    final own = ScoreDisplays.start(_current.id, DisplayOptions.shared);
-    own.values.halfTurns = false;
-    own.changed(DisplayOptions.shared);
-    ScoreDisplays.tidy(_current.id);
+    _opts.halfTurns = false;
     _changedDisplay();
   }
 

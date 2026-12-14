@@ -1,7 +1,7 @@
 part of 'score_view.dart';
 
 /// How far a turn scrolls where the music runs past the screen (Scroll
-/// view, or a [ScoreLayout.tallPage]): Settings' Scroll step, a share of
+/// view, or a [ScoreLayout.tallPage]): the display mode's Scroll step, a share of
 /// the screen or Line by line ([lineTurnTarget]). Also the moves to a
 /// page's top or bottom edge, and auto-scroll's stepped moves.
 extension _Steps on ScoreViewState {
@@ -17,7 +17,7 @@ extension _Steps on ScoreViewState {
     required int dir,
     required List<({double top, double bottom})>? Function() lines,
   }) {
-    final step = GeneralSettings.shared.scrollStep;
+    final step = widget.layout.scrollStep;
     if (step == ScrollStep.line) {
       final near = lines();
       if (near != null) {

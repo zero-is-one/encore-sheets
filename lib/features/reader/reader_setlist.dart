@@ -122,18 +122,15 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (pieces == null || index < 0 || index + 1 >= pieces.scores.length) {
       return false;
     }
-    if (GeneralSettings.shared.advance != PageAdvance.alternate) return false;
+    if (_opts.advance != PageAdvance.alternate) return false;
     if (GeneralSettings.shared.flip == FlipScores.off) return false;
     final here = pieces.documentAt(index);
     final next = pieces.documentAt(index + 1);
     if (here == null || here.pages.length < 2) return false;
     if (next == null || next.pages.isEmpty) return false;
-    bool paged(int i) {
-      final o = ScoreDisplays.of(pieces.scores[i].id);
-      return o.twoUp && !o.continuous && !o.reflow;
-    }
-
-    return paged(index) && paged(index + 1);
+    // Every piece is read with the same display mode.
+    final o = _opts;
+    return o.twoUp && !o.continuous && !o.reflow;
   }
 
   /// The score view has the piece [dir] steps to ([_neighbour]): it is
@@ -145,7 +142,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (GeneralSettings.shared.flip == FlipScores.off) return false;
     final document = pieces.documentAt(i + dir);
     if (document == null || document.pages.isEmpty) return false;
-    return !ScoreDisplays.of(pieces.scores[i + dir].id).reflow;
+    return !_opts.reflow;
   }
 
   /// The open piece [dir] steps from this one (+1 next, -1 previous), as
@@ -163,7 +160,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     final document = pieces.documentAt(i + dir);
     if (document == null) return null;
     final id = pieces.scores[i + dir].id;
-    final opts = ScoreDisplays.of(id);
+    final opts = _opts;
     if (opts.reflow || document.pages.isEmpty) return null;
     final marks = ScoreMarks.of(id);
     final first = dir > 0

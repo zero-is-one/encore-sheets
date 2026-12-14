@@ -3,9 +3,9 @@ import 'dart:isolate';
 import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/models/score.dart';
 import 'package:encore_sheets/features/reader/annotation/ink/ink_model.dart';
+import 'package:encore_sheets/features/reader/display_modes.dart';
 import 'package:encore_sheets/features/reader/marks/score_marks.dart';
 import 'package:encore_sheets/features/reader/reader_models.dart';
-import 'package:encore_sheets/features/reader/score_display.dart';
 import 'package:encore_sheets/features/windows/score_window_link.dart';
 import 'package:encore_sheets/features/windows/window_edits.dart';
 import 'package:flutter/painting.dart';
@@ -26,7 +26,6 @@ void main() {
     Library.shared = Library.sample();
     ScoreMarks.clearCache();
     ScoreInk.clearCache();
-    ScoreDisplays.byScore.clear();
     book = Library.shared.scores.first;
     ScoreMarks.of(book.id).bookmarks.clear();
   });
@@ -119,36 +118,26 @@ void main() {
   });
 
   group('display', () {
-    test('a score’s own options and the defaults are saved', () async {
-      final defaults = DisplayOptions.shared;
-      // As the window's Display card leaves them.
-      final own = ScoreDisplays.start(book.id, defaults)
-        ..values.paper = Paper.sepia;
-      own.changed(defaults);
-      defaults.fit = FitMode.page;
-      final edit = displayEdit(book.id, book.uid);
+    tearDown(DisplayModes.reset);
+
+    test('a window’s modes and paper are saved', () async {
+      // As the window's Display card and Settings leave them.
+      DisplayModes.live.paper = Paper.sepia;
+      DisplayModes.byUid(DisplayModes.portraitUid)!.options.twoUp = true;
+      DisplayModes.pin(DisplayModes.byUid(DisplayModes.landscapeUid));
+      final edit = displayEdit();
 
       // The main app, before: nothing of the sort.
-      ScoreDisplays.byScore.clear();
-      defaults.fit = FitMode.width;
-      final before = ScoreDisplays.received.value;
+      DisplayModes.reset();
+      final before = DisplayModes.changed.value;
 
       final saved = applyWindowEdit(await crossed(edit));
       expect(saved, isNotNull);
-      expect(ScoreDisplays.of(book.id).paper, Paper.sepia);
-      expect(identical(DisplayOptions.shared, defaults), isTrue);
-      expect(defaults.fit, FitMode.page);
+      expect(DisplayModes.live.paper, Paper.sepia);
+      expect(DisplayModes.byUid(DisplayModes.portraitUid)!.options.twoUp, true);
+      expect(DisplayModes.pinned, DisplayModes.landscapeUid);
       // Open readers are told.
-      expect(ScoreDisplays.received.value, greaterThan(before));
-    });
-
-    test('back on the defaults drops the score’s own', () async {
-      ScoreDisplays.start(book.id, DisplayOptions.shared)
-        ..values.paper = Paper.night
-        ..changed(DisplayOptions());
-      final edit = {...displayEdit(book.id, book.uid), 'own': null};
-      applyWindowEdit(await crossed(edit));
-      expect(ScoreDisplays.byScore[book.id], isNull);
+      expect(DisplayModes.changed.value, greaterThan(before));
     });
   });
 
@@ -180,9 +169,10 @@ void main() {
       ScoreWindowLink.listen();
       ScoreWindowLink.start();
       expect(ScoreMarks.relay, isNotNull);
-      expect(ScoreDisplays.relay, isNotNull);
+      expect(DisplayModes.relay, isNotNull);
       ScoreWindowLink.stop();
       expect(ScoreMarks.relay, isNull);
+      expect(DisplayModes.relay, isNull);
     });
   });
 }

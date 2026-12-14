@@ -16,7 +16,6 @@ bool laneOn(Lane lane, SyncOptions o) => switch (lane) {
   Lane.midi => o.midi,
   Lane.audio => o.audio != AudioMode.ignore,
   Lane.groups => o.groups,
-  Lane.display => o.display,
   Lane.trash => SyncRules.deletes(o),
 };
 
@@ -38,7 +37,6 @@ SyncOptions laneToggled(Lane lane, SyncOptions o) => switch (lane) {
     audio: o.audio == AudioMode.ignore ? AudioMode.transfer : AudioMode.ignore,
   ),
   Lane.groups => o.copyWith(groups: !o.groups),
-  Lane.display => o.copyWith(display: !o.display),
   Lane.trash => o.copyWith(delete: !o.delete),
 };
 

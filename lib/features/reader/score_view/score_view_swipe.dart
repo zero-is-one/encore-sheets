@@ -14,7 +14,7 @@ extension _Swipe on ScoreViewState {
   /// Pages per turn, as [ScoreView.onTurn] counts them.
   int get _swipeStep =>
       widget.twoUp &&
-          switch (GeneralSettings.shared.advance) {
+          switch (widget.layout.advance) {
             PageAdvance.single || PageAdvance.alternate => false,
             _ => true,
           }

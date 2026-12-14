@@ -1,9 +1,8 @@
 import '../../core/library/library.dart';
+import '../reader/display_modes.dart';
 import '../reader/marks/bookmark_import.dart';
 import '../reader/marks/score_marks.dart';
 import '../reader/marks/score_marks_json.dart';
-import '../reader/reader_models.dart';
-import '../reader/score_display.dart';
 import '../reader/settings/prefs_store.dart';
 
 /// The edits a score window hands the main app to save (see
@@ -13,8 +12,9 @@ import '../reader/settings/prefs_store.dart';
 /// - `bookmarks`: a score's whole bookmark list (`uid`, `bookmarks` as
 ///   saved), and for a songbook index the details of the items it adds
 ///   (`songbook`: rows, each with its bookmark's `index`).
-/// - `display`: the Display card's options, for one library (`library`'s
-///   uid, `defaults`) and one score (`own`, its own options; null: none).
+/// - `display`: the display modes (`modes`, as saved) and the options
+///   every mode shares (`live`: paper and auto-advance's timing). It names
+///   no score: every score is read the same way.
 ///
 /// The main app answers each with the same message holding what it saved
 /// ([applyWindowEdit]), which the window takes as its own copy
@@ -50,23 +50,19 @@ Map<String, Object?> bookmarksEdit(
     ],
 };
 
-/// A message holding the display options score [uid] (id [id]) is read
-/// with: the defaults of [library] (the current one if null), and its own.
-Map<String, Object?> displayEdit(int id, String uid, {String? library}) {
-  library ??= Library.shared.current;
-  return {
-    'type': WindowEdit.display,
-    'uid': uid,
-    'library': library,
-    'defaults': displayToJson(_defaultsOf(library)),
-    'own': ScoreDisplays.byScore[id]?.toJson(),
-  };
-}
+/// A message holding the display modes, and the options they share.
+Map<String, Object?> displayEdit() => {
+  'type': WindowEdit.display,
+  'live': displayToJson(DisplayModes.live),
+  'modes': DisplayModes.toJson(),
+};
 
-/// Library [uid]'s display defaults ('' for All Libraries).
-DisplayOptions _defaultsOf(String uid) => uid.isEmpty
-    ? DisplayOptions.everywhere
-    : DisplayOptions.byLibrary.putIfAbsent(uid, DisplayOptions.everywhere.copy);
+/// Takes the display modes in display edit [m] as this app's own.
+void _takeDisplay(Map<String, Object?> m) {
+  DisplayModes.live = displayFromJson(_map(m['live']));
+  DisplayModes.fromJson(_map(m['modes']));
+  DisplayModes.changed.value++;
+}
 
 Map<String, Object?> _map(Object? o) => ((o as Map?) ?? const {}).cast();
 
@@ -76,6 +72,11 @@ Map<String, Object?> _map(Object? o) => ((o as Map?) ?? const {}).cast();
 /// the message isn't an edit.
 Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
   final m = message.cast<String, Object?>();
+  if (m['type'] == WindowEdit.display) {
+    _takeDisplay(m);
+    PrefsStore.save();
+    return displayEdit();
+  }
   final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
   if (score == null) return null;
   switch (m['type']) {
@@ -90,18 +91,6 @@ Map<String, Object?>? applyWindowEdit(Map<Object?, Object?> message) {
           r['index']! as int: _row(r),
       });
       return bookmarksEdit(marks, score.uid);
-    case WindowEdit.display:
-      final library = m['library'] as String? ?? '';
-      final own = m['own'];
-      ScoreDisplays.take(
-        score.id,
-        own is Map ? ScoreDisplay.fromJson(own.cast()) : null,
-        into: _defaultsOf(library),
-        defaults: displayFromJson(_map(m['defaults'])),
-      );
-      ScoreDisplays.tidy(score.id);
-      PrefsStore.save();
-      return displayEdit(score.id, score.uid, library: library);
   }
   return null;
 }
@@ -120,19 +109,12 @@ IndexRow _row(Map<String, Object?> r) => (
 /// saved) as this window's own, without saving, and shows it.
 void adoptWindowEdit(Map<Object?, Object?> message) {
   final m = message.cast<String, Object?>();
+  if (m['type'] == WindowEdit.display) return _takeDisplay(m);
   final score = Library.shared.scoreByUid(m['uid'] as String? ?? '');
   if (score == null) return;
   switch (m['type']) {
     case WindowEdit.bookmarks:
       final list = marksFromJson(score.id, {'bookmarks': m['bookmarks']});
       ScoreMarks.of(score.id).adoptBookmarks(list.bookmarks);
-    case WindowEdit.display:
-      final own = m['own'];
-      ScoreDisplays.take(
-        score.id,
-        own is Map ? ScoreDisplay.fromJson(own.cast()) : null,
-        into: _defaultsOf(m['library'] as String? ?? ''),
-        defaults: displayFromJson(_map(m['defaults'])),
-      );
   }
 }
