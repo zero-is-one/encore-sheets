@@ -139,12 +139,6 @@ class _OptionsBodyState extends State<_OptionsBody> {
                   _o.notes,
                   (v) => _o.copyWith(notes: v),
                 ),
-                toggle(
-                  l10n.syncOptDisplay,
-                  _o.display,
-                  (v) => _o.copyWith(display: v),
-                  note: l10n.syncOptDisplayNote,
-                ),
                 _Label(l10n.syncOptAudio),
                 _Radios<AudioMode>(
                   values: AudioMode.values,

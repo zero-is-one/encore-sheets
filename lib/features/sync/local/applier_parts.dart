@@ -30,7 +30,8 @@ extension on LocalApplier {
             ...?((v.data as Map?)?['libraries'] as List?)?.cast<String>(),
           ],
         ),
-        ScoreSection.display => _display(s, v),
+        // Older devices' display options per score: no longer kept.
+        ScoreSection.display => s,
         ScoreSection.midi => _midi(s, v),
         ScoreSection.annotations => _annotations(s, v, plan),
         ScoreSection.audio => await _audio(s, v),
@@ -114,18 +115,6 @@ extension on LocalApplier {
     }
     _writePractice(s.id, doc);
     return out;
-  }
-
-  Score _display(Score s, SectionValue v) {
-    final d = (v.data as Map?)?.cast<String, Object?>();
-    if (d == null) {
-      ScoreDisplays.stop(s.id);
-    } else {
-      ScoreDisplays.byScore[s.id] = ScoreDisplay.fromJson(d);
-      ScoreDisplays.tidy(s.id);
-    }
-    _prefsChanged = true;
-    return s;
   }
 
   Score _midi(Score s, SectionValue v) {

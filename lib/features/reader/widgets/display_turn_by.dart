@@ -10,38 +10,29 @@ import 'display_rows.dart';
 
 /// Turn by in Scroll view: a button naming the Scroll step, which opens a
 /// menu of all of them, beside Stop at splits, which adds stops at each
-/// page's split line to whatever the step is. The step is one setting for
-/// every score ([GeneralSettings.scrollStep]); split stops are the score's
-/// Half page ([halfTurns]). Line by line never stops at splits, so the
-/// button is off then.
+/// page's split line to whatever the step is. Both belong to the display
+/// mode. Line by line never stops at splits, so the button is off then.
 class ScrollTurnByRow extends StatelessWidget {
   const ScrollTurnByRow({
+    required this.step,
     required this.halfTurns,
     required this.onHalfTurns,
     required this.onStep,
-    this.status,
-    this.action,
     super.key,
   });
 
+  final ScrollStep step;
   final bool halfTurns;
   final ValueChanged<bool> onHalfTurns;
 
-  /// Sets the Scroll step for every score.
   final ValueChanged<ScrollStep> onStep;
-
-  final Widget? status;
-  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final step = GeneralSettings.shared.scrollStep;
     final line = step == ScrollStep.line;
     return DisplayRow(
       label: l10n.displayTurnBy,
-      status: status,
-      action: action,
       note: line
           ? l10n.displayLineIgnoresSplits
           : halfTurns
@@ -106,33 +97,7 @@ class ScrollTurnByRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(color: EncoreColors.border),
       ),
-      items: [
-        for (final s in ScrollStep.values) _item(l10n, s, s == current),
-        const PopupMenuDivider(),
-        PopupMenuItem<ScrollStep>(
-          enabled: false,
-          height: 36,
-          child: Row(
-            children: [
-              AppIcon(
-                TablerIcons.world,
-                size: 13,
-                color: EncoreColors.textMuted,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.displayStepEveryScore,
-                  style: EncoreText.sans(
-                    size: TextSize.caption,
-                    color: EncoreColors.textMuted,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+      items: [for (final s in ScrollStep.values) _item(l10n, s, s == current)],
     );
     if (picked != null && picked != current) onStep(picked);
   }

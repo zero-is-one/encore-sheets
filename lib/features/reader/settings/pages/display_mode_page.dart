@@ -1,0 +1,114 @@
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/encore_theme.dart';
+import '../../display_modes.dart';
+import '../../widgets/display_options_body.dart';
+import '../settings_rows.dart';
+import 'display_modes_page.dart';
+import 'settings_controls.dart';
+
+/// Settings › Display › Display modes › a mode: its name and When (for a
+/// mode of the user's own), its view, fit and turns, and Delete. A
+/// built-in mode (Portrait, Landscape, Big screen) keeps its name and
+/// When. [onDeleted] returns to the list.
+class DisplayModePage extends StatefulWidget {
+  const DisplayModePage({
+    required this.mode,
+    required this.onDeleted,
+    super.key,
+  });
+
+  final DisplayMode mode;
+  final VoidCallback onDeleted;
+
+  @override
+  State<DisplayModePage> createState() => _DisplayModePageState();
+}
+
+class _DisplayModePageState extends State<DisplayModePage> {
+  late final _name = TextEditingController(text: widget.mode.name);
+
+  /// The Whens a mode of the user's own can have.
+  static const _whens = [
+    ModeWhen.manual,
+    ModeWhen.setlist,
+    ModeWhen.portrait,
+    ModeWhen.landscape,
+    ModeWhen.bigScreen,
+  ];
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _edited(VoidCallback change) {
+    // Whatever the reader changed on the card goes to its mode first.
+    DisplayModes.settle();
+    setState(change);
+    displayModesEdited();
+  }
+
+  void _delete() {
+    DisplayModes.remove(widget.mode);
+    displayModesEdited();
+    widget.onDeleted();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final m = widget.mode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (m.builtIn)
+          SettingsNote(l10n.displayModeBuiltInNote(m.when.label(l10n)))
+        else ...[
+          SettingsBlock(
+            title: l10n.settingsGroupName,
+            child: TextField(
+              controller: _name,
+              style: EncoreText.sans(size: TextSize.body),
+              onChanged: (v) {
+                if (v.trim().isNotEmpty) _edited(() => m.name = v.trim());
+              },
+            ),
+          ),
+          SettingsBlock(
+            title: l10n.displayModeWhen,
+            child: ChoiceChips<ModeWhen>(
+              options: _whens,
+              selected: m.when,
+              label: (w) => w.label(l10n),
+              onSelect: (w) => _edited(() => m.when = w),
+            ),
+          ),
+        ],
+        const SizedBox(height: 20),
+        DisplayOptionsBody(
+          options: m.options,
+          runsOn: m.options.continuous,
+          onChanged: () => _edited(() {}),
+        ),
+        if (!m.builtIn) ...[
+          const SizedBox(height: 20),
+          SettingsGroup(
+            title: l10n.displayModeDeleteGroup,
+            rows: [
+              SettingsRow(
+                icon: TablerIcons.trash,
+                label: l10n.displayModeDelete,
+                action: l10n.commonDelete,
+                onTap: _delete,
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}

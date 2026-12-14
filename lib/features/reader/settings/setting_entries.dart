@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../annotation/rail/tool_settings.dart';
+import '../display_modes.dart';
 import '../reader_models.dart';
 import '../tabs/reader_tabs.dart';
 import 'app_icon/app_icon_choice.dart';
@@ -76,11 +77,6 @@ enum SettingEntry {
     SettingsCategory.pageTurning,
     SettingKind.page,
   ),
-  scrollStep(
-    TablerIcons.arrows_vertical,
-    SettingsCategory.pageTurning,
-    SettingKind.choice,
-  ),
   transitions(
     TablerIcons.files,
     SettingsCategory.pageTurning,
@@ -91,6 +87,12 @@ enum SettingEntry {
     SettingsCategory.pageTurning,
     SettingKind.choice,
   ),
+  displayModes(
+    TablerIcons.device_ipad_horizontal,
+    SettingsCategory.display,
+    SettingKind.page,
+  ),
+  paper(TablerIcons.file, SettingsCategory.display, SettingKind.choice),
   statusBar(
     TablerIcons.app_window,
     SettingsCategory.display,
@@ -161,9 +163,10 @@ enum SettingEntry {
     appIcon => l10n.settingsAppIcon,
     gestures => l10n.settingsGestures,
     pageTurners => l10n.settingsPageTurners,
-    scrollStep => l10n.settingsScrollStep,
     transitions => l10n.settingsPageTransitions,
     flipScores => l10n.settingsFlipScores,
+    displayModes => l10n.settingsDisplayModes,
+    paper => l10n.settingsPaper,
     statusBar => l10n.settingsShowStatusBar,
     alwaysShowSeek => l10n.settingsAlwaysShowSeek,
     alwaysShowTabs => l10n.settingsAlwaysShowTabs,
@@ -204,7 +207,8 @@ enum SettingEntry {
   String? value(BuildContext context) {
     final l10n = context.l10n;
     return switch (this) {
-      scrollStep => _g.scrollStep.label(l10n),
+      paper => DisplayModes.live.paper.label(l10n),
+      displayModes => '${DisplayModes.all.length}',
       transitions => _g.transition.label(l10n),
       flipScores => _g.flip.label(l10n),
       pageAlign => _g.pageAlign.label(l10n),
@@ -240,10 +244,11 @@ enum SettingEntry {
         _t.set(() => _t.stampsOpenPicker = !_t.stampsOpenPicker);
       case shapesOpenPicker:
         _t.set(() => _t.shapesOpenPicker = !_t.shapesOpenPicker);
-      case scrollStep:
-        _g.update(
-          () => _g.scrollStep = _next(ScrollStep.values, _g.scrollStep),
-        );
+      case paper:
+        final live = DisplayModes.live;
+        live.paper = _next(Paper.values, live.paper);
+        DisplayModes.changed.value++;
+        DisplayModes.relay?.call();
       case transitions:
         _g.update(
           () => _g.transition = _next(PageTransition.values, _g.transition),

@@ -8,7 +8,7 @@ import '../../../core/storage/db/docs_db.dart' show DocChange;
 
 /// Dates the parts of scores as the app saves them: bookmarks and marks
 /// (`marks/<id>`), ink (`ink/<id>`), practice settings and the linked
-/// track (`practice/<id>`), MIDI (`midi`) and display options (`prefs`).
+/// track (`practice/<id>`) and MIDI (`midi`).
 /// Sync turns it off while it writes ([quietly]), so a synced change keeps
 /// the time it was made.
 ///
@@ -92,7 +92,7 @@ abstract final class SectionStamper {
   static Future<void> _flush() async => _apply();
 
   /// Document [name] landed: dates the parts of the scores whose rows
-  /// changed ([changes]: by score id, or by entry for MIDI and display).
+  /// changed ([changes]: by score id, or by entry for MIDI).
   static void _saved(String name, List<DocChange> changes) {
     if (!_loud.remove(name) || changes.isEmpty) return;
     final slash = name.indexOf('/');
@@ -118,7 +118,6 @@ abstract final class SectionStamper {
     }
     final section = switch (name) {
       'midi' => ScoreSection.midi,
-      'prefs' => ScoreSection.display,
       _ => null,
     };
     if (section == null) return;

@@ -7,7 +7,6 @@ extension on Planner {
     ScoreSection.document,
     if (options.details) ScoreSection.details,
     if (options.groups) ScoreSection.groups,
-    if (options.display) ScoreSection.display,
     if (options.midi) ScoreSection.midi,
     if (options.annotations) ScoreSection.annotations,
     if (options.audio != AudioMode.ignore) ScoreSection.audio,

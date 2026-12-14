@@ -1,5 +1,6 @@
 import '../reader_models.dart';
 import 'app_prefs.dart';
+import 'general_settings.dart';
 
 Map<String, Object?> readerToJson(ReaderPrefs p) => {
   'alwaysShowSeek': p.alwaysShowSeek,
@@ -72,6 +73,8 @@ Map<String, Object?> displayToJson(DisplayOptions d) => {
   'paper': d.paper.name,
   'fit': d.fit.name,
   'continuous': d.continuous,
+  'advance': d.advance.name,
+  'scrollStep': d.scrollStep.name,
   'turnBy': d.turnBy.name,
   'reflow': d.reflow,
   'reflowZoom': d.reflowZoom,
@@ -93,6 +96,10 @@ DisplayOptions displayFromJson(Map<String, Object?> j) => DisplayOptions()
   // upright, so it reads as Fit width.
   ..fit = FitMode.values.asNameMap()[j['fit']] ?? FitMode.width
   ..continuous = j['continuous'] as bool? ?? false
+  ..advance =
+      PageAdvance.values.asNameMap()[j['advance']] ?? PageAdvance.visible
+  ..scrollStep =
+      ScrollStep.values.asNameMap()[j['scrollStep']] ?? ScrollStep.most
   // Half page turns of older versions stopped at the split lines.
   ..turnBy =
       TurnBy.values.asNameMap()[j['turnBy']] ??

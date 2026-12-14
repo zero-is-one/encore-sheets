@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display options: five workflows · Encore Sheets mockup</title>
+<style>
+/* The app's bundled fonts (OFL), loaded from the repo; system fonts otherwise. */
+@font-face { font-family: 'Work Sans'; font-weight: 400; src: url('../../../assets/fonts/worksans/WorkSans-Regular.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 500; src: url('../../../assets/fonts/worksans/WorkSans-Medium.ttf'); }
+@font-face { font-family: 'Work Sans'; font-weight: 600; src: url('../../../assets/fonts/worksans/WorkSans-SemiBold.ttf'); }
+@font-face { font-family: 'EB Garamond'; font-weight: 600; src: url('../../../assets/fonts/ebgaramond/EBGaramond-SemiBold.ttf'); }
+
+/* Tokens from lib/core/theme/encore_colors.dart */
+:root {
+  --amber: #F5B841; --amber16: rgba(245,184,65,.16); --amber50: rgba(245,184,65,.5); --amber75: rgba(245,184,65,.75);
+  --ink: #15161B; --night: #0F1014; --stage: #24252B;
+  --rose: #FB7185; --emerald: #34D399; --sky: #38BDF8; --sky16: rgba(56,189,248,.16);
+  --textPrimary: rgba(255,255,255,.85); --textSecondary: rgba(255,255,255,.7); --textTertiary: rgba(255,255,255,.6);
+  --textLabel: rgba(255,255,255,.55); --textMuted: rgba(255,255,255,.5); --iconFaint: rgba(255,255,255,.3);
+  --fillFaint: rgba(255,255,255,.04); --fill: rgba(255,255,255,.06); --fillRaised: rgba(255,255,255,.08);
+  --fillActive: rgba(255,255,255,.12); --divider: rgba(255,255,255,.08); --border: rgba(255,255,255,.12);
+  --paperWhite: #FDFCF8; --paperSepia: #F2E6CB; --paperNight: #1D1D1F;
+  --sans: 'Work Sans', system-ui, sans-serif; --serif: 'EB Garamond', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--night); color: var(--textPrimary); font-family: var(--sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- page frame ---------- */
+.frame { margin: 0 auto; padding: 24px 24px 60px; max-width: var(--frame, 1440px); transition: max-width .25s; }
+.widthbar { position: sticky; top: 0; z-index: 5; background: rgba(15,16,20,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--divider); padding: 8px 24px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--textMuted); }
+.widthbar button { font: 500 12px var(--sans); color: var(--textSecondary); background: var(--fill); border: 0; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.widthbar button.on { background: var(--amber16); color: var(--amber); }
+nav.jump { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; }
+nav.jump a { font-size: 12px; color: var(--textSecondary); text-decoration: none; padding: 6px 10px; border-radius: 8px; background: var(--fill); }
+h1 { font: 600 34px/1.15 var(--serif); margin: 6px 0 10px; color: #fff; }
+h2 { font: 600 26px/1.2 var(--serif); margin: 0 0 6px; color: #fff; }
+.kicker { font: 600 12px var(--sans); letter-spacing: .12em; color: var(--amber); text-transform: uppercase; }
+p.lede { color: var(--textTertiary); font-size: 15px; line-height: 1.55; max-width: 880px; margin: 0 0 8px; }
+p.lede b { color: var(--textPrimary); }
+section { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--divider); }
+.tradeoff { margin: 18px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--fillFaint); border-left: 3px solid var(--amber); color: var(--textSecondary); line-height: 1.5; max-width: 900px; }
+.tradeoff b { color: var(--textPrimary); }
+.turnby { margin: 10px 0 0; color: var(--textMuted); font-size: 13px; line-height: 1.5; max-width: 900px; }
+.turnby b { color: var(--sky); font-weight: 600; }
+
+/* ---------- storyboard ---------- */
+.steps { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); margin-top: 18px; align-items: start; }
+.steps.wide { grid-template-columns: 1fr; }
+.step .cap { display: grid; grid-template-columns: 22px 1fr; gap: 8px; margin-bottom: 10px; font-size: 13px; line-height: 1.45; color: var(--textSecondary); min-height: 38px; }
+.step .cap .n { width: 22px; height: 22px; border-radius: 50%; background: var(--amber); color: var(--night); font: 700 12px/22px var(--sans); text-align: center; }
+.stage { background: var(--stage); border-radius: 18px; padding: 14px; position: relative; }
+
+/* ---------- the card (FrostedPanel, radius 24, padding 20) ---------- */
+.card { background: var(--ink); border: 1px solid var(--border); border-radius: 22px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); position: relative; }
+.card.own { border-color: var(--amber75); }
+.card.wide { max-width: 760px; margin: 0 auto; }
+.ctitle { display: flex; align-items: center; gap: 8px; }
+.ctitle .t { flex: 1; font: 600 21px var(--serif); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctitle .x { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--textSecondary); }
+.sub { font-size: 12px; color: var(--textTertiary); margin: 6px 0 2px; line-height: 1.4; }
+.sub b { color: var(--textPrimary); font-weight: 500; }
+
+/* DisplayRow */
+.row { margin-top: 15px; position: relative; }
+.head { height: 22px; display: flex; align-items: center; gap: 8px; }
+.lbl { font: 600 11px var(--sans); letter-spacing: .6px; color: var(--textLabel); text-transform: uppercase; white-space: nowrap; }
+.note { flex: 1; text-align: right; font-size: 11px; color: var(--textMuted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.body { margin-top: 6px; }
+.below { margin-top: 5px; font-size: 11.5px; color: var(--textMuted); display: flex; gap: 6px; align-items: center; }
+.below a { color: var(--amber); text-decoration: none; font-weight: 500; }
+.segs { display: flex; gap: 6px; height: 40px; }
+.seg { flex: 1; min-width: 0; border-radius: 10px; background: var(--fill); border: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; font: 500 13px var(--sans); color: var(--textPrimary); white-space: nowrap; overflow: hidden; }
+.seg span { overflow: hidden; text-overflow: ellipsis; }
+.seg.on { background: var(--amber16); border-color: var(--amber50); color: var(--amber); }
+.seg.menu { justify-content: flex-start; } .seg.menu .grow { flex: 1; }
+.vt-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vt { height: 54px; border-radius: 12px; background: var(--fill); border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: 500 11.5px var(--sans); color: var(--textPrimary); }
+.vt .d { display: flex; gap: 2px; height: 16px; } .vt .d b { width: 10px; background: currentColor; opacity: .35; border-radius: 1px; }
+.vt.on { background: var(--amber16); border-color: var(--amber50); color: var(--amber); }
+.paper { display: flex; gap: 8px; }
+.sw { flex: 1; height: 40px; border-radius: 10px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font: 500 12px var(--sans); color: #333; }
+.sw.white { background: var(--paperWhite); } .sw.sepia { background: var(--paperSepia); } .sw.night { background: var(--paperNight); color: var(--textSecondary); }
+.sw.on { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* chips and marks */
+.chip { height: 20px; padding: 0 7px; border-radius: 10px; display: inline-flex; gap: 4px; align-items: center; font: 600 10.5px var(--sans); letter-spacing: .5px; white-space: nowrap; flex: none; }
+.chip svg.i { width: 10px; height: 10px; }
+.chip.this { color: var(--amber); background: var(--amber16); }
+.chip.all { color: var(--textTertiary); background: var(--fillRaised); }
+.chip.every { color: var(--sky); background: var(--sky16); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex: none; }
+.link { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--textMuted); background: var(--fill); flex: none; }
+.link.broken { color: var(--amber); background: var(--amber16); }
+.reset { color: var(--textMuted); display: inline-flex; }
+
+/* buttons and footers */
+.foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--divider); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.foot .txt { flex: 1; min-width: 120px; font-size: 12px; color: var(--textMuted); }
+.btn { height: 36px; padding: 0 14px; border-radius: 10px; display: inline-flex; gap: 6px; align-items: center; font: 600 13px var(--sans); background: var(--fill); color: var(--textPrimary); white-space: nowrap; }
+.btn.amber { background: var(--amber); color: #1a1405; }
+.btn.ghost { background: transparent; color: var(--amber); padding: 0 6px; }
+.toast { margin-top: 14px; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--fillRaised); font-size: 12.5px; color: var(--textPrimary); }
+.toast span { flex: 1; } .toast a { color: var(--amber); text-decoration: none; font-weight: 600; }
+
+/* scope prompt (workflow 2) */
+.ask { margin-top: 8px; padding: 10px; border-radius: 12px; background: var(--fillRaised); border: 1px solid var(--border); }
+.ask .q { font-size: 12px; color: var(--textSecondary); margin-bottom: 8px; display: flex; gap: 6px; align-items: center; }
+.ask .q b { color: var(--textPrimary); font-weight: 500; }
+.ask .opts { display: flex; gap: 6px; }
+.ask .o { flex: 1; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 12.5px var(--sans); background: var(--fill); }
+.ask .o.this { color: var(--amber); background: var(--amber16); border: 1px solid var(--amber50); }
+.ask .o.every { color: var(--sky); }
+.ask .rem { margin-top: 8px; font-size: 11.5px; color: var(--textMuted); display: flex; gap: 6px; align-items: center; }
+
+/* sheets and menus over the card */
+.sheet { background: #1b1c22; border: 1px solid var(--border); border-radius: 16px; padding: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+.sheet .st { font: 600 17px var(--serif); color: #fff; margin-bottom: 4px; }
+.sheet .ss { font-size: 12px; color: var(--textMuted); margin-bottom: 10px; }
+.opt { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; }
+.opt.on { background: var(--amber16); }
+.opt .rad { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--iconFaint); flex: none; }
+.opt.on .rad { border-color: var(--amber); box-shadow: inset 0 0 0 3px #1b1c22; background: var(--amber); }
+.opt .ot { flex: 1; min-width: 0; } .opt .ot b { display: block; font: 500 13.5px var(--sans); color: var(--textPrimary); }
+.opt .ot small { display: block; font-size: 11.5px; color: var(--textMuted); margin-top: 1px; }
+.opt .cnt { font-size: 12px; color: var(--textTertiary); }
+.chk { display: flex; gap: 10px; align-items: center; padding: 7px 10px; font-size: 13px; color: var(--textSecondary); }
+.chk .box { width: 16px; height: 16px; border-radius: 4px; background: var(--amber); color: #1a1405; display: grid; place-items: center; flex: none; }
+.chk .box svg.i { width: 11px; height: 11px; stroke-width: 3; }
+.divh { height: 1px; background: var(--divider); margin: 8px 0; }
+
+/* look picker (workflow 4) */
+.look { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--fillRaised); margin-top: 12px; }
+.look .sw2 { width: 26px; height: 32px; border-radius: 5px; flex: none; border: 1px solid var(--border); }
+.look .lt { flex: 1; min-width: 0; } .look .lt b { display: block; font: 600 14px var(--sans); color: var(--textPrimary); }
+.look .lt small { display: block; font-size: 11.5px; color: var(--textMuted); margin-top: 1px; }
+.look.own { background: var(--amber16); border: 1px solid var(--amber50); } .look.own b { color: var(--amber); }
+.lookmenu .opt { padding: 8px 10px; } .lookmenu .sw2 { width: 20px; height: 26px; border-radius: 4px; border: 1px solid var(--border); flex: none; }
+
+/* two columns (workflow 3, wide) */
+.cmp { display: grid; grid-template-columns: 110px 1fr 36px 1fr; gap: 10px 12px; align-items: center; margin-top: 14px; }
+.cmp .ch { font: 600 11px var(--sans); letter-spacing: .6px; color: var(--textLabel); text-transform: uppercase; }
+.cmp .ch.this { color: var(--amber); }
+.cmp .val { min-width: 0; }
+.cmp .val.follow { opacity: .55; }
+.cmp .mid { display: grid; place-items: center; }
+
+/* settings page (workflow 5) */
+.settings { background: var(--ink); border: 1px solid var(--border); border-radius: 18px; padding: 16px; }
+.settings .crumb { font-size: 12px; color: var(--textMuted); }
+.settings .stt { font: 600 21px var(--serif); color: #fff; margin: 4px 0 4px; }
+.srow { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--divider); }
+.srow .t { flex: 1; min-width: 0; } .srow .t b { display: block; font: 500 14px var(--sans); color: var(--textPrimary); }
+.srow .t small { display: block; font-size: 12px; color: var(--textMuted); margin-top: 2px; }
+.srow .v { color: var(--textTertiary); font-size: 13px; white-space: nowrap; }
+.srow .v.a { color: var(--amber); }
+
+/* workflow 1: mode switch, reset list, reader toast, filters */
+.mode { margin-bottom: 12px; } .mode .segs { height: 34px; } .mode .seg { font-size: 12.5px; }
+.touch { padding: 4px 10px; font-size: 12px; color: var(--textMuted); }
+.touch b { display: block; font: 600 11px var(--sans); letter-spacing: .6px; text-transform: uppercase; color: var(--textLabel); margin-bottom: 6px; }
+.touch div { color: var(--textPrimary); font-size: 13px; margin-bottom: 6px; }
+.touch small { display: block; font-size: 11.5px; color: var(--textMuted); }
+.touch .hand { color: var(--amber); }
+.touch .more { color: var(--textMuted); font-size: 12px; }
+.pagebox { position: relative; height: 330px; display: grid; place-items: center; }
+.paperpage { width: 62%; height: 300px; background: var(--paperWhite); border-radius: 4px; padding: 26px 18px; display: flex; flex-direction: column; gap: 22px; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.paperpage i { display: block; height: 14px; background: repeating-linear-gradient(#888 0 1px, transparent 1px 3.5px); opacity: .5; }
+.toast.floating { position: absolute; left: 12px; right: 12px; bottom: 10px; margin: 0; background: #2a2b31; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
+.fchip { height: 28px; padding: 0 10px; border-radius: 14px; background: var(--fill); font: 500 12px var(--sans); color: var(--textSecondary); display: inline-flex; gap: 4px; align-items: center; }
+.fchip.on { background: var(--amber16); color: var(--amber); }
+.fchip svg.i { width: 12px; height: 12px; }
+.compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+.compare th, .compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--divider); vertical-align: top; line-height: 1.45; }
+.compare th { font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--textLabel); }
+.compare td:first-child { color: var(--textTertiary); width: 18%; }
+.tablewrap { overflow-x: auto; }
+.askbox { margin-top: 24px; padding: 16px 18px; background: var(--amber16); border: 1px solid var(--amber50); border-radius: 14px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="widthbar">
+  <span>Width:</span>
+  <button data-w="834px">Tablet portrait · 834</button>
+  <button data-w="1194px">Tablet landscape · 1194</button>
+  <button data-w="1440px" class="on">Desktop · 1440</button>
+  <button data-w="100%">Fill window</button>
+</div>
+
+<div class="frame" id="frame">
+  <div class="kicker">Mockup · Reader › Tools › Display</div>
+  <h1>Display options: five workflows</h1>
+  <p class="lede">Today the card has a switch at the top: <b>All scores</b> (the defaults) or <b>this score</b>. The score's side starts locked until you tap "Give … its own options". After that, each row carries a THIS SCORE or ALL SCORES chip and a Use default link. Page advance and Scroll step sit in the Turn by row, yet every score shares them, whichever side is chosen. That's a lot to read before you can change how the music looks.</p>
+  <p class="lede">Five other ways it could work are below. Each is a short storyboard of the card with the same open score, and each says what happens to Turn by's shared parts.</p>
+  <nav class="jump">
+    <a href="#w1">1 · Always this score</a><a href="#w2">2 · Ask on first change</a><a href="#w3">3 · Linked rows</a><a href="#w4">4 · Looks</a><a href="#w5">5 · Defaults live in Settings</a><a href="#compare">Compare</a>
+  </nav>
+  <section id="w1"></section>
+  <section id="w2"></section>
+  <section id="w3"></section>
+  <section id="w4"></section>
+  <section id="w5"></section>
+
+  <section id="compare">
+    <div class="kicker">Side by side</div>
+    <h2>How they compare</h2>
+    <div class="tablewrap"><table class="compare">
+      <tr><th></th><th>1 · Always this score</th><th>2 · Ask on first change</th><th>3 · Linked rows</th><th>4 · Looks</th><th>5 · Defaults in Settings</th></tr>
+      <tr><td>A change in the reader reaches</td><td>This score only</td><td>Whatever you answer</td><td>This score (the row unlinks)</td><td>Every score with the same look</td><td>This score only</td></tr>
+      <tr><td>Set the default</td><td>Apply to… › All scores</td><td>Answer "Every score"</td><td>Defaults side, or Relink</td><td>Edit the Default look</td><td>Settings › Display</td></tr>
+      <tr><td>Set a group of scores</td><td>Apply to… a setlist or category; Reset to defaults the same way</td><td>No</td><td>No</td><td>Give them one look</td><td>No</td></tr>
+      <tr><td>Chips on the card</td><td>None, just a dot on changed rows</td><td>THIS SCORE or EVERY SCORE, after you answer</td><td>A link icon on each row</td><td>None: the look's name says it</td><td>None</td></tr>
+      <tr><td>Page advance and Scroll step</td><td>Per score</td><td>Asked like any row</td><td>Per score, linkable</td><td>Part of the look</td><td>Per score, defaults in Settings</td></tr>
+      <tr><td>Size of the change</td><td>Medium</td><td>Medium</td><td>Small: closest to today</td><td>Large: new model and storage</td><td>Medium</td></tr>
+    </table></div>
+    <div class="askbox">Which workflow should the Display card use: <b>1</b>, <b>2</b>, <b>3</b>, <b>4</b> or <b>5</b>? Parts of two can be combined too, for example 1's "Apply to…" with 5's Settings page.</div>
+  </section>
+</div>
+
+<script>
+/* Icons: simple original strokes. */
+const I = {
+  x: '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  world: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>',
+  dot: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg>',
+  dashed: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg>',
+  updown: '<svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>',
+  chev: '<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  checkbox: '<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  undo: '<svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+  link: '<svg class="i" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+  unlink: '<svg class="i" viewBox="0 0 24 24"><path d="M14.5 9.5l4-4a3.5 3.5 0 0 0-5-5"/><path d="M9.5 14.5l-4 4a3.5 3.5 0 0 0 5 5"/><path d="M16 14l3-3a4 4 0 0 0-1.5-6.6M8 10l-3 3a4 4 0 0 0 1.5 6.6M4 4l16 16"/></svg>',
+  gear: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  list: '<svg class="i" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+};
+
+const chip = k => ({ this: `<span class="chip this">${I.dot}THIS SCORE</span>`,
+  all: `<span class="chip all">${I.dashed}ALL SCORES</span>`,
+  every: `<span class="chip every">${I.world}EVERY SCORE</span>` })[k] || '';
+const segs = (labels, sel) => `<div class="segs">${labels.map((l, i) => `<div class="seg${i === sel ? ' on' : ''}"><span>${l}</span></div>`).join('')}</div>`;
+const VIEWS = [['Pages', 1], ['Two pages', 2], ['Scroll', 1], ['Reflow', 3]];
+const tiles = sel => `<div class="vt-row">${VIEWS.map(([l, n], i) => `<div class="vt${i === sel ? ' on' : ''}"><div class="d">${'<b></b>'.repeat(n)}</div>${l}</div>`).join('')}</div>`;
+const paper = sel => `<div class="paper">${['white', 'sepia', 'night'].map((p, i) => `<div class="sw ${p}${i === sel ? ' on' : ''}">${p[0].toUpperCase() + p.slice(1)}</div>`).join('')}</div>`;
+const scrollStep = (stepLabel = 'Most · 70%', splits = true) => `<div class="segs"><div class="seg menu on" style="flex:3">${I.updown}<span class="grow">${stepLabel}</span>${I.chev}</div><div class="seg${splits ? ' on' : ''}" style="flex:2">${I.checkbox}<span>Stop at splits</span></div></div>`;
+
+/* A DisplayRow: label, things after it, a note, things at the end, body, line below. */
+function row(label, body, { pre = '', note = '', end = '', below = '' } = {}) {
+  return `<div class="row"><div class="head"><span class="lbl">${label}</span>${pre}<span class="note">${note}</span>${end}</div>
+    <div class="body">${body}</div>${below ? `<div class="below">${below}</div>` : ''}</div>`;
+}
+const SCORE = 'Clair de lune';
+function card(inner, { cls = '', title = 'Display options' } = {}) {
+  return `<div class="card ${cls}"><div class="ctitle"><span class="t">${title}</span><span class="x">${I.x}</span></div>${inner}</div>`;
+}
+const step = (n, cap, html, stage = true) => `<div class="step"><div class="cap"><span class="n">${n}</span><span>${cap}</span></div>${stage ? `<div class="stage">${html}</div>` : html}</div>`;
+function section(id, k, title, lede, steps, turnby, tradeoff, wide = '') {
+  document.getElementById(id).innerHTML = `<div class="kicker">Workflow ${k}</div><h2>${title}</h2><p class="lede">${lede}</p>
+    <div class="steps">${steps.join('')}</div>${wide ? `<div class="steps wide" style="margin-top:22px">${wide}</div>` : ''}
+    <p class="turnby"><b>Turn by:</b> ${turnby}</p><p class="tradeoff"><b>Trade-off:</b> ${tradeoff}</p>`;
+}
+
+/* ================= 1 · Always this score ================= */
+const dot = '<span class="dot" title="Changed from default"></span>';
+const reset1 = `<span class="reset">${I.undo}</span>`;
+section('w1', 1, 'Always this score, then "Apply to…"',
+  `No switch and no chips. The card <b>always edits the open score</b>. A row that differs from your defaults gets an amber dot and an undo arrow. To carry the settings further, <b>Apply to…</b> sends the changed rows to every score, a setlist or a category, in one step you can see.`,
+  [
+    step(1, 'The card opens on the score. One line says where changes go.',
+      card(`<div class="sub">Changes here apply to <b>${SCORE}</b>.</div>
+        ${row('View', tiles(0))}${row('Fit', segs(['Fit screen', 'Fit width'], 0))}
+        ${row('Turn by', segs(['Next page', 'Half page', 'Page splits'], 0))}${row('Paper', paper(0))}
+        <div class="foot"><span class="txt">Same as your defaults</span><span class="btn">Apply to…</span></div>`)),
+    step(2, 'Pick Two pages and Alternate sides. Changed rows get a dot and an undo arrow. Page advance now belongs to this score like everything else.',
+      card(`<div class="sub">Changes here apply to <b>${SCORE}</b>.</div>
+        ${row('View', tiles(1), { pre: dot, end: reset1 })}${row('Fit', segs(['Both pages fit the screen'], -1).replace('class="seg"', 'class="seg" style="opacity:.6"'))}
+        ${row('Turn by', segs(['Both pages', 'Single page', 'Alternate sides'], 2), { pre: dot, end: reset1 })}${row('Paper', paper(1), { pre: dot, end: reset1 })}
+        <div class="foot"><span class="txt">3 changes from your defaults</span><span class="btn amber">Apply to…</span></div>`, { cls: 'own' })),
+    step(3, '"Apply to…" lists the changed rows and where to send them. Nothing reaches another score without this step. It copies the values in: those scores stop following your defaults for these rows.',
+      `<div class="sheet"><div class="mode">${segs(['Apply changes', 'Reset to defaults'], 0)}</div>
+        <div class="st">Apply 3 changes to…</div><div class="ss">From ${SCORE}</div>
+        <div class="chk"><span class="box">${I.check}</span>View: Two pages</div>
+        <div class="chk"><span class="box">${I.check}</span>Turn by: Alternate sides</div>
+        <div class="chk"><span class="box">${I.check}</span>Paper: Sepia</div>
+        <div class="divh"></div>
+        <div class="opt"><span class="rad"></span><span class="ot"><b>All scores</b><small>Becomes your default too</small></span><span class="cnt">214</span></div>
+        <div class="opt on"><span class="rad"></span><span class="ot"><b>Setlist: Sunday recital</b><small>The setlist this score is open in</small></span><span class="cnt">12</span></div>
+        <div class="opt"><span class="rad"></span><span class="ot"><b>Composer: Debussy</b><small>A category value of this score</small></span><span class="cnt">5</span></div>
+        <div class="opt"><span class="rad"></span><span class="ot"><b>Choose scores…</b></span>${I.right}</div>
+        <div class="foot" style="justify-content:flex-end"><span class="btn">Cancel</span><span class="btn amber">Apply to 12 scores</span></div></div>`),
+    step(4, 'Right after applying, a toast in the reader offers Undo. That covers "wrong setlist" without any other step.',
+      `<div class="pagebox"><div class="paperpage">${'<i></i>'.repeat(7)}</div>
+        <div class="toast floating">${I.check}<span>Applied to 12 scores in Sunday recital</span><a href="#">Undo</a></div></div>`),
+    step(5, 'Later, to put the setlist back: open any of its scores, then Apply to… › Reset to defaults. Pick the rows and the setlist. The sheet names every score it will touch, including ones set by hand.',
+      `<div class="sheet"><div class="mode">${segs(['Apply changes', 'Reset to defaults'], 1)}</div>
+        <div class="st">Reset to your defaults</div><div class="ss">Rows to reset</div>
+        <div class="chk"><span class="box">${I.check}</span>View · Fit · Turn by · Paper</div>
+        <div class="divh"></div>
+        <div class="opt on"><span class="rad"></span><span class="ot"><b>Setlist: Sunday recital</b><small>7 of 12 scores have their own display</small></span><span class="cnt">7</span></div>
+        <div class="opt"><span class="rad"></span><span class="ot"><b>Composer: Debussy</b><small>3 of 5 have their own</small></span><span class="cnt">3</span></div>
+        <div class="opt"><span class="rad"></span><span class="ot"><b>All scores</b><small>12 of 214 have their own</small></span><span class="cnt">12</span></div>
+        <div class="divh"></div>
+        <div class="touch"><b>Will reset</b>
+          <div>${SCORE}<small>Two pages · Alternate sides · Sepia</small></div>
+          <div>Gymnopédie No. 1<small>Fit width <span class="hand">set by hand</span></small></div>
+          <div class="more">and 5 more</div></div>
+        <div class="foot" style="justify-content:flex-end"><span class="btn">Cancel</span><span class="btn amber">Reset 7 scores</span></div></div>`),
+    step(6, 'Without a score open: Settings › Display › Scores with their own display. Filter by setlist or category, then Reset all, or reset one score.',
+      `<div class="settings"><div class="crumb">Settings › Display</div><div class="stt">Scores with their own display</div>
+        <div class="filters"><span class="fchip">All 12</span><span class="fchip on">Setlist: Sunday recital ${I.chev}</span><span class="fchip">Category ${I.chev}</span></div>
+        <div class="srow"><div class="t"><b>${SCORE}</b><small>Two pages · Alternate sides · Sepia</small></div><span class="v">Reset</span></div>
+        <div class="srow"><div class="t"><b>Gymnopédie No. 1</b><small>Two pages · Alternate sides · Sepia · Fit width</small></div><span class="v">Reset</span></div>
+        <div class="srow"><div class="t"><b>Arabesque No. 1</b><small>Two pages · Alternate sides · Sepia</small></div><span class="v">Reset</span></div>
+        <div class="srow"><div class="t" style="color:var(--textMuted);font-size:12px">4 more in Sunday recital</div><span class="btn amber">Reset all 7</span></div>
+        <div class="srow"><div class="t"><small>When you change a default here, scores that set that row themselves keep their own. The row says how many: "Paper · 7 scores keep their own · Reset them too".</small></div></div></div>`, false),
+  ],
+  'Page advance and Scroll step become this score\'s, like every other row. The app-wide values become the defaults that "Apply to… All scores" writes.',
+  'the card is easy to read and never changes another score by surprise, but making something the default for every score is a deliberate extra step, and scores you apply to stop following later default changes until you reset them.');
+
+/* ================= 2 · Ask on first change ================= */
+section('w2', 2, 'Ask where it goes, on the first change',
+  `No switch. The card shows what the score uses now. The <b>first time you change a row</b>, the change shows at once and a small question opens under the row: <b>This score</b> or <b>Every score</b>. The answer becomes the row's chip. "Remember for this session" stops the questions for the rest of a rehearsal.`,
+  [
+    step(1, 'The card opens. One line says the score follows your defaults.',
+      card(`<div class="sub">${SCORE} uses your defaults.</div>
+        ${row('View', tiles(0))}${row('Fit', segs(['Fit screen', 'Fit width'], 0))}
+        ${row('Turn by', segs(['Next page', 'Half page', 'Page splits'], 0))}${row('Paper', paper(0))}`)),
+    step(2, 'Tap Sepia. The page turns sepia at once, and the question opens under the row. This score is picked unless you choose otherwise.',
+      card(`<div class="sub">${SCORE} uses your defaults.</div>
+        ${row('View', tiles(0))}${row('Turn by', segs(['Next page', 'Half page', 'Page splits'], 0))}
+        ${row('Paper', paper(1), { below: '' })}
+        <div class="ask"><div class="q">Use <b>Sepia paper</b> for:</div>
+          <div class="opts"><span class="o this">${I.dot}This score</span><span class="o every">${I.world}Every score</span></div>
+          <div class="rem"><span class="chk" style="padding:0"><span class="box" style="background:var(--fillActive)"></span></span>Remember for this session</div></div>`)),
+    step(3, 'Each changed row keeps its answer as a chip. A shared setting, like Scroll step here, shows the sky EVERY SCORE chip and an Undo toast.',
+      card(`<div class="sub">${SCORE}: 1 setting of its own.</div>
+        ${row('View', tiles(2))}
+        ${row('Turn by', scrollStep('½ screen'), { pre: chip('every'), note: 'Step for every score' })}
+        ${row('Paper', paper(1), { pre: chip('this'), end: reset1 })}
+        <div class="toast">${I.world}<span>Scroll step changed for every score</span><a href="#">Undo</a></div>`)),
+  ],
+  'every part is asked the same way, so Page advance and Scroll step can be set for this score or for every score. The chip shows which, part by part, so the row never claims one owner for two settings.',
+  'each change says how far it reaches at the moment you make it, but the question pops up on every first change, which is a lot to answer during a rehearsal.');
+
+/* ================= 3 · Linked rows ================= */
+const lk = `<span class="link">${I.link}</span>`, ul = `<span class="link broken">${I.unlink}</span>`;
+section('w3', 3, 'Linked rows',
+  `Each row has a <b>link</b> at its end. A linked row follows your defaults. <b>Change a linked row and it unlinks</b>: from then on it's this score's own, with the default shown under it and <b>Relink</b> to go back. No sides, no Give-its-own switch. On a wide screen the card can open out into two columns, defaults beside this score.`,
+  [
+    step(1, 'Every row is linked: the score follows your defaults.',
+      card(`<div class="sub">Linked rows follow your defaults.</div>
+        ${row('View', tiles(0), { end: lk })}${row('Fit', segs(['Fit screen', 'Fit width'], 0), { end: lk })}
+        ${row('Turn by', segs(['Next page', 'Half page', 'Page splits'], 0), { end: lk })}${row('Paper', paper(0), { end: lk })}`)),
+    step(2, 'Change Turn by: the row unlinks itself. Under it: the default and Relink.',
+      card(`<div class="sub">1 row unlinked from your defaults.</div>
+        ${row('View', tiles(0), { end: lk })}${row('Fit', segs(['Fit screen', 'Fit width'], 0), { end: lk })}
+        ${row('Turn by', segs(['Next page', 'Half page', 'Page splits'], 2), { end: ul, below: 'Default: Next page · <a href="#">Relink</a>' })}
+        ${row('Paper', paper(0), { end: lk })}`, { cls: 'own' })),
+    step(3, 'In Scroll view, the step and Stop at splits are two rows, each with its own link, so one row never mixes two owners.',
+      card(`<div class="sub">2 rows unlinked from your defaults.</div>
+        ${row('View', tiles(2), { end: ul, below: 'Default: Pages · <a href="#">Relink</a>' })}
+        ${row('Scroll step', segs(['Line', '¼', '½', 'Most', 'Whole'], 3), { end: lk })}
+        ${row('Stop at splits', segs(['Off', 'On'], 1), { end: ul, below: 'Default: Off · <a href="#">Relink</a>' })}`, { cls: 'own' })),
+  ],
+  'Page advance and Scroll step become rows of their own (in the views that use them), each with a link, so they can follow the default or be this score\'s. The defaults are edited in the two-column view or in Settings.',
+  'it\'s the smallest change from today and you always see both values, but every row carries an extra icon, and editing the defaults themselves still needs a second place (the wide view or Settings).',
+  step('3b', 'Tablet landscape and desktop: tap "Compare with defaults" and the card widens into two columns. The left edits the defaults; the right edits this score. The link between them shows which rows follow.',
+    card(`<div class="cmp">
+      <span></span><span class="ch">Your defaults · 214 scores</span><span></span><span class="ch this">${SCORE}</span>
+      <span class="lbl">View</span><div class="val">${tiles(0)}</div><span class="mid">${ul}</span><div class="val">${tiles(2)}</div>
+      <span class="lbl">Fit</span><div class="val">${segs(['Fit screen', 'Fit width'], 0)}</div><span class="mid">${lk}</span><div class="val follow">${segs(['Fit screen', 'Fit width'], 0)}</div>
+      <span class="lbl">Scroll step</span><div class="val">${segs(['Line', '¼', '½', 'Most', 'Whole'], 3)}</div><span class="mid">${lk}</span><div class="val follow">${segs(['Line', '¼', '½', 'Most', 'Whole'], 3)}</div>
+      <span class="lbl">Stop at splits</span><div class="val">${segs(['Off', 'On'], 0)}</div><span class="mid">${ul}</span><div class="val">${segs(['Off', 'On'], 1)}</div>
+      <span class="lbl">Paper</span><div class="val">${paper(0)}</div><span class="mid">${lk}</span><div class="val follow">${paper(0)}</div>
+    </div>`, { cls: 'wide', title: 'Display options · compare' })));
+
+/* ================= 4 · Looks ================= */
+const swatch = (bg) => `<span class="sw2" style="background:${bg}"></span>`;
+section('w4', 4, 'Looks: named sets of display options',
+  `Display options are saved as <b>looks</b>: "Default", "Large print", "Orchestral part". Each score uses one look, and the card <b>edits the look the score uses</b>, saying how many scores share it. For a one-off, choose <b>Just this score</b>, which copies the look into the score.`,
+  [
+    step(1, 'The look sits at the top with its count, so the reach of every change is written on the card.',
+      card(`<div class="look">${swatch('var(--paperWhite)')}<span class="lt"><b>Default</b><small>Used by 201 scores · changes reach all of them</small></span>${I.chev}</div>
+        ${row('View', tiles(0))}${row('Turn by', segs(['Next page', 'Half page', 'Page splits'], 0))}${row('Paper', paper(0))}`)),
+    step(2, 'Tap the look to switch. The menu also makes a new look from the current settings, or a copy for this score alone.',
+      `<div class="sheet lookmenu"><div class="ss" style="margin:0 0 6px">Look for ${SCORE}</div>
+        <div class="opt on">${swatch('var(--paperWhite)')}<span class="ot"><b>Default</b><small>Pages · Fit screen · White</small></span><span class="cnt">201</span></div>
+        <div class="opt">${swatch('var(--paperSepia)')}<span class="ot"><b>Large print</b><small>Reflow · 2× · Sepia</small></span><span class="cnt">8</span></div>
+        <div class="opt">${swatch('var(--paperWhite)')}<span class="ot"><b>Orchestral part</b><small>Two pages · Alternate sides</small></span><span class="cnt">5</span></div>
+        <div class="divh"></div>
+        <div class="opt">${I.dot}<span class="ot"><b>Just this score</b><small>A copy of Default for ${SCORE} alone</small></span></div>
+        <div class="opt">${I.plus}<span class="ot"><b>New look…</b><small>From the current settings</small></span></div>
+        <div class="opt">${I.list}<span class="ot"><b>Manage looks…</b><small>Rename, delete, see which scores use each</small></span></div></div>`, true),
+    step(3, 'On "Orchestral part" the card edits that look. Page advance is part of it, so the 5 scores that use it all get Alternate sides.',
+      card(`<div class="look">${swatch('var(--paperWhite)')}<span class="lt"><b>Orchestral part</b><small>Used by 5 scores · changes reach all of them</small></span>${I.chev}</div>
+        ${row('View', tiles(1))}${row('Turn by', segs(['Both pages', 'Single page', 'Alternate sides'], 2))}${row('Paper', paper(0))}
+        <div class="toast">${I.check}<span>Orchestral part updated for 5 scores</span><a href="#">Undo</a></div>`)),
+  ],
+  'Page advance and Scroll step are part of a look, like everything else. A score shares them with the other scores that use its look, and the card says how many those are.',
+  'it\'s quick to set up many scores at once and the card always says how far a change reaches, but it\'s a new idea to learn and a bigger build (looks stored and synced as their own records).');
+
+/* ================= 5 · Defaults live in Settings ================= */
+section('w5', 5, 'The reader card is the score; Settings holds the defaults',
+  `Split by place. The reader card only ever changes the open score, with no switch and no chips, and it has a <b>Reset to defaults</b> button. Your defaults, including Page advance and Scroll step, live on a <b>Settings › Display</b> page. That page also lists the scores that set their own.`,
+  [
+    step(1, 'The reader card: this score only. A link at the bottom leads to the defaults.',
+      card(`<div class="sub"><b>${SCORE}</b></div>
+        ${row('View', tiles(2))}${row('Fit', segs(['Pages fill the width'], -1).replace('class="seg"', 'class="seg" style="opacity:.6"'))}
+        ${row('Turn by', scrollStep('½ screen'), { note: 'Turns stop at each page\'s split line too' })}${row('Paper', paper(1))}
+        <div class="foot"><span class="btn">${I.undo}Reset to defaults</span><span class="txt" style="text-align:right"><a href="#" style="color:var(--amber);text-decoration:none">Defaults in Settings ›</a></span></div>`, { cls: 'own' })),
+    step(2, 'Settings › Display: the defaults every new score starts from, as a plain list.',
+      `<div class="settings"><div class="crumb">Settings</div><div class="stt">Display</div>
+        <div class="srow"><div class="t"><b>View</b><small>For new scores and scores that don't set their own</small></div><span class="v">Pages ›</span></div>
+        <div class="srow"><div class="t"><b>Fit</b></div><span class="v">Fit screen ›</span></div>
+        <div class="srow"><div class="t"><b>Turn by</b><small>Pages view</small></div><span class="v">Next page ›</span></div>
+        <div class="srow"><div class="t"><b>Page advance</b><small>Two pages view</small></div><span class="v">Both pages ›</span></div>
+        <div class="srow"><div class="t"><b>Scroll step</b><small>Scroll view</small></div><span class="v">Most · 70% ›</span></div>
+        <div class="srow"><div class="t"><b>Paper</b></div><span class="v">White ›</span></div>
+        <div class="srow"><div class="t"><b>Scores with their own display</b><small>Change one, or reset them all</small></div><span class="v a">12 ›</span></div></div>`, false),
+    step(3, 'The list of scores with their own display. Each line says what differs.',
+      `<div class="settings"><div class="crumb">Settings › Display</div><div class="stt">Scores with their own display</div>
+        <div class="srow"><div class="t"><b>${SCORE}</b><small>Scroll · ½ screen · Sepia</small></div><span class="v">Reset</span></div>
+        <div class="srow"><div class="t"><b>Gymnopédie No. 1</b><small>Two pages · Alternate sides</small></div><span class="v">Reset</span></div>
+        <div class="srow"><div class="t"><b>Arabesque No. 1</b><small>Fit width</small></div><span class="v">Reset</span></div>
+        <div class="srow"><div class="t" style="color:var(--textMuted);font-size:12px">9 more</div><span class="v a">Reset all</span></div></div>`, false),
+  ],
+  'in the reader, Page advance and Scroll step belong to the open score, like the rest of the card. Their defaults sit in Settings › Display beside the other defaults, so the card never shows a shared setting.',
+  'the reader card can never change another score, but changing a default means leaving the music for Settings.');
+
+/* Shown inline in a thread: the dark page sits in its own rounded box. */
+if (window.self !== window.top) { document.body.style.background = 'transparent'; const f = document.getElementById('frame'); f.style.background = 'var(--night)'; f.style.padding = '16px'; f.style.borderRadius = 'var(--radius, 12px)'; document.querySelector('.widthbar').style.display = 'none'; }
+/* Width presets */
+document.querySelectorAll('.widthbar button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.widthbar button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('frame').style.setProperty('--frame', b.dataset.w);
+});
+</script>
+</body>
+</html>

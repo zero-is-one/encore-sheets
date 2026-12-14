@@ -11,7 +11,8 @@ enum ScoreSection {
   /// Which libraries the score belongs to.
   groups,
 
-  /// Display options of its own (view, fit, turns, paper).
+  /// Display options of its own, from before display modes. No longer
+  /// kept or compared; still named so older saves and devices read.
   display,
 
   /// MIDI sent when it opens, its output, and the trigger that opens it.

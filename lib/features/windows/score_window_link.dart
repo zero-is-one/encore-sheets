@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/library/library.dart';
 import '../../core/widgets/app_toast.dart';
+import '../reader/display_modes.dart';
 import '../reader/marks/score_marks.dart';
-import '../reader/score_display.dart';
 import 'window_edits.dart';
 
 /// The main app's port, as score windows look it up.
@@ -110,11 +110,7 @@ abstract final class ScoreWindowLink {
       if (uid == null) return;
       unawaited(send(bookmarksEdit(marks, uid, songbook: songbook)));
     };
-    ScoreDisplays.relay = (id) {
-      final uid = Library.shared.tryById(id)?.uid;
-      if (uid == null) return;
-      unawaited(send(displayEdit(id, uid)));
-    };
+    DisplayModes.relay = () => unawaited(send(displayEdit()));
     _mainPort?.send({'type': 'hello', 'inbox': inbox.sendPort});
   }
 
@@ -126,7 +122,7 @@ abstract final class ScoreWindowLink {
     inbox.close();
     _inbox = null;
     ScoreMarks.relay = null;
-    ScoreDisplays.relay = null;
+    DisplayModes.relay = null;
     for (final p in _pending.values) {
       p.complete(false);
     }

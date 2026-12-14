@@ -8,6 +8,8 @@ import '../widgets/reader_dialogs.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
 import 'pages/app_icon_page.dart';
+import 'pages/display_mode_page.dart';
+import 'pages/display_modes_page.dart';
 import 'pages/general_pages.dart';
 import 'pages/gestures_page.dart';
 import 'pages/language_page.dart';
@@ -107,6 +109,12 @@ class _AppSettingsCardState extends State<AppSettingsCard> {
     SettingEntry.appIcon => const AppIconPage(),
     SettingEntry.gestures => const GesturesPage(),
     SettingEntry.theme => const ThemePage(),
+    SettingEntry.displayModes => DisplayModesPage(
+      onOpen: (m) => _push(
+        m.title(context.l10n),
+        DisplayModePage(mode: m, onDeleted: _closePage),
+      ),
+    ),
     SettingEntry.stylus => const StylusPage(),
     _ => const SizedBox.shrink(),
   };

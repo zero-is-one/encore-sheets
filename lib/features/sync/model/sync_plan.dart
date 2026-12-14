@@ -19,7 +19,6 @@ enum Lane {
   midi,
   audio,
   groups,
-  display,
   trash,
 }
 
@@ -224,7 +223,8 @@ class SidePlan {
 Lane laneOf(ScoreSection section) => switch (section) {
   ScoreSection.document || ScoreSection.details => Lane.details,
   ScoreSection.groups => Lane.groups,
-  ScoreSection.display => Lane.display,
+  // No longer compared: scores have no display options of their own.
+  ScoreSection.display => Lane.details,
   ScoreSection.midi => Lane.midi,
   ScoreSection.annotations => Lane.annotations,
   ScoreSection.audio => Lane.audio,

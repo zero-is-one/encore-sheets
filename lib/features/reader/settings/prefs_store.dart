@@ -9,9 +9,9 @@ import '../annotation/drawing_presets.dart';
 import '../annotation/rail/rail_prefs.dart';
 import '../annotation/rail/tool_settings.dart';
 import '../annotation/stamps/stamps.dart';
+import '../display_modes.dart';
 import '../marks/link_look.dart';
 import '../reader_models.dart';
-import '../score_display.dart';
 import '../widgets/reader_tools.dart';
 import 'app_prefs.dart';
 import 'general_settings.dart';
@@ -97,12 +97,9 @@ abstract final class PrefsStore {
     'lastPage': {
       for (final e in ReaderMemory.lastPage.entries) '${e.key}': e.value,
     },
-    'displayDefault': displayToJson(DisplayOptions.everywhere),
-    'displayByLibrary': {
-      for (final e in DisplayOptions.byLibrary.entries)
-        e.key: displayToJson(e.value),
-    },
-    'displayByScore': ScoreDisplays.toJson(),
+    // Paper and auto-advance's timing, for every display mode.
+    'displayDefault': displayToJson(DisplayModes.live),
+    'displayModes': DisplayModes.toJson(),
   };
 
   static void _apply(Map<String, Object?> j) {
@@ -171,21 +168,12 @@ abstract final class PrefsStore {
     for (final e in map(j['lastPage']).entries) {
       ReaderMemory.lastPage[int.parse(e.key)] = e.value! as int;
     }
-    // Display options used to be kept whole per score ('display'); those
-    // are left behind. Overrides now live in 'displayByScore'.
+    // Display options per library ('displayByLibrary') and per score
+    // ('displayByScore') are left behind: display modes replaced them.
     if (j['displayDefault'] case final Map<Object?, Object?> d) {
-      DisplayOptions.everywhere = displayFromJson(d.cast());
+      DisplayModes.live = displayFromJson(d.cast());
     }
-    // Each library's own display options.
-    for (final e in map(j['displayByLibrary']).entries) {
-      DisplayOptions.byLibrary[e.key] = displayFromJson(map(e.value));
-    }
-    // Scores that override some of the display options.
-    ScoreDisplays.fromJson(map(j['displayByScore']));
-    // Page advance › Half page moved to the Display card's Turn by.
-    if (map(j['general'])['advance'] == 'half') {
-      DisplayOptions.everywhere.halfTurns = true;
-    }
+    DisplayModes.fromJson(map(j['displayModes']));
     // Stylus › Pressure changes width went; Variable width › Off does it.
     if (map(j['stylus'])['pressure'] == false) {
       GeneralSettings.shared.variableWidth = VariableWidth.off;

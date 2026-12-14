@@ -39,8 +39,6 @@ class SectionReader {
 
   late final Map<String, Object?> _midi =
       ((docs.read('midi')?['scores'] as Map?) ?? const {}).cast();
-  late final Map<String, Object?> _display =
-      ((docs.read('prefs')?['displayByScore'] as Map?) ?? const {}).cast();
 
   Future<Map<ScoreSection, SectionValue>> read(Score s) async {
     final id = s.id;
@@ -60,7 +58,6 @@ class SectionReader {
       ScoreSection.groups: v(ScoreSection.groups, {
         'libraries': [...s.libraries]..sort(),
       }),
-      ScoreSection.display: v(ScoreSection.display, _display['$id']),
       ScoreSection.midi: v(ScoreSection.midi, _midi['$id']),
       ScoreSection.annotations: v(
         ScoreSection.annotations,

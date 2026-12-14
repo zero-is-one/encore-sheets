@@ -19,7 +19,6 @@ extension SyncTexts on AppLocalizations {
     Lane.midi => syncLaneMidi,
     Lane.audio => syncLaneAudio,
     Lane.groups => syncLaneGroups,
-    Lane.display => syncLaneDisplay,
     Lane.trash => syncLaneTrash,
   };
 

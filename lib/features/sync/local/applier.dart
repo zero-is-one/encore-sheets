@@ -12,8 +12,6 @@ import '../../../core/storage/backup.dart';
 import '../../midi/midi_hub.dart';
 import '../../reader/annotation/ink/ink_model.dart';
 import '../../reader/marks/score_marks.dart';
-import '../../reader/score_display.dart';
-import '../../reader/settings/prefs_store.dart';
 import '../model/snapshot.dart';
 import '../model/sync_event.dart';
 import '../model/sync_plan.dart';
@@ -39,7 +37,6 @@ class LocalApplier {
   final void Function(SyncEvent e)? onEvent;
 
   final StampMapper _stamps = StampMapper();
-  bool _prefsChanged = false;
   bool _midiChanged = false;
 
   /// Applies [plan]. Returns how many scores, setlists and libraries
@@ -85,7 +82,6 @@ class LocalApplier {
         }
       }
       puts.flush();
-      if (_prefsChanged) PrefsStore.save();
       if (_midiChanged) MidiHub.shared.save();
       ScoreMarks.clearCache();
       ScoreInk.clearCache();

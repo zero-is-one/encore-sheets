@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../reader_models.dart';
+import '../settings/general_settings.dart';
 
 /// How [ScoreView] lays pages out and turns them, beyond one page or two:
 /// the fit, half-page turns and alternate two-page turns.
@@ -13,6 +14,8 @@ class ScoreLayout {
     this.alternate = false,
     this.halfTurns = false,
     this.tallPage = false,
+    this.advance = PageAdvance.visible,
+    this.scrollStep = ScrollStep.most,
     this.splitOf,
     this.stopsAt,
   });
@@ -40,6 +43,12 @@ class ScoreLayout {
   /// Scrolling, or a [tallPage]: turns also stop at each page's split
   /// line.
   final bool halfTurns;
+
+  /// How far a turn moves two pages side by side: both, or one.
+  final PageAdvance advance;
+
+  /// How far a turn scrolls where the music runs past the screen.
+  final ScrollStep scrollStep;
 
   /// Each page's half-page split, as a fraction of its height.
   final double Function(int page)? splitOf;

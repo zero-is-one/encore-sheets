@@ -183,8 +183,6 @@ class GeneralSettings extends ChangeNotifier {
 
   PageTransition transition = PageTransition.slide;
   FlipScores flip = FlipScores.setlists;
-  PageAdvance advance = PageAdvance.visible;
-  ScrollStep scrollStep = ScrollStep.most;
 
   /// Pinching can shrink a page below the size that fits the screen.
   bool zoomOut = false;
@@ -247,8 +245,6 @@ class GeneralSettings extends ChangeNotifier {
     reduceMotion = false;
     transition = PageTransition.slide;
     flip = FlipScores.setlists;
-    advance = PageAdvance.visible;
-    scrollStep = ScrollStep.most;
     zoomOut = false;
     pageAlign = PageAlign.center;
     variableWidth = VariableWidth.medium;
@@ -266,8 +262,6 @@ class GeneralSettings extends ChangeNotifier {
     'reduceMotion': reduceMotion,
     'transition': transition.name,
     'flip': flip.name,
-    'advance': advance.name,
-    'scrollStep': scrollStep.name,
     'zoomOut': zoomOut,
     'pageAlign': pageAlign.name,
     'variableWidth': variableWidth.name,
@@ -292,8 +286,6 @@ class GeneralSettings extends ChangeNotifier {
     transition = pick(PageTransition.values, j['transition'], transition);
     flip = pick(FlipScores.values, j['flip'], flip);
     appIcon = pick(AppIconChoice.values, j['appIcon'], appIcon);
-    advance = pick(PageAdvance.values, j['advance'], advance);
-    scrollStep = pick(ScrollStep.values, j['scrollStep'], scrollStep);
     zoomOut = j['zoomOut'] as bool? ?? zoomOut;
     pageAlign = pick(PageAlign.values, j['pageAlign'], pageAlign);
     variableWidth = pick(

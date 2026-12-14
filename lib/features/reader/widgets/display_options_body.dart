@@ -3,29 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../reader_models.dart';
-import '../score_display.dart';
 import '../settings/general_settings.dart';
-import 'display_choices.dart';
-import 'display_parts.dart';
 import 'display_rows.dart';
 import 'display_tiles.dart';
 import 'display_turn_by.dart';
 
-/// What a Display card row shows besides its choices: a [status] after its
-/// heading, an [action] at the end of that line, and whether it is
-/// [dimmed] (taken over by a score).
-typedef DisplayPartExtras = ({Widget? status, Widget? action, bool dimmed});
-
-/// The Display card's rows: the view (Pages, Two pages, Scroll, Reflow),
-/// fit, turn by and paper. Every row is always there and keeps its height;
-/// where the view decides, a row says what happens instead of offering a
-/// choice. Changes [options] in place and calls [onChanged].
+/// A display mode's rows: the view (Pages, Two pages, Scroll, Reflow), fit
+/// and turn by. Every row is always there and keeps its height; where the
+/// view decides, a row says what happens instead of offering a choice.
+/// Changes [options] in place and calls [onChanged].
 class DisplayOptionsBody extends StatelessWidget {
   const DisplayOptionsBody({
     required this.options,
     required this.runsOn,
     required this.onChanged,
-    this.extras,
     super.key,
   });
 
@@ -36,9 +27,6 @@ class DisplayOptionsBody extends StatelessWidget {
   final bool runsOn;
 
   final VoidCallback onChanged;
-
-  /// Each row's chip, link and dimming; none when null.
-  final DisplayPartExtras Function(DisplayPart part)? extras;
 
   /// The fits offered here: Fit screen and Fit width.
   static const _fits = [FitMode.page, FitMode.width];
@@ -51,63 +39,28 @@ class DisplayOptionsBody extends StatelessWidget {
     onChanged();
   }
 
-  DisplayPartExtras _of(DisplayPart p) =>
-      extras?.call(p) ?? (status: null, action: null, dimmed: false);
-
-  Widget _dim(DisplayPart p, Widget child) => AnimatedOpacity(
-    opacity: _of(p).dimmed ? 0.4 : 1,
-    duration: const Duration(milliseconds: 300),
-    child: child,
-  );
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     const gap = SizedBox(height: 18);
-    final view = _of(DisplayPart.view);
-    final paper = _of(DisplayPart.paper);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _dim(
-          DisplayPart.view,
-          DisplayViewTiles(
-            options: options,
-            onChanged: onChanged,
-            status: view.status,
-            action: view.action,
-          ),
-        ),
+        DisplayViewTiles(options: options, onChanged: onChanged),
         gap,
-        _dim(DisplayPart.fit, _fit(l10n)),
+        _fit(l10n),
         gap,
-        _dim(DisplayPart.turnBy, _turnBy(l10n)),
-        gap,
-        _dim(
-          DisplayPart.paper,
-          DisplayGroup(
-            label: l10n.displayPaper,
-            status: paper.status,
-            action: paper.action,
-            child: PaperPicker(
-              paper: options.paper,
-              onPaper: (p) => _set(() => options.paper = p),
-            ),
-          ),
-        ),
+        _turnBy(l10n),
       ],
     );
   }
 
   Widget _fit(AppLocalizations l10n) {
     final o = options;
-    final x = _of(DisplayPart.fit);
     if (o.reflow) {
       return DisplayRow(
         label: l10n.displayZoom,
-        status: x.status,
-        action: x.action,
         child: DisplaySegments(
           labels: [for (final z in _zooms) l10n.reflowZoomValue(z)],
           selected: _zooms.indexWhere((z) => (z - o.reflowZoom).abs() < 0.01),
@@ -118,8 +71,6 @@ class DisplayOptionsBody extends StatelessWidget {
     if (o.continuous || o.twoUp) {
       return DisplayRow(
         label: l10n.displayFit,
-        status: x.status,
-        action: x.action,
         child: DisplayInfo(
           icon: o.continuous
               ? TablerIcons.arrows_horizontal
@@ -130,8 +81,6 @@ class DisplayOptionsBody extends StatelessWidget {
     }
     return DisplayRow(
       label: l10n.displayFit,
-      status: x.status,
-      action: x.action,
       child: DisplaySegments(
         labels: [for (final f in _fits) f.label(l10n)],
         selected: _fits.indexOf(o.fit),
@@ -142,46 +91,38 @@ class DisplayOptionsBody extends StatelessWidget {
 
   Widget _turnBy(AppLocalizations l10n) {
     final o = options;
-    final x = _of(DisplayPart.turnBy);
     if (o.reflow) {
+      // Reflow turns half a screen at a time; the choice is whether it
+      // scrolls on by itself instead.
       return DisplayRow(
-        label: l10n.displayTurnBy,
-        status: x.status,
-        action: x.action,
+        label: l10n.displayAutoScroll,
         note: o.reflowScroll
             ? l10n.displayTurnContinuous
             : l10n.displayTurnHalfScreen,
         child: DisplaySegments(
-          labels: [l10n.reflowModePage, l10n.reflowModeScroll],
+          labels: [l10n.commonOff, l10n.commonOn],
           selected: o.reflowScroll ? 1 : 0,
           onSelect: (i) => _set(() => o.reflowScroll = i == 1),
         ),
       );
     }
     if (o.twoUp) {
-      // Two pages turn by Page advance, which every score shares.
-      final g = GeneralSettings.shared;
       return DisplayRow(
         label: l10n.displayTurnBy,
-        status: x.status,
-        action: x.action,
         child: DisplaySegments(
           labels: [for (final a in PageAdvance.values) a.label(l10n)],
-          selected: g.advance.index,
-          onSelect: (i) =>
-              _set(() => g.update(() => g.advance = PageAdvance.values[i])),
+          selected: o.advance.index,
+          onSelect: (i) => _set(() => o.advance = PageAdvance.values[i]),
         ),
       );
     }
     if (o.continuous) {
-      // Scroll view: the step (every score's) and this card's split stops.
-      final g = GeneralSettings.shared;
+      // Scroll view: the step, and stops at each page's split line.
       return ScrollTurnByRow(
+        step: o.scrollStep,
         halfTurns: o.halfTurns,
         onHalfTurns: (on) => _set(() => o.halfTurns = on),
-        onStep: (s) => _set(() => g.update(() => g.scrollStep = s)),
-        status: x.status,
-        action: x.action,
+        onStep: (s) => _set(() => o.scrollStep = s),
       );
     }
     final note = switch (o.turnBy) {
@@ -194,8 +135,6 @@ class DisplayOptionsBody extends StatelessWidget {
     return DisplayRow(
       label: l10n.displayTurnBy,
       note: note,
-      status: x.status,
-      action: x.action,
       child: DisplaySegments(
         labels: [
           // A page taller than the screen moves down a screen at a time
