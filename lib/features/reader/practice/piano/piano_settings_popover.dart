@@ -9,7 +9,7 @@ import '../../../../core/widgets/encore_widgets.dart';
 import 'piano_controller.dart';
 
 /// The piano toolbar's gear: opens a small panel above it with note-name
-/// Labels, Zoom and tuning (A4's pitch). A tap outside closes it.
+/// Labels, Zoom and the score's tuning (Tuning A4 =). A tap outside closes it.
 class PianoSettingsButton extends StatefulWidget {
   const PianoSettingsButton({required this.piano, super.key});
 
@@ -73,7 +73,8 @@ class PianoSettingsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return FrostedPanel(
-      width: 250,
+      // Wide enough for "Tuning A4 = 440 Hz" on one line beside − / +.
+      width: 290,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: ListenableBuilder(
         listenable: piano,
@@ -99,7 +100,7 @@ class PianoSettingsPanel extends StatelessWidget {
               ),
             ),
             _row(
-              l10n.tunerHz('${piano.a4}'),
+              l10n.tuningA4(piano.a4),
               _Stepper(
                 onMinus: piano.a4 > PianoController.minA4
                     ? () => piano.setA4(piano.a4 - 1)

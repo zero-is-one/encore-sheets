@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cents · κουρδισμένο",
   "tunerCentsSharp": "{cents} cents · ψηλά",
   "tunerCentsFlat": "{cents} cents · χαμηλά",
-  "tunerReference": "Αναφορά  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Οκτάβα {octave}",
   "tunerPlayTone": "Αναπαραγωγή τόνου",

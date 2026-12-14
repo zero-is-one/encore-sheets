@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} سنت · مضبوط",
   "tunerCentsSharp": "{cents} سنت · مرتفع",
   "tunerCentsFlat": "{cents} سنت · منخفض",
-  "tunerReference": "المرجع  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "الأوكتاف {octave}",
   "tunerPlayTone": "تشغيل النغمة",

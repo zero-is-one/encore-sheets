@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} centů · naladěno",
   "tunerCentsSharp": "{cents} centů · vysoko",
   "tunerCentsFlat": "{cents} centů · nízko",
-  "tunerReference": "Ladění  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktáva {octave}",
   "tunerPlayTone": "Přehrát tón",

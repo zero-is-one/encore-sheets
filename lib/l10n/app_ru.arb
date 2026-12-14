@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} цент. · точно",
   "tunerCentsSharp": "{cents} цент. · выше",
   "tunerCentsFlat": "{cents} цент. · ниже",
-  "tunerReference": "Эталон  A = {hz} Гц",
   "tunerHz": "{hz} Гц",
   "tunerOctave": "Октава {octave}",
   "tunerPlayTone": "Включить тон",

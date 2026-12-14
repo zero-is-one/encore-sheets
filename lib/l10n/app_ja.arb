@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} セント · 正確",
   "tunerCentsSharp": "{cents} セント · 高い",
   "tunerCentsFlat": "{cents} セント · 低い",
-  "tunerReference": "基準  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "オクターブ {octave}",
   "tunerPlayTone": "基準音を鳴らす",

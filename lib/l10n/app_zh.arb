@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} 音分 · 音准",
   "tunerCentsSharp": "{cents} 音分 · 偏高",
   "tunerCentsFlat": "{cents} 音分 · 偏低",
-  "tunerReference": "基准音  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "八度 {octave}",
   "tunerPlayTone": "播放标准音",

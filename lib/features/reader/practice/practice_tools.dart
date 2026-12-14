@@ -15,6 +15,7 @@ import 'metronome.dart';
 import 'practice_store.dart';
 import 'practice_tool.dart';
 import 'score_audio.dart';
+import 'tuning.dart';
 
 export 'audio_library.dart';
 export 'audio_track.dart';
@@ -192,8 +193,12 @@ class PracticeTools extends ChangeNotifier {
   /// Audio is playing and set to keep the reader on this score.
   bool get holdsScore => track.playing && track.stayOnScore;
 
-  // Tuner.
-  int referencePitch = 440;
+  /// Tuning A4 =: A4's pitch in Hz for this score's tuner, tone, piano and
+  /// page buttons' pitches. A score without one starts on the last one set
+  /// in any score ([Tuning.last]).
+  late int referencePitch = scoreId != null && AppStorage.persistent
+      ? Tuning.last
+      : Tuning.standard;
 
   /// What the tuner last heard (a dash before anything is heard).
   String heardNote = '–';
@@ -240,9 +245,8 @@ class PracticeTools extends ChangeNotifier {
 
   /// Restores settings saved by [tunerJson].
   void restoreTuner(Map<String, Object?> j) {
-    referencePitch = ((j['reference'] as int?) ?? referencePitch).clamp(
-      415,
-      466,
+    referencePitch = Tuning.clamp(
+      (j['reference'] as int?) ?? referencePitch,
     );
     toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
     toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
@@ -264,7 +268,9 @@ class PracticeTools extends ChangeNotifier {
   final _piano = Sound();
 
   void setReferencePitch(int value) {
-    referencePitch = value.clamp(415, 466);
+    referencePitch = Tuning.clamp(value);
+    // Scores without a tuning of their own start on it.
+    if (scoreId != null) Tuning.setLast(referencePitch);
     _toneChanged();
   }
 

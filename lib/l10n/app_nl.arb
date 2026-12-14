@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cent · zuiver",
   "tunerCentsSharp": "{cents} cent · te hoog",
   "tunerCentsFlat": "{cents} cent · te laag",
-  "tunerReference": "Referentie  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Octaaf {octave}",
   "tunerPlayTone": "Speel toon",

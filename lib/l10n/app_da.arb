@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cent · stemt",
   "tunerCentsSharp": "{cents} cent · for høj",
   "tunerCentsFlat": "{cents} cent · for lav",
-  "tunerReference": "Kammertone  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktav {octave}",
   "tunerPlayTone": "Spil tone",

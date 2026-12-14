@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cents · afinado",
   "tunerCentsSharp": "{cents} cents · alto",
   "tunerCentsFlat": "{cents} cents · bajo",
-  "tunerReference": "Referencia  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Octava {octave}",
   "tunerPlayTone": "Tocar tono",

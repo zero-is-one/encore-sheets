@@ -327,6 +327,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();
     _logPractice();
+    // Unless a reader replacing this one has taken the piano already.
+    final piano = PianoController.shared;
+    if (piano.tuning == _practice) piano.tuning = null;
     _practice.dispose();
     _disposeTurns();
     _disposePieces();

@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents}센트 · 정확함",
   "tunerCentsSharp": "{cents}센트 · 높음",
   "tunerCentsFlat": "{cents}센트 · 낮음",
-  "tunerReference": "기준  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "옥타브 {octave}",
   "tunerPlayTone": "기준음 재생",

@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} sent · akortlu",
   "tunerCentsSharp": "{cents} sent · tiz",
   "tunerCentsFlat": "{cents} sent · pes",
-  "tunerReference": "Referans  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktav {octave}",
   "tunerPlayTone": "Sesi çal",

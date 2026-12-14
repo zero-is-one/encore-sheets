@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cent · stämd",
   "tunerCentsSharp": "{cents} cent · för högt",
   "tunerCentsFlat": "{cents} cent · för lågt",
-  "tunerReference": "Referens  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktav {octave}",
   "tunerPlayTone": "Spela ton",

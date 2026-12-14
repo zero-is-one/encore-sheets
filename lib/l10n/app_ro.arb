@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cenți · acordat",
   "tunerCentsSharp": "{cents} cenți · prea sus",
   "tunerCentsFlat": "{cents} cenți · prea jos",
-  "tunerReference": "Referință  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Octava {octave}",
   "tunerPlayTone": "Redă tonul",

@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} c · czysto",
   "tunerCentsSharp": "{cents} c · za wysoko",
   "tunerCentsFlat": "{cents} c · za nisko",
-  "tunerReference": "Strój  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktawa {octave}",
   "tunerPlayTone": "Graj ton",

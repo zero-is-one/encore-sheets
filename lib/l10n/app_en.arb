@@ -5437,12 +5437,13 @@
       }
     }
   },
-  "tunerReference": "Reference  A = {hz} Hz",
-  "@tunerReference": {
-    "description": "Tuner: the reference pitch, with − and + buttons beside it. 'A' is the note name (notation, keep as is); Hz = hertz.",
+  "tuningA4": "Tuning A4 = {hz} Hz",
+  "@tuningA4": {
+    "description": "Tuner, Tone and the piano's settings: the score's tuning, the pitch of A4 (the A above middle C) in hertz, with − and + buttons beside it. 'A4' is the note name (notation, keep as is); Hz = hertz.",
     "placeholders": {
       "hz": {
-        "type": "int"
+        "type": "int",
+        "example": "440"
       }
     }
   },

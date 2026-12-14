@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cèntims · afinat",
   "tunerCentsSharp": "{cents} cèntims · alt",
   "tunerCentsFlat": "{cents} cèntims · baix",
-  "tunerReference": "Referència  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Octava {octave}",
   "tunerPlayTone": "Toca el to",

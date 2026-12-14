@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} senttiä · vireessä",
   "tunerCentsSharp": "{cents} senttiä · liian korkea",
   "tunerCentsFlat": "{cents} senttiä · liian matala",
-  "tunerReference": "Viite  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktaavi {octave}",
   "tunerPlayTone": "Soita sävel",

@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} cent · tiszta",
   "tunerCentsSharp": "{cents} cent · magas",
   "tunerCentsFlat": "{cents} cent · mély",
-  "tunerReference": "Hangoló alaphang  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktáv: {octave}",
   "tunerPlayTone": "Hang lejátszása",

@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} סנט · מכוון",
   "tunerCentsSharp": "{cents} סנט · גבוה",
   "tunerCentsFlat": "{cents} סנט · נמוך",
-  "tunerReference": "ייחוס  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "אוקטבה {octave}",
   "tunerPlayTone": "השמעת צליל",

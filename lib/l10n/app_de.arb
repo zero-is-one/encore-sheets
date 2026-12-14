@@ -521,7 +521,6 @@
   "tunerCentsInTune": "{cents} Cent · gestimmt",
   "tunerCentsSharp": "{cents} Cent · zu hoch",
   "tunerCentsFlat": "{cents} Cent · zu tief",
-  "tunerReference": "Kammerton  A = {hz} Hz",
   "tunerHz": "{hz} Hz",
   "tunerOctave": "Oktave {octave}",
   "tunerPlayTone": "Ton abspielen",
