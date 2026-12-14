@@ -177,7 +177,7 @@ class PracticeButton extends StatelessWidget {
           text: null,
           mark: _Mark.dot,
           color: amber,
-          tooltip: l10n.toolbarPracticePlaying(t.track.name ?? ''),
+          tooltip: l10n.toolbarPracticePlaying(t.playingName),
         ),
       },
     };

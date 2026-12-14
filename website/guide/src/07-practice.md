@@ -1,3 +1,11 @@
 ## Practice tools
 
 The **Practice tools** button holds the metronome, tuner, tone generator, piano keyboard, recorder and a linked audio track with page cues, so the music follows the page. The **Logbook** keeps time spent on each score, with goals and PDF reports.
+
+### Audio
+
+**While playing** holds three switches for a track or take:
+
+- **Stay on this score**: swipes and pedals turn pages but won't move to another score or setlist piece while it plays.
+- **Turn pages with the audio**: learns when you turn pages as you play along, then turns them for you.
+- **Keep playing across scores**: the track plays on when another score opens. That score's Audio tool shows **Still playing** with the track's name and **Stop**. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.

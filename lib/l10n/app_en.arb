@@ -4849,6 +4849,24 @@
   "@audioNothingYet": {
     "description": "Audio tool: shown in place of the player when the score has no tracks or takes."
   },
+  "audioStillPlaying": "Still playing: {track}",
+  "@audioStillPlaying": {
+    "description": "Audio tool: a track from an earlier score, set to Keep playing across scores, still playing after this score opened.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Gould 1981"
+      }
+    }
+  },
+  "audioStillPlayingDetail": "From an earlier score. It doesn’t turn these pages.",
+  "@audioStillPlayingDetail": {
+    "description": "Audio tool: under 'Still playing: …', saying the track came from the score before and won't follow this score's pages."
+  },
+  "audioStopStillPlaying": "Stop",
+  "@audioStopStillPlaying": {
+    "description": "Audio tool: button that stops the track still playing from an earlier score."
+  },
   "audioRecordTake": "Record a take",
   "@audioRecordTake": {
     "description": "Audio tool: button that starts recording a new take with the microphone. Sits beside 'Add a track'."

@@ -4,7 +4,8 @@ part of 'reader_screen.dart';
 /// new reader for the next piece used to do, done in place. This piece is
 /// left as closing the reader leaves it (its page remembered, its reading
 /// time logged, its practice tools closed); the next piece's marks, ink
-/// and practice tools take over (a running metronome goes on in them), and
+/// and practice tools take over (a running metronome goes on in them, and
+/// a playing track set to Keep playing across scores), and
 /// it's announced as an opened score is. The session (Perform,
 /// auto-advance), the controls, marking up, Buttons, crop and the
 /// Display card carry on, as through a score's own pages; the page view
@@ -44,6 +45,9 @@ extension _PieceSwitch on _ReaderScreenState {
     // A metronome counting (and turning pages) keeps going in the next
     // piece, at that piece's own tempo.
     final ticking = _practice.metronome.running;
+    // A track set to keep playing across scores plays on too, but its
+    // page turns were this piece's: it no longer turns pages.
+    final playing = _practice.handOnPlaying();
     _practice.dispose();
     _backTimer?.cancel();
     _nextPiece?.cancel();
@@ -60,7 +64,11 @@ extension _PieceSwitch on _ReaderScreenState {
       // Marking up goes on in this piece: Discard changes goes back to
       // where it arrived.
       _annotation.startedAt = _ink.checkpoint();
-      _practice = PracticeTools(scoreId: next.id, key: next.keySignature);
+      _practice = PracticeTools(
+        scoreId: next.id,
+        key: next.keySignature,
+        carried: playing,
+      );
       _still = swiped;
       _fromEnd = page < 0;
       _page = page < 0 && count != null

@@ -22,7 +22,7 @@ extension _RunButtons on _ReaderScreenState {
       case ButtonAction.audio:
         _practice.toggleTrack();
       case ButtonAction.audioPause:
-        track.pause();
+        _practice.pauseTrack();
       case ButtonAction.audioResume:
         if (!track.linked) return _showToast(l10n.marksNoTrack);
         track.play();
