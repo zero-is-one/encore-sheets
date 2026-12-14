@@ -4,6 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 const _page = Size(400, 600);
 
+/// A crop on page 1, which has no crop yet.
+CropDraft _draft() => CropDraft(
+  page: 0,
+  saved: (_) => (rect: CropDraft.initial, angle: 0),
+);
+
 /// The page with crop handles, inside a zoom that competes for one finger,
 /// as in the reader.
 Widget _host(CropDraft draft) => Directionality(
@@ -37,7 +43,7 @@ void main() {
   testWidgets('the dot follows the finger from the first pixel', (
     tester,
   ) async {
-    final draft = CropDraft();
+    final draft = _draft();
     await tester.pumpWidget(_host(draft));
     // Grab a little off the dot's centre.
     final start = _dot(tester, draft, Alignment.topLeft) + const Offset(5, 3);
@@ -56,7 +62,7 @@ void main() {
   });
 
   testWidgets('several moves in one frame all count', (tester) async {
-    final draft = CropDraft();
+    final draft = _draft();
     await tester.pumpWidget(_host(draft));
     final start = _dot(tester, draft, Alignment.bottomRight);
     final g = await tester.startGesture(start);
@@ -74,7 +80,7 @@ void main() {
   testWidgets('past the edge it stops, and comes back with the finger', (
     tester,
   ) async {
-    final draft = CropDraft();
+    final draft = _draft();
     await tester.pumpWidget(_host(draft));
     final start = _dot(tester, draft, Alignment.topLeft);
     final g = await tester.startGesture(start);
@@ -91,7 +97,7 @@ void main() {
   });
 
   testWidgets('two fingers drag two corners', (tester) async {
-    final draft = CropDraft();
+    final draft = _draft();
     await tester.pumpWidget(_host(draft));
     final a = _dot(tester, draft, Alignment.topLeft);
     final b = _dot(tester, draft, Alignment.bottomRight);

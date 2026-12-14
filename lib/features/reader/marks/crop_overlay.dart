@@ -8,20 +8,25 @@ import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../widgets/reader_segmented.dart';
+import 'crop_draft.dart';
 import 'grab_drag_recognizer.dart';
 
-/// The crop box being edited (page fractions) and its straightening angle.
-class CropDraft extends ChangeNotifier {
-  static const initial = Rect.fromLTRB(0.06, 0.04, 0.94, 0.96);
-  Rect rect = initial;
-  double angle = 0;
+export 'crop_draft.dart';
 
-  /// 0 This page, 1 All pages, 2 Auto-fit every page.
-  int scope = 0;
+/// The other page of the spread while cropping: dimmed a little, showing
+/// its crop as it will look; a tap makes it the page being cropped.
+class CropOtherPage extends StatelessWidget {
+  const CropOtherPage({required this.onSelect, super.key});
 
-  void update(VoidCallback change) {
-    change();
-    notifyListeners();
+  final VoidCallback onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onSelect,
+      child: const ColoredBox(color: Color(0x40000000)),
+    );
   }
 }
 
@@ -203,18 +208,30 @@ class _Dim extends CustomPainter {
   bool shouldRepaint(_Dim old) => old.keep != keep;
 }
 
-/// The bar under the page while cropping: straighten angle, scope
-/// (This page / All pages / Auto all), Reset and Done.
+/// The bar under the page while cropping: in Two pages, which page of the
+/// spread is being cropped; straighten angle, scope (This page / All
+/// pages / Auto all), Reset and Done.
 class CropBar extends StatelessWidget {
-  const CropBar({required this.draft, required this.onDone, super.key});
+  const CropBar({
+    required this.draft,
+    required this.pages,
+    required this.onSelectPage,
+    required this.onDone,
+    super.key,
+  });
 
   final CropDraft draft;
+
+  /// The pages showing (0-based): one, or the two of a spread.
+  final List<int> pages;
+  final ValueChanged<int> onSelectPage;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final degrees = NumberFormat('0.0', l10n.localeName);
+    final spread = pages.length > 1;
     return ListenableBuilder(
       listenable: draft,
       builder: (context, _) => FrostedPanel(
@@ -224,6 +241,15 @@ class CropBar extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (spread) ...[
+              ReaderSegmented(
+                height: 36,
+                options: [for (final p in pages) (null, l10n.cropPage(p + 1))],
+                selected: pages.indexOf(draft.page).clamp(0, pages.length - 1),
+                onSelect: (i) => onSelectPage(pages[i]),
+              ),
+              const SizedBox(height: 10),
+            ],
             Row(
               children: [
                 AppIcon(
@@ -274,7 +300,10 @@ class CropBar extends StatelessWidget {
             ReaderSegmented(
               height: 36,
               options: [
-                (null, l10n.cropScopeThisPage),
+                (
+                  null,
+                  spread ? l10n.cropScopeThesePages : l10n.cropScopeThisPage,
+                ),
                 (null, l10n.cropScopeAllPages),
                 (null, l10n.cropScopeAutoAll),
               ],

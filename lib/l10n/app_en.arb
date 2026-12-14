@@ -1351,6 +1351,20 @@
       }
     }
   },
+  "readerCropSavedPages": "Crop saved for pages {first} and {second}",
+  "@readerCropSavedPages": {
+    "description": "Reader toast after saving the crop boxes of both pages of a two-page spread.",
+    "placeholders": {
+      "first": {
+        "type": "int",
+        "example": "3"
+      },
+      "second": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
   "readerCropSavedAll": "Crop saved for all pages",
   "@readerCropSavedAll": {
     "description": "Reader toast after saving the crop box for every page of the score."
@@ -4755,6 +4769,20 @@
   "cropScopeThisPage": "This page",
   "@cropScopeThisPage": {
     "description": "Segment in the crop bar: apply the crop to this page only. Keep short: one of three segments."
+  },
+  "cropScopeThesePages": "These pages",
+  "@cropScopeThesePages": {
+    "description": "Segment in the crop bar in two-page view: apply each crop to its own page of the spread only. Keep short: one of three segments."
+  },
+  "cropPage": "Page {page}",
+  "@cropPage": {
+    "description": "Segment in the crop bar in two-page view: choose which page of the spread to crop.",
+    "placeholders": {
+      "page": {
+        "type": "int",
+        "example": "3"
+      }
+    }
   },
   "cropScopeAllPages": "All pages",
   "@cropScopeAllPages": {

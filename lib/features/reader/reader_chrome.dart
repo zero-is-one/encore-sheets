@@ -278,7 +278,12 @@ extension _Chrome on _ReaderScreenState {
           right: 12,
           bottom: 16 + safe.bottom,
           child: Center(
-            child: CropBar(draft: c, onDone: () => _applyCrop(c, document)),
+            child: CropBar(
+              draft: c,
+              pages: _cropPages(count),
+              onSelectPage: _selectCropPage,
+              onDone: () => _applyCrop(c, document),
+            ),
           ),
         ),
       if (_finding)

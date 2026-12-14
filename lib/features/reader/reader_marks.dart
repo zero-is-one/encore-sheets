@@ -25,11 +25,38 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// The button "next button" last ran (an index into this page's).
   int _buttonCursor = -1;
 
-  /// Crop mode: handles over the current page.
+  /// Crop mode: a box for each page worked on, and the page whose handles
+  /// show (in Two pages, either page of the spread).
   CropDraft? _crop;
 
+  /// The current page shows whole, under the crop handles.
   @override
-  bool get _editingCrop => _crop != null;
+  bool get _editingCrop => _crop?.page == _page;
+
+  /// Page [i]'s crop as it shows: none under the crop handles, the box
+  /// being edited on the other page of the spread, else its saved crop.
+  ({Rect? rect, double angle}) _shownCrop(int i) {
+    final c = _crop;
+    if (c != null && i == c.page) return (rect: null, angle: c.angle);
+    if (c != null && c.changed.contains(i)) {
+      final b = c.boxes[i]!;
+      return (rect: b.rect == _wholePage ? null : b.rect, angle: b.angle);
+    }
+    return (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0);
+  }
+
+  static const _wholePage = Rect.fromLTRB(0, 0, 1, 1);
+
+  /// The pages crop can work on: the current page, and in Two pages the
+  /// other page of the spread.
+  List<int> _cropPages(int count) => [
+    _page,
+    if (_twoUp && _page + 1 < count) _page + 1,
+  ];
+
+  /// Makes page [p] the one being cropped. The spread lays out again, as
+  /// it shows whole and the page it leaves shows cropped.
+  void _selectCropPage(int p) => setState(() => _crop?.select(p));
 
   int _measurementRevision = 0;
 
