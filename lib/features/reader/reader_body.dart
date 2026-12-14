@@ -174,6 +174,7 @@ extension _Body on _ReaderScreenState {
                       _turnPastEnd(dir, swiped: true);
                     }
                   },
+                  scrollRun: _scrollRun(revision),
                   still: _still,
                   fromEnd: _fromEnd,
                   onPageChanged: (p) {

@@ -33,29 +33,36 @@ extension _Scroll on ScoreViewState {
     if (!_scroll.hasClients) return;
     final p = _scroll.position;
     final offset = _scrollTarget ?? p.pixels;
-    // In a setlist the neighbouring pieces' pages hung over the first page
-    // and under the last are turned into as pages are: once there, the
-    // reader moves on into their piece ([_ScrollPieces]).
+    final run = _run;
+    // In a setlist a turn runs on across a piece's end as across a page's
+    // ([_Run]): the reader moves on as the music does.
     final target = _turnTarget(
       offset: offset,
       viewport: p.viewportDimension,
-      min: _ownMin,
-      max: _onwardMax(p),
-      stops: [
-        ..._pages.nearbyStops(
-          offset,
-          splitOf: widget.layout.halfTurns ? widget.layout.stopOf : null,
-          // A split lands just under the top bar, or at the very top of
-          // the screen while the bars are hidden.
-          splitShift: _barsHidden ? _scrollTopPad : 0,
-        ),
-        for (final h in _hungPages()) h.top,
-      ],
+      min: run.start,
+      max: p.maxScrollExtent,
+      stops: run.nearbyStops(
+        offset,
+        splitOf: _splitOf,
+        // A split lands just under the top bar, or at the very top of the
+        // screen while the bars are hidden.
+        splitShift: _barsHidden ? _scrollTopPad : 0,
+      ),
       dir: dir,
       lines: () => _scrollLines(offset, p.viewportDimension),
     );
     if (target == null) return widget.onPastEnd(dir);
     _scrollTo(target, duration: const Duration(milliseconds: 190));
+  }
+
+  /// Where setlist piece [index]'s page [page] stops a half-page turn
+  /// (a fraction of its height), or null.
+  double? _splitOf(int index, int page) {
+    final layout = switch (_runPiece(index)) {
+      final n? => n.layout,
+      null => widget.layout,
+    };
+    return layout.halfTurns ? layout.stopOf(page) : null;
   }
 
   void _showPoint(int page, double fy) {
@@ -91,7 +98,10 @@ extension _Scroll on ScoreViewState {
     final p = _scroll.position;
     final end = arrived && widget.fromEnd && widget.page >= _pageCount - 1;
     _scroll.jumpTo(
-      (end ? _ownMax(p) : _pageTop(widget.page)).clamp(0.0, p.maxScrollExtent),
+      (end ? _ownMax(p) : _pageTop(widget.page)).clamp(
+        p.minScrollExtent,
+        p.maxScrollExtent,
+      ),
     );
   }
 
@@ -142,32 +152,33 @@ extension _Scroll on ScoreViewState {
       return;
     }
 
-    final offset = _scrollTarget ?? _scroll.offset;
-    final anchor = _pagesAt(oldWidth).anchorAt(offset);
+    // The place in the music at the old width, in whichever piece.
+    final old = _runCache;
+    if (old == null || old.width != oldWidth) return;
+    final place = old.run.placeAt(_scrollTarget ?? _scroll.offset);
     _clearScrollTarget();
     final revision = _scrollRevision;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || revision != _scrollRevision || !_scroll.hasClients) {
         return;
       }
-      _scroll.jumpTo(
-        _pages.yOf(anchor).clamp(0.0, _scroll.position.maxScrollExtent),
-      );
+      final y = _run.yOf(place);
+      if (y == null) return;
+      final p = _scroll.position;
+      _scroll.jumpTo(y.clamp(p.minScrollExtent, p.maxScrollExtent));
     });
   }
 
   /// Automatic scrolling ([ScoreViewState.scrollBy]). With [onward] it
-  /// runs on into the next piece's page hung under the last, and the move
-  /// into that piece happens as it reaches the top ([_ScrollPieces]).
+  /// runs on into the setlist's next piece, as through a page ([_Run]);
+  /// otherwise it stops at the end of this score's music.
   bool _scrollBy(double fraction, {bool onward = false}) {
     if (widget.reflow != null) {
       return _strip.currentState?.scrollBy(fraction) ?? true;
     }
     if (!widget.scrollMode || !_scroll.hasClients) return false;
-    // Moving on into the next piece: the pages hold still till it's here.
-    if (_awaitingPiece) return true;
     final p = _scroll.position;
-    final max = onward ? _onwardMax(p) : _ownMax(p);
+    final max = onward ? p.maxScrollExtent : _ownMax(p);
     if (p.pixels >= max - 1) return false;
     _clearScrollTarget();
     _scroll.jumpTo(
@@ -226,16 +237,9 @@ extension _Scroll on ScoreViewState {
     gap: _pageGap,
   );
 
-  double _pageTop(int page) => _pages.topOf(page);
-
-  /// Page [i]'s height in the list with the gap under it (none under the
-  /// last); null past the end.
-  double? _scrollExtent(int i) {
-    final pages = _pages;
-    if (i < 0 || i >= pages.count) return null;
-    final gap = i < pages.count - 1 ? pages.gap : 0.0;
-    return math.max(0.0, pages.heights[i]) + gap;
-  }
+  /// Page [page]'s top in the list: in a setlist, the pieces before this
+  /// one may come first ([_Run]).
+  double _pageTop(int page) => _base + _pages.topOf(page);
 
   /// Space above the first page in the list, clear of the top bar.
   double get _scrollTopPad => 56 + MediaQuery.paddingOf(context).top;

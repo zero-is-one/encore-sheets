@@ -26,6 +26,7 @@ import 'reflow_strip.dart';
 import 'score_layout.dart';
 import 'score_page.dart';
 import 'scroll_pages.dart';
+import 'scroll_run.dart';
 import 'spread_row.dart';
 import 'tap_burst.dart';
 import 'tap_zones.dart';
@@ -39,7 +40,7 @@ part 'score_view_layouts.dart';
 part 'score_view_pan.dart';
 part 'score_view_pieces.dart';
 part 'score_view_scroll.dart';
-part 'score_view_scroll_pieces.dart';
+part 'score_view_run.dart';
 part 'score_view_steps.dart';
 part 'score_view_swipe.dart';
 part 'score_view_taps.dart';
@@ -95,10 +96,22 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   int _scrollRevision = 0;
   bool _drawAheadScheduled = false;
 
-  /// Scrolled on into the next piece ([_ScrollPieces]): how far down its
-  /// first page the list is to stand once that piece is here; back into
-  /// the previous one ([fromEnd]), how far before the end of its pages.
-  ({double by, bool fromEnd})? _scrollCarry;
+  /// Scroll view through a setlist ([_Run]): the piece the list's offsets
+  /// count from, the run worked out for the widget it was built for, the
+  /// piece scrolled into while the reader moves on to it, and a move of
+  /// the anchor waiting for the scrolling to let go.
+  int? _runAnchor;
+  ({
+    ScoreView widget,
+    ScrollPages own,
+    double width,
+    int anchor,
+    ScrollRun run,
+    Map<int, ScoreNeighbour> shown,
+  })?
+  _runCache;
+  int? _scrollingInto;
+  bool _reanchorDue = false;
 
   /// This drag's pull past the list's end, and whether it has moved on.
   double _pulled = 0;
@@ -183,6 +196,9 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   bool get _canHold =>
       widget.enabled && widget.prefs.holdForDisplay && !widget.performing;
 
+  /// Builds this view again ([_Run._reanchor]).
+  void _rebuild(VoidCallback change) => setState(change);
+
   /// The sheets are off centre: a swipe or a slide is under way.
   void _slideMoved() => setPageSliding(this, _slide.value != 0);
 
@@ -236,6 +252,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
         widget.reflow == null &&
         (!oldWidget.scrollMode || oldWidget.reflow != null)) {
       _scrollPage = widget.page;
+      // Back to scrolling: the list counts from this score again.
+      _runRestarted();
       WidgetsBinding.instance.addPostFrameCallback((_) => _restoreScrollPage());
     }
     if (!widget.scrollMode || widget.reflow != null) {
@@ -251,6 +269,19 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   /// otherwise the page turns in. Its zoom, reflow and scroll position are
   /// its own.
   void _documentChanged() {
+    // Scrolled on into this piece ([_Run]): the list already shows it
+    // where it is, and goes on moving as it was.
+    final into = _scrollingInto;
+    if (into != null &&
+        into == _source?.index &&
+        _runAnchor != null &&
+        _scroll.hasClients) {
+      _scrollingInto = null;
+      _awaitingPiece = false;
+      _scrollPage = widget.page;
+      return;
+    }
+    _runRestarted();
     _strip = GlobalKey<ReflowStripState>();
     _clearScrollTarget();
     _scrollSize = null;
@@ -262,22 +293,11 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
       cancelPageSlide(keepQueued: true);
     }
     _awaitingPiece = false;
-    // Scrolled on into this piece: its first page stays where the last
-    // piece's tail had it, or (scrolled back) its last page where the
-    // next piece's head had it ([_ScrollPieces]). Set before the list
-    // lays out again, so no frame shows it anywhere else.
-    final carry = _scrollCarry;
-    _scrollCarry = null;
-    if (carry != null && widget.scrollMode && _scroll.hasClients) {
-      _scroll.position.correctPixels(
-        carry.fromEnd ? _pages.end + carry.by : carry.by,
-      );
-    }
     _pullMoved = true;
     _applyZoom();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || _awaitingPiece) return;
-      if (carry == null) _restoreScrollPage(arrived: true);
+      _restoreScrollPage(arrived: true);
       if (_queuedSwipeEnd case final velocity?) {
         _queuedSwipeEnd = null;
         _updateSwipeOffset();
@@ -296,6 +316,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   }
 
   void preparePieceChange({required bool keepSlide}) {
+    // Scrolled into it: the list is already there, and keeps moving.
+    if (_scrollingInto != null) return;
     _awaitingPiece = true;
     if (!keepSlide) cancelPageSlide();
   }
@@ -342,8 +364,8 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
   void step(int dir) => _step(dir);
 
   /// Automatic scrolling: moves the pages up by [fraction] of the screen,
-  /// and with [onward] on into the next setlist piece's first page, hung
-  /// under the last. False once the end is reached (or when not in scroll
+  /// and with [onward] on into the setlist's next piece, as through a
+  /// page. False once the end is reached (or when not in scroll
   /// mode).
   bool scrollBy(double fraction, {bool onward = false}) =>
       _scrollBy(fraction, onward: onward);

@@ -53,6 +53,7 @@ class ScoreView extends StatefulWidget {
     this.previousPiece,
     this.nextPiece,
     this.onSwipedPast,
+    this.scrollRun,
     this.still = false,
     this.fromEnd = false,
     this.annotating = false,
@@ -70,6 +71,10 @@ class ScoreView extends StatefulWidget {
   final ScoreNeighbour? previousPiece;
   final ScoreNeighbour? nextPiece;
   final ValueChanged<int>? onSwipedPast;
+
+  /// Scroll view in a setlist: the pieces around this one, scrolled
+  /// through as more pages of one long score ([ScoreRun]).
+  final ScoreRun? scrollRun;
 
   /// Arrived by a swipe from the neighbouring piece: the page is already in
   /// place, so it shows without a turn animation.

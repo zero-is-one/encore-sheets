@@ -93,28 +93,3 @@ class ScrollPages {
     ];
   }
 }
-
-/// Space under the scrolling list's last page: [pad], or with the next
-/// setlist piece's first page hung there ([tailHeight] tall), enough for
-/// that page's top to reach the top of the [viewport], under [topPad].
-double listBottomPad({
-  required double viewport,
-  required double topPad,
-  double? tailHeight,
-  double pad = 80,
-}) => tailHeight == null ? pad : math.max(pad, viewport - topPad - tailHeight);
-
-/// The furthest a list scrolls showing only its own pages: its [max] less
-/// a page [tailHeight] tall hung under them after a [gap], and what its
-/// [bottomPad] adds over the usual [pad]. Never under [min].
-double ownScrollMax({
-  required double max,
-  required double min,
-  required double gap,
-  required double bottomPad,
-  double? tailHeight,
-  double pad = 80,
-}) {
-  if (tailHeight == null) return max;
-  return math.max(min, max - (gap + tailHeight + bottomPad - pad));
-}

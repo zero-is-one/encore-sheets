@@ -36,6 +36,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     required bool controls,
     bool turn = false,
     bool half = false,
+    bool scrolled = false,
   });
 
   /// Turned back into this piece from the next: a scrolling view starts
@@ -55,15 +56,16 @@ mixin _SetlistPages on State<ReaderScreen> {
   Object _piecesShown() {
     final pieces = _pieces!;
     final i = _pieceIndex;
-    return (
-      pieces.documentAt(i - 1),
-      pieces.documentAt(i),
-      pieces.documentAt(i + 1),
-      // Shares a spread with the next piece's last page ([_neighbour]).
-      pieces.documentAt(i + 2),
-      pieces.pagesIn(i - 1),
-      pieces.pagesIn(i + 1),
-    );
+    // Scroll view lists pieces further out ([_Run]); pages show the next
+    // two at most (the second shares a spread with the next one's last
+    // page, [_neighbour]).
+    final (before, after) = _opts.continuous ? (4, 4) : (1, 2);
+    return Object.hashAll([
+      for (var j = i - before; j <= i + after; j++) ...[
+        pieces.documentAt(j),
+        pieces.pagesIn(j),
+      ],
+    ]);
   }
 
   /// Pieces opened or were measured (at most once a frame). Only when this
@@ -149,7 +151,8 @@ mixin _SetlistPages on State<ReaderScreen> {
   /// in, so it shows still. [controls] keeps the controls showing. [turn]:
   /// a page turn ran on into it, so an open popover stays open. [half]
   /// lands half-way through its last page, where its split stops a turn,
-  /// with the top of the piece after it showing.
+  /// with the top of the piece after it showing. [scrolled]: the scroll
+  /// view ran on into it, and its list stays where it is.
   void _openPiece(
     int index, {
     int page = 0,
@@ -158,6 +161,7 @@ mixin _SetlistPages on State<ReaderScreen> {
     bool controls = false,
     bool turn = false,
     bool half = false,
+    bool scrolled = false,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
@@ -169,6 +173,7 @@ mixin _SetlistPages on State<ReaderScreen> {
       controls: controls,
       turn: turn,
       half: half,
+      scrolled: scrolled,
     );
   }
 
