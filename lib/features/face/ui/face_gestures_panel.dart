@@ -93,11 +93,16 @@ class _FaceGesturesPanelState extends State<FaceGesturesPanel> {
     final banner = FaceStatusBanner.forTurner(context, _turner);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [_header(), ?banner, if (_turner.settings.on) ..._tabs(wide)],
+      children: [
+        _header(),
+        ?banner,
+        if (_turner.supported && _turner.settings.on) ..._tabs(wide),
+      ],
     );
   }
 
-  /// The tabs and what's under them, shown only while face gestures are on.
+  /// The tabs and what's under them, shown only where face gestures run
+  /// and while they're on.
   List<Widget> _tabs(bool wide) => [
     Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),

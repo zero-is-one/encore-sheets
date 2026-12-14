@@ -6,6 +6,7 @@ import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/theme/encore_colors.dart';
 import '../../../../../core/theme/encore_theme.dart';
 import '../../../../../core/widgets/encore_widgets.dart';
+import '../../../../face/face_actions.dart';
 import '../../app_prefs.dart';
 import 'key_chip.dart';
 
@@ -148,7 +149,7 @@ class KeyFinder extends StatelessWidget {
         spacing: 6,
         runSpacing: 6,
         children: [
-          for (final a in ReaderAction.values)
+          for (final a in offeredReaderActions)
             KeyChip(
               label: a.label(l10n),
               amber: a == hitAction,

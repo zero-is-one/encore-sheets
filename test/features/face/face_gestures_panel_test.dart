@@ -122,6 +122,11 @@ void main() {
     await _open(tester, desktop);
     expect(find.text('Face gestures need a tablet'), findsOneWidget);
     expect(find.text('Turn on face gestures'), findsNothing);
+    // Even if it was on (a synced setting): no tabs.
+    settings.on = true;
+    await _open(tester, desktop);
+    expect(find.text('Gestures'), findsNothing);
+    expect(find.text('Camera'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

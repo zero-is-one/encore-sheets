@@ -10,6 +10,7 @@ import '../../../../core/theme/encore_colors.dart';
 import '../../../../core/theme/encore_theme.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/encore_widgets.dart';
+import '../../../face/face_actions.dart';
 import '../../../midi/midi_hub.dart';
 import '../app_prefs.dart';
 import '../settings_rows.dart';
@@ -118,7 +119,7 @@ class _MidiPageState extends State<MidiPage> {
     final locked = _hub.locked;
     final actions = [
       for (final a in ReaderAction.values)
-        if ((live && !locked) || _hub.bindings[a]!.isNotEmpty) a,
+        if ((live && !locked && a.offered) || _hub.bindings[a]!.isNotEmpty) a,
     ];
     return [
       if (actions.isNotEmpty)
