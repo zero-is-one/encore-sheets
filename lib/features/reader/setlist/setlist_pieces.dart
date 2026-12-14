@@ -8,6 +8,7 @@ import '../../../core/library/library.dart';
 import '../../../core/models/score.dart';
 import '../../../core/models/setlist.dart';
 import '../../../core/pdf/page_shape.dart';
+import '../../../core/pdf/page_shapes.dart';
 import '../../../core/widgets/score_document.dart';
 
 /// A setlist's pieces, held open while a reader shows one of them, so the
@@ -70,9 +71,12 @@ class SetlistPieces extends ChangeNotifier {
       await open.load();
       final document = open.document;
       if (_disposed || document == null) return;
-      final before = document.pages.length;
       await measurePages(document);
-      if (!_disposed && document.pages.length != before) _loaded();
+      if (_disposed) return;
+      // Laid out at its size next time, before it opens ([PageShapes]).
+      PageShapes.remember(scores[i], document);
+      // Measured: page shapes read from it are real now.
+      _loaded();
     }
 
     _opening[i] = background ? Pdfrx.runAsBackgroundWork(load) : load();
@@ -142,6 +146,15 @@ class SetlistPieces extends ChangeNotifier {
   bool get ready =>
       Iterable<int>.generate(_docs.length)
           .every((i) => documentAt(i) != null || failed(i));
+
+  /// Piece [i]'s page shapes from before ([PageShapes]), while its PDF
+  /// isn't open and measured yet; null once it is, or if they aren't known.
+  List<double>? shapesAt(int i) {
+    if (i < 0 || i >= scores.length || failed(i)) return null;
+    final document = documentAt(i);
+    if (document != null && pagesMeasured(document)) return null;
+    return PageShapes.of(scores[i]);
+  }
 
   /// Pages in piece [i] (0 until it's open).
   int pagesIn(int i) => documentAt(i)?.pages.length ?? 0;

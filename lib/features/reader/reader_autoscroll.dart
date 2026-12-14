@@ -17,7 +17,8 @@ part of 'reader_screen.dart';
 ///
 /// At the end of the score it stops, or in a setlist (with "Continue to
 /// next setlist piece") goes on into the next piece as through a page:
-/// scrolling runs on into its first page, which hangs under the last one.
+/// in Scroll view the setlist is one long list, and scrolling runs on
+/// into the next piece's first page without a stop.
 /// Nothing shows over the music when the controls are hidden.
 mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// Continuous scrolling moves every frame by the time since the last
@@ -66,8 +67,8 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// Auto-advance turns pages (the view isn't a scrolling one).
   bool get _autoTurns => !_scrollMode;
 
-  /// Scrolling runs on into the next piece's first page, hung under this
-  /// one's last: with "Continue to next setlist piece", unless audio holds
+  /// Scrolling runs on into the next piece, the setlist one long list:
+  /// with "Continue to next setlist piece", unless audio holds
   /// this score.
   bool get _scrollsOn => _opts.scrollNext && !_audioHoldsScore;
 

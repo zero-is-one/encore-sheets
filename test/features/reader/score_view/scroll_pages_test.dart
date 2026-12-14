@@ -67,39 +67,4 @@ void main() {
     expect(spreadHeight(const [0.5, 0.5], const Size(1000, 300), 20), 300);
     expect(spreadHeight(const [], const Size(100, 100), 20), 0);
   });
-
-  group('the next piece hung under the last page', () {
-    test('the list ends far enough down for it to reach the top', () {
-      expect(listBottomPad(viewport: 1000, topPad: 60), 80);
-      // 1000 tall screen, 60 under the bar, a 300 tall page: 640 more.
-      expect(listBottomPad(viewport: 1000, topPad: 60, tailHeight: 300), 640);
-      // A page taller than the screen needs no more than usual.
-      expect(listBottomPad(viewport: 1000, topPad: 60, tailHeight: 1400), 80);
-    });
-
-    test("turns stop at the score's own end, not the hung page's", () {
-      expect(ownScrollMax(max: 900, min: 0, gap: 12, bottomPad: 80), 900);
-      // Hung: a 12 gap, a 300 page and 640 of pad (560 over the usual).
-      expect(
-        ownScrollMax(
-          max: 2000,
-          min: 0,
-          gap: 12,
-          bottomPad: 640,
-          tailHeight: 300,
-        ),
-        2000 - 12 - 300 - 560,
-      );
-      expect(
-        ownScrollMax(
-          max: 500,
-          min: 0,
-          gap: 12,
-          bottomPad: 640,
-          tailHeight: 300,
-        ),
-        0,
-      );
-    });
-  });
 }

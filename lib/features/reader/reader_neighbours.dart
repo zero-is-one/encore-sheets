@@ -54,6 +54,7 @@ extension _Neighbours on _ReaderScreenState {
     int first, {
     bool bridge = false,
     ScoreNeighbour? onward,
+    Size? size,
   }) {
     final id = _pieces!.scores[index].id;
     final opts = _opts;
@@ -64,7 +65,7 @@ extension _Neighbours on _ReaderScreenState {
       false,
       aspect: _aspectOf(document, marks, first),
     );
-    final size = MediaQuery.sizeOf(context);
+    size ??= MediaQuery.sizeOf(context);
     final zooms = marks.zoomsFor(landscape: size.width > size.height);
     final ink = ScoreInk.of(id);
     return ScoreNeighbour(
@@ -95,6 +96,65 @@ extension _Neighbours on _ReaderScreenState {
       bridge: bridge,
       onward: onward,
       linesOf: (p) => _lines.of(document, p),
+    );
+  }
+}
+
+/// Scroll view through a setlist: the pieces around this one, as the
+/// score view scrolls through them as one long score ([ScoreRun]).
+extension _Run on _ReaderScreenState {
+  /// The setlist for the score view to scroll through, or null where the
+  /// pages don't scroll on into other pieces (paged, Reflow, outside a
+  /// setlist, or Flip between scores set to Off). Pieces are made only
+  /// as the list reaches them.
+  ScoreRun? _scrollRun(int revision) {
+    final pieces = _pieces;
+    final i = _pieceIndex;
+    if (pieces == null || i < 0) return null;
+    final opts = _opts;
+    if (!opts.continuous || opts.reflow) return null;
+    if (GeneralSettings.shared.flip == FlipScores.off) return null;
+    final size = MediaQuery.sizeOf(context);
+    return ScoreRun(
+      index: i,
+      count: pieces.scores.length,
+      pieceAt: (j) {
+        final document = pieces.documentAt(j);
+        if (document == null || document.pages.isEmpty) return null;
+        // Still being measured: its pages show blank at their known size
+        // till then, so nothing moves when it's done ([shapesAt]).
+        if (pieces.shapesAt(j) != null) return null;
+        return _pieceShown(j, document, 0, size: size);
+      },
+      shapesAt: (j) {
+        final shapes = pieces.shapesAt(j);
+        if (shapes == null) return null;
+        final crops = ScoreMarks.of(pieces.scores[j].id).crops;
+        return [for (final (p, a) in shapes.indexed) shownAspect(a, crops[p])];
+      },
+      passedOver: pieces.failed,
+      onScrolledInto: (j, page) {
+        if (revision == _pieceRevision) _scrolledInto(j, page);
+      },
+    );
+  }
+
+  /// The music scrolled on into setlist piece [index], at [page]: the
+  /// reader moves on into it, as through a page, without the list moving.
+  void _scrolledInto(int index, int page) {
+    // Audio playing with "Stay on this score": no moving on.
+    if (_audioHoldsScore) {
+      return _showToast(context.l10n.audioStayingOnScore, edge: true);
+    }
+    _openPiece(
+      index,
+      page: page,
+      direction: index > _pieceIndex ? 1 : -1,
+      swiped: true,
+      // The controls stay as they were, as through a score's own pages.
+      controls: _controls,
+      turn: true,
+      scrolled: true,
     );
   }
 }

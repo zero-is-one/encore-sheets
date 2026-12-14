@@ -21,6 +21,7 @@ extension _PieceSwitch on _ReaderScreenState {
     required bool controls,
     bool turn = false,
     bool half = false,
+    bool scrolled = false,
   }) {
     final pieces = _pieces;
     if (pieces == null || index < 0 || index >= pieces.scores.length) return;
@@ -140,8 +141,9 @@ extension _PieceSwitch on _ReaderScreenState {
     );
     _wirePractice();
     // Auto-advance goes on in this piece (it stopped ticking at the last
-    // one's end).
-    if (_session.scrolling) {
+    // one's end). Scrolled on into it, it never stopped: started again it
+    // would skip a beat.
+    if (_session.scrolling && !scrolled) {
       _restartPageTimer();
       _startTicking();
     }
