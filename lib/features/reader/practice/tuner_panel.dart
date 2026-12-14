@@ -12,7 +12,8 @@ import 'tone_panel.dart';
 /// Tuner: Start tuner turns the microphone on, and it stays on with the
 /// popover closed (the top bar showing the note) until Stop tuner. Shows
 /// the heard note and how many cents sharp or flat on a −50…+50 scale,
-/// against the reference pitch (A = 440 Hz) shared with [TonePanel].
+/// against the score's tuning (Tuning A4 =) shared with [TonePanel]. Gray,
+/// with no reading, until a note is heard.
 class TunerPanel extends StatelessWidget {
   const TunerPanel({required this.tools, super.key});
 
@@ -45,7 +46,11 @@ class TunerPanel extends StatelessWidget {
   }
 
   Widget _listen(AppLocalizations l10n) {
-    final cents = tools.heardCents;
+    final t = tools;
+    // Nothing heard (the microphone off, or nothing played yet): gray, with
+    // what it's doing in place of the cents. No reading means not in tune.
+    final idle = !t.listening || t.heardHz == null;
+    final cents = idle ? 0 : t.heardCents;
     final inTune = cents.abs() <= 5;
     final number = NumberFormat.decimalPattern(l10n.localeName);
     final signed = '${cents >= 0 ? '+' : ''}${number.format(cents)}';
@@ -53,33 +58,45 @@ class TunerPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          tools.heardNote,
-          style: EncoreText.serif(size: TextSize.hero, height: 1),
+          idle ? '–' : t.heardNote,
+          style: EncoreText.serif(
+            size: TextSize.hero,
+            height: 1,
+            color: idle ? EncoreColors.textMuted : null,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
-          inTune
+          idle
+              ? (t.listening ? l10n.tunerListening : l10n.tunerMicOff)
+              : inTune
               ? l10n.tunerCentsInTune(signed)
               : cents > 0
               ? l10n.tunerCentsSharp(signed)
               : l10n.tunerCentsFlat(signed),
           style: EncoreText.sans(
             size: TextSize.footnote,
-            color: inTune ? EncoreColors.emerald : EncoreColors.amber,
+            color: idle
+                ? EncoreColors.textMuted
+                : inTune
+                ? EncoreColors.emerald
+                : EncoreColors.amber,
           ),
         ),
         const SizedBox(height: 14),
-        _Scale(cents: cents),
+        _Scale(cents: cents, idle: idle),
       ],
     );
   }
 }
 
-/// −50…+50 cent scale with a marker for [cents] and a green center zone.
+/// −50…+50 cent scale with a marker for [cents] and a green center zone;
+/// all gray while [idle].
 class _Scale extends StatelessWidget {
-  const _Scale({required this.cents});
+  const _Scale({required this.cents, required this.idle});
 
   final int cents;
+  final bool idle;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +127,9 @@ class _Scale extends StatelessWidget {
                 top: 11,
                 child: Container(
                   height: 6,
-                  color: EncoreColors.emerald.withValues(alpha: 0.5),
+                  color: idle
+                      ? EncoreColors.fillStrong
+                      : EncoreColors.emerald.withValues(alpha: 0.5),
                 ),
               ),
               Positioned(
@@ -120,7 +139,7 @@ class _Scale extends StatelessWidget {
                   width: 3,
                   height: 28,
                   decoration: BoxDecoration(
-                    color: EncoreColors.amber,
+                    color: idle ? EncoreColors.iconFaint : EncoreColors.amber,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -133,8 +152,8 @@ class _Scale extends StatelessWidget {
   }
 }
 
-/// What the microphone is doing: off, listening, the heard pitch in Hz, or
-/// that it can't be used.
+/// The heard pitch in Hz, or that the microphone can't be used (blank
+/// otherwise: the line above says whether it's listening).
 class _Status extends StatelessWidget {
   const _Status({required this.tools});
 
@@ -147,13 +166,11 @@ class _Status extends StatelessWidget {
     return Text(
       t.micDenied
           ? l10n.tunerMicDenied
-          : t.listening
-          ? t.heardHz == null
-                ? l10n.tunerListening
-                : l10n.tunerHz(
-                    NumberFormat('0.0', l10n.localeName).format(t.heardHz!),
-                  )
-          : l10n.tunerMicOff,
+          : t.listening && t.heardHz != null
+          ? l10n.tunerHz(
+              NumberFormat('0.0', l10n.localeName).format(t.heardHz!),
+            )
+          : '',
       textAlign: TextAlign.center,
       style: EncoreText.sans(
         size: TextSize.caption,

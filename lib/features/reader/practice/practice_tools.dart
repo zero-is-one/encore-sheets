@@ -245,9 +245,7 @@ class PracticeTools extends ChangeNotifier {
 
   /// Restores settings saved by [tunerJson].
   void restoreTuner(Map<String, Object?> j) {
-    referencePitch = Tuning.clamp(
-      (j['reference'] as int?) ?? referencePitch,
-    );
+    referencePitch = Tuning.clamp((j['reference'] as int?) ?? referencePitch);
     toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
     toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
   }

@@ -5494,9 +5494,9 @@
   "@tunerMicDenied": {
     "description": "Tuner, Listen mode: shown when the app may not use the microphone. Encore is the app's short name."
   },
-  "tunerListening": "Listening… play a note",
+  "tunerListening": "Listening…",
   "@tunerListening": {
-    "description": "Tuner, Listen mode: shown while the microphone is on but no note is heard yet."
+    "description": "Tuner: shown in gray under the note, in place of the cents, while the microphone is on but no note is heard yet."
   },
   "tunerStart": "Start tuner",
   "@tunerStart": {
@@ -5508,7 +5508,7 @@
   },
   "tunerMicOff": "Microphone off",
   "@tunerMicOff": {
-    "description": "Tuner, Listen mode: status when the microphone is not listening."
+    "description": "Tuner: shown in gray under the note, in place of the cents, when the microphone is not listening."
   },
   "trackNoneTitle": "No track linked",
   "@trackNoneTitle": {

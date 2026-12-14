@@ -28,9 +28,7 @@ void main() {
     expect(m.bpm, 60);
   });
 
-  testWidgets('count in clicks lead-in bars, then keeps going', (
-    tester,
-  ) async {
+  testWidgets('count in clicks lead-in bars, then keeps going', (tester) async {
     var turns = 0;
     final m = Metronome()
       ..onAutoTurn = (() => turns++)

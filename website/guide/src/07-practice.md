@@ -11,6 +11,8 @@ The **Practice tools** button holds the metronome, tuner, tone generator, piano 
 
 Each score has its own **Tuning A4 =**, from 415 to 466 Hz. The tuner, the tone, the piano keyboard and page buttons' pitches all follow it; change it with − and + under the tuner or the tone, or in the piano's settings. A score you haven't tuned starts on the last tuning you set.
 
+**Start tuner** turns the microphone on. Until it hears a note, the tuner stays gray and says **Listening…** (or **Microphone off**). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune.
+
 ### Audio
 
 **While playing** holds three switches for a track or take:
