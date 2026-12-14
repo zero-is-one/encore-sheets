@@ -33,6 +33,20 @@ void main() {
     test('never passes the end', () {
       expect(turn(2900, 1), 3000);
     });
+
+    test('goes back above 0 to the page hung over the first', () {
+      double? back(double offset) => scrollTurnTarget(
+        offset: offset,
+        viewport: 600,
+        min: -800,
+        max: 3000,
+        stops: const [-800, 0, 500],
+        dir: -1,
+      );
+      expect(back(0), -420);
+      expect(back(-420), -800);
+      expect(back(-800), isNull);
+    });
   });
 
   test('rapid button turns are capped and a forward flick settles faster', () {

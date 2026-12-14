@@ -13,6 +13,7 @@ class PresentPage {
     this.asset,
     this.twoUp = false,
     this.paper = Paper.white,
+    this.beside,
   });
 
   /// 0-based page index (the left page in two-up).
@@ -21,6 +22,10 @@ class PresentPage {
   final String? asset;
   final bool twoUp;
   final Paper paper;
+
+  /// Two-up on the score's last page in a setlist: the next piece's first
+  /// page, which shares the spread ([page] of its own PDF).
+  final PresentPage? beside;
 
   /// The document's identity: a new one means opening another file.
   String get source => path ?? 'asset:$asset';
@@ -31,6 +36,7 @@ class PresentPage {
     'page': page,
     'twoUp': twoUp,
     'paper': paper.name,
+    if (beside case final b?) 'beside': b.toMap(),
   };
 
   /// From [toMap] as the platform channel delivers it (null when it isn't
@@ -45,6 +51,7 @@ class PresentPage {
       asset: m['asset'] as String?,
       twoUp: m['twoUp'] == true,
       paper: Paper.values.asNameMap()[m['paper']] ?? Paper.white,
+      beside: fromMap(m['beside']),
     );
   }
 
@@ -55,8 +62,9 @@ class PresentPage {
       other.path == path &&
       other.asset == asset &&
       other.twoUp == twoUp &&
-      other.paper == paper;
+      other.paper == paper &&
+      other.beside == beside;
 
   @override
-  int get hashCode => Object.hash(page, path, asset, twoUp, paper);
+  int get hashCode => Object.hash(page, path, asset, twoUp, paper, beside);
 }

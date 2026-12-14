@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart' show SemanticsService;
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -121,7 +122,9 @@ part 'reader_chrome.dart';
 part 'reader_display.dart';
 part 'reader_ensemble.dart';
 part 'reader_marks.dart';
+part 'reader_neighbours.dart';
 part 'reader_page_turns.dart';
+part 'reader_piece_marks.dart';
 part 'reader_reflow.dart';
 part 'reader_setlist.dart';
 part 'reader_switch.dart';
@@ -196,6 +199,7 @@ class _ReaderScreenState extends State<ReaderScreen>
   final _lines = PageLines();
   @override
   final _prefs = ReaderPrefs.shared;
+  @override
   late bool _controls =
       widget.controls || (!widget.continuing && !widget.perform);
   bool _annotating = false;
@@ -412,7 +416,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     _view.currentState?.cancelPageSlide();
     final full = _turnShowsElsewhere;
     _direction = page >= _page ? 1 : -1;
-    _page = _twoUp ? page - page % 2 : page;
+    _page = _alignSpread(page);
     _half = false;
     if (_pop != null) {
       // The popover that went here shuts: the controls build again.
@@ -455,24 +459,6 @@ class _ReaderScreenState extends State<ReaderScreen>
     if (_chromeShowsPage) _chromeTick.value++;
     _publishPage();
   }
-
-  /// A list popover is open: the seek bar makes way for it. (The keys
-  /// turn pages all the same: see `_popTypes`.)
-  bool get _listOpen => switch (_pop) {
-    ReaderPop.scores ||
-    ReaderPop.setlists ||
-    ReaderPop.search ||
-    ReaderPop.tools => true,
-    // In a setlist the title dropdown is a list popover too.
-    ReaderPop.info => widget.setlist != null,
-    _ => false,
-  };
-
-  /// Opens [pop] or shuts it. Only the controls build again (the keys
-  /// listen too): nothing else on screen depends on which popover is
-  /// open, and a turn checks [_turnShowsElsewhere] as it happens.
-  void _togglePop(ReaderPop pop) =>
-      _setChrome(() => _pop = _pop == pop ? null : pop);
 
   @override
   Widget build(BuildContext context) {

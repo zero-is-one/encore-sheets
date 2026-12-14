@@ -91,7 +91,7 @@ class SetlistPieces extends ChangeNotifier {
         try {
           await _opening[i];
         } on Object {
-          // A piece that won't open is left out of the seek bar.
+          // A piece that won't open is left out of the seek bar ([failed]).
         }
       }
     } finally {
@@ -129,8 +129,19 @@ class SetlistPieces extends ChangeNotifier {
   PdfDocument? documentAt(int i) =>
       i < 0 || i >= _docs.length ? null : _docs[i]?.document;
 
-  /// Every piece is open, so the page counts are known.
-  bool get ready => _docs.every((d) => d?.document != null);
+  /// Piece [i]'s PDF tried to open and wouldn't: it has no pages, and
+  /// turns pass over it, as they do a missing one.
+  bool failed(int i) =>
+      i >= 0 &&
+      i < _docs.length &&
+      _docs[i]?.document == null &&
+      _docs[i]?.error != null;
+
+  /// Every piece is open (or won't open, and is left out), so the page
+  /// counts are known.
+  bool get ready =>
+      Iterable<int>.generate(_docs.length)
+          .every((i) => documentAt(i) != null || failed(i));
 
   /// Pages in piece [i] (0 until it's open).
   int pagesIn(int i) => documentAt(i)?.pages.length ?? 0;

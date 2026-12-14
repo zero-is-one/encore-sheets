@@ -182,7 +182,7 @@ extension _Actions on _ReaderScreenState {
     ReaderAction.pageTop => _view.currentState?.pageEdge(-1),
     ReaderAction.pageBottom => _view.currentState?.pageEdge(1),
     ReaderAction.scoreStart => _goTo(0),
-    ReaderAction.scoreEnd => _goTo(_lastSpread(_pageCount)),
+    ReaderAction.scoreEnd => _goTo(_endSpread(_pageCount)),
     ReaderAction.faceGestures => _toggleFaceGestures(),
   };
 

@@ -64,7 +64,18 @@ class _PresentViewState extends State<PresentView> {
               p,
               (context, document) => document == null
                   ? const SizedBox.expand()
-                  : PresentSpread(document: document, page: p),
+                  : switch (p.beside) {
+                      // The next setlist piece's page shares the spread.
+                      final b? => _document(
+                        b,
+                        (context, other) => PresentSpread(
+                          document: document,
+                          page: p,
+                          beside: other,
+                        ),
+                      ),
+                      null => PresentSpread(document: document, page: p),
+                    },
             ),
     );
   }
@@ -82,21 +93,39 @@ class _PresentViewState extends State<PresentView> {
   }
 }
 
-/// [page]'s page, or its two-up spread, as large as fits, centred.
+/// [page]'s page, or its two-up spread, as large as fits, centred. On a
+/// score's last page in a setlist, the next piece's first ([beside]) can
+/// share the spread.
 class PresentSpread extends StatelessWidget {
-  const PresentSpread({required this.document, required this.page, super.key});
+  const PresentSpread({
+    required this.document,
+    required this.page,
+    this.beside,
+    super.key,
+  });
 
   final PdfDocument document;
   final PresentPage page;
+  final PdfDocument? beside;
 
   @override
   Widget build(BuildContext context) {
     final count = document.pages.length;
     if (count == 0) return const SizedBox.expand();
     final first = page.page.clamp(0, count - 1);
-    final shown = [first, if (page.twoUp && first + 1 < count) first + 1];
+    final next = beside;
+    final at = page.beside?.page ?? 0;
+    final shown = <(PdfDocument, int)>[
+      (document, first),
+      // Before the PDF's next page: a setlist piece can be part of a
+      // book, its PDF running on past its own last page.
+      if (page.twoUp && next != null && at >= 0 && at < next.pages.length)
+        (next, at)
+      else if (page.twoUp && first + 1 < count)
+        (document, first + 1),
+    ];
     final ratios = [
-      for (final i in shown) document.pages[i].width / document.pages[i].height,
+      for (final (d, i) in shown) d.pages[i].width / d.pages[i].height,
     ];
     return Center(
       child: AspectRatio(
@@ -108,8 +137,8 @@ class PresentSpread extends StatelessWidget {
                 flex: (ratios[k] * 1000).round(),
                 child: _PaperPage(
                   key: ValueKey(shown[k]),
-                  document: document,
-                  pageNumber: shown[k] + 1,
+                  document: shown[k].$1,
+                  pageNumber: shown[k].$2 + 1,
                   paper: page.paper,
                 ),
               ),

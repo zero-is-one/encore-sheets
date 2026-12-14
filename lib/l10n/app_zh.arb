@@ -211,7 +211,6 @@
   "readerScoreStart": "乐谱开头",
   "readerSetlistEnd": "曲目单结束",
   "readerSetlistStart": "曲目单开头",
-  "readerNextPieceIn": "{seconds} 秒后进入下一首",
   "readerUnlockHint": "双指按住页面以解锁",
   "readerPerformanceOff": "演出模式已关闭",
   "readerPageLocked": "页面已锁定 · 双指按住以解锁",

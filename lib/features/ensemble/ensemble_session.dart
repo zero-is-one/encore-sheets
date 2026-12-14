@@ -237,7 +237,9 @@ class Ensemble extends ChangeNotifier {
     final key = (uid: st.uid, page: page);
     if (p.mirrored == key) return;
     p.mirrored = key;
-    final frame = page < 0 ? null : await draw(page);
+    // Past the score's ends the reader may draw a setlist's neighbouring
+    // piece there, or nothing.
+    final frame = await draw(page);
     // Moved on while drawing: the next one is on its way.
     if (state != st || !_followers.contains(p)) return;
     p.link.send(

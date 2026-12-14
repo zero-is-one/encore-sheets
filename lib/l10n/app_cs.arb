@@ -211,7 +211,6 @@
   "readerScoreStart": "Začátek partitury",
   "readerSetlistEnd": "Konec setlistu",
   "readerSetlistStart": "Začátek setlistu",
-  "readerNextPieceIn": "Další skladba za {seconds} s",
   "readerUnlockHint": "Odemkneš podržením dvou prstů na stránce",
   "readerPerformanceOff": "Koncertní režim vypnut",
   "readerPageLocked": "Stránka zamčena · odemkneš podržením dvou prstů",

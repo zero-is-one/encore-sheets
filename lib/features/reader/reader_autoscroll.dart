@@ -16,8 +16,9 @@ part of 'reader_screen.dart';
 ///   [DisplayOptions.reflowSpeed].
 ///
 /// At the end of the score it stops, or in a setlist (with "Continue to
-/// next setlist piece") turns into the next piece. Nothing shows over the
-/// music when the controls are hidden.
+/// next setlist piece") goes on into the next piece as through a page:
+/// scrolling runs on into its first page, which hangs under the last one.
+/// Nothing shows over the music when the controls are hidden.
 mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   /// Continuous scrolling moves every frame by the time since the last
   /// frame ([_onGlide]); turns, steps and countdowns check a timer
@@ -28,7 +29,6 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
   int? _glideFrame;
   Duration? _glideAt;
   final _sinceTick = Stopwatch();
-  Timer? _nextPiece;
 
   /// The transport (by the seek bar) is open.
   bool _transport = false;
@@ -60,12 +60,16 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   void _disposeAutoscroll() {
     _stopTicking();
-    _nextPiece?.cancel();
     _turnCountdown.dispose();
   }
 
   /// Auto-advance turns pages (the view isn't a scrolling one).
   bool get _autoTurns => !_scrollMode;
+
+  /// Scrolling runs on into the next piece's first page, hung under this
+  /// one's last: with "Continue to next setlist piece", unless audio holds
+  /// this score.
+  bool get _scrollsOn => _opts.scrollNext && !_audioHoldsScore;
 
   double get _pageBudget => _opts.pageSeconds + _pageExtra;
 
@@ -89,7 +93,6 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
 
   void _stopScroll() {
     _stopTicking();
-    _nextPiece?.cancel();
     _restartPageTimer();
     setState(() => _session.scrolling = false);
   }
@@ -171,7 +174,8 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
       final move = _opts.scrollMove.fraction;
       if (move != null && !_opts.reflow) return _advanceInSteps(dt, move);
       final seconds = _reflowScrolls ? _reflowSeconds : _opts.scrollSeconds;
-      if (_view.currentState?.scrollBy(dt / seconds) ?? true) {
+      if (_view.currentState?.scrollBy(dt / seconds, onward: _scrollsOn) ??
+          true) {
         return;
       }
       return _reachedEnd();
@@ -182,9 +186,27 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _showCountdown();
     if (_pageElapsed < _pageBudget) return;
     final count = _view.currentState?.pageCount ?? 0;
-    if (_page + (_twoUp ? 2 : 1) >= count) return _reachedEnd();
+    final lastSpread = _page + (_twoUp || _spreadTurns ? 2 : 1) >= count;
+    if (lastSpread && !_turnStaysOnPage(count)) return _reachedEnd();
     _view.currentState?.step(1);
     _restartPageTimer();
+  }
+
+  /// On the last spread, a turn still has some of the page to show: the
+  /// rest of a tall page, or a half-page turn's stop at the split (with
+  /// the next piece's top under it), as a turn by hand would.
+  bool _turnStaysOnPage(int count) {
+    if (!_halfView) return _view.currentState?.moreOnPage ?? false;
+    if (!_opts.scrollNext) return false;
+    final t = halfTurn(
+      _page,
+      half: _half,
+      dir: 1,
+      count: count,
+      stopsAt: _atSplits ? _marks.stopsAt : null,
+      nextPiece: !_audioHoldsScore && _hasNeighbour(1),
+    );
+    return t != null;
   }
 
   /// Scroll view, "Each move" set: waits, then moves [fraction] of a
@@ -195,7 +217,7 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     _pageElapsed += dt;
     if (_pageElapsed < _opts.scrollSeconds * (_lastMove ?? fraction)) return;
     _pageElapsed = 0;
-    final moved = _view.currentState?.scrollMove(fraction);
+    final moved = _view.currentState?.scrollMove(fraction, onward: _scrollsOn);
     if (moved == null) return _reachedEnd();
     _lastMove = moved;
   }
@@ -230,10 +252,13 @@ mixin _Autoscroll on State<ReaderScreen>, _PageTurns, _DisplayOptions {
             : context.l10n.readerEndScrolling,
       );
     }
-    // A timed turn has already given the last page its time.
-    if (_autoTurns) return _turnPastEnd(1);
-    _showToast(context.l10n.readerNextPieceIn(4));
-    _nextPiece = Timer(const Duration(seconds: 4), () => _turnPastEnd(1));
+    // On into the next piece at once, as onto a page: a timed turn has
+    // given the last page its time, and scrolling has reached its end.
+    // Arrived, it goes on there ([_PieceSwitch._moveToPiece]).
+    final from = _pieceIndex;
+    _turnPastEnd(1);
+    // Held on this score (audio set to stay): stopped here.
+    if (_pieceIndex == from) _stopScroll();
   }
 
   /// Slower (+1 s) or faster (-1 s) a page or a screen, from the transport.

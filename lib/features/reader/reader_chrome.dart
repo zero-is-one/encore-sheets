@@ -24,7 +24,8 @@ extension _Chrome on _ReaderScreenState {
               textDirection: TextDirection.ltr,
               child: SeekBar(
                 pages: seek,
-                twoUp: _twoUp && setlistSeek == null,
+                twoUp: _twoUp,
+                snapSpreads: setlistSeek == null,
                 paper: _opts.paper,
                 onScrubbing: (on) => _scrubbing = on,
                 onGrid: () => _update(() => _grid = seek),
@@ -413,4 +414,22 @@ extension _Chrome on _ReaderScreenState {
       ),
     );
   }
+
+  /// A list popover is open: the seek bar makes way for it. (The keys
+  /// turn pages all the same: see `_popTypes`.)
+  bool get _listOpen => switch (_pop) {
+    ReaderPop.scores ||
+    ReaderPop.setlists ||
+    ReaderPop.search ||
+    ReaderPop.tools => true,
+    // In a setlist the title dropdown is a list popover too.
+    ReaderPop.info => widget.setlist != null,
+    _ => false,
+  };
+
+  /// Opens [pop] or shuts it. Only the controls build again (the keys
+  /// listen too): nothing else on screen depends on which popover is
+  /// open, and a turn checks [_turnShowsElsewhere] as it happens.
+  void _togglePop(ReaderPop pop) =>
+      _setChrome(() => _pop = _pop == pop ? null : pop);
 }

@@ -211,7 +211,6 @@
   "readerScoreStart": "Begin van partituur",
   "readerSetlistEnd": "Einde van setlijst",
   "readerSetlistStart": "Begin van setlijst",
-  "readerNextPieceIn": "Volgend stuk over {seconds} s",
   "readerUnlockHint": "Houd twee vingers op de pagina om te ontgrendelen",
   "readerPerformanceOff": "Optreedmodus uit",
   "readerPageLocked": "Pagina vergrendeld · houd twee vingers vast om te ontgrendelen",

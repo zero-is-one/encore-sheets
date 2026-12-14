@@ -211,7 +211,6 @@
   "readerScoreStart": "Inizio dello spartito",
   "readerSetlistEnd": "Fine della scaletta",
   "readerSetlistStart": "Inizio della scaletta",
-  "readerNextPieceIn": "Brano successivo tra {seconds} s",
   "readerUnlockHint": "Tieni due dita sulla pagina per sbloccare",
   "readerPerformanceOff": "Modalità esibizione disattivata",
   "readerPageLocked": "Pagina bloccata · tieni due dita per sbloccare",

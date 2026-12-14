@@ -211,7 +211,6 @@
   "readerScoreStart": "Início da partitura",
   "readerSetlistEnd": "Fim da setlist",
   "readerSetlistStart": "Início da setlist",
-  "readerNextPieceIn": "Próxima peça em {seconds} s",
   "readerUnlockHint": "Mantenha dois dedos na página para desbloquear",
   "readerPerformanceOff": "Modo apresentação desativado",
   "readerPageLocked": "Página bloqueada · mantenha dois dedos para desbloquear",

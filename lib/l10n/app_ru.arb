@@ -211,7 +211,6 @@
   "readerScoreStart": "Начало партитуры",
   "readerSetlistEnd": "Конец сет-листа",
   "readerSetlistStart": "Начало сет-листа",
-  "readerNextPieceIn": "Следующая пьеса через {seconds} с",
   "readerUnlockHint": "Удерживайте два пальца на странице, чтобы разблокировать",
   "readerPerformanceOff": "Режим выступления выключен",
   "readerPageLocked": "Страница заблокирована · удерживайте два пальца, чтобы разблокировать",

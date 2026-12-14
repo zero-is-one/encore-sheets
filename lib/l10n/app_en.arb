@@ -1387,15 +1387,6 @@
   "@readerSetlistStart": {
     "description": "Reader toast when trying to turn back before the first page of the setlist’s first piece. Keep short."
   },
-  "readerNextPieceIn": "Next piece in {seconds} s",
-  "@readerNextPieceIn": {
-    "description": "Reader toast at the end of a score in a setlist: the next piece opens after a few seconds. 's' is the abbreviation for seconds.",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
   "readerUnlockHint": "Hold two fingers on the page to unlock",
   "@readerUnlockHint": {
     "description": "Reader toast in performance mode (page locked) after tapping the centre of the page repeatedly."

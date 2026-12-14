@@ -211,7 +211,6 @@
   "readerScoreStart": "Början på notbladet",
   "readerSetlistEnd": "Slut på setlistan",
   "readerSetlistStart": "Början på setlistan",
-  "readerNextPieceIn": "Nästa stycke om {seconds} s",
   "readerUnlockHint": "Håll två fingrar på sidan för att låsa upp",
   "readerPerformanceOff": "Konsertläge av",
   "readerPageLocked": "Sidan låst · håll två fingrar för att låsa upp",

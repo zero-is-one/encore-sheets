@@ -211,7 +211,6 @@
   "readerScoreStart": "Notanın başı",
   "readerSetlistEnd": "Set listesinin sonu",
   "readerSetlistStart": "Set listesinin başı",
-  "readerNextPieceIn": "Sonraki parça {seconds} sn içinde",
   "readerUnlockHint": "Kilidi açmak için sayfaya iki parmakla basılı tutun",
   "readerPerformanceOff": "Performans modu kapalı",
   "readerPageLocked": "Sayfa kilitli · açmak için iki parmakla basılı tutun",

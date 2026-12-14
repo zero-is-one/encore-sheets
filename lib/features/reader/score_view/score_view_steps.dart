@@ -8,7 +8,8 @@ extension _Steps on ScoreViewState {
   /// Where a turn in direction [dir] goes from [offset] (both in the
   /// scrolling content's pixels), or null at the end. [lines] gives the
   /// lines of music near it, or null when they aren't known; Line by line
-  /// then takes the default step.
+  /// then takes the default step. [min] is the smallest offset: below 0
+  /// with the previous setlist piece's page hung over the first.
   double? _turnTarget({
     required double offset,
     required double viewport,
@@ -16,6 +17,7 @@ extension _Steps on ScoreViewState {
     required List<double> stops,
     required int dir,
     required List<({double top, double bottom})>? Function() lines,
+    double min = 0,
   }) {
     final step = widget.layout.scrollStep;
     if (step == ScrollStep.line) {
@@ -24,6 +26,7 @@ extension _Steps on ScoreViewState {
         final target = lineTurnTarget(
           offset: offset,
           viewport: viewport,
+          min: min,
           max: max,
           lines: near,
           dir: dir,
@@ -34,6 +37,7 @@ extension _Steps on ScoreViewState {
     return scrollTurnTarget(
       offset: offset,
       viewport: viewport,
+      min: min,
       max: max,
       stops: stops,
       dir: dir,
@@ -48,10 +52,22 @@ extension _Steps on ScoreViewState {
     int page,
     double top,
     double height,
+  ) => _linesFrom(
+    widget.linesOf?.call(page),
+    widget.pageCrop?.call(page).rect,
+    top,
+    height,
+  );
+
+  /// The lines [found] on a page (page fractions) cropped by [crop], drawn
+  /// [height] tall from [top]; null while they aren't known.
+  List<({double top, double bottom})>? _linesFrom(
+    List<Rect>? found,
+    Rect? crop,
+    double top,
+    double height,
   ) {
-    final found = widget.linesOf?.call(page);
     if (found == null) return null;
-    final crop = widget.pageCrop?.call(page).rect;
     final from = crop?.top ?? 0;
     final span = crop?.height ?? 1;
     if (span <= 0) return const [];
@@ -64,23 +80,49 @@ extension _Steps on ScoreViewState {
   }
 
   /// Scroll view: the lines on the pages from a screen above [offset] to
-  /// two screens below it; null if any of them isn't known yet.
+  /// two screens below it, the neighbouring pieces' pages hung over the
+  /// first and under the last included; null if any of them isn't known
+  /// yet.
   List<({double top, double bottom})>? _scrollLines(
     double offset,
     double viewport,
   ) {
     final pages = _pages;
     if (pages.count == 0) return const [];
-    final first = pages.pageAt(offset - viewport);
-    final last = pages.pageAt(offset + 2 * viewport);
+    final from = offset - viewport;
+    final to = offset + 2 * viewport;
+    final first = pages.pageAt(from);
+    final last = pages.pageAt(to);
     final out = <({double top, double bottom})>[];
+    for (final h in _hungPages()) {
+      if (h.top > 0 || h.top + h.height < from) continue;
+      final lines = _hungLines(h);
+      if (lines == null) return null;
+      out.addAll(lines);
+    }
     for (var p = first; p <= last; p++) {
       final lines = _linesOn(p, pages.tops[p], pages.heights[p]);
       if (lines == null) return null;
       out.addAll(lines);
     }
+    for (final h in _hungPages()) {
+      if (h.top <= 0 || h.top > to) continue;
+      final lines = _hungLines(h);
+      if (lines == null) return null;
+      out.addAll(lines);
+    }
     return out;
   }
+
+  /// A neighbouring piece's hung page's lines, where it hangs.
+  List<({double top, double bottom})>? _hungLines(
+    ({ScoreNeighbour piece, int page, double top, double height}) h,
+  ) => _linesFrom(
+    h.piece.linesOf?.call(h.page),
+    h.piece.pageCrop?.call(h.page).rect,
+    h.top,
+    h.height,
+  );
 
   /// Top of this page ([dir] -1) or bottom ([dir] 1): moves to that edge
   /// of the page under the middle of the screen. Never turns the page;
@@ -95,11 +137,18 @@ extension _Steps on ScoreViewState {
       final viewport = p.viewportDimension;
       final pages = _pages;
       if (pages.count == 0) return;
-      final page = pages.pageAt(offset + viewport / 2);
-      final top = pages.tops[page];
-      final target =
-          (dir < 0 ? top : math.max(top, top + pages.heights[page] - viewport))
-              .clamp(0.0, p.maxScrollExtent);
+      final middle = offset + viewport / 2;
+      final page = pages.pageAt(middle);
+      var (top, height) = (pages.tops[page], pages.heights[page]);
+      // A neighbouring piece's page hung over the first or under the
+      // last, when that's the one there.
+      for (final h in _hungPages()) {
+        if (middle >= h.top && middle < h.top + h.height + _Scroll._pageGap) {
+          (top, height) = (h.top, h.height);
+        }
+      }
+      final target = (dir < 0 ? top : math.max(top, top + height - viewport))
+          .clamp(p.minScrollExtent, p.maxScrollExtent);
       if ((target - offset).abs() < 1) return;
       final screens = (target - offset).abs() / viewport;
       return _scrollTo(
@@ -118,20 +167,23 @@ extension _Steps on ScoreViewState {
 
   /// Auto-scroll's stepped moves: [fraction] of a screen down, stopping
   /// at the next page's top when that comes first. The share of a screen
-  /// it moved, or null at the end (or when the pages don't scroll).
-  double? _scrollMove(double fraction) {
+  /// it moved, or null at the end (or when the pages don't scroll). With
+  /// [onward] it goes on into the next piece's page hung under the last.
+  double? _scrollMove(double fraction, {bool onward = false}) {
     if (widget.reflow != null || !widget.scrollMode || !_scroll.hasClients) {
       return null;
     }
+    // Moving on into the next piece: the pages hold still till it's here.
+    if (_awaitingPiece) return 0;
     final p = _scroll.position;
     final offset = _scrollTarget ?? p.pixels;
-    // This score's own pages: auto-scroll's end is the reader's to handle.
-    final max = _ownMax(p);
+    // Otherwise this score's own pages: the end is the reader's to handle.
+    final max = onward ? _onwardMax(p) : _ownMax(p);
     final viewport = p.viewportDimension;
     if (offset >= max - 1 || viewport <= 0) return null;
     final pages = _pages;
     var target = math.min(offset + viewport * fraction, max);
-    final next = pages.topOf(pages.pageAt(offset) + 1);
+    final next = offset < 0 ? 0.0 : pages.topOf(pages.pageAt(offset) + 1);
     if (next > offset + 1 && next < target) target = next;
     _scrollTo(target, duration: const Duration(milliseconds: 600));
     return (target - offset) / viewport;

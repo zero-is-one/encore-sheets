@@ -211,7 +211,6 @@
   "readerScoreStart": "Starten av notearket",
   "readerSetlistEnd": "Slutten av settlisten",
   "readerSetlistStart": "Starten av settlisten",
-  "readerNextPieceIn": "Neste stykke om {seconds} s",
   "readerUnlockHint": "Hold to fingre på siden for å låse opp",
   "readerPerformanceOff": "Konsertmodus av",
   "readerPageLocked": "Siden er låst · hold to fingre for å låse opp",

@@ -211,7 +211,6 @@
   "readerScoreStart": "Αρχή παρτιτούρας",
   "readerSetlistEnd": "Τέλος σετλίστ",
   "readerSetlistStart": "Αρχή σετλίστ",
-  "readerNextPieceIn": "Επόμενο κομμάτι σε {seconds} δευτ.",
   "readerUnlockHint": "Κρατήστε δύο δάχτυλα στη σελίδα για ξεκλείδωμα",
   "readerPerformanceOff": "Λειτουργία συναυλίας ανενεργή",
   "readerPageLocked": "Η σελίδα κλείδωσε · κρατήστε δύο δάχτυλα για ξεκλείδωμα",
