@@ -20,9 +20,13 @@ extension _Actions on _ReaderScreenState {
         _openActionButtons();
       case ReaderTool.crop:
         _update(() {
-          _crop = CropDraft()
-            ..rect = _marks.crops[_page] ?? CropDraft.initial
-            ..angle = _marks.angles[_page] ?? 0;
+          _crop = CropDraft(
+            page: _page,
+            saved: (p) => (
+              rect: _marks.crops[p] ?? CropDraft.initial,
+              angle: _marks.angles[p] ?? 0,
+            ),
+          );
           _controls = false;
         });
       case ReaderTool.rearrange:
@@ -280,20 +284,33 @@ extension _Actions on _ReaderScreenState {
     _showToast(context.l10n.readerPerformanceOff);
   }
 
-  /// Crop Done: saves the box and angle for this page or all pages, or
-  /// (Auto all) fits each page to its printed area.
+  /// Crop Done: saves the box and angle of each page worked on, or the
+  /// one being edited for all pages, or (Auto all) fits each page to its
+  /// printed area.
   Future<void> _applyCrop(CropDraft c, PdfDocument document) async {
     final m = _marks;
-    final full = c.rect == const Rect.fromLTRB(0, 0, 1, 1);
+    void save(int p, CropBox b) {
+      b.rect == const Rect.fromLTRB(0, 0, 1, 1)
+          ? m.crops.remove(p)
+          : m.crops[p] = b.rect;
+      b.angle == 0 ? m.angles.remove(p) : m.angles[p] = b.angle;
+    }
+
     switch (c.scope) {
       case 0:
-        full ? m.crops.remove(_page) : m.crops[_page] = c.rect;
-        c.angle == 0 ? m.angles.remove(_page) : m.angles[_page] = c.angle;
-        _showToast(context.l10n.readerCropSavedPage(_page + 1));
+        final pages = c.changed.toList()..sort();
+        for (final p in pages) {
+          save(p, c.boxes[p]!);
+        }
+        _showToast(
+          pages.length == 2
+              ? context.l10n.readerCropSavedPages(pages[0] + 1, pages[1] + 1)
+              : context.l10n.readerCropSavedPage(pages.first + 1),
+        );
       case 1:
+        final box = c.boxes[c.page]!;
         for (var p = 0; p < document.pages.length; p++) {
-          full ? m.crops.remove(p) : m.crops[p] = c.rect;
-          c.angle == 0 ? m.angles.remove(p) : m.angles[p] = c.angle;
+          save(p, box);
         }
         _showToast(context.l10n.readerCropSavedAll);
       default:

@@ -175,7 +175,7 @@ extension _ActionButtons on _ReaderScreenState {
   PageLineSpans? _splitLines(PdfDocument document, int i) {
     final found = _lines.of(document, i);
     if (found == null) return null;
-    final crop = _crop != null && i == _page ? null : _marks.crops[i];
+    final crop = _shownCrop(i).rect;
     final from = crop?.top ?? 0;
     final span = crop?.height ?? 1;
     if (span <= 0) return const [];
@@ -266,7 +266,10 @@ extension _ActionButtons on _ReaderScreenState {
                 ? const SizedBox.shrink()
                 : PlacingTapCatcher(onPlace: (at) => _tapPage(i, at)),
           ),
-        if (_crop case final c? when current) CropHandles(draft: c),
+        if (_crop case final c? when current)
+          c.page == i
+              ? CropHandles(draft: c)
+              : CropOtherPage(onSelect: () => _selectCropPage(i)),
         if (_hit case final h? when h.page == i) FindOutline(hit: h),
         if (_annotating)
           AnnotationCanvas(
