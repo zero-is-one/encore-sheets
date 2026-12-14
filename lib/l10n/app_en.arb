@@ -969,7 +969,11 @@
   },
   "settingsMidiNote": "USB devices appear when plugged in. Put Bluetooth devices in pairing mode, then Scan. Connected devices reconnect next time. To send a patch change when a score opens, or open a score from a MIDI message, use the score's details › MIDI.",
   "@settingsMidiNote": {
-    "description": "Note at the bottom of Settings › MIDI. 'Scan' is the action above; 'details › MIDI' is a path in the score details card."
+    "description": "Note at the bottom of Settings › MIDI, where Bluetooth MIDI is supported. 'Scan' is the action above; 'details › MIDI' is a path in the score details card."
+  },
+  "settingsMidiNoteNoBluetooth": "USB devices appear when plugged in. Connected devices reconnect next time. To send a patch change when a score opens, or open a score from a MIDI message, use the score's details › MIDI.",
+  "@settingsMidiNoteNoBluetooth": {
+    "description": "Note at the bottom of Settings › MIDI where Bluetooth MIDI isn't supported (Windows): settingsMidiNote without the Bluetooth sentence. 'details › MIDI' is a path in the score details card."
   },
   "settingsMidiConnected": "Connected",
   "@settingsMidiConnected": {

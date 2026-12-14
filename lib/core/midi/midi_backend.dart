@@ -23,6 +23,9 @@ abstract class MidiBackend {
   Future<void> connect(String id);
   void disconnect(String id);
 
+  /// Whether this platform can find Bluetooth MIDI devices at all.
+  bool get bluetoothSupported;
+
   /// Starts a Bluetooth MIDI scan; false when Bluetooth is off or not
   /// allowed.
   Future<bool> startBluetoothScan();
@@ -47,6 +50,9 @@ class PluginMidiBackend implements MidiBackend {
 
   final MidiCommand _midi;
   final Map<String, MidiDevice> _byId = {};
+
+  @override
+  bool get bluetoothSupported => _bluetooth;
 
   static bool get _bluetooth =>
       !kIsWeb &&

@@ -136,4 +136,15 @@ void main() {
     await hub.scan();
     expect(fake.scanning, isFalse);
   });
+
+  test('no Bluetooth MIDI here: scan does nothing', () async {
+    expect(hub.bluetoothSupported, isTrue);
+    fake.bluetoothSupported = false;
+    expect(hub.bluetoothSupported, isFalse);
+    await hub.scan();
+    expect(hub.scanning, isFalse);
+    expect(hub.error, isNull);
+    // Not started: MIDI isn't available yet.
+    expect(MidiHub(() => fake).bluetoothSupported, isFalse);
+  });
 }

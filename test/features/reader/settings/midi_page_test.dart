@@ -61,4 +61,25 @@ void main() {
     expect(MidiHub.shared.bindings[ReaderAction.next]!.single.hex, 'B0 40 7F');
     await tester.pump(const Duration(seconds: 8));
   });
+
+  testWidgets('no Bluetooth MIDI: no Scan row, no Bluetooth in the note', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = FakeMidiBackend()..bluetoothSupported = false;
+    MidiHub.shared = MidiHub(() => fake);
+    await tester.runAsync(MidiHub.shared.start);
+    await tester.pumpWidget(
+      const LocalizedApp(
+        home: Scaffold(body: SingleChildScrollView(child: MidiPage())),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(find.text('Scan'), findsNothing);
+    expect(find.textContaining('USB devices appear'), findsOneWidget);
+    expect(find.textContaining('pairing mode'), findsNothing);
+  });
 }

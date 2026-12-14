@@ -83,21 +83,28 @@ class _MidiPageState extends State<MidiPage> {
                 icon: TablerIcons.plug_x,
                 label: context.l10n.settingsMidiNoDevices,
               ),
-            SettingsRow(
-              icon: TablerIcons.radar,
-              label: _hub.scanning
-                  ? context.l10n.settingsMidiScanning
-                  : context.l10n.settingsMidiBluetooth,
-              action: _hub.scanning
-                  ? context.l10n.settingsMidiStopScan
-                  : context.l10n.settingsMidiScan,
-              onTap: () => unawaited(_hub.scan()),
-            ),
+            // Hidden where Bluetooth MIDI can't work (Windows), or MIDI
+            // isn't available at all.
+            if (_hub.bluetoothSupported)
+              SettingsRow(
+                icon: TablerIcons.radar,
+                label: _hub.scanning
+                    ? context.l10n.settingsMidiScanning
+                    : context.l10n.settingsMidiBluetooth,
+                action: _hub.scanning
+                    ? context.l10n.settingsMidiStopScan
+                    : context.l10n.settingsMidiScan,
+                onTap: () => unawaited(_hub.scan()),
+              ),
           ],
         ),
         if (_hub.error case final e?) SettingsNote(e.message(context.l10n)),
         ..._actions(),
-        SettingsNote(context.l10n.settingsMidiNote),
+        SettingsNote(
+          _hub.bluetoothSupported
+              ? context.l10n.settingsMidiNote
+              : context.l10n.settingsMidiNoteNoBluetooth,
+        ),
       ],
     ),
   );

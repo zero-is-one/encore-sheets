@@ -67,6 +67,11 @@ class MidiHub extends ChangeNotifier {
   Stream<int> get scoreRequests => _scoreRequests.stream;
 
   bool get learning => _learning != null;
+
+  /// Whether a Bluetooth MIDI [scan] can work here: MIDI is available and
+  /// the platform finds Bluetooth MIDI devices (not Windows).
+  bool get bluetoothSupported => _backend?.bluetoothSupported ?? false;
+
   Iterable<MidiDeviceInfo> get connected => devices.where((d) => d.connected);
 
   ScoreMidi of(int scoreId) => scores.putIfAbsent(scoreId, ScoreMidi.new);
@@ -124,7 +129,7 @@ class MidiHub extends ChangeNotifier {
   /// Starts (or stops) a 12-second Bluetooth MIDI scan.
   Future<void> scan() async {
     final b = _backend;
-    if (b == null) return;
+    if (b == null || !b.bluetoothSupported) return;
     if (scanning) return _stopScan();
     error = null;
     bool ok;
