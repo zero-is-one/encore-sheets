@@ -116,15 +116,17 @@ extension _Steps on ScoreViewState {
     int page,
     double top,
     double height,
-  ) => switch (_runPiece(index)) {
-    final n? => _linesFrom(
-      n.linesOf?.call(page),
-      n.pageCrop?.call(page).rect,
-      top,
-      height,
-    ),
-    null => _linesOn(page, top, height),
-  };
+  ) => _runBlank(index)
+      ? const []
+      : switch (_runPiece(index)) {
+          final n? => _linesFrom(
+            n.linesOf?.call(page),
+            n.pageCrop?.call(page).rect,
+            top,
+            height,
+          ),
+          null => _linesOn(page, top, height),
+        };
 
   /// Top of this page ([dir] -1) or bottom ([dir] 1): moves to that edge
   /// of the page under the middle of the screen. Never turns the page;

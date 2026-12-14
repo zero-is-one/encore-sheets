@@ -108,6 +108,7 @@ class ScoreViewState extends State<ScoreView> with TickerProviderStateMixin {
     int anchor,
     ScrollRun run,
     Map<int, ScoreNeighbour> shown,
+    Set<int> blank,
   })?
   _runCache;
   int? _scrollingInto;

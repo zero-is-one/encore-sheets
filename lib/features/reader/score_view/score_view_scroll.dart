@@ -58,6 +58,7 @@ extension _Scroll on ScoreViewState {
   /// Where setlist piece [index]'s page [page] stops a half-page turn
   /// (a fraction of its height), or null.
   double? _splitOf(int index, int page) {
+    if (_runBlank(index)) return null;
     final layout = switch (_runPiece(index)) {
       final n? => n.layout,
       null => widget.layout,

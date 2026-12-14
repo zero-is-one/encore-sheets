@@ -121,7 +121,16 @@ extension _Run on _ReaderScreenState {
       pieceAt: (j) {
         final document = pieces.documentAt(j);
         if (document == null || document.pages.isEmpty) return null;
+        // Still being measured: its pages show blank at their known size
+        // till then, so nothing moves when it's done ([shapesAt]).
+        if (pieces.shapesAt(j) != null) return null;
         return _pieceShown(j, document, 0, size: size);
+      },
+      shapesAt: (j) {
+        final shapes = pieces.shapesAt(j);
+        if (shapes == null) return null;
+        final crops = ScoreMarks.of(pieces.scores[j].id).crops;
+        return [for (final (p, a) in shapes.indexed) shownAspect(a, crops[p])];
       },
       passedOver: pieces.failed,
       onScrolledInto: (j, page) {

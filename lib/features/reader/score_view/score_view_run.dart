@@ -10,6 +10,7 @@ class ScoreRun {
     required this.pieceAt,
     required this.passedOver,
     required this.onScrolledInto,
+    this.shapesAt,
   });
 
   /// This score's place in the setlist, and the setlist's length.
@@ -22,6 +23,11 @@ class ScoreRun {
 
   /// Piece [i] won't open: the list passes over it, as turns do.
   final bool Function(int i) passedOver;
+
+  /// The shapes (width over height, as they show) of piece [i]'s pages
+  /// while it isn't open, if known: the list shows them blank, at their
+  /// size, until it opens, so the music around them doesn't move.
+  final List<double>? Function(int i)? shapesAt;
 
   /// The music scrolled on into setlist piece [piece], at [page]: the
   /// reader moves on into it, and the list stays where it is.
@@ -73,18 +79,29 @@ extension _Run on ScoreViewState {
     }
     final pieces = <RunPiece>[(index: here, pages: own)];
     final shown = <int, ScoreNeighbour>{};
+    final blank = <int>{};
     if (_source case final src?) {
       final lo = math.max(0, math.min(here, anchor) - _reach);
       final hi = math.min(src.count - 1, math.max(here, anchor) + _reach);
       RunPiece? piece(int i) {
         final n = src.pieceAt(i);
-        if (n == null || !n.continuous || n.pageCount == 0) return null;
-        shown[i] = n;
+        final List<double> aspects;
+        if (n != null) {
+          if (!n.continuous || n.pageCount == 0) return null;
+          shown[i] = n;
+          aspects = [for (var p = 0; p < n.pageCount; p++) n.aspectOf(p)];
+        } else {
+          // Not open yet: blank pages at its size, if it's known.
+          final shapes = src.shapesAt?.call(i);
+          if (shapes == null || shapes.isEmpty) return null;
+          blank.add(i);
+          aspects = shapes;
+        }
         return (
           index: i,
           pages: ScrollPages(
             width: width,
-            aspects: [for (var p = 0; p < n.pageCount; p++) n.aspectOf(p)],
+            aspects: aspects,
             gap: _Scroll._pageGap,
           ),
         );
@@ -115,6 +132,7 @@ extension _Run on ScoreViewState {
       anchor: a,
       run: run,
       shown: shown,
+      blank: blank,
     );
     return run;
   }
@@ -122,6 +140,9 @@ extension _Run on ScoreViewState {
   /// Setlist piece [index] as the list shows it; null for this score.
   ScoreNeighbour? _runPiece(int index) =>
       index == _here ? null : _runCache?.shown[index];
+
+  /// Setlist piece [index] isn't open yet: its pages show blank.
+  bool _runBlank(int index) => _runCache?.blank.contains(index) ?? false;
 
   /// This score's first page's top in the list.
   double get _base => _run.topOf(_here) ?? 0;
@@ -177,15 +198,25 @@ extension _Run on ScoreViewState {
           key: ValueKey(page),
           child: Padding(
             padding: EdgeInsets.only(bottom: pages.gap),
-            child: switch (_runPiece(piece.index)) {
-              final n? => _piecePage(n, page),
-              null => _scorePage(page),
-            },
+            child: _runBlank(piece.index)
+                ? _blankPage(pages, page)
+                : switch (_runPiece(piece.index)) {
+                    final n? => _piecePage(n, page),
+                    null => _scorePage(page),
+                  },
           ),
         );
       },
     );
   }
+
+  /// Page [page] of a piece not open yet: grey, at the page's size.
+  Widget _blankPage(ScrollPages pages, int page) => SizedBox(
+    height: math.max(0.0, pages.heights[page]),
+    child: ColoredBox(
+      color: Color.alphaBlend(const Color(0x26808080), widget.paper.blank),
+    ),
+  );
 
   /// The music under the reading line, a third of the way down the
   /// screen, at [offset]: this score's page, or another piece to move on
@@ -194,6 +225,8 @@ extension _Run on ScoreViewState {
     final run = _run;
     final at = run.locate(offset + viewport / 3);
     final index = run.pieces[at.slot].index;
+    // Not open yet: this score stays until it is.
+    if (_runBlank(index)) return;
     if (index != _here) return _scrolledInto(index, at.page);
     _scrollingInto = null;
     if (at.page != _scrollPage) {

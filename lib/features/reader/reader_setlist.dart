@@ -64,6 +64,7 @@ mixin _SetlistPages on State<ReaderScreen> {
       for (var j = i - before; j <= i + after; j++) ...[
         pieces.documentAt(j),
         pieces.pagesIn(j),
+        pieces.shapesAt(j) == null,
       ],
     ]);
   }

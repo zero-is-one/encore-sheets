@@ -56,6 +56,16 @@ class _SetlistState extends State<_Setlist> {
   /// The pieces the list asked for.
   final asked = <int>{};
 
+  /// Pieces not open yet: their pages' shapes are known, nothing else.
+  final closed = <int>{};
+
+  /// Only [pieces] not open.
+  void close(Set<int> pieces) => setState(() {
+    closed
+      ..clear()
+      ..addAll(pieces);
+  });
+
   @override
   Widget build(BuildContext context) => ScoreView(
     key: widget.view,
@@ -73,6 +83,7 @@ class _SetlistState extends State<_Setlist> {
       count: widget.documents.length,
       pieceAt: (i) {
         asked.add(i);
+        if (closed.contains(i)) return null;
         return ScoreNeighbour(
           document: widget.documents[i],
           first: 0,
@@ -83,6 +94,7 @@ class _SetlistState extends State<_Setlist> {
         );
       },
       passedOver: (_) => false,
+      shapesAt: (i) => [for (final _ in widget.documents[i].pages) 0.75],
       onScrolledInto: (i, p) => setState(() {
         moves.add(i);
         piece = i;
@@ -169,6 +181,44 @@ void main() {
     // Past more than one piece's end without stopping at either.
     expect(setlist.piece, greaterThanOrEqualTo(2));
     expect(setlist.moves, [for (var i = 1; i <= setlist.piece; i++) i]);
+  });
+
+  testWidgets('a piece not open yet shows blank, at its size', (tester) async {
+    final documents = [_Document(1), _Document(2), _Document(1)];
+    final view = GlobalKey<ScoreViewState>();
+    final setlist = await pump(tester, documents, view);
+    setlist.close({1});
+    await tester.pump();
+
+    // Down onto the middle piece's second page: still blank, and the
+    // reader stays on the first piece until it opens.
+    final gesture = await tester.startGesture(const Offset(400, 1100));
+    for (var i = 0; i < 25; i++) {
+      await gesture.moveBy(const Offset(0, -100));
+      await tester.pump();
+    }
+    expect(pageOf(documents[1], 2), findsNothing);
+    expect(setlist.moves, isEmpty);
+    // The piece after it sits where the blank pages' sizes put it.
+    final after = tester.getRect(pageOf(documents[2], 1));
+
+    // Open: the pages come in where the blanks were, nothing moves, and
+    // the next scroll moves the reader on into it.
+    setlist.close({});
+    await tester.pump();
+    expect(pageOf(documents[1], 2), findsOneWidget);
+    expect(tester.getRect(pageOf(documents[2], 1)), after);
+    await gesture.moveBy(const Offset(0, -10));
+    await tester.pump();
+    expect(setlist.moves, [1]);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(pageOf(documents[2], 1)).top,
+      moreOrLessEquals(after.top - 10),
+    );
+    expect(after.top, lessThan(1200));
+    expect(after.height, moreOrLessEquals(pageHeight));
   });
 
   testWidgets('a long setlist lists only the pieces near the one showing', (
