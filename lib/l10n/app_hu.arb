@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Lecseréled ezt a könyvtárat egy mentésre? Előtte pillanatkép készül róla.",
   "backupChooseFile": "Fájl kiválasztása",
   "backupRestoreFromFile": "Visszaállítás fájlból…",
-  "backupIncludeSettings": "Alkalmazásbeállításokkal együtt",
   "backupRestore": "Visszaállítás",
   "backupToday": "Ma, {time}",
   "backupYesterday": "Tegnap, {time}",

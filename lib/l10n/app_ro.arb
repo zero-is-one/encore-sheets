@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Înlocuiești această bibliotecă cu un backup? Mai întâi se păstrează un instantaneu al ei.",
   "backupChooseFile": "Alege fișierul",
   "backupRestoreFromFile": "Restaurează din fișier…",
-  "backupIncludeSettings": "Include setările aplicației",
   "backupRestore": "Restaurează",
   "backupToday": "Azi, {time}",
   "backupYesterday": "Ieri, {time}",

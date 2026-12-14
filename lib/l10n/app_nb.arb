@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Erstatte dette biblioteket med en sikkerhetskopi? Et øyeblikksbilde av det tas vare på først.",
   "backupChooseFile": "Velg fil",
   "backupRestoreFromFile": "Gjenopprett fra fil…",
-  "backupIncludeSettings": "Ta med appinnstillinger",
   "backupRestore": "Gjenopprett",
   "backupToday": "I dag, {time}",
   "backupYesterday": "I går, {time}",

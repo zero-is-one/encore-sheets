@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Замінити цю бібліотеку резервною копією? Спершу буде збережено її знімок.",
   "backupChooseFile": "Вибрати файл",
   "backupRestoreFromFile": "Відновити з файлу…",
-  "backupIncludeSettings": "Разом із налаштуваннями",
   "backupRestore": "Відновити",
   "backupToday": "Сьогодні, {time}",
   "backupYesterday": "Учора, {time}",

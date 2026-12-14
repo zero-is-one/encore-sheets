@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "このライブラリをバックアップで置き換えますか？先に現在のスナップショットを保存します。",
   "backupChooseFile": "ファイルを選択",
   "backupRestoreFromFile": "ファイルから復元…",
-  "backupIncludeSettings": "アプリの設定を含める",
   "backupRestore": "復元",
   "backupToday": "今日 {time}",
   "backupYesterday": "昨日 {time}",

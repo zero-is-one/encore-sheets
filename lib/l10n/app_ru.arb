@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Заменить эту библиотеку резервной копией? Сначала будет сделан её снимок.",
   "backupChooseFile": "Выбрать файл",
   "backupRestoreFromFile": "Восстановить из файла…",
-  "backupIncludeSettings": "Включая настройки приложения",
   "backupRestore": "Восстановить",
   "backupToday": "Сегодня, {time}",
   "backupYesterday": "Вчера, {time}",

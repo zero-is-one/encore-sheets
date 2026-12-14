@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "用备份替换当前曲库？系统会先为其保存一个快照。",
   "backupChooseFile": "选择文件",
   "backupRestoreFromFile": "从文件恢复…",
-  "backupIncludeSettings": "包含应用设置",
   "backupRestore": "恢复",
   "backupToday": "今天 {time}",
   "backupYesterday": "昨天 {time}",

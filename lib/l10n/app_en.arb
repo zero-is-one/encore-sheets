@@ -6350,6 +6350,26 @@
       }
     }
   },
+  "backupIncludeAppSettings": "App settings",
+  "@backupIncludeAppSettings": {
+    "description": "Backup dialog, Create panel: switch; when on, backups hold the app settings (preferences, assistant connections, search history, import options). Applies to every backup, manual and automatic."
+  },
+  "backupIncludeBindings": "Pedal & MIDI bindings",
+  "@backupIncludeBindings": {
+    "description": "Backup dialog, Create panel: switch; when on, backups hold which pedal keys and MIDI messages do what. Applies to every backup, manual and automatic."
+  },
+  "backupPartsNote": "These apply to every backup, manual and automatic.",
+  "@backupPartsNote": {
+    "description": "Backup dialog, Create panel: small note under the App settings and Pedal & MIDI bindings switches."
+  },
+  "backupRestoreAppSettings": "Restore app settings",
+  "@backupRestoreAppSettings": {
+    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings. Shown only when the backup holds them."
+  },
+  "backupRestoreBindings": "Restore pedal & MIDI bindings",
+  "@backupRestoreBindings": {
+    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's pedal and MIDI bindings. Shown only when the backup holds them."
+  },
   "backupCreate": "Create backup",
   "@backupCreate": {
     "description": "Backup dialog: main button that makes a backup file."
@@ -6363,10 +6383,6 @@
         "example": "1.4 GB"
       }
     }
-  },
-  "backupRestoreSettings": "Restore app settings too",
-  "@backupRestoreSettings": {
-    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings."
   },
   "backupAutoHeader": "AUTOMATIC BACKUPS",
   "@backupAutoHeader": {
@@ -6545,10 +6561,6 @@
   "backupRestoreFromFile": "Restore from file…",
   "@backupRestoreFromFile": {
     "description": "Backup dialog: row that restores the library from a backup file."
-  },
-  "backupIncludeSettings": "Include app settings",
-  "@backupIncludeSettings": {
-    "description": "Backup dialog: switch that also restores the app settings from the backup."
   },
   "backupRestore": "Restore",
   "@backupRestore": {

@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Bu kitaplık bir yedekle değiştirilsin mi? Önce anlık görüntüsü alınır.",
   "backupChooseFile": "Dosya seç",
   "backupRestoreFromFile": "Dosyadan geri yükle…",
-  "backupIncludeSettings": "Uygulama ayarlarını dahil et",
   "backupRestore": "Geri yükle",
   "backupToday": "Bugün, {time}",
   "backupYesterday": "Dün, {time}",

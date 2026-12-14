@@ -4,12 +4,20 @@ import 'package:encore_sheets/core/library/library.dart';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/core/storage/auto_backup.dart';
 import 'package:encore_sheets/core/storage/backup.dart';
+import 'package:encore_sheets/core/storage/backup_parts.dart';
 import 'package:encore_sheets/features/backup/backup_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/localized_app.dart';
+
+/// Writes each document.
+void _put(Map<String, Map<String, Object?>> docs) {
+  for (final MapEntry(:key, :value) in docs.entries) {
+    AppStorage.write(key, value);
+  }
+}
 
 Widget _host(Widget card) => LocalizedApp(
   home: Scaffold(
@@ -73,6 +81,96 @@ void main() {
       expect(AppStorage.read('prefs')?['theme'], 'now');
     });
 
+    test('app settings and bindings each go in, or stay, on their own; '
+        'per-score MIDI stays with the library', () async {
+      _put({
+        'prefs': {
+          'theme': 'old',
+          'keys': {'next': 'old'},
+        },
+        'midi': {
+          'bindings': {'next': 'old'},
+          'scores': {
+            '1': {'output': 'old'},
+          },
+        },
+        'ai': {'servers': 'old'},
+        'device': {'id': 'this-one'},
+      });
+      final out = File('${tmp.path}/b.zip');
+      // Made twice: the record of the first must not hide the backup's
+      // own description.
+      await Backups.writeFull(out, settings: false);
+      await Backups.writeFull(out, settings: false);
+      expect(await Backups.partsIn(out), {BackupPart.bindings});
+
+      _put({
+        'prefs': {
+          'theme': 'now',
+          'keys': {'next': 'now'},
+        },
+        'midi': {
+          'bindings': {'next': 'now'},
+          'scores': {
+            '1': {'output': 'now'},
+          },
+        },
+        'ai': {'servers': 'now'},
+        'device': {'id': 'other'},
+      });
+      await Backups.restoreFile(out);
+
+      // Not in the backup: this device's settings stay.
+      expect(AppStorage.read('prefs')?['theme'], 'now');
+      expect(AppStorage.read('ai')?['servers'], 'now');
+      // In it: the bindings, the keyboard keys among them.
+      expect(AppStorage.read('prefs')?['keys'], {'next': 'old'});
+      expect(AppStorage.read('midi')?['bindings'], {'next': 'old'});
+      expect((AppStorage.read('midi')?['scores'] as Map?)?['1'], {
+        'output': 'old',
+      });
+      // The device's identity is never replaced.
+      expect(AppStorage.read('device')?['id'], 'other');
+
+      // Leaving the bindings out keeps this device's, but the library's
+      // per-score MIDI still comes back.
+      await Backups.writeFull(out);
+      expect(await Backups.partsIn(out), BackupPart.values.toSet());
+      _put({
+        'prefs': {
+          'theme': 'later',
+          'keys': {'next': 'later'},
+        },
+        'midi': {
+          'bindings': {'next': 'later'},
+          'scores': {
+            '1': {'output': 'later'},
+          },
+        },
+      });
+      await Backups.restoreFile(out, bindings: false);
+      expect(AppStorage.read('prefs')?['theme'], 'now');
+      expect(AppStorage.read('prefs')?['keys'], {'next': 'later'});
+      expect(AppStorage.read('midi')?['bindings'], {'next': 'later'});
+      expect((AppStorage.read('midi')?['scores'] as Map?)?['1'], {
+        'output': 'old',
+      });
+    });
+
+    test('older backups: settings true or false, bindings always', () {
+      expect(BackupContents.fromInfo({'settings': true}), {
+        BackupPart.settings,
+        BackupPart.bindings,
+      });
+      expect(BackupContents.fromInfo({'settings': false}), {
+        BackupPart.bindings,
+      });
+      expect(
+        BackupContents.fromInfo({'settings': false, 'bindings': false}),
+        isEmpty,
+      );
+    });
+
     group('automatic', () {
       late AutoBackup auto;
 
@@ -96,10 +194,7 @@ void main() {
         expect(await auto.list(), hasLength(1));
         final next = auto.nextDue!;
         final now = DateTime.now();
-        expect(
-          next,
-          DateTime(now.year, now.month, now.day + 7),
-        );
+        expect(next, DateTime(now.year, now.month, now.day + 7));
         // Not due again yet.
         await auto.runIfDue();
         expect(await auto.list(), hasLength(1));
@@ -109,13 +204,15 @@ void main() {
         auto
           ..keep = 5
           ..every = BackupEvery.month
-          ..settings = false;
+          ..settings = false
+          ..bindings = false;
         auto
           ..reset()
           ..load();
         expect(auto.keep, 5);
         expect(auto.every, BackupEvery.month);
         expect(auto.settings, isFalse);
+        expect(auto.bindings, isFalse);
         expect(File('${tmp.path}/backups.json').existsSync(), isTrue);
       });
 
@@ -155,6 +252,11 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(_host(BackupCard(onClose: () {})));
     expect(find.text('Never'), findsOneWidget);
+    // Both parts can be left out of backups, and out of a restore.
+    expect(find.text('App settings'), findsOneWidget);
+    expect(find.text('Pedal & MIDI bindings'), findsOneWidget);
+    expect(find.text('Restore app settings'), findsOneWidget);
+    expect(find.text('Restore pedal & MIDI bindings'), findsOneWidget);
     await tester.tap(find.text('Restore from file…'));
     await tester.pump();
     expect(find.textContaining('Replace this library'), findsOneWidget);
@@ -171,9 +273,7 @@ void main() {
       addTearDown(tester.view.reset);
       final auto = AutoBackup.shared..reset();
       addTearDown(auto.reset);
-      await tester.pumpWidget(
-        _host(BackupCard(onClose: () {}, auto: auto)),
-      );
+      await tester.pumpWidget(_host(BackupCard(onClose: () {}, auto: auto)));
       expect(find.text('How often'), findsNothing);
       // Turned on in the model (no library here, so nothing is written).
       auto.on = true;

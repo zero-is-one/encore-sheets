@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Ersätta det här biblioteket med en säkerhetskopia? En ögonblicksbild av det sparas först.",
   "backupChooseFile": "Välj fil",
   "backupRestoreFromFile": "Återställ från fil…",
-  "backupIncludeSettings": "Ta med appinställningar",
   "backupRestore": "Återställ",
   "backupToday": "I dag, {time}",
   "backupYesterday": "I går, {time}",

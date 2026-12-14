@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Diese Bibliothek durch ein Backup ersetzen? Vorher wird ein Schnappschuss davon gespeichert.",
   "backupChooseFile": "Datei wählen",
   "backupRestoreFromFile": "Aus Datei wiederherstellen…",
-  "backupIncludeSettings": "App-Einstellungen einbeziehen",
   "backupRestore": "Wiederherstellen",
   "backupToday": "Heute, {time}",
   "backupYesterday": "Gestern, {time}",

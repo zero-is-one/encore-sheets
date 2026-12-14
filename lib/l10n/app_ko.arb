@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "이 라이브러리를 백업으로 바꿀까요? 먼저 현재 라이브러리의 스냅숏을 저장해요.",
   "backupChooseFile": "파일 선택",
   "backupRestoreFromFile": "파일에서 복원…",
-  "backupIncludeSettings": "앱 설정 포함",
   "backupRestore": "복원",
   "backupToday": "오늘 {time}",
   "backupYesterday": "어제 {time}",

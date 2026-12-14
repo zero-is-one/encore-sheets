@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Αντικατάσταση αυτής της βιβλιοθήκης με αντίγραφο ασφαλείας; Πρώτα κρατείται ένα στιγμιότυπό της.",
   "backupChooseFile": "Επιλογή αρχείου",
   "backupRestoreFromFile": "Επαναφορά από αρχείο…",
-  "backupIncludeSettings": "Μαζί με τις ρυθμίσεις εφαρμογής",
   "backupRestore": "Επαναφορά",
   "backupToday": "Σήμερα, {time}",
   "backupYesterday": "Χθες, {time}",

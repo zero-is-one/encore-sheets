@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Vols substituir aquesta biblioteca per una còpia? Abans se’n desa una instantània.",
   "backupChooseFile": "Tria un fitxer",
   "backupRestoreFromFile": "Restaura des d’un fitxer…",
-  "backupIncludeSettings": "Inclou la configuració de l’aplicació",
   "backupRestore": "Restaura",
   "backupToday": "Avui, {time}",
   "backupYesterday": "Ahir, {time}",

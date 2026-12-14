@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Sostituire questa libreria con un backup? Prima ne viene salvata un’istantanea.",
   "backupChooseFile": "Scegli file",
   "backupRestoreFromFile": "Ripristina da file…",
-  "backupIncludeSettings": "Includi le impostazioni dell’app",
   "backupRestore": "Ripristina",
   "backupToday": "Oggi, {time}",
   "backupYesterday": "Ieri, {time}",

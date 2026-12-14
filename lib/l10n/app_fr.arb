@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Remplacer cette bibliothèque par une sauvegarde ? Un instantané en est d’abord conservé.",
   "backupChooseFile": "Choisir",
   "backupRestoreFromFile": "Restaurer depuis un fichier…",
-  "backupIncludeSettings": "Inclure les réglages de l’app",
   "backupRestore": "Restaurer",
   "backupToday": "Aujourd’hui, {time}",
   "backupYesterday": "Hier, {time}",

@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Nahradit tuto knihovnu zálohou? Nejdřív se z ní pořídí snímek.",
   "backupChooseFile": "Vybrat soubor",
   "backupRestoreFromFile": "Obnovit ze souboru…",
-  "backupIncludeSettings": "Včetně nastavení aplikace",
   "backupRestore": "Obnovit",
   "backupToday": "Dnes, {time}",
   "backupYesterday": "Včera, {time}",

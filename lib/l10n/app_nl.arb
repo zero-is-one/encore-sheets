@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Deze bibliotheek vervangen door een reservekopie? Er wordt eerst een momentopname van bewaard.",
   "backupChooseFile": "Kies bestand",
   "backupRestoreFromFile": "Herstel uit bestand…",
-  "backupIncludeSettings": "Inclusief app-instellingen",
   "backupRestore": "Herstel",
   "backupToday": "Vandaag, {time}",
   "backupYesterday": "Gisteren, {time}",

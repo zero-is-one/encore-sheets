@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Erstat dette bibliotek med en backup? Der gemmes først et øjebliksbillede af det.",
   "backupChooseFile": "Vælg fil",
   "backupRestoreFromFile": "Gendan fra fil…",
-  "backupIncludeSettings": "Medtag appindstillinger",
   "backupRestore": "Gendan",
   "backupToday": "I dag, {time}",
   "backupYesterday": "I går, {time}",

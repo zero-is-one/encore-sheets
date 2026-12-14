@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Zastąpić tę bibliotekę kopią zapasową? Najpierw zostanie zapisana jej migawka.",
   "backupChooseFile": "Wybierz plik",
   "backupRestoreFromFile": "Przywróć z pliku…",
-  "backupIncludeSettings": "Uwzględnij ustawienia aplikacji",
   "backupRestore": "Przywróć",
   "backupToday": "Dziś, {time}",
   "backupYesterday": "Wczoraj, {time}",

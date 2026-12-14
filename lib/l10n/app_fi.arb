@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "Korvataanko tämä kirjasto varmuuskopiolla? Siitä otetaan ensin tilannevedos.",
   "backupChooseFile": "Valitse tiedosto",
   "backupRestoreFromFile": "Palauta tiedostosta…",
-  "backupIncludeSettings": "Sisällytä sovelluksen asetukset",
   "backupRestore": "Palauta",
   "backupToday": "Tänään, {time}",
   "backupYesterday": "Eilen, {time}",

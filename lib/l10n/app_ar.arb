@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "هل تريد استبدال هذه المكتبة بنسخة احتياطية؟ تُحفَظ لقطة منها أولًا.",
   "backupChooseFile": "اختيار ملف",
   "backupRestoreFromFile": "استعادة من ملف…",
-  "backupIncludeSettings": "تضمين إعدادات التطبيق",
   "backupRestore": "استعادة",
   "backupToday": "اليوم، {time}",
   "backupYesterday": "أمس، {time}",

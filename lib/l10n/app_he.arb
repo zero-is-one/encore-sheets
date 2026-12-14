@@ -653,7 +653,6 @@
   "backupRestoreConfirm": "להחליף את הספרייה הזו בגיבוי? קודם תישמר תמונת מצב שלה.",
   "backupChooseFile": "בחירת קובץ",
   "backupRestoreFromFile": "שחזור מקובץ…",
-  "backupIncludeSettings": "כולל הגדרות האפליקציה",
   "backupRestore": "שחזור",
   "backupToday": "היום, {time}",
   "backupYesterday": "אתמול, {time}",
