@@ -74,10 +74,12 @@ extension _PieceSwitch on _ReaderScreenState {
       _page = page < 0 && count != null
           // Back from the next piece: its last page, beside the next
           // piece's first when Alternate sides shares a spread.
-          ? (direction < 0 && _bridgesOn(index)
+          ? (direction < 0 && _alternate && _bridgesOn(index)
                 ? count - 1
                 : _lastSpread(count))
-          : _twoUp && page > 0
+          // A turn keeps its page: spreads run on across pieces
+          // ([_PageTurns._pageAcross]).
+          : _twoUp && page > 0 && !turn
           ? page - page % 2
           : page;
       // Back from the next piece's top: half-way through the last page,

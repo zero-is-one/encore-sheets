@@ -60,7 +60,12 @@ extension _Ahead on ScoreViewState {
           shownAspect(pageAspect(document, index), crop),
           continuous: scroll,
           twoUp: twoUp,
-          singleInSpread: twoUp && first == count - 1 && index == first,
+          // The last page alone, unless the next piece's first shares it.
+          singleInSpread:
+              twoUp &&
+              first == count - 1 &&
+              index == first &&
+              next?.twoUp != true,
         );
         return keyFor(
           document,
@@ -87,7 +92,8 @@ extension _Ahead on ScoreViewState {
             shownAspect(pageAspect(piece.document, i), crop),
             continuous: piece.continuous,
             twoUp: piece.twoUp,
-            singleInSpread: piece.first == piece.pageCount - 1,
+            singleInSpread:
+                piece.first == piece.pageCount - 1 && !piece.bridge,
           ),
           crop,
         ),

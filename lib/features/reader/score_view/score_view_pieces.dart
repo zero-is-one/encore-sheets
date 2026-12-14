@@ -13,6 +13,7 @@ class ScoreNeighbour {
     this.zoom,
     this.pageOverlay,
     this.pageCrop,
+    this.bridge = false,
   });
 
   final PdfDocument document;
@@ -28,6 +29,10 @@ class ScoreNeighbour {
 
   /// Each page's crop and straightening (0-based page), if any.
   final ({Rect? rect, double angle}) Function(int page)? pageCrop;
+
+  /// The previous piece, two-up: its spread at [first] is its last page
+  /// beside this score's first, as they showed together.
+  final bool bridge;
 
   int get pageCount => document.pages.length;
 
@@ -60,13 +65,18 @@ extension _Pieces on ScoreViewState {
 
   /// The neighbouring piece's spread nearest this score: the next piece's
   /// first, or the previous piece's last.
-  Widget _pieceSpread(ScoreNeighbour n) => _spreadOf(
-    n.first,
-    n.pageCount,
-    (index, {shadow = false}) => _piecePage(n, index, shadow: shadow),
-    twoUp: n.twoUp,
-    layout: n.layout,
-  );
+  Widget _pieceSpread(ScoreNeighbour n) => n.bridge && widget.twoUp
+      ? _bridgeRow([
+          _piecePage(n, n.first, shadow: true),
+          _scorePage(0, shadow: true),
+        ])
+      : _spreadOf(
+          n.first,
+          n.pageCount,
+          (index, {shadow = false}) => _piecePage(n, index, shadow: shadow),
+          twoUp: n.twoUp,
+          layout: n.layout,
+        );
 
   /// Page [index] (0-based) of the neighbouring piece [n].
   ScorePage _piecePage(ScoreNeighbour n, int index, {bool shadow = false}) {
@@ -82,25 +92,31 @@ extension _Pieces on ScoreViewState {
     );
   }
 
-  /// Alternate sides, two-up: past the last spread, this score's last page
-  /// stays on its side while the next piece's first page takes the other,
+  /// Two-up in a setlist: this score's last page, which would show alone,
+  /// shares its spread with the next piece's first page, as if the two
+  /// were one score. With Alternate sides, past the last spread, the last
+  /// page stays on its side while the incoming page takes the other,
   /// before the turn goes on into it. Null when that doesn't apply.
   Widget? _bridgeSpread(int first) {
-    final l = widget.layout;
     final next = widget.nextPiece;
-    if (!widget.twoUp || !l.alternate || next == null || !next.twoUp) {
-      return null;
-    }
-    if (_pageCount < 2 || first != _pageCount - 1) return null;
+    if (!widget.twoUp || next == null || !next.twoUp) return null;
+    if (first != _pageCount - 1) return null;
+    final alternate = widget.layout.alternate;
+    if (alternate && _pageCount < 2) return null;
     final last = _scorePage(first, shadow: true);
     final incoming = _piecePage(next, 0, shadow: true);
-    return Padding(
-      padding: const EdgeInsets.all(_spreadPadding),
-      child: SpreadRow(
-        pages: incomingOnLeft(first) ? [incoming, last] : [last, incoming],
-        gap: _spreadGap,
-        alignment: GeneralSettings.shared.pageAlign.alignment,
-      ),
+    return _bridgeRow(
+      alternate && incomingOnLeft(first) ? [incoming, last] : [last, incoming],
     );
   }
+
+  /// Two pages of neighbouring pieces side by side, as one spread.
+  Widget _bridgeRow(List<ScorePage> pages) => Padding(
+    padding: const EdgeInsets.all(_spreadPadding),
+    child: SpreadRow(
+      pages: pages,
+      gap: _spreadGap,
+      alignment: GeneralSettings.shared.pageAlign.alignment,
+    ),
+  );
 }
