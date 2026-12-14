@@ -193,6 +193,7 @@ extension _Scroll on ScoreViewState {
     // Turned back into this setlist piece: at the end of its music.
     fromEnd: widget.fromEnd && widget.page >= _pageCount - 1,
     zones: zones,
+    finding: widget.reflowFinding,
     document: widget.document,
     paper: widget.paper.color,
     zoom: widget.reflowZoom,

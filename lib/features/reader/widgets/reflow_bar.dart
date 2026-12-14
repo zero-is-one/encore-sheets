@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,12 +6,15 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_widgets.dart';
+import 'reflow_search_status.dart';
 import 'reflow_zoom_card.dart';
 import 'toolbar_button.dart';
 
 /// The reader's top bar in Reflow: Exit and Edit (the zone editor) at the
 /// left, the score's [title] in the middle, and Zoom (a card with a slider
-/// under the bar) and the Page / Scroll switch at the right.
+/// under the bar) and the Page / Scroll switch at the right. While the
+/// systems are being found ([search]) a line under the title counts the
+/// pages and an amber line fills along the bottom.
 class ReflowBar extends StatefulWidget {
   const ReflowBar({
     required this.title,
@@ -20,10 +24,15 @@ class ReflowBar extends StatefulWidget {
     required this.onEdit,
     required this.onZoom,
     required this.onScroll,
+    required this.search,
     super.key,
   });
 
   final String title;
+
+  /// The search for systems on the score's pages: its progress shows under
+  /// the title and as a line along the bar's bottom edge.
+  final ValueListenable<ZoneSearch?> search;
   final double zoom;
 
   /// Scroll mode (else Page).
@@ -61,7 +70,22 @@ class _ReflowBarState extends State<ReflowBar> {
     );
   }
 
-  Widget _bar(BuildContext context) {
+  Widget _bar(BuildContext context) => ReflowSearchBuilder(
+    search: widget.search,
+    builder: (context, search, ready) => Stack(
+      children: [
+        _row(context, search, ready),
+        PositionedDirectional(
+          start: 0,
+          end: 0,
+          bottom: 0,
+          child: ReflowSearchLine(search: search),
+        ),
+      ],
+    ),
+  );
+
+  Widget _row(BuildContext context, ZoneSearch? search, bool ready) {
     final l10n = context.l10n;
     // A near-solid fill and no backdrop blur: a blur reruns every frame the
     // strip scrolls under the bar.
@@ -99,15 +123,24 @@ class _ReflowBarState extends State<ReflowBar> {
                           onTap: widget.onEdit,
                         ),
                         Expanded(
-                          child: Text(
-                            wide ? widget.title : '',
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: EncoreText.sans(
-                              size: TextSize.body,
-                              weight: FontWeight.w600,
-                            ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (wide)
+                                Text(
+                                  widget.title,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: EncoreText.sans(
+                                    size: TextSize.body,
+                                    weight: FontWeight.w600,
+                                  ),
+                                ),
+                              // Narrow windows too, in the title's place.
+                              if (search != null || ready)
+                                ReflowSearchLabel(search: search, ready: ready),
+                            ],
                           ),
                         ),
                         ToolbarButton(

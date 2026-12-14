@@ -4842,6 +4842,28 @@
       }
     }
   },
+  "reflowFindingSystems": "{total, plural, =1{Finding systems · {done} of 1 page} other{Finding systems · {done} of {total} pages}}",
+  "@reflowFindingSystems": {
+    "description": "Small line under the score title in the Reflow bar while the app looks for the systems (lines of music) on each page, the first time a score opens in Reflow. done is how many pages are finished, total how many it is looking at.",
+    "placeholders": {
+      "done": {
+        "type": "int",
+        "example": "9"
+      },
+      "total": {
+        "type": "int",
+        "example": "24"
+      }
+    }
+  },
+  "reflowReady": "Ready",
+  "@reflowReady": {
+    "description": "Shown for a moment under the score title in the Reflow bar once the systems have been found on every page."
+  },
+  "reflowReading": "Reading…",
+  "@reflowReading": {
+    "description": "Label with a spinner at the end of the Reflow strip while the app is still looking for the systems on the following pages."
+  },
   "reflowEditorHint": "Tap a zone to resize it, and again to delete it. Drag the green handle down to split it.",
   "@reflowEditorHint": {
     "description": "Explanation at the top of the Reflow zone editor. Zones are the grey boxes around lines of music; the green handle sits at the top of the selected zone."

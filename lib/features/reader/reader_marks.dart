@@ -114,10 +114,18 @@ mixin _PageMarks on State<ReaderScreen>, _PageTurns, _DisplayOptions {
     if (_reflowZonesCache case final c? when c.key == key) return c.zones;
     final zones = [
       for (var p = 0; p < count; p++)
-        for (final r in _marks.zonesOf(p)) (page: p, rect: r),
+        if (!_marks.zonesPending(p))
+          for (final r in _marks.shownZonesOf(p)) (page: p, rect: r),
     ];
     _reflowZonesCache = (key: key, zones: zones);
     return zones;
+  }
+
+  /// Reflow is still finding systems on pages after its last zone: its
+  /// strip ends in a Reading gap and waits there.
+  bool _reflowMore(PdfDocument document, int count) {
+    final zones = _reflowZones(document, count);
+    return _marks.zonesPendingAfter(zones.isEmpty ? -1 : zones.last.page);
   }
 
   void _disposeMarks() {

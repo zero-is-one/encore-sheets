@@ -1,4 +1,5 @@
 import 'package:encore_sheets/features/reader/widgets/reflow_bar.dart';
+import 'package:encore_sheets/features/reader/widgets/reflow_search_status.dart';
 import 'package:encore_sheets/features/reader/widgets/reflow_zoom_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,6 +33,7 @@ void main() {
                 onEdit: () => did.add('edit'),
                 onZoom: (z) => setState(() => zoom = z),
                 onScroll: (on) => setState(() => scroll = on),
+                search: ValueNotifier(null),
               ),
             ),
           ),
@@ -55,6 +57,46 @@ void main() {
     await tester.tap(find.text('Scroll'));
     await tester.pump();
     expect(scroll, isTrue);
+  });
+
+  testWidgets('the bar counts pages while systems are found, then Ready', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final search = ValueNotifier<ZoneSearch?>((done: 0, total: 24));
+    addTearDown(search.dispose);
+    await tester.pumpWidget(
+      LocalizedApp(
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topCenter,
+            child: ReflowBar(
+              title: 'Clair de lune',
+              zoom: 1.5,
+              scroll: false,
+              onExit: () {},
+              onEdit: () {},
+              onZoom: (_) {},
+              onScroll: (_) {},
+              search: search,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Finding systems · 0 of 24 pages'), findsOneWidget);
+    search.value = (done: 9, total: 24);
+    await tester.pump();
+    expect(find.text('Finding systems · 9 of 24 pages'), findsOneWidget);
+
+    search.value = null;
+    await tester.pump();
+    expect(find.text('Ready'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('Ready'), findsNothing);
+    expect(find.text('Clair de lune'), findsOneWidget);
   });
 
   test('zoom steps snap to quarters and stay within 1–3', () {

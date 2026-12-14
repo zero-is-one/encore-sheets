@@ -3,6 +3,7 @@
 - **Tap the left or right edge** to turn back or forward.
 - **Tap the middle** to show or hide the controls.
 - **Touch and hold** to open the display options: page, scroll or reflow, and what a turn moves by (a page, half a page, page splits or a scroll step). They belong to the **display mode** in use, named at the top of the card, and every score shares them.
+- The first time a score opens in **Reflow**, the app finds the lines of music on each page, starting with the page you're on so you can begin playing straight away. The Reflow bar counts the pages until it's done; this happens only once for each score.
 - There are three display modes: **Portrait**, **Landscape** and **Big screen** (a desktop monitor). The one that fits your screen turns on by itself, so turning a tablet sideways can switch from one page to two. Tap the mode's name on the card to pick another by hand; it stays until you pick **Automatic**. **Edit display modes…** at the end of that menu opens the modes in Settings.
 - **Settings** › **Display** › **Display modes** changes each mode, makes modes of your own (one for setlists, say), and sets their order: the first mode whose **Turns on** matches is used. **Settings** › **Display** › **Paper** sets White, Sepia or Night for every mode.
 - Scores and setlists open in **tabs**, like a browser. Tap **+** for a new tab. On desktop, a score can also open in a window of its own. That window is for reading: its bookmarks and display options are saved through the main window, so keep the main window open while you change them.

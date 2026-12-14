@@ -40,6 +40,7 @@ class ScoreView extends StatefulWidget {
     this.onUnlock,
     this.onLockedTaps,
     this.reflow,
+    this.reflowFinding = false,
     this.reflowZoom = 1.5,
     this.reflowScroll = false,
     this.onReflowZoom,
@@ -163,6 +164,10 @@ class ScoreView extends StatefulWidget {
   /// horizontal line ([ReflowStrip]); null shows whole pages. [scrollMode]
   /// should be on with it.
   final List<ReflowZone>? reflow;
+
+  /// Reflow is still finding systems: more music is on its way, so the
+  /// strip holds at its end instead of turning past it.
+  final bool reflowFinding;
 
   /// Reflow's zoom (1–3), and a call when a pinch changes it.
   final double reflowZoom;
