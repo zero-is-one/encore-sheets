@@ -182,8 +182,19 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
         onClose: close,
         onToast: _showToast,
       ),
-      ToolCard.backup => BackupCard(onClose: close, onToast: _showToast),
-      ToolCard.sync => SyncCard(onClose: close, onToast: _showToast),
+      ToolCard.backup => BackupCard(
+        onClose: close,
+        onToast: _showToast,
+        onOpenMerge: () {
+          SyncCard.showMerge();
+          setState(() => _toolCard = ToolCard.sync);
+        },
+      ),
+      ToolCard.sync => SyncCard(
+        onClose: close,
+        onToast: _showToast,
+        onOpenBackup: () => setState(() => _toolCard = ToolCard.backup),
+      ),
       ToolCard.ensemble => EnsembleCard(onClose: close, onToast: _showToast),
       ToolCard.trash => TrashCard(onClose: close, onToast: _showToast),
       ToolCard.zones => ZoneEditor(

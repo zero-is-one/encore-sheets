@@ -20,11 +20,29 @@ import 'sync_prefs.dart';
 /// options. While a connection or sync is under way the mode can't
 /// change, and closing asks first.
 class SyncCard extends StatefulWidget {
-  const SyncCard({required this.onClose, this.onToast, this.prefs, super.key});
+  const SyncCard({
+    required this.onClose,
+    this.onToast,
+    this.onOpenBackup,
+    this.prefs,
+    super.key,
+  });
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
+
+  /// Opens Tools › Backup (from Merge from a backup's link to Restore);
+  /// the link is plain text when null.
+  final VoidCallback? onOpenBackup;
+
   final SyncPrefs? prefs;
+
+  /// Makes the card open at Merge from a backup (Backup › Restore's link
+  /// to it). Call before showing the card.
+  static void showMerge([SyncPrefs? prefs]) {
+    final p = prefs ?? SyncPrefs.shared;
+    if (p.mode != SyncMode.backup) p.update(() => p.mode = SyncMode.backup);
+  }
 
   @override
   State<SyncCard> createState() => _SyncCardState();
@@ -105,7 +123,7 @@ class _SyncCardState extends State<SyncCard> {
                       label: (m) => switch (m) {
                         SyncMode.device => l10n.syncModeDevice,
                         SyncMode.cloud => l10n.syncModeCloud,
-                        SyncMode.backup => l10n.syncModeBackup,
+                        SyncMode.backup => l10n.syncModeMerge,
                       },
                       onChanged: (m) => _prefs.update(() => _prefs.mode = m),
                     ),
@@ -129,7 +147,12 @@ class _SyncCardState extends State<SyncCard> {
                           },
                         ),
                         SyncMode.cloud => CloudPanel(prefs: _prefs),
-                        SyncMode.backup => BackupPanel(prefs: _prefs),
+                        SyncMode.backup => BackupPanel(
+                          prefs: _prefs,
+                          onReplace: SyncSession.running.value
+                              ? null
+                              : widget.onOpenBackup,
+                        ),
                       },
               ),
             ],

@@ -265,6 +265,23 @@ void main() {
     expect(find.textContaining('Replace this library'), findsNothing);
   });
 
+  testWidgets('Restore points to Sync › Merge from a backup', (tester) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var opened = 0;
+    await tester.pumpWidget(
+      _host(BackupCard(onClose: () {}, onOpenMerge: () => opened++)),
+    );
+    await tester.tap(
+      find.text(
+        'To merge a backup into this library instead, use Sync › Merge '
+        'from a backup',
+      ),
+    );
+    expect(opened, 1);
+  });
+
   for (final (width, columns) in [(800.0, 1), (1300.0, 2)]) {
     testWidgets('automatic backups: settings show when on; $columns '
         'column(s) at $width wide', (tester) async {

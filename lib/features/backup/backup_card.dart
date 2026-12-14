@@ -26,10 +26,20 @@ import 'widgets/restore_group.dart';
 /// Restore, from a file or a backup in the backups folder. Two columns
 /// when the window is wide enough. (Deleted scores are in Tools › Trash.)
 class BackupCard extends StatefulWidget {
-  const BackupCard({required this.onClose, this.onToast, this.auto, super.key});
+  const BackupCard({
+    required this.onClose,
+    this.onToast,
+    this.onOpenMerge,
+    this.auto,
+    super.key,
+  });
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
+
+  /// Opens Tools › Sync at Merge from a backup (from Restore's link to
+  /// it); the link is plain text when null.
+  final VoidCallback? onOpenMerge;
 
   /// The automatic backups to show (tests); [AutoBackup.shared] if null.
   final AutoBackup? auto;
@@ -211,6 +221,7 @@ class _BackupCardState extends State<BackupCard> {
       bindings: _restoreBindings,
       onBindings: () => setState(() => _restoreBindings = !_restoreBindings),
       onRestore: (f) => unawaited(_restore(f)),
+      onMerge: widget.onOpenMerge,
       busy: _restoring,
     );
     final dialog = ReaderDialog(

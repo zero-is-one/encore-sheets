@@ -10,6 +10,7 @@ import '../../../core/models/relative_time.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/theme/encore_colors.dart';
 import '../../../core/theme/encore_theme.dart';
+import '../../../core/widgets/card_link.dart';
 import '../../../core/widgets/encore_widgets.dart';
 import '../backup/backup_peer.dart';
 import '../model/sync_options.dart';
@@ -19,13 +20,18 @@ import 'shores_view.dart';
 import 'sync_prefs.dart';
 import 'sync_prompter.dart';
 
-/// Update this device from a backup file or one of its own snapshots:
-/// pick the source, then the two shores with it on the right (it never
-/// changes).
+/// Merge from a backup: update this device from a backup file or one of
+/// its own snapshots: pick the source, then the two shores with it on the
+/// right (it never changes). A line points to Backup › Restore, which
+/// replaces the library instead.
 class BackupPanel extends StatefulWidget {
-  const BackupPanel({required this.prefs, super.key});
+  const BackupPanel({required this.prefs, this.onReplace, super.key});
 
   final SyncPrefs prefs;
+
+  /// Opens Tools › Backup; the line pointing there is plain text when
+  /// null.
+  final VoidCallback? onReplace;
 
   @override
   State<BackupPanel> createState() => _BackupPanelState();
@@ -100,7 +106,7 @@ class _BackupPanelState extends State<BackupPanel> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l10n.syncBackupTitle,
+                    l10n.syncMergeTitle,
                     style: EncoreText.serif(size: TextSize.headline),
                   ),
                   const SizedBox(height: 8),
@@ -111,7 +117,12 @@ class _BackupPanelState extends State<BackupPanel> {
                       color: EncoreColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 4),
+                  CardLink(
+                    text: l10n.syncMergeReplaceLink,
+                    onTap: widget.onReplace,
+                  ),
+                  const SizedBox(height: 14),
                   AmberButton(
                     label: l10n.syncChooseBackup,
                     icon: TablerIcons.file_zip,

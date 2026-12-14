@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/storage/auto_backup.dart';
 import '../../../core/storage/backup.dart';
 import '../../../core/storage/backup_parts.dart';
+import '../../../core/widgets/card_link.dart';
 import '../../reader/settings/settings_rows.dart';
 import '../backup_actions.dart';
 import '../backup_labels.dart';
@@ -17,7 +18,8 @@ import 'inline_confirm.dart';
 /// Restore: from a file, or from one of the backups in the backups folder,
 /// each asked first; and whether app settings and pedal and MIDI bindings
 /// come back too. While a saved backup is asked about, only the switches
-/// for the parts it holds show.
+/// for the parts it holds show. A line under them points to Sync › Merge
+/// from a backup, which merges a backup in instead of replacing.
 class RestoreGroup extends StatefulWidget {
   const RestoreGroup({
     required this.saved,
@@ -26,6 +28,7 @@ class RestoreGroup extends StatefulWidget {
     required this.bindings,
     required this.onBindings,
     required this.onRestore,
+    this.onMerge,
     this.busy = false,
     super.key,
   });
@@ -40,6 +43,9 @@ class RestoreGroup extends StatefulWidget {
 
   /// Restores a backup file; with null, asks for one first.
   final ValueChanged<File?> onRestore;
+
+  /// Opens Sync › Merge from a backup; its line is plain text when null.
+  final VoidCallback? onMerge;
 
   /// A restore is running: the rows are grayed out.
   final bool busy;
@@ -84,7 +90,7 @@ class _RestoreGroupState extends State<RestoreGroup> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final offered = _parts ?? BackupPart.values.toSet();
-    return SettingsGroup(
+    final group = SettingsGroup(
       title: l10n.backupRestoreHeader,
       rows: [
         if (_confirm == -1)
@@ -136,6 +142,17 @@ class _RestoreGroupState extends State<RestoreGroup> {
             toggle: widget.bindings,
             onToggle: widget.busy ? null : widget.onBindings,
           ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        group,
+        const SizedBox(height: 4),
+        CardLink(
+          text: l10n.backupRestoreMergeLink,
+          onTap: widget.busy ? null : widget.onMerge,
+        ),
       ],
     );
   }

@@ -6370,6 +6370,10 @@
   "@backupRestoreBindings": {
     "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's pedal and MIDI bindings. Shown only when the backup holds them."
   },
+  "backupRestoreMergeLink": "To merge a backup into this library instead, use Sync › Merge from a backup",
+  "@backupRestoreMergeLink": {
+    "description": "Backup dialog, Restore group: line under the restore rows; tapping it opens Tools › Sync in its Merge from a backup mode. 'Sync' and 'Merge from a backup' are names in the app (syncTitle, syncModeMerge)."
+  },
   "backupCreate": "Create backup",
   "@backupCreate": {
     "description": "Backup dialog: main button that makes a backup file."
@@ -10284,9 +10288,17 @@
   "@syncModeCloud": {
     "description": "Sync screen: mode tab for syncing through a folder on a cloud service."
   },
-  "syncModeBackup": "Backup or snapshot",
-  "@syncModeBackup": {
-    "description": "Sync screen: mode tab for updating this device from a backup file or a local snapshot."
+  "syncModeMerge": "Merge from a backup",
+  "@syncModeMerge": {
+    "description": "Sync screen: mode tab for merging a backup file or a local snapshot into this device's library (unlike Backup › Restore, which replaces it)."
+  },
+  "syncMergeTitle": "Merge from a backup",
+  "@syncMergeTitle": {
+    "description": "Sync screen, Merge from a backup mode: card title."
+  },
+  "syncMergeReplaceLink": "To replace the whole library instead, use Backup › Restore",
+  "@syncMergeReplaceLink": {
+    "description": "Sync screen, Merge from a backup mode: line under the intro; tapping it opens Tools › Backup. 'Backup' and 'Restore' are names in the app (backupTitle, backupRestoreHeader)."
   },
   "syncThisDevice": "this device",
   "@syncThisDevice": {
@@ -11397,10 +11409,6 @@
         "example": "/Quartet"
       }
     }
-  },
-  "syncBackupTitle": "Update from a backup",
-  "@syncBackupTitle": {
-    "description": "Backup sync: card title."
   },
   "syncBackupIntro": "Brings scores, setlists and changes from a backup into this device, with the options you choose. The backup itself never changes.",
   "@syncBackupIntro": {
