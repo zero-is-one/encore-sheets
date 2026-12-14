@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{다음 페이지까지 1초} other{다음 페이지까지 {seconds}초}}",
   "autoscrollSlower": "느리게",
   "autoscrollFaster": "빠르게",
-  "autoscrollSecondsPerPage": "{seconds}초/페이지",
-  "autoscrollSecondsPerScreen": "{seconds}초/화면",
   "autoscrollAddTime": "이 페이지 +5초",
   "autoscrollContinueNext": "다음 곡으로 이어가기",
   "autoscrollLockTitle": "페이지 잠그기",

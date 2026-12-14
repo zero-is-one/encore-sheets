@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 sekund til næste side} other{{seconds} sekunder til næste side}}",
   "autoscrollSlower": "Langsommere",
   "autoscrollFaster": "Hurtigere",
-  "autoscrollSecondsPerPage": "{seconds} s / side",
-  "autoscrollSecondsPerScreen": "{seconds} s / skærm",
   "autoscrollAddTime": "+5 s på denne side",
   "autoscrollContinueNext": "Fortsæt til næste stykke",
   "autoscrollLockTitle": "Lås siden",

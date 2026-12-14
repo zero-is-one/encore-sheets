@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, one{{seconds} sekunda do další stránky} few{{seconds} sekundy do další stránky} many{{seconds} sekundy do další stránky} other{{seconds} sekund do další stránky}}",
   "autoscrollSlower": "Pomaleji",
   "autoscrollFaster": "Rychleji",
-  "autoscrollSecondsPerPage": "{seconds} s / stránka",
-  "autoscrollSecondsPerScreen": "{seconds} s / obrazovka",
   "autoscrollAddTime": "+5 s na tuto stránku",
   "autoscrollContinueNext": "Pokračovat další skladbou",
   "autoscrollLockTitle": "Zamknout stránku",

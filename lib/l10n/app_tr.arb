@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{Sonraki sayfaya 1 saniye} other{Sonraki sayfaya {seconds} saniye}}",
   "autoscrollSlower": "Daha yavaş",
   "autoscrollFaster": "Daha hızlı",
-  "autoscrollSecondsPerPage": "{seconds} sn / sayfa",
-  "autoscrollSecondsPerScreen": "{seconds} sn / ekran",
   "autoscrollAddTime": "Bu sayfaya +5 sn",
   "autoscrollContinueNext": "Sonraki parçaya devam et",
   "autoscrollLockTitle": "Sayfayı kilitle",

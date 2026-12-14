@@ -17,9 +17,11 @@ typedef TurnCountdown = ({double progress, int left});
 
 /// The play card opened from the button beside the seek bar, in two parts.
 ///
-/// Auto-turn (or Auto-scroll): play or pause, slower, the speed, faster,
-/// and "+5 s" while timing pages, with a ring around play counting down to
-/// the next turn; in a setlist, "Continue into next piece". When it turns
+/// Auto-turn (or Auto-scroll): play or pause, then "Slower", the seconds,
+/// "Faster". The buttons are named in words: a − and + beside a number of
+/// seconds read backwards (+ made the number smaller). While timing pages
+/// a ring around play counts down to the next turn, and "+5 s" for this
+/// page sits on a row of its own; in a setlist, "Continue into next piece". When it turns
 /// pages ([paged]) the speed is seconds a page; when it scrolls, seconds a
 /// screen.
 ///
@@ -76,33 +78,20 @@ class AutoscrollTransport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button(
-      IconData icon,
-      String tip,
-      VoidCallback onTap, {
-      bool on = false,
-      double size = 40,
-    }) => RoundIconButton(
-      tooltip: tip,
-      icon: icon,
-      size: size,
-      iconSize: 14,
-      background: on ? EncoreColors.amber : EncoreColors.fill,
-      foreground: on ? EncoreColors.ink : Colors.white,
-      onTap: onTap,
-    );
     final l10n = context.l10n;
     final timed = paged && running;
-    final play = button(
-      running ? TablerIcons.player_pause : TablerIcons.player_play,
-      running
+    final play = RoundIconButton(
+      icon: running ? TablerIcons.player_pause : TablerIcons.player_play,
+      tooltip: running
           ? (paged ? l10n.autoscrollStopTurning : l10n.autoscrollStopScrolling)
           : (paged
                 ? l10n.autoscrollStartTurning
                 : l10n.autoscrollStartScrolling),
-      onPlay,
-      on: true,
+      onTap: onPlay,
       size: timed ? 36 : 44,
+      iconSize: 14,
+      background: EncoreColors.amber,
+      foreground: EncoreColors.ink,
     );
     final heading = EncoreText.label(color: EncoreColors.textTertiary);
     return Container(
@@ -146,31 +135,75 @@ class AutoscrollTransport extends StatelessWidget {
                 else
                   play,
                 const SizedBox(width: 8),
-                button(TablerIcons.minus, l10n.autoscrollSlower, onSlower),
                 Expanded(
-                  child: Text(
-                    paged
-                        ? l10n.autoscrollSecondsPerPage(seconds)
-                        : l10n.autoscrollSecondsPerScreen(seconds),
-                    textAlign: TextAlign.center,
-                    style: EncoreText.sans(
-                      size: TextSize.callout,
-                      weight: FontWeight.w500,
-                    ),
+                  child: _PillButton(
+                    icon: TablerIcons.chevron_left,
+                    label: l10n.autoscrollSlower,
+                    onTap: onSlower,
                   ),
                 ),
-                button(TablerIcons.plus, l10n.autoscrollFaster, onFaster),
-                if (timed) ...[
-                  const SizedBox(width: 6),
-                  button(
-                    TablerIcons.clock_plus,
-                    l10n.autoscrollAddTime,
-                    onAddTime,
+                SizedBox(
+                  width: 64,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.autoscrollSeconds(seconds),
+                        maxLines: 1,
+                        style: EncoreText.sans(
+                          size: TextSize.subhead,
+                          weight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        paged
+                            ? l10n.autoscrollUnitPage
+                            : l10n.autoscrollUnitScreen,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: EncoreText.sans(
+                          size: TextSize.caption,
+                          color: EncoreColors.textTertiary,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
+                Expanded(
+                  child: _PillButton(
+                    icon: TablerIcons.chevrons_right,
+                    label: l10n.autoscrollFaster,
+                    onTap: onFaster,
+                    iconAfter: true,
+                  ),
+                ),
               ],
             ),
           ),
+          // Its own row, away from the speed: this "+" adds time.
+          if (timed)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l10n.autoscrollThisPageOnly,
+                      style: EncoreText.sans(
+                        size: TextSize.body,
+                        color: EncoreColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                  _PillButton(
+                    icon: TablerIcons.clock_plus,
+                    label: l10n.autoscrollAddFive,
+                    tooltip: l10n.autoscrollAddTime,
+                    onTap: onAddTime,
+                  ),
+                ],
+              ),
+            ),
           if ((move, onMove) case (final move?, final pick?)) ...[
             Padding(
               padding: const EdgeInsets.only(top: 14, bottom: 8),
@@ -218,6 +251,65 @@ class AutoscrollTransport extends StatelessWidget {
             child: _LockButton(onTap: onLock),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// A round-ended button with an icon and a word: "Slower", "Faster",
+/// "+5 s". [iconAfter] puts the icon after the word.
+class _PillButton extends StatelessWidget {
+  const _PillButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.tooltip,
+    this.iconAfter = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// A longer name, for when [label] is short ("+5 s"). Without one,
+  /// [label] names it, and it fills the width it's given, a long word
+  /// ending in "…".
+  final String? tooltip;
+  final bool iconAfter;
+
+  @override
+  Widget build(BuildContext context) {
+    const gap = SizedBox(width: 6);
+    final iconWidget = AppIcon(icon, size: 14);
+    final fill = tooltip == null;
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: EncoreText.sans(size: TextSize.callout, weight: FontWeight.w500),
+    );
+    return Tap(
+      onTap: onTap,
+      tooltip: tooltip,
+      semanticLabel: fill ? label : null,
+      radius: 20,
+      color: EncoreColors.fill,
+      child: SizedBox(
+        height: 40,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          child: ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (!iconAfter) ...[iconWidget, gap],
+                if (fill) Flexible(child: text) else text,
+                if (iconAfter) ...[gap, iconWidget],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, one{{seconds} секунда до наступної сторінки} few{{seconds} секунди до наступної сторінки} many{{seconds} секунд до наступної сторінки} other{{seconds} секунди до наступної сторінки}}",
   "autoscrollSlower": "Повільніше",
   "autoscrollFaster": "Швидше",
-  "autoscrollSecondsPerPage": "{seconds} с / стор.",
-  "autoscrollSecondsPerScreen": "{seconds} с / екран",
   "autoscrollAddTime": "+5 с на цю сторінку",
   "autoscrollContinueNext": "Переходити до наступного твору",
   "autoscrollLockTitle": "Заблокувати сторінку",

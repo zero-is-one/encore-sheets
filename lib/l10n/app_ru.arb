@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, one{{seconds} секунда до следующей страницы} few{{seconds} секунды до следующей страницы} many{{seconds} секунд до следующей страницы} other{{seconds} секунды до следующей страницы}}",
   "autoscrollSlower": "Медленнее",
   "autoscrollFaster": "Быстрее",
-  "autoscrollSecondsPerPage": "{seconds} с / стр.",
-  "autoscrollSecondsPerScreen": "{seconds} с / экран",
   "autoscrollAddTime": "+5 с к этой странице",
   "autoscrollContinueNext": "Переходить к следующей пьесе",
   "autoscrollLockTitle": "Заблокировать страницу",

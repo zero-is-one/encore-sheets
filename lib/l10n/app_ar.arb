@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, zero{{seconds} ثانية حتى الصفحة التالية} one{ثانية واحدة حتى الصفحة التالية} two{ثانيتان حتى الصفحة التالية} few{{seconds} ثوانٍ حتى الصفحة التالية} many{{seconds} ثانية حتى الصفحة التالية} other{{seconds} ثانية حتى الصفحة التالية}}",
   "autoscrollSlower": "أبطأ",
   "autoscrollFaster": "أسرع",
-  "autoscrollSecondsPerPage": "{seconds} ث / صفحة",
-  "autoscrollSecondsPerScreen": "{seconds} ث / شاشة",
   "autoscrollAddTime": "+5 ث لهذه الصفحة",
   "autoscrollContinueNext": "المتابعة إلى القطعة التالية",
   "autoscrollLockTitle": "قفل الصفحة",

@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{次のページまで 1 秒} other{次のページまで {seconds} 秒}}",
   "autoscrollSlower": "遅く",
   "autoscrollFaster": "速く",
-  "autoscrollSecondsPerPage": "{seconds} 秒/ページ",
-  "autoscrollSecondsPerScreen": "{seconds} 秒/画面",
   "autoscrollAddTime": "このページに +5 秒",
   "autoscrollContinueNext": "次の曲へ続ける",
   "autoscrollLockTitle": "ページをロック",

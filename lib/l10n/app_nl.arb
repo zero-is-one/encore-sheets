@@ -291,8 +291,6 @@
   "autoscrollCountdown": "{seconds, plural, =1{1 seconde tot de volgende pagina} other{{seconds} seconden tot de volgende pagina}}",
   "autoscrollSlower": "Langzamer",
   "autoscrollFaster": "Sneller",
-  "autoscrollSecondsPerPage": "{seconds} s / pagina",
-  "autoscrollSecondsPerScreen": "{seconds} s / scherm",
   "autoscrollAddTime": "+5 s voor deze pagina",
   "autoscrollContinueNext": "Ga door naar volgend stuk",
   "autoscrollLockTitle": "Vergrendel de pagina",

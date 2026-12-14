@@ -2017,33 +2017,41 @@
   },
   "autoscrollSlower": "Slower",
   "@autoscrollSlower": {
-    "description": "Tooltip of the minus button in the reader's play card that makes auto-advance slower."
+    "description": "Label of the button in the reader's play card that makes auto-advance slower (more seconds on each page or screen). Keep short: it shares a row with the speed and 'Faster'."
   },
   "autoscrollFaster": "Faster",
   "@autoscrollFaster": {
-    "description": "Tooltip of the plus button in the reader's play card that makes auto-advance faster."
+    "description": "Label of the button in the reader's play card that makes auto-advance faster (fewer seconds on each page or screen). Keep short: it shares a row with the speed and 'Slower'."
   },
-  "autoscrollSecondsPerPage": "{seconds} s / page",
-  "@autoscrollSecondsPerPage": {
-    "description": "Speed shown between the slower and faster buttons when pages turn on a timer: seconds per page. 's' is the abbreviation for seconds. Keep short (narrow space).",
+  "autoscrollSeconds": "{seconds} s",
+  "@autoscrollSeconds": {
+    "description": "Speed shown between the Slower and Faster buttons in the reader's play card: how many seconds each page (or screenful) stays. 's' is the abbreviation for seconds. Keep very short.",
     "placeholders": {
       "seconds": {
-        "type": "int"
+        "type": "int",
+        "example": "20"
       }
     }
   },
-  "autoscrollSecondsPerScreen": "{seconds} s / screen",
-  "@autoscrollSecondsPerScreen": {
-    "description": "Speed shown between the slower and faster buttons while the score scrolls: seconds per screenful. 's' is the abbreviation for seconds. Keep short (narrow space).",
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
+  "autoscrollUnitPage": "a page",
+  "@autoscrollUnitPage": {
+    "description": "Small text under the seconds in the reader's play card when pages turn on a timer, so '20 s' reads as '20 seconds a page'. Keep very short."
+  },
+  "autoscrollUnitScreen": "a screen",
+  "@autoscrollUnitScreen": {
+    "description": "Small text under the seconds in the reader's play card while the score scrolls, so '20 s' reads as '20 seconds a screenful'. Keep very short."
+  },
+  "autoscrollThisPageOnly": "This page only",
+  "@autoscrollThisPageOnly": {
+    "description": "Label of the row in the reader's play card, while pages turn on a timer, with the button that gives just the current page five more seconds."
+  },
+  "autoscrollAddFive": "+5 s",
+  "@autoscrollAddFive": {
+    "description": "Text of the button in the reader's play card that gives the current page five more seconds before it turns. 's' is seconds. Keep very short."
   },
   "autoscrollAddTime": "+5 s this page",
   "@autoscrollAddTime": {
-    "description": "Tooltip of the button in the reader's play card that adds five seconds to the current page's timer. 's' is seconds."
+    "description": "Tooltip and screen-reader name of the '+5 s' button in the reader's play card, which adds five seconds to the current page's timer. 's' is seconds."
   },
   "autoscrollEachMove": "EACH MOVE",
   "@autoscrollEachMove": {
