@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:encore_sheets/core/storage/app_storage.dart';
 import 'package:encore_sheets/features/reader/practice/audio/piano_voices.dart';
 import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
+import 'package:encore_sheets/features/reader/practice/tuning.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Notes started and stopped, instead of sound.
@@ -55,7 +56,6 @@ void main() {
       ..setFirst(30)
       ..zoom(2)
       ..setLabels(false)
-      ..setA4(442)
       ..togglePedal()
       ..show();
     final again = PianoController(voices: FakeVoices())..load();
@@ -63,7 +63,6 @@ void main() {
     expect(again.first, 30);
     expect(again.keyWidth, 72);
     expect(again.labels, isFalse);
-    expect(again.a4, 442);
     expect(again.pedal, isTrue);
     expect(again.open, isFalse);
   });
@@ -87,11 +86,24 @@ void main() {
     expect(p.keyWidth, PianoController.maxKeyWidth);
   });
 
+  test('its old tuning becomes the one new scores start on', () {
+    AppStorage.write('piano', {'a4': 442});
+    PianoController(voices: FakeVoices())
+      ..load()
+      // Saving its set-up drops the old tuning from piano.json.
+      ..setLabels(false);
+    expect(AppStorage.read('piano')!.containsKey('a4'), isFalse);
+    expect(Tuning.last, 442);
+    // One set since wins.
+    Tuning.setLast(445);
+    PianoController(voices: FakeVoices()).load();
+    expect(Tuning.last, 445);
+  });
+
   test('ignores a damaged save', () {
-    AppStorage.write('piano', {'height': 'tall', 'a4': 9000, 'labels': 3});
+    AppStorage.write('piano', {'height': 'tall', 'labels': 3});
     final p = PianoController(voices: FakeVoices())..load();
     expect(p.height, 180);
-    expect(p.a4, PianoController.maxA4);
     expect(p.labels, isTrue);
   });
 

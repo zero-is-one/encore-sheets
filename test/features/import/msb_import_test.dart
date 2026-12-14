@@ -297,6 +297,88 @@ void main() {
     expect(lib.setlists.where((l) => l.name == 'Friday'), hasLength(2));
   });
 
+  test('with Scores off, parts go onto the scores already here', () async {
+    final f = MsbFixture(await _dir.createTemp('fx'));
+    final nocturne = f.song('Nocturne');
+    f.file(nocturne, 'n.pdf', bytes: await fixturePdf(2, label: 'Nocturne'));
+    f.bookmark(nocturne, 'Coda', 1);
+    f.draw(f.mark(nocturne, 0, 1, [1, 4, 2, 100, 100, 150, 120]));
+    f.text(f.mark(nocturne, 1, 0, [50, 60, 200, 90, 55, 80]), 'Rubato');
+    f.field('Composer', 'Name', 'ComposerSongs', 'ComposerId', nocturne, 'X');
+    final mazurka = f.song('Mazurka');
+    f.file(mazurka, 'm.pdf', bytes: await fixturePdf(2, label: 'Mazurka'));
+    f.bookmark(mazurka, 'Trio', 1);
+    f.draw(f.mark(mazurka, 0, 1, [1, 4, 2, 10, 10, 20, 20]));
+    final polka = f.song('Polka');
+    f.file(polka, 'p.pdf', bytes: await fixturePdf(1, label: 'Polka'));
+    f.bookmark(polka, 'Fine', 0);
+    final path = f.write(name: 'parts.msb');
+
+    Future<OtherAppResult> run(OtherAppChoices choices) async {
+      final backup = await openMobileSheetsBackup(
+        path,
+        name: 'Parts',
+        temp: _dir,
+      );
+      final r = await backup.source!.run(
+        choices,
+        progress: (_) {},
+        cancelled: () => false,
+      );
+      await backup.source!.dispose();
+      return r;
+    }
+
+    // First only the files, and not the polka.
+    final first = await run(
+      const OtherAppChoices(
+        parts: {OtherAppPart.scores},
+        skipTitles: {'Polka'},
+      ),
+    );
+    expect(first.scores, 2);
+    final lib = Library.shared;
+    Score byTitle(String t) => lib.scores.firstWhere((s) => s.title == t);
+    final n = byTitle('Nocturne');
+    expect(ScoreInk.of(n.id).on(0), isEmpty);
+    expect(ScoreMarks.of(n.id).bookmarks, isEmpty);
+    // The mazurka's PDF has since lost a page here.
+    final m = byTitle('Mazurka');
+    lib.update(m.copyWith(pages: 1));
+    lib.update(n.copyWith(composer: 'Mine'));
+    final before = lib.scores.length;
+
+    const parts = OtherAppChoices(
+      parts: {
+        OtherAppPart.markings,
+        OtherAppPart.bookmarks,
+        OtherAppPart.categories,
+      },
+    );
+    final second = await run(parts);
+    expect(second.scores, 0);
+    expect(second.duplicates, 2);
+    expect(second.addedTo, 2);
+    expect(second.notes[OtherAppNote.notInLibrary], 1);
+    expect(second.notes[OtherAppNote.pagesDiffer], 1);
+    expect(lib.scores.length, before);
+    expect(ScoreMarks.of(n.id).bookmarks.single.title, 'Coda');
+    expect(ScoreInk.of(n.id).on(0).single.kind, InkKind.pen);
+    expect(ScoreInk.of(n.id).on(1).single.text, 'Rubato');
+    // Its own composer stays.
+    expect(lib.byId(n.id).composer, 'Mine');
+    // Wrong number of pages: nothing drawn on the mazurka.
+    expect(ScoreInk.of(m.id).on(0), isEmpty);
+    expect(ScoreMarks.of(m.id).bookmarks, isEmpty);
+
+    // Again: nothing is doubled.
+    final third = await run(parts);
+    expect(third.addedTo, 2);
+    expect(ScoreMarks.of(n.id).bookmarks, hasLength(1));
+    expect(ScoreInk.of(n.id).on(0), hasLength(1));
+    expect(ScoreInk.of(n.id).on(1), hasLength(1));
+  });
+
   test('stopping keeps what was imported', () async {
     final path = await _library();
     final backup = await openMobileSheetsBackup(

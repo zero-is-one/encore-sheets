@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:encore_sheets/core/storage/app_storage.dart';
+import 'package:encore_sheets/features/reader/practice/audio/piano_voices.dart';
+import 'package:encore_sheets/features/reader/practice/piano/piano_controller.dart';
 import 'package:encore_sheets/features/reader/practice/practice_tools.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,6 +43,49 @@ void main() {
     final c = PracticeTools(scoreId: 8);
     addTearDown(c.dispose);
     expect(c.metronome.bpm, 120);
+  });
+
+  test('a new score starts on the last tuning set', () async {
+    final a = PracticeTools(scoreId: 11);
+    expect(a.referencePitch, 440);
+    a.setReferencePitch(442);
+    final b = PracticeTools(scoreId: 12);
+    expect(b.referencePitch, 442);
+    // A score with its own keeps it.
+    b.setReferencePitch(415);
+    await AppStorage.flush();
+    a.dispose();
+    b.dispose();
+    final again = PracticeTools(scoreId: 11);
+    addTearDown(again.dispose);
+    expect(again.referencePitch, 442);
+  });
+
+  test('the piano’s old tuning seeds new scores’', () {
+    AppStorage.write('piano', {'a4': 443, 'labels': false});
+    final a = PracticeTools(scoreId: 5);
+    addTearDown(a.dispose);
+    expect(a.referencePitch, 443);
+  });
+
+  test('the piano plays in the open score’s tuning', () {
+    final t = PracticeTools(scoreId: 6);
+    final piano = PianoController(voices: PianoVoices())..tuning = t;
+    addTearDown(() {
+      piano.tuning = null;
+      t.dispose();
+    });
+    var changes = 0;
+    piano.addListener(() => changes++);
+    t.setReferencePitch(441);
+    expect(piano.a4, 441);
+    expect(changes, 1);
+    // Setting it from the piano sets the score's.
+    piano.setA4(444);
+    expect(t.referencePitch, 444);
+    // Other changes to the tools leave the piano alone.
+    t.setToneOctave(5);
+    expect(changes, 2);
   });
 
   test('audio settings are kept with the score', () async {

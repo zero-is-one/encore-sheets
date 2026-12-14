@@ -60,12 +60,24 @@ class FsbImportJob {
         result.duplicates++;
         _ids[u.id] = had.id;
         if (u.item == null) _parents[u.pdf.sha] = had;
+        // Already here: not added again, but what's chosen of its own
+        // parts goes onto it.
+        if (choices.perScore) {
+          try {
+            await _onExisting(u, had);
+            result.addedTo++;
+          } on Object catch (e) {
+            debugPrint('forScore import onto ${u.title} failed: $e');
+            result.note(OtherAppNote.unreadFiles);
+          }
+        }
         continue;
       }
-      if (!choices.has(OtherAppPart.scores) ||
-          choices.skipTitles.contains(u.title)) {
+      if (!choices.has(OtherAppPart.scores)) {
+        if (choices.perScore) result.note(OtherAppNote.notInLibrary);
         continue;
       }
+      if (choices.skipTitles.contains(u.title)) continue;
       try {
         final score = u.item == null ? await _whole(u) : await _item(u);
         if (score != null) {
@@ -105,23 +117,45 @@ class FsbImportJob {
     final song = _song(u, meta);
     final library = source.library;
     library.update(details.apply(library.byId(score.id), song));
-    if (choices.has(OtherAppPart.bookmarks)) {
-      final marks = ScoreMarks.of(score.id);
-      for (final b in meta.bookmarks) {
-        if (b.isRange || b.first >= u.pdf.pages) continue;
-        marks.bookmarks.add(
-          Bookmark(
-            title: b.title.isEmpty ? u.title : b.title,
-            start: b.first,
-            color: EncoreColors.amber,
-          ),
-        );
-      }
-      marks.changed();
-    }
+    if (choices.has(OtherAppPart.bookmarks)) _bookmarks(u, meta, score.id);
     final (audioId, audio) = await _audio(meta, score.id);
     addPractice(song, score.id, audioId: audioId, audio: audio);
     return score;
+  }
+
+  /// Puts the chosen parts of [u] onto [had], the library's score for it.
+  /// Bookmarks only go on when [had] still has the PDF's number of pages.
+  Future<void> _onExisting(FsUnit u, Score had) async {
+    final meta = u.pdf.meta;
+    if (u.item == null && meta == null) return;
+    final library = source.library;
+    final song = _song(u, meta);
+    library.update(details.apply(library.byId(had.id), song, existing: true));
+    if (u.item != null || meta == null) {
+      addPractice(song, had.id, existing: true);
+      return;
+    }
+    final pageMarks = meta.bookmarks.any((b) => !b.isRange);
+    if (choices.has(OtherAppPart.bookmarks) && pageMarks) {
+      if (library.byId(had.id).pages == u.pdf.pages) {
+        _bookmarks(u, meta, had.id);
+      } else {
+        result.note(OtherAppNote.pagesDiffer);
+      }
+    }
+    final (audioId, audio) = await _audio(meta, had.id);
+    addPractice(song, had.id, audioId: audioId, audio: audio, existing: true);
+  }
+
+  /// [meta]'s page bookmarks, on score [id] (ones it has aren't added
+  /// again).
+  void _bookmarks(FsUnit u, FsScore meta, int id) {
+    final marks = ScoreMarks.of(id);
+    for (final b in meta.bookmarks) {
+      if (b.isRange || b.first >= u.pdf.pages) continue;
+      addPageBookmark(marks, b.title.isEmpty ? u.title : b.title, b.first);
+    }
+    marks.changed();
   }
 
   Future<Score?> _item(FsUnit u) async {
@@ -210,6 +244,11 @@ class FsbImportJob {
     }
     if (meta.tracks.length > 1) result.note(OtherAppNote.extraAudio);
     final name = meta.tracks.first;
+    if (audioOnScore(id, name.replaceAll(RegExp(r'\.[^.]+$'), ''))
+        case final had?) {
+      _imported.add(name);
+      return (had, MsAudio(id: 0, title: name, path: name));
+    }
     final record = source.documents[name];
     if (record == null) return (null, null);
     _audioDir ??= await (source.temp ?? await getTemporaryDirectory())

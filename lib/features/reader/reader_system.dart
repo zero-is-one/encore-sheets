@@ -41,6 +41,8 @@ extension _System on _ReaderScreenState {
     _practice.metronome.onAutoTurn = () => _view.currentState?.step(1);
     // A linked track with page cues turns the pages as it plays.
     _practice.track.onCue = (page) => _goTo(page - 1);
+    // The piano plays in this score's tuning.
+    PianoController.shared.tuning = _practice;
   }
 
   /// Auto-lock off keeps the screen awake while reading; Show status bar

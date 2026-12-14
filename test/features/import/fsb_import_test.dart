@@ -182,6 +182,21 @@ void main() {
     expect(lib.scores.length, before);
   });
 
+  test('with Scores off, scores not in the library are skipped', () async {
+    final f = FsbFixture()
+      ..add('Gavotte.pdf', await fixturePdf(1, label: 'Gavotte'));
+    final backup = await openForScoreBackup(await _write(f), name: 'L');
+    final before = Library.shared.scores.length;
+    final result = await backup.source!.run(
+      const OtherAppChoices(parts: {OtherAppPart.categories}),
+      progress: (_) {},
+      cancelled: () => false,
+    );
+    expect(result.scores, 0);
+    expect(result.notes[OtherAppNote.notInLibrary], 1);
+    expect(Library.shared.scores.length, before);
+  });
+
   test('asks about titles the library has, and can stop', () async {
     final f = FsbFixture()
       ..add('Reel.pdf', await fixturePdf(1, label: 'Other reel'))

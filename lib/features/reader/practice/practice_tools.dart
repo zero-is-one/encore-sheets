@@ -15,6 +15,7 @@ import 'metronome.dart';
 import 'practice_store.dart';
 import 'practice_tool.dart';
 import 'score_audio.dart';
+import 'tuning.dart';
 
 export 'audio_library.dart';
 export 'audio_track.dart';
@@ -28,15 +29,18 @@ export 'score_audio.dart';
 /// closed. With [scoreId] (a saved library), takes, the score's tracks and
 /// the metronome, tuner and player settings are kept with that score. The
 /// reference tone starts on the tonic of [key] (the score's key signature,
-/// "B♭ major") until one is picked.
+/// "B♭ major") until one is picked. [carried] is a track still playing on
+/// from the score before (see [handOnPlaying]).
 class PracticeTools extends ChangeNotifier {
-  PracticeTools({this.scoreId, String key = ''})
+  PracticeTools({this.scoreId, String key = '', AudioTrack? carried})
     : audio = scoreId != null && AppStorage.persistent
           ? ScoreAudio(scoreId: scoreId, library: AudioLibrary.shared)
           : ScoreAudio() {
     if (tonicOf(key) case final note?) toneNote = note;
     metronome.addListener(notifyListeners);
-    audio.addListener(notifyListeners);
+    audio.addListener(_audioChanged);
+    if (carried != null) _adopt(carried);
+    _newest = this;
     if (scoreId case final id? when AppStorage.persistent) {
       _open[id] = this;
       _save = () => PracticeStore.save(id, this);
@@ -91,7 +95,7 @@ class PracticeTools extends ChangeNotifier {
     PracticeTool.metronome => metronome.running,
     PracticeTool.tuner => listening,
     PracticeTool.tone => tonePlaying,
-    PracticeTool.audio => audio.recording != null || track.playing,
+    PracticeTool.audio => audio.recording != null || trackPlaying,
   };
 
   /// Running tools, in the order they started.
@@ -111,11 +115,76 @@ class PracticeTools extends ChangeNotifier {
     super.notifyListeners();
   }
 
-  bool get trackPlaying => track.playing;
+  /// A track still playing from an earlier score, set to keep playing
+  /// across scores. It only plays: it saves nothing here and turns no
+  /// pages. It's let go once it stops, or when this score's own audio
+  /// plays or records.
+  AudioTrack? carried;
+
+  /// The playing track to hand to the next score's tools, if it keeps
+  /// playing across scores (taken from these, which are about to close).
+  AudioTrack? handOnPlaying() {
+    if (carried case final c?) {
+      c.removeListener(_carriedChanged);
+      carried = null;
+      return c;
+    }
+    if (!audio.released && track.playing && track.keepPlayingAcrossScores) {
+      return audio.releasePlayer();
+    }
+    return null;
+  }
+
+  /// The tools made last, so a reader replaced by another can hand its
+  /// playing track on to the new one's (made before the old one closes).
+  static PracticeTools? _newest;
+
+  /// Plays [t] on here as the [carried] track (let go if it's stopped).
+  void _adopt(AudioTrack t) {
+    if (!t.playing) return t.dispose();
+    stopCarried();
+    carried = t..addListener(_carriedChanged);
+    notifyListeners();
+  }
+
+  /// Stops the [carried] track.
+  void stopCarried() {
+    final c = carried;
+    if (c == null) return;
+    carried = null;
+    c
+      ..removeListener(_carriedChanged)
+      ..pause();
+    // Not from inside its own notification.
+    scheduleMicrotask(c.dispose);
+    notifyListeners();
+  }
+
+  void _carriedChanged() {
+    if (carried?.playing ?? true) return notifyListeners();
+    stopCarried();
+  }
+
+  void _audioChanged() {
+    // This score's own audio takes over from a carried track.
+    if (track.playing || audio.recording != null) stopCarried();
+    notifyListeners();
+  }
+
+  bool get trackPlaying => track.playing || carried != null;
+
+  /// The name of what's playing: a [carried] track, else the loaded one.
+  String get playingName => carried?.name ?? track.name ?? '';
 
   /// Plays or pauses the loaded audio (Space in its panel, the "Play/pause
-  /// audio" pedal binding).
-  void toggleTrack() => track.toggle();
+  /// audio" pedal binding); a [carried] track stops.
+  void toggleTrack() => carried != null ? stopCarried() : track.toggle();
+
+  /// Pauses whatever audio is playing.
+  void pauseTrack() {
+    stopCarried();
+    track.pause();
+  }
 
   /// Passes a page turn on to the player, which learns it while playing
   /// (see [AudioTrackLoopAndCues.addCue]); [page] is 1-based.
@@ -124,8 +193,12 @@ class PracticeTools extends ChangeNotifier {
   /// Audio is playing and set to keep the reader on this score.
   bool get holdsScore => track.playing && track.stayOnScore;
 
-  // Tuner.
-  int referencePitch = 440;
+  /// Tuning A4 =: A4's pitch in Hz for this score's tuner, tone, piano and
+  /// page buttons' pitches. A score without one starts on the last one set
+  /// in any score ([Tuning.last]).
+  late int referencePitch = scoreId != null && AppStorage.persistent
+      ? Tuning.last
+      : Tuning.standard;
 
   /// What the tuner last heard (a dash before anything is heard).
   String heardNote = '–';
@@ -172,10 +245,7 @@ class PracticeTools extends ChangeNotifier {
 
   /// Restores settings saved by [tunerJson].
   void restoreTuner(Map<String, Object?> j) {
-    referencePitch = ((j['reference'] as int?) ?? referencePitch).clamp(
-      415,
-      466,
-    );
+    referencePitch = Tuning.clamp((j['reference'] as int?) ?? referencePitch);
     toneNote = ((j['note'] as int?) ?? toneNote).clamp(0, 11);
     toneOctave = ((j['octave'] as int?) ?? toneOctave).clamp(2, 6);
   }
@@ -196,7 +266,9 @@ class PracticeTools extends ChangeNotifier {
   final _piano = Sound();
 
   void setReferencePitch(int value) {
-    referencePitch = value.clamp(415, 466);
+    referencePitch = Tuning.clamp(value);
+    // Scores without a tuning of their own start on it.
+    if (scoreId != null) Tuning.setLast(referencePitch);
     _toneChanged();
   }
 
@@ -276,6 +348,13 @@ class PracticeTools extends ChangeNotifier {
   void dispose() {
     if (_open[scoreId] == this) _open.remove(scoreId);
     metronome.dispose();
+    // Replaced by another score's reader: a track that keeps playing
+    // across scores goes on in its tools; closing the reader stops it.
+    if (_newest == this) _newest = null;
+    if (handOnPlaying() case final t?) {
+      final next = _newest;
+      next == null ? t.dispose() : next._adopt(t);
+    }
     audio.dispose();
     unawaited(_ear.dispose());
     unawaited(_tone.dispose());

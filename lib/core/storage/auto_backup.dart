@@ -17,7 +17,8 @@ enum BackupEvery { day, week, month }
 typedef SavedBackup = ({File file, DateTime made, int bytes, bool automatic});
 
 /// Automatic full backups: on or off, how often, how many to keep, and
-/// whether app settings go in (which manual backups use too). Its settings
+/// whether app settings and pedal and MIDI bindings go in (which every
+/// backup uses, manual and automatic). Its settings
 /// live beside the library folder, not in it, so restoring a backup never
 /// changes them. A backup is made when one is due and the app is open:
 /// at launch, and every half hour while it stays open.
@@ -34,6 +35,7 @@ class AutoBackup extends ChangeNotifier {
   BackupEvery _every = BackupEvery.week;
   int _keep = 3;
   bool _settings = true;
+  bool _bindings = true;
   String? _folder;
   DateTime? _lastAutomatic;
   bool _running = false;
@@ -47,6 +49,10 @@ class AutoBackup extends ChangeNotifier {
 
   /// Whether backups (manual and automatic) hold the app settings.
   bool get settings => _settings;
+
+  /// Whether backups (manual and automatic) hold the pedal and MIDI
+  /// bindings.
+  bool get bindings => _bindings;
 
   /// When the last automatic backup was made; null before the first.
   DateTime? get lastAutomatic => _lastAutomatic;
@@ -78,6 +84,7 @@ class AutoBackup extends ChangeNotifier {
       _every = BackupEvery.values.asNameMap()[j['every']] ?? BackupEvery.week;
       _keep = ((j['keep'] as num?)?.toInt() ?? 3).clamp(1, maxKeep);
       _settings = j['settings'] != false;
+      _bindings = j['bindings'] != false;
       _folder = j['folder'] as String?;
       _lastAutomatic = DateTime.tryParse(j['lastAutomatic'] as String? ?? '');
     } on Object catch (e) {
@@ -96,6 +103,7 @@ class AutoBackup extends ChangeNotifier {
           'every': _every.name,
           'keep': _keep,
           'settings': _settings,
+          'bindings': _bindings,
           'folder': ?_folder,
           if (_lastAutomatic case final t?)
             'lastAutomatic': t.toIso8601String(),
@@ -127,6 +135,11 @@ class AutoBackup extends ChangeNotifier {
 
   set settings(bool value) {
     _settings = value;
+    _save();
+  }
+
+  set bindings(bool value) {
+    _bindings = value;
     _save();
   }
 
@@ -223,6 +236,7 @@ class AutoBackup extends ChangeNotifier {
           '${fileName(made, automatic: true)}',
         ),
         settings: _settings,
+        bindings: _bindings,
       );
       _lastAutomatic = made;
       final automatic = (await list()).where((b) => b.automatic);
@@ -267,6 +281,7 @@ class AutoBackup extends ChangeNotifier {
     _every = BackupEvery.week;
     _keep = 3;
     _settings = true;
+    _bindings = true;
     _folder = null;
     _lastAutomatic = null;
     _running = false;

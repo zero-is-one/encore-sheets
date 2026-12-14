@@ -58,14 +58,26 @@ class MsbImportJob {
       }
       progress((done: i, total: songs.length, name: song.title));
       if (source.duplicates[song.id] case final had?) {
+        // Already here: not added again, but what's chosen of the song's
+        // own parts goes onto it.
         result.duplicates++;
         scores[song.id] = had.id;
+        if (choices.perScore) {
+          try {
+            await _onExisting(song, had);
+            result.addedTo++;
+          } on Object catch (e) {
+            debugPrint('MobileSheets import onto ${song.title} failed: $e');
+            result.note(OtherAppNote.unreadFiles);
+          }
+        }
         continue;
       }
-      if (!choices.has(OtherAppPart.scores) ||
-          choices.skipTitles.contains(song.title.trim())) {
+      if (!choices.has(OtherAppPart.scores)) {
+        if (choices.perScore) result.note(OtherAppNote.notInLibrary);
         continue;
       }
+      if (choices.skipTitles.contains(song.title.trim())) continue;
       try {
         final id = await _song(song);
         if (id != null) {
@@ -111,6 +123,91 @@ class MsbImportJob {
     if (song.notes.isNotEmpty) result.note(OtherAppNote.notes);
     return target.scoreId;
   }
+
+  /// Puts the chosen parts of [song] onto [had], the library's score for
+  /// it. Markings, bookmarks and crops only go on when [had] still has
+  /// the backup's number of pages.
+  Future<void> _onExisting(MsSong song, Score had) async {
+    final library = source.library;
+    library.update(details.apply(library.byId(had.id), song, existing: true));
+    final marks = choices.has(OtherAppPart.markings)
+        ? readMarks(source.db, song.id)
+        : null;
+    final bookmarks = choices.has(OtherAppPart.bookmarks);
+    final chosen =
+        (marks?.marks.isNotEmpty ?? false) ||
+        (bookmarks && (song.bookmarks.isNotEmpty || song.links.isNotEmpty));
+    if (chosen || song.crops.isNotEmpty) {
+      final target = await _existingTarget(song, had.id);
+      if (target == null) {
+        // Pages changed since (or the backup's can't be read): rather
+        // than draw on the wrong pages, leave them out.
+        if (chosen) result.note(OtherAppNote.pagesDiffer);
+      } else {
+        addSongMarks(song, target, bookmarks: bookmarks);
+        if (marks != null) {
+          addSongInk(
+            marks,
+            song,
+            target,
+            result,
+            layerOf: encoreLayer,
+            imageStamp: _imageStamp,
+          );
+        }
+      }
+    }
+    String? audioId;
+    MsAudio? audio;
+    if (choices.has(OtherAppPart.audio)) {
+      (audioId, audio) = await _audio(song, had.id);
+    }
+    addPractice(song, had.id, audioId: audioId, audio: audio, existing: true);
+  }
+
+  /// [song]'s pages as they'd be laid out on score [id] (one the library
+  /// already has): null when the score's page count differs.
+  Future<MsTarget?> _existingTarget(MsSong song, int id) async {
+    final pages = source.library.byId(id).pages;
+    switch (source.plans[song.id]) {
+      case MsWhole(:final stored):
+        if (stored.pages != pages) return null;
+        return (
+          scoreId: id,
+          layout: MsLayout.run(0, pages),
+          sizes: await _sizesOf(stored),
+        );
+      case MsItem(:final stored, :final from, :final to):
+        if (to - from + 1 != pages) return null;
+        final sizes = await _sizesOf(stored);
+        if (sizes.length <= to) return null;
+        return (
+          scoreId: id,
+          layout: MsLayout.run(0, pages),
+          sizes: sizes.sublist(from, to + 1),
+        );
+      case final MsBuilt plan:
+        final built = await buildSongPdf(
+          song,
+          plan,
+          (s) => readMsbBlob(source.path, s.blob),
+        );
+        if (built == null || built.pages != pages) return null;
+        return (
+          scoreId: id,
+          layout: built.layout,
+          sizes: await pageSizes(built.pdf),
+        );
+      case MsMissing() || null:
+        return null;
+    }
+  }
+
+  final _sizes = <String, List<({double width, double height})>>{};
+
+  /// Page sizes of the stored PDF [s], read once.
+  Future<List<({double width, double height})>> _sizesOf(MsStored s) async =>
+      _sizes[s.sha] ??= await pageSizes(await readMsbBlob(source.path, s.blob));
 
   /// Makes [song]'s score: the PDF as it is, an item of a shared PDF, or
   /// a PDF put together from its files.
@@ -197,11 +294,16 @@ class MsbImportJob {
   }
 
   /// [song]'s first audio track, added to the audio library on score
-  /// [id] (nulls when there's none in the backup).
+  /// [id] (nulls when there's none in the backup). A track of the same
+  /// name already on the score isn't added again.
   Future<(String?, MsAudio?)> _audio(MsSong song, int id) async {
     if (song.audio.isEmpty) return (null, null);
     if (song.audio.length > 1) result.note(OtherAppNote.extraAudio);
     final a = song.audio.first;
+    final named = a.title.isNotEmpty
+        ? a.title
+        : a.name.replaceAll(RegExp(r'\.[^.]+$'), '');
+    if (audioOnScore(id, named) case final had?) return (had, a);
     final blob = source.index.audio[a.id];
     if (blob == null) return (null, null);
     final file = File('${source.temp.path}${Platform.pathSeparator}${a.name}');

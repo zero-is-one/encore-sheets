@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:encore_sheets/core/library/library.dart';
@@ -95,6 +96,44 @@ void main() {
     expect(result()!.naming, TitleRule.exact);
     // Not typed: the import names it (so the PDF's title can still win).
     expect(result()!.title, '');
+  });
+
+  testWidgets("the PDF's own title shows while its switch is on", (
+    tester,
+  ) async {
+    const pdf =
+        '%PDF-1.4\n1 0 obj << /Title (Clair de Lune) >> endobj\n'
+        'trailer << /Info 1 0 R >>\n%%EOF\n';
+    final file = XFile.fromData(
+      Uint8List.fromList(latin1.encode(pdf)),
+      name: 'track_03.pdf',
+      path: 'track_03.pdf',
+    );
+    final result = await _open(tester, [file]);
+    // Read away from the UI.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    expect(find.text('Track 03'), findsOneWidget);
+
+    await tester.tap(find.text('Use the PDF’s own title'));
+    await tester.pump();
+    expect(find.text('Clair de Lune'), findsOneWidget);
+    await tester.tap(find.text('Use the PDF’s own title'));
+    await tester.pump();
+    expect(find.text('Track 03'), findsOneWidget);
+
+    // A typed title stays, whichever way the switch goes.
+    await tester.enterText(find.text('Track 03'), 'Mine');
+    await tester.tap(find.text('Use the PDF’s own title'));
+    await tester.pump();
+    expect(find.text('Mine'), findsOneWidget);
+    await tester.tap(find.text('Import 1 file'));
+    await tester.pumpAndSettle();
+    expect(result()!.title, 'Mine');
+    expect(result()!.pdfTitle, isTrue);
   });
 
   testWidgets('a typed title and tags come back', (tester) async {

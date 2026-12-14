@@ -442,6 +442,10 @@
   "@scoreWindowFailed": {
     "description": "Brief message in the reader when New window could not open a window."
   },
+  "scoreWindowNotSaved": "Not saved: the main window didn’t answer. The change shows in this window only.",
+  "@scoreWindowNotSaved": {
+    "description": "Toast in a score window (a score opened in its own window) after a bookmark or Display change: the main app, which saves for it, could not be reached, so the change was not saved and is kept only in this window until it closes."
+  },
   "scoreWindowUnavailable": "Score unavailable",
   "@scoreWindowUnavailable": {
     "description": "Heading in a score window when the score it was opened with cannot be shown."
@@ -634,7 +638,7 @@
   },
   "settingsRestrictionConnections": "External connections and automation",
   "@settingsRestrictionConnections": {
-    "description": "Switch row in Settings › Restrictions: what a passcode locks (sync, AI assistants, MIDI automation)."
+    "description": "Switch row in Settings › Restrictions: what a passcode locks (sync, AI assistants, Ensemble, Present, changing MIDI setup and MIDI automation; bound MIDI pedals still turn pages)."
   },
   "settingsTransitionSlide": "Slide",
   "@settingsTransitionSlide": {
@@ -965,7 +969,15 @@
   },
   "settingsMidiNote": "USB devices appear when plugged in. Put Bluetooth devices in pairing mode, then Scan. Connected devices reconnect next time. To send a patch change when a score opens, or open a score from a MIDI message, use the score's details › MIDI.",
   "@settingsMidiNote": {
-    "description": "Note at the bottom of Settings › MIDI. 'Scan' is the action above; 'details › MIDI' is a path in the score details card."
+    "description": "Note at the bottom of Settings › MIDI, where Bluetooth MIDI is supported. 'Scan' is the action above; 'details › MIDI' is a path in the score details card."
+  },
+  "settingsMidiNoteNoBluetooth": "USB devices appear when plugged in. Connected devices reconnect next time. To send a patch change when a score opens, or open a score from a MIDI message, use the score's details › MIDI.",
+  "@settingsMidiNoteNoBluetooth": {
+    "description": "Note at the bottom of Settings › MIDI where Bluetooth MIDI isn't supported (Windows): settingsMidiNote without the Bluetooth sentence. 'details › MIDI' is a path in the score details card."
+  },
+  "settingsMidiLocked": "Locked by Restrictions. Bound MIDI pedals still turn pages and run their actions, but Learn and changes to bindings are off.",
+  "@settingsMidiLocked": {
+    "description": "Note in Settings › MIDI when Restrictions lock 'External connections and automation': pedals keep working, their setup can't be changed."
   },
   "settingsMidiConnected": "Connected",
   "@settingsMidiConnected": {
@@ -1945,6 +1957,10 @@
   "@detailsMidiNotSet": {
     "description": "Score details › MIDI, no message opens this score yet."
   },
+  "detailsMidiLocked": "Locked by Restrictions. This score’s MIDI can’t be changed, and isn’t sent or used to open it.",
+  "@detailsMidiLocked": {
+    "description": "Score details › MIDI, above the (grayed out) settings when Restrictions lock 'External connections and automation': nothing here can be changed, messages aren't sent when the score opens, and its trigger doesn't open it."
+  },
   "detailsMidiLearn": "Learn",
   "@detailsMidiLearn": {
     "description": "Score details › MIDI, button: wait for a message from the device and use it to open this score. Keep short."
@@ -2696,7 +2712,7 @@
   },
   "printIncludeMarkings": "Include markings",
   "@printIncludeMarkings": {
-    "description": "Switch in the print choice: print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
+    "description": "Switch in the print choice (always shown; remembers the last answer): print the pages with your ink, text and stamps on them (off prints the clean sheet music)."
   },
   "printAction": "Print…",
   "@printAction": {
@@ -3988,6 +4004,10 @@
   "@layersTitle": {
     "description": "Small all-caps heading of the Layers popover (layers are separately shown/hidden sets of markup). Use capitals if your script has them."
   },
+  "inkLayerHidden": "This layer is hidden — show it to draw",
+  "@inkLayerHidden": {
+    "description": "Toast while marking up when the active layer is hidden in the Layers popover: drawing, text, stamps, erasing and selecting do nothing until the layer is shown (its eye button)."
+  },
   "layersAdd": "Add layer",
   "@layersAdd": {
     "description": "Button at the bottom of the Layers popover that adds a new empty layer. Keep short: half-width button."
@@ -4829,6 +4849,24 @@
   "@audioNothingYet": {
     "description": "Audio tool: shown in place of the player when the score has no tracks or takes."
   },
+  "audioStillPlaying": "Still playing: {track}",
+  "@audioStillPlaying": {
+    "description": "Audio tool: a track from an earlier score, set to Keep playing across scores, still playing after this score opened.",
+    "placeholders": {
+      "track": {
+        "type": "String",
+        "example": "Gould 1981"
+      }
+    }
+  },
+  "audioStillPlayingDetail": "From an earlier score. It doesn’t turn these pages.",
+  "@audioStillPlayingDetail": {
+    "description": "Audio tool: under 'Still playing: …', saying the track came from the score before and won't follow this score's pages."
+  },
+  "audioStopStillPlaying": "Stop",
+  "@audioStopStillPlaying": {
+    "description": "Audio tool: button that stops the track still playing from an earlier score."
+  },
   "audioRecordTake": "Record a take",
   "@audioRecordTake": {
     "description": "Audio tool: button that starts recording a new take with the microphone. Sits beside 'Add a track'."
@@ -5349,14 +5387,28 @@
   },
   "metronomeCountIn": "Count in",
   "@metronomeCountIn": {
-    "description": "Metronome: switch row title; plays a few bars before the music starts, then stops."
+    "description": "Metronome: switch row title; when the metronome starts, it clicks a few lead-in bars before the music begins, then keeps going."
   },
-  "metronomeCountInDetail": "{bars, plural, =1{Stops after 1 bar} other{Stops after {bars} bars}}",
+  "metronomeCountInDetail": "{bars, plural, =1{1 bar before the music} other{{bars} bars before the music}}",
   "@metronomeCountInDetail": {
-    "description": "Metronome: detail under 'Count in': how many bars (measures) the count-in lasts before the metronome stops.",
+    "description": "Metronome: detail under 'Count in': how many lead-in bars (measures) it clicks on starting, before the music begins; it keeps going after them.",
     "placeholders": {
       "bars": {
         "type": "int"
+      }
+    }
+  },
+  "metronomeCountingIn": "Counting in · bar {bar} of {bars}",
+  "@metronomeCountingIn": {
+    "description": "Metronome: shown above the beat lights while it clicks the count-in's lead-in bars.",
+    "placeholders": {
+      "bar": {
+        "type": "int",
+        "example": "1"
+      },
+      "bars": {
+        "type": "int",
+        "example": "2"
       }
     }
   },
@@ -5407,12 +5459,13 @@
       }
     }
   },
-  "tunerReference": "Reference  A = {hz} Hz",
-  "@tunerReference": {
-    "description": "Tuner: the reference pitch, with − and + buttons beside it. 'A' is the note name (notation, keep as is); Hz = hertz.",
+  "tuningA4": "Tuning A4 = {hz} Hz",
+  "@tuningA4": {
+    "description": "Tuner, Tone and the piano's settings: the score's tuning, the pitch of A4 (the A above middle C) in hertz, with − and + buttons beside it. 'A4' is the note name (notation, keep as is); Hz = hertz.",
     "placeholders": {
       "hz": {
-        "type": "int"
+        "type": "int",
+        "example": "440"
       }
     }
   },
@@ -5463,9 +5516,9 @@
   "@tunerMicDenied": {
     "description": "Tuner, Listen mode: shown when the app may not use the microphone. Encore is the app's short name."
   },
-  "tunerListening": "Listening… play a note",
+  "tunerListening": "Listening…",
   "@tunerListening": {
-    "description": "Tuner, Listen mode: shown while the microphone is on but no note is heard yet."
+    "description": "Tuner: shown in gray under the note, in place of the cents, while the microphone is on but no note is heard yet."
   },
   "tunerStart": "Start tuner",
   "@tunerStart": {
@@ -5477,7 +5530,7 @@
   },
   "tunerMicOff": "Microphone off",
   "@tunerMicOff": {
-    "description": "Tuner, Listen mode: status when the microphone is not listening."
+    "description": "Tuner: shown in gray under the note, in place of the cents, when the microphone is not listening."
   },
   "trackNoneTitle": "No track linked",
   "@trackNoneTitle": {
@@ -6368,6 +6421,30 @@
       }
     }
   },
+  "backupIncludeAppSettings": "App settings",
+  "@backupIncludeAppSettings": {
+    "description": "Backup dialog, Create panel: switch; when on, backups hold the app settings (preferences, assistant connections, search history, import options). Applies to every backup, manual and automatic."
+  },
+  "backupIncludeBindings": "Pedal & MIDI bindings",
+  "@backupIncludeBindings": {
+    "description": "Backup dialog, Create panel: switch; when on, backups hold which pedal keys and MIDI messages do what. Applies to every backup, manual and automatic."
+  },
+  "backupPartsNote": "These apply to every backup, manual and automatic.",
+  "@backupPartsNote": {
+    "description": "Backup dialog, Create panel: small note under the App settings and Pedal & MIDI bindings switches."
+  },
+  "backupRestoreAppSettings": "Restore app settings",
+  "@backupRestoreAppSettings": {
+    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings. Shown only when the backup holds them."
+  },
+  "backupRestoreBindings": "Restore pedal & MIDI bindings",
+  "@backupRestoreBindings": {
+    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's pedal and MIDI bindings. Shown only when the backup holds them."
+  },
+  "backupRestoreMergeLink": "To merge a backup into this library instead, use Sync › Merge from a backup",
+  "@backupRestoreMergeLink": {
+    "description": "Backup dialog, Restore group: line under the restore rows; tapping it opens Tools › Sync in its Merge from a backup mode. 'Sync' and 'Merge from a backup' are names in the app (syncTitle, syncModeMerge)."
+  },
   "backupCreate": "Create backup",
   "@backupCreate": {
     "description": "Backup dialog: main button that makes a backup file."
@@ -6381,10 +6458,6 @@
         "example": "1.4 GB"
       }
     }
-  },
-  "backupRestoreSettings": "Restore app settings too",
-  "@backupRestoreSettings": {
-    "description": "Backup dialog, Restore group: switch; when off, restoring a backup keeps this device's app settings."
   },
   "backupAutoHeader": "AUTOMATIC BACKUPS",
   "@backupAutoHeader": {
@@ -6563,10 +6636,6 @@
   "backupRestoreFromFile": "Restore from file…",
   "@backupRestoreFromFile": {
     "description": "Backup dialog: row that restores the library from a backup file."
-  },
-  "backupIncludeSettings": "Include app settings",
-  "@backupIncludeSettings": {
-    "description": "Backup dialog: switch that also restores the app settings from the backup."
   },
   "backupRestore": "Restore",
   "@backupRestore": {
@@ -8840,9 +8909,9 @@
   "@importOtherPartAudio": {
     "description": "Import from another app's backup, review list: audio files attached to scores. Checkbox row with their total size beside it."
   },
-  "importOtherDuplicates": "{count, plural, =1{1 score is already in your library and will be skipped.} other{{count} scores are already in your library and will be skipped.}}",
+  "importOtherDuplicates": "{count, plural, =1{1 score is already in your library: it won’t be added again, but the parts you chose are added to it.} other{{count} scores are already in your library: they won’t be added again, but the parts you chose are added to them.}}",
   "@importOtherDuplicates": {
-    "description": "Import from another app's backup, under the review list: scores found in both libraries are not added again.",
+    "description": "Import from another app's backup, under the review list: scores found in both libraries are not added again, but the ticked markings, bookmarks, audio and categories are put on the copy already in the library.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -9131,6 +9200,46 @@
       "count": {
         "type": "int",
         "example": "12"
+      }
+    }
+  },
+  "importOtherNoteNotInLibrary": "{count, plural, =1{1 score isn’t in your library and was skipped} other{{count} scores aren’t in your library and were skipped}}",
+  "@importOtherNoteNotInLibrary": {
+    "description": "Import from another app’s backup with “Scores and their files” unticked, list of what was left out after it finished: scores with no matching score in the library to put their markings, bookmarks, audio and categories on.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "12"
+      }
+    }
+  },
+  "importOtherNotePagesDiffer": "{count, plural, =1{Markings and bookmarks of 1 score were skipped: the copy in your library has a different number of pages} other{Markings and bookmarks of {count} scores were skipped: the copies in your library have a different number of pages}}",
+  "@importOtherNotePagesDiffer": {
+    "description": "Import from another app’s backup, list of what was left out after it finished: scores already in the library whose page count no longer matches the backup, so markings and bookmarks were not put on them (they could land on the wrong pages).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "importOtherAddedToExisting": "{count, plural, =1{1 score was already in your library: the parts you chose were added to it, leaving out any it already had.} other{{count} scores were already in your library: the parts you chose were added to them, leaving out any they already had.}}",
+  "@importOtherAddedToExisting": {
+    "description": "Import from another app’s backup, after it finished: scores that were already in the library got the ticked markings, bookmarks, audio and categories; ones they already had (from an earlier import) were not added twice.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
+      }
+    }
+  },
+  "importOtherScoresOff": "{count, plural, =0{With Scores off, nothing comes in: none of these scores are in your library yet.} =1{With Scores off, the parts you chose go onto the 1 matching score in your library; the rest are skipped.} other{With Scores off, the parts you chose go onto the {count} matching scores in your library; the rest are skipped.}}",
+  "@importOtherScoresOff": {
+    "description": "Import from another app’s backup, a one-line note under the review list when “Scores and their files” is unticked: the other parts are added to the matching scores the library already has; scores it doesn’t have are skipped. {count} is how many of the backup’s scores the library has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "17"
       }
     }
   },
@@ -10250,9 +10359,17 @@
   "@syncModeCloud": {
     "description": "Sync screen: mode tab for syncing through a folder on a cloud service."
   },
-  "syncModeBackup": "Backup or snapshot",
-  "@syncModeBackup": {
-    "description": "Sync screen: mode tab for updating this device from a backup file or a local snapshot."
+  "syncModeMerge": "Merge from a backup",
+  "@syncModeMerge": {
+    "description": "Sync screen: mode tab for merging a backup file or a local snapshot into this device's library (unlike Backup › Restore, which replaces it)."
+  },
+  "syncMergeTitle": "Merge from a backup",
+  "@syncMergeTitle": {
+    "description": "Sync screen, Merge from a backup mode: card title."
+  },
+  "syncMergeReplaceLink": "To replace the whole library instead, use Backup › Restore",
+  "@syncMergeReplaceLink": {
+    "description": "Sync screen, Merge from a backup mode: line under the intro; tapping it opens Tools › Backup. 'Backup' and 'Restore' are names in the app (backupTitle, backupRestoreHeader)."
   },
   "syncThisDevice": "this device",
   "@syncThisDevice": {
@@ -11363,10 +11480,6 @@
         "example": "/Quartet"
       }
     }
-  },
-  "syncBackupTitle": "Update from a backup",
-  "@syncBackupTitle": {
-    "description": "Backup sync: card title."
   },
   "syncBackupIntro": "Brings scores, setlists and changes from a backup into this device, with the options you choose. The backup itself never changes.",
   "@syncBackupIntro": {

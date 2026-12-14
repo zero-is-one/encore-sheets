@@ -1,4 +1,6 @@
 import 'package:encore_sheets/core/widgets/encore_widgets.dart';
+import 'package:encore_sheets/features/face/face_actions.dart';
+import 'package:encore_sheets/features/face/face_turner.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/widgets/reader_tools_menu.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -217,5 +219,19 @@ void main() {
     await tester.tap(find.text('Share'));
     expect(locked, ReaderTool.share);
     expect(opened, isNull);
+  });
+
+  testWidgets("no Face gestures where faces can't be read", (tester) async {
+    final was = FaceTurner.shared;
+    addTearDown(() => FaceTurner.shared = was);
+    await _pump(tester);
+    expect(find.text('Face gestures'), findsOneWidget);
+    FaceTurner.shared = FaceTurner(supported: false);
+    expect(ReaderTool.faceGestures.available, isFalse);
+    expect(ReaderAction.faceGestures.offered, isFalse);
+    expect(offeredReaderActions, isNot(contains(ReaderAction.faceGestures)));
+    await tester.pumpWidget(const SizedBox());
+    await _pump(tester);
+    expect(find.text('Face gestures'), findsNothing);
   });
 }

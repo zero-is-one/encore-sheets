@@ -115,23 +115,33 @@ List<IndexRow> parseSongbookIndex(String text, int pageCount) {
 }
 
 /// Adds [rows] to [marks] as bookmarks that are items, then gives each
-/// item its row's details. Returns how many were added.
+/// item its row's details. Returns how many were added. In a score window
+/// the main app makes the items and gives them their details (see
+/// [ScoreMarks.relay]).
 int addSongbookItems(ScoreMarks marks, List<IndexRow> rows) {
+  final first = marks.bookmarks.length;
   final added = [
     for (final (i, r) in rows.indexed)
-      (_range(r.title, r.start, r.end, marks.bookmarks.length + i)
-        ..ownItem = true),
+      (_range(r.title, r.start, r.end, first + i)..ownItem = true),
   ];
   marks.bookmarks.addAll(added);
-  marks.changed(); // makes the items
+  final byIndex = {for (final (i, r) in rows.indexed) first + i: r};
+  marks.bookmarksChanged(songbook: byIndex); // makes the items
+  giveSongbookDetails(marks, byIndex);
+  return added.length;
+}
+
+/// Gives the items made from [marks]' bookmarks the details of their
+/// songbook [rows], by bookmark index.
+void giveSongbookDetails(ScoreMarks marks, Map<int, IndexRow> rows) {
   final library = Library.shared;
   final details = <Score>[
-    for (final (i, b) in added.indexed)
-      if (library.scoreByUid(b.item) case final item?)
-        _withDetails(item, rows[i]),
+    for (final MapEntry(key: i, value: r) in rows.entries)
+      if (i < marks.bookmarks.length)
+        if (library.scoreByUid(marks.bookmarks[i].item) case final item?)
+          _withDetails(item, r),
   ];
-  library.updateAll(details);
-  return added.length;
+  if (details.isNotEmpty) library.updateAll(details);
 }
 
 Score _withDetails(Score item, IndexRow r) => item.copyWith(

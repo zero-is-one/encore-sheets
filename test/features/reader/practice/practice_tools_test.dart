@@ -105,6 +105,54 @@ void main() {
     t.toggleTrack();
   });
 
+  test('a track set to keep playing plays on in the next score', () async {
+    final a = PracticeTools();
+    a.toggleTrack();
+    // Off: opening another score stops it.
+    expect(a.handOnPlaying(), isNull);
+    a.track.setKeepPlaying(true);
+    final playing = a.track;
+    final handed = a.handOnPlaying();
+    expect(handed, same(playing));
+    expect(handed!.onCue, isNull);
+    a.dispose();
+    expect(handed.playing, isTrue);
+
+    final b = PracticeTools(carried: handed);
+    addTearDown(b.dispose);
+    expect(b.carried, same(handed));
+    expect(b.track, isNot(same(handed)));
+    expect(b.trackPlaying, isTrue);
+    expect(b.isRunning(PracticeTool.audio), isTrue);
+    expect(b.playingName, handed.name);
+    // This score's page turns aren't learnt by it.
+    b.addCue(9);
+    expect(handed.cues.map((c) => c.page), isNot(contains(9)));
+    // The audio button stops it.
+    b.toggleTrack();
+    expect(b.carried, isNull);
+    expect(b.trackPlaying, isFalse);
+    expect(handed.playing, isFalse);
+    await Future<void>.delayed(Duration.zero);
+  });
+
+  test('a replaced reader hands its playing track to the new one', () {
+    final old = PracticeTools();
+    final next = PracticeTools();
+    addTearDown(next.dispose);
+    old
+      ..toggleTrack()
+      ..track.setKeepPlaying(true);
+    final playing = old.track;
+    old.dispose();
+    expect(next.carried, same(playing));
+    // Playing this score's own audio takes over.
+    next.track.play();
+    expect(next.carried, isNull);
+    expect(playing.playing, isFalse);
+    next.track.pause();
+  });
+
   test('a new take is numbered past the highest, not the count', () {
     Take take(String name) => (name: name, length: Duration.zero, path: null);
     expect(nextTakeName(const []), 'Take 1');

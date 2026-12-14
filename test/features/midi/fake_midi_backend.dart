@@ -16,6 +16,9 @@ class FakeMidiBackend implements MidiBackend {
   final sent = <(List<int>, String)>[];
   bool bluetoothOn = true;
   bool scanning = false;
+
+  @override
+  bool bluetoothSupported = true;
   // Never closed: each test makes a new fake.
   // ignore: close_sinks
   final _input = StreamController<MidiInput>.broadcast(sync: true);

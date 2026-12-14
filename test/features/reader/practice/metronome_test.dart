@@ -28,17 +28,54 @@ void main() {
     expect(m.bpm, 60);
   });
 
-  testWidgets('count in stops after the set bars', (tester) async {
+  testWidgets('count in clicks lead-in bars, then keeps going', (tester) async {
+    var turns = 0;
     final m = Metronome()
+      ..onAutoTurn = (() => turns++)
       ..setBpm(120)
       ..setBeatsPerBar(4)
       ..setCountIn(on: true, bars: 2)
+      ..setAutoturn(on: true, beats: 4)
       ..toggle();
     addTearDown(m.dispose);
-    await tester.pump(const Duration(milliseconds: 500 * 7 + 10));
-    expect(m.running, isTrue);
+    expect(m.countingIn, isTrue);
+    expect((m.countInBar, m.countInLength), (1, 2));
+    await tester.pump(const Duration(milliseconds: 500 * 4 + 10));
+    expect(m.countInBar, 2);
+    await tester.pump(const Duration(milliseconds: 500 * 3));
+    expect(m.countingIn, isTrue);
+    // Autoturn waits for the music: no turn during the 8 lead-in beats.
+    expect(turns, 0);
     await tester.pump(const Duration(milliseconds: 500));
-    expect(m.running, isFalse);
+    expect(m.countingIn, isFalse);
+    expect(m.running, isTrue);
+    await tester.pump(const Duration(milliseconds: 500 * 4));
+    expect(turns, 1);
+    m.toggle();
+    // Carried on into the next piece: no count-in.
+    m.toggle(withCountIn: false);
+    expect(m.countingIn, isFalse);
+    m.toggle();
+  });
+
+  test('autoturn steps by whole bars', () {
+    final m = Metronome()..setBeatsPerBar(3);
+    addTearDown(m.dispose);
+    expect(m.beatsPerPage, 64);
+    m.stepAutoturnBars(1);
+    expect(m.beatsPerPage, 66);
+    m.stepAutoturnBars(1);
+    expect(m.beatsPerPage, 69);
+    m
+      ..setAutoturn(beats: 64)
+      ..stepAutoturnBars(-1);
+    expect(m.beatsPerPage, 63);
+    m.stepAutoturnBars(-1);
+    expect(m.beatsPerPage, 60);
+    m
+      ..setAutoturn(beats: 3)
+      ..stepAutoturnBars(-1);
+    expect(m.beatsPerPage, 3);
   });
 
   testWidgets('autoturn turns the page every set number of beats', (

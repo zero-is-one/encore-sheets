@@ -7,8 +7,10 @@ import '../../../core/midi/midi_message.dart';
 import '../../../core/sample_data/sample_library.dart';
 import '../../../core/storage/app_storage.dart';
 import '../../../core/theme/encore_colors.dart';
+import '../../../core/window_mode.dart';
 import '../score_view/score_layout.dart';
 import 'bookmark.dart';
+import 'bookmark_import.dart';
 import 'bookmark_items.dart';
 import 'button_action.dart';
 import 'page_analysis.dart';
@@ -338,13 +340,37 @@ class ScoreMarks extends ChangeNotifier {
   Timer? _zoomSave;
 
   /// Call after changing any mark: saves, brings the library's items in
-  /// line with the bookmarks, and notifies.
+  /// line with the bookmarks, and notifies. A score window saves nothing
+  /// and makes no items: the main app does both once handed the bookmarks
+  /// ([bookmarksChanged]).
   void changed() {
     _zoomSave?.cancel();
     _zoomSave = null;
     revision++;
     AppStorage.write('marks/$id', marksToJson(this));
-    syncBookmarkItems(this);
+    if (!WindowMode.scoreWindow) syncBookmarkItems(this);
+    notifyListeners();
+  }
+
+  /// Where a score window hands its bookmark edits, for the main app to
+  /// save (`ScoreWindowLink`); null in the main app. [songbook] holds the
+  /// details for the items a songbook index adds, by bookmark index.
+  static void Function(ScoreMarks marks, {Map<int, IndexRow>? songbook})?
+  relay;
+
+  /// Call after changing [bookmarks]: [changed], and in a score window,
+  /// hands them to the main app ([relay]).
+  void bookmarksChanged({Map<int, IndexRow>? songbook}) {
+    changed();
+    relay?.call(this, songbook: songbook);
+  }
+
+  /// Takes [list] as the bookmarks, without saving: the main app's copy,
+  /// once it has saved them (or another window changed them). Updated in
+  /// place ([mergeBookmarks]), so a bookmark being edited stays on screen.
+  void adoptBookmarks(List<Bookmark> list) {
+    mergeBookmarks(bookmarks, list);
+    revision++;
     notifyListeners();
   }
 }

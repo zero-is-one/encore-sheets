@@ -5,7 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/encore_colors.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../settings/app_prefs.dart';
 import '../../settings/general_settings.dart';
 import '../annotation_session.dart';
@@ -29,6 +31,7 @@ import 'stamp_loupe.dart';
 import 'text_edit.dart';
 import 'text_editor.dart';
 
+part 'ink_canvas_layer.dart';
 part 'ink_canvas_select.dart';
 part 'ink_canvas_stamp.dart';
 part 'ink_canvas_stroke.dart';
@@ -234,6 +237,8 @@ class _InkCanvasState extends State<InkCanvas> {
       _finishOnUp = true;
       return;
     }
+    // The active layer is hidden: ink put there wouldn't show.
+    if (!_layerShown(e.timeStamp)) return;
     _pointer = e.pointer;
     _downAt = e.timeStamp;
     _stylus = e.kind == PointerDeviceKind.stylus;
@@ -409,6 +414,7 @@ class _InkCanvasState extends State<InkCanvas> {
           behavior: HitTestBehavior.opaque,
           onPointerDown: (e) {
             if (selecting && _s.copiedInk != null) {
+              if (!_layerShown(e.timeStamp)) return;
               _paste(_frac(e.localPosition, size));
               _s.update(() => _s.copiedInk = null);
               return;

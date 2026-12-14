@@ -161,7 +161,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
       color: markColors[_marks.bookmarks.length % markColors.length],
     );
     _marks.bookmarks.add(b);
-    _marks.changed();
+    _marks.bookmarksChanged();
     setState(() => _editing = b);
   }
 
@@ -458,7 +458,7 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
     pickerOpen: _picker,
     onPicker: () => setState(() => _picker = !_picker),
     onDone: () {
-      _marks.changed();
+      _marks.bookmarksChanged();
       _closeEditor();
     },
     onDelete: () {
@@ -468,11 +468,11 @@ class _BookmarksPopoverState extends State<BookmarksPopover> {
       _closeEditor();
       if (at < 0) return;
       marks.bookmarks.removeAt(at);
-      marks.changed();
+      marks.bookmarksChanged();
       showUndoToast(context, l10n.toolbarBookmarkDeleted, () {
         final to = at.clamp(0, marks.bookmarks.length);
         marks.bookmarks.insert(to, editing);
-        marks.changed();
+        marks.bookmarksChanged();
         if (mounted) setState(() {});
       });
     },

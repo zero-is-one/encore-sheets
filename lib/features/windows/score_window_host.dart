@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/window_mode.dart';
+import 'score_window_link.dart';
 
 /// A score window's side of its native window ("encore/score_window"):
 /// tells it the score and page showing (`state`: its title, and what to
@@ -50,6 +51,7 @@ abstract final class ScoreWindowHost {
   /// stops PDFium's worker, so nothing of this engine outlives it.
   static Future<void> release() async {
     stop();
+    ScoreWindowLink.stop();
     released.value = true;
     // The reader leaves on the next frame; its documents close with it.
     await WidgetsBinding.instance.endOfFrame;

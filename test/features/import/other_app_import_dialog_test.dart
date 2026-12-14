@@ -99,6 +99,11 @@ void main() {
     await tester.pump();
     expect(find.text('Import'), findsOneWidget);
     expect(find.textContaining('17 scores are already'), findsNothing);
+    // …and says where the other parts go instead.
+    expect(
+      find.textContaining('onto the 17 matching scores in your library'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();

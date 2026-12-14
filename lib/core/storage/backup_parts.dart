@@ -1,0 +1,120 @@
+import 'dart:convert';
+
+/// The parts of a backup the user can leave out (when making it) or leave
+/// alone (when restoring it). Everything else is the library, which always
+/// goes in and always comes back.
+enum BackupPart {
+  /// App settings: preferences, assistant connections, cloud accounts,
+  /// search history, import options, the piano, sync options.
+  settings,
+
+  /// Pedal and MIDI bindings: the MIDI messages and the keyboard keys
+  /// (pedals send keys) bound to each action, and the MIDI devices seen.
+  bindings,
+}
+
+/// What a backup holds, and which of the library folder's files belong to
+/// which [BackupPart].
+abstract final class BackupContents {
+  /// Documents that are app settings (their file at the library folder's
+  /// top, `<name>.json`). Per-score display settings in `prefs` are kept
+  /// in the library's database, so they stay with the library.
+  static const settingsDocs = {
+    'prefs',
+    'ai',
+    'cloud-accounts',
+    'searches',
+    'import-options',
+    'imslp',
+    'piano',
+    'sync_options',
+  };
+
+  /// The bindings' document. Its per-score MIDI (`scores`) is kept in the
+  /// library's database, so it stays with the library.
+  static const bindingsDoc = 'midi';
+
+  /// The key of `prefs` that holds the keyboard bindings, which go with
+  /// [BackupPart.bindings], not the rest of the preferences.
+  static const keysPref = 'keys';
+
+  /// Files of this device alone, never backed up or restored: its identity
+  /// and its record of the last backup.
+  static const deviceOnly = {'device.json', 'backup.json'};
+
+  static const prefsFile = 'prefs.json';
+
+  /// The part file [relative] (a path inside the library folder) belongs
+  /// to; null for the library. `prefs.json` is both: see [prefsFile].
+  static BackupPart? partOf(String relative) {
+    if (!relative.endsWith('.json') || relative.contains('/')) return null;
+    final name = relative.substring(0, relative.length - 5);
+    if (settingsDocs.contains(name)) return BackupPart.settings;
+    if (name == bindingsDoc) return BackupPart.bindings;
+    return null;
+  }
+
+  /// The parts a backup's info (`backup.json`) says it holds. Older
+  /// backups say only `settings`: they always held the MIDI bindings,
+  /// and their keyboard keys came with the settings.
+  static Set<BackupPart> fromInfo(Map<Object?, Object?> info) => {
+    if (info['settings'] != false) BackupPart.settings,
+    if (info['bindings'] != false) BackupPart.bindings,
+  };
+
+  /// [info]'s fields for [parts].
+  static Map<String, Object?> toInfo(Set<BackupPart> parts) => {
+    'settings': parts.contains(BackupPart.settings),
+    'bindings': parts.contains(BackupPart.bindings),
+  };
+
+  /// `prefs.json` ([bytes]) with only what [parts] cover: the keys with
+  /// [BackupPart.bindings], the rest with [BackupPart.settings]. Null when
+  /// nothing is left.
+  static List<int>? prefsFor(List<int> bytes, Set<BackupPart> parts) {
+    final all = _decode(bytes);
+    if (all == null) return null;
+    final keys = parts.contains(BackupPart.bindings);
+    final rest = parts.contains(BackupPart.settings);
+    final out = {
+      for (final e in all.entries)
+        if (e.key == keysPref ? keys : rest) e.key: e.value,
+    };
+    return out.isEmpty ? null : utf8.encode(jsonEncode(out));
+  }
+
+  /// The `prefs.json` to write when restoring [parts] of [backup] over
+  /// this device's [here]: what [parts] cover from the backup (when it
+  /// has it), the rest from here. Null to leave this device's file alone.
+  static List<int>? mergePrefs(
+    List<int>? here,
+    List<int> backup,
+    Set<BackupPart> parts,
+  ) {
+    final from = _decode(backup);
+    if (from == null) return null;
+    final keys =
+        parts.contains(BackupPart.bindings) && from.containsKey(keysPref);
+    final rest =
+        parts.contains(BackupPart.settings) &&
+        from.keys.any((k) => k != keysPref);
+    if (!keys && !rest) return null;
+    final mine = here == null ? null : _decode(here);
+    final restFrom = rest ? from : mine;
+    final keysFrom = keys ? from : mine;
+    final out = <String, Object?>{
+      for (final e in (restFrom ?? const {}).entries)
+        if (e.key != keysPref) e.key: e.value,
+      keysPref: ?keysFrom?[keysPref],
+    };
+    return utf8.encode(jsonEncode(out));
+  }
+
+  static Map<String, Object?>? _decode(List<int> bytes) {
+    try {
+      return (jsonDecode(utf8.decode(bytes)) as Map).cast<String, Object?>();
+    } on Object {
+      return null;
+    }
+  }
+}

@@ -10,6 +10,7 @@ import 'audio_player_card.dart';
 import 'audio_setting_pop_outs.dart';
 import 'audio_track_pop_outs.dart';
 import 'pop_out.dart';
+import 'still_playing_row.dart';
 
 /// The Audio tool: the player for the loaded track or take, four tiles
 /// opening Pitch and speed, Loop, Volume and While playing, the score's
@@ -56,6 +57,10 @@ class AudioPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (tools.carried != null) ...[
+          StillPlayingRow(tools: tools),
+          const SizedBox(height: 10),
+        ],
         if (a.micDenied)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),

@@ -7,14 +7,17 @@ import '../../../core/theme/encore_theme.dart';
 import '../../../core/widgets/encore_switch.dart';
 import '../../../core/widgets/encore_widgets.dart';
 
-/// Last backup line, what a backup holds, Include app settings and the
-/// Create backup button, which turns into a progress bar while [busy].
+/// Last backup line, what a backup holds, the App settings and Pedal &
+/// MIDI bindings switches (for every backup, manual and automatic), and
+/// the Create backup button, which turns into a progress bar while [busy].
 class CreateBackupPanel extends StatelessWidget {
   const CreateBackupPanel({
     required this.lastBackup,
     required this.size,
     required this.settings,
     required this.onSettings,
+    required this.bindings,
+    required this.onBindings,
     required this.busy,
     required this.onCreate,
     super.key,
@@ -27,6 +30,8 @@ class CreateBackupPanel extends StatelessWidget {
 
   final bool settings;
   final VoidCallback onSettings;
+  final bool bindings;
+  final VoidCallback onBindings;
   final bool busy;
   final VoidCallback onCreate;
 
@@ -80,34 +85,20 @@ class CreateBackupPanel extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 6),
-          SizedBox(
-            height: 44,
-            child: Tap(
-              onTap: busy ? null : onSettings,
-              radius: 10,
-              child: Row(
-                children: [
-                  AppIcon(
-                    TablerIcons.settings,
-                    size: 15,
-                    color: EncoreColors.textPrimary,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.backupIncludeSettings,
-                      style: EncoreText.sans(size: TextSize.body),
-                    ),
-                  ),
-                  EncoreSwitch(
-                    value: settings,
-                    onTap: busy ? null : onSettings,
-                  ),
-                ],
-              ),
-            ),
+          _PartSwitch(
+            icon: TablerIcons.settings,
+            label: l10n.backupIncludeAppSettings,
+            value: settings,
+            onTap: busy ? null : onSettings,
           ),
-          const SizedBox(height: 8),
+          _PartSwitch(
+            icon: TablerIcons.keyboard,
+            label: l10n.backupIncludeBindings,
+            value: bindings,
+            onTap: busy ? null : onBindings,
+          ),
+          Text(l10n.backupPartsNote, style: muted),
+          const SizedBox(height: 10),
           if (busy)
             const _Progress()
           else
@@ -121,6 +112,42 @@ class CreateBackupPanel extends StatelessWidget {
               onTap: onCreate,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A switch row: whether a part goes in every backup.
+class _PartSwitch extends StatelessWidget {
+  const _PartSwitch({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: Tap(
+        onTap: onTap,
+        radius: 10,
+        child: Row(
+          children: [
+            AppIcon(icon, size: 15, color: EncoreColors.textPrimary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(label, style: EncoreText.sans(size: TextSize.body)),
+            ),
+            EncoreSwitch(value: value, onTap: onTap),
+          ],
+        ),
       ),
     );
   }

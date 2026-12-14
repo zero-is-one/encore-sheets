@@ -19,26 +19,35 @@ class MsDetails {
 
   /// [score] with [song]'s title, rating, difficulty, length and, when
   /// chosen, its composers, genres, key, keywords and other groupings.
-  Score apply(Score score, MsSong song) {
-    var s = score.copyWith(
-      title: song.title.isEmpty ? null : song.title,
-      rating: song.stars,
-      difficulty: song.difficulty,
-      seconds: song.duration > 0 ? song.duration : null,
-    );
+  ///
+  /// [existing]: the score was already in the library. Its title, rating,
+  /// difficulty and length stay as they are, and a composer, genre or key
+  /// is only filled in where it has none; tags and category values are
+  /// added to its own.
+  Score apply(Score score, MsSong song, {bool existing = false}) {
+    var s = existing
+        ? score
+        : score.copyWith(
+            title: song.title.isEmpty ? null : song.title,
+            rating: song.stars,
+            difficulty: song.difficulty,
+            seconds: song.duration > 0 ? song.duration : null,
+          );
     if (!choices.has(OtherAppPart.categories)) return s;
     final keywords = [
       for (final k in song.keywords.split(','))
         if (k.trim().isNotEmpty) k.trim(),
     ];
+    String? fill(String had, List<String> values) =>
+        values.isEmpty || (existing && had.trim().isNotEmpty)
+        ? null
+        : values.join(', ');
     s = s.copyWith(
-      composer: song.values(MsField.composer).isEmpty
-          ? null
-          : song.values(MsField.composer).join(', '),
-      era: song.values(MsField.genre).isEmpty
-          ? null
-          : song.values(MsField.genre).join(', '),
-      keySignature: song.values(MsField.key).firstOrNull,
+      composer: fill(s.composer, song.values(MsField.composer)),
+      era: fill(s.era, song.values(MsField.genre)),
+      keySignature: fill(s.keySignature, [
+        ...song.values(MsField.key).take(1),
+      ]),
       tags: {...s.tags, ...keywords}.toList(),
     );
     final named = {
