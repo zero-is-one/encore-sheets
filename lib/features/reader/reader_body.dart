@@ -181,6 +181,11 @@ extension _Body on _ReaderScreenState {
                     if (revision != _pieceRevision) return;
                     final full = _turnShowsElsewhere;
                     _page = p;
+                    // Cropping goes on with the page turned to.
+                    if (_crop case final c?
+                        when !_cropPages(count).contains(c.page)) {
+                      c.select(p);
+                    }
                     _showTurn(full);
                   },
                   onToggleControls: () {
@@ -197,16 +202,15 @@ extension _Body on _ReaderScreenState {
                   },
                   onAnnotate: _startAnnotating,
                   onStylusMarkup: () => _byStylus = true,
-                  // The page being cropped shows whole, under the handles.
+                  // The page being cropped shows whole, under the handles;
+                  // the other page of a spread at the box it has so far.
                   geometryRevision: (
                     _measurementRevision,
                     _marks,
                     _marks.revision,
-                    _crop == null ? null : _page,
+                    _crop?.page,
                   ),
-                  pageCrop: (i) => _crop != null && i == _page
-                      ? (rect: null, angle: _crop!.angle)
-                      : (rect: _marks.crops[i], angle: _marks.angles[i] ?? 0),
+                  pageCrop: _shownCrop,
                   linesOf: (p) => _lines.of(document, p),
                   onCorner: _onCorner,
                   onHold: () => _update(() => _display = true),

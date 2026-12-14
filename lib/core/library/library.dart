@@ -291,10 +291,18 @@ class Library extends ChangeNotifier {
   /// Saved, but listeners aren't rebuilt: nothing on screen as a score
   /// opens shows when it was opened. Lists that do (recent first) see
   /// [revision] move on and catch up the next time they show.
-  void opened(int id) {
+  ///
+  /// Not [recent] (a piece reached in a setlist: the user opened the
+  /// setlist, not this score): only marked open, its place among the
+  /// recents and its opened time left as they were.
+  void opened(int id, {bool recent = true}) {
     final s = _live(id);
     openId = id;
     if (s == null) return;
+    if (!recent) {
+      _saveQuietly();
+      return;
+    }
     if (_current.isNotEmpty) {
       final recent = _recents.putIfAbsent(_current, () => [])
         ..remove(id)

@@ -163,7 +163,8 @@ extension _PieceSwitch on _ReaderScreenState {
         if (!mounted || _pieceRevision != revision) return;
         final library = Library.shared;
         library.batch(() {
-          library.opened(next.id);
+          // A setlist's pieces don't become recent scores.
+          library.opened(next.id, recent: widget.setlist == null);
           if (widget.setlist case final l?) {
             library.play(l.id, _pieceSlot + 1);
           } else {
