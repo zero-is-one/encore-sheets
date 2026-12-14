@@ -93,7 +93,9 @@ extension _Ahead on ScoreViewState {
             continuous: piece.continuous,
             twoUp: piece.twoUp,
             singleInSpread:
-                piece.first == piece.pageCount - 1 && !piece.bridge,
+                piece.first == piece.pageCount - 1 &&
+                !piece.bridge &&
+                piece.onward == null,
           ),
           crop,
         ),
