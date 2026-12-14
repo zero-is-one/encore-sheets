@@ -132,5 +132,8 @@ ThemeData buildEncoreTheme() {
   );
   return base.copyWith(
     textTheme: GoogleFonts.workSansTextTheme(base.textTheme),
+    // Menu and list dividers in the same soft gray as the app's own
+    // hairlines (Material's dark default reads as white).
+    dividerTheme: DividerThemeData(color: EncoreColors.divider),
   );
 }
