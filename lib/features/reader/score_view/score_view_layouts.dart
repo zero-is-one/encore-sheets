@@ -156,6 +156,11 @@ extension _Layouts on ScoreViewState {
             padding: const EdgeInsets.all(_spreadPadding),
             child: SpreadRow(
               pages: [for (final p in pages) page(p, shadow: true)],
+              blankAt: spreadBlankAt(
+                first,
+                count,
+                alternate: layout.alternate,
+              ),
               gap: _spreadGap,
               alignment: GeneralSettings.shared.pageAlign.alignment,
             ),

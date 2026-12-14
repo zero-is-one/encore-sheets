@@ -73,6 +73,14 @@ void main() {
     expect(spreadPages(4, 5, alternate: false), [4]);
   });
 
+  test('a last page alone keeps an empty slot beside it', () {
+    expect(spreadBlankAt(4, 5, alternate: false), 1);
+    expect(spreadBlankAt(4, 5, alternate: true), 1);
+    expect(spreadBlankAt(3, 4, alternate: true), 0);
+    expect(spreadBlankAt(2, 4, alternate: false), isNull);
+    expect(spreadBlankAt(0, 1, alternate: false), isNull);
+  });
+
   test('into the next piece, the last page keeps its side', () {
     // 4 pages: the last (3) is on the right, so the next piece's first
     // page takes the left; 5 pages: the last (4) is on the left.
