@@ -12,17 +12,27 @@ import '../display_modes.dart';
 /// The top of the Display card: the display mode in use and why (the
 /// screen's shape, a setlist, or picked by hand). Tapping it opens a menu
 /// of every mode: picking one pins it, Automatic lets the When of each
-/// decide again. [onPicked] follows a change.
+/// decide again. [onPicked] follows a change. The menu ends with Edit
+/// display modes ([onEdit]) where there's a Settings to open.
 class DisplayModeLine extends StatelessWidget {
   const DisplayModeLine({
     required this.inSetlist,
     required this.onPicked,
+    this.onEdit,
     super.key,
   });
 
   /// The reader is playing a setlist (a mode's When can ask for one).
   final bool inSetlist;
   final VoidCallback onPicked;
+
+  /// Opens Settings › Display › Display modes; null in a score window,
+  /// which has no settings.
+  final VoidCallback? onEdit;
+
+  /// The menu value of Edit display modes (a mode's is its uid, and
+  /// Automatic's the empty string).
+  static const _edit = '#edit';
 
   @override
   Widget build(BuildContext context) {
@@ -140,9 +150,42 @@ class DisplayModeLine extends StatelessWidget {
             hint: m.when.label(l10n),
             checked: pinned == m.uid,
           ),
+        if (onEdit != null) ...[
+          const PopupMenuDivider(),
+          PopupMenuItem(
+            value: _edit,
+            height: 44,
+            child: Row(
+              children: [
+                const SizedBox(width: 22),
+                const AppIcon(
+                  TablerIcons.adjustments_horizontal,
+                  size: 15,
+                  color: EncoreColors.amber,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.displayModesEdit,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EncoreText.sans(
+                      size: TextSize.callout,
+                      color: EncoreColors.amber,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
     if (picked == null) return;
+    if (picked == _edit) {
+      onEdit?.call();
+      return;
+    }
     DisplayModes.pin(picked.isEmpty ? null : DisplayModes.byUid(picked));
     onPicked();
   }

@@ -23,6 +23,7 @@ class DisplayOptionsCard extends StatelessWidget {
     required this.runsOn,
     required this.onChanged,
     required this.onClose,
+    this.onEditModes,
     super.key,
   });
 
@@ -39,6 +40,10 @@ class DisplayOptionsCard extends StatelessWidget {
 
   final VoidCallback onChanged;
   final VoidCallback onClose;
+
+  /// Opens Settings › Display › Display modes, from the end of the mode
+  /// menu; null in a score window.
+  final VoidCallback? onEditModes;
 
   @override
   Widget build(BuildContext context) {
@@ -83,7 +88,11 @@ class DisplayOptionsCard extends StatelessWidget {
                   onClose: onClose,
                 ),
                 const SizedBox(height: 16),
-                DisplayModeLine(inSetlist: inSetlist, onPicked: onChanged),
+                DisplayModeLine(
+                  inSetlist: inSetlist,
+                  onPicked: onChanged,
+                  onEdit: onEditModes,
+                ),
                 const SizedBox(height: 18),
                 DisplayOptionsBody(
                   options: options,

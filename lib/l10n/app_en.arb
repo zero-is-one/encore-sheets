@@ -2182,6 +2182,10 @@
   "@settingsPaper": {
     "description": "Settings › Display row: the paper tone of every page (White, Sepia, Night), for every display mode."
   },
+  "displayModesEdit": "Edit display modes…",
+  "@displayModesEdit": {
+    "description": "Last item of the display mode menu on the reader's Display card: opens Settings › Display › Display modes."
+  },
   "displayModesNote": "The first mode whose When matches is used. Drag a mode by its handle to change the order. A mode picked on the Display card wins until you pick Automatic again.",
   "@displayModesNote": {
     "description": "Note at the top of Settings › Display › Display modes."

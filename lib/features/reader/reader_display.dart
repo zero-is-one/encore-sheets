@@ -6,7 +6,7 @@ part of 'reader_screen.dart';
 /// ([DisplayModes]): Portrait or Landscape by the window's shape, Big
 /// screen on a big window, a mode of the user's own when its When
 /// matches, or the one pinned on the card. Every score reads the same.
-mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
+mixin _DisplayOptions on State<ReaderScreen>, _PageTurns, _ReaderCards {
   @override
   DisplayOptions get _opts =>
       DisplayModes.resolve(inSetlist: widget.setlist != null);
@@ -149,6 +149,13 @@ mixin _DisplayOptions on State<ReaderScreen>, _PageTurns {
       runsOn: _scrollMode || _tallPage,
       onChanged: _changedDisplay,
       onClose: () => setState(() => _display = false),
+      // A score window has no settings.
+      onEditModes: WindowMode.scoreWindow
+          ? null
+          : () {
+              _display = false;
+              _openSettingAt(SettingEntry.displayModes);
+            },
     ),
   );
 }

@@ -36,6 +36,12 @@ mixin _ReaderCards on State<ReaderScreen>, _PageTurns {
   /// the main app: a score window couldn't save that it was seen).
   bool _guide = !ReaderOnboarding.gestureGuideSeen && !WindowMode.scoreWindow;
 
+  /// Opens Settings at [e] (its category, and its page if it has one).
+  void _openSettingAt(SettingEntry e) => setState(() {
+    _appSettings = true;
+    _settingAt = e;
+  });
+
   /// Opens [score] in a new tab (on the reader's page, if it is the open
   /// score).
   void _openInTab(Score score);
