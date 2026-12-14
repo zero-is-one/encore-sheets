@@ -291,7 +291,8 @@ class _ReaderScreenState extends State<ReaderScreen>
       // One save and (at most) one rebuild for the lot.
       final library = Library.shared;
       library.batch(() {
-        library.opened(_current.id);
+        // A setlist's pieces don't become recent scores.
+        library.opened(_current.id, recent: widget.setlist == null);
         if (widget.setlist case final l?) {
           library.play(l.id, _pieceSlot + 1);
         } else {

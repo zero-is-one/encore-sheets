@@ -128,6 +128,22 @@ void main() {
     expect(lib.visibleScores.map((x) => x.id), [s1.id, s2.id]);
   });
 
+  test('a score opened but not as a recent stays where it was', () {
+    final a = lib.addLibrary('A');
+    final [s1, s2, ...] = lib.scores;
+    lib.setScoresInLibrary([s1.id, s2.id], a.uid, on: true);
+    lib.opened(s2.id);
+    lib.opened(s1.id);
+    final at = lib.scores.firstWhere((x) => x.id == s2.id).openedAt;
+    lib.opened(s2.id, recent: false);
+    expect(lib.openId, s2.id);
+    expect(lib.visibleScores.map((x) => x.id), [s1.id, s2.id]);
+    expect(lib.scores.firstWhere((x) => x.id == s2.id).openedAt, at);
+    lib.switchLibrary('');
+    lib.opened(s2.id, recent: false);
+    expect(lib.visibleScores.first.id, isNot(s2.id));
+  });
+
   test('deleting a library keeps its scores and setlists', () {
     final band = lib.addLibrary('Band');
     final s = lib.scores.first;
