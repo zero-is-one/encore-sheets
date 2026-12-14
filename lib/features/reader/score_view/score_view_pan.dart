@@ -6,6 +6,30 @@ part of 'score_view.dart';
 /// through the zoom. Not while performing (the page stays put) or while
 /// annotating or editing on it, where one finger is the pen's.
 extension _VerticalPan on ScoreViewState {
+  // InteractiveViewer bounds the entire viewport, including the margins
+  // beside the paper. Bound the paper itself, including during inertia.
+  void _boundWidthPan() {
+    final size = _viewSize;
+    if (!_keepsZoom ||
+        widget.canvasZoom ||
+        widget.layout.fit != FitMode.width ||
+        size == null ||
+        size.isEmpty) {
+      return;
+    }
+    final m = _zoom.value;
+    final t = m.getTranslation();
+    final x = clampWidthPan(
+      t.x,
+      viewport: size.width,
+      paperWidth: math.min(size.width, size.height * _aspectAt(widget.page)),
+      scale: m.entry(0, 0),
+    );
+    if (x != t.x) {
+      _zoom.value = m.clone()..setTranslationRaw(x, t.y, t.z);
+    }
+  }
+
   /// From anywhere on the page, the left and right tap zones too: a tap
   /// there still turns, as a pan only starts once the finger has moved.
   bool _canPanVertically({required bool mouse}) {

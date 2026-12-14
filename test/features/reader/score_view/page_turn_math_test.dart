@@ -2,6 +2,17 @@ import 'package:encore_sheets/features/reader/score_view/page_turn_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Fit width keeps both edges visible until pinched in', () {
+    double pan(double x, double scale) =>
+        clampWidthPan(x, viewport: 1000, paperWidth: 500, scale: scale);
+    expect(pan(-800, 2), -500);
+    expect(pan(-100, 2), -500);
+    expect(pan(-200, 1.5), -250);
+    expect(pan(-1500, 3), -1250);
+    expect(pan(-1000, 3), -1000);
+    expect(pan(0, 3), -750);
+  });
+
   zoomedDragTests();
   group('scrollTurnTarget', () {
     double? turn(double offset, int dir, {List<double> stops = const []}) =>
