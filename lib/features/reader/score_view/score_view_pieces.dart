@@ -14,6 +14,7 @@ class ScoreNeighbour {
     this.pageOverlay,
     this.pageCrop,
     this.bridge = false,
+    this.onward,
   });
 
   final PdfDocument document;
@@ -33,6 +34,11 @@ class ScoreNeighbour {
   /// The previous piece, two-up: its spread at [first] is its last page
   /// beside this score's first, as they showed together.
   final bool bridge;
+
+  /// The next piece, two-up: its spread at [first] is its last page beside
+  /// the first page of [onward], the piece after it, as they'll show once
+  /// turned to.
+  final ScoreNeighbour? onward;
 
   int get pageCount => document.pages.length;
 
@@ -64,19 +70,27 @@ extension _Pieces on ScoreViewState {
   }
 
   /// The neighbouring piece's spread nearest this score: the next piece's
-  /// first, or the previous piece's last.
-  Widget _pieceSpread(ScoreNeighbour n) => n.bridge && widget.twoUp
-      ? _bridgeRow([
-          _piecePage(n, n.first, shadow: true),
+  /// first, or the previous piece's last. A last page beside its partner in
+  /// the next piece or this one, as [_bridgeSpread] shows it once turned to.
+  Widget _pieceSpread(ScoreNeighbour n) {
+    final onward = n.onward;
+    if ((n.bridge && widget.twoUp) || (onward != null && n.twoUp)) {
+      return _bridgeRow([
+        _piecePage(n, n.first, shadow: true),
+        if (onward != null)
+          _piecePage(onward, 0, shadow: true)
+        else
           _scorePage(0, shadow: true),
-        ])
-      : _spreadOf(
-          n.first,
-          n.pageCount,
-          (index, {shadow = false}) => _piecePage(n, index, shadow: shadow),
-          twoUp: n.twoUp,
-          layout: n.layout,
-        );
+      ]);
+    }
+    return _spreadOf(
+      n.first,
+      n.pageCount,
+      (index, {shadow = false}) => _piecePage(n, index, shadow: shadow),
+      twoUp: n.twoUp,
+      layout: n.layout,
+    );
+  }
 
   /// Page [index] (0-based) of the neighbouring piece [n].
   ScorePage _piecePage(ScoreNeighbour n, int index, {bool shadow = false}) {

@@ -67,6 +67,8 @@ mixin _SetlistPages on State<ReaderScreen> {
       pieces.documentAt(i - 1),
       pieces.documentAt(i),
       pieces.documentAt(i + 1),
+      // Shares a spread with the next piece's last page ([_neighbour]).
+      pieces.documentAt(i + 2),
       pieces.pagesIn(i - 1),
       pieces.pagesIn(i + 1),
     );
@@ -164,15 +166,43 @@ mixin _SetlistPages on State<ReaderScreen> {
     if (GeneralSettings.shared.flip == FlipScores.off) return null;
     final document = pieces.documentAt(i + dir);
     if (document == null) return null;
-    final id = pieces.scores[i + dir].id;
     final opts = _opts;
     if (opts.reflow || document.pages.isEmpty) return null;
-    final marks = ScoreMarks.of(id);
     final count = document.pages.length;
     final across = _pageAcross(dir);
-    final first = across >= 0
-        ? across
-        : _lastSpread(count, twoUp: opts.twoUp);
+    final first = across >= 0 ? across : _lastSpread(count, twoUp: opts.twoUp);
+    final index = i + dir;
+    return _pieceShown(
+      index,
+      document,
+      first,
+      // Its last page shares a spread with this score's first.
+      bridge:
+          dir < 0 &&
+          opts.advance != PageAdvance.alternate &&
+          first == count - 1 &&
+          _bridgesOn(i - 1),
+      // Its spread starts on its last page, which shares a spread with the
+      // first page of the piece after it, as it will once turned to: slid
+      // in alone, the page would show twice the size, then shrink.
+      onward: dir > 0 && first == count - 1 && _bridgesOn(index)
+          ? _pieceShown(index + 1, pieces.documentAt(index + 1)!, 0)
+          : null,
+    );
+  }
+
+  /// Setlist piece [index] ([document]) as the score view shows it beside
+  /// this one, from page [first].
+  ScoreNeighbour _pieceShown(
+    int index,
+    PdfDocument document,
+    int first, {
+    bool bridge = false,
+    ScoreNeighbour? onward,
+  }) {
+    final id = _pieces!.scores[index].id;
+    final opts = _opts;
+    final marks = ScoreMarks.of(id);
     final layout = _layoutFor(
       opts,
       marks,
@@ -203,12 +233,8 @@ mixin _SetlistPages on State<ReaderScreen> {
         ],
       ),
       pageCrop: (p) => (rect: marks.crops[p], angle: marks.angles[p] ?? 0),
-      // Its last page shares a spread with this score's first.
-      bridge:
-          dir < 0 &&
-          opts.advance != PageAdvance.alternate &&
-          first == count - 1 &&
-          _bridgesOn(i - 1),
+      bridge: bridge,
+      onward: onward,
     );
   }
 
