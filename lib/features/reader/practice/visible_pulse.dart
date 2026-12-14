@@ -7,7 +7,8 @@ import 'metronome.dart';
 
 /// Border around the score that flashes on each beat while the metronome
 /// runs with "Flash page border" on (stronger on the downbeat), so you can keep
-/// time while seeing the whole page. Lets touches through.
+/// time while seeing the whole page; sky blue, not amber, while counting in.
+/// Lets touches through.
 class VisiblePulse extends StatelessWidget {
   const VisiblePulse({required this.metronome, super.key});
 
@@ -33,9 +34,8 @@ class VisiblePulse extends StatelessWidget {
               decoration: BoxDecoration(
                 border: Border.all(
                   width: downbeat ? 10 : 6,
-                  color: EncoreColors.amber.withValues(
-                    alpha: t * (downbeat ? 0.9 : 0.55),
-                  ),
+                  color: (m.countingIn ? EncoreColors.sky : EncoreColors.amber)
+                      .withValues(alpha: t * (downbeat ? 0.9 : 0.55)),
                 ),
               ),
               child: const SizedBox.expand(),

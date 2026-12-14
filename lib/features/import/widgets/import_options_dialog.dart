@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +14,7 @@ import '../cloud/widgets/cloud_dialog.dart';
 import '../import_options.dart';
 import '../job/import_naming.dart';
 import '../job/import_units.dart';
+import '../job/pdf_title.dart';
 import 'import_group_fields.dart';
 import 'import_title_field.dart';
 
@@ -71,6 +75,9 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
   /// The title was typed (not just filled in from the file name).
   bool _titleEdited = false;
 
+  /// The one PDF's own title, once read; null if it has none (or not yet).
+  String? _pdfTitle;
+
   /// The tab showing: 0 Titles & pages, 1 Add to.
   int _tab = 0;
 
@@ -93,6 +100,7 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
   void initState() {
     super.initState();
     _fillTitle();
+    unawaited(_readPdfTitle());
   }
 
   @override
@@ -101,12 +109,34 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
     super.dispose();
   }
 
-  /// Puts the file name's title in the field, unless one was typed.
+  /// Puts the title the import will use in the field, unless one was typed:
+  /// the PDF's own title when that's on and it has one, else the file
+  /// name's.
   void _fillTitle() {
     if (_titleEdited) return;
     if (_single case final u?) {
-      _title.text = nameFromFile(u.fileName, _o.naming).title;
+      final own = _pdfTitle;
+      _title.text = own != null && _o.pdfTitle && u.kind == ImportKind.pdf
+          ? own
+          : nameFromFile(u.fileName, _o.naming).title;
     }
+  }
+
+  /// Reads the one PDF's own title, away from the UI, then shows it.
+  Future<void> _readPdfTitle() async {
+    final u = _single;
+    if (u == null || u.kind != ImportKind.pdf) return;
+    String? title;
+    try {
+      title = await compute(pdfTitle, await u.files.single.readAsBytes());
+    } on Object {
+      return;
+    }
+    if (!mounted || title == null || title.trim().isEmpty) return;
+    setState(() {
+      _pdfTitle = title;
+      _fillTitle();
+    });
   }
 
   void _set(ImportOptions o) => setState(() {
@@ -145,10 +175,7 @@ class _ImportOptionsFormState extends State<ImportOptionsForm> {
             // Sized to the taller tab, so switching keeps the height.
             child: IndexedStack(
               index: _tab,
-              children: [
-                _fileTab(l10n, single),
-                _addToTab(l10n, single),
-              ],
+              children: [_fileTab(l10n, single), _addToTab(l10n, single)],
             ),
           ),
         ),

@@ -264,6 +264,7 @@ class _ReaderScreenState extends State<ReaderScreen>
       ..onStylusUp = _stylusLifted;
     _applySystemSettings();
     GeneralSettings.shared.addListener(_settingsChanged);
+    ScoreDisplays.received.addListener(_displayReceived);
     _libraryLook = (Library.shared, Library.shared.contentKey);
     Library.shared.addListener(_libraryContentChanged);
     _marks.addListener(_libraryChanged);
@@ -311,6 +312,7 @@ class _ReaderScreenState extends State<ReaderScreen>
     ReaderTabs.shared.removeListener(_tabsChanged);
     PrefsStore.save();
     GeneralSettings.shared.removeListener(_settingsChanged);
+    ScoreDisplays.received.removeListener(_displayReceived);
     _leaveEnsemble();
     Library.shared.removeListener(_libraryContentChanged);
     _marks.removeListener(_libraryChanged);
@@ -325,6 +327,9 @@ class _ReaderScreenState extends State<ReaderScreen>
     _stylusReturn?.cancel();
     _practiceTimer?.cancel();
     _logPractice();
+    // Unless a reader replacing this one has taken the piano already.
+    final piano = PianoController.shared;
+    if (piano.tuning == _practice) piano.tuning = null;
     _practice.dispose();
     _disposeTurns();
     _disposePieces();

@@ -21,14 +21,25 @@ import 'widgets/create_backup_panel.dart';
 import 'widgets/restore_group.dart';
 
 /// Backup panel: the last backup and Create backup (with or without app
-/// settings), automatic backups (how often, how many to keep, where), and
+/// settings and pedal and MIDI bindings, for every backup), automatic
+/// backups (how often, how many to keep, where), and
 /// Restore, from a file or a backup in the backups folder. Two columns
 /// when the window is wide enough. (Deleted scores are in Tools › Trash.)
 class BackupCard extends StatefulWidget {
-  const BackupCard({required this.onClose, this.onToast, this.auto, super.key});
+  const BackupCard({
+    required this.onClose,
+    this.onToast,
+    this.onOpenMerge,
+    this.auto,
+    super.key,
+  });
 
   final VoidCallback onClose;
   final ValueChanged<String>? onToast;
+
+  /// Opens Tools › Sync at Merge from a backup (from Restore's link to
+  /// it); the link is plain text when null.
+  final VoidCallback? onOpenMerge;
 
   /// The automatic backups to show (tests); [AutoBackup.shared] if null.
   final AutoBackup? auto;
@@ -47,6 +58,7 @@ class _BackupCardState extends State<BackupCard> {
   /// A restore is running: a blocking overlay says so.
   bool _restoring = false;
   bool _restoreSettings = true;
+  bool _restoreBindings = true;
   bool _wasRunning = false;
   List<SavedBackup> _saved = const [];
   String _folder = '';
@@ -136,7 +148,10 @@ class _BackupCardState extends State<BackupCard> {
     final l10n = context.l10n;
     setState(() => _creating = true);
     try {
-      final bytes = await createBackup(settings: _auto.settings);
+      final bytes = await createBackup(
+        settings: _auto.settings,
+        bindings: _auto.bindings,
+      );
       if (bytes != null) {
         _toast(l10n.backupCreated(formatBytes(bytes, l10n.localeName)));
       }
@@ -154,7 +169,11 @@ class _BackupCardState extends State<BackupCard> {
       final f = file ?? await pickBackup();
       if (f == null || !mounted) return;
       setState(() => _restoring = true);
-      await Backups.restoreFile(f, settings: _restoreSettings);
+      await Backups.restoreFile(
+        f,
+        settings: _restoreSettings,
+        bindings: _restoreBindings,
+      );
       if (!mounted) return;
       _toast(l10n.backupRestored);
       await reloadAfterRestore(context);
@@ -183,6 +202,8 @@ class _BackupCardState extends State<BackupCard> {
         size: _size(_bytes),
         settings: _auto.settings,
         onSettings: () => _auto.settings = !_auto.settings,
+        bindings: _auto.bindings,
+        onBindings: () => _auto.bindings = !_auto.bindings,
         busy: _creating,
         onCreate: _create,
       ),
@@ -197,7 +218,10 @@ class _BackupCardState extends State<BackupCard> {
       saved: _saved,
       settings: _restoreSettings,
       onSettings: () => setState(() => _restoreSettings = !_restoreSettings),
+      bindings: _restoreBindings,
+      onBindings: () => setState(() => _restoreBindings = !_restoreBindings),
       onRestore: (f) => unawaited(_restore(f)),
+      onMerge: widget.onOpenMerge,
       busy: _restoring,
     );
     final dialog = ReaderDialog(

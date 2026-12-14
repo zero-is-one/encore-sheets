@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/window_mode.dart';
+import '../../face/face_turner.dart';
 import '../settings/app_prefs.dart';
 
 /// A group of tools in the reader's Tools menu, in menu order.
@@ -84,9 +85,11 @@ enum ReaderTool {
 
   /// Offered here: a score window (which only reads the library) leaves out
   /// the tools that edit the score or the library, and those that run
-  /// beside the main app (Present, Ensemble, the Logbook).
+  /// beside the main app (Present, Ensemble, the Logbook). Face gestures
+  /// only where faces can be read ([FaceTurner.supported]).
   bool get available =>
-      !WindowMode.scoreWindow || _inScoreWindows.contains(this);
+      (!WindowMode.scoreWindow || _inScoreWindows.contains(this)) &&
+      (this != faceGestures || FaceTurner.shared.supported);
 
   static const _inScoreWindows = {display, find, share, print, piano};
 }

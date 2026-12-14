@@ -34,3 +34,21 @@ class Bookmark {
       ? l10n.bookmarkPage(start + 1)
       : l10n.bookmarkPageRange(start + 1, end! + 1);
 }
+
+/// Brings [into] in line with [from], by position: the bookmarks both have
+/// are updated in place (so one held open in an editor stays the one on
+/// screen), the rest added or dropped at the end.
+void mergeBookmarks(List<Bookmark> into, List<Bookmark> from) {
+  for (var i = 0; i < from.length && i < into.length; i++) {
+    final b = from[i];
+    into[i]
+      ..title = b.title
+      ..start = b.start
+      ..end = b.end
+      ..color = b.color
+      ..ownItem = b.ownItem
+      ..item = b.item;
+  }
+  if (into.length > from.length) into.removeRange(from.length, into.length);
+  if (from.length > into.length) into.addAll(from.skip(into.length));
+}

@@ -21,6 +21,7 @@ import 'features/reader/search/page_text_index.dart';
 import 'features/reader/settings/general_settings.dart';
 import 'features/reader/settings/prefs_store.dart';
 import 'features/sync/local/section_stamper.dart';
+import 'features/windows/score_window_link.dart';
 import 'features/windows/score_window_main.dart';
 import 'features/windows/score_windows.dart';
 
@@ -79,6 +80,8 @@ void _startServices() {
   unawaited(Presenter.shared.attach());
   // Score details › New window, where the platform has score windows.
   unawaited(ScoreWindows.shared.init());
+  // Saves the bookmark and display edits score windows hand over.
+  ScoreWindowLink.listen();
   // Reads the printed text of scores into the search index, in the
   // background.
   PageTextIndex.start();

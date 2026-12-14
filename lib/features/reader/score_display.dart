@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'reader_models.dart';
 import 'settings/prefs_json.dart';
 
@@ -51,6 +53,14 @@ void _copyTiming(DisplayOptions from, DisplayOptions to) => to
   ..scrollSeconds = from.scrollSeconds
   ..scrollMove = from.scrollMove
   ..scrollNext = from.scrollNext;
+
+/// Sets every option of [to] as in [from].
+void assignDisplay(DisplayOptions to, DisplayOptions from) {
+  for (final p in DisplayPart.values) {
+    p.copy(from, to);
+  }
+  _copyTiming(from, to);
+}
 
 bool _sameTiming(DisplayOptions a, DisplayOptions b) =>
     a.reflowSpeed == b.reflowSpeed &&
@@ -139,6 +149,28 @@ class ScoreDisplay {
 /// preferences; a score whose override sets nothing is dropped.
 abstract final class ScoreDisplays {
   static final Map<int, ScoreDisplay> byScore = {};
+
+  /// Where a score window hands a change made on its Display card, for the
+  /// main app to save (`ScoreWindowLink`), with the score's id; null in the
+  /// main app.
+  static void Function(int id)? relay;
+
+  /// Counts display options changed from outside this reader (another
+  /// window's Display card): readers listen, to show them.
+  static final received = ValueNotifier(0);
+
+  /// Sets a library's defaults ([into]) to [defaults], and score [id]'s own
+  /// options to [own] (null: none), keeping the objects open cards hold.
+  static void take(
+    int id,
+    ScoreDisplay? own, {
+    required DisplayOptions into,
+    required DisplayOptions defaults,
+  }) {
+    assignDisplay(into, defaults);
+    own == null ? stop(id) : byScore[id] = own;
+    received.value++;
+  }
 
   /// The options score [id] is read with: its own, or the defaults.
   static DisplayOptions of(int id) {

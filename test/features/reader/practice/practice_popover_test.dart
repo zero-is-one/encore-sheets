@@ -93,8 +93,25 @@ void main() {
     expect(find.text('TUNER'), findsOneWidget);
     expect(find.text('Start tuner'), findsOneWidget);
     expect(find.text('Play tone'), findsNothing);
+    // Nothing heard: gray, not "in tune".
+    expect(find.text('Microphone off'), findsOneWidget);
+    expect(find.textContaining('in tune'), findsNothing);
     // The rail picks the top bar's tool too.
     expect(tools.selected, PracticeTool.tuner);
+
+    // Listening: still gray until a note is heard.
+    tools.listening = true;
+    tools.metronome.setBpm(100); // Any change rebuilds the panel.
+    await tester.pump();
+    expect(find.text('Listening…'), findsOneWidget);
+    expect(find.textContaining('in tune'), findsNothing);
+    tools
+      ..heardHz = 440
+      ..heardNote = 'A4'
+      ..metronome.setBpm(101);
+    await tester.pump();
+    expect(find.text('+0 cents · in tune'), findsOneWidget);
+    tools.listening = false;
 
     await tester.tap(find.byIcon(TablerIcons.wave_sine));
     await tester.pump();

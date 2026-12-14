@@ -5,6 +5,7 @@ import '../../core/library/library.dart';
 import '../../core/models/score.dart';
 import '../../core/models/setlist.dart';
 import '../../core/storage/app_storage.dart';
+import 'score_window_link.dart';
 
 /// Opening a score in a window of its own, beside the main app: a second
 /// reader that keeps its own score and page (see `score_window_main.dart`).
@@ -15,6 +16,11 @@ import '../../core/storage/app_storage.dart';
 /// its own Flutter engine from `scoreWindowMain`, given the score's uid
 /// and page; the window reads the library itself. Where a platform has no
 /// score windows, [supported] stays false and New window isn't shown.
+///
+/// A window saves nothing itself. Its bookmark edits and Display card
+/// changes go to the main app, which saves them ([ScoreWindowLink]: a port
+/// found by name, as every engine shares the app's process); the main app
+/// starts taking them at launch.
 class ScoreWindows {
   static final shared = ScoreWindows();
 

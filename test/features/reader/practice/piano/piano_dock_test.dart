@@ -166,13 +166,13 @@ void main() {
     await tester.pump();
     expect(find.text('Labels'), findsOneWidget);
     expect(find.text('Zoom'), findsOneWidget);
-    expect(find.text('440 Hz'), findsOneWidget);
+    expect(find.text('Tuning A4 = 440 Hz'), findsOneWidget);
 
     await tester.tap(find.byIcon(TablerIcons.plus).first);
     expect(piano.keyWidth, 58);
     await tester.tap(find.byIcon(TablerIcons.plus).last);
     await tester.pump();
-    expect(find.text('441 Hz'), findsOneWidget);
+    expect(find.text('Tuning A4 = 441 Hz'), findsOneWidget);
     await tester.tap(find.byType(EncoreSwitch));
     expect(piano.labels, isFalse);
 

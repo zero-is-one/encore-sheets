@@ -1,3 +1,4 @@
+import 'package:encore_sheets/core/midi/midi_message.dart';
 import 'package:encore_sheets/features/midi/midi_hub.dart';
 import 'package:encore_sheets/features/reader/settings/app_prefs.dart';
 import 'package:encore_sheets/features/reader/settings/pages/midi_page.dart';
@@ -60,5 +61,61 @@ void main() {
     expect(find.text('CC 64 · ch 1'), findsOneWidget);
     expect(MidiHub.shared.bindings[ReaderAction.next]!.single.hex, 'B0 40 7F');
     await tester.pump(const Duration(seconds: 8));
+  });
+
+  testWidgets('no Bluetooth MIDI: no Scan row, no Bluetooth in the note', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final fake = FakeMidiBackend()..bluetoothSupported = false;
+    MidiHub.shared = MidiHub(() => fake);
+    await tester.runAsync(MidiHub.shared.start);
+    await tester.pumpWidget(
+      const LocalizedApp(
+        home: Scaffold(body: SingleChildScrollView(child: MidiPage())),
+      ),
+    );
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await tester.pump();
+    expect(find.text('Scan'), findsNothing);
+    expect(find.textContaining('USB devices appear'), findsOneWidget);
+    expect(find.textContaining('pairing mode'), findsNothing);
+  });
+
+  testWidgets('locked by Restrictions: a note, no Learn, no removing', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(
+      () => Restrictions.shared.update(() {
+        Restrictions.shared.passcode = null;
+        Restrictions.shared.locked.clear();
+      }),
+    );
+    final fake = FakeMidiBackend();
+    final hub = MidiHub.shared = MidiHub(() => fake);
+    await tester.runAsync(hub.start);
+    await tester.runAsync(() => hub.connect(hub.devices.first));
+    hub.bind(ReaderAction.next, MidiMessage.fromBytes([0xB0, 64, 127]));
+    Restrictions.shared.update(() {
+      Restrictions.shared.passcode = '1234';
+      Restrictions.shared.locked.add(Restriction.connections);
+    });
+    await tester.pumpWidget(
+      const LocalizedApp(
+        home: Scaffold(body: SingleChildScrollView(child: MidiPage())),
+      ),
+    );
+    await tester.pump();
+    expect(find.textContaining('Locked by Restrictions'), findsOneWidget);
+    expect(find.text('Learn…'), findsNothing);
+    expect(find.textContaining('Connect a device above'), findsNothing);
+    await tester.tap(find.text('CC 64 · ch 1'));
+    await tester.pump();
+    expect(hub.bindings[ReaderAction.next], hasLength(1));
   });
 }

@@ -36,7 +36,10 @@ class OtherAppResultView extends StatelessWidget {
       if (r == null && missingFiles > 0) l10n.importOtherMissing(missingFiles),
       if (r != null) ...[
         if (r.cancelled) l10n.importOtherStopped,
-        if (r.duplicates > 0) l10n.importOtherDuplicatesJoined(r.duplicates),
+        if (r.addedTo > 0)
+          l10n.importOtherAddedToExisting(r.addedTo)
+        else if (r.duplicates > 0)
+          l10n.importOtherDuplicatesJoined(r.duplicates),
         if (r.missing > 0) l10n.importOtherNoFiles(r.missing),
         for (final MapEntry(:key, :value) in r.notes.entries)
           _note(l10n, key, value),
@@ -107,4 +110,6 @@ String _note(AppLocalizations l10n, OtherAppNote n, int count) => switch (n) {
   OtherAppNote.otherFiles => l10n.importOtherNoteOtherFiles(count),
   OtherAppNote.damaged => l10n.importOtherNoteDamaged,
   OtherAppNote.markedPages => l10n.importOtherNoteMarkedPages(count),
+  OtherAppNote.notInLibrary => l10n.importOtherNoteNotInLibrary(count),
+  OtherAppNote.pagesDiffer => l10n.importOtherNotePagesDiffer(count),
 };

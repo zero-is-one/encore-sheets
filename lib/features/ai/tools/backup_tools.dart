@@ -126,6 +126,7 @@ abstract final class BackupTools {
     final bytes = await Backups.writeFull(
       File('${dir.path}${Platform.pathSeparator}$name'),
       settings: auto.settings,
+      bindings: auto.bindings,
     );
     AiStore.shared.report(by, AiActivityKind.backupMade);
     return {

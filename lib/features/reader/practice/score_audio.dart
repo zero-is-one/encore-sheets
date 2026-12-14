@@ -283,10 +283,27 @@ class ScoreAudio extends ChangeNotifier {
     if (currentKey == from) currentKey = to;
   }
 
+  /// [releasePlayer] handed the player on: it's no longer this score's.
+  bool get released => _released;
+  bool _released = false;
+
+  /// Hands the [player] on, still playing, to the next score's practice
+  /// tools (Keep playing across scores): this score no longer listens to
+  /// it, saves its settings or turns pages to its cues, and disposing this
+  /// leaves it to its new owner.
+  AudioTrack releasePlayer() {
+    _released = true;
+    player
+      ..removeListener(notifyListeners)
+      ..onSaved = null
+      ..onCue = null;
+    return player;
+  }
+
   @override
   void dispose() {
     library.removeListener(_libraryChanged);
-    player.dispose();
+    if (!_released) player.dispose();
     _clock?.cancel();
     if (recording != null) unawaited(_recorder.stop());
     unawaited(_recorder.dispose());

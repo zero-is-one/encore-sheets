@@ -15,12 +15,21 @@ import '../reader/settings/general_settings.dart';
 import '../reader/settings/prefs_store.dart';
 import 'score_window_home.dart';
 import 'score_window_host.dart';
+import 'score_window_link.dart';
 
 /// A score window's own Flutter engine starts here (`scoreWindowMain` in
 /// main.dart), with the score's uid and page as [args]. It reads the same
 /// library folder as the main app but saves nothing ([AppStorage.readOnly]),
 /// and none of the main app's services run in it (MIDI, the assistant
 /// server, Present, backups, deep links).
+///
+/// The window is view-only, but for two things it hands to the main app to
+/// save ([ScoreWindowLink]): bookmark edits (the Bookmarks popover: add,
+/// edit, delete, import) and the Display card. The main app saves them and
+/// shows them in its reader; the window takes the main app's saved copy,
+/// and so do the other score windows open. Where the main app can't be
+/// reached, the change stays in this window and a toast says it wasn't
+/// saved.
 Future<void> runScoreWindow(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   WindowMode.scoreWindow = true;
@@ -33,6 +42,7 @@ Future<void> runScoreWindow(List<String> args) async {
   await Library.load();
   PrefsStore.load();
   ScoreWindowHost.start();
+  ScoreWindowLink.start();
   final start = parseScoreWindowArgs(args);
   runApp(ScoreWindowApp(uid: start.uid, page: start.page));
 }
@@ -57,6 +67,7 @@ class ScoreWindowApp extends StatelessWidget {
     valueListenable: appLanguage,
     builder: (context, language, _) => MaterialApp(
       title: 'Encore Sheets',
+      navigatorKey: ScoreWindowLink.navigator,
       debugShowCheckedModeBanner: false,
       theme: buildEncoreTheme(),
       locale: localeForLanguage(language),

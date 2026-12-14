@@ -10,6 +10,7 @@ import '../../core/library/library.dart';
 import '../../core/storage/auto_backup.dart';
 import '../../core/storage/backup.dart';
 import '../logbook/practice_log.dart';
+import '../midi/midi_hub.dart';
 import '../reader/annotation/ink/ink_model.dart';
 import '../reader/annotation/stamps/stamps.dart';
 import '../reader/marks/score_marks.dart';
@@ -24,9 +25,13 @@ const _zip = XTypeGroup(
 );
 
 /// Makes a full backup and saves it where the user chooses: a save dialog
-/// on desktop, the share sheet (Files, Drive…) on tablets. Returns its
-/// size, or null when cancelled.
-Future<int?> createBackup({required bool settings}) async {
+/// on desktop, the share sheet (Files, Drive…) on tablets. App settings
+/// go in when [settings], pedal and MIDI bindings when [bindings]. Returns
+/// its size, or null when cancelled.
+Future<int?> createBackup({
+  required bool settings,
+  required bool bindings,
+}) async {
   final name = AutoBackup.fileName(DateTime.now());
   if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
     final at = await getSaveLocation(
@@ -34,7 +39,11 @@ Future<int?> createBackup({required bool settings}) async {
       acceptedTypeGroups: const [_zip],
     );
     if (at == null) return null;
-    return Backups.writeFull(File(at.path), settings: settings);
+    return Backups.writeFull(
+      File(at.path),
+      settings: settings,
+      bindings: bindings,
+    );
   }
   // Written to a file first, so a large library never sits in memory.
   final dir = Directory(
@@ -43,7 +52,11 @@ Future<int?> createBackup({required bool settings}) async {
   if (dir.existsSync()) dir.deleteSync(recursive: true);
   await dir.create(recursive: true);
   final out = File('${dir.path}${Platform.pathSeparator}$name');
-  final bytes = await Backups.writeFull(out, settings: settings);
+  final bytes = await Backups.writeFull(
+    out,
+    settings: settings,
+    bindings: bindings,
+  );
   await shareFile(out.path, name, 'application/zip');
   return bytes;
 }
@@ -54,14 +67,15 @@ Future<File?> pickBackup() async {
   return f == null ? null : File(f.path);
 }
 
-/// Reloads the library, marks, ink and preferences from disk after a
-/// restore, and reopens the home screen on them.
+/// Reloads the library, marks, ink, preferences and pedal and MIDI
+/// bindings from disk after a restore, and reopens the home screen on them.
 Future<void> reloadAfterRestore(BuildContext context) async {
   ScoreMarks.clearCache();
   ScoreInk.clearCache();
   CustomStamps.shared.reload();
   await Library.load();
   PrefsStore.load();
+  MidiHub.shared.load();
   PracticeLog.shared.reload();
   if (!context.mounted) return;
   await Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(

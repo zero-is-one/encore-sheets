@@ -121,7 +121,8 @@ class TonePanel extends StatelessWidget {
   }
 }
 
-/// "A = 440 Hz" with − / +, under both the tuner and the tone.
+/// "Tuning A4 = 440 Hz" (the score's) with − / +, under both the tuner and
+/// the tone.
 class ReferencePitchRow extends StatelessWidget {
   const ReferencePitchRow({required this.tools, super.key});
 
@@ -132,7 +133,7 @@ class ReferencePitchRow extends StatelessWidget {
     children: [
       Expanded(
         child: Text(
-          context.l10n.tunerReference(tools.referencePitch),
+          context.l10n.tuningA4(tools.referencePitch),
           style: EncoreText.sans(
             size: TextSize.footnote,
             color: EncoreColors.textSecondary,

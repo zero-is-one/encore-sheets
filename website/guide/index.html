@@ -59,9 +59,10 @@
         <li><strong>Tap the left or right edge</strong> to turn back or forward.</li>
         <li><strong>Tap the middle</strong> to show or hide the controls.</li>
         <li><strong>Touch and hold</strong> to open the display options: page, scroll or reflow, and what a turn moves by (a page, half a page, page splits or a scroll step).</li>
-        <li>Scores and setlists open in <strong>tabs</strong>, like a browser. Tap <strong>+</strong> for a new tab. On desktop, a score can also open in a window of its own.</li>
+        <li>Scores and setlists open in <strong>tabs</strong>, like a browser. Tap <strong>+</strong> for a new tab. On desktop, a score can also open in a window of its own. That window is for reading: its bookmarks and display options are saved through the main window, so keep the main window open while you change them.</li>
         <li><strong>Bookmarks</strong> in the top bar jump to a page; add one for the page you're on, or import them from the PDF's outline or a CSV file.</li>
         <li><strong>Tools</strong> holds everything else for the score: Find in score, Buttons, Rearrange, Crop, Print and more. Hold a tool to pin it to the top bar.</li>
+        <li><strong>Tools</strong> › <strong>Print</strong> asks first whether to <strong>Include markings</strong>, and remembers your answer. In a setlist it also asks whether to print <strong>This score</strong> or the <strong>Whole setlist</strong>.</li>
       </ul>
       <h3>Buttons on the page</h3>
       <p>Buttons sit on the music and do something when you tap them: jump back for a repeat, D.S. or D.C., on to the coda, set the metronome, play the practice track, open the next piece and more.</p>
@@ -78,8 +79,8 @@
       <ul>
         <li><strong>Touch:</strong> tap the edges or swipe.</li>
         <li><strong>Pedal and keyboard:</strong> Bluetooth page-turn pedals and the arrow, Page Up/Down and space keys. In Settings › Page turners, press a key to see what it does and change it.</li>
-        <li><strong>MIDI:</strong> connect a MIDI device in Settings › MIDI and give its notes or controls an action.</li>
-        <li><strong>Face gestures:</strong> Tools › Face gestures turns pages when you wink, smile, or turn or tilt your head. The camera is read on your device and nothing is recorded.</li>
+        <li><strong>MIDI:</strong> connect a MIDI device in Settings › MIDI and give its notes or controls an action. USB devices appear when plugged in; on tablets and Macs, <strong>Scan</strong> finds Bluetooth MIDI devices (Windows has USB MIDI only).</li>
+        <li><strong>Face gestures</strong> (Android and iPad): Tools › Face gestures turns pages when you wink, smile, or turn or tilt your head. The camera is read on your device and nothing is recorded.</li>
       </ul>
 
       <h2 id="markup">Marking up</h2>
@@ -88,7 +89,7 @@
         <li>The <strong>rail</strong> along the side holds your saved pens, the eraser, shapes, stamps, text and select. Drag it anywhere; double-tap its grip to snap it to an edge.</li>
         <li>Tap a pen again for its options: color, size, opacity, pressure and stroke ends. Each pen keeps its own settings.</li>
         <li><strong>Select</strong> or lasso ink to move, recolor or delete it. Double-tap a note, stamp or stroke to pick it up.</li>
-        <li><strong>Layers</strong> keep teacher, fingering and performance markings apart; hide any of them. Undo and redo are always on the rail.</li>
+        <li><strong>Layers</strong> keep teacher, fingering and performance markings apart; hide any of them. New markings go on the active layer, so while it is hidden the tools do nothing until you show it again. Undo and redo are always on the rail.</li>
       </ul>
 
       <h2 id="import">Importing music</h2>
@@ -101,7 +102,10 @@
         <li><strong>IMSLP:</strong> search free public-domain scores and import them with their details filled in.</li>
         <li><strong>From another app:</strong> open a MobileSheets (.msb) or forScore (.4sb) backup and choose what comes over.</li>
       </ul>
-      <p>Import settings decide what new scores are called and which setlists, tags and categories they join. Scores you've already imported are recognized and skipped.</p>
+      <p>Import settings decide what new scores are called and which setlists, tags and categories they join. With <strong>Use the PDF’s own title</strong> on, a PDF's title field shows the title saved inside it, if it has one; a title you type is kept either way. Scores you've already imported are recognized and skipped.</p>
+      <h3>Markings for scores you already have</h3>
+      <p>When a backup's score is already in your library, it isn't added again, but the markings, bookmarks, audio and categories you tick are added to it. Anything it already has, such as markings from an earlier import of the same backup, isn't added twice, and its own title, rating, composer, genre and key stay.</p>
+      <p>To bring over only markings and the like, untick <strong>Scores and their files</strong>. They then go onto the matching scores in your library, and scores your library doesn't have are skipped and listed when the import finishes. If your copy of a score has a different number of pages from the backup's, its markings and bookmarks are skipped too, so nothing lands on the wrong page.</p>
 
       <h2 id="library">Your library</h2>
       <ul>
@@ -124,12 +128,27 @@
 
       <h2 id="practice">Practice tools</h2>
       <p>The <strong>Practice tools</strong> button holds the metronome, tuner, tone generator, piano keyboard, recorder and a linked audio track with page cues, so the music follows the page. The <strong>Logbook</strong> keeps time spent on each score, with goals and PDF reports.</p>
+      <h3>Metronome</h3>
+      <ul>
+        <li><strong>Count in</strong> clicks the set number of bars before the music when you tap <strong>Start</strong>, then keeps going. While it counts in, the beat lights turn blue and show which bar it's on. A metronome that carries on into the next setlist piece doesn't count in again.</li>
+        <li><strong>Autoturn</strong> turns to the next page every set number of beats, counted from the end of the count-in. Its − and + move a whole bar at a time.</li>
+      </ul>
+      <h3>Tuning</h3>
+      <p>Each score has its own <strong>Tuning A4 =</strong>, from 415 to 466 Hz. The tuner, the tone, the piano keyboard and page buttons' pitches all follow it; change it with − and + under the tuner or the tone, or in the piano's settings. A score you haven't tuned starts on the last tuning you set.</p>
+      <p><strong>Start tuner</strong> turns the microphone on. Until it hears a note, the tuner stays gray and says <strong>Listening…</strong> (or <strong>Microphone off</strong>). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune.</p>
+      <h3>Audio</h3>
+      <p><strong>While playing</strong> holds three switches for a track or take:</p>
+      <ul>
+        <li><strong>Stay on this score</strong>: swipes and pedals turn pages but won't move to another score or setlist piece while it plays.</li>
+        <li><strong>Turn pages with the audio</strong>: learns when you turn pages as you play along, then turns them for you.</li>
+        <li><strong>Keep playing across scores</strong>: the track plays on when another score opens. That score's Audio tool shows <strong>Still playing</strong> with the track's name and <strong>Stop</strong>. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.</li>
+      </ul>
 
       <h2 id="perform">Performing</h2>
       <ul>
         <li><strong>Present</strong> shows a clean page on a second screen or projector.</li>
         <li><strong>Ensemble</strong> turns pages together across devices on the same network.</li>
-        <li><strong>Restrictions</strong> (in Settings) lock chosen tools and outside connections, for the stage or for students; a teacher unlocks them there.</li>
+        <li><strong>Restrictions</strong> (in Settings) lock chosen tools and outside connections, for the stage or for students; a teacher unlocks them there. With connections locked, MIDI pedals already set up still turn pages, but MIDI setup can’t be changed and scores don’t send or answer MIDI messages.</li>
       </ul>
       <h3>Ensemble</h3>
       <p>Open <strong>Tools › Ensemble</strong> and pick what this tablet will do:</p>
@@ -142,8 +161,8 @@
 
       <h2 id="sync">Sync, backup and Trash</h2>
       <ul>
-        <li><strong>Sync</strong> keeps your library the same on your devices through a folder in Google Drive, Dropbox, OneDrive or a WebDAV server.</li>
-        <li><strong>Backup</strong> saves your whole library to one file. Turn on automatic backups to keep the newest few.</li>
+        <li><strong>Sync</strong> keeps your library the same on your devices through a folder in Google Drive, Dropbox, OneDrive or a WebDAV server. Its <strong>Merge from a backup</strong> mode brings scores, setlists and changes from a backup file or a snapshot into this library, with the options you choose, instead of replacing it.</li>
+        <li><strong>Backup</strong> saves your whole library to one file. Turn on automatic backups to keep the newest few. Two switches choose whether backups also hold your <strong>App settings</strong> (preferences, assistant connections, search history, import options) and your <strong>Pedal &amp; MIDI bindings</strong> (the keys and MIDI messages that turn pages and run actions). They apply to every backup, manual and automatic. A score's own MIDI messages are part of the library and always go in. <strong>Restore</strong> replaces the whole library with the backup (a snapshot of it is kept first). To merge a backup into this library instead, use <strong>Sync › Merge from a backup</strong> instead; each screen links to the other. When you restore, <strong>Restore app settings</strong> and <strong>Restore pedal &amp; MIDI bindings</strong> choose whether those come back too; turned off, this device keeps its own. Only the parts the backup holds are offered.</li>
         <li>Deleted scores wait in <strong>Trash</strong> for 30 days, with their markings, bookmarks and setlist places.</li>
       </ul>
 

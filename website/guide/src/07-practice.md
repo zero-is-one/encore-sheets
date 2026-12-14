@@ -1,3 +1,22 @@
 ## Practice tools
 
 The **Practice tools** button holds the metronome, tuner, tone generator, piano keyboard, recorder and a linked audio track with page cues, so the music follows the page. The **Logbook** keeps time spent on each score, with goals and PDF reports.
+
+### Metronome
+
+- **Count in** clicks the set number of bars before the music when you tap **Start**, then keeps going. While it counts in, the beat lights turn blue and show which bar it's on. A metronome that carries on into the next setlist piece doesn't count in again.
+- **Autoturn** turns to the next page every set number of beats, counted from the end of the count-in. Its − and + move a whole bar at a time.
+
+### Tuning
+
+Each score has its own **Tuning A4 =**, from 415 to 466 Hz. The tuner, the tone, the piano keyboard and page buttons' pitches all follow it; change it with − and + under the tuner or the tone, or in the piano's settings. A score you haven't tuned starts on the last tuning you set.
+
+**Start tuner** turns the microphone on. Until it hears a note, the tuner stays gray and says **Listening…** (or **Microphone off**). Then the needle shows how sharp or flat the note is, and the cents turn green when it's in tune.
+
+### Audio
+
+**While playing** holds three switches for a track or take:
+
+- **Stay on this score**: swipes and pedals turn pages but won't move to another score or setlist piece while it plays.
+- **Turn pages with the audio**: learns when you turn pages as you play along, then turns them for you.
+- **Keep playing across scores**: the track plays on when another score opens. That score's Audio tool shows **Still playing** with the track's name and **Stop**. The track no longer turns pages, and playing or recording that score's own audio stops it. Closing the reader stops it too.

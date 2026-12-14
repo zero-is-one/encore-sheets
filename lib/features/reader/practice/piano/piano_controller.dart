@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/storage/app_storage.dart';
 import '../audio/piano_sampler.dart';
 import '../audio/piano_voices.dart';
+import '../practice_tools.dart';
+import '../tuning.dart';
 import 'piano_keys.dart';
 
 /// The reader's piano: whether it's showing, how it's set up (kept between
@@ -20,8 +22,8 @@ class PianoController extends ChangeNotifier {
   static const minKeyWidth = 32.0;
   static const maxKeyWidth = 96.0;
   static const keyWidthStep = 8.0;
-  static const minA4 = 415;
-  static const maxA4 = 466;
+  static const minA4 = Tuning.min;
+  static const maxA4 = Tuning.max;
 
   final PianoVoices _voices;
 
@@ -40,8 +42,32 @@ class PianoController extends ChangeNotifier {
   /// Note names under the white keys.
   bool labels = true;
 
-  /// Tuning: A4's pitch in Hz.
-  int a4 = 440;
+  /// The open score's practice tools (set by the reader): the piano plays
+  /// in their tuning, and setting it here sets the score's.
+  PracticeTools? get tuning => _tuning;
+  PracticeTools? _tuning;
+  set tuning(PracticeTools? t) {
+    if (t == _tuning) return;
+    _tuning?.removeListener(_tuningChanged);
+    _tuning = t?..addListener(_tuningChanged);
+    _tuningChanged();
+  }
+
+  /// The tuning without a score.
+  int _ownA4 = Tuning.standard;
+
+  /// The [a4] last passed on, so the tools' other changes (each metronome
+  /// beat) don't rebuild the keyboard.
+  int _shownA4 = Tuning.standard;
+
+  /// Tuning: A4's pitch in Hz, the open score's.
+  int get a4 => _tuning?.referencePitch ?? _ownA4;
+
+  void _tuningChanged() {
+    if (a4 == _shownA4) return;
+    _shownA4 = a4;
+    notifyListeners();
+  }
 
   /// The sustain pedal is down: keys ring on after they're let go.
   bool pedal = false;
@@ -93,9 +119,11 @@ class PianoController extends ChangeNotifier {
     _changed();
   }
 
+  /// Sets the open score's tuning.
   void setA4(int hz) {
-    a4 = hz.clamp(minA4, maxA4);
-    _changed();
+    if (_tuning case final t?) return t.setReferencePitch(hz);
+    _ownA4 = Tuning.clamp(hz);
+    _tuningChanged();
   }
 
   void togglePedal() {
@@ -123,7 +151,6 @@ class PianoController extends ChangeNotifier {
     'first': first,
     'keyWidth': keyWidth,
     'labels': labels,
-    'a4': a4,
     'pedal': pedal,
   };
 
@@ -144,7 +171,9 @@ class PianoController extends ChangeNotifier {
     first = read('first', first).clamp(0, PianoKeys.whiteCount - 1);
     keyWidth = read('keyWidth', keyWidth).clamp(minKeyWidth, maxKeyWidth);
     labels = flag('labels', labels);
-    a4 = read('a4', a4.toDouble()).round().clamp(minA4, maxA4);
+    // Tuning was the piano's own before it was each score's: the last
+    // one set, which new scores start on.
+    if (j['a4'] case final num hz) Tuning.adopt(hz);
     pedal = flag('pedal', pedal);
   }
 

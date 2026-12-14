@@ -32,6 +32,7 @@ class MetronomePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final m = metronome;
+    final counting = m.countingIn;
     Widget step(IconData icon, int delta) => RoundIconButton(
       icon: icon,
       tooltip: delta < 0 ? l10n.metronomeSlower : l10n.metronomeFaster,
@@ -117,6 +118,20 @@ class MetronomePanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 14),
+        // Counting in: the bar it's on, and the lights in sky blue, not
+        // amber, until the music starts.
+        if (counting) ...[
+          Text(
+            l10n.metronomeCountingIn(m.countInBar, m.countInLength),
+            textAlign: TextAlign.center,
+            style: EncoreText.sans(
+              size: TextSize.caption,
+              weight: FontWeight.w600,
+              color: EncoreColors.sky,
+            ),
+          ),
+          const SizedBox(height: 6),
+        ],
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 10,
@@ -129,7 +144,7 @@ class MetronomePanel extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: m.running && i == m.beat
-                      ? EncoreColors.amber
+                      ? (counting ? EncoreColors.sky : EncoreColors.amber)
                       : EncoreColors.fillStrong,
                 ),
               ),
@@ -172,9 +187,8 @@ class MetronomePanel extends StatelessWidget {
           detail: l10n.metronomeAutoturnDetail(m.beatsPerPage),
           value: m.autoturn,
           onTap: () => m.setAutoturn(on: !m.autoturn),
-          // A bar at a time.
-          onStep: (d) =>
-              m.setAutoturn(beats: m.beatsPerPage + d * m.beatsPerBar),
+          // A bar at a time, landing on bar lines.
+          onStep: m.stepAutoturnBars,
         ),
       ],
     );

@@ -3,6 +3,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../face/face_actions.dart';
 import '../../../face/face_gesture.dart';
 import '../../../face/face_settings.dart';
 import '../../../face/face_turner.dart';
@@ -154,23 +155,26 @@ class _PageTurnersPageState extends State<PageTurnersPage> {
                 title: l10n.settingsGroupActions,
                 rows: [
                   for (final a in ReaderAction.values)
-                    ActionKeyRow(
-                      action: a,
-                      keys: _bindings.keys[a]!,
-                      faces: _faceSupported ? _facesFor(a) : const [],
-                      faceSupported: _faceSupported,
-                      open: _open == a,
-                      capturing: _capturing == a,
-                      pickingFace: _open == a && _pickingFace,
-                      highlighted: _hit != null && a == hitAction,
-                      onTap: () => _toggle(a),
-                      onCapture: () => _capture(a),
-                      onUnbind: (k) => _bindings.unbind(a, k),
-                      onPickFace: () =>
-                          setState(() => _pickingFace = !_pickingFace),
-                      onAddFace: (g) => _setFace(g, a),
-                      onRemoveFace: (g) => _setFace(g, null),
-                    ),
+                    // Face gestures only where they run, unless keys
+                    // are bound to it (to unbind them).
+                    if (a.offered || _bindings.keys[a]!.isNotEmpty)
+                      ActionKeyRow(
+                        action: a,
+                        keys: _bindings.keys[a]!,
+                        faces: _faceSupported ? _facesFor(a) : const [],
+                        faceSupported: _faceSupported,
+                        open: _open == a,
+                        capturing: _capturing == a,
+                        pickingFace: _open == a && _pickingFace,
+                        highlighted: _hit != null && a == hitAction,
+                        onTap: () => _toggle(a),
+                        onCapture: () => _capture(a),
+                        onUnbind: (k) => _bindings.unbind(a, k),
+                        onPickFace: () =>
+                            setState(() => _pickingFace = !_pickingFace),
+                        onAddFace: (g) => _setFace(g, a),
+                        onRemoveFace: (g) => _setFace(g, null),
+                      ),
                 ],
               ),
               SettingsNote(l10n.settingsKeysNote),

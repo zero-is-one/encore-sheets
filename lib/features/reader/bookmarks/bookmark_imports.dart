@@ -25,7 +25,7 @@ Future<int> importOutlineBookmarks(
   final found = bookmarksFromOutline(entries, document.pages.length);
   if (found.isEmpty) return 0;
   marks.bookmarks.addAll(found);
-  marks.changed();
+  marks.bookmarksChanged();
   return found.length;
 }
 
